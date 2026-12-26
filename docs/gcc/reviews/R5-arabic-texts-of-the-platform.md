@@ -6,13 +6,13 @@ Written by `php docs/gcc/tools/build_arabic_reading_sheet.php`, never by hand; `
 how a shop would say it is a `no`. What stands between colons or braces (`:name`, `{code}`) is filled in by the platform and has to stay. Nothing here has been read by a native
 reader yet; whoever reads writes their name, the day and the commit at the foot, and the outcome is recorded in [REVIEW_GATES.md](../REVIEW_GATES.md) under R5.
 
-**What is here.** 1,255 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
+**What is here.** 1,256 different texts and 169 names of places, each once: everything in Arabic that the platform holds now and
 did not hold at `55e3dd0e`, the last commit before this programme. The keys say which files hold a text: `sa`, `ae` and `ks` are three countries of one language.
 
 **What is not here.** 7,913 places that took a text the platform already had in another Arabic file or under another key (`sa` 1,193, `ae` 6,684, `ks` 36): the words are the installation's, and
 only their place is new. Three files hold Arabic that no page shows: `app/Services/Address/AddressCountry.php` (the ways a country's name is written in an old address); `app/Services/Fulfillment/Support/MarketPhone.php` (the Arabic digits of a telephone number); `app/Services/Storefront/AppLanguageCode.php` (what a shop may call its Arabic).
 
-## 1. Money, tax, law, consent and deletion (363)
+## 1. Money, tax, law, consent and deletion (364)
 
 A wrong word here is a promise or a refusal the platform did not mean, so it is read first.
 
@@ -378,1080 +378,1081 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 358 | ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار | Three for a currency of a thousand parts, such as the dinar | a name put together in code | `three_for_a_currency_of_a_thousand_parts_such_as_the_dinar` (sa, ae, ks) | | |
 | 359 | المحافظ والنقاط | Wallets and points | a name put together in code | `wallets_and_points` (sa, ae, ks) | | |
 | 360 | من اعتمد الضريبة | Who approved the tax | the panel of the platform | `who_approved_the_tax` (sa, ae, ks) | | |
-| 361 | بعد العمولة | After Commission | a name put together in code | `After_Commission` (ae, ks) | | |
-| 362 | قبل العمولة | Before Commission | a name put together in code | `Before_Commission` (ae, ks) | | |
-| 363 | عمولة المزاد | Commission on Auction | a name put together in code | `Commission_on_Auction` (ae, ks) | | |
+| 361 | تشترك شركة هذه الدولة وضريبتها ووسائل الدفع فيها مع متجرها الأول، وتُدار من هناك | The company, the tax and the ways to pay of this country are shared with its first shop and are managed there | the panel of the platform | `the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there` (sa, ae, ks) | | |
+| 362 | بعد العمولة | After Commission | a name put together in code | `After_Commission` (ae, ks) | | |
+| 363 | قبل العمولة | Before Commission | a name put together in code | `Before_Commission` (ae, ks) | | |
+| 364 | عمولة المزاد | Commission on Auction | a name put together in code | `Commission_on_Auction` (ae, ks) | | |
 
 ## 2. Everything else (892)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
-| 364 | المسؤول | admin | the panel of the platform, the panel of a shop, the website, the apps, a message or a paper | `admin` (sa, ae) | | |
-| 365 | المضيف | Host | the panel of the platform | `host` (sa, ae) | | |
-| 366 | المنفذ | Port | the panel of the platform | `port` (sa, ae) | | |
-| 367 | لم يتم العثور على البيانات | Data not found | the panel of the platform, the apps | `data_not_found` (sa, ae, ks) | | |
-| 368 | لم يتم العثور على منتج تخليص المخزون | Stock clearance product not found | the apps | `clearance_product_not_found` (sa, ks) | | |
-| 369 | لم يتم العثور على طلب إعادة التخزين | Restock request not found | the apps | `restock_request_not_found` (sa, ks) | | |
-| 370 | لم يتم العثور على مندوب التوصيل | Delivery man not found | the panel of the platform, the panel of a shop, the apps | `delivery_man_not_found` (sa, ae, ks) | | |
-| 371 | الاختبار | Test | the panel of the platform, the website, the apps | `test` (sa, ae) | | |
-| 372 | هذا المتجر غير متاح للشراء حتى الآن. | This storefront is not open for checkout yet. | a shared part of the platform | `storefront_not_open_for_checkout_yet` (sa, ae) | | |
-| 373 | يمكن وضع علامة «جاهز» على المتجر عند استيفاء كل ما ورد أعلاه. | A storefront can be marked ready when everything above is met. | the panel of the platform | `a_storefront_can_be_marked_ready_when_everything_above_is_met` (sa, ae) | | |
-| 374 | يبقى المتجر مسودة إلى أن يقرّ شخص بأنه جاهز، ولا يبيع إلا أثناء كونه مفعّلًا. | A storefront is a draft until a person says it is ready, and it sells only while it is active. | a name put together in code | `a_storefront_is_a_draft_until_a_person_says_it_is_ready_and_sells_only_while_it_is_active` (sa, ae) | | |
-| 375 | يكتب النصَّ مسؤول، ويعتمده مسؤول آخر، ثم يُنشر ابتداءً من يوم محدد. | A text is written by one admin, approved by another and published from a day. | a name put together in code | `a_text_is_written_by_one_admin_approved_by_another_and_published_from_a_day` (sa, ae) | | |
-| 376 | تفعيل المتجر | Activate the storefront | the panel of the platform | `activate_storefront` (sa, ae) | | |
-| 377 | الاعتماد | Approval | the panel of the platform | `approval` (sa, ae) | | |
-| 378 | اعتماد النص | Approve the text | the panel of the platform | `approve_the_text` (sa, ae) | | |
-| 379 | اعتمده | Approved by | the panel of the platform | `approved_by` (sa, ae) | | |
-| 380 | تغيير طريقة الإيقاف | Change how it is stopped | the panel of the platform | `change_how_it_is_stopped` (sa, ae) | | |
-| 381 | تعديل نص معتمد يُبطل اعتماده، وتصبح أنت كاتبه. | Editing an approved text voids its approval, and you become its author. | the panel of the platform | `editing_an_approved_text_voids_its_approval_and_you_become_its_author` (sa, ae) | | |
-| 382 | بصمة النص | Fingerprint of the text | the panel of the platform | `fingerprint_of_the_text` (sa, ae) | | |
-| 383 | طريقة الإيقاف | How it is stopped | the panel of the platform | `how_it_is_stopped` (sa, ae) | | |
-| 384 | ساري المفعول من | In force from | the panel of the platform | `in_force_from` (sa, ae) | | |
-| 385 | الساري اليوم | In force today | the panel of the platform | `in_force_today` (sa, ae) | | |
-| 386 | آخر تغيير | Last change | the panel of the platform | `last_change` (sa, ae) | | |
-| 387 | اترك اليوم فارغًا للنشر الآن. | Leave the day empty to publish now. | the panel of the platform | `leave_the_day_empty_to_publish_now` (sa, ae) | | |
-| 388 | وضع علامة «جاهز» | Mark ready | the panel of the platform | `mark_ready` (sa, ae) | | |
-| 389 | لم يُكتب أي نص لهذا المتجر بعد. | No text was written for this storefront yet. | the panel of the platform | `no_text_was_written_for_this_storefront_yet` (sa, ae) | | |
-| 390 | إيقاف المتجر مؤقتًا | Pause the storefront | the panel of the platform | `pause_storefront` (sa, ae) | | |
-| 391 | نشر النص | Publish the text | the panel of the platform | `publish_the_text` (sa, ae) | | |
-| 392 | حفظ النص جانبًا | Put the text away | the panel of the platform | `put_the_text_away` (sa, ae) | | |
-| 393 | قراءة النص | Read the text | the panel of the platform | `read_the_text` (sa, ae) | | |
-| 394 | استئناف البيع | Resume selling | the panel of the platform | `resume_selling` (sa, ae) | | |
-| 395 | حفظ النص | Save the text | the panel of the platform | `save_the_text` (sa, ae) | | |
-| 396 | يعتمد النصَّ شخصٌ غير كاتبه. | Someone other than its author approves a text. | the panel of the platform | `someone_other_than_its_author_approves_a_text` (sa, ae) | | |
-| 397 | المتاجر: وضع علامة «جاهز» والتفعيل والإيقاف المؤقت والاستئناف | Storefronts: mark ready, activate, pause and resume | a shared part of the platform | `storefront_permission_lifecycle` (sa, ae) | | |
-| 398 | المتاجر: نقل المتجر الافتراضي للمنصة | Storefronts: move the platform default storefront | a shared part of the platform | `storefront_permission_default` (sa, ae) | | |
-| 399 | اجعل هذا المتجر الافتراضي | Make this the default storefront | the panel of the platform | `make_this_the_default_storefront` (sa, ae) | | |
-| 400 | سبب جعله المتجر الافتراضي | Why it becomes the default storefront | the panel of the platform | `why_it_becomes_the_default_storefront` (sa, ae) | | |
-| 401 | تم نقل المتجر الافتراضي. | The default storefront was moved. | the panel of the platform | `the_default_storefront_was_moved` (sa, ae) | | |
-| 402 | لم يكن للمنصة متجر افتراضي مسجل، فلم يتغير شيء. | The platform had no recorded default storefront, so nothing changed. | the panel of the platform | `the_platform_had_no_recorded_default_storefront_so_nothing_changed` (sa, ae) | | |
-| 403 | متوقف مؤقتًا | Paused | the panel of the platform | `storefront_state_paused` (sa, ae) | | |
-| 404 | التصفح فقط | Browse only | a name put together in code | `storefront_stop_mode_browse_only` (sa, ae) | | |
-| 405 | إعادة توجيه | Redirect | a name put together in code | `storefront_stop_mode_redirect` (sa, ae) | | |
-| 406 | المتاجر | Storefronts | the panel of the platform | `storefronts` (sa, ae) | | |
-| 407 | المتاجر متوقفة (GCC_STOREFRONTS_ENABLED)، لذلك لا يقرأ أي جزء من النظام هذه القرارات بعد. | Storefronts are switched off (GCC_STOREFRONTS_ENABLED), so nothing reads these decisions yet. | the panel of the platform | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` (sa, ae) | | |
-| 408 | اليوم متأخر جدًا. آخر لحظة يمكن أن يسري فيها النص (بالتوقيت العالمي UTC) | The day is too late. The latest moment a text can take effect (UTC) | a shared part of the platform | `the_day_is_too_late_the_latest_moment_a_text_can_take_effect_utc` (sa, ae) | | |
-| 409 | المتجر الافتراضي مفعّل دون سجل، ولا يمكن إيقافه مؤقتًا إلا بوضع التصفح فقط. | The default storefront is active without a record and can only be paused browse-only. | the panel of the platform | `the_default_storefront_is_active_without_a_record_and_can_only_be_paused_browse_only` (sa, ae) | | |
-| 410 | يُتوقع أن ينتهي الإيقاف | The stop is expected to end | the panel of the platform, the website | `the_stop_is_expected_to_end` (sa, ae) | | |
-| 411 | القالب الذي يُبدأ منه | The template to start from | the panel of the platform | `the_template_to_start_from` (sa, ae) | | |
-| 412 | النص بصيغة HTML. تُزال النصوص البرمجية والأنماط والنماذج والإطارات عند الحفظ. | The text is HTML. Scripts, styles, forms and frames are removed when it is saved. | the panel of the platform | `the_text_is_html_scripts_styles_forms_and_frames_are_removed_when_it_is_saved` (sa, ae) | | |
-| 413 | رُفضت هذه الخطوة | This step was refused | the panel of the platform | `this_step_was_refused` (sa, ae) | | |
-| 414 | يحتفظ هذا المتجر بالمستندات التي كانت لديه دائمًا، ولا تُكتب نصوصه هنا. | This storefront keeps the documents it has always had: its texts are not written here. | the panel of the platform | `this_storefront_keeps_the_documents_it_has_always_had_its_texts_are_not_written_here` (sa, ae) | | |
-| 415 | غير مستوفى | Unmet | the panel of the platform | `unmet` (sa, ae) | | |
-| 416 | ما يُقال لعملائه | What its customers are told | the panel of the platform | `what_its_customers_are_told` (sa, ae) | | |
-| 417 | ما يحتاجه هذا المتجر | What this storefront needs | a name put together in code | `what_this_storefront_needs` (sa, ae) | | |
-| 418 | أين دُوّن الاعتماد | Where the approval is written down | the panel of the platform | `where_the_approval_is_written_down` (sa, ae) | | |
-| 419 | سبب حفظه جانبًا | Why it is put away | the panel of the platform | `why_it_is_put_away` (sa, ae) | | |
-| 420 | سبب جاهزيته | Why it is ready | the panel of the platform | `why_it_is_ready` (sa, ae) | | |
-| 421 | سبب الإيقاف | Why it is stopped | the panel of the platform | `why_it_is_stopped` (sa, ae) | | |
-| 422 | سبب استئناف البيع | Why it sells again | the panel of the platform | `why_it_sells_again` (sa, ae) | | |
-| 423 | كتابة مسودة من قالب | Write a draft from a template | a name put together in code | `write_a_draft_from_a_template` (sa, ae) | | |
-| 424 | كتابة المسودة | Write the draft | the panel of the platform | `write_the_draft` (sa, ae) | | |
-| 425 | وُضعت على المتجر علامة «جاهز». | The storefront is marked ready. | the panel of the platform | `the_storefront_is_marked_ready` (sa, ae) | | |
-| 426 | المتجر مفعّل. | The storefront is active. | the panel of the platform | `the_storefront_is_active` (sa, ae) | | |
-| 427 | المتجر متوقف مؤقتًا. | The storefront is paused. | the panel of the platform | `the_storefront_is_paused` (sa, ae) | | |
-| 428 | استأنف المتجر البيع. | The storefront sells again. | the panel of the platform | `the_storefront_sells_again` (sa, ae) | | |
-| 429 | كُتبت المسودة. | The draft is written. | the panel of the platform | `the_draft_is_written` (sa, ae) | | |
-| 430 | النسخة الجديدة مسودة. | The new version is a draft. | the panel of the platform | `the_new_version_is_a_draft` (sa, ae) | | |
-| 431 | حُفظ النص. | The text is saved. | the panel of the platform | `the_text_is_saved` (sa, ae) | | |
-| 432 | حُفظ النص جانبًا. | The text is put away. | the panel of the platform | `the_text_is_put_away` (sa, ae) | | |
-| 433 | اعتُمد النص. | The text is approved. | the panel of the platform | `the_text_is_approved` (sa, ae) | | |
-| 434 | نُشر النص. | The text is published. | the panel of the platform | `the_text_is_published` (sa, ae) | | |
-| 435 | سُحب النص. | The text is revoked. | the panel of the platform | `the_text_is_revoked` (sa, ae) | | |
-| 436 | كتبه | Written by | the panel of the platform | `written_by` (sa, ae) | | |
-| 437 | قيم الخيارات | Option values | the panel of the platform | `option_values` (sa, ae) | | |
-| 438 | تمت إضافة القيمة بنجاح | Value added successfully | the panel of the platform | `value_added_successfully` (sa, ae) | | |
-| 439 | هذه القيمة مسجّلة بالفعل لهذه الخاصية | This value is already recorded for this attribute | the panel of the platform | `this_value_is_already_recorded_for_this_attribute` (sa, ae) | | |
-| 440 | ما يُكتب على المنتج | What is written onto the product | a name put together in code | `what_is_written_onto_the_product` (sa, ae) | | |
-| 441 | ما تعرضه الشاشة (اختياري) | What the screen shows (optional) | a name put together in code | `what_the_screen_shows_optional` (sa, ae) | | |
-| 442 | لا توجد قيم مسجّلة بعد، لذلك تعرض نماذج المنتجات الحقل كما كان دائمًا | No value is recorded yet, so the product forms show the field they always showed | the panel of the platform | `no_value_is_recorded_yet_so_the_product_forms_show_the_field_they_always_showed` (sa, ae) | | |
-| 443 | القيم المسجّلة هنا تُعرض في نماذج المنتجات بجانب الحقل، ويمكن كتابة قيمة غير موجودة في القائمة | Values recorded here are offered on the product forms beside the field; a value that is not on the list can still be typed | the panel of the platform | `values_recorded_here_are_offered_on_the_product_forms_beside_the_field_a_value_that_is_not_on_the_list_can_still_be_typed` (sa, ae) | | |
-| 444 | أرسلوا لي العروض والأخبار بالبريد الإلكتروني | Send me offers and news by e-mail | a shared part of the platform | `send_me_offers_and_news_by_email` (sa, ae, ks) | | |
-| 445 | أرسلوا لي العروض والأخبار برسالة نصية | Send me offers and news by SMS | a shared part of the platform | `send_me_offers_and_news_by_sms` (sa, ae, ks) | | |
-| 446 | أرسلوا لي العروض والأخبار على واتساب | Send me offers and news on WhatsApp | a shared part of the platform | `send_me_offers_and_news_by_whatsapp` (sa, ae, ks) | | |
-| 447 | أرسلوا لي العروض والأخبار كإشعارات | Send me offers and news as notifications | a shared part of the platform | `send_me_offers_and_news_by_push` (sa, ae, ks) | | |
-| 448 | نطاق الموظف | Staff scope | the panel of the platform | `staff_scope` (sa, ae) | | |
-| 449 | الدولة | Country | the panel of the platform | `product_country` (sa, ae) | | |
-| 450 | الدولة التي يُباع فيها هذا المنتج. لا يمكن تغييرها بعد إضافة المنتج: استخدم معرض المنتجات لإضافة نسخة لدولة أخرى. | The country this product is sold in. It cannot be changed after the product is added: use the product gallery to add a copy for another country. | a name put together in code | `the_country_this_product_is_sold_in_it_cannot_be_changed_after_the_product_is_added` (sa, ae) | | |
-| 451 | يحتوي هذا الطلب على عنصر لم يعد منتجه موجودًا. لا يمكن تغيير هذا العنصر أو إزالته؛ اتركه كما هو. | This order holds an item whose product no longer exists. That item cannot be changed or removed: keep it as it is. | a shared part of the platform | `order_item_of_a_removed_product_cannot_be_changed` (sa, ae) | | |
-| 452 | لم يتم العثور على المراجعة | Review not found | the panel of the platform, the panel of a shop, the apps | `review_not_found` (sa, ae, ks) | | |
-| 453 | لم يشارك حساب التواصل الاجتماعي هذا عنوان بريد إلكتروني. يرجى استخدام طريقة تسجيل دخول أخرى. | This social account did not share an email address. Please use another login method. | the website | `this_social_account_shared_no_email_please_use_another_login_method` (sa, ae, ks) | | |
-| 454 | القالب الذي يعرضه كل متجر | The theme each storefront serves | the panel of the platform | `the_theme_each_storefront_serves` (sa, ae) | | |
-| 455 | قالب المتجر الافتراضي | The default storefront's theme | the panel of the platform | `the_default_storefronts_theme` (sa, ae) | | |
-| 456 | لا يوجد قالب: تُعرض الصفحات الافتراضية | No theme: the built-in pages are shown | the panel of the platform | `no_theme_the_built_in_pages_are_shown` (sa, ae) | | |
-| 457 | المتجر الذي صُمّم له هذا القالب. لا يمكن تغييره بعد إنشاء القالب. | The storefront this theme is made for. It cannot be changed after the theme is created. | the panel of the platform | `the_storefront_a_theme_is_made_for_it_cannot_be_changed_after_the_theme_is_created` (sa, ae) | | |
-| 458 | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. | The scanned code matches more than one product. Open your product list and choose the right one. | the apps | `the_scanned_code_matches_more_than_one_product` (sa, ae, ks) | | |
-| 459 | المسح غير متاح لهذا السوق. | Scanning is not available for this market. | the apps | `the_country_must_be_one_of_the_configured_storefront_countries` (sa, ae, ks) | | |
-| 460 | يوجد متغيّران لهذا المنتج يحملان نفس رمز SKU. لكل متغيّر رمزه الخاص. | Two variations of this product have the same SKU. Every variation needs its own. | a shared part of the platform | `two_variations_of_this_product_have_the_same_sku` (sa, ae) | | |
-| 461 | رمز SKU لهذا المتغيّر يخص منتجًا آخر في الدولة نفسها. | This variation SKU already belongs to another product of the same country. | a shared part of the platform | `this_variation_sku_belongs_to_another_product_of_the_same_country` (sa, ae) | | |
-| 462 | نسخ المنتج إلى دولة أخرى غير متاح بعد. | Copying a product to another country is not available yet. | a shared part of the platform | `copying_a_product_to_another_country_is_not_available_yet` (sa, ae) | | |
-| 463 | اختر الدولة التي تريد نسخ هذا المنتج إليها. | Choose the country to copy this product into. | a shared part of the platform | `choose_the_country_to_copy_this_product_into` (sa, ae) | | |
-| 464 | هذا المنتج موجود بالفعل في تلك الدولة | This product is already in that country | a shared part of the platform | `this_product_is_already_in_that_country` (sa, ae) | | |
-| 465 | نسخ إلى دولة | Copy to country | the panel of the platform | `copy_to_country` (sa, ae) | | |
-| 466 | نسخ هذا المنتج إلى دولة أخرى | Copy this product to another country | a name put together in code | `copy_this_product_to_another_country` (sa, ae) | | |
-| 467 | رمز SKU لأحد المتغيّرات مستخدم بالفعل في الدولة الهدف، لذلك أُفرِغ في النسخة. أدخل رمزًا جديدًا. | A variation SKU the target country already uses was cleared on the copy. Type a new one. | the panel of the platform | `a_variation_sku_the_target_country_already_uses_was_cleared_on_the_copy` (sa, ae) | | |
-| 468 | تعذّرت قراءة أحد ملفات الصور، فلم يُنسخ. ارفعه من جديد. | An image file could not be read, so it was not copied. Upload it again. | the panel of the platform | `an_image_file_could_not_be_read_and_was_not_copied` (sa, ae) | | |
-| 469 | معرّف البائع هذا مرتبط بالفعل لذلك السوق. معرّف البائع الواحد هو حساب واحد لكل سوق. | This seller id is already connected for that market. One seller id is one account per market. | the panel of the platform | `seller_id_already_connected_for_this_market` (sa, ae) | | |
-| 470 | دولة المتجر لهذا الاتصال | Storefront country of this connection | the panel of the platform | `storefront_country_of_this_connection` (sa, ae) | | |
-| 471 | دولة المتجر الافتراضي | The default storefront's country | the panel of the platform | `the_default_storefronts_country` (sa, ae) | | |
-| 472 | نوع العملية | Transaction Type | a name put together in code | `Transaction_Type` (sa, ae) | | |
-| 473 | هذا المزوّد لا يخدم سوق المنتج. يجب تحديد السوق في مسارات المزوّد أولًا. | This provider does not serve the product's market. Declare the market in the provider's routes first. | a shared part of the platform | `fulfillment_provider_does_not_serve_the_products_market` (sa, ae) | | |
-| 474 | الوجهة خارج الخطوط التي يخدمها هذا الناقل. | The destination is outside the routes this carrier serves. | a shared part of the platform | `hold_route_unsupported` (sa, ae) | | |
-| 475 | تغيّرت محتويات سلّتك. يُرجى مراجعتها والمحاولة مرة أخرى. | Your cart has changed. Please check it and try again. | a shared part of the platform | `your_cart_has_changed_please_check_it_and_try_again` (sa, ae) | | |
-| 476 | أسعار مسارات الشحن بين الأسواق | Cross-border route rates | the panel of the platform | `cross_border_route_rates` (sa, ae) | | |
-| 477 | يشحن من | Ships from | the panel of the platform | `ships_from` (sa, ae) | | |
-| 478 | يشحن إلى | Ships to | the panel of the platform | `ships_to` (sa, ae) | | |
-| 479 | الوزن من (كجم) | Weight from (kg) | a shared part of the platform | `min_weight` (sa, ae) | | |
-| 480 | الوزن إلى (كجم) | Weight to (kg) | a shared part of the platform | `max_weight` (sa, ae) | | |
-| 481 | قيمة الطلب من | Order value from | a shared part of the platform | `min_order_value` (sa, ae) | | |
-| 482 | قيمة الطلب إلى | Order value to | a shared part of the platform | `max_order_value` (sa, ae) | | |
-| 483 | وما فوق | and above | the panel of the platform | `and_above` (sa, ae) | | |
-| 484 | الأسعار التي أدخلها شخص | The rates a person entered | the panel of the platform | `the_rates_a_person_entered` (sa, ae) | | |
-| 485 | غير مُستخدم | Not in use | the panel of the platform | `not_in_use` (sa, ae) | | |
-| 486 | إيقاف استخدامه | Stop using it | the panel of the platform | `stop_using_it` (sa, ae) | | |
-| 487 | بدء استخدامه | Start using it | the panel of the platform | `start_using_it` (sa, ae) | | |
-| 488 | عدد مرات الاستخدام | Times redeemed | the panel of the platform | `times_redeemed` (sa, ae) | | |
-| 489 | بلد الوجهة غير معروف. | The destination country is not known. | a shared part of the platform | `shipping_destination_unknown` (sa, ae) | | |
-| 490 | لا يوجد ناقل يخدم الخط إلى ذلك البلد. | No carrier serves the route to that country. | a shared part of the platform | `shipping_no_carrier_serves_this_route` (sa, ae) | | |
-| 491 | هذا المنتج خاضع للتنظيم ويحتاج إلى تصريح مسجَّل لذلك البلد قبل شحنه إليه. | This product is regulated and needs a recorded clearance for that country before it can be shipped there. | a shared part of the platform | `shipping_regulated_product_needs_a_recorded_clearance` (sa, ae) | | |
-| 492 | لم يُصنَّف هذا المنتج، فلا يمكن تصريح شحنه إلى بلد آخر. | This product has not been classified, so it cannot be cleared for shipping to another country. | a shared part of the platform | `shipping_regulated_classification_missing` (sa, ae) | | |
-| 493 | التصريح المسجَّل لذلك البلد لم يسجِّله شخص مفوَّض بتسجيله. | The clearance on file for that country was not recorded by somebody authorised to record it. | a shared part of the platform | `shipping_clearance_was_not_recorded_by_an_authorised_person` (sa, ae) | | |
-| 494 | لست مفوَّضًا بتسجيل تصريح تنظيمي. | You are not authorised to record a regulatory clearance. | the panel of the platform | `you_are_not_authorised_to_record_a_regulatory_clearance` (sa, ae) | | |
-| 495 | مرجع التصريح | Clearance reference | the panel of the platform | `clearance_reference` (sa, ae) | | |
-| 496 | يلزم تصريح لـ | A clearance is required for | the panel of the platform | `a_clearance_is_required_for` (sa, ae) | | |
-| 497 | لا يوجد ناقل يوصّل إلى تلك المدينة. | No carrier delivers to that city. | a shared part of the platform | `shipping_no_carrier_serves_this_city` (sa, ae) | | |
-| 498 | هذا المنتج غير مصرَّح بشحنه إلى ذلك البلد. | This product is not permitted to be shipped to that country. | a shared part of the platform | `shipping_product_not_permitted_abroad` (sa, ae) | | |
-| 499 | هذا المنتج لا يجوز شحنه إلى ذلك البلد. | This product may not be shipped to that country. | a shared part of the platform | `shipping_product_may_not_ship` (sa, ae) | | |
-| 500 | هذا المنتج لا يجوز تصديره من بلد البيع. | This product may not be exported from the country it is sold in. | a shared part of the platform | `shipping_product_may_not_be_exported` (sa, ae) | | |
-| 501 | هذا المنتج لا يجوز استيراده إلى ذلك البلد. | This product may not be imported into that country. | a shared part of the platform | `shipping_product_may_not_be_imported` (sa, ae) | | |
-| 502 | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. | The provider account this shipment belongs to is no longer available. No other account is used in its place. | a shared part of the platform | `hold_account_missing` (sa, ae, ks) | | |
-| 503 | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء | This provider account no longer exists, so nothing was sent | a shared part of the platform | `provider_account_missing` (sa, ae, ks) | | |
-| 504 | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد | This provider cannot work with one country's own account on this installation yet | a shared part of the platform | `provider_account_not_supported` (sa, ae, ks) | | |
-| 505 | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج | This provider account does not serve the shop this product is sold in | a shared part of the platform | `provider_account_does_not_serve_this_product` (sa, ae, ks) | | |
-| 506 | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. | The account is open. It is switched off and in dry run until you switch it on. | the panel of the platform | `provider_account_opened_switched_off` (sa, ae, ks) | | |
-| 507 | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. | This country has no account of its own with this provider yet, and the shared account serves it. Saving opens one, switched off, in dry run and holding only the keys you type here. From then on this country's new orders are placed under it and wait until you switch it on; the orders placed before stay on the account they were placed under. | the panel of the platform | `provider_account_not_opened_yet_help` (sa, ae, ks) | | |
-| 508 | الملف ليس صورة مدعومة | The file is not a supported image | a shared part of the platform | `the_file_is_not_a_supported_image` (sa, ae) | | |
-| 509 | اسم الملف غير صالح | The file name is not valid | a shared part of the platform | `the_file_name_is_not_valid` (sa, ae) | | |
-| 510 | المسار غير صالح | The path is not valid | a shared part of the platform | `the_path_is_not_valid` (sa, ae) | | |
-| 511 | رمز اللغة غير صالح | The language code is not valid | the panel of the platform | `the_language_code_is_not_valid` (sa, ae) | | |
-| 512 | لا يحتوي الأرشيف على ملف يمكن حفظه | The archive holds no file that can be stored | a shared part of the platform | `the_archive_holds_no_file_that_can_be_stored` (sa, ae) | | |
-| 513 | يحتوي الأرشيف على أكثر من :limit ملف يمكن حفظه | The archive holds more than :limit files that can be stored | a shared part of the platform | `the_archive_holds_more_than_n_files` (sa, ae) | | |
-| 514 | يتجاوز حجم الأرشيف بعد فك الضغط :limit ميغابايت | The archive unpacks to more than :limit MB | a shared part of the platform | `the_archive_unpacks_to_more_than_n_mb` (sa, ae) | | |
-| 515 | لم يُحفظ ملف واحد من الأرشيف (:names) | One file of the archive was not stored (:names) | a shared part of the platform | `one_file_of_the_archive_was_not_stored` (sa, ae) | | |
-| 516 | لم يُحفظ :count من ملفات الأرشيف (:names) | :count files of the archive were not stored (:names) | a shared part of the platform | `n_files_of_the_archive_were_not_stored` (sa, ae) | | |
-| 517 | دولة هذا المنتج ليست من الدول التي يعمل بها حسابك. | The country of this product is not one of the countries your account works with. | a shared part of the platform | `the_country_of_this_product_is_not_one_of_your_countries` (sa, ae) | | |
-| 518 | لا يحتوي ملف الاستيراد على عمود للدولة، ويعمل حسابك مع أكثر من دولة. أضف المنتجات واحدًا واحدًا، أو اطلب من مسؤول غير مقيّد باستيراد الملف. | The import sheet has no country column, and your account works with more than one country. Add the products one by one, or ask an administrator who is not restricted to import the sheet. | a shared part of the platform | `the_import_sheet_has_no_country_and_your_account_works_with_more_than_one` (sa, ae) | | |
-| 519 | ستُحفظ منتجات هذا الملف في دولة لا يعمل بها حسابك. | The products of this sheet would be saved in a country your account does not work with. | a shared part of the platform | `the_products_of_this_sheet_would_be_saved_in_a_country_your_account_does_not_work_with` (sa, ae) | | |
-| 520 | أُعيد توجيهه | Redirected | a shared part of the platform | `redirected` (sa, ae) | | |
-| 521 | عدم تطابق | Mismatch | the panel of the platform | `mismatch` (sa, ae) | | |
-| 522 | غير مسجلة | Not registered | the panel of the platform | `not_registered` (sa, ae) | | |
-| 523 | لا يوجد عنوان ويب هوك بعد | No webhook address yet | a name put together in code | `no_webhook_address_yet` (sa, ae) | | |
-| 524 | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب | the number is not a mobile number of the country the order is delivered in | the panel of the platform | `dispatch_problem_phone_not_of_the_market` (sa, ae, ks) | | |
-| 525 | لا يحدد الحساب السوق الذي يبيع فيه | The account does not say which market it sells in | the panel of the platform | `dispatch_reason_account_names_no_market` (sa, ae, ks) | | |
-| 526 | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد | The order is delivered outside the market its account sells in, and no route is open to that country | the panel of the platform | `dispatch_reason_delivered_outside_the_accounts_market` (sa, ae, ks) | | |
-| 527 | سيجمع الطلب بين سوقين أو شركتين بائعتين | The order would mix two markets or two selling companies | the panel of the platform | `dispatch_reason_order_mixes_selling_companies` (sa, ae, ks) | | |
-| 528 | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون | No order line says how many units this return may put back, so none were added to the stock | the panel of the platform | `no_order_line_names_the_units_this_return_would_put_back` (sa, ae, ks) | | |
-| 529 | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه | This product belongs to another market than the order, so no units were added to its stock | the panel of the platform | `shelf_belongs_to_another_market` (sa, ae, ks) | | |
-| 530 | دفاتر المنصة العامة | The platform-wide books | the panel of the platform | `odoo_the_platform_wide_books` (sa, ae) | | |
-| 531 | حسابك لا يعمل في ذلك السوق | Your account does not work in that market | the apps | `your_account_does_not_work_in_that_market` (sa, ae) | | |
-| 532 | حسابك لا يعمل في أي سوق | Your account does not work in any market | a shared part of the platform | `your_account_does_not_work_in_any_market` (sa, ae) | | |
-| 533 | حدّد السوق الذي ينتمي إليه هذا المنتج: حسابك يعمل في أكثر من سوق | Name the market this product belongs to: your account works in more than one | a shared part of the platform | `name_the_market_this_product_belongs_to_your_account_works_in_more_than_one` (sa, ae) | | |
-| 534 | هذا الإجراء يشمل كل أسواق المتجر، وحسابك لا يشملها | This action covers every market of the shop, and your account does not | the apps | `this_action_covers_every_market_of_the_shop_and_your_account_does_not` (sa, ae) | | |
-| 535 | حسابات الإشعارات لكل سوق | Notification accounts per market | the panel of the platform | `notification_accounts_per_market` (sa, ae) | | |
-| 536 | يمكن لكل سوق الإرسال من حسابه الخاص، والسوق الذي لا يملك حساباً يرسل من الحساب المشترك | Each market can send through its own account; a market without one sends through the shared account | a name put together in code | `each_market_can_send_through_its_own_account_and_a_market_without_one_sends_through_the_shared_account` (sa, ae) | | |
-| 537 | حسابات كل سوق متوقفة، لذلك لا يقرأ أحد هذه الحسابات بعد | Accounts per market are switched off, so nothing reads these accounts yet | the panel of the platform | `accounts_per_market_are_switched_off_so_nothing_reads_these_accounts_yet` (sa, ae) | | |
-| 538 | قبل خادم البريد رسالة الاختبار | The test e-mail was accepted by the mail server | the panel of the platform | `the_test_email_was_accepted_by_the_mail_server` (sa, ae) | | |
-| 539 | لم تُرسل رسالة الاختبار | The test e-mail was not sent | the panel of the platform | `the_test_email_was_not_sent` (sa, ae) | | |
-| 540 | أُرسلت من حساب هذا السوق الخاص | It left through this market's own account | the panel of the platform | `it_left_through_this_markets_own_account` (sa, ae) | | |
-| 541 | أُرسلت من الحساب المشترك لأن هذا السوق لا يملك حساباً خاصاً | It left through the shared account, because this market has none of its own | the panel of the platform | `it_left_through_the_shared_account_because_this_market_has_none_of_its_own` (sa, ae) | | |
-| 542 | عنوان المُرسل | From address | the panel of the platform | `from_address` (sa, ae) | | |
-| 543 | رد خادم البريد | The mail server answered | the panel of the platform | `the_mail_server_answered` (sa, ae) | | |
-| 544 | لا يوجد سوق يمكنك إعداده | No market is yours to configure | a name put together in code | `no_market_is_yours_to_configure` (sa, ae) | | |
-| 545 | هذا هو الحساب المشترك الذي يستخدمه كل سوق لا يملك حساباً خاصاً | This is the shared account every market without one of its own uses | the panel of the platform | `this_is_the_shared_account_every_market_without_one_of_its_own_uses` (sa, ae) | | |
-| 546 | هذا السوق يملك حساباً خاصاً به | This market has an account of its own | the panel of the platform | `this_market_has_an_account_of_its_own` (sa, ae) | | |
-| 547 | قيد الاستخدام | In use | the panel of the platform | `in_use` (sa, ae) | | |
-| 548 | الأسرار المحفوظة | Secrets stored | the panel of the platform | `secrets_stored` (sa, ae) | | |
-| 549 | لا يوجد شيء محفوظ | Nothing is stored | the panel of the platform | `nothing_is_stored` (sa, ae) | | |
-| 550 | حساب البريد | Mail account | the panel of the platform | `mail_account` (sa, ae) | | |
-| 551 | محفوظ — اتركه فارغاً للإبقاء عليه | Stored — leave blank to keep it | a name put together in code | `stored_leave_blank_to_keep_it` (sa, ae) | | |
-| 552 | لا يُعرض السر المحفوظ مرة أخرى. اترك الحقل فارغاً للإبقاء عليه. | A stored secret is never shown again. Leave the field blank to keep it. | the panel of the platform | `a_stored_secret_is_never_shown_again_leave_the_field_blank_to_keep_it` (sa, ae) | | |
-| 553 | استخدم هذا الحساب لبريد هذا السوق | Use this account for this market's e-mail | the panel of the platform | `use_this_account_for_this_markets_email` (sa, ae) | | |
-| 554 | يُعرض رد خادم البريد نفسه، سواء قبل الرسالة أو رفضها | The mail server's own answer is shown, whether it accepted the message or refused it | the panel of the platform | `the_mail_servers_own_answer_is_shown_whether_it_accepted_the_message_or_refused_it` (sa, ae) | | |
-| 555 | تم حفظ حساب البريد | The mail account is saved | the panel of the platform | `the_mail_account_is_saved` (sa, ae) | | |
-| 556 | لا يُسمح لك بإعداد هذا السوق | You may not configure this market | the panel of the platform | `you_may_not_configure_this_market` (sa, ae) | | |
-| 557 | اختر السوق الذي ينتمي إليه هذا الحساب | Choose the market this account belongs to | a shared part of the platform | `choose_the_market_this_account_belongs_to` (sa, ae) | | |
-| 558 | عنوان المُرسل ليس عنوان بريد إلكتروني | The from address is not an e-mail address | a shared part of the platform | `the_from_address_is_not_an_email_address` (sa, ae) | | |
-| 559 | المنفذ رقم | The port is a number | a shared part of the platform | `the_port_is_a_number` (sa, ae) | | |
-| 560 | اكتب عنوان بريد إلكتروني صحيح لإرسال الاختبار إليه | Type a valid e-mail address to send the test to | a shared part of the platform | `type_a_valid_email_address_to_send_the_test_to` (sa, ae) | | |
-| 561 | حسابات كل سوق متوقفة | Accounts per market are switched off | a shared part of the platform | `accounts_per_market_are_switched_off` (sa, ae) | | |
-| 562 | لم يُحفظ هذا الحساب | This account could not be saved | a shared part of the platform | `this_account_could_not_be_saved` (sa, ae) | | |
-| 563 | رسالة اختبار | Test e-mail | a message or a paper | `Test_Email_Sender` (sa, ae, ks) | | |
-| 564 | بريد اختبار | Test mail | a message or a paper | `test_Mail` (sa, ae, ks) | | |
-| 565 | التحقق من إعدادات البريد | Mail configuration check | a message or a paper | `mail_configuration_check` (sa, ae, ks) | | |
-| 566 | الأسواق المقصودة بهذا الإشعار | Markets this notification is for | the panel of the platform | `markets_this_notification_is_for` (sa, ae) | | |
-| 567 | لا تختر شيئاً لإرساله إلى كل الأسواق | Choose none to send to every market | the panel of the platform | `choose_none_to_send_to_every_market` (sa, ae) | | |
-| 568 | لا تختر شيئاً لإرساله إلى كل الأسواق التي تعمل بها | Choose none to send to every market you work with | the panel of the platform | `choose_none_to_send_to_every_market_you_work_with` (sa, ae) | | |
-| 569 | الأسواق | Markets | the panel of the platform, the panel of a shop, the website, the apps | `markets` (sa, ae) | | |
-| 570 | كل الأسواق | Every market | the panel of the platform, the panel of a shop | `every_market` (sa, ae, ks) | | |
-| 571 | نطاق الدول الممنوح لك لا يتيح أي سوق للإرسال إليه | Your country scope grants you no market to broadcast to | the panel of the platform | `your_country_scope_grants_you_no_market_to_broadcast_to` (sa, ae) | | |
-| 572 | قواعد التشغيل | Operating rules | the panel of the platform | `operating_rules` (sa, ae) | | |
-| 573 | لا توجد دولة للتوصيل إليها | No country to deliver to | the panel of the platform, the panel of a shop, the website | `no_country_to_deliver` (sa, ae) | | |
-| 574 | لا يوجد إشعار يطابق بحثك | No notification matches your search | a name put together in code | `no_notification_matches_your_search` (sa, ae) | | |
-| 575 | لا يوجد رمز بريدي للتوصيل إليه | No postal code to deliver to | the panel of the platform, the panel of a shop, the website | `no_zip_to_deliver` (sa, ae) | | |
-| 576 | تم تحديث الإشعار بنجاح | Notification updated successfully | the panel of the platform | `notification_updated_successfully` (sa, ae) | | |
-| 577 | لم يُرسل الإشعار | The push notification was not sent | the panel of the platform | `push_notification_failed` (sa, ae) | | |
-| 578 | الإشعارات متوقفة في النسخة التجريبية | Push notifications are switched off in the demo | the panel of the platform | `push_notification_is_disable_for_demo` (sa, ae)<br>`push_notification_is_disabled_for_demo` (sa, ae) | | |
-| 579 | تحديث الإشعار | Update push notification / Update notification | the panel of the platform | `push_notification_update` (sa, ae)<br>`update_Notification` (sa, ae) | | |
-| 580 | تم إرسال الإشعار بنجاح | Notification sent successfully | the panel of the platform | `notification_sent_successfully` (sa, ae) | | |
-| 581 | إرسال الإشعار | Send Notification | the panel of the platform | `send_Notification` (sa, ae) | | |
-| 582 | قادم | Upcoming | the panel of the platform, the website | `upcoming` (sa, ae) | | |
-| 583 | تنفيذ داخلي | Fulfilled in house | a shared part of the platform | `in_house_fulfillment` (sa, ae, ks) | | |
-| 584 | مصدر التنفيذ غير معروف | Fulfillment source unknown | a shared part of the platform | `unknown_fulfillment_source` (sa, ae, ks) | | |
-| 585 | الأسواق التي تعمل بها هذه الحملة | Markets this campaign runs in | the panel of the platform | `markets_this_campaign_runs_in` (sa, ae) | | |
-| 586 | لا تختر شيئاً لتعمل في كل الأسواق | Choose none to run in every market | the panel of the platform | `choose_none_to_run_in_every_market` (sa, ae) | | |
-| 587 | لا تختر شيئاً لتعمل في كل الأسواق التي تعمل بها | Choose none to run in every market you work with | the panel of the platform | `choose_none_to_run_in_every_market_you_work_with` (sa, ae) | | |
-| 588 | دولك لا تمنحك أي سوق لتشغيل حملة فيه | Your countries grant no market to run a campaign in | the panel of the platform | `your_countries_grant_no_market_to_run_a_campaign_in` (sa, ae) | | |
-| 589 | هذه الحملة تعمل في سوق لا تعمل به | This campaign runs in a market you do not work with | the panel of the platform | `this_campaign_runs_in_a_market_you_do_not_work_with` (sa, ae) | | |
-| 590 | دولك لا تمنحك أي سوق لتشغيل عرض فيه | Your countries grant no market to run a promotion in | the panel of the platform | `your_countries_grant_no_market_to_run_a_promotion_in` (sa, ae, ks) | | |
-| 591 | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به | This would switch off a live promotion that also runs in a market you do not work with | the panel of the platform | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` (sa, ae, ks) | | |
-| 592 | شرائح العملاء | Customer segments | the panel of the platform | `Customer_Segments` (sa, ae)<br>`customer_segments` (sa, ae) | | |
-| 593 | المجموعات الديناميكية | Dynamic Collections / Dynamic collections | the panel of the platform | `Dynamic_Collections` (sa, ae)<br>`dynamic_collections` (sa, ae) | | |
-| 594 | التجارب | Experiments | the panel of the platform | `Experiments` (sa, ae)<br>`experiments` (sa, ae) | | |
-| 595 | تعمل الآن | LIVE | a name put together in code | `LIVE` (sa, ae) | | |
-| 596 | قادمة | UPCOMING | a name put together in code | `UPCOMING` (sa, ae) | | |
-| 597 | لا يمكن أن تنتهي الحملة قبل أن تبدأ | A campaign cannot end before it starts | the panel of the platform | `a_campaign_cannot_end_before_it_starts` (sa, ae) | | |
-| 598 | الحملة تُزيّن الصفحة خلال مدتها ثم تعيدها كما كانت تماماً | A campaign dresses the page for its window and hands it back untouched | the panel of the platform | `a_campaign_dresses_the_page_for_its_window_and_hands_it_back_untouched` (sa, ae) | | |
-| 599 | مصدر من الكتالوج | A catalogue source | the panel of the platform | `a_catalogue_source` (sa, ae) | | |
-| 600 | المجموعة وحدها لا تفعل شيئاً: اجعل قسم منتجات يعتمد عليها في المُنشئ ثم انشر | A collection does nothing by itself source a product section from it in the builder and publish | the panel of the platform | `a_collection_does_nothing_by_itself_source_a_product_section_from_it_in_the_builder_and_publish` (sa, ae) | | |
-| 601 | توجد مجموعة بهذا الاسم بالفعل | A collection with this name already exists | the panel of the platform | `a_collection_with_this_name_already_exists` (sa, ae) | | |
-| 602 | ينتمي العميل إلى الشريحة عندما تتحقق كل القواعد، والزوار الضيوف لا ينتمون إلى أي شريحة | A customer belongs when every rule holds guests never belong to a segment | the panel of the platform | `a_customer_belongs_when_every_rule_holds_guests_never_belong_to_a_segment` (sa, ae) | | |
-| 603 | الحملة المجدولة تحتاج وقت بداية | A scheduled campaign needs a start time | the panel of the platform | `a_scheduled_campaign_needs_a_start_time` (sa, ae) | | |
-| 604 | الشريحة تحتاج قاعدة واحدة على الأقل | A segment needs at least one rule | the panel of the platform | `a_segment_needs_at_least_one_rule` (sa, ae) | | |
-| 605 | توجد شريحة بهذا الاسم بالفعل | A segment with this name already exists | the panel of the platform | `a_segment_with_this_name_already_exists` (sa, ae) | | |
-| 606 | يبقى المتسوق على النسخة نفسها طوال التجربة، دون تخزين أي شيء عنه | A shopper keeps their variant for the whole experiment nothing is stored to do it | the panel of the platform | `a_shopper_keeps_their_variant_for_the_whole_experiment_nothing_is_stored_to_do_it` (sa, ae) | | |
-| 607 | التجربة الموقوفة لا تُستأنف، أنشئ تجربة جديدة | A stopped experiment cannot restart, make a new one | the panel of the platform | `a_stopped_experiment_cannot_restart_make_a_new_one` (sa, ae) | | |
-| 608 | إضافة تعزيز | Add a boost | the panel of the platform | `add_a_boost` (sa, ae) | | |
-| 609 | إضافة نسخة | Add a variant | the panel of the platform | `add_a_variant` (sa, ae) | | |
-| 610 | إضافة تجاوز | Add an override | the panel of the platform | `add_an_override` (sa, ae) | | |
-| 611 | كل الحملات | All campaigns | the panel of the platform | `all_campaigns` (sa, ae) | | |
-| 612 | كل التجارب | All experiments | the panel of the platform | `all_experiments` (sa, ae) | | |
-| 613 | توجد تجربة بهذا الاسم بالفعل | An experiment with this name already exists | the panel of the platform | `an_experiment_with_this_name_already_exists` (sa, ae) | | |
-| 614 | مجموعة أخرى | Another collection | the panel of the platform | `another_collection` (sa, ae) | | |
-| 615 | مُنشئ التطبيق | App builder | the panel of the platform | `app_builder` (sa, ae) | | |
-| 616 | الفيتامينات الأكثر مبيعاً | Best selling vitamins | a name put together in code | `best_selling_vitamins` (sa, ae) | | |
-| 617 | التعزيزات | Boosts | the panel of the platform | `boosts` (sa, ae) | | |
-| 618 | الحملة | Campaign | the panel of the platform, the website, the apps | `campaign` (sa, ae) | | |
-| 619 | تم إنشاء الحملة كمسودة | Campaign created as a draft | the panel of the platform | `campaign_created_as_a_draft` (sa, ae) | | |
-| 620 | الحملة غير موجودة | Campaign not found | the panel of the platform | `campaign_not_found` (sa, ae) | | |
-| 621 | تم تحديث الحملة بنجاح | Campaign updated successfully | the panel of the platform | `campaign_updated_successfully` (sa, ae) | | |
-| 622 | المجموعة | Collection | the panel of the platform | `collection` (sa, ae) | | |
-| 623 | تم إنشاء المجموعة بنجاح | Collection created successfully | the panel of the platform | `collection_created_successfully` (sa, ae) | | |
-| 624 | المجموعة غير موجودة | Collection not found | the panel of the platform | `collection_not_found` (sa, ae) | | |
-| 625 | تم تحديث المجموعة بنجاح | Collection updated successfully | the panel of the platform | `collection_updated_successfully` (sa, ae) | | |
-| 626 | تجربة المتجر | Commerce experience | the panel of the platform | `commerce_experience` (sa, ae) | | |
-| 627 | تجربة المتجر متوقفة | The commerce experience is switched off | the panel of the platform | `commerce_experience_is_switched_off` (sa, ae) | | |
-| 628 | إنشاء حملة | Create campaign | the panel of the platform | `create_campaign` (sa, ae) | | |
-| 629 | إنشاء مجموعة | Create collection | the panel of the platform | `create_collection` (sa, ae) | | |
-| 630 | إنشاء تجربة | Create experiment | the panel of the platform | `create_experiment` (sa, ae) | | |
-| 631 | إنشاء شريحة | Create segment | the panel of the platform | `create_segment` (sa, ae) | | |
-| 632 | كل تجاوز يضع قسماً واحداً في موضع واحد خلال مدة الحملة | Each override puts one section into one slot for the campaigns window | the panel of the platform | `each_override_puts_one_section_into_one_slot_for_the_campaigns_window` (sa, ae) | | |
-| 633 | كل منتج مثبّت يحتفظ بالموضع المدرج فيه | Each pin holds the position it is listed at | the panel of the platform | `each_pin_holds_the_position_it_is_listed_at` (sa, ae) | | |
-| 634 | كل نسخة تُغيّر الحقول التي تملأها فقط، والباقي يبقى كما هو منشور، والنسبة غير الموزعة هي النسخة الأصلية | Each variant changes only the fields you fill the rest stays as published the unclaimed share is control | the panel of the platform | `each_variant_changes_only_the_fields_you_fill_the_rest_stays_as_published_the_unclaimed_share_is_control` (sa, ae) | | |
-| 635 | إنهاء | End | the panel of the platform | `end` (sa, ae) | | |
-| 636 | كل منتج مفعّل | Every active product | the panel of the platform | `every_active_product` (sa, ae) | | |
-| 637 | يجب أن تتحقق كل القواعد، وعدم وجود قواعد يعني كل منتج مفعّل | Every rule must hold no rules means every active product | the panel of the platform | `every_rule_must_hold_no_rules_means_every_active_product` (sa, ae) | | |
-| 638 | مثال: العميل المتكرر هو من عدد طلباته 2 أو أكثر | Example repeat buyer is orders count greater than or equal 2 | the panel of the platform | `example_repeat_buyer_is_orders_count_greater_than_or_equal_2` (sa, ae) | | |
-| 639 | المنتجات المستثناة | Excluded products | the panel of the platform | `excluded_products` (sa, ae) | | |
-| 640 | التجربة | Experiment | the panel of the platform | `experiment` (sa, ae) | | |
-| 641 | تم إنشاء التجربة كمسودة | Experiment created as a draft | the panel of the platform | `experiment_created_as_a_draft` (sa, ae) | | |
-| 642 | التجربة غير موجودة | Experiment not found | the panel of the platform | `experiment_not_found` (sa, ae) | | |
-| 643 | تم تحديث التجربة بنجاح | Experiment updated successfully | the panel of the platform | `experiment_updated_successfully` (sa, ae) | | |
-| 644 | إذا قلّ العدد عن هذا، يتولى البديل الأمر | Fewer than this and the fallback decides | the panel of the platform | `fewer_than_this_and_the_fallback_decides` (sa, ae) | | |
-| 645 | التشغيل الآن | Go live | the panel of the platform | `go_live` (sa, ae) | | |
-| 646 | اختبار رسالة الواجهة | Hero message test | a name put together in code | `hero_message_test` (sa, ae) | | |
-| 647 | إخفاء القسم | Hide the section | the panel of the platform | `hide_the_section` (sa, ae) | | |
-| 648 | الانتماء يُحسب من الطلبات الفعلية عند الطلب، ولا يُخزَّن | Membership is computed from real orders at request time never stored | the panel of the platform | `membership_is_computed_from_real_orders_at_request_time_never_stored` (sa, ae) | | |
-| 649 | تنظيم العرض | Merchandising | the panel of the platform | `merchandising` (sa, ae) | | |
-| 650 | تم حساب المؤشرات | Metrics computed | the panel of the platform | `metrics_computed` (sa, ae) | | |
-| 651 | لم تُحسب المؤشرات بعد، شغّل | Metrics have never been computed, run | the panel of the platform | `metrics_never_computed_run` (sa, ae) | | |
-| 652 | أقل عدد من العناصر | Minimum items | the panel of the platform | `minimum_items` (sa, ae) | | |
-| 653 | حملة جديدة | New campaign | the panel of the platform | `new_campaign` (sa, ae) | | |
-| 654 | مجموعة جديدة | New collection | the panel of the platform | `new_collection` (sa, ae) | | |
-| 655 | تجربة جديدة | New experiment | the panel of the platform | `new_experiment` (sa, ae) | | |
-| 656 | شريحة جديدة | New segment | the panel of the platform | `new_segment` (sa, ae) | | |
-| 657 | لا توجد حملات بعد | No campaigns yet | the panel of the platform | `no_campaigns_yet` (sa, ae) | | |
-| 658 | لا توجد مجموعات بعد: أنشئ واحدة واجعل أي قسم منتجات يعتمد عليها | No collections yet make one and source any product section from it | the panel of the platform | `no_collections_yet_make_one_and_source_any_product_section_from_it` (sa, ae) | | |
-| 659 | لا توجد تجارب بعد | No experiments yet | the panel of the platform | `no_experiments_yet` (sa, ae) | | |
-| 660 | لا توجد منتجات مطابقة الآن | No products match right now | the panel of the platform | `no_products_match_right_now` (sa, ae) | | |
-| 661 | لا توجد شرائح بعد: أنشئ واحدة ووجّه أي قسم إليها من تبويب الظهور في المُنشئ | No segments yet. Make one and target any section at it from the builder's visibility tab | the panel of the platform | `no_segments_yet_make_one_and_target_any_section_at_it_from_the_builders_visibility_tab` (sa, ae) | | |
-| 662 | التجاوزات | Overrides | the panel of the platform | `overrides` (sa, ae) | | |
-| 663 | النسبة من الزيارات | Percent of traffic | the panel of the platform | `percent_of_traffic` (sa, ae) | | |
-| 664 | المنتجات المثبّتة | Pinned products | the panel of the platform | `pinned_products` (sa, ae) | | |
-| 665 | تعذّرت المعاينة | Preview failed | the panel of the platform | `preview_failed` (sa, ae) | | |
-| 666 | انشر صفحة أولاً: التجربة تُغيّر قسماً يراه المتسوقون فعلاً | Publish a page first an experiment varies a section shoppers actually see | the panel of the platform | `publish_a_page_first_an_experiment_varies_a_section_shoppers_actually_see` (sa, ae) | | |
-| 667 | تشغيل الحملة يُغيّر المتجر ويحتاج صلاحية النشر | Putting a campaign live changes the storefront and needs the publish permission | the panel of the platform | `putting_a_campaign_live_changes_the_storefront_and_needs_the_publish_permission` (sa, ae) | | |
-| 668 | عروض رمضان | Ramadan sale | a name put together in code | `ramadan_sale` (sa, ae) | | |
-| 669 | مرتّبة حسب | Ranked by | the panel of the platform | `ranked_by` (sa, ae) | | |
-| 670 | عميل متكرر | Repeat buyer | a name put together in code | `repeat_buyer` (sa, ae) | | |
-| 671 | جدولة | Schedule | the panel of the platform | `schedule` (sa, ae) | | |
-| 672 | ظهور | Seen | the panel of the platform | `seen` (sa, ae) | | |
-| 673 | الشريحة | Segment | the panel of the platform | `segment` (sa, ae) | | |
-| 674 | تم إنشاء الشريحة بنجاح | Segment created successfully | the panel of the platform | `segment_created_successfully` (sa, ae) | | |
-| 675 | الشريحة غير موجودة | Segment not found | the panel of the platform | `segment_not_found` (sa, ae) | | |
-| 676 | تم تحديث الشريحة بنجاح | Segment updated successfully | the panel of the platform | `segment_updated_successfully` (sa, ae) | | |
-| 677 | الشرائح | Segments | the panel of the platform | `segments` (sa, ae) | | |
-| 678 | متسوق وصلتهم (30 يوماً) | shoppers reached (30d) | the panel of the platform | `shoppers_reached_30d` (sa, ae) | | |
-| 679 | بدء | Start | the panel of the platform | `start` (sa, ae) | | |
-| 680 | بدء التجربة يُغيّر المتجر المباشر ويحتاج صلاحية النشر | Starting an experiment changes the live storefront and needs the publish permission | the panel of the platform | `starting_an_experiment_changes_the_live_storefront_and_needs_the_publish_permission` (sa, ae) | | |
-| 681 | يبدأ | Starts | the panel of the platform | `starts` (sa, ae) | | |
-| 682 | أوقف التعديل وأنشئ واحدة جديدة | Stop editing and make a new one | the panel of the platform | `stop_editing_and_make_a_new_one` (sa, ae) | | |
-| 683 | إيقاف التجربة يعرض النسخة الأصلية للجميع، والتجربة الموقوفة لا تُستأنف أبداً | Stopping an experiment serves control to everybody a stopped one never restarts | the panel of the platform | `stopping_an_experiment_serves_control_to_everybody_a_stopped_one_never_restarts` (sa, ae) | | |
-| 684 | هذه ليست حالة حملة | That is not a campaign status | the panel of the platform | `that_is_not_a_campaign_status` (sa, ae) | | |
-| 685 | هذه ليست صفحة يقدّمها هذا المتجر | That is not a page this shop serves | the panel of the platform | `that_is_not_a_page_this_shop_serves` (sa, ae) | | |
-| 686 | هذه ليست حالة تجربة | That is not an experiment status | the panel of the platform | `that_is_not_an_experiment_status` (sa, ae) | | |
-| 687 | هذا القسم غير موجود في الصفحة المنشورة | That section is not on the published page | the panel of the platform | `that_section_is_not_on_the_published_page` (sa, ae) | | |
-| 688 | لم يتم ترحيل جدول الحملات بعد | The campaign table has not been migrated yet | the panel of the platform | `the_campaign_table_has_not_been_migrated_yet` (sa, ae) | | |
-| 689 | لم يتم ترحيل جداول المجموعات بعد | The collection tables have not been migrated yet | the panel of the platform | `the_collection_tables_have_not_been_migrated_yet` (sa, ae) | | |
-| 690 | لم يتم ترحيل جدول التجارب بعد | The experiment table has not been migrated yet | the panel of the platform | `the_experiment_table_has_not_been_migrated_yet` (sa, ae) | | |
-| 691 | القسم الخاضع للتجربة | The section under test | the panel of the platform | `the_section_under_test` (sa, ae) | | |
-| 692 | لم يتم ترحيل جدول الشرائح بعد | The segment table has not been migrated yet | the panel of the platform | `the_segment_table_has_not_been_migrated_yet` (sa, ae) | | |
-| 693 | لا يمكن حفظ هذه القواعد | These rules cannot be saved | the panel of the platform | `these_rules_cannot_be_saved` (sa, ae) | | |
-| 694 | لا يمكن حفظ هذه النسخ | These variants cannot be saved | the panel of the platform | `these_variants_cannot_be_saved` (sa, ae) | | |
-| 695 | لا يمكن حفظ هذه الحملة | This campaign cannot be saved | the panel of the platform | `this_campaign_cannot_be_saved` (sa, ae) | | |
-| 696 | لا يمكن حفظ هذا التنظيم | This merchandising cannot be saved | the panel of the platform | `this_merchandising_cannot_be_saved` (sa, ae) | | |
-| 697 | هذا الاسم يخص جمهوراً مدمجاً | This name belongs to a built-in audience | the panel of the platform | `this_name_belongs_to_a_built_in_audience` (sa, ae) | | |
-| 698 | هذا يتنازع على الموضع بنفس الأولوية مع | This would contest a slot at equal priority with | the panel of the platform | `this_would_contest_a_slot_at_equal_priority_with` (sa, ae) | | |
-| 699 | استكمال قائمة قصيرة من البديل | Top a short list up from the fallback | the panel of the platform | `top_a_short_list_up_from_the_fallback` (sa, ae) | | |
-| 700 | عند انتهاء المدة تعود الصفحة الأساسية من تلقاء نفسها، ولا شيء يحتاج استرجاعاً | When the window closes the base page returns by itself nothing to restore | the panel of the platform | `when_the_window_closes_the_base_page_returns_by_itself_nothing_to_restore` (sa, ae) | | |
-| 701 | ليست لديك صلاحية تعديل القالب | You do not have permission to edit a theme | the panel of the platform | `you_do_not_have_permission_to_edit_a_theme` (sa, ae) | | |
-| 702 | مصدر التنفيذ | Fulfillment source | the panel of the platform | `fulfillment_source` (sa, ae) | | |
-| 703 | لا يوجد منتج يطابق عوامل التصفية التي اخترتها | No product matches the filters you applied | a name put together in code | `no_product_matches_the_filters_you_applied` (sa, ae) | | |
-| 704 | الصفحة الرئيسية المُركّبة تحل مكان الصفحة المدمجة. بنقرة واحدة يُضاف قسم "بانرات من لوحة التحكم" لكل نوع ما زلت تريده: | A composed home replaces the built-in page. One click adds a banners-from-dashboard section for each type you still want: | the panel of the platform | `a_composed_home_replaces_the_built_in_page_add_a_banners_from_dashboard_section_for_each_type_you_still_want` (sa, ae) | | |
-| 705 | فعّل القالب وانشر هذه النسخة لتطبيق أقسامها وألوانها على المتجر | Activate the theme and publish this version to apply its sections and colors to the store | the panel of the platform | `activate_the_theme_and_publish_this_version_to_apply_its_sections_and_colors_to_the_store` (sa, ae) | | |
-| 706 | تفعيل القالب | Activate theme | the panel of the platform | `activate_theme` (sa, ae) | | |
-| 707 | رجوع إلى القسم | Back to section | the panel of the platform | `back_to_section` (sa, ae) | | |
-| 708 | رجوع إلى إدارة القوالب | Back to theme management | a name put together in code | `back_to_theme_management` (sa, ae) | | |
-| 709 | إلغاء النشر المجدول | Cancel the scheduled publish | the panel of the platform | `cancel_scheduled_publish` (sa, ae) | | |
-| 710 | اختر صورة | Choose an image | the panel of the platform | `choose_an_image` (sa, ae) | | |
-| 711 | تعذّر الحفظ، حاول مرة أخرى | Could not save try again | the panel of the platform | `could_not_save_try_again` (sa, ae) | | |
-| 712 | تطبيق العميل | Customer app | the panel of the platform | `customer_app` (sa, ae) | | |
-| 713 | التصميم | Design | the panel of the platform | `design` (sa, ae) | | |
-| 714 | تنزيل قالب نموذجي | Download example theme | the panel of the platform | `download_example_theme` (sa, ae) | | |
-| 715 | كل أقسام هذه المسودة تظهر في تطبيق الجوال | Every section of this draft renders in the mobile app | the panel of the platform | `every_section_of_this_draft_renders_in_the_mobile_app` (sa, ae) | | |
-| 716 | كل ما يتعلق بمظهر المتجر هنا: القالب المفعّل، ونسخه، ومُنشئ الأقسام، وإعدادات الألوان والخطوط. | Everything about the storefront look lives here: the active theme, its versions, the section builder, and the colour and typography settings. | the panel of the platform | `everything_about_the_storefront_look_lives_here_the_active_theme_its_versions_the_section_builder_and_the_colour_and_typography_settings` (sa, ae) | | |
-| 717 | أصلح الأقسام المدرجة بجانب هذا القالب أولاً | Fix the sections listed beside this theme first | a name put together in code | `fix_the_sections_listed_beside_this_theme_first` (sa, ae) | | |
-| 718 | أصلحها بالأعلى ثم أعد التحميل | Fix them above and reload | the panel of the platform | `fix_them_above_and_reload` (sa, ae) | | |
-| 719 | الزوار | Guests | the panel of the platform | `guests` (sa, ae) | | |
-| 720 | الصور المرفوعة من أي حقل صورة تظهر هنا | Images uploaded from any image field appear here | the panel of the platform | `images_uploaded_from_any_image_field_appear_here` (sa, ae) | | |
-| 721 | موروث | Inherit | the panel of the platform | `inherit` (sa, ae) | | |
-| 722 | اتركه فارغاً ليعمل دائماً، والأوقات بتوقيت المتجر لا بتوقيت الزائر | Leave empty to run always times are the stores clock not the visitors | the panel of the platform | `leave_empty_to_run_always_times_are_the_stores_clock_not_the_visitors` (sa, ae) | | |
-| 723 | جاري تحميل المعاينة | Loading preview | the panel of the platform | `loading_preview` (sa, ae) | | |
-| 724 | العملاء المسجّلون | Logged in customers | the panel of the platform | `logged_in_customers` (sa, ae) | | |
-| 725 | إدارة البانرات من إعداد البانرات | Manage banners in Banner Setup | the panel of the platform | `manage_banners_in_banner_setup` (sa, ae) | | |
-| 726 | إدارة الصفحات | Manage pages | a name put together in code | `manage_pages` (sa, ae) | | |
-| 727 | لم يُنشر قط | Never published | a name put together in code | `never_published` (sa, ae) | | |
-| 728 | لم تُرفع أي صورة بعد | No images uploaded yet | the panel of the platform | `no_images_uploaded_yet` (sa, ae) | | |
-| 729 | لا يوجد بانر مرتبط — استخدم الصورة بالأسفل | No linked banner — use the image below | the panel of the platform | `no_linked_banner_use_the_image_below` (sa, ae) | | |
-| 730 | لا توجد نتائج مطابقة | No matches | the panel of the platform | `no_matches` (sa, ae) | | |
-| 731 | لا توجد أقسام بعد، أضف أول قسم | No sections yet, add your first one | the panel of the platform | `no_sections_yet_add_your_first_one` (sa, ae) | | |
-| 732 | لا يوجد شيء هنا بعد، أضف أول عنصر | Nothing here yet add the first item | the panel of the platform | `nothing_here_yet_add_the_first_item` (sa, ae) | | |
-| 733 | لم تختر شيئاً - يتم عرض الكل | Nothing picked - showing all | the panel of the platform | `nothing_picked_showing_all` (sa, ae) | | |
-| 734 | لم تختر شيئاً بعد | Nothing picked yet | the panel of the platform | `nothing_picked_yet` (sa, ae) | | |
-| 735 | عدم تحديد شيء يعني كل الواجهات — استخدم هذا فقط لإخفاء قسم عن تطبيق واحد | Nothing ticked means every surface — use this only to keep a section out of one app | the panel of the platform | `nothing_ticked_means_every_surface_use_this_only_to_keep_a_section_out_of_one_app` (sa, ae) | | |
-| 736 | عدم تحديد شيء يعني الجميع | Nothing ticked means everyone | the panel of the platform | `nothing_ticked_means_everyone` (sa, ae) | | |
-| 737 | من أقسام هذه النسخة | Of this versions sections | the panel of the platform | `of_this_versions_sections` (sa, ae) | | |
-| 738 | فتح في تبويب جديد | Open in new tab | a name put together in code | `open_in_new_tab` (sa, ae) | | |
-| 739 | افتح هذه المسودة على جوالك | Open this draft on your phone | the panel of the platform | `open_this_draft_on_your_phone` (sa, ae) | | |
-| 740 | أو نزّل القالب النموذجي بالأعلى، عدّله، ثم استورده مرة أخرى | Or download the example theme above edit it and import it back | the panel of the platform | `or_download_the_example_theme_above_edit_it_and_import_it_back` (sa, ae) | | |
-| 741 | النشر لاحقاً | Publish later | the panel of the platform | `publish_later` (sa, ae) | | |
-| 742 | النشر الآن | Publish now | the panel of the platform | `publish_now` (sa, ae) | | |
-| 743 | ينشر | publishes | the panel of the platform | `publishes` (sa, ae) | | |
-| 744 | نشر هذه المسودة كما هي | Publishing this draft as it is | the panel of the platform | `publishing_this_draft_as_it_is` (sa, ae) | | |
-| 745 | تحديث المعاينة | Refresh preview | a name put together in code | `refresh_preview` (sa, ae) | | |
-| 746 | النشر المجدول يحتاج تشغيل مهام الخادم المجدولة | Scheduled publishing needs the server cron to be running | the panel of the platform | `scheduled_publishing_needs_the_server_cron_to_be_running` (sa, ae) | | |
-| 747 | ابحث لتختار… | Search to pick… | the panel of the platform | `search_to_pick` (sa, ae) | | |
-| 748 | أنواع أقسام لن تظهر في تطبيق الجوال | Section types will not appear in the mobile app | the panel of the platform | `section_types_will_not_appear_in_the_mobile_app` (sa, ae) | | |
-| 749 | أقسام غير جاهزة للنشر | Sections are not ready to publish | the panel of the platform | `sections_are_not_ready_to_publish` (sa, ae) | | |
-| 750 | أقسام لا يستطيع التطبيق عرضها | Sections the app cannot show | the panel of the platform | `sections_the_app_cannot_show` (sa, ae) | | |
-| 751 | اختر قسماً من اليسار أو انقر عليه مباشرة في المعاينة | Select a section on the left or click it directly in the preview | the panel of the platform | `select_a_section_on_the_left_or_click_it_directly_in_the_preview` (sa, ae) | | |
-| 752 | المتسوقون الذين رأوا هذا القسم في آخر 30 يوماً | Shoppers who saw this section in the last 30 days | a name put together in code | `shoppers_who_saw_this_section_in_the_last_30_days` (sa, ae) | | |
-| 753 | إظهار / إخفاء | Show hide | a name put together in code | `show_hide` (sa, ae) | | |
-| 754 | يظهر في كل موضع تحدده، وعدم تحديد شيء يعني كل المواضع | Shows in every place you tick nothing ticked means everywhere | the panel of the platform | `shows_in_every_place_you_tick_nothing_ticked_means_everywhere` (sa, ae) | | |
-| 755 | شريحة | Slide | the panel of the platform | `slide` (sa, ae) | | |
-| 756 | بعض بانراتك المنشورة لن تظهر في هذه الصفحة الرئيسية المُركّبة | Some of your published banners will not show on this composed home page | the panel of the platform | `some_of_your_published_banners_will_not_show_on_this_composed_home_page` (sa, ae) | | |
-| 757 | قسم بانر المتجر يعرض ما تنشره في بانرات العروض، فالبانر المضاف هناك يظهر في القالب | Store banner renders whatever you publish in promotion banners so a banner added there appears in the theme | the panel of the platform | `store_banner_renders_whatever_you_publish_in_promotion_banners_so_a_banner_added_there_appears_in_the_theme` (sa, ae) | | |
-| 758 | معاينة المتجر | Storefront preview | a name put together in code | `storefront_preview` (sa, ae) | | |
-| 759 | معاينة المتجر غير متاحة هنا | Storefront preview is unavailable here | the panel of the platform | `storefront_preview_is_unavailable_here` (sa, ae) | | |
-| 760 | تطبيق الجوال سيعرض | The mobile app will show | the panel of the platform | `the_mobile_app_will_show` (sa, ae) | | |
-| 761 | هذه تظهر على الموقع فقط | These render on the website only | the panel of the platform | `these_render_on_the_website_only` (sa, ae) | | |
-| 762 | أمور تستحق المعرفة قبل النشر | Things worth knowing before you publish | the panel of the platform | `things_worth_knowing_before_you_publish` (sa, ae) | | |
-| 763 | لا يمكن نشر هذه المسودة بعد | This draft cannot be published yet | the panel of the platform | `this_draft_cannot_be_published_yet` (sa, ae) | | |
-| 764 | هذه هي واجهة القالب الوحيدة | This is the only theme surface | the panel of the platform | `this_is_the_only_theme_surface` (sa, ae) | | |
-| 765 | هذا الرابط يعمل لمدة | This link works for the next | the panel of the platform | `this_link_works_for_the_next` (sa, ae) | | |
-| 766 | هذه الصفحة معطّلة | This page is turned off | a name put together in code | `this_page_is_turned_off` (sa, ae) | | |
-| 767 | هذا القسم مقصور على منصات أو زوار معينين | This section is limited to certain platforms or visitors | a name put together in code | `this_section_is_limited_to_certain_platforms_or_visitors` (sa, ae) | | |
-| 768 | هذا القسم يظهر على الموقع فقط، ولا يوجد له عارض في تطبيق الجوال | This section renders on the website only the mobile app has no renderer for it | a name put together in code | `this_section_renders_on_the_website_only_the_mobile_app_has_no_renderer_for_it` (sa, ae) | | |
-| 769 | هذا القسم يعمل وفق جدول زمني | This section runs on a schedule | a name put together in code | `this_section_runs_on_a_schedule` (sa, ae) | | |
-| 770 | هذا القالب غير مباشر بعد - ما زال المتجر يعرض التصميم المدمج | This theme is not live yet - the storefront still shows the built-in design | the panel of the platform | `this_theme_is_not_live_yet_the_storefront_still_shows_the_built_in_design` (sa, ae) | | |
-| 771 | لا يمكن نشر هذه النسخة بعد | This version cannot be published yet | the panel of the platform | `this_version_cannot_be_published_yet` (sa, ae) | | |
-| 772 | غير منشورة | Unpublished | the panel of the platform | `unpublished` (sa, ae) | | |
-| 773 | جاري الرفع | Uploading | a name put together in code | `uploading` (sa, ae) | | |
-| 774 | الظهور | Visibility | the panel of the platform | `visibility` (sa, ae) | | |
-| 775 | الموقع فقط | Web only / The website only | the panel of the platform | `web_only` (sa, ae)<br>`the_website_only` (sa, ae, ks) | | |
-| 776 | ما الذي تغيّر (اختياري) | What changed optional | a name put together in code | `what_changed_optional` (sa, ae) | | |
-| 777 | ماذا يعرض | What it shows | the panel of the platform | `what_it_shows` (sa, ae) | | |
-| 778 | عمّ تبحث | What to search for | the panel of the platform | `what_to_search_for` (sa, ae) | | |
-| 779 | إلى أين يؤدي | Where it leads | the panel of the platform | `where_it_leads` (sa, ae) | | |
-| 780 | من يراه | Who sees it | the panel of the platform | `who_sees_it` (sa, ae) | | |
-| 781 | تسويق السلات | Cart marketing | the panel of the platform | `cart_marketing` (sa, ae) | | |
-| 782 | أرسل قالب واتساب إلى العملاء المسجّلين المحددين الذين لديهم سلات نشطة | Send a WhatsApp template to selected registered customers with active carts | the panel of the platform | `send_a_whatsapp_template_to_selected_registered_customers_with_active_carts` (sa, ae) | | |
-| 783 | قالب واتساب | WhatsApp template | the panel of the platform | `whatsapp_template` (sa, ae) | | |
-| 784 | اختر قالباً | Select a template | the panel of the platform | `select_template` (sa, ae) | | |
-| 785 | إرسال إلى المحددين | Send to selected | the panel of the platform | `send_to_selected` (sa, ae) | | |
-| 786 | لا توجد سلات مؤهّلة | No eligible carts found | the panel of the platform | `no_eligible_carts_found` (sa, ae) | | |
-| 787 | إجمالي السلة | Cart total | the panel of the platform | `cart_total` (sa, ae) | | |
-| 788 | آخر نشاط | Last activity | the panel of the platform | `last_activity` (sa, ae) | | |
-| 789 | كل الأسواق التي تعمل بها | Every market you work with | the panel of the platform | `every_market_you_work_with` (sa, ae) | | |
-| 790 | القائمة والإرسال كلاهما مقصور على هذا السوق | The list and the send are both limited to this market | the panel of the platform | `the_list_and_the_send_are_both_limited_to_this_market` (sa, ae) | | |
-| 791 | دولك لا تمنحك أي سوق لإرسال تسويق السلات فيه | Your countries grant no market to send cart marketing in | the panel of the platform | `your_countries_grant_no_market_to_send_cart_marketing_in` (sa, ae) | | |
-| 792 | يوجد قالب بهذا الاسم بالفعل | A theme with this name already exists | the panel of the platform | `a_theme_with_this_name_already_exists` (sa, ae) | | |
-| 793 | تم رفع الصورة بنجاح | Asset uploaded successfully | the panel of the platform | `asset_uploaded_successfully` (sa, ae) | | |
-| 794 | اختر تاريخاً ووقتاً في المستقبل | Choose a date and time in the future | a shared part of the platform | `choose_a_date_and_time_in_the_future` (sa, ae) | | |
-| 795 | نسخ إلى سوق | Copy to market | the panel of the platform | `copy_to_market` (sa, ae) | | |
-| 796 | تم إنشاء المسودة بنجاح | Draft created successfully | the panel of the platform | `draft_created_successfully` (sa, ae) | | |
-| 797 | فشل الاستيراد | Import failed | the panel of the platform | `import_failed` (sa, ae) | | |
-| 798 | لا شيء في هذه المنصة يستطيع تحديد سوق لهذه بعد: | Nothing on this platform can place these in a market yet: | the panel of the platform | `nothing_on_this_platform_can_place_these_in_a_market_yet` (sa, ae) | | |
-| 799 | لا يمكن جدولة غير المسودة | Only a draft can be scheduled | the panel of the platform | `only_a_draft_can_be_scheduled` (sa, ae) | | |
-| 800 | تم إلغاء النشر المجدول | Scheduled publish cancelled | the panel of the platform | `scheduled_publish_cancelled` (sa, ae) | | |
-| 801 | لم يتم العثور على نسخة القالب هذه | That theme version was not found | the panel of the platform | `that_theme_version_was_not_found` (sa, ae) | | |
-| 802 | النسخة مسودة لذلك السوق ولا تغيّر شيئاً مما يقدّمه اليوم | The copy is a draft of that market and changes nothing it serves today | a name put together in code | `the_copy_is_a_draft_of_that_market_and_changes_nothing_it_serves_today` (sa, ae) | | |
-| 803 | الملف ليس بصيغة JSON صحيحة | The file is not valid JSON | the panel of the platform | `the_file_is_not_valid_json` (sa, ae) | | |
-| 804 | تم نسخ القالب كمسودة لذلك السوق | The theme was copied as a draft of that market | the panel of the platform | `the_theme_was_copied_as_a_draft_of_that_market` (sa, ae) | | |
-| 805 | تم تفعيل القالب بنجاح | Theme activated successfully | the panel of the platform | `theme_activated_successfully` (sa, ae) | | |
-| 806 | تم إنشاء القالب من قالب جاهز بنجاح | Theme created from preset successfully | the panel of the platform | `theme_created_from_preset_successfully` (sa, ae) | | |
-| 807 | تم إنشاء القالب بنجاح | Theme created successfully | the panel of the platform | `theme_created_successfully` (sa, ae) | | |
-| 808 | تم استيراد القالب بنجاح | Theme imported successfully | the panel of the platform | `theme_imported_successfully` (sa, ae) | | |
-| 809 | القالب غير موجود | Theme not found | the panel of the platform | `theme_not_found` (sa, ae) | | |
-| 810 | نسخة القالب غير موجودة | Theme version not found | the panel of the platform | `theme_version_not_found` (sa, ae) | | |
-| 811 | تم نشر نسخة القالب بنجاح | Theme version published successfully | the panel of the platform | `theme_version_published_successfully` (sa, ae) | | |
-| 812 | لم يتم نسخ هذه الصور، والنسخة ليست لديها صور خاصة بها: | These images could not be copied, and the copy has none of its own: | the panel of the platform | `these_images_could_not_be_copied_and_the_copy_has_none_of_its_own` (sa, ae) | | |
-| 813 | هذا السوق لا يقدّم هذه | This market does not offer these | the panel of the platform | `this_market_does_not_offer_these` (sa, ae) | | |
-| 814 | ستُنشر هذه النسخة في | This version will publish on | the panel of the platform | `this_version_will_publish_on` (sa, ae) | | |
-| 815 | قالب جاهز غير معروف | Unknown preset | the panel of the platform | `unknown_preset` (sa, ae) | | |
-| 816 | تم استعادة النسخة في مسودة جديدة | Version restored into a new draft | the panel of the platform | `version_restored_into_a_new_draft` (sa, ae) | | |
-| 817 | ليست لديك صلاحية نشر قالب | You do not have permission to publish a theme | the panel of the platform | `you_do_not_have_permission_to_publish_a_theme` (sa, ae) | | |
-| 818 | ليست لديك صلاحية استعادة نسخة | You do not have permission to restore a version | the panel of the platform | `you_do_not_have_permission_to_restore_a_version` (sa, ae) | | |
-| 819 | ليست لديك صلاحية عرض قالب | You do not have permission to view a theme | the panel of the platform | `you_do_not_have_permission_to_view_a_theme` (sa, ae) | | |
-| 820 | القائمة والتصدير كلاهما مقصور على هذا السوق | The list and the export are both limited to this market | the panel of the platform | `the_list_and_the_export_are_both_limited_to_this_market` (sa, ae) | | |
-| 821 | اختر ترتيب البريد | Select mail sorting order | a name put together in code | `select_mail_sorting_order` (sa, ae) | | |
-| 822 | الأقدم أولاً | Sort by oldest | a name put together in code | `Sort_by_oldest` (sa, ae) | | |
-| 823 | الأحدث أولاً | Sort by newest | a name put together in code | `Sort_by_newest` (sa, ae) | | |
-| 824 | لا يوجد مشترك | No subscriber found | a name put together in code | `no_subscriber_found` (sa, ae) | | |
-| 825 | لا يوجد مشترك يطابق بحثك | No subscriber matches your search | a name put together in code | `no_subscriber_matches_your_search` (sa, ae) | | |
-| 826 | هذا السوق لا يقدّم هذه اللغة | This market does not present that language | a shared part of the platform | `this_market_does_not_present_that_language` (sa, ae) | | |
-| 827 | أضف بطاقة واحدة على الأقل إلى هذا القسم | Add at least one card to this section | a shared part of the platform | `add_at_least_one_card_to_this_section` (sa, ae) | | |
-| 828 | أضف روابط متاجر التطبيقات من الإعدادات ثم الروابط العميقة، ليكون لهذا القسم مكان يرسل الناس إليه | Add the app store links in Settings, Deep links, for this section to have somewhere to send people | a shared part of the platform | `add_the_app_store_links_in_settings_deep_links_for_this_section_to_have_somewhere_to_send_people` (sa, ae) | | |
-| 829 | أضف الموقع أو تطبيق العميل إلى قنوات هذا القسم | Add the website or the customer app to its channels | a shared part of the platform | `add_the_website_or_the_customer_app_to_its_channels` (sa, ae) | | |
-| 830 | يعتمد على ملف تعريف الارتباط لزائر الموقع، ولا يوجد ما يقابله في التطبيق | Backed by the website visitor's cookie, which the app has no equivalent of | a shared part of the platform | `backed_by_the_web_visitor_cookie_no_app_equivalent` (sa, ae) | | |
-| 831 | اختر علامة تجارية ليكون لهذا القسم ما يعرضه | Choose a brand for this section to have something to show | a shared part of the platform | `choose_a_brand_for_this_section_to_have_something_to_show` (sa, ae) | | |
-| 832 | اختر تصنيفاً ليكون لهذا القسم ما يعرضه | Choose a category for this section to have something to show | a shared part of the platform | `choose_a_category_for_this_section_to_have_something_to_show` (sa, ae) | | |
-| 833 | اختر بائعاً ليكون لهذا القسم ما يعرضه | Choose a vendor for this section to have something to show | a shared part of the platform | `choose_a_vendor_for_this_section_to_have_something_to_show` (sa, ae) | | |
-| 834 | امسح تاريخ انتهائه أو أخفه | Clear its end date or hide it | a shared part of the platform | `clear_its_end_date_or_hide_it` (sa, ae) | | |
-| 835 | كل أقسام الصفحة الرئيسية مخفية، لذلك ستُعرض الصفحة الرئيسية المدمجة | Every section on the home page is hidden, so the built-in home page will be shown | a shared part of the platform | `every_section_on_the_home_page_is_hidden_so_the_built_in_home_page_will_be_shown` (sa, ae) | | |
-| 836 | سيظهر من تلقاء نفسه عندما يصبح هناك ما يُعرض | It will appear on its own once there is something to show | a shared part of the platform | `it_will_appear_on_its_own_once_there_is_something_to_show` (sa, ae) | | |
-| 837 | سيظهر على الموقع ولن يظهر في تطبيق الجوال | It will show on the website and not in the mobile app | a shared part of the platform | `it_will_show_on_the_website_and_not_in_the_mobile_app` (sa, ae) | | |
-| 838 | لا يوجد عارض في التطبيق لهذا القسم | No app renderer exists for this section | a shared part of the platform | `no_app_renderer_exists_for_this_section` (sa, ae) | | |
-| 839 | لا يوجد بانر من هذا النوع منشور في بانرات العروض | No banner of this type is published in promotion banners | a shared part of the platform | `no_banner_of_this_type_is_published_in_promotion_banners` (sa, ae) | | |
-| 840 | لم تُنشر أي تدوينة بعد | No blog post has been published yet | a shared part of the platform | `no_blog_post_has_been_published_yet` (sa, ae) | | |
-| 841 | لا توجد علامة تجارية متاحة للعرض | No brand is available to show | a shared part of the platform | `no_brand_is_available_to_show` (sa, ae) | | |
-| 842 | لا يوجد تصنيف متاح للعرض | No category is available to show | a shared part of the platform | `no_category_is_available_to_show` (sa, ae) | | |
-| 843 | لا توجد حملة عرض مميّز جارية | No featured deal campaign is running | a shared part of the platform | `no_featured_deal_campaign_is_running` (sa, ae) | | |
-| 844 | لا يوجد عرض سريع جارٍ، لذلك يبقى هذا القسم مخفياً حتى يوجد واحد | No flash deal is running so this section stays hidden until one is | a shared part of the platform | `no_flash_deal_is_running_so_this_section_stays_hidden_until_one_is` (sa, ae) | | |
-| 845 | لا يوجد منتج في التخفيضات الآن | No product is on clearance right now | a shared part of the platform | `no_product_is_on_clearance_right_now` (sa, ae) | | |
-| 846 | لا يوجد تقييم يحقق الحد الأدنى بعد | No review meets the minimum rating yet | a shared part of the platform | `no_review_meets_the_minimum_rating_yet` (sa, ae) | | |
-| 847 | لم تُجمَّع أي عمليات بحث بعد، وسيُمتلأ هذا عندما يبحث العملاء | No search has been rolled up yet, this fills in once customers search | a shared part of the platform | `no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search` (sa, ae) | | |
-| 848 | لا يوجد متجر بائع متاح للعرض | No vendor shop is available to show | a shared part of the platform | `no_vendor_shop_is_available_to_show` (sa, ae) | | |
-| 849 | افتح هذا القسم واتخذ الاختيار، أو أخفه | Open this section and make the choice or hide it | a shared part of the platform | `open_this_section_and_make_the_choice_or_hide_it` (sa, ae) | | |
-| 850 | اختر مجموعة أخرى، أو مصدراً آخر | Pick another collection, or another source | a shared part of the platform | `pick_another_collection_or_another_source` (sa, ae) | | |
-| 851 | اختر منتجين على الأقل للحزمة | Pick at least two products for the bundle | a shared part of the platform | `pick_at_least_two_products_for_the_bundle` (sa, ae) | | |
-| 852 | اختر المنتجات التي يجب أن يعرضها هذا القسم | Pick the products this section should show. | the panel of the platform | `pick_the_products_this_section_should_show` (sa, ae) | | |
-| 853 | عيّن عرض اليوم من قسم العروض ليظهر هذا القسم | Set a deal of the day in promotion for this section to appear | a shared part of the platform | `set_a_deal_of_the_day_in_promotion_for_this_section_to_appear` (sa, ae) | | |
-| 854 | أظهر قسماً واحداً على الأقل لتنشر صفحتك الرئيسية الخاصة | Show at least one section to publish your own home page | a shared part of the platform | `show_at_least_one_section_to_publish_your_own_home_page` (sa, ae) | | |
-| 855 | التطبيق يرسم تنقّله الخاص | The app draws its own navigation | a shared part of the platform | `the_app_draws_its_own_navigation_chrome` (sa, ae) | | |
-| 856 | لا توجد في التطبيق واجهة للاشتراك في النشرة البريدية | The app has no newsletter signup surface | a shared part of the platform | `the_app_has_no_newsletter_signup_surface` (sa, ae) | | |
-| 857 | وحدة المدونة لا تقدّم واجهة برمجية عامة | The blog module exposes no public api | a shared part of the platform | `the_blog_module_exposes_no_public_api` (sa, ae) | | |
-| 858 | بطاقات هذا القسم لا تحتوي على محتوى بعد | The cards in this section have no content yet | a shared part of the platform | `the_cards_in_this_section_have_no_content_yet` (sa, ae) | | |
-| 859 | العلامة التجارية المختارة ليس لها منتجات منشورة بعد | The chosen brand has no published products yet | a shared part of the platform | `the_chosen_brand_has_no_published_products_yet` (sa, ae) | | |
-| 860 | التصنيف المختار ليس له منتجات منشورة بعد | The chosen category has no published products yet | a shared part of the platform | `the_chosen_category_has_no_published_products_yet` (sa, ae) | | |
-| 861 | المنتجات المختارة لم تعد متاحة | The chosen products are no longer available | a shared part of the platform | `the_chosen_products_are_no_longer_available` (sa, ae) | | |
-| 862 | البائع المختار ليس له منتجات منشورة بعد | The chosen vendor has no published products yet | a shared part of the platform | `the_chosen_vendor_has_no_published_products_yet` (sa, ae) | | |
-| 863 | مصدر المنتجات هذا لا يعيد شيئاً في الوقت الحالي | This product source returns nothing at the moment | a shared part of the platform | `this_product_source_returns_nothing_at_the_moment` (sa, ae) | | |
-| 864 | هذا القسم مقصور على قناة لا تعرض القوالب بعد | This section is limited to a channel that does not render themes yet | a shared part of the platform | `this_section_is_limited_to_a_channel_that_does_not_render_themes_yet` (sa, ae) | | |
-| 865 | نوع القسم هذا غير موجود على هذا الخادم، لذلك لن يظهر في أي مكان | This section type does not exist on this server, so it will not appear anywhere | a shared part of the platform | `this_section_type_does_not_exist_on_this_server_so_it_will_not_appear_anywhere` (sa, ae) | | |
-| 866 | هذا القسم لن يظهر | This section will not appear | a shared part of the platform | `this_section_will_not_appear` (sa, ae) | | |
-| 867 | جدول هذا القسم انتهى بالفعل، لذلك لن يظهر | This sections schedule has already ended so it will not appear | a shared part of the platform | `this_sections_schedule_has_already_ended_so_it_will_not_appear` (sa, ae) | | |
-| 868 | هذا يعرض لكل زائر سجله الخاص، لذلك يبقى فارغاً حتى يصبح له سجل | This shows each visitor their own history, so it is empty until they have one | a shared part of the platform | `this_shows_each_visitor_their_own_history_so_it_is_empty_until_they_have_one` (sa, ae) | | |
-| 869 | انتهى وقت القطع لهذا اليوم، لذلك سيظهر هذا مرة أخرى صباح الغد | Todays cut off time has passed so this appears again tomorrow morning | a shared part of the platform | `todays_cut_off_time_has_passed_so_this_appears_again_tomorrow_morning` (sa, ae) | | |
-| 870 | بلد التوصيل | Destination country | the panel of the platform | `destination_country` (sa, ae) | | |
-| 871 | منتج يتبع سوقاً أخرى | Product of another market | a shared part of the platform | `product_of_another_market` (sa, ae) | | |
-| 872 | موقع يتبع سوقاً أخرى | Location of another market | a shared part of the platform | `location_of_another_market` (sa, ae) | | |
-| 873 | هذا الحساب يبيع في سوق لا نملك فيها كتالوجاً | This account sells in a market we hold no catalogue for | a shared part of the platform | `account_sells_where_we_have_no_catalogue` (sa, ae) | | |
-| 874 | هذا المتجر يبيع داخل بلده فقط. | This store sells inside its own country only. | a name put together in code | `shipping_this_market_sells_inside_its_own_country_only` (sa, ae) | | |
-| 875 | هذا المتجر لا يشحن إلى ذلك البلد. | This store does not ship to that country. | a name put together in code | `shipping_this_market_does_not_ship_to_that_country` (sa, ae) | | |
-| 876 | البيع عبر الحدود غير مفتوح في هذه المنصة. | Selling across borders is not open on this platform. | a name put together in code | `shipping_cross_border_selling_is_not_open_on_this_platform` (sa, ae) | | |
-| 877 | لا يمكن فتح بلد توصيل إلا لموظفي السوق البائعة. | A destination may only be opened by staff of the market that sells. | a name put together in code | `a_destination_may_only_be_opened_by_staff_of_the_source_market` (sa, ae) | | |
-| 878 | هذه الواجهة تتبع سوقاً أخرى | This theme belongs to another market | the panel of the platform | `this_theme_belongs_to_another_market` (sa, ae) | | |
-| 879 | أي استفسار | Any query | the website | `Any_query` (sa, ae) | | |
-| 880 | تفاصيل المدونة | Blog Details | the website | `Blog_Details` (sa, ae) | | |
-| 881 | تم حفظ المدونة كمسودة بنجاح | Blog drafted successfully | a shared part of the platform | `Blog_drafted_successfully` (sa, ae) | | |
-| 882 | المدونة غير موجودة | Blog not found | a shared part of the platform | `Blog_not_found` (sa, ae) | | |
-| 883 | مسح البحث | Clear Search | the website | `Clear_Search` (sa, ae) | | |
-| 884 | تحميل الآن | Download Now | the website | `Download_Now` (sa, ae) | | |
-| 885 | فشل حفظ إعدادات الذكاء الاصطناعي | Failed to save AI configuration | a shared part of the platform | `Failed_to_save_AI_configuration` (sa, ae) | | |
-| 886 | تحية طيبة | Greetings | the website | `Greetings` (sa, ae) | | |
-| 887 | لا توجد تصنيفات | No categories found | a name put together in code | `No_categories_found` (sa, ae) | | |
-| 888 | التحقق من رمز التأكيد | OTP Verification | a name put together in code | `OTP_Verification` (sa, ae) | | |
-| 889 | فتح تذكرة دعم | Open Support Ticket | the website | `Open_Support_Ticket` (sa, ae) | | |
-| 890 | يرجى التحقق من خلال تطبيق المستخدم | Please verify through the user app | a name put together in code | `Please_verify_through_the_user_app` (sa, ae) | | |
-| 891 | إعادة إرسال رمز التأكيد | Resend OTP | a name put together in code | `Resend_OTP` (sa, ae) | | |
-| 892 | تم الإرجاع بواسطة | Returned By | the panel of the platform, the panel of a shop, the website | `Returned_By` (sa, ae) | | |
-| 893 | معايير البحث | Search Criteria | a shared part of the platform | `Search_Criteria` (sa, ae) | | |
-| 894 | افصل بين الوسوم بفواصل | Separate multiple tags with commas | the website | `Separate_multiple_tags_with_commas` (sa, ae) | | |
-| 895 | مفصولة بفواصل | Separated by commas | a name put together in code | `Separated_by_commas` (sa, ae) | | |
-| 896 | نافذة المشاركة | Share Modal | the website | `Share_Modal` (sa, ae) | | |
-| 897 | شارك هذا الرابط عبر | Share this link via | the website | `Share_this_link_via` (sa, ae) | | |
-| 898 | الملخص | Summary | a shared part of the platform | `Summary` (sa, ae) | | |
-| 899 | يجب أن تكون الصورة من نوع jpeg أو jpg أو png أو gif | The image must be a file of type jpeg jpg png gif | a shared part of the platform | `The_image_must_be_a_file_of_type_jpeg_jpg_png_gif` (sa, ae) | | |
-| 900 | يجب ألا يزيد الاسم عن 255 حرفاً | The name may not be greater than 255 characters | a shared part of the platform | `The_name_may_not_be_greater_than_255_characters` (sa, ae) | | |
-| 901 | يجب أن يكون الاسم نصاً | The name must be a string | a shared part of the platform | `The_name_must_be_a_string` (sa, ae) | | |
-| 902 | يجب أن يكون الاسم غير مكرر | The name must be unique | a shared part of the platform | `The_name_must_be_unique` (sa, ae) | | |
-| 903 | لا توجد حالياً تصنيفات مدونات متاحة | There are currently no blogs category available | the panel of the platform | `There_are_currently_no_blogs_category_available` (sa, ae) | | |
-| 904 | لم تُنشر هذه المدونة بعد، لذلك خيار تغيير الحالة مُعطَّل | This blog is not published yet Status change option is disabled | a name put together in code | `This_blog_is_not_published_yet_Status_change_option_is_disabled` (sa, ae) | | |
-| 905 | رقم العملية | Transaction ID | a name put together in code | `Transaction_ID` (sa, ae) | | |
-| 906 | حوّل منتجك إلى مزاد | Turn Your Product into an Auction | the website | `Turn_Your_Product_into_an_Auction` (sa, ae) | | |
-| 907 | غير مصنف | Uncategorized | the website | `Uncategorized` (sa, ae) | | |
-| 908 | لا يمكننا إرسال أي رمز تحقق | We cannot send any verification code | the website | `We_cannot_send_any_verification_code` (sa, ae) | | |
-| 909 | تم التحقق من بريدك الإلكتروني | Your email is verified | a name put together in code | `Your_email_is_verified` (sa, ae) | | |
-| 910 | تم التحقق من رقم هاتفك | Your phone is verified | a name put together in code | `Your_phone_is_verified` (sa, ae) | | |
-| 911 | لديك متجر بالفعل | Already have store | the website | `already_have_store` (sa, ae) | | |
-| 912 | تم إرسال رمز تحقق إلى بريدك الإلكتروني ورقم هاتفك | An OTP has been sent to your email and phone | the website | `an_OTP_has_been_sent_to_your_email_and_phone` (sa, ae) | | |
-| 913 | تمت إزالة خلفية التطبيق بنجاح | App background removed successfully | a shared part of the platform | `app_background_removed_successfully` (sa, ae) | | |
-| 914 | تمت إزالة أيقونة تحميل التطبيق بنجاح | App download icon removed successfully | a shared part of the platform | `app_download_icon_removed_successfully` (sa, ae) | | |
-| 915 | اسم منتج المزاد مطلوب لإنشاء الإعداد | Auction product name is required to generate setup | a shared part of the platform | `auction_product_name_is_required_to_generate_setup` (sa, ae) | | |
-| 916 | صفحة فارغة | Blank Page | the website | `blank_Page` (sa, ae) | | |
-| 917 | تم تحديث إعداد أولوية المدونة بنجاح | Blog Priority setup updated successfully | a shared part of the platform | `blog_Priority_setup_updated_successfully` (sa, ae) | | |
-| 918 | وصف المدونة مطلوب لإنشاء معلومات تحسين محركات البحث | Blog description is required to generate seo information | a shared part of the platform | `blog_description_is_required_to_generate_seo_information` (sa, ae) | | |
-| 919 | عنوان المدونة مطلوب لإنشاء عنوان المدونة | Blog title is required to generate blog title | a shared part of the platform | `blog_title_is_required_to_generate_blog_title` (sa, ae) | | |
-| 920 | عنوان المدونة مطلوب لإنشاء معلومات تحسين محركات البحث | Blog title is required to generate seo information | a shared part of the platform | `blog_title_is_required_to_generate_seo_information` (sa, ae) | | |
-| 921 | مسح المسودة | Clear draft | the panel of the platform | `clear_draft` (sa, ae) | | |
-| 922 | انسخ رمزك وشاركه مع أصدقائك | Copy your code and share your friends | the website | `copy_your_code_and_share_your_friends` (sa, ae) | | |
-| 923 | لا توجد حالياً مدونة في هذه الحالة | Currently no blog available in this state | the panel of the platform | `currently_no_blog_available_in_this_state` (sa, ae) | | |
-| 924 | لا يُعيَّن مندوب توصيل للمنتجات الرقمية | Delivery man is not assigned for digital products | the website | `delivery_man_is_not_assigned_for_digital_products` (sa, ae) | | |
-| 925 | تحميل المنتج الرقمي | Download Digital Product | the website, the apps | `download_Digital_Product` (sa, ae) | | |
-| 926 | حمّل تطبيق البائع مجاناً | Download free vendor app | the website | `download_free_vendor_app` (sa, ae) | | |
-| 927 | حمّل منتجك | Download your product | the website | `download_your_product` (sa, ae) | | |
-| 928 | مسودة مدونة | Draft Blog | the panel of the platform | `draft_Blog` (sa, ae) | | |
-| 929 | تعديل المدونة | Edit Blog | a name put together in code | `edit_Blog` (sa, ae) | | |
-| 930 | تعديل مسودة المدونة | Edit draft blog | the panel of the platform | `edit_draft_blog` (sa, ae) | | |
-| 931 | البريد الإلكتروني غير موجود | Email not found | the panel of the platform, the panel of a shop, the website | `email_not_found` (sa, ae) | | |
-| 932 | لا توجد مدونات | Empty blog | a name put together in code | `empty_blog` (sa, ae) | | |
-| 933 | للحصول على مساعدة فورية يرجى التواصل مع فريق الدعم | For immediate assistance please contact with our support team | the website | `for_immediate_assistance_please_contact_with_our_support_team` (sa, ae) | | |
-| 934 | سجّل الآن | Get registered | the website | `get_registered` (sa, ae) | | |
-| 935 | مستخدم زائر | Guest User | the panel of the platform, the panel of a shop, the website | `guest_User` (sa, ae) | | |
-| 936 | حقل الأيقونة مطلوب | Icon field is required | a name put together in code | `icon_field_is_required` (sa, ae) | | |
-| 937 | إذا واجهت أي مشكلة أثناء التحميل فانتظر قليلاً أو تواصل مع الإدارة عبر | If you face any issue during download please until wait or contact admin via | the website | `if_you_face_any_issue_during_download_please_until_wait_or_contact_admin_via` (sa, ae) | | |
-| 938 | تمت إزالة العنصر | Item removed | the website | `item_removed` (sa, ae) | | |
-| 939 | وضع الصيانة مُفعَّل | Maintenance Mode On | the website | `maintenance_Mode_On` (sa, ae) | | |
-| 940 | الاسم غير موجود | Name not found | the panel of the platform, the panel of a shop, the website | `name_not_found` (sa, ae) | | |
-| 941 | الرقم غير موجود | Number not found | the website | `number_not_found` (sa, ae) | | |
-| 942 | أو شارك | OR SHARE | the website | `oR_SHARE` (sa, ae) | | |
-| 943 | رقم الهاتف غير موجود | Phone not found | the panel of the platform, the panel of a shop, the website | `phone_not_found` (sa, ae) | | |
-| 944 | الصورة مرفوعة بواسطة | Picture upload by | the website | `picture_upload_by` (sa, ae) | | |
-| 945 | يرجى التواصل مع الإدارة أو مع البائع | Please contact with admin or your vendor | the website | `please_contact_with_admin_or_your_vendor` (sa, ae) | | |
-| 946 | يرجى إدخال رمز التحقق في الحقل أدناه لتأكيد هذا التحميل | Please enter the OTP in the field below to verify for this download | the website | `please_enter_the_OTP_in_the_field_below_to_verify_for_this_download` (sa, ae) | | |
-| 947 | يرجى إدخال رمز التحقق المرسل إلى بريدك الإلكتروني | Please provide verification token sent in your email | the website | `please_provide_verification_token_sent_in_your_email` (sa, ae) | | |
-| 948 | المنتج غير متوفر حالياً | Product not available right now | a name put together in code | `product_not_available_right_now` (sa, ae) | | |
-| 949 | العودة إلى المتجر | Return to the store | a shared part of the platform | `return_to_the_store` (sa, ae) | | |
-| 950 | عذراً، الرقم والبريد الإلكتروني الذين أدخلتهما عند الطلب غير صحيحين | Sorry the number and email you provided during order is incorrect | the website | `sorry_the_number_and_email_you_provided_during_order_is_incorrect` (sa, ae) | | |
-| 951 | ابدأ البيع | Start selling | the website | `start_selling` (sa, ae) | | |
-| 952 | إضافة تقييم لمندوب التوصيل | Submit a Deliveryman Review | the website | `submit_a_Deliveryman_Review` (sa, ae) | | |
-| 953 | تذكرة | Ticket | the website | `ticket` (sa, ae) | | |
-| 954 | إضافة منتجات | Upload products | the website | `upload_products` (sa, ae) | | |
-| 955 | جيد جداً | Very good | a name put together in code | `very_good` (sa, ae) | | |
-| 956 | عرض المنتجات | View Products | the website | `view_Products` (sa, ae) | | |
-| 957 | عرض المعاينة | View preview | the panel of the platform | `view_preview` (sa, ae) | | |
-| 958 | هل تريد مسح كل بيانات طلبات إعادة التوفير؟ | Want to clear all restock request data | a name put together in code | `want_to_clear_all_restock_request_data` (sa, ae) | | |
-| 959 | نعمل على شيء مميز | We are working on something special | the website | `we_are_working_on_something_special` (sa, ae) | | |
-| 960 | لا يوجد لديك أي | You do not have any | the website | `you_do_not_have_any` (sa, ae) | | |
-| 961 | تم إلغاء اشتراكك | You have been unsubscribed | a shared part of the platform | `you_have_been_unsubscribed` (sa, ae) | | |
-| 962 | لا توجد منتجات رقمية في طلبك | You have no digital products in your order | the website | `you_have_no_digital_products_in_your_order` (sa, ae) | | |
-| 963 | لن تتلقى بعد الآن رسائل تسويقية من هذا النوع | You will no longer receive marketing messages of this kind | a name put together in code | `you_will_no_longer_receive_marketing_messages_of_this_kind` (sa, ae) | | |
-| 964 | رمزك الشخصي | Your personal code | the website | `your_personal_code` (sa, ae) | | |
-| 965 | غير مُسلَّمة | Undelivered | the panel of the platform | `undelivered` (sa, ae) | | |
-| 966 | لم يُسجَّل بعد | Not recorded yet | the panel of the platform | `not_recorded_yet` (sa, ae) | | |
-| 967 | رسائل لم تُسلَّم أبداً | Messages that were never delivered | the panel of the platform | `messages_that_were_never_delivered` (sa, ae) | | |
-| 968 | المستلم | Recipient | the panel of the platform | `recipient` (sa, ae) | | |
-| 969 | رد المزوّد | Provider answer | the panel of the platform | `provider_answer` (sa, ae) | | |
-| 970 | لا يمكن لهذا الخادم تخزين تاريخ نشر بهذا البُعد | This server cannot hold a publish date that far ahead | a shared part of the platform | `this_server_cannot_hold_a_publish_date_that_far_ahead` (sa, ae) | | |
-| 971 | البيع عبر الحدود | Cross-border selling | the panel of the platform | `cross_border_selling` (sa, ae) | | |
-| 972 | أي الأسواق يجوز لها البيع إلى أي البلدان | Which markets may sell into which countries | a name put together in code | `cross_border_selling_subtitle` (sa, ae) | | |
-| 973 | البيع عبر الحدود موقوف لكل الأسواق | Cross-border selling is stopped for every market | the panel of the platform | `cross_border_selling_is_stopped_for_every_market` (sa, ae) | | |
-| 974 | الشحن عبر الحدود مُطفأ، فكل عملية بيع تبقى داخل بلدها | Cross-border shipping is switched off, so every sale stays inside its own country | the panel of the platform | `cross_border_shipping_is_switched_off_so_every_sale_stays_inside_its_own_country` (sa, ae) | | |
-| 975 | القائمة المعلنة | The declared list | the panel of the platform | `the_declared_list` (sa, ae) | | |
-| 976 | القائمة المعلنة فارغة، فكل سوق يبيع داخل بلده | The declared list is empty, so every market sells inside its own country | the panel of the platform | `the_declared_list_is_empty_so_every_market_sells_inside_its_own_country` (sa, ae) | | |
-| 977 | ما تُسلَّم به النسخة قبل أن يغيّر أحد أي زوج | What the release ships with, before anybody changes a pair | the panel of the platform | `what_the_release_ships_with_before_anybody_changes_a_pair` (sa, ae) | | |
-| 978 | الأزواج التي سجّلها شخص | Pairs a person recorded | the panel of the platform | `pairs_a_person_recorded` (sa, ae) | | |
-| 979 | لم يُسجَّل أي زوج | No pair has been recorded | the panel of the platform | `no_pair_has_been_recorded` (sa, ae) | | |
-| 980 | الزوج المُسجَّل يتقدّم على القائمة المعلنة، لذلك الزوج وحده | A recorded pair wins over the declared list, for that pair alone | the panel of the platform | `a_recorded_pair_wins_over_the_declared_list_for_that_pair_alone` (sa, ae) | | |
-| 981 | الزوج الذي لم يفتحه أحد مرفوض | A pair nobody opened is refused | the panel of the platform | `a_pair_nobody_opened_is_refused` (sa, ae) | | |
-| 982 | افتح زوجًا أو أغلقه | Open or close a pair | the panel of the platform | `open_or_close_a_pair` (sa, ae) | | |
-| 983 | يبيع من | Sells from | the panel of the platform | `sells_from` (sa, ae) | | |
-| 984 | يبيع إلى | Sells into | the panel of the platform | `sells_into` (sa, ae) | | |
-| 985 | هذا الزوج مفتوح | This pair is open | the panel of the platform | `this_pair_is_open` (sa, ae) | | |
-| 986 | جدول أزواج الوجهات لم يُنشأ بعد | The destination pair table has not been created yet | the panel of the platform | `the_destination_pair_table_has_not_been_created_yet` (sa, ae) | | |
-| 987 | صار يجوز لذلك السوق البيع إلى ذلك البلد | That market may now sell into that country | the panel of the platform | `that_market_may_now_sell_into_that_country` (sa, ae) | | |
-| 988 | لم يَعُد يجوز لذلك السوق البيع إلى ذلك البلد | That market may no longer sell into that country | the panel of the platform | `that_market_may_no_longer_sell_into_that_country` (sa, ae) | | |
-| 989 | بلد نون | noon country | the panel of the platform | `noon_country` (sa, ae) | | |
-| 990 | سوق نون الذي يبيع فيه هذا الحساب | The noon marketplace this account sells in | the panel of the platform | `noon_country_help` (sa, ae) | | |
-| 991 | رمز مستودع نون | noon warehouse code | the panel of the platform | `noon_warehouse_code` (sa, ae) | | |
-| 992 | المستودع الذي تشحن منه نون طلبات هذا الحساب | The warehouse noon ships this account orders from | the panel of the platform | `noon_warehouse_code_help` (sa, ae) | | |
-| 993 | استخدم بيئة اختبار نون | Use the noon sandbox | the panel of the platform | `use_the_noon_sandbox` (sa, ae) | | |
-| 994 | تذهب الطلبات إلى بيئة اختبار نون ولا يُنشأ أي طلب حقيقي | Calls go to the noon test environment and no real order is created | the panel of the platform | `noon_sandbox_help` (sa, ae) | | |
-| 995 | قراءة مخزون الوفاء بنون | Read FBN inventory | the panel of the platform | `read_fbn_inventory` (sa, ae) | | |
-| 996 | وحدات الوفاء بنون هي المخزون الذي تحتفظ به نون نفسها | FBN units are the stock noon holds itself | the panel of the platform | `fbn_units_are_noons_own_stock` (sa, ae) | | |
-| 997 | ربط نون | Connect noon | a name put together in code | `connect_noon` (sa, ae) | | |
-| 998 | رمز التاجر في نون | noon merchant code | the panel of the platform | `noon_merchant_code` (sa, ae) | | |
-| 999 | رمز التاجر الخاص بحساب البائع، كما يظهر في بوابة شركاء نون. | The merchant code of the seller account, shown in the noon partner portal. | the panel of the platform | `noon_merchant_code_help` (sa, ae) | | |
-| 1000 | هذا الحساب يضم عدة أسواق ولا يحدد العرض إلى أي سوق تنتمي هذه الكتابة، فلم يُرسل شيء | This account holds several marketplaces and the listing does not say which one this write belongs to, so nothing was sent | the panel of the platform | `channel_reason_marketplace_ambiguous` (sa, ae) | | |
-| 1001 | السوق الذي يبيع فيه هذا الحساب غير مسموح له بالبيع حاليًا، فلم يُرسل شيء | The market this account sells in may not sell right now, so nothing was sent | the panel of the platform | `channel_reason_market_stopped` (sa, ae) | | |
-| 1002 | أكِّد كلمة المرور للمتابعة | Confirm your password to continue | a shared part of the platform | `confirm_your_password_to_continue` (sa, ae, ks) | | |
-| 1003 | الدولة التي اخترتها لهذا الاستيراد ليست دولة يبيع فيها هذا المتجر | The country you chose for this import is not a country this shop sells in | a shared part of the platform | `the_country_you_chose_for_this_import_is_not_a_country_this_shop_sells_in` (sa, ae) | | |
-| 1004 | الدولة التي تُستورد إليها هذه المنتجات | The country these products are imported into | the panel of the platform | `the_country_these_products_are_imported_into` (sa, ae) | | |
-| 1005 | ما يسميه هذا المتجر تصنيفًا أو علامة تجارية أو نوع منتج، وما تسميه كل قناة للشيء نفسه | What this store calls a category, a brand or a product type, and what each channel calls the same thing | a name put together in code | `channel_taxonomy_subtitle` (sa, ae) | | |
-| 1006 | هذه المطابقات مقروءة: المنتج المرسل إلى القناة يحمل المعرّف المسجّل هنا. | These mappings are being read: a listing sent to a channel carries the id recorded here. | the panel of the platform | `channel_taxonomy_is_being_read` (sa, ae) | | |
-| 1007 | تسجيل مطابقة | Record a mapping | a name put together in code | `record_a_mapping` (sa, ae) | | |
-| 1008 | صف واحد لكل مطابقة: القناة، وما يخصّه الصف، والسوق الذي يجيب عنه، ومعرّفنا، والمعرّف الذي تعرفه القناة به. الصف بدون سوق يجيب عن كل الأسواق. | One row per answer: the channel, what the row is about, the market it answers for, our own id, and the id the channel knows it by. A row with no market answers for every market. | the panel of the platform | `channel_taxonomy_record_help` (sa, ae) | | |
-| 1009 | علامة تجارية | Brand | a name put together in code | `channel_taxonomy_kind_brand` (sa, ae) | | |
-| 1010 | معرّفنا | Our id | the panel of the platform | `our_id` (sa, ae) | | |
-| 1011 | اسمه عند القناة | Their name for it | the panel of the platform | `their_name_for_it` (sa, ae) | | |
-| 1012 | المطابقات المسجّلة | Recorded mappings | a name put together in code | `recorded_mappings` (sa, ae) | | |
-| 1013 | لا توجد مطابقات مسجّلة بعد | No mappings recorded yet | a name put together in code | `no_taxonomy_mappings_yet` (sa, ae) | | |
-| 1014 | سجّل الأولى في الأعلى: حتى تُطابق التصنيفات والعلامات وأنواع المنتجات، يحمل المنتج ما كُتب في المسودة. | Record the first one above: until a category, a brand or a product type is mapped, a listing carries what was typed on the draft. | a name put together in code | `no_taxonomy_mappings_yet_help` (sa, ae) | | |
-| 1015 | لم تُسجّل المطابقة | The mapping was not recorded | the panel of the platform | `channel_taxonomy_mapping_not_recorded` (sa, ae) | | |
-| 1016 | المطابقة غير موجودة | That mapping is not there | the panel of the platform | `channel_taxonomy_mapping_not_found` (sa, ae) | | |
-| 1017 | تمت إزالة المطابقة | The mapping was forgotten | the panel of the platform | `channel_taxonomy_mapping_forgotten` (sa, ae) | | |
-| 1018 | اختر نوع المنتج عند القناة | Choose the product type the channel uses | the panel of the platform | `choose_the_channels_product_type` (sa, ae) | | |
-| 1019 | أنت تكتب قالب سوق واحد | You are writing the template of one market | the panel of the platform | `you_are_writing_the_template_of_one_market` (sa, ae, ks) | | |
-| 1020 | يتبع هذا السوق قالب المنصة حتى تحفظ له قالبًا خاصًا به | This market follows the platform's template until you save one of its own | the panel of the platform | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` (sa, ae, ks) | | |
-| 1021 | لا يغيّر أي شيء في هذه الشاشة قالب المنصة | The platform's template is not changed by anything on this screen | the panel of the platform | `the_platforms_template_is_not_changed_by_anything_on_this_screen` (sa, ae, ks) | | |
-| 1022 | إرسال قالب خاص لهذا السوق | Send this market its own template | the panel of the platform | `send_this_market_its_own_template` (sa, ae, ks) | | |
-| 1023 | عند الإيقاف يتبع هذا السوق قالب المنصة ويحتفظ بصيغته الخاصة | Switched off, this market follows the platform's template and keeps its own wording | the panel of the platform | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` (sa, ae, ks) | | |
-| 1024 | إزالة قالب هذا السوق | Remove this market's template | the panel of the platform | `remove_this_markets_template` (sa, ae, ks) | | |
-| 1025 | الصيغة الخاصة بـ | Wording for | the panel of the platform | `wording_for` (sa, ae, ks) | | |
-| 1026 | جميع الأسواق (الافتراضي للمنصة) | All markets (platform default) | the panel of the platform | `all_markets_platform_default` (sa, ae, ks) | | |
-| 1027 | أنت تكتب صيغة سوق واحد | You are writing the wording of one market | the panel of the platform | `you_are_writing_the_wording_of_one_market` (sa, ae, ks) | | |
-| 1028 | الرسالة التي تُترك فارغة تتبع صيغة المنصة المعروضة كنص توضيحي | A message left empty follows the platform wording shown as the placeholder | the panel of the platform | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` (sa, ae, ks) | | |
-| 1029 | الغرض من هذا النشر | What this publish is for | a name put together in code | `what_this_publish_is_for` (sa, ae, ks) | | |
-| 1030 | الموقع والتطبيقات | The website and the apps | the panel of the platform | `the_website_and_the_apps` (sa, ae, ks) | | |
-| 1031 | التطبيقات فقط | The apps only | the panel of the platform | `the_apps_only` (sa, ae, ks) | | |
-| 1032 | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة | Enter a valid mobile number of the selected country | a shared part of the platform | `address_phone_invalid_for_country` (sa, ae, ks) | | |
-| 1033 | الرمز البريدي غير صحيح للدولة المختارة | This postal code is not valid for the selected country | a shared part of the platform | `address_postal_code_invalid` (sa, ae, ks) | | |
-| 1034 | طريقة الشحن هذه غير متاحة | This shipping method is not available | the panel of the platform, the website, the apps | `shipping_method_is_unavailable` (sa, ae, ks) | | |
-| 1035 | حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل | The order status must be one of pending, confirmed, processing, out for delivery, delivered, canceled, returned or failed | the panel of the platform, the panel of a shop | `unsupported_order_status` (sa, ae) | | |
-| 1036 | الرجاء إدخال من 1 إلى 270 | Please enter from 1 to 270 | the panel of the platform, the panel of a shop | `please_enter_from_1_to_270` (sa, ae) | | |
-| 1037 | الملفات ذات الامتدادات مثل | Files with extensions like | the panel of the platform, the panel of a shop, the website | `Files_with_extensions_like` (sa, ae) | | |
-| 1038 | غير مدعومة | are not supported | the panel of the platform, the panel of a shop, the website | `are_not_supported` (sa, ae) | | |
-| 1039 | نوع الملف الذي تم تحميله غير مدعوم | The uploaded file type is not supported | a shared part of the platform | `The_uploaded_file_type_is_not_supported` (sa, ae) | | |
-| 1040 | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية | Uploading ZIP files is currently unavailable in demo mode | the panel of the platform, the panel of a shop, the website | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` (sa, ae) | | |
-| 1041 | يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات | The languages a product is posted in must be a list of language codes | a shared part of the platform | `The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` (sa, ae) | | |
-| 1042 | التحقق من المستندات غير متاح على هذا التثبيت | Document verification is not available on this installation | a shared part of the platform | `verification_is_not_available_on_this_installation` (sa, ae) | | |
-| 1043 | مطلوب رفع المنتج الجاهز! | Ready product upload is required! | the apps | `Ready_product_upload_is_required!` (sa, ae) | | |
-| 1044 | طلبات أُنشئت بعد إيقاف السوق | Orders placed after the market stopped | the panel of the platform | `attention_source_orders_after_a_stop` (sa, ae, ks) | | |
-| 1045 | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. | Nothing was sent for this order. Its buyer ordered after the market had stopped, so let it through here or cancel it at the channel. If the market sells again, the order goes on by itself. | the panel of the platform | `attention_why_orders_after_a_stop` (sa, ae, ks) | | |
-| 1046 | وقت إيقاف السوق | Market stopped at | the panel of the platform | `attention_fact_stopped_since` (sa, ae, ks) | | |
-| 1047 | وقت طلب المشتري | Buyer ordered at | the panel of the platform | `attention_fact_ordered_at` (sa, ae, ks) | | |
-| 1048 | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. | Write why this order may go on: the reason is the record. | a shared part of the platform | `attention_a_release_needs_a_reason` (sa, ae, ks) | | |
-| 1049 | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. | This order is no longer held: it was let through, it was cancelled, or its market sells again. | a shared part of the platform | `attention_this_order_is_no_longer_held` (sa, ae, ks) | | |
-| 1050 | لماذا يجوز أن يكمل هذا الطلب؟ | Why may this order go on? | a name put together in code | `why_may_this_order_go_on` (sa, ae, ks) | | |
-| 1051 | السماح بمرور الطلب | Let this order through | the panel of the platform | `let_this_order_through` (sa, ae, ks) | | |
-| 1052 | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة | The buyer ordered after the market had stopped. A person lets the order through on the page "Needs a person", or cancels it at the channel | the panel of the platform | `dispatch_reason_placed_after_the_market_stopped` (sa, ae, ks) | | |
-| 1053 | أوقفوا العروض والأخبار بالبريد الإلكتروني | Stop offers and news by e-mail | a message or a paper | `stop_offers_and_news_by_email` (sa, ae, ks) | | |
-| 1054 | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن | This store will no longer send you offers and news this way | a shared part of the platform | `this_store_will_no_longer_send_you_offers_and_news_this_way` (sa, ae, ks) | | |
-| 1055 | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا | You are receiving this newsletter because you signed up for it at our store | a message or a paper | `you_receive_this_newsletter_because_you_signed_up_for_it` (sa, ae, ks) | | |
-| 1056 | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) | This WhatsApp template has no unsubscribe link, and marketing is not sent without one. Choose a template that has it, or map one of the template variables to Marketing Unsubscribe Link (marketing.unsubscribe_url) | the panel of the platform | `this_whatsapp_template_has_no_unsubscribe_link` (sa, ae, ks) | | |
-| 1057 | تعهّد به المزوّد | Promised by the provider | the panel of the platform | `promised_by_the_provider` (sa, ae, ks) | | |
-| 1058 | محصَّل جزئيًا | Partly captured | the panel of the platform | `partly_captured` (sa, ae, ks) | | |
-| 1059 | محصَّل بالكامل | Captured in full | the panel of the platform | `captured_in_full` (sa, ae, ks) | | |
-| 1060 | أُلغيت لدى المزوّد | Cancelled at the provider | the panel of the platform | `cancelled_at_the_provider` (sa, ae, ks) | | |
-| 1061 | المحصَّل حتى الآن | Captured so far | the panel of the platform | `captured_so_far` (sa, ae, ks) | | |
-| 1062 | المتبقي للتحصيل | Left to capture | the panel of the platform | `left_to_capture` (sa, ae, ks) | | |
-| 1063 | تحصيل | Capture | the panel of the platform | `capture_of_a_payment` (sa, ae, ks) | | |
-| 1064 | بانتظار المزوّد | Waiting for the provider | the panel of the platform | `waiting_for_the_provider` (sa, ae, ks) | | |
-| 1065 | أكّد المزوّد العملية. | The provider confirmed it. | a shared part of the platform | `the_provider_confirmed_it` (sa, ae, ks) | | |
-| 1066 | رفض المزوّد العملية. | The provider refused it. | a shared part of the platform | `the_provider_refused_it` (sa, ae, ks) | | |
-| 1067 | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. | This was asked for before. Nothing was sent again. | a shared part of the platform | `this_was_asked_before_and_nothing_was_sent_again` (sa, ae, ks) | | |
-| 1068 | لا يزال طلب سابق لدى المزوّد بلا ردّ. | An earlier request to the provider has no answer yet. | a shared part of the platform | `an_earlier_request_to_the_provider_has_no_answer_yet` (sa, ae, ks) | | |
-| 1069 | يتعذّر التواصل مع هذا المزوّد حاليًا. | This provider cannot be asked right now. | a shared part of the platform | `this_provider_cannot_be_asked_right_now` (sa, ae, ks) | | |
-| 1070 | اسأل المزوّد مرة أخرى | Ask the provider again | the panel of the platform | `ask_the_provider_again` (sa, ae, ks) | | |
-| 1071 | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر | You asked for this, so another administrator answers | the panel of the platform | `you_asked_for_this_so_another_administrator_answers` (sa, ae, ks) | | |
-| 1072 | لا يمكن لمن طلب التغيير أن يوافق عليه | The person who asked for a change cannot approve it | the panel of the platform | `the_person_who_requested_cannot_approve` (sa, ae) | | |
-| 1073 | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد | This request has lapsed. The same change can be asked for again | a shared part of the platform | `the_request_has_lapsed` (sa, ae, ks) | | |
-| 1074 | تمت الإجابة على هذا الطلب من قبل | This request has already been answered | a shared part of the platform | `not_pending` (sa, ae) | | |
-| 1075 | سبق أن أجبت على هذا الطلب | Already decided by this actor | a shared part of the platform | `already_decided_by_this_actor` (sa) | | |
-| 1076 | يخص هذا الطلب قسماً لا تديره | This request belongs to a part of the panel you do not manage | a shared part of the platform | `this_request_belongs_to_a_module_you_do_not_manage` (sa, ae, ks) | | |
-| 1077 | يخص هذا الطلب سوقاً لا تديره | This request belongs to a market you do not manage | a shared part of the platform | `this_request_belongs_to_a_market_you_do_not_manage` (sa, ae, ks) | | |
-| 1078 | شخص ثانٍ للإجراءات الحساسة | A second person for critical actions | a shared part of the platform | `a_second_person_for_critical_actions` (sa, ae, ks) | | |
-| 1079 | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها | An action switched on here changes nothing until another administrator of the same module and country approves it | a shared part of the platform | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` (sa, ae, ks) | | |
-| 1080 | تغيير دور أو حساب موظف | A role or an employee's account is changed | a shared part of the platform | `a_role_or_an_employees_account_is_changed` (sa, ae, ks) | | |
-| 1081 | منح موظف صلاحية على دول | An employee is given countries | a shared part of the platform | `an_employee_is_given_countries` (sa, ae, ks) | | |
-| 1082 | تغيير مفتاح أو كلمة مرور لخدمة خارجية | A key or a password of an outside service is changed | a shared part of the platform | `a_key_or_a_password_of_an_outside_service_is_changed` (sa, ae, ks) | | |
-| 1083 | فتح متجر أو إيقافه مؤقتاً أو إغلاقه | A store is opened, paused or closed | a shared part of the platform | `a_store_is_opened_paused_or_closed` (sa, ae, ks) | | |
-| 1084 | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة | The state of a country's store, the default store, maintenance mode and the in-house shop | a shared part of the platform | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` (sa, ae, ks) | | |
-| 1085 | انتهت مدته | Lapsed | the panel of the platform | `lapsed` (sa, ae, ks) | | |
-| 1086 | صاحب الطلب | Asked by | the panel of the platform | `asked_by` (sa, ae, ks) | | |
-| 1087 | مَن أو ما الذي يتغيّر | Who or what it changes | the panel of the platform | `who_or_what_it_changes` (sa, ae, ks) | | |
-| 1088 | حقول معبَّأة لا تُعرض قيمها | Fields filled in, values not shown | the panel of the platform | `fields_filled_in_and_not_shown` (sa, ae, ks) | | |
-| 1089 | مكان التنفيذ | Where it is done | the panel of the platform | `where_it_is_done` (sa, ae, ks) | | |
-| 1090 | سارٍ حتى | It counts until | the panel of the platform | `it_counts_until` (sa, ae, ks) | | |
-| 1091 | دور أو حساب موظف | Role or employee account | a name put together in code | `panel_role_change` (sa, ae, ks) | | |
-| 1092 | الدول المتاحة لموظف | Countries of an employee | a name put together in code | `panel_staff_countries` (sa, ae, ks) | | |
-| 1093 | مفتاح أو كلمة مرور لخدمة | Key or password of a service | a name put together in code | `panel_credential_change` (sa, ae, ks) | | |
-| 1094 | فتح متجر أو إيقافه | Store opened, paused or closed | a name put together in code | `panel_store_switch` (sa, ae, ks) | | |
-| 1095 | سبب طلبك لهذا التغيير | Why you ask for this change | a shared part of the platform | `why_you_ask_for_this_change` (sa, ae, ks) | | |
-| 1096 | استيراد مفاتيح MTN المحفوظة على الخادم | Import the MTN keys kept on the server | the panel of the platform | `import_the_mtn_keys_kept_on_the_server` (sa, ae, ks) | | |
-| 1097 | النظام بالكامل | Whole system | the panel of the platform | `all_system` (sa, ae, ks) | | |
-| 1098 | مدة الصيانة | Maintenance duration | the panel of the platform | `maintenance_duration` (sa, ae, ks) | | |
-| 1099 | حتى | Until | the panel of the platform | `until` (sa, ae, ks) | | |
-| 1100 | مدة الإجازة | Vacation duration | the panel of the platform, the panel of a shop, the apps | `vacation_duration_type` (sa, ae, ks) | | |
-| 1101 | تاريخ بدء الإجازة | Vacation start date | the panel of the platform, the panel of a shop, the website, the apps | `vacation_start_date` (sa, ae, ks) | | |
-| 1102 | تاريخ انتهاء الإجازة | Vacation end date | the panel of the platform, the panel of a shop, the website, the apps | `vacation_end_date` (sa, ae, ks) | | |
-| 1103 | تم رفض الطلب | The request was rejected | the panel of the platform | `request_rejected` (sa, ae) | | |
-| 1104 | متجر المنصة مفتوح | The in-house shop is open | a shared part of the platform | `the_in_house_shop_is_open` (sa, ae, ks) | | |
-| 1105 | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. | A permission that is not on the list was sent, so nothing has changed. Open the page again and choose from the list. | a shared part of the platform | `a_permission_that_is_not_on_the_list_was_sent` (sa, ae, ks) | | |
-| 1106 | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله | A new account is switched off until somebody turns it on | the panel of the platform | `a_new_account_is_switched_off_until_somebody_turns_it_on` (sa, ae, ks) | | |
-| 1107 | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله | Nothing was changed. Another merchant takes over with its own credentials only, so type all of them: none is taken from the account it replaces | a shared part of the platform | `another_merchant_takes_over_with_all_of_its_own_credentials` (sa, ae, ks) | | |
-| 1108 | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ | Whose are the credentials you type over the saved ones? | the panel of the platform | `whose_are_the_credentials_typed_over_the_saved_ones` (sa, ae, ks) | | |
-| 1109 | للتاجر نفسه: تحل محل المحفوظة | The same merchant's: they replace the saved ones | the panel of the platform | `the_same_merchants_so_they_replace_the_saved_ones` (sa, ae, ks) | | |
-| 1110 | التاجر | Merchant | the panel of the platform | `merchant` (sa, ae, ks) | | |
-| 1111 | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. | The platform has to check this account before it can be paid out. Please contact support. | a shared part of the platform | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` (sa, ae, ks) | | |
-| 1112 | متجرك | Your shop | the panel of a shop | `your_shop` (sa, ae, ks) | | |
-| 1113 | موقوفة حتى تعمل حملة تضمّها | Closed until a campaign of it runs | the panel of the platform | `closed_until_a_campaign_of_it_runs` (sa, ae, ks) | | |
-| 1114 | المنتجات المشمولة | Eligible items | the panel of the platform | `eligible_items` (sa, ae, ks) | | |
-| 1115 | الميزانية | Budget | the panel of the platform | `budget` (sa, ae, ks) | | |
-| 1116 | الحملة لا تعمل في هذا السوق | The campaign does not run in this market | the panel of the platform | `the_campaign_does_not_run_in_this_market` (sa, ae, ks) | | |
-| 1117 | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق | Name the market this belongs to: your account works in more than one | the apps | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` (sa, ae, ks) | | |
-| 1118 | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك | This rule works in markets your account does not | the apps | `this_rule_works_in_markets_your_account_does_not` (sa, ae, ks) | | |
-| 1119 | إطلاق بضاعة كانت محجوزة | Goods that were held back are released | a shared part of the platform | `goods_that_were_held_back_are_released` (sa, ae, ks) | | |
-| 1120 | شحنة تُرسل يدويًا، وطلب من منصة بيع يُسمح به بعد توقف سوقه | A shipment sent by hand, and a marketplace order let through after its market stopped | a shared part of the platform | `a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped` (sa, ae, ks) | | |
-| 1121 | تشغيل تكامل أو إيقافه | An integration is switched on or off / Integration switched on or off | a shared part of the platform | `an_integration_is_switched_on_or_off` (sa, ae, ks)<br>`panel_integration_switch` (sa, ae, ks) | | |
-| 1122 | إطلاق بضاعة | Goods released | a name put together in code | `panel_stock_release` (sa, ae, ks) | | |
-| 1123 | ما يملؤه العميل | What the customer fills in | the panel of the platform, the website | `customer_input` (sa, ae, ks) | | |
-| 1124 | التلميح الظاهر للعميل | Hint shown to the customer | the panel of the platform | `customer_placeholder` (sa, ae, ks) | | |
-| 1125 | تجربة فقط | Rehearsal only | the panel of the platform | `dry_run` (sa, ae, ks) | | |
-| 1126 | مكان حفظ الملفات | Files are stored in | a shared part of the platform | `files_are_stored_in` (sa, ae, ks) | | |
-| 1127 | يستطيع العملاء قراءة الصفحة | Customers can read the page | a shared part of the platform | `customers_can_read_the_page` (sa, ae, ks) | | |
-| 1128 | نوع المنتج هذا غير موجود في القائمة التي أعطتها القناة. اختر نوعًا من القائمة أو اقرأ القائمة من جديد. | This product type is not on the list the channel gave. Choose one from the list, or read the list again. | the panel of the platform | `listing_product_type_not_on_the_channels_list` (sa, ae, ks) | | |
-| 1129 | قُرئت أنواع المنتجات من القناة | The channel's product types were read | the panel of the platform | `channel_product_types_read` (sa, ae, ks) | | |
-| 1130 | تعذّرت قراءة أنواع المنتجات من القناة. تبقى القائمة المقروءة من قبل، إن وُجدت، كما هي. | The channel's product types could not be read. The list read before, if there is one, still stands. | the panel of the platform | `channel_product_types_could_not_be_read` (sa, ae, ks) | | |
-| 1131 | نوع المنتج يُختار في مكانه، لذلك لم يُحفظ هذا الحقل | The product type is chosen in its own place, so this field was not kept | the panel of the platform | `the_product_type_is_chosen_in_its_own_place` (sa, ae, ks) | | |
-| 1132 | أنواع المنتجات كما تسمّيها القنوات | The channels' own product types | a name put together in code | `the_channels_own_product_types` (sa, ae, ks) | | |
-| 1133 | اقرأ قائمة القناة مرة واحدة ثم اختر منها أعلاه بدل الكتابة. القراءة تسأل القناة ولا تغيّر فيها شيئًا. | Read a channel's list once and choose from it above instead of typing. Reading asks the channel and changes nothing there. | the panel of the platform | `the_channels_own_product_types_help` (sa, ae, ks) | | |
-| 1134 | لم تُقرأ قائمة القناة بعد | The channel's list has not been read yet | the panel of the platform | `the_channels_product_types_were_never_read` (sa, ae, ks) | | |
-| 1135 | قُرئت قائمة القناة في | The channel's list was read on | the panel of the platform | `the_channels_product_types_were_read_on` (sa, ae, ks) | | |
-| 1136 | اقرأ قائمة القناة | Read the channel's list | the panel of the platform | `read_the_channels_product_types` (sa, ae, ks) | | |
-| 1137 | للعلامة التجارية على نون أو أمازون اكتب في معرّف القناة الاسم الذي تعرفها به القناة. أما ترينديول فيأخذ رقم العلامة. | For a brand on noon or Amazon, write the name that channel knows it by as the channel's id. Trendyol takes the brand's number. | the panel of the platform | `a_channel_that_takes_a_brand_by_name_help` (sa, ae, ks) | | |
-| 1138 | قطر | Qatar | the panel of the platform | `trendyol_storefront_QA` (sa, ae, ks) | | |
-| 1139 | البحرين | Bahrain | the panel of the platform | `trendyol_storefront_BH` (sa, ae, ks) | | |
-| 1140 | عُمان | Oman | the panel of the platform | `trendyol_storefront_OM` (sa, ae, ks) | | |
-| 1141 | أُنشئ حساب لكل دولة | An account was made for each country | the panel of the platform | `an_account_was_made_for_each_country` (sa, ae, ks) | | |
-| 1142 | حالته المسجّلة نشط، ولا يصل إليه أي زائر لأن فتح متجر من هذه الصفحة غير مفعّل. | It is active on record, and no visitor can reach it because opening a storefront from this page is switched off. | the panel of the platform | `it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off` (sa, ae, ks) | | |
-| 1143 | لا يصل إليه أي زائر بعد. | No visitor can reach it yet. | the panel of the platform | `no_visitor_can_reach_it_yet` (sa, ae, ks) | | |
-| 1144 | يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل. | Visitors can look at it, and it sells nothing until it is activated. | the panel of the platform | `visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated` (sa, ae, ks) | | |
-| 1145 | متاجرنا الأخرى | Our other stores | the website | `our_other_stores` (sa, ae, ks) | | |
-| 1146 | لم يُجرَّب هذا التغيير في قاعدة البيانات على نسخة منها، لذلك لم يُنفَّذ: | This database change was not rehearsed on a copy, so it was not run: | a shared part of the platform | `this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run` (sa, ae, ks) | | |
-| 1147 | يُباع من | Sold from | the apps | `sold_from` (sa, ae, ks) | | |
-| 1148 | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. | These goods have no carrier that takes them to another country. | a shared part of the platform | `shipping_no_carrier_is_chosen_for_these_goods` (sa, ae, ks) | | |
-| 1149 | شطب المتجر هذه البيعة ولم يعد تسجيلها ممكنًا. | This sale was written off by the shop and can no longer be recorded. | the apps | `this_sale_was_written_off_by_the_shop` (sa, ae, ks) | | |
-| 1150 | شطب بيعة من نقطة البيع لم تُرسل | Write off a till sale that was never sent | a shared part of the platform | `unsent_sales.write_off` (sa, ae, ks) | | |
-| 1151 | اختر سوقًا من الأسواق التي تعمل عليها. | Choose one of the markets you work with. | a shared part of the platform | `choose_one_of_the_markets_you_work_with` (sa, ae, ks) | | |
-| 1152 | يُعرض هذا المتجر أولًا على الزائر الذي لم يختر دولة، ولا يمكن إيقافه مؤقتًا إلا بوضع التصفح فقط. | A visitor who has not chosen a country is served this storefront first, and it can only be paused browse-only. | the panel of the platform | `a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only` (sa, ae, ks) | | |
-| 1153 | ما أكّده المزوّد لهذا الحساب | What the provider confirmed for this account | the panel of the platform | `what_the_provider_confirmed_for_this_account` (sa, ae, ks) | | |
-| 1154 | لا، لأن هذا الحساب متوقف | No, because this account is switched off | the panel of the platform | `no_because_this_account_is_switched_off` (sa, ae, ks) | | |
-| 1155 | لا، لأن المنصّة لا تتواصل مع هذا المزوّد بعد | No, because the platform does not speak to this provider yet | the panel of the platform | `no_because_this_platform_does_not_speak_to_the_provider_yet` (sa, ae, ks) | | |
-| 1156 | العنوان الذي يرسل إليه المزوّد إشعاراته | Address the provider sends its notifications to | the panel of the platform | `address_the_provider_sends_its_notifications_to` (sa, ae, ks) | | |
-| 1157 | الترويسة التي يرسل فيها المزوّد سرّ الإشعارات | Header the provider sends the webhook secret in | the panel of the platform | `header_the_provider_sends_the_webhook_secret_in` (sa, ae, ks) | | |
-| 1158 | أكّده | Confirmed by | the panel of the platform | `confirmed_by` (sa, ae, ks) | | |
-| 1159 | مدة الاحتفاظ بالسجلات | How long records are kept | a shared part of the platform | `how_long_records_are_kept` (sa, ae, ks) | | |
-| 1160 | عدد أيام الاحتفاظ بسجل التدقيق | Days the audit trail is kept | a shared part of the platform | `days_the_audit_trail_is_kept` (sa, ae, ks) | | |
-| 1161 | عدد أيام الاحتفاظ بحركات المخزون | Days the stock movements are kept | a shared part of the platform | `days_the_stock_movements_are_kept` (sa, ae, ks) | | |
-| 1162 | عدد أيام الاحتفاظ بالطلبات ومرتجعاتها | Days the orders and their returns are kept | a shared part of the platform | `days_the_orders_and_their_returns_are_kept` (sa, ae, ks) | | |
-| 1163 | بلا نهاية | Without end | the panel of the platform | `without_end` (sa, ae, ks) | | |
-| 1164 | الرمز من تطبيق المصادقة | Code from your authenticator app | the panel of the platform | `code_from_your_authenticator_app` (sa, ae, ks) | | |
-| 1165 | البريد الإلكتروني أو كلمة المرور أو الرمز غير صحيح، أو جُرِّبت رموز كثيرة، أو أن الحساب موقوف. | The e-mail, the password or the code is not right, or too many codes were tried, or the account is suspended. | the panel of the platform | `the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended` (sa, ae, ks) | | |
-| 1166 | تاريخ الإصدار | Issued on | a shared part of the platform | `issued_on` (sa, ae, ks) | | |
-| 1167 | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل | A market is added here as a draft. It sells only when everything it needs is on record and a person activates it | a name put together in code | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` (sa, ae, ks) | | |
-| 1168 | بدايات أرقام الجوال | A mobile number begins with | a name put together in code | `a_mobile_number_begins_with` (sa, ae, ks) | | |
-| 1169 | متجر ثانٍ | A second shop | the panel of the platform | `a_second_shop` (sa, ae, ks) | | |
-| 1170 | طريقة شحن مؤكدة لهذا السوق | A shipping method is confirmed for it | a shared part of the platform | `a_shipping_method_is_confirmed_for_it` (sa, ae, ks) | | |
-| 1171 | إضافة سوق | Add a market | the panel of the platform | `add_a_market` (sa, ae, ks) | | |
-| 1172 | إضافة السوق كمسودة | Add the market as a draft | the panel of the platform | `add_the_market_as_a_draft` (sa, ae, ks) | | |
-| 1173 | حسب إعدادات النظام | As the configuration says | the panel of the platform | `as_the_configuration_says` (sa, ae, ks) | | |
-| 1174 | حسب الإعداد العام للمنصة | As the platform decides | the panel of the platform | `as_the_platform_decides` (sa, ae, ks) | | |
-| 1175 | مطلوبة فقط إذا كانت المراجعة تُسجَّل لنصوص محددة بعينها | Asked for only while a review names the exact texts | a name put together in code | `asked_for_only_while_a_review_names_the_exact_texts` (sa, ae, ks) | | |
-| 1176 | رمز السوق | Code of the market | the panel of the platform | `code_of_the_market` (sa, ae, ks) | | |
-| 1177 | دون احتساب الصفر الأول | Counted without the first zero | a name put together in code | `counted_without_the_first_zero` (sa, ae, ks) | | |
-| 1178 | رمز الاتصال الدولي | Dialling code | the panel of the platform | `dialling_code` (sa, ae, ks) | | |
-| 1179 | عدد أرقام الجوال | Digits of a mobile number | a name put together in code | `digits_of_a_mobile_number` (sa, ae, ks) | | |
-| 1180 | عدد أرقام الرمز البريدي | Digits of a postal code | a name put together in code | `digits_of_a_postal_code` (sa, ae, ks) | | |
-| 1181 | اتركه فارغًا إذا لم يكن للدولة رمز بريدي | Empty where the country has no postal code | a name put together in code | `empty_where_the_country_has_no_postal_code` (sa, ae, ks) | | |
-| 1182 | كل ما يحتاجه هذا السوق مسجَّل | Everything this market needs is on record | the panel of the platform | `everything_this_market_needs_is_on_record` (sa, ae, ks) | | |
-| 1183 | الانتقال إلى الخطوة | Go to the step | the panel of the platform | `go_to_the_step` (sa, ae, ks) | | |
-| 1184 | يبدأ كمسودة لا يصل إليها أحد، ولا يُباع فيه شيء حتى يُفعَّل | It begins as a draft nobody can reach, and nothing is sold there until it is activated | a name put together in code | `it_begins_as_a_draft_nobody_can_reach_and_nothing_is_sold_there_until_it_is_activated` (sa, ae, ks) | | |
-| 1185 | يعود السوق إلى الحالة التي كان عليها، ولا يُفتح من تلقاء نفسه | It comes back in the state it was left in and opens nothing by itself | the panel of the platform | `it_comes_back_in_the_state_it_was_left_in_and_opens_nothing_by_itself` (sa, ae, ks) | | |
-| 1186 | منتج واحد على الأقل جاهز للبيع | It has a product that can be sold | a shared part of the platform | `it_has_a_product_that_can_be_sold` (sa, ae, ks) | | |
-| 1187 | له قالب خاص به | It has a theme of its own | the panel of the platform | `it_has_a_theme_of_its_own` (sa, ae, ks) | | |
-| 1188 | مستودع يُشحن منه | It has a warehouse to ship from | a shared part of the platform | `it_has_a_warehouse_to_ship_from` (sa, ae, ks) | | |
-| 1189 | يرى زواره قالب المنصة العام | Its shoppers are shown the theme of the platform | the panel of the platform | `its_shoppers_are_shown_the_theme_of_the_platform` (sa, ae, ks) | | |
-| 1190 | قالب منشور للموقع والتطبيق | A theme is published for its website and its app | a shared part of the platform | `its_shoppers_have_a_theme_on_every_surface` (sa, ae, ks) | | |
-| 1191 | لغته الأساسية | Language it writes in first | a name put together in code | `language_it_writes_in_first` (sa, ae, ks) | | |
-| 1192 | اللغات المعروضة فيه | Languages it presents | a name put together in code | `languages_it_presents` (sa, ae, ks) | | |
-| 1193 | إنشاء مستودع السوق | Make its warehouse | the panel of the platform | `make_its_warehouse` (sa, ae, ks) | | |
-| 1194 | اللغة والتوقيت والهاتف والعناوين | Language, time zone, phone and addresses | a shared part of the platform | `market_step_language_and_places` (sa, ae, ks) | | |
-| 1195 | المراجعة والجاهزية | Review and readiness | a shared part of the platform | `market_step_review` (sa, ae, ks) | | |
-| 1196 | يتم إعلان الجاهزية والتفعيل من صفحة المتاجر، والتطبيقات تتبع الحالة نفسها | Marking it ready and activating it are done on the page of the storefronts, and the apps follow the same state | the panel of the platform | `marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state` (sa, ae, ks) | | |
-| 1197 | بصمات النصوص التي روجعت | Marks of the texts that were read | a name put together in code | `marks_of_the_texts_that_were_read` (sa, ae, ks) | | |
-| 1198 | ناقص | Missing | the panel of the platform | `is_missing` (sa, ae, ks) | | |
-| 1199 | الاسم باللغة | Name in | a name put together in code | `name_in_the_language` (sa, ae, ks) | | |
-| 1200 | اسم السوق | Name of the market | a name put together in code | `name_of_the_market` (sa, ae, ks) | | |
-| 1201 | الخطوة التالية | Next step | the panel of the platform | `next_step` (sa, ae, ks) | | |
-| 1202 | لا تُعد أي شركة شحن داعمة لدولة حتى تؤكد ذلك بنفسها | No courier is taken to reach a country until it has confirmed it | the panel of the platform | `no_courier_is_taken_to_reach_a_country_until_it_confirmed_it` (sa, ae, ks) | | |
-| 1203 | لا يوجد قالب منشور | No theme is published | the panel of the platform | `no_theme_is_published` (sa, ae, ks) | | |
-| 1204 | إذا لم تختر شيئًا ظهرت كل لغات المنصة | None chosen means every language of the platform | a name put together in code | `none_chosen_means_every_language_of_the_platform` (sa, ae, ks) | | |
-| 1205 | غير مؤكد، ولذلك لا يُعرض | Not confirmed, so it is not offered | the panel of the platform | `not_confirmed_so_it_is_not_offered` (sa, ae, ks) | | |
-| 1206 | غير محسوب | Not counted | the panel of the platform | `not_counted` (sa, ks) | | |
-| 1207 | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره | On the page of the themes, a theme of another market can be copied for this one and then published | the panel of the platform | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` (sa, ae, ks) | | |
-| 1208 | نسبة واحدة على الطلب كله | One rate on the whole order | the panel of the platform | `one_rate_on_the_whole_order` (sa, ae, ks) | | |
-| 1209 | مسار صفحاته | Path of its pages | a name put together in code | `path_of_its_pages` (sa, ae, ks) | | |
-| 1210 | يُكتب صفر قبل الرقم داخل الدولة | People write a zero before the number inside the country | the panel of the platform | `people_write_a_zero_before_the_number_inside_the_country` (sa, ae, ks) | | |
-| 1211 | الخطوة السابقة | Previous step | the panel of the platform | `previous_step` (sa, ae, ks) | | |
-| 1212 | المنتجات ونسخها للأسواق | Products and their copies for a market | a shared part of the platform | `products_and_their_copies_for_a_market` (sa, ae, ks) | | |
-| 1213 | المنتجات الجاهزة للبيع فيه | Products that can be sold there | the panel of the platform | `products_that_can_be_sold_there` (sa, ae, ks) | | |
-| 1214 | تسجيل المراجعة | Record the review | the panel of the platform | `record_the_review` (sa, ae, ks) | | |
-| 1215 | المناطق والمدن | Regions and cities | a shared part of the platform | `regions_and_cities` (sa, ae, ks) | | |
-| 1216 | المنطقة والمدينة في العنوان | Regions and cities of an address | a name put together in code | `regions_and_cities_of_an_address` (sa, ae, ks) | | |
-| 1217 | سجل الأسواق | Register of markets | the panel of the platform | `register_of_markets` (sa, ae, ks) | | |
-| 1218 | إخراج السوق من الخدمة | Retire the market | the panel of the platform | `retire_the_market` (sa, ae, ks) | | |
-| 1219 | خارج الخدمة | Retired | the panel of the platform | `retired` (sa, ae, ks) | | |
-| 1220 | راجعها | Reviewed by | the panel of the platform | `reviewed_by` (sa, ae, ks) | | |
-| 1221 | صفحات تُستكمل منها بقية الخطوة | Screens where the rest is done | a name put together in code | `screens_where_the_rest_is_done` (sa, ae, ks) | | |
-| 1222 | يظهر أولًا للزائر | Served first | the panel of the platform | `served_first` (sa, ae, ks) | | |
-| 1223 | إعداد السوق | Setup of the market | the panel of the platform | `setup_of_the_market` (sa, ae, ks) | | |
-| 1224 | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية | Several with a space between them, or empty to take any | a name put together in code | `several_with_a_space_between_them_or_empty_to_take_any` (sa, ae, ks) | | |
-| 1225 | الخطوات | Steps | the panel of the platform, the panel of a shop | `steps` (sa, ae, ks) | | |
-| 1226 | ما ينقصه | Still missing | the panel of the platform | `still_missing` (sa, ae, ks) | | |
-| 1227 | المخزون والمستودعات | Stock and warehouses | a shared part of the platform | `stock_and_warehouses` (sa, ae, ks) | | |
-| 1228 | التوقيت الصيفي يُطبَّق تلقائيًا حسب المنطقة الزمنية | Summer time follows the zone by itself | a name put together in code | `summer_time_follows_the_zone_by_itself` (sa, ae, ks) | | |
-| 1229 | إعادة السوق إلى الخدمة | Take the market back | the panel of the platform | `take_the_market_back` (sa, ae, ks) | | |
-| 1230 | ميزة شركات الدول متوقفة، فلا تُستخدم هذه البيانات بعد | The companies of the countries are switched off, so nothing reads them yet | the panel of the platform | `the_companies_of_the_countries_are_switched_off_so_nothing_reads_them_yet` (sa, ae, ks) | | |
-| 1231 | تم تسجيل التأكيد | The confirmation is on record | the panel of the platform | `the_confirmation_is_on_record` (sa, ae, ks) | | |
-| 1232 | يختارهما العميل من القائمة | The customer picks them from the list | the panel of the platform | `the_customer_picks_them_from_the_list` (sa, ae, ks) | | |
-| 1233 | يكتبهما العميل بنفسه | The customer writes them | the panel of the platform | `the_customer_writes_them` (sa, ae, ks) | | |
-| 1234 | لغة المنصة الأساسية | The language of the platform | the panel of the platform | `the_language_of_the_platform` (sa, ae, ks) | | |
-| 1235 | أصبح للسوق مستودع خاص به | The market has a warehouse of its own | the panel of the platform | `the_market_has_a_warehouse_of_its_own` (sa, ae, ks) | | |
-| 1236 | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد | The market was added as a draft and sells nothing | the panel of the platform | `the_market_was_added_as_a_draft_and_sells_nothing` (sa, ae, ks) | | |
-| 1237 | تم تعديل السوق | The market was changed | the panel of the platform | `the_market_was_changed` (sa, ae, ks) | | |
-| 1238 | أُخرج السوق من الخدمة، ويبقى كل ما بيع فيه متاحًا للاطلاع | The market was retired, and everything sold there can still be read | the panel of the platform | `the_market_was_retired_and_everything_sold_there_can_still_be_read` (sa, ae, ks) | | |
-| 1239 | عاد السوق إلى الحالة التي كان عليها | The market was taken back and is in the state it was left in | the panel of the platform | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` (sa, ae, ks) | | |
-| 1240 | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام | The register of markets is switched off, so the markets are the ones of the configuration | the panel of the platform | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` (sa, ae, ks) | | |
-| 1241 | لا يوجد تأكيد مسجل، فلم يتغير شيء | There was no confirmation, so nothing changed | the panel of the platform | `there_was_no_confirmation_so_nothing_changed` (sa, ae, ks) | | |
-| 1242 | لا يمكن إعلان جاهزية هذا السوق ما دام شيء مما سبق ناقصًا | This market cannot be marked ready while something above is missing | the panel of the platform | `this_market_cannot_be_marked_ready_while_something_above_is_missing` (sa, ae, ks) | | |
-| 1243 | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا | This market has a rule written by hand, which stays while this is empty | a name put together in code | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` (sa, ae, ks) | | |
-| 1244 | لا توجد طريقة شحن خاصة بهذا السوق بعد | This market has no shipping method of its own yet | the panel of the platform | `this_market_has_no_shipping_method_of_its_own_yet` (sa, ae, ks) | | |
-| 1245 | لا يوجد مستودع خاص بهذا السوق | This market has no warehouse of its own | the panel of the platform | `this_market_has_no_warehouse_of_its_own` (sa, ae, ks) | | |
-| 1246 | هذا السوق خارج الخدمة، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع | This market is retired. Nobody can reach it, and everything that happened there can still be read | the panel of the platform | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` (sa, ae, ks) | | |
-| 1247 | الاسم التجاري | Trade name | the panel of the platform | `trade_name` (sa, ae, ks) | | |
-| 1248 | حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة | Two small letters, which may be followed by a dash and a word | a name put together in code | `two_small_letters_which_may_be_followed_by_a_dash_and_a_word` (sa, ae, ks) | | |
-| 1249 | ما تحتاجه هذه الخطوة | What this step needs | a name put together in code | `what_this_step_needs` (sa, ae, ks) | | |
-| 1250 | مرجع التوثيق | Where it is written down | the panel of the platform | `where_it_is_written_down` (sa, ae, ks) | | |
-| 1251 | الجهة التي أكدت عمله في هذه الدولة | Who confirmed that it works in this country | the panel of the platform | `who_confirmed_that_it_works_in_this_country` (sa, ae, ks) | | |
-| 1252 | بدون علامة الجمع | Without the plus | a name put together in code | `without_the_plus` (sa, ae, ks) | | |
-| 1253 | طريقة الشحن المؤكدة | Confirmed shipping method | the panel of the platform, the panel of a shop, the website, the apps | `shipping_method_id` (sa, ae, ks) | | |
-| 1254 | لغات المنصة | Languages of the platform | a shared part of the platform | `languages_of_the_platform` (sa, ae, ks) | | |
-| 1255 | البيع في هذا السوق | Selling in this market | a name put together in code | `selling_in_this_market` (sa, ae, ks) | | |
+| 365 | المسؤول | admin | the panel of the platform, the panel of a shop, the website, the apps, a message or a paper | `admin` (sa, ae) | | |
+| 366 | المضيف | Host | the panel of the platform | `host` (sa, ae) | | |
+| 367 | المنفذ | Port | the panel of the platform | `port` (sa, ae) | | |
+| 368 | لم يتم العثور على البيانات | Data not found | the panel of the platform, the apps | `data_not_found` (sa, ae, ks) | | |
+| 369 | لم يتم العثور على منتج تخليص المخزون | Stock clearance product not found | the apps | `clearance_product_not_found` (sa, ks) | | |
+| 370 | لم يتم العثور على طلب إعادة التخزين | Restock request not found | the apps | `restock_request_not_found` (sa, ks) | | |
+| 371 | لم يتم العثور على مندوب التوصيل | Delivery man not found | the panel of the platform, the panel of a shop, the apps | `delivery_man_not_found` (sa, ae, ks) | | |
+| 372 | الاختبار | Test | the panel of the platform, the website, the apps | `test` (sa, ae) | | |
+| 373 | هذا المتجر غير متاح للشراء حتى الآن. | This storefront is not open for checkout yet. | a shared part of the platform | `storefront_not_open_for_checkout_yet` (sa, ae) | | |
+| 374 | يمكن وضع علامة «جاهز» على المتجر عند استيفاء كل ما ورد أعلاه. | A storefront can be marked ready when everything above is met. | the panel of the platform | `a_storefront_can_be_marked_ready_when_everything_above_is_met` (sa, ae) | | |
+| 375 | يبقى المتجر مسودة إلى أن يقرّ شخص بأنه جاهز، ولا يبيع إلا أثناء كونه مفعّلًا. | A storefront is a draft until a person says it is ready, and it sells only while it is active. | a name put together in code | `a_storefront_is_a_draft_until_a_person_says_it_is_ready_and_sells_only_while_it_is_active` (sa, ae) | | |
+| 376 | يكتب النصَّ مسؤول، ويعتمده مسؤول آخر، ثم يُنشر ابتداءً من يوم محدد. | A text is written by one admin, approved by another and published from a day. | a name put together in code | `a_text_is_written_by_one_admin_approved_by_another_and_published_from_a_day` (sa, ae) | | |
+| 377 | تفعيل المتجر | Activate the storefront | the panel of the platform | `activate_storefront` (sa, ae) | | |
+| 378 | الاعتماد | Approval | the panel of the platform | `approval` (sa, ae) | | |
+| 379 | اعتماد النص | Approve the text | the panel of the platform | `approve_the_text` (sa, ae) | | |
+| 380 | اعتمده | Approved by | the panel of the platform | `approved_by` (sa, ae) | | |
+| 381 | تغيير طريقة الإيقاف | Change how it is stopped | the panel of the platform | `change_how_it_is_stopped` (sa, ae) | | |
+| 382 | تعديل نص معتمد يُبطل اعتماده، وتصبح أنت كاتبه. | Editing an approved text voids its approval, and you become its author. | the panel of the platform | `editing_an_approved_text_voids_its_approval_and_you_become_its_author` (sa, ae) | | |
+| 383 | بصمة النص | Fingerprint of the text | the panel of the platform | `fingerprint_of_the_text` (sa, ae) | | |
+| 384 | طريقة الإيقاف | How it is stopped | the panel of the platform | `how_it_is_stopped` (sa, ae) | | |
+| 385 | ساري المفعول من | In force from | the panel of the platform | `in_force_from` (sa, ae) | | |
+| 386 | الساري اليوم | In force today | the panel of the platform | `in_force_today` (sa, ae) | | |
+| 387 | آخر تغيير | Last change | the panel of the platform | `last_change` (sa, ae) | | |
+| 388 | اترك اليوم فارغًا للنشر الآن. | Leave the day empty to publish now. | the panel of the platform | `leave_the_day_empty_to_publish_now` (sa, ae) | | |
+| 389 | وضع علامة «جاهز» | Mark ready | the panel of the platform | `mark_ready` (sa, ae) | | |
+| 390 | لم يُكتب أي نص لهذا المتجر بعد. | No text was written for this storefront yet. | the panel of the platform | `no_text_was_written_for_this_storefront_yet` (sa, ae) | | |
+| 391 | إيقاف المتجر مؤقتًا | Pause the storefront | the panel of the platform | `pause_storefront` (sa, ae) | | |
+| 392 | نشر النص | Publish the text | the panel of the platform | `publish_the_text` (sa, ae) | | |
+| 393 | حفظ النص جانبًا | Put the text away | the panel of the platform | `put_the_text_away` (sa, ae) | | |
+| 394 | قراءة النص | Read the text | the panel of the platform | `read_the_text` (sa, ae) | | |
+| 395 | استئناف البيع | Resume selling | the panel of the platform | `resume_selling` (sa, ae) | | |
+| 396 | حفظ النص | Save the text | the panel of the platform | `save_the_text` (sa, ae) | | |
+| 397 | يعتمد النصَّ شخصٌ غير كاتبه. | Someone other than its author approves a text. | the panel of the platform | `someone_other_than_its_author_approves_a_text` (sa, ae) | | |
+| 398 | المتاجر: وضع علامة «جاهز» والتفعيل والإيقاف المؤقت والاستئناف | Storefronts: mark ready, activate, pause and resume | a shared part of the platform | `storefront_permission_lifecycle` (sa, ae) | | |
+| 399 | المتاجر: نقل المتجر الافتراضي للمنصة | Storefronts: move the platform default storefront | a shared part of the platform | `storefront_permission_default` (sa, ae) | | |
+| 400 | اجعل هذا المتجر الافتراضي | Make this the default storefront | the panel of the platform | `make_this_the_default_storefront` (sa, ae) | | |
+| 401 | سبب جعله المتجر الافتراضي | Why it becomes the default storefront | the panel of the platform | `why_it_becomes_the_default_storefront` (sa, ae) | | |
+| 402 | تم نقل المتجر الافتراضي. | The default storefront was moved. | the panel of the platform | `the_default_storefront_was_moved` (sa, ae) | | |
+| 403 | لم يكن للمنصة متجر افتراضي مسجل، فلم يتغير شيء. | The platform had no recorded default storefront, so nothing changed. | the panel of the platform | `the_platform_had_no_recorded_default_storefront_so_nothing_changed` (sa, ae) | | |
+| 404 | متوقف مؤقتًا | Paused | the panel of the platform | `storefront_state_paused` (sa, ae) | | |
+| 405 | التصفح فقط | Browse only | a name put together in code | `storefront_stop_mode_browse_only` (sa, ae) | | |
+| 406 | إعادة توجيه | Redirect | a name put together in code | `storefront_stop_mode_redirect` (sa, ae) | | |
+| 407 | المتاجر | Storefronts | the panel of the platform | `storefronts` (sa, ae) | | |
+| 408 | المتاجر متوقفة (GCC_STOREFRONTS_ENABLED)، لذلك لا يقرأ أي جزء من النظام هذه القرارات بعد. | Storefronts are switched off (GCC_STOREFRONTS_ENABLED), so nothing reads these decisions yet. | the panel of the platform | `storefronts_are_switched_off_so_nothing_reads_these_decisions_yet` (sa, ae) | | |
+| 409 | اليوم متأخر جدًا. آخر لحظة يمكن أن يسري فيها النص (بالتوقيت العالمي UTC) | The day is too late. The latest moment a text can take effect (UTC) | a shared part of the platform | `the_day_is_too_late_the_latest_moment_a_text_can_take_effect_utc` (sa, ae) | | |
+| 410 | المتجر الافتراضي مفعّل دون سجل، ولا يمكن إيقافه مؤقتًا إلا بوضع التصفح فقط. | The default storefront is active without a record and can only be paused browse-only. | the panel of the platform | `the_default_storefront_is_active_without_a_record_and_can_only_be_paused_browse_only` (sa, ae) | | |
+| 411 | يُتوقع أن ينتهي الإيقاف | The stop is expected to end | the panel of the platform, the website | `the_stop_is_expected_to_end` (sa, ae) | | |
+| 412 | القالب الذي يُبدأ منه | The template to start from | the panel of the platform | `the_template_to_start_from` (sa, ae) | | |
+| 413 | النص بصيغة HTML. تُزال النصوص البرمجية والأنماط والنماذج والإطارات عند الحفظ. | The text is HTML. Scripts, styles, forms and frames are removed when it is saved. | the panel of the platform | `the_text_is_html_scripts_styles_forms_and_frames_are_removed_when_it_is_saved` (sa, ae) | | |
+| 414 | رُفضت هذه الخطوة | This step was refused | the panel of the platform | `this_step_was_refused` (sa, ae) | | |
+| 415 | يحتفظ هذا المتجر بالمستندات التي كانت لديه دائمًا، ولا تُكتب نصوصه هنا. | This storefront keeps the documents it has always had: its texts are not written here. | the panel of the platform | `this_storefront_keeps_the_documents_it_has_always_had_its_texts_are_not_written_here` (sa, ae) | | |
+| 416 | غير مستوفى | Unmet | the panel of the platform | `unmet` (sa, ae) | | |
+| 417 | ما يُقال لعملائه | What its customers are told | the panel of the platform | `what_its_customers_are_told` (sa, ae) | | |
+| 418 | ما يحتاجه هذا المتجر | What this storefront needs | a name put together in code | `what_this_storefront_needs` (sa, ae) | | |
+| 419 | أين دُوّن الاعتماد | Where the approval is written down | the panel of the platform | `where_the_approval_is_written_down` (sa, ae) | | |
+| 420 | سبب حفظه جانبًا | Why it is put away | the panel of the platform | `why_it_is_put_away` (sa, ae) | | |
+| 421 | سبب جاهزيته | Why it is ready | the panel of the platform | `why_it_is_ready` (sa, ae) | | |
+| 422 | سبب الإيقاف | Why it is stopped | the panel of the platform | `why_it_is_stopped` (sa, ae) | | |
+| 423 | سبب استئناف البيع | Why it sells again | the panel of the platform | `why_it_sells_again` (sa, ae) | | |
+| 424 | كتابة مسودة من قالب | Write a draft from a template | a name put together in code | `write_a_draft_from_a_template` (sa, ae) | | |
+| 425 | كتابة المسودة | Write the draft | the panel of the platform | `write_the_draft` (sa, ae) | | |
+| 426 | وُضعت على المتجر علامة «جاهز». | The storefront is marked ready. | the panel of the platform | `the_storefront_is_marked_ready` (sa, ae) | | |
+| 427 | المتجر مفعّل. | The storefront is active. | the panel of the platform | `the_storefront_is_active` (sa, ae) | | |
+| 428 | المتجر متوقف مؤقتًا. | The storefront is paused. | the panel of the platform | `the_storefront_is_paused` (sa, ae) | | |
+| 429 | استأنف المتجر البيع. | The storefront sells again. | the panel of the platform | `the_storefront_sells_again` (sa, ae) | | |
+| 430 | كُتبت المسودة. | The draft is written. | the panel of the platform | `the_draft_is_written` (sa, ae) | | |
+| 431 | النسخة الجديدة مسودة. | The new version is a draft. | the panel of the platform | `the_new_version_is_a_draft` (sa, ae) | | |
+| 432 | حُفظ النص. | The text is saved. | the panel of the platform | `the_text_is_saved` (sa, ae) | | |
+| 433 | حُفظ النص جانبًا. | The text is put away. | the panel of the platform | `the_text_is_put_away` (sa, ae) | | |
+| 434 | اعتُمد النص. | The text is approved. | the panel of the platform | `the_text_is_approved` (sa, ae) | | |
+| 435 | نُشر النص. | The text is published. | the panel of the platform | `the_text_is_published` (sa, ae) | | |
+| 436 | سُحب النص. | The text is revoked. | the panel of the platform | `the_text_is_revoked` (sa, ae) | | |
+| 437 | كتبه | Written by | the panel of the platform | `written_by` (sa, ae) | | |
+| 438 | قيم الخيارات | Option values | the panel of the platform | `option_values` (sa, ae) | | |
+| 439 | تمت إضافة القيمة بنجاح | Value added successfully | the panel of the platform | `value_added_successfully` (sa, ae) | | |
+| 440 | هذه القيمة مسجّلة بالفعل لهذه الخاصية | This value is already recorded for this attribute | the panel of the platform | `this_value_is_already_recorded_for_this_attribute` (sa, ae) | | |
+| 441 | ما يُكتب على المنتج | What is written onto the product | a name put together in code | `what_is_written_onto_the_product` (sa, ae) | | |
+| 442 | ما تعرضه الشاشة (اختياري) | What the screen shows (optional) | a name put together in code | `what_the_screen_shows_optional` (sa, ae) | | |
+| 443 | لا توجد قيم مسجّلة بعد، لذلك تعرض نماذج المنتجات الحقل كما كان دائمًا | No value is recorded yet, so the product forms show the field they always showed | the panel of the platform | `no_value_is_recorded_yet_so_the_product_forms_show_the_field_they_always_showed` (sa, ae) | | |
+| 444 | القيم المسجّلة هنا تُعرض في نماذج المنتجات بجانب الحقل، ويمكن كتابة قيمة غير موجودة في القائمة | Values recorded here are offered on the product forms beside the field; a value that is not on the list can still be typed | the panel of the platform | `values_recorded_here_are_offered_on_the_product_forms_beside_the_field_a_value_that_is_not_on_the_list_can_still_be_typed` (sa, ae) | | |
+| 445 | أرسلوا لي العروض والأخبار بالبريد الإلكتروني | Send me offers and news by e-mail | a shared part of the platform | `send_me_offers_and_news_by_email` (sa, ae, ks) | | |
+| 446 | أرسلوا لي العروض والأخبار برسالة نصية | Send me offers and news by SMS | a shared part of the platform | `send_me_offers_and_news_by_sms` (sa, ae, ks) | | |
+| 447 | أرسلوا لي العروض والأخبار على واتساب | Send me offers and news on WhatsApp | a shared part of the platform | `send_me_offers_and_news_by_whatsapp` (sa, ae, ks) | | |
+| 448 | أرسلوا لي العروض والأخبار كإشعارات | Send me offers and news as notifications | a shared part of the platform | `send_me_offers_and_news_by_push` (sa, ae, ks) | | |
+| 449 | نطاق الموظف | Staff scope | the panel of the platform | `staff_scope` (sa, ae) | | |
+| 450 | الدولة | Country | the panel of the platform | `product_country` (sa, ae) | | |
+| 451 | الدولة التي يُباع فيها هذا المنتج. لا يمكن تغييرها بعد إضافة المنتج: استخدم معرض المنتجات لإضافة نسخة لدولة أخرى. | The country this product is sold in. It cannot be changed after the product is added: use the product gallery to add a copy for another country. | a name put together in code | `the_country_this_product_is_sold_in_it_cannot_be_changed_after_the_product_is_added` (sa, ae) | | |
+| 452 | يحتوي هذا الطلب على عنصر لم يعد منتجه موجودًا. لا يمكن تغيير هذا العنصر أو إزالته؛ اتركه كما هو. | This order holds an item whose product no longer exists. That item cannot be changed or removed: keep it as it is. | a shared part of the platform | `order_item_of_a_removed_product_cannot_be_changed` (sa, ae) | | |
+| 453 | لم يتم العثور على المراجعة | Review not found | the panel of the platform, the panel of a shop, the apps | `review_not_found` (sa, ae, ks) | | |
+| 454 | لم يشارك حساب التواصل الاجتماعي هذا عنوان بريد إلكتروني. يرجى استخدام طريقة تسجيل دخول أخرى. | This social account did not share an email address. Please use another login method. | the website | `this_social_account_shared_no_email_please_use_another_login_method` (sa, ae, ks) | | |
+| 455 | القالب الذي يعرضه كل متجر | The theme each storefront serves | the panel of the platform | `the_theme_each_storefront_serves` (sa, ae) | | |
+| 456 | قالب المتجر الافتراضي | The default storefront's theme | the panel of the platform | `the_default_storefronts_theme` (sa, ae) | | |
+| 457 | لا يوجد قالب: تُعرض الصفحات الافتراضية | No theme: the built-in pages are shown | the panel of the platform | `no_theme_the_built_in_pages_are_shown` (sa, ae) | | |
+| 458 | المتجر الذي صُمّم له هذا القالب. لا يمكن تغييره بعد إنشاء القالب. | The storefront this theme is made for. It cannot be changed after the theme is created. | the panel of the platform | `the_storefront_a_theme_is_made_for_it_cannot_be_changed_after_the_theme_is_created` (sa, ae) | | |
+| 459 | الرمز الممسوح يطابق أكثر من منتج. افتح قائمة المنتجات واختر المنتج المناسب. | The scanned code matches more than one product. Open your product list and choose the right one. | the apps | `the_scanned_code_matches_more_than_one_product` (sa, ae, ks) | | |
+| 460 | المسح غير متاح لهذا السوق. | Scanning is not available for this market. | the apps | `the_country_must_be_one_of_the_configured_storefront_countries` (sa, ae, ks) | | |
+| 461 | يوجد متغيّران لهذا المنتج يحملان نفس رمز SKU. لكل متغيّر رمزه الخاص. | Two variations of this product have the same SKU. Every variation needs its own. | a shared part of the platform | `two_variations_of_this_product_have_the_same_sku` (sa, ae) | | |
+| 462 | رمز SKU لهذا المتغيّر يخص منتجًا آخر في الدولة نفسها. | This variation SKU already belongs to another product of the same country. | a shared part of the platform | `this_variation_sku_belongs_to_another_product_of_the_same_country` (sa, ae) | | |
+| 463 | نسخ المنتج إلى دولة أخرى غير متاح بعد. | Copying a product to another country is not available yet. | a shared part of the platform | `copying_a_product_to_another_country_is_not_available_yet` (sa, ae) | | |
+| 464 | اختر الدولة التي تريد نسخ هذا المنتج إليها. | Choose the country to copy this product into. | a shared part of the platform | `choose_the_country_to_copy_this_product_into` (sa, ae) | | |
+| 465 | هذا المنتج موجود بالفعل في تلك الدولة | This product is already in that country | a shared part of the platform | `this_product_is_already_in_that_country` (sa, ae) | | |
+| 466 | نسخ إلى دولة | Copy to country | the panel of the platform | `copy_to_country` (sa, ae) | | |
+| 467 | نسخ هذا المنتج إلى دولة أخرى | Copy this product to another country | a name put together in code | `copy_this_product_to_another_country` (sa, ae) | | |
+| 468 | رمز SKU لأحد المتغيّرات مستخدم بالفعل في الدولة الهدف، لذلك أُفرِغ في النسخة. أدخل رمزًا جديدًا. | A variation SKU the target country already uses was cleared on the copy. Type a new one. | the panel of the platform | `a_variation_sku_the_target_country_already_uses_was_cleared_on_the_copy` (sa, ae) | | |
+| 469 | تعذّرت قراءة أحد ملفات الصور، فلم يُنسخ. ارفعه من جديد. | An image file could not be read, so it was not copied. Upload it again. | the panel of the platform | `an_image_file_could_not_be_read_and_was_not_copied` (sa, ae) | | |
+| 470 | معرّف البائع هذا مرتبط بالفعل لذلك السوق. معرّف البائع الواحد هو حساب واحد لكل سوق. | This seller id is already connected for that market. One seller id is one account per market. | the panel of the platform | `seller_id_already_connected_for_this_market` (sa, ae) | | |
+| 471 | دولة المتجر لهذا الاتصال | Storefront country of this connection | the panel of the platform | `storefront_country_of_this_connection` (sa, ae) | | |
+| 472 | دولة المتجر الافتراضي | The default storefront's country | the panel of the platform | `the_default_storefronts_country` (sa, ae) | | |
+| 473 | نوع العملية | Transaction Type | a name put together in code | `Transaction_Type` (sa, ae) | | |
+| 474 | هذا المزوّد لا يخدم سوق المنتج. يجب تحديد السوق في مسارات المزوّد أولًا. | This provider does not serve the product's market. Declare the market in the provider's routes first. | a shared part of the platform | `fulfillment_provider_does_not_serve_the_products_market` (sa, ae) | | |
+| 475 | الوجهة خارج الخطوط التي يخدمها هذا الناقل. | The destination is outside the routes this carrier serves. | a shared part of the platform | `hold_route_unsupported` (sa, ae) | | |
+| 476 | تغيّرت محتويات سلّتك. يُرجى مراجعتها والمحاولة مرة أخرى. | Your cart has changed. Please check it and try again. | a shared part of the platform | `your_cart_has_changed_please_check_it_and_try_again` (sa, ae) | | |
+| 477 | أسعار مسارات الشحن بين الأسواق | Cross-border route rates | the panel of the platform | `cross_border_route_rates` (sa, ae) | | |
+| 478 | يشحن من | Ships from | the panel of the platform | `ships_from` (sa, ae) | | |
+| 479 | يشحن إلى | Ships to | the panel of the platform | `ships_to` (sa, ae) | | |
+| 480 | الوزن من (كجم) | Weight from (kg) | a shared part of the platform | `min_weight` (sa, ae) | | |
+| 481 | الوزن إلى (كجم) | Weight to (kg) | a shared part of the platform | `max_weight` (sa, ae) | | |
+| 482 | قيمة الطلب من | Order value from | a shared part of the platform | `min_order_value` (sa, ae) | | |
+| 483 | قيمة الطلب إلى | Order value to | a shared part of the platform | `max_order_value` (sa, ae) | | |
+| 484 | وما فوق | and above | the panel of the platform | `and_above` (sa, ae) | | |
+| 485 | الأسعار التي أدخلها شخص | The rates a person entered | the panel of the platform | `the_rates_a_person_entered` (sa, ae) | | |
+| 486 | غير مُستخدم | Not in use | the panel of the platform | `not_in_use` (sa, ae) | | |
+| 487 | إيقاف استخدامه | Stop using it | the panel of the platform | `stop_using_it` (sa, ae) | | |
+| 488 | بدء استخدامه | Start using it | the panel of the platform | `start_using_it` (sa, ae) | | |
+| 489 | عدد مرات الاستخدام | Times redeemed | the panel of the platform | `times_redeemed` (sa, ae) | | |
+| 490 | بلد الوجهة غير معروف. | The destination country is not known. | a shared part of the platform | `shipping_destination_unknown` (sa, ae) | | |
+| 491 | لا يوجد ناقل يخدم الخط إلى ذلك البلد. | No carrier serves the route to that country. | a shared part of the platform | `shipping_no_carrier_serves_this_route` (sa, ae) | | |
+| 492 | هذا المنتج خاضع للتنظيم ويحتاج إلى تصريح مسجَّل لذلك البلد قبل شحنه إليه. | This product is regulated and needs a recorded clearance for that country before it can be shipped there. | a shared part of the platform | `shipping_regulated_product_needs_a_recorded_clearance` (sa, ae) | | |
+| 493 | لم يُصنَّف هذا المنتج، فلا يمكن تصريح شحنه إلى بلد آخر. | This product has not been classified, so it cannot be cleared for shipping to another country. | a shared part of the platform | `shipping_regulated_classification_missing` (sa, ae) | | |
+| 494 | التصريح المسجَّل لذلك البلد لم يسجِّله شخص مفوَّض بتسجيله. | The clearance on file for that country was not recorded by somebody authorised to record it. | a shared part of the platform | `shipping_clearance_was_not_recorded_by_an_authorised_person` (sa, ae) | | |
+| 495 | لست مفوَّضًا بتسجيل تصريح تنظيمي. | You are not authorised to record a regulatory clearance. | the panel of the platform | `you_are_not_authorised_to_record_a_regulatory_clearance` (sa, ae) | | |
+| 496 | مرجع التصريح | Clearance reference | the panel of the platform | `clearance_reference` (sa, ae) | | |
+| 497 | يلزم تصريح لـ | A clearance is required for | the panel of the platform | `a_clearance_is_required_for` (sa, ae) | | |
+| 498 | لا يوجد ناقل يوصّل إلى تلك المدينة. | No carrier delivers to that city. | a shared part of the platform | `shipping_no_carrier_serves_this_city` (sa, ae) | | |
+| 499 | هذا المنتج غير مصرَّح بشحنه إلى ذلك البلد. | This product is not permitted to be shipped to that country. | a shared part of the platform | `shipping_product_not_permitted_abroad` (sa, ae) | | |
+| 500 | هذا المنتج لا يجوز شحنه إلى ذلك البلد. | This product may not be shipped to that country. | a shared part of the platform | `shipping_product_may_not_ship` (sa, ae) | | |
+| 501 | هذا المنتج لا يجوز تصديره من بلد البيع. | This product may not be exported from the country it is sold in. | a shared part of the platform | `shipping_product_may_not_be_exported` (sa, ae) | | |
+| 502 | هذا المنتج لا يجوز استيراده إلى ذلك البلد. | This product may not be imported into that country. | a shared part of the platform | `shipping_product_may_not_be_imported` (sa, ae) | | |
+| 503 | حساب المزوّد الذي تتبعه هذه الشحنة لم يعد متاحًا، ولا يُستخدم حساب آخر بدلًا منه. | The provider account this shipment belongs to is no longer available. No other account is used in its place. | a shared part of the platform | `hold_account_missing` (sa, ae, ks) | | |
+| 504 | حساب المزوّد هذا لم يعد موجودًا، فلم يُرسل شيء | This provider account no longer exists, so nothing was sent | a shared part of the platform | `provider_account_missing` (sa, ae, ks) | | |
+| 505 | لا يمكن لهذا المزوّد العمل بحساب خاص بدولة واحدة على هذا التثبيت بعد | This provider cannot work with one country's own account on this installation yet | a shared part of the platform | `provider_account_not_supported` (sa, ae, ks) | | |
+| 506 | حساب المزوّد هذا لا يخدم المتجر الذي يُباع فيه هذا المنتج | This provider account does not serve the shop this product is sold in | a shared part of the platform | `provider_account_does_not_serve_this_product` (sa, ae, ks) | | |
+| 507 | فُتح الحساب، وهو متوقف وفي وضع التشغيل التجريبي إلى أن تفعّله. | The account is open. It is switched off and in dry run until you switch it on. | the panel of the platform | `provider_account_opened_switched_off` (sa, ae, ks) | | |
+| 508 | لا تملك هذه الدولة حسابًا خاصًا لدى هذا المزوّد بعد، ويخدمها الحساب المشترك. يفتح الحفظ حسابًا لها، متوقفًا وفي وضع التشغيل التجريبي ولا يحمل إلا المفاتيح التي تكتبها هنا. ومنذ ذلك الوقت تُسجَّل عليه طلبات هذه الدولة الجديدة وتنتظر حتى تفعّله، وتبقى الطلبات السابقة على الحساب الذي سُجّلت عليه. | This country has no account of its own with this provider yet, and the shared account serves it. Saving opens one, switched off, in dry run and holding only the keys you type here. From then on this country's new orders are placed under it and wait until you switch it on; the orders placed before stay on the account they were placed under. | the panel of the platform | `provider_account_not_opened_yet_help` (sa, ae, ks) | | |
+| 509 | الملف ليس صورة مدعومة | The file is not a supported image | a shared part of the platform | `the_file_is_not_a_supported_image` (sa, ae) | | |
+| 510 | اسم الملف غير صالح | The file name is not valid | a shared part of the platform | `the_file_name_is_not_valid` (sa, ae) | | |
+| 511 | المسار غير صالح | The path is not valid | a shared part of the platform | `the_path_is_not_valid` (sa, ae) | | |
+| 512 | رمز اللغة غير صالح | The language code is not valid | the panel of the platform | `the_language_code_is_not_valid` (sa, ae) | | |
+| 513 | لا يحتوي الأرشيف على ملف يمكن حفظه | The archive holds no file that can be stored | a shared part of the platform | `the_archive_holds_no_file_that_can_be_stored` (sa, ae) | | |
+| 514 | يحتوي الأرشيف على أكثر من :limit ملف يمكن حفظه | The archive holds more than :limit files that can be stored | a shared part of the platform | `the_archive_holds_more_than_n_files` (sa, ae) | | |
+| 515 | يتجاوز حجم الأرشيف بعد فك الضغط :limit ميغابايت | The archive unpacks to more than :limit MB | a shared part of the platform | `the_archive_unpacks_to_more_than_n_mb` (sa, ae) | | |
+| 516 | لم يُحفظ ملف واحد من الأرشيف (:names) | One file of the archive was not stored (:names) | a shared part of the platform | `one_file_of_the_archive_was_not_stored` (sa, ae) | | |
+| 517 | لم يُحفظ :count من ملفات الأرشيف (:names) | :count files of the archive were not stored (:names) | a shared part of the platform | `n_files_of_the_archive_were_not_stored` (sa, ae) | | |
+| 518 | دولة هذا المنتج ليست من الدول التي يعمل بها حسابك. | The country of this product is not one of the countries your account works with. | a shared part of the platform | `the_country_of_this_product_is_not_one_of_your_countries` (sa, ae) | | |
+| 519 | لا يحتوي ملف الاستيراد على عمود للدولة، ويعمل حسابك مع أكثر من دولة. أضف المنتجات واحدًا واحدًا، أو اطلب من مسؤول غير مقيّد باستيراد الملف. | The import sheet has no country column, and your account works with more than one country. Add the products one by one, or ask an administrator who is not restricted to import the sheet. | a shared part of the platform | `the_import_sheet_has_no_country_and_your_account_works_with_more_than_one` (sa, ae) | | |
+| 520 | ستُحفظ منتجات هذا الملف في دولة لا يعمل بها حسابك. | The products of this sheet would be saved in a country your account does not work with. | a shared part of the platform | `the_products_of_this_sheet_would_be_saved_in_a_country_your_account_does_not_work_with` (sa, ae) | | |
+| 521 | أُعيد توجيهه | Redirected | a shared part of the platform | `redirected` (sa, ae) | | |
+| 522 | عدم تطابق | Mismatch | the panel of the platform | `mismatch` (sa, ae) | | |
+| 523 | غير مسجلة | Not registered | the panel of the platform | `not_registered` (sa, ae) | | |
+| 524 | لا يوجد عنوان ويب هوك بعد | No webhook address yet | a name put together in code | `no_webhook_address_yet` (sa, ae) | | |
+| 525 | الرقم ليس رقم جوال في البلد الذي يُسلَّم إليه الطلب | the number is not a mobile number of the country the order is delivered in | the panel of the platform | `dispatch_problem_phone_not_of_the_market` (sa, ae, ks) | | |
+| 526 | لا يحدد الحساب السوق الذي يبيع فيه | The account does not say which market it sells in | the panel of the platform | `dispatch_reason_account_names_no_market` (sa, ae, ks) | | |
+| 527 | يُسلَّم الطلب خارج السوق الذي يبيع فيه حسابه، ولا يوجد مسار مفتوح إلى ذلك البلد | The order is delivered outside the market its account sells in, and no route is open to that country | the panel of the platform | `dispatch_reason_delivered_outside_the_accounts_market` (sa, ae, ks) | | |
+| 528 | سيجمع الطلب بين سوقين أو شركتين بائعتين | The order would mix two markets or two selling companies | the panel of the platform | `dispatch_reason_order_mixes_selling_companies` (sa, ae, ks) | | |
+| 529 | لا يوجد في الطلب بند يحدد عدد الوحدات التي يعيدها هذا المرتجع، لذلك لم تُضف أي وحدة إلى المخزون | No order line says how many units this return may put back, so none were added to the stock | the panel of the platform | `no_order_line_names_the_units_this_return_would_put_back` (sa, ae, ks) | | |
+| 530 | هذا المنتج يتبع سوقاً غير سوق الطلب، لذلك لم تُضف أي وحدة إلى مخزونه | This product belongs to another market than the order, so no units were added to its stock | the panel of the platform | `shelf_belongs_to_another_market` (sa, ae, ks) | | |
+| 531 | دفاتر المنصة العامة | The platform-wide books | the panel of the platform | `odoo_the_platform_wide_books` (sa, ae) | | |
+| 532 | حسابك لا يعمل في ذلك السوق | Your account does not work in that market | the apps | `your_account_does_not_work_in_that_market` (sa, ae) | | |
+| 533 | حسابك لا يعمل في أي سوق | Your account does not work in any market | a shared part of the platform | `your_account_does_not_work_in_any_market` (sa, ae) | | |
+| 534 | حدّد السوق الذي ينتمي إليه هذا المنتج: حسابك يعمل في أكثر من سوق | Name the market this product belongs to: your account works in more than one | a shared part of the platform | `name_the_market_this_product_belongs_to_your_account_works_in_more_than_one` (sa, ae) | | |
+| 535 | هذا الإجراء يشمل كل أسواق المتجر، وحسابك لا يشملها | This action covers every market of the shop, and your account does not | the apps | `this_action_covers_every_market_of_the_shop_and_your_account_does_not` (sa, ae) | | |
+| 536 | حسابات الإشعارات لكل سوق | Notification accounts per market | the panel of the platform | `notification_accounts_per_market` (sa, ae) | | |
+| 537 | يمكن لكل سوق الإرسال من حسابه الخاص، والسوق الذي لا يملك حساباً يرسل من الحساب المشترك | Each market can send through its own account; a market without one sends through the shared account | a name put together in code | `each_market_can_send_through_its_own_account_and_a_market_without_one_sends_through_the_shared_account` (sa, ae) | | |
+| 538 | حسابات كل سوق متوقفة، لذلك لا يقرأ أحد هذه الحسابات بعد | Accounts per market are switched off, so nothing reads these accounts yet | the panel of the platform | `accounts_per_market_are_switched_off_so_nothing_reads_these_accounts_yet` (sa, ae) | | |
+| 539 | قبل خادم البريد رسالة الاختبار | The test e-mail was accepted by the mail server | the panel of the platform | `the_test_email_was_accepted_by_the_mail_server` (sa, ae) | | |
+| 540 | لم تُرسل رسالة الاختبار | The test e-mail was not sent | the panel of the platform | `the_test_email_was_not_sent` (sa, ae) | | |
+| 541 | أُرسلت من حساب هذا السوق الخاص | It left through this market's own account | the panel of the platform | `it_left_through_this_markets_own_account` (sa, ae) | | |
+| 542 | أُرسلت من الحساب المشترك لأن هذا السوق لا يملك حساباً خاصاً | It left through the shared account, because this market has none of its own | the panel of the platform | `it_left_through_the_shared_account_because_this_market_has_none_of_its_own` (sa, ae) | | |
+| 543 | عنوان المُرسل | From address | the panel of the platform | `from_address` (sa, ae) | | |
+| 544 | رد خادم البريد | The mail server answered | the panel of the platform | `the_mail_server_answered` (sa, ae) | | |
+| 545 | لا يوجد سوق يمكنك إعداده | No market is yours to configure | a name put together in code | `no_market_is_yours_to_configure` (sa, ae) | | |
+| 546 | هذا هو الحساب المشترك الذي يستخدمه كل سوق لا يملك حساباً خاصاً | This is the shared account every market without one of its own uses | the panel of the platform | `this_is_the_shared_account_every_market_without_one_of_its_own_uses` (sa, ae) | | |
+| 547 | هذا السوق يملك حساباً خاصاً به | This market has an account of its own | the panel of the platform | `this_market_has_an_account_of_its_own` (sa, ae) | | |
+| 548 | قيد الاستخدام | In use | the panel of the platform | `in_use` (sa, ae) | | |
+| 549 | الأسرار المحفوظة | Secrets stored | the panel of the platform | `secrets_stored` (sa, ae) | | |
+| 550 | لا يوجد شيء محفوظ | Nothing is stored | the panel of the platform | `nothing_is_stored` (sa, ae) | | |
+| 551 | حساب البريد | Mail account | the panel of the platform | `mail_account` (sa, ae) | | |
+| 552 | محفوظ — اتركه فارغاً للإبقاء عليه | Stored — leave blank to keep it | a name put together in code | `stored_leave_blank_to_keep_it` (sa, ae) | | |
+| 553 | لا يُعرض السر المحفوظ مرة أخرى. اترك الحقل فارغاً للإبقاء عليه. | A stored secret is never shown again. Leave the field blank to keep it. | the panel of the platform | `a_stored_secret_is_never_shown_again_leave_the_field_blank_to_keep_it` (sa, ae) | | |
+| 554 | استخدم هذا الحساب لبريد هذا السوق | Use this account for this market's e-mail | the panel of the platform | `use_this_account_for_this_markets_email` (sa, ae) | | |
+| 555 | يُعرض رد خادم البريد نفسه، سواء قبل الرسالة أو رفضها | The mail server's own answer is shown, whether it accepted the message or refused it | the panel of the platform | `the_mail_servers_own_answer_is_shown_whether_it_accepted_the_message_or_refused_it` (sa, ae) | | |
+| 556 | تم حفظ حساب البريد | The mail account is saved | the panel of the platform | `the_mail_account_is_saved` (sa, ae) | | |
+| 557 | لا يُسمح لك بإعداد هذا السوق | You may not configure this market | the panel of the platform | `you_may_not_configure_this_market` (sa, ae) | | |
+| 558 | اختر السوق الذي ينتمي إليه هذا الحساب | Choose the market this account belongs to | a shared part of the platform | `choose_the_market_this_account_belongs_to` (sa, ae) | | |
+| 559 | عنوان المُرسل ليس عنوان بريد إلكتروني | The from address is not an e-mail address | a shared part of the platform | `the_from_address_is_not_an_email_address` (sa, ae) | | |
+| 560 | المنفذ رقم | The port is a number | a shared part of the platform | `the_port_is_a_number` (sa, ae) | | |
+| 561 | اكتب عنوان بريد إلكتروني صحيح لإرسال الاختبار إليه | Type a valid e-mail address to send the test to | a shared part of the platform | `type_a_valid_email_address_to_send_the_test_to` (sa, ae) | | |
+| 562 | حسابات كل سوق متوقفة | Accounts per market are switched off | a shared part of the platform | `accounts_per_market_are_switched_off` (sa, ae) | | |
+| 563 | لم يُحفظ هذا الحساب | This account could not be saved | a shared part of the platform | `this_account_could_not_be_saved` (sa, ae) | | |
+| 564 | رسالة اختبار | Test e-mail | a message or a paper | `Test_Email_Sender` (sa, ae, ks) | | |
+| 565 | بريد اختبار | Test mail | a message or a paper | `test_Mail` (sa, ae, ks) | | |
+| 566 | التحقق من إعدادات البريد | Mail configuration check | a message or a paper | `mail_configuration_check` (sa, ae, ks) | | |
+| 567 | الأسواق المقصودة بهذا الإشعار | Markets this notification is for | the panel of the platform | `markets_this_notification_is_for` (sa, ae) | | |
+| 568 | لا تختر شيئاً لإرساله إلى كل الأسواق | Choose none to send to every market | the panel of the platform | `choose_none_to_send_to_every_market` (sa, ae) | | |
+| 569 | لا تختر شيئاً لإرساله إلى كل الأسواق التي تعمل بها | Choose none to send to every market you work with | the panel of the platform | `choose_none_to_send_to_every_market_you_work_with` (sa, ae) | | |
+| 570 | الأسواق | Markets | the panel of the platform, the panel of a shop, the website, the apps | `markets` (sa, ae) | | |
+| 571 | كل الأسواق | Every market | the panel of the platform, the panel of a shop | `every_market` (sa, ae, ks) | | |
+| 572 | نطاق الدول الممنوح لك لا يتيح أي سوق للإرسال إليه | Your country scope grants you no market to broadcast to | the panel of the platform | `your_country_scope_grants_you_no_market_to_broadcast_to` (sa, ae) | | |
+| 573 | قواعد التشغيل | Operating rules | the panel of the platform | `operating_rules` (sa, ae) | | |
+| 574 | لا توجد دولة للتوصيل إليها | No country to deliver to | the panel of the platform, the panel of a shop, the website | `no_country_to_deliver` (sa, ae) | | |
+| 575 | لا يوجد إشعار يطابق بحثك | No notification matches your search | a name put together in code | `no_notification_matches_your_search` (sa, ae) | | |
+| 576 | لا يوجد رمز بريدي للتوصيل إليه | No postal code to deliver to | the panel of the platform, the panel of a shop, the website | `no_zip_to_deliver` (sa, ae) | | |
+| 577 | تم تحديث الإشعار بنجاح | Notification updated successfully | the panel of the platform | `notification_updated_successfully` (sa, ae) | | |
+| 578 | لم يُرسل الإشعار | The push notification was not sent | the panel of the platform | `push_notification_failed` (sa, ae) | | |
+| 579 | الإشعارات متوقفة في النسخة التجريبية | Push notifications are switched off in the demo | the panel of the platform | `push_notification_is_disable_for_demo` (sa, ae)<br>`push_notification_is_disabled_for_demo` (sa, ae) | | |
+| 580 | تحديث الإشعار | Update push notification / Update notification | the panel of the platform | `push_notification_update` (sa, ae)<br>`update_Notification` (sa, ae) | | |
+| 581 | تم إرسال الإشعار بنجاح | Notification sent successfully | the panel of the platform | `notification_sent_successfully` (sa, ae) | | |
+| 582 | إرسال الإشعار | Send Notification | the panel of the platform | `send_Notification` (sa, ae) | | |
+| 583 | قادم | Upcoming | the panel of the platform, the website | `upcoming` (sa, ae) | | |
+| 584 | تنفيذ داخلي | Fulfilled in house | a shared part of the platform | `in_house_fulfillment` (sa, ae, ks) | | |
+| 585 | مصدر التنفيذ غير معروف | Fulfillment source unknown | a shared part of the platform | `unknown_fulfillment_source` (sa, ae, ks) | | |
+| 586 | الأسواق التي تعمل بها هذه الحملة | Markets this campaign runs in | the panel of the platform | `markets_this_campaign_runs_in` (sa, ae) | | |
+| 587 | لا تختر شيئاً لتعمل في كل الأسواق | Choose none to run in every market | the panel of the platform | `choose_none_to_run_in_every_market` (sa, ae) | | |
+| 588 | لا تختر شيئاً لتعمل في كل الأسواق التي تعمل بها | Choose none to run in every market you work with | the panel of the platform | `choose_none_to_run_in_every_market_you_work_with` (sa, ae) | | |
+| 589 | دولك لا تمنحك أي سوق لتشغيل حملة فيه | Your countries grant no market to run a campaign in | the panel of the platform | `your_countries_grant_no_market_to_run_a_campaign_in` (sa, ae) | | |
+| 590 | هذه الحملة تعمل في سوق لا تعمل به | This campaign runs in a market you do not work with | the panel of the platform | `this_campaign_runs_in_a_market_you_do_not_work_with` (sa, ae) | | |
+| 591 | دولك لا تمنحك أي سوق لتشغيل عرض فيه | Your countries grant no market to run a promotion in | the panel of the platform | `your_countries_grant_no_market_to_run_a_promotion_in` (sa, ae, ks) | | |
+| 592 | سيوقف هذا عرضًا نشطًا يعمل أيضًا في سوق لا تعمل به | This would switch off a live promotion that also runs in a market you do not work with | the panel of the platform | `this_would_switch_off_a_live_promotion_that_also_runs_in_a_market_you_do_not_work_with` (sa, ae, ks) | | |
+| 593 | شرائح العملاء | Customer segments | the panel of the platform | `Customer_Segments` (sa, ae)<br>`customer_segments` (sa, ae) | | |
+| 594 | المجموعات الديناميكية | Dynamic Collections / Dynamic collections | the panel of the platform | `Dynamic_Collections` (sa, ae)<br>`dynamic_collections` (sa, ae) | | |
+| 595 | التجارب | Experiments | the panel of the platform | `Experiments` (sa, ae)<br>`experiments` (sa, ae) | | |
+| 596 | تعمل الآن | LIVE | a name put together in code | `LIVE` (sa, ae) | | |
+| 597 | قادمة | UPCOMING | a name put together in code | `UPCOMING` (sa, ae) | | |
+| 598 | لا يمكن أن تنتهي الحملة قبل أن تبدأ | A campaign cannot end before it starts | the panel of the platform | `a_campaign_cannot_end_before_it_starts` (sa, ae) | | |
+| 599 | الحملة تُزيّن الصفحة خلال مدتها ثم تعيدها كما كانت تماماً | A campaign dresses the page for its window and hands it back untouched | the panel of the platform | `a_campaign_dresses_the_page_for_its_window_and_hands_it_back_untouched` (sa, ae) | | |
+| 600 | مصدر من الكتالوج | A catalogue source | the panel of the platform | `a_catalogue_source` (sa, ae) | | |
+| 601 | المجموعة وحدها لا تفعل شيئاً: اجعل قسم منتجات يعتمد عليها في المُنشئ ثم انشر | A collection does nothing by itself source a product section from it in the builder and publish | the panel of the platform | `a_collection_does_nothing_by_itself_source_a_product_section_from_it_in_the_builder_and_publish` (sa, ae) | | |
+| 602 | توجد مجموعة بهذا الاسم بالفعل | A collection with this name already exists | the panel of the platform | `a_collection_with_this_name_already_exists` (sa, ae) | | |
+| 603 | ينتمي العميل إلى الشريحة عندما تتحقق كل القواعد، والزوار الضيوف لا ينتمون إلى أي شريحة | A customer belongs when every rule holds guests never belong to a segment | the panel of the platform | `a_customer_belongs_when_every_rule_holds_guests_never_belong_to_a_segment` (sa, ae) | | |
+| 604 | الحملة المجدولة تحتاج وقت بداية | A scheduled campaign needs a start time | the panel of the platform | `a_scheduled_campaign_needs_a_start_time` (sa, ae) | | |
+| 605 | الشريحة تحتاج قاعدة واحدة على الأقل | A segment needs at least one rule | the panel of the platform | `a_segment_needs_at_least_one_rule` (sa, ae) | | |
+| 606 | توجد شريحة بهذا الاسم بالفعل | A segment with this name already exists | the panel of the platform | `a_segment_with_this_name_already_exists` (sa, ae) | | |
+| 607 | يبقى المتسوق على النسخة نفسها طوال التجربة، دون تخزين أي شيء عنه | A shopper keeps their variant for the whole experiment nothing is stored to do it | the panel of the platform | `a_shopper_keeps_their_variant_for_the_whole_experiment_nothing_is_stored_to_do_it` (sa, ae) | | |
+| 608 | التجربة الموقوفة لا تُستأنف، أنشئ تجربة جديدة | A stopped experiment cannot restart, make a new one | the panel of the platform | `a_stopped_experiment_cannot_restart_make_a_new_one` (sa, ae) | | |
+| 609 | إضافة تعزيز | Add a boost | the panel of the platform | `add_a_boost` (sa, ae) | | |
+| 610 | إضافة نسخة | Add a variant | the panel of the platform | `add_a_variant` (sa, ae) | | |
+| 611 | إضافة تجاوز | Add an override | the panel of the platform | `add_an_override` (sa, ae) | | |
+| 612 | كل الحملات | All campaigns | the panel of the platform | `all_campaigns` (sa, ae) | | |
+| 613 | كل التجارب | All experiments | the panel of the platform | `all_experiments` (sa, ae) | | |
+| 614 | توجد تجربة بهذا الاسم بالفعل | An experiment with this name already exists | the panel of the platform | `an_experiment_with_this_name_already_exists` (sa, ae) | | |
+| 615 | مجموعة أخرى | Another collection | the panel of the platform | `another_collection` (sa, ae) | | |
+| 616 | مُنشئ التطبيق | App builder | the panel of the platform | `app_builder` (sa, ae) | | |
+| 617 | الفيتامينات الأكثر مبيعاً | Best selling vitamins | a name put together in code | `best_selling_vitamins` (sa, ae) | | |
+| 618 | التعزيزات | Boosts | the panel of the platform | `boosts` (sa, ae) | | |
+| 619 | الحملة | Campaign | the panel of the platform, the website, the apps | `campaign` (sa, ae) | | |
+| 620 | تم إنشاء الحملة كمسودة | Campaign created as a draft | the panel of the platform | `campaign_created_as_a_draft` (sa, ae) | | |
+| 621 | الحملة غير موجودة | Campaign not found | the panel of the platform | `campaign_not_found` (sa, ae) | | |
+| 622 | تم تحديث الحملة بنجاح | Campaign updated successfully | the panel of the platform | `campaign_updated_successfully` (sa, ae) | | |
+| 623 | المجموعة | Collection | the panel of the platform | `collection` (sa, ae) | | |
+| 624 | تم إنشاء المجموعة بنجاح | Collection created successfully | the panel of the platform | `collection_created_successfully` (sa, ae) | | |
+| 625 | المجموعة غير موجودة | Collection not found | the panel of the platform | `collection_not_found` (sa, ae) | | |
+| 626 | تم تحديث المجموعة بنجاح | Collection updated successfully | the panel of the platform | `collection_updated_successfully` (sa, ae) | | |
+| 627 | تجربة المتجر | Commerce experience | the panel of the platform | `commerce_experience` (sa, ae) | | |
+| 628 | تجربة المتجر متوقفة | The commerce experience is switched off | the panel of the platform | `commerce_experience_is_switched_off` (sa, ae) | | |
+| 629 | إنشاء حملة | Create campaign | the panel of the platform | `create_campaign` (sa, ae) | | |
+| 630 | إنشاء مجموعة | Create collection | the panel of the platform | `create_collection` (sa, ae) | | |
+| 631 | إنشاء تجربة | Create experiment | the panel of the platform | `create_experiment` (sa, ae) | | |
+| 632 | إنشاء شريحة | Create segment | the panel of the platform | `create_segment` (sa, ae) | | |
+| 633 | كل تجاوز يضع قسماً واحداً في موضع واحد خلال مدة الحملة | Each override puts one section into one slot for the campaigns window | the panel of the platform | `each_override_puts_one_section_into_one_slot_for_the_campaigns_window` (sa, ae) | | |
+| 634 | كل منتج مثبّت يحتفظ بالموضع المدرج فيه | Each pin holds the position it is listed at | the panel of the platform | `each_pin_holds_the_position_it_is_listed_at` (sa, ae) | | |
+| 635 | كل نسخة تُغيّر الحقول التي تملأها فقط، والباقي يبقى كما هو منشور، والنسبة غير الموزعة هي النسخة الأصلية | Each variant changes only the fields you fill the rest stays as published the unclaimed share is control | the panel of the platform | `each_variant_changes_only_the_fields_you_fill_the_rest_stays_as_published_the_unclaimed_share_is_control` (sa, ae) | | |
+| 636 | إنهاء | End | the panel of the platform | `end` (sa, ae) | | |
+| 637 | كل منتج مفعّل | Every active product | the panel of the platform | `every_active_product` (sa, ae) | | |
+| 638 | يجب أن تتحقق كل القواعد، وعدم وجود قواعد يعني كل منتج مفعّل | Every rule must hold no rules means every active product | the panel of the platform | `every_rule_must_hold_no_rules_means_every_active_product` (sa, ae) | | |
+| 639 | مثال: العميل المتكرر هو من عدد طلباته 2 أو أكثر | Example repeat buyer is orders count greater than or equal 2 | the panel of the platform | `example_repeat_buyer_is_orders_count_greater_than_or_equal_2` (sa, ae) | | |
+| 640 | المنتجات المستثناة | Excluded products | the panel of the platform | `excluded_products` (sa, ae) | | |
+| 641 | التجربة | Experiment | the panel of the platform | `experiment` (sa, ae) | | |
+| 642 | تم إنشاء التجربة كمسودة | Experiment created as a draft | the panel of the platform | `experiment_created_as_a_draft` (sa, ae) | | |
+| 643 | التجربة غير موجودة | Experiment not found | the panel of the platform | `experiment_not_found` (sa, ae) | | |
+| 644 | تم تحديث التجربة بنجاح | Experiment updated successfully | the panel of the platform | `experiment_updated_successfully` (sa, ae) | | |
+| 645 | إذا قلّ العدد عن هذا، يتولى البديل الأمر | Fewer than this and the fallback decides | the panel of the platform | `fewer_than_this_and_the_fallback_decides` (sa, ae) | | |
+| 646 | التشغيل الآن | Go live | the panel of the platform | `go_live` (sa, ae) | | |
+| 647 | اختبار رسالة الواجهة | Hero message test | a name put together in code | `hero_message_test` (sa, ae) | | |
+| 648 | إخفاء القسم | Hide the section | the panel of the platform | `hide_the_section` (sa, ae) | | |
+| 649 | الانتماء يُحسب من الطلبات الفعلية عند الطلب، ولا يُخزَّن | Membership is computed from real orders at request time never stored | the panel of the platform | `membership_is_computed_from_real_orders_at_request_time_never_stored` (sa, ae) | | |
+| 650 | تنظيم العرض | Merchandising | the panel of the platform | `merchandising` (sa, ae) | | |
+| 651 | تم حساب المؤشرات | Metrics computed | the panel of the platform | `metrics_computed` (sa, ae) | | |
+| 652 | لم تُحسب المؤشرات بعد، شغّل | Metrics have never been computed, run | the panel of the platform | `metrics_never_computed_run` (sa, ae) | | |
+| 653 | أقل عدد من العناصر | Minimum items | the panel of the platform | `minimum_items` (sa, ae) | | |
+| 654 | حملة جديدة | New campaign | the panel of the platform | `new_campaign` (sa, ae) | | |
+| 655 | مجموعة جديدة | New collection | the panel of the platform | `new_collection` (sa, ae) | | |
+| 656 | تجربة جديدة | New experiment | the panel of the platform | `new_experiment` (sa, ae) | | |
+| 657 | شريحة جديدة | New segment | the panel of the platform | `new_segment` (sa, ae) | | |
+| 658 | لا توجد حملات بعد | No campaigns yet | the panel of the platform | `no_campaigns_yet` (sa, ae) | | |
+| 659 | لا توجد مجموعات بعد: أنشئ واحدة واجعل أي قسم منتجات يعتمد عليها | No collections yet make one and source any product section from it | the panel of the platform | `no_collections_yet_make_one_and_source_any_product_section_from_it` (sa, ae) | | |
+| 660 | لا توجد تجارب بعد | No experiments yet | the panel of the platform | `no_experiments_yet` (sa, ae) | | |
+| 661 | لا توجد منتجات مطابقة الآن | No products match right now | the panel of the platform | `no_products_match_right_now` (sa, ae) | | |
+| 662 | لا توجد شرائح بعد: أنشئ واحدة ووجّه أي قسم إليها من تبويب الظهور في المُنشئ | No segments yet. Make one and target any section at it from the builder's visibility tab | the panel of the platform | `no_segments_yet_make_one_and_target_any_section_at_it_from_the_builders_visibility_tab` (sa, ae) | | |
+| 663 | التجاوزات | Overrides | the panel of the platform | `overrides` (sa, ae) | | |
+| 664 | النسبة من الزيارات | Percent of traffic | the panel of the platform | `percent_of_traffic` (sa, ae) | | |
+| 665 | المنتجات المثبّتة | Pinned products | the panel of the platform | `pinned_products` (sa, ae) | | |
+| 666 | تعذّرت المعاينة | Preview failed | the panel of the platform | `preview_failed` (sa, ae) | | |
+| 667 | انشر صفحة أولاً: التجربة تُغيّر قسماً يراه المتسوقون فعلاً | Publish a page first an experiment varies a section shoppers actually see | the panel of the platform | `publish_a_page_first_an_experiment_varies_a_section_shoppers_actually_see` (sa, ae) | | |
+| 668 | تشغيل الحملة يُغيّر المتجر ويحتاج صلاحية النشر | Putting a campaign live changes the storefront and needs the publish permission | the panel of the platform | `putting_a_campaign_live_changes_the_storefront_and_needs_the_publish_permission` (sa, ae) | | |
+| 669 | عروض رمضان | Ramadan sale | a name put together in code | `ramadan_sale` (sa, ae) | | |
+| 670 | مرتّبة حسب | Ranked by | the panel of the platform | `ranked_by` (sa, ae) | | |
+| 671 | عميل متكرر | Repeat buyer | a name put together in code | `repeat_buyer` (sa, ae) | | |
+| 672 | جدولة | Schedule | the panel of the platform | `schedule` (sa, ae) | | |
+| 673 | ظهور | Seen | the panel of the platform | `seen` (sa, ae) | | |
+| 674 | الشريحة | Segment | the panel of the platform | `segment` (sa, ae) | | |
+| 675 | تم إنشاء الشريحة بنجاح | Segment created successfully | the panel of the platform | `segment_created_successfully` (sa, ae) | | |
+| 676 | الشريحة غير موجودة | Segment not found | the panel of the platform | `segment_not_found` (sa, ae) | | |
+| 677 | تم تحديث الشريحة بنجاح | Segment updated successfully | the panel of the platform | `segment_updated_successfully` (sa, ae) | | |
+| 678 | الشرائح | Segments | the panel of the platform | `segments` (sa, ae) | | |
+| 679 | متسوق وصلتهم (30 يوماً) | shoppers reached (30d) | the panel of the platform | `shoppers_reached_30d` (sa, ae) | | |
+| 680 | بدء | Start | the panel of the platform | `start` (sa, ae) | | |
+| 681 | بدء التجربة يُغيّر المتجر المباشر ويحتاج صلاحية النشر | Starting an experiment changes the live storefront and needs the publish permission | the panel of the platform | `starting_an_experiment_changes_the_live_storefront_and_needs_the_publish_permission` (sa, ae) | | |
+| 682 | يبدأ | Starts | the panel of the platform | `starts` (sa, ae) | | |
+| 683 | أوقف التعديل وأنشئ واحدة جديدة | Stop editing and make a new one | the panel of the platform | `stop_editing_and_make_a_new_one` (sa, ae) | | |
+| 684 | إيقاف التجربة يعرض النسخة الأصلية للجميع، والتجربة الموقوفة لا تُستأنف أبداً | Stopping an experiment serves control to everybody a stopped one never restarts | the panel of the platform | `stopping_an_experiment_serves_control_to_everybody_a_stopped_one_never_restarts` (sa, ae) | | |
+| 685 | هذه ليست حالة حملة | That is not a campaign status | the panel of the platform | `that_is_not_a_campaign_status` (sa, ae) | | |
+| 686 | هذه ليست صفحة يقدّمها هذا المتجر | That is not a page this shop serves | the panel of the platform | `that_is_not_a_page_this_shop_serves` (sa, ae) | | |
+| 687 | هذه ليست حالة تجربة | That is not an experiment status | the panel of the platform | `that_is_not_an_experiment_status` (sa, ae) | | |
+| 688 | هذا القسم غير موجود في الصفحة المنشورة | That section is not on the published page | the panel of the platform | `that_section_is_not_on_the_published_page` (sa, ae) | | |
+| 689 | لم يتم ترحيل جدول الحملات بعد | The campaign table has not been migrated yet | the panel of the platform | `the_campaign_table_has_not_been_migrated_yet` (sa, ae) | | |
+| 690 | لم يتم ترحيل جداول المجموعات بعد | The collection tables have not been migrated yet | the panel of the platform | `the_collection_tables_have_not_been_migrated_yet` (sa, ae) | | |
+| 691 | لم يتم ترحيل جدول التجارب بعد | The experiment table has not been migrated yet | the panel of the platform | `the_experiment_table_has_not_been_migrated_yet` (sa, ae) | | |
+| 692 | القسم الخاضع للتجربة | The section under test | the panel of the platform | `the_section_under_test` (sa, ae) | | |
+| 693 | لم يتم ترحيل جدول الشرائح بعد | The segment table has not been migrated yet | the panel of the platform | `the_segment_table_has_not_been_migrated_yet` (sa, ae) | | |
+| 694 | لا يمكن حفظ هذه القواعد | These rules cannot be saved | the panel of the platform | `these_rules_cannot_be_saved` (sa, ae) | | |
+| 695 | لا يمكن حفظ هذه النسخ | These variants cannot be saved | the panel of the platform | `these_variants_cannot_be_saved` (sa, ae) | | |
+| 696 | لا يمكن حفظ هذه الحملة | This campaign cannot be saved | the panel of the platform | `this_campaign_cannot_be_saved` (sa, ae) | | |
+| 697 | لا يمكن حفظ هذا التنظيم | This merchandising cannot be saved | the panel of the platform | `this_merchandising_cannot_be_saved` (sa, ae) | | |
+| 698 | هذا الاسم يخص جمهوراً مدمجاً | This name belongs to a built-in audience | the panel of the platform | `this_name_belongs_to_a_built_in_audience` (sa, ae) | | |
+| 699 | هذا يتنازع على الموضع بنفس الأولوية مع | This would contest a slot at equal priority with | the panel of the platform | `this_would_contest_a_slot_at_equal_priority_with` (sa, ae) | | |
+| 700 | استكمال قائمة قصيرة من البديل | Top a short list up from the fallback | the panel of the platform | `top_a_short_list_up_from_the_fallback` (sa, ae) | | |
+| 701 | عند انتهاء المدة تعود الصفحة الأساسية من تلقاء نفسها، ولا شيء يحتاج استرجاعاً | When the window closes the base page returns by itself nothing to restore | the panel of the platform | `when_the_window_closes_the_base_page_returns_by_itself_nothing_to_restore` (sa, ae) | | |
+| 702 | ليست لديك صلاحية تعديل القالب | You do not have permission to edit a theme | the panel of the platform | `you_do_not_have_permission_to_edit_a_theme` (sa, ae) | | |
+| 703 | مصدر التنفيذ | Fulfillment source | the panel of the platform | `fulfillment_source` (sa, ae) | | |
+| 704 | لا يوجد منتج يطابق عوامل التصفية التي اخترتها | No product matches the filters you applied | a name put together in code | `no_product_matches_the_filters_you_applied` (sa, ae) | | |
+| 705 | الصفحة الرئيسية المُركّبة تحل مكان الصفحة المدمجة. بنقرة واحدة يُضاف قسم "بانرات من لوحة التحكم" لكل نوع ما زلت تريده: | A composed home replaces the built-in page. One click adds a banners-from-dashboard section for each type you still want: | the panel of the platform | `a_composed_home_replaces_the_built_in_page_add_a_banners_from_dashboard_section_for_each_type_you_still_want` (sa, ae) | | |
+| 706 | فعّل القالب وانشر هذه النسخة لتطبيق أقسامها وألوانها على المتجر | Activate the theme and publish this version to apply its sections and colors to the store | the panel of the platform | `activate_the_theme_and_publish_this_version_to_apply_its_sections_and_colors_to_the_store` (sa, ae) | | |
+| 707 | تفعيل القالب | Activate theme | the panel of the platform | `activate_theme` (sa, ae) | | |
+| 708 | رجوع إلى القسم | Back to section | the panel of the platform | `back_to_section` (sa, ae) | | |
+| 709 | رجوع إلى إدارة القوالب | Back to theme management | a name put together in code | `back_to_theme_management` (sa, ae) | | |
+| 710 | إلغاء النشر المجدول | Cancel the scheduled publish | the panel of the platform | `cancel_scheduled_publish` (sa, ae) | | |
+| 711 | اختر صورة | Choose an image | the panel of the platform | `choose_an_image` (sa, ae) | | |
+| 712 | تعذّر الحفظ، حاول مرة أخرى | Could not save try again | the panel of the platform | `could_not_save_try_again` (sa, ae) | | |
+| 713 | تطبيق العميل | Customer app | the panel of the platform | `customer_app` (sa, ae) | | |
+| 714 | التصميم | Design | the panel of the platform | `design` (sa, ae) | | |
+| 715 | تنزيل قالب نموذجي | Download example theme | the panel of the platform | `download_example_theme` (sa, ae) | | |
+| 716 | كل أقسام هذه المسودة تظهر في تطبيق الجوال | Every section of this draft renders in the mobile app | the panel of the platform | `every_section_of_this_draft_renders_in_the_mobile_app` (sa, ae) | | |
+| 717 | كل ما يتعلق بمظهر المتجر هنا: القالب المفعّل، ونسخه، ومُنشئ الأقسام، وإعدادات الألوان والخطوط. | Everything about the storefront look lives here: the active theme, its versions, the section builder, and the colour and typography settings. | the panel of the platform | `everything_about_the_storefront_look_lives_here_the_active_theme_its_versions_the_section_builder_and_the_colour_and_typography_settings` (sa, ae) | | |
+| 718 | أصلح الأقسام المدرجة بجانب هذا القالب أولاً | Fix the sections listed beside this theme first | a name put together in code | `fix_the_sections_listed_beside_this_theme_first` (sa, ae) | | |
+| 719 | أصلحها بالأعلى ثم أعد التحميل | Fix them above and reload | the panel of the platform | `fix_them_above_and_reload` (sa, ae) | | |
+| 720 | الزوار | Guests | the panel of the platform | `guests` (sa, ae) | | |
+| 721 | الصور المرفوعة من أي حقل صورة تظهر هنا | Images uploaded from any image field appear here | the panel of the platform | `images_uploaded_from_any_image_field_appear_here` (sa, ae) | | |
+| 722 | موروث | Inherit | the panel of the platform | `inherit` (sa, ae) | | |
+| 723 | اتركه فارغاً ليعمل دائماً، والأوقات بتوقيت المتجر لا بتوقيت الزائر | Leave empty to run always times are the stores clock not the visitors | the panel of the platform | `leave_empty_to_run_always_times_are_the_stores_clock_not_the_visitors` (sa, ae) | | |
+| 724 | جاري تحميل المعاينة | Loading preview | the panel of the platform | `loading_preview` (sa, ae) | | |
+| 725 | العملاء المسجّلون | Logged in customers | the panel of the platform | `logged_in_customers` (sa, ae) | | |
+| 726 | إدارة البانرات من إعداد البانرات | Manage banners in Banner Setup | the panel of the platform | `manage_banners_in_banner_setup` (sa, ae) | | |
+| 727 | إدارة الصفحات | Manage pages | a name put together in code | `manage_pages` (sa, ae) | | |
+| 728 | لم يُنشر قط | Never published | a name put together in code | `never_published` (sa, ae) | | |
+| 729 | لم تُرفع أي صورة بعد | No images uploaded yet | the panel of the platform | `no_images_uploaded_yet` (sa, ae) | | |
+| 730 | لا يوجد بانر مرتبط — استخدم الصورة بالأسفل | No linked banner — use the image below | the panel of the platform | `no_linked_banner_use_the_image_below` (sa, ae) | | |
+| 731 | لا توجد نتائج مطابقة | No matches | the panel of the platform | `no_matches` (sa, ae) | | |
+| 732 | لا توجد أقسام بعد، أضف أول قسم | No sections yet, add your first one | the panel of the platform | `no_sections_yet_add_your_first_one` (sa, ae) | | |
+| 733 | لا يوجد شيء هنا بعد، أضف أول عنصر | Nothing here yet add the first item | the panel of the platform | `nothing_here_yet_add_the_first_item` (sa, ae) | | |
+| 734 | لم تختر شيئاً - يتم عرض الكل | Nothing picked - showing all | the panel of the platform | `nothing_picked_showing_all` (sa, ae) | | |
+| 735 | لم تختر شيئاً بعد | Nothing picked yet | the panel of the platform | `nothing_picked_yet` (sa, ae) | | |
+| 736 | عدم تحديد شيء يعني كل الواجهات — استخدم هذا فقط لإخفاء قسم عن تطبيق واحد | Nothing ticked means every surface — use this only to keep a section out of one app | the panel of the platform | `nothing_ticked_means_every_surface_use_this_only_to_keep_a_section_out_of_one_app` (sa, ae) | | |
+| 737 | عدم تحديد شيء يعني الجميع | Nothing ticked means everyone | the panel of the platform | `nothing_ticked_means_everyone` (sa, ae) | | |
+| 738 | من أقسام هذه النسخة | Of this versions sections | the panel of the platform | `of_this_versions_sections` (sa, ae) | | |
+| 739 | فتح في تبويب جديد | Open in new tab | a name put together in code | `open_in_new_tab` (sa, ae) | | |
+| 740 | افتح هذه المسودة على جوالك | Open this draft on your phone | the panel of the platform | `open_this_draft_on_your_phone` (sa, ae) | | |
+| 741 | أو نزّل القالب النموذجي بالأعلى، عدّله، ثم استورده مرة أخرى | Or download the example theme above edit it and import it back | the panel of the platform | `or_download_the_example_theme_above_edit_it_and_import_it_back` (sa, ae) | | |
+| 742 | النشر لاحقاً | Publish later | the panel of the platform | `publish_later` (sa, ae) | | |
+| 743 | النشر الآن | Publish now | the panel of the platform | `publish_now` (sa, ae) | | |
+| 744 | ينشر | publishes | the panel of the platform | `publishes` (sa, ae) | | |
+| 745 | نشر هذه المسودة كما هي | Publishing this draft as it is | the panel of the platform | `publishing_this_draft_as_it_is` (sa, ae) | | |
+| 746 | تحديث المعاينة | Refresh preview | a name put together in code | `refresh_preview` (sa, ae) | | |
+| 747 | النشر المجدول يحتاج تشغيل مهام الخادم المجدولة | Scheduled publishing needs the server cron to be running | the panel of the platform | `scheduled_publishing_needs_the_server_cron_to_be_running` (sa, ae) | | |
+| 748 | ابحث لتختار… | Search to pick… | the panel of the platform | `search_to_pick` (sa, ae) | | |
+| 749 | أنواع أقسام لن تظهر في تطبيق الجوال | Section types will not appear in the mobile app | the panel of the platform | `section_types_will_not_appear_in_the_mobile_app` (sa, ae) | | |
+| 750 | أقسام غير جاهزة للنشر | Sections are not ready to publish | the panel of the platform | `sections_are_not_ready_to_publish` (sa, ae) | | |
+| 751 | أقسام لا يستطيع التطبيق عرضها | Sections the app cannot show | the panel of the platform | `sections_the_app_cannot_show` (sa, ae) | | |
+| 752 | اختر قسماً من اليسار أو انقر عليه مباشرة في المعاينة | Select a section on the left or click it directly in the preview | the panel of the platform | `select_a_section_on_the_left_or_click_it_directly_in_the_preview` (sa, ae) | | |
+| 753 | المتسوقون الذين رأوا هذا القسم في آخر 30 يوماً | Shoppers who saw this section in the last 30 days | a name put together in code | `shoppers_who_saw_this_section_in_the_last_30_days` (sa, ae) | | |
+| 754 | إظهار / إخفاء | Show hide | a name put together in code | `show_hide` (sa, ae) | | |
+| 755 | يظهر في كل موضع تحدده، وعدم تحديد شيء يعني كل المواضع | Shows in every place you tick nothing ticked means everywhere | the panel of the platform | `shows_in_every_place_you_tick_nothing_ticked_means_everywhere` (sa, ae) | | |
+| 756 | شريحة | Slide | the panel of the platform | `slide` (sa, ae) | | |
+| 757 | بعض بانراتك المنشورة لن تظهر في هذه الصفحة الرئيسية المُركّبة | Some of your published banners will not show on this composed home page | the panel of the platform | `some_of_your_published_banners_will_not_show_on_this_composed_home_page` (sa, ae) | | |
+| 758 | قسم بانر المتجر يعرض ما تنشره في بانرات العروض، فالبانر المضاف هناك يظهر في القالب | Store banner renders whatever you publish in promotion banners so a banner added there appears in the theme | the panel of the platform | `store_banner_renders_whatever_you_publish_in_promotion_banners_so_a_banner_added_there_appears_in_the_theme` (sa, ae) | | |
+| 759 | معاينة المتجر | Storefront preview | a name put together in code | `storefront_preview` (sa, ae) | | |
+| 760 | معاينة المتجر غير متاحة هنا | Storefront preview is unavailable here | the panel of the platform | `storefront_preview_is_unavailable_here` (sa, ae) | | |
+| 761 | تطبيق الجوال سيعرض | The mobile app will show | the panel of the platform | `the_mobile_app_will_show` (sa, ae) | | |
+| 762 | هذه تظهر على الموقع فقط | These render on the website only | the panel of the platform | `these_render_on_the_website_only` (sa, ae) | | |
+| 763 | أمور تستحق المعرفة قبل النشر | Things worth knowing before you publish | the panel of the platform | `things_worth_knowing_before_you_publish` (sa, ae) | | |
+| 764 | لا يمكن نشر هذه المسودة بعد | This draft cannot be published yet | the panel of the platform | `this_draft_cannot_be_published_yet` (sa, ae) | | |
+| 765 | هذه هي واجهة القالب الوحيدة | This is the only theme surface | the panel of the platform | `this_is_the_only_theme_surface` (sa, ae) | | |
+| 766 | هذا الرابط يعمل لمدة | This link works for the next | the panel of the platform | `this_link_works_for_the_next` (sa, ae) | | |
+| 767 | هذه الصفحة معطّلة | This page is turned off | a name put together in code | `this_page_is_turned_off` (sa, ae) | | |
+| 768 | هذا القسم مقصور على منصات أو زوار معينين | This section is limited to certain platforms or visitors | a name put together in code | `this_section_is_limited_to_certain_platforms_or_visitors` (sa, ae) | | |
+| 769 | هذا القسم يظهر على الموقع فقط، ولا يوجد له عارض في تطبيق الجوال | This section renders on the website only the mobile app has no renderer for it | a name put together in code | `this_section_renders_on_the_website_only_the_mobile_app_has_no_renderer_for_it` (sa, ae) | | |
+| 770 | هذا القسم يعمل وفق جدول زمني | This section runs on a schedule | a name put together in code | `this_section_runs_on_a_schedule` (sa, ae) | | |
+| 771 | هذا القالب غير مباشر بعد - ما زال المتجر يعرض التصميم المدمج | This theme is not live yet - the storefront still shows the built-in design | the panel of the platform | `this_theme_is_not_live_yet_the_storefront_still_shows_the_built_in_design` (sa, ae) | | |
+| 772 | لا يمكن نشر هذه النسخة بعد | This version cannot be published yet | the panel of the platform | `this_version_cannot_be_published_yet` (sa, ae) | | |
+| 773 | غير منشورة | Unpublished | the panel of the platform | `unpublished` (sa, ae) | | |
+| 774 | جاري الرفع | Uploading | a name put together in code | `uploading` (sa, ae) | | |
+| 775 | الظهور | Visibility | the panel of the platform | `visibility` (sa, ae) | | |
+| 776 | الموقع فقط | Web only / The website only | the panel of the platform | `web_only` (sa, ae)<br>`the_website_only` (sa, ae, ks) | | |
+| 777 | ما الذي تغيّر (اختياري) | What changed optional | a name put together in code | `what_changed_optional` (sa, ae) | | |
+| 778 | ماذا يعرض | What it shows | the panel of the platform | `what_it_shows` (sa, ae) | | |
+| 779 | عمّ تبحث | What to search for | the panel of the platform | `what_to_search_for` (sa, ae) | | |
+| 780 | إلى أين يؤدي | Where it leads | the panel of the platform | `where_it_leads` (sa, ae) | | |
+| 781 | من يراه | Who sees it | the panel of the platform | `who_sees_it` (sa, ae) | | |
+| 782 | تسويق السلات | Cart marketing | the panel of the platform | `cart_marketing` (sa, ae) | | |
+| 783 | أرسل قالب واتساب إلى العملاء المسجّلين المحددين الذين لديهم سلات نشطة | Send a WhatsApp template to selected registered customers with active carts | the panel of the platform | `send_a_whatsapp_template_to_selected_registered_customers_with_active_carts` (sa, ae) | | |
+| 784 | قالب واتساب | WhatsApp template | the panel of the platform | `whatsapp_template` (sa, ae) | | |
+| 785 | اختر قالباً | Select a template | the panel of the platform | `select_template` (sa, ae) | | |
+| 786 | إرسال إلى المحددين | Send to selected | the panel of the platform | `send_to_selected` (sa, ae) | | |
+| 787 | لا توجد سلات مؤهّلة | No eligible carts found | the panel of the platform | `no_eligible_carts_found` (sa, ae) | | |
+| 788 | إجمالي السلة | Cart total | the panel of the platform | `cart_total` (sa, ae) | | |
+| 789 | آخر نشاط | Last activity | the panel of the platform | `last_activity` (sa, ae) | | |
+| 790 | كل الأسواق التي تعمل بها | Every market you work with | the panel of the platform | `every_market_you_work_with` (sa, ae) | | |
+| 791 | القائمة والإرسال كلاهما مقصور على هذا السوق | The list and the send are both limited to this market | the panel of the platform | `the_list_and_the_send_are_both_limited_to_this_market` (sa, ae) | | |
+| 792 | دولك لا تمنحك أي سوق لإرسال تسويق السلات فيه | Your countries grant no market to send cart marketing in | the panel of the platform | `your_countries_grant_no_market_to_send_cart_marketing_in` (sa, ae) | | |
+| 793 | يوجد قالب بهذا الاسم بالفعل | A theme with this name already exists | the panel of the platform | `a_theme_with_this_name_already_exists` (sa, ae) | | |
+| 794 | تم رفع الصورة بنجاح | Asset uploaded successfully | the panel of the platform | `asset_uploaded_successfully` (sa, ae) | | |
+| 795 | اختر تاريخاً ووقتاً في المستقبل | Choose a date and time in the future | a shared part of the platform | `choose_a_date_and_time_in_the_future` (sa, ae) | | |
+| 796 | نسخ إلى سوق | Copy to market | the panel of the platform | `copy_to_market` (sa, ae) | | |
+| 797 | تم إنشاء المسودة بنجاح | Draft created successfully | the panel of the platform | `draft_created_successfully` (sa, ae) | | |
+| 798 | فشل الاستيراد | Import failed | the panel of the platform | `import_failed` (sa, ae) | | |
+| 799 | لا شيء في هذه المنصة يستطيع تحديد سوق لهذه بعد: | Nothing on this platform can place these in a market yet: | the panel of the platform | `nothing_on_this_platform_can_place_these_in_a_market_yet` (sa, ae) | | |
+| 800 | لا يمكن جدولة غير المسودة | Only a draft can be scheduled | the panel of the platform | `only_a_draft_can_be_scheduled` (sa, ae) | | |
+| 801 | تم إلغاء النشر المجدول | Scheduled publish cancelled | the panel of the platform | `scheduled_publish_cancelled` (sa, ae) | | |
+| 802 | لم يتم العثور على نسخة القالب هذه | That theme version was not found | the panel of the platform | `that_theme_version_was_not_found` (sa, ae) | | |
+| 803 | النسخة مسودة لذلك السوق ولا تغيّر شيئاً مما يقدّمه اليوم | The copy is a draft of that market and changes nothing it serves today | a name put together in code | `the_copy_is_a_draft_of_that_market_and_changes_nothing_it_serves_today` (sa, ae) | | |
+| 804 | الملف ليس بصيغة JSON صحيحة | The file is not valid JSON | the panel of the platform | `the_file_is_not_valid_json` (sa, ae) | | |
+| 805 | تم نسخ القالب كمسودة لذلك السوق | The theme was copied as a draft of that market | the panel of the platform | `the_theme_was_copied_as_a_draft_of_that_market` (sa, ae) | | |
+| 806 | تم تفعيل القالب بنجاح | Theme activated successfully | the panel of the platform | `theme_activated_successfully` (sa, ae) | | |
+| 807 | تم إنشاء القالب من قالب جاهز بنجاح | Theme created from preset successfully | the panel of the platform | `theme_created_from_preset_successfully` (sa, ae) | | |
+| 808 | تم إنشاء القالب بنجاح | Theme created successfully | the panel of the platform | `theme_created_successfully` (sa, ae) | | |
+| 809 | تم استيراد القالب بنجاح | Theme imported successfully | the panel of the platform | `theme_imported_successfully` (sa, ae) | | |
+| 810 | القالب غير موجود | Theme not found | the panel of the platform | `theme_not_found` (sa, ae) | | |
+| 811 | نسخة القالب غير موجودة | Theme version not found | the panel of the platform | `theme_version_not_found` (sa, ae) | | |
+| 812 | تم نشر نسخة القالب بنجاح | Theme version published successfully | the panel of the platform | `theme_version_published_successfully` (sa, ae) | | |
+| 813 | لم يتم نسخ هذه الصور، والنسخة ليست لديها صور خاصة بها: | These images could not be copied, and the copy has none of its own: | the panel of the platform | `these_images_could_not_be_copied_and_the_copy_has_none_of_its_own` (sa, ae) | | |
+| 814 | هذا السوق لا يقدّم هذه | This market does not offer these | the panel of the platform | `this_market_does_not_offer_these` (sa, ae) | | |
+| 815 | ستُنشر هذه النسخة في | This version will publish on | the panel of the platform | `this_version_will_publish_on` (sa, ae) | | |
+| 816 | قالب جاهز غير معروف | Unknown preset | the panel of the platform | `unknown_preset` (sa, ae) | | |
+| 817 | تم استعادة النسخة في مسودة جديدة | Version restored into a new draft | the panel of the platform | `version_restored_into_a_new_draft` (sa, ae) | | |
+| 818 | ليست لديك صلاحية نشر قالب | You do not have permission to publish a theme | the panel of the platform | `you_do_not_have_permission_to_publish_a_theme` (sa, ae) | | |
+| 819 | ليست لديك صلاحية استعادة نسخة | You do not have permission to restore a version | the panel of the platform | `you_do_not_have_permission_to_restore_a_version` (sa, ae) | | |
+| 820 | ليست لديك صلاحية عرض قالب | You do not have permission to view a theme | the panel of the platform | `you_do_not_have_permission_to_view_a_theme` (sa, ae) | | |
+| 821 | القائمة والتصدير كلاهما مقصور على هذا السوق | The list and the export are both limited to this market | the panel of the platform | `the_list_and_the_export_are_both_limited_to_this_market` (sa, ae) | | |
+| 822 | اختر ترتيب البريد | Select mail sorting order | a name put together in code | `select_mail_sorting_order` (sa, ae) | | |
+| 823 | الأقدم أولاً | Sort by oldest | a name put together in code | `Sort_by_oldest` (sa, ae) | | |
+| 824 | الأحدث أولاً | Sort by newest | a name put together in code | `Sort_by_newest` (sa, ae) | | |
+| 825 | لا يوجد مشترك | No subscriber found | a name put together in code | `no_subscriber_found` (sa, ae) | | |
+| 826 | لا يوجد مشترك يطابق بحثك | No subscriber matches your search | a name put together in code | `no_subscriber_matches_your_search` (sa, ae) | | |
+| 827 | هذا السوق لا يقدّم هذه اللغة | This market does not present that language | a shared part of the platform | `this_market_does_not_present_that_language` (sa, ae) | | |
+| 828 | أضف بطاقة واحدة على الأقل إلى هذا القسم | Add at least one card to this section | a shared part of the platform | `add_at_least_one_card_to_this_section` (sa, ae) | | |
+| 829 | أضف روابط متاجر التطبيقات من الإعدادات ثم الروابط العميقة، ليكون لهذا القسم مكان يرسل الناس إليه | Add the app store links in Settings, Deep links, for this section to have somewhere to send people | a shared part of the platform | `add_the_app_store_links_in_settings_deep_links_for_this_section_to_have_somewhere_to_send_people` (sa, ae) | | |
+| 830 | أضف الموقع أو تطبيق العميل إلى قنوات هذا القسم | Add the website or the customer app to its channels | a shared part of the platform | `add_the_website_or_the_customer_app_to_its_channels` (sa, ae) | | |
+| 831 | يعتمد على ملف تعريف الارتباط لزائر الموقع، ولا يوجد ما يقابله في التطبيق | Backed by the website visitor's cookie, which the app has no equivalent of | a shared part of the platform | `backed_by_the_web_visitor_cookie_no_app_equivalent` (sa, ae) | | |
+| 832 | اختر علامة تجارية ليكون لهذا القسم ما يعرضه | Choose a brand for this section to have something to show | a shared part of the platform | `choose_a_brand_for_this_section_to_have_something_to_show` (sa, ae) | | |
+| 833 | اختر تصنيفاً ليكون لهذا القسم ما يعرضه | Choose a category for this section to have something to show | a shared part of the platform | `choose_a_category_for_this_section_to_have_something_to_show` (sa, ae) | | |
+| 834 | اختر بائعاً ليكون لهذا القسم ما يعرضه | Choose a vendor for this section to have something to show | a shared part of the platform | `choose_a_vendor_for_this_section_to_have_something_to_show` (sa, ae) | | |
+| 835 | امسح تاريخ انتهائه أو أخفه | Clear its end date or hide it | a shared part of the platform | `clear_its_end_date_or_hide_it` (sa, ae) | | |
+| 836 | كل أقسام الصفحة الرئيسية مخفية، لذلك ستُعرض الصفحة الرئيسية المدمجة | Every section on the home page is hidden, so the built-in home page will be shown | a shared part of the platform | `every_section_on_the_home_page_is_hidden_so_the_built_in_home_page_will_be_shown` (sa, ae) | | |
+| 837 | سيظهر من تلقاء نفسه عندما يصبح هناك ما يُعرض | It will appear on its own once there is something to show | a shared part of the platform | `it_will_appear_on_its_own_once_there_is_something_to_show` (sa, ae) | | |
+| 838 | سيظهر على الموقع ولن يظهر في تطبيق الجوال | It will show on the website and not in the mobile app | a shared part of the platform | `it_will_show_on_the_website_and_not_in_the_mobile_app` (sa, ae) | | |
+| 839 | لا يوجد عارض في التطبيق لهذا القسم | No app renderer exists for this section | a shared part of the platform | `no_app_renderer_exists_for_this_section` (sa, ae) | | |
+| 840 | لا يوجد بانر من هذا النوع منشور في بانرات العروض | No banner of this type is published in promotion banners | a shared part of the platform | `no_banner_of_this_type_is_published_in_promotion_banners` (sa, ae) | | |
+| 841 | لم تُنشر أي تدوينة بعد | No blog post has been published yet | a shared part of the platform | `no_blog_post_has_been_published_yet` (sa, ae) | | |
+| 842 | لا توجد علامة تجارية متاحة للعرض | No brand is available to show | a shared part of the platform | `no_brand_is_available_to_show` (sa, ae) | | |
+| 843 | لا يوجد تصنيف متاح للعرض | No category is available to show | a shared part of the platform | `no_category_is_available_to_show` (sa, ae) | | |
+| 844 | لا توجد حملة عرض مميّز جارية | No featured deal campaign is running | a shared part of the platform | `no_featured_deal_campaign_is_running` (sa, ae) | | |
+| 845 | لا يوجد عرض سريع جارٍ، لذلك يبقى هذا القسم مخفياً حتى يوجد واحد | No flash deal is running so this section stays hidden until one is | a shared part of the platform | `no_flash_deal_is_running_so_this_section_stays_hidden_until_one_is` (sa, ae) | | |
+| 846 | لا يوجد منتج في التخفيضات الآن | No product is on clearance right now | a shared part of the platform | `no_product_is_on_clearance_right_now` (sa, ae) | | |
+| 847 | لا يوجد تقييم يحقق الحد الأدنى بعد | No review meets the minimum rating yet | a shared part of the platform | `no_review_meets_the_minimum_rating_yet` (sa, ae) | | |
+| 848 | لم تُجمَّع أي عمليات بحث بعد، وسيُمتلأ هذا عندما يبحث العملاء | No search has been rolled up yet, this fills in once customers search | a shared part of the platform | `no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search` (sa, ae) | | |
+| 849 | لا يوجد متجر بائع متاح للعرض | No vendor shop is available to show | a shared part of the platform | `no_vendor_shop_is_available_to_show` (sa, ae) | | |
+| 850 | افتح هذا القسم واتخذ الاختيار، أو أخفه | Open this section and make the choice or hide it | a shared part of the platform | `open_this_section_and_make_the_choice_or_hide_it` (sa, ae) | | |
+| 851 | اختر مجموعة أخرى، أو مصدراً آخر | Pick another collection, or another source | a shared part of the platform | `pick_another_collection_or_another_source` (sa, ae) | | |
+| 852 | اختر منتجين على الأقل للحزمة | Pick at least two products for the bundle | a shared part of the platform | `pick_at_least_two_products_for_the_bundle` (sa, ae) | | |
+| 853 | اختر المنتجات التي يجب أن يعرضها هذا القسم | Pick the products this section should show. | the panel of the platform | `pick_the_products_this_section_should_show` (sa, ae) | | |
+| 854 | عيّن عرض اليوم من قسم العروض ليظهر هذا القسم | Set a deal of the day in promotion for this section to appear | a shared part of the platform | `set_a_deal_of_the_day_in_promotion_for_this_section_to_appear` (sa, ae) | | |
+| 855 | أظهر قسماً واحداً على الأقل لتنشر صفحتك الرئيسية الخاصة | Show at least one section to publish your own home page | a shared part of the platform | `show_at_least_one_section_to_publish_your_own_home_page` (sa, ae) | | |
+| 856 | التطبيق يرسم تنقّله الخاص | The app draws its own navigation | a shared part of the platform | `the_app_draws_its_own_navigation_chrome` (sa, ae) | | |
+| 857 | لا توجد في التطبيق واجهة للاشتراك في النشرة البريدية | The app has no newsletter signup surface | a shared part of the platform | `the_app_has_no_newsletter_signup_surface` (sa, ae) | | |
+| 858 | وحدة المدونة لا تقدّم واجهة برمجية عامة | The blog module exposes no public api | a shared part of the platform | `the_blog_module_exposes_no_public_api` (sa, ae) | | |
+| 859 | بطاقات هذا القسم لا تحتوي على محتوى بعد | The cards in this section have no content yet | a shared part of the platform | `the_cards_in_this_section_have_no_content_yet` (sa, ae) | | |
+| 860 | العلامة التجارية المختارة ليس لها منتجات منشورة بعد | The chosen brand has no published products yet | a shared part of the platform | `the_chosen_brand_has_no_published_products_yet` (sa, ae) | | |
+| 861 | التصنيف المختار ليس له منتجات منشورة بعد | The chosen category has no published products yet | a shared part of the platform | `the_chosen_category_has_no_published_products_yet` (sa, ae) | | |
+| 862 | المنتجات المختارة لم تعد متاحة | The chosen products are no longer available | a shared part of the platform | `the_chosen_products_are_no_longer_available` (sa, ae) | | |
+| 863 | البائع المختار ليس له منتجات منشورة بعد | The chosen vendor has no published products yet | a shared part of the platform | `the_chosen_vendor_has_no_published_products_yet` (sa, ae) | | |
+| 864 | مصدر المنتجات هذا لا يعيد شيئاً في الوقت الحالي | This product source returns nothing at the moment | a shared part of the platform | `this_product_source_returns_nothing_at_the_moment` (sa, ae) | | |
+| 865 | هذا القسم مقصور على قناة لا تعرض القوالب بعد | This section is limited to a channel that does not render themes yet | a shared part of the platform | `this_section_is_limited_to_a_channel_that_does_not_render_themes_yet` (sa, ae) | | |
+| 866 | نوع القسم هذا غير موجود على هذا الخادم، لذلك لن يظهر في أي مكان | This section type does not exist on this server, so it will not appear anywhere | a shared part of the platform | `this_section_type_does_not_exist_on_this_server_so_it_will_not_appear_anywhere` (sa, ae) | | |
+| 867 | هذا القسم لن يظهر | This section will not appear | a shared part of the platform | `this_section_will_not_appear` (sa, ae) | | |
+| 868 | جدول هذا القسم انتهى بالفعل، لذلك لن يظهر | This sections schedule has already ended so it will not appear | a shared part of the platform | `this_sections_schedule_has_already_ended_so_it_will_not_appear` (sa, ae) | | |
+| 869 | هذا يعرض لكل زائر سجله الخاص، لذلك يبقى فارغاً حتى يصبح له سجل | This shows each visitor their own history, so it is empty until they have one | a shared part of the platform | `this_shows_each_visitor_their_own_history_so_it_is_empty_until_they_have_one` (sa, ae) | | |
+| 870 | انتهى وقت القطع لهذا اليوم، لذلك سيظهر هذا مرة أخرى صباح الغد | Todays cut off time has passed so this appears again tomorrow morning | a shared part of the platform | `todays_cut_off_time_has_passed_so_this_appears_again_tomorrow_morning` (sa, ae) | | |
+| 871 | بلد التوصيل | Destination country | the panel of the platform | `destination_country` (sa, ae) | | |
+| 872 | منتج يتبع سوقاً أخرى | Product of another market | a shared part of the platform | `product_of_another_market` (sa, ae) | | |
+| 873 | موقع يتبع سوقاً أخرى | Location of another market | a shared part of the platform | `location_of_another_market` (sa, ae) | | |
+| 874 | هذا الحساب يبيع في سوق لا نملك فيها كتالوجاً | This account sells in a market we hold no catalogue for | a shared part of the platform | `account_sells_where_we_have_no_catalogue` (sa, ae) | | |
+| 875 | هذا المتجر يبيع داخل بلده فقط. | This store sells inside its own country only. | a name put together in code | `shipping_this_market_sells_inside_its_own_country_only` (sa, ae) | | |
+| 876 | هذا المتجر لا يشحن إلى ذلك البلد. | This store does not ship to that country. | a name put together in code | `shipping_this_market_does_not_ship_to_that_country` (sa, ae) | | |
+| 877 | البيع عبر الحدود غير مفتوح في هذه المنصة. | Selling across borders is not open on this platform. | a name put together in code | `shipping_cross_border_selling_is_not_open_on_this_platform` (sa, ae) | | |
+| 878 | لا يمكن فتح بلد توصيل إلا لموظفي السوق البائعة. | A destination may only be opened by staff of the market that sells. | a name put together in code | `a_destination_may_only_be_opened_by_staff_of_the_source_market` (sa, ae) | | |
+| 879 | هذه الواجهة تتبع سوقاً أخرى | This theme belongs to another market | the panel of the platform | `this_theme_belongs_to_another_market` (sa, ae) | | |
+| 880 | أي استفسار | Any query | the website | `Any_query` (sa, ae) | | |
+| 881 | تفاصيل المدونة | Blog Details | the website | `Blog_Details` (sa, ae) | | |
+| 882 | تم حفظ المدونة كمسودة بنجاح | Blog drafted successfully | a shared part of the platform | `Blog_drafted_successfully` (sa, ae) | | |
+| 883 | المدونة غير موجودة | Blog not found | a shared part of the platform | `Blog_not_found` (sa, ae) | | |
+| 884 | مسح البحث | Clear Search | the website | `Clear_Search` (sa, ae) | | |
+| 885 | تحميل الآن | Download Now | the website | `Download_Now` (sa, ae) | | |
+| 886 | فشل حفظ إعدادات الذكاء الاصطناعي | Failed to save AI configuration | a shared part of the platform | `Failed_to_save_AI_configuration` (sa, ae) | | |
+| 887 | تحية طيبة | Greetings | the website | `Greetings` (sa, ae) | | |
+| 888 | لا توجد تصنيفات | No categories found | a name put together in code | `No_categories_found` (sa, ae) | | |
+| 889 | التحقق من رمز التأكيد | OTP Verification | a name put together in code | `OTP_Verification` (sa, ae) | | |
+| 890 | فتح تذكرة دعم | Open Support Ticket | the website | `Open_Support_Ticket` (sa, ae) | | |
+| 891 | يرجى التحقق من خلال تطبيق المستخدم | Please verify through the user app | a name put together in code | `Please_verify_through_the_user_app` (sa, ae) | | |
+| 892 | إعادة إرسال رمز التأكيد | Resend OTP | a name put together in code | `Resend_OTP` (sa, ae) | | |
+| 893 | تم الإرجاع بواسطة | Returned By | the panel of the platform, the panel of a shop, the website | `Returned_By` (sa, ae) | | |
+| 894 | معايير البحث | Search Criteria | a shared part of the platform | `Search_Criteria` (sa, ae) | | |
+| 895 | افصل بين الوسوم بفواصل | Separate multiple tags with commas | the website | `Separate_multiple_tags_with_commas` (sa, ae) | | |
+| 896 | مفصولة بفواصل | Separated by commas | a name put together in code | `Separated_by_commas` (sa, ae) | | |
+| 897 | نافذة المشاركة | Share Modal | the website | `Share_Modal` (sa, ae) | | |
+| 898 | شارك هذا الرابط عبر | Share this link via | the website | `Share_this_link_via` (sa, ae) | | |
+| 899 | الملخص | Summary | a shared part of the platform | `Summary` (sa, ae) | | |
+| 900 | يجب أن تكون الصورة من نوع jpeg أو jpg أو png أو gif | The image must be a file of type jpeg jpg png gif | a shared part of the platform | `The_image_must_be_a_file_of_type_jpeg_jpg_png_gif` (sa, ae) | | |
+| 901 | يجب ألا يزيد الاسم عن 255 حرفاً | The name may not be greater than 255 characters | a shared part of the platform | `The_name_may_not_be_greater_than_255_characters` (sa, ae) | | |
+| 902 | يجب أن يكون الاسم نصاً | The name must be a string | a shared part of the platform | `The_name_must_be_a_string` (sa, ae) | | |
+| 903 | يجب أن يكون الاسم غير مكرر | The name must be unique | a shared part of the platform | `The_name_must_be_unique` (sa, ae) | | |
+| 904 | لا توجد حالياً تصنيفات مدونات متاحة | There are currently no blogs category available | the panel of the platform | `There_are_currently_no_blogs_category_available` (sa, ae) | | |
+| 905 | لم تُنشر هذه المدونة بعد، لذلك خيار تغيير الحالة مُعطَّل | This blog is not published yet Status change option is disabled | a name put together in code | `This_blog_is_not_published_yet_Status_change_option_is_disabled` (sa, ae) | | |
+| 906 | رقم العملية | Transaction ID | a name put together in code | `Transaction_ID` (sa, ae) | | |
+| 907 | حوّل منتجك إلى مزاد | Turn Your Product into an Auction | the website | `Turn_Your_Product_into_an_Auction` (sa, ae) | | |
+| 908 | غير مصنف | Uncategorized | the website | `Uncategorized` (sa, ae) | | |
+| 909 | لا يمكننا إرسال أي رمز تحقق | We cannot send any verification code | the website | `We_cannot_send_any_verification_code` (sa, ae) | | |
+| 910 | تم التحقق من بريدك الإلكتروني | Your email is verified | a name put together in code | `Your_email_is_verified` (sa, ae) | | |
+| 911 | تم التحقق من رقم هاتفك | Your phone is verified | a name put together in code | `Your_phone_is_verified` (sa, ae) | | |
+| 912 | لديك متجر بالفعل | Already have store | the website | `already_have_store` (sa, ae) | | |
+| 913 | تم إرسال رمز تحقق إلى بريدك الإلكتروني ورقم هاتفك | An OTP has been sent to your email and phone | the website | `an_OTP_has_been_sent_to_your_email_and_phone` (sa, ae) | | |
+| 914 | تمت إزالة خلفية التطبيق بنجاح | App background removed successfully | a shared part of the platform | `app_background_removed_successfully` (sa, ae) | | |
+| 915 | تمت إزالة أيقونة تحميل التطبيق بنجاح | App download icon removed successfully | a shared part of the platform | `app_download_icon_removed_successfully` (sa, ae) | | |
+| 916 | اسم منتج المزاد مطلوب لإنشاء الإعداد | Auction product name is required to generate setup | a shared part of the platform | `auction_product_name_is_required_to_generate_setup` (sa, ae) | | |
+| 917 | صفحة فارغة | Blank Page | the website | `blank_Page` (sa, ae) | | |
+| 918 | تم تحديث إعداد أولوية المدونة بنجاح | Blog Priority setup updated successfully | a shared part of the platform | `blog_Priority_setup_updated_successfully` (sa, ae) | | |
+| 919 | وصف المدونة مطلوب لإنشاء معلومات تحسين محركات البحث | Blog description is required to generate seo information | a shared part of the platform | `blog_description_is_required_to_generate_seo_information` (sa, ae) | | |
+| 920 | عنوان المدونة مطلوب لإنشاء عنوان المدونة | Blog title is required to generate blog title | a shared part of the platform | `blog_title_is_required_to_generate_blog_title` (sa, ae) | | |
+| 921 | عنوان المدونة مطلوب لإنشاء معلومات تحسين محركات البحث | Blog title is required to generate seo information | a shared part of the platform | `blog_title_is_required_to_generate_seo_information` (sa, ae) | | |
+| 922 | مسح المسودة | Clear draft | the panel of the platform | `clear_draft` (sa, ae) | | |
+| 923 | انسخ رمزك وشاركه مع أصدقائك | Copy your code and share your friends | the website | `copy_your_code_and_share_your_friends` (sa, ae) | | |
+| 924 | لا توجد حالياً مدونة في هذه الحالة | Currently no blog available in this state | the panel of the platform | `currently_no_blog_available_in_this_state` (sa, ae) | | |
+| 925 | لا يُعيَّن مندوب توصيل للمنتجات الرقمية | Delivery man is not assigned for digital products | the website | `delivery_man_is_not_assigned_for_digital_products` (sa, ae) | | |
+| 926 | تحميل المنتج الرقمي | Download Digital Product | the website, the apps | `download_Digital_Product` (sa, ae) | | |
+| 927 | حمّل تطبيق البائع مجاناً | Download free vendor app | the website | `download_free_vendor_app` (sa, ae) | | |
+| 928 | حمّل منتجك | Download your product | the website | `download_your_product` (sa, ae) | | |
+| 929 | مسودة مدونة | Draft Blog | the panel of the platform | `draft_Blog` (sa, ae) | | |
+| 930 | تعديل المدونة | Edit Blog | a name put together in code | `edit_Blog` (sa, ae) | | |
+| 931 | تعديل مسودة المدونة | Edit draft blog | the panel of the platform | `edit_draft_blog` (sa, ae) | | |
+| 932 | البريد الإلكتروني غير موجود | Email not found | the panel of the platform, the panel of a shop, the website | `email_not_found` (sa, ae) | | |
+| 933 | لا توجد مدونات | Empty blog | a name put together in code | `empty_blog` (sa, ae) | | |
+| 934 | للحصول على مساعدة فورية يرجى التواصل مع فريق الدعم | For immediate assistance please contact with our support team | the website | `for_immediate_assistance_please_contact_with_our_support_team` (sa, ae) | | |
+| 935 | سجّل الآن | Get registered | the website | `get_registered` (sa, ae) | | |
+| 936 | مستخدم زائر | Guest User | the panel of the platform, the panel of a shop, the website | `guest_User` (sa, ae) | | |
+| 937 | حقل الأيقونة مطلوب | Icon field is required | a name put together in code | `icon_field_is_required` (sa, ae) | | |
+| 938 | إذا واجهت أي مشكلة أثناء التحميل فانتظر قليلاً أو تواصل مع الإدارة عبر | If you face any issue during download please until wait or contact admin via | the website | `if_you_face_any_issue_during_download_please_until_wait_or_contact_admin_via` (sa, ae) | | |
+| 939 | تمت إزالة العنصر | Item removed | the website | `item_removed` (sa, ae) | | |
+| 940 | وضع الصيانة مُفعَّل | Maintenance Mode On | the website | `maintenance_Mode_On` (sa, ae) | | |
+| 941 | الاسم غير موجود | Name not found | the panel of the platform, the panel of a shop, the website | `name_not_found` (sa, ae) | | |
+| 942 | الرقم غير موجود | Number not found | the website | `number_not_found` (sa, ae) | | |
+| 943 | أو شارك | OR SHARE | the website | `oR_SHARE` (sa, ae) | | |
+| 944 | رقم الهاتف غير موجود | Phone not found | the panel of the platform, the panel of a shop, the website | `phone_not_found` (sa, ae) | | |
+| 945 | الصورة مرفوعة بواسطة | Picture upload by | the website | `picture_upload_by` (sa, ae) | | |
+| 946 | يرجى التواصل مع الإدارة أو مع البائع | Please contact with admin or your vendor | the website | `please_contact_with_admin_or_your_vendor` (sa, ae) | | |
+| 947 | يرجى إدخال رمز التحقق في الحقل أدناه لتأكيد هذا التحميل | Please enter the OTP in the field below to verify for this download | the website | `please_enter_the_OTP_in_the_field_below_to_verify_for_this_download` (sa, ae) | | |
+| 948 | يرجى إدخال رمز التحقق المرسل إلى بريدك الإلكتروني | Please provide verification token sent in your email | the website | `please_provide_verification_token_sent_in_your_email` (sa, ae) | | |
+| 949 | المنتج غير متوفر حالياً | Product not available right now | a name put together in code | `product_not_available_right_now` (sa, ae) | | |
+| 950 | العودة إلى المتجر | Return to the store | a shared part of the platform | `return_to_the_store` (sa, ae) | | |
+| 951 | عذراً، الرقم والبريد الإلكتروني الذين أدخلتهما عند الطلب غير صحيحين | Sorry the number and email you provided during order is incorrect | the website | `sorry_the_number_and_email_you_provided_during_order_is_incorrect` (sa, ae) | | |
+| 952 | ابدأ البيع | Start selling | the website | `start_selling` (sa, ae) | | |
+| 953 | إضافة تقييم لمندوب التوصيل | Submit a Deliveryman Review | the website | `submit_a_Deliveryman_Review` (sa, ae) | | |
+| 954 | تذكرة | Ticket | the website | `ticket` (sa, ae) | | |
+| 955 | إضافة منتجات | Upload products | the website | `upload_products` (sa, ae) | | |
+| 956 | جيد جداً | Very good | a name put together in code | `very_good` (sa, ae) | | |
+| 957 | عرض المنتجات | View Products | the website | `view_Products` (sa, ae) | | |
+| 958 | عرض المعاينة | View preview | the panel of the platform | `view_preview` (sa, ae) | | |
+| 959 | هل تريد مسح كل بيانات طلبات إعادة التوفير؟ | Want to clear all restock request data | a name put together in code | `want_to_clear_all_restock_request_data` (sa, ae) | | |
+| 960 | نعمل على شيء مميز | We are working on something special | the website | `we_are_working_on_something_special` (sa, ae) | | |
+| 961 | لا يوجد لديك أي | You do not have any | the website | `you_do_not_have_any` (sa, ae) | | |
+| 962 | تم إلغاء اشتراكك | You have been unsubscribed | a shared part of the platform | `you_have_been_unsubscribed` (sa, ae) | | |
+| 963 | لا توجد منتجات رقمية في طلبك | You have no digital products in your order | the website | `you_have_no_digital_products_in_your_order` (sa, ae) | | |
+| 964 | لن تتلقى بعد الآن رسائل تسويقية من هذا النوع | You will no longer receive marketing messages of this kind | a name put together in code | `you_will_no_longer_receive_marketing_messages_of_this_kind` (sa, ae) | | |
+| 965 | رمزك الشخصي | Your personal code | the website | `your_personal_code` (sa, ae) | | |
+| 966 | غير مُسلَّمة | Undelivered | the panel of the platform | `undelivered` (sa, ae) | | |
+| 967 | لم يُسجَّل بعد | Not recorded yet | the panel of the platform | `not_recorded_yet` (sa, ae) | | |
+| 968 | رسائل لم تُسلَّم أبداً | Messages that were never delivered | the panel of the platform | `messages_that_were_never_delivered` (sa, ae) | | |
+| 969 | المستلم | Recipient | the panel of the platform | `recipient` (sa, ae) | | |
+| 970 | رد المزوّد | Provider answer | the panel of the platform | `provider_answer` (sa, ae) | | |
+| 971 | لا يمكن لهذا الخادم تخزين تاريخ نشر بهذا البُعد | This server cannot hold a publish date that far ahead | a shared part of the platform | `this_server_cannot_hold_a_publish_date_that_far_ahead` (sa, ae) | | |
+| 972 | البيع عبر الحدود | Cross-border selling | the panel of the platform | `cross_border_selling` (sa, ae) | | |
+| 973 | أي الأسواق يجوز لها البيع إلى أي البلدان | Which markets may sell into which countries | a name put together in code | `cross_border_selling_subtitle` (sa, ae) | | |
+| 974 | البيع عبر الحدود موقوف لكل الأسواق | Cross-border selling is stopped for every market | the panel of the platform | `cross_border_selling_is_stopped_for_every_market` (sa, ae) | | |
+| 975 | الشحن عبر الحدود مُطفأ، فكل عملية بيع تبقى داخل بلدها | Cross-border shipping is switched off, so every sale stays inside its own country | the panel of the platform | `cross_border_shipping_is_switched_off_so_every_sale_stays_inside_its_own_country` (sa, ae) | | |
+| 976 | القائمة المعلنة | The declared list | the panel of the platform | `the_declared_list` (sa, ae) | | |
+| 977 | القائمة المعلنة فارغة، فكل سوق يبيع داخل بلده | The declared list is empty, so every market sells inside its own country | the panel of the platform | `the_declared_list_is_empty_so_every_market_sells_inside_its_own_country` (sa, ae) | | |
+| 978 | ما تُسلَّم به النسخة قبل أن يغيّر أحد أي زوج | What the release ships with, before anybody changes a pair | the panel of the platform | `what_the_release_ships_with_before_anybody_changes_a_pair` (sa, ae) | | |
+| 979 | الأزواج التي سجّلها شخص | Pairs a person recorded | the panel of the platform | `pairs_a_person_recorded` (sa, ae) | | |
+| 980 | لم يُسجَّل أي زوج | No pair has been recorded | the panel of the platform | `no_pair_has_been_recorded` (sa, ae) | | |
+| 981 | الزوج المُسجَّل يتقدّم على القائمة المعلنة، لذلك الزوج وحده | A recorded pair wins over the declared list, for that pair alone | the panel of the platform | `a_recorded_pair_wins_over_the_declared_list_for_that_pair_alone` (sa, ae) | | |
+| 982 | الزوج الذي لم يفتحه أحد مرفوض | A pair nobody opened is refused | the panel of the platform | `a_pair_nobody_opened_is_refused` (sa, ae) | | |
+| 983 | افتح زوجًا أو أغلقه | Open or close a pair | the panel of the platform | `open_or_close_a_pair` (sa, ae) | | |
+| 984 | يبيع من | Sells from | the panel of the platform | `sells_from` (sa, ae) | | |
+| 985 | يبيع إلى | Sells into | the panel of the platform | `sells_into` (sa, ae) | | |
+| 986 | هذا الزوج مفتوح | This pair is open | the panel of the platform | `this_pair_is_open` (sa, ae) | | |
+| 987 | جدول أزواج الوجهات لم يُنشأ بعد | The destination pair table has not been created yet | the panel of the platform | `the_destination_pair_table_has_not_been_created_yet` (sa, ae) | | |
+| 988 | صار يجوز لذلك السوق البيع إلى ذلك البلد | That market may now sell into that country | the panel of the platform | `that_market_may_now_sell_into_that_country` (sa, ae) | | |
+| 989 | لم يَعُد يجوز لذلك السوق البيع إلى ذلك البلد | That market may no longer sell into that country | the panel of the platform | `that_market_may_no_longer_sell_into_that_country` (sa, ae) | | |
+| 990 | بلد نون | noon country | the panel of the platform | `noon_country` (sa, ae) | | |
+| 991 | سوق نون الذي يبيع فيه هذا الحساب | The noon marketplace this account sells in | the panel of the platform | `noon_country_help` (sa, ae) | | |
+| 992 | رمز مستودع نون | noon warehouse code | the panel of the platform | `noon_warehouse_code` (sa, ae) | | |
+| 993 | المستودع الذي تشحن منه نون طلبات هذا الحساب | The warehouse noon ships this account orders from | the panel of the platform | `noon_warehouse_code_help` (sa, ae) | | |
+| 994 | استخدم بيئة اختبار نون | Use the noon sandbox | the panel of the platform | `use_the_noon_sandbox` (sa, ae) | | |
+| 995 | تذهب الطلبات إلى بيئة اختبار نون ولا يُنشأ أي طلب حقيقي | Calls go to the noon test environment and no real order is created | the panel of the platform | `noon_sandbox_help` (sa, ae) | | |
+| 996 | قراءة مخزون الوفاء بنون | Read FBN inventory | the panel of the platform | `read_fbn_inventory` (sa, ae) | | |
+| 997 | وحدات الوفاء بنون هي المخزون الذي تحتفظ به نون نفسها | FBN units are the stock noon holds itself | the panel of the platform | `fbn_units_are_noons_own_stock` (sa, ae) | | |
+| 998 | ربط نون | Connect noon | a name put together in code | `connect_noon` (sa, ae) | | |
+| 999 | رمز التاجر في نون | noon merchant code | the panel of the platform | `noon_merchant_code` (sa, ae) | | |
+| 1000 | رمز التاجر الخاص بحساب البائع، كما يظهر في بوابة شركاء نون. | The merchant code of the seller account, shown in the noon partner portal. | the panel of the platform | `noon_merchant_code_help` (sa, ae) | | |
+| 1001 | هذا الحساب يضم عدة أسواق ولا يحدد العرض إلى أي سوق تنتمي هذه الكتابة، فلم يُرسل شيء | This account holds several marketplaces and the listing does not say which one this write belongs to, so nothing was sent | the panel of the platform | `channel_reason_marketplace_ambiguous` (sa, ae) | | |
+| 1002 | السوق الذي يبيع فيه هذا الحساب غير مسموح له بالبيع حاليًا، فلم يُرسل شيء | The market this account sells in may not sell right now, so nothing was sent | the panel of the platform | `channel_reason_market_stopped` (sa, ae) | | |
+| 1003 | أكِّد كلمة المرور للمتابعة | Confirm your password to continue | a shared part of the platform | `confirm_your_password_to_continue` (sa, ae, ks) | | |
+| 1004 | الدولة التي اخترتها لهذا الاستيراد ليست دولة يبيع فيها هذا المتجر | The country you chose for this import is not a country this shop sells in | a shared part of the platform | `the_country_you_chose_for_this_import_is_not_a_country_this_shop_sells_in` (sa, ae) | | |
+| 1005 | الدولة التي تُستورد إليها هذه المنتجات | The country these products are imported into | the panel of the platform | `the_country_these_products_are_imported_into` (sa, ae) | | |
+| 1006 | ما يسميه هذا المتجر تصنيفًا أو علامة تجارية أو نوع منتج، وما تسميه كل قناة للشيء نفسه | What this store calls a category, a brand or a product type, and what each channel calls the same thing | a name put together in code | `channel_taxonomy_subtitle` (sa, ae) | | |
+| 1007 | هذه المطابقات مقروءة: المنتج المرسل إلى القناة يحمل المعرّف المسجّل هنا. | These mappings are being read: a listing sent to a channel carries the id recorded here. | the panel of the platform | `channel_taxonomy_is_being_read` (sa, ae) | | |
+| 1008 | تسجيل مطابقة | Record a mapping | a name put together in code | `record_a_mapping` (sa, ae) | | |
+| 1009 | صف واحد لكل مطابقة: القناة، وما يخصّه الصف، والسوق الذي يجيب عنه، ومعرّفنا، والمعرّف الذي تعرفه القناة به. الصف بدون سوق يجيب عن كل الأسواق. | One row per answer: the channel, what the row is about, the market it answers for, our own id, and the id the channel knows it by. A row with no market answers for every market. | the panel of the platform | `channel_taxonomy_record_help` (sa, ae) | | |
+| 1010 | علامة تجارية | Brand | a name put together in code | `channel_taxonomy_kind_brand` (sa, ae) | | |
+| 1011 | معرّفنا | Our id | the panel of the platform | `our_id` (sa, ae) | | |
+| 1012 | اسمه عند القناة | Their name for it | the panel of the platform | `their_name_for_it` (sa, ae) | | |
+| 1013 | المطابقات المسجّلة | Recorded mappings | a name put together in code | `recorded_mappings` (sa, ae) | | |
+| 1014 | لا توجد مطابقات مسجّلة بعد | No mappings recorded yet | a name put together in code | `no_taxonomy_mappings_yet` (sa, ae) | | |
+| 1015 | سجّل الأولى في الأعلى: حتى تُطابق التصنيفات والعلامات وأنواع المنتجات، يحمل المنتج ما كُتب في المسودة. | Record the first one above: until a category, a brand or a product type is mapped, a listing carries what was typed on the draft. | a name put together in code | `no_taxonomy_mappings_yet_help` (sa, ae) | | |
+| 1016 | لم تُسجّل المطابقة | The mapping was not recorded | the panel of the platform | `channel_taxonomy_mapping_not_recorded` (sa, ae) | | |
+| 1017 | المطابقة غير موجودة | That mapping is not there | the panel of the platform | `channel_taxonomy_mapping_not_found` (sa, ae) | | |
+| 1018 | تمت إزالة المطابقة | The mapping was forgotten | the panel of the platform | `channel_taxonomy_mapping_forgotten` (sa, ae) | | |
+| 1019 | اختر نوع المنتج عند القناة | Choose the product type the channel uses | the panel of the platform | `choose_the_channels_product_type` (sa, ae) | | |
+| 1020 | أنت تكتب قالب سوق واحد | You are writing the template of one market | the panel of the platform | `you_are_writing_the_template_of_one_market` (sa, ae, ks) | | |
+| 1021 | يتبع هذا السوق قالب المنصة حتى تحفظ له قالبًا خاصًا به | This market follows the platform's template until you save one of its own | the panel of the platform | `this_market_follows_the_platforms_template_until_you_save_one_of_its_own` (sa, ae, ks) | | |
+| 1022 | لا يغيّر أي شيء في هذه الشاشة قالب المنصة | The platform's template is not changed by anything on this screen | the panel of the platform | `the_platforms_template_is_not_changed_by_anything_on_this_screen` (sa, ae, ks) | | |
+| 1023 | إرسال قالب خاص لهذا السوق | Send this market its own template | the panel of the platform | `send_this_market_its_own_template` (sa, ae, ks) | | |
+| 1024 | عند الإيقاف يتبع هذا السوق قالب المنصة ويحتفظ بصيغته الخاصة | Switched off, this market follows the platform's template and keeps its own wording | the panel of the platform | `switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording` (sa, ae, ks) | | |
+| 1025 | إزالة قالب هذا السوق | Remove this market's template | the panel of the platform | `remove_this_markets_template` (sa, ae, ks) | | |
+| 1026 | الصيغة الخاصة بـ | Wording for | the panel of the platform | `wording_for` (sa, ae, ks) | | |
+| 1027 | جميع الأسواق (الافتراضي للمنصة) | All markets (platform default) | the panel of the platform | `all_markets_platform_default` (sa, ae, ks) | | |
+| 1028 | أنت تكتب صيغة سوق واحد | You are writing the wording of one market | the panel of the platform | `you_are_writing_the_wording_of_one_market` (sa, ae, ks) | | |
+| 1029 | الرسالة التي تُترك فارغة تتبع صيغة المنصة المعروضة كنص توضيحي | A message left empty follows the platform wording shown as the placeholder | the panel of the platform | `a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder` (sa, ae, ks) | | |
+| 1030 | الغرض من هذا النشر | What this publish is for | a name put together in code | `what_this_publish_is_for` (sa, ae, ks) | | |
+| 1031 | الموقع والتطبيقات | The website and the apps | the panel of the platform | `the_website_and_the_apps` (sa, ae, ks) | | |
+| 1032 | التطبيقات فقط | The apps only | the panel of the platform | `the_apps_only` (sa, ae, ks) | | |
+| 1033 | أدخل رقم جوال صحيحًا من أرقام الدولة المختارة | Enter a valid mobile number of the selected country | a shared part of the platform | `address_phone_invalid_for_country` (sa, ae, ks) | | |
+| 1034 | الرمز البريدي غير صحيح للدولة المختارة | This postal code is not valid for the selected country | a shared part of the platform | `address_postal_code_invalid` (sa, ae, ks) | | |
+| 1035 | طريقة الشحن هذه غير متاحة | This shipping method is not available | the panel of the platform, the website, the apps | `shipping_method_is_unavailable` (sa, ae, ks) | | |
+| 1036 | حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل | The order status must be one of pending, confirmed, processing, out for delivery, delivered, canceled, returned or failed | the panel of the platform, the panel of a shop | `unsupported_order_status` (sa, ae) | | |
+| 1037 | الرجاء إدخال من 1 إلى 270 | Please enter from 1 to 270 | the panel of the platform, the panel of a shop | `please_enter_from_1_to_270` (sa, ae) | | |
+| 1038 | الملفات ذات الامتدادات مثل | Files with extensions like | the panel of the platform, the panel of a shop, the website | `Files_with_extensions_like` (sa, ae) | | |
+| 1039 | غير مدعومة | are not supported | the panel of the platform, the panel of a shop, the website | `are_not_supported` (sa, ae) | | |
+| 1040 | نوع الملف الذي تم تحميله غير مدعوم | The uploaded file type is not supported | a shared part of the platform | `The_uploaded_file_type_is_not_supported` (sa, ae) | | |
+| 1041 | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية | Uploading ZIP files is currently unavailable in demo mode | the panel of the platform, the panel of a shop, the website | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` (sa, ae) | | |
+| 1042 | يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات | The languages a product is posted in must be a list of language codes | a shared part of the platform | `The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` (sa, ae) | | |
+| 1043 | التحقق من المستندات غير متاح على هذا التثبيت | Document verification is not available on this installation | a shared part of the platform | `verification_is_not_available_on_this_installation` (sa, ae) | | |
+| 1044 | مطلوب رفع المنتج الجاهز! | Ready product upload is required! | the apps | `Ready_product_upload_is_required!` (sa, ae) | | |
+| 1045 | طلبات أُنشئت بعد إيقاف السوق | Orders placed after the market stopped | the panel of the platform | `attention_source_orders_after_a_stop` (sa, ae, ks) | | |
+| 1046 | لم يُرسل شيء لهذا الطلب. طلبه المشتري بعد إيقاف السوق، فاسمح بمروره من هنا أو ألغِه لدى القناة. وإن عاد السوق إلى البيع أكمل الطلب طريقه تلقائيًا. | Nothing was sent for this order. Its buyer ordered after the market had stopped, so let it through here or cancel it at the channel. If the market sells again, the order goes on by itself. | the panel of the platform | `attention_why_orders_after_a_stop` (sa, ae, ks) | | |
+| 1047 | وقت إيقاف السوق | Market stopped at | the panel of the platform | `attention_fact_stopped_since` (sa, ae, ks) | | |
+| 1048 | وقت طلب المشتري | Buyer ordered at | the panel of the platform | `attention_fact_ordered_at` (sa, ae, ks) | | |
+| 1049 | اكتب لماذا يجوز أن يكمل هذا الطلب: السبب هو السجل. | Write why this order may go on: the reason is the record. | a shared part of the platform | `attention_a_release_needs_a_reason` (sa, ae, ks) | | |
+| 1050 | لم يعد هذا الطلب موقوفًا: سُمح بمروره، أو أُلغي، أو عاد سوقه إلى البيع. | This order is no longer held: it was let through, it was cancelled, or its market sells again. | a shared part of the platform | `attention_this_order_is_no_longer_held` (sa, ae, ks) | | |
+| 1051 | لماذا يجوز أن يكمل هذا الطلب؟ | Why may this order go on? | a name put together in code | `why_may_this_order_go_on` (sa, ae, ks) | | |
+| 1052 | السماح بمرور الطلب | Let this order through | the panel of the platform | `let_this_order_through` (sa, ae, ks) | | |
+| 1053 | طلب المشتري بعد إيقاف السوق. يسمح إنسان بمرور الطلب من صفحة «يحتاج إنسانًا»، أو يُلغى لدى القناة | The buyer ordered after the market had stopped. A person lets the order through on the page "Needs a person", or cancels it at the channel | the panel of the platform | `dispatch_reason_placed_after_the_market_stopped` (sa, ae, ks) | | |
+| 1054 | أوقفوا العروض والأخبار بالبريد الإلكتروني | Stop offers and news by e-mail | a message or a paper | `stop_offers_and_news_by_email` (sa, ae, ks) | | |
+| 1055 | لن يرسل إليك هذا المتجر العروض والأخبار بهذه الوسيلة بعد الآن | This store will no longer send you offers and news this way | a shared part of the platform | `this_store_will_no_longer_send_you_offers_and_news_this_way` (sa, ae, ks) | | |
+| 1056 | تصلك هذه النشرة لأنك اشتركت فيها في متجرنا | You are receiving this newsletter because you signed up for it at our store | a message or a paper | `you_receive_this_newsletter_because_you_signed_up_for_it` (sa, ae, ks) | | |
+| 1057 | لا يحتوي قالب واتساب هذا على رابط إلغاء الاشتراك، ولا تُرسل الرسائل التسويقية من دونه. اختر قالبًا يحتوي عليه، أو اربط أحد متغيرات القالب بالحقل Marketing Unsubscribe Link (marketing.unsubscribe_url) | This WhatsApp template has no unsubscribe link, and marketing is not sent without one. Choose a template that has it, or map one of the template variables to Marketing Unsubscribe Link (marketing.unsubscribe_url) | the panel of the platform | `this_whatsapp_template_has_no_unsubscribe_link` (sa, ae, ks) | | |
+| 1058 | تعهّد به المزوّد | Promised by the provider | the panel of the platform | `promised_by_the_provider` (sa, ae, ks) | | |
+| 1059 | محصَّل جزئيًا | Partly captured | the panel of the platform | `partly_captured` (sa, ae, ks) | | |
+| 1060 | محصَّل بالكامل | Captured in full | the panel of the platform | `captured_in_full` (sa, ae, ks) | | |
+| 1061 | أُلغيت لدى المزوّد | Cancelled at the provider | the panel of the platform | `cancelled_at_the_provider` (sa, ae, ks) | | |
+| 1062 | المحصَّل حتى الآن | Captured so far | the panel of the platform | `captured_so_far` (sa, ae, ks) | | |
+| 1063 | المتبقي للتحصيل | Left to capture | the panel of the platform | `left_to_capture` (sa, ae, ks) | | |
+| 1064 | تحصيل | Capture | the panel of the platform | `capture_of_a_payment` (sa, ae, ks) | | |
+| 1065 | بانتظار المزوّد | Waiting for the provider | the panel of the platform | `waiting_for_the_provider` (sa, ae, ks) | | |
+| 1066 | أكّد المزوّد العملية. | The provider confirmed it. | a shared part of the platform | `the_provider_confirmed_it` (sa, ae, ks) | | |
+| 1067 | رفض المزوّد العملية. | The provider refused it. | a shared part of the platform | `the_provider_refused_it` (sa, ae, ks) | | |
+| 1068 | سبق إرسال هذا الطلب، ولم يُرسل مرة أخرى. | This was asked for before. Nothing was sent again. | a shared part of the platform | `this_was_asked_before_and_nothing_was_sent_again` (sa, ae, ks) | | |
+| 1069 | لا يزال طلب سابق لدى المزوّد بلا ردّ. | An earlier request to the provider has no answer yet. | a shared part of the platform | `an_earlier_request_to_the_provider_has_no_answer_yet` (sa, ae, ks) | | |
+| 1070 | يتعذّر التواصل مع هذا المزوّد حاليًا. | This provider cannot be asked right now. | a shared part of the platform | `this_provider_cannot_be_asked_right_now` (sa, ae, ks) | | |
+| 1071 | اسأل المزوّد مرة أخرى | Ask the provider again | the panel of the platform | `ask_the_provider_again` (sa, ae, ks) | | |
+| 1072 | أنت من طلب هذا، لذا يجيب عليه مسؤول آخر | You asked for this, so another administrator answers | the panel of the platform | `you_asked_for_this_so_another_administrator_answers` (sa, ae, ks) | | |
+| 1073 | لا يمكن لمن طلب التغيير أن يوافق عليه | The person who asked for a change cannot approve it | the panel of the platform | `the_person_who_requested_cannot_approve` (sa, ae) | | |
+| 1074 | انتهت مدة هذا الطلب. يمكن طلب التغيير نفسه من جديد | This request has lapsed. The same change can be asked for again | a shared part of the platform | `the_request_has_lapsed` (sa, ae, ks) | | |
+| 1075 | تمت الإجابة على هذا الطلب من قبل | This request has already been answered | a shared part of the platform | `not_pending` (sa, ae) | | |
+| 1076 | سبق أن أجبت على هذا الطلب | Already decided by this actor | a shared part of the platform | `already_decided_by_this_actor` (sa) | | |
+| 1077 | يخص هذا الطلب قسماً لا تديره | This request belongs to a part of the panel you do not manage | a shared part of the platform | `this_request_belongs_to_a_module_you_do_not_manage` (sa, ae, ks) | | |
+| 1078 | يخص هذا الطلب سوقاً لا تديره | This request belongs to a market you do not manage | a shared part of the platform | `this_request_belongs_to_a_market_you_do_not_manage` (sa, ae, ks) | | |
+| 1079 | شخص ثانٍ للإجراءات الحساسة | A second person for critical actions | a shared part of the platform | `a_second_person_for_critical_actions` (sa, ae, ks) | | |
+| 1080 | الإجراء المُفعَّل هنا لا يغيّر شيئاً حتى يوافق عليه مسؤول آخر من القسم نفسه والدولة نفسها | An action switched on here changes nothing until another administrator of the same module and country approves it | a shared part of the platform | `an_action_switched_on_here_changes_nothing_until_another_administrator_of_the_same_module_and_country_approves_it` (sa, ae, ks) | | |
+| 1081 | تغيير دور أو حساب موظف | A role or an employee's account is changed | a shared part of the platform | `a_role_or_an_employees_account_is_changed` (sa, ae, ks) | | |
+| 1082 | منح موظف صلاحية على دول | An employee is given countries | a shared part of the platform | `an_employee_is_given_countries` (sa, ae, ks) | | |
+| 1083 | تغيير مفتاح أو كلمة مرور لخدمة خارجية | A key or a password of an outside service is changed | a shared part of the platform | `a_key_or_a_password_of_an_outside_service_is_changed` (sa, ae, ks) | | |
+| 1084 | فتح متجر أو إيقافه مؤقتاً أو إغلاقه | A store is opened, paused or closed | a shared part of the platform | `a_store_is_opened_paused_or_closed` (sa, ae, ks) | | |
+| 1085 | حالة متجر الدولة والمتجر الافتراضي ووضع الصيانة ومتجر المنصة | The state of a country's store, the default store, maintenance mode and the in-house shop | a shared part of the platform | `the_state_of_a_country_store_the_default_store_maintenance_mode_and_the_in_house_shop` (sa, ae, ks) | | |
+| 1086 | انتهت مدته | Lapsed | the panel of the platform | `lapsed` (sa, ae, ks) | | |
+| 1087 | صاحب الطلب | Asked by | the panel of the platform | `asked_by` (sa, ae, ks) | | |
+| 1088 | مَن أو ما الذي يتغيّر | Who or what it changes | the panel of the platform | `who_or_what_it_changes` (sa, ae, ks) | | |
+| 1089 | حقول معبَّأة لا تُعرض قيمها | Fields filled in, values not shown | the panel of the platform | `fields_filled_in_and_not_shown` (sa, ae, ks) | | |
+| 1090 | مكان التنفيذ | Where it is done | the panel of the platform | `where_it_is_done` (sa, ae, ks) | | |
+| 1091 | سارٍ حتى | It counts until | the panel of the platform | `it_counts_until` (sa, ae, ks) | | |
+| 1092 | دور أو حساب موظف | Role or employee account | a name put together in code | `panel_role_change` (sa, ae, ks) | | |
+| 1093 | الدول المتاحة لموظف | Countries of an employee | a name put together in code | `panel_staff_countries` (sa, ae, ks) | | |
+| 1094 | مفتاح أو كلمة مرور لخدمة | Key or password of a service | a name put together in code | `panel_credential_change` (sa, ae, ks) | | |
+| 1095 | فتح متجر أو إيقافه | Store opened, paused or closed | a name put together in code | `panel_store_switch` (sa, ae, ks) | | |
+| 1096 | سبب طلبك لهذا التغيير | Why you ask for this change | a shared part of the platform | `why_you_ask_for_this_change` (sa, ae, ks) | | |
+| 1097 | استيراد مفاتيح MTN المحفوظة على الخادم | Import the MTN keys kept on the server | the panel of the platform | `import_the_mtn_keys_kept_on_the_server` (sa, ae, ks) | | |
+| 1098 | النظام بالكامل | Whole system | the panel of the platform | `all_system` (sa, ae, ks) | | |
+| 1099 | مدة الصيانة | Maintenance duration | the panel of the platform | `maintenance_duration` (sa, ae, ks) | | |
+| 1100 | حتى | Until | the panel of the platform | `until` (sa, ae, ks) | | |
+| 1101 | مدة الإجازة | Vacation duration | the panel of the platform, the panel of a shop, the apps | `vacation_duration_type` (sa, ae, ks) | | |
+| 1102 | تاريخ بدء الإجازة | Vacation start date | the panel of the platform, the panel of a shop, the website, the apps | `vacation_start_date` (sa, ae, ks) | | |
+| 1103 | تاريخ انتهاء الإجازة | Vacation end date | the panel of the platform, the panel of a shop, the website, the apps | `vacation_end_date` (sa, ae, ks) | | |
+| 1104 | تم رفض الطلب | The request was rejected | the panel of the platform | `request_rejected` (sa, ae) | | |
+| 1105 | متجر المنصة مفتوح | The in-house shop is open | a shared part of the platform | `the_in_house_shop_is_open` (sa, ae, ks) | | |
+| 1106 | أُرسلت صلاحية غير موجودة في القائمة، لذلك لم يتغيّر شيء. افتح الصفحة من جديد واختر من القائمة. | A permission that is not on the list was sent, so nothing has changed. Open the page again and choose from the list. | a shared part of the platform | `a_permission_that_is_not_on_the_list_was_sent` (sa, ae, ks) | | |
+| 1107 | يُنشأ الحساب الجديد متوقفًا إلى أن يقوم أحد بتشغيله | A new account is switched off until somebody turns it on | the panel of the platform | `a_new_account_is_switched_off_until_somebody_turns_it_on` (sa, ae, ks) | | |
+| 1108 | لم يتغير شيء. لا يحل تاجر آخر محل هذا التاجر إلا ببيانات اعتماده هو، فأدخلها كلها: لا يُنقل إليه شيء من الحساب الذي يحل محله | Nothing was changed. Another merchant takes over with its own credentials only, so type all of them: none is taken from the account it replaces | a shared part of the platform | `another_merchant_takes_over_with_all_of_its_own_credentials` (sa, ae, ks) | | |
+| 1109 | لمن بيانات الاعتماد التي تكتبها بدل المحفوظة؟ | Whose are the credentials you type over the saved ones? | the panel of the platform | `whose_are_the_credentials_typed_over_the_saved_ones` (sa, ae, ks) | | |
+| 1110 | للتاجر نفسه: تحل محل المحفوظة | The same merchant's: they replace the saved ones | the panel of the platform | `the_same_merchants_so_they_replace_the_saved_ones` (sa, ae, ks) | | |
+| 1111 | التاجر | Merchant | the panel of the platform | `merchant` (sa, ae, ks) | | |
+| 1112 | يلزم أن تراجع المنصة هذا الحساب قبل الصرف منه. تواصل مع الدعم. | The platform has to check this account before it can be paid out. Please contact support. | a shared part of the platform | `the_platform_has_to_check_this_account_before_it_can_be_paid_out` (sa, ae, ks) | | |
+| 1113 | متجرك | Your shop | the panel of a shop | `your_shop` (sa, ae, ks) | | |
+| 1114 | موقوفة حتى تعمل حملة تضمّها | Closed until a campaign of it runs | the panel of the platform | `closed_until_a_campaign_of_it_runs` (sa, ae, ks) | | |
+| 1115 | المنتجات المشمولة | Eligible items | the panel of the platform | `eligible_items` (sa, ae, ks) | | |
+| 1116 | الميزانية | Budget | the panel of the platform | `budget` (sa, ae, ks) | | |
+| 1117 | الحملة لا تعمل في هذا السوق | The campaign does not run in this market | the panel of the platform | `the_campaign_does_not_run_in_this_market` (sa, ae, ks) | | |
+| 1118 | حدّد السوق الذي ينتمي إليه هذا: حسابك يعمل في أكثر من سوق | Name the market this belongs to: your account works in more than one | the apps | `name_the_market_this_belongs_to_your_account_works_in_more_than_one` (sa, ae, ks) | | |
+| 1119 | هذه القاعدة تعمل في أسواق لا يعمل فيها حسابك | This rule works in markets your account does not | the apps | `this_rule_works_in_markets_your_account_does_not` (sa, ae, ks) | | |
+| 1120 | إطلاق بضاعة كانت محجوزة | Goods that were held back are released | a shared part of the platform | `goods_that_were_held_back_are_released` (sa, ae, ks) | | |
+| 1121 | شحنة تُرسل يدويًا، وطلب من منصة بيع يُسمح به بعد توقف سوقه | A shipment sent by hand, and a marketplace order let through after its market stopped | a shared part of the platform | `a_shipment_sent_by_hand_and_a_marketplace_order_let_through_after_its_market_stopped` (sa, ae, ks) | | |
+| 1122 | تشغيل تكامل أو إيقافه | An integration is switched on or off / Integration switched on or off | a shared part of the platform | `an_integration_is_switched_on_or_off` (sa, ae, ks)<br>`panel_integration_switch` (sa, ae, ks) | | |
+| 1123 | إطلاق بضاعة | Goods released | a name put together in code | `panel_stock_release` (sa, ae, ks) | | |
+| 1124 | ما يملؤه العميل | What the customer fills in | the panel of the platform, the website | `customer_input` (sa, ae, ks) | | |
+| 1125 | التلميح الظاهر للعميل | Hint shown to the customer | the panel of the platform | `customer_placeholder` (sa, ae, ks) | | |
+| 1126 | تجربة فقط | Rehearsal only | the panel of the platform | `dry_run` (sa, ae, ks) | | |
+| 1127 | مكان حفظ الملفات | Files are stored in | a shared part of the platform | `files_are_stored_in` (sa, ae, ks) | | |
+| 1128 | يستطيع العملاء قراءة الصفحة | Customers can read the page | a shared part of the platform | `customers_can_read_the_page` (sa, ae, ks) | | |
+| 1129 | نوع المنتج هذا غير موجود في القائمة التي أعطتها القناة. اختر نوعًا من القائمة أو اقرأ القائمة من جديد. | This product type is not on the list the channel gave. Choose one from the list, or read the list again. | the panel of the platform | `listing_product_type_not_on_the_channels_list` (sa, ae, ks) | | |
+| 1130 | قُرئت أنواع المنتجات من القناة | The channel's product types were read | the panel of the platform | `channel_product_types_read` (sa, ae, ks) | | |
+| 1131 | تعذّرت قراءة أنواع المنتجات من القناة. تبقى القائمة المقروءة من قبل، إن وُجدت، كما هي. | The channel's product types could not be read. The list read before, if there is one, still stands. | the panel of the platform | `channel_product_types_could_not_be_read` (sa, ae, ks) | | |
+| 1132 | نوع المنتج يُختار في مكانه، لذلك لم يُحفظ هذا الحقل | The product type is chosen in its own place, so this field was not kept | the panel of the platform | `the_product_type_is_chosen_in_its_own_place` (sa, ae, ks) | | |
+| 1133 | أنواع المنتجات كما تسمّيها القنوات | The channels' own product types | a name put together in code | `the_channels_own_product_types` (sa, ae, ks) | | |
+| 1134 | اقرأ قائمة القناة مرة واحدة ثم اختر منها أعلاه بدل الكتابة. القراءة تسأل القناة ولا تغيّر فيها شيئًا. | Read a channel's list once and choose from it above instead of typing. Reading asks the channel and changes nothing there. | the panel of the platform | `the_channels_own_product_types_help` (sa, ae, ks) | | |
+| 1135 | لم تُقرأ قائمة القناة بعد | The channel's list has not been read yet | the panel of the platform | `the_channels_product_types_were_never_read` (sa, ae, ks) | | |
+| 1136 | قُرئت قائمة القناة في | The channel's list was read on | the panel of the platform | `the_channels_product_types_were_read_on` (sa, ae, ks) | | |
+| 1137 | اقرأ قائمة القناة | Read the channel's list | the panel of the platform | `read_the_channels_product_types` (sa, ae, ks) | | |
+| 1138 | للعلامة التجارية على نون أو أمازون اكتب في معرّف القناة الاسم الذي تعرفها به القناة. أما ترينديول فيأخذ رقم العلامة. | For a brand on noon or Amazon, write the name that channel knows it by as the channel's id. Trendyol takes the brand's number. | the panel of the platform | `a_channel_that_takes_a_brand_by_name_help` (sa, ae, ks) | | |
+| 1139 | قطر | Qatar | the panel of the platform | `trendyol_storefront_QA` (sa, ae, ks) | | |
+| 1140 | البحرين | Bahrain | the panel of the platform | `trendyol_storefront_BH` (sa, ae, ks) | | |
+| 1141 | عُمان | Oman | the panel of the platform | `trendyol_storefront_OM` (sa, ae, ks) | | |
+| 1142 | أُنشئ حساب لكل دولة | An account was made for each country | the panel of the platform | `an_account_was_made_for_each_country` (sa, ae, ks) | | |
+| 1143 | حالته المسجّلة نشط، ولا يصل إليه أي زائر لأن فتح متجر من هذه الصفحة غير مفعّل. | It is active on record, and no visitor can reach it because opening a storefront from this page is switched off. | the panel of the platform | `it_is_active_on_record_and_no_visitor_can_reach_it_because_opening_a_storefront_from_this_page_is_switched_off` (sa, ae, ks) | | |
+| 1144 | لا يصل إليه أي زائر بعد. | No visitor can reach it yet. | the panel of the platform | `no_visitor_can_reach_it_yet` (sa, ae, ks) | | |
+| 1145 | يستطيع الزوار تصفحه، ولا يبيع شيئًا حتى يُفعَّل. | Visitors can look at it, and it sells nothing until it is activated. | the panel of the platform | `visitors_can_look_at_it_and_it_sells_nothing_until_it_is_activated` (sa, ae, ks) | | |
+| 1146 | متاجرنا الأخرى | Our other stores | the website | `our_other_stores` (sa, ae, ks) | | |
+| 1147 | لم يُجرَّب هذا التغيير في قاعدة البيانات على نسخة منها، لذلك لم يُنفَّذ: | This database change was not rehearsed on a copy, so it was not run: | a shared part of the platform | `this_database_change_was_not_rehearsed_on_a_copy_so_it_was_not_run` (sa, ae, ks) | | |
+| 1148 | يُباع من | Sold from | the apps | `sold_from` (sa, ae, ks) | | |
+| 1149 | لا توجد شركة شحن محدَّدة لنقل هذه البضاعة إلى بلد آخر. | These goods have no carrier that takes them to another country. | a shared part of the platform | `shipping_no_carrier_is_chosen_for_these_goods` (sa, ae, ks) | | |
+| 1150 | شطب المتجر هذه البيعة ولم يعد تسجيلها ممكنًا. | This sale was written off by the shop and can no longer be recorded. | the apps | `this_sale_was_written_off_by_the_shop` (sa, ae, ks) | | |
+| 1151 | شطب بيعة من نقطة البيع لم تُرسل | Write off a till sale that was never sent | a shared part of the platform | `unsent_sales.write_off` (sa, ae, ks) | | |
+| 1152 | اختر سوقًا من الأسواق التي تعمل عليها. | Choose one of the markets you work with. | a shared part of the platform | `choose_one_of_the_markets_you_work_with` (sa, ae, ks) | | |
+| 1153 | يُعرض هذا المتجر أولًا على الزائر الذي لم يختر دولة، ولا يمكن إيقافه مؤقتًا إلا بوضع التصفح فقط. | A visitor who has not chosen a country is served this storefront first, and it can only be paused browse-only. | the panel of the platform | `a_visitor_who_has_not_chosen_a_country_is_served_this_storefront_first_and_it_can_only_be_paused_browse_only` (sa, ae, ks) | | |
+| 1154 | ما أكّده المزوّد لهذا الحساب | What the provider confirmed for this account | the panel of the platform | `what_the_provider_confirmed_for_this_account` (sa, ae, ks) | | |
+| 1155 | لا، لأن هذا الحساب متوقف | No, because this account is switched off | the panel of the platform | `no_because_this_account_is_switched_off` (sa, ae, ks) | | |
+| 1156 | لا، لأن المنصّة لا تتواصل مع هذا المزوّد بعد | No, because the platform does not speak to this provider yet | the panel of the platform | `no_because_this_platform_does_not_speak_to_the_provider_yet` (sa, ae, ks) | | |
+| 1157 | العنوان الذي يرسل إليه المزوّد إشعاراته | Address the provider sends its notifications to | the panel of the platform | `address_the_provider_sends_its_notifications_to` (sa, ae, ks) | | |
+| 1158 | الترويسة التي يرسل فيها المزوّد سرّ الإشعارات | Header the provider sends the webhook secret in | the panel of the platform | `header_the_provider_sends_the_webhook_secret_in` (sa, ae, ks) | | |
+| 1159 | أكّده | Confirmed by | the panel of the platform | `confirmed_by` (sa, ae, ks) | | |
+| 1160 | مدة الاحتفاظ بالسجلات | How long records are kept | a shared part of the platform | `how_long_records_are_kept` (sa, ae, ks) | | |
+| 1161 | عدد أيام الاحتفاظ بسجل التدقيق | Days the audit trail is kept | a shared part of the platform | `days_the_audit_trail_is_kept` (sa, ae, ks) | | |
+| 1162 | عدد أيام الاحتفاظ بحركات المخزون | Days the stock movements are kept | a shared part of the platform | `days_the_stock_movements_are_kept` (sa, ae, ks) | | |
+| 1163 | عدد أيام الاحتفاظ بالطلبات ومرتجعاتها | Days the orders and their returns are kept | a shared part of the platform | `days_the_orders_and_their_returns_are_kept` (sa, ae, ks) | | |
+| 1164 | بلا نهاية | Without end | the panel of the platform | `without_end` (sa, ae, ks) | | |
+| 1165 | الرمز من تطبيق المصادقة | Code from your authenticator app | the panel of the platform | `code_from_your_authenticator_app` (sa, ae, ks) | | |
+| 1166 | البريد الإلكتروني أو كلمة المرور أو الرمز غير صحيح، أو جُرِّبت رموز كثيرة، أو أن الحساب موقوف. | The e-mail, the password or the code is not right, or too many codes were tried, or the account is suspended. | the panel of the platform | `the_e_mail_the_password_or_the_code_is_not_right_or_too_many_codes_were_tried_or_the_account_is_suspended` (sa, ae, ks) | | |
+| 1167 | تاريخ الإصدار | Issued on | a shared part of the platform | `issued_on` (sa, ae, ks) | | |
+| 1168 | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل | A market is added here as a draft. It sells only when everything it needs is on record and a person activates it | a name put together in code | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` (sa, ae, ks) | | |
+| 1169 | بدايات أرقام الجوال | A mobile number begins with | a name put together in code | `a_mobile_number_begins_with` (sa, ae, ks) | | |
+| 1170 | متجر ثانٍ | A second shop | the panel of the platform | `a_second_shop` (sa, ae, ks) | | |
+| 1171 | طريقة شحن مؤكدة لهذا السوق | A shipping method is confirmed for it | a shared part of the platform | `a_shipping_method_is_confirmed_for_it` (sa, ae, ks) | | |
+| 1172 | إضافة سوق | Add a market | the panel of the platform | `add_a_market` (sa, ae, ks) | | |
+| 1173 | إضافة السوق كمسودة | Add the market as a draft | the panel of the platform | `add_the_market_as_a_draft` (sa, ae, ks) | | |
+| 1174 | حسب إعدادات النظام | As the configuration says | the panel of the platform | `as_the_configuration_says` (sa, ae, ks) | | |
+| 1175 | حسب الإعداد العام للمنصة | As the platform decides | the panel of the platform | `as_the_platform_decides` (sa, ae, ks) | | |
+| 1176 | مطلوبة فقط إذا كانت المراجعة تُسجَّل لنصوص محددة بعينها | Asked for only while a review names the exact texts | a name put together in code | `asked_for_only_while_a_review_names_the_exact_texts` (sa, ae, ks) | | |
+| 1177 | رمز السوق | Code of the market | the panel of the platform | `code_of_the_market` (sa, ae, ks) | | |
+| 1178 | دون احتساب الصفر الأول | Counted without the first zero | a name put together in code | `counted_without_the_first_zero` (sa, ae, ks) | | |
+| 1179 | رمز الاتصال الدولي | Dialling code | the panel of the platform | `dialling_code` (sa, ae, ks) | | |
+| 1180 | عدد أرقام الجوال | Digits of a mobile number | a name put together in code | `digits_of_a_mobile_number` (sa, ae, ks) | | |
+| 1181 | عدد أرقام الرمز البريدي | Digits of a postal code | a name put together in code | `digits_of_a_postal_code` (sa, ae, ks) | | |
+| 1182 | اتركه فارغًا إذا لم يكن للدولة رمز بريدي | Empty where the country has no postal code | a name put together in code | `empty_where_the_country_has_no_postal_code` (sa, ae, ks) | | |
+| 1183 | كل ما يحتاجه هذا السوق مسجَّل | Everything this market needs is on record | the panel of the platform | `everything_this_market_needs_is_on_record` (sa, ae, ks) | | |
+| 1184 | الانتقال إلى الخطوة | Go to the step | the panel of the platform | `go_to_the_step` (sa, ae, ks) | | |
+| 1185 | يبدأ كمسودة لا يصل إليها أحد، ولا يُباع فيه شيء حتى يُفعَّل | It begins as a draft nobody can reach, and nothing is sold there until it is activated | a name put together in code | `it_begins_as_a_draft_nobody_can_reach_and_nothing_is_sold_there_until_it_is_activated` (sa, ae, ks) | | |
+| 1186 | يعود السوق إلى الحالة التي كان عليها، ولا يُفتح من تلقاء نفسه | It comes back in the state it was left in and opens nothing by itself | the panel of the platform | `it_comes_back_in_the_state_it_was_left_in_and_opens_nothing_by_itself` (sa, ae, ks) | | |
+| 1187 | منتج واحد على الأقل جاهز للبيع | It has a product that can be sold | a shared part of the platform | `it_has_a_product_that_can_be_sold` (sa, ae, ks) | | |
+| 1188 | له قالب خاص به | It has a theme of its own | the panel of the platform | `it_has_a_theme_of_its_own` (sa, ae, ks) | | |
+| 1189 | مستودع يُشحن منه | It has a warehouse to ship from | a shared part of the platform | `it_has_a_warehouse_to_ship_from` (sa, ae, ks) | | |
+| 1190 | يرى زواره قالب المنصة العام | Its shoppers are shown the theme of the platform | the panel of the platform | `its_shoppers_are_shown_the_theme_of_the_platform` (sa, ae, ks) | | |
+| 1191 | قالب منشور للموقع والتطبيق | A theme is published for its website and its app | a shared part of the platform | `its_shoppers_have_a_theme_on_every_surface` (sa, ae, ks) | | |
+| 1192 | لغته الأساسية | Language it writes in first | a name put together in code | `language_it_writes_in_first` (sa, ae, ks) | | |
+| 1193 | اللغات المعروضة فيه | Languages it presents | a name put together in code | `languages_it_presents` (sa, ae, ks) | | |
+| 1194 | إنشاء مستودع السوق | Make its warehouse | the panel of the platform | `make_its_warehouse` (sa, ae, ks) | | |
+| 1195 | اللغة والتوقيت والهاتف والعناوين | Language, time zone, phone and addresses | a shared part of the platform | `market_step_language_and_places` (sa, ae, ks) | | |
+| 1196 | المراجعة والجاهزية | Review and readiness | a shared part of the platform | `market_step_review` (sa, ae, ks) | | |
+| 1197 | يتم إعلان الجاهزية والتفعيل من صفحة المتاجر، والتطبيقات تتبع الحالة نفسها | Marking it ready and activating it are done on the page of the storefronts, and the apps follow the same state | the panel of the platform | `marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state` (sa, ae, ks) | | |
+| 1198 | بصمات النصوص التي روجعت | Marks of the texts that were read | a name put together in code | `marks_of_the_texts_that_were_read` (sa, ae, ks) | | |
+| 1199 | ناقص | Missing | the panel of the platform | `is_missing` (sa, ae, ks) | | |
+| 1200 | الاسم باللغة | Name in | a name put together in code | `name_in_the_language` (sa, ae, ks) | | |
+| 1201 | اسم السوق | Name of the market | a name put together in code | `name_of_the_market` (sa, ae, ks) | | |
+| 1202 | الخطوة التالية | Next step | the panel of the platform | `next_step` (sa, ae, ks) | | |
+| 1203 | لا تُعد أي شركة شحن داعمة لدولة حتى تؤكد ذلك بنفسها | No courier is taken to reach a country until it has confirmed it | the panel of the platform | `no_courier_is_taken_to_reach_a_country_until_it_confirmed_it` (sa, ae, ks) | | |
+| 1204 | لا يوجد قالب منشور | No theme is published | the panel of the platform | `no_theme_is_published` (sa, ae, ks) | | |
+| 1205 | إذا لم تختر شيئًا ظهرت كل لغات المنصة | None chosen means every language of the platform | a name put together in code | `none_chosen_means_every_language_of_the_platform` (sa, ae, ks) | | |
+| 1206 | غير مؤكد، ولذلك لا يُعرض | Not confirmed, so it is not offered | the panel of the platform | `not_confirmed_so_it_is_not_offered` (sa, ae, ks) | | |
+| 1207 | غير محسوب | Not counted | the panel of the platform | `not_counted` (sa, ks) | | |
+| 1208 | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره | On the page of the themes, a theme of another market can be copied for this one and then published | the panel of the platform | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` (sa, ae, ks) | | |
+| 1209 | نسبة واحدة على الطلب كله | One rate on the whole order | the panel of the platform | `one_rate_on_the_whole_order` (sa, ae, ks) | | |
+| 1210 | مسار صفحاته | Path of its pages | a name put together in code | `path_of_its_pages` (sa, ae, ks) | | |
+| 1211 | يُكتب صفر قبل الرقم داخل الدولة | People write a zero before the number inside the country | the panel of the platform | `people_write_a_zero_before_the_number_inside_the_country` (sa, ae, ks) | | |
+| 1212 | الخطوة السابقة | Previous step | the panel of the platform | `previous_step` (sa, ae, ks) | | |
+| 1213 | المنتجات ونسخها للأسواق | Products and their copies for a market | a shared part of the platform | `products_and_their_copies_for_a_market` (sa, ae, ks) | | |
+| 1214 | المنتجات الجاهزة للبيع فيه | Products that can be sold there | the panel of the platform | `products_that_can_be_sold_there` (sa, ae, ks) | | |
+| 1215 | تسجيل المراجعة | Record the review | the panel of the platform | `record_the_review` (sa, ae, ks) | | |
+| 1216 | المناطق والمدن | Regions and cities | a shared part of the platform | `regions_and_cities` (sa, ae, ks) | | |
+| 1217 | المنطقة والمدينة في العنوان | Regions and cities of an address | a name put together in code | `regions_and_cities_of_an_address` (sa, ae, ks) | | |
+| 1218 | سجل الأسواق | Register of markets | the panel of the platform | `register_of_markets` (sa, ae, ks) | | |
+| 1219 | إخراج السوق من الخدمة | Retire the market | the panel of the platform | `retire_the_market` (sa, ae, ks) | | |
+| 1220 | خارج الخدمة | Retired | the panel of the platform | `retired` (sa, ae, ks) | | |
+| 1221 | راجعها | Reviewed by | the panel of the platform | `reviewed_by` (sa, ae, ks) | | |
+| 1222 | صفحات تُستكمل منها بقية الخطوة | Screens where the rest is done | a name put together in code | `screens_where_the_rest_is_done` (sa, ae, ks) | | |
+| 1223 | يظهر أولًا للزائر | Served first | the panel of the platform | `served_first` (sa, ae, ks) | | |
+| 1224 | إعداد السوق | Setup of the market | the panel of the platform | `setup_of_the_market` (sa, ae, ks) | | |
+| 1225 | افصل بينها بمسافة، أو اتركه فارغًا لقبول أي بداية | Several with a space between them, or empty to take any | a name put together in code | `several_with_a_space_between_them_or_empty_to_take_any` (sa, ae, ks) | | |
+| 1226 | الخطوات | Steps | the panel of the platform, the panel of a shop | `steps` (sa, ae, ks) | | |
+| 1227 | ما ينقصه | Still missing | the panel of the platform | `still_missing` (sa, ae, ks) | | |
+| 1228 | المخزون والمستودعات | Stock and warehouses | a shared part of the platform | `stock_and_warehouses` (sa, ae, ks) | | |
+| 1229 | التوقيت الصيفي يُطبَّق تلقائيًا حسب المنطقة الزمنية | Summer time follows the zone by itself | a name put together in code | `summer_time_follows_the_zone_by_itself` (sa, ae, ks) | | |
+| 1230 | إعادة السوق إلى الخدمة | Take the market back | the panel of the platform | `take_the_market_back` (sa, ae, ks) | | |
+| 1231 | ميزة شركات الدول متوقفة، فلا تُستخدم هذه البيانات بعد | The companies of the countries are switched off, so nothing reads them yet | the panel of the platform | `the_companies_of_the_countries_are_switched_off_so_nothing_reads_them_yet` (sa, ae, ks) | | |
+| 1232 | تم تسجيل التأكيد | The confirmation is on record | the panel of the platform | `the_confirmation_is_on_record` (sa, ae, ks) | | |
+| 1233 | يختارهما العميل من القائمة | The customer picks them from the list | the panel of the platform | `the_customer_picks_them_from_the_list` (sa, ae, ks) | | |
+| 1234 | يكتبهما العميل بنفسه | The customer writes them | the panel of the platform | `the_customer_writes_them` (sa, ae, ks) | | |
+| 1235 | لغة المنصة الأساسية | The language of the platform | the panel of the platform | `the_language_of_the_platform` (sa, ae, ks) | | |
+| 1236 | أصبح للسوق مستودع خاص به | The market has a warehouse of its own | the panel of the platform | `the_market_has_a_warehouse_of_its_own` (sa, ae, ks) | | |
+| 1237 | تمت إضافة السوق كمسودة، ولا يبيع شيئًا بعد | The market was added as a draft and sells nothing | the panel of the platform | `the_market_was_added_as_a_draft_and_sells_nothing` (sa, ae, ks) | | |
+| 1238 | تم تعديل السوق | The market was changed | the panel of the platform | `the_market_was_changed` (sa, ae, ks) | | |
+| 1239 | أُخرج السوق من الخدمة، ويبقى كل ما بيع فيه متاحًا للاطلاع | The market was retired, and everything sold there can still be read | the panel of the platform | `the_market_was_retired_and_everything_sold_there_can_still_be_read` (sa, ae, ks) | | |
+| 1240 | عاد السوق إلى الحالة التي كان عليها | The market was taken back and is in the state it was left in | the panel of the platform | `the_market_was_taken_back_and_is_in_the_state_it_was_left_in` (sa, ae, ks) | | |
+| 1241 | سجل الأسواق متوقف، والأسواق المعروضة هي المعرَّفة في إعدادات النظام | The register of markets is switched off, so the markets are the ones of the configuration | the panel of the platform | `the_register_of_markets_is_switched_off_so_the_markets_are_the_ones_of_the_configuration` (sa, ae, ks) | | |
+| 1242 | لا يوجد تأكيد مسجل، فلم يتغير شيء | There was no confirmation, so nothing changed | the panel of the platform | `there_was_no_confirmation_so_nothing_changed` (sa, ae, ks) | | |
+| 1243 | لا يمكن إعلان جاهزية هذا السوق ما دام شيء مما سبق ناقصًا | This market cannot be marked ready while something above is missing | the panel of the platform | `this_market_cannot_be_marked_ready_while_something_above_is_missing` (sa, ae, ks) | | |
+| 1244 | لهذا السوق قاعدة خاصة مكتوبة يدويًا، وتبقى سارية ما دام هذا الحقل فارغًا | This market has a rule written by hand, which stays while this is empty | a name put together in code | `this_market_has_a_rule_written_by_hand_which_stays_while_this_is_empty` (sa, ae, ks) | | |
+| 1245 | لا توجد طريقة شحن خاصة بهذا السوق بعد | This market has no shipping method of its own yet | the panel of the platform | `this_market_has_no_shipping_method_of_its_own_yet` (sa, ae, ks) | | |
+| 1246 | لا يوجد مستودع خاص بهذا السوق | This market has no warehouse of its own | the panel of the platform | `this_market_has_no_warehouse_of_its_own` (sa, ae, ks) | | |
+| 1247 | هذا السوق خارج الخدمة، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع | This market is retired. Nobody can reach it, and everything that happened there can still be read | the panel of the platform | `this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read` (sa, ae, ks) | | |
+| 1248 | الاسم التجاري | Trade name | the panel of the platform | `trade_name` (sa, ae, ks) | | |
+| 1249 | حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة | Two small letters, which may be followed by a dash and a word | a name put together in code | `two_small_letters_which_may_be_followed_by_a_dash_and_a_word` (sa, ae, ks) | | |
+| 1250 | ما تحتاجه هذه الخطوة | What this step needs | a name put together in code | `what_this_step_needs` (sa, ae, ks) | | |
+| 1251 | مرجع التوثيق | Where it is written down | the panel of the platform | `where_it_is_written_down` (sa, ae, ks) | | |
+| 1252 | الجهة التي أكدت عمله في هذه الدولة | Who confirmed that it works in this country | the panel of the platform | `who_confirmed_that_it_works_in_this_country` (sa, ae, ks) | | |
+| 1253 | بدون علامة الجمع | Without the plus | a name put together in code | `without_the_plus` (sa, ae, ks) | | |
+| 1254 | طريقة الشحن المؤكدة | Confirmed shipping method | the panel of the platform, the panel of a shop, the website, the apps | `shipping_method_id` (sa, ae, ks) | | |
+| 1255 | لغات المنصة | Languages of the platform | a shared part of the platform | `languages_of_the_platform` (sa, ae, ks) | | |
+| 1256 | البيع في هذا السوق | Selling in this market | a name put together in code | `selling_in_this_market` (sa, ae, ks) | | |
 
 ## 3. Names of regions and cities (169)
 
 | # | Arabic | English | Shown in | Key and files | Right? | Better words |
 |---:|---|---|---|---|---|---|
-| 1256 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
-| 1257 | العين | Al Ain | an address | `ae-cities.json` | | |
-| 1258 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
-| 1259 | الرويس | Ruwais | an address | `ae-cities.json` | | |
-| 1260 | دبي | Dubai | an address | `ae-cities.json` | | |
-| 1261 | حتا | Hatta | an address | `ae-cities.json` | | |
-| 1262 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
-| 1263 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
-| 1264 | كلباء | Kalba | an address | `ae-cities.json` | | |
-| 1265 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
-| 1266 | عجمان | Ajman | an address | `ae-cities.json` | | |
-| 1267 | مصفوت | Masfout | an address | `ae-cities.json` | | |
-| 1268 | المنامة | Manama | an address | `ae-cities.json` | | |
-| 1269 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
-| 1270 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
-| 1271 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
-| 1272 | الرمس | Al Rams | an address | `ae-cities.json` | | |
-| 1273 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
-| 1274 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
-| 1275 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
-| 1276 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
-| 1277 | دبي | Dubai | an address | `ae-regions.json` | | |
-| 1278 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
-| 1279 | عجمان | Ajman | an address | `ae-regions.json` | | |
-| 1280 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
-| 1281 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
-| 1282 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
-| 1283 | المنامة | Manama | an address | `bh-cities.json` | | |
-| 1284 | الجفير | Juffair | an address | `bh-cities.json` | | |
-| 1285 | السيف | Seef | an address | `bh-cities.json` | | |
-| 1286 | الحورة | Hoora | an address | `bh-cities.json` | | |
-| 1287 | المحرق | Muharraq | an address | `bh-cities.json` | | |
-| 1288 | عراد | Arad | an address | `bh-cities.json` | | |
-| 1289 | الحد | Hidd | an address | `bh-cities.json` | | |
-| 1290 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
-| 1291 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
-| 1292 | البديع | Budaiya | an address | `bh-cities.json` | | |
-| 1293 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
-| 1294 | سار | Saar | an address | `bh-cities.json` | | |
-| 1295 | الرفاع | Riffa | an address | `bh-cities.json` | | |
-| 1296 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
-| 1297 | عوالي | Awali | an address | `bh-cities.json` | | |
-| 1298 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
-| 1299 | العاصمة | Capital | an address | `bh-regions.json` | | |
-| 1300 | المحرق | Muharraq | an address | `bh-regions.json` | | |
-| 1301 | الشمالية | Northern | an address | `bh-regions.json` | | |
-| 1302 | الجنوبية | Southern | an address | `bh-regions.json` | | |
-| 1303 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
-| 1304 | الشامية | Shamiya | an address | `kw-cities.json` | | |
-| 1305 | الدسمة | Dasma | an address | `kw-cities.json` | | |
-| 1306 | كيفان | Kaifan | an address | `kw-cities.json` | | |
-| 1307 | حولي | Hawalli | an address | `kw-cities.json` | | |
-| 1308 | السالمية | Salmiya | an address | `kw-cities.json` | | |
-| 1309 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
-| 1310 | سلوى | Salwa | an address | `kw-cities.json` | | |
-| 1311 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
-| 1312 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
-| 1313 | العارضية | Ardiya | an address | `kw-cities.json` | | |
-| 1314 | خيطان | Khaitan | an address | `kw-cities.json` | | |
-| 1315 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
-| 1316 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
-| 1317 | كبد | Kabd | an address | `kw-cities.json` | | |
-| 1318 | العبدلي | Abdali | an address | `kw-cities.json` | | |
-| 1319 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
-| 1320 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
-| 1321 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
-| 1322 | المنقف | Mangaf | an address | `kw-cities.json` | | |
-| 1323 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
-| 1324 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
-| 1325 | القرين | Qurain | an address | `kw-cities.json` | | |
-| 1326 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
-| 1327 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
-| 1328 | حولي | Hawalli | an address | `kw-regions.json` | | |
-| 1329 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
-| 1330 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
-| 1331 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
-| 1332 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
-| 1333 | مسقط | Muscat | an address | `om-cities.json` | | |
-| 1334 | مطرح | Mutrah | an address | `om-cities.json` | | |
-| 1335 | بوشر | Bawshar | an address | `om-cities.json` | | |
-| 1336 | السيب | As Seeb | an address | `om-cities.json` | | |
-| 1337 | العامرات | Al Amerat | an address | `om-cities.json` | | |
-| 1338 | قريات | Quriyat | an address | `om-cities.json` | | |
-| 1339 | صلالة | Salalah | an address | `om-cities.json` | | |
-| 1340 | طاقة | Taqah | an address | `om-cities.json` | | |
-| 1341 | مرباط | Mirbat | an address | `om-cities.json` | | |
-| 1342 | ثمريت | Thumrait | an address | `om-cities.json` | | |
-| 1343 | خصب | Khasab | an address | `om-cities.json` | | |
-| 1344 | بخا | Bukha | an address | `om-cities.json` | | |
-| 1345 | دبا | Daba | an address | `om-cities.json` | | |
-| 1346 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
-| 1347 | محضة | Mahda | an address | `om-cities.json` | | |
-| 1348 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
-| 1349 | نزوى | Nizwa | an address | `om-cities.json` | | |
-| 1350 | بهلا | Bahla | an address | `om-cities.json` | | |
-| 1351 | سمائل | Samail | an address | `om-cities.json` | | |
-| 1352 | إزكي | Izki | an address | `om-cities.json` | | |
-| 1353 | منح | Manah | an address | `om-cities.json` | | |
-| 1354 | أدم | Adam | an address | `om-cities.json` | | |
-| 1355 | صحار | Sohar | an address | `om-cities.json` | | |
-| 1356 | شناص | Shinas | an address | `om-cities.json` | | |
-| 1357 | لوى | Liwa | an address | `om-cities.json` | | |
-| 1358 | صحم | Saham | an address | `om-cities.json` | | |
-| 1359 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
-| 1360 | السويق | As Suwayq | an address | `om-cities.json` | | |
-| 1361 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
-| 1362 | العوابي | Al Awabi | an address | `om-cities.json` | | |
-| 1363 | نخل | Nakhal | an address | `om-cities.json` | | |
-| 1364 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
-| 1365 | بركاء | Barka | an address | `om-cities.json` | | |
-| 1366 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
-| 1367 | إبراء | Ibra | an address | `om-cities.json` | | |
-| 1368 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
-| 1369 | بدية | Bidiyah | an address | `om-cities.json` | | |
-| 1370 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
-| 1371 | القابل | Al Qabil | an address | `om-cities.json` | | |
-| 1372 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
-| 1373 | صور | Sur | an address | `om-cities.json` | | |
-| 1374 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
-| 1375 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
-| 1376 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
-| 1377 | مصيرة | Masirah | an address | `om-cities.json` | | |
-| 1378 | عبري | Ibri | an address | `om-cities.json` | | |
-| 1379 | ينقل | Yanqul | an address | `om-cities.json` | | |
-| 1380 | ضنك | Dhank | an address | `om-cities.json` | | |
-| 1381 | هيماء | Haima | an address | `om-cities.json` | | |
-| 1382 | محوت | Mahout | an address | `om-cities.json` | | |
-| 1383 | الدقم | Duqm | an address | `om-cities.json` | | |
-| 1384 | الجازر | Al Jazer | an address | `om-cities.json` | | |
-| 1385 | مسقط | Muscat | an address | `om-regions.json` | | |
-| 1386 | ظفار | Dhofar | an address | `om-regions.json` | | |
-| 1387 | مسندم | Musandam | an address | `om-regions.json` | | |
-| 1388 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
-| 1389 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
-| 1390 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
-| 1391 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
-| 1392 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
-| 1393 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
-| 1394 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
-| 1395 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
-| 1396 | الدوحة | Doha | an address | `qa-cities.json` | | |
-| 1397 | الوعب | Al Waab | an address | `qa-cities.json` | | |
-| 1398 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
-| 1399 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
-| 1400 | معيذر | Muaither | an address | `qa-cities.json` | | |
-| 1401 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
-| 1402 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
-| 1403 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
-| 1404 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
-| 1405 | الخور | Al Khor | an address | `qa-cities.json` | | |
-| 1406 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
-| 1407 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
-| 1408 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
-| 1409 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
-| 1410 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
-| 1411 | لوسيل | Lusail | an address | `qa-cities.json` | | |
-| 1412 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
-| 1413 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
-| 1414 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
-| 1415 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
-| 1416 | دخان | Dukhan | an address | `qa-cities.json` | | |
-| 1417 | الدوحة | Doha | an address | `qa-regions.json` | | |
-| 1418 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
-| 1419 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
-| 1420 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
-| 1421 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
-| 1422 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
-| 1423 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
-| 1424 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
+| 1257 | أبوظبي | Abu Dhabi | an address | `ae-cities.json` | | |
+| 1258 | العين | Al Ain | an address | `ae-cities.json` | | |
+| 1259 | مدينة زايد | Madinat Zayed | an address | `ae-cities.json` | | |
+| 1260 | الرويس | Ruwais | an address | `ae-cities.json` | | |
+| 1261 | دبي | Dubai | an address | `ae-cities.json` | | |
+| 1262 | حتا | Hatta | an address | `ae-cities.json` | | |
+| 1263 | الشارقة | Sharjah | an address | `ae-cities.json` | | |
+| 1264 | خورفكان | Khor Fakkan | an address | `ae-cities.json` | | |
+| 1265 | كلباء | Kalba | an address | `ae-cities.json` | | |
+| 1266 | الذيد | Al Dhaid | an address | `ae-cities.json` | | |
+| 1267 | عجمان | Ajman | an address | `ae-cities.json` | | |
+| 1268 | مصفوت | Masfout | an address | `ae-cities.json` | | |
+| 1269 | المنامة | Manama | an address | `ae-cities.json` | | |
+| 1270 | أم القيوين | Umm Al Quwain | an address | `ae-cities.json` | | |
+| 1271 | فلج المعلا | Falaj Al Mualla | an address | `ae-cities.json` | | |
+| 1272 | رأس الخيمة | Ras Al Khaimah | an address | `ae-cities.json` | | |
+| 1273 | الرمس | Al Rams | an address | `ae-cities.json` | | |
+| 1274 | الجزيرة الحمراء | Al Jazirah Al Hamra | an address | `ae-cities.json` | | |
+| 1275 | الفجيرة | Fujairah | an address | `ae-cities.json` | | |
+| 1276 | دبا الفجيرة | Dibba Al Fujairah | an address | `ae-cities.json` | | |
+| 1277 | أبوظبي | Abu Dhabi | an address | `ae-regions.json` | | |
+| 1278 | دبي | Dubai | an address | `ae-regions.json` | | |
+| 1279 | الشارقة | Sharjah | an address | `ae-regions.json` | | |
+| 1280 | عجمان | Ajman | an address | `ae-regions.json` | | |
+| 1281 | أم القيوين | Umm Al Quwain | an address | `ae-regions.json` | | |
+| 1282 | رأس الخيمة | Ras Al Khaimah | an address | `ae-regions.json` | | |
+| 1283 | الفجيرة | Fujairah | an address | `ae-regions.json` | | |
+| 1284 | المنامة | Manama | an address | `bh-cities.json` | | |
+| 1285 | الجفير | Juffair | an address | `bh-cities.json` | | |
+| 1286 | السيف | Seef | an address | `bh-cities.json` | | |
+| 1287 | الحورة | Hoora | an address | `bh-cities.json` | | |
+| 1288 | المحرق | Muharraq | an address | `bh-cities.json` | | |
+| 1289 | عراد | Arad | an address | `bh-cities.json` | | |
+| 1290 | الحد | Hidd | an address | `bh-cities.json` | | |
+| 1291 | البسيتين | Busaiteen | an address | `bh-cities.json` | | |
+| 1292 | مدينة حمد | Hamad Town | an address | `bh-cities.json` | | |
+| 1293 | البديع | Budaiya | an address | `bh-cities.json` | | |
+| 1294 | جدحفص | Jidhafs | an address | `bh-cities.json` | | |
+| 1295 | سار | Saar | an address | `bh-cities.json` | | |
+| 1296 | الرفاع | Riffa | an address | `bh-cities.json` | | |
+| 1297 | مدينة عيسى | Isa Town | an address | `bh-cities.json` | | |
+| 1298 | عوالي | Awali | an address | `bh-cities.json` | | |
+| 1299 | الزلاق | Zallaq | an address | `bh-cities.json` | | |
+| 1300 | العاصمة | Capital | an address | `bh-regions.json` | | |
+| 1301 | المحرق | Muharraq | an address | `bh-regions.json` | | |
+| 1302 | الشمالية | Northern | an address | `bh-regions.json` | | |
+| 1303 | الجنوبية | Southern | an address | `bh-regions.json` | | |
+| 1304 | مدينة الكويت | Kuwait City | an address | `kw-cities.json` | | |
+| 1305 | الشامية | Shamiya | an address | `kw-cities.json` | | |
+| 1306 | الدسمة | Dasma | an address | `kw-cities.json` | | |
+| 1307 | كيفان | Kaifan | an address | `kw-cities.json` | | |
+| 1308 | حولي | Hawalli | an address | `kw-cities.json` | | |
+| 1309 | السالمية | Salmiya | an address | `kw-cities.json` | | |
+| 1310 | الجابرية | Jabriya | an address | `kw-cities.json` | | |
+| 1311 | سلوى | Salwa | an address | `kw-cities.json` | | |
+| 1312 | الفروانية | Farwaniya | an address | `kw-cities.json` | | |
+| 1313 | جليب الشيوخ | Jleeb Al-Shuyoukh | an address | `kw-cities.json` | | |
+| 1314 | العارضية | Ardiya | an address | `kw-cities.json` | | |
+| 1315 | خيطان | Khaitan | an address | `kw-cities.json` | | |
+| 1316 | الجهراء | Al Jahra | an address | `kw-cities.json` | | |
+| 1317 | الصليبية | Sulaibiya | an address | `kw-cities.json` | | |
+| 1318 | كبد | Kabd | an address | `kw-cities.json` | | |
+| 1319 | العبدلي | Abdali | an address | `kw-cities.json` | | |
+| 1320 | الأحمدي | Al Ahmadi | an address | `kw-cities.json` | | |
+| 1321 | الفحيحيل | Fahaheel | an address | `kw-cities.json` | | |
+| 1322 | المهبولة | Mahboula | an address | `kw-cities.json` | | |
+| 1323 | المنقف | Mangaf | an address | `kw-cities.json` | | |
+| 1324 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-cities.json` | | |
+| 1325 | أبو فطيرة | Abu Fatira | an address | `kw-cities.json` | | |
+| 1326 | القرين | Qurain | an address | `kw-cities.json` | | |
+| 1327 | صباح السالم | Sabah Al Salem | an address | `kw-cities.json` | | |
+| 1328 | العاصمة | Al Asimah | an address | `kw-regions.json` | | |
+| 1329 | حولي | Hawalli | an address | `kw-regions.json` | | |
+| 1330 | الفروانية | Al Farwaniyah | an address | `kw-regions.json` | | |
+| 1331 | الجهراء | Al Jahra | an address | `kw-regions.json` | | |
+| 1332 | الأحمدي | Al Ahmadi | an address | `kw-regions.json` | | |
+| 1333 | مبارك الكبير | Mubarak Al-Kabeer | an address | `kw-regions.json` | | |
+| 1334 | مسقط | Muscat | an address | `om-cities.json` | | |
+| 1335 | مطرح | Mutrah | an address | `om-cities.json` | | |
+| 1336 | بوشر | Bawshar | an address | `om-cities.json` | | |
+| 1337 | السيب | As Seeb | an address | `om-cities.json` | | |
+| 1338 | العامرات | Al Amerat | an address | `om-cities.json` | | |
+| 1339 | قريات | Quriyat | an address | `om-cities.json` | | |
+| 1340 | صلالة | Salalah | an address | `om-cities.json` | | |
+| 1341 | طاقة | Taqah | an address | `om-cities.json` | | |
+| 1342 | مرباط | Mirbat | an address | `om-cities.json` | | |
+| 1343 | ثمريت | Thumrait | an address | `om-cities.json` | | |
+| 1344 | خصب | Khasab | an address | `om-cities.json` | | |
+| 1345 | بخا | Bukha | an address | `om-cities.json` | | |
+| 1346 | دبا | Daba | an address | `om-cities.json` | | |
+| 1347 | البريمي | Al Buraimi | an address | `om-cities.json` | | |
+| 1348 | محضة | Mahda | an address | `om-cities.json` | | |
+| 1349 | السنينة | As Sunaynah | an address | `om-cities.json` | | |
+| 1350 | نزوى | Nizwa | an address | `om-cities.json` | | |
+| 1351 | بهلا | Bahla | an address | `om-cities.json` | | |
+| 1352 | سمائل | Samail | an address | `om-cities.json` | | |
+| 1353 | إزكي | Izki | an address | `om-cities.json` | | |
+| 1354 | منح | Manah | an address | `om-cities.json` | | |
+| 1355 | أدم | Adam | an address | `om-cities.json` | | |
+| 1356 | صحار | Sohar | an address | `om-cities.json` | | |
+| 1357 | شناص | Shinas | an address | `om-cities.json` | | |
+| 1358 | لوى | Liwa | an address | `om-cities.json` | | |
+| 1359 | صحم | Saham | an address | `om-cities.json` | | |
+| 1360 | الخابورة | Al Khaburah | an address | `om-cities.json` | | |
+| 1361 | السويق | As Suwayq | an address | `om-cities.json` | | |
+| 1362 | الرستاق | Ar Rustaq | an address | `om-cities.json` | | |
+| 1363 | العوابي | Al Awabi | an address | `om-cities.json` | | |
+| 1364 | نخل | Nakhal | an address | `om-cities.json` | | |
+| 1365 | وادي المعاول | Wadi Al Maawil | an address | `om-cities.json` | | |
+| 1366 | بركاء | Barka | an address | `om-cities.json` | | |
+| 1367 | المصنعة | Al Musannah | an address | `om-cities.json` | | |
+| 1368 | إبراء | Ibra | an address | `om-cities.json` | | |
+| 1369 | المضيبي | Al Mudhaibi | an address | `om-cities.json` | | |
+| 1370 | بدية | Bidiyah | an address | `om-cities.json` | | |
+| 1371 | وادي بني خالد | Wadi Bani Khalid | an address | `om-cities.json` | | |
+| 1372 | القابل | Al Qabil | an address | `om-cities.json` | | |
+| 1373 | دماء والطائيين | Dima Wa Attaieen | an address | `om-cities.json` | | |
+| 1374 | صور | Sur | an address | `om-cities.json` | | |
+| 1375 | الكامل والوافي | Al Kamil Wal Wafi | an address | `om-cities.json` | | |
+| 1376 | جعلان بني بو حسن | Jaalan Bani Bu Hassan | an address | `om-cities.json` | | |
+| 1377 | جعلان بني بو علي | Jaalan Bani Bu Ali | an address | `om-cities.json` | | |
+| 1378 | مصيرة | Masirah | an address | `om-cities.json` | | |
+| 1379 | عبري | Ibri | an address | `om-cities.json` | | |
+| 1380 | ينقل | Yanqul | an address | `om-cities.json` | | |
+| 1381 | ضنك | Dhank | an address | `om-cities.json` | | |
+| 1382 | هيماء | Haima | an address | `om-cities.json` | | |
+| 1383 | محوت | Mahout | an address | `om-cities.json` | | |
+| 1384 | الدقم | Duqm | an address | `om-cities.json` | | |
+| 1385 | الجازر | Al Jazer | an address | `om-cities.json` | | |
+| 1386 | مسقط | Muscat | an address | `om-regions.json` | | |
+| 1387 | ظفار | Dhofar | an address | `om-regions.json` | | |
+| 1388 | مسندم | Musandam | an address | `om-regions.json` | | |
+| 1389 | البريمي | Al Buraimi | an address | `om-regions.json` | | |
+| 1390 | الداخلية | Ad Dakhiliyah | an address | `om-regions.json` | | |
+| 1391 | شمال الباطنة | Al Batinah North | an address | `om-regions.json` | | |
+| 1392 | جنوب الباطنة | Al Batinah South | an address | `om-regions.json` | | |
+| 1393 | شمال الشرقية | Ash Sharqiyah North | an address | `om-regions.json` | | |
+| 1394 | جنوب الشرقية | Ash Sharqiyah South | an address | `om-regions.json` | | |
+| 1395 | الظاهرة | Adh Dhahirah | an address | `om-regions.json` | | |
+| 1396 | الوسطى | Al Wusta | an address | `om-regions.json` | | |
+| 1397 | الدوحة | Doha | an address | `qa-cities.json` | | |
+| 1398 | الوعب | Al Waab | an address | `qa-cities.json` | | |
+| 1399 | بن محمود | Bin Mahmoud | an address | `qa-cities.json` | | |
+| 1400 | الريان | Al Rayyan | an address | `qa-cities.json` | | |
+| 1401 | معيذر | Muaither | an address | `qa-cities.json` | | |
+| 1402 | الشحانية القديمة | Old Al Rayyan | an address | `qa-cities.json` | | |
+| 1403 | الوكرة | Al Wakrah | an address | `qa-cities.json` | | |
+| 1404 | الوكير | Al Wukair | an address | `qa-cities.json` | | |
+| 1405 | مسيعيد | Mesaieed | an address | `qa-cities.json` | | |
+| 1406 | الخور | Al Khor | an address | `qa-cities.json` | | |
+| 1407 | الذخيرة | Al Dhakhira | an address | `qa-cities.json` | | |
+| 1408 | مدينة الشمال | Madinat Al Shamal | an address | `qa-cities.json` | | |
+| 1409 | أبو ظلوف | Abu Dhalouf | an address | `qa-cities.json` | | |
+| 1410 | الرويس | Al Ruwais | an address | `qa-cities.json` | | |
+| 1411 | الظعاين | Al Daayen | an address | `qa-cities.json` | | |
+| 1412 | لوسيل | Lusail | an address | `qa-cities.json` | | |
+| 1413 | سميسمة | Simaisma | an address | `qa-cities.json` | | |
+| 1414 | أم صلال محمد | Umm Salal Mohammed | an address | `qa-cities.json` | | |
+| 1415 | أم صلال علي | Umm Salal Ali | an address | `qa-cities.json` | | |
+| 1416 | الشحانية | Al Shahaniya | an address | `qa-cities.json` | | |
+| 1417 | دخان | Dukhan | an address | `qa-cities.json` | | |
+| 1418 | الدوحة | Doha | an address | `qa-regions.json` | | |
+| 1419 | الريان | Al Rayyan | an address | `qa-regions.json` | | |
+| 1420 | الوكرة | Al Wakrah | an address | `qa-regions.json` | | |
+| 1421 | الخور والذخيرة | Al Khor | an address | `qa-regions.json` | | |
+| 1422 | الشمال | Al Shamal | an address | `qa-regions.json` | | |
+| 1423 | الظعاين | Al Daayen | an address | `qa-regions.json` | | |
+| 1424 | أم صلال | Umm Salal | an address | `qa-regions.json` | | |
+| 1425 | الشحانية | Al Shahaniya | an address | `qa-regions.json` | | |
 
 ## Who read it
 

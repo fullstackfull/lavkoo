@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-541 lines in 2 pull requests.
+544 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 265 | 469 | Say every word of the market setup in the language of the panel, and list its readers, forms and figures |
+| 265 | 472 | Prepare a second shop inside one of the six from the panel, and never the company of that country |
 
 ## PR 220
 
@@ -1905,6 +1905,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `shipping_method_id` | طريقة الشحن المؤكدة |
 | `resources/lang/ae/new-messages.php` | `languages_of_the_platform` | لغات المنصة |
 | `resources/lang/ae/new-messages.php` | `selling_in_this_market` | البيع في هذا السوق |
+| `resources/lang/ae/new-messages.php` | `the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there` | تشترك شركة هذه الدولة وضريبتها ووسائل الدفع فيها مع متجرها الأول، وتُدار من هناك |
 | `resources/lang/ks/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
 | `resources/lang/ks/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
 | `resources/lang/ks/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
@@ -2062,6 +2063,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `shipping_method_id` | طريقة الشحن المؤكدة |
 | `resources/lang/ks/new-messages.php` | `languages_of_the_platform` | لغات المنصة |
 | `resources/lang/ks/new-messages.php` | `selling_in_this_market` | البيع في هذا السوق |
+| `resources/lang/ks/new-messages.php` | `the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there` | تشترك شركة هذه الدولة وضريبتها ووسائل الدفع فيها مع متجرها الأول، وتُدار من هناك |
 | `resources/lang/sa/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
 | `resources/lang/sa/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
 | `resources/lang/sa/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |
@@ -2219,6 +2221,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `shipping_method_id` | طريقة الشحن المؤكدة |
 | `resources/lang/sa/new-messages.php` | `languages_of_the_platform` | لغات المنصة |
 | `resources/lang/sa/new-messages.php` | `selling_in_this_market` | البيع في هذا السوق |
+| `resources/lang/sa/new-messages.php` | `the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there` | تشترك شركة هذه الدولة وضريبتها ووسائل الدفع فيها مع متجرها الأول، وتُدار من هناك |
 
 ## The Flutter apps
 
