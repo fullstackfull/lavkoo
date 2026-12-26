@@ -30,7 +30,7 @@
                 @if ($set['saved'] > 0)
                     <del>{{ webCurrencyConverter(amount: $set['total']) }}</del>
                     @if ($set['percent'] > 0)
-                        <span class="ml-off">-{{ $set['percent'] }}%</span>
+                        <span class="ml-off"><bdi dir="ltr">-{{ $set['percent'] }}%</bdi></span>
                     @endif
                 @endif
             </div>

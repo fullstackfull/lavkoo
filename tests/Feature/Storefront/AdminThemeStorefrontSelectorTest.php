@@ -14,6 +14,7 @@ use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffPromotionRoutes;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Services\Theme\StorefrontThemeResolver;
+use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemePortabilityService;
@@ -246,6 +247,32 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertSame(1, $other->fresh()->versions()->published()->count(), 'the theme set aside keeps its versions');
     }
 
+    public function test_a_market_goes_back_to_the_shared_theme_and_keeps_its_own_for_later(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $this->indexData(['storefront' => 'AE']);
+        $served = fn (): ?int => app(StorefrontThemeResolver::class)->activeThemeServedBy(storefront: 'AE')?->id;
+        $return = fn (Theme $theme) => app(ThemeManagementController::class)->returnToTheShared(Request::create('/admin/theme/return-to-shared', 'POST', ['id' => $theme->id]));
+        self::assertSame($this->emirati->id, $served());
+
+        $return($this->emirati);
+
+        self::assertSame($this->saudi->id, $served());
+        self::assertSame(1, $this->emirati->fresh()->versions()->published()->count());
+
+        app(ThemeManagementController::class)->activate(Request::create('/admin/theme/activate', 'POST', ['id' => $this->emirati->id]));
+        self::assertSame($this->emirati->id, $served(), 'its own theme can be shown again');
+
+        $return($this->saudi);
+        self::assertTrue($this->saudi->fresh()->is_active, 'the shared theme belongs to another market and is never taken away');
+    }
+
+    public function test_the_shared_theme_itself_cannot_be_taken_away(): void
+    {
+        self::assertFalse(app(ThemeManager::class)->returnToTheShared(theme: $this->saudi));
+        self::assertTrue($this->saudi->fresh()->is_active);
+    }
+
     public function test_publishing_a_theme_shows_it_to_customers_only_where_that_was_asked_for(): void
     {
         $this->signInAsRestrictedEmployee(countries: ['AE']);
@@ -306,6 +333,22 @@ class AdminThemeStorefrontSelectorTest extends TestCase
             'and both are offered in the market that shows both',
         );
         self::assertSame(['Everywhere brand', 'Mapped brand'], $this->pickerLabels(resource: 'brand', query: ['storefront' => 'AE']));
+    }
+
+    public function test_a_section_given_only_shops_that_sell_elsewhere_says_why_it_stays_hidden(): void
+    {
+        $shopOf = static fn (int $seller): int => DB::table('shops')->insertGetId(['name' => "Shop {$seller}", 'seller_id' => $seller]);
+        DB::table('sellers')->insertOrIgnore([['id' => 71, 'status' => 'approved'], ['id' => 72, 'status' => 'approved']]);
+        DB::table('products')->where('id', 1)->update(['added_by' => 'seller', 'user_id' => 71]);
+        DB::table('products')->where('id', 3)->update(['added_by' => 'seller', 'user_id' => 72]);
+        [$saudiShop, $emiratiShop] = [$shopOf(71), $shopOf(72)];
+
+        $reason = $this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $emiratiShop]);
+        self::assertNotNull($reason);
+        self::assertNull($this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $saudiShop]));
+        self::assertNull($this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $emiratiShop], query: ['storefront' => 'AE']));
+        self::assertSame($reason, $this->noteOf(type: 'vendor_slider', settings: ['shop_ids' => (string) $emiratiShop]));
+        self::assertNotSame($reason, $this->noteOf(type: 'vendor_slider', settings: ['shop_ids' => "{$saudiShop},{$emiratiShop}"]), 'one of the two sells here');
     }
 
     // ---- F-V1: a mutation acts only on the theme of the storefront being edited -----------------------------------------------------
@@ -615,6 +658,20 @@ class AdminThemeStorefrontSelectorTest extends TestCase
             static fn (array $option): string => explode(' · ', (string) $option['label'])[0],
             $response->getData(true)['options'],
         );
+    }
+
+    /** What the inspector says beside a section that would draw nothing. */
+    private function noteOf(string $type, array $settings, array $query = []): ?string
+    {
+        $market = $query['storefront'] ?? 'SA';
+        $section = ThemeSection::query()->create([
+            'theme_version_id' => $this->draftOf($market === 'AE' ? $this->emirati : $this->saudi)->id,
+            'page' => 'home', 'region' => 'main', 'type' => $type, 'position' => 9, 'is_visible' => true, 'settings' => $settings,
+        ]);
+        $request = Request::create('/admin/theme/builder/section-schema', 'GET', ['type' => $type, 'section_id' => $section->id, 'storefront' => $market]);
+        app()->instance('request', $request);
+
+        return app(ThemeBuilderController::class)->sectionSchema($request)->getData(true)['dataNote'];
     }
 
     private function sectionCountOf(ThemeVersion $version): int

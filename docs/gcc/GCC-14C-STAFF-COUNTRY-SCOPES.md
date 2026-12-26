@@ -640,10 +640,10 @@ employee owns -- generating it rewrites every market's file and downloading it h
 them. Generating one file per storefront, for the markets an employee holds, is the storefront lane's to build.
 
 A product out of the employee's countries is answered like a product that does not exist (a 404), for an id of the path, of the request and of a list, so that belonging to a
-country is not something an employee can find out by asking. The rules of the 144 routes (the figure was 87 and the table 102 rows:
+country is not something an employee can find out by asking. The rules of the 145 routes (the figure was 87 and the table 102 rows:
 G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, F-15's two
 remaining screens add eleven more, and a:234 adds the five of the featured deals, the six of the shops' clearance sales, the two of their order and the
-three of the priority screens; the theme studio adds four and its saved sections five, each judged by the version it names, its pictures three, judged by the picture, and what fits them and the copy of a ready one two, judged by the version, and the playground of its components one):
+three of the priority screens; the theme studio adds four and its saved sections five, each judged by the version it names, its pictures three, judged by the picture, and what fits them and the copy of a ready one two, judged by the version, the playground of its components one, and the way back to the shared theme one):
 
 <!-- slice-4-rules-start -->
 | Route | Action | Rule | Permission |
@@ -760,6 +760,7 @@ three of the priority screens; the theme studio adds four and its saved sections
 | `POST admin/theme/store` | `ThemeManagementController::store` | `none` | module:themes_and_addons |
 | `POST admin/theme/delete` | `ThemeManagementController::delete` | `theme.input:id` | module:themes_and_addons |
 | `POST admin/theme/activate` | `ThemeManagementController::activate` | `theme.input:id` | module:themes_and_addons |
+| `POST admin/theme/return-to-shared` | `ThemeManagementController::returnToTheShared` | `theme.input:id` | module:themes_and_addons |
 | `POST admin/theme/version/publish` | `ThemeManagementController::publishVersion` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/version/schedule` | `ThemeManagementController::scheduleVersion` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/version/duplicate` | `ThemeManagementController::duplicateVersion` | `theme_version.input:version_id` | module:themes_and_addons |

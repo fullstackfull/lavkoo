@@ -1,0 +1,40 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /tmp/claude-0/s/080616501035/scratchpad/worlds/e1/app/test/theme_v2/the_ready_made_themes_are_drawn_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: SA, home: ar, light, letters times 1.0
+00:08 +1: SA, home: ar, dark, letters times 2.0
+00:14 +2: SA, home: en, dark, letters times 1.0
+00:18 +3: SA, home: en, light, letters times 2.0
+00:20 +4: AE, home: ar, light, letters times 1.0
+00:23 +5: AE, home: ar, dark, letters times 2.0
+00:27 +6: AE, home: en, dark, letters times 1.0
+00:31 +7: AE, home: en, light, letters times 2.0
+00:34 +8: KW, home: ar, light, letters times 1.0
+00:35 +9: KW, home: ar, dark, letters times 2.0
+00:37 +10: KW, home: en, dark, letters times 1.0
+00:37 +11: KW, home: en, light, letters times 2.0
+00:38 +12: QA, home: ar, light, letters times 1.0
+00:40 +13: QA, home: ar, dark, letters times 2.0
+00:41 +14: QA, home: en, dark, letters times 1.0
+00:42 +15: QA, home: en, light, letters times 2.0
+00:42 +16: BH, home: ar, light, letters times 1.0
+00:44 +17: BH, home: ar, dark, letters times 2.0
+00:45 +18: BH, home: en, dark, letters times 1.0
+00:47 +19: BH, home: en, light, letters times 2.0
+00:49 +20: OM, home: ar, light, letters times 1.0
+00:51 +21: OM, home: ar, dark, letters times 2.0
+00:52 +22: OM, home: en, dark, letters times 1.0
+00:54 +23: OM, home: en, light, letters times 2.0
+00:55 +24: EG, home: ar, light, letters times 1.0
+00:56 +25: EG, home: ar, dark, letters times 2.0
+00:57 +26: EG, home: en, dark, letters times 1.0
+00:58 +27: EG, home: en, light, letters times 2.0
+00:58 +28: SY, home: ar, light, letters times 1.0
+01:01 +29: SY, home: ar, dark, letters times 2.0
+01:05 +30: SY, home: en, dark, letters times 1.0
+01:06 +31: SY, home: en, light, letters times 2.0
+01:08 +32: (tearDownAll)
+01:08 +32: All tests passed!

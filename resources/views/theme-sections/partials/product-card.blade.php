@@ -28,7 +28,7 @@
 <article class="ml-card product-cart-option-container">
     <div class="ml-card__media">
         @if ($__off > 0)
-            <span class="ml-off">-{{ $__off }}%</span>
+            <span class="ml-off"><bdi dir="ltr">-{{ $__off }}%</bdi></span>
         @endif
         @include('theme-sections.partials.product-signs', ['product' => $product])
         @if ($__soldOut)
@@ -76,8 +76,9 @@
             </span>
         @endif
 
-        <div class="ml-price">
-            <b>{{ webCurrencyConverter(amount: $__price) }}</b>
+        @php($__shownPrice = webCurrencyConverter(amount: $__price))
+        <div @class(['ml-price', 'is-long' => mb_strlen($__shownPrice) > 12])>
+            <b>{{ $__shownPrice }}</b>
             @if ($__saved > 0)
                 <del>{{ webCurrencyConverter(amount: $__unitPrice) }}</del>
             @endif

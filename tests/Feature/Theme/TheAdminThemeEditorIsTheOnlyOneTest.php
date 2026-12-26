@@ -102,6 +102,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.import' => 'ThemeManagementController',
         'admin.theme.import-preset' => 'ThemeManagementController',
         'admin.theme.index' => 'ThemeManagementController',
+        'admin.theme.return-to-shared' => 'ThemeManagementController',
         'admin.theme.settings.index' => 'ThemeSettingsController',
         'admin.theme.settings.update' => 'ThemeSettingsController',
         'admin.theme.store' => 'ThemeManagementController',

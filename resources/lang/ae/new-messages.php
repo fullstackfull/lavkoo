@@ -21850,4 +21850,11 @@ return [
 	'Are_you_sure_you_want_to_cancel_this_auction?_This_action_cannot_be_undone.' => 'Are you sure you want to cancel this auction  This action cannot be undone.',
 	'Do_you_want_to_remove_this_auction_from_your_saved_list?' => 'Do you want to remove this auction from your saved list ',
 	'Do_you_want_to_withdraw_your_bid_from_this_auction?' => 'Do you want to withdraw your bid from this auction ',
+	'return_to_the_shared_theme' => 'العودة إلى الثيم المشترك',
+	'this_market_will_wear_the_shared_theme_and_keep_its_own_for_later' => 'سيعرض هذا السوق الثيم المشترك، ويبقى ثيمه الخاص محفوظًا لوقت لاحق',
+	'this_market_wears_the_shared_theme_again' => 'عاد هذا السوق إلى الثيم المشترك',
+	'there_is_no_shared_theme_to_go_back_to' => 'لا يوجد ثيم مشترك يمكن العودة إليه',
+	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'انتهت جلستك. سجّل الدخول من جديد في نافذة أخرى وستُرسل تعديلاتك',
+	'products_of_a_name' => 'منتجات :name',
+	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'المتاجر التي اخترتها لا تبيع شيئًا في هذا السوق، لذلك يبقى هذا القسم مخفيًا هنا.',
 ];

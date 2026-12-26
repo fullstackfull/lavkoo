@@ -15013,4 +15013,11 @@ return [
 	'Blog_draft_cleared_successfully' => 'Blog draft cleared successfully',
 	'Category_deleted_successfully.' => 'Category deleted successfully.',
 	'This_blog_is_not_published_yet._Edit_option_is_disabled.' => 'This blog is not published yet. Edit option is disabled.',
+	'return_to_the_shared_theme' => 'Go back to the shared theme',
+	'this_market_will_wear_the_shared_theme_and_keep_its_own_for_later' => 'This market will wear the shared theme, and its own is kept for later',
+	'this_market_wears_the_shared_theme_again' => 'This market wears the shared theme again',
+	'there_is_no_shared_theme_to_go_back_to' => 'There is no shared theme to go back to',
+	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'You were signed out. Sign in again in another window and your changes are sent',
+	'products_of_a_name' => ':name products',
+	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'The shops you picked sell nothing in this market, so this section stays hidden here.',
 ];

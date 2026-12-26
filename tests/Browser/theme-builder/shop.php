@@ -33,7 +33,7 @@ require getcwd() . '/vendor/autoload.php';
 $app = require getcwd() . '/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-if ($app->environment('production', 'live') || preg_match('/(test|studio|local|dev|_ci)/i', DB::getDatabaseName()) !== 1) {
+if ($app->environment('production', 'live') || (preg_match('/(test|studio|local|dev|_ci)/i', DB::getDatabaseName()) !== 1 && getenv('LAVKOO_TEST_WORLD') !== DB::getDatabaseName())) {
     exit('This is not a test database: ' . DB::getDatabaseName() . PHP_EOL);
 }
 

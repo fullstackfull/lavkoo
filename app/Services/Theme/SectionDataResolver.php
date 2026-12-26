@@ -345,6 +345,7 @@ class SectionDataResolver
                 ->where(fn ($query) => $query
                     ->where('author_type', 'admin')
                     ->orWhereHas('seller', fn ($seller) => $seller->where('status', 'approved')))
+                ->sellingInCurrentStorefront()
                 ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop())->orderBy('id'))
                 ->with(['seller' => fn ($query) => $query->withCount('orders')
                     ->with(['product.reviews' => fn ($reviews) => $reviews->active()])])
@@ -847,13 +848,12 @@ class SectionDataResolver
     public function categoryShowcase(array $settings): ?array
     {
         $entrance = $this->categoryEntrance($settings);
+        if ($entrance === null) {
+            return null;
+        }
+        $products = $this->productsFrom(ContentSource::scoped('category', $entrance['category']->id, $settings['limit'] ?? null));
 
-        return $entrance === null ? null : [
-            ...$entrance,
-            'products' => $this->productsFrom(
-                ContentSource::scoped('category', $entrance['category']->id, $settings['limit'] ?? null),
-            ),
-        ];
+        return $products->isEmpty() && $entrance['banner'] === null ? null : [...$entrance, 'products' => $products];
     }
 
     /**
@@ -914,6 +914,7 @@ class SectionDataResolver
         return $this->safely(fn () => \App\Models\Review::query()
             ->where('status', 1)
             ->whereNull('delivery_man_id')
+            ->whereHas('product', fn ($product) => $product->inCurrentStorefront())
             ->where('rating', '>=', max(1, min(5, $minRating)))
             ->whereNotNull('comment')
             ->where('comment', '!=', '')
@@ -932,7 +933,7 @@ class SectionDataResolver
     public function dealOfTheDay(): ?array
     {
         try {
-            $deal = \App\Models\DealOfTheDay::where('status', 1)->latest('id')->first();
+            $deal = \App\Models\DealOfTheDay::running()->latest('id')->first();
             $product = $deal ? Product::active()->with('brand:id,name,slug')->find($deal->product_id) : null;
 
             return $product ? ['deal' => $deal, 'product' => $product] : null;

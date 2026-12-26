@@ -142,10 +142,26 @@
         };
     }
 
+    /* Signed out while the editor stood open. After signing in again in another window this one still holds the old key, and the page lends it the new one. */
+    var SIGNED_OUT = [401, 419];
+    function signedInAgain() {
+        return fetch(location.href).then(function (answer) { return answer.text(); }).then(function (text) {
+            var page = new DOMParser().parseFromString(text, 'text/html');
+            var key = page.querySelector('.tb-app') ? page.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+            if (!key || key === csrf.getAttribute('content')) return false;
+            csrf.setAttribute('content', key);
+            document.querySelectorAll('input[name="_token"]').forEach(function (input) { input.value = key; });
+            return true;
+        }, function () { return false; });
+    }
+
     function deliver(url, payload) {
         var said = headers();
         if (stamp) said[STAMP] = stamp;
         return fetch(url, {method: 'POST', headers: said, body: JSON.stringify(Object.assign({storefront: DATA.storefront}, payload))}).then(function (response) {
+            if (SIGNED_OUT.includes(response.status)) return signedInAgain().then(function (isIn) {
+                return isIn ? deliver(url, payload) : {ok: false, waits: true, body: {message: words["you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent"]}};
+            });
             var now = response.headers.get(STAMP);
             return response.json()
                 .catch(function () { return {}; })
@@ -155,7 +171,7 @@
                     return {ok: response.ok, body: body};
                 });
         }, function () {
-            return {ok: false, offline: true, body: {message: words["no_connection_your_changes_are_kept_here_and_sent_when_it_is_back"]}};
+            return {ok: false, waits: true, body: {message: words["no_connection_your_changes_are_kept_here_and_sent_when_it_is_back"]}};
         });
     }
 
@@ -635,9 +651,15 @@
     function searchResources(resource, term, results, onPick) {
         if (!resource) { results.hidden = true; return; }
 
+        // An answer that comes after the field was left, or after a newer question, would open the list over the fields below it.
+        var field = results.previousElementSibling;
+        var asked = results.dataset.asked = String(Number(results.dataset.asked || 0) + 1);
+        var late = function () { return results.dataset.asked !== asked || document.activeElement !== field; };
+
         fetch(withQuery(root.dataset.urlResources, {resource: resource, channel: root.dataset.channel || '', q: term || ''}), {headers: {'X-Requested-With': 'XMLHttpRequest'}})
             .then(function (response) { return response.json(); })
             .then(function (body) {
+                if (late()) return;
                 results.innerHTML = '';
                 var options = (body && body.options) || [];
                 if (!options.length) {
@@ -2251,7 +2273,7 @@
                 setStatus(result.body && result.body.message ? result.body.message : T.failed, 'error');   // keep `dirty` so it is tried again and the unload warning still fires
                 failing = true;
                 clearTimeout(autosaveTimer);
-                if (result.offline) autosaveTimer = setTimeout(runAutosave, RETRY_DELAY);
+                if (result.waits) autosaveTimer = setTimeout(runAutosave, RETRY_DELAY);
                 return;
             }
             failing = false;

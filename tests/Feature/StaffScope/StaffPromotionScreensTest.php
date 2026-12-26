@@ -212,6 +212,20 @@ class StaffPromotionScreensTest extends TestCase
         $this->assertSame(2, DB::table('deal_of_the_days')->count());
     }
 
+    public function test_each_market_keeps_a_deal_of_the_day_of_its_own(): void
+    {
+        $this->switchStaffScopesOn();
+        config(['gcc.storefronts.enabled' => true]);
+        DB::table('deal_of_the_days')->insert(['id' => 3, 'title' => 'Second Saudi day', 'product_id' => 7, 'status' => 0]);
+        $running = static fn (): array => DB::table('deal_of_the_days')->where('status', 1)->orderBy('id')->pluck('id')->all();
+
+        $this->signInAsStaff(adminId: 1)->post('/admin/deal/day-status-update', ['id' => 2, 'status' => 1])->assertOk();
+        $this->assertSame([1, 2], $running(), 'the Kuwaiti deal does not end the Saudi one');
+
+        $this->post('/admin/deal/day-status-update', ['id' => 3, 'status' => 1])->assertOk();
+        $this->assertSame([2, 3], $running(), 'a market runs one deal at a time');
+    }
+
     public function test_a_deal_of_the_day_cannot_be_moved_onto_a_product_of_another_country(): void
     {
         $this->asKuwaitMarketer()->post('/admin/deal/day-update/2', ['product_id' => 7])->assertNotFound();

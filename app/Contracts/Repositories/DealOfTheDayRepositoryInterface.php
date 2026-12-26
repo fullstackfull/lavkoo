@@ -21,4 +21,7 @@ interface DealOfTheDayRepositoryInterface extends RepositoryInterface
      * @return bool
      */
     public function updateWhere(array $params, array $data): bool;
+
+    /** One deal of the day runs in each market, so this one takes the place of the others of its own market only. */
+    public function switchOffTheOthersOfItsMarket(string $id): void;
 }

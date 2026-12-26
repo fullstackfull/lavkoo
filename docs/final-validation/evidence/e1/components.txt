@@ -1,0 +1,42 @@
+{
+  components: 37,
+  settings: 365,
+  unseen: [
+    'page_core|side (not laid beside)',
+    'page_core|page_width (not laid beside)',
+    'page_core|page_heading (not laid beside)',
+    'page_core|shopper_may_change_columns (not laid beside)',
+    'page_core|tile_image (not laid beside)',
+    'page_core|tile_image_alt (not laid beside)',
+    'page_core|tile_title (not laid beside)',
+    'page_core|tile_text (not laid beside)',
+    'page_core|tile_link (not laid beside)',
+    'page_core|tile_color (not laid beside)',
+    'page_core|tile_position (not laid beside)',
+    'page_core|columns (not laid beside)',
+    'product_signs|product_sign.text (not laid beside)',
+    'product_signs|product_sign.tone (not laid beside)',
+    'product_signs|product_sign.product_ids (not laid beside)',
+    'product_signs|product_sign.brand_ids (not laid beside)',
+    'product_signs|product_sign.category_ids (not laid beside)',
+    'product_signs|product_sign.image (not laid beside)',
+    'product_signs|product_sign.image_alt (not laid beside)',
+    'product_signs|product_sign.body (not laid beside)',
+    'product_signs|product_sign.link (not laid beside)',
+    'product_signs|product_sign.button_text (not laid beside)',
+    'product_signs|product_sign.starts_on (not laid beside)',
+    'product_signs|product_sign.ends_on (not laid beside)',
+    'shop_the_look|look_point.title'
+  ],
+  broken: [
+    "banner_mosaic: deleted, undone, redone no: page.waitForFunction: Timeout 30000ms exceeded.,no error on the page no: Cannot read properties of null (reading 'dataset')",
+    'blog_posts: hidden and shown no: locator.waitFor: Timeout 30000ms exceeded.',
+    'brand_slider: seen in the preview no: the words are not in the preview',
+    'featured_deal: seen in the preview no: locator.waitFor: Timeout 30000ms exceeded.,duplicated no: locator.waitFor: Timeout 30000ms exceeded.,hidden and shown no: locator.waitFor: Timeout 30000ms exceeded.,on every screen size no: locator.waitFor: Timeout 30000ms exceeded.,Arabic and English no: locator.waitFor: Timeout 30000ms exceeded.,in the app no: locator.waitFor: Timeout 30000ms exceeded.',
+    'main_menu: deleted, undone, redone no: page.waitForTimeout: Target page, context or browser has been ,on every screen size no: page.click: Target page, context or browser has been closed,Arabic and English no: page.selectOption: Target page, context or browser has been closed,light and dark no: browserContext.newPage: Target page, context or browser has been closed,in the app no: page.goto: Target page, context or browser has been closed',
+    'product_tabs: every card setting changed no: page.waitForTimeout: Target page, context or browser has be,seen in the preview no: locator.waitFor: Target page, context or browser has been closed,saved as a draft no: locator.evaluate: Target page, context or browser has been closed,kept after reopening no: page.goto: Target page, context or browser has been closed,duplicated no: page.$$eval: Target page, context or browser has been closed,moved with the keyboard no: page.$$eval: Target page, context or browser has been closed,hidden and shown no: locator.click: Target page, context or browser has been closed,deleted, undone, redone no: page.click: Target page, context or browser has been closed,on every screen size no: page.click: Target page, context or browser has been closed,Arabic and English no: page.selectOption: Target page, context or browser has been closed,light and dark no: frame.evaluate: Target page, context or browser has been closed,in the app no: page.goto: Target page, context or browser has been closed',
+    'stories: every card setting changed no: page.waitForFunction: Timeout 15000ms exceeded.',
+    'vendor_showcase: seen in the preview no: locator.waitFor: Timeout 30000ms exceeded.,duplicated no: locator.waitFor: Timeout 30000ms exceeded.,hidden and shown no: locator.waitFor: Timeout 30000ms exceeded.,on every screen size no: locator.waitFor: Timeout 30000ms exceeded.,Arabic and English no: locator.waitFor: Timeout 30000ms exceeded.,in the app no: locator.waitFor: Timeout 30000ms exceeded.',
+    'vendor_slider: seen in the preview no: locator.waitFor: Timeout 30000ms exceeded.,duplicated no: locator.waitFor: Timeout 30000ms exceeded.,hidden and shown no: locator.waitFor: Timeout 30000ms exceeded.,on every screen size no: locator.waitFor: Timeout 30000ms exceeded.,Arabic and English no: locator.waitFor: Timeout 30000ms exceeded.,in the app no: locator.waitFor: Timeout 30000ms exceeded.'
+  ]
+}

@@ -65,10 +65,10 @@ class HomeController extends Controller
                 return $query->active();
             }]);
         }])
+            ->running()
             ->join('products', 'products.id', '=', 'deal_of_the_days.product_id')
             ->select('deal_of_the_days.*', 'products.unit_price')
-            ->where('products.status', 1)
-            ->where('deal_of_the_days.status', 1)
+            ->latest('deal_of_the_days.id')
             ->first();
 
         $robotsMetaContentData = $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'default']);

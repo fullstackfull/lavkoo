@@ -67,7 +67,7 @@ class ProductListController extends Controller
         return self::getProductsListPage(
             request: $request,
             pageType: $dataForm,
-            pageTitle: ucwords(str_replace(['-', '_'], ' ', $brand['name'])) . ' ' . translate('products'),
+            pageTitle: str_replace(':name', ucwords(str_replace(['-', '_'], ' ', $brand['name'])), translate('products_of_a_name')),
             metaData: $brand?->seo,
             brand: $brand,
         );
@@ -94,7 +94,7 @@ class ProductListController extends Controller
         return self::getProductsListPage(
             request: $request,
             pageType: $dataForm,
-            pageTitle: ucwords(str_replace(['-', '_'], ' ', $category['name'])) . ' ' . translate('products'),
+            pageTitle: str_replace(':name', ucwords(str_replace(['-', '_'], ' ', $category['name'])), translate('products_of_a_name')),
             metaData: $category?->seo
         );
     }

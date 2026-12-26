@@ -1632,7 +1632,7 @@ class ProductManager
             Cache::put(CACHE_FLASH_DEAL_KEYS, $cacheKeys, CACHE_FOR_3_HOURS);
         }
 
-        $flashDeal = Cache::remember($cacheKey, CACHE_FOR_3_HOURS, function () use ($id) {
+        $flashDeal = rememberInTheLanguageRead(key: $cacheKey, keptFor: CACHE_FOR_3_HOURS, read: function () use ($id) {
             return FlashDeal::where(['deal_type' => 'flash_deal', 'status' => 1])
                 ->when($id, function ($query) use ($id) {
                     return $query->where(['id' => $id]);

@@ -95,7 +95,8 @@ async function set(key, field) {
         await box.locator('.tb-link > input[type="text"]').first().fill('/brands');
         await page.waitForFunction((name) => document.querySelector(`#tb-inspector [data-key="${name}"]`).value !== '', key, { timeout: 15000 });
     } else if (field.type === 'resource') {
-        const found = box.locator('.tb-picker__results button');
+        // A shop that sells nothing in this market would leave the section empty.
+        const found = box.locator('.tb-picker__results button', { hasNotText: / · 0 / });
         // A set of products needs more than one to be a set.
         for (let place = 0; place < (field.multiple ? 3 : 1); place++) {
             await page.keyboard.press('Tab');
@@ -136,7 +137,8 @@ async function stillHolds(kept) {
     for (const [key, { place, value }] of Object.entries(kept)) {
         if (value === undefined) continue;
         if (place && (await page.locator('#tb-tabs [data-tab].is-active').getAttribute('data-tab').catch(() => null)) !== place) await openTab(place);
-        if (String(await holds(key)) !== String(value)) lost.push(`${key}: ${await holds(key)} for ${value}`);
+        // The server writes the address of a picture for the folder it serves, with /public or without it.
+        if (String(await holds(key)).replace(/^\/public(?=\/)/, '') !== String(value).replace(/^\/public(?=\/)/, '')) lost.push(`${key}: ${await holds(key)} for ${value}`);
     }
     return lost;
 }
@@ -431,6 +433,8 @@ async function publishing(session) {
     // Leaving a page while its view transition runs is reported by the browser itself and is nobody's error.
     page.on('pageerror', (error) => { if (!/Transition was (skipped|aborted)/.test(error.message)) errors.push(error.message.slice(0, 160)); });
     page.on('dialog', (dialog) => dialog.accept());
+    // A new order of the test shop asks for attention wherever the admin is.
+    await page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('button, a').first().click());
     if (process.argv[2] === 'publish') { await publishing(session); await session.browser.close(); return; }
     const asked = (process.argv[2] || '').split(',').filter(Boolean);
     for (const section of plan.sections) {

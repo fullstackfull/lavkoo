@@ -110,7 +110,7 @@
                                                         $url = trim((string) $url);
                                                     @endphp
                                                     @if ($label !== '')
-                                                        <li><a href="{{ $url !== '' ? $url : 'javascript:void(0)' }}">{{ $label }}</a></li>
+                                                        <li><a @if ($url !== '') href="{{ $url }}" @endif>{{ $label }}</a></li>
                                                     @endif
                                                 @endforeach
                                             </ul>

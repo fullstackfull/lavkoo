@@ -134,6 +134,26 @@ class ThemeManager
         return $activated;
     }
 
+    /** Takes the theme of a storefront out of sight, so that storefront wears the shared one again. Nothing of the theme is lost, and the shared theme itself is never taken away. */
+    public function returnToTheShared(Theme $theme): bool
+    {
+        $themes = app(StorefrontThemeResolver::class);
+        if (!$themes->mayReturnToTheShared(theme: $theme)) {
+            return false;
+        }
+
+        $theme->is_active = false;
+        $theme->save();
+        $storefronts = $themes->storefrontsAffectedBy(theme: $theme);
+        DB::afterCommit(static function () use ($storefronts): void {
+            app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts);
+            app(ThemeDelivery::class)->flush(storefronts: $storefronts);
+        });
+        app(AuditLogger::class)->record(action: 'theme.returned_to_shared', subject: $theme, context: $themes->auditContextOf(theme: $theme) ?: null);
+
+        return true;
+    }
+
     /** Publish a version: previous published version of the same theme is archived. Atomic. */
     /**
      * Puts a version live.

@@ -562,6 +562,26 @@ if (!function_exists('storefrontCacheKey')) {
     }
 }
 
+if (!function_exists('rememberInTheLanguageRead')) {
+    /**
+     * `Cache::remember()` for a list whose models carry their names in the language they were read in: one entry holds a list per language, so a
+     * visitor is never handed the names of the one before him, and forgetting the key forgets every language.
+     */
+    function rememberInTheLanguageRead(string $key, DateTimeInterface|int $keptFor, Closure $read): mixed
+    {
+        $language = getDefaultLanguage();
+        $lists = Cache::get($key);
+        $lists = is_array($lists) ? $lists : [];
+
+        if (!isset($lists[$language])) {
+            $lists[$language] = $read();
+            Cache::put($key, $lists, $keptFor);
+        }
+
+        return $lists[$language];
+    }
+}
+
 if (!function_exists('businessPageUrl')) {
     /** The link to a business page. A visitor of a storefront other than the default one is sent to that storefront's own page, which carries its own text. */
     function businessPageUrl(string $slug): string

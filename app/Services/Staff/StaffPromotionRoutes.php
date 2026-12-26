@@ -197,6 +197,7 @@ final class StaffPromotionRoutes
             // A static example file of the import format, which names no market and holds nobody's shop.
             'downloadExample' => ['none'],
             'activate' => ['theme.input:id'],
+            'returnToTheShared' => ['theme.input:id'],
             'delete' => ['theme.input:id'],
             'uploadAsset' => ['theme.input:theme_id'],
             'deleteAsset' => ['theme_asset.input:id'],

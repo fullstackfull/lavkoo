@@ -1,0 +1,38 @@
+e1-acts.js, last run of each group, world e1, 2026-12-26
+a section is added and its words are kept by themselves: yes
+undo takes a change back and redo gives it again: yes
+a duplicate has the same words and a life of its own: yes
+the order changes with the keyboard and stays: yes
+the order changes with the mouse and stays: now at place 3
+a hidden section leaves the page and comes back: yes
+a section is copied to the draft of another market and to no other: yes
+a deleted section is gone and undo brings it back: yes
+the look is not called lost while the preview is still arriving: yes
+a list that comes late does not open over the next field: yes
+nothing lies over the names of the pages: yes
+a picture is uploaded, used and shown: http://127.0.0.1:8440/storage/theme-assets/41/theme-41-nUeGvvj1bIKJjhUND2tqkSsn-1600x900.jpg
+a picture is cropped and the cropped one is used: http://127.0.0.1:8440/storage/theme-assets/41/theme-41-nUeGvvj1bIKJjhUND2tqkSsn-1600x900.jpg became http://127.0.0.1:8440/storage/theme-assets/41/theme-41-074MVEqYeyT3R6jJ4lVCozwj-1174x900.webp, cut from picture 6
+a picture in use cannot be deleted: yes, told: ما زالت هذه الصورة مستخدمة في قسم أو قسم محفوظ أو نسخة سابقة، لذلك لم تُحذف
+one picture takes the place of another everywhere it stands: yes
+a picture nobody uses can be deleted: yes
+a drawing with script is refused or cleaned: refused, told: script.svg: يحتوي ملف SVG على نصوص برمجية فلم يُقبل
+a drawing with handler is refused or cleaned: refused, told: handler.svg: يحتوي ملف SVG على نصوص برمجية فلم يُقبل
+a drawing with outside is refused or cleaned: refused, told: outside.svg: يحتوي ملف SVG على نصوص برمجية فلم يُقبل
+a published theme that nobody chose is not shown to customers: yes
+chosen, it is what customers see, and the next edit is a new draft: yes
+a planned publication happens at its time and not before: yes
+an earlier version comes back as a draft, and once published it is what customers see: yes
+a whole design is copied to another market as a draft: yes
+the theme customers see cannot be deleted; a market goes back to the shared one and to its own: the shared theme showed 23 sections
+a designer of the Emirates opens a draft of their own market: yes
+the draft of another market is not opened for them: answered 404
+a save for another market sent by hand writes nothing: answered 404 404 404 404
+a member of staff without the right does not reach the studio: answered 200 at /admin/dashboard
+a draft is not shown to a visitor who only knows its number: yes
+a session that ended while editing is said, and the words stay on the screen: yes, told: انتهت جلستك. سجّل الدخول من جديد في نافذة أخرى وستُرسل تعديلاتك; signed in again in another window, they were sent
+very long words stay inside the page on a phone, a tablet and a desktop: yes
+
+the same three steps of the first commit with the scripts and styles before it
+the look is not called lost while the preview is still arriving: NO: it says that the save failed
+a list that comes late does not open over the next field: NO: the list stands open
+nothing lies over the names of the pages: NO: the parts of the bar overlap at 1600 1920

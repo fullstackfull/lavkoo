@@ -77,9 +77,10 @@ body:not(.ts-looking) .ts-look-only, body.ts-looking .ts-sections-only { display
 .tb-app .tb-seg a { white-space: nowrap; }
 .tb-app .tb-publish .k-btn--primary { background: var(--s-accent); border-color: var(--s-accent); color: var(--s-on-accent); }
 .tb-app .tb-publish .k-btn--secondary { background: transparent; border-color: var(--s-line-strong); color: var(--s-ink); }
-/* The bar holds the markets, the pages and every preview control: below the width that fits them on one line it takes a second one, so Publish is never cut off. */
+/* The bar holds the markets, the pages and every preview control: where they do not fit on one line it takes a second one, so Publish is never cut off and nothing lies over the pages. */
+.tb-app .tb-bar { height: auto; min-height: 54px; flex-wrap: wrap; justify-content: space-between; row-gap: 6px; padding-block: 8px; }
+.tb-app .tb-bar__group.is-grow { flex: 1 1 auto; min-width: auto; }
 @media (max-width: 1560px) {
-  .tb-app .tb-bar { height: auto; min-height: 54px; flex-wrap: wrap; justify-content: space-between; row-gap: 6px; padding-block: 8px; }
   .tb-app .tb-bar__group { flex-wrap: wrap; min-width: 0; }
   .tb-app .tb-bar__group.is-grow { flex: 0 1 auto; }
   .tb-app .tb-bar__group:last-child { flex: 1 0 100%; justify-content: flex-end; }

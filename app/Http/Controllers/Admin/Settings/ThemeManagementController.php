@@ -264,6 +264,32 @@ class ThemeManagementController extends BaseController
         return $this->backToIndex();
     }
 
+    public function returnToTheShared(Request $request): RedirectResponse
+    {
+        if ($this->blockedOnDemo()) {
+            return $this->backToIndex();
+        }
+        if (!$this->permissions->canPublish()) {
+            ToastMagic::error(translate('you_do_not_have_permission_to_publish_a_theme') . '!');
+            return $this->backToIndex();
+        }
+
+        $theme = $this->themeRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$theme instanceof Theme) {
+            ToastMagic::error(translate('theme_not_found') . '!');
+            return $this->backToIndex();
+        }
+        if ($refusal = $this->refuseAnotherMarket($theme)) {
+            return $refusal;
+        }
+
+        $this->themeManager->returnToTheShared(theme: $theme)
+            ? ToastMagic::success(translate('this_market_wears_the_shared_theme_again'))
+            : ToastMagic::error(translate('there_is_no_shared_theme_to_go_back_to') . '!');
+
+        return $this->backToIndex();
+    }
+
     private function openInTheStudio(Theme $theme): RedirectResponse
     {
         $draft = $theme->versions()->draft()->latest('id')->first() ?? $this->themeManager->createDraftFrom($theme->versions()->latest('id')->firstOrFail());

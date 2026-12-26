@@ -13,7 +13,7 @@ class DealOfTheDayController extends Controller
 {
     public function getDealOfTheDayProduct(Request $request): JsonResponse
     {
-        $dealOfTheDay = DealOfTheDay::where(['status' => 1])->whereHas('product')->where('deal_of_the_days.status', 1)->first();
+        $dealOfTheDay = DealOfTheDay::running()->latest('id')->first();
 
         if (isset($dealOfTheDay)) {
             $product = Product::active()->with(['rating', 'clearanceSale' => function ($query) {
