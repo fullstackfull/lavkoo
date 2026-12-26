@@ -2071,6 +2071,17 @@
         "changes_structure": true,
         "may_add_nothing": null
     },
+    "2027_03_24_100000_let_an_order_line_say_what_its_set_took_off": {
+        "creates": [],
+        "adds": [
+            "bundle_discount"
+        ],
+        "relies_on": {
+            "order_details": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
     "2027_03_24_100000_remember_the_picture_another_one_was_cropped_from": {
         "creates": [],
         "adds": [

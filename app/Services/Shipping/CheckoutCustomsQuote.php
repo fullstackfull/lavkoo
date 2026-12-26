@@ -2,6 +2,7 @@
 
 namespace App\Services\Shipping;
 
+use App\Services\Checkout\BundleDiscount;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  */
 final class CheckoutCustomsQuote
 {
-    public function __construct(private readonly CrossBorderTax $tax)
+    public function __construct(private readonly CrossBorderTax $tax, private readonly BundleDiscount $bundleDiscount)
     {
     }
 
@@ -69,7 +70,8 @@ final class CheckoutCustomsQuote
     }
 
     /**
-     * What the goods in these groups are worth: price less discount, times quantity, over the CHECKED lines only.
+     * What the goods in these groups are worth: price less discount, times quantity, over the CHECKED lines only,
+     * less what the sets of the basket take off, which no row of `carts` stores.
      *
      * Read through StorefrontCatalog like every other cart read, so a request narrowed to one market sees that market's lines and no
      * others.
@@ -87,6 +89,8 @@ final class CheckoutCustomsQuote
         foreach ($this->checkedLines($cartGroupIds, ['carts.price', 'carts.discount', 'carts.quantity']) as $line) {
             $value += ((float) $line->price - (float) $line->discount) * (int) $line->quantity;
         }
+
+        $value -= $this->bundleDiscount->takenOffTheTickedLinesOf(cartGroupIds: $cartGroupIds);
 
         return round(max($value, 0.0), 3);
     }

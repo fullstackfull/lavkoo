@@ -5,6 +5,7 @@ namespace App\Services\Theme;
 use App\Models\Banner;
 use App\Services\BannerPlacementService;
 use App\Services\BannerService;
+use App\Services\Checkout\BundleOffers;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Order;
@@ -1043,30 +1044,33 @@ class SectionDataResolver
     }
 
     /**
-     * A bundle: the picked products plus what the set costs, before and after the section's
-     * bundle discount. The maths is done here so the button and the label can never disagree.
+     * A bundle: the picked products plus what the set costs, before and after its discount.
+     *
+     * The rules are those of the basket ({@see BundleOffers}), so the price written here is the price charged: the units the button adds, and
+     * the discount on the shop's own products only.
      *
      * @return array{products: Collection, total: float, discounted: float, saved: float, percent: int}|null
      */
     public function bundle(array $settings): ?array
     {
-        $products = $this->pickedProducts($settings['product_ids'] ?? null, self::BUNDLE_LIMIT);
+        $products = app(BundleOffers::class)->productsOf($settings);
         if ($products->count() < 2) {
             return null;
         }
 
-        $total = $products->sum(fn ($product) => (float) getProductPriceByType(
+        $priceOf = static fn (Product $product): float => BundleOffers::unitsOf($product) * (float) getProductPriceByType(
             product: $product, type: 'discounted_unit_price', result: 'value',
-        ));
-        $percent = max(0, min(90, (int) ($settings['discount'] ?? 0)));
-        $discounted = round($total * (100 - $percent) / 100, 2);
+        );
+        $total = (float) $products->sum($priceOf);
+        $saved = $products->filter(static fn (Product $product): bool => BundleOffers::isGivenOnProductsOf(seller: $product->added_by))->sum($priceOf)
+            * BundleOffers::percentOf($settings) / 100;
 
         return [
             'products'   => $products,
             'total'      => $total,
-            'discounted' => $discounted,
-            'saved'      => round($total - $discounted, 2),
-            'percent'    => $percent,
+            'discounted' => $total - $saved,
+            'saved'      => $saved,
+            'percent'    => $total > 0 ? (int) floor(round($saved / $total * 100, 6)) : 0,
         ];
     }
 

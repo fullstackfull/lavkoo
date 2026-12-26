@@ -155,7 +155,7 @@ Not of the look, so none is hidden in this change.
 | Fault | State |
 |---|---|
 | The first conversation of a customer's messages stayed empty when a shop and its seller have different numbers | repaired with a test in pull request 265 |
-| A set of products (`bundle`) can be written with a discount on the page that the basket does not take off | the price is left as it is, because what a customer pays is not a matter of the look; the editor now says so beside the setting and warns before publishing. **Needs a decision**: charge the discount, or take the setting away |
+| A set of products (`bundle`) was written with a discount the basket did not take off | the basket takes it off, on the shop's own products, whenever it holds the whole set: basket, coupon, tax, payment, order, edit of an order and refund (`app/Services/Checkout/BundleDiscount.php`). **Needs a decision**: a seller's product in a set keeps its own price, because nobody has decided who pays for that discount |
 | `/product-compare/index` answers 500: the theme in service has no such page | open, needs a decision: build the page or close the address |
 | `/account-address-add` answers 500 for the same reason, also when an address of somebody else is opened for editing (nothing of it is shown) | open |
 | `/vendor/auth/registration/index` answers 500 on an installation without the five settings of that page | open |

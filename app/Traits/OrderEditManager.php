@@ -32,6 +32,7 @@ use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\OrderEditService;
+use App\Services\Orders\BundleDiscountOfALine;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\WhatAPaymentCovered;
@@ -253,7 +254,7 @@ trait OrderEditManager
                     'refund_request' => $item['refund_request'] ?? 0,
                     'refund_started_at' => $item['refund_started_at'] ?? $now,
                     'updated_at' => $now,
-                ]
+                ] + BundleDiscountOfALine::toRecord(discount: (float) ($item[BundleDiscountOfALine::COLUMN] ?? 0))
             );
 
             $keepIds[] = $detail->id;
