@@ -136,6 +136,11 @@ final class WorldReconciliation
     {
         return [
             $this->asked(
+                check: 'An order has at least one line',
+                compared: 'SELECT COUNT(*) FROM orders',
+                differing: "SELECT o.id, CONCAT(o.storefront_country, ' ', o.order_status) AS words FROM orders o WHERE NOT EXISTS (SELECT 1 FROM order_details d WHERE d.order_id = o.id)",
+            ),
+            $this->asked(
                 check: 'An order is in the money and of the company of its market',
                 compared: 'SELECT COUNT(*) FROM orders',
                 differing: "SELECT o.id, CONCAT(o.storefront_country, ' ', COALESCE(o.currency_code, 'no currency'), ', company of ', COALESCE(e.country, 'nobody')) AS words FROM orders o LEFT JOIN legal_entities e ON e.id = o.legal_entity_id WHERE o.storefront_country IS NULL OR o.currency_code IS NULL OR e.country IS NULL OR e.country <> o.storefront_country",

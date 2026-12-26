@@ -113,7 +113,7 @@ final class MarketSales
         $method = $this->dice->weighed(self::PAID_BY);
         $isGuest = $method === self::CASH && $this->dice->happens(12);
         $customer = $this->dice->oneOf($this->stage->customers);
-        $shops = array_keys($this->goodsOf);
+        $shops = $this->shopsWithGoods();
         $chosen = array_unique($atMost > 1 && $this->dice->happens(12) ? [$this->dice->oneOf($shops), $this->dice->oneOf($shops)] : [$this->dice->oneOf($shops)]);
         $isPaidAtOnce = in_array($method, [self::CARD, self::WALLET, self::LATER], true);
         $group = "{$customer['id']}-" . substr($this->dice->uuid(), 0, 8) . "-{$at->timestamp}";
@@ -168,20 +168,25 @@ final class MarketSales
         ];
     }
 
-    /** @return array{0: ProductOnSale, 1: ?int, 2: int} a product with something left on the shelf, which of its shapes, and how many of it */
+    /** @return list<int> the shops that have something left to sell: nobody orders from an empty one */
+    private function shopsWithGoods(): array
+    {
+        return array_keys(array_filter($this->goodsOf, fn (array $goods): bool => array_sum(array_map(fn (int $place): int => $this->stage->products[$place]->stock, $goods)) > 0));
+    }
+
+    /** @return array{0: ProductOnSale, 1: ?int, 2: int}|null a product with something left on the shelf, which of its shapes, and how many of it */
     private function pick(int $shop): ?array
     {
-        for ($try = 0; $try < 8; $try++) {
-            $product = $this->stage->products[$this->dice->oneOf($this->goodsOf[$shop])];
-            $choice = $product->choices === [] ? null : $this->dice->between(0, count($product->choices) - 1);
-            $left = $choice === null ? $product->stock : $product->choices[$choice]['stock'];
+        $left = array_values(array_filter($this->goodsOf[$shop], fn (int $place): bool => $this->stage->products[$place]->stock > 0));
 
-            if ($left > 0) {
-                return [$product, $choice, min($left, $this->dice->oneOf([1, 1, 1, 2, 2, 3]))];
-            }
+        if ($left === []) {
+            return null;
         }
+        $product = $this->stage->products[$this->dice->oneOf($left)];
+        $shapes = array_keys(array_filter($product->choices, static fn (array $choice): bool => $choice['stock'] > 0));
+        $choice = $shapes === [] ? null : $this->dice->oneOf($shapes);
 
-        return null;
+        return [$product, $choice, min($choice === null ? $product->stock : $product->choices[$choice]['stock'], $this->dice->oneOf([1, 1, 1, 2, 2, 3]))];
     }
 
     /**
@@ -486,7 +491,7 @@ final class MarketSales
     private function atTheTill(CarbonImmutable $at): int
     {
         $market = $this->stage->market;
-        $shop = $this->dice->oneOf(array_keys($this->goodsOf));
+        $shop = $this->dice->oneOf($this->shopsWithGoods());
         $seller = $shop < 0 ? null : $this->stage->sellers[$shop];
         $customer = $this->dice->happens(35) ? $this->dice->oneOf($this->stage->customers) : null;
         $method = $customer === null ? $this->dice->oneOf(['cash', 'card']) : $this->dice->oneOf(['cash', 'card', 'wallet']);
