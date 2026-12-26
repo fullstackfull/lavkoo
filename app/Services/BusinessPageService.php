@@ -9,11 +9,27 @@ class BusinessPageService
 {
     use FileManagerTrait;
 
+    private const DEFAULT_PAGES = [
+        'about-us',
+        'terms-and-conditions',
+        'privacy-policy',
+        'refund-policy',
+        'return-policy',
+        'cancellation-policy',
+        'shipping-policy',
+    ];
+
+    /** A page of the platform keeps its address whatever its title becomes; any other page takes the address of its title. */
+    public function getPageSlug(string $title, ?string $currentSlug = null): string
+    {
+        return in_array($currentSlug, self::DEFAULT_PAGES, true) ? $currentSlug : Str::slug($title);
+    }
+
     public function getPageAddData(object|array $request): array
     {
         return [
             'title' => $request['title'],
-            'slug' => Str::slug($request['title']),
+            'slug' => $this->getPageSlug(title: $request['title']),
             'description' => $request['description'],
             'status' => $request['status'] ?? 0,
         ];
@@ -25,20 +41,7 @@ class BusinessPageService
             $request->merge(['status' => 1]);
         }
 
-        $defaultPages = [
-            'about_us' => 'about-us',
-            'terms_condition' => 'terms-and-conditions',
-            'privacy_policy' => 'privacy-policy',
-            'refund-policy' => 'refund-policy',
-            'return-policy' => 'return-policy',
-            'cancellation-policy' => 'cancellation-policy',
-            'shipping-policy' => 'shipping-policy',
-        ];
-
-        $slug = Str::slug($request['title']);
-        if ($request->has('slug') && in_array($request['slug'], $defaultPages)) {
-            $slug = Str::slug($request['slug']);
-        }
+        $slug = $this->getPageSlug(title: $request['title'], currentSlug: $request['slug']);
 
         $status = $request['status'] ?? 0;
         if (in_array($request['slug'], ['terms-and-conditions', 'about-us', 'privacy-policy'])) {

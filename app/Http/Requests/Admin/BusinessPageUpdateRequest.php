@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\BusinessPage;
+use App\Services\BusinessPageService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -53,6 +55,11 @@ class BusinessPageUpdateRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                if ($validator->errors()->isEmpty() && $this->isTheAddressOfAnotherPage(title: $this['title'])) {
+                    $validator->errors()->add('slug', translate('slug_must_be_unique'));
+                }
+            },
+            function (Validator $validator) {
 
                 $description = $this->input('description');
                 if (is_array($description)) {
@@ -71,4 +78,10 @@ class BusinessPageUpdateRequest extends FormRequest
         ];
     }
 
+    private function isTheAddressOfAnotherPage(string $title): bool
+    {
+        $slug = app(BusinessPageService::class)->getPageSlug(title: $title, currentSlug: $this['slug']);
+
+        return $slug !== $this['slug'] && $slug !== '' && BusinessPage::query()->where('slug', $slug)->whereKeyNot($this['id'])->exists();
+    }
 }

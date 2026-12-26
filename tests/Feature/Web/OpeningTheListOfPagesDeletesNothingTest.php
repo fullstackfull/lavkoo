@@ -3,11 +3,14 @@
 namespace Tests\Feature\Web;
 
 use App\Http\Controllers\Admin\Settings\PagesController;
+use App\Http\Requests\Admin\BusinessPageAddRequest;
+use App\Http\Requests\Admin\BusinessPageUpdateRequest;
 use App\Models\BusinessPage;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Tests\Support\BuildsBusinessPages;
 use Tests\TestCase;
 
@@ -64,6 +67,31 @@ final class OpeningTheListOfPagesDeletesNothingTest extends TestCase
 
         $this->assertSame('who we are', BusinessPage::query()->where('slug', 'about-us')->value('description'));
         $this->assertSame(7, BusinessPage::query()->count());
+    }
+
+    public function test_a_page_whose_title_makes_the_address_of_another_page_is_refused(): void
+    {
+        $this->insertBusinessPage(slug: 'privacy-policy', status: 1, title: 'Privacy policy');
+        $this->insertBusinessPage(slug: 'our-own-page', status: 1, title: 'Our own page');
+        $page = ['title' => 'Privacy policy!', 'description' => 'a text'];
+
+        $this->assertSame(['slug'], $this->refusedFieldsOf(BusinessPageAddRequest::class, $page));
+        $this->assertSame(['slug'], $this->refusedFieldsOf(BusinessPageUpdateRequest::class, $page + ['id' => 2, 'slug' => 'our-own-page']));
+        $this->assertSame([], $this->refusedFieldsOf(BusinessPageUpdateRequest::class, $page + ['id' => 1, 'slug' => 'privacy-policy']));
+        $this->assertSame([], $this->refusedFieldsOf(BusinessPageAddRequest::class, ['title' => 'Gift guide'] + $page));
+    }
+
+    /** @return list<string> */
+    private function refusedFieldsOf(string $request, array $input): array
+    {
+        try {
+            $form = $request::create('/', 'POST', $input)->setContainer($this->app)->setRedirector($this->app['redirect']);
+            $form->validateResolved();
+        } catch (ValidationException $refused) {
+            return array_keys($refused->errors());
+        }
+
+        return [];
     }
 
     private function writeThePolicyThreeTimes(): void
