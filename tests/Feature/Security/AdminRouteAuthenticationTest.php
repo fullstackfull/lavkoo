@@ -297,6 +297,25 @@ class AdminRouteAuthenticationTest extends TestCase
         $this->guessAPasswordFrom(self::ONE_CALLER)->assertStatus(429);
     }
 
+    /** Opening the form is not an attempt, and pages opened one after another to guess where the form lives are stopped all the same. */
+    public function test_opening_the_sign_in_form_takes_no_attempt_and_is_limited_on_its_own(): void
+    {
+        $limiter = app(RateLimiter::class)->limiter('auth');
+        $attempts = $limiter(Request::create('/login', 'POST', server: ['REMOTE_ADDR' => self::ONE_CALLER]))->maxAttempts;
+        $pages = $limiter(Request::create('/login/admin', 'GET', server: ['REMOTE_ADDR' => self::ONE_CALLER]))->maxAttempts;
+        $open = fn (): int => $this->withServerVariables(['REMOTE_ADDR' => self::ONE_CALLER])->get('/login/no-such-form')->getStatusCode();
+
+        for ($page = 1; $page <= $attempts + 1; $page++) {
+            $this->assertNotSame(429, $open(), "page {$page} was counted as an attempt");
+        }
+        $this->assertNotSame(429, $this->guessAPasswordFrom(self::ONE_CALLER)->getStatusCode(), 'the pages opened took the attempts');
+
+        for (; $page <= $pages; $page++) {
+            $open();
+        }
+        $this->assertSame(429, $open());
+    }
+
     /** And it is counted per caller in the stack as well as in the limit object: the next IP along starts at nothing. */
     public function test_one_caller_being_throttled_does_not_shut_the_sign_in_screen_for_everybody(): void
     {

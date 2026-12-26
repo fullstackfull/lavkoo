@@ -143,6 +143,8 @@ class WhatAProductCostStaysWithItsShopTest extends TestCase
     {
         app()->instance('request', Request::create('/api/v1/customer/order/place'));
         $basket = DB::table('carts')->where(['customer_id' => WholeShop::CUSTOMER_ID, 'is_guest' => 0])->first();
+        $orderOfThisBuyer = (array) DB::table('orders')->where('id', WholeShop::CUSTOMERS_ORDER)->first();
+        DB::table('orders')->insert([...$orderOfThisBuyer, 'id' => 100900]);
 
         OrderManager::addOrderDetailsData(orderId: 100900, vendorCart: [
             'cart_list' => [['product_id' => WholeShop::PRODUCT, 'variant' => 'Red-L', 'variations' => '[]', 'quantity' => 1, 'price' => 100, 'discount' => 0, 'seller_id' => WholeShop::SHOP_ID, 'seller_is' => 'seller', 'id' => $basket->id, 'product_type' => 'physical']],

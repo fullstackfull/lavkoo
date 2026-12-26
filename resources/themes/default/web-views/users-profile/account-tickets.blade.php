@@ -292,7 +292,7 @@
                         </p>
                     </div>
                     <div class="d-flex gap-3 justify-content-center">
-                        <a href="javascript:" class="btn btn-primary __rounded-10" id="delete-ticket-link">
+                        <a href="javascript:" class="btn btn-primary __rounded-10" id="delete-ticket-link" data-by-post>
                             {{translate('Remove')}}
                         </a>
                         <button class="btn btn-soft-secondary bg--secondary __rounded-10" data-dismiss="modal">

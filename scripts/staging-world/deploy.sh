@@ -2,6 +2,7 @@
 # Copies the code of the tree into the world, as a release: the words and files the running shop writes never reach the repository.
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 mkdir -p "$RELEASE" "$HOME_OF_WORLD"
+echo "$TREE" > "$HOME_OF_WORLD/tree"
 rsync -a --delete --exclude=/.git --exclude=/vendor --exclude=/node_modules --exclude=/storage --exclude=/public/storage --exclude=/.env --exclude=/bootstrap/cache --exclude=/graphify-out "$TREE/" "$RELEASE/"
 [ -d "$RELEASE/vendor" ] || cp -al "$TREE/vendor" "$RELEASE/vendor" 2>/dev/null || cp -a "$TREE/vendor" "$RELEASE/vendor"
 mkdir -p "$RELEASE/bootstrap/cache" "$HOME_OF_WORLD/cache"

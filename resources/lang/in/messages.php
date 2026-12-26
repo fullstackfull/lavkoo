@@ -5344,7 +5344,7 @@ return [
 	"reason_list" => "कारण सूची",
 	"reason_title" => "कारण शीर्षक",
 	"reasons_why_vendor_will_sell_business_with_you" => "कारण कि विक्रेता आपके साथ व्यवसाय क्यों बेचेगा",
-	"recaptcha" => "recaptcha",
+	"recaptcha" => "रीकैप्चा",
 	"receive" => "प्राप्त करें",
 	"recent_posts" => "हालिया पोस्ट",
 	"recent_searches" => "हाल की खोजें",

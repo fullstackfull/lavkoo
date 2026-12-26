@@ -20,7 +20,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin']],
                 Route::post('add', 'add')->name('add');
                 Route::post('category-info', 'getCategoryInfo')->name('info');
                 Route::post('update', 'update')->name('update');
-                Route::get('status', 'updateStatus')->name('status-update');
+                Route::post('status', 'updateStatus')->name('status-update');
                 Route::delete('delete', 'deleteCategory')->name('delete');
                 Route::post('search', 'search')->name('search');
                 Route::get('get-list', 'getList')->name('get-list');

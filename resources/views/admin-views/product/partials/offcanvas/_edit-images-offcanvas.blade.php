@@ -107,7 +107,7 @@
                                         </button>
                                     @else
                                         <a class="remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                           href="{{ route('admin.products.delete-image', [
+                                           data-by-post href="{{ route('admin.products.delete-image', [
                                             'id' => $product->id,
                                             'name' => $fileKey,
                                             'color' => $photo['color'] ?? null

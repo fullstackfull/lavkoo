@@ -245,56 +245,13 @@
             {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_commission']), currencyCode: getCurrencyCode()) }}
         </td>
     </tr>
-    <?php
-        $orderDetailsSumPrice = $transaction?->orderDetails[0]?->order_details_sum_price ?? 0;
-        $orderDetailsSumDiscount = $transaction?->orderDetails[0]?->order_details_sum_discount ?? 0;
-        $referAndEarnDiscount = $transaction?->order?->refer_and_earn_discount ?? 0;
-        $couponDiscount = isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type != 'free_delivery' ? $transaction->order->discount_amount : 0;
-        $discountAmount = $orderDetailsSumPrice - $orderDetailsSumDiscount - $couponDiscount - ($referAndEarnDiscount);
-        $deliveryManIncentive = $transaction->order->delivery_type == 'self_delivery' && $transaction->order->delivery_man_id ? $transaction->order->deliveryman_charge : 0;
-
-        $adminCouponDiscount = $borne['set']['platform'] + ($transaction->order->discount_type == 'coupon_discount' ? $borne['coupon']['platform'] : 0);
-        $adminShippingDiscount = ($transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-        $adminDiscount = $adminCouponDiscount + $adminShippingDiscount + $referAndEarnDiscount;
-
-        $sellerCouponDiscount = $borne['set']['shop'] + ($transaction->order->discount_type == 'coupon_discount' ? $borne['coupon']['shop'] : 0);
-        $sellerShippingDiscount = ($transaction->order->free_delivery_bearer == 'seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-        $vendorDiscount = $sellerCouponDiscount + $sellerShippingDiscount;
-    ?>
     <tr>
         <td>
             {{translate('vendor_Net_Income')}}
         </td>
         <td class="text-right">
-            <?php
-                $vendorNetIncome = 0;
-                if ($transaction['seller_is'] == 'seller') {
-                    $vendorNetIncome += $transaction['order_amount'] - $transaction['admin_commission'];
-                    if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id != 0) {
-                        $vendorNetIncome += $transaction['delivery_charge'];
-                    }
-                }
-
-                if ((empty($transaction?->order?->delivery_type) || $transaction->order->delivery_type == 'self_delivery') && $transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction->order->seller_is == 'seller') {
-                    $vendorNetIncome -= $transaction->order->deliveryman_charge;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    $vendorNetIncome += $adminCouponDiscount;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-                        $vendorNetIncome -= $transaction->order->shipping_cost;
-                        $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free ? $transaction->order->shipping_cost : 0;
-                    } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping') {
-                        $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' ? $transaction->order->shipping_cost : 0;
-                        $vendorNetIncome -= ($transaction->order->free_delivery_bearer == 'seller') ? $transaction->order->shipping_cost : 0;
-                    }
-                }
-            ?>
-
-            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $vendorNetIncome), currencyCode: getCurrencyCode()) }}
+            @php($netIncomes = app(\App\Services\Admin\Reports\TransactionReportService::class)->getNetIncomes(transaction: $transaction))
+            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $netIncomes['vendor']), currencyCode: getCurrencyCode()) }}
         </td>
     </tr>
     </tbody>

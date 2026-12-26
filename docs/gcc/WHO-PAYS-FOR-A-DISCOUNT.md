@@ -40,7 +40,7 @@ reported as before. `GCC_DISCOUNT_SHARES=false` stops recording new orders. An o
 | Wallet and transactions | `coupon_discount` and `set_discount`, one row for each party that bore something |
 | Refund, whole | the platform's part goes back to the platform with the goods; the shop keeps none of it |
 | Refund, in part | the same per cent of each share as of the money returned, in whole coins; the last refund takes exactly what is left. `order_discount_returns` keeps it, so a share is never taken back twice |
-| An edited order | divided again by the terms it was placed under, never by today's. The old rows stay and say when they stopped counting |
+| An edited order | divided again by the terms it was placed under, never by today's. The old rows stay and say when they stopped counting. The coupon stays with the order as it was sold: its dates, its switch, its shop and its customer are not asked again, a percentage is taken of what the order holds now, and an amount stays what it was |
 
 A tax is not touched: it was worked out on the price after the discount, and still is.
 
@@ -85,7 +85,7 @@ Return the first line and the platform gets 1.813 back. Return the other two and
 | Flash deal, feature deal, deal of the day | the owner of the product | they take nothing off a price; they show products with the discount those already carry. The screens say so |
 | Clearance sale | whoever sells the goods | made by the shop for its own goods and by the platform for its own |
 | Bought together | nobody | it recommends and discounts nothing |
-| Referral discount | the platform | unchanged |
+| Referral discount | the platform | unchanged at the sale. What a refund does with it is a question for the owner, below |
 | Free delivery over an amount | the bearer it already has | unchanged. A free-delivery **coupon** follows the rules above |
 | Sale at a till | as before | a till writes no record |
 
@@ -94,7 +94,10 @@ Return the first line and the platform gets 1.813 back. Return the other two and
 - Admin: the coupon form (`shared` and the shop's per cent), *Answers of the shops* beside the coupons, the set in Theme Studio, the lines of who paid on an order. Publishing a theme warns when a set asks shops that
   have not agreed.
 - Shop: *Offers of the platform* under promotions: what is asked, who answered and when, agree, refuse, stop, an agreement beforehand, the history.
-- API of the seller: `GET /api/v3/seller/platform-offers`, `POST …/platform-offers/answer`, `PUT` and `DELETE …/platform-offers/standing-agreement`.
+- API of the seller: `GET /api/v3/seller/platform-offers` (`amounts` are written in the money of the coupon's market), `GET …/platform-offers/history`, `POST …/platform-offers/answer`, `PUT` and
+  `DELETE …/platform-offers/standing-agreement`.
+- App of the seller: *Offers of the platform* in the menu and over the coupons, shown while `is_offered` is true and the role manages promotions: the same list, answers, agreement beforehand and history. Who paid
+  for each discount stands with the earning of an order.
 - Reports: the expense, transaction and earning reports count each party's own part. A report shows a discount as it was given at the sale; what a refund took back is on the refund and in the ledger.
 
 `coupon_discount_bearer` of an order may now be `shared`. Neither released app branches on the value.
@@ -106,6 +109,19 @@ from day one. Before the migration, look in the coupon list for the platform's c
 finds its own in its panel.
 
 For orders with the record, a refund takes the platform's part back from the shop. The rule of 2026-12-23, by which the shop kept it, stays for the orders without one.
+
+## A question for the owner: the referral discount
+
+The discount a customer gets for having been referred is the platform's, always. Two things about it still follow the rules of before, and both are money, so neither is changed here.
+
+1. **After a refund it stays with the shop.** Goods of 100.00, 10.00 off for the referral, delivered and then returned whole: the customer gets 90.00 back, and the shop, given its commission back, is left 10.00 richer for goods it has again.
+   That is rule 2 of the decision of 2026-12-23, which spoke of every discount the platform bears. Since 2026-12-26 a coupon and a set follow the other rule: the platform's part goes back to the platform with the goods.
+   `test_a_sale_with_a_discount_of_the_platforms_given_back_whole_ends_at_one_figure` holds the 10.00.
+2. **A shop that collects the money itself is not credited for it.** Where the shop ships with its own people and takes the cash, the settlement writes the expense "10.00, the platform to the shop" and puts nothing in
+   the shop's wallet. A coupon the platform pays is credited in the same sale. `test_a_shop_that_collected_the_money_is_shown_what_it_holds` holds the figures.
+
+**Recommended:** treat the referral discount as a coupon the platform pays, in both. The shop is credited for it whoever collected the money, and on a refund the platform's part goes back with the goods, in the same per
+cent. It would be a third source beside `coupon` and `set` in `order_discount_shares`, for new orders only; orders without the record stay as they were settled.
 
 ## Proof
 

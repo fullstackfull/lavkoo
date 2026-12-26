@@ -131,7 +131,7 @@ class AccountDeletionKeepsLedgerTest extends TestCase
     {
         $this->actingAs($customer, 'customer');
 
-        return $this->get(self::WEBSITE_DELETE . $customer->id);
+        return $this->post(self::WEBSITE_DELETE . $customer->id);
     }
 
     /**
@@ -442,7 +442,7 @@ class AccountDeletionKeepsLedgerTest extends TestCase
         $this->actingAs($customer, 'api');
         $appAnswer = $this->getJson(self::APP_DELETE . $neighbour->id);
         $this->actingAs($customer, 'customer');
-        $websiteAnswer = $this->get(self::WEBSITE_DELETE . $neighbour->id);
+        $websiteAnswer = $this->post(self::WEBSITE_DELETE . $neighbour->id);
 
         $appAnswer->assertForbidden();
         $this->assertSame('access_denied!!', $appAnswer->json('message'));

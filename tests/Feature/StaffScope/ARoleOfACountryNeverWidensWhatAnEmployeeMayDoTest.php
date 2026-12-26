@@ -44,7 +44,7 @@ class ARoleOfACountryNeverWidensWhatAnEmployeeMayDoTest extends TestCase
     /** Module => a screen of a market, whose rows the scope narrows, and a screen of no country. */
     private const SCREENS = [
         'orders' => ['admin/orders/list/{status}', null],
-        'reports' => ['admin/report/order', 'admin/transaction/wallet-bonus'],
+        'reports' => ['admin/report/order', 'admin/stock/product-stock'],
         'catalog' => ['admin/products/list/{type}', 'admin/attribute/view'],
     ];
 

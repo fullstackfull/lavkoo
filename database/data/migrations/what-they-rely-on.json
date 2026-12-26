@@ -2101,5 +2101,51 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_25_100000_let_four_amounts_reach_a_million": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "coupon_redemptions": [],
+            "coupons": [],
+            "order_details": [],
+            "orders": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_03_25_100000_say_who_pays_for_a_discount": {
+        "creates": [
+            "discount_agreements",
+            "order_discount_shares",
+            "order_discount_returns"
+        ],
+        "adds": [
+            "shop_share_percent"
+        ],
+        "relies_on": {
+            "coupons": [
+                "order_discount_share_id",
+                "order_id",
+                "refund_request_id",
+                "replaced_at",
+                "seller_id",
+                "terms_hash"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_26_100000_find_the_reviews_and_the_wishes_of_a_product": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "product_id": [],
+            "reviews_of_a_product_index": [],
+            "status": [],
+            "wishlists_of_a_product_index": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

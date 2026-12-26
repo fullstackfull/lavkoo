@@ -84,8 +84,11 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * Two more were decided on 2026-12-26 (F-039): the studio names the parts of a section, and the phone a field with the part it belongs to, from that same component
      * library. The same test holds each of those words.
+     *
+     * Six more were decided on 2026-12-26 (F-051): the sheets of the Seller Center name a movement and an order by what the row holds, as the screens they are
+     * the sheets of do. {@see EveryWordOfAStockMovementHasATextTest} holds the words of a movement.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1564;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1570;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.

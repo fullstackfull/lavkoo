@@ -97,9 +97,10 @@ class DiscountAgreements
         }
     }
 
-    public function historyOf(int $sellerId, int $perPage = 20): LengthAwarePaginator
+    /** @param int|null $page the page of the request itself when none is named */
+    public function historyOf(int $sellerId, int $perPage = 20, ?int $page = null): LengthAwarePaginator
     {
-        return $this->agreements->historyOf(sellerId: $sellerId, perPage: $perPage);
+        return $this->agreements->historyOf(sellerId: $sellerId, perPage: $perPage, page: $page);
     }
 
     /**

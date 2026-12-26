@@ -442,7 +442,7 @@ class StaffOrderRoutesTest extends TestCase
             'order details' => ['GET', "/admin/orders/details/{$order}", [], 'order'],
             'address' => ['POST', '/admin/orders/address-update', ['order_id' => $order], 'order'],
             'third party delivery' => ['POST', '/admin/orders/update-deliver-info', ['order_id' => $order], 'order'],
-            'courier' => ['GET', "/admin/orders/add-delivery-man/{$order}/1", [], 'order'],
+            'courier' => ['POST', "/admin/orders/add-delivery-man/{$order}/1", [], 'order'],
             'amount and date' => ['POST', '/admin/orders/amount-date-update', ['order_id' => $order], 'order'],
             'payment status' => ['POST', '/admin/orders/payment-status', ['id' => $order], 'order'],
             'digital file after sale (a line)' => ['POST', '/admin/orders/digital-file-upload-after-sell', ['order_id' => $this->lines['in']], 'line'],

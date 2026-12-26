@@ -43,7 +43,7 @@ class Coupon extends Model
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::COUPON;
 
-    /** How much the shop is ready to spend on it, and what part of it the shop and not the platform bears. */
+    /** How much its owner is ready to spend on it, and what part of it a shop pays. */
     private const FOR_ITS_OWNER = ['budget' => null, 'total_uses_limit' => null, 'shop_share_percent' => null];
 
     /**
@@ -94,6 +94,9 @@ class Coupon extends Model
         'storefront_country',
     ];
 
+    /** A new coupon is on: no form of one asks, and a draft is switched off by whoever makes it. */
+    protected $attributes = ['status' => 1];
+
     /** The country is the shop's own business: a coupon is serialised for the apps and the seller API exactly as it was. */
     protected $hidden = ['storefront_country'];
 
@@ -121,6 +124,16 @@ class Coupon extends Model
     protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
     {
         return ($this->attributes['added_by'] ?? null) === 'seller' && $reader->isTheShop(sellerId: $this->attributes['seller_id'] ?? null);
+    }
+
+    /** A coupon that names no shop is for the platform's own goods, one of shop 0 for everybody's, and any other for the goods of its shop. */
+    public function isForTheGoodsOf(?string $sellerIs, int|string|null $sellerId): bool
+    {
+        return match ($this->seller_id) {
+            null => $sellerIs === 'admin',
+            0 => true,
+            default => $sellerIs === 'seller' && $this->seller_id == $sellerId,
+        };
     }
 
     public function scopeActive($query)

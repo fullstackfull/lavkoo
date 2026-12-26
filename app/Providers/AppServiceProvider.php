@@ -56,6 +56,7 @@ use App\Services\SellerAutomation\Triggers\StaleStockTrigger;
 use App\Services\SellerIntelligence\SellerInsightEngine;
 use App\Services\SellerIntelligence\Severity\SellerBaselineProvider;
 use App\Services\SellerIntelligence\Severity\SeverityEngine;
+use App\Services\Settings\SettingsInHand;
 use App\Services\Storefront\MarketsAnOperatorHasOpened;
 use App\Services\Storefront\StorefrontDefault;
 use App\Traits\UpdateClass;
@@ -63,6 +64,11 @@ use App\Utils\Helpers;
 use App\Utils\ProductManager;
 use App\Utils\RequestArea;
 use Exception;
+use Illuminate\Cache\Events\CacheFlushed;
+use Illuminate\Cache\Events\KeyForgetFailed;
+use Illuminate\Cache\Events\KeyForgotten;
+use Illuminate\Cache\Events\KeyWritten;
+use Illuminate\Cache\Repository;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -111,6 +117,7 @@ class AppServiceProvider extends ServiceProvider
         // `gcc.storefronts.lifecycle.opens_a_market` is off, which is how the platform ships: the switch is answered before the
         // reader is asked anything.
         $this->app->scoped(MarketsAnOperatorHasOpened::class);
+        $this->app->scoped(SettingsInHand::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.
@@ -190,6 +197,13 @@ class AppServiceProvider extends ServiceProvider
         // it relies on Laravel's listener auto-discovery, and discovery only finds `handle` and
         // `__invoke`, never a subscriber's own method names.
         Event::subscribe(RecordAuthenticationEvents::class);
+
+        // Laravel says that a cache was emptied by `clear()` and is silent about `flush()`, which is the one this application calls.
+        Repository::macro('flush', fn (): bool => $this->clear());
+        Event::listen(
+            [KeyWritten::class, KeyForgotten::class, KeyForgetFailed::class, CacheFlushed::class],
+            static fn (KeyWritten|KeyForgotten|KeyForgetFailed|CacheFlushed $event) => app(SettingsInHand::class)->putAwayWith(event: $event),
+        );
 
         if (!in_array(request()->ip(), ['127.0.0.1', '::1']) && env('FORCE_HTTPS')) {
             \URL::forceScheme('https');
@@ -341,7 +355,7 @@ class AppServiceProvider extends ServiceProvider
                             'header_banner' => $this->cacheBannerTable(bannerType: 'Header Banner'),
                             'payments_list' => $paymentsGatewaysList, // Fashion_theme
                             'ref_earning_status' => getWebConfig('ref_earning_status'),
-                            'customer_login_options' => json_decode($customerLoginOptions, true),
+                            'customer_login_options' => json_decode($customerLoginOptions, true) ?? LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES,
                             'customer_social_login_options' => $customerSocialLoginOptions,
                             'customer_phone_verification' => getLoginConfig(key: 'phone_verification'),
                             'customer_email_verification' => getLoginConfig(key: 'email_verification'),

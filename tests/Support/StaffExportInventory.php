@@ -165,7 +165,7 @@ final class StaffExportInventory
         ],
         'App\Http\Controllers\Admin\TransactionReportController' => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
-            'reason' => 'The three transaction files read the orders, their lines and their money records of the employee\'s countries.',
+            'reason' => 'The three transaction files read the orders, their lines and their money records of the employee\'s countries; the sheet and the paper of the wallet bonuses read the ledger rows of those countries.',
         ],
         'App\Http\Controllers\Admin\VendorProductSaleReportController' => [
             'class' => self::SCOPED, 'slice' => 'slice 3',

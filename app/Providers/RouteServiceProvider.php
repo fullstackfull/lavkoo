@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 
 class RouteServiceProvider extends ServiceProvider
 {
+    private const SIGN_IN_PAGES_PER_MINUTE = 60;
+
     /**
      * This namespace is applied to your controller routes.
      *
@@ -343,8 +345,14 @@ class RouteServiceProvider extends ServiceProvider
             app(Policy::class)->int('api_requests_per_minute'),
         )->by($request->user()?->getAuthIdentifier() ?? $request->route()?->getDomain() . '|' . $request->ip()));
 
-        RateLimiter::for('auth', function (Request $request) {
-            return Limit::perMinute(app(Policy::class)->int('auth_attempts_per_minute'))->by($request->ip());
+        // Opening the form is not an attempt: counted together, a person who opened it and mistyped twice was shut out. The pages keep a limit of their own, because the address of the
+        // administration's form is itself something to be guessed.
+        RateLimiter::for('auth', function (Request $request): Limit {
+            $attempts = app(Policy::class)->int('auth_attempts_per_minute');
+
+            return $request->isMethodSafe()
+                ? Limit::perMinute(max(self::SIGN_IN_PAGES_PER_MINUTE, $attempts))->by('pages|' . $request->ip())
+                : Limit::perMinute($attempts)->by($request->ip());
         });
     }
 }

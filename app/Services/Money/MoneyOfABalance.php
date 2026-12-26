@@ -24,6 +24,12 @@ final class MoneyOfABalance
         return count($this->currencies) > 1;
     }
 
+    /** @return non-empty-list<self> each currency that is in it, alone */
+    public function eachAlone(): array
+    {
+        return array_map(static fn (string $currency): self => new self([$currency]), $this->currencies);
+    }
+
     /** Whether it is simply the money of the store, which every screen writes the way it always has. */
     public function isTheStoresOwn(): bool
     {
@@ -41,6 +47,11 @@ final class MoneyOfABalance
         return $this->inForce(fn (): string => $this->addsSeveralCurrencies()
             ? number_format(usdToDefaultCurrency(amount: $amount), defaultCurrencyDecimalPoints()) . ' (' . translate('several_currencies_added_together') . ')'
             : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode(type: 'default')));
+    }
+
+    public function decimals(): int
+    {
+        return $this->inForce(static fn (): int => defaultCurrencyDecimalPoints());
     }
 
     /** The same figure as the bare number a box is filled with. */

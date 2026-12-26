@@ -42,7 +42,7 @@
                             </span>
                             <span>{{ translate('Generate_&_Download') }}</span>
                         </button>
-                        <a href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.sitemap-generate-upload') : 'javascript:' }}"
+                        <a data-by-post href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.sitemap-generate-upload') : 'javascript:' }}"
                            class="btn btn-outline-primary px-5 {{ getDemoModeFormButton(type: 'class') }}">
                             {{ translate('Generate_&_Upload_to_Server') }}
                         </a>
@@ -99,7 +99,7 @@
                                         </a>
 
                                         <a class="btn btn-outline-danger icon-btn {{ getDemoModeFormButton(type: 'class') }}"
-                                           href="{{ config('app.mode') != 'demo'? route('admin.seo-settings.sitemap-delete', ['path' => base64_encode($siteMap['name'])]) : 'javascript:'}}">
+                                           data-by-post href="{{ config('app.mode') != 'demo'? route('admin.seo-settings.sitemap-delete', ['path' => base64_encode($siteMap['name'])]) : 'javascript:'}}">
                                             <i class="fi fi-rr-trash"></i>
                                         </a>
                                     </div>

@@ -316,7 +316,7 @@
                 </div>
             </form>
 
-            <form action="{{ route('admin.system-setup.language.delete', [$language['code']]) }}" method="get">
+            <form action="{{ route('admin.system-setup.language.delete', [$language['code']]) }}" method="post">
                 @csrf
                 <input type="hidden" name="id" value="{{ $language['id'] }}">
                 <div class="modal fade" id="languageDeleteModal{{ $language['id'] }}" tabindex="-1"

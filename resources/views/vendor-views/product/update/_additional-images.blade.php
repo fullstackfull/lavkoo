@@ -53,7 +53,7 @@
                                     </button>
                                 @else
                                     <a class="delete_file_input_css remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                        href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
+                                        data-by-post href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
                                         <i class="fi fi-rr-cross"></i>
                                     </a>
                                 @endif
@@ -90,7 +90,7 @@
                                     @php($unique_id = rand(1111, 9999))
                                     <div class="upload-file m-0 position-relative">
                                         <a class="delete_file_input_css remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                            href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['image_name']['key']]) }}">
+                                            data-by-post href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['image_name']['key']]) }}">
                                             <i class="fi fi-rr-cross"></i>
                                         </a>
 
@@ -129,7 +129,7 @@
                                             </button>
                                         @else
                                             <a class="delete_file_input_css remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                                href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
+                                                data-by-post href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
                                                 <i class="fi fi-rr-cross"></i>
                                             </a>
                                         @endif

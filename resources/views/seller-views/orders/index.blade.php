@@ -30,8 +30,8 @@
 @section('content')
     <x-sc.page-header :eyebrow="translate('nav_orders')" :title="translate('nav_all_orders')">
         <x-slot:actions>
-            <x-sc.button variant="secondary" icon="download-simple">{{ translate('export') }}</x-sc.button>
-            <x-sc.button variant="secondary" icon="printer">{{ translate('print_labels') }}</x-sc.button>
+            <x-sc.button variant="secondary" icon="download-simple" :href="route('seller.orders.export', request()->except('page'))">{{ translate('export') }}</x-sc.button>
+            <x-sc.button variant="secondary" icon="printer" :href="route('seller.orders.labels', request()->query())" target="_blank">{{ translate('print_labels') }}</x-sc.button>
         </x-slot:actions>
     </x-sc.page-header>
 

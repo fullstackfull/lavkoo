@@ -150,7 +150,7 @@ class AdvanceSearch
             $eng = public_path('json/admin/lang/en.json');
             $filename = public_path('json/admin/lang/' . getDefaultLanguage() . '.json');
             if (!file_exists(dirname($filename))) {
-                File::makeDirectory(public_path('json/admin/lang'), 0777, true, true);
+                File::makeDirectory(public_path('json/admin/lang'), 0755, true, true);
             }
             if (file_exists($eng)) {
                 $content = file_get_contents($eng);

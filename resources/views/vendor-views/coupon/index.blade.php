@@ -194,8 +194,9 @@
                                             @if($vendorOwnsCoupon)
                                                 <form
                                                     action="{{ route('vendor.coupon.update-status',[$coupon['id'],$coupon->status?0:1]) }}"
-                                                    method="get" id="coupon_status{{$coupon['id']}}-form"
+                                                    method="post" id="coupon_status{{$coupon['id']}}-form"
                                                     class="coupon_status_form">
+                                                    @csrf
                                                     <label class="switcher">
                                                         <input type="checkbox" class="switcher_input toggle-switch-message"
                                                                id="coupon_status{{$coupon['id']}}" name="status" value="1"

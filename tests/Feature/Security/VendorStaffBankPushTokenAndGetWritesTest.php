@@ -156,33 +156,33 @@ class VendorStaffBankPushTokenAndGetWritesTest extends VendorPanelTestCase
 
     public function test_a_staff_member_who_only_views_orders_cannot_hand_an_order_to_a_driver(): void
     {
-        $this->signInAsStaff($this->staff['orders.view'])->getJson('/vendor/orders/add-delivery-man/' . self::ORDER . '/' . self::DRIVER)->assertForbidden();
+        $this->signInAsStaff($this->staff['orders.view'])->postJson('/vendor/orders/add-delivery-man/' . self::ORDER . '/' . self::DRIVER)->assertForbidden();
 
         $this->assertNull(DB::table('orders')->where('id', self::ORDER)->value('delivery_man_id'));
     }
 
     public function test_a_staff_member_who_manages_orders_still_hands_an_order_to_a_driver(): void
     {
-        $this->signInAsStaff($this->staff['orders.manage'])->getJson('/vendor/orders/add-delivery-man/' . self::ORDER . '/' . self::DRIVER)->assertOk()->assertJson(['status' => true]);
+        $this->signInAsStaff($this->staff['orders.manage'])->postJson('/vendor/orders/add-delivery-man/' . self::ORDER . '/' . self::DRIVER)->assertOk()->assertJson(['status' => true]);
 
         $this->assertSame(self::DRIVER, (int)DB::table('orders')->where('id', self::ORDER)->value('delivery_man_id'));
     }
 
     public function test_the_owner_still_hands_an_order_to_a_driver(): void
     {
-        $this->signInAs(self::SELLER)->getJson('/vendor/orders/add-delivery-man/' . self::ORDER . '/' . self::DRIVER)->assertOk()->assertJson(['status' => true]);
+        $this->signInAs(self::SELLER)->postJson('/vendor/orders/add-delivery-man/' . self::ORDER . '/' . self::DRIVER)->assertOk()->assertJson(['status' => true]);
 
         $this->assertSame(self::DRIVER, (int)DB::table('orders')->where('id', self::ORDER)->value('delivery_man_id'));
     }
 
     public function test_a_staff_member_who_only_views_products_cannot_delete_a_product_image(): void
     {
-        $this->signInAsStaff($this->staff['products.view'])->get('/vendor/products/delete-image?id=' . self::OWN_PRODUCT . '&image=a.png&name=a.png')->assertForbidden();
+        $this->signInAsStaff($this->staff['products.view'])->post('/vendor/products/delete-image?id=' . self::OWN_PRODUCT . '&image=a.png&name=a.png')->assertForbidden();
     }
 
     public function test_a_staff_member_who_manages_products_still_reaches_the_delete_image_handler(): void
     {
-        $this->signInAsStaff($this->staff['products.manage'])->get('/vendor/products/delete-image?id=' . self::OWN_PRODUCT . '&image=a.png&name=a.png')->assertRedirect();
+        $this->signInAsStaff($this->staff['products.manage'])->post('/vendor/products/delete-image?id=' . self::OWN_PRODUCT . '&image=a.png&name=a.png')->assertRedirect();
 
         $this->assertSame(['warning'], $this->toastTypes(), 'the handler answered: the product has no image to spare');
     }

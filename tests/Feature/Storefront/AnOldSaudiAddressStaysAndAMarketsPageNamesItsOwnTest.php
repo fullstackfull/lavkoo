@@ -3,6 +3,10 @@
 namespace Tests\Feature\Storefront;
 
 use App\Http\Controllers\Admin\Settings\SiteMapController;
+use App\Jobs\WritePlatformSitemap;
+use App\Services\Seo\PlatformSitemap;
+use App\Services\Seo\StorefrontRobotsFile;
+use ArrayObject;
 use App\Http\Middleware\ServeStorefrontPathPrefix;
 use App\Models\Redirect;
 use App\Models\User;
@@ -258,6 +262,47 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
         );
     }
 
+    public function test_the_shop_is_walked_once_for_a_sitemap_and_nobody_but_the_owner_of_the_file_may_write_it(): void
+    {
+        $walks = new ArrayObject();
+        $this->walkNoPage(walks: $walks);
+        $published = array_map(static fn (string $path): array => [$path, (string) file_get_contents($path), fileperms($path)], [public_path('sitemap.xml'), base_path('sitemap.xml'), StorefrontRobotsFile::path()]);
+        array_map(static fn (array $file): bool => chmod($file[0], 0777), $published);
+
+        try {
+            $this->trackingTheFilesStoredBelow(folder: storage_path('app/public/sitemap'), work: fn (): string => app(PlatformSitemap::class)->write(isPublished: true));
+            $kept = array_values(preg_grep('/-(ae|kw)\.xml$/', $this->created, PREG_GREP_INVERT));
+
+            $this->assertCount(1, $walks);
+            $this->assertContains(self::HOST . '/product/saudi-lamp', $this->locationsIn((string) file_get_contents(public_path('sitemap.xml'))));
+            foreach ([public_path('sitemap.xml'), base_path('sitemap.xml'), StorefrontRobotsFile::path(), ...$kept] as $path) {
+                clearstatcache();
+                $this->assertSame('0644', substr(sprintf('%o', fileperms($path)), -4), $path);
+            }
+            $this->assertFileEquals($kept[0], public_path('sitemap.xml'));
+            $this->assertFileEquals($kept[0], base_path('sitemap.xml'));
+        } finally {
+            foreach ($published as [$path, $content, $mode]) {
+                file_put_contents($path, $content);
+                chmod($path, $mode & 07777);
+            }
+            array_map('unlink', glob(public_path('sitemap-*-*.xml')) ?: []);
+        }
+    }
+
+    public function test_a_worker_writes_the_addresses_of_the_shop_the_button_was_pressed_in(): void
+    {
+        $this->walkNoPage(walks: new ArrayObject());
+        $job = unserialize(serialize(new WritePlatformSitemap(isPublished: false)));
+        $this->app['url']->forceRootUrl('http://a-worker.test');
+
+        $this->trackingTheFilesStoredBelow(folder: storage_path('app/public/sitemap'), work: fn () => $job->handle(app(PlatformSitemap::class)));
+
+        $written = implode('', array_map(file_get_contents(...), $this->created));
+        $this->assertStringContainsString(self::HOST . '/product/saudi-lamp', $written);
+        $this->assertStringNotContainsString('a-worker.test', $written);
+    }
+
     public function test_the_sitemap_names_an_article_by_the_address_it_is_read_at(): void
     {
         DB::table('blogs')->insert(['id' => 41, 'readable_id' => 41, 'title' => 'Skin in winter', 'description' => '', 'slug' => 'skin-in-winter', 'status' => 1, 'is_published' => 1, 'publish_date' => now()->subDay()]);
@@ -373,12 +418,7 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
      */
     private function sitemapsWrittenAt(string $address): array
     {
-        $this->app->bind(SitemapGenerator::class, static fn (): SitemapGenerator => new class (Crawler::create()) extends SitemapGenerator {
-            public function getSitemap(): Sitemap
-            {
-                return $this->sitemaps->first();
-            }
-        });
+        $this->walkNoPage(walks: new ArrayObject());
         Artisan::shouldReceive('call')->with('file:permission');
 
         $directory = storage_path('app/public/sitemap');
@@ -394,6 +434,24 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
         $this->assertCount(1, $kuwaiti);
 
         return [(string) file_get_contents($platform[0]), (string) file_get_contents($kuwaiti[0])];
+    }
+
+    /** @param ArrayObject<int, true> $walks one entry for each time the pages of the shop would have been walked */
+    private function walkNoPage(ArrayObject $walks): void
+    {
+        $this->app->bind(SitemapGenerator::class, static fn (): SitemapGenerator => new class (Crawler::create(), $walks) extends SitemapGenerator {
+            public function __construct(Crawler $crawler, private readonly ArrayObject $walks)
+            {
+                parent::__construct($crawler);
+            }
+
+            public function getSitemap(): Sitemap
+            {
+                $this->walks->append(true);
+
+                return $this->sitemaps->first();
+            }
+        });
     }
 
     /** @return list<string> */

@@ -30,6 +30,7 @@ return new class extends Migration {
         }
     }
 
+    /** Nothing is taken back: going back to the narrow columns would cut every amount that needed the room. */
     public function down(): void
     {
     }

@@ -17,7 +17,9 @@ use App\Http\Requests\Vendor\WithdrawRequest;
 use App\Repositories\BrandRepository;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Marketplace\VendorLedger;
 use App\Services\Marketplace\VendorWithdrawalMethod;
+use App\Services\Money\MoneyOfABalance;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\VendorWalletService;
 use App\Services\WithdrawRequestService;
@@ -52,6 +54,7 @@ class DashboardController extends BaseController
         private readonly RestockProductRepositoryInterface           $restockProductRepo,
         private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
         private readonly WhatABalanceIsCountedIn                     $countedIn,
+        private readonly VendorLedger                                $ledger,
     )
     {
     }
@@ -95,8 +98,7 @@ class DashboardController extends BaseController
         $from = now()->startOfYear()->format('Y-m-d');
         $to = now()->endOfYear()->format('Y-m-d');
         $range = range(1, 12);
-        $vendorEarning = $this->getVendorEarning(from: $from, to: $to, range: $range, type: 'month');
-        $commissionEarn = $this->getAdminCommission(from: $from, to: $to, range: $range, type: 'month');
+        $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
         $vendorWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
         $label = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         $dateType = 'yearEarn';
@@ -157,13 +159,13 @@ class DashboardController extends BaseController
             'inventoryAlerts' => $inventoryAlerts,
             'salesComparison' => $salesComparison,
             'vendorWallet' => $vendorWallet,
-            'walletMoney' => $this->countedIn->theWalletOfTheShop(sellerId: $vendorId),
+            'walletMoney' => $walletMoney,
+            'account' => $walletMoney->addsSeveralCurrencies() ? $this->ledger->account(sellerId: $vendorId) : [],
             'withdrawRequests' => $withdrawRequests,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
 
             'dashboardData' => $dashboardData,
-            'vendorEarning' => $vendorEarning,
-            'commissionEarn' => $commissionEarn,
+            'earnings' => $this->earningsInEachCurrency(walletMoney: $walletMoney, from: $from, to: $to, range: $range, type: 'month'),
             'withdrawalMethods' => $withdrawalMethods,
             'dateType' => $dateType,
             'label' => $label,
@@ -197,13 +199,12 @@ class DashboardController extends BaseController
         $to = $dateTypeArray['to'];
         $type = $dateTypeArray['type'];
         $range = $dateTypeArray['range'];
-        $vendorEarning = $this->getVendorEarning(from: $from, to: $to, range: $range, type: $type);
-        $commissionEarn = $this->getAdminCommission(from: $from, to: $to, range: $range, type: $type);
-        $vendorEarning = array_values($vendorEarning);
-        $commissionEarn = array_values($commissionEarn);
+        $earnings = $this->earningsInEachCurrency(
+            walletMoney: $this->countedIn->theWalletOfTheShop(sellerId: auth('seller')->id()), from: $from, to: $to, range: $range, type: $type,
+        );
         $label = $dateTypeArray['keyRange'] ?? [];
         return response()->json([
-            'view' => view('vendor-views.dashboard.partials.earning-statistics', compact('vendorEarning', 'commissionEarn', 'label', 'dateType'))->render(),
+            'view' => view('vendor-views.dashboard.partials.earning-statistics', compact('earnings', 'label', 'dateType'))->render(),
         ]);
     }
 
@@ -388,51 +389,29 @@ class DashboardController extends BaseController
     }
 
     /**
-     * @param string|Carbon $from
-     * @param string|Carbon $to
-     * @param array $range
-     * @param string $type
-     * @return array
+     * What the shop earned and what the platform took, a line for each currency the shop sold in: riyals and dinars of one month are never one point.
+     *
+     * @return list<array{money: MoneyOfABalance, income: list<float|int>, commission: list<float|int>}>
      */
-    protected function getVendorEarning(string|Carbon $from, string|Carbon $to, array $range, string $type): array
+    protected function earningsInEachCurrency(MoneyOfABalance $walletMoney, string|Carbon $from, string|Carbon $to, array $range, string $type): array
     {
-        $vendorId = auth('seller')->id();
-        $vendorEarnings = $this->orderTransactionRepo->getListWhereBetween(
-            filters: [
-                'seller_is' => 'seller',
-                'seller_id' => $vendorId,
-                'status' => 'disburse',
-            ],
-            selectColumn: 'seller_amount',
-            whereBetween: 'created_at',
-            groupBy: $type,
-            whereBetweenFilters: [$from, $to],
-        );
-        return $this->dashboardService->getDateWiseAmount(range: $range, type: $type, amountArray: $vendorEarnings);
-    }
+        $amounts = fn (string $column, MoneyOfABalance $money, array $sales): array => array_map($money->figure(...), array_values($this->dashboardService->getDateWiseAmountInUSD(
+            range: $range,
+            type: $type,
+            amountArray: $this->orderTransactionRepo->getListWhereBetween(
+                filters: ['seller_is' => 'seller', 'seller_id' => auth('seller')->id(), 'status' => 'disburse', ...$sales],
+                selectColumn: $column,
+                whereBetween: 'created_at',
+                groupBy: $type,
+                whereBetweenFilters: [$from, $to],
+            ),
+        )));
 
-    /**
-     * @param string|Carbon $from
-     * @param string|Carbon $to
-     * @param array $range
-     * @param string $type
-     * @return array
-     */
-    protected function getAdminCommission(string|Carbon $from, string|Carbon $to, array $range, string $type): array
-    {
-        $vendorId = auth('seller')->id();
-        $commissionGiven = $this->orderTransactionRepo->getListWhereBetween(
-            filters: [
-                'seller_is' => 'seller',
-                'seller_id' => $vendorId,
-                'status' => 'disburse',
-            ],
-            selectColumn: 'admin_commission',
-            whereBetween: 'created_at',
-            groupBy: $type,
-            whereBetweenFilters: [$from, $to],
-        );
-        return $this->dashboardService->getDateWiseAmount(range: $range, type: $type, amountArray: $commissionGiven);
+        return array_map(function (MoneyOfABalance $money) use ($walletMoney, $amounts): array {
+            $sales = $walletMoney->addsSeveralCurrencies() ? [[$this->countedIn->salesIn(money: $money)]] : [];
+
+            return ['money' => $money, 'income' => $amounts('seller_amount', $money, $sales), 'commission' => $amounts('admin_commission', $money, $sales)];
+        }, $walletMoney->eachAlone());
     }
 
     /**

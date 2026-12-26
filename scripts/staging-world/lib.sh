@@ -2,17 +2,20 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TREE="${WORLD_TREE:-$(cd "$HERE/../.." && pwd)}"
 HOME_OF_WORLD="${WORLD_HOME:-$HOME/.lavkoo-world}"
+# What new.sh was told about this world, and the tree it was last given. What the shell says wins.
+[ ! -f "$HOME_OF_WORLD/world.conf" ] || source "$HOME_OF_WORLD/world.conf"
+TREE="${WORLD_TREE:-$(cat "$HOME_OF_WORLD/tree" 2>/dev/null || (cd "$HERE/../.." && pwd))}"
 DATABASE="${WORLD_DATABASE:-lavkoo_world}"
-PORT="${WORLD_PORT:-8420}"
+PORT="${WORLD_PORTS:-8420}" # the first of ten that are this world's alone
 MAIL_PORT=$((PORT + 1)) OUTSIDE_PORT=$((PORT + 2)) REDIS_PORT=$((PORT + 3)) PAY_PORT=$((PORT + 4)) CATCH_PORT=$((PORT + 5)) NAMES_PORT=$((PORT + 6))
-GROUP=lavkooworld
+GROUP="lavkoo$PORT" CHAIN="LAVKOO_WORLD_$PORT"
 RELEASE="$HOME_OF_WORLD/release" RUN="$HOME_OF_WORLD/run" LOGS="$HOME_OF_WORLD/logs" SNAPSHOT="$HOME_OF_WORLD/snap"
 FPM="${WORLD_FPM:-$(command -v php-fpm8.3 || command -v php-fpm || true)}"
 
 stop() { echo "world: $*" >&2; exit 1; }
-case "$DATABASE" in *world*|*test*) ;; *) stop "the database '$DATABASE' does not say in its name that it is a test world." ;; esac
+[[ "$DATABASE" =~ ^lavkoo_[a-z0-9_]+$ ]] || stop "'$DATABASE' is not the name of a test database (lavkoo_ and a word)."
+[ ! -f "$HOME_OF_WORLD/world.env" ] || grep -qx "LAVKOO_TEST_WORLD=$DATABASE" "$HOME_OF_WORLD/world.env" || stop "world.env declares another database than '$DATABASE'."
 case "$HOME_OF_WORLD" in /*/*) ;; *) stop "WORLD_HOME must be a folder of its own, and is '$HOME_OF_WORLD'." ;; esac
 [ "$(id -u)" = 0 ] || stop "root is needed: the wall that keeps the world from reaching the internet is a firewall rule."
 
@@ -49,27 +52,28 @@ halt() {
 }
 
 wall_up() {
+  local wall="iptables -w" nat="iptables -w -t nat" protocol
   getent group "$GROUP" >/dev/null || groupadd "$GROUP"
   wall_down
-  iptables -N LAVKOO_WORLD
-  iptables -A LAVKOO_WORLD -d 127.0.0.0/8 -p tcp --dport "$PORT:$((PORT + 9))" -j RETURN
-  iptables -A LAVKOO_WORLD -d 127.0.0.0/8 -p udp --dport "$PORT:$((PORT + 9))" -j RETURN
-  iptables -A LAVKOO_WORLD -d 127.0.0.0/8 -p tcp --dport "${WORLD_DB_PORT:-3306}" -j RETURN
-  iptables -A LAVKOO_WORLD -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
-  iptables -A LAVKOO_WORLD -j REJECT
-  iptables -I OUTPUT -m owner --gid-owner "$GROUP" -j LAVKOO_WORLD
+  $wall -N "$CHAIN"
+  for protocol in tcp udp; do $wall -A "$CHAIN" -d 127.0.0.0/8 -p "$protocol" --dport "$PORT:$((PORT + 9))" -j RETURN; done
+  $wall -A "$CHAIN" -d 127.0.0.0/8 -p tcp --dport "${WORLD_DB_PORT:-3306}" -j RETURN
+  $wall -A "$CHAIN" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+  $wall -A "$CHAIN" -j REJECT
+  $wall -I OUTPUT -m owner --gid-owner "$GROUP" -j "$CHAIN"
   # What the application asks of the outside is answered by the stand-in, which writes it down.
-  iptables -t nat -N LAVKOO_WORLD
-  iptables -t nat -A LAVKOO_WORLD -p udp --dport 53 -j REDIRECT --to-ports "$NAMES_PORT"
-  iptables -t nat -A LAVKOO_WORLD -d 127.0.0.0/8 -j RETURN
-  iptables -t nat -A LAVKOO_WORLD -p tcp -j REDIRECT --to-ports "$CATCH_PORT"
-  iptables -t nat -I OUTPUT -m owner --gid-owner "$GROUP" -j LAVKOO_WORLD
+  $nat -N "$CHAIN"
+  $nat -A "$CHAIN" -p udp --dport 53 -j REDIRECT --to-ports "$NAMES_PORT"
+  $nat -A "$CHAIN" -d 127.0.0.0/8 -j RETURN
+  $nat -A "$CHAIN" -p tcp -j REDIRECT --to-ports "$CATCH_PORT"
+  $nat -I OUTPUT -m owner --gid-owner "$GROUP" -j "$CHAIN"
 }
 wall_down() {
   local table
+  getent group "$GROUP" >/dev/null || return 0
   for table in filter nat; do
-    while iptables -t "$table" -D OUTPUT -m owner --gid-owner "$GROUP" -j LAVKOO_WORLD 2>/dev/null; do :; done
-    iptables -t "$table" -F LAVKOO_WORLD 2>/dev/null || true
-    iptables -t "$table" -X LAVKOO_WORLD 2>/dev/null || true
+    while iptables -w -t "$table" -D OUTPUT -m owner --gid-owner "$GROUP" -j "$CHAIN" 2>/dev/null; do :; done
+    iptables -w -t "$table" -F "$CHAIN" 2>/dev/null || true
+    iptables -w -t "$table" -X "$CHAIN" 2>/dev/null || true
   done
 }

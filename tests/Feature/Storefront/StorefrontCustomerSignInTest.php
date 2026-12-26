@@ -220,6 +220,17 @@ class StorefrontCustomerSignInTest extends ApiAddressTestCase
         $this->assertTheBystanderIsUntouched();
     }
 
+    public function test_the_website_lets_a_customer_in_with_a_password_when_nobody_chose_the_ways_to_sign_in(): void
+    {
+        $customer = $this->registeredCustomer();
+        $this->openTheWebsiteLogin();
+        DB::table('login_setups')->where('key', 'login_options')->delete();
+
+        $this->websiteSignIn('KW', $customer->email);
+
+        $this->assertSame($customer->id, auth('customer')->id());
+    }
+
     #[DataProvider('channels')]
     public function test_a_wrong_password_is_refused_the_same_way_through_the_storefront(?string $storefront): void
     {

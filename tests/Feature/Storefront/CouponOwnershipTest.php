@@ -228,10 +228,10 @@ class CouponOwnershipTest extends TestCase
         $ids = $this->giveTheCoupons();
         $this->actingAsTheVendor();
 
-        $this->get(route('vendor.coupon.update-status', ['id' => $ids['MINE'], 'status' => 0]))->assertOk()->assertJsonPath('status', 1);
+        $this->post(route('vendor.coupon.update-status', ['id' => $ids['MINE'], 'status' => 0]))->assertOk()->assertJsonPath('status', 1);
         $this->assertSame(0, (int) $this->row($ids['MINE'])->status);
 
-        $this->get(route('vendor.coupon.update-status', ['id' => $ids['MINE'], 'status' => 1]))->assertOk()->assertJsonPath('status', 1);
+        $this->post(route('vendor.coupon.update-status', ['id' => $ids['MINE'], 'status' => 1]))->assertOk()->assertJsonPath('status', 1);
         $this->assertSame(1, (int) $this->row($ids['MINE'])->status);
     }
 
@@ -242,7 +242,7 @@ class CouponOwnershipTest extends TestCase
         $before = $this->row($ids[$coupon]);
         $this->actingAsTheVendor();
 
-        $this->get(route('vendor.coupon.update-status', ['id' => $ids[$coupon], 'status' => 0]))
+        $this->post(route('vendor.coupon.update-status', ['id' => $ids[$coupon], 'status' => 0]))
             ->assertNotFound()
             ->assertExactJson(['status' => 0, 'message' => translate('coupon_not_found')]);
 

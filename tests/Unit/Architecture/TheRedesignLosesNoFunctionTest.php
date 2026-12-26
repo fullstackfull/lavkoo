@@ -21,6 +21,19 @@ use Tests\TestCase;
  */
 final class TheRedesignLosesNoFunctionTest extends TestCase
 {
+    private const ASKED_BY_POST = 'it changes data, and a GET does that for whoever opens the link; the same address, name and guards are asked by POST with the token of the page';
+
+    private const A_FILTER_NOBODY_READ = 'the page held five invented rows and read none of its filters; it filters by country, customer, payment method, period and two days '
+        . 'now, under the names of the reports beside it. The ledger does not keep whether a bonus was fixed or a share, so that choice became the payment method';
+
+    private const A_DRAFT_NOBODY_COULD_OPEN = 'a drawing with invented figures that no controller ever returned; the report itself is the page of Modules/TaxModule under the same menu';
+
+    private const A_SAMPLE_LEFT_IN_THE_HELP = 'the help of the page ended with a sample of the design kit, a "New Slider" of dummy Latin text and two demonstration pictures';
+
+    private const A_PANEL_NOTHING_OPENED = 'a side panel "share product" with nine invented products lay in the page of the messages; no button opened it and no address took what it chose';
+
+    private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
+
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const GONE_ON_PURPOSE = [
         'resources/themes/default/web-views/pages/help-topics.blade.php :: opens #collapseTwo{{ $helps[$i][\'id\'] }}' => 'every question still opens its answer; the two columns are one list, so the target is written with $help',
@@ -91,10 +104,94 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/dashboard/index.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
         'resources/views/vendor-views/order/list.blade.php :: when $status ==\'failed\'' => 'the title of the page is written in one expression with the same words for the same status',
         'resources/views/vendor-views/order/list.blade.php :: when $status ==\'processing\'' => 'the title of the page is written in one expression with the same words for the same status',
+        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
+        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
+        'resources/views/admin-views/coupon/add-new.blade.php :: form GET {{route(\'admin.coupon.status\',[$coupon[\'id\'],$coupon[\'status\']?0:1])}}' => self::ASKED_BY_POST,
+        'resources/views/admin-views/system-setup/language/index.blade.php :: form GET {{ route(\'admin.system-setup.language.delete\', [$language[\'code\']]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/coupon/index.blade.php :: form GET {{ route(\'vendor.coupon.update-status\',[$coupon[\'id\'],$coupon->status?0:1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/product/view.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/reviews/index.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.delete\', [$method[\'id\']]) }}' => self::ASKED_BY_POST,
+        'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: form GET {{ route(\'admin.helpTopic.status\', [\'id\'=>$help[\'id\']])}}' => self::ONLY_ANSWERED_POST,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.add\') }}' => self::ONLY_ANSWERED_POST,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: #start_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field all_customers' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field all_stores' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field custom_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field end_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field expense_type' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field start_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: form GET #' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/vat-tax/admin-tax-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vendor-vat-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vendor-vat-report/list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vat-tax-list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .myOffcanvasSwiper' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-next-offcanvas' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-prev-offcanvas' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-pagination-bullets' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-pagination-fraction' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-slide' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: opens #collapseNewSlider' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/layouts/admin/app.blade.php :: form POST {{ route(\'admin.logout\') }}' => 'the address has always answered GET alone, so the form of this dialog could only be refused; its button is the link the other sign-out dialog uses',
+        'resources/views/admin-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/admin-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: .offcanvas-sidebar' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
     ];
 
     /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
     private const ROUTES_CHANGED_ON_PURPOSE = [
+        'DELETE admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'DELETE admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'DELETE admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'GET account-address-delete | address-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck' => self::ASKED_BY_POST,
+        'GET account-delete/{id} | account-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET admin/blog/category/status | admin.blog.category.status-update | web, admin, module:marketing' => self::ASKED_BY_POST,
+        'GET admin/coupon/status/{id}/{status} | admin.coupon.status | web, admin, actch:admin_panel, module:marketing, money.market:coupon' => self::ASKED_BY_POST,
+        'GET admin/orders/add-delivery-man/{order_id}/{d_man_id} | admin.orders.add-delivery-man | web, admin, actch:admin_panel, module:orders' => self::ASKED_BY_POST,
+        'GET admin/products/delete-image | admin.products.delete-image | web, admin, actch:admin_panel, module:catalog, money.market' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/redirects/delete | admin.seo-settings.redirects.delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/redirects/status | admin.seo-settings.redirects.status | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/robots-meta-content/delete-page | admin.seo-settings.robots-meta-content.delete-page | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/sitemap-delete | admin.seo-settings.sitemap-delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/sitemap-generate-download | admin.seo-settings.sitemap-generate-download | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/sitemap-generate-upload | admin.seo-settings.sitemap-generate-upload | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/templates/delete | admin.seo-settings.templates.delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/translations/delete | admin.seo-settings.translations.delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'GET admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'GET admin/system-setup/language/delete/{lang} | admin.system-setup.language.delete | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'GET admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'GET cart/remove-all | cart.remove-all | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available' => self::ASKED_BY_POST,
+        'GET customer/reward-points/convert | customer.reward-points.convert | web, storefront, storefront.session, logUserBrowsingNavigation, auth:customer' => self::ASKED_BY_POST,
+        'GET delete-wishlist-all | delete-wishlist-all | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET order-cancel/{id} | order-cancel | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET product-compare/delete | product-compare.delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available' => self::ASKED_BY_POST,
+        'GET product-compare/delete-all | product-compare.delete-all | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available' => self::ASKED_BY_POST,
+        'GET support-ticket/close/{id} | support-ticket.close | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET support-ticket/delete/{id} | support-ticket.delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET user-restock-request-delete | user-restock-request-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET vendor/coupon/update-status/{id}/{status} | vendor.coupon.update-status | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market, money.market:seller-coupon' => self::ASKED_BY_POST,
+        'GET vendor/orders/add-delivery-man/{order_id}/{d_man_id} | vendor.orders.add-delivery-man | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market' => self::ASKED_BY_POST,
+        'GET vendor/products/delete-image | vendor.products.delete-image | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market, money.market:seller-product' => self::ASKED_BY_POST,
+        'GET vendor/reviews/update-status/{id}/{status} | vendor.reviews.update-status | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market' => self::ASKED_BY_POST,
+        'GET vendor/shop/payment-information/delete/{id?} | vendor.shop.payment-information.delete | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market, seller_market_named:panel,vendor_withdraw_method_infos' => self::ASKED_BY_POST,
+        'OPTIONS admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'OPTIONS admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'OPTIONS admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'PATCH admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PATCH admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PATCH admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'PUT admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PUT admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
     ];
 
     public function test_no_page_loses_a_control(): void
@@ -110,6 +207,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         $lost = array_values(array_diff(FeaturePreservation::routesBefore(), RouteInventory::lines()));
 
         $this->assertSame([], array_values(array_diff($lost, array_keys(self::ROUTES_CHANGED_ON_PURPOSE))), 'a route is gone, renamed or has other middleware');
+    }
+
+    public function test_what_is_asked_by_post_now_keeps_its_address_its_name_and_its_guards(): void
+    {
+        $asPost = array_map(static fn (string $line): string => preg_replace('/^\w+ /', 'POST ', $line), array_keys(self::ROUTES_CHANGED_ON_PURPOSE, self::ASKED_BY_POST, true));
+
+        $this->assertSame([], array_values(array_diff($asPost, RouteInventory::lines())));
     }
 
     public function test_the_baseline_is_the_whole_of_the_panels_and_the_shop(): void

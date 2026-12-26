@@ -31,10 +31,9 @@ use Illuminate\Support\Carbon;
  * and zero stock, which `idx_products_current_stock` counts without touching a row. Each finding
  * carries which population it looked at and how big that population was.
  *
- * THE LEDGER IS PARTIAL, AND THAT CHANGES WHAT ITS FINDINGS MEAN. Sales, receipts, returns and
- * manual adjustments write a movement; the restock that runs when an order is cancelled does not
- * (app/Utils/OrderManager.php::getStockUpdateOnOrderStatusChange increments the product directly),
- * the floor-at-zero clamp beside it does not, and warehouse transfers do not. So a product whose
+ * THE LEDGER IS PARTIAL, AND THAT CHANGES WHAT ITS FINDINGS MEAN. Sales, receipts, returns,
+ * manual adjustments and the restock of a cancelled order write a movement; a restock of before
+ * 2026-12-26 did not, and editing the lines of an order and warehouse transfers do not. So a product whose
  * live stock has drifted from its last recorded balance is at least as likely to be a movement
  * nobody wrote as stock that went missing, and the two reconciliation checks say that on their own
  * cards rather than in a footnote.
@@ -1189,7 +1188,7 @@ class InventoryIntegrityPanel implements Panel
             scope: 'ledger',
             population: $ledger,
             emptyNote: 'Every pair of consecutive movements examined follows on from the one before it.',
-            caveat: 'Three stock paths in this build change a product without writing a movement: the restock in OrderManager::getStockUpdateOnOrderStatusChange, the floor-at-zero clamp beside it, and every warehouse transfer. A gap here is at least as likely to be one of those as a lost write.',
+            caveat: 'Editing the lines of an order (OrderEditManager::adjustProductStock) and every warehouse transfer change a product without writing a movement, and so did the restock of an order cancelled before 2026-12-26. A gap here is at least as likely to be one of those as a lost write.',
         );
     }
 
@@ -1243,7 +1242,7 @@ class InventoryIntegrityPanel implements Panel
             scope: 'ledger',
             population: $ledger,
             emptyNote: 'Every product whose last movement was examined still holds the balance that movement left.',
-            caveat: 'Compared for the ' . count($heads['rows']) . ' products whose most recent movement is inside the sample, and only for movements that recorded a balance at all. The same three unrecorded paths as the check above apply: a drift is a missing movement at least as often as it is missing stock.',
+            caveat: 'Compared for the ' . count($heads['rows']) . ' products whose most recent movement is inside the sample, and only for movements that recorded a balance at all. The same unrecorded paths as the check above apply: a drift is a missing movement at least as often as it is missing stock.',
         );
     }
 
@@ -2342,11 +2341,6 @@ class InventoryIntegrityPanel implements Panel
                     source: 'no table',
                     remedy: 'Add a stock_reservations table (product_id, variant, qty, cart_group_id, order_id, expires_at, released_at, status), write it in app/Utils/CartManager.php::add_to_cart and release it on order generation or expiry.',
                     note: 'Nothing reserves stock in this build. Two shoppers can hold the same last unit in their carts, and the loser finds out at checkout.',
-                ),
-                'restock_writes_no_movement' => Metric::notConfigured(
-                    source: self::MOVEMENTS_SOURCE,
-                    remedy: 'Call InventoryService::record(type: StockMovement::TYPE_RETURN, …) inside the $restoring branch of app/Utils/OrderManager.php::getStockUpdateOnOrderStatusChange, and log the floor-at-zero clamp beside it as an adjustment with reason count_correction.',
-                    note: 'A cancelled order puts its stock back by incrementing the product directly and records nothing, so the ledger is missing one of its two largest movement types. That is why a drift between live stock and the ledger is not by itself evidence of missing stock.',
                 ),
                 'warehouse_moves_write_no_movement' => Metric::notConfigured(
                     source: self::MOVEMENTS_SOURCE,

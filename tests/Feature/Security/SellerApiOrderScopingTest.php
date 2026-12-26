@@ -396,6 +396,7 @@ class SellerApiOrderScopingTest extends TestCase
             $table->unsignedBigInteger('shipping_method_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->dateTime('deliveryman_assigned_at')->nullable();
+            $table->string('payment_status')->default('unpaid');
             $table->string('delivery_type')->nullable();
             $table->string('delivery_service_name')->nullable();
             $table->string('third_party_delivery_tracking_id')->nullable();

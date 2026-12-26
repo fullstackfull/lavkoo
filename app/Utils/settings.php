@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\BusinessSetting;
 use App\Models\Color;
 use App\Models\LoginSetup;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\Settings\SettingsInHand;
 use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Notification\BrowserPushTopics;
 use App\Services\Storefront\AuctionMarkets;
@@ -58,10 +58,7 @@ if (!function_exists('getWebConfig')) {
         // name -- `setWebConfigCache()`, despite its name, only shaped a value and returned it. The branch cost an `in_array` and a
         // `Cache::has` on every one of the hundred-odd calls a page makes, and it left `language` and `company_name` as cache keys any
         // other feature could have taken for its own. Round 19 removed it, with the list it read.
-        $settings = Cache::remember(CACHE_BUSINESS_SETTINGS_TABLE, CACHE_FOR_3_HOURS, function () {
-            return BusinessSetting::all();
-        });
-        $data = $settings?->firstWhere('type', $name);
+        $data = app(SettingsInHand::class)->named(name: (string) $name);
         $config = isset($data) ? shapeWebConfigValue($name, $data) : null;
 
         return in_array($name, StorefrontPaymentMethods::METHODS, true)
@@ -513,7 +510,7 @@ if (!function_exists('getStoreTempResponse')) {
         $folder = base_path('storage/app/temp-note');
         $counterFile = $folder . '/temp-note-counter.txt';
 
-        is_dir($folder) || mkdir($folder, 0777, true);
+        is_dir($folder) || mkdir($folder, 0755, true);
 
         $serial = (int)@file_get_contents($counterFile) + 1;
         file_put_contents($counterFile, $serial);

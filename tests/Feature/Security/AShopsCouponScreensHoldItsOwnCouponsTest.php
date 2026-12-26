@@ -144,7 +144,7 @@ class AShopsCouponScreensHoldItsOwnCouponsTest extends TestCase
             $id = $this->couponId($code);
             $this->get(route('vendor.coupon.update', ['id' => $id]))->assertNotFound();
             $this->post(route('vendor.coupon.update', ['id' => $id]), $this->editOf($code));
-            $this->get(route('vendor.coupon.update-status', ['id' => $id, 'status' => 0]))->assertNotFound();
+            $this->post(route('vendor.coupon.update-status', ['id' => $id, 'status' => 0]))->assertNotFound();
             $this->delete(route('vendor.coupon.delete', ['id' => $id]));
             $this->putJson('/api/v3/seller/coupon/update/' . $id, $this->editOf($code))->assertStatus(403);
             $this->putJson('/api/v3/seller/coupon/status-update/' . $id, ['status' => 0])->assertStatus(403);
@@ -164,7 +164,7 @@ class AShopsCouponScreensHoldItsOwnCouponsTest extends TestCase
         $this->post(route('vendor.coupon.update', ['id' => $id]), $this->editOf('MINE'))->assertRedirect(route('vendor.coupon.index'));
         $this->assertSame(self::EDITED_TITLE, $this->storedCoupons()['MINE']['title']);
         $this->putJson('/api/v3/seller/coupon/status-update/' . $id, ['status' => 0])->assertOk();
-        $this->get(route('vendor.coupon.update-status', ['id' => $id, 'status' => 1]))->assertOk();
+        $this->post(route('vendor.coupon.update-status', ['id' => $id, 'status' => 1]))->assertOk();
         $this->putJson('/api/v3/seller/coupon/update/' . $id, $this->editOf('MINE'))->assertOk();
         $this->deleteJson('/api/v3/seller/coupon/delete/' . $id)->assertOk();
         $this->assertArrayNotHasKey('MINE', $this->storedCoupons());

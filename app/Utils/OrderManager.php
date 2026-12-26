@@ -55,6 +55,7 @@ use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
@@ -222,6 +223,7 @@ class OrderManager
                         Product::where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
             });
         }
     }
@@ -526,7 +528,7 @@ class OrderManager
         $couponVendorsApplicable = false;
         if ($coupon->coupon_type != 'first_order') {
             foreach ($cartList as $cartItem) {
-                if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id'])) {
                     $couponVendorsApplicable = true;
                 }
             }
@@ -540,7 +542,7 @@ class OrderManager
 
         if ($coupon->coupon_type == 'discount_on_purchase') {
             foreach ($cartList as $cartItem) {
-                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -576,7 +578,7 @@ class OrderManager
             $discount = $discountTheCouponGives;
         } elseif ($coupon->coupon_type == 'free_delivery') {
             foreach ($cartList as $cartItem) {
-                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -586,7 +588,7 @@ class OrderManager
                 if ($cartItem) {
                     // A delivery charge is of a PARCEL and not of a line, so a coupon limited to items frees the delivery of a group that
                     // holds one of them and not the delivery of a group that holds none. Halving a parcel is not an answer.
-                    if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
+                    if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
                         $discount += CartManager::get_shipping_cost(groupId: $cartItem['cart_group_id'], type: 'checked');
                     }
                 }
@@ -753,7 +755,7 @@ class OrderManager
             foreach ($cartListGroup as $cartListGroupKey => $cartList) {
                 if ($cartListGroupKey == $groupId) {
                     foreach ($cartList as $cartItem) {
-                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                        if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                             $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                         }
                     }
@@ -769,7 +771,7 @@ class OrderManager
                 if ($cartListGroupKey == $groupId) {
                     $cartItem = $cartList->first();
                     if ($cartItem) {
-                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
+                        if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
                             $discount += CartManager::get_shipping_cost(groupId: $groupId, type: 'checked');
                         }
                     }
@@ -2356,13 +2358,6 @@ app(FulfillmentHooks::class)->ordersPlaced(orderIds: $orderPlacedIds);
 */
 
 foreach ($orderPlacedIds as $deliverySyriaOrderId) {
-
-
-    Log::warning('Delivery Syria DEBUG: hook reached', [
-        'order_id' => $deliverySyriaOrderId,
-    ]);
-
-
     try {
         $order = Order::find($deliverySyriaOrderId);
 
@@ -2381,17 +2376,6 @@ foreach ($orderPlacedIds as $deliverySyriaOrderId) {
         $shippingMethod = ShippingMethod::where('id', $order->shipping_method_id)
             ->where('status', 1)
             ->first();
-
-
-
-            Log::warning('Delivery Syria DEBUG: shipping method found', [
-    'order_id' => $order->id,
-    'shipping_method_id' => $order->shipping_method_id,
-    'shipping_method_name' => $shippingMethod?->name,
-    'shipping_method_status' => $shippingMethod?->status,
-]);
-
-
 
         if (!$shippingMethod) {
             continue;

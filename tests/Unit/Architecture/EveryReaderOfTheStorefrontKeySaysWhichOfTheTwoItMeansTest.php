@@ -125,6 +125,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/PlatformAdmin/PlatformLegalEntities.php' => 'a selling company is registered once for a country',
         'app/Services/PlatformAdmin/PlatformMarketOperations.php' => 'counts the employees of the country; everything else it counts is the shop\'s and handed on by its key',
         'app/Services/PlatformAdmin/PlatformReportService.php' => 'a settlement is its company\'s, so it is reported once for the country the company sells in',
+        'app/Services/Reports/WalletBonusReport.php' => 'a wallet belongs to a country, and an employee is given countries: the report is narrowed by one',
         'app/Services/Retention/HistoricalRecords.php' => 'a record is kept for as long as the country that asks for the longest',
         'app/Services/Returns/CrossBorderReturn.php' => 'a parcel comes back from a country to a country, both read out of the rows of the order',
         'app/Services/SalesChannels/Dispatch/BuyerEchoScrubber.php' => 'a number is dialled with the code of a country',
@@ -358,6 +359,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/ProductService.php' => 'a product is saved in one shop',
         'app/Services/Refund/CancellationRefund.php' => 'the audit line of a cancellation names the shop the order was placed in',
         'app/Services/Refund/HowAReturnReachesTheWallet.php' => 'the account a return goes into is the one of the shop the order was placed in',
+        'app/Services/Reports/WalletBonusReport.php' => 'a country is offered while its own shop serves visitors, and a total is of the shop its movements were made in',
         'app/Services/Retention/AbandonedCartService.php' => 'a cart is reminded of by the shop it was filled in',
         'app/Services/SalesChannels/ChannelAccountService.php' => 'an account is opened to sell one shop\'s catalogue',
         'app/Services/SalesChannels/Dispatch/ChannelOrderMarket.php' => 'an order from a marketplace is a sale of the shop its account sells for',
@@ -480,6 +482,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/shipping-method/update-view.blade.php' => 'a cost is shown in the money of the shop that offers the method',
         'resources/views/admin-views/theme/partials/_storefront-field.blade.php' => 'the field that chooses the shop of a theme',
         'resources/views/file-exports/product-list.blade.php' => 'says which shop each exported product is sold in',
+        'resources/views/file-exports/wallet-bonus-report.blade.php' => 'says which shop the top-up of each exported bonus was made in',
         'resources/views/vendor-views/pos/partials/_cart.blade.php' => 'the wallet is offered under the settings of the shop whose goods are on the counter',
         'resources/views/vendor-views/product/partials/_choices.blade.php' => 'an option value is offered in a shop\'s catalogue',
     ];

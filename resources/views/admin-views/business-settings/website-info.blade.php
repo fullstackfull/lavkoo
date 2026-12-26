@@ -311,8 +311,8 @@
                                         <div class="bg-danger bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3">
                                             <i class="fi fi-sr-triangle-warning text-danger"></i>
                                             <span>
-                                                {{ translate('currently_no_payment_gateway_supported_for_' . $systemCurrency->name . ' currency.') }}
-                                                {{ translate('select_at_least_one__gateway_that_support_' . $systemCurrency->name . '_to_digital_payment_work_properly.') }}
+                                                {{ translate('no_payment_gateway_that_is_switched_on_takes_the_currency') }}: {{ $systemCurrency->name }}.
+                                                {{ translate('switch_on_a_gateway_that_takes_it_so_that_digital_payment_works') }}.
                                             </span>
                                         </div>
                                     @endif
@@ -530,7 +530,7 @@
                                                                 {{ translate('cash_on_delivery') }}
                                                             </label>
                                                             <p class="fs-12 mb-0">
-                                                                {{ translate('enabling_cash_on_delivery') }} ({{ translate('COD') }}) {{ translate('will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}
+                                                                {{ translate('enabling_cash_on_delivery') }} ({{ translate('cod') }}) {{ translate('will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}
                                                             </p>
                                                         </div>
                                                     </div>

@@ -6,7 +6,6 @@ use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Models\AnalyticScript;
 use App\Models\Banner;
 use App\Models\BusinessPage;
-use App\Models\BusinessSetting;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Coupon;
@@ -26,6 +25,7 @@ use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Models\StockClearanceSetup;
 use App\Models\Tag;
+use App\Services\Settings\SettingsInHand;
 use App\Utils\BrandManager;
 use App\Utils\ProductManager;
 use Illuminate\Support\Arr;
@@ -36,9 +36,7 @@ trait CacheManagerTrait
 {
     public function cacheBusinessSettingsTable()
     {
-        return Cache::remember(CACHE_BUSINESS_SETTINGS_TABLE, CACHE_FOR_3_HOURS, function () {
-            return BusinessSetting::all();
-        });
+        return app(SettingsInHand::class)->all();
     }
 
     public function cacheBannerTable($bannerType = null, $dataLimit = null)

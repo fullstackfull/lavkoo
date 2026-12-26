@@ -211,7 +211,7 @@ class SellerAppCouponOwnershipTest extends TestCase
 
         $this->post(route('vendor.coupon.update', ['id' => $couponId]), $this->editOf($code));
         $panelEdits = $this->toastTypes() === ['success'];
-        $panelSwitches = $this->get(route('vendor.coupon.update-status', ['id' => $couponId, 'status' => 0]))->getStatusCode() === 200;
+        $panelSwitches = $this->post(route('vendor.coupon.update-status', ['id' => $couponId, 'status' => 0]))->getStatusCode() === 200;
         $appEdits = $this->updateCoupon(code: $code)->getStatusCode() === 200;
         $appSwitches = $this->switchCoupon(code: $code, status: 0)->getStatusCode() === 200;
 

@@ -279,7 +279,7 @@
                                 <div class="position-relative p-2 border-dashed-2">
                                     <div class="upload--icon-btns d-flex gap-2 position-absolute z-index-2 p-2" >
                                         <button type="button" class="btn btn-square text-white btn-sm" aria-label="{{ translate('selected_color') }}" style="background: #${color_value['color']}"><i class="tio-done"></i></button>
-                                        <a href="` + remove_url + `?id=` + product_id + `&name=` + image_name['key'] + `&color=` + color_value['color'] + `"
+                                        <a data-by-post href="` + remove_url + `?id=` + product_id + `&name=` + image_name['key'] + `&color=` + color_value['color'] + `"
                                     class="btn btn-outline-danger btn-sm square-btn"><i class="tio-delete"></i></a>
                                     </div>
                                     <img class="w-100 aspect-ratio-1-img" height="auto"

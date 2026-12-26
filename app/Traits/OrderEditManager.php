@@ -17,7 +17,6 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Models\Cart;
 use App\Models\CartShipping;
-use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderDetailsRewards;
@@ -33,6 +32,7 @@ use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\RestockBudget;
+use App\Services\Coupon\CouponOfAPlacedOrder;
 use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\OrderEditService;
@@ -57,58 +57,21 @@ trait OrderEditManager
 {
     use VatTaxManagement, Payment;
 
-    public static function calculateTotalCouponAmount(object|array $order = [], object|array $editedOrder = [], object|array|null $coupon = null): array
+    public static function calculateTotalCouponAmount(object|array $order = [], object|array $editedOrder = []): array
     {
-        $onlyProductTotalAmount = 0;
-        foreach ($editedOrder as $editedItem) {
-            $onlyProductTotalAmount += ($editedItem['price'] - $editedItem['discount']) * $editedItem['qty'];
-        }
-
-        if (!$coupon || $order['is_guest']) {
-            return [
-                'status' => false,
-                'discount' => 0,
-                'coupon_type' => null,
-                'coupon_code' => null,
-                'coupon_bearer' => null,
-                'total_cart_amount' => $onlyProductTotalAmount,
-            ];
-        }
-
-        $discount = 0;
-        $couponDiscount = $coupon?->discount ?? 0;
-
-        if ($coupon?->coupon_type == 'first_order' || $coupon?->coupon_type == 'discount_on_purchase') {
-            if (!($onlyProductTotalAmount <= 0 || $couponDiscount > $onlyProductTotalAmount || $coupon['min_purchase'] > $onlyProductTotalAmount)) {
-                if ($coupon->discount_type == 'percentage') {
-                    $discountAmount = ($onlyProductTotalAmount * $couponDiscount) / 100;
-                    $discount = min($discountAmount, $coupon['max_discount']);
-                } else {
-                    $discount = $couponDiscount;
-                }
-            }
-        } elseif ($coupon?->coupon_type == 'free_delivery') {
-            $discount = self::getEditOrderTotalShippingCost(order: $order, editedOrder: $editedOrder);
-        }
-
-        if ($discount > 0) {
-            return [
-                'status' => true,
-                'discount' => $discount,
-                'coupon_type' => $coupon?->coupon_type,
-                'coupon_code' => $coupon?->code,
-                'coupon_bearer' => $coupon?->coupon_bearer,
-                'total_cart_amount' => $onlyProductTotalAmount,
-            ];
-        }
+        $coupon = app(CouponOfAPlacedOrder::class)->on(
+            order: $order,
+            editedLines: collect($editedOrder)->values()->all(),
+            deliveryCharge: (float) self::getEditOrderTotalShippingCost(order: $order, editedOrder: $editedOrder),
+        );
 
         return [
-            'status' => false,
-            'discount' => 0,
-            'coupon_type' => null,
-            'coupon_code' => null,
-            'coupon_bearer' => null,
-            'total_cart_amount' => $onlyProductTotalAmount,
+            'status' => $coupon['discount'] > 0,
+            'discount' => $coupon['discount'],
+            'coupon_type' => $coupon['type'],
+            'coupon_code' => $coupon['code'],
+            'coupon_bearer' => $coupon['bearer'],
+            'total_cart_amount' => collect($editedOrder)->sum(static fn (mixed $line): float => ($line['price'] - $line['discount']) * $line['qty']),
         ];
     }
 
@@ -478,20 +441,8 @@ trait OrderEditManager
             }
         }
 
-        $coupon = Coupon::active()->with('seller')
-            ->whereIn('customer_id', [$order?->customer_id, '0'])
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))
-            ->when($order?->seller_is == 'admin', function ($query) use ($order) {
-                return $query->whereNull('seller_id');
-            })
-            ->when($order?->seller_is == 'seller', function ($query) use ($order) {
-                return $query->where('seller_id', $order?->seller_id);
-            })
-            ->where('code', $order?->coupon_code)->first();
-
         $shippingCost = self::getEditOrderTotalShippingCost(order: $order, editedOrder: $editedOrder);
-        $couponSummary = self::calculateTotalCouponAmount(order: $order, editedOrder: $editedOrder, coupon: $coupon);
+        $couponSummary = self::calculateTotalCouponAmount(order: $order, editedOrder: $editedOrder);
         $freeDeliveryOverAmount = self::checkFreeDeliveryOrderAmountArray(request: $request, order: $order, editedOrder: $editedOrder);
         $orderAmount = $couponSummary['total_cart_amount'] - $couponSummary['discount'] + $shippingCost;
 
@@ -532,7 +483,8 @@ trait OrderEditManager
             'discount_amount' => $couponSummary['discount'] ?? 0,
             'discount_type' => ($couponSummary['discount'] ?? 0) <= 0 ? null : 'coupon_discount',
             'coupon_code' => $couponSummary['coupon_code'],
-            'coupon_discount_bearer' => $couponSummary['coupon_bearer'],
+            // What an order without a coupon says, because the column takes no null.
+            'coupon_discount_bearer' => $couponSummary['coupon_bearer'] ?? 'inhouse',
             'tax_type' => $taxConfig['SystemTaxVatType'],
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
             'admin_commission' => $this->commissionOfTheEditedOrder(

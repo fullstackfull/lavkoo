@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
+use App\Enums\PagedList;
 use App\Exports\OrderTransactionReportExport;
+use App\Exports\WalletBonusReportExport;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Services\Reports\HowTheOrdersWerePaid;
+use App\Services\Reports\WalletBonusReport;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Staff\StaffCustomerPickers;
@@ -20,9 +23,11 @@ use App\Models\Product;
 use App\Models\Seller;
 use App\Models\Shop;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View as ViewResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -36,6 +41,7 @@ class TransactionReportController extends Controller
         private readonly TransactionReportService $transactionReportService,
         private readonly HowTheOrdersWerePaid $payments,
         private readonly StaffCustomerPickers $customerPickers,
+        private readonly WalletBonusReport $walletBonusReport,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -583,9 +589,44 @@ class TransactionReportController extends Controller
             });
     }
 
-    public function wallet_bonus(Request $request):ViewResponse
+    public function wallet_bonus(Request $request): ViewResponse
     {
-        return view('admin-views.transaction.wallet-bonus');
+        $filters = $this->walletBonusReport->filtersOf(request: $request);
+        $bonuses = $this->walletBonusReport->bonuses(filters: $filters);
+
+        return view('admin-views.transaction.wallet-bonus', [
+            'filters' => $filters,
+            'totals' => $this->walletBonusReport->totalsPerCurrency(bonuses: $bonuses),
+            'bonuses' => $bonuses->with('user')->latest('created_at')->latest('id')
+                ->paginate(PagedList::sizeOrTheShopsDefault())->appends($request->except('page')),
+            'customers' => $this->walletBonusReport->customers(),
+            'paymentMethods' => $this->walletBonusReport->paymentMethods(),
+            'countries' => $this->walletBonusReport->countriesOf(admin: auth('admin')->user()),
+        ]);
     }
 
+    public function walletBonusExportExcel(Request $request): BinaryFileResponse
+    {
+        return Excel::download(new WalletBonusReportExport($this->walletBonusDocument(request: $request)), Report::WALLET_BONUS_REPORT);
+    }
+
+    public function walletBonusPdf(Request $request): void
+    {
+        $document = $this->walletBonusDocument(request: $request);
+        Helpers::gen_mpdf(View::make('admin-views.transaction.wallet_bonus_report_pdf', $document), 'wallet_bonus_report_', $document['filters']['period']);
+    }
+
+    /** @return array{filters: array<string, mixed>, customer: ?User, totals: list<array<string, mixed>>, bonuses: Collection<int, WalletTransaction>} */
+    private function walletBonusDocument(Request $request): array
+    {
+        $filters = $this->walletBonusReport->filtersOf(request: $request);
+        $bonuses = $this->walletBonusReport->bonuses(filters: $filters);
+
+        return [
+            'filters' => $filters,
+            'customer' => $filters['customer'] === null ? null : $this->walletBonusReport->customers()->firstWhere('id', $filters['customer']),
+            'totals' => $this->walletBonusReport->totalsPerCurrency(bonuses: $bonuses),
+            'bonuses' => $bonuses->with('user')->latest('created_at')->latest('id')->get(),
+        ];
+    }
 }

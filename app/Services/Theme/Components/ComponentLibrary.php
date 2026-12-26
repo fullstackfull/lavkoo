@@ -69,6 +69,7 @@ final class ComponentLibrary
 
     /**
      * The components the customer app may be sent, as its repository reads them. A build that names no engine is of the first and is sent nothing newer.
+     * A setting that is the merchant's own business is left out: {@see \App\Services\Theme\ThemeDelivery} sends it to no app.
      *
      * @return array{sections: array<string, mixed>, blocks: array<string, mixed>, every_section: array<string, mixed>}
      */
@@ -77,7 +78,7 @@ final class ComponentLibrary
         $fields = static fn (array $schema): array => array_map(static fn (array $field): array => array_intersect_key(
             $field,
             array_flip(['type', 'default', 'options', 'min', 'max', 'step', 'responsive', 'multiple', 'resource']),
-        ), $schema);
+        ), array_filter($schema, static fn (array $field): bool => empty($field['internal'])));
         $sections = array_filter(self::sections(), static fn (array $definition): bool => is_array($definition['app']));
 
         return [

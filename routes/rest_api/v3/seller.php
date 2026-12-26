@@ -287,6 +287,7 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
         Route::group(['prefix' => 'platform-offers', 'middleware' => 'seller_can:promotions.manage'], function () {
             Route::controller(PlatformOfferController::class)->group(function () {
                 Route::get('/', 'index');
+                Route::get('history', 'history');
                 Route::post('answer', 'answer')->middleware('seller_shop_markets');
                 Route::middleware(['seller_owner', 'seller_shop_markets'])->group(function () {
                     Route::put('standing-agreement', 'agreeBeforehand');

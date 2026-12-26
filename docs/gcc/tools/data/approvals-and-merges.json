@@ -402,7 +402,13 @@
             "in": "docs/gcc/DECISIONS.md",
             "heading": "2026-12-26 — Owner decisions: the six questions of the final report",
             "date": "2026-12-26",
-            "not_placed": "Its code, F-045 to F-049, comes after it. The first commits are named here when they stand on this branch."
+            "work": {
+              "64ef7884": "F-045, the decimals of each currency",
+              "4a815f8e": "F-046, who pays for a discount",
+              "f26ed2c0": "F-047, the cost of a product stays with its shop",
+              "14778a42": "F-048, what the acts of the phone stand on"
+            },
+            "note": "The message came before the work, in the conversation. It was written into the record in 03cba1ed, before the first of these commits."
         },
         {
             "key": "nothing-waits",

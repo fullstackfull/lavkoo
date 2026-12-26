@@ -3,10 +3,12 @@
 namespace Tests\Feature\Security;
 
 use App\Http\Controllers\Admin\Settings\SiteMapController;
+use App\Jobs\WritePlatformSitemap;
 use App\Utils\SitemapXml;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\Support\BuildsFulfillmentSchema;
@@ -274,5 +276,20 @@ class SitemapFilesTest extends TestCase
         $this->controller()->getUpload(Request::create('/', 'POST', [], [], ['xml_file' => [new UploadedFile($this->fileOnDisk(tempnam(sys_get_temp_dir(), 'sm'), self::SITEMAP), 'a.xml', 'application/xml', null, true)]]));
 
         $this->assertSame($this->storedBefore, array_map('basename', File::files($this->directory)));
+    }
+
+    // ---- who writes it ----------------------------------------------------------------------------------------------------------
+
+    public function test_where_there_is_a_queue_the_request_leaves_the_walk_through_the_shop_to_it(): void
+    {
+        config(['queue.default' => 'database']);
+        Queue::fake();
+
+        $answer = $this->controller()->getGenerateAndDownload(Request::create('/', 'POST'));
+        $this->controller()->getGenerateAndUpload(Request::create('/', 'POST'));
+
+        $this->assertSame(['status' => 1, 'isQueued' => true], $answer->getData(assoc: true));
+        Queue::assertPushed(WritePlatformSitemap::class, 2);
+        Queue::assertPushed(WritePlatformSitemap::class, static fn (WritePlatformSitemap $job): bool => $job->isPublished);
     }
 }
