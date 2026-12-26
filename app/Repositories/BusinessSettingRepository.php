@@ -103,7 +103,7 @@ class BusinessSettingRepository implements BusinessSettingRepositoryInterface
     public function updateOrInsert(string $type, mixed $value): bool
     {
         $this->businessSetting->updateOrInsert(['type' => $type], [
-            'value' => $value,
+            'value' => is_array($value) ? json_encode($value) : $value,
             'updated_at' => now()
         ]);
         clearWebConfigCacheKeys();

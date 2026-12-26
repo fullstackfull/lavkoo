@@ -68,65 +68,25 @@ class WebsiteSetupController extends BaseController
         $appGoogleStore = json_encode(['status' => $request['play_store_download_status'] ?? 0, 'link' => $request['play_store_download_url']]);
         $this->businessSettingRepo->updateOrInsert(type: 'download_app_google_store', value: $appGoogleStore);
 
-        $webLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_web_logo']);
-        $webInvoiceLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_web_logo_png']);
-
-        if ($request->has('company_web_logo')) {
-            $webLogoImage = [
-                'image_name' => $this->updateFile(dir: 'company/', oldImage: (is_array($webLogo['value']) ? $webLogo['value']['image_name'] : $webLogo['value']), format: 'webp', image: $request->file('company_web_logo')),
-                'storage' => config('filesystems.disks.default') ?? 'public'
-            ];
-            $this->businessSettingRepo->updateWhere(params: ['type' => 'company_web_logo'], data: ['value' => json_encode($webLogoImage)]);
-
-            $webInvoiceLogoImagePath = $webInvoiceLogo && isset($webInvoiceLogo['value']) && isset($webInvoiceLogo['value']['image_name']) ? $webInvoiceLogo['value']['image_name'] : '';
-            $webInvoiceLogoImage = [
-                'image_name' => $this->updateFile(dir: 'company/', oldImage: $webInvoiceLogoImagePath, format: 'png', image: $request->file('company_web_logo')),
-                'storage' => config('filesystems.disks.default') ?? 'public'
-            ];
-            $this->businessSettingRepo->updateOrInsert(type: 'company_web_logo_png', value: json_encode($webInvoiceLogoImage));
+        if ($request->hasFile('company_web_logo')) {
+            $this->replaceImage(request: $request, type: 'company_web_logo', format: 'webp');
+            $this->replaceImage(request: $request, type: 'company_web_logo_png', format: 'png', field: 'company_web_logo');
         }
-
-        $webFooterLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_footer_logo']);
-
-        if ($request->has('company_footer_logo')) {
-            $webFooterLogoImage = [
-                'image_name' => $this->updateFile(dir: 'company/', oldImage: (is_array($webFooterLogo['value']) ? $webFooterLogo['value']['image_name'] : $webFooterLogo['value']), format: 'webp', image: $request->file('company_footer_logo')),
-                'storage' => config('filesystems.disks.default') ?? 'public'
-            ];
-            $this->businessSettingRepo->updateWhere(params: ['type' => 'company_footer_logo'], data: ['value' => json_encode($webFooterLogoImage)]);
-        }
-
-        $favIcon = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_fav_icon']);
-        if ($request->has('company_fav_icon')) {
-            $favIconImage = [
-                'image_name' => $this->updateFile(dir: 'company/', oldImage: (is_array($favIcon['value']) ? $favIcon['value']['image_name'] : $favIcon['value']), format: 'png', image: $request->file('company_fav_icon')),
-                'storage' => config('filesystems.disks.default') ?? 'public'
-            ];
-            $this->businessSettingRepo->updateWhere(params: ['type' => 'company_fav_icon'], data: ['value' => json_encode($favIconImage)]);
-        }
-
-        $loaderGif = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'loader_gif']);
-        if ($request->has('loader_gif')) {
-            $loaderGifImage = $loaderGif ? $this->updateFile(dir: 'company/', oldImage: (is_array($loaderGif['value']) ? $loaderGif['value']['image_name'] : $loaderGif['value']), format: 'webp', image: $request->file('loader_gif'))
-                : $this->upload(dir: 'company/', format: 'webp', image: $request->file('loader_gif'));
-
-            $loaderGifImageArray = [
-                'image_name' => $loaderGifImage,
-                'storage' => config('filesystems.disks.default') ?? 'public'
-            ];
-            $this->businessSettingRepo->updateOrInsert(type: 'loader_gif', value: json_encode($loaderGifImageArray));
-        }
-
-        $mobileLogo = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'company_mobile_logo']);
-        if ($request->has('company_mobile_logo')) {
-            $mobileLogoImage = [
-                'image_name' => $this->updateFile(dir: 'company/', oldImage: (is_array($mobileLogo['value']) ? $mobileLogo['value']['image_name'] : $mobileLogo['value']), format: 'webp', image: $request->file('company_mobile_logo')),
-                'storage' => config('filesystems.disks.default') ?? 'public'
-            ];
-            $this->businessSettingRepo->updateWhere(params: ['type' => 'company_mobile_logo'], data: ['value' => $mobileLogoImage]);
+        foreach (['company_footer_logo' => 'webp', 'company_fav_icon' => 'png', 'loader_gif' => 'webp', 'company_mobile_logo' => 'webp'] as $type => $format) {
+            if ($request->hasFile($type)) {
+                $this->replaceImage(request: $request, type: $type, format: $format);
+            }
         }
         ToastMagic::success(translate('Website_setup_updated_successfully'));
         return back();
     }
 
+    /** The picture that was there keeps its file: a published theme or an old invoice may still show it. */
+    private function replaceImage(Request $request, string $type, string $format, ?string $field = null): void
+    {
+        $this->businessSettingRepo->updateOrInsert(type: $type, value: json_encode([
+            'image_name' => $this->upload(dir: 'company/', format: $format, image: $request->file($field ?? $type)),
+            'storage' => config('filesystems.disks.default') ?? 'public',
+        ]));
+    }
 }

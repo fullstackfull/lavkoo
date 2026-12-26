@@ -13,11 +13,13 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Http\Request;
 use ReflectionProperty;
@@ -582,6 +584,32 @@ class StaffRealViewsTest extends TestCase
         $this->signInAsStaff(adminId: self::MASTER_ADMIN);
 
         $this->get($screen)->assertOk();
+    }
+
+    public function test_the_order_of_the_lists_is_saved_the_first_time_too(): void
+    {
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        DB::table('business_settings')->where('type', 'like', '%_priority')->delete();
+
+        $this->withSession(['_token' => 'of-the-form'])->post('/admin/business-settings/priority-setup', ['_token' => 'of-the-form', 'brand_list_priority' => ['custom_sorting_status' => 1, 'sort_by' => 'a_to_z']])->assertRedirect();
+
+        $this->assertEquals(['custom_sorting_status' => 1, 'sort_by' => 'a_to_z'], json_decode(DB::table('business_settings')->where('type', 'brand_list_priority')->value('value'), true));
+    }
+
+    public function test_a_logo_is_saved_in_a_shop_that_never_had_one(): void
+    {
+        Storage::fake('public');
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $logos = ['company_web_logo', 'company_footer_logo', 'company_fav_icon', 'loader_gif', 'company_mobile_logo'];
+        DB::table('business_settings')->whereIn('type', $logos)->delete();
+
+        $this->withSession(['_token' => 'of-the-form'])->post('/admin/business-settings/website-setup', ['_token' => 'of-the-form'] + array_map(static fn () => UploadedFile::fake()->image('logo.png', 60, 60), array_flip($logos)))
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        foreach ([...$logos, 'company_web_logo_png'] as $logo) {
+            $saved = json_decode(DB::table('business_settings')->where('type', $logo)->value('value') ?? '', true);
+            Storage::disk('public')->assertExists('company/' . ($saved['image_name'] ?? "nothing for {$logo}"));
+        }
     }
 
     private function thePeopleEmployee(): void
