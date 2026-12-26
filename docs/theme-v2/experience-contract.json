@@ -1023,6 +1023,22 @@
                             "full"
                         ]
                     },
+                    "bought_together": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "pair"
+                        ]
+                    },
+                    "related_products": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "compact"
+                        ]
+                    },
                     "page_heading": {
                         "type": "select",
                         "default": "theme",

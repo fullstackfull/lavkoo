@@ -9240,4 +9240,11 @@ return [
 	'choose_your_shade' => 'Elige tu tono',
 	'choose_this_shade' => 'Elegir este tono',
 	'see_every_shade' => 'Ver todos los tonos',
+	'bought_together_panel' => 'Comprados juntos',
+	'the_panel_is_there_where_it_is_switched_on_for_the_shop_and_the_product_has_companions' => 'Aparece cuando está activado en los ajustes de la tienda y el producto tiene acompañantes.',
+	'look_option_pair' => 'Juntos con un total',
+	'this_product' => 'Este producto',
+	'add_them_to_the_cart' => 'Añadirlos al carrito',
+	'this_was_not_added' => 'No pudimos añadir',
+	'the_connection_was_lost_please_try_again' => 'Se perdió la conexión. Inténtalo de nuevo.',
 ];

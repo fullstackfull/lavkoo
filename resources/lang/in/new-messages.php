@@ -1968,4 +1968,11 @@ return [
 	'choose_your_shade' => 'अपना शेड चुनें',
 	'choose_this_shade' => 'यह शेड चुनें',
 	'see_every_shade' => 'सभी शेड देखें',
+	'bought_together_panel' => 'साथ में खरीदे गए',
+	'the_panel_is_there_where_it_is_switched_on_for_the_shop_and_the_product_has_companions' => 'यह तब दिखता है जब दुकान की सेटिंग में चालू हो और उत्पाद के साथी हों।',
+	'look_option_pair' => 'एक कुल के साथ',
+	'this_product' => 'यह उत्पाद',
+	'add_them_to_the_cart' => 'इन्हें कार्ट में डालें',
+	'this_was_not_added' => 'हम नहीं जोड़ सके',
+	'the_connection_was_lost_please_try_again' => 'कनेक्शन टूट गया। कृपया फिर कोशिश करें।',
 ];

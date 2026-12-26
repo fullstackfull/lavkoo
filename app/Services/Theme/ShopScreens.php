@@ -26,6 +26,9 @@ final class ShopScreens
 
     public const ZONE = 'screen';
 
+    /** What a page is dressed in from outside. The rest of what is arranged is asked for while the page is written. */
+    public const WORN = ['side', 'columns', 'page_width', 'page_heading'];
+
     private const SEARCHES = 'search';
 
     private const ON_OFFER = ['discounted', 'featured_deal', 'flash-deals', 'clearance_sale'];
@@ -46,7 +49,7 @@ final class ShopScreens
         'shop-brand' => ['title' => 'screen_brand', 'routes' => ['brand-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
         'shop-offers' => ['title' => 'screen_offers', 'routes' => ['discounted-products', 'featured-deal-products', 'clearance-sale-products', 'flash-deals'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
         'shop-search' => ['title' => 'screen_search', 'routes' => [], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
-        'shop-product' => ['title' => 'screen_product', 'routes' => ['product'], 'page' => ['side', 'page_width']],
+        'shop-product' => ['title' => 'screen_product', 'routes' => ['product'], 'page' => ['side', 'page_width', 'bought_together', 'related_products']],
         'shop-vendors' => ['title' => 'screen_vendors', 'routes' => ['vendors', 'search-shop'], 'page' => ['side', 'page_width', 'page_heading']],
         'shop-vendor' => ['title' => 'screen_vendor', 'routes' => ['vendor-shop'], 'page' => ['side', 'columns', 'page_width']],
         'shop-cart' => ['title' => 'screen_cart', 'routes' => ['shop-cart'], 'page' => ['side', 'page_width'], 'only' => self::IN_THE_BASKET],

@@ -224,16 +224,16 @@
     }
 
     /* ---- the choices of a product: its shades in a list, and what each option costs ----------------------------------------------------------------------------- */
+    const costOf = ({ names, kinds, variants, any }, pick) => {
+        const parts = [names[pick("color")] || "", ...kinds.map((kind) => pick(kind).replaceAll(" ", ""))];
+        return any || variants[(parts[0] ? parts : parts.slice(1)).join("-")];
+    };
     const choices = document.getElementById("lk-choices");
     if (choices) {
-        const { names, kinds, variants, any } = JSON.parse(choices.textContent);
+        const told = JSON.parse(choices.textContent), { names } = told;
         const form = document.querySelector(".add-to-cart-details-form");
         const chosen = (name) => (form.querySelector(`[name="${CSS.escape(name)}"]:checked`) || {}).value || "";
-        const priced = (instead) => {
-            const pick = (name) => name in instead ? instead[name] : chosen(name);
-            const parts = [names[pick("color")] || "", ...kinds.map((kind) => pick(kind).replaceAll(" ", ""))];
-            return any || variants[(parts[0] ? parts : parts.slice(1)).join("-")];
-        };
+        const priced = (instead) => costOf(told, (name) => name in instead ? instead[name] : chosen(name));
         const lists = document.getElementById("lk-shades");
 
         const tell = () => {
@@ -278,6 +278,77 @@
             });
         }
     }
+
+    /* ---- a product and what goes with it: one total, and one request for each ------------------------------------------------------------------------------------ */
+    document.querySelectorAll("[data-lk-pair]").forEach((pair) => {
+        const page = document.querySelector(".add-to-cart-details-form"), button = pair.querySelector("[data-lk-pair-add]"), said = pair.querySelector("[data-lk-pair-said]");
+        const items = [...pair.querySelectorAll("[data-lk-pair-item]")].map((row) => ({ row, told: JSON.parse(row.querySelector("script").textContent), tick: row.querySelector(".lk-pair__tick") }));
+        const pictures = pair.querySelectorAll(".lk-pair__pictures li"), own = items[0].row;
+        const NUMBER = /\d[\d,]*(\.\d+)?/;
+        const amount = (price) => Number(price.match(NUMBER)[0].replaceAll(",", ""));
+        const costs = ({ row, told }) => costOf(told, (name) => (row.querySelector(`select[name="${CSS.escape(name)}"]`) || {}).value || "");
+        const wanted = () => items.filter((item) => (!item.tick || item.tick.checked) && (costs(item) || {}).is_there);
+
+        /* The sum is of the prices as they are read, and written the way they are. */
+        const add = () => {
+            items.forEach((item, place) => {
+                const cost = costs(item), isThere = Boolean(cost && cost.is_there);
+                item.row.querySelector(".lk-pair__price b").textContent = isThere ? cost.price : "";
+                item.row.querySelector(".lk-pair__gone").hidden = isThere;
+                pictures[place].classList.toggle("is-out", !wanted().includes(item));
+            });
+            const some = wanted(), first = some.length ? costs(some[0]).price : "";
+            const decimals = ((first.match(NUMBER) || [])[1] || ".").length - 1;
+            const total = some.reduce((sum, item) => sum + amount(costs(item).price) * Number(item.row.dataset.quantity), 0);
+            pair.querySelector("[data-lk-pair-total]").textContent = first.replace(NUMBER, total.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+            button.disabled = !some.length;
+        };
+        const ask = async (key, { row }, more = {}) => {
+            const body = new URLSearchParams({ id: row.dataset.id, quantity: row.dataset.quantity, _token: document.querySelector('meta[name="_token"]').content, ...more });
+            row.querySelectorAll("select").forEach((select) => body.set(select.name, select.value));
+            const answer = await fetch(document.getElementById(key).dataset.url, { method: "POST", body, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" } });
+            return answer.ok ? answer.json() : {};
+        };
+        /* What is in the basket already stays there as it is: adding it again would set its number back. */
+        const put = async (item) => {
+            try {
+                if ((await ask("route-cart-variant-price", item)).in_cart_status === 1) return null;
+                const answer = await ask("route-cart-add", item, { buy_now: 0 });
+                return answer.status === 1 ? null : answer.message || said.dataset.retry;
+            } catch {
+                return said.dataset.retry;
+            }
+        };
+
+        own.addEventListener("change", ({ target }) => {
+            const same = target.matches("select") && page && [...page.querySelectorAll(`[name="${CSS.escape(target.name)}"]`)].find((option) => option.value === target.value);
+            if (same && !same.checked) page.querySelector(`label[for="${CSS.escape(same.id)}"]`).click();
+        });
+        document.addEventListener("change", ({ target }) => {
+            const same = page && page.contains(target) && target.type === "radio" && own.querySelector(`select[name="${CSS.escape(target.name)}"]`);
+            if (same) same.value = target.value;
+            if (same || pair.contains(target)) { said.replaceChildren(); add(); }
+        });
+        button.addEventListener("click", async () => {
+            const some = wanted(), failed = [];
+            button.disabled = true;
+            pair.setAttribute("aria-busy", "true");
+            said.replaceChildren();
+            for (const item of some) {
+                const why = await put(item);
+                if (why) failed.push(`${said.dataset.failed} ${item.row.querySelector(".lk-pair__name").textContent.trim()}: ${why}`);
+            }
+            said.replaceChildren(...failed.map((line) => Object.assign(document.createElement("span"), { textContent: line })));
+            pair.removeAttribute("aria-busy");
+            button.disabled = false;
+            if (failed.length < some.length && window.updateNavCart) updateNavCart(() => { if (!failed.length && window.openCartDrawer) openCartDrawer(button); });
+        });
+        if (page) own.querySelectorAll("select").forEach((select) => {
+            const now = page.querySelector(`[name="${CSS.escape(select.name)}"]:checked`);
+            if (now) select.value = now.value;
+        });
+        add();
+    });
 
     /* ---- what comes into view ------------------------------------------------------------------------------------------------------------------------------ */
     if (can("reveal") && "IntersectionObserver" in window) {

@@ -47,42 +47,42 @@ final class ProductChoices
 
     /**
      * What the page needs to answer "what does this one cost" as the choice changes. A variant is found by the name the basket finds it by: the name of its colour
-     * and then its options, without their spaces.
+     * and then its options, without their spaces, and is there where so many of it are left.
      *
      * @return array{names: array<string, string>, kinds: list<string>, variants: array<string, array{price: string, before: ?string, is_there: bool}>, any: ?array{price: string, before: ?string, is_there: bool}}
      */
-    public function toTell(Product $product): array
+    public function toTell(Product $product, int $quantity = 1): array
     {
-        $variants = $this->variants(product: $product);
+        $variants = $this->variants(product: $product, quantity: $quantity);
 
         return [
             'names' => array_column($this->shades(product: $product), 'name', 'code'),
             'kinds' => $this->kinds(product: $product),
             'variants' => $variants,
-            'any' => $variants === [] ? $this->priced(product: $product, price: (float) $product->unit_price, stock: (int) $product->current_stock) : null,
+            'any' => $variants === [] ? $this->priced(product: $product, price: (float) $product->unit_price, stock: (int) $product->current_stock, quantity: $quantity) : null,
         ];
     }
 
     /** @return array<string, array{price: string, before: ?string, is_there: bool}> */
-    private function variants(Product $product): array
+    private function variants(Product $product, int $quantity = 1): array
     {
         $variants = [];
         foreach (json_decode($product->variation ?? '[]') ?: [] as $variant) {
-            $variants[$variant->type] = $this->priced(product: $product, price: (float) $variant->price, stock: (int) $variant->qty);
+            $variants[$variant->type] = $this->priced(product: $product, price: (float) $variant->price, stock: (int) $variant->qty, quantity: $quantity);
         }
 
         return $variants;
     }
 
     /** @return array{price: string, before: ?string, is_there: bool} */
-    private function priced(Product $product, float $price, int $stock): array
+    private function priced(Product $product, float $price, int $stock, int $quantity): array
     {
         $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
 
         return [
             'price' => webCurrencyConverter(amount: $price - $discount),
             'before' => $discount > 0 ? webCurrencyConverter(amount: $price) : null,
-            'is_there' => $product->product_type !== 'physical' || $stock > 0,
+            'is_there' => $product->product_type !== 'physical' || $stock >= $quantity,
         ];
     }
 

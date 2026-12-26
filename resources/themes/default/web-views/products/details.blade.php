@@ -257,6 +257,7 @@
 
                                         @php
                                             $__choices = app(\App\Services\Theme\ProductChoices::class);
+                                            $__arrangement = app(\App\Services\Theme\ShopScreenFrame::class)->arrangementOf(request: request());
                                             $__listsShades = $__choices->listsShades(product: $product);
                                             $__pricesOptions = $__choices->pricesOptions(product: $product);
                                         @endphp
@@ -562,7 +563,10 @@
 
                                         {{-- Companions for this product, right under the buy buttons where the
                                              decision is being made. --}}
-                                        @include('web-views.products._bought-together', ['product' => $product])
+                                        @include('web-views.products._bought-together', ['product' => $product, 'arrangement' => $__arrangement])
+                                        @if (count($relatedProducts) > 0 && ($__arrangement['related_products'] ?? 'theme') === 'compact')
+                                            @include('web-views.products.partials._related-low', ['products' => $relatedProducts])
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -947,7 +951,7 @@
             </div>
         </div>
 
-        @if (count($relatedProducts)>0)
+        @if (count($relatedProducts)>0 && ($__arrangement['related_products'] ?? 'theme') !== 'compact')
             <div class="container rtl text-align-direction">
                 <div class="card __card border-0 mb-4">
                     <div class="card-body">

@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Throwable;
 
 /**
@@ -35,11 +36,20 @@ final class ShopScreenFrame
         return [
             'above' => $this->drawn(slug: $slug, sections: $fitting($place === null ? [] : array_slice($sections, 0, $place))),
             'below' => $this->drawn(slug: $slug, sections: $fitting($place === null ? $sections : array_slice($sections, $place + 1))),
-            'page' => $place === null ? [] : array_intersect_key($sections[$place]['settings'], array_flip(ShopScreens::arrangedBy(slug: $slug))),
+            'page' => $place === null ? [] : array_intersect_key($sections[$place]['settings'], array_flip(array_intersect(ShopScreens::WORN, ShopScreens::arrangedBy(slug: $slug)))),
             // The row of the editor's list that stands for it, so that a click on the page in the preview opens its settings.
             'row' => $place !== null && $this->renderer->isPreviewing() ? ($sections[$place]['id'] ?? null) : null,
             'slug' => $slug,
         ];
+    }
+
+    /** @return array<string, mixed> how the page itself is arranged, for what writes it; nothing where the theme arranges nothing around it */
+    public function arrangementOf(Request $request): array
+    {
+        $slug = ShopScreens::ofRequest(request: $request);
+        $page = Arr::first($slug === null ? [] : $this->renderer->sectionsFor($slug) ?? [], static fn (array $section): bool => $section['type'] === ShopScreens::THE_PAGE);
+
+        return $page === null ? [] : array_intersect_key($page['settings'], array_flip(ShopScreens::arrangedBy(slug: $slug)));
     }
 
     /**

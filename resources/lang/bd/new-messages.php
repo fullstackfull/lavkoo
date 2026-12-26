@@ -2129,4 +2129,11 @@ return [
 	'choose_your_shade' => 'আপনার শেড বাছুন',
 	'choose_this_shade' => 'এই শেডটি বাছুন',
 	'see_every_shade' => 'সব শেড দেখুন',
+	'bought_together_panel' => 'একসঙ্গে কেনা',
+	'the_panel_is_there_where_it_is_switched_on_for_the_shop_and_the_product_has_companions' => 'দোকানের সেটিংসে চালু থাকলে এবং পণ্যের সঙ্গী থাকলে এটি দেখা যায়।',
+	'look_option_pair' => 'এক মোট দামে একসঙ্গে',
+	'this_product' => 'এই পণ্য',
+	'add_them_to_the_cart' => 'এগুলো কার্টে যোগ করুন',
+	'this_was_not_added' => 'আমরা যোগ করতে পারিনি',
+	'the_connection_was_lost_please_try_again' => 'সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করুন।',
 ];

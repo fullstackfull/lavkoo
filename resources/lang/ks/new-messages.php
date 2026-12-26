@@ -4247,4 +4247,11 @@ return [
 	'choose_your_shade' => 'اختر درجتك',
 	'choose_this_shade' => 'اختيار هذه الدرجة',
 	'see_every_shade' => 'عرض كل الدرجات',
+	'bought_together_panel' => 'تُشترى معًا',
+	'the_panel_is_there_where_it_is_switched_on_for_the_shop_and_the_product_has_companions' => 'تظهر حين تكون مفعّلة في إعدادات المتجر ويكون للمنتج ما يرافقه.',
+	'look_option_pair' => 'معًا بمجموع واحد',
+	'this_product' => 'هذا المنتج',
+	'add_them_to_the_cart' => 'أضفها معًا إلى السلة',
+	'this_was_not_added' => 'لم نتمكن من إضافة',
+	'the_connection_was_lost_please_try_again' => 'انقطع الاتصال، حاول مرة أخرى.',
 ];

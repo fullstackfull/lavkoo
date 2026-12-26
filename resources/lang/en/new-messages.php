@@ -13209,4 +13209,11 @@ return [
 	'choose_your_shade' => 'Choose your shade',
 	'choose_this_shade' => 'Choose this shade',
 	'see_every_shade' => 'See every shade',
+	'bought_together_panel' => 'Bought together',
+	'the_panel_is_there_where_it_is_switched_on_for_the_shop_and_the_product_has_companions' => 'It appears where it is switched on in the shop\'s settings and the product has companions.',
+	'look_option_pair' => 'Together with one total',
+	'this_product' => 'This product',
+	'add_them_to_the_cart' => 'Add them to the cart',
+	'this_was_not_added' => 'We could not add',
+	'the_connection_was_lost_please_try_again' => 'The connection was lost. Please try again.',
 ];
