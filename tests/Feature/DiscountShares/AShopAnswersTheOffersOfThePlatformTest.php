@@ -10,6 +10,7 @@ use App\Models\Coupon;
 use App\Models\DiscountAgreement;
 use App\Models\Seller;
 use App\Services\CouponService;
+use App\Services\DiscountShares\DecidedBy;
 use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\DiscountShares\DiscountTerms;
 use App\Services\Marketplace\SellerApiKeyService;
@@ -242,12 +243,69 @@ class AShopAnswersTheOffersOfThePlatformTest extends ApiAddressTestCase
         ]);
     }
 
+    public function test_the_app_reads_the_history_of_its_own_shop_page_by_page_with_the_terms_that_were_answered(): void
+    {
+        $coupon = $this->aCouponOfThePlatform('SA', 'shared', discount: 10, shopShare: 40);
+        $key = DiscountTerms::ofCoupon($coupon)->hash();
+        $this->answer(self::APP, $key, 'accepted');
+        $this->answer(self::PANEL, $key, 'refused');
+        $until = today()->addMonth()->toDateString();
+        $this->inTheApp('PUT', 'platform-offers/standing-agreement', ['shop_percent_up_to' => 50, 'discount_percent_up_to' => 15, 'until' => $until])->assertOk();
+        app(DiscountAgreements::class)->decide(
+            terms: DiscountTerms::ofCoupon($coupon), sellerId: self::ANOTHER_SELLER, decision: DiscountAgreement::ACCEPTED,
+            by: DecidedBy::whoeverActs(principal: SellerPrincipal::owner(Seller::findOrFail(self::ANOTHER_SELLER)), through: DecidedBy::APP),
+        );
+        DB::table('coupons')->where('id', $coupon->id)->update(['shop_share_percent' => 80, 'status' => 0]);
+
+        $first = $this->inTheApp('GET', 'platform-offers/history?limit=2')->assertOk()->json();
+        $second = $this->inTheApp('GET', 'platform-offers/history?limit=2&offset=2')->assertOk()->json();
+
+        $this->assertSame([3, 2, 1, 2], [$first['total_size'], $first['limit'], $first['offset'], $second['offset']]);
+        $read = array_map(
+            static fn (array $decision): array => [$decision['source'], $decision['code'], $decision['shop_percent'], $decision['until'], $decision['decision'], $decision['by_type'], $decision['through']],
+            [...$first['history'], ...$second['history']],
+        );
+        $this->assertSame([
+            ['standing', null, 50, $until, 'accepted', 'seller', 'seller_app'],
+            ['coupon', $coupon->code, 40, null, 'refused', 'seller', 'vendor_panel'],
+            ['coupon', $coupon->code, 40, null, 'accepted', 'seller', 'seller_app'],
+        ], $read);
+
+        $cashier = $this->staffWhoMay(permissions: ['orders.view'], sellerId: self::TILL_SELLER);
+        $this->inTheApp('GET', 'platform-offers/history', session: $cashier['session'])->assertForbidden();
+    }
+
+    /** The app is set to one market's money and an offer can be of another, so the amounts come written. The default store counts in the platform's money. */
+    public function test_the_amounts_of_a_coupon_come_written_in_the_money_of_its_market(): void
+    {
+        $terms = [
+            'an amount' => $this->aCouponOfThePlatform('SA', 'shared', discount: 10, shopShare: 40),
+            'an amount in dinars' => $this->aCouponOfThePlatform('KW', 'shared', discount: 10, shopShare: 40, attributes: ['max_discount' => 5]),
+            'a percentage' => $this->aCouponOfThePlatform('SA', 'shared', discount: 10, shopShare: 40, attributes: ['discount_type' => 'percentage', 'max_discount' => 20]),
+            'a percentage without a ceiling' => $this->aCouponOfThePlatform('SA', 'shared', discount: 10, shopShare: 40, attributes: ['discount_type' => 'percentage', 'max_discount' => 0]),
+            'a free delivery' => $this->aCouponOfThePlatform('SA', 'shared', discount: 0, shopShare: 40, attributes: ['coupon_type' => 'free_delivery', 'max_discount' => 5]),
+        ];
+        $this->aSharedSet();
+
+        $offers = $this->offersInTheApp();
+
+        $this->assertSame([
+            'an amount' => ['37.50SAR', null, '3.75SAR'],
+            'an amount in dinars' => ['10.000KD', null, '1.000KD'],
+            'a percentage' => [null, '75.00SAR', '3.75SAR'],
+            'a percentage without a ceiling' => [null, null, '3.75SAR'],
+            'a free delivery' => [null, null, '3.75SAR'],
+        ], array_map(static fn (Coupon $coupon): array => array_values($offers[DiscountTerms::ofCoupon($coupon)->hash()]['amounts']), $terms));
+        $this->assertNull(collect($offers)->firstWhere('source', 'set')['amounts']);
+    }
+
     public function test_nothing_is_offered_while_the_shares_cannot_be_kept(): void
     {
         $this->aCouponOfThePlatform('SA', 'seller');
         Schema::drop('discount_agreements');
 
         $this->inTheApp('GET', 'platform-offers')->assertOk()->assertExactJson(['is_offered' => false, 'offers' => [], 'agreed_beforehand' => null]);
+        $this->inTheApp('GET', 'platform-offers/history')->assertNotFound();
         $this->inTheApp('PUT', 'platform-offers/standing-agreement')->assertNotFound();
         $this->signedInToThePanel()->get(route('vendor.platform-offers.index'))->assertNotFound();
         $this->get(route('admin.coupon.agreements'))->assertNotFound();
