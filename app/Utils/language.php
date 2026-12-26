@@ -23,8 +23,8 @@ if (!function_exists('translate')) {
     function getOrPutTranslateMessageValueByKey(string $local, string $key): array|string|null
     {
         try {
-            $translatedMessagesArray = include(base_path('resources/lang/' . $local . '/messages.php'));
-            $newMessagesArray = include(base_path('resources/lang/' . $local . '/new-messages.php'));
+            $translatedMessagesArray = messagesOfLanguageFile(path: base_path('resources/lang/' . $local . '/messages.php'));
+            $newMessagesArray = messagesOfLanguageFile(path: base_path('resources/lang/' . $local . '/new-messages.php'));
             $key = str_replace('"', '', $key);
             $key = str_replace(' ', '_', $key);
             $processedKey = ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)));
@@ -72,6 +72,25 @@ if (!function_exists('translate')) {
     }
 }
 
+if (!function_exists('messagesOfLanguageFile')) {
+    /**
+     * A page asks for hundreds of words and the two files are a megabyte and a half, which PHP reads anew for each word when OPcache does not hold
+     * them: on the command line, and for as long as a file is younger than the request. They are read once, and again when the file is another one.
+     */
+    function messagesOfLanguageFile(string $path): array
+    {
+        static $read = [];
+        clearstatcache();
+        $version = is_file($path) ? [fileinode($path), filesize($path), filemtime($path)] : null;
+
+        if ($version === null || ($read[$path]['version'] ?? null) !== $version) {
+            $read[$path] = ['version' => $version, 'messages' => include($path)];
+        }
+
+        return $read[$path]['messages'];
+    }
+}
+
 if (!function_exists('translateIfKnown')) {
     /**
      * What a record holds and somebody may have typed: the title of a notification, the reference of a wallet movement. It is translated when it
@@ -82,7 +101,7 @@ if (!function_exists('translateIfKnown')) {
     {
         $folder = base_path('resources/lang/' . getDefaultLanguage());
         $key = str_replace(['"', ' '], ['', '_'], (string) $text);
-        $isKnown = array_key_exists($key, include("$folder/messages.php")) || array_key_exists($key, include("$folder/new-messages.php"));
+        $isKnown = array_key_exists($key, messagesOfLanguageFile(path: "$folder/messages.php")) || array_key_exists($key, messagesOfLanguageFile(path: "$folder/new-messages.php"));
 
         return $isKnown ? (string) translate($key) : (string) $text;
     }
