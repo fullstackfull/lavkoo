@@ -15014,4 +15014,5 @@ return [
 	'Category_deleted_successfully.' => 'Category deleted successfully.',
 	'This_blog_is_not_published_yet._Edit_option_is_disabled.' => 'This blog is not published yet. Edit option is disabled.',
 	'stock_is_below_what_is_held' => 'This is fewer units than orders were already promised. Enter at least the promised units, or settle those orders first.',
+	'decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own' => 'Prices are written with the decimals of their own currency: two for the riyal of Saudi Arabia, for example, and three for the Kuwaiti dinar. This number is used only for a currency whose decimals the shop does not know.',
 ];

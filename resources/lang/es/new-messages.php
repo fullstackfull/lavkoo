@@ -11390,4 +11390,5 @@ return [
 	'Order_Pending' => 'Pedidos pendientes',
 	'Auction_Wallet' => 'Monedero de subastas',
 	'stock_is_below_what_is_held' => 'Son menos unidades de las ya prometidas a pedidos. Introduzca al menos las unidades prometidas o resuelva antes esos pedidos.',
+	'decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own' => 'Los precios se escriben con los decimales de su propia moneda: dos para el riyal saudí, por ejemplo, y tres para el dinar kuwaití. Este número solo se usa para una moneda cuyos decimales la tienda no conoce.',
 ];

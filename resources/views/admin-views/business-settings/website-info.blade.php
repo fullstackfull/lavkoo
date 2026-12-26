@@ -380,8 +380,8 @@
                                                     for="">{{ translate('Digit_After_Decimal_Point') }} <span class="text-danger">*</span>
                                                     <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                         data-bs-placement="right"
-                                                        aria-label="{{ translate('Enter_digit_after_decimal_point') }}"
-                                                        data-bs-title="{{ translate('Enter_digit_after_decimal_point') }}">
+                                                        aria-label="{{ translate('decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own') }}"
+                                                        data-bs-title="{{ translate('decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own') }}">
                                                         <i class="fi fi-sr-info"></i>
                                                     </span>
                                                 </label>
