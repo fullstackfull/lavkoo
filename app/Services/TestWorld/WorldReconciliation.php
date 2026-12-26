@@ -38,6 +38,28 @@ final class WorldReconciliation
         return [...$this->proofs(), ...$this->sellerBooks(), ...$this->shelves(), ...$this->money(), ...$this->owners()];
     }
 
+    /**
+     * The amounts a sale is stored with that have more decimals than their currency has coins. The checkout keeps what it computed (owner decision 1), so this is
+     * no difference: it is said how many rows there are and how far their amounts are from the coin beside them, all together.
+     *
+     * @return list<array{table: string, currency: string, compared: int, rows: int, distance: string}>
+     */
+    public function finerThanTheCoin(): array
+    {
+        $found = [];
+
+        foreach (self::MONEY as $table => $columns) {
+            foreach (DB::table($table)->whereNotNull('currency_code')->distinct()->pluck('currency_code') as $currency) {
+                $decimals = $this->currencies->decimalsOf($currency);
+                $distance = implode(' + ', array_map(static fn (string $column): string => "ABS(COALESCE({$column}, 0) - ROUND(COALESCE({$column}, 0), {$decimals}))", $columns));
+                $finer = DB::table($table)->where('currency_code', $currency)->selectRaw("COUNT(*) AS compared, SUM(({$distance}) > 0) AS finer, SUM({$distance}) AS distance")->first();
+                $found[] = ['table' => $table, 'currency' => $currency, 'compared' => (int) $finer->compared, 'rows' => (int) $finer->finer, 'distance' => bcadd((string) $finer->distance, '0', 6)];
+            }
+        }
+
+        return $found;
+    }
+
     private function proofs(): array
     {
         $found = [];
@@ -100,38 +122,24 @@ final class WorldReconciliation
 
     private function money(): array
     {
-        $found = [];
-
-        foreach (self::MONEY as $table => $columns) {
-            foreach (DB::table($table)->whereNotNull('currency_code')->distinct()->pluck('currency_code') as $currency) {
-                $decimals = $this->currencies->decimalsOf($currency);
-                $loose = implode(' OR ', array_map(static fn (string $column): string => "{$column} <> ROUND({$column}, {$decimals})", $columns));
-                $found[] = $this->asked(
-                    check: "Amounts of {$table} in {$currency} are whole coins ({$decimals} decimals)",
-                    compared: "SELECT COUNT(*) FROM {$table} WHERE currency_code = '{$currency}'",
-                    differing: "SELECT id, 'an amount has more decimals than its currency' AS words FROM {$table} WHERE currency_code = '{$currency}' AND ({$loose})",
-                );
-            }
-        }
-
         $delivered = "SELECT currency_code, legal_entity_id, SUM(admin_commission) AS amount FROM orders WHERE order_status = 'delivered' AND seller_is = 'seller' AND order_type <> 'POS' GROUP BY currency_code, legal_entity_id";
         $back = 'SELECT currency_code, legal_entity_id, SUM(commission_given_back) AS amount FROM refund_transactions GROUP BY currency_code, legal_entity_id';
         // The platform leaves its own currency unwritten on its wallet.
         $platform = "SELECT id, commission_earned, legal_entity_id, COALESCE(currency_code, '{$this->currencies->platformCurrencyCode()}') AS currency_code FROM admin_wallets";
-        $found[] = $this->asked(
-            check: 'The commission the platform holds is that of the delivered orders, less what was given back',
-            compared: 'SELECT COUNT(*) FROM admin_wallets',
-            differing: "SELECT w.id, CONCAT(w.currency_code, ': ', w.commission_earned + 0, ' held, ', COALESCE(d.amount, 0) + 0, ' earned, ', COALESCE(b.amount, 0) + 0, ' given back') AS words FROM ({$platform}) w
-                LEFT JOIN ({$delivered}) d ON d.currency_code = w.currency_code AND d.legal_entity_id = w.legal_entity_id LEFT JOIN ({$back}) b ON b.currency_code = w.currency_code AND b.legal_entity_id = w.legal_entity_id
-                WHERE ABS(w.commission_earned - COALESCE(d.amount, 0) + COALESCE(b.amount, 0)) > 0.0000001",
-        );
-        $found[] = $this->asked(
-            check: 'The numbers of the invoices of a company run without a gap',
-            compared: 'SELECT COUNT(*) FROM legal_entity_invoice_numbers',
-            differing: "SELECT MIN(id) AS id, CONCAT(series_key, ': ', COUNT(*), ' invoices, the last is number ', MAX(number)) AS words FROM legal_entity_invoice_numbers GROUP BY series_key HAVING COUNT(DISTINCT number) <> COUNT(*) OR MAX(number) <> COUNT(*)",
-        );
-
-        return $found;
+        return [
+            $this->asked(
+                check: 'The commission the platform holds is that of the delivered orders, less what was given back',
+                compared: 'SELECT COUNT(*) FROM admin_wallets',
+                differing: "SELECT w.id, CONCAT(w.currency_code, ': ', w.commission_earned + 0, ' held, ', COALESCE(d.amount, 0) + 0, ' earned, ', COALESCE(b.amount, 0) + 0, ' given back') AS words FROM ({$platform}) w
+                    LEFT JOIN ({$delivered}) d ON d.currency_code = w.currency_code AND d.legal_entity_id = w.legal_entity_id LEFT JOIN ({$back}) b ON b.currency_code = w.currency_code AND b.legal_entity_id = w.legal_entity_id
+                    WHERE ABS(w.commission_earned - COALESCE(d.amount, 0) + COALESCE(b.amount, 0)) > 0.0000001",
+            ),
+            $this->asked(
+                check: 'The numbers of the invoices of a company run without a gap',
+                compared: 'SELECT COUNT(*) FROM legal_entity_invoice_numbers',
+                differing: "SELECT MIN(id) AS id, CONCAT(series_key, ': ', COUNT(*), ' invoices, the last is number ', MAX(number)) AS words FROM legal_entity_invoice_numbers GROUP BY series_key HAVING COUNT(DISTINCT number) <> COUNT(*) OR MAX(number) <> COUNT(*)",
+            ),
+        ];
     }
 
     private function owners(): array

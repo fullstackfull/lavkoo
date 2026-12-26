@@ -15,12 +15,16 @@ class WorldReconcileCommand extends Command
     public function handle(WorldReconciliation $reconciliation): int
     {
         $answers = $reconciliation->run();
+        $finer = array_values(array_filter($reconciliation->finerThanTheCoin(), static fn (array $amounts): bool => $amounts['rows'] > 0));
         $differences = array_sum(array_column($answers, 'differences'));
 
         if ($this->option('json')) {
-            $this->line((string) json_encode(['differences' => $differences, 'checks' => $answers], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            $this->line((string) json_encode(['differences' => $differences, 'finer_than_the_coin' => $finer, 'checks' => $answers], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
         } else {
             $this->table(['check', 'compared', 'differences', 'the first of them'], array_map(static fn (array $answer): array => [$answer['check'], $answer['compared'], $answer['differences'], mb_strimwidth($answer['first'], 0, 160, '...')], $answers));
+            foreach ($finer as $amounts) {
+                $this->warn(sprintf('Finer than the coin: %d of %d rows of %s in %s, %s %s in all. Stored as computed, and not counted as a difference.', $amounts['rows'], $amounts['compared'], $amounts['table'], $amounts['currency'], $amounts['distance'], $amounts['currency']));
+            }
             $differences === 0 ? $this->info('Differences: 0') : $this->error("Differences: {$differences}");
         }
 
