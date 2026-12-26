@@ -95,7 +95,8 @@ async function set(key, field) {
         await box.locator('.tb-link > input[type="text"]').first().fill('/brands');
         await page.waitForFunction((name) => document.querySelector(`#tb-inspector [data-key="${name}"]`).value !== '', key, { timeout: 15000 });
     } else if (field.type === 'resource') {
-        const found = box.locator('.tb-picker__results button');
+        // A shop that sells nothing in this market would leave the section empty.
+        const found = box.locator('.tb-picker__results button', { hasNotText: / · 0 / });
         // A set of products needs more than one to be a set.
         for (let place = 0; place < (field.multiple ? 3 : 1); place++) {
             await page.keyboard.press('Tab');

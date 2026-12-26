@@ -12,7 +12,8 @@ const DATABASE = `lavkoo_${path.basename(process.env.WORLD_HOME || 'e1')}`;
 const sql = (query) => execFileSync('mysql', ['--default-character-set=utf8mb4', DATABASE, '-N', '-B', '-e', query], { encoding: 'utf8' }).trim();
 const artisan = (...words) => execFileSync(process.env.WORLD_ARTISAN, words, { encoding: 'utf8' });
 const groups = process.argv.slice(2).length ? process.argv.slice(2) : ['sections', 'slow', 'pictures', 'versions', 'people', 'odd'];
-const NAME = 'Acts of the studio';
+const TITLE = 'Acts of the studio';
+const NAME = `${TITLE} ${new Date().toISOString().slice(5, 19).replace(/\D/g, '')}`;
 const results = [];
 const need = (truth, words) => { if (!truth) throw new Error(words); return true; };
 const MARKET = 'QA';
@@ -34,7 +35,7 @@ const home = '/qa';
     const drawn = async (words) => { await page.waitForTimeout(700); await page.frameLocator('#tb-frame').getByText(words).first().waitFor({ state: 'attached', timeout: 40000 }); return true; };
 
     /* A theme of its own, which no customer sees. */
-    for (const id of sql(`select id from themes where name='${NAME}'`).split('\n').filter(Boolean)) {
+    for (const id of sql(`select id from themes where name like '${TITLE}%'`).split('\n').filter(Boolean)) {
         await go(page, `/admin/theme?storefront=${MARKET}`);
         const form = page.locator(`form[action$="/admin/theme/delete"]:has([name=id][value="${id}"])`);
         if (await form.count()) await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), form.evaluate((node) => node.submit())]);
@@ -347,17 +348,17 @@ const home = '/qa';
             return need(!wide.length, `wider than the screen: ${wide.join(', ')}`);
         });
         await step('a section whose category has no products shows no empty frame to customers', async () => {
-            const empty = sql('select c.name from categories c left join products p on p.category_id=c.id where p.id is null and c.position=0 limit 1');
+            const empty = sql('select c.id from categories c left join products p on p.category_id=c.id where p.id is null and c.position=0 limit 1');
             if (!empty) return 'NOT TESTED: every category of the world has products';
             await open(); const id = await studio.add('category_showcase'); await page.click('#tb-tabs [data-tab="content"]');
             const box = page.locator('#tb-inspector .tb-field', { has: page.locator('[data-key="category_id"]') }).first();
-            await box.locator('.tb-picker input[type="search"]').fill(empty); await box.locator('.tb-picker__results button', { hasText: empty }).first().click(); await studio.saved();
+            await box.locator('.tb-picker input[type="search"]').click(); await box.locator('.tb-picker input[type="search"]').pressSequentially(sql(`select name from categories where id=${empty}`)); await box.locator(`.tb-picker__results button[data-value="${empty}"]`).click(); await studio.saved();
             const kept = sql(`select json_unquote(json_extract(settings,"$.category_id")) from theme_sections where id=${id}`);
             const visitor = await page.context().newPage(); await visitor.goto(`${BASE}/${MARKET.toLowerCase()}?studio_version=${studio.version}`, { waitUntil: 'load' });
-            const frames = await visitor.locator(`[data-tb-section="${id}"]`).count(); const height = frames ? (await visitor.locator(`[data-tb-section="${id}"]`).first().boundingBox())?.height : 0; await visitor.close();
+            const frames = await visitor.locator(`[data-tb-section="${id}"]`).count(); const height = frames ? (await visitor.locator(`[data-tb-section="${id}"]`).first().boundingBox())?.height : 0; const words = frames ? (await visitor.locator(`[data-tb-section="${id}"]`).first().innerText()).replace(/\s+/g, ' ').trim() : ''; await visitor.close();
             const told = (await page.locator(`#tb-structure .tb-item[data-id="${id}"]`).textContent()).replace(/\s+/g, ' ').trim();
             await studio.select(id); await page.click('#tb-delete'); await studio.settled();
-            return need(Number(kept) > 0 && !height, `category ${kept}, a frame of ${height} px stands in the page`) && `yes; the list of the studio says: ${told}`;
+            return need(Number(kept) > 0 && !height, `category ${kept}, a frame of ${height} px stands in the page and says: ${words}`) && `yes; the list of the studio says: ${told}`;
         });
     }
 

@@ -78,7 +78,7 @@ const measure = (language) => {
             await page.evaluate((wanted) => localStorage.setItem('lk-mode', wanted), mode);
             const address = PAGES[which] ? PAGES[which](seen) : `/p/${which}`;
             const answer = await page.goto(`${BASE}${at(market)}${address}`, { waitUntil: 'load' }).catch((error) => ({ status: () => error.message.slice(0, 80) }));
-            await page.evaluate(async () => { document.querySelectorAll('img').forEach((one) => { one.loading = 'eager'; }); for (let y = 0; y < document.body.scrollHeight; y += 900) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 40)); } scrollTo(0, 0); const until = Date.now() + 6000; while (Date.now() < until && [...document.images].some((one) => !one.complete)) await new Promise((done) => setTimeout(done, 80)); await Promise.race([Promise.all([...document.images].map((one) => one.decode().catch(() => {}))), new Promise((done) => setTimeout(done, 4000))]); });
+            await page.evaluate(async () => { document.querySelectorAll('img').forEach((one) => { one.loading = 'eager'; }); for (let y = 0; y < document.body.scrollHeight; y += 900) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 40)); } scrollTo(0, 0); const until = Date.now() + 25000; while (Date.now() < until && [...document.images].some((one) => !one.complete)) await new Promise((done) => setTimeout(done, 80)); await Promise.race([Promise.all([...document.images].map((one) => one.decode().catch(() => {}))), new Promise((done) => setTimeout(done, 4000))]); });
             const facts = await page.evaluate(measure, language);
             if (axe) {
                 await page.evaluate(axe);
