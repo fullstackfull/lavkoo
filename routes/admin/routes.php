@@ -1038,6 +1038,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('order-transaction-export-excel', 'orderTransactionExportExcel')->name('order-transaction-export-excel');
             Route::get('order-transaction-summary-pdf', 'order_transaction_summary_pdf')->name('order-transaction-summary-pdf');
             Route::get('wallet-bonus', 'wallet_bonus')->name('wallet-bonus');
+            Route::get('wallet-bonus-export-excel', 'walletBonusExportExcel')->name('wallet-bonus-export-excel');
+            Route::get('wallet-bonus-pdf', 'walletBonusPdf')->name('wallet-bonus-pdf');
         });
 
         Route::controller(ExpenseTransactionReportController::class)->group(function () {

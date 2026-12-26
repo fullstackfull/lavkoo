@@ -535,7 +535,9 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/transaction/pdf-order-wise-transaction` | `TransactionReportController::pdf_order_wise_transaction` | `order.input:order_id` + `list:orders` + `list:order_lines` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/order-transaction-export-excel` | `TransactionReportController::orderTransactionExportExcel` | `list:orders` + `list:order_lines` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/order-transaction-summary-pdf` | `TransactionReportController::order_transaction_summary_pdf` | `list:orders` + `list:order_lines` + `list:order_transactions` | module:reports |
-| `GET admin/transaction/wallet-bonus` | `TransactionReportController::wallet_bonus` | `none` | module:reports |
+| `GET admin/transaction/wallet-bonus` | `TransactionReportController::wallet_bonus` | `list:wallet_transactions` | module:reports |
+| `GET admin/transaction/wallet-bonus-export-excel` | `TransactionReportController::walletBonusExportExcel` | `list:wallet_transactions` | module:reports |
+| `GET admin/transaction/wallet-bonus-pdf` | `TransactionReportController::walletBonusPdf` | `list:wallet_transactions` | module:reports |
 | `GET admin/transaction/expense-transaction-list` | `ExpenseTransactionReportController::getExpenseTransactionList` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/pdf-order-wise-expense-transaction` | `ExpenseTransactionReportController::generateOrderWiseExpenseTransactionPdf` | `order.input:id` + `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/expense-transaction-export-excel` | `ExpenseTransactionReportController::expenseTransactionExportExcel` | `list:orders` + `list:order_transactions` | module:reports |

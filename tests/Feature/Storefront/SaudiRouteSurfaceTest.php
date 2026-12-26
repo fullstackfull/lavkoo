@@ -283,6 +283,10 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST vendor/products/delete-image | vendor.products.delete-image',
         'POST vendor/reviews/update-status/{id}/{status} | vendor.reviews.update-status',
         'POST vendor/shop/payment-information/delete/{id?} | vendor.shop.payment-information.delete',
+
+        // The sheet and the paper of the report of wallet bonuses, whose buttons led nowhere.
+        'GET admin/transaction/wallet-bonus-export-excel | admin.transaction.wallet-bonus-export-excel',
+        'GET admin/transaction/wallet-bonus-pdf | admin.transaction.wallet-bonus-pdf',
     ];
 
     /**

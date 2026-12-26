@@ -23,6 +23,15 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 {
     private const ASKED_BY_POST = 'it changes data, and a GET does that for whoever opens the link; the same address, name and guards are asked by POST with the token of the page';
 
+    private const A_FILTER_NOBODY_READ = 'the page held five invented rows and read none of its filters; it filters by country, customer, payment method, period and two days '
+        . 'now, under the names of the reports beside it. The ledger does not keep whether a bonus was fixed or a share, so that choice became the payment method';
+
+    private const A_DRAFT_NOBODY_COULD_OPEN = 'a drawing with invented figures that no controller ever returned; the report itself is the page of Modules/TaxModule under the same menu';
+
+    private const A_SAMPLE_LEFT_IN_THE_HELP = 'the help of the page ended with a sample of the design kit, a "New Slider" of dummy Latin text and two demonstration pictures';
+
+    private const A_PANEL_NOTHING_OPENED = 'a side panel "share product" with nine invented products lay in the page of the messages; no button opened it and no address took what it chose';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -106,6 +115,34 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.delete\', [$method[\'id\']]) }}' => self::ASKED_BY_POST,
         'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: form GET {{ route(\'admin.helpTopic.status\', [\'id\'=>$help[\'id\']])}}' => self::ONLY_ANSWERED_POST,
         'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.add\') }}' => self::ONLY_ANSWERED_POST,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: #start_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field all_customers' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field all_stores' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field custom_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field end_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field expense_type' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field start_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: form GET #' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/vat-tax/admin-tax-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vendor-vat-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vendor-vat-report/list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vat-tax-list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .myOffcanvasSwiper' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-next-offcanvas' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-prev-offcanvas' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-pagination-bullets' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-pagination-fraction' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-slide' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: opens #collapseNewSlider' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/admin-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: .offcanvas-sidebar' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
     ];
 
     /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */

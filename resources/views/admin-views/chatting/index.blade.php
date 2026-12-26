@@ -305,7 +305,6 @@
               data-url="{{ Request::is('admin/messages/index/customer') ? route('admin.messages.message').'?user_id=' : route('admin.messages.message').'?delivery_man_id=' }}"></span>
         <span id="image-url" data-url="{{ asset('storage/app/public/chatting') }}"></span>
 
-        @include('admin-views.chatting.partials._share-product-offcanvas')
     </div>
     <span id="get-file-icon" data-default-icon="{{dynamicAsset("public/assets/back-end/img/default-icon.png")}}"
           data-word-icon="{{dynamicAsset("public/assets/back-end/img/default-icon.png")}}"></span>
