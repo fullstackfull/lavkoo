@@ -58,20 +58,20 @@ class ProductAsOthersReadIt
         return $product;
     }
 
-    /** The copy as whoever reads this answer may read it: whole for the staff and for the shop that sold it, with the file it delivers for its buyer. */
-    public function copyForTheReader(array $product): array
+    /** The copy as whoever reads this answer may read it: whole for the staff and for the shop that sold it, with the file it delivers for a buyer who has paid. */
+    public function copyForTheReader(array $product, bool $isPaid = true): array
     {
         $isTheirs = ($product['added_by'] ?? null) === 'seller' && $this->reader->isTheShop(sellerId: $product['user_id'] ?? null);
 
         return match (true) {
             $isTheirs || $this->reader->readsEverything() => $product,
-            $this->reader->isARider() => self::product(product: $product),
+            !$isPaid || $this->reader->isARider() => self::product(product: $product),
             default => self::copy(product: $product),
         };
     }
 
     /** `order_details.product_details` as whoever reads this answer may read it: the text of the column, or what an answer laid it out as. */
-    public function storedCopyForTheReader(string|array|null $copy): string|array|null
+    public function storedCopyForTheReader(string|array|null $copy, bool $isPaid = true): string|array|null
     {
         if ($copy === null || $this->reader->readsEverything()) {
             return $copy;
@@ -83,7 +83,7 @@ class ProductAsOthersReadIt
             return $copy;
         }
 
-        $read = $this->copyForTheReader(product: $product);
+        $read = $this->copyForTheReader(product: $product, isPaid: $isPaid);
 
         return is_array($copy) ? $read : json_encode($read, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }

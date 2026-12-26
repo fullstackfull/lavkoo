@@ -71,12 +71,16 @@ class DigitalFileAddressService
 
     /**
      * Where the buyer of an order line can fetch the file the line delivers, answered the way storageLink() answers (`key`, `path`, `status`). While the mode is off it
-     * is the public address, as it always was. While it is on it is the signed address of the route that streams the file, and only for a paid order.
+     * is the public address, as it always was. While it is on it is the signed address of the route that streams the file. An order that is not paid has neither.
      *
      * @return array{key: ?string, path: ?string, status: int}
      */
     public function answerForTheBuyer(OrderDetail $orderDetail): array
     {
+        if (!$orderDetail->isOfAPaidOrder()) {
+            return $this->answerWith(name: null, address: null);
+        }
+
         $deliversTheReadyFile = $orderDetail->deliversTheReadyFile();
         $storageType = $deliversTheReadyFile ? ($orderDetail->productSnapshot()['storage_path'] ?? 'public') : $orderDetail->digitalFileAfterSellStorageType();
 
@@ -110,7 +114,7 @@ class DigitalFileAddressService
     private function signedAddressOf(OrderDetail $orderDetail): ?string
     {
         $name = $orderDetail->deliveredDigitalFile();
-        if ($orderDetail->order?->payment_status !== 'paid' || !$this->files->exists(name: $name)) {
+        if (!$this->files->exists(name: $name)) {
             return null;
         }
 

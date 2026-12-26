@@ -183,11 +183,14 @@ class OrderDetail extends Model
     {
         $attributes = parent::attributesToArray();
 
+        $reader = app(ReaderOfTheAnswer::class);
+        $isPaid = !$this->namesAFile() || $reader->readsEverything() || $reader->isTheShop(sellerId: $this->seller_id) || $this->isOfAPaidOrder();
+
         if (isset($attributes['product_details'])) {
-            $attributes['product_details'] = app(ProductAsOthersReadIt::class)->storedCopyForTheReader(copy: $attributes['product_details']);
+            $attributes['product_details'] = app(ProductAsOthersReadIt::class)->storedCopyForTheReader(copy: $attributes['product_details'], isPaid: $isPaid);
         }
 
-        if (app(ReaderOfTheAnswer::class)->isARider()) {
+        if (!$isPaid || $reader->isARider()) {
             $attributes = array_replace($attributes, array_intersect_key(self::THE_FILE_ITS_BUYER_PAID_FOR, $attributes));
         }
 
@@ -200,6 +203,19 @@ class OrderDetail extends Model
         $snapshot = $this->product_details;
 
         return is_array($snapshot) ? $snapshot : (array) json_decode((string) $snapshot, true);
+    }
+
+    /** A buyer is told where the file of a line is once the order is paid. The order is not loaded into the line, which would then answer with it. */
+    public function isOfAPaidOrder(): bool
+    {
+        $status = $this->relationLoaded('order') ? $this->order?->payment_status : $this->order()->value('payment_status');
+
+        return $status === 'paid';
+    }
+
+    private function namesAFile(): bool
+    {
+        return !empty($this->digital_file_after_sell) || !empty($this->productSnapshot()['digital_file_ready']);
     }
 
     /** Whether the line delivers the ready file its snapshot names (otherwise it delivers the file that was uploaded after the sale). */

@@ -33,6 +33,8 @@ class DigitalFilesAnswersTest extends TestCase
 
     private const AFTER_SALE = '2026-11-16-after-sale.pdf';
 
+    private const NO_ADDRESS = ['key' => null, 'path' => null, 'status' => 404];
+
     private const VARIATION = '2026-11-16-variation.pdf';
 
     /** @var array<string, array<string, string>> the route of each kind of file, by area */
@@ -374,6 +376,72 @@ class DigitalFilesAnswersTest extends TestCase
 
         $this->assertSame(storageLink('product/digital-product', self::READY, 'public'), $line['product_details']['digital_file_ready_full_url']);
         $this->assertSame(storageLink('product/digital-product', self::AFTER_SALE, 'public'), $line['digital_file_after_sell_full_url']);
+    }
+
+    // ---- an order nobody has paid ------------------------------------------------------------------------------------------------------
+
+    /** @return array<string, array{0: bool}> */
+    public static function modes(): array
+    {
+        return ['the files are private' => [true], 'the files are public' => [false]];
+    }
+
+    private function nobodyHasPaid(bool $private): void
+    {
+        $this->useDigitalDisks(private: $private);
+        foreach ([self::READY, self::AFTER_SALE] as $name) {
+            $private ? $this->putOnPrivateDisk($name) : $this->putOnPublicDisk($name);
+        }
+        DB::table('orders')->where('id', 1)->update(['payment_status' => 'unpaid']);
+    }
+
+    #[DataProvider('modes')]
+    public function test_the_customer_app_is_told_neither_the_name_nor_the_address_of_a_file_nobody_has_paid(bool $private): void
+    {
+        $this->nobodyHasPaid(private: $private);
+
+        $line = $this->orderDetailsOfTheCustomerApp();
+
+        $this->assertSame(self::NO_ADDRESS, $line['product_details']['digital_file_ready_full_url']);
+        $this->assertSame(self::NO_ADDRESS, $line['digital_file_after_sell_full_url']);
+        $this->assertSame('ready_product', $line['product_details']['digital_product_type']);
+        foreach ([self::READY, self::AFTER_SALE] as $name) {
+            $this->assertStringNotContainsString($name, json_encode($line));
+        }
+    }
+
+    #[DataProvider('modes')]
+    public function test_a_line_tells_no_file_of_an_unpaid_order_and_does_not_answer_with_the_order(bool $private): void
+    {
+        $this->nobodyHasPaid(private: $private);
+        $this->askedAt('/api/v1/customer/order/list');
+
+        $line = OrderDetail::findOrFail(1)->toArray();
+
+        $this->assertStringNotContainsString(self::READY, json_encode($line));
+        $this->assertStringNotContainsString(self::AFTER_SALE, json_encode($line));
+        $this->assertArrayNotHasKey('order', $line);
+    }
+
+    #[DataProvider('modes')]
+    public function test_the_website_hands_no_address_to_the_buyer_of_an_unpaid_order(bool $private): void
+    {
+        $this->nobodyHasPaid(private: $private);
+        $this->askedAt('/digital-product-download-pos');
+
+        $this->assertSame(self::NO_ADDRESS, app(DigitalFileAddressService::class)->answerForTheBuyer(orderDetail: OrderDetail::findOrFail(1)));
+    }
+
+    #[DataProvider('modes')]
+    public function test_the_shop_still_reads_the_files_of_an_order_nobody_has_paid(bool $private): void
+    {
+        $this->nobodyHasPaid(private: $private);
+
+        $line = $this->orderDetailsOfTheSellerApp();
+
+        $this->assertSame(self::READY, $line['product_details']['digital_file_ready_full_url']['key']);
+        $this->assertSame(self::AFTER_SALE, $line['digital_file_after_sell']);
+        $this->assertSame(200, $line['digital_file_after_sell_full_url']['status']);
     }
 
     // ---- the config answer ---------------------------------------------------------------------------------------------------------------
