@@ -28,6 +28,7 @@ class StorefrontThemeAppContractTest extends TestCase
     /** The section types no app build draws, and why, as the app is told. */
     private const NEVER_SENT_TO_THE_APP = [
         'footer_columns' => 'the_app_draws_its_own_navigation_chrome',
+        'main_menu' => 'the_app_draws_its_own_navigation_chrome',
     ];
 
     /** The section types that came with the third engine. `page_core` is the place of a screen the app draws itself. */

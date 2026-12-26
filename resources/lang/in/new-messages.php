@@ -1968,4 +1968,10 @@ return [
 	'about_this_sign' => 'इस संकेत के बारे में',
 	'look_option_brand_colour' => 'ब्रांड का रंग',
 	'look_option_highlight' => 'ऑफ़र का रंग',
+	'how_the_departments_open_in_the_menu_of_the_website' => 'वेबसाइट के मेन्यू में विभाग कैसे खुलते हैं',
+	'departments_in_the_phone_menu' => 'फ़ोन के मेन्यू में विभाग',
+	'the_pictures_are_those_of_your_departments_and_the_app_has_its_own_screen_for_them' => 'चित्र आपके विभागों के ही हैं। ऐप की विभागों की अपनी स्क्रीन है, जिसे यह नहीं बदलता',
+	'campaign_picture_over_the_departments' => 'विभागों के ऊपर अभियान का चित्र',
+	'look_option_as_a_list' => 'सूची',
+	'look_option_side_and_pictures' => 'किनारे विभाग, साथ में चित्र',
 ];

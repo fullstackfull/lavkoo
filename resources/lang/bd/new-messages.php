@@ -2129,4 +2129,10 @@ return [
 	'about_this_sign' => 'এই চিহ্ন সম্পর্কে',
 	'look_option_brand_colour' => 'ব্র্যান্ডের রং',
 	'look_option_highlight' => 'অফারের রং',
+	'how_the_departments_open_in_the_menu_of_the_website' => 'ওয়েবসাইটের মেনুতে বিভাগগুলো কীভাবে খোলে',
+	'departments_in_the_phone_menu' => 'ফোনের মেনুতে বিভাগ',
+	'the_pictures_are_those_of_your_departments_and_the_app_has_its_own_screen_for_them' => 'ছবিগুলো আপনার বিভাগেরই। অ্যাপের নিজস্ব বিভাগ স্ক্রিন আছে, এটি তা বদলায় না',
+	'campaign_picture_over_the_departments' => 'বিভাগের ওপরে প্রচারের ছবি',
+	'look_option_as_a_list' => 'তালিকা',
+	'look_option_side_and_pictures' => 'পাশে বিভাগ, সঙ্গে ছবি',
 ];

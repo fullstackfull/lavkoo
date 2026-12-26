@@ -319,6 +319,10 @@
                         </li>
                     </ul>
 
+                    @inject('mainMenu', 'App\Services\Theme\MainMenu')
+                    @if($mainMenu->picturedDepartments())
+                        @include('theme-sections.partials.phone-departments', ['menu' => $mainMenu->picturedDepartments(), 'departments' => $categories])
+                    @else
                     <ul class="navbar-nav mega-nav1 pr-md-2 pl-md-2 d-block d-xl-none">
                         <li class="nav-item dropdown d-md-none">
                             <a class="nav-link fw-semibold dropdown-toggle ps-0"
@@ -386,6 +390,7 @@
                             </ul>
                         </li>
                     </ul>
+                    @endif
 
                     <ul class="navbar-nav">
                         <li class="nav-item dropdown d-none d-md-block {{request()->is('/')?'active':''}}">

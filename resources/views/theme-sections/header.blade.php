@@ -37,6 +37,7 @@
             @once
                 @include('theme-sections.partials.product-signs-sheet')
             @endonce
+        {{-- 'main_menu' is drawn by the menu itself, in layouts/front-end/partials/_header. --}}
         @endif
     @endforeach
 

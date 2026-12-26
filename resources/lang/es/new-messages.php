@@ -9240,4 +9240,10 @@ return [
 	'about_this_sign' => 'Sobre este aviso',
 	'look_option_brand_colour' => 'Color de la marca',
 	'look_option_highlight' => 'Color de las ofertas',
+	'how_the_departments_open_in_the_menu_of_the_website' => 'Cómo se abren los departamentos en el menú de la web',
+	'departments_in_the_phone_menu' => 'Departamentos en el menú del móvil',
+	'the_pictures_are_those_of_your_departments_and_the_app_has_its_own_screen_for_them' => 'Las fotos son las de tus departamentos. La app tiene su propia pantalla de departamentos y esto no la cambia',
+	'campaign_picture_over_the_departments' => 'Imagen de campaña sobre los departamentos',
+	'look_option_as_a_list' => 'Una lista',
+	'look_option_side_and_pictures' => 'Departamentos al lado de fotos',
 ];

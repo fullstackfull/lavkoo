@@ -13209,4 +13209,10 @@ return [
 	'about_this_sign' => 'About this sign',
 	'look_option_brand_colour' => 'Brand colour',
 	'look_option_highlight' => 'Colour of the offers',
+	'how_the_departments_open_in_the_menu_of_the_website' => 'How the departments open in the menu of the website',
+	'departments_in_the_phone_menu' => 'Departments in the phone menu',
+	'the_pictures_are_those_of_your_departments_and_the_app_has_its_own_screen_for_them' => 'The pictures are those of your departments. The app has a departments screen of its own, which this does not change',
+	'campaign_picture_over_the_departments' => 'Campaign picture over the departments',
+	'look_option_as_a_list' => 'A list',
+	'look_option_side_and_pictures' => 'Departments beside pictures',
 ];

@@ -4247,4 +4247,10 @@ return [
 	'about_this_sign' => 'تفاصيل الشارة',
 	'look_option_brand_colour' => 'لون العلامة',
 	'look_option_highlight' => 'لون العروض',
+	'how_the_departments_open_in_the_menu_of_the_website' => 'كيف تفتح الأقسام في قائمة الموقع',
+	'departments_in_the_phone_menu' => 'الأقسام في قائمة الجوال',
+	'the_pictures_are_those_of_your_departments_and_the_app_has_its_own_screen_for_them' => 'الصور هي صور أقسامك نفسها. للتطبيق شاشة أقسام خاصة به لا يغيّرها هذا الاختيار',
+	'campaign_picture_over_the_departments' => 'صورة حملة فوق الأقسام',
+	'look_option_as_a_list' => 'قائمة',
+	'look_option_side_and_pictures' => 'أقسام على الجانب وصور',
 ];
