@@ -41,7 +41,7 @@
                                 <div class="col-md-12">
                                     <label class="title-color" for="cost">{{translate('Shipping_Cost')}} <span class="text-danger">*</span></label>
                                     <input type="number" min="0" max="1000000" name="cost"
-                                           value="{{usdToDefaultCurrency(amount: $method['cost'])}}"
+                                           value="{{ $newMarkets->inItsMoney(storefront: $method['storefront_country'], callback: static fn (): float|int => usdToDefaultCurrency(amount: $method['cost'])) }}"
                                            class="form-control"
                                            placeholder="{{translate('ex').' '.':'.' '.translate('10')}}$">
                                 </div>

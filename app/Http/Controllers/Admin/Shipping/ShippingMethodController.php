@@ -16,6 +16,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use App\Services\CategoryShippingCostService;
+use App\Services\Markets\NewMarketShipping;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\ShippingMethodService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -35,6 +36,7 @@ class ShippingMethodController extends BaseController
      * @param CartShippingRepositoryInterface $categoryShippingRepo
      * @param CategoryShippingCostService $categoryShippingCostService
      * @param BusinessSettingRepositoryInterface $businessSettingRepo
+     * @param NewMarketShipping $newMarkets
      */
     public function __construct(
         private readonly ShippingMethodRepositoryInterface       $shippingMethodRepo,
@@ -45,6 +47,7 @@ class ShippingMethodController extends BaseController
         private readonly CartShippingRepositoryInterface         $categoryShippingRepo,
         private readonly CategoryShippingCostService             $categoryShippingCostService,
         private readonly BusinessSettingRepositoryInterface      $businessSettingRepo,
+        private readonly NewMarketShipping                       $newMarkets,
     )
     {
         // A shipping method belongs to a market, so editing, switching off or deleting one is an act in that market: an employee restricted
@@ -89,7 +92,11 @@ class ShippingMethodController extends BaseController
         )->filter(function ($item) use ($request) {
             return $item?->category != null;
         });
-        return view('admin-views.shipping-method.index', compact('allCategoryShippingCost', 'shippingMethods', 'adminShipping'));
+        return view('admin-views.shipping-method.index', [
+            ...compact('allCategoryShippingCost', 'shippingMethods', 'adminShipping'),
+            'newMarkets' => $this->newMarkets,
+            'marketsToChooseFrom' => $this->newMarkets->marketsToChooseFrom(),
+        ]);
     }
 
 
@@ -102,7 +109,9 @@ class ShippingMethodController extends BaseController
         // GCC-14c slice 6: a row made with no market becomes the DEFAULT storefront's, which is the one market a restricted employee is
         // least likely to have meant and most likely to be unable to touch afterwards. So an employee of ONE country creates in it, and an
         // employee of several or of none is told to say which rather than having one chosen for them.
-        $refusal = app(StaffCountryScope::class)->whyItMayNotCreateAShippingRow();
+        // One who names a market that was added from the panel has said it.
+        $market = $request->market();
+        $refusal = $market === null ? app(StaffCountryScope::class)->whyItMayNotCreateAShippingRow() : null;
 
         if ($refusal !== null) {
             ToastMagic::error(translate($refusal));
@@ -110,7 +119,7 @@ class ShippingMethodController extends BaseController
             return redirect()->route('admin.business-settings.shipping-method.index');
         }
 
-        $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'admin'));
+        $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'admin', market: $market));
 
         updateSetupGuideCacheKey(key: 'shipping_method', panel: 'admin');
         ToastMagic::success(translate('successfully_added'));
@@ -157,7 +166,7 @@ class ShippingMethodController extends BaseController
             return redirect()->route('admin.business-settings.shipping-method.index');
         }
 
-        return view('admin-views.shipping-method.update-view', compact('method'));
+        return view('admin-views.shipping-method.update-view', [...compact('method'), 'newMarkets' => $this->newMarkets]);
     }
 
     /**
@@ -168,8 +177,9 @@ class ShippingMethodController extends BaseController
      */
     public function update(ShippingMethodRequest $request, string|int $id): RedirectResponse
     {
-        $this->shippingMethodRepo->update(id: $id, data: $this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'admin'));
-        $this->categoryShippingRepo->updateWhere(params: ['shipping_method_id' => $id], data: ['shipping_cost' => currencyConverter($request['cost'])]);
+        $data = $this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'admin', market: $this->newMarkets->marketOfTheMethod(id: $id));
+        $this->shippingMethodRepo->update(id: $id, data: $data);
+        $this->categoryShippingRepo->updateWhere(params: ['shipping_method_id' => $id], data: ['shipping_cost' => $data['cost']]);
         updateSetupGuideCacheKey(key: 'shipping_method', panel: 'admin');
         ToastMagic::success(translate('successfully_updated'));
         return redirect()->route('admin.business-settings.shipping-method.index');

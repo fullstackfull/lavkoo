@@ -2,6 +2,7 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Markets\MarketRegister;
 use App\Services\Theme\LocalisedSettings;
 
 /**
@@ -16,6 +17,8 @@ use App\Services\Theme\LocalisedSettings;
  *
  * `country` is the storefront's own key, the one an app sends back in `X-Storefront`. A second shop in a country also says which country it `stands_in`, whose
  * regions, phone numbers and wallet its customers use; a country's own shop has nothing to add, so its row keeps its shape.
+ *
+ * A market of the register says how it is called ({@see MarketRegister::toldToTheApps()}), because no app was released with its name.
  */
 final class StorefrontListing
 {
@@ -52,7 +55,8 @@ final class StorefrontListing
                 + ['sellable' => $this->sellingGate->maySell(country: $storefront['country'], currencyCode: $storefront['currency'])]
                 + $this->languagesOf(country: $storefront['country'])
                 + $this->lifecycleOf(country: $storefront['country'])
-                + (StorefrontCountry::isASecondShop($storefront['country']) ? ['stands_in' => StorefrontCountry::of($storefront['country'])] : []),
+                + (StorefrontCountry::isASecondShop($storefront['country']) ? ['stands_in' => StorefrontCountry::of($storefront['country'])] : [])
+                + MarketRegister::toldToTheApps(storefront: $storefront['country']),
             $this->resolver->activeStorefronts(),
         );
     }

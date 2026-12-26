@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\Settings\AbandonedCartSettingsController;
 use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
 use App\Http\Controllers\Admin\Settings\OrderSettingsController;
+use App\Http\Controllers\Admin\Storefront\MarketSetupController;
 use App\Http\Controllers\Admin\Telemetry\AnalyticsController;
 use App\Http\Controllers\Admin\TransactionReportController;
 use App\Http\Controllers\Admin\V2AdvancedSearchController;
@@ -184,6 +185,10 @@ final class StaffOrderInventory
         PurchaseOrderController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Purchase orders to suppliers are not customer orders: they have no order, no order line and no country of their own.',
+        ],
+        MarketSetupController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'One question of the numbering of the invoices: whether an order of the company was already placed on the day its numbers are to start (SellingCompanyWriter). It lists no order, answers yes or no, and the setup of a market is judged by the country in its own path, as every screen of the storefronts is (StorefrontPermissionService).',
         ],
         DeliveryManCashCollectController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',

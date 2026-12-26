@@ -4,6 +4,7 @@ namespace App\Services\Address;
 
 use App\Enums\GlobalConstant;
 use App\Services\Fulfillment\Support\ArabicText;
+use App\Services\Markets\MarketRegister;
 
 /**
  * Is a stored or submitted country value Saudi Arabia? The address book has always held the English name ("Saudi Arabia"), and
@@ -50,7 +51,8 @@ final class AddressCountry
     ];
 
     /**
-     * The ISO alpha-2 code of one of the SIX MARKETS this platform sells in, or null for anything else.
+     * The ISO alpha-2 code of one of the MARKETS of this platform, or null for anything else: the six it ships with, and a country that was
+     * added to the register of markets from the panel.
      *
      * Narrow on purpose, because a market is not a country: a market decides which consent row is read and which
      * unsubscribe link is offered, and an address in Egypt is in none of them, so it has to answer null and let the
@@ -72,7 +74,7 @@ final class AddressCountry
             return 'SA';
         }
 
-        foreach (self::GCC_SPELLINGS as $code => $spellings) {
+        foreach ([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()] as $code => $spellings) {
             if (in_array($key, array_map(self::compact(...), $spellings), true)) {
                 return $code;
             }
@@ -120,7 +122,20 @@ final class AddressCountry
      */
     public static function spellingsOf(array $markets): array
     {
-        return array_intersect_key(self::GCC_SPELLINGS, array_flip($markets));
+        return array_intersect_key([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()], array_flip($markets));
+    }
+
+    /** @return array<string, list<string>> how a country that was added from the panel is written: its code, its name in the list of countries, and the names its row gives it */
+    private static function spellingsOfTheAdded(): array
+    {
+        $spellings = [];
+
+        foreach (MarketRegister::addedCountries() as $code) {
+            $listed = array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$code] ?? $code;
+            $spellings[$code] = array_values(array_unique([$code, $listed, ...MarketRegister::namesOf($code)]));
+        }
+
+        return $spellings;
     }
 
     /** Do two country values name the same country? False when either names none that can be recognised. */

@@ -4,6 +4,7 @@ namespace App\Services\SalesChannels\Inventory;
 
 use App\Models\InventoryLocation;
 use App\Models\SalesChannelAccount;
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontResolver;
 
 /**
@@ -45,7 +46,8 @@ class InventoryLocationService
      * has.
      *
      * **Dormant.** It returns null unless `sales_channels.inventory.own_warehouse_per_market` is on and locations can carry a market at
-     * all, so an installation that has not turned it on keeps the one own warehouse it has and nothing reads a market's own.
+     * all, so an installation that has not turned it on keeps the one own warehouse it has and nothing reads a market's own. A market that was
+     * added from the panel needs a shelf before it sells and has never shared one, so it gets its own whatever the switch says.
      */
     /** The market whose own warehouse the installation already has: the configured default storefront, and the resolver's own default when none is configured. */
     public function defaultCountry(): string
@@ -60,7 +62,7 @@ class InventoryLocationService
         $country = strtoupper(trim($market));
 
         if (
-            !filter_var(config('sales_channels.inventory.own_warehouse_per_market', false), FILTER_VALIDATE_BOOLEAN)
+            !(filter_var(config('sales_channels.inventory.own_warehouse_per_market', false), FILTER_VALIDATE_BOOLEAN) || MarketRegister::added($country))
             || !$this->market->applies()
             || preg_match('/^[A-Z]{2}$/', $country) !== 1
             || $country === $this->defaultCountry()

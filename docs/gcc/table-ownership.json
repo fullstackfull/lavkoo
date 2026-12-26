@@ -1572,6 +1572,11 @@
             "by": "storefront_country (2027_02_20_100300), named with `market` and validated by MarketSelector",
             "why": "GCC-20 level 2, L2-4: the handover note one operator leaves the next, on ONE market's operational log. Nothing is derived from a note -- no figure, no gate, no notification -- and the storefront of the market it names cannot see it. Append-only: nothing in the API edits or deletes a row, because a handover log that can be rewritten is not a record of what was known at the time."
         },
+        "markets": {
+            "scope": "storefront",
+            "by": "code (2027_03_23_100000), the key of the storefront itself; `country` beside it is the country the storefront stands in",
+            "why": "The register of markets: the storefronts that were added from the panel, and what was changed there about the name, the clock, the languages and the number patterns of one the configuration describes. A row IS the market and belongs to no other. App\\Services\\Markets\\MarketRegister lays the rows into `gcc.storefronts.*` when the application boots, so every reader goes on asking the configuration and none reads this table; App\\Services\\Markets\\MarketRegisterWriter is the one writer. Nothing reads it while `gcc.storefronts.register.enabled` is off, which is how the platform ships."
+        },
         "platform_market_settings": {
             "scope": "country",
             "by": "storefront_country (2027_02_20_100400), named with `market` and validated by MarketSelector",

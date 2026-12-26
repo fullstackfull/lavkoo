@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Services\ApprovalEngine;
 use App\Services\AuditLogger;
+use App\Services\Markets\MarketRegister;
 use App\Services\Platform\Policy;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Schema;
@@ -47,6 +48,9 @@ final class SecondApprover
         'OMR' => 'second_approver_refund_amount_omr',
     ];
 
+    /** Below the smallest part of any currency. */
+    private const ANY_AMOUNT = 0.0001;
+
     /**
      * How long, in seconds, a change that went through answers for itself. Within it the same change is a second click on the same button and
      * is told the approval is spent; after it, it is the same change asked for again, and opens a request of its own.
@@ -65,12 +69,27 @@ final class SecondApprover
         return $action->policy() !== null && (bool) $this->policy->get($action->policy());
     }
 
-    /** The amount from which a refund in this currency needs a second person, or zero while it needs none. */
+    /**
+     * The amount from which a refund in this currency needs a second person, or zero while it needs none.
+     *
+     * Finance has said nothing about the money of a market that was added from the panel. While it asks for a second person in any currency at all, every
+     * refund in that money needs one: an amount set for another currency is not the same money.
+     */
     public function refundAmount(?string $currency): float
     {
-        $setting = self::REFUND_AMOUNTS[strtoupper(trim((string) $currency))] ?? null;
+        $code = strtoupper(trim((string) $currency));
+        $setting = self::REFUND_AMOUNTS[$code] ?? null;
 
-        return $setting === null ? 0.0 : $this->policy->float($setting);
+        return match (true) {
+            $setting !== null => $this->policy->float($setting),
+            in_array($code, MarketRegister::addedCurrencies(), true) && $this->anAmountIsSet() => self::ANY_AMOUNT,
+            default => 0.0,
+        };
+    }
+
+    private function anAmountIsSet(): bool
+    {
+        return collect(self::REFUND_AMOUNTS)->contains(fn (string $setting): bool => $this->policy->float($setting) > 0.0);
     }
 
     /**
@@ -82,7 +101,7 @@ final class SecondApprover
         return match (true) {
             $action !== GuardedAction::Refund => $this->isOn(action: $action),
             $currency !== null => $this->refundAmount(currency: $currency) > 0.0,
-            default => collect(array_keys(self::REFUND_AMOUNTS))->contains(fn (string $code): bool => $this->refundAmount(currency: $code) > 0.0),
+            default => $this->anAmountIsSet(),
         };
     }
 

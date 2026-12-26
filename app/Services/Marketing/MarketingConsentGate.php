@@ -4,6 +4,7 @@ namespace App\Services\Marketing;
 
 use App\Models\CustomerMarketingConsent;
 use App\Models\User;
+use App\Services\Markets\MarketRegister;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 
@@ -179,7 +180,14 @@ final class MarketingConsentGate
     public function policyFor(string $market): string
     {
         $perMarket = Config::get('marketing.consent.policies.' . MarketingConsent::market($market));
-        $policy = is_string($perMarket) && $perMarket !== '' ? $perMarket : Config::get('marketing.consent.default_policy');
+        $isAnswered = is_string($perMarket) && $perMarket !== '';
+
+        // What an owner decided for the markets of the day it was decided says nothing about the law of a country that was added since.
+        $policy = match (true) {
+            $isAnswered => $perMarket,
+            MarketRegister::added($market) => MarketingConsent::POLICY_OPT_IN,
+            default => Config::get('marketing.consent.default_policy'),
+        };
 
         return $policy === MarketingConsent::POLICY_OPT_OUT ? MarketingConsent::POLICY_OPT_OUT : MarketingConsent::POLICY_OPT_IN;
     }

@@ -3,6 +3,8 @@
 namespace App\Services\Storefront;
 
 use App\Models\Currency;
+use App\Services\Markets\MarketRegister;
+use App\Services\Markets\WorldCurrency;
 use App\Services\Wallet\MarketBalanceAuthority;
 use Closure;
 use Illuminate\Container\Attributes\Singleton;
@@ -343,9 +345,11 @@ final class StorefrontCurrency
     public function withinOrder(object|array $order, Closure $callback): mixed
     {
         $country = data_get($order, 'storefront_country');
+        $storefronts = StorefrontResolver::fromConfig();
+        $storefronts->refuseAMarketThatIsNotInForce(storefront: is_string($country) ? $country : null);
 
         return $this->within(
-            country: is_string($country) && trim($country) !== '' ? $country : StorefrontResolver::fromConfig()->defaultCountry(),
+            country: is_string($country) && trim($country) !== '' ? $country : $storefronts->defaultCountry(),
             callback: $callback,
         );
     }
@@ -619,7 +623,18 @@ final class StorefrontCurrency
 
     public function decimalsOf(string $currencyCode): int
     {
-        return $this->configuredDecimalsOf($currencyCode) ?? self::DEFAULT_DECIMALS;
+        return $this->configuredDecimalsOf($currencyCode) ?? $this->decimalsOfAMarketThatIsNotInForce(strtoupper(trim($currencyCode))) ?? self::DEFAULT_DECIMALS;
+    }
+
+    /**
+     * The decimals of a currency only a market of the register trades in, while the register is off or cannot be read: a dinar that was sold there is refunded in
+     * thousandths whatever the switch says. Null for every currency of two decimals and for one no market of the register trades in.
+     */
+    private function decimalsOfAMarketThatIsNotInForce(string $currencyCode): ?int
+    {
+        $decimals = WorldCurrency::decimalsOf($currencyCode);
+
+        return in_array($decimals, [null, self::DEFAULT_DECIMALS], true) || !app(MarketRegister::class)->mayTradeIn(currency: $currencyCode) ? null : $decimals;
     }
 
     /**

@@ -53,6 +53,9 @@ return [
     */
     'other_markets_places' => filter_var(env('ADDRESS_OTHER_MARKETS_PLACES', false), FILTER_VALIDATE_BOOLEAN),
 
+    /* The same for single markets, by ISO code: filled when the application boots with the markets whose entry in the register says their places are picked from the list. */
+    'markets_whose_places_are_checked' => [],
+
     /*
     | Where an address of one of those five markets MUST name its region and city, as a comma-separated list of `web` (the website), `panel`
     | (the staff panels) and `api` (the mobile app and other clients). Empty, as it ships: an address that names none is kept as free text.

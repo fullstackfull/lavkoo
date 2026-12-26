@@ -42,6 +42,7 @@ final class PersonalColumns
             'provider_fulfillments.claim_token', 'sales_channel_product_mappings.payload_hash', 'sales_channel_sync_states.lease_token',
         ],
         'about goods, places or prices' => [
+            'markets.address_places', 'markets.phone',
             'address_cities.latitude', 'address_cities.longitude', 'blogs.draft_data', 'carts.shop_info', 'category_governance.restriction_note', 'channel_attention_reviews.note',
             'channel_listing_drafts.payload', 'channel_listing_drafts.published_payload', 'channel_listing_drafts.submitted_payload', 'channel_return_decisions.reason_name',
             'fulfillment_routing_decisions.rule_snapshot', 'fulfillment_routing_rules.note', 'order_details.order_details', 'order_details.product_details', 'order_details_rewards.reward_details',
@@ -62,6 +63,7 @@ final class PersonalColumns
             'operational_cost_reconciliations.note', 'operational_cost_return_decisions.note', 'vendor_settlements.note',
         ],
         'the owner\'s own notes on a market, an alert or a task' => [
+            'markets.retired_reason',
             'platform_alert_acknowledgements.note', 'platform_market_notes.note', 'platform_seller_task_approvals.note', 'platform_stock_reviews.note',
         ],
         'a chained log that proves nobody changed a line of it, about the platform\'s own administrators; changing one breaks the proof' => [
