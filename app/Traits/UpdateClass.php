@@ -150,6 +150,18 @@ trait UpdateClass
         }
     }
 
+    /** The default theme left this folder for resources/themes in 14.1. What the platform keeps in `web-views` today is not that theme. */
+    private function removeTheThemeOfBefore141(string $views): void
+    {
+        foreach (['web-views', 'customer-view'] as $folder) {
+            foreach (array_diff(is_dir("$views/$folder") ? scandir("$views/$folder") : [], ['.', '..', 'marketing']) as $left) {
+                is_dir("$views/$folder/$left") ? File::deleteDirectory("$views/$folder/$left") : File::delete("$views/$folder/$left");
+            }
+        }
+        File::deleteDirectory("$views/layouts/front-end");
+        File::delete(["$views/home.blade.php", "$views/welcome.blade.php"]);
+    }
+
     public function getInsertDataOfVersion($versionNumber): void
     {
         if ($versionNumber == '13.0') {
@@ -218,24 +230,7 @@ trait UpdateClass
 
         if ($versionNumber == '14.1') {
             // default theme folder delete from resources/views folder start
-            $folder = base_path('resources/views');
-            $directories = glob($folder . '/*', GLOB_ONLYDIR);
-            foreach ($directories as $directory) {
-                $array = explode('/', $directory);
-                if (File::isDirectory($directory) && in_array(end($array), ['web-views', 'customer-view'])) {
-                    File::deleteDirectory($directory);
-                }
-            }
-            $front_end_dir = $folder . "/layouts/front-end";
-            if (File::isDirectory($front_end_dir)) {
-                File::deleteDirectory($front_end_dir);
-            }
-
-            foreach (['home.blade.php', 'welcome.blade.php'] as $file) {
-                if (File::exists($folder . '/' . $file)) {
-                    unlink($folder . '/' . $file);
-                }
-            }
+            $this->removeTheThemeOfBefore141(views: base_path('resources/views'));
             // default theme folder delete from resources/views folder end
 
             // Apple Login Information Insert
