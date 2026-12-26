@@ -119,6 +119,16 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // F-046, what a discount of the platform asks a shop to pay: the shop reads it and answers, the administration reads the answers.
+        'GET admin/coupon/agreements | admin.coupon.agreements',
+        'GET vendor/platform-offers | vendor.platform-offers.index',
+        'POST vendor/platform-offers/answer | vendor.platform-offers.answer',
+        'POST vendor/platform-offers/standing-agreement | vendor.platform-offers.agree-beforehand',
+        'DELETE vendor/platform-offers/standing-agreement | vendor.platform-offers.end-the-agreement',
+        'GET api/v3/seller/platform-offers | (none)',
+        'POST api/v3/seller/platform-offers/answer | (none)',
+        'PUT api/v3/seller/platform-offers/standing-agreement | (none)',
+        'DELETE api/v3/seller/platform-offers/standing-agreement | (none)',
         // K-12, a till sale that never arrived, let go by the owner or a role that may. Ships off.
         'POST api/v3/seller/pos/unsent-sales/write-off | (none)',
         // L-10, what one alert is about. It changes nothing.

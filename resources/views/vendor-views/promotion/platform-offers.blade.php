@@ -30,7 +30,7 @@
                             <td>
                                 @include('partials.promotion._terms-of-an-offer', ['terms' => $offer->terms, 'coupon' => $offer->coupon])
                                 @if ($offer->products !== [])
-                                    <div class="k-text-subtle">{{ translate('your_products_in_the_set') }}: {{ collect($offer->products)->pluck('name')->implode('، ') }}</div>
+                                    <div class="k-text-subtle">{{ translate('your_products_in_the_set') }}: {{ collect($offer->products)->pluck('name')->implode(', ') }}</div>
                                 @endif
                             </td>
                             <td>
