@@ -13,6 +13,7 @@ The page of the whole transformation is [STATUS.md](STATUS.md).
 | Three ways to show the search and three for the menu of departments | the look of the whole shop, "Search" and "Departments" | the picture below |
 | What fits every upload field: size, shape, formats, weight, and how a picture will be cut | beside the field itself, in the panels and the seller app | [PICTURE_SPECIFICATIONS.md](PICTURE_SPECIFICATIONS.md) |
 | Demonstration pictures made for LAVKOO, and their register | the second shelf of the media library | [READY_PICTURES.md](READY_PICTURES.md) |
+| The pictures it still needs from a photographer or an image tool | by hand | [PICTURES_STILL_NEEDED.md](PICTURES_STILL_NEEDED.md) |
 
 ## To be looked at
 
