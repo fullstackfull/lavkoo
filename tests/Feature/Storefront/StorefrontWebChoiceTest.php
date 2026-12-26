@@ -202,6 +202,14 @@ class StorefrontWebChoiceTest extends TestCase
         );
     }
 
+    /** The control stood in an Arabic page with the markets the platform shipped with in English, beside the added ones in Arabic. */
+    public function test_the_markets_are_named_in_the_language_the_page_is_read_in(): void
+    {
+        session()->put('local', 'sa');
+
+        $this->assertSame(['المملكة العربية السعودية', 'الإمارات العربية المتحدة', 'الكويت'], array_column(app(StorefrontChoice::class)->offered(), 'name'));
+    }
+
     /** Two shops in one country are two choices, so the second carries its own key beside the country's name, and choosing it leads into it and not into the country's own shop. */
     public function test_a_second_shop_in_a_country_is_offered_beside_it_and_chosen_by_itself(): void
     {

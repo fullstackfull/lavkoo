@@ -83,9 +83,9 @@ final class StorefrontChoice
     }
 
     /**
-     * The country's name as the platform already spells it (GlobalConstant::COUNTRIES), or the code when it spells it nowhere. A second
+     * The country's name as the platform already spells it (GlobalConstant::COUNTRIES), in the language the page is read in, or the code when it spells it nowhere. A second
      * shop in a country carries its own key beside that name, because two entries of one name in a list cannot be told apart. What the register
-     * of markets calls it wins, in the language the page is read in.
+     * of markets calls it wins, in that language too.
      */
     public static function nameOf(string $country): string
     {
@@ -99,7 +99,7 @@ final class StorefrontChoice
 
         foreach (GlobalConstant::COUNTRIES as $listed) {
             if (($listed['code'] ?? null) === $standsIn) {
-                return $listed['name'] . ($standsIn === $code ? '' : ' (' . $code . ')');
+                return translate($listed['name']) . ($standsIn === $code ? '' : ' (' . $code . ')');
             }
         }
 
