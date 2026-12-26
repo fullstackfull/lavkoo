@@ -140,6 +140,7 @@ body.lk:not([data-lk-product-card="framed"]) {
   .product-single-hover .out_fo_stock { inset: auto 0 0; border-radius: 0; }
   :is(.for-discount-value, .ml-off) { top: 12px !important; inset-inline: 12px auto !important; }
 }
+body.lk .product-single-hover .inline_product:has(.quick-view) .out_fo_stock { padding-inline: 8px 68px; }
 body.lk .product-single-hover .inline_product .quick-view { inset: auto auto -20px auto; inset-inline-end: 14px; z-index: 3; width: auto; height: auto; .btn-circle { opacity: 1; transform: none; border: 3px solid var(--lk-surface); background: var(--lk-primary) !important; color: var(--lk-on-primary) !important; box-shadow: none; } }
 @media (hover: hover) { body.lk .product-single-hover .quick-view .btn-circle:hover { transform: scale(1.08); } }
 body.lk .product-single-hover .single-product-details :is(h3, h4):not(.product-price) { padding-inline-end: 34px; }
@@ -331,6 +332,10 @@ body.lk .__inline-67 .nav-tabs { gap: 8px; margin: 0 0 6px !important; border: 0
 body.lk .lk-shops { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 286px), 1fr)); gap: 18px; width: 100%; padding-inline: 15px; margin-bottom: 26px; }
 body.lk .others-store-card { height: 100%; padding: 0; overflow: hidden; .other-store-banner { height: 132px; border-radius: 0; } .name-area { padding: 0 18px; } .other-store-logo { width: 76px; height: 76px; margin-top: -30px; border: 3px solid var(--lk-surface); border-radius: 22px !important; background: var(--lk-surface); img { border-radius: 19px !important; } } .name-area { display: flex; align-items: flex-start; gap: 14px; } .info { padding-top: 24px !important; } .info h5 { font-size: calc(18px * var(--lk-scale, 1)); font-weight: 700; } .info-area { padding: 14px 18px 18px; } .info-item { border-radius: 14px !important; background: var(--lk-surface-alt); } }
 body.lk .others-store-card { border-radius: var(--lk-r-card) !important; }
+// A name in the other script is cut at its end, not at its first letters, and stands on the side of the page it belongs to
+html[dir="rtl"] body.lk :is(.others-store-card .info h5, .ml-vendor__id b) { unicode-bidi: plaintext; text-align: right !important; }
+html[dir="ltr"] body.lk :is(.others-store-card .info h5, .ml-vendor__id b) { unicode-bidi: plaintext; text-align: left !important; }
+body.lk .brand-header__chip--active { color: var(--lk-on-primary); }
 
 // ---- coming in: a calm picture beside the form --------------------------------------------------------------------------------------------------------------------
 @media (min-width: 992px) {
