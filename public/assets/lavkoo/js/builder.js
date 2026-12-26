@@ -635,9 +635,15 @@
     function searchResources(resource, term, results, onPick) {
         if (!resource) { results.hidden = true; return; }
 
+        // An answer that comes after the field was left, or after a newer question, would open the list over the fields below it.
+        var field = results.previousElementSibling;
+        var asked = results.dataset.asked = String(Number(results.dataset.asked || 0) + 1);
+        var late = function () { return results.dataset.asked !== asked || document.activeElement !== field; };
+
         fetch(withQuery(root.dataset.urlResources, {resource: resource, channel: root.dataset.channel || '', q: term || ''}), {headers: {'X-Requested-With': 'XMLHttpRequest'}})
             .then(function (response) { return response.json(); })
             .then(function (body) {
+                if (late()) return;
                 results.innerHTML = '';
                 var options = (body && body.options) || [];
                 if (!options.length) {

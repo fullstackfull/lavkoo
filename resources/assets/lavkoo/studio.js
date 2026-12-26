@@ -34,7 +34,8 @@
     function dress() {
         const inside = page();
         const sheet = inside && inside.getElementById("lk-experience");
-        if (!sheet) return false;
+        // While the page is still arriving it may have its head and no body yet: it is asked for again instead.
+        if (!sheet || !inside.body) return false;
         sheet.textContent = look.css;
         Object.entries(look.attributes).forEach(([name, value]) => inside.body.setAttribute(name, value));
         const root = inside.documentElement;
