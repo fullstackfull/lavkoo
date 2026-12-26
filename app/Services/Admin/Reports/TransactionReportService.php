@@ -2,6 +2,8 @@
 
 namespace App\Services\Admin\Reports;
 
+use App\Models\Coupon;
+use App\Models\Order;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
@@ -10,8 +12,10 @@ class TransactionReportService
     public function getOrderTransactionListFormatedData($transactions): array
     {
         $transactionsTableData = [];
+        $couponsByCode = ['' => null];
         foreach ($transactions as $key => $transaction) {
             if ($transaction?->order) {
+                $this->giveTheCouponAlreadyFound(order: $transaction->order, couponsByCode: $couponsByCode);
                 $shopName = $this->getShopName($transaction);
                 $customer = $this->getCustomer($transaction);
                 $customerId = $this->getCustomerId($transaction, $customer);
@@ -85,6 +89,24 @@ class TransactionReportService
     private function getCustomerId($transaction, $customer): ?int
     {
         return !$transaction?->order?->is_guest && $customer ? $customer->id : null;
+    }
+
+    /**
+     * A coupon is found once and handed to every later order that names it in the same letters. Loading them all beforehand would match the letters
+     * exactly, where the database finds `eid10` under `EID10`.
+     *
+     * @param array<string, Coupon|null> $couponsByCode
+     */
+    private function giveTheCouponAlreadyFound(Order $order, array &$couponsByCode): void
+    {
+        $code = (string) $order->coupon_code;
+        if ($order->relationLoaded('coupon')) {
+            return;
+        }
+        if (array_key_exists($code, $couponsByCode)) {
+            $order->setRelation('coupon', $couponsByCode[$code]);
+        }
+        $couponsByCode[$code] = $order->coupon;
     }
 
     private function getCouponDiscount($transaction): float
