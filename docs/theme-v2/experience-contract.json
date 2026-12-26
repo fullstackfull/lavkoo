@@ -3668,6 +3668,12 @@
                             "large"
                         ]
                     },
+                    "fold_after": {
+                        "type": "number",
+                        "default": 0,
+                        "min": 0,
+                        "max": 30
+                    },
                     "link": {
                         "type": "link",
                         "default": ""
@@ -3946,6 +3952,14 @@
                         "type": "image",
                         "default": ""
                     },
+                    "store_score": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "downloads": {
+                        "type": "text",
+                        "default": ""
+                    },
                     "qr": {
                         "type": "boolean",
                         "default": true
@@ -4098,7 +4112,8 @@
                         "options": [
                             "row",
                             "stack",
-                            "fill"
+                            "fill",
+                            "swipe"
                         ]
                     },
                     "size": {
@@ -5017,7 +5032,8 @@
                     "options": [
                         "primary",
                         "outline",
-                        "quiet"
+                        "quiet",
+                        "underlined"
                     ]
                 }
             }

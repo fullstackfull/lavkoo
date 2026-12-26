@@ -365,6 +365,29 @@
         by.hidden = false;
     });
 
+    document.querySelectorAll("[data-lk-fold]").forEach((words) => {
+        const way = words.nextElementSibling, button = way.querySelector("button"), more = button.textContent;
+        const isOpen = () => button.getAttribute("aria-expanded") === "true";
+        const open = (isWanted) => {
+            words.classList.toggle("is-folded", !isWanted);
+            button.setAttribute("aria-expanded", String(isWanted));
+            button.textContent = isWanted ? button.dataset.less : more;
+        };
+        const measure = () => {
+            if (isOpen()) return;
+            words.classList.add("is-folded");
+            way.hidden = words.scrollHeight <= words.clientHeight + 4 && words.scrollWidth <= words.clientWidth + 4;
+            words.classList.toggle("is-folded", !way.hidden);
+        };
+        button.addEventListener("click", () => {
+            open(!isOpen());
+            if (!isOpen()) words.scrollIntoView({ block: "nearest" });
+        });
+        words.addEventListener("focusin", () => { if (!way.hidden) open(true); });
+        window.addEventListener("resize", measure);
+        measure();
+    });
+
     document.querySelectorAll("[data-lk-tabs]").forEach((group) => {
         const tabs = [...group.querySelectorAll('[role="tab"]')];
         const choose = (tab, focus) => {

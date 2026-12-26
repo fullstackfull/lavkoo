@@ -13242,4 +13242,13 @@ return [
 	'let_it_move_again' => 'Let it move again',
 	'only_in_an_empty_basket' => 'Only while the basket is empty',
 	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'It goes as soon as there is something in the basket',
+	'fold_after' => 'Fold after this many lines',
+	'lines_that_are_seen_before_a_read_more_button_none_shows_all_of_it' => 'How many lines are seen before a “Read more” button. 0 shows all of it',
+	'show_less' => 'Show less',
+	'look_option_underlined' => 'Words with a line under them',
+	'store_score' => 'The app’s score in the store',
+	'the_true_score_your_app_has_in_the_store_empty_shows_nothing' => 'Type the true score your app has in the store, such as 4.8. Left empty, nothing is shown',
+	'downloads' => 'Downloads',
+	'the_true_figure_the_store_shows_for_your_app_empty_shows_nothing' => 'Type the true figure the store shows for your app. Left empty, nothing is shown',
+	'app_rating' => 'App rating',
 ];

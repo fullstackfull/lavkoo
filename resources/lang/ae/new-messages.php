@@ -19868,4 +19868,13 @@ return [
 	'let_it_move_again' => 'متابعة الحركة',
 	'only_in_an_empty_basket' => 'يظهر فقط حين تكون السلة فارغة',
 	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'يختفي بمجرد إضافة منتج إلى السلة',
+	'fold_after' => 'يُطوى بعد عدد من الأسطر',
+	'lines_that_are_seen_before_a_read_more_button_none_shows_all_of_it' => 'عدد الأسطر الظاهرة قبل زر «اقرأ المزيد»، والصفر يعرض النص كاملًا',
+	'show_less' => 'عرض أقل',
+	'look_option_underlined' => 'كلمات تحتها خط',
+	'store_score' => 'تقييم التطبيق في المتجر',
+	'the_true_score_your_app_has_in_the_store_empty_shows_nothing' => 'اكتب التقييم الحقيقي لتطبيقك كما يظهر في المتجر، مثل 4.8. إن تركته فارغًا لا يظهر شيء',
+	'downloads' => 'مرات التنزيل',
+	'the_true_figure_the_store_shows_for_your_app_empty_shows_nothing' => 'اكتب الرقم الحقيقي الذي يعرضه المتجر لتطبيقك. إن تركته فارغًا لا يظهر شيء',
+	'app_rating' => 'تقييم التطبيق',
 ];

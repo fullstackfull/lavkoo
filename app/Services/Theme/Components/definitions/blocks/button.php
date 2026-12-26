@@ -6,6 +6,6 @@ return [
     'schema' => [
         'title' => ['type' => 'text', 'label' => 'button_text', 'default' => ''],
         'link' => ['type' => 'link', 'label' => 'link', 'default' => ''],
-        'style' => ['type' => 'select', 'label' => 'display_style', 'default' => 'primary', 'options' => ['primary', 'outline', 'quiet']],
+        'style' => ['type' => 'select', 'label' => 'display_style', 'default' => 'primary', 'options' => ['primary', 'outline', 'quiet', 'underlined']],
     ],
 ];

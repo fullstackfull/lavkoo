@@ -2162,4 +2162,13 @@ return [
 	'let_it_move_again' => 'আবার চলতে দিন',
 	'only_in_an_empty_basket' => 'শুধু ঝুড়ি খালি থাকলে',
 	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'ঝুড়িতে কিছু এলেই এটি সরে যায়',
+	'fold_after' => 'এত লাইনের পরে ভাঁজ করুন',
+	'lines_that_are_seen_before_a_read_more_button_none_shows_all_of_it' => '“আরও পড়ুন” বোতামের আগে কত লাইন দেখা যাবে। 0 দিলে পুরোটা দেখায়',
+	'show_less' => 'কম দেখান',
+	'look_option_underlined' => 'নিচে রেখা দেওয়া শব্দ',
+	'store_score' => 'স্টোরে অ্যাপের রেটিং',
+	'the_true_score_your_app_has_in_the_store_empty_shows_nothing' => 'স্টোরে আপনার অ্যাপের আসল রেটিং লিখুন, যেমন 4.8। খালি রাখলে কিছুই দেখায় না',
+	'downloads' => 'ডাউনলোড',
+	'the_true_figure_the_store_shows_for_your_app_empty_shows_nothing' => 'স্টোর আপনার অ্যাপের জন্য যে আসল সংখ্যা দেখায় সেটিই লিখুন। খালি রাখলে কিছুই দেখায় না',
+	'app_rating' => 'অ্যাপ রেটিং',
 ];

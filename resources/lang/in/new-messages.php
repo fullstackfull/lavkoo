@@ -2001,4 +2001,13 @@ return [
 	'let_it_move_again' => 'फिर से चलने दें',
 	'only_in_an_empty_basket' => 'सिर्फ़ जब टोकरी खाली हो',
 	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'टोकरी में कुछ आते ही यह हट जाता है',
+	'fold_after' => 'इतनी पंक्तियों के बाद मोड़ें',
+	'lines_that_are_seen_before_a_read_more_button_none_shows_all_of_it' => '“और पढ़ें” बटन से पहले दिखने वाली पंक्तियाँ। 0 पूरा पाठ दिखाता है',
+	'show_less' => 'कम दिखाएँ',
+	'look_option_underlined' => 'नीचे रेखा वाले शब्द',
+	'store_score' => 'स्टोर में ऐप की रेटिंग',
+	'the_true_score_your_app_has_in_the_store_empty_shows_nothing' => 'स्टोर में आपके ऐप की असली रेटिंग लिखें, जैसे 4.8। खाली छोड़ने पर कुछ नहीं दिखता',
+	'downloads' => 'डाउनलोड',
+	'the_true_figure_the_store_shows_for_your_app_empty_shows_nothing' => 'स्टोर आपके ऐप के लिए जो असली संख्या दिखाता है वही लिखें। खाली छोड़ने पर कुछ नहीं दिखता',
+	'app_rating' => 'ऐप रेटिंग',
 ];

@@ -222,6 +222,39 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $this->assertStringContainsString('pause_button', $moves(['pause_button' => true]));
     }
 
+    public function test_a_long_text_folds_only_where_the_merchant_said_after_how_many_lines(): void
+    {
+        $text = fn (array $settings): string => $this->drawn('rich_text', ['content' => '<p>Long words</p>'] + $settings, resolved: ['sectionKey' => 'one']);
+
+        $this->assertStringNotContainsString('<button', $text([]));
+        $this->assertStringNotContainsString('data-lk-fold', $text([]));
+
+        $folded = $text(['fold_after' => 4]);
+        $this->assertStringContainsString('id="one-words" data-lk-fold style="--lk-fold:4"', $folded);
+        $this->assertStringContainsString('aria-controls="one-words"', $folded);
+        $this->assertStringContainsString('<p class="lk-text__fold" hidden>', $folded, 'it is shown by the script that answers it');
+        $this->assertStringContainsString('Long words', $folded, 'all of it can be read without the script');
+    }
+
+    public function test_buttons_can_be_swiped_and_be_words_with_a_line_under_them(): void
+    {
+        $drawn = $this->drawn('button_group', ['arrangement' => 'swipe'], [$this->card('button', ['title' => 'Perfumes', 'link' => '/products', 'style' => 'underlined'])]);
+
+        $this->assertStringContainsString('lk-buttons lk-items is-swipe', $drawn);
+        $this->assertStringContainsString('ml-btn is-underlined', $drawn);
+    }
+
+    public function test_the_score_and_the_downloads_of_the_app_are_only_what_the_merchant_typed(): void
+    {
+        $app = fn (array $settings): string => $this->drawn('app_download', ['title' => 'Our app', 'qr' => false] + $settings);
+
+        $this->assertStringNotContainsString('ml-getapp__told', $app([]));
+        $this->assertStringNotContainsString('fa-star', $app(['downloads' => '10,000']));
+        $this->assertStringContainsString('<bdi>10,000</bdi>', $app(['downloads' => '10,000']));
+        $this->assertStringContainsString('<bdi>4.8</bdi>', $app(['store_score' => '4.8']));
+        $this->assertStringNotContainsString(translate('downloads'), $app(['store_score' => '4.8']));
+    }
+
     /** @param  array<int, array<string, mixed>>  $cards */
     private function hero(array $cards, array $settings = []): string
     {

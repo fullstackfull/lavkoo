@@ -9273,4 +9273,13 @@ return [
 	'let_it_move_again' => 'Reanudar el movimiento',
 	'only_in_an_empty_basket' => 'Solo cuando la cesta está vacía',
 	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'Desaparece en cuanto hay algo en la cesta',
+	'fold_after' => 'Plegar tras estas líneas',
+	'lines_that_are_seen_before_a_read_more_button_none_shows_all_of_it' => 'Cuántas líneas se ven antes del botón «Leer más». 0 lo muestra todo',
+	'show_less' => 'Mostrar menos',
+	'look_option_underlined' => 'Texto con una línea debajo',
+	'store_score' => 'Puntuación de la app en la tienda',
+	'the_true_score_your_app_has_in_the_store_empty_shows_nothing' => 'Escribe la puntuación real de tu app en la tienda, por ejemplo 4.8. Si queda vacío, no se muestra nada',
+	'downloads' => 'Descargas',
+	'the_true_figure_the_store_shows_for_your_app_empty_shows_nothing' => 'Escribe la cifra real que la tienda muestra de tu app. Si queda vacío, no se muestra nada',
+	'app_rating' => 'Valoración de la app',
 ];

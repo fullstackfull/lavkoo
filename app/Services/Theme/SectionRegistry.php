@@ -359,7 +359,7 @@ class SectionRegistry
             'words_place', 'overlay', 'image_fit', 'focal_point', 'mirror', 'add_to_cart', 'rotate_ms', 'animate', 'ken_burns', 'parallax',
             'layout_lock', 'text_color', 'cover', 'countdown', 'dismissible', 'qr',
             'hero_style', 'content_position', 'media_side', 'show_points', 'show_brand', 'show_rating', 'show_numbers', 'show_seconds', 'loop', 'corner', 'caption', 'vertical',
-            'text_columns', 'text_size', 'size', 'ornament', 'arrangement', 'thickness', 'length', 'tone',
+            'text_columns', 'text_size', 'fold_after', 'size', 'ornament', 'arrangement', 'thickness', 'length', 'tone',
         ],
         // Where it leads.
         'action' => ['link', 'button_text'],
