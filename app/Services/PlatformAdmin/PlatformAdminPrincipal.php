@@ -69,6 +69,22 @@ final class PlatformAdminPrincipal
         return in_array($market, $this->markets, true);
     }
 
+    /**
+     * The same caller, for a question that only some of their markets may answer: it can take markets away and never adds one.
+     *
+     * @param list<string> $markets
+     */
+    public function within(array $markets): self
+    {
+        return new self(
+            admin: $this->admin,
+            grant: $this->grant,
+            token: $this->token,
+            markets: array_values(array_intersect($this->markets, $markets)),
+            restrictedByStaffScope: $this->restrictedByStaffScope,
+        );
+    }
+
     /** @return list<string> the parts of the API the grant includes */
     public function capabilities(): array
     {

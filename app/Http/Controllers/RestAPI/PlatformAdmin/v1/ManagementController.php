@@ -44,6 +44,12 @@ abstract class ManagementController extends Controller
         return $this->hand->marketsHolding(request: $request, module: $module);
     }
 
+    /** The caller as the roles of their countries leave them, for a row that several markets share: it is theirs where their own role holds the module in every one of those. */
+    protected function principalHolding(Request $request, string $module): PlatformAdminPrincipal
+    {
+        return $this->principal(request: $request)->within(markets: $this->marketsHolding(request: $request, module: $module));
+    }
+
     /** @throws PlatformAdminApiException when `market` names none, one that is not the operator's, or all of them */
     protected function market(Request $request): string
     {

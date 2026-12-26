@@ -47,8 +47,17 @@ final class CouponCountry
             return $query;
         }
 
+        return self::belongingTo(query: $query, country: $country ?? StorefrontCatalog::storefront() ?? StorefrontResolver::fromConfig()->defaultCountry());
+    }
+
+    /**
+     * Keeps the coupons that are of this storefront by what they record, whether or not the storefronts have money of their own now: a coupon that was
+     * typed for another one does not become the default storefront's when the currencies are switched off.
+     */
+    public static function belongingTo(Builder $query, string $country): Builder
+    {
         $default = StorefrontResolver::fromConfig()->defaultCountry();
-        $country = strtoupper($country ?? StorefrontCatalog::storefront() ?? $default);
+        $country = strtoupper($country);
 
         if (!self::columnReady()) {
             return $country === $default ? $query : $query->whereRaw('1 = 0');

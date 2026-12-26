@@ -197,12 +197,12 @@ final class PlatformProductSets
     {
         $this->refuseUnlessReady();
 
-        if (!$this->permissions->canEdit()) {
-            throw PlatformAdminApiException::panelPermissionMissing(module: ThemePermissionService::EDIT);
-        }
-
         if (!$this->areAllTheirs(principal: $principal)) {
             throw PlatformAdminApiException::notPossible(reason: self::OF_EVERY_MARKET);
+        }
+
+        if (!$this->permissions->canEdit(countries: StorefrontResolver::fromConfig()->configuredCountries())) {
+            throw PlatformAdminApiException::panelPermissionMissing(module: ThemePermissionService::EDIT);
         }
     }
 

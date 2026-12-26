@@ -44,7 +44,7 @@ class ThemePublicationController extends ManagementController
     public function show(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::THEMES);
 
         return $this->answer(request: $request, market: $market, module: PlatformPanelHand::THEMES, read: fn (): array => $this->publications->read(principal: $principal, market: $market));
     }
@@ -62,7 +62,7 @@ class ThemePublicationController extends ManagementController
     public function publish(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::THEMES);
         $draftId = PlatformAdminBody::id(request: $request, field: 'draft_id');
         $stamp = PlatformAdminBody::text(request: $request, field: 'stamp', limit: self::STAMP_LIMIT);
         $seen = array_map(

@@ -41,7 +41,7 @@ class OfferController extends ManagementController
     public function index(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
 
         return $this->page(request: $request, market: $market, module: PlatformPanelHand::MARKETING, rows: 'offers', read: fn (PlatformPagination $page): array => $this->offers->ofMarket(
             principal: $principal,
@@ -64,7 +64,7 @@ class OfferController extends ManagementController
     public function show(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
         $search = is_string($request->query('search')) ? trim(mb_substr($request->query('search'), 0, 100)) : '';
 
         return $this->answer(request: $request, market: $market, module: PlatformPanelHand::MARKETING, read: fn (): array => $this->offers->read(
@@ -88,7 +88,7 @@ class OfferController extends ManagementController
     public function store(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::MARKETING, act: function () use ($request, $market, $principal): PlatformAdminAct {
             $new = PlatformFormCheck::of(request: $request, rules: $this->offers->rulesOfANewOne());
@@ -111,7 +111,7 @@ class OfferController extends ManagementController
     public function update(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
         $stamp = PlatformAdminBody::text(request: $request, field: 'stamp', limit: PlatformRowStamp::LIMIT);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::MARKETING, act: function () use ($request, $market, $principal, $id, $stamp): PlatformAdminAct {
@@ -141,7 +141,7 @@ class OfferController extends ManagementController
     public function products(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
         $added = self::ids(request: $request, field: 'add');
         $removed = self::ids(request: $request, field: 'remove');
 
@@ -175,7 +175,7 @@ class OfferController extends ManagementController
     public function switch(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
         $stamp = PlatformAdminBody::text(request: $request, field: 'stamp', limit: PlatformRowStamp::LIMIT);
         $state = PlatformAdminBody::oneOf(request: $request, field: 'state', allowed: PlatformOffers::STATES);
 

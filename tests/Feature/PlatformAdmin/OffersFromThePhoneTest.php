@@ -6,7 +6,9 @@ use App\Services\PlatformAdmin\Management\PlatformCoupons;
 use App\Services\PlatformAdmin\Management\PlatformOffers;
 use App\Services\PlatformAdmin\Management\PlatformProductSets;
 use App\Services\Storefront\StorefrontVisibility;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsDailyManagementWorld;
@@ -86,6 +88,17 @@ class OffersFromThePhoneTest extends PlatformAdminTestCase
         }
     }
 
+    public function test_an_offer_of_two_markets_shows_only_the_products_of_the_market_it_is_read_in(): void
+    {
+        DB::table('products')->insert(['id' => 710, 'name' => 'Saudi cream', 'code' => 'SAUDI710', 'added_by' => 'admin', 'user_id' => 1, 'status' => 1, 'request_status' => 1, 'storefront_country' => 'SA']);
+        $this->giveOffer(id: 92, markets: [self::MANAGED_MARKET, 'SA'], products: [self::OWN_PRODUCT, 710]);
+
+        $offer = $this->read(token: $this->token, path: 'offers/92')->assertOk()->assertJsonPath('data.products_count', 2);
+
+        $this->assertSame([self::OWN_PRODUCT], array_column($offer->json('data.products'), 'id'));
+        $this->assertStringNotContainsString('Saudi cream', $offer->getContent());
+    }
+
     public function test_an_offer_somebody_changed_meanwhile_is_not_written_over(): void
     {
         $stamp = $this->readAgain(rows: 'offers', id: self::OFFER);
@@ -146,6 +159,37 @@ class OffersFromThePhoneTest extends PlatformAdminTestCase
         $this->switchCoupon()->assertNotFound();
         $this->changeCoupon()->assertNotFound();
         $this->assertSame([], $this->read(token: $this->token, path: 'coupons')->json('data'));
+    }
+
+    public function test_a_coupon_of_another_market_is_not_the_default_markets_while_the_money_of_the_markets_is_switched_off(): void
+    {
+        config(['gcc.storefronts.currency.enabled' => false]);
+        $ofTheDefault = $this->operator(countries: ['SA'])['token'];
+        $switch = fn (): TestResponse => $this->send(token: $ofTheDefault, path: 'coupons/' . self::COUPON . '/state', body: ['stamp' => 'x', 'state' => 'active'], market: 'SA');
+
+        foreach (['coupons', 'coupon-drafts'] as $path) {
+            $this->read(token: $ofTheDefault, path: $path, query: ['market' => 'SA'])->assertOk()->assertJsonPath('meta.total', 0);
+        }
+        $switch()->assertNotFound();
+
+        DB::table('coupons')->where('id', self::COUPON)->update(['storefront_country' => null]);
+        $this->read(token: $ofTheDefault, path: 'coupons', query: ['market' => 'SA'])->assertOk()->assertJsonPath('data.0.id', self::COUPON);
+        $switch()->assertStatus(409)->assertJsonPath('errors.0.code', 'coupon_changed');
+    }
+
+    /** Who pays for a coupon is decided where an order is placed, from the coupon and what the shop agreed to: switching it on says nothing for the shop. */
+    public function test_switching_on_a_coupon_a_shop_is_asked_to_pay_for_leaves_what_the_shop_is_asked_as_it_was(): void
+    {
+        Schema::hasColumn('coupons', 'shop_share_percent') || Schema::table('coupons', static fn (Blueprint $table) => $table->decimal('shop_share_percent', 5, 2)->nullable());
+        DB::table('coupons')->where('id', self::COUPON)->update(['coupon_bearer' => 'shared', 'seller_id' => 3, 'shop_share_percent' => 40]);
+        $before = (array) DB::table('coupons')->where('id', self::COUPON)->first();
+
+        $this->changeCoupon()->assertStatus(409)->assertJsonPath('errors.0.reason', PlatformCoupons::ANOTHER_KIND);
+        $this->switchCoupon()->assertOk()->assertJsonPath('data.state', 'active');
+
+        $after = (array) DB::table('coupons')->where('id', self::COUPON)->first();
+        $this->assertSame(1, (int) $after['status']);
+        $this->assertEquals(array_diff_key($before, ['status' => 1, 'updated_at' => 1]), array_diff_key($after, ['status' => 1, 'updated_at' => 1]));
     }
 
     public function test_a_set_of_products_is_written_only_by_an_operator_who_sees_every_market(): void
