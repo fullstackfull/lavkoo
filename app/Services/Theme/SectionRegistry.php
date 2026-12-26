@@ -6,6 +6,7 @@ use App\Services\Fulfillment\Support\HtmlSanitizer;
 use App\Services\Theme\Components\CommonFields;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\Components\SettingVersions;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Catalogue of the section types the storefront can render, and the settings each one exposes
@@ -563,7 +564,7 @@ class SectionRegistry
             // shape, and nothing legitimate a merchant pastes ever carries one.
             'link', 'image' => $this->safeUrl($value),
             'focal' => $this->coerceFocalPoint($value),
-            'video' => $this->coerceVideo($value),
+            'video' => empty($field['any_address']) ? $this->coerceVideo($value) : $this->safeUrl($value),
             'datetime' => $this->coerceDateTime($value),
             'markets' => $this->coerceMarkets($value, $field['options']),
             // A color lands in inline CSS on the storefront; anything that is not a plausible
@@ -634,7 +635,11 @@ class SectionRegistry
     {
         $url = $this->safeUrl($value);
 
-        return $url !== null && preg_match('#^(https://|/|storage/)[^\s"\'<>]+\.(mp4|webm)(\?[^\s"\'<>]*)?$#i', $url) === 1 ? $url : null;
+        if ($url === null || preg_match('#^(https?://|/|storage/)[^\s"\'<>]+\.(mp4|webm)(\?[^\s"\'<>]*)?$#i', $url) !== 1) {
+            return null;
+        }
+
+        return !str_starts_with(strtolower($url), 'http://') || str_starts_with($url, Storage::disk('public')->url('theme-assets/')) ? $url : null;
     }
 
     /** A moment of the shop's own clock, to the minute. */

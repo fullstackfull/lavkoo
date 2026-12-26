@@ -54,7 +54,7 @@ final class ComponentPicture
     }
 
     /**
-     * Every field of a form that takes a picture, for each screen it may have a picture of its own for.
+     * Every field of a form that takes a film, and every one that takes a picture, for each screen it may have a picture of its own for.
      *
      * @param  array<string, mixed>  $section  the settings of the section, saved or not
      * @param  array<string, mixed>|null  $block  those of the card being edited, when it is one
@@ -73,7 +73,10 @@ final class ComponentPicture
             }
         }
 
-        return $guides;
+        return $guides + array_map(
+            fn (array $field): MediaSpecification => $this->specifications->for($field['film'] ?? 'theme_film'),
+            array_filter($schema, static fn (array $field): bool => $field['type'] === 'video'),
+        );
     }
 
     public function of(string $type, array $section, string $field = 'image', string $screen = self::DESKTOP, ?string $blockType = null, ?array $block = null, array $look = []): MediaSpecification

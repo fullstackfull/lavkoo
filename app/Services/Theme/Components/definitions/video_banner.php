@@ -9,7 +9,7 @@ return [
     'needs' => ['settings' => ['video', 'image']],
     'without' => ['motion_stagger'],
     'schema' => [
-        'video' => ['type' => 'video', 'label' => 'video_file', 'default' => null, 'hint' => 'an_mp4_or_webm_file_without_sound_a_few_megabytes_at_most'],
+        'video' => ['type' => 'video', 'label' => 'video_file', 'default' => null, 'hint' => 'an_mp4_or_webm_file_without_sound_a_few_megabytes_at_most', 'film' => 'theme_film'],
         'image' => ['label' => 'still_picture', 'hint' => 'shown_while_the_film_loads_and_to_those_who_asked_for_less_movement'] + SharedFields::PICTURE,
         'image_alt' => SharedFields::DESCRIPTION,
         ...SharedFields::HEADING,

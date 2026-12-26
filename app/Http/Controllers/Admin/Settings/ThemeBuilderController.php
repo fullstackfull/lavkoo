@@ -247,6 +247,9 @@ class ThemeBuilderController extends BaseController
         }
 
         $section = $this->builder->addSection($version, (string) $request['page'], (string) $request['type']);
+        foreach ($section === null ? [] : ComponentLibrary::sections()[$section->type]['starts_with'] ?? [] as $card) {
+            $this->builder->addBlock(section: $section, type: $card);
+        }
 
         return $section
             ? $this->ok(['section' => $this->builder->getPageStructure($version, (string) $request['page'])])
@@ -664,7 +667,7 @@ class ThemeBuilderController extends BaseController
         }
 
         $type = (string) ($request['type'] ?: $this->registry->defaultBlockType($section->type));
-        $block = $this->builder->addBlock($section, $type);
+        $block = $this->builder->addBlock(section: $section, type: $type, after: ThemeBlock::find($request->integer('after')));
 
         return $block
             ? $this->ok(['id' => $block->id, 'blocks' => $this->builder->getBlocks($section->fresh())])
@@ -753,7 +756,7 @@ class ThemeBuilderController extends BaseController
     }
 
     /**
-     * Upload an image straight from the builder's image field.
+     * Upload a picture or a film straight from the builder's own field.
      *
      * Reuses ThemeAssetService, which sniffs the real MIME with finfo, generates the filename and
      * fixes the directory — the builder adds no new upload surface of its own.
@@ -772,12 +775,15 @@ class ThemeBuilderController extends BaseController
             return $this->fail(translate('theme_not_found'));
         }
 
-        $file = $request->file('image');
+        $film = $request->file('film');
+        $file = $film ?? $request->file('image');
         if (!$file) {
             return $this->fail(translate('no_file_was_uploaded'));
         }
 
-        $result = $this->assets->upload($theme, $file, $request->get('label'), auth('admin')->id());
+        $result = $film === null
+            ? $this->assets->upload($theme, $file, $request->get('label'), auth('admin')->id())
+            : $this->assets->uploadFilm(theme: $theme, file: $film, label: $request->get('label'), adminId: auth('admin')->id());
 
         return $result['asset']
             ? $this->ok($this->media->described($result['asset']))
@@ -796,7 +802,12 @@ class ThemeBuilderController extends BaseController
             return $this->ok(['items' => ReadyPictures::shelf(words: $words, inArabic: StarterContent::isArabic(getDefaultLanguage())), 'more' => false]);
         }
 
-        return $this->ok($this->media->library(theme: $theme, search: $words, page: $request->integer('page', 1)));
+        return $this->ok($this->media->library(
+            theme: $theme,
+            search: $words,
+            page: $request->integer('page', 1),
+            kind: $request->input('shelf') === 'films' ? ThemeAssetService::FILM : ThemeAssetService::PICTURE,
+        ));
     }
 
     /**
@@ -998,7 +1009,7 @@ class ThemeBuilderController extends BaseController
     {
         $labels = [];
         foreach ($this->registry->blockTypesFor($sectionType) as $blockType) {
-            $labels[$blockType] = translate($this->registry->blockTypes()[$blockType]['label'] ?? $blockType);
+            $labels[$blockType] = translate($this->registry->types()[$sectionType]['block_labels'][$blockType] ?? $this->registry->blockTypes()[$blockType]['label'] ?? $blockType);
         }
 
         return $labels;

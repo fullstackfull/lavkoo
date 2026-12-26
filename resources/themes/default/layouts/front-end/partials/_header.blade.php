@@ -395,7 +395,7 @@
                         @if(getWebConfig(name: 'product_brand'))
                             <li class="nav-item dropdown">
                                 <a class="nav-link fw-semibold dropdown-toggle" href="#"
-                                   data-toggle="dropdown">{{ translate('brand') }}</a>
+                                   data-toggle="dropdown">{{ translate('Brands') }}</a>
                                 <ul class="text-align-direction dropdown-menu __dropdown-menu-sizing dropdown-menu-{{Session::get('direction') === "rtl" ? 'right' : 'left'}} scroll-bar">
                                     @php($brandIndex=0)
                                     @foreach(\App\Utils\BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting() as $brand)

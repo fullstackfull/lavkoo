@@ -1,5 +1,6 @@
 @extends('layouts.admin.app')
 @use('App\Models\ExperiencePage')
+@use('App\Services\Theme\PublishValidator')
 @use('App\Services\Theme\ShopScreens')
 @use('App\Services\Theme\Studio\ThemeStudioWords')
 @php($studioWords = ThemeStudioWords::all())
@@ -189,11 +190,15 @@
                             {{ translate('fix_them_above_and_reload') }}
                         </p>
                     @else
-                        @if (!empty($publishCheck['warnings']))
+                        @php([$demoPictures, $otherWarnings] = collect($publishCheck['warnings'] ?? [])->partition(static fn (array $finding): bool => $finding['reason_key'] === PublishValidator::SHOWS_DEMO_PICTURES))
+                        @if ($otherWarnings->isNotEmpty())
                             <p class="tb-publish__warn">
-                                {{ count($publishCheck['warnings']) }} {{ translate('things_worth_knowing_before_you_publish') }}
+                                {{ count($otherWarnings) }} {{ translate('things_worth_knowing_before_you_publish') }}
                             </p>
                         @endif
+                        <div id="ts-publish-demo">
+                            @include('admin-views.theme.partials._demo-pictures', ['class' => 'tb-publish__warn', 'shown' => $demoPictures->all()])
+                        </div>
 
                         <form method="post" action="{{ route('admin.theme.version.publish') }}">
                             @csrf

@@ -34,6 +34,14 @@ class MediaSpecifications
         return array_combine($purposes, array_map($this->for(...), $purposes));
     }
 
+    /** The kilobytes the server itself lets through in one file, whatever a field allows: the lower of the two limits of PHP. */
+    public static function serverTakes(): int
+    {
+        $limits = array_filter(array_map(static fn (string $name): int => ini_parse_quantity((string) ini_get($name)), ['upload_max_filesize', 'post_max_size']));
+
+        return $limits === [] ? PHP_INT_MAX : intdiv(min($limits), 1024);
+    }
+
     /** The specification of a banner by the place it was given in Banner Setup. */
     public function forBannerType(?string $type): MediaSpecification
     {

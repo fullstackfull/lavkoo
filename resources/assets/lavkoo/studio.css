@@ -219,10 +219,18 @@ details.tb-compat > div { margin-top: .4rem; }
 .ts-media__actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
 .ts-media .tb-media-item { padding: 0; cursor: pointer; }
 .ts-media .tb-media-item[aria-pressed="true"] { border-color: var(--s-accent); box-shadow: 0 0 0 2px var(--s-accent); }
+/* A picture that came with the theme and not from the shop: on the picture in the library, and under the address in a field. */
+.ts-demo { font-size: .66rem; line-height: 1.3; font-weight: 600; color: var(--s-warn); }
+.ts-demo[hidden] { display: none; }
+[data-demo-pictures] ul { max-height: 11rem; overflow: auto; padding-inline-start: 1.1rem; line-height: 1.7; }
+.ts-demo--field { margin: 0; font-size: .72rem; }
+.tb-media-item .ts-demo { position: absolute; inset-inline: 0; bottom: 0; padding: .25rem .4rem; background: var(--s-warn-ground); border-top: 1px solid var(--s-warn-line); text-align: center; }
 #ts-media-more { margin: .8rem auto; display: flex; }
-#ts-media-more[hidden], .ts-media__one[hidden] { display: none; }
+.ts-media #ts-media-more[hidden] { display: none; }
 .ts-crop { position: relative; width: fit-content; max-width: 100%; margin: 0 auto .5rem; direction: ltr; overflow: hidden; background: repeating-conic-gradient(var(--s-line) 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
-.ts-crop img { display: block; max-width: 100%; max-height: 300px; }
+.ts-media [hidden] { display: none; }
+#ts-films-fit .media-guide { margin: 0 0 .7rem; }
+.ts-crop :is(img, video) { display: block; max-width: 100%; max-height: 300px; }
 .ts-crop__part { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--s-strong), 0 0 0 100vmax rgb(5 53 34 / .5); cursor: move; touch-action: none; }
 .ts-crop__part[hidden] { display: none; }
 .ts-crop__part i { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; background: linear-gradient(135deg, transparent 50%, #fff 50%); cursor: nwse-resize; }

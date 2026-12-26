@@ -37,6 +37,18 @@ Editing never changes the file that was uploaded. A crop is saved as a new pictu
 
 Remembering the original needs the column `cropped_from_id` of migration `2027_03_24_100000`. Until it has run, cropping works as before and the button to go back is not offered.
 
+## Cropping in the ordinary forms
+
+`'crop' => true` in the table puts a *Crop* button beside a chosen picture: products and their colours, categories, brands and every banner, in the admin panel and in the seller's. It opens the picture with a frame of the recommended shape (or any shape), a slider for its size, and the part that stays in view drawn inside it. A tap on what matters most puts it in the middle; the arrow keys move the frame and Shift resizes it.
+
+The crop is made in the browser **before** the file is sent, so the form, its checks and the server take it like any other file and no rule changed. The file it was cut from stays beside the field and one button brings it back, until the form is saved. After that the shop holds the cropped picture only: these forms keep one file for each picture and delete the one it replaces, so keeping the original as well would need a new column and a new rule for deleting. Theme Studio does keep it. A picture that is already saved is therefore not offered for cropping; choose the file again. No focal point is stored either: these pictures are drawn in the shape they are recommended in. An animated GIF is not cropped, because it would stop moving.
+
+## Films
+
+A film field (the film banner, a story) uploads, picks from the library and takes a typed address, like a picture. `theme_film` and `story_film` state its size, weight, formats and the length in `seconds`. `ThemeAssetService::uploadFilm()` reads the bytes: only MP4 and WebM pass, whatever the file is called, and the name and the extension are ours. Films stand on a shelf of their own, and one that a draft, a published or a kept version shows is not deleted.
+
+The limit written beside the field is the lower of the specification and of PHP's own `upload_max_filesize`. Where PHP allows less than the specification, the manager says so with both figures, so the owner knows what to ask the hosting company for. A film heavier than `post_max_size` is refused before it is sent.
+
 ## The apps
 
 `GET api/v1/media-specifications` answers the purposes the two apps upload, without signing in, kept for an hour by any cache. It holds only purposes whose API door has the rule that is stated. Support tickets and the tax certificate are left out: the website and the API have different limits for them.

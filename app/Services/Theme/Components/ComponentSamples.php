@@ -24,6 +24,8 @@ final class ComponentSamples
     /** Which of the places a component may stand in it is looked at in; the first of them where none is named. */
     public const PLACE = 'component_place';
 
+    public const FOLDER = '/public/assets/lavkoo/placeholders/';
+
     /** How many arrangements of one component a page draws at most. */
     private const MOST_TRIALS = 120;
 
@@ -35,13 +37,15 @@ final class ComponentSamples
 
     private const CARDS = ['banner_mosaic' => 4, 'usp_strip' => 4, 'image_gallery' => 6, 'stories' => 5, 'faq' => 4, 'banner_strip' => 1, 'split_banner' => 1];
 
+    private const IN_A_CONTAINER = ['area', 'text', 'usp', 'usp', 'button', 'area', 'picture'];
+
     public function __construct(private readonly SectionRegistry $registry)
     {
     }
 
     public static function picture(string $name): string
     {
-        return "/public/assets/lavkoo/placeholders/{$name}.webp";
+        return self::FOLDER . "{$name}.webp";
     }
 
     /** The sections one zone of a previewed page draws when a component is looked at alone, or null for the page as it is. */
@@ -114,6 +118,7 @@ final class ComponentSamples
         if ($kinds === []) {
             return [];
         }
+        $kinds = $type === ContainerAreas::SECTION ? self::IN_A_CONTAINER : $kinds;
         $kinds = count($kinds) > 1 ? $kinds : array_fill(0, self::CARDS[$type] ?? 3, reset($kinds));
 
         return array_map(fn (string $kind, int $position): array => [

@@ -278,7 +278,7 @@ class ThemeStudioController extends Controller
 
         return match (true) {
             config('app.mode') === 'demo' => $this->fail(translate('you_can_not_update_this_on_demo_mode')),
-            $old === null || $new === null => $this->fail(translate('the_image_was_not_found')),
+            $old === null || $new === null || $old['isFilm'] !== $new['isFilm'] => $this->fail(translate('the_image_was_not_found')),
             !$this->permissions->canEdit() => $this->fail(translate('you_do_not_have_permission_to_edit_a_theme')),
             default => response()->json(['status' => 'success', 'changed' => $this->media->exchange(draft: $version, old: $old['ending'], new: $new['url'])]),
         };
@@ -308,17 +308,17 @@ class ThemeStudioController extends Controller
     /**
      * Where a picture is: one of this theme's own, or one that came with the shop. The ending finds it in a draft that was written under another domain as well.
      *
-     * @return array{ending: string, url: string}|null
+     * @return array{ending: string, url: string, isFilm: bool}|null
      */
     private function placeOfPicture(mixed $id, Theme $theme): ?array
     {
         $ready = ReadyPictures::find(id: $id, inArabic: false);
         if ($ready !== null) {
-            return ['ending' => $ready['address'], 'url' => $ready['address']];
+            return ['ending' => $ready['address'], 'url' => $ready['address'], 'isFilm' => false];
         }
         $asset = ThemeAsset::query()->where('theme_id', $theme->id)->find((int) $id);
 
-        return $asset === null ? null : ['ending' => '/' . $asset->path, 'url' => $asset->url];
+        return $asset === null ? null : ['ending' => '/' . $asset->path, 'url' => $asset->url, 'isFilm' => $asset->isFilm()];
     }
 
     /** @param  callable(ThemeAsset): JsonResponse  $work */

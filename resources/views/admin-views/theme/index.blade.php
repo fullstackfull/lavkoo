@@ -3,6 +3,7 @@
 @section('title', translate('Theme_Management'))
 
 @use('App\Services\Storefront\ProductCountry')
+@use('App\Services\Theme\PublishValidator')
 @use('App\Services\Theme\StorefrontThemeResolver')
 @use('App\Services\Theme\ThemeCopyToMarket')
 
@@ -121,11 +122,13 @@
                                                     </ul>
                                                 </div>
                                             @endif
-                                            @if($findings['warnings'])
+                                            @php [$demoPictures, $otherWarnings] = collect($findings['warnings'])->partition(static fn (array $finding): bool => $finding['reason_key'] === PublishValidator::SHOWS_DEMO_PICTURES); @endphp
+                                            @include('admin-views.theme.partials._demo-pictures', ['class' => 'alert alert-warning py-2 px-3 mt-2 mb-0 small', 'shown' => $demoPictures->all()])
+                                            @if($otherWarnings->isNotEmpty())
                                                 <div class="mt-2 small text-muted">
                                                     <strong>{{ translate('publishing_this_draft_as_it_is') }}:</strong>
                                                     <ul class="mb-0 ps-3">
-                                                        @foreach(collect($findings['warnings'])->groupBy(fn (array $finding) => $finding['label'] . '|' . $finding['reason_key']) as $alike)
+                                                        @foreach($otherWarnings->groupBy(fn (array $finding) => $finding['label'] . '|' . $finding['reason_key']) as $alike)
                                                             <li>@if($alike[0]['label'] !== 'home'){{ translate($alike[0]['label']) }} — @endif{{ translate($alike[0]['reason_key']) }}{{ count($alike) > 1 ? ' ×' . count($alike) : '' }}.</li>
                                                         @endforeach
                                                     </ul>
@@ -360,8 +363,13 @@
                                             @forelse($theme->assets->sortByDesc('id') as $asset)
                                                 <div class="col-xl-6 mb-2">
                                                     <div class="d-flex align-items-center gap-2 border rounded p-2 h-100">
+                                                        @if ($asset->isFilm())
+                                                            <video src="{{ $asset->url }}" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"
+                                                                   style="width:48px;height:48px;object-fit:contain;flex:0 0 auto;"></video>
+                                                        @else
                                                         <img src="{{ $asset->url }}" alt="{{ $asset->label ?? translate('theme_image') }}"
                                                              style="width:48px;height:48px;object-fit:contain;flex:0 0 auto;">
+                                                        @endif
                                                         <div class="flex-grow-1 min-w-0">
                                                             <div class="fw-bold text-truncate">{{ $asset->label ?? translate('untitled') }}</div>
                                                             <input type="text" dir="ltr" readonly class="form-control form-control-sm"

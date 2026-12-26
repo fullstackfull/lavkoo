@@ -151,6 +151,20 @@ class TheReadyMadeThemesAreAddedAsDraftsTest extends TestCase
         $this->assertSame('signature_glass', $installed['version']->settings['experience']['preset']);
     }
 
+    public function test_a_card_that_promises_a_guide_opens_one_and_every_page_a_link_names_is_there(): void
+    {
+        $payload = app(StarterThemeLibrary::class)->payload('beauty_house');
+        $pages = array_column($payload['pages'], 'slug');
+        $journal = collect($payload['sections'])->where('page', 'home')->firstWhere('type', 'content_columns')['blocks'];
+
+        $this->assertCount(3, $journal);
+        foreach ($journal as $card) {
+            $this->assertMatchesRegularExpression('~^/p/[a-z-]+-guide$~', $card['settings']['link']);
+        }
+        preg_match_all('~"/p/([a-z0-9-]+)"~', (string) json_encode($payload, JSON_UNESCAPED_SLASHES), $linked);
+        $this->assertSame([], array_values(array_diff(array_unique($linked[1]), $pages)));
+    }
+
     public function test_every_picture_of_the_beauty_shop_is_one_of_the_register_and_stands_on_the_disk_in_both_formats(): void
     {
         $payload = (string) json_encode(app(StarterThemeLibrary::class)->payload('beauty_house'), JSON_UNESCAPED_SLASHES);

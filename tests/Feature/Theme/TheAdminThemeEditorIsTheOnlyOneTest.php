@@ -41,7 +41,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'builder.blade.php',
         'components.blade.php',
         'index.blade.php',
-        'partials/_publish-channel.blade.php',
+        'partials/_demo-pictures.blade.php', 'partials/_publish-channel.blade.php',
         'partials/_ready-made-themes.blade.php',
         'partials/_show-to-customers.blade.php',
         'partials/_storefront-field.blade.php',

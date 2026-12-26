@@ -92,6 +92,10 @@
         } catch (parseError) { return []; }
     })();
 
+    /** The card that opens an area of a container, and how many of them one holds. ContainerAreas says both on the server. */
+    var AREA = 'area';
+    var MOST_AREAS = 4;
+
     var state = {
         sectionId: null,
         sectionType: null,
@@ -328,6 +332,8 @@
 
     /** The card a click landed on: the piece of the section that stands among as many others as the section has cards on show. */
     function cardAt(section, target, blocks) {
+        var named = target.closest('[data-tb-card]');
+        if (named) return blocks.filter(function (block) { return String(block.id) === named.dataset.tbCard; })[0] || null;
         var shown = blocks.filter(function (block) { return block.is_visible; });
         for (var piece = target; piece && piece !== section; piece = piece.parentElement) {
             var beside = Array.prototype.filter.call(piece.parentElement.children, function (child) { return child.tagName === piece.tagName; });
@@ -449,7 +455,6 @@
             input = document.createElement('input');
             input.type = {number: 'number', color: 'color', datetime: 'datetime-local'}[field.type] || 'text';
             if (field.type === 'number') ['min', 'max', 'step'].forEach(function (bound) { if (field[bound] !== undefined) input[bound] = field[bound]; });
-            if (field.type === 'video') { input.dir = 'ltr'; input.placeholder = 'https://….mp4'; }
             if (optional && field.type === 'number') input.placeholder = T.inherit;
             if (resolved !== null && resolved !== undefined) input.value = resolved;
             // A colour input reports #000000 when empty, so an untouched empty colour would
@@ -1009,8 +1014,13 @@
         hidden.disabled = !editable;
         hidden.addEventListener('input', function () { paint(); scheduleAutosave(); });
 
+        var demo = document.createElement('p');
+        demo.className = 'ts-demo ts-demo--field';
+        demo.textContent = words["demonstration_picture"] + ': ' + words["replace_it_with_your_own_before_you_open"];
+
         function paint() {
             preview.innerHTML = '';
+            demo.hidden = !hidden.value || !window.studioMedia || !window.studioMedia.isDemo(hidden.value);
             if (hidden.value) {
                 var image = document.createElement('img');
                 image.src = hidden.value;
@@ -1042,8 +1052,65 @@
         });
 
         side.appendChild(actions);
+        side.appendChild(demo);
         wrapper.appendChild(preview);
         wrapper.appendChild(side);
+        paint();
+
+        return wrapper;
+    }
+
+    /** Film field: the film itself, small, with upload, library and clear beside the address it is stored as. */
+    function buildFilmField(field, key, value) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'tb-image tb-film';
+        var preview = document.createElement('div');
+        preview.className = 'tb-image__preview';
+
+        var address = document.createElement('input');
+        address.type = 'text';
+        address.className = 'tb-input';
+        address.dir = 'ltr';
+        address.dataset.key = key;
+        address.placeholder = 'https://….mp4';
+        address.value = value || field.default || '';
+        address.disabled = !editable;
+        address.addEventListener('input', function () { paint(); scheduleAutosave(); });
+
+        function paint() {
+            preview.replaceChildren();
+            if (address.value) {
+                var film = document.createElement('video');
+                film.muted = true;
+                film.preload = 'metadata';
+                film.tabIndex = -1;
+                film.setAttribute('aria-hidden', 'true');
+                film.src = address.value;
+                preview.append(film);
+            } else {
+                preview.innerHTML = '<i class="fi fi-rr-play-alt"></i>';
+            }
+            address.dispatchEvent(new CustomEvent('tb:picture', {bubbles: true}));
+        }
+
+        var actions = document.createElement('div');
+        actions.className = 'tb-image__actions';
+        [[T.upload, function () { window.studioMedia.upload(wearPicture.bind(null, address, paint), 'film'); }],
+         [T.library, function () { window.studioMedia.open(wearPicture.bind(null, address, paint), address.value, guideBeside(address), 'film'); }],
+         [T.clear, function () { address.value = ''; paint(); scheduleAutosave(); }]
+        ].forEach(function (definition) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = definition[0];
+            button.disabled = !editable;
+            button.addEventListener('click', definition[1]);
+            actions.append(button);
+        });
+
+        var side = document.createElement('div');
+        side.className = 'tb-image__side';
+        side.append(address, actions);
+        wrapper.append(preview, side);
         paint();
 
         return wrapper;
@@ -1180,6 +1247,8 @@
 
             if (field.type === 'image') {
                 wrapper.append(buildImageField(field, key, settings[key]), guideFor(key, key));
+            } else if (field.type === 'video') {
+                wrapper.append(buildFilmField(field, key, settings[key]), guideFor(key, key));
             } else if (field.type === 'focal') {
                 wrapper.appendChild(buildFocalField(field, key, settings[key]));
             } else if (field.type === 'resource') {
@@ -1501,15 +1570,26 @@
             list.appendChild(empty);
         }
 
+        var hasAreas = state.accepts.indexOf(AREA) !== -1;
+        var area = {count: 0, isShown: true, last: null};
         state.blocks.forEach(function (block) {
+            var opensAnArea = hasAreas && block.type === AREA;
+            if (opensAnArea) {
+                if (area.last) addersOfAnArea(list, area.last);
+                area.isShown = block.is_visible;
+            }
+            if (opensAnArea || !area.count) area.count++;
+            area.last = block.id;
             var row = document.createElement('div');
-            row.className = 'tb-block' + (block.is_visible ? '' : ' is-hidden');
+            row.className = 'tb-block' + (block.is_visible && area.isShown ? '' : ' is-hidden') + (opensAnArea ? ' is-area' : hasAreas ? ' is-in-an-area' : '');
             row.draggable = editable;
             row.dataset.id = block.id;
             row.dataset.type = block.type;
             var thumb = document.createElement('div');
             thumb.className = 'tb-block__thumb';
-            if (block.image) {
+            if (opensAnArea) {
+                thumb.innerHTML = '<i class="fi fi-rr-apps"></i>';
+            } else if (block.image) {
                 var image = document.createElement('img');
                 image.src = block.image;
                 image.alt = '';
@@ -1520,7 +1600,7 @@
 
             var label = document.createElement('span');
             label.className = 'tb-block__label';
-            label.textContent = block.label;
+            label.textContent = opensAnArea ? state.blockLabels[AREA] + ' ' + area.count : block.title || state.blockLabels[block.type] || block.label;
             label.tabIndex = 0;
             label.setAttribute('role', 'button');
             label.addEventListener('keydown', function (event) {
@@ -1528,9 +1608,10 @@
                 var step = event.altKey && {ArrowUp: -1, ArrowDown: 1}[event.key];
                 if (!step || !editable) return;
                 event.preventDefault();
-                var other = step > 0 ? row.nextElementSibling : row.previousElementSibling;
+                var rows = Array.prototype.slice.call(list.querySelectorAll(opensAnArea ? '.tb-block.is-area' : '.tb-block'));
+                var other = rows[rows.indexOf(row) + step];
                 if (!other) return;
-                if (step > 0) other.after(row); else other.before(row);
+                putBeside(list, row, other, step > 0);
                 saveBlockOrder(list).then(function () { var moved = inspector.querySelector('.tb-block[data-id="' + block.id + '"] .tb-block__label'); if (moved) moved.focus(); });
             });
 
@@ -1561,7 +1642,7 @@
             remove.innerHTML = '<i class="fi fi-rr-trash"></i>';
             remove.addEventListener('click', function (event) {
                 event.stopPropagation();
-                if (!confirm(T.confirm)) return;
+                if (!confirm(T.confirm + (opensAnArea ? '\n' + words["what_stands_in_a_deleted_area_moves_to_the_area_before_it"] : ''))) return;
                 post(root.dataset.urlBlockDelete, {block_id: block.id}).then(notify).then(function (result) {
                     if (!result.ok) return;
                     state.blocks = result.body.blocks || [];
@@ -1578,21 +1659,59 @@
             list.appendChild(row);
         });
 
+        if (hasAreas && area.last) addersOfAnArea(list, area.last);
+
         if (editable) {
             enableBlockDragging(list);
 
             var adders = document.createElement('div');
             adders.className = 'tb-image__actions mt-2';
             state.accepts.forEach(function (type) {
-                var button = document.createElement('button');
-                button.type = 'button';
-                button.dataset.adds = type;
-                button.textContent = '+ ' + (state.blockLabels[type] || type);
-                button.addEventListener('click', function () { addBlock(type); });
-                adders.appendChild(button);
+                if (hasAreas && (type !== AREA || list.querySelectorAll('.is-area').length >= MOST_AREAS)) return;
+                adders.appendChild(adderOf(type));
             });
             inspector.appendChild(adders);
         }
+    }
+
+    function adderOf(type, after) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.adds = type;
+        button.textContent = '+ ' + (state.blockLabels[type] || type);
+        button.addEventListener('click', function () { addBlock(type, after); });
+        return button;
+    }
+
+    /** What can be put in one area of a container, under the last thing that stands in it. */
+    function addersOfAnArea(list, after) {
+        if (!editable) return;
+        var holder = document.createElement('details');
+        holder.className = 'tb-area-adds';
+        var opener = document.createElement('summary');
+        opener.textContent = '+ ' + words["add_to_this_area"];
+        var adders = document.createElement('div');
+        adders.className = 'tb-image__actions';
+        state.accepts.forEach(function (type) { if (type !== AREA) adders.appendChild(adderOf(type, after)); });
+        holder.append(opener, adders);
+        list.appendChild(holder);
+    }
+
+    /** Puts a card before or behind another one. An area goes with everything in it, and stands beside the whole of another area. */
+    function putBeside(list, row, other, isBehind) {
+        var rows = Array.prototype.slice.call(list.querySelectorAll('.tb-block'));
+        var areaFrom = function (first) {
+            var next = rows.slice(rows.indexOf(first) + 1).filter(function (one) { return one.classList.contains('is-area'); })[0];
+            return rows.slice(rows.indexOf(first), next ? rows.indexOf(next) : rows.length);
+        };
+        var moved = [row];
+        if (row.classList.contains('is-area')) {
+            moved = areaFrom(row);
+            if (moved.indexOf(other) !== -1) return;
+            var head = rows.slice(0, rows.indexOf(other) + 1).filter(function (one) { return one.classList.contains('is-area'); }).pop() || rows[0];
+            other = isBehind ? areaFrom(head).pop() : head;
+        }
+        if (isBehind) other.after.apply(other, moved); else other.before.apply(other, moved);
     }
 
     function renderBlockEditor() {
@@ -1670,7 +1789,7 @@
             if (!dragged || !target || target === dragged) return;
 
             var rows = Array.prototype.slice.call(list.querySelectorAll('.tb-block'));
-            if (rows.indexOf(dragged) < rows.indexOf(target)) { target.after(dragged); } else { target.before(dragged); }
+            putBeside(list, dragged, target, rows.indexOf(dragged) < rows.indexOf(target));
 
             saveBlockOrder(list);
         });
@@ -1682,13 +1801,14 @@
             .then(notify).then(function (result) {
                 if (!result.ok) return;
                 state.blocks = result.body.blocks || [];
+                if (list.querySelector('.is-area')) renderInspector();
                 window.themeBuilder.onSaved();
                 refreshPreview();
             });
     }
 
-    function addBlock(type) {
-        post(root.dataset.urlBlockAdd, {section_id: state.sectionId, type: type})
+    function addBlock(type, after) {
+        post(root.dataset.urlBlockAdd, {section_id: state.sectionId, type: type, after: after || ''})
             .then(notify).then(function (result) {
                 if (!result.ok) return;
                 state.blocks = result.body.blocks || [];
@@ -1806,6 +1926,12 @@
             var phone = document.getElementById('tb-onphone-panel');
             if (phone) phone.hidden = true;
             panel.hidden = !panel.hidden;
+            var pictures = document.getElementById('ts-publish-demo');
+            if (panel.hidden || !pictures) return;
+            readAgain().then(function (fresh) {
+                var now = fresh.getElementById('ts-publish-demo');
+                pictures.replaceChildren.apply(pictures, now ? Array.from(now.childNodes) : []);
+            });
         });
     })();
 
@@ -1917,15 +2043,20 @@
             .then(notify).then(function (result) { if (result.ok) redrawRows(); });
     }
 
-    /** Reads the rows and the notices of the page again and leaves everything else of the editor where it is. */
-    function redrawRows(selectId) {
+    /** The page of the editor as the server draws it now, after everything that is still being saved. */
+    function readAgain() {
         return inTurn(function () {
             return fetch(location.href, {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (response) { return response.text(); }).then(function (html) {
                 var fresh = new DOMParser().parseFromString(html, 'text/html');
                 stamp = fresh.querySelector('.tb-app').dataset.stamp || stamp;
                 return fresh;
             });
-        }).then(function (fresh) {
+        });
+    }
+
+    /** Reads the rows and the notices of the page again and leaves everything else of the editor where it is. */
+    function redrawRows(selectId) {
+        return readAgain().then(function (fresh) {
             ['tb-structure', 'ts-notices', 'tb-publish-panel', 'ts-rows-count'].forEach(function (id) {
                 var here = document.getElementById(id);
                 var there = fresh.getElementById(id);

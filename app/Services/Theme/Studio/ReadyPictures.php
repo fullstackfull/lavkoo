@@ -110,7 +110,7 @@ final class ReadyPictures
 
         return [
             'id' => self::PREFIX . "{$scene}-{$cut}", 'url' => self::address(scene: $scene, cut: $cut), 'label' => $label, 'size' => '', 'type' => 'WEBP',
-            'width' => $width, 'height' => $height, 'canCrop' => false, 'isReady' => true,
+            'width' => $width, 'height' => $height, 'canCrop' => false, 'isReady' => true, 'isDemo' => true,
         ];
     }
 }

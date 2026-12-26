@@ -17,6 +17,7 @@ use Modules\AI\app\Http\Requests\GenerateTitleFromImageRequest;
 use Modules\Blog\app\Http\Requests\BlogAddRequest;
 use Modules\Blog\app\Http\Requests\BlogUpdateRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClassConstant;
 use Tests\TestCase;
 
 /**
@@ -126,6 +127,14 @@ class TheStatedLimitIsTheRuleOfItsDoorTest extends TestCase
             $this->assertSame($largest ?? checkServerUploadMaxFileSizeInMB(maxLimit: 1024), $this->written(purpose: $purpose), "{$purpose} states another weight than {$field} takes");
         }
         $this->addToAssertionCount(1);
+    }
+
+    public function test_the_films_of_a_theme_are_taken_by_the_figure_written_for_them(): void
+    {
+        [$wide, $story] = array_map(app(MediaSpecifications::class)->for(...), ['theme_film', 'story_film']);
+
+        $this->assertSame($wide->largest, $story->largest);
+        $this->assertSame([], array_diff([...$wide->formats, ...$story->formats], array_column((new ReflectionClassConstant(ThemeAssetService::class, 'FILMS'))->getValue(), 0)));
     }
 
     /** The doors that check inside a controller say their rule in its source. */
