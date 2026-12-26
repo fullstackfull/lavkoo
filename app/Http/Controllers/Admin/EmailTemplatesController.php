@@ -84,6 +84,7 @@ class   EmailTemplatesController extends BaseController
             ? null
             : $this->marketWriter->rowFor(market: $market, templateName: $templateName, userType: $userType);
         $template = $marketTemplate ?? $platformTemplate;
+        abort_if(boolean: $template === null, code: 404);
 
         return view('admin-views.business-settings.email-template.index', compact(
             'template', 'language', 'socialMedia', 'market', 'marketChoices', 'marketTemplate',
