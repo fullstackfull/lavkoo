@@ -144,4 +144,25 @@ class TheTwoTillsHoldCartsAlikeTest extends PosTillTestCase
         $this->assertTrue(session()->has($omars), 'cancelling one cart took another aside cart away too');
         $this->assertTrue(session()->has($atTheCounter), 'cancelling an aside cart emptied the counter');
     }
+
+    /** What a cashier agreed with a customer lies beside the lines of the cart, under names of its own: putting the cart aside kept the lines and dropped it. */
+    #[DataProvider('tills')]
+    public function test_a_cart_put_aside_and_taken_up_again_keeps_its_coupon_and_its_discount(string $till): void
+    {
+        [$atTheCounter] = $this->threeCartsAt($till);
+        $agreed = ['ext_discount' => 12.5, 'ext_discount_type' => 'amount', 'coupon_discount' => 5, 'coupon_code' => 'KEPT', 'coupon_bearer' => 'seller'];
+        $this->withSession([$atTheCounter => session($atTheCounter) + $agreed]);
+        $panel = $till === self::ADMIN_TILL ? '/admin' : '/vendor';
+
+        $this->actingAtTill($till)->get("$panel/pos/new-cart-id")->assertRedirect();
+        $this->assertNotSame($atTheCounter, session(SessionKey::CURRENT_USER));
+        $this->assertTrue(session($atTheCounter)[0]['customerOnHold']);
+
+        $this->actingAtTill($till)->get("$panel/pos/change-cart?cart_id=$atTheCounter")->assertRedirect();
+        $this->actingAtTill($till)->get("$panel/pos/get-cart-ids")->assertOk();
+
+        $this->assertSame($atTheCounter, session(SessionKey::CURRENT_USER));
+        $this->assertFalse(session($atTheCounter)[0]['customerOnHold']);
+        $this->assertSame($agreed, array_intersect_key(session($atTheCounter), $agreed));
+    }
 }

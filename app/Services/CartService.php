@@ -182,8 +182,9 @@ class CartService
         $cart = session($cartId);
         $cartKeeper = [];
         if (is_array($cart)) {
-            foreach ($cart as $cartItem) {
-                $cartKeeper[] = $cartItem;
+            // Under its own name: the coupon and the discount lie beside the lines.
+            foreach ($cart as $key => $cartItem) {
+                $cartKeeper[$key] = $cartItem;
             }
         }
         session()->put($cartId, $cartKeeper);
@@ -582,11 +583,11 @@ class CartService
         $cart = session(session(SessionKey::CURRENT_USER));
         $cartKeeper = [];
         if (session()->has(session(SessionKey::CURRENT_USER)) && count($cart) > 0) {
-            foreach ($cart as $cartItem) {
+            foreach ($cart as $key => $cartItem) {
                 if (is_array($cartItem)) {
                     $cartItem['customerOnHold'] = $status;
                 }
-                $cartKeeper[] = $cartItem;
+                $cartKeeper[$key] = $cartItem;
             }
         }
         session()->put(session(SessionKey::CURRENT_USER), $cartKeeper);
