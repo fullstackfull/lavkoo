@@ -157,7 +157,9 @@ class AutomationEngine
                 $rule->scope ?? [],
             );
         } catch (Throwable $exception) {
-            return $this->fail($rule, $startedAt, 'automation_failed_trigger_error', detail: $exception->getMessage());
+            report($exception);
+
+            return $this->fail($rule, $startedAt, 'automation_failed_trigger_error');
         }
 
         if ($matched->count() > $rule->max_actions_per_run) {
@@ -307,10 +309,11 @@ class AutomationEngine
                         $result = $action->apply($subject, $rule->action_settings ?? [], $principal);
                     } catch (Throwable $exception) {
                         $failed++;
+                        report($exception);
                         $this->recordAction($run, $rule, $subject, $subjectType, [
                             'ok' => false,
                             'reason' => 'automation_reason_failed',
-                        ], SellerAutomationAction::STATUS_FAILED, $exception->getMessage());
+                        ], SellerAutomationAction::STATUS_FAILED);
 
                         continue;
                     }
@@ -366,7 +369,6 @@ class AutomationEngine
         string $subjectType,
         array $result,
         string $status,
-        ?string $detail = null,
     ): void {
         SellerAutomationAction::create([
             'run_id' => $run->id,
@@ -380,7 +382,7 @@ class AutomationEngine
             'subject_label' => $result['label'] ?? (method_exists($subject, 'getRawOriginal') ? $subject->getRawOriginal('name') : null),
             'action' => $rule->action,
             'status' => $status,
-            'reason' => $detail ? mb_substr($detail, 0, 191) : ($result['reason'] ?? null),
+            'reason' => $result['reason'] ?? null,
             'before' => $result['before'] ?? null,
             'after' => $result['after'] ?? null,
         ]);
@@ -414,7 +416,6 @@ class AutomationEngine
         \DateTimeInterface $startedAt,
         string $message,
         bool $suspend = false,
-        ?string $detail = null,
     ): SellerAutomationRun {
         $run = SellerAutomationRun::create([
             'rule_id' => $rule->id,
@@ -424,7 +425,7 @@ class AutomationEngine
             'applied_count' => 0,
             'skipped_count' => 0,
             'failed_count' => 1,
-            'message' => $detail ? $message . ': ' . mb_substr($detail, 0, 300) : $message,
+            'message' => $message,
             'started_at' => $startedAt,
             'finished_at' => now(),
         ]);

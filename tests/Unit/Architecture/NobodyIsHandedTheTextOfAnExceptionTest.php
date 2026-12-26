@@ -20,7 +20,7 @@ class NobodyIsHandedTheTextOfAnExceptionTest extends TestCase
 
     public function test_no_answer_carries_it(): void
     {
-        $files = (new Finder())->files()->name('*.php')->in([app_path('Http'), app_path('Traits'), app_path('Utils'), base_path('Modules')]);
+        $files = (new Finder())->files()->name('*.php')->in([app_path('Http'), app_path('Traits'), app_path('Utils'), app_path('Services/SellerAutomation'), base_path('Modules')]);
         $handedOver = [];
         $caught = 0;
 
