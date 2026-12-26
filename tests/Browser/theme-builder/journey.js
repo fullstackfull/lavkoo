@@ -26,7 +26,7 @@ const settled = async () => {
 const saved = async () => { await page.waitForTimeout(1100); await settled(); };
 const preview = () => page.frameLocator('#tb-frame');
 /* What these set is drawn on the cards of products and in the menu, and not in a place of its own: it is counted on the list of products of the same draft. */
-const DRAWN_ELSEWHERE = { product_signs: '.lk-signs', main_menu: '.lk-menu-links:first-of-type .lk-menu-link' };
+const DRAWN_ELSEWHERE = { product_signs: '.lk-signs', main_menu: '.lk-menu-links .lk-menu-link' };
 let elsewhere = null;
 const onTheList = async (look) => {
     const address = new URL(frame().url());
@@ -36,7 +36,8 @@ const onTheList = async (look) => {
 };
 const countThere = () => onTheList((list) => list.evaluate((at) => {
     const found = [...document.querySelectorAll(at)];
-    return at.includes('signs') ? new Set(found.flatMap((one) => one.dataset.lkSigns.split(' '))).size : found.length;
+    // A product wears a sign on each of its cards, and the menu is there for a desk and for a phone.
+    return at === '.lk-signs' ? new Set(found.flatMap((one) => one.dataset.lkSigns.split(' '))).size : found.filter((one) => one.closest('.lk-menu-links') === found[0].closest('.lk-menu-links')).length;
 }, elsewhere));
 const inPreview = async (id, there = true) => {
     if (elsewhere) return true;
