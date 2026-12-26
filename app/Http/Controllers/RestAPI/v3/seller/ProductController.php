@@ -1503,6 +1503,14 @@ class ProductController extends Controller
 
     public function top_selling_products(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         $topSellProducts = $this->productRepo->getTopSellList(
@@ -1514,8 +1522,8 @@ class ProductController extends Controller
             whereIn: $this->theGrantAsAWhereIn(sellerId: $seller['id']),
             relations: ['rating', 'orderDetails', 'refundRequest'],
             withCount: ['reviews' => 'reviews'],
-            dataLimit: (int)$request['limit'],
-            offset: (int)$request['offset'],
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $collection = [];
@@ -1529,7 +1537,7 @@ class ProductController extends Controller
         }
 
         return response()->json([
-            'total_size' => count($collection),
+            'total_size' => $topSellProducts->total(),
             'limit' => $request['limit'],
             'offset' => $request['offset'],
             'products' => $collection

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\StorageTrait;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,17 @@ class Notification extends Model
     public function scopeActive($query):mixed
     {
         return $query->where('status', 1);
+    }
+
+    /** One broadcast goes to many, and each of them reads it for themselves: [$column] is `seller_id` or `user_id`. */
+    public function scopeUnseenBy(Builder $query, string $column, int $readerId): Builder
+    {
+        return $query->whereDoesntHave('notificationSeenBy', static fn (Builder $seen) => $seen->where($column, $readerId));
+    }
+
+    public function scopeWithWhatWasSeenBy(Builder $query, string $column, int $readerId): Builder
+    {
+        return $query->with(['notificationSeenBy' => static fn ($seen) => $seen->where($column, $readerId)]);
     }
 
     /* notification_seen_by -> notificationSeenBy */

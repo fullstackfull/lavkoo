@@ -92,11 +92,11 @@
                 ])
                 ->where('sent_to', 'seller');
             $v2VendorNotifList = (clone $v2VendorNotifBase)
-                ->with('notificationSeenBy')
+                ->withWhatWasSeenBy('seller_id', auth('seller')->id())
                 ->latest()
                 ->get();
             $v2VendorNotifNew = (clone $v2VendorNotifBase)
-                ->whereDoesntHave('notificationSeenBy')
+                ->unseenBy('seller_id', auth('seller')->id())
                 ->count();
 
             $v2AuctionSellerNotifs      = collect();
@@ -129,7 +129,7 @@
                             data-id="{{ $v2VendorNotifItem->id }}">
                         <span class="v2-notif-title">{{ translateIfKnown($v2VendorNotifItem->title) }}</span>
                         <span class="v2-notif-time">{{ $v2VendorNotifItem->created_at->diffforHumans() }}</span>
-                        @if ($v2VendorNotifItem->notification_seen_by == null)
+                        @if ($v2VendorNotifItem->notificationSeenBy === null)
                             <span class="v2-notif-new notification_data_new_badge{{ $v2VendorNotifItem->id }}">
                                 {{ translate('new') }}
                             </span>

@@ -7,7 +7,8 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Enums\ViewPaths\Vendor\Notification;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\NotificationModalViewRequest;
-use App\Repositories\NotificationSeenRepository;
+use App\Models\Notification as NotificationModel;
+use App\Models\NotificationSeen;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -20,12 +21,10 @@ class NotificationController extends BaseController
     /**
      * @param ShopRepositoryInterface $shopRepo
      * @param NotificationRepositoryInterface $notificationRepo
-     * @param NotificationSeenRepository $notificationSeenRepo
      */
     public function __construct(
         private readonly ShopRepositoryInterface $shopRepo,
         private readonly NotificationRepositoryInterface $notificationRepo,
-        private readonly NotificationSeenRepository $notificationSeenRepo,
     )
     {
     }
@@ -50,15 +49,16 @@ class NotificationController extends BaseController
         $shop = $this->shopRepo->getFirstWhere(params:['seller_id'=> auth('seller')->id()]);
         $companyName = getWebConfig(name: 'company_name') ?? '';
 
-        $notificationSeenId = $this->notificationSeenRepo->getFirstWhere(params:['seller_id' => auth('seller')->id(), 'notification_id' => $request['id']]);
+        $sellerId = (int) auth('seller')->id();
+        NotificationSeen::record(audience: 'seller', column: 'seller_id', readerId: $sellerId, notificationId: $request['id']);
 
-        $this->notificationSeenRepo->update(id: $notificationSeenId['id'],data: [ 'created_at' => now()]);
+        $data = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']]);
 
-        $data = $this->notificationRepo->getFirstWhere(params:['id' => $request['id']]);
+        $notificationCount = NotificationModel::whereBetween('created_at', [auth('seller')->user()->created_at, now()])
+            ->where('sent_to', 'seller')
+            ->unseenBy('seller_id', $sellerId)
+            ->count();
 
-        $notification = $this->notificationRepo->getListWhereBetween(params:[auth('seller')->user()->created_at, now()],filters: ['sent_to'=>'seller'],relations: 'notificationSeenBy');
-
-        $notificationCount = count($notification);
         return response()->json([
             'notification_count' => $notificationCount,
             'view' => view(Notification::INDEX[VIEW], compact('shop', 'companyName', 'data'))->render(),
