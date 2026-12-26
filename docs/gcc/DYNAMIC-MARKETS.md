@@ -16,7 +16,7 @@ synthetic data. **Nothing is switched on, no market is opened, no migration has 
 
 | Switch | Ships | What it does |
 |---|---|---|
-| `GCC_DYNAMIC_MARKETS` | off | Off: `config/gcc.php` is the whole answer and not one query is made. On without the table, or with an empty one: the same answers. |
+| `GCC_DYNAMIC_MARKETS` | off | Off: `config/gcc.php` is the whole answer, and no query is made for any market it describes. Only a record that names a market which is not in it makes the register be asked whether that market is one of its own. On without the table, or with an empty one: the same answers. |
 | `GCC_STOREFRONTS_ENABLED` | off | As before: without it there is one storefront. |
 | `GCC_LIFECYCLE_OPENS_A_MARKET` | off | Without it a market that a person took to "active" is active in the panel and **no visitor reaches it**. A market that was added can be opened in no other way. |
 | `GCC_LEGAL_ENTITIES` and the switches of tax, currency and gateways | off | As before. The review of the setup names what is missing while they are off. |
@@ -26,8 +26,12 @@ synthetic data. **Nothing is switched on, no market is opened, no migration has 
 - Of a market of the file, a row may change **only** its name, its names per language, its time zone, its languages, the pattern of its mobile numbers, the pattern of its
   postal code and whether the places of an address are checked (`MarketRules::CHANGED_ON_A_SHIPPED_MARKET`). Its code, country, path, currency, decimals and dialling code
   stay the file's, whatever somebody types into the table.
-- A row that contradicts an entry in force (a path or a dialling code that is taken, another count of decimals for the same currency, a second shop in another currency than
+- A row that contradicts an entry in force (a path or a dialling code that is taken, another count of decimals than the currency has, three letters that are no currency, a second shop in another currency than
   its country, an unknown time zone) is refused when it is written, and is left out and reported when it is read.
+- The decimals of a currency are not asked. They are the minor units of ISO 4217, kept in `App\Services\Markets\WorldCurrency`; the number PHP's ICU gives is how amounts are written in
+  shops (none for the dinar of Iraq, which has three), so only the list of codes is taken from there. The register keeps money of two and of three decimals, and refuses every other count.
+- A dialling code is taken by one country, except where the ITU gave one code to several (the United States and Canada, Russia and Kazakhstan, and nine more in `MarketRules`) and their
+  numbers are as long as each other. A number is kept as its code and its digits, which are then the same whichever of the two it is read for.
 - `php artisan gcc:markets:compare` lists every difference between the rows and the file, and says which of them is a contradiction.
 - The code of a market never changes. Its country, path, currency, decimals and dialling code can be put right until the first record names the market, and never afterwards.
 - A fixed offset is refused as a time zone. `Africa/Cairo` moves its clock by itself.
@@ -37,6 +41,10 @@ synthetic data. **Nothing is switched on, no market is opened, no migration has 
 Panel, "Storefronts", "Register of markets", "Add a market". One page asks for identity, money, languages, time zone, phone and addresses, and writes a draft. The setup then has
 eight steps, and each says what is there, what is missing and which existing screen does the work: identity; money; language, time zone, phone and addresses; company and tax; payment
 and shipping; theme; stock, prices and products; review.
+
+The shipping method is made on the screen the others are made on ("Shipping method"), which asks for the market once one was added. Its cost is typed, kept and shown in the currency of that
+market, so it is refused until that currency is switched on. The six are not in that list: their methods are made as they always were. Making the warehouse and opening the wallets ask for
+the password again and for a second person, where the shop's policy says so, and each leaves its line in the audit log.
 
 A market that was added is ready only when all of this holds, and it stops selling when one of them is taken away:
 
@@ -60,7 +68,8 @@ platform, are offered in a new market only after they are confirmed there. A mar
 - **Retire**: nobody reaches the market or opens it, and everything sold there is read as before, in its currency and under its name. It can be taken back, and that opens nothing.
   Refused for the market the platform started in, for the storefront visitors see first, for one that sells, for one the configuration opens, and for a country with a second shop.
 - **Delete**: only for a market that was added and that nothing names. Every text or JSON column of every table whose name speaks of a storefront, a market or a country is asked, and
-  so are the settings and the audit trail. The refusal names the tables. A list of tables was not written down on purpose: one would forget the table of tomorrow.
+  so are the settings and the audit trail. A setting counts when its key is about a storefront, a market or a country and ends in the code, or when its value holds the code in capital letters:
+  `about_us` is not of the United States, and the language `in` is not India. The refusal names the tables. A list of tables was not written down on purpose: one would forget the table of tomorrow.
 
 How it looks: [the register](./dynamic-markets/01-register.webp), [a new market](./dynamic-markets/02-new-market-filled.webp),
 [payment and shipping](./dynamic-markets/07-payment_and_shipping.webp) and [the review](./dynamic-markets/10-review.webp). The data is synthetic.
@@ -85,7 +94,7 @@ Nothing here has been carried out. Each step is the owner's, on a copy of the da
 |---|---|---|
 | Before any market was added | `GCC_DYNAMIC_MARKETS` off, configuration cached again, workers restarted | Nothing. The names, time zones and patterns changed for the six return to those of the file. |
 | A market was added and never sold | The same. The rows stay in the table and are back with the switch. | Nothing. |
-| A market has sold | **Do not switch the register off.** Pause the market, or pause and retire it. | Nothing. With the switch off its orders still say their shop and their currency code, and the platform no longer knows that shop: not its name, its path, its clock or how many decimals its money has. |
+| A market has sold | **Do not switch the register off.** Pause the market, or pause and retire it. | Nothing. With the switch off its orders still say their shop and their currency code, with the right decimals, and the platform no longer knows that shop. What would count money there (finishing a payment, editing or taxing an order, its messages and its jobs) is **refused** with `MarketIsNotInForce` and is never done in riyals; a job that is refused can be run again once the register is back. The same holds while the register cannot be read. |
 | Removing the table | `migrate:rollback` refuses while the table holds a row. | — |
 
 ## Where this departs from what was written before
@@ -102,6 +111,7 @@ Nothing here has been carried out. Each step is the owner's, on a copy of the da
 
 | Statement | Test |
 |---|---|
+| Decimals, telephone numbers, shared dialling codes, what is history and what is not, and the refusal while the register is off or unreadable | `AMarketThatWasAddedIsRecordedAsItReallyIsTest` |
 | Off, without the table, empty, and with the six imported: the same configuration, and no query while it is off | `TheRegisterOfMarketsIsLaidIntoTheConfigurationTest` |
 | Adding, changing, retiring, taking back, deleting, and each refusal | `AMarketIsAddedChangedRetiredAndDeletedSafelyTest` |
 | No fixed list answers for a new market | `NoListInTheCodeStandsInForAMarketThatWasAddedTest` |
@@ -118,3 +128,8 @@ Nothing here has been carried out. Each step is the owner's, on a copy of the da
   `config/myfatoorah.php`, because each entry holds the address of a provider or the terms of a contract. A new country is "not offered" there until somebody who has the contract writes it.
 - The amount above which a refund needs a second person is written per currency. A currency nobody wrote one for needs the second person for **every** refund as soon as any refund does.
 - A market that was added keeps the balances of its customers under its own country from its first movement. A market of the file goes on using `wallet:prove-market-accounts`.
+- Currencies without decimals (yen, won, CFA franc) are refused: no part of the platform was tested with whole units.
+- Reports, orders and coupons count their days by the clock of the platform and not by the time zone of the market.
+- An added market follows `default_policy` of the marketing consent (`opt_in` as it ships). Which rule a country's law asks for is a legal answer, and the panel does not offer a guess.
+- A postal code is described by its number of digits. A country whose codes have letters is added with none, and its codes are then not checked.
+- A new market starts without a theme of its own; one is copied from another market.
