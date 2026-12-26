@@ -90,6 +90,7 @@ a day's work. A reader chose the commits each approval allowed. The order betwee
 | [`STATUS.md`](STATUS.md), "2026-11-12 — Owner approved standing autonomous branch development" | `c5c04b7b`, 2026-11-12 13:41 | Points to `AUTONOMOUS_DEVELOPMENT_CHARTER.md`, which is an approval document of its own and is placed among those. |
 | [`STATUS.md`](STATUS.md), "a pointer, by the owner's decision of 2026-11-19" | `31f8046e`, 2026-11-19 21:20 | Says that part of the work is tracked outside these repositories. What it allowed is not here to be read. |
 | [`DECISIONS.md`](DECISIONS.md), "The panel's highest role signs in with a second factor" | `eb2b07f1`, 2026-12-24 18:58 | Reports how a part of the owner's decisions of that day was carried out. It approves nothing of its own; the work is placed under them. |
+| [`DECISIONS.md`](DECISIONS.md), "2026-12-26 — Owner decisions: the six questions of the final report" | `03cba1ed`, 2026-12-26 10:50 | Its code, F-045 to F-049, comes after it. The first commits are named here when they stand on this branch. |
 | [`OWNER_DECISION_REGISTER.md`](OWNER_DECISION_REGISTER.md), "0. Nothing here waits for an answer to build with" | `eb2b07f1`, 2026-12-24 18:58 | Says where each question of the register stands. The answers are in `DECISIONS.md` and are placed there. |
 
 ## Merges into `main` of `lavkoo`
