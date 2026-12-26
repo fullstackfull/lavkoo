@@ -38,6 +38,9 @@ class ResolveStorefrontMiddlewareTest extends TestCase
      *
      * `shipping-method/*` is bound for the same reason again (H1-14): the app's shipping step lists methods and has one of them charged to a
      * cart group, both narrowed to the bound market, and the basket it charges is already the market's of the header.
+     *
+     * `newsletter` is bound because what it writes is a consent, and a consent is given in one market (`MarketingConsent`): without the binding
+     * an address typed in the app of one market would be written down as nobody's, or as the default market's.
      */
     public function test_the_alias_resolves_the_storefront_only_on_storefront_facing_routes(): void
     {
@@ -86,6 +89,8 @@ class ResolveStorefrontMiddlewareTest extends TestCase
             'an address of the shipping step answers without knowing the market',
         );
         $this->assertNotEmpty(array_filter($resolving, $isTheShippingStep));
+        $recordsAMarketsConsent = static fn (string $uri): bool => $uri === 'api/v1/newsletter';
+        $this->assertNotEmpty(array_filter($resolving, $recordsAMarketsConsent), 'the consent of the newsletter is written for the market it was given in');
         $this->assertNotContains('api/v1/storefronts', $resolving);
         $this->assertNotContains('api/v1/config', $resolving);
         foreach ($resolving as $uri) {
@@ -93,9 +98,9 @@ class ResolveStorefrontMiddlewareTest extends TestCase
             $isStorefrontFacing = str_starts_with($uri, 'api/v1/products') || str_starts_with($uri, 'api/v1/theme') || str_starts_with($uri, 'api/v1/cart');
             $this->assertTrue(
                 !$isApi || $isStorefrontFacing || $answersCustomerMoney($uri) || $listsTheMarketsBroadcasts($uri) || $isTheShippingStep($uri)
-                    || in_array($uri, $startingASale, true),
+                    || $recordsAMarketsConsent($uri) || in_array($uri, $startingASale, true),
                 "API route [{$uri}] must not resolve a storefront unless it starts a new sale, answers the customer's own money, lists this market's"
-                . ' broadcasts or is the shipping step.',
+                . ' broadcasts, records a consent given in it or is the shipping step.',
             );
         }
     }
