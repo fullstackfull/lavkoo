@@ -444,7 +444,7 @@ class CartController extends Controller
         $price = 0;
         $discount = 0;
         if ($request->has('color')) {
-            $str = Color::where('code', $request['color'])->first()->name;
+            $str = Color::where('code', $request['color'])->first()?->name ?? '';
             $variations['color'] = $str;
         }
 
