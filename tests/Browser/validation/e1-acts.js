@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { BASE, SHOTS, launch, signIn, visitor, go, send, said } = require('./lib');
+const { BASE, PASSWORD, SHOTS, launch, signIn, visitor, go, send, said } = require('./lib');
 const { Studio } = require('./studio');
 
 const DATABASE = `lavkoo_${path.basename(process.env.WORLD_HOME || 'e1')}`;
@@ -319,15 +319,20 @@ const home = '/qa';
             return need(!leaks.length, leaks.join(' '));
         });
         await step('a session that ended while editing is said, and the words stay on the screen', async () => {
-            await open(); await studio.add('section_heading'); await page.click('#tb-tabs [data-tab="content"]');
-            await page.waitForLoadState('networkidle'); await page.waitForTimeout(1500); await page.context().clearCookies();
-            await studio.at('title').fill('قبل انتهاء الجلسة'); await studio.at('title').press('Tab'); await page.waitForTimeout(3500);
-            const words = (await page.textContent('#tb-status')).trim(); const isMarked = await page.locator('.tb-app.has-unsaved').count(); const holds = await studio.holds('title');
+            const desk = await signIn(browser, 'designer', { width: 1600, height: 950 }); desk.on('dialog', (dialog) => dialog.accept());
+            const mine = new Studio(desk); await mine.open({ version: studio.version, zone: 'home', market: MARKET });
+            await mine.add('section_heading');
+            // A page that is still loading when somebody signs out writes the session back: DEF-E1-14.
+            await desk.waitForLoadState('networkidle'); await desk.waitForTimeout(5000);
+            const door = await desk.context().newPage(); await door.goto(`${BASE}/admin/logout`, { waitUntil: 'load' });
+            await mine.at('title').fill('قبل انتهاء الجلسة'); await mine.at('title').press('Tab'); await desk.waitForTimeout(5000);
+            const words = (await desk.textContent('#tb-status')).trim(); const isMarked = await desk.locator('.tb-app.has-unsaved').count(); const holds = await mine.holds('title');
             need(isMarked && holds === 'قبل انتهاء الجلسة' && /انتهت جلستك/.test(words), `marked ${isMarked}, holds ${holds}, told ${words}`);
-            const again = await signIn(browser, 'owner', { width: 1200, height: 800 });
-            await page.context().addCookies(await again.context().cookies()); await again.context().close();
-            await page.waitForFunction(() => !document.querySelector('.tb-app.has-unsaved'), null, { timeout: 60000 });
-            return need(sql('select json_unquote(json_extract(settings,"$.title")) from theme_sections order by id desc limit 1') === 'قبل انتهاء الجلسة', 'signed in again, and it was not sent') && `yes, told: ${words}; signed in again in another window, they were sent`;
+            await door.goto(`${BASE}/login/employee`); await door.fill('[name=email]', 'designer@world.test'); await door.fill('[name=password]', PASSWORD);
+            await door.locator('[name=password]').press('Enter'); await door.waitForURL((url) => !url.pathname.includes('login'), { waitUntil: 'commit' });
+            await desk.waitForFunction(() => !document.querySelector('.tb-app.has-unsaved'), null, { timeout: 60000 });
+            await desk.context().close();
+            return need(sql('select json_unquote(json_extract(settings,"$.title")) from theme_sections where theme_version_id=' + studio.version + ' order by id desc limit 1') === 'قبل انتهاء الجلسة', 'signed in again, and it was not sent') && `yes, told: ${words}; signed in again in another window, they were sent`;
         });
     }
 
@@ -342,8 +347,17 @@ const home = '/qa';
             return need(!wide.length, `wider than the screen: ${wide.join(', ')}`);
         });
         await step('a section whose category has no products shows no empty frame to customers', async () => {
-            const empty = sql('select c.id from categories c left join products p on p.category_id=c.id where p.id is null and c.position=0 limit 1');
-            return empty ? 'the world has a category without products' : 'NOT TESTED: every category of the world has products';
+            const empty = sql('select c.name from categories c left join products p on p.category_id=c.id where p.id is null and c.position=0 limit 1');
+            if (!empty) return 'NOT TESTED: every category of the world has products';
+            await open(); const id = await studio.add('category_showcase'); await page.click('#tb-tabs [data-tab="content"]');
+            const box = page.locator('#tb-inspector .tb-field', { has: page.locator('[data-key="category_id"]') }).first();
+            await box.locator('.tb-picker input[type="search"]').fill(empty); await box.locator('.tb-picker__results button', { hasText: empty }).first().click(); await studio.saved();
+            const kept = sql(`select json_unquote(json_extract(settings,"$.category_id")) from theme_sections where id=${id}`);
+            const visitor = await page.context().newPage(); await visitor.goto(`${BASE}/${MARKET.toLowerCase()}?studio_version=${studio.version}`, { waitUntil: 'load' });
+            const frames = await visitor.locator(`[data-tb-section="${id}"]`).count(); const height = frames ? (await visitor.locator(`[data-tb-section="${id}"]`).first().boundingBox())?.height : 0; await visitor.close();
+            const told = (await page.locator(`#tb-structure .tb-item[data-id="${id}"]`).textContent()).replace(/\s+/g, ' ').trim();
+            await studio.select(id); await page.click('#tb-delete'); await studio.settled();
+            return need(Number(kept) > 0 && !height, `category ${kept}, a frame of ${height} px stands in the page`) && `yes; the list of the studio says: ${told}`;
         });
     }
 
