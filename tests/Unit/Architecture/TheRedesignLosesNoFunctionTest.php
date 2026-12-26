@@ -39,7 +39,26 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
+    private const THE_SCRIPT_OF_EVERY_PAGE = 'account-order-details.js, which every page of the shop loads, holds the same lines; written twice, the second copy stopped with an error';
+
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: .reviewFilesValue' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: .selected-files-container' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: .upload_images_area' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php :: .reviewFilesValue' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php :: .selected-files-container' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php :: .upload_images_area' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: .reviewFilesValue' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: .selected-files-container' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: .upload_images_area' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: .reviewFilesValue' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: .selected-files-container' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: .upload_images_area' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-tickets.blade.php :: .selected-files-container' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-tickets.blade.php :: .upload_images_area' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php :: .reviewFilesValue' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php :: .selected-files-container' => self::THE_SCRIPT_OF_EVERY_PAGE,
+        'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php :: .upload_images_area' => self::THE_SCRIPT_OF_EVERY_PAGE,
         'resources/views/admin-views/inhouse-shop/setup.blade.php :: when $minimumOrderAmountStatus || $free_delivery_status' => 'the page asked for a name the controller never gave, and answered 500 without a minimum order; it asks for $freeDeliveryStatus',
         'resources/themes/default/web-views/products/details.blade.php :: when $__authenticity || $__off > 0' => 'the badge of a discount that will not come back is shown for a discount that has a last day, and no longer for every discount',
         'resources/themes/default/web-views/order/tracking.blade.php :: when $order_verification_status && $orderDetails->order_type == "default_type"' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,

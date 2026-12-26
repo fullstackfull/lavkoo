@@ -362,7 +362,15 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
                     return { ...fact, goneAfterRefusal: true };
                 }
             }
-            const { probe, files } = await page.evaluate(fill, { id, word, password: options.password });
+            const fillTheForm = () => page.evaluate(fill, { id, word, password: options.password });
+            let filled = await fillTheForm();
+            await page.waitForTimeout(500);
+            if (page.url() !== place) {
+                await settle(page, 2000);
+                await page.evaluate(reveal, id);
+                filled = await fillTheForm();
+            }
+            const { probe, files } = filled;
             for (const name of files) {
                 await page.locator(`[data-pressed] [name="${name}"]`).first().setInputFiles(path.join(options.out, 'probe.png')).catch(() => {});
             }
