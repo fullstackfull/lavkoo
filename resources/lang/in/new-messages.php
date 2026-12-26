@@ -2360,4 +2360,5 @@ return [
 	'only_the_account_holder_can_do_this' => 'यह केवल खाताधारक कर सकता है',
 	'owner' => 'मालिक',
 	'staff' => 'कर्मचारी',
+	'address_type_others' => 'अन्य',
 ];

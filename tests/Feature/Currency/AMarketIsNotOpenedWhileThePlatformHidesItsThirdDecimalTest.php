@@ -146,6 +146,36 @@ class AMarketIsNotOpenedWhileThePlatformHidesItsThirdDecimalTest extends TestCas
         );
     }
 
+    /**
+     * Raising the setting is what the gate asks for, and it wrote every price of the Saudi shop with a third decimal (26.250 SAR) from the moment Kuwait could open. The shop shows a riyal
+     * with two; the panel, which is where a dinar is typed, shows what the platform was told to.
+     */
+    public function test_a_page_of_the_saudi_shop_keeps_two_decimals_after_the_setting_was_raised(): void
+    {
+        $this->marketsTradeInTheirOwnCurrency();
+        $this->platformShows(decimals: 3);
+        DB::table('business_settings')->insert([['type' => 'currency_model', 'value' => 'single_currency'], ['type' => 'system_default_currency', 'value' => '1']]);
+        Cache::flush();
+        $shown = static fn (): array => [app(StorefrontCurrency::class)->decimalsInForce(), app(StorefrontCurrency::class)->platformDecimals()];
+
+        self::assertSame([2, 3], $this->inStorefront(self::SAUDI, $shown));
+        self::assertSame([3, 3], $this->inStorefront(self::THREE_DECIMAL_MARKET, $shown));
+        self::assertSame([3, 3], $shown(), 'nobody is served here: a panel or a queue');
+
+        config(['gcc.storefronts.currency.enabled' => false]);
+        self::assertSame([3, 3], $this->inStorefront(self::SAUDI, $shown), 'as the platform ships, the operator\'s own setting stands');
+    }
+
+    public function test_a_setting_below_the_currency_stands_in_the_saudi_shop(): void
+    {
+        $this->marketsTradeInTheirOwnCurrency();
+        $this->platformShows(decimals: 0);
+        DB::table('business_settings')->insert([['type' => 'currency_model', 'value' => 'single_currency'], ['type' => 'system_default_currency', 'value' => '1']]);
+        Cache::flush();
+
+        self::assertSame(0, $this->inStorefront(self::SAUDI, static fn (): int => app(StorefrontCurrency::class)->decimalsInForce()));
+    }
+
     /** @return array<string, array{int}> */
     public static function everyDecimalSettingWorthAsking(): array
     {

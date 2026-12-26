@@ -170,10 +170,14 @@ if (!function_exists('isApiRequest')) {
 }
 
 if (!function_exists('addressTypeName')) {
-    /** What an address calls itself. The word for somebody's home is not, in every language, the word for a store's first page. */
+    /** What an address calls itself. The word for somebody's home is not, in every language, the word for a store's first page, nor is "other" the word for other people. */
     function addressTypeName(?string $type): string
     {
-        return (string) translate(strtolower((string) $type) === 'home' ? 'address_type_home' : $type);
+        return (string) match (strtolower((string) $type)) {
+            'home' => translate('address_type_home'),
+            'others' => translate('address_type_others'),
+            default => translate($type),
+        };
     }
 }
 

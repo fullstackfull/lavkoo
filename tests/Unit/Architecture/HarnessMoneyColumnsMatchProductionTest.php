@@ -70,6 +70,9 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
     /** The shared fixtures. A test file's own inline table is out of scope, as the docblock says. */
     private const HARNESS_TREE = 'tests/Support';
 
+    /** Decimals that measure a place and not money. */
+    private const NOT_AN_AMOUNT = ['address_cities.latitude', 'address_cities.longitude'];
+
     /** What a trait writes in a comment to say that a narrower declaration models an earlier state on purpose. */
     private const EARLIER_STATE_MARKER = 'pre-sweep';
 
@@ -201,6 +204,21 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             array_keys($columns['payment_requests.payment_amount']['states']),
             'payment_requests.payment_amount is the column whose harness copy was recorded as a platform defect; (21,12) IS one of its real states, which is why no list of good precisions can be typed by hand',
         );
+    }
+
+    /**
+     * The shape itself, and not only whether a fixture copies it: an amount of eighteen digits with twelve of them behind the point ends at 999,999.99, which an order in
+     * pounds passes, and without a strict mode the database writes 999,999.99 in place of the amount and says nothing.
+     */
+    public function test_no_amount_ends_below_ten_million(): void
+    {
+        $short = array_filter(
+            $this->production(),
+            static fn (array $column, string $name): bool => $column['current'][1] >= 2 && $column['current'][0] - $column['current'][1] < 7 && !in_array($name, self::NOT_AN_AMOUNT, true),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        $this->assertSame([], array_map(static fn (array $column): string => implode(',', $column['current']), $short));
     }
 
     public function test_no_money_column_the_harness_builds_is_narrower_than_the_column_production_has(): void

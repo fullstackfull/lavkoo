@@ -9632,4 +9632,5 @@ return [
 	'only_the_account_holder_can_do_this' => 'Solo el titular de la cuenta puede hacerlo',
 	'owner' => 'Titular',
 	'staff' => 'Personal',
+	'address_type_others' => 'Otra',
 ];

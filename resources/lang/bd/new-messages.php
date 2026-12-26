@@ -2521,4 +2521,5 @@ return [
 	'only_the_account_holder_can_do_this' => 'শুধু অ্যাকাউন্টের মালিক এটি করতে পারেন',
 	'owner' => 'মালিক',
 	'staff' => 'কর্মী',
+	'address_type_others' => 'অন্যান্য',
 ];

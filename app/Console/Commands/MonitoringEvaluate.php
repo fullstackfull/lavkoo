@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\Alerting\AlertEvaluator;
 use Illuminate\Console\Command;
 
@@ -15,6 +16,8 @@ use Illuminate\Console\Command;
  */
 class MonitoringEvaluate extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:evaluate
                             {--seed : No longer needed; the shipped rules are installed on the first run}
                             {--force-seed : Re-install any shipped rule that has been deleted}
@@ -27,6 +30,9 @@ class MonitoringEvaluate extends Command
         if (!config('monitoring.enabled', true)) {
             $this->warn('Monitoring is disabled (MONITORING_ENABLED=false); no rule was evaluated.');
 
+            return self::SUCCESS;
+        }
+        if ($this->hasNoMonitoringStore(table: 'monitoring_alert_rules')) {
             return self::SUCCESS;
         }
 

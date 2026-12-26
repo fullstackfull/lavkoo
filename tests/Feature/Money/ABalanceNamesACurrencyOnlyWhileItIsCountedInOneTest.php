@@ -182,6 +182,28 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->assertStringContainsString('Commission earned 0.000 ' . self::ADDS_SEVERAL, $this->adminPage('admin.dashboard.index'));
     }
 
+    /** Kept apart, the platform holds a row per company and currency, and each currency is a card of its own: nothing is left out and no two are added. */
+    public function test_the_platforms_wallet_is_a_card_for_each_currency_it_is_kept_in(): void
+    {
+        $this->setSetting(type: 'currency_model', value: 'single_currency');
+        (require database_path('migrations/2027_01_24_100001_add_company_and_currency_to_admin_wallets_table.php'))->up();
+        config(['gcc.ledgers.platform_wallet_keyed_by_entity_and_currency' => true]);
+        DB::table('admin_wallets')->delete();
+        $figures = ['delivery_charge_earned' => 0, 'pending_amount' => 0, 'total_tax_collected' => 0, 'withdrawn' => 0, 'admin_id' => 1, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('admin_wallets')->insert([
+            ['legal_entity_id' => null, 'currency_code' => null, 'inhouse_earning' => 100.5, 'commission_earned' => 10] + $figures,
+            ['legal_entity_id' => 1, 'currency_code' => null, 'inhouse_earning' => 20.25, 'commission_earned' => 5] + $figures,
+            ['legal_entity_id' => 3, 'currency_code' => 'KWD', 'inhouse_earning' => 7.125, 'commission_earned' => 2.005] + $figures,
+            ['legal_entity_id' => 2, 'currency_code' => 'AED', 'inhouse_earning' => 9, 'commission_earned' => 0] + $figures,
+        ]);
+
+        $page = $this->adminPage('admin.dashboard.index');
+
+        $this->assertMatchesRegularExpression('~Admin Wallet \(SAR\) \S*120\.75\S* .*Admin Wallet \(AED\) \S*9\.00\S* .*Admin Wallet \(KWD\) 7\.125KD ~u', $page);
+        $this->assertStringContainsString('Commission earned 2.005KD', $page);
+        $this->assertStringNotContainsString(self::ADDS_SEVERAL, $page);
+    }
+
     /** An order paid in advance waits in the platform's row from the day it is placed. It is in the shop's from the day it is settled. */
     public function test_a_sale_on_hold_counts_in_the_platforms_row_and_not_yet_in_the_shops(): void
     {

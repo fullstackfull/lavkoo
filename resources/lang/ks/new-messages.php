@@ -4637,4 +4637,5 @@ return [
 	'decision' => 'القرار',
 	'decided_by' => 'صاحب القرار',
 	'only_the_account_holder_can_do_this' => 'هذا الإجراء لصاحب الحساب فقط',
+	'address_type_others' => 'أخرى',
 ];

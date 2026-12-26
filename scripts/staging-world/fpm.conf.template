@@ -1,0 +1,19 @@
+[global]
+pid = @HOME@/run/fpm.own.pid
+error_log = @HOME@/logs/fpm-errors.log
+
+[world]
+; The group is what the wall knows the application by, so the files keep the owner who started it.
+user = root
+group = @GROUP@
+listen = @HOME@/run/fpm.sock
+listen.mode = 0666
+pm = static
+pm.max_children = @WORKERS@
+pm.max_requests = 1000
+pm.status_path = /world-fpm-status
+slowlog = @HOME@/logs/fpm-slow.log
+request_slowlog_timeout = 10s
+clear_env = no
+catch_workers_output = yes
+decorate_workers_output = no

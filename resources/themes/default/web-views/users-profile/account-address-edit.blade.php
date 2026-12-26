@@ -47,6 +47,11 @@
                                             {{ Str::lower($shippingAddress->address_type) == 'office' ? 'checked' : ''}}/>
                                         <label for="a75" class="component">{{translate('office')}}</label>
                                     </li>
+                                    <li class="address_type_li">
+                                        <input type="radio" class="address_type" id="a100" name="address_type" value="others"
+                                            {{ in_array(Str::lower($shippingAddress->address_type), ['permanent', 'home', 'office']) ? '' : 'checked' }}/>
+                                        <label for="a100" class="component">{{ addressTypeName(type: 'others') }}</label>
+                                    </li>
                                 </ul>
                             </div>
                             <div class="col-md-6">

@@ -314,7 +314,7 @@ class ThemeStudioController extends Controller
     {
         $ready = ReadyPictures::find(id: $id, inArabic: false);
         if ($ready !== null) {
-            return ['ending' => $ready['address'], 'url' => $ready['address'], 'isFilm' => false];
+            return ['ending' => $ready['path'], 'url' => $ready['address'], 'isFilm' => false];
         }
         $asset = ThemeAsset::query()->where('theme_id', $theme->id)->find((int) $id);
 

@@ -10563,4 +10563,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'answers_of_the_shops' => 'ردود المتاجر',
 	'no_offer_asks_a_shop_to_pay' => 'لا يوجد عرض يطلب من متجر تحمل شيء',
 	'the_platform_pays_for_every_shop_that_is_not_named_here' => 'تتحمل المنصة الخصم عن كل متجر غير مذكور هنا',
+	'address_type_others' => 'أخرى',
 ];

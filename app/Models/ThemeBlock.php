@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HoldsShippedPictures;
 use App\Services\Theme\PublishValidator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ThemeBlock extends Model
 {
+    use HoldsShippedPictures;
+
     protected $fillable = [
         'theme_section_id', 'type', 'sort_order', 'is_visible', 'settings',
     ];

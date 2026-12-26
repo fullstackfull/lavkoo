@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductCollection;
 use App\Models\Shop;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Studio\ShippedPictures;
 use Illuminate\Http\Request;
 
 /**
@@ -24,7 +25,7 @@ final class ComponentSamples
     /** Which of the places a component may stand in it is looked at in; the first of them where none is named. */
     public const PLACE = 'component_place';
 
-    public const FOLDER = '/public/assets/lavkoo/placeholders/';
+    public const FOLDER = '/assets/lavkoo/placeholders/';
 
     /** How many arrangements of one component a page draws at most. */
     private const MOST_TRIALS = 120;
@@ -45,7 +46,7 @@ final class ComponentSamples
 
     public static function picture(string $name): string
     {
-        return self::FOLDER . "{$name}.webp";
+        return ShippedPictures::address(path: self::FOLDER . "{$name}.webp");
     }
 
     /** The sections one zone of a previewed page draws when a component is looked at alone, or null for the page as it is. */

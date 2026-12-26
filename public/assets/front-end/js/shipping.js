@@ -36,7 +36,7 @@ function shipping_method_select(get_value){
     $('#select2-zip-container').val(shipping_value.zip).selectpicker('refresh');
     $('#zip').val(shipping_value.zip);
     $('#country').val(shipping_value.country).selectpicker('refresh');
-    $('#address_type').val(shipping_value.address_type);
+    chooseAddressType($('#address_type'), shipping_value.address_type);
     let update_address = `<input type="hidden" name="shipping_method_id" id="shipping_method_id" value="${shipping_method_id}">
             <input type="checkbox" name="update_address" id="update_address">`+ messageUpdateThisAddress;
     $('#save_address_label').html(update_address);
@@ -56,6 +56,14 @@ addressItemsBilling.forEach(item => {
     });
 });
 
+// An address may name a type the list has no line for, and a list with no line chosen refuses the whole address.
+function chooseAddressType(list, type) {
+    list.val(type);
+    if (!list.val()) {
+        list.val('others');
+    }
+}
+
 function billing_method_select(get_billing_value){
 
     let billing_value= JSON.parse(get_billing_value);
@@ -66,7 +74,7 @@ function billing_method_select(get_billing_value){
     $('#billing_city').val(billing_value.city);
     $('#billing_zip').val(billing_value.zip).selectpicker('refresh');
     $('#billing_country').val(billing_value.country).selectpicker('refresh');
-    $('#billing_address_type').val(billing_value.address_type);
+    chooseAddressType($('#billing_address_type'), billing_value.address_type);
     let update_address_billing = `
                 <input type="hidden" name="billing_method_id" id="billing_method_id" value="${billing_method_id}">
                 <input type="checkbox" name="update_billing_address" id="update_billing_address">`+messageUpdateThisAddress;

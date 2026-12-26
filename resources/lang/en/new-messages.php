@@ -13592,4 +13592,5 @@ return [
 	'answers_of_the_shops' => 'Answers of the shops',
 	'no_offer_asks_a_shop_to_pay' => 'No offer asks a shop to pay',
 	'the_platform_pays_for_every_shop_that_is_not_named_here' => 'The platform pays for every shop that is not named here',
+	'address_type_others' => 'Other',
 ];

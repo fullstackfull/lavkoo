@@ -144,7 +144,7 @@ final class StorefrontCurrency
         $served = $this->inForce();
 
         if ($served === null) {
-            return null;
+            return $setting === 'decimal_point_settings' ? $this->decimalsOfTheDefaultShop() : null;
         }
 
         $currency = $served['currency'];
@@ -159,6 +159,22 @@ final class StorefrontCurrency
             'wallet_status', 'add_funds_to_wallet' => app(MarketBalanceAuthority::class)->appliesTo($served['country']) ? null : self::NEUTRAL_AMOUNT,
             default => self::NEUTRAL_AMOUNT,
         };
+    }
+
+    /**
+     * The decimals of a page of the default shop, where the platform shows more than its currency has, or null where the platform's own setting stands. The platform is made to show
+     * three before Kuwait may open (decision §3.18), which wrote every price of the Saudi shop as 26.250 SAR. A panel, which reads and writes every market, still shows them all.
+     */
+    private function decimalsOfTheDefaultShop(): ?int
+    {
+        if (!(bool) config('gcc.storefronts.currency.enabled') || $this->market !== null || StorefrontCatalog::storefront() === null || getWebConfig('currency_model') !== self::SINGLE_CURRENCY_MODEL) {
+            return null;
+        }
+
+        $currencyCode = $this->platformCurrencyCode();
+        $decimals = $currencyCode === null ? null : $this->decimalsOf($currencyCode);
+
+        return $decimals !== null && $decimals < $this->platformDecimals() ? $decimals : null;
     }
 
     /** Whether the storefront being served has a wallet to pay from: every one without a currency of its own, and those whose country keeps its own balances. */
