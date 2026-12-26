@@ -1045,8 +1045,29 @@
                         "options": [
                             "theme",
                             "center",
-                            "plain"
+                            "plain",
+                            "beside"
                         ]
+                    },
+                    "heading_text": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "heading_image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "heading_image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "heading_link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "shopper_may_change_columns": {
+                        "type": "boolean",
+                        "default": false
                     },
                     "tile_image": {
                         "type": "image",

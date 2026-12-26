@@ -13220,4 +13220,10 @@ return [
 	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'A tile as large as a product, shown once on each page of the list. Leave the picture and the title empty to hide it.',
 	'a_line_under_the_title' => 'A line under the title',
 	'place_among_the_products' => 'Place among the products',
+	'look_option_beside' => 'Beside a picture',
+	'two_lines_under_the_title' => 'Two lines under the title',
+	'picture_beside_the_title' => 'Picture beside the title',
+	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'Left empty, the banner of the department or the brand is shown, where there is one.',
+	'the_shopper_may_choose_how_many_stand_in_a_row' => 'Let shoppers choose how many stand in a row',
+	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'Three or four on a computer, one or two on a phone, and their browser remembers it.',
 ];

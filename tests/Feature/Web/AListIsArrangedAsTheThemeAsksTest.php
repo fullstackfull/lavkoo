@@ -10,7 +10,7 @@ use Tests\Support\BuildsThemeWorld;
 use Tests\Support\OpensRealWebsitePages;
 use Tests\TestCase;
 
-/** What a theme arranges of a list of products: a campaign among them. Nothing of it is there until it is asked for. */
+/** What a theme arranges of a list of products: a campaign among them, its head beside a picture, and how many stand in a row. Nothing of it is there until it is asked for. */
 class AListIsArrangedAsTheThemeAsksTest extends TestCase
 {
     use BuildsThemeWorld;
@@ -46,7 +46,41 @@ class AListIsArrangedAsTheThemeAsksTest extends TestCase
     {
         $this->arrange([]);
 
-        $this->assertStringNotContainsString('lk-tile', $this->list('/products'));
+        $page = $this->list('/products');
+
+        foreach (['lk-tile', 'class="lk-head ', 'data-lk-rows'] as $asked) {
+            $this->assertStringNotContainsString($asked, $page);
+        }
+    }
+
+    public function test_the_head_stands_beside_its_picture_with_the_name_of_the_page_and_its_departments(): void
+    {
+        DB::table('categories')->insert(['id' => 11, 'name' => 'Table lamps', 'slug' => 'table-lamps', 'parent_id' => 10, 'position' => 1]);
+        $this->arrange(['page_heading' => 'beside', 'heading_text' => 'Light for <i>evenings</i>', 'heading_image' => '/storage/theme-lab/lamps.webp', 'heading_link' => '/products'], page: 'shop-category');
+        $page = $this->list('/category/lamps');
+
+        $this->assertMatchesRegularExpression('#lk-head__words">\s*<h1>Lamps</h1>\s*<p>Light for &lt;i&gt;evenings&lt;/i&gt;</p>#', $page);
+        $this->assertStringContainsString('/category/table-lamps', $page);
+        $this->assertMatchesRegularExpression('#<a class="lk-head__picture"[^>]*href="[^"]*/products"[^>]*>.*?lamps\.webp#s', $page);
+        $this->assertSame(1, substr_count($page, '<h1'));
+    }
+
+    public function test_the_head_without_a_picture_is_only_its_words(): void
+    {
+        $this->arrange(['page_heading' => 'beside']);
+        $page = $this->list('/products');
+
+        $this->assertStringContainsString('class="lk-head ', $page);
+        $this->assertStringNotContainsString('lk-head__picture', $page);
+    }
+
+    public function test_the_shopper_chooses_how_many_stand_in_a_row_only_where_the_theme_lets_them(): void
+    {
+        $this->arrange(['shopper_may_change_columns' => true]);
+
+        preg_match_all('/data-lk-row="(narrow|wide)" value="(\d)"/', $this->list('/products'), $ways);
+        $this->assertSame([['narrow', 'narrow', 'wide', 'wide'], ['1', '2', '3', '4']], [$ways[1], $ways[2]]);
+        $this->assertStringNotContainsString('data-lk-rows', $this->list('/category/lamps'));
     }
 
     public function test_a_campaign_stands_once_among_the_products_on_every_page_of_the_list_and_after_a_filter(): void
@@ -79,10 +113,10 @@ class AListIsArrangedAsTheThemeAsksTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $settings */
-    private function arrange(array $settings): void
+    private function arrange(array $settings, string $page = 'shop-products'): void
     {
         $version = $this->givePublishedVersion(theme: $this->giveTheme(name: 'Ivory', active: true), revision: 1, spacerHeight: 40);
-        $version->sections()->create(['page' => 'shop-products', 'type' => ShopScreens::THE_PAGE, 'settings' => $settings, 'sort_order' => 1, 'is_visible' => true]);
+        $version->sections()->create(['page' => $page, 'type' => ShopScreens::THE_PAGE, 'settings' => $settings, 'sort_order' => 1, 'is_visible' => true]);
         app(StorefrontThemeRenderer::class)->flush();
     }
 

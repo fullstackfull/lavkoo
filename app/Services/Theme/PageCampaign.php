@@ -2,10 +2,12 @@
 
 namespace App\Services\Theme;
 
-/** A campaign a merchant stands among the products of a list, out of how the page is arranged. */
+/** The campaigns a merchant stands on a list, beside its title and among its products, out of how the page is arranged. */
 final class PageCampaign
 {
     public const TILE = 'tile_';
+
+    public const HEADING = 'heading_';
 
     /** @var list<string> what a part of the page brings of its picture, its words and where it leads, each under its own beginning */
     private const PARTS = ['image', 'image_mobile', 'image_dark', 'image_alt', 'title', 'text', 'link', 'color'];

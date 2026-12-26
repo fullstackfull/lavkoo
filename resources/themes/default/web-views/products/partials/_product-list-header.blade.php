@@ -106,6 +106,7 @@
             @endif
 
         </div>
+        @includeWhen(!empty($mayChangeColumns), 'web-views.products.partials._columns-choice')
         <div class="d-lg-none">
             <div class="filter-show-btn btn btn--primary h-40px aspect-1 p-2 m-0">
                 <i class="fi fi-sr-bars-filter"></i>

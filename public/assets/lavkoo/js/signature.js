@@ -350,6 +350,26 @@
         add();
     });
 
+    /* ---- how many products stand in a row, as the shopper likes it ---------------------------------------------------------------------------------------------------- */
+    const rows = document.querySelector("[data-lk-rows]");
+    if (rows) {
+        const ways = [...rows.querySelectorAll("[data-lk-row]")];
+        const tellRows = () => {
+            const cells = [...document.querySelectorAll("#ajax-products-view > .product-with-bg")];
+            const now = cells.length ? Math.round(cells[0].parentElement.clientWidth / cells[0].getBoundingClientRect().width) : 0;
+            ways.forEach((way) => way.setAttribute("aria-pressed", String(Number(way.value) === now)));
+        };
+        rows.addEventListener("click", ({ target }) => {
+            const way = target.closest("[data-lk-row]");
+            if (!way) return;
+            document.body.setAttribute(`data-lk-row-${way.dataset.lkRow}`, way.value);
+            try { localStorage.setItem(`lk-row-${way.dataset.lkRow}`, way.value); } catch { /* the browser keeps nothing */ }
+            tellRows();
+        });
+        addEventListener("resize", tellRows, { passive: true });
+        tellRows();
+    }
+
     /* ---- what comes into view ------------------------------------------------------------------------------------------------------------------------------ */
     if (can("reveal") && "IntersectionObserver" in window) {
         const seen = new IntersectionObserver((entries) => {

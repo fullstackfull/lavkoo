@@ -10190,4 +10190,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'بطاقة بحجم بطاقة المنتج، تظهر مرة واحدة في كل صفحة من القائمة. اترك الصورة والعنوان فارغين لإخفائها.',
 	'a_line_under_the_title' => 'سطر تحت العنوان',
 	'place_among_the_products' => 'موضعها بين المنتجات',
+	'look_option_beside' => 'بجانب صورة',
+	'two_lines_under_the_title' => 'سطران تحت العنوان',
+	'picture_beside_the_title' => 'صورة بجانب العنوان',
+	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'إن تركتها فارغة تظهر لافتة القسم أو العلامة إن وُجدت.',
+	'the_shopper_may_choose_how_many_stand_in_a_row' => 'يختار المتسوق عدد المنتجات في الصف',
+	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'ثلاثة أو أربعة على الحاسوب، وواحد أو اثنان على الجوال، ويتذكر المتصفح اختياره.',
 ];

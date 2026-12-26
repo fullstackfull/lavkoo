@@ -32,6 +32,9 @@ final class ShopScreens
     /** A campaign among the products of a list. */
     private const TILE = ['tile_image', 'tile_image_alt', 'tile_title', 'tile_text', 'tile_link', 'tile_color', 'tile_position'];
 
+    /** What the head of a list says and shows where it stands beside its picture. */
+    private const HEADING = ['heading_text', 'heading_image', 'heading_image_alt', 'heading_link'];
+
     private const SEARCHES = 'search';
 
     private const ON_OFFER = ['discounted', 'featured_deal', 'flash-deals', 'clearance_sale'];
@@ -45,13 +48,13 @@ final class ShopScreens
 
     /** `routes` are the addresses it is, `page` what of the page itself may be arranged, `only` and `never` the kinds of section it takes. */
     private const SCREENS = [
-        'shop-products' => ['title' => 'screen_products', 'routes' => ['products', 'featured-products', 'latest-products', 'best-selling-products', 'top-rated-products', 'most-favorite-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::TILE]],
-        'shop-category' => ['title' => 'screen_category', 'routes' => ['category-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::TILE]],
+        'shop-products' => ['title' => 'screen_products', 'routes' => ['products', 'featured-products', 'latest-products', 'best-selling-products', 'top-rated-products', 'most-favorite-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns', ...self::TILE]],
+        'shop-category' => ['title' => 'screen_category', 'routes' => ['category-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns', ...self::TILE]],
         'shop-categories' => ['title' => 'screen_categories', 'routes' => ['categories'], 'page' => ['page_width', 'page_heading']],
         'shop-brands' => ['title' => 'screen_brands', 'routes' => ['brands'], 'page' => ['page_width', 'page_heading']],
-        'shop-brand' => ['title' => 'screen_brand', 'routes' => ['brand-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::TILE]],
+        'shop-brand' => ['title' => 'screen_brand', 'routes' => ['brand-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns', ...self::TILE]],
         'shop-offers' => ['title' => 'screen_offers', 'routes' => ['discounted-products', 'featured-deal-products', 'clearance-sale-products', 'flash-deals'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
-        'shop-search' => ['title' => 'screen_search', 'routes' => [], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
+        'shop-search' => ['title' => 'screen_search', 'routes' => [], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns']],
         'shop-product' => ['title' => 'screen_product', 'routes' => ['product'], 'page' => ['side', 'page_width', 'bought_together', 'related_products']],
         'shop-vendors' => ['title' => 'screen_vendors', 'routes' => ['vendors', 'search-shop'], 'page' => ['side', 'page_width', 'page_heading']],
         'shop-vendor' => ['title' => 'screen_vendor', 'routes' => ['vendor-shop'], 'page' => ['side', 'columns', 'page_width']],
@@ -128,6 +131,12 @@ final class ShopScreens
     public static function arrangedBy(string $slug): array
     {
         return self::SCREENS[$slug]['page'] ?? [];
+    }
+
+    /** Whether its head can stand beside a picture: only the lists of products have one that does. */
+    public static function hasAHeadBesideAPicture(string $slug): bool
+    {
+        return in_array('heading_image', self::arrangedBy(slug: $slug), true);
     }
 
     /**

@@ -2140,4 +2140,10 @@ return [
 	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'পণ্যের সমান একটি টাইল, তালিকার প্রতিটি পেজে একবার। লুকাতে ছবি ও শিরোনাম খালি রাখুন।',
 	'a_line_under_the_title' => 'শিরোনামের নিচে একটি লাইন',
 	'place_among_the_products' => 'পণ্যের মাঝে অবস্থান',
+	'look_option_beside' => 'একটি ছবির পাশে',
+	'two_lines_under_the_title' => 'শিরোনামের নিচে দুই লাইন',
+	'picture_beside_the_title' => 'শিরোনামের পাশে ছবি',
+	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'খালি রাখলে বিভাগ বা ব্র্যান্ডের ব্যানার দেখানো হয়, যদি থাকে।',
+	'the_shopper_may_choose_how_many_stand_in_a_row' => 'এক সারিতে কয়টি থাকবে তা ক্রেতা বেছে নেবেন',
+	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'কম্পিউটারে তিন বা চার, ফোনে এক বা দুই, আর ব্রাউজার তা মনে রাখে।',
 ];

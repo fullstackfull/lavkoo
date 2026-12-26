@@ -9251,4 +9251,10 @@ return [
 	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'Un recuadro del tamaño de un producto, una vez en cada página de la lista. Deja la imagen y el título vacíos para ocultarlo.',
 	'a_line_under_the_title' => 'Una línea bajo el título',
 	'place_among_the_products' => 'Lugar entre los productos',
+	'look_option_beside' => 'Junto a una imagen',
+	'two_lines_under_the_title' => 'Dos líneas bajo el título',
+	'picture_beside_the_title' => 'Imagen junto al título',
+	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'Si se deja vacía, se muestra el banner del departamento o de la marca, si existe.',
+	'the_shopper_may_choose_how_many_stand_in_a_row' => 'El cliente elige cuántos hay por fila',
+	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'Tres o cuatro en el ordenador, uno o dos en el móvil, y su navegador lo recuerda.',
 ];

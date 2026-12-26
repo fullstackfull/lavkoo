@@ -1979,4 +1979,10 @@ return [
 	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'उत्पाद जितना बड़ा एक कार्ड, सूची के हर पेज पर एक बार। छिपाने के लिए चित्र और शीर्षक खाली छोड़ें।',
 	'a_line_under_the_title' => 'शीर्षक के नीचे एक पंक्ति',
 	'place_among_the_products' => 'उत्पादों के बीच स्थान',
+	'look_option_beside' => 'एक चित्र के बगल में',
+	'two_lines_under_the_title' => 'शीर्षक के नीचे दो पंक्तियाँ',
+	'picture_beside_the_title' => 'शीर्षक के बगल में चित्र',
+	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'खाली छोड़ने पर विभाग या ब्रांड का बैनर दिखता है, यदि हो।',
+	'the_shopper_may_choose_how_many_stand_in_a_row' => 'ग्राहक चुने कि एक पंक्ति में कितने हों',
+	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'कंप्यूटर पर तीन या चार, फ़ोन पर एक या दो, और उनका ब्राउज़र इसे याद रखता है।',
 ];

@@ -34,7 +34,11 @@ aspect-ratio:3 / 1 !important;
 
         {{-- One landing header per page: a brand page filtered to a category would
              otherwise stack the brand header on top of the category one. --}}
-        @if (!empty($brandPageHeader['brand']))
+        @php($__arrangement = app(\App\Services\Theme\ShopScreenFrame::class)->arrangementOf(request: request()))
+        @php($__headIsBeside = ($__arrangement['page_heading'] ?? 'theme') === 'beside' && array_key_exists('heading_image', $__arrangement))
+        @if ($__headIsBeside)
+            @include('web-views.products.partials._head-beside', ['campaign' => \App\Services\Theme\PageCampaign::of(arrangement: $__arrangement, part: \App\Services\Theme\PageCampaign::HEADING), 'text' => $__arrangement['heading_text'] ?? ''])
+        @elseif (!empty($brandPageHeader['brand']))
             @include('web-views.products.partials._brand-header')
         @else
             @include('web-views.products.partials._category-header')
@@ -48,7 +52,8 @@ aspect-ratio:3 / 1 !important;
 
             @csrf
             @include('web-views.products.partials._product-list-header', [
-                    'pageTitleContent' => $pageTitleContent,
+                    'pageTitleContent' => $__headIsBeside ? '' : $pageTitleContent,
+                    'mayChangeColumns' => !empty($__arrangement['shopper_may_change_columns']),
                     'pageProductsCount' => $products->total(),
                     'searchBarSection' => true,
                     'sortBySection' => true,

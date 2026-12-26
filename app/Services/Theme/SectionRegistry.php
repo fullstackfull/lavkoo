@@ -420,6 +420,9 @@ class SectionRegistry
         $own = $this->ownSchemaFor($type);
         if ($type === ShopScreens::THE_PAGE) {
             $own = array_intersect_key($own, array_flip(ShopScreens::arrangedBy(slug: $page)));
+            if (isset($own['page_heading']) && !ShopScreens::hasAHeadBesideAPicture(slug: $page)) {
+                $own['page_heading']['options'] = array_values(array_diff($own['page_heading']['options'], ['beside']));
+            }
         }
         foreach (array_reverse($own) as $key => $field) {
             $schema = [$key => $field + ['group' => in_array($key, $arrangement, true) ? CommonFields::DESIGN : 'content']] + $schema;
