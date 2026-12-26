@@ -370,6 +370,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         $this->createTheRedirectTableOfTheSeoScreens();
         $this->createGuestUsersTable(keepsSecrets: false);
         $this->buildThemeWorld(withCountryColumn: false);
+        $this->createTheThemeAssetsTable();
 
         Schema::withoutForeignKeyConstraints(function (): void {
             foreach ($this->tablesOfThisDatabase() as $table) {

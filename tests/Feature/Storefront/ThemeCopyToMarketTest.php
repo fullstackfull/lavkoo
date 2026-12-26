@@ -395,19 +395,7 @@ class ThemeCopyToMarketTest extends TestCase
      */
     private function buildTheCatalogueTheCopyChecks(): void
     {
-        Schema::dropIfExists('theme_assets');
-        Schema::create('theme_assets', static function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('theme_id');
-            $table->string('label')->nullable();
-            $table->string('path');
-            $table->string('disk')->default('public');
-            $table->string('mime_type')->nullable();
-            $table->unsignedBigInteger('size_bytes')->nullable();
-            $table->string('uploaded_by_type')->nullable();
-            $table->unsignedBigInteger('uploaded_by_id')->nullable();
-            $table->timestamps();
-        });
+        $this->createTheThemeAssetsTable();
 
         Schema::dropIfExists('banners');
         Schema::create('banners', static function (Blueprint $table): void {

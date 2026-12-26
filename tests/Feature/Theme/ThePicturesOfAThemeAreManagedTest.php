@@ -13,7 +13,6 @@ use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\ThemeAssetService;
 use App\Services\Theme\ThemeManager;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -38,18 +37,7 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
 
         Storage::fake('public');
         $this->buildThemeWorld();
-        Schema::create('theme_assets', static function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('theme_id');
-            $table->string('label')->nullable();
-            $table->string('path');
-            $table->string('disk')->default('public');
-            $table->string('mime_type')->nullable();
-            $table->unsignedBigInteger('size_bytes')->nullable();
-            $table->string('uploaded_by_type')->nullable();
-            $table->unsignedBigInteger('uploaded_by_id')->nullable();
-            $table->timestamps();
-        });
+        $this->createTheThemeAssetsTable();
         $this->originals()->up();
         $this->theme = $this->giveTheme(name: 'Signature', country: null, active: true);
         $this->published = $this->givePublishedVersion(theme: $this->theme, revision: 1, spacerHeight: 40);

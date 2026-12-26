@@ -101,6 +101,24 @@ trait BuildsThemeWorld
         Cache::flush();
     }
 
+    /** The pictures of a theme, as the installation has the table: apart from the rest, because the theme code is also run where it is not there. */
+    protected function createTheThemeAssetsTable(): void
+    {
+        Schema::dropIfExists('theme_assets');
+        Schema::create('theme_assets', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('theme_id');
+            $table->string('label')->nullable();
+            $table->string('path');
+            $table->string('disk')->default('public');
+            $table->string('mime_type')->nullable();
+            $table->unsignedBigInteger('size_bytes')->nullable();
+            $table->string('uploaded_by_type')->nullable();
+            $table->unsignedBigInteger('uploaded_by_id')->nullable();
+            $table->timestamps();
+        });
+    }
+
     protected function dropThemeWorld(): void
     {
         foreach (self::THEME_TABLES as $table) {
