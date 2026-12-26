@@ -106,12 +106,12 @@
                                 <label for="address-country">{{translate('country')}}</label>
                                 <select name="country" class="form-control selectpicker" data-live-search="true" id="address-country" required>
                                     @if($country_restrict_status)
-                                        @foreach($delivery_countries as $country)
-                                            <option value="{{$country['name']}}" {{ $country['name'] == $shippingAddress->country || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : ''}}>{{$country['name']}}</option>
+                                        @foreach(AddressCountry::inTheLanguageOfThePage(countries: $delivery_countries) as $country)
+                                            <option value="{{$country['name']}}" {{ $country['name'] == $shippingAddress->country || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : ''}}>{{$country['label']}}</option>
                                         @endforeach
                                     @else
-                                        @foreach(COUNTRIES as $country)
-                                            <option value="{{ $country['name'] }}" {{ $shippingAddress->country == $country['name'] || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : '' }}>{{ $country['name'] }}</option>
+                                        @foreach(AddressCountry::inTheLanguageOfThePage(countries: COUNTRIES) as $country)
+                                            <option value="{{ $country['name'] }}" {{ $shippingAddress->country == $country['name'] || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : '' }}>{{ $country['label'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>

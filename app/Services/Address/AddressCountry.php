@@ -5,6 +5,9 @@ namespace App\Services\Address;
 use App\Enums\GlobalConstant;
 use App\Services\Fulfillment\Support\ArabicText;
 use App\Services\Markets\MarketRegister;
+use App\Services\Storefront\StorefrontCatalog;
+use Collator;
+use Locale;
 
 /**
  * Is a stored or submitted country value Saudi Arabia? The address book has always held the English name ("Saudi Arabia"), and
@@ -144,6 +147,32 @@ final class AddressCountry
         $a = self::anyCountryIsoCode($one);
 
         return $a !== null && $a === self::anyCountryIsoCode($other);
+    }
+
+    /**
+     * The countries of a form, each under its name in the language the page is read in and sorted by that name. `name` stays the English one, which is what is posted and stored.
+     *
+     * @param iterable<array{name: string, code: string}> $countries
+     * @return list<array{name: string, code: string, label: string}>
+     */
+    public static function inTheLanguageOfThePage(iterable $countries): array
+    {
+        $language = getLanguageCode(country_code: getDefaultLanguage());
+        $listed = [];
+        foreach ($countries as $country) {
+            $label = $language === 'en' ? $country['name'] : Locale::getDisplayRegion("-{$country['code']}", $language);
+            $listed[] = ['name' => $country['name'], 'code' => $country['code'], 'label' => in_array($label, ['', $country['code']], true) ? $country['name'] : $label];
+        }
+        $byName = new Collator($language);
+        usort($listed, static fn (array $one, array $other): int => $byName->compare($one['label'], $other['label']));
+
+        return $listed;
+    }
+
+    /** The country a new address starts with: the one the shop of this request stands in. Without storefronts only the structured address, which is Saudi, starts with one. */
+    public static function ofANewAddress(bool $isStructured): ?string
+    {
+        return StorefrontCatalog::country() ?? ($isStructured ? 'SA' : null);
     }
 
     /** The country spelled without case, diacritics, punctuation or spaces: "K.S.A.", "Saudi-Arabia" and "ksa" are one value. */

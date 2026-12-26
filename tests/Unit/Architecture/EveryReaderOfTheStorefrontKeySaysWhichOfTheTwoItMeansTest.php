@@ -60,6 +60,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Http/Controllers/Admin/Storefront/MarketRegisterController.php' => 'a second shop is offered in a country the platform already serves',
         'app/Http/Controllers/Admin/Storefront/MarketSetupController.php' => 'the company, the tax and the legal review are of a country and of all its shops',
         'app/Http/Controllers/Admin/ThirdParty/GatewayAccountController.php' => 'the page opens a merchant account for a country, and a second shop there has none of its own',
+        'app/Http/Controllers/RestAPI/v1/ConfigController.php' => 'the dialling code a phone number of the app starts with is the country\'s',
         'app/Http/Middleware/ScopeGatewaySettingsToStaffCountries.php' => 'an employee reaches the merchant accounts of the countries they work with',
         'app/Http/Requests/Admin/GatewayAccountRequest.php' => 'a merchant account is opened for a country',
         'app/Http/Requests/Admin/GatewayAgreementRequest.php' => 'what a provider confirmed is recorded with the merchant account of a country',
@@ -70,6 +71,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Models/WithdrawalMethod.php' => 'a shop is paid by the company of a country',
         'app/Services/Accounting/Odoo/OdooConnections.php' => 'a set of books is a company\'s, and the company is a country\'s',
         'app/Services/Address/AddressCatalog.php' => 'the regions and cities a customer chooses from are the country\'s',
+        'app/Services/Address/AddressCountry.php' => 'a new address starts in the country the shop stands in',
         'app/Services/Address/CheckoutAddressGuard.php' => 'a sale crosses a border when the country of the shop is not the country of the address',
         'app/Services/Address/CityAliasNamespace.php' => 'a city is called the same in every shop of a country',
         'app/Services/Approvals/GoodsWaitingToLeave.php' => 'the people who may let the goods of an order go are those of the country it was sold in',
@@ -167,6 +169,8 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Wallet/ProvenMarketAccounts.php' => 'the proof is of the accounts of a country, read out of the shop a movement names',
         'app/Services/Wallet/Reconciliation/MarketAccountReconciler.php' => 'an account is compared with the rows of every shop of its country',
         'database/seeders/TestWorld/MarketGround.php' => 'the ground of a market is laid in a country the platform serves',
+        'resources/themes/default/layouts/front-end/app.blade.php' => 'the dialling code a phone number starts with is the country\'s',
+        'resources/themes/default/web-views/blogs/blog-layouts.blade.php' => 'the dialling code a phone number starts with is the country\'s',
         'resources/views/admin-views/settings/partials/_policy-field.blade.php' => 'the field that asks each country for how long it keeps a record',
     ];
 

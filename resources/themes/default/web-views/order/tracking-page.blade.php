@@ -20,7 +20,7 @@
 <style>
 .iti__flag{
 
-background-image: url('{{ asset("public/assets/backend/libs/intl-tel-input/img/flags.png") }}');
+background-image: url('{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/img/flags.png') }}');
 
 }
 

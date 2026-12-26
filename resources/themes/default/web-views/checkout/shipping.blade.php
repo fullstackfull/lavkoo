@@ -15,6 +15,7 @@
 {{-- The structured Saudi address replaces the free-text city and the ZIP code for Saudi Arabia only; rows marked data-ua-other
      are the old ones, shown (and posted) for the other countries. --}}
 @php($otherRow = $unified_address ? ' data-ua-other' : '')
+@php($countryOfTheShop = \App\Services\Address\AddressCountry::ofANewAddress(isStructured: (bool) $unified_address))
     <div class="container py-4 pt-3 rtl __inline-56 px-0 px-md-3 text-align-direction">
         <div class="row mx-max-md-0">
             <section class="col-lg-8 px-max-md-0">
@@ -115,8 +116,8 @@
                                                                     <option value="" readonly>
                                                                         {{ translate('Select Your Country') }}
                                                                     </option>
-                                                                    @forelse($countries as $country)
-                                                                        <option value="{{ $country['name'] }}"{{ $unified_address && $country['code'] === 'SA' ? ' selected' : '' }}>{{ $country['name'] }}</option>
+                                                                    @forelse(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                                                        <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
                                                                     @empty
                                                                         <option value="">{{ translate('no_country_to_deliver') }}</option>
                                                                     @endforelse
@@ -206,8 +207,8 @@
                             <div class="card __card mt-3">
                                 <div class="card-body">
                                     <div class="d-flex align-items-center flex-wrap justify-content-between gap-3">
-                                        <div class="min-h-45 form-check d-flex gap-3 align-items-center cursor-pointer user-select-none">
-                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input mt-0" value="1">
+                                        <div class="min-h-45 form-check ps-0 pl-0 pr-0 d-flex gap-3 align-items-center cursor-pointer user-select-none">
+                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input position-static m-0" value="1">
                                             <label class="form-check-label font-weight-bold fs-13" for="is_check_create_account">
                                                 {{translate('Create_an_account_with_the_above_info')}}
                                             </label>
@@ -358,8 +359,8 @@
                                                                         <option value="" readonly>
                                                                             {{ translate('Select Your Country') }}
                                                                         </option>
-                                                                        @foreach($countries as $country)
-                                                                            <option value="{{ $country['name'] }}"{{ $unified_address && $country['code'] === 'SA' ? ' selected' : '' }}>{{ $country['name'] }}</option>
+                                                                        @foreach(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                                                            <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
                                                                         @endforeach
                                                                     </select>
                                                                 </div>
@@ -451,8 +452,8 @@
                             <div class="card __card mt-3">
                                 <div class="card-body">
                                     <div class="d-flex align-items-center flex-wrap justify-content-between gap-3">
-                                        <div class="min-h-45 form-check d-flex gap-3 align-items-center cursor-pointer user-select-none">
-                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input mt-0" value="1">
+                                        <div class="min-h-45 form-check ps-0 pl-0 pr-0 d-flex gap-3 align-items-center cursor-pointer user-select-none">
+                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input position-static m-0" value="1">
                                             <label class="form-check-label font-weight-bold fs-13" for="is_check_create_account">
                                                 {{translate('Create_an_account_with_the_above_info')}}
                                             </label>

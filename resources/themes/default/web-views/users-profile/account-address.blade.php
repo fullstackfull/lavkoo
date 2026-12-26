@@ -121,8 +121,8 @@
                                             </label>
                                             <select name="country" id="" class="form-control selectpicker"
                                                     data-live-search="true">
-                                                @foreach($countries as $d)
-                                                    <option value="{{ $d['name'] }}"{{ $unified_address && $d['code'] === 'SA' ? ' selected' : '' }}>{{ $d['name'] }}</option>
+                                                @foreach(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                                    <option value="{{ $country['name'] }}"{{ $country['code'] === \App\Services\Address\AddressCountry::ofANewAddress(isStructured: (bool) $unified_address) ? ' selected' : '' }}>{{ $country['label'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
