@@ -9232,4 +9232,12 @@ return [
 	'on_every_page_its_own_and_nothing_where_there_is_none' => 'Cada página muestra su propio departamento o marca, y nada donde no hay ninguno.',
 	'look_option_chosen' => 'La que yo elija',
 	'look_option_page' => 'La de esta página',
+	'look_page_shades' => 'Tonos en la página del producto',
+	'look_option_all' => 'Todos como puntos',
+	'look_option_sheet' => 'Una línea y una lista',
+	'look_option_prices' => 'Precio en los botones de opciones',
+	'look_option_inside' => 'Dentro de cada botón',
+	'choose_your_shade' => 'Elige tu tono',
+	'choose_this_shade' => 'Elegir este tono',
+	'see_every_shade' => 'Ver todos los tonos',
 ];

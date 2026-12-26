@@ -741,6 +741,22 @@
                     "dots"
                 ]
             },
+            "page_shades": {
+                "type": "select",
+                "default": "all",
+                "options": [
+                    "all",
+                    "sheet"
+                ]
+            },
+            "option_prices": {
+                "type": "select",
+                "default": "none",
+                "options": [
+                    "none",
+                    "inside"
+                ]
+            },
             "loading": {
                 "type": "select",
                 "default": "shimmer",
@@ -4920,6 +4936,8 @@
             "badge": "pill",
             "mobile_nav": "floating",
             "gallery": "thumbnails",
+            "page_shades": "all",
+            "option_prices": "none",
             "loading": "shimmer"
         }
     }

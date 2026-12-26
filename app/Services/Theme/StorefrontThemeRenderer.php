@@ -30,7 +30,7 @@ class StorefrontThemeRenderer
     private const APPS_KEY_PART = 'apps_';
     public const GLOBAL_SETTINGS_CACHE_KEY = 'storefront_theme_global_settings';
     private const CACHE_TTL = 600; // seconds
-    private const DRAWS_A_LOOK = 'theme.draws_a_look';
+    private const LOOK = 'theme.look';
 
     public function __construct(
         private readonly SectionRegistry $registry,
@@ -482,15 +482,25 @@ class StorefrontThemeRenderer
         }
     }
 
-    /** Whether the pages of this request are drawn by a look. A page asks once for every price on it, so the answer is kept with the request. */
-    public function drawsALook(): bool
+    /**
+     * The look the pages of this request are drawn by, null where they are drawn by none. A page asks once for every price and every card on it, so the answer is
+     * kept with the request.
+     *
+     * @return array<string, array<string, mixed>>|null
+     */
+    public function look(): ?array
     {
         $request = request();
-        if (!$request->attributes->has(self::DRAWS_A_LOOK)) {
-            $request->attributes->set(self::DRAWS_A_LOOK, ($this->publishedGlobalSettings(app(ThemeManager::class))['experience'] ?? null) !== null);
+        if (!$request->attributes->has(self::LOOK)) {
+            $request->attributes->set(self::LOOK, $this->publishedGlobalSettings(app(ThemeManager::class))['experience'] ?? null);
         }
 
-        return $request->attributes->get(self::DRAWS_A_LOOK);
+        return $request->attributes->get(self::LOOK);
+    }
+
+    public function drawsALook(): bool
+    {
+        return $this->look() !== null;
     }
 
     /**

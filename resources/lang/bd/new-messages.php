@@ -2121,4 +2121,12 @@ return [
 	'on_every_page_its_own_and_nothing_where_there_is_none' => 'প্রতিটি পেজ নিজের বিভাগ বা ব্র্যান্ড দেখায়, আর যেখানে নেই সেখানে কিছুই নয়।',
 	'look_option_chosen' => 'যেটি আমি বাছি',
 	'look_option_page' => 'এই পেজের',
+	'look_page_shades' => 'পণ্যের পেজে শেড',
+	'look_option_all' => 'সবগুলো বিন্দু হিসেবে',
+	'look_option_sheet' => 'এক সারি ও একটি তালিকা',
+	'look_option_prices' => 'বিকল্পের বোতামে দাম',
+	'look_option_inside' => 'প্রতিটি বোতামের ভেতরে',
+	'choose_your_shade' => 'আপনার শেড বাছুন',
+	'choose_this_shade' => 'এই শেডটি বাছুন',
+	'see_every_shade' => 'সব শেড দেখুন',
 ];

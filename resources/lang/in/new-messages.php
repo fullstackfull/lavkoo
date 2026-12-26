@@ -1960,4 +1960,12 @@ return [
 	'on_every_page_its_own_and_nothing_where_there_is_none' => 'हर पेज अपना विभाग या ब्रांड दिखाता है, और जहाँ कोई नहीं है वहाँ कुछ नहीं।',
 	'look_option_chosen' => 'जो मैं चुनूँ',
 	'look_option_page' => 'इस पेज का',
+	'look_page_shades' => 'उत्पाद पेज पर शेड',
+	'look_option_all' => 'सभी बिंदुओं में',
+	'look_option_sheet' => 'एक पंक्ति और एक सूची',
+	'look_option_prices' => 'विकल्प बटनों पर कीमत',
+	'look_option_inside' => 'हर बटन के अंदर',
+	'choose_your_shade' => 'अपना शेड चुनें',
+	'choose_this_shade' => 'यह शेड चुनें',
+	'see_every_shade' => 'सभी शेड देखें',
 ];

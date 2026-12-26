@@ -13201,4 +13201,12 @@ return [
 	'on_every_page_its_own_and_nothing_where_there_is_none' => 'Each page shows its own department or brand, and nothing where there is none.',
 	'look_option_chosen' => 'The one I choose',
 	'look_option_page' => 'The one of this page',
+	'look_page_shades' => 'Shades on the product page',
+	'look_option_all' => 'All of them as dots',
+	'look_option_sheet' => 'One line and a list',
+	'look_option_prices' => 'Price on the option buttons',
+	'look_option_inside' => 'Inside each button',
+	'choose_your_shade' => 'Choose your shade',
+	'choose_this_shade' => 'Choose this shade',
+	'see_every_shade' => 'See every shade',
 ];

@@ -43,7 +43,11 @@
         return true;
     }
 
+    /* What the page is written with, and not only dressed in. */
+    const WRITTEN = ["page_shades", "option_prices"];
+
     const redraws = (before, after) => before.web.appearance.allow_toggle !== after.web.appearance.allow_toggle
+        || WRITTEN.some((part) => before.web.components[part] !== after.web.components[part])
         || (before.web.motion.level === "off") !== (after.web.motion.level === "off");
 
     function wear(next) {

@@ -255,6 +255,11 @@
                                             </div>
                                         @endif
 
+                                        @php
+                                            $__choices = app(\App\Services\Theme\ProductChoices::class);
+                                            $__listsShades = $__choices->listsShades(product: $product);
+                                            $__pricesOptions = $__choices->pricesOptions(product: $product);
+                                        @endphp
                                         <form class="addToCartDynamicForm add-to-cart-details-form d-flex flex-column gap-4">
 
                                             <div class="">
@@ -301,7 +306,10 @@
                                                         <div class="product-description-label m-0 __color-9B9B9B fs-14">
                                                             {{ translate('color') }}
                                                         </div>
-                                                        <div>
+                                                        <div @class(['lk-shade-line' => $__listsShades])>
+                                                            @if ($__listsShades)
+                                                                <b class="lk-shade-line__name" data-lk-shade-name aria-live="polite"></b>
+                                                            @endif
                                                             <ul class="list-inline checkbox-color mb-0 p-0 flex-start gap-2">
                                                                 @foreach (json_decode($product->colors) as $key => $color)
                                                                     <li>
@@ -320,6 +328,9 @@
                                                                     </li>
                                                                 @endforeach
                                                             </ul>
+                                                            @if ($__listsShades)
+                                                                @include('web-views.products.partials._more-shades', ['product' => $product])
+                                                            @endif
                                                         </div>
                                                     </div>
                                                 @endif
@@ -379,6 +390,9 @@
                                                                         <label class="__text-12px"
                                                                                for="{{ str_replace(' ', '', ($choice->name. '-'. $option)) }}">
                                                                                 <span class="text-nowrap max-w-180 line--limit-1">{{ $option }}</span>
+                                                                                @if ($__pricesOptions)
+                                                                                    <small class="lk-costs" data-lk-costs></small>
+                                                                                @endif
                                                                             </label>
                                                                     </div>
                                                                 </div>
@@ -539,6 +553,12 @@
                                             </div>
 
                                         </form>
+                                        @if ($__listsShades)
+                                            @include('web-views.products.partials._shades-to-choose', ['shades' => $__choices->shades(product: $product)])
+                                        @endif
+                                        @if ($__listsShades || $__pricesOptions)
+                                            <script type="application/json" id="lk-choices">@json($__choices->toTell(product: $product))</script>
+                                        @endif
 
                                         {{-- Companions for this product, right under the buy buttons where the
                                              decision is being made. --}}

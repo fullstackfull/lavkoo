@@ -145,6 +145,8 @@ final class ExperienceContract
                 'badge' => self::choice('pill', ['pill', 'soft', 'corner']),
                 'mobile_nav' => self::choice('floating', ['floating', 'docked']),
                 'gallery' => self::choice('thumbnails', ['thumbnails', 'dots']),
+                'page_shades' => self::choice('all', ['all', 'sheet']),
+                'option_prices' => self::choice('none', ['none', 'inside']),
                 'loading' => self::choice('shimmer', ['shimmer', 'pulse', 'none']),
             ],
         ];

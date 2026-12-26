@@ -19827,4 +19827,12 @@ return [
 	'on_every_page_its_own_and_nothing_where_there_is_none' => 'تظهر في كل صفحة منتجات قسمها أو علامتها هي، ولا يظهر شيء إن لم يكن لها ذلك.',
 	'look_option_chosen' => 'باختياري',
 	'look_option_page' => 'بحسب الصفحة',
+	'look_page_shades' => 'الدرجات في صفحة المنتج',
+	'look_option_all' => 'كلها كنقاط',
+	'look_option_sheet' => 'سطر واحد وقائمة',
+	'look_option_prices' => 'السعر على أزرار الخيارات',
+	'look_option_inside' => 'داخل كل زر',
+	'choose_your_shade' => 'اختر درجتك',
+	'choose_this_shade' => 'اختيار هذه الدرجة',
+	'see_every_shade' => 'عرض كل الدرجات',
 ];

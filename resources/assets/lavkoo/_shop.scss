@@ -394,3 +394,45 @@ body.lk .btn > span:has(> svg:first-child) { display: inline-flex; align-items: 
 
 // How many products a brand has, in the filters of a list: the colours of the theme, not a fixed white
 body.lk .__brands-cate-badge { background: color-mix(in srgb, var(--lk-primary) 8%, var(--lk-surface)); color: var(--lk-text); }
+
+// ---- the shades of a product on one line, and all of them in a list ----------------------------------------------------------------------------------------
+body.lk .lk-shade-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; .checkbox-color { flex-wrap: nowrap; } }
+body.lk .product-description-label:has(+ .lk-shade-line) { flex: none; }
+body.lk .lk-shade-line__name { flex: 1 0 100%; color: var(--lk-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 700; line-height: 1.5; &:empty { display: none; } }
+@mixin shades-on-a-line($room) {
+  .lk-js body.lk[data-lk-page-shades="sheet"] .lk-shade-line :is(li:nth-child(n + #{$room + 1}):not(:has(:checked)), .checkbox-color:has(li:nth-child(n + #{$room + 1}) :checked) li:nth-child(#{$room})) { display: none; }
+}
+@include shades-on-a-line(7);
+@media (max-width: 479.98px) { @include shades-on-a-line(5); }
+body.lk .lk-more-shades { flex: none; min-width: 52px; min-height: 44px; padding: 0 12px; border: 1.5px solid color-mix(in srgb, var(--lk-primary) 34%, transparent); border-radius: 999px; background: none; color: var(--lk-primary); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 700; cursor: pointer; transition: background-color var(--lk-swift), color var(--lk-swift); &:hover { border-color: var(--lk-primary); background: var(--lk-primary); color: var(--lk-on-primary); } }
+body.lk .lk-costs { display: block; margin-top: 1px; color: var(--lk-muted-text); font-size: calc(12px * var(--lk-scale, 1)); font-weight: 500; line-height: 1.4; white-space: nowrap; &:empty { display: none; } &.is-gone { text-decoration: line-through; } }
+body.lk[data-lk-option-prices="inside"] label:has(.lk-costs) { display: flex; flex-direction: column; align-items: center; justify-content: center; height: auto !important; min-height: 48px; padding-block: 6px !important; line-height: 1.4 !important; }
+body.lk input:checked ~ label .lk-costs { color: var(--lk-primary); }
+
+:root:has(.lk-choose[open]) { overflow: hidden; }
+body.lk .lk-choose {
+  width: min(560px, calc(100vw - 32px)); max-width: none; height: min(680px, calc(100dvh - 64px)); max-height: none; margin: auto; padding: 0; border: var(--lk-hairline); border-radius: var(--lk-r-glass); background: var(--lk-surface); color: var(--lk-text); box-shadow: var(--lk-shadow-2); overflow: hidden;
+  &::backdrop { background: rgb(4 35 26 / .46); }
+  &[open] { animation: lk-choose-in var(--lk-swift) var(--lk-ease); }
+}
+@keyframes lk-choose-in { from { opacity: 0; transform: translateY(18px); } }
+body.lk .lk-choose__box { display: flex; flex-direction: column; height: 100%; }
+body.lk .lk-choose__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; padding-inline-end: 14px; border-bottom: 1px solid var(--lk-border); h3 { margin: 0; font-size: calc(19px * var(--lk-scale, 1)); font-weight: var(--lk-heading-weight); } small { margin-inline-start: 6px; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 500; } }
+body.lk .lk-choose__close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--lk-text); font-size: calc(24px * var(--lk-scale, 1)); cursor: pointer; &:hover { background: var(--lk-surface-alt); } i { line-height: 1; } }
+body.lk .lk-choose__list { flex: 1; min-height: 0; padding: 10px 14px; overflow-y: auto; overscroll-behavior: contain; }
+body.lk .lk-choose__row {
+  position: relative; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 0 0 4px; padding: 9px 12px; border: 1.5px solid transparent; border-radius: 18px; cursor: pointer; transition: background-color var(--lk-press), border-color var(--lk-press);
+  input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0 !important; pointer-events: none; } &:hover { background: var(--lk-surface-alt); }
+  &:has(:checked) { border-color: var(--lk-primary); background: var(--lk-on-tint); } &:has(:focus-visible) { outline: 2px solid var(--lk-primary); outline-offset: 2px; }
+  &.is-gone { .lk-choose__picture, .lk-choose__price { opacity: .5; } small { color: var(--lk-error); } }
+}
+body.lk .lk-choose__picture { position: relative; display: block; width: 60px; height: 60px; border-radius: 14px; background: var(--shade); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; } i { display: none; } &:has(img) i { display: block; position: absolute; bottom: -3px; inset-inline-end: -3px; width: 20px; height: 20px; border: 2px solid var(--lk-surface); border-radius: 50%; background: var(--shade); } }
+body.lk .lk-choose__words { display: grid; gap: 2px; min-width: 0; b { font-size: calc(15px * var(--lk-scale, 1)); font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; } small { color: var(--lk-success); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 500; } }
+body.lk .lk-choose__number { color: var(--lk-muted-text); font-weight: 500; margin-inline-end: 4px; }
+body.lk .lk-choose__price { display: grid; justify-items: end; b { color: var(--lk-primary); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 700; white-space: nowrap; } del { color: var(--lk-muted-text); font-size: calc(12.5px * var(--lk-scale, 1)); white-space: nowrap; &:empty { display: none; } } }
+body.lk .lk-choose__foot { padding: 14px 24px; padding-bottom: max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--lk-border); .btn { width: 100%; min-height: 52px; } }
+@media (max-width: 767.98px) {
+  body.lk .lk-choose { width: 100%; height: auto; max-height: min(86dvh, 720px); margin: auto 0 0; border-width: 0; border-radius: var(--lk-r-glass) var(--lk-r-glass) 0 0; }
+  body.lk .lk-choose__box { max-height: min(86dvh, 720px); }
+  body.lk .lk-choose__head { padding-inline: 20px 10px; } body.lk .lk-choose__foot { padding-inline: 16px; }
+}

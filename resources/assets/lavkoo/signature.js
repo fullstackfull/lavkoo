@@ -223,6 +223,62 @@
         });
     }
 
+    /* ---- the choices of a product: its shades in a list, and what each option costs ----------------------------------------------------------------------------- */
+    const choices = document.getElementById("lk-choices");
+    if (choices) {
+        const { names, kinds, variants, any } = JSON.parse(choices.textContent);
+        const form = document.querySelector(".add-to-cart-details-form");
+        const chosen = (name) => (form.querySelector(`[name="${CSS.escape(name)}"]:checked`) || {}).value || "";
+        const priced = (instead) => {
+            const pick = (name) => name in instead ? instead[name] : chosen(name);
+            const parts = [names[pick("color")] || "", ...kinds.map((kind) => pick(kind).replaceAll(" ", ""))];
+            return any || variants[(parts[0] ? parts : parts.slice(1)).join("-")];
+        };
+        const lists = document.getElementById("lk-shades");
+
+        const tell = () => {
+            form.querySelectorAll("[data-lk-costs]").forEach((cost) => {
+                const option = document.getElementById(cost.closest("label").htmlFor), told = priced({ [option.name]: option.value });
+                cost.textContent = told ? told.price : "";
+                cost.classList.toggle("is-gone", Boolean(told) && !told.is_there);
+            });
+            form.querySelectorAll("[data-lk-shade-name]").forEach((name) => name.textContent = names[chosen("color")] || "");
+            document.querySelectorAll("[data-lk-more-shades]").forEach((more) => {
+                const line = [...more.parentElement.querySelectorAll("li")];
+                more.firstElementChild.textContent = `+${line.filter((shade) => getComputedStyle(shade).display === "none").length}`;
+            });
+        };
+        const fill = () => lists.querySelectorAll(".lk-choose__row").forEach((row) => {
+            const code = row.querySelector("input").value, told = priced({ color: code }), stock = row.querySelector("small");
+            row.querySelector("input").checked = code === chosen("color");
+            row.querySelector(".lk-choose__price b").textContent = told ? told.price : "";
+            row.querySelector(".lk-choose__price del").textContent = told && told.before || "";
+            row.classList.toggle("is-gone", !told || !told.is_there);
+            stock.textContent = told && told.is_there ? stock.dataset.there : stock.dataset.gone;
+        });
+
+        document.addEventListener("change", (event) => { if (!lists || !lists.contains(event.target)) tell(); });
+        addEventListener("resize", tell, { passive: true });
+        tell();
+
+        if (lists) {
+            document.addEventListener("click", (event) => {
+                if (event.target === lists) lists.close("");
+                if (!event.target.closest("[data-lk-more-shades]")) return;
+                fill();
+                lists.returnValue = "";
+                lists.showModal();
+                const now = lists.querySelector("input:checked");
+                if (now) { now.focus(); now.closest("label").scrollIntoView({ block: "center" }); }
+            });
+            lists.addEventListener("close", () => {
+                const wanted = lists.returnValue === "choose" && lists.querySelector("input:checked");
+                const shade = wanted && [...form.querySelectorAll('[name="color"]')].find((option) => option.value === wanted.value);
+                if (shade && !shade.checked) form.querySelector(`label[for="${CSS.escape(shade.id)}"]`).click();
+            });
+        }
+    }
+
     /* ---- what comes into view ------------------------------------------------------------------------------------------------------------------------------ */
     if (can("reveal") && "IntersectionObserver" in window) {
         const seen = new IntersectionObserver((entries) => {
