@@ -7,6 +7,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderItemCommissionEdit;
 use App\Models\OrderTransaction;
 use App\Models\VendorLedgerEntry;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +46,7 @@ class SellerOrderBreakdownService
     public function __construct(
         private readonly SellerRevenueCurrency $currencies,
         private readonly SellerMoney $money,
+        private readonly WhoBoreTheDiscounts $whoBore,
     ) {
     }
 
@@ -65,6 +67,7 @@ class SellerOrderBreakdownService
         $currency = $this->currencies->codeOf($order?->{SellerRevenueCurrency::CURRENCY_COLUMN});
         $items = $this->itemTotals($details, $currency);
         $commission = $this->commissionFrom($orderId, $sellerId, $details, $currency);
+        $entries = $this->entriesOf($details, $sellerId);
 
         return [
             'source' => $commission['source'],
@@ -75,7 +78,8 @@ class SellerOrderBreakdownService
             'commission_amount' => $commission['commission_amount'],
             'commission_rules' => $commission['rules'],
             'reversed_amount' => $commission['reversed_amount'],
-            'seller_receives' => $commission['seller_net_amount'],
+            'seller_receives' => $this->withWhatThePlatformPays(commission: $commission, entries: $entries, currency: $currency),
+            'discounts' => $this->whoPaidForTheDiscounts($order, $currency),
             // Present so a client can say "not settled yet" rather than showing a blank where a
             // number should be.
             'is_settled' => $commission['source'] !== self::SOURCE_NOT_RECORDED,
@@ -83,7 +87,7 @@ class SellerOrderBreakdownService
             'order_total' => $order ? $this->money->shown(amount: $order->order_amount, currency: $currency) : null,
             'payment_method' => $order?->payment_method,
             'payment_status' => $order?->payment_status,
-            'ledger' => $this->ledgerEntries($details, $sellerId, $currency),
+            'ledger' => $this->ledgerEntries($entries, $currency),
         ];
     }
 
@@ -209,15 +213,49 @@ class SellerOrderBreakdownService
     }
 
     /**
+     * What the shop is paid for the order: the goods less their commission, and what the platform bore of the discounts it gave on them.
+     *
+     * @param array<string, mixed> $commission
+     * @param Collection<int, VendorLedgerEntry> $entries
+     */
+    private function withWhatThePlatformPays(array $commission, Collection $entries, string $currency): ?float
+    {
+        if ($commission['source'] !== self::SOURCE_COMMISSION_LEDGER) {
+            return $commission['seller_net_amount'];
+        }
+
+        $paidForDiscounts = $entries->where('entry_type', VendorLedgerEntry::TYPE_DISCOUNT_SHARE)
+            ->sum(fn (VendorLedgerEntry $entry): float => $entry->credit - $entry->debit);
+
+        return $this->money->shown(amount: $commission['seller_net_amount'] + $paidForDiscounts, currency: $currency);
+    }
+
+    /**
+     * Each discount of the order that has a record, with the part the platform bore and the part this shop did.
+     *
+     * @return list<array{source: string, discount: float, paid_by_the_platform: float, paid_by_the_shop: float}>
+     */
+    private function whoPaidForTheDiscounts(?Order $order, string $currency): array
+    {
+        return $order === null ? [] : collect($this->whoBore->recordedOf($order))
+            ->map(fn (array $borne, string $source): array => [
+                'source' => $source,
+                'discount' => $this->money->shown(amount: $borne['platform'] + $borne['shop'], currency: $currency),
+                'paid_by_the_platform' => $this->money->shown(amount: $borne['platform'], currency: $currency),
+                'paid_by_the_shop' => $this->money->shown(amount: $borne['shop'], currency: $currency),
+            ])->values()->all();
+    }
+
+    /**
      * The ledger lines this order produced, which is where the money actually moves.
      *
      * @param  Collection<int, OrderDetail>  $details
-     * @return array<int, array<string, mixed>>
+     * @return Collection<int, VendorLedgerEntry>
      */
-    private function ledgerEntries(Collection $details, int|string $sellerId, string $currency): array
+    private function entriesOf(Collection $details, int|string $sellerId): Collection
     {
         if (!Schema::hasTable('vendor_ledger_entries')) {
-            return [];
+            return collect();
         }
 
         $edits = Schema::hasTable('order_item_commission_edits')
@@ -232,7 +270,16 @@ class SellerOrderBreakdownService
                     fn (Builder $edit) => $edit->where('reference_type', OrderItemCommissionEdit::LEDGER_REFERENCE)->whereIn('reference_id', $edits->all()),
                 )))
             ->orderBy('id')
-            ->get()
+            ->get();
+    }
+
+    /**
+     * @param  Collection<int, VendorLedgerEntry>  $entries
+     * @return array<int, array<string, mixed>>
+     */
+    private function ledgerEntries(Collection $entries, string $currency): array
+    {
+        return $entries
             ->map(fn (VendorLedgerEntry $entry) => [
                 'entry_type' => $entry->entry_type,
                 'credit' => $this->money->shown(amount: $entry->credit, currency: $currency),

@@ -2,6 +2,8 @@
 
 namespace App\Services\Admin\Reports;
 
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use App\Services\Reports\TotalsInCurrencyBlocks;
 use InvalidArgumentException;
 
@@ -40,7 +42,10 @@ use InvalidArgumentException;
  *
  * WHAT EACH SURFACE SHOWS, now from one answer: both screens show `free_delivery`, the free delivery the party paid for
  * however it arose; both documents print its two halves, `free_delivery_coupon` and `free_over_amount_discount`, as
- * rows of their own. The four disjoint figures are the ones that sum to `total_expense`.
+ * rows of their own. The five disjoint figures are the ones that sum to `total_expense`.
+ *
+ * A coupon and a set bought together can be shared by the platform and the shop, so each party is charged its own part of them, read from what the order
+ * recorded ({@see WhoBoreTheDiscounts}). An in-house order is the platform's expense whoever its coupon names.
  *
  * THE BEARER IS THE ROLE, AND IS NOT NORMALISED HERE. `coupon_discount_bearer` says `inhouse` where
  * `free_delivery_bearer` says `admin` for the same party; that is the platform's own naming, written into every order
@@ -54,30 +59,37 @@ class ExpenseReportService
         'seller' => 'seller',
     ];
 
+    public function __construct(private readonly WhoBoreTheDiscounts $whoBore)
+    {
+    }
+
     /**
      * @param iterable $orders delivered orders of the report's own filter, each with its `coupon` relation loaded
      * @param string $couponBearer `inhouse` for the platform's own expense, `seller` for one vendor's
      *
-     * @return array{total_expense: float, free_delivery: float, free_delivery_coupon: float, coupon_discount: float, free_over_amount_discount: float, referral_discount: float}
+     * @return array{total_expense: float, free_delivery: float, free_delivery_coupon: float, coupon_discount: float, set_discount: float, free_over_amount_discount: float, referral_discount: float}
      */
     public function expenseBorneBy(iterable $orders, string $couponBearer): array
     {
         $freeDeliveryBearer = self::THE_FREE_DELIVERY_BEARER_OF[$couponBearer]
             ?? throw new InvalidArgumentException("No party bears a storefront's discounts under the name {$couponBearer}.");
 
+        $party = array_search($couponBearer, DiscountTerms::BEARER_OF, true);
+        $this->whoBore->read($orders);
         $freeDeliveryCoupon = 0.0;
         $couponDiscount = 0.0;
+        $setDiscount = 0.0;
         $freeOverAmountDiscount = 0.0;
         $referralDiscount = 0.0;
 
         foreach ($orders as $order) {
-            if ($this->isBorneBy(order: $order, couponBearer: $couponBearer)) {
-                if (isset($order->coupon->coupon_type) && $order->coupon->coupon_type == 'free_delivery') {
-                    $freeDeliveryCoupon += (float) $order->discount_amount;
-                } else {
-                    $couponDiscount += (float) $order->discount_amount;
-                }
+            $borne = $party === DiscountTerms::PLATFORM ? $this->whoBore->asReported($order) : $this->whoBore->of($order);
+            if (isset($order->coupon->coupon_type) && $order->coupon->coupon_type == 'free_delivery') {
+                $freeDeliveryCoupon += $borne[DiscountTerms::COUPON][$party];
+            } else {
+                $couponDiscount += $borne[DiscountTerms::COUPON][$party];
             }
+            $setDiscount += $borne[DiscountTerms::SET][$party];
 
             if ($order->is_shipping_free && $order->free_delivery_bearer == $freeDeliveryBearer) {
                 $freeOverAmountDiscount += (float) $order->extra_discount;
@@ -89,10 +101,11 @@ class ExpenseReportService
         }
 
         return [
-            'total_expense' => $freeDeliveryCoupon + $couponDiscount + $freeOverAmountDiscount + $referralDiscount,
+            'total_expense' => $freeDeliveryCoupon + $couponDiscount + $setDiscount + $freeOverAmountDiscount + $referralDiscount,
             'free_delivery' => $freeDeliveryCoupon + $freeOverAmountDiscount,
             'free_delivery_coupon' => $freeDeliveryCoupon,
             'coupon_discount' => $couponDiscount,
+            'set_discount' => $setDiscount,
             'free_over_amount_discount' => $freeOverAmountDiscount,
             'referral_discount' => $referralDiscount,
         ];
@@ -110,7 +123,7 @@ class ExpenseReportService
      * So the document does not move until the setting does.
      *
      * Grouping costs nothing here: `expenseBorneBy()` walks the orders once and this walks them once, and every figure is
-     * accumulated by the SAME four questions -- `isBorneBy`, the coupon's type, `is_shipping_free` with its bearer, and the
+     * accumulated by the SAME four questions -- who bore the discount, the coupon's type, `is_shipping_free` with its bearer, and the
      * referral discount -- so neither answer can drift from the other. The one thing that is not shared is the addition itself,
      * and the four parts are disjoint by construction in both.
      *
@@ -139,19 +152,5 @@ class ExpenseReportService
             'currency_rate' => $sameCurrency['currency_rate'],
             'totals' => $this->expenseBorneBy(orders: $sameCurrency['rows'], couponBearer: $couponBearer),
         ], TotalsInCurrencyBlocks::groupsOf(rows: $orders)));
-    }
-
-    /**
-     * The in-house shop's own order is the platform's expense whoever the coupon names as its bearer, which is the
-     * question {@see TransactionReportService::getAdminCouponDiscount()} asks of the same column.
-     */
-    private function isBorneBy(object $order, string $couponBearer): bool
-    {
-        if ($couponBearer === 'inhouse') {
-            return $order->coupon_discount_bearer == 'inhouse'
-                || ($order->coupon_discount_bearer == 'seller' && $order->seller_is == 'admin');
-        }
-
-        return $order->coupon_discount_bearer == $couponBearer;
     }
 }

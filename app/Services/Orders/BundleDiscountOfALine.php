@@ -5,6 +5,7 @@ namespace App\Services\Orders;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Services\DiscountShares\DiscountTerms;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -19,6 +20,22 @@ final class BundleDiscountOfALine
     public static function ofTheBasket(mixed $cartLine, float $leftOfThePrice): float
     {
         return $cartLine instanceof Cart ? min($cartLine->bundleDiscount, max(0.0, $leftOfThePrice)) : 0.0;
+    }
+
+    /**
+     * The same figure, set by set, with the terms of each.
+     *
+     * @return list<array{discount: float, terms: DiscountTerms|null}>
+     */
+    public static function ofEachSet(mixed $cartLine, float $discount): array
+    {
+        if (!$cartLine instanceof Cart || $discount <= 0) {
+            return [];
+        }
+
+        $kept = $discount / $cartLine->bundleDiscount;
+
+        return array_map(static fn (array $set): array => ['discount' => $set['discount'] * $kept] + $set, $cartLine->savingsOfItsSets);
     }
 
     /** @return array<string, float> the column to write, or nothing in a shop that has not run its migration and places orders all the same */

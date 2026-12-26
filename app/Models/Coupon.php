@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $added_by
  * @property string $coupon_type
  * @property string $coupon_bearer
+ * @property float|null $shop_share_percent
  * @property integer $seller_id
  * @property integer $customer_id
  * @property string $title
@@ -72,6 +73,7 @@ class Coupon extends Model
         'added_by',
         'coupon_type',
         'coupon_bearer',
+        'shop_share_percent',
         'customer_id',
         'seller_id',
         'title',
@@ -94,6 +96,7 @@ class Coupon extends Model
         'added_by' => 'string',
         'coupon_type' => 'string',
         'coupon_bearer' => 'string',
+        'shop_share_percent' => 'float',
         'seller_id' => 'integer',
         'customer_id' => 'integer',
         'title' => 'string',

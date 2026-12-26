@@ -57,6 +57,7 @@ class SellerLedgerStatementService
         return [
             VendorLedgerEntry::TYPE_ORDER_EARNING,
             VendorLedgerEntry::TYPE_COMMISSION_CHARGE,
+            VendorLedgerEntry::TYPE_DISCOUNT_SHARE,
             VendorLedgerEntry::TYPE_REFUND,
             VendorLedgerEntry::TYPE_RETURN_ADJUSTMENT,
             VendorLedgerEntry::TYPE_SHIPPING_FEE,
@@ -281,7 +282,7 @@ class SellerLedgerStatementService
             ->forSeller($return->seller_id)
             ->where('reference_type', 'refund_order_details')
             ->whereIn('reference_id', $refunds->map(strval(...)))
-            ->whereIn('entry_type', [VendorLedgerEntry::TYPE_REFUND, VendorLedgerEntry::TYPE_RETURN_ADJUSTMENT])
+            ->whereIn('entry_type', [VendorLedgerEntry::TYPE_REFUND, VendorLedgerEntry::TYPE_RETURN_ADJUSTMENT, VendorLedgerEntry::TYPE_DISCOUNT_SHARE])
             ->orderBy('id')
             ->get();
         $currencies = $this->currenciesOf($entries);

@@ -124,6 +124,7 @@ return [
     'app/Services/Customer/CustomerSheetTotals.php' => ['COUNTRY' => ['marketOf' => 1]],
     'app/Services/Customer/CustomerWalletWriter.php' => ['COUNTRY' => ['write' => 1]],
     'app/Services/Customer/WalletOrderDebit.php' => ['STOREFRONT' => ['placesOfTheCheckoutOf' => 1]],
+    'app/Services/DiscountShares/DiscountTerms.php' => ['STOREFRONT' => ['ofCoupon' => 1]],
     'app/Services/Fulfillment/OrderItemOwnershipSnapshotter.php' => ['STOREFRONT' => ['marketOf' => 3, 'whereItWasPlaced' => 2]],
     'app/Services/Fulfillment/OrderPaymentStatusByHand.php' => ['STOREFRONT' => ['marketOfTheOrder' => 2]],
     'app/Services/Fulfillment/OwnershipHistory.php' => ['STOREFRONT' => ['-' => 1, 'marketNamedBy' => 1]],

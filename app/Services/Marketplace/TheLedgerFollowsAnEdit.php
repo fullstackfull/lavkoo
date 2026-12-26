@@ -8,6 +8,7 @@ use App\Models\OrderItemCommission;
 use App\Models\OrderItemCommissionEdit;
 use App\Models\Product;
 use App\Models\VendorLedgerEntry;
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Utils\OrderManager;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -39,6 +40,8 @@ final class TheLedgerFollowsAnEdit
     public function __construct(
         private readonly CommissionEngine $engine,
         private readonly VendorLedger $ledger,
+        private readonly OrderDiscountShares $discountShares,
+        private readonly SellerMoney $money,
     ) {
     }
 
@@ -90,6 +93,7 @@ final class TheLedgerFollowsAnEdit
 
     private function recordTheDifference(OrderItemCommission $line, VendorLedgerEntry $sale, ?OrderDetail $now, int|string $editId): void
     {
+        $inTheBooks = $now === null ? ['sold' => 0.0, 'owed' => 0.0] : $this->inTheBooks(line: $now);
         $worth = $this->engine->calculate(
             line: [
                 'product_id' => $line->product_id,
@@ -98,15 +102,17 @@ final class TheLedgerFollowsAnEdit
                 'seller_is' => $line->seller_is,
                 'currency' => $sale->currency,
             ],
-            commissionableAmount: $now === null ? 0 : $this->soldFor(line: $now),
+            commissionableAmount: $inTheBooks['sold'],
         );
         // A line the edit dropped earns nothing, and a rule with a fixed amount would charge it all the same.
         $commission = $now === null ? 0.0 : (float) $worth['commission_amount'];
 
         $earned = round((float) $worth['commissionable_amount'] - $line->commissionable_amount, 4);
         $charged = round($commission - $line->commission_amount, 4);
+        $due = $this->money->kept(amount: $inTheBooks['sold'] + $inTheBooks['owed'], currency: $sale->currency);
+        $owed = round($due - (float) $worth['commissionable_amount'] - $this->owedForDiscounts(line: $line), 4);
         $asked = ['order_edit_history_id' => $editId, 'order_details_id' => $line->order_details_id];
-        if (($earned === 0.0 && $charged === 0.0) || OrderItemCommissionEdit::query()->where($asked)->exists()) {
+        if (($earned === 0.0 && $charged === 0.0 && $owed == 0) || OrderItemCommissionEdit::query()->where($asked)->exists()) {
             return;
         }
 
@@ -123,6 +129,7 @@ final class TheLedgerFollowsAnEdit
 
         $this->write(type: VendorLedgerEntry::TYPE_ORDER_EARNING, toTheSeller: $earned, edit: $edit, sale: $sale);
         $this->write(type: VendorLedgerEntry::TYPE_COMMISSION_CHARGE, toTheSeller: -$charged, edit: $edit, sale: $sale);
+        $this->write(type: VendorLedgerEntry::TYPE_DISCOUNT_SHARE, toTheSeller: $owed, edit: $edit, sale: $sale);
 
         $line->update([
             'commission_rule_id' => $worth['rule_id'],
@@ -175,12 +182,14 @@ final class TheLedgerFollowsAnEdit
     private function recordTheLinesAnEditAdded(Order $order, Collection $lines, Collection $recorded): void
     {
         foreach ($lines->whereNotIn('id', $recorded->pluck('order_details_id')) as $line) {
+            $inTheBooks = $this->inTheBooks(line: $line);
             OrderManager::recordOrderItemCommission(
                 orderId: $order->id,
                 orderDetailsId: $line->id,
                 cartItem: ['product_id' => $line->product_id, 'seller_id' => $order->seller_id, 'seller_is' => $order->seller_is],
                 product: ['id' => $line->product_id, 'category_id' => $this->categoryOf(line: $line)],
-                netLineAmount: $this->soldFor(line: $line),
+                netLineAmount: $inTheBooks['sold'],
+                owedForDiscounts: $inTheBooks['owed'],
             );
 
             $written = OrderItemCommission::query()->where('order_details_id', $line->id)->first();
@@ -190,9 +199,21 @@ final class TheLedgerFollowsAnEdit
         }
     }
 
-    private function soldFor(OrderDetail $line): float
+    /** @return array{sold: float, owed: float} */
+    private function inTheBooks(OrderDetail $line): array
     {
-        return (float) $line->price * (int) $line->qty - (float) $line->discount;
+        return $this->discountShares->lineInTheBooks(
+            orderDetailsId: $line->id,
+            lineAmount: (float) $line->price * (int) $line->qty - (float) $line->discount,
+        );
+    }
+
+    /** What the ledger holds so far of the discounts the platform bears on this line. */
+    private function owedForDiscounts(OrderItemCommission $line): float
+    {
+        $entries = $this->discountShares->onTheLedgerOf(sellerId: $line->seller_id, orderDetailsId: $line->order_details_id);
+
+        return round($entries->sum('credit') - $entries->sum('debit'), 4);
     }
 
     /** The category the line was sold under, from its own copy of the product; the product itself only where that copy does not say. */

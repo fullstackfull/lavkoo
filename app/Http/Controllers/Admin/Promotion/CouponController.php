@@ -14,6 +14,8 @@ use App\Http\Requests\Admin\CouponUpdateRequest;
 use App\Services\Coupon\CouponAllowance;
 use App\Services\Coupon\CouponFigures;
 use App\Services\CouponService;
+use App\Services\DiscountShares\DiscountAgreements;
+use App\Services\DiscountShares\PlatformOffers;
 use App\Services\Storefront\CouponCountry;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
@@ -63,6 +65,18 @@ class CouponController extends BaseController
         $coupons = $this->couponRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, dataLimit: PagedList::sizeOrTheShopsDefault());
         $customers = $this->customerRepo->getListWhereNotIn([0]);
         return view('admin-views.coupon.add-new', compact('coupons', 'customers'));
+    }
+
+    /** Which shops agreed to pay a part of the platform's discounts. Read only: an answer is the shop's own to give, in its panel or its app. */
+    public function agreements(PlatformOffers $offers): View
+    {
+        abort_unless(DiscountAgreements::areKept(), 404);
+
+        return view('admin-views.coupon.agreements', [
+            'offers' => $offers->withTheAnswersOfTheShops(),
+            'standing' => $offers->standing(),
+            'history' => $offers->historyOfTheAnswers(),
+        ]);
     }
 
     public function add(CouponAddRequest $request, CouponService $couponService): JsonResponse

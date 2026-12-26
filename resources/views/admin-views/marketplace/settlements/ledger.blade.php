@@ -6,7 +6,7 @@
     $entryColours = [
         'order_earning' => 'success', 'commission_charge' => 'warning', 'refund' => 'danger',
         'return_adjustment' => 'info', 'payout' => 'info', 'penalty' => 'danger',
-        'bonus' => 'success', 'manual_adjustment' => 'secondary',
+        'bonus' => 'success', 'manual_adjustment' => 'secondary', 'discount_share' => 'info',
     ];
     $statusColours = ['pending' => 'warning', 'available' => 'success', 'reserved' => 'info', 'paid' => 'accent'];
 @endphp

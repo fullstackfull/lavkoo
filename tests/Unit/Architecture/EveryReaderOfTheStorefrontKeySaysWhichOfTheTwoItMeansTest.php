@@ -272,6 +272,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Coupon/CouponRedemption.php' => 'a use of a coupon is recorded for the shop of the order',
         'app/Services/Coupon/CouponsThatNameNobody.php' => 'the audit line of a coupon names the shop that gives it',
         'app/Services/CouponService.php' => 'a coupon is given by a shop',
+        'app/Services/DiscountShares/DiscountTerms.php' => 'the shop that gives a coupon is one of the terms a seller agrees to',
         'app/Services/Customer/WalletOrderDebit.php' => 'a debit is given back at the places of the shop whose checkout took it',
         'app/Services/DeepLink/AppLinkService.php' => 'a link opens the app in a shop',
         'app/Services/Fulfillment/OrderItemOwnershipSnapshotter.php' => 'a line is recorded for the shop that sold it',

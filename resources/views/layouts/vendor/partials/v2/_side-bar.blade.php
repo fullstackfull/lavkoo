@@ -332,6 +332,12 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('coupons') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-coupons" aria-label="Pin"></button></div>
             </a>
+            @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
+                <a class="v2-nav-item {{ Request::is('vendor/platform-offers*') ? 'v2-is-active' : '' }}" data-item="v-platform-offers" href="{{ route('vendor.platform-offers.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('offers_of_the_platform') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-platform-offers" aria-label="Pin"></button></div>
+                </a>
+            @endif
             <a class="v2-nav-item {{ Request::is('vendor/clearance-sale*') ? 'v2-is-active' : '' }}" data-item="v-clearance" href="{{ route('vendor.clearance-sale.index') }}">
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Clearance_Sale') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-clearance" aria-label="Pin"></button></div>

@@ -2,6 +2,8 @@
 
 namespace App\Services\Admin\Reports;
 
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
@@ -10,6 +12,8 @@ class TransactionReportService
     public function getOrderTransactionListFormatedData($transactions): array
     {
         $transactionsTableData = [];
+        $whoBore = app(WhoBoreTheDiscounts::class);
+        $whoBore->read(collect(method_exists($transactions, 'items') ? $transactions->items() : $transactions)->pluck('order')->filter());
         foreach ($transactions as $key => $transaction) {
             if ($transaction?->order) {
                 $shopName = $this->getShopName($transaction);
@@ -19,6 +23,7 @@ class TransactionReportService
                 $orderDetailsSumDiscount = $transaction?->orderDetails[0]?->order_details_sum_discount ?? 0;
                 $referAndEarnDiscount = $transaction?->order?->refer_and_earn_discount ?? 0;
                 $couponDiscount = $this->getCouponDiscount($transaction);
+                $setDiscount = $whoBore->asReported($transaction->order)[DiscountTerms::SET];
                 $adminCouponDiscount = $this->getAdminCouponDiscount($transaction);
                 $adminShippingDiscount = $this->getAdminShippingDiscount($transaction);
                 $sellerCouponDiscount = $this->getSellerCouponDiscount($transaction);
@@ -55,17 +60,19 @@ class TransactionReportService
                     'edit_return_amount' => $transaction?->order?->edit_return_amount ?? 0,
                     'delivered_by' => $transaction?->delivered_by ?? '',
                     'deliveryman_incentive' =>  $this->getDeliveryManIncentive($transaction),
-                    'admin_discount' => $this->getAdminDiscount($adminCouponDiscount, $adminShippingDiscount, $referAndEarnDiscount, $adminTillDiscount),
-                    'vendor_discount' => $this->getVendorDiscount($sellerCouponDiscount, $sellerShippingDiscount, $sellerTillDiscount),
+                    'admin_discount' => $this->getAdminDiscount($adminCouponDiscount, $adminShippingDiscount, $referAndEarnDiscount, $adminTillDiscount) + $setDiscount['platform'],
+                    'vendor_discount' => $this->getVendorDiscount($sellerCouponDiscount, $sellerShippingDiscount, $sellerTillDiscount) + $setDiscount['shop'],
                     'admin_commission' => $transaction?->admin_commission ?? 0,
-                    'admin_net_income' => $this->getAdminNetIncome($transaction, $adminCouponDiscount, $adminShippingDiscount, $sellerCouponDiscount),
-                    'vendor_net_income' => $this->getVendorNetIncome($transaction, $adminCouponDiscount),
+                    'admin_net_income' => $this->getAdminNetIncome($transaction, $adminCouponDiscount + $setDiscount['platform'], $adminShippingDiscount, $sellerCouponDiscount),
+                    'vendor_net_income' => $this->getVendorNetIncome($transaction, $adminCouponDiscount + $setDiscount['platform']),
                     'payment_method' => $transaction?->payment_method ?? '',
                     'payment_status' => $transaction?->status ?? '',
                     'seller_is' => $transaction->seller_is ?? '',
                     'shipping_responsibility' => $transaction?->order?->shipping_responsibility ?? '',
                     'admin_coupon_discount' => $adminCouponDiscount,
                     'seller_coupon_discount' => $sellerCouponDiscount,
+                    'admin_set_discount' => $setDiscount['platform'],
+                    'seller_set_discount' => $setDiscount['shop'],
                 ];
             }
         }
@@ -104,7 +111,7 @@ class TransactionReportService
 
     private function getAdminCouponDiscount($transaction): float
     {
-        return (($transaction['seller_is'] == 'admin' || $transaction->order->coupon_discount_bearer == 'inhouse') && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
+        return $this->getCouponDiscountBorneBy($transaction, DiscountTerms::PLATFORM);
     }
 
     private function getAdminShippingDiscount($transaction): float
@@ -119,7 +126,14 @@ class TransactionReportService
 
     private function getSellerCouponDiscount($transaction): float
     {
-        return ($transaction['seller_is'] == 'seller' && $transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
+        return $this->getCouponDiscountBorneBy($transaction, DiscountTerms::SHOP);
+    }
+
+    private function getCouponDiscountBorneBy($transaction, string $party): float
+    {
+        return $transaction->order->discount_type == 'coupon_discount'
+            ? app(WhoBoreTheDiscounts::class)->asReported($transaction->order)[DiscountTerms::COUPON][$party]
+            : 0;
     }
 
     private function getSellerShippingDiscount($transaction): float
@@ -132,7 +146,7 @@ class TransactionReportService
         return $sellerCouponDiscount + $sellerShippingDiscount + $sellerTillDiscount;
     }
 
-    private function getAdminNetIncome($transaction, $adminCouponDiscount, $adminShippingDiscount, $sellerCouponDiscount): float
+    private function getAdminNetIncome($transaction, $paidToTheShop, $adminShippingDiscount, $sellerCouponDiscount): float
     {
         $adminNetIncome = 0;
 
@@ -154,7 +168,7 @@ class TransactionReportService
         }
 
         if ($transaction['seller_is'] == 'seller') {
-            $adminNetIncome -= $transaction->order->coupon_discount_bearer == 'inhouse' ? $adminCouponDiscount : 0;
+            $adminNetIncome -= $paidToTheShop;
         }
 
         if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
@@ -163,7 +177,7 @@ class TransactionReportService
             }
             if ($transaction->order->is_shipping_free) {
                 $adminNetIncome += 0;
-            } else if (($transaction->order->coupon_discount_bearer == 'seller' && isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type == 'free_delivery')) {
+            } else if ((isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type == 'free_delivery')) {
                 $adminNetIncome += $sellerCouponDiscount;
             }
         } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction['seller_is'] == 'seller') {
@@ -173,7 +187,7 @@ class TransactionReportService
         return $adminNetIncome;
     }
 
-    private function getVendorNetIncome($transaction, $adminCouponDiscount): float
+    private function getVendorNetIncome($transaction, $paidByThePlatform): float
     {
         $vendorNetIncome = 0;
 
@@ -189,7 +203,7 @@ class TransactionReportService
         }
 
         if ($transaction['seller_is'] == 'seller') {
-            // $vendorNetIncome += $transaction->order->coupon_discount_bearer == 'inhouse' ? $adminCouponDiscount : 0;
+            $vendorNetIncome += app(WhoBoreTheDiscounts::class)->isRecorded($transaction->order) ? $paidByThePlatform : 0;
         }
 
         if ($transaction['seller_is'] == 'seller') {

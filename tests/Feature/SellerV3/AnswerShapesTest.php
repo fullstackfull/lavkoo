@@ -3,6 +3,8 @@
 namespace Tests\Feature\SellerV3;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\OrderDiscountShare;
+use App\Services\DiscountShares\DiscountTerms;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -556,6 +558,22 @@ class AnswerShapesTest extends TestCase
             description: 'Earning on order ' . self::ORDER,
             availableAt: '2026-11-15 10:00:00',
         );
+
+        $this->recordWhoPaidForADiscountOf(lineId: $lineId);
+    }
+
+    /** A set of the platform's that the shop agreed to share, so that the breakdown names what each party paid of it. */
+    private function recordWhoPaidForADiscountOf(int $lineId): void
+    {
+        if (!Schema::hasTable('order_discount_shares')) {
+            (require database_path('migrations/2027_03_25_100000_say_who_pays_for_a_discount.php'))->up();
+        }
+
+        OrderDiscountShare::query()->create([
+            'order_id' => self::ORDER, 'order_details_id' => $lineId, 'seller_id' => self::SELLER, 'seller_is' => 'seller', 'source' => DiscountTerms::SET,
+            'taken_off' => OrderDiscountShare::OFF_THE_GOODS, 'asked_who_pays' => DiscountTerms::SHARED, 'who_pays' => DiscountTerms::SHARED, 'shop_percent' => 40,
+            'discount' => 5.25, 'platform_amount' => 3.15, 'shop_amount' => 2.10, 'currency_code' => 'SAR',
+        ]);
     }
 
     /** One movement of stock, so the movements answer is a list with a row in it rather than an empty one. */

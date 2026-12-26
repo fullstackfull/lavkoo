@@ -89,6 +89,16 @@
                         </h6>
                     </div>
                 </div>
+                @if(collect($expense_blocks)->contains(fn ($block) => $block['totals']['set_discount'] > 0))
+                    <div class="card card-body">
+                        <img src="{{dynamicAsset(path: 'public/assets/back-end/img/coupon-discount.svg')}}" alt="">
+                        <div class="info">
+                            @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['set_discount']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                            @endforeach<h6 class="subtext">{{ translate('set_discount') }}</h6>
+                        </div>
+                    </div>
+                @endif
             </div>
             @foreach($expense_transaction_chart['discount_amount'] as $amount)
                 @php($chartVal[] = usdToDefaultCurrency(amount: $amount))
@@ -126,7 +136,9 @@
                 </tr>
                 </thead>
                 <tbody>
+                @php($whoBore = app(\App\Services\DiscountShares\WhoBoreTheDiscounts::class))
                 @foreach($expense_transactions_table as $key=>$transaction)
+                    @php($borne = $whoBore->asReported(order: $transaction))
                     <tr>
                         <td><span class="k-num">{{ $expense_transactions_table->firstItem()+$key }}</span></td>
                         <td><span class="k-num">{{ $transaction->orderTransaction->transaction_id }}</span></td>
@@ -137,10 +149,14 @@
                                 {{$transaction->id}}
                             </a>
                         </td>
-                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: ($transaction->coupon_discount_bearer == 'seller'?$transaction->discount_amount:0) + ($transaction->free_delivery_bearer=='seller'?$transaction->extra_discount:0)) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $whoBore->borneBy(order: $transaction, party: 'shop') + ($transaction->free_delivery_bearer=='seller'?$transaction->extra_discount:0)) }}</span></td>
                         <td>
-                            {{ $transaction->coupon_discount_bearer == 'seller'?(isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(str_replace('_', ' ', $transaction->coupon->coupon_type))) : ''):'' }}
+                            {{ $transaction->coupon_discount_bearer == 'seller' || $borne['coupon']['shop'] > 0 ? (isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(str_replace('_', ' ', $transaction->coupon->coupon_type))) : ''):'' }}
                             <br>
+                            @if($borne['set']['shop'] > 0)
+                                {{ translate('set_discount') }}
+                                <br>
+                            @endif
                             {{ $transaction->free_delivery_bearer == 'seller' ? ucwords(str_replace('_', ' ', $transaction->extra_discount_type)):'' }}
                         </td>
                         <td>

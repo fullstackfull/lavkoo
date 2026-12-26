@@ -4,6 +4,7 @@
 
 @section('content')
     @php
+        use App\Services\DiscountShares\DiscountAgreements;
         use App\Services\Storefront\CouponCountry;
 
         // A coupon's amounts are typed in the currency of its own storefront and never converted from another's, so the page is
@@ -68,8 +69,12 @@
                                                     <option disabled selected>{{translate('select_coupon_bearer')}}</option>
                                                     <option value="seller">{{translate('vendor')}}</option>
                                                     <option value="inhouse">{{translate('admin')}}</option>
+                                                    @if (DiscountAgreements::areKept())
+                                                        <option value="shared">{{ translate('shared_by_the_platform_and_the_vendor') }}</option>
+                                                    @endif
                                                 </select>
                                             </div>
+                                            @include('admin-views.coupon.partials._share-of-the-shop')
                                         </div>
                                         <div class="col-md-6 col-lg-4 coupon_by first_order">
                                             <label for="name"
@@ -188,6 +193,12 @@
                                    aria-current="{{ request('status') === '0' ? 'true' : 'false' }}">{{ translate('Disabled') }}</a>
                             </x-slot:tabs>
 
+                            @if (DiscountAgreements::areKept())
+                                <x-slot:actions>
+                                    <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('admin.coupon.agreements') }}">{{ translate('agreements_of_the_shops') }}</a>
+                                </x-slot:actions>
+                            @endif
+
                             <x-slot:bulk>
                                 <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-status="1">
                                     {{ translate('turn_on') }}
@@ -259,7 +270,7 @@
                                         </td>
                                         <td class="k-table__num"><span class="k-num">{{ $coupon['limit'] ?? '—' }}</span></td>
                                         <td class="k-table__num"><span class="k-num">{{ $coupon['order_count'] }}</span></td>
-                                        <td>{{ translate($coupon['coupon_bearer'] == 'inhouse' ? 'admin' : $coupon['coupon_bearer']) }}</td>
+                                        <td>{{ \App\Services\CouponService::whoPaysInWords(coupon: $coupon) }}</td>
                                         <td>
                                             <form
                                                 action="{{route('admin.coupon.status',[$coupon['id'],$coupon['status']?0:1])}}"

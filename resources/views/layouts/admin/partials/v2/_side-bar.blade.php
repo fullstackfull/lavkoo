@@ -398,10 +398,16 @@
                         </div>
                     </div>
                     <div class="v2-nav-children v2-is-collapsed" data-children-for="offers">
-                        <a class="v2-nav-child {{ Request::is('admin/coupon*') ? 'v2-is-on' : '' }}" href="{{ route('admin.coupon.add') }}">
+                        <a class="v2-nav-child {{ Request::is('admin/coupon*') && !Request::is('admin/coupon/agreements') ? 'v2-is-on' : '' }}" href="{{ route('admin.coupon.add') }}">
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
                             <span class="v2-nav-child-label">{{ translate('coupon') }}</span>
                         </a>
+                        @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
+                            <a class="v2-nav-child {{ Request::is('admin/coupon/agreements') ? 'v2-is-on' : '' }}" href="{{ route('admin.coupon.agreements') }}">
+                                <span class="v2-nav-child-dot" data-tone="primary"></span>
+                                <span class="v2-nav-child-label">{{ translate('agreements_of_the_shops') }}</span>
+                            </a>
+                        @endif
                         <a class="v2-nav-child {{ (Request::is('admin/deal/flash') || Request::is('admin/deal/flash-add') || Request::is('admin/deal/update*')) ? 'v2-is-on' : '' }}" href="{{ route('admin.deal.flash') }}">
                             <span class="v2-nav-child-dot" data-tone="warn"></span>
                             <span class="v2-nav-child-label">{{ translate('flash_Deals') }}</span>

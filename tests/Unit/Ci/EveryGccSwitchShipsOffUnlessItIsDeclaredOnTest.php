@@ -49,6 +49,8 @@ class EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest extends TestCase
     private const MAY_SHIP_ON = [
         'GCC_SALE_GATE_AT_THE_TILL' => 'ON changes nothing while storefronts are off: the selling gate answers true for every market',
         'GCC_PLATFORM_ADMIN_MFA_REQUIRED' => 'a second factor fails closed; a security default that shipped off would be inverted',
+        'GCC_DISCOUNT_SHARES' => 'the owner asked for it on 2026-12-26 (F-046), and nothing is taken from a shop without its consent only while it is on; '
+            . 'it does nothing until its migration has run',
         'GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES' => 'read in a test set-up and nowhere else, so it is not installation behaviour; '
             . 'off is the gate off',
     ];

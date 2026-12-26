@@ -189,7 +189,7 @@
                                             <div class="k-text-subtle">{{translate('Same_User_Limit')}}: <strong class="k-num">{{ $coupon['limit'] }}</strong></div>
                                             <div class="k-text-subtle">{{translate('Total_Used')}}: <strong class="k-num">{{ $coupon['order_count'] }}</strong></div>
                                         </td>
-                                        <td>{{ translate($coupon['coupon_bearer'] == 'inhouse' ? 'admin':$coupon['coupon_bearer']) }}</td>
+                                        <td>{{ \App\Services\CouponService::whoPaysInWords(coupon: $coupon) }}</td>
                                         <td>
                                             @if($vendorOwnsCoupon)
                                                 <form
@@ -317,7 +317,7 @@
                                                 <span class="k-text-subtle">–</span>
                                                 <span class="k-num">{{ date('d M, y', strtotime($platformCoupon['expire_date'])) }}</span>
                                             </td>
-                                            <td>{{ $platformCoupon['coupon_bearer'] == 'inhouse' ? translate('admin') : translate('your_shop') }}</td>
+                                            <td>@if ($platformCoupon['coupon_bearer'] != 'inhouse' && \App\Services\DiscountShares\DiscountAgreements::areKept())<a href="{{ route('vendor.platform-offers.index') }}">{{ translate('what_your_shop_is_asked_to_pay') }}</a>@else{{ $platformCoupon['coupon_bearer'] == 'inhouse' ? translate('admin') : translate('your_shop') }}@endif</td>
                                         </tr>
                                     @endforeach
                                     </tbody>

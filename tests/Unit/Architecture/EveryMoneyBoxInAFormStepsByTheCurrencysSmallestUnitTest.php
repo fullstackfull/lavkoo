@@ -29,6 +29,9 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         // A COMMISSION PERCENTAGE, max 100 -- the `fixed_amount`, `min_amount` and `max_amount` boxes beside it ARE money
         // and were moved onto the helper; this one is the percentage and stays.
         'admin-views/marketplace/commission-rules.blade.php:1',
+        // THE SHOP'S PER CENT of a shared discount, and the two per cents a shop agrees to beforehand.
+        'admin-views/coupon/partials/_share-of-the-shop.blade.php:1',
+        'vendor-views/promotion/platform-offers.blade.php:2',
         // Three RATE CEILINGS between 0 and 1 (cancellation, return, refund), which are proportions of orders, not sums.
         'admin-views/marketplace/sla.blade.php:3',
         // A WEIGHT in the shipping-zone preview. The `base_cost`, `per_kg_cost`, `free_over` and `order_value` boxes in the

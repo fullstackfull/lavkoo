@@ -14,6 +14,7 @@ use App\Http\Controllers\RestAPI\v3\seller\EmergencyContactController;
 use App\Http\Controllers\RestAPI\v3\seller\OrderController;
 use App\Http\Controllers\RestAPI\v3\seller\OrderEditController;
 use App\Http\Controllers\RestAPI\v3\seller\POSCartController;
+use App\Http\Controllers\RestAPI\v3\seller\PlatformOfferController;
 use App\Http\Controllers\RestAPI\v3\seller\POSController;
 use App\Http\Controllers\RestAPI\v3\seller\ProductBarcodeSheetController;
 use App\Http\Controllers\RestAPI\v3\seller\ProductController;
@@ -279,6 +280,18 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     Route::post('config-data-update', 'updateConfigData')->middleware('seller_shop_markets');
                 });
         
+            });
+        });
+
+        // The platform's discounts that ask the shop to pay a part. An answer holds in every market the shop sells in, and costs it money as a coupon of its own does.
+        Route::group(['prefix' => 'platform-offers', 'middleware' => 'seller_can:promotions.manage'], function () {
+            Route::controller(PlatformOfferController::class)->group(function () {
+                Route::get('/', 'index');
+                Route::post('answer', 'answer')->middleware('seller_shop_markets');
+                Route::middleware(['seller_owner', 'seller_shop_markets'])->group(function () {
+                    Route::put('standing-agreement', 'agreeBeforehand');
+                    Route::delete('standing-agreement', 'endTheAgreement');
+                });
             });
         });
 

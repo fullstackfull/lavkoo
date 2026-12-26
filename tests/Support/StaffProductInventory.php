@@ -31,6 +31,7 @@ use App\Http\Controllers\Admin\ProductStockReportController;
 use App\Http\Controllers\Admin\ProductWishlistReportController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
+use App\Http\Controllers\Admin\Promotion\CouponController;
 use App\Http\Controllers\Admin\Promotion\DealOfTheDayController;
 use App\Http\Controllers\Admin\Promotion\FlashDealController;
 use App\Http\Controllers\Admin\Promotion\MostDemandedController;
@@ -128,6 +129,10 @@ final class StaffProductInventory
         DealOfTheDayController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
             'reason' => 'Picks the product of the day. Narrowed in slice 4: the picker lists the employee\'s countries\' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row\'s product and the product it is being changed to.',
+        ],
+        CouponController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The answers of the shops to the platform\'s offers name the products of a set. The coupons are narrowed by StaffCountryCouponScope, a set by the market of the theme it stands in, its products by the product scope, and a shop\'s agreement given beforehand is shown to whoever may see that shop; the history of every shop is for an employee of every market (PlatformOffers).',
         ],
         ClearanceSaleController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
