@@ -220,9 +220,9 @@ class SettlementScreensTest extends TestCase
         $dinars = $this->pageOf($inDinars);
         $riyals = $this->pageOf($inRiyals);
 
-        $this->assertSame(['—', '12.345 KWD', '1.50 KWD', '10.845 KWD', '—'], $this->shown($dinars, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['—', '12.345 KWD', '1.500 KWD', '10.845 KWD', '—'], $this->shown($dinars, self::FIGURES_OF_THE_SETTLEMENT));
         $this->assertSame(['12.345 KWD', '—'], $this->shown($dinars, self::CREDIT_OF_EACH_ENTRY));
-        $this->assertSame(['—', '1.50 KWD'], $this->shown($dinars, self::DEBIT_OF_EACH_ENTRY));
+        $this->assertSame(['—', '1.500 KWD'], $this->shown($dinars, self::DEBIT_OF_EACH_ENTRY));
         $this->assertSame(['—', '—'], $this->shown($dinars, self::BALANCE_AFTER_EACH_ENTRY));
         $this->assertSame(['—', '100.50SAR-symbol', '10.12SAR-symbol', '90.38SAR-symbol', '—'], $this->shown($riyals, self::FIGURES_OF_THE_SETTLEMENT));
         $this->assertSame(['100.50SAR-symbol', '—'], $this->shown($riyals, self::CREDIT_OF_EACH_ENTRY));
@@ -241,9 +241,9 @@ class SettlementScreensTest extends TestCase
 
         $page = $this->pageOf($second);
 
-        $this->assertSame(['10.845 KWD', '1,000.00 KWD', '0.00 KWD', '1,000.00 KWD', '1,010.845 KWD'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['10.845 KWD', '1,000.000 KWD', '0.000 KWD', '1,000.000 KWD', '1,010.845 KWD'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
         $this->assertSame(['1,010.845 KWD'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
-        $this->assertSame(['0.00 KWD', '12.345 KWD', '1.50 KWD', '10.845 KWD', '10.845 KWD'], $this->shown($this->pageOf($first), self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['0.000 KWD', '12.345 KWD', '1.500 KWD', '10.845 KWD', '10.845 KWD'], $this->shown($this->pageOf($first), self::FIGURES_OF_THE_SETTLEMENT));
     }
 
     public function test_with_the_switch_on_an_entry_that_names_no_currency_is_printed_as_the_platform_currency_it_is_settled_in(): void
@@ -270,7 +270,7 @@ class SettlementScreensTest extends TestCase
         $page = $this->pageOf($drawnWhileOff);
 
         $this->assertSame(['0.00SAR-symbol', '112.75SAR-symbol', '0.00SAR-symbol', '112.75SAR-symbol', '112.75SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
-        $this->assertSame(['100.50SAR-symbol', '12.25 KWD'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
+        $this->assertSame(['100.50SAR-symbol', '12.250 KWD'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
     }
 
     public function test_a_balance_a_settlement_does_not_record_is_a_dash_after_the_switch_is_turned_off_again(): void

@@ -14,6 +14,7 @@ use App\Services\Marketplace\SellerLedgerStatementService;
 use App\Services\Marketplace\SettlementCurrency;
 use App\Services\Marketplace\SettlementEngine;
 use App\Services\Marketplace\VendorLedger;
+use App\Services\Storefront\StorefrontCurrency;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -267,7 +268,7 @@ class SettlementController extends BaseController
                 ->map(fn (Collection $ofOneCurrency): float => round((float) $ofOneCurrency->sum('net'), 4))
                 ->sortKeys()
                 ->all()
-            : [SettlementCurrency::NOT_TOLD_APART => round((float) $settlementsWaiting->sum('net'), 2)];
+            : [SettlementCurrency::NOT_TOLD_APART => round((float) $settlementsWaiting->sum('net'), app(StorefrontCurrency::class)->finestDecimals())];
 
         return [
             'vendors' => $settlementsWaiting->unique('seller_id')->count(),

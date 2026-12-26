@@ -25,8 +25,8 @@ class PurchaseOrder extends Model
     protected $casts = [
         'supplier_id' => 'integer',
         'seller_id' => 'integer',
-        'subtotal' => 'decimal:2',
-        'total' => 'decimal:2',
+        'subtotal' => 'float',
+        'total' => 'float',
         'expected_at' => 'date',
         'ordered_at' => 'datetime',
         'received_at' => 'datetime',

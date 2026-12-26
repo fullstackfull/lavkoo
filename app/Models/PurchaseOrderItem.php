@@ -21,8 +21,8 @@ class PurchaseOrderItem extends Model
         'product_id' => 'integer',
         'qty_ordered' => 'integer',
         'qty_received' => 'integer',
-        'unit_cost' => 'decimal:2',
-        'line_total' => 'decimal:2',
+        'unit_cost' => 'float',
+        'line_total' => 'float',
     ];
 
     public function purchaseOrder(): BelongsTo

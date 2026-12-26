@@ -5,6 +5,7 @@ namespace App\Services\Analytics\Reporting;
 use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use App\Services\Marketplace\SellerMoney;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Telemetry\ClientIdentity;
 use Closure;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -175,7 +176,7 @@ class AnalyticsReporting
         $metrics['engagement_rate'] = $this->derivedRate($current, $previous, 'engaged_sessions', 'sessions');
         $metrics['conversion_rate'] = $this->derivedRate($current, $previous, 'orders', 'sessions');
         $metrics['pages_per_session'] = $this->derivedRatio($current, $previous, 'pageviews', 'sessions');
-        $metrics['average_order_value'] = $this->derivedRatio($current, $previous, 'revenue', 'orders');
+        $metrics['average_order_value'] = $this->derivedRatio($current, $previous, 'revenue', 'orders', app(StorefrontCurrency::class)->finestDecimals());
         $metrics['session_duration'] = $this->derivedRatio($current, $previous, 'duration_seconds', 'sessions');
 
         return $this->withoutASumOfCurrencies($metrics, $window);
@@ -195,6 +196,10 @@ class AnalyticsReporting
         $moneys = array_unique(array_column([...$now['by_currency'], ...$before['by_currency']], 'currency_code'));
 
         if (count($moneys) < 2) {
+            foreach (['revenue', 'average_order_value'] as $amount) {
+                $metrics[$amount]['currency_code'] = reset($moneys) ?: null;
+            }
+
             return $metrics;
         }
 
@@ -231,7 +236,7 @@ class AnalyticsReporting
 
         $today = Carbon::today()->toDateString();
         $live = $window->includesToday() ? $this->liveTotals($today) : null;
-        $isAnAmount = $this->isInOneCurrency($window);
+        $takings = $this->takingsOfWindow($window);
 
         $series = [];
 
@@ -256,7 +261,7 @@ class AnalyticsReporting
                 }
             }
 
-            $series[] = $isAnAmount ? $point : ['revenue' => null] + $point;
+            $series[] = ($takings['refused_because'] === null ? $point : ['revenue' => null] + $point) + ['currency_code' => $this->oneCurrencyOf($takings)];
         }
 
         return $series;
@@ -315,11 +320,13 @@ class AnalyticsReporting
 
         $total = (float) ($dimensionTotal->sessions ?? 0) ?: (float) ($dimensionTotal->events ?? 0);
         $shown = (float) $rows->sum('sessions') ?: (float) $rows->sum('events');
-        $isAnAmount = $this->isInOneCurrency($window);
+        $takings = $this->takingsOfWindow($window);
+        $isAnAmount = $takings['refused_because'] === null;
         $tail = max(0.0, $total - $shown);
 
         return [
             'state' => 'ok',
+            'currency_code' => $this->oneCurrencyOf($takings),
             // What the page is not showing, so a table that does not add up says why.
             'total' => $total,
             'shown' => $shown,
@@ -341,7 +348,7 @@ class AnalyticsReporting
                     'avg_duration' => $sessions > 0 ? (int) round($row->duration_seconds / $sessions) : null,
                     'cart_adds' => (int) $row->cart_adds,
                     'orders' => (int) $row->orders,
-                    'revenue' => $isAnAmount ? round((float) $row->revenue, 2) : null,
+                    'revenue' => $isAnAmount ? round((float) $row->revenue, app(StorefrontCurrency::class)->finestDecimals()) : null,
                     'conversion_rate' => $sessions > 0 ? round(100 * $row->orders / $sessions, 2) : null,
                     'share' => $total > 0 ? round(100 * $weight / $total, 1) : null,
                 ];
@@ -658,7 +665,7 @@ class AnalyticsReporting
             ->where('is_internal', false)
             ->orderByDesc('occurred_at')
             ->limit(60)
-            ->get(['name', 'category', 'entity_type', 'entity_id', 'value', 'path', 'channel', 'occurred_at']);
+            ->get(['name', 'category', 'entity_type', 'entity_id', 'value', 'currency', 'path', 'channel', 'occurred_at']);
 
         // How many there ARE in the window. The screen used to show the size of the sixty-row feed
         // above, so a busy shop's headline silently stopped at sixty.
@@ -794,16 +801,38 @@ class AnalyticsReporting
         return $this->takings->shown($sum);
     }
 
-    /** Whether every sale of the window was in one money, so that a sum of them is an amount. */
-    private function isInOneCurrency(Window $window): bool
+    /** @return array{by_currency: list<array<string, mixed>>, combined: array<string, float|int>|null, refused_because: string|null} */
+    private function takingsOfWindow(Window $window): array
     {
-        return $this->takingsOf($window->fromDate(), $window->toDate(), $window->includesToday())['refused_because'] === null;
+        return $this->takingsOf($window->fromDate(), $window->toDate(), $window->includesToday());
+    }
+
+    /**
+     * The currency every sale of some takings was in, which a sum of them is written in; null where there was no sale and where there were several.
+     *
+     * @param array{by_currency: list<array<string, mixed>>, combined: array<string, float|int>|null, refused_because: string|null} $takings
+     */
+    private function oneCurrencyOf(array $takings): ?string
+    {
+        return $takings['refused_because'] === null ? ($takings['by_currency'][0]['currency_code'] ?? null) : null;
     }
 
     /** The same of everything ever sold, for a figure that is kept over a whole life: what a campaign earned, what a visitor spent. */
     public function hasOnlyEverSoldInOneCurrency(): bool
     {
-        return !$this->ready() || $this->takingsOf('1970-01-01', Carbon::today()->toDateString(), true)['refused_because'] === null;
+        return !$this->ready() || $this->takingsOfEverySale()['refused_because'] === null;
+    }
+
+    /** The currency everything was ever sold in, where it was one. */
+    public function currencyOfEverythingSold(): ?string
+    {
+        return $this->ready() ? $this->oneCurrencyOf($this->takingsOfEverySale()) : null;
+    }
+
+    /** @return array{by_currency: list<array<string, mixed>>, combined: array<string, float|int>|null, refused_because: string|null} */
+    private function takingsOfEverySale(): array
+    {
+        return $this->takingsOf('1970-01-01', Carbon::today()->toDateString(), true);
     }
 
     // -------------------------------------------------------------------------------------------
@@ -858,7 +887,7 @@ class AnalyticsReporting
             'cart_adds' => (int) ($row->cart_adds ?? 0),
             'checkouts' => (int) ($row->checkouts ?? 0),
             'orders' => (int) ($row->orders ?? 0),
-            'revenue' => round((float) ($row->revenue ?? 0), 2),
+            'revenue' => round((float) ($row->revenue ?? 0), app(StorefrontCurrency::class)->finestDecimals()),
         ];
 
         if (!$spliceToday) {
@@ -895,7 +924,7 @@ class AnalyticsReporting
             }
 
             $totals[$metric] = $metric === 'revenue'
-                ? round($value - $rolled + $liveValue, 2)
+                ? round($value - $rolled + $liveValue, app(StorefrontCurrency::class)->finestDecimals())
                 : (int) ($value - $rolled + $liveValue);
         }
 
@@ -932,7 +961,7 @@ class AnalyticsReporting
             'cart_adds' => (int) ($row->cart_adds ?? 0),
             'checkouts' => (int) ($row->checkouts ?? 0),
             'orders' => (int) ($row->orders ?? 0),
-            'revenue' => round((float) ($row->revenue ?? 0), 2),
+            'revenue' => round((float) ($row->revenue ?? 0), app(StorefrontCurrency::class)->finestDecimals()),
         ];
     }
 
@@ -961,10 +990,10 @@ class AnalyticsReporting
      * @param  array<string, float|int>  $previous
      * @return array<string, mixed>
      */
-    private function derivedRatio(array $current, array $previous, string $numerator, string $denominator): array
+    private function derivedRatio(array $current, array $previous, string $numerator, string $denominator, int $decimals = 2): array
     {
-        $now = $current[$denominator] > 0 ? round($current[$numerator] / $current[$denominator], 2) : null;
-        $was = $previous[$denominator] > 0 ? round($previous[$numerator] / $previous[$denominator], 2) : null;
+        $now = $current[$denominator] > 0 ? round($current[$numerator] / $current[$denominator], $decimals) : null;
+        $was = $previous[$denominator] > 0 ? round($previous[$numerator] / $previous[$denominator], $decimals) : null;
 
         return [
             'value' => $now,

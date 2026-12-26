@@ -19,9 +19,9 @@ class ShippingZone extends Model
     protected $casts = [
         'countries' => 'array',
         'regions' => 'array',
-        'base_cost' => 'decimal:2',
-        'per_kg_cost' => 'decimal:2',
-        'free_over' => 'decimal:2',
+        'base_cost' => 'float',
+        'per_kg_cost' => 'float',
+        'free_over' => 'float',
         'priority' => 'integer',
         'created_by' => 'integer',
     ];

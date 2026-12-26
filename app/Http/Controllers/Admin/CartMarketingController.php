@@ -79,6 +79,7 @@ class CartMarketingController extends Controller
                 'phone' => $customer->phone,
                 'items_count' => $itemsCount,
                 'cart_total' => $cartTotal,
+                'currency_code' => $this->currencyOf(carts: $customerCarts),
                 'last_activity' => $lastActivity,
             ];
         }
@@ -373,19 +374,32 @@ private function withoutStoppedStorefronts(Collection $carts): Collection
  * there is no such figure: a customer whose carts span two storefronts is left out rather than sent a number in no currency. Nothing is
  * asked while that switch is off, where every storefront reads the platform's own currency settings and the amounts can be added.
  */
+/** The code of the money some carts of one customer are priced in: that of the storefront their goods are in. */
+private function currencyOf(Collection $carts): string
+{
+    return withinTheMarketOf(
+        market: $this->countriesOf(carts: $carts)[0] ?? null,
+        callback: static fn (): string => getCurrencyCode(),
+    );
+}
+
+/** @return list<string> the countries the goods of some carts are sold in, a country named once for each cart group that holds some of its goods */
+private function countriesOf(Collection $carts): array
+{
+    $countries = StorefrontCatalog::countriesOfCartGroups(
+        cartGroupIds: $carts->pluck('cart_group_id')->unique()->values()->all(),
+    );
+
+    return array_values(array_filter(array_merge(...array_values($countries)), static fn (string $country): bool => $country !== ''));
+}
+
 private function holdsTheMoneyOfOneStorefront(Collection $carts): bool
 {
     if (!$this->storefrontCurrency->isEnabled()) {
         return true;
     }
 
-    $countries = StorefrontCatalog::countriesOfCartGroups(
-        cartGroupIds: $carts->pluck('cart_group_id')->unique()->values()->all(),
-    );
-
-    $named = array_filter(array_merge(...array_values($countries)), static fn (string $country): bool => $country !== '');
-
-    return count(array_unique($named)) <= 1;
+    return count(array_unique($this->countriesOf(carts: $carts))) <= 1;
 }
 
 protected function resolveMarketingField(
@@ -432,10 +446,10 @@ protected function resolveMarketingField(
         }
 
         if ($key === 'total') {
-            return $carts->sum(function ($cart) {
-                return (float) $cart->price
-                    * (int) $cart->quantity;
-            });
+            return amountWithoutCode(
+                amount: $carts->sum(static fn ($cart): float => (float) $cart->price * (int) $cart->quantity),
+                currencyCode: $this->currencyOf(carts: $carts),
+            );
         }
 
         return data_get(

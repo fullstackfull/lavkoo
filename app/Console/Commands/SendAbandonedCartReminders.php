@@ -80,7 +80,7 @@ class SendAbandonedCartReminders extends Command
                 $this->maskEmail($row['email']),
                 $row['is_guest'] ? 'yes' : 'no',
                 $row['item_count'],
-                number_format($row['cart_value'], 2),
+                withinTheMarketOf(market: $row['storefront'], callback: static fn (): string => amountWithoutCode(amount: $row['cart_value'])),
                 Carbon::parse($row['last_activity'])->diffForHumans(),
             ])->all()
         );

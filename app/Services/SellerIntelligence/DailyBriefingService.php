@@ -13,6 +13,7 @@ use App\Services\Marketplace\SlaService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\SellerCenter\Revenue;
 use App\Services\SellerIntelligence\Producers\InventoryRiskProducer;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
@@ -117,7 +118,7 @@ class DailyBriefingService
     private function revenueOfDay(int|string $sellerId, Carbon $from, Carbon $to): array
     {
         if (!$this->revenueCurrency->isEnabled()) {
-            return ['revenue' => round(Revenue::total($sellerId, $from, $to), 2), 'currency_code' => null, 'named' => []];
+            return ['revenue' => round(Revenue::total($sellerId, $from, $to), app(StorefrontCurrency::class)->finestDecimals()), 'currency_code' => null, 'named' => []];
         }
 
         $money = $this->revenueCurrency->revenue(Revenue::totalsByCurrency($sellerId, $from, $to));

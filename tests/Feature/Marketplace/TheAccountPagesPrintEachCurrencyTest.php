@@ -116,7 +116,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         );
         $this->assertPageSays(['50.01 Withdrawable', 'Pending: 1,200.55'], $this->overviewOfTheVendorPanel());
         $this->assertPageSays(
-            ['50 SAR · Withdrawable now', 'Pending clearance 1,201', 'Reserved (open payout) 41'],
+            ['50.01 SAR · Withdrawable now', 'Pending clearance 1,200.55', 'Reserved (open payout) 41.01'],
             $this->homeOfTheSellerCenter(),
         );
     }
@@ -126,7 +126,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->assertPageSays(['Available 0.00SR', 'Withdrawable now 0.00SR'], $this->payoutsOfTheVendorPanel());
         $this->assertPageSays(['Total balance 0.00SR'], $this->ledgerOfTheAdminPanel());
         $this->assertPageSays(['0.00 Withdrawable', 'Pending: 0.00'], $this->overviewOfTheVendorPanel());
-        $this->assertPageSays(['0 SAR · Withdrawable now', 'Paid out 0'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['0.00 SAR · Withdrawable now', 'Paid out 0.00'], $this->homeOfTheSellerCenter());
     }
 
     /** Neither page may print the sum, and the running balance beside an entry is that of the entry's own currency. */
@@ -149,7 +149,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             $ledger,
         );
         $this->assertPageSays(['11.303 KWD · 91.02 SAR Withdrawable'], $overview);
-        $this->assertPageSays(['11.303 · 91 KWD · SAR · Withdrawable now'], $home);
+        $this->assertPageSays(['11.303 · 91.02 KWD · SAR · Withdrawable now'], $home);
         foreach ([$payouts, $ledger, $overview, $home] as $page) {
             $this->assertStringNotContainsString('102.32', $page, 'riyals and dinars added together');
         }
@@ -175,7 +175,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             $this->ledgerOfTheAdminPanel(),
         );
         $this->assertPageSays(['184.03 Withdrawable'], $this->overviewOfTheVendorPanel());
-        $this->assertPageSays(['184 SAR · Withdrawable now'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['184.03 SAR · Withdrawable now'], $this->homeOfTheSellerCenter());
     }
 
     /** What the form lets a seller type is a coin of their own account, and an account of two currencies is asked for nothing it cannot name. */
@@ -217,7 +217,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->assertPageSays(['11.303 KWD Withdrawable'], $this->overviewOfTheVendorPanel());
     }
 
-    /** With the figures told which money they are in (E-18), the home prints a week of dinars to the fils, and a week of riyals in whole riyals as before. */
+    /** With the figures told which money they are in (E-18), the home prints a week of dinars to the fils, and a week of riyals to the halala. */
     public function test_the_home_prints_a_week_of_dinars_to_the_fils(): void
     {
         $this->turnTheCurrencyNamingOn();
@@ -232,10 +232,10 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
 
         DB::table('orders')->where('id', 1)->update(['order_status' => 'canceled']);
         DB::table('order_details')->where('order_id', 1)->delete();
-        $this->assertPageSays(['Sales 1,151 SAR', 'Product 502 CODE502 1 1,151 3'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['Sales 1,150.75 SAR', 'Product 502 CODE502 1 1,150.75 3'], $this->homeOfTheSellerCenter());
     }
 
-    public function test_the_order_pages_print_a_dinar_order_to_the_fils_and_a_riyal_order_in_whole_riyals(): void
+    public function test_the_order_pages_print_a_dinar_order_to_the_fils_and_a_riyal_order_to_the_halala(): void
     {
         $this->aDeliveredSale(orderId: 1, amount: 12.831, currency: 'KWD', on: now()->subDay());
         $this->aDeliveredSale(orderId: 2, amount: 1150.75, currency: 'SAR', on: now()->subDay());
@@ -243,13 +243,13 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
 
         $orders = $this->textOf(app(OrderController::class)->index(request()));
 
-        $this->assertPageSays(['#1 12.831 1 items', '#2 1,151 1 items', '#3 100 1 items'], $orders);
+        $this->assertPageSays(['#1 12.831 1 items', '#2 1,150.75 1 items', '#3 99.50 1 items'], $orders);
         $this->assertPageSays(
             ['1 12.831 12.831', 'Items subtotal 12.831', 'Customer pays (COD) 12.831 KWD'],
             $this->textOf(app(OrderController::class)->show(request(), 1)),
         );
         $this->assertPageSays(
-            ['1 1,151 1,151', 'Items subtotal 1,151', 'Customer pays (COD) 1,151 SAR'],
+            ['1 1,150.75 1,150.75', 'Items subtotal 1,150.75', 'Customer pays (COD) 1,150.75 SAR'],
             $this->textOf(app(OrderController::class)->show(request(), 2)),
         );
     }
@@ -263,7 +263,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         request()->attributes->set(SellerApiAuthMiddleware::PRINCIPAL, $packer);
 
         $this->assertPageSays(['Customer pays (COD) 12.831 KWD'], $this->textOf(app(OrderController::class)->show(request(), 1)));
-        $this->assertPageSays(['Customer pays (COD) 1,151 SAR'], $this->textOf(app(OrderController::class)->show(request(), 2)));
+        $this->assertPageSays(['Customer pays (COD) 1,150.75 SAR'], $this->textOf(app(OrderController::class)->show(request(), 2)));
     }
 
     /**

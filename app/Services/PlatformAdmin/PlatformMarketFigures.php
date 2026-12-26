@@ -619,7 +619,7 @@ final class PlatformMarketFigures
                 'orders' => $orders,
                 'paid_orders' => $paidOrders,
                 'unpaid_orders' => $orders - $paidOrders,
-                'paid' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->paid),
+                'paid' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->paid, currencyCode: $currency),
             ];
         }
 
@@ -644,8 +644,8 @@ final class PlatformMarketFigures
                 'legal_entity_id' => $row->entity_id === null ? null : (int) $row->entity_id,
                 'currency' => $currency,
                 'orders' => (int) $row->orders,
-                'charged' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->charged),
-                'included' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->included),
+                'charged' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->charged, currencyCode: $currency),
+                'included' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->included, currencyCode: $currency),
                 'tax_included_orders' => $row->tax_included_orders === null ? null : (int) $row->tax_included_orders,
                 'included_not_recorded' => $row->included_not_recorded === null ? null : (int) $row->included_not_recorded,
             ];
@@ -1254,7 +1254,7 @@ final class PlatformMarketFigures
                 'entity_id' => $row->entity_id === null ? null : (int) $row->entity_id,
                 'currency' => $currency,
                 'orders' => (int) $row->orders,
-                'gross' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->gross),
+                'gross' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->gross, currencyCode: $currency),
             ];
         }
 
