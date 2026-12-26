@@ -85,7 +85,7 @@ final class WorldReconciliation
 
     private function shelves(): array
     {
-        $received = "SELECT product_id, SUM(qty_change) AS units FROM stock_movements WHERE type <> 'sale' GROUP BY product_id";
+        $received = "SELECT product_id, SUM(qty_change) AS units FROM stock_movements WHERE type <> 'sale' AND (reference_type IS NULL OR reference_type <> 'order') GROUP BY product_id";
         $taken = 'SELECT product_id, SUM(qty) AS units FROM order_details WHERE is_stock_decreased = 1 GROUP BY product_id';
 
         return [

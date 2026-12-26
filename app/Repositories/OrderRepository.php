@@ -11,6 +11,7 @@ use App\Models\OrderExpectedDeliveryHistory;
 use App\Models\Product;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Settlement\DeliverySettlement;
@@ -774,6 +775,7 @@ class OrderRepository implements OrderRepositoryInterface
                         $this->product->where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
             });
         }
 

@@ -55,6 +55,7 @@ use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
@@ -222,6 +223,7 @@ class OrderManager
                         Product::where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
             });
         }
     }
