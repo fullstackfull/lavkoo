@@ -642,14 +642,9 @@ class Helpers
 
     public static function set_symbol($amount): string
     {
-        $decimal_point_settings = getWebConfig(name: 'decimal_point_settings');
-        $position = getWebConfig(name: 'currency_symbol_position');
-        if (!is_null($position) && $position == 'left') {
-            $string = currency_symbol() . '' . number_format($amount, (!empty($decimal_point_settings) ? $decimal_point_settings : 0));
-        } else {
-            $string = number_format($amount, !empty($decimal_point_settings) ? $decimal_point_settings : 0) . currency_symbol();
-        }
-        return $string;
+        $written = number_format($amount, moneyDecimals(type: 'web'));
+
+        return getWebConfig(name: 'currency_symbol_position') == 'left' ? currency_symbol() . $written : $written . currency_symbol();
     }
 
     /**

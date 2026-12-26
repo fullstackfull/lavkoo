@@ -140,7 +140,7 @@ class AMarketThatWasAddedSellsOnlyWhenEverythingItNeedsIsThereTest extends TestC
         $this->assertSame([], $this->whatIsMissingIn('XE'));
     }
 
-    public function test_a_currency_the_platform_would_cut_is_not_ready(): void
+    public function test_a_dinar_is_ready_whatever_number_of_decimals_the_operator_typed(): void
     {
         $this->addMarket($this->jordan());
         $this->giveItsCurrency('JOD');
@@ -148,7 +148,7 @@ class AMarketThatWasAddedSellsOnlyWhenEverythingItNeedsIsThereTest extends TestC
 
         DB::table('business_settings')->where('type', 'decimal_point_settings')->update(['value' => '2']);
         $this->forgetWhatThePlatformRemembers();
-        $this->assertContains(StorefrontPreflight::CURRENCY, $this->whatIsMissingIn('JO'), 'a dinar shown with two decimals loses its third');
+        $this->assertNotContains(StorefrontPreflight::CURRENCY, $this->whatIsMissingIn('JO'), 'a dinar is written with its three (F-045)');
     }
 
     public function test_a_market_is_not_ready_while_its_shoppers_would_be_shown_the_riyal(): void
