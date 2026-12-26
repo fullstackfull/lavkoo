@@ -20357,4 +20357,5 @@ return [
 	'this_market_will_wear_the_shared_theme_and_keep_its_own_for_later' => 'سيعرض هذا السوق الثيم المشترك، ويبقى ثيمه الخاص محفوظًا لوقت لاحق',
 	'this_market_wears_the_shared_theme_again' => 'عاد هذا السوق إلى الثيم المشترك',
 	'there_is_no_shared_theme_to_go_back_to' => 'لا يوجد ثيم مشترك يمكن العودة إليه',
+	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'انتهت جلستك. سجّل الدخول من جديد في نافذة أخرى وستُرسل تعديلاتك',
 ];

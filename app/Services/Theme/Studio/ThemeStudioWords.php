@@ -42,6 +42,7 @@ final class ThemeStudioWords
         'this_section_does_not_move_by_itself', 'this_section_has_nothing_to_write', 'this_is_no_address_a_link_can_lead_to', 'this_version_is_published_and_read_only_duplicate_it_to_a_draft_to_edit',
         'unsaved_changes', 'upload', 'vendor_app', 'visible', 'web_storefront', 'website_and_app', 'website_and_newer_apps', 'website_only', 'what_it_shows', 'what_the_section_shows',
         'what_to_search_for', 'where_it_appears', 'where_it_leads', 'which_app', 'who_sees_it',
+        'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent',
     ];
 
     /** What workshop.js says. */

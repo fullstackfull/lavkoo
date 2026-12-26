@@ -169,7 +169,7 @@ const home = '/qa';
             const before = assets(); await page.click('#ts-crop-save'); await page.waitForTimeout(5000);
             if (await page.locator('#tb-media.is-open').count()) await page.click('#ts-media-use');
             await studio.saved();
-            return need(assets() >= before, 'a picture was lost') && `${used} became ${await studio.holds('image')}, ${sql('select width,height from theme_assets order by id desc limit 1').replace('\t', ' by ')}`;
+            return need(assets() >= before, 'a picture was lost') && `${used} became ${await studio.holds('image')}, cut from picture ${sql('select cropped_from_id from theme_assets order by id desc limit 1')}`;
         });
         await step('a picture in use cannot be deleted', async () => {
             await openLibrary(); const before = assets();
@@ -320,12 +320,14 @@ const home = '/qa';
         });
         await step('a session that ended while editing is said, and the words stay on the screen', async () => {
             await open(); await studio.add('section_heading'); await page.click('#tb-tabs [data-tab="content"]');
-            const kept = await page.context().cookies(); await page.context().clearCookies();
+            await page.waitForLoadState('networkidle'); await page.waitForTimeout(1500); await page.context().clearCookies();
             await studio.at('title').fill('قبل انتهاء الجلسة'); await studio.at('title').press('Tab'); await page.waitForTimeout(3500);
             const words = (await page.textContent('#tb-status')).trim(); const isMarked = await page.locator('.tb-app.has-unsaved').count(); const holds = await studio.holds('title');
-            await page.context().addCookies(kept);
-            need(isMarked && holds === 'قبل انتهاء الجلسة', `marked ${isMarked}, holds ${holds}`);
-            return `yes, told: ${words}`;
+            need(isMarked && holds === 'قبل انتهاء الجلسة' && /انتهت جلستك/.test(words), `marked ${isMarked}, holds ${holds}, told ${words}`);
+            const again = await signIn(browser, 'owner', { width: 1200, height: 800 });
+            await page.context().addCookies(await again.context().cookies()); await again.context().close();
+            await page.waitForFunction(() => !document.querySelector('.tb-app.has-unsaved'), null, { timeout: 60000 });
+            return need(sql('select json_unquote(json_extract(settings,"$.title")) from theme_sections order by id desc limit 1') === 'قبل انتهاء الجلسة', 'signed in again, and it was not sent') && `yes, told: ${words}; signed in again in another window, they were sent`;
         });
     }
 

@@ -2594,4 +2594,5 @@ return [
 	'this_market_will_wear_the_shared_theme_and_keep_its_own_for_later' => 'This market will wear the shared theme, and its own is kept for later',
 	'this_market_wears_the_shared_theme_again' => 'This market wears the shared theme again',
 	'there_is_no_shared_theme_to_go_back_to' => 'There is no shared theme to go back to',
+	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'You were signed out. Sign in again in another window and your changes are sent',
 ];
