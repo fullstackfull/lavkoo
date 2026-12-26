@@ -5,6 +5,7 @@ namespace Tests\Feature\Marketplace;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\VendorLedger;
+use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -36,7 +37,7 @@ class APayoutIsAskedForByNameTest extends TestCase
     {
         parent::setUp();
 
-        Event::fake();
+        Event::fakeExcept([CacheFlushed::class]);
         $this->buildSellerWithdrawSchema();
         DB::table('currencies')->insert([
             ['id' => 1, 'code' => 'SAR', 'symbol' => 'SR', 'exchange_rate' => 1],

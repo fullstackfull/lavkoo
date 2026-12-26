@@ -197,20 +197,23 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
      * lowered in the database, in the row that was read, where a total worked out from that read was written over whatever another session had
      * added in between. With that one statement put back the digests are 49331e3c on SQLite and 4849db84 on MariaDB again.
      *
+     * Two requests, or two payouts, of one line at the same moment are told apart by the database since 2026-12-26: `ask` was 21 and claims the line
+     * before the request is written, then reads the line it was made for; `pay` was 31 and reads the request again as it stands when it is paid.
+     *
      * @var array<string, array{ask: int, ask_digest: string, pay: int, pay_digest: string}>
      */
     private const BASE = [
         'sqlite' => [
-            'ask' => 21,
-            'ask_digest' => 'b0ac873ef649af6190466c68054841d9424a1ea128ead4e611a3eddb8d1279eb',
-            'pay' => 31,
-            'pay_digest' => 'd6f04c100e8c7c4bde8018373fbda13368ee9958cf92f006284ef89854e77634',
+            'ask' => 24,
+            'ask_digest' => '8646845521bdc6f29e18d604b1da3a0264b0a19f81780679cc2606d78045e62c',
+            'pay' => 32,
+            'pay_digest' => '4b326c866f2ce1c00f8a4c8d6e6880db800cbe7c953a0a821611749229f25508',
         ],
         'mysql' => [
-            'ask' => 21,
-            'ask_digest' => 'd1b0c8e88a686b639a9aa26721d751a39d6ce81f64e60c23ed2d63ae25ee78d1',
-            'pay' => 31,
-            'pay_digest' => '3768bb6daa42fbed99d8cf3edcfa7fa13fee869bbabab1dee662a5e4cf36e3a9',
+            'ask' => 24,
+            'ask_digest' => '8646845521bdc6f29e18d604b1da3a0264b0a19f81780679cc2606d78045e62c',
+            'pay' => 32,
+            'pay_digest' => '02e62d80a89237abd6d1557b959a51c564113bec74fc8148e524a25b7e7bacfa',
         ],
     ];
 

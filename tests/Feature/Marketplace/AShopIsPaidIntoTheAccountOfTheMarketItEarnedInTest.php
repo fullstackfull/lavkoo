@@ -26,6 +26,7 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerVerificationService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Storefront\LegalEntityRegistry;
+use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
@@ -69,7 +70,7 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
     {
         parent::setUp();
 
-        Event::fake();
+        Event::fakeExcept([CacheFlushed::class]);
         $this->buildSellerApiWorld();
         $this->createTheShopsTables();
         config([
