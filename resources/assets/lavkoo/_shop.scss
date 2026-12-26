@@ -434,7 +434,7 @@ body.lk .__brands-cate-badge { background: color-mix(in srgb, var(--lk-primary) 
 
 // ---- the shades of a product on one line, and all of them in a list ----------------------------------------------------------------------------------------
 body.lk .lk-shade-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; .checkbox-color { flex-wrap: nowrap; } }
-body.lk .product-description-label:has(+ .lk-shade-line) { flex: none; }
+body.lk .product-description-label { flex: none; }
 body.lk .lk-shade-line__name { flex: 1 0 100%; color: var(--lk-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 700; line-height: 1.5; &:empty { display: none; } }
 @mixin shades-on-a-line($room) {
   .lk-js body.lk[data-lk-page-shades="sheet"] .lk-shade-line :is(li:nth-child(n + #{$room + 1}):not(:has(:checked)), .checkbox-color:has(li:nth-child(n + #{$room + 1}) :checked) li:nth-child(#{$room})) { display: none; }
