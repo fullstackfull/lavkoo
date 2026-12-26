@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use Exception;
 use Illuminate\Console\Command;
 
 class FilePermissionProcess extends Command
@@ -19,31 +18,20 @@ class FilePermissionProcess extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Give the published sitemap and robots.txt the permissions of a file that others read and only its owner writes';
 
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
+    private const PUBLISHED_FILES = ['sitemap.xml', 'robots.txt'];
 
-    /**
-     * Execute the console command.
-     *
-     * @return void
-     */
+    private const FILE_MODE = 0644;
+
     public function handle(): void
     {
-        try {
-            chmod(public_path('sitemap.xml'), 0777);
-            chmod(base_path('sitemap.xml'), 0777);
-            chmod(public_path('robots.txt'), 0777);
-            chmod(base_path('robots.txt'), 0777);
-        } catch (Exception $exception) {
+        foreach (self::PUBLISHED_FILES as $name) {
+            foreach ([public_path($name), base_path($name)] as $path) {
+                if (is_file($path)) {
+                    @chmod($path, self::FILE_MODE);
+                }
+            }
         }
     }
 }

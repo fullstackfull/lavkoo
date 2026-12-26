@@ -13540,4 +13540,6 @@ return [
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'Switch on the currency of this market first, then give it a shipping cost',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'The currency itself says how many, and they are filled in when it is saved',
 	'no_order_on_this_page_is_waiting_to_be_shipped' => 'No order on this page is waiting to be shipped',
+	'the_sitemap_is_being_written_and_will_be_in_the_list_below' => 'The sitemap is being written and will be in the list below in a few minutes',
+	'the_server_may_not_write_this_file' => 'The server is not allowed to write this file',
 ];

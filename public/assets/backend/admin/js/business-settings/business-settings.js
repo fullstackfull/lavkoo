@@ -20,7 +20,9 @@ $("#generateAndDownloadSitemap").on("click", function () {
             $(this).attr("disabled", true);
         },
         success: function (response) {
-            siteMapDownloadFileUsingFileUrl(response.filePath);
+            if (response.filePath) {
+                siteMapDownloadFileUsingFileUrl(response.filePath);
+            }
             if (response.status === 1) {
                 location.reload();
             }

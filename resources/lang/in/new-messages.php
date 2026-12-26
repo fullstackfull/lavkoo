@@ -2302,4 +2302,6 @@ return [
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'पहले इस बाज़ार की मुद्रा चालू करें, फिर इसका शिपिंग शुल्क दें',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'यह संख्या मुद्रा से तय होती है और सहेजने पर अपने आप भर जाती है',
 	'no_order_on_this_page_is_waiting_to_be_shipped' => 'इस पृष्ठ पर कोई ऑर्डर भेजे जाने की प्रतीक्षा में नहीं है',
+	'the_sitemap_is_being_written_and_will_be_in_the_list_below' => 'साइटमैप बनाया जा रहा है और कुछ मिनटों में नीचे की सूची में दिखेगा',
+	'the_server_may_not_write_this_file' => 'सर्वर को इस फ़ाइल में लिखने की अनुमति नहीं है',
 ];

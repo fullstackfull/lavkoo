@@ -2463,4 +2463,6 @@ return [
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'আগে এই বাজারের মুদ্রা চালু করুন, তারপর এর শিপিং খরচ দিন',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'সংখ্যাটি মুদ্রা থেকেই ঠিক হয় এবং সংরক্ষণ করলে নিজে থেকেই বসে যায়',
 	'no_order_on_this_page_is_waiting_to_be_shipped' => 'এই পাতায় পাঠানোর অপেক্ষায় কোনো অর্ডার নেই',
+	'the_sitemap_is_being_written_and_will_be_in_the_list_below' => 'সাইটম্যাপ তৈরি হচ্ছে, কয়েক মিনিটের মধ্যে নিচের তালিকায় দেখা যাবে',
+	'the_server_may_not_write_this_file' => 'সার্ভারের এই ফাইলে লেখার অনুমতি নেই',
 ];

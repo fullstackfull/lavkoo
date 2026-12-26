@@ -510,7 +510,7 @@ if (!function_exists('getStoreTempResponse')) {
         $folder = base_path('storage/app/temp-note');
         $counterFile = $folder . '/temp-note-counter.txt';
 
-        is_dir($folder) || mkdir($folder, 0777, true);
+        is_dir($folder) || mkdir($folder, 0755, true);
 
         $serial = (int)@file_get_contents($counterFile) + 1;
         file_put_contents($counterFile, $serial);

@@ -9574,4 +9574,6 @@ return [
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'Active primero la moneda de este mercado y después indique su coste de envío',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'Los determina la propia moneda y se rellenan al guardar',
 	'no_order_on_this_page_is_waiting_to_be_shipped' => 'Ningún pedido de esta página está pendiente de envío',
+	'the_sitemap_is_being_written_and_will_be_in_the_list_below' => 'El mapa del sitio se está generando y aparecerá en la lista de abajo en unos minutos',
+	'the_server_may_not_write_this_file' => 'El servidor no tiene permiso para escribir este archivo',
 ];

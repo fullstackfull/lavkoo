@@ -20166,4 +20166,6 @@ return [
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'فعّل عملة هذا السوق أولًا، ثم أضف تكلفة الشحن فيه',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'يحددها النظام حسب العملة عند الحفظ',
 	'no_order_on_this_page_is_waiting_to_be_shipped' => 'لا يوجد في هذه الصفحة طلب بانتظار الشحن',
+	'the_sitemap_is_being_written_and_will_be_in_the_list_below' => 'يجري إنشاء خريطة الموقع، وستظهر في القائمة أدناه خلال دقائق',
+	'the_server_may_not_write_this_file' => 'لا يملك الخادم صلاحية الكتابة على هذا الملف',
 ];
