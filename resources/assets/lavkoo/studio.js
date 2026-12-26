@@ -44,7 +44,8 @@
     }
 
     const redraws = (before, after) => before.web.appearance.allow_toggle !== after.web.appearance.allow_toggle
-        || (before.web.motion.level === "off") !== (after.web.motion.level === "off");
+        || (before.web.motion.level === "off") !== (after.web.motion.level === "off")
+        || ["card_pictures", "shades", "sold_out"].some((key) => before.web.components[key] !== after.web.components[key]);
 
     function wear(next) {
         const before = look;
@@ -495,6 +496,7 @@
             head.append(back);
             line.append(head, select);
         }
+        if (words.hints[key]) line.append(make("p", "tb-hint", words.hints[key]));
         return line;
     }
 

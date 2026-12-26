@@ -223,6 +223,34 @@
         });
     }
 
+    /* ---- the pictures of a product inside its card: a finger swipes them, a pointer sees the second, and none is fetched before it is come to ------------------------ */
+    const slides = (frame) => [...frame.querySelectorAll("img")];
+    const fetchUpTo = (frame, last) => slides(frame).slice(0, last + 1).forEach((image) => {
+        if (!image.dataset.lkSrc) return;
+        image.src = image.dataset.lkSrc;
+        delete image.dataset.lkSrc;
+    });
+    const show = (frame, index) => frame.scrollTo({ left: index * frame.clientWidth * (getComputedStyle(frame).direction === "rtl" ? -1 : 1), behavior: still() ? "auto" : "smooth" });
+    const frameOf = (event) => event.target instanceof Element && event.target.closest(".lk-pictures");
+    document.addEventListener("touchstart", (event) => {
+        const frame = frameOf(event);
+        if (frame && getComputedStyle(frame).overflowX === "auto") fetchUpTo(frame, 1);
+    }, { passive: true });
+    document.addEventListener("scroll", (event) => {
+        const frame = event.target;
+        if (!(frame instanceof Element) || !frame.matches(".lk-pictures")) return;
+        const at = Math.abs(frame.scrollLeft) / frame.clientWidth;
+        fetchUpTo(frame, Math.round(at) + 1);
+        frame.parentElement.querySelector(".lk-pictures__line").style.setProperty("--lk-at", at.toFixed(3));
+    }, { capture: true, passive: true });
+    document.addEventListener("pointerover", (event) => {
+        const frame = frameOf(event);
+        if (!frame || event.pointerType !== "mouse" || frame.contains(event.relatedTarget)) return;
+        fetchUpTo(frame, 1);
+        show(frame, 1);
+        frame.addEventListener("pointerleave", () => show(frame, 0), { once: true });
+    });
+
     /* ---- a colour picked on a card: its own picture, and the quick view opens with it --------------------------------------------------------------------------- */
     document.addEventListener("click", (event) => {
         const shade = event.target.closest("[data-lk-shade]");
@@ -233,6 +261,7 @@
             chosen ? button.dataset.shade = shade.dataset.lkShade : delete button.dataset.shade;
         });
         const picture = card.querySelector(".ml-card__thumb img, .inline_product a img");
+        show(picture.parentElement, 0);
         picture.dataset.first = picture.dataset.first || picture.src;
         const wanted = chosen && shade.dataset.picture || picture.dataset.first;
         if (picture.src === wanted) return;

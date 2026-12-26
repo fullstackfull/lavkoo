@@ -9222,4 +9222,7 @@ return [
 	'bundle_discount' => 'Bundle discount',
 	'look_option_pick' => 'Se eligen en la tarjeta',
 	'see_all_shades' => 'Ver todos los tonos',
+	'look_card_pictures' => 'Fotos dentro de la tarjeta del producto',
+	'look_option_single' => 'Una foto',
+	'look_hint_card_pictures' => 'En las listas, las fotos se deslizan dentro de la tarjeta. En una fila que se desliza, el dedo mueve la fila y el ratón muestra la segunda foto',
 ];

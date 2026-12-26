@@ -64,6 +64,25 @@ class ACardDoesWhatTheLookOfTheShopAsksTest extends TestCase
         }
     }
 
+    public function test_the_further_pictures_are_in_the_card_and_none_is_fetched_with_the_page(): void
+    {
+        $product = $this->product(['images' => json_encode(array_map(
+            static fn (string $name): array => ['image_name' => $name, 'storage' => 'public'],
+            ['front.jpg', 'side.jpg', 'lost.jpg', 'back.jpg'],
+        ))]);
+
+        foreach ($this->cards(product: $product, look: ['card_pictures' => 'swipe']) as $card) {
+            preg_match_all('/<img alt="" data-lk-src="[^"]+\/([a-z]+\.jpg)"/', $card, $further);
+            $this->assertSame(['side.jpg', 'back.jpg'], $further[1], 'neither the first a second time nor one that is lost');
+            $this->assertStringContainsString('--lk-of:3', $card);
+            $this->assertDoesNotMatchRegularExpression('/ src="[^"]+side\.jpg/', $card);
+        }
+
+        $this->assertStringNotContainsString('lk-pictures', implode('', $this->cards(product: $product, look: [])));
+        $alone = $this->product(['images' => json_encode([['image_name' => 'front.jpg', 'storage' => 'public']])]);
+        $this->assertStringNotContainsString('lk-pictures', implode('', $this->cards(product: $alone, look: ['card_pictures' => 'swipe'])));
+    }
+
     private function product(array $settings): Product
     {
         $product = Product::query()->withoutGlobalScopes()->findOrFail(1);

@@ -672,6 +672,14 @@
                     "framed"
                 ]
             },
+            "card_pictures": {
+                "type": "select",
+                "default": "single",
+                "options": [
+                    "single",
+                    "swipe"
+                ]
+            },
             "shades": {
                 "type": "select",
                 "default": "count",
@@ -4870,6 +4878,7 @@
             "header": "capsule",
             "hero": "stage",
             "product_card": "signature",
+            "card_pictures": "single",
             "shades": "count",
             "category": "tiles",
             "banner": "soft",

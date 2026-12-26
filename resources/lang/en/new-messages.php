@@ -13191,4 +13191,7 @@ return [
 	'bundle_discount' => 'Bundle discount',
 	'look_option_pick' => 'Picked on the card',
 	'see_all_shades' => 'See all shades',
+	'look_card_pictures' => 'Pictures inside the product card',
+	'look_option_single' => 'One picture',
+	'look_hint_card_pictures' => 'In product lists the pictures are swiped inside the card. In a row that is swiped itself, the finger moves the row, and a mouse shows the second picture',
 ];

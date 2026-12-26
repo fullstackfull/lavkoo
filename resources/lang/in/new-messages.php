@@ -1950,4 +1950,7 @@ return [
 	'bundle_discount' => 'Bundle discount',
 	'look_option_pick' => 'कार्ड पर चुने जाते हैं',
 	'see_all_shades' => 'सभी शेड देखें',
+	'look_card_pictures' => 'उत्पाद कार्ड के भीतर चित्र',
+	'look_option_single' => 'एक चित्र',
+	'look_hint_card_pictures' => 'उत्पाद सूचियों में चित्र कार्ड के भीतर स्वाइप होते हैं। जो पंक्ति स्वयं स्वाइप होती है उसमें उंगली पंक्ति को चलाती है और माउस दूसरा चित्र दिखाता है',
 ];

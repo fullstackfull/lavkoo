@@ -2111,4 +2111,7 @@ return [
 	'bundle_discount' => 'Bundle discount',
 	'look_option_pick' => 'কার্ডেই বেছে নেওয়া যায়',
 	'see_all_shades' => 'সব শেড দেখুন',
+	'look_card_pictures' => 'পণ্যের কার্ডের ভেতরে ছবি',
+	'look_option_single' => 'একটি ছবি',
+	'look_hint_card_pictures' => 'পণ্যের তালিকায় ছবি কার্ডের ভেতরে সোয়াইপ হয়। যে সারি নিজেই সোয়াইপ হয় সেখানে আঙুল সারিটিকে সরায়, আর মাউস দ্বিতীয় ছবিটি দেখায়',
 ];

@@ -10,6 +10,9 @@ final class ThemeStudioWords
 {
     private const GROUPS = ['preset', 'colors', 'typography', 'layout', 'shape', 'glass', 'motion', 'components', 'appearance'];
 
+    /** The choices of a look whose name alone does not say what comes of them. */
+    private const HINTS = ['card_pictures'];
+
     private const SENTENCES = [
         'saving' => 'saving', 'saved' => 'saved', 'failed' => 'could_not_save_try_again', 'reset' => 'reset_to_default', 'reset_group' => 'reset_this_group',
         'reset_all' => 'reset_the_whole_look', 'reset_all_ask' => 'every_change_made_to_the_look_of_this_draft_will_go_you_can_undo_this', 'add_after' => 'add_a_section_after_this_one', 'empty_slot' => 'empty_slot_only_you_see_this',
@@ -58,6 +61,7 @@ final class ThemeStudioWords
         return array_map(translate(...), self::SENTENCES) + [
             'groups' => self::named('look_group_', self::GROUPS),
             'fields' => self::named('look_', array_values(array_unique(array_merge(...array_values(array_map(array_keys(...), ExperienceContract::groups())))))),
+            'hints' => self::named('look_hint_', self::HINTS),
             'options' => self::options(),
             'builder' => self::named('', self::BUILDER),
             'pages' => self::pages(),

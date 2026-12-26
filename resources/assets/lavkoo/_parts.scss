@@ -61,7 +61,20 @@ body.lk .lk-shades {
 }
 body.lk .lk-shades__dots { display: none; align-items: center; height: 18px; i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--lk-surface), 0 0 0 2.5px var(--lk-border); &:not(:first-child) { margin-inline-start: 4px; } } b { margin-inline-start: 8px; font-weight: 700; } }
 body.lk[data-lk-shades="dots"] { .lk-shades__count { display: none; } .lk-shades__dots { display: inline-flex; } }
-body.lk[data-lk-shades="none"] .lk-shades { display: none; }
+body.lk:is([data-lk-shades="none"], [data-lk-shades="pick"]) .lk-shades { display: none; }
+
+// The pictures of a product side by side in the frame of the first. The line stands on a photo, so it is told by light and dark and by no colour of the look. A shelf that is swiped itself keeps the finger, and a pointer still sees the second one there
+body.lk[data-lk-card-pictures="swipe"] :is(.ml-card, .product-single-hover) .lk-pictures {
+  display: flex !important; overflow: auto hidden !important; scroll-snap-type: x mandatory; scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+  img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; transform: none !important; } img[data-lk-src] { visibility: hidden; }
+}
+body.lk[data-lk-card-pictures="swipe"] :is(.ml-rail, .owl-carousel, .swiper-container) .lk-pictures { overflow: hidden !important; }
+body.lk .product-single-hover .inline_product > .d-flex.pb-0:has(.lk-pictures) { position: relative; }
+body.lk .lk-pictures__line {
+  position: absolute; z-index: 2; bottom: 6px; inset-inline: 50% auto; width: 56px; height: 3px; margin-inline-start: -28px; border-radius: 3px; background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1px rgb(0 0 0 / .08); overflow: hidden; pointer-events: none;
+  &::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--lk-at, 0) * 100% / var(--lk-of)); width: calc(100% / var(--lk-of)); border-radius: 3px; background: rgb(0 0 0 / .72); }
+}
+@media (hover: none) { body.lk :is(.ml-rail, .owl-carousel, .swiper-container) .lk-pictures__line { display: none; } }
 
 // A few of them to pick from, above the button they go along with. The ring is small and what a finger meets is not
 body.lk .lk-pick { display: flex; align-items: center; margin-top: auto; margin-inline-start: -10px; + .ml-cart-btn { margin-top: 2px !important; } }

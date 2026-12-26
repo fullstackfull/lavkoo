@@ -29,8 +29,10 @@
     (_product-card-1 and -2 are deliberately not folded in — those are the
     horizontal flash-deal layout, a genuinely different component.)
 --}}
+@inject('__card', 'App\Services\Theme\ProductCard')
 @if (isset($product))
     @php
+        $further = $__card->furtherPictures(product: $product);
         $presets = [
             'inline' => [
                 'wrapper'      => 'product-single-hover style--card h-100',
@@ -136,12 +138,14 @@
                     @endpush
                 @endif
                 <div class="d-flex pb-0">
-                    <a href="{{ route('product', $product->slug) }}" class="{{ $preset['imageLink'] }}"@if (!$preset['showAlt']) aria-label="{{ $product['name'] }}"@endif>
+                    <a href="{{ route('product', $product->slug) }}" class="{{ $preset['imageLink'] }}{{ $further ? ' lk-pictures' : '' }}"@if (!$preset['showAlt']) aria-label="{{ $product['name'] }}"@endif>
                         <img alt="{{ $preset['showAlt'] ? $product['name'] : '' }}"
                              @if ($preset['imageClass'] !== '') class="{{ $preset['imageClass'] }}" @endif
                              src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
                              @if ($aboveTheFold) fetchpriority="high" @else loading="lazy" @endif width="300" height="300" decoding="async">
+                        @include('theme-sections.partials.more-pictures', ['further' => $further])
                     </a>
+                    @if ($further)<span class="lk-pictures__line" style="--lk-of:{{ count($further) + 1 }}" aria-hidden="true"></span>@endif
                 </div>
 
                 @if ($preset['quickView'])

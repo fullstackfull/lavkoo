@@ -54,16 +54,25 @@ final class ProductCard
     }
 
     /**
-     * The further pictures of a product, after the one its card opens with.
+     * The further pictures of a product, after the one its card opens with, where the look lets them be swiped.
      *
      * @return list<string>
      */
     public function furtherPictures(Product $product): array
     {
-        $first = $product->thumbnail_full_url['path'] ?? null;
-        $others = array_column(array_filter($product->images_full_url, static fn (array $picture): bool => $picture['status'] === 200), 'path');
+        if ($this->choice(component: 'card_pictures') !== 'swipe') {
+            return [];
+        }
+        $drawn = [$product->thumbnail];
+        $further = [];
+        foreach ($product->images_full_url as $picture) {
+            if ($picture['status'] === 200 && ! in_array(needle: $picture['key'], haystack: $drawn, strict: true)) {
+                $drawn[] = $picture['key'];
+                $further[] = $picture['path'];
+            }
+        }
 
-        return array_slice(array: array_values(array_diff(array_unique($others), [$first])), offset: 0, length: self::MOST_PICTURES - 1);
+        return array_slice(array: $further, offset: 0, length: self::MOST_PICTURES - 1);
     }
 
     /** @return array<string, string> the address of a picture by the code of its colour, without the sign before it */

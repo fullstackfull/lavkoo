@@ -7,7 +7,9 @@
      and cart flows — `.product-action-add-wishlist` and the `.addToCartDynamicForm` +
      `.product-add-to-cart-button` pair that custom.js already binds. A product that needs a choice
      (colour, size, any variation) opens the quick view instead of guessing a variant. --}}
+@inject('__card', 'App\Services\Theme\ProductCard')
 @php
+    $__further = $__card->furtherPictures(product: $product);
     $__addToCart = $addToCart ?? false;
     $__wishlisted = in_array($product->id, $wishlisted ?? [], true);
 
@@ -38,10 +40,12 @@
             <i class="fa {{ $__wishlisted ? 'fa-heart' : 'fa-heart-o' }} wishlist_icon_{{ $product->id }}"></i>
         </button>
 
-        <a href="{{ route('product', $product->slug) }}" class="ml-card__thumb" tabindex="-1" aria-hidden="true">
+        <a href="{{ route('product', $product->slug) }}" class="ml-card__thumb{{ $__further ? ' lk-pictures' : '' }}" tabindex="-1" aria-hidden="true">
             <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
                  alt="{{ $product->name }}" loading="lazy">
+            @include('theme-sections.partials.more-pictures', ['further' => $__further])
         </a>
+        @if ($__further)<span class="lk-pictures__line" style="--lk-of:{{ count($__further) + 1 }}" aria-hidden="true"></span>@endif
         @include('theme-sections.partials.shades', ['product' => $product])
     </div>
 
