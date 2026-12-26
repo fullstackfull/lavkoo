@@ -415,11 +415,15 @@ class StaffReportScreensTest extends TestCase
         $master = $this->visit('GET', '/admin/dashboard')->viewData('data');
 
         $this->assertTrue($kuwait['wallet_figures_hidden']);
-        $this->assertSame([0, 0, 0, 0, 0], [$kuwait['inhouse_earning'], $kuwait['commission_earned'], $kuwait['delivery_charge_earned'], $kuwait['pending_amount'], $kuwait['total_tax_collected']]);
+        $this->assertSame([], $kuwait['platformWallets']);
         $this->assertCount(0, $kuwait['topVendorByEarning']);
         $this->assertFalse($kuwait['auction_wallet_visible']);
         $this->assertFalse($master['wallet_figures_hidden']);
-        $this->assertEquals([123456, 777, 55, 9, 3], [$master['inhouse_earning'], $master['commission_earned'], $master['delivery_charge_earned'], $master['pending_amount'], $master['total_tax_collected']]);
+        $this->assertCount(1, $master['platformWallets'], 'the control: the platform\'s wallet is there to be hidden');
+        $this->assertEquals(
+            ['inhouse_earning' => 123456, 'commission_earned' => 777, 'delivery_charge_earned' => 55, 'pending_amount' => 9, 'total_tax_collected' => 3],
+            $master['platformWallets'][0]['figures'],
+        );
         $this->assertCount(1, $master['topVendorByEarning'], 'the control: the vendor wallet is there to be hidden');
     }
 
