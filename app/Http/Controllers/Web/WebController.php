@@ -1155,26 +1155,24 @@ class WebController extends Controller
         return redirect('customer/auth/login');
     }
 
-    public function seller_shop_product(Request $request, $id): View|JsonResponse
+    public function seller_shop_product(Request $request, $id): RedirectResponse|JsonResponse
     {
+        $shop = Shop::where('seller_id', $id)->firstOrFail();
+
+        if (!$request->ajax()) {
+            return redirect()->route('vendor-shop', ['slug' => $shop['slug']]);
+        }
+
         $products = Product::active()->withCount('reviews')->with('shop')->where(['added_by' => 'seller'])
             ->where('user_id', $id)
             ->whereJsonContains('category_ids', [
                 ['id' => strval($request->category_id)],
             ])
             ->paginate(12);
-        $shop = Shop::where('seller_id', $id)->first();
-        if ($request['sort_by'] == null) {
-            $request['sort_by'] = 'latest';
-        }
 
-        if ($request->ajax()) {
-            return response()->json([
-                'view' => view(VIEW_FILE_NAMES['products__ajax_partials'], compact('products'))->render(),
-            ], 200);
-        }
-
-        return view(VIEW_FILE_NAMES['shop_view_page'], compact('products', 'shop'))->with('seller_id', $id);
+        return response()->json([
+            'view' => view(VIEW_FILE_NAMES['products__ajax_partials'], compact('products'))->render(),
+        ], 200);
     }
 
     public function getQuickView(Request $request): JsonResponse
@@ -1636,6 +1634,9 @@ class WebController extends Controller
             $token = random_int(1000, 9999);
 
             $orderDetailsData = OrderDetail::with('order.customer')->find($request['order_details_id']);
+            if (!$orderDetailsData?->order) {
+                return response()->json(['status' => 0, 'message' => translate('order_not_found')], 404);
+            }
 
             try {
                 if ($orderDetailsData->order->is_guest) {

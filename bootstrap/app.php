@@ -193,6 +193,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform_admin_language' => \App\Http\Middleware\AnswerInTheOperatorsLanguage::class,
             // Adopted only by the routes that browse a storefront, never by the ones that serve what a customer already has (I2-14, I2-16).
             'storefront.available' => \App\Http\Middleware\EnsureStorefrontIsAvailable::class,
+            // Adopted by the addresses of the website whose page only some themes have.
+            'theme.has' => \App\Http\Middleware\EnsureTheThemeHasThePage::class,
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
             // Names the way to pay a route takes (storefront.method:cash_on_delivery) and refuses it in a storefront that has switched it off (D2-V2).
             'storefront.method' => \App\Http\Middleware\EnsureStorefrontOffersPaymentMethod::class,

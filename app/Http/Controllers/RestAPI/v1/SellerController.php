@@ -212,7 +212,12 @@ class SellerController extends Controller
 
     public function get_seller_best_selling_products($slug, Request $request)
     {
-        $products = ProductManager::get_seller_best_selling_products($request, $slug, $request['limit'], $request['offset']);
+        $shop = Shop::where('slug', $slug)->first();
+        if (!$shop) {
+            return response()->json(['errors' => [['code' => 'shop-001', 'message' => translate('shop_not_found')]]], 404);
+        }
+
+        $products = ProductManager::get_seller_best_selling_products($request, $shop, $request['limit'], $request['offset']);
         $products['products'] = isset($products['products'][0]) ? Helpers::product_data_formatting($products['products'], true) : [];
 
         return response()->json($products, 200);

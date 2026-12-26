@@ -763,19 +763,8 @@ class UserProfileController extends Controller
 
     public function track_order_result(Request $request)
     {
-        $isOrderOnlyDigital = false;
         $user = auth('customer')->user();
         $user_phone = $request['phone_number'] ?? '';
-        $order_verification_status = getWebConfig(name: 'order_verification');
-        $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
-        $isPhysicalProduct = false;
-        $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
-        $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
-        $paymentGatewayList = payment_gateways();
-        $availablePaymentMethod = [];
-        $walletStatus = getWebConfig(name: 'wallet_status');
-        $digitalPayment = getWebConfig(name: 'digital_payment')['status'] ?? 0;
-        $orderEditPaymentHistory = OrderEditHistory::where('order_id', $request['order_id'])->get();
 
         $orderExist = null;
         $order = Order::with('shippingAddress', 'billingAddress', 'details', 'latestEditHistory')
@@ -818,34 +807,35 @@ class UserProfileController extends Controller
 
         if (isset($orderExist)) {
             if ($orderExist['order_type'] == 'POS') {
-                Toastr::error(translate('this_order_is_created_by_') . ($orderExist['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_from POS') . ',' . translate('please_contact_with_') . ($orderDetails['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_to_know_more_details') . '.');
+                Toastr::error(translate('this_order_is_created_by_') . ($orderExist['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_from POS') . ',' . translate('please_contact_with_') . ($orderExist['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_to_know_more_details') . '.');
                 return redirect()->back();
             }
-            if ($orderExist && $orderExist->orderDetails()->whereHas('product', fn($q) => $q->where('product_type', 'physical'))->exists()) {
-                $isPhysicalProduct = true;
-            }
-            $isOrderOnlyDigital = self::getCheckIsOrderOnlyDigital($orderExist);
-            $orderDetails = $orderExist;
             session([self::VERIFIED_TRACKING_ORDER_SESSION_KEY => $orderExist->id]);
-            return view(VIEW_FILE_NAMES['track_order'], compact(
-                'orderDetails',
-                'user_phone',
-                'order_verification_status',
-                'orderEditPaymentHistory',
-                'isOrderOnlyDigital',
-                'paymentGatewayList',
-                'cashOnDeliveryStatus',
-                'isPhysicalProduct',
-                'offlinePaymentStatus',
-                'digitalPayment',
-                'walletStatus',
-                'offlinePaymentMethods',
-                'availablePaymentMethod',
-            ));
+
+            return $this->trackingPageOf(orderDetails: $orderExist, phone: $user_phone);
         }
 
         Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
         return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+    }
+
+    private function trackingPageOf(Order $orderDetails, ?string $phone): View
+    {
+        return view(VIEW_FILE_NAMES['track_order'], [
+            'orderDetails' => $orderDetails,
+            'user_phone' => $phone,
+            'order_verification_status' => getWebConfig(name: 'order_verification'),
+            'orderEditPaymentHistory' => OrderEditHistory::where('order_id', $orderDetails->id)->get(),
+            'isOrderOnlyDigital' => self::getCheckIsOrderOnlyDigital($orderDetails),
+            'paymentGatewayList' => payment_gateways(),
+            'cashOnDeliveryStatus' => getWebConfig(name: 'cash_on_delivery'),
+            'isPhysicalProduct' => $orderDetails->orderDetails()->whereHas('product', fn ($query) => $query->where('product_type', 'physical'))->exists(),
+            'offlinePaymentStatus' => getWebConfig(name: 'offline_payment'),
+            'digitalPayment' => getWebConfig(name: 'digital_payment')['status'] ?? 0,
+            'walletStatus' => getWebConfig(name: 'wallet_status'),
+            'offlinePaymentMethods' => app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get(),
+            'availablePaymentMethod' => [],
+        ]);
     }
 
     public function track_last_order()
@@ -858,7 +848,7 @@ class UserProfileController extends Controller
         }])->ownedByCustomer(customerId: auth('customer')->id())->latest()->first();
 
         if ($orderDetails != null) {
-            return view('web-views.order.tracking', compact('orderDetails'));
+            return $this->trackingPageOf(orderDetails: $orderDetails, phone: auth('customer')->user()->phone);
         } else {
             return redirect()->route('track-order.index')->with('Error', translate('invalid_Order_Id_or_phone_Number'));
         }

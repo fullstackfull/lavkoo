@@ -207,8 +207,10 @@ class CartController extends Controller
 
     public function addAllToCartFromWishtList(Request $request): JsonResponse
     {
+        $request->validate(['items.data' => 'required|array', 'items.data.*.product_id' => 'required']);
+
         foreach ($request->items['data'] as $wishlist) {
-            $product = $wishlist['product_full_info'];
+            $product = $wishlist['product_full_info'] ?? [];
             $cartData = [
                 'id' => $wishlist['product_id'],
                 'quantity' => $product['minimum_order_qty'] ?? 1,

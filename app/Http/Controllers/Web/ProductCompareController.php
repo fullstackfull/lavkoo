@@ -125,6 +125,10 @@ class ProductCompareController extends BaseController
             }
         } else {
             $customerId = auth('customer')->id();
+            if ($customerId === null) {
+                return redirect()->route('customer.auth.login');
+            }
+
             $compareList = $this->productCompareRepo->getFirstWhere(params: ['user_id' => $customerId, 'product_id' => $request['product_id']]);
             if ($compareList) {
                 return redirect()->back();

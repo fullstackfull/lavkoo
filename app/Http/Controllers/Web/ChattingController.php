@@ -54,6 +54,7 @@ class ChattingController extends BaseController
         return match ($type) {
             'delivery-man' => $this->getChatList(relation: ['deliveryMan'], columnName: 'delivery_man_id', type: $type),
             'vendor' => $this->getChatList(relation: ['seller'], columnName: 'seller_id', type: $type),
+            default => abort(404),
         };
     }
 

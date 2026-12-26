@@ -161,7 +161,7 @@ Route::group(['prefix' => 'address', 'as' => 'address.', 'middleware' => ['throt
 Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestCheck']], function () {
     Route::group(['prefix' => 'product-compare', 'as' => 'product-compare.', 'middleware' => ['storefront.available']], function () {
         Route::controller(ProductCompareController::class)->group(function () {
-            Route::get(ProductCompare::INDEX[URI], 'index')->name('index')->middleware('customer');
+            Route::get(ProductCompare::INDEX[URI], 'index')->name('index')->middleware(['customer', 'theme.has:account_compare_list']);
             Route::post(ProductCompare::INDEX[URI], 'add');
             Route::get(ProductCompare::DELETE[URI], 'delete')->name('delete');
             Route::get(ProductCompare::DELETE_ALL[URI], 'deleteAllCompareProduct')->name('delete-all');
@@ -219,7 +219,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 
         Route::get('brands', 'getAllBrandsView')->name('brands')->middleware('storefront.available');
         Route::get('vendors', 'getAllVendorsView')->name('vendors')->middleware('storefront.available');
-        Route::get('seller-profile/{id}', 'seller_profile')->name('seller-profile')->middleware('storefront.available');
+        Route::get('seller-profile/{id}', 'seller_profile')->name('seller-profile')->middleware(['storefront.available', 'theme.has:web-views.seller-profile']);
     });
 
     Route::controller(PageController::class)->group(function () {
@@ -245,7 +245,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     Route::controller(ProductListController::class)->middleware('storefront.available')->group(function () {
         Route::get('products', 'products')->name('products');
         Route::get('flash-deals/{id}', 'getFlashDealsView')->name('flash-deals');
-        Route::post('flash-deals/{id}', 'getFlashDealsProducts');
+        Route::post('flash-deals/{id}', 'getFlashDealsProducts')->middleware('theme.has:theme-views.product._ajax-products');
 
         Route::get('brand/{slug}', 'getBrandProductsView')->name('brand-products');
         Route::get('category/{slug}', 'getCategoryProductsView')->name('category-products');
@@ -271,7 +271,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::post('store-wishlist', 'storeWishlist')->name('store-wishlist');
         Route::post('delete-wishlist', 'deleteWishlist')->name('delete-wishlist');
         Route::get('delete-wishlist-all', 'deleteAllWishListItems')->name('delete-wishlist-all')->middleware('customer');
-        Route::get('searched-products-for-compare', 'getSearchedProductsForCompareList')->name('searched-products-compare')->middleware('storefront.available'); // theme fashion compare list
+        Route::get('searched-products-for-compare', 'getSearchedProductsForCompareList')->name('searched-products-compare')->middleware(['storefront.available', 'theme.has:product_search_result_for_compare_list']); // theme fashion compare list
     });
 
     Route::controller(CurrencyController::class)->group(function () {
@@ -307,13 +307,13 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         Route::redirect('user-profile', '/user-account')->name('user-profile');
         Route::get('user-account', 'user_account')->name('user-account')->middleware('customer');
         Route::post('user-account-update', 'getUserProfileUpdate')->name('user-update')->middleware('customer');
-        Route::get('account-address-add', 'account_address_add')->name('account-address-add');
+        Route::get('account-address-add', 'account_address_add')->name('account-address-add')->middleware('theme.has:account_address_add');
         Route::get('account-address', 'account_address')->name('account-address');
         Route::post('account-address-store', 'address_store')->name('address-store');
         Route::get('account-address-delete', 'address_delete')->name('address-delete');
         ROute::get('account-address-edit/{id}', 'address_edit')->name('address-edit');
         Route::post('account-address-update', 'address_update')->name('address-update');
-        Route::get('account-payment', 'account_payment')->name('account-payment');
+        Route::get('account-payment', 'account_payment')->name('account-payment')->middleware('theme.has:web-views.users-profile.account-payment');
         Route::get('account-oder', 'account_order')->name('account-oder')->middleware('customer');
         Route::get('account-order-details', 'account_order_details')->name('account-order-details')->middleware('customer');
         Route::get('account-order-details-vendor-info', 'account_order_details_seller_info')->name('account-order-details-vendor-info')->middleware('customer');
@@ -323,7 +323,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
         // must stay reachable without a customer login. generate_invoice() enforces owner-only access
         // itself (logged-in customer by customer_id, guest by their session guest_id).
         Route::get('generate-invoice/{id}', 'generate_invoice')->name('generate-invoice');
-        Route::get('account-wishlist', 'account_wishlist')->name('account-wishlist'); //add to card not work
+        Route::get('account-wishlist', 'account_wishlist')->name('account-wishlist')->middleware('theme.has:web-views.products.wishlist'); //add to card not work
         Route::get('refund-request/{id}', 'refund_request')->name('refund-request')->middleware('customer');
         Route::get('refund-details/{id}', 'refund_details')->name('refund-details')->middleware('customer');
         Route::post('refund-store', 'store_refund')->name('refund-store')->middleware('customer');
@@ -345,7 +345,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
     });
 
     Route::controller(UserWalletController::class)->group(function () {
-        Route::get('wallet-account', 'myWalletAccount')->name('wallet-account'); //theme fashion
+        Route::get('wallet-account', 'myWalletAccount')->name('wallet-account')->middleware('theme.has:wallet_account'); //theme fashion
         Route::get('wallet', 'index')->name('wallet')->middleware('customer');
     });
 
@@ -386,7 +386,7 @@ Route::group(['prefix' => 'cart', 'as' => 'cart.', 'namespace' => 'Web'], functi
         Route::post('remove', 'removeFromCart')->name('remove');
         Route::get('remove-all', 'remove_all_cart')->name('remove-all'); //theme fashion
         Route::post('nav-cart-items', 'updateNavCart')->name('nav-cart');
-        Route::post('floating-nav-cart-items', 'update_floating_nav')->name('floating-nav-cart-items'); // theme fashion floating nav
+        Route::post('floating-nav-cart-items', 'update_floating_nav')->name('floating-nav-cart-items')->middleware('theme.has:products_floating_nav_partials'); // theme fashion floating nav
         Route::post('updateQuantity', 'updateQuantity')->name('updateQuantity');
         Route::post('updateQuantity-guest', 'updateQuantity_guest')->name('updateQuantity.guest');
         Route::post('order-again', 'orderAgain')->name('order-again')->middleware(['customer', 'storefront.sellable']);
@@ -439,7 +439,7 @@ Route::group(['namespace' => 'Customer', 'prefix' => 'customer', 'as' => 'custom
 
         Route::controller(LoginController::class)->group(function () {
             Route::get('logout', 'logout')->name('logout');
-            Route::get('get-login-modal-data', 'getLoginModalView')->name('get-login-modal-data');
+            Route::get('get-login-modal-data', 'getLoginModalView')->name('get-login-modal-data')->middleware('theme.has:get_login_modal_data');
         });
 
         Route::controller(RegisterController::class)->group(function () {

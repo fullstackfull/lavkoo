@@ -297,10 +297,9 @@ class ProductManager
         return $productListData;
     }
 
-    public static function get_seller_best_selling_products($request, $slug, $limit = 10, $offset = 1)
+    public static function get_seller_best_selling_products($request, Shop $shop, $limit = 10, $offset = 1)
     {
         $user = Helpers::getCustomerInformation($request);
-        $shop = Shop::where('slug', $slug)->first();
         $paginator = OrderDetail::with(['product.rating', 'product' => function ($query) use ($user) {
             return $query->withCount(['wishList' => function ($query) use ($user) {
                 return $query->where('customer_id', $user != 'offline' ? $user->id : '0');

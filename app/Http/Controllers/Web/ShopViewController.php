@@ -265,6 +265,7 @@ class ShopViewController extends Controller
                 'message' => translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'),
             ]);
         }
+        abort_unless(view()->exists('theme-views.product._ajax-products'), 404);
 
         $singlePageProductCount = $request['per_page_product'] ?? 25;
         if ($request->has('shop_id')) {

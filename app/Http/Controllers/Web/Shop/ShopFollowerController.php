@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Shop;
 
 use App\Contracts\Repositories\ShopFollowerRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Models\Shop;
 use App\Services\ShopFollowerService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -40,9 +41,13 @@ class ShopFollowerController extends BaseController
      * @param $request
      * @return JsonResponse
      */
-    public function followOrUnfollowShop($request):JsonResponse
+    public function followOrUnfollowShop(Request $request): JsonResponse
     {
         if (auth('customer')->check()) {
+            if (!Shop::whereKey($request['shop_id'])->exists()) {
+                return response()->json(['message' => translate('shop_not_found')], 404);
+            }
+
             $customerId = auth('customer')->id();
             $shopFollower = $this->shopFollowerRepo->getFirstWhere(params: ['user_id' => $customerId ,'shop_id' => $request['shop_id']]);
             if ($shopFollower) {

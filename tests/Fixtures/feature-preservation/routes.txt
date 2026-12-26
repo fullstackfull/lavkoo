@@ -107,7 +107,7 @@ GET _debugbar/clockwork/{id} | debugbar.clockwork | Barryvdh\Debugbar\Middleware
 GET _debugbar/open | debugbar.openhandler | Barryvdh\Debugbar\Middleware\DebugbarEnabled
 GET _ignition/health-check | ignition.healthCheck | Spatie\LaravelIgnition\Http\Middleware\RunnableSolutionsEnabled
 GET account-address | account-address | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
-GET account-address-add | account-address-add | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
+GET account-address-add | account-address-add | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, theme.has:account_address_add
 GET account-address-delete | address-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
 GET account-address-edit/{id} | address-edit | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
 GET account-delete/{id} | account-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
@@ -116,9 +116,9 @@ GET account-order-details | account-order-details | web, storefront, storefront.
 GET account-order-details-delivery-man-info | account-order-details-delivery-man-info | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
 GET account-order-details-reviews | account-order-details-reviews | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
 GET account-order-details-vendor-info | account-order-details-vendor-info | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
-GET account-payment | account-payment | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
+GET account-payment | account-payment | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, theme.has:web-views.users-profile.account-payment
 GET account-tickets | account-tickets | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
-GET account-wishlist | account-wishlist | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
+GET account-wishlist | account-wishlist | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, theme.has:web-views.products.wishlist
 GET activation-check | system.activation-check | web
 GET address/cities | address.cities | web, storefront, storefront.session, logUserBrowsingNavigation, throttle:120,1,address-catalog
 GET address/regions | address.regions | web, storefront, storefront.session, logUserBrowsingNavigation, throttle:120,1,address-catalog
@@ -940,7 +940,7 @@ GET customer/auction/product/seo-section-auto-fill | customer.auction.product.se
 GET customer/auction/product/shipping-policy-auto-fill | customer.auction.product.shipping-policy-auto-fill | web, customer
 GET customer/auction/product/title-auto-fill | customer.auction.product.title-auto-fill | web, customer
 GET customer/auth/check-verification | customer.auth.check-verification | web, storefront, storefront.session, logUserBrowsingNavigation
-GET customer/auth/get-login-modal-data | customer.auth.get-login-modal-data | web, storefront, storefront.session, logUserBrowsingNavigation
+GET customer/auth/get-login-modal-data | customer.auth.get-login-modal-data | web, storefront, storefront.session, logUserBrowsingNavigation, theme.has:get_login_modal_data
 GET customer/auth/login | customer.auth.login | web, storefront, storefront.session, logUserBrowsingNavigation
 GET customer/auth/login/social/confirmation | customer.auth.social-login-confirmation | web, storefront, storefront.session, logUserBrowsingNavigation
 GET customer/auth/login/update-info | customer.auth.login.update-info | web, storefront, storefront.session, logUserBrowsingNavigation
@@ -1032,7 +1032,7 @@ GET payment/stripe/token | stripe.token | web, storefront, storefront.session, l
 GET popular-blog | frontend.blog.popular-blog | web, Modules\Blog\app\Http\Middleware\BlogActiveStatusMiddleware
 GET product-compare/delete | product-compare.delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
 GET product-compare/delete-all | product-compare.delete-all | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
-GET product-compare/index | product-compare.index | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available, customer
+GET product-compare/index | product-compare.index | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available, customer, theme.has:account_compare_list
 GET product/{slug} | product | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
 GET products | products | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
 GET quick-view | quick-view | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
@@ -1042,8 +1042,8 @@ GET refund-request/{id} | refund-request | web, storefront, storefront.session, 
 GET sanctum/csrf-cookie | sanctum.csrf-cookie | web
 GET search-shop | search-shop | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
 GET searched-products | searched-products | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
-GET searched-products-for-compare | searched-products-compare | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
-GET seller-profile/{id} | seller-profile | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
+GET searched-products-for-compare | searched-products-compare | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available, theme.has:product_search_result_for_compare_list
+GET seller-profile/{id} | seller-profile | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available, theme.has:web-views.seller-profile
 GET shop-cart | shop-cart | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
 GET support-ticket/close/{id} | support-ticket.close | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
 GET support-ticket/delete/{id} | support-ticket.delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
@@ -1219,7 +1219,7 @@ GET vendor/transaction/pdf-order-wise-transaction | vendor.transaction.pdf-order
 GET vendor/v2/sidebar-pins | vendor.v2.sidebar-pins.index | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market
 GET vendors | vendors | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
 GET wallet | wallet | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
-GET wallet-account | wallet-account | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
+GET wallet-account | wallet-account | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, theme.has:wallet_account
 GET web-payment | web-payment-success | web, storefront, storefront.session, logUserBrowsingNavigation
 GET wishlists | wishlists | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
 OPTIONS admin/deal/search-product | admin.deal.search-product | web, admin, actch:admin_panel, module:marketing
@@ -2109,7 +2109,7 @@ POST api/v3/seller/shop-product-reviews-reply | (none) | api, api_lang, seller_a
 POST api/v3/seller/update-setup-guide-app | (none) | api, api_lang, seller_api_auth, seller_market, seller_can:shop_settings.manage
 POST cart/add | cart.add | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available
 POST cart/add-all-to-cart | cart.add-all-to-cart | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available
-POST cart/floating-nav-cart-items | cart.floating-nav-cart-items | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available
+POST cart/floating-nav-cart-items | cart.floating-nav-cart-items | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available, theme.has:products_floating_nav_partials
 POST cart/nav-cart-items | cart.nav-cart | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available
 POST cart/order-again | cart.order-again | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available, customer, storefront.sellable
 POST cart/product-restock-request | cart.product-restock-request | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available
@@ -2150,7 +2150,7 @@ POST customer/web-payment-request | customer.web-payment-request | web, storefro
 POST delete-wishlist | delete-wishlist | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
 POST digital-product-download-otp-reset | digital-product-download-otp-reset | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
 POST digital-product-download-otp-verify | digital-product-download-otp-verify | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
-POST flash-deals/{id} | (none) | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
+POST flash-deals/{id} | (none) | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available, theme.has:theme-views.product._ajax-products
 POST g-recaptcha-response-store | g-recaptcha-response-store | web
 POST login | login | web, throttle:auth
 POST loyalty-exchange-currency | loyalty-exchange-currency | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
