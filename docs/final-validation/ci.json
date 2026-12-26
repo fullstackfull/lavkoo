@@ -1,19 +1,19 @@
 {
-  "read_at": "2026-12-26T11:03Z",
+  "read_at": "2026-12-26T13:07Z",
   "checks": [
     {
-      "conclusion": null,
+      "conclusion": "success",
       "name": "Changed Dart files are formatted",
       "repository": "lavkooapp",
       "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
-      "status": "queued"
+      "status": "completed"
     },
     {
-      "conclusion": null,
+      "conclusion": "success",
       "name": "No secret or personal data added",
       "repository": "lavkooapp",
       "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
-      "status": "queued"
+      "status": "completed"
     },
     {
       "conclusion": "success",
@@ -23,11 +23,11 @@
       "status": "completed"
     },
     {
-      "conclusion": null,
+      "conclusion": "failure",
       "name": "storefront-header",
       "repository": "lavkooapp",
       "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
-      "status": "queued"
+      "status": "completed"
     },
     {
       "conclusion": "failure",
@@ -51,25 +51,32 @@
       "status": "completed"
     },
     {
-      "conclusion": null,
+      "conclusion": "success",
       "name": "No secret or personal data added",
       "repository": "lavkooappseller",
       "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
-      "status": "queued"
+      "status": "completed"
     },
     {
-      "conclusion": null,
+      "conclusion": "success",
       "name": "The whole suite with storefronts on",
       "repository": "lavkooappseller",
       "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
-      "status": "in_progress"
+      "status": "completed"
     },
     {
-      "conclusion": null,
+      "conclusion": "success",
       "name": "analyze-and-test",
       "repository": "lavkooappseller",
       "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
-      "status": "in_progress"
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "build-android",
+      "repository": "lavkooappseller",
+      "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
+      "status": "completed"
     }
   ]
 }
