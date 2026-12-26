@@ -50,6 +50,7 @@ class ConfigAnswersWithoutItsLoginSettingsTest extends ApiAddressTestCase
             'the colours the app paints itself in' => ['colors'],
             'the digital-payment setting, read for one key' => ['digital_payment'],
             'the cash-on-delivery setting, read for one key' => ['cash_on_delivery'],
+            'the Firebase code setting, read for one key' => ['firebase_otp_verification'],
         ];
     }
 
@@ -62,6 +63,19 @@ class ConfigAnswersWithoutItsLoginSettingsTest extends ApiAddressTestCase
         $this->withHeader('X-Storefront', CustomerV1Shapes::MARKET)
             ->getJson('/api/v1/config')
             ->assertOk();
+    }
+
+    /** Without Firebase set up a seller's code goes out by SMS, which is what the answer says for a Firebase that is switched off. */
+    public function test_a_sellers_code_goes_by_sms_where_firebase_was_never_set_up(): void
+    {
+        DB::table('business_settings')->where('type', 'firebase_otp_verification')->delete();
+        Cache::flush();
+
+        $this->withHeader('X-Storefront', CustomerV1Shapes::MARKET)
+            ->getJson('/api/v1/config')
+            ->assertOk()
+            ->assertJsonPath('vendor_forgot_password_sms_method', 'sms')
+            ->assertJsonPath('customer_verification.firebase', 0);
     }
 
     /**

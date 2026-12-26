@@ -268,7 +268,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'customer_verification' => $customerVerification,
             'otp_resend_time' => app(OneTimeCodeResendInterval::class)->seconds(),
             'vendor_forgot_password_method' => getWebConfig(name: 'vendor_forgot_password_method') ?? 'phone',
-            'vendor_forgot_password_sms_method' => $firebaseOTPVerification['status'] == 1 ? 'firebase' : 'sms',
+            'vendor_forgot_password_sms_method' => ($firebaseOTPVerification['status'] ?? 0) == 1 ? 'firebase' : 'sms',
             'deliveryman_forgot_password_method' => getWebConfig(name: 'deliveryman_forgot_password_method') ?? 'phone',
             'blog_page' => Route::has('app.blog.index') && getWebConfig(name: 'blog_feature_active_status') ? route('app.blog.index') : '',
             'in_house_shop' => getInHouseShopConfig(),
