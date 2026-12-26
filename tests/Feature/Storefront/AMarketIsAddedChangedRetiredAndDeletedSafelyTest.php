@@ -97,7 +97,7 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
 
     public function test_the_currency_can_be_put_right_until_something_names_the_market_and_not_after(): void
     {
-        $this->addMarket([...$this->egypt(), 'currency' => 'EGX']);
+        $this->addMarket([...$this->egypt(), 'currency' => 'ERN']);
         $this->writer()->change(code: 'EG', changes: ['currency' => 'EGP'], by: self::REGISTRAR);
         $this->assertSame('EGP', StorefrontResolver::fromConfig()->currencyOf('EG'));
 

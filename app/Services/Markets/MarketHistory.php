@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
  * Whatever names a market anywhere in the database: what keeps its currency and its path from being changed, and what keeps it from being deleted.
  *
  * It keeps no list of tables. It asks the database which columns there are and looks into every one whose name says that it holds a storefront, a market or a
- * country, and into the settings, whose keys end in the market and whose values may name it. So a table that is added next year is looked into without
+ * country, and into the settings, whose keys may end in the market and whose values may name it. So a table that is added next year is looked into without
  * anybody remembering this class. A column is read by the CODE: a word such as "Egypt" in an address says where a parcel goes and not which market sold it.
  *
  * Two things are left out, both of the register itself: its own row, and the audit lines of its own acts. Without that no market could ever be deleted, because
@@ -51,7 +51,7 @@ final class MarketHistory
             }
         }
 
-        $settings = Schema::hasTable(self::SETTINGS) ? $this->settingsOf(code: $code)->count() : 0;
+        $settings = Schema::hasTable(self::SETTINGS) ? $this->settingsThatName(code: $code) : 0;
 
         return $settings === 0 ? $named : [...$named, self::SETTINGS => $settings];
     }
@@ -90,11 +90,20 @@ final class MarketHistory
             ->when($table === self::TRAIL, static fn (Builder $rows): Builder => $rows->where('action', 'not like', self::ACTIONS_OF_THE_REGISTER . '%'));
     }
 
-    /** The settings whose key ends in the market (`storefront_lifecycle_eg`) and those whose value names it. The underscore is a character here and no wildcard. */
-    private function settingsOf(string $code): Builder
+    /**
+     * The settings that say in their key that they are about a market and end in this one (`storefront_lifecycle_eg`), and those whose value names it. The last two
+     * letters of any other key are a word or a language (`about_us`, `google_tag_manager_id`), and a language is kept in small letters where a market is not
+     * (`"in"` is Hindi and `"IN"` is India), which the database compares as one and the answer is therefore read for here.
+     */
+    private function settingsThatName(string $code): int
     {
-        return DB::table(self::SETTINGS)->where(static fn (Builder $rows): Builder => $rows
-            ->whereRaw("lower(type) like ? escape '!'", ['%!_' . strtolower($code)])
-            ->orWhere('value', 'like', '%"' . $code . '"%'));
+        return DB::table(self::SETTINGS)
+            ->where(static fn (Builder $rows): Builder => $rows
+                ->whereRaw("lower(type) like ? escape '!'", ['%!_' . strtolower($code)])
+                ->orWhere('value', 'like', '%"' . $code . '"%'))
+            ->get(['type', 'value'])
+            ->filter(static fn (object $setting): bool => str_contains((string) $setting->value, '"' . $code . '"')
+                || (str_ends_with(strtolower($setting->type), '_' . strtolower($code)) && preg_match(self::HOLDS_A_MARKET, $setting->type) === 1))
+            ->count();
     }
 }

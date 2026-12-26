@@ -12383,4 +12383,7 @@ return [
 	'languages_of_the_platform' => 'Languages of the platform',
 	'selling_in_this_market' => 'Selling in this market',
 	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'The company, the tax and the ways to pay of this country are shared with its first shop and are managed there',
+	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'A shipping method belongs to one market, and its cost is typed in the currency of that market',
+	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'Switch on the currency of this market first, then give it a shipping cost',
+	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'The currency itself says how many, and they are filled in when it is saved',
 ];

@@ -2,6 +2,7 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontCountry;
 
 /**
@@ -41,6 +42,28 @@ final class MarketPhone
             return null;
         }
 
+        $digits = self::withoutATrunkZero(self::asciiDigits($raw));
+
+        // Only in a market that was added: the numbers of the markets the platform started with are read as they always were.
+        if (MarketRegister::added(StorefrontCountry::of((string) $country)) && !self::isWrittenInternationally($raw) && self::answersTheRule($digits, $rule)) {
+            return $rule['trunk_zero'] ? '0' . $digits : $digits;
+        }
+
+        return self::nationalNumberAfterItsCode($country, $raw);
+    }
+
+    /**
+     * The national number of a spelling whose first digits, where they are the country's dialling code, are read as that code: how a number is asked whether it
+     * names the country itself. In India 9123456789 is a number nobody wrote a code before, and it says nothing about India.
+     */
+    public static function nationalNumberAfterItsCode(?string $country, ?string $raw): ?string
+    {
+        $rule = self::ruleFor($country);
+
+        if ($rule === null || $raw === null) {
+            return null;
+        }
+
         $digits = self::withoutTheCountryCode(digits: self::asciiDigits($raw), countryCode: $rule['country_code']);
 
         if (!self::answersTheRule($digits, $rule)) {
@@ -48,6 +71,12 @@ final class MarketPhone
         }
 
         return $rule['trunk_zero'] ? '0' . $digits : $digits;
+    }
+
+    /** Whether the number says it starts with a country code: a plus before its first digit, or `00`. */
+    public static function isWrittenInternationally(string $raw): bool
+    {
+        return preg_match('/^[^\p{Nd}]*[+\x{FF0B}]/u', $raw) === 1 || str_starts_with(self::asciiDigits($raw), '00');
     }
 
     /**
@@ -109,11 +138,13 @@ final class MarketPhone
         if (str_starts_with($digits, $countryCode)) {
             $digits = substr($digits, strlen($countryCode));
         }
-        if (str_starts_with($digits, '0')) {
-            $digits = substr($digits, 1);
-        }
 
-        return $digits;
+        return self::withoutATrunkZero($digits);
+    }
+
+    private static function withoutATrunkZero(string $digits): string
+    {
+        return str_starts_with($digits, '0') ? substr($digits, 1) : $digits;
     }
 
     /** @param array{national_length: int, pattern: ?string} $rule */

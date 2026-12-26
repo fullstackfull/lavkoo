@@ -63,12 +63,12 @@ class CustomerPhone
         }
 
         foreach (self::marketsByLongestDiallingCode() as $market => $diallingCode) {
-            if (self::namesItsOwnCountryCode($raw, $diallingCode) && MarketPhone::nationalNumberFor($market, $raw) !== null) {
+            if (self::namesItsOwnCountryCode($raw, $diallingCode) && MarketPhone::nationalNumberAfterItsCode($market, $raw) !== null) {
                 return $market;
             }
         }
 
-        return self::isWrittenInternationally($raw) ? null : self::marketBeingServed($servedMarket);
+        return MarketPhone::isWrittenInternationally($raw) ? null : self::marketBeingServed($servedMarket);
     }
 
     /**
@@ -298,12 +298,6 @@ class CustomerPhone
         $digits = str_starts_with($digits, '00') ? substr($digits, 2) : $digits;
 
         return str_starts_with($digits, $diallingCode);
-    }
-
-    /** Whether the number says it starts with a country code: a plus before its first digit, or `00`. */
-    private static function isWrittenInternationally(string $raw): bool
-    {
-        return preg_match('/^[^\p{Nd}]*[+\x{FF0B}]/u', $raw) === 1 || str_starts_with(MarketPhone::asciiDigits($raw), '00');
     }
 
     /**

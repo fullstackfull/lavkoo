@@ -8324,4 +8324,7 @@ return [
 	'languages_of_the_platform' => 'Idiomas de la plataforma',
 	'selling_in_this_market' => 'Venta en este mercado',
 	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'La empresa, el impuesto y las formas de pago de este país se comparten con su primera tienda y se gestionan allí',
+	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'Un método de envío pertenece a un solo mercado, y su coste se escribe en la moneda de ese mercado',
+	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'Active primero la moneda de este mercado y después indique su coste de envío',
+	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'Los determina la propia moneda y se rellenan al guardar',
 ];

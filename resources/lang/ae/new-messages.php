@@ -19088,4 +19088,7 @@ return [
 	'languages_of_the_platform' => 'لغات المنصة',
 	'selling_in_this_market' => 'البيع في هذا السوق',
 	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'تشترك شركة هذه الدولة وضريبتها ووسائل الدفع فيها مع متجرها الأول، وتُدار من هناك',
+	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'طريقة الشحن تخص سوقًا واحدًا، وتُكتب تكلفتها بعملة ذلك السوق',
+	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'فعّل عملة هذا السوق أولًا، ثم أضف تكلفة الشحن فيه',
+	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'يحددها النظام حسب العملة عند الحفظ',
 ];

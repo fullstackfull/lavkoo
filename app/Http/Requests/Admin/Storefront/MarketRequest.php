@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin\Storefront;
 
 use App\Services\Markets\MarketRules;
 use App\Services\Markets\NumberRules;
+use App\Services\Markets\WorldCurrency;
 use App\Services\Storefront\LifecycleActor;
 use App\Services\Theme\LocalisedSettings;
 use Illuminate\Foundation\Http\FormRequest;
@@ -80,7 +81,7 @@ class MarketRequest extends FormRequest
     {
         $given = [
             self::IDENTITY => fn (): array => ['path' => $this->validated('path'), 'name' => $this->validated('name'), 'names' => array_filter((array) $this->validated('names')) ?: null],
-            self::MONEY => fn (): array => ['currency' => $this->validated('currency'), 'decimals' => (int) ($this->validated('decimals') ?? MarketRules::DECIMALS_OF_MOST_CURRENCIES)],
+            self::MONEY => fn (): array => ['currency' => $this->validated('currency'), 'decimals' => $this->decimals()],
             self::LANGUAGE_AND_PLACES => fn (): array => [
                 'timezone' => $this->validated('timezone'),
                 'languages' => $this->validated('languages') ?: null,
@@ -94,6 +95,12 @@ class MarketRequest extends FormRequest
         ];
 
         return array_merge(...array_map(static fn (string $part): array => $given[$part](), array_values(array_unique($this->validated('parts')))));
+    }
+
+    /** The currency says how many decimals it has. A count that was posted all the same is passed on, for the register to refuse where it is another one. */
+    private function decimals(): int
+    {
+        return (int) ($this->validated('decimals') ?? WorldCurrency::decimalsOf((string) $this->validated('currency')) ?? MarketRules::DECIMALS_OF_MOST_CURRENCIES);
     }
 
     /**

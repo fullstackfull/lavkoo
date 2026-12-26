@@ -1,4 +1,3 @@
-@use('App\Services\Markets\MarketRules')
 <div class="row g-3">
     <div class="col-md-6">
         <x-k.field :label="translate('currency')" name="currency" :hint="translate('the_three_letters_of_the_currency_code')">
@@ -6,12 +5,8 @@
         </x-k.field>
     </div>
     <div class="col-md-6">
-        <x-k.field :label="translate('digits_after_the_point')" name="decimals" :hint="translate('three_for_a_currency_of_a_thousand_parts_such_as_the_dinar')">
-            <select class="form-select" id="decimals" name="decimals">
-                @foreach (MarketRules::DECIMALS as $count)
-                    <option value="{{ $count }}" @selected((int) old('decimals', $market['decimals'] ?? MarketRules::DECIMALS_OF_MOST_CURRENCIES) === $count)>{{ $count }}</option>
-                @endforeach
-            </select>
+        <x-k.field :label="translate('digits_after_the_point')" :hint="translate('the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved')">
+            <p class="mb-0 k-num" data-decimals>{{ $market['decimals'] ?? '—' }}</p>
         </x-k.field>
     </div>
 </div>

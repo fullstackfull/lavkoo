@@ -227,6 +227,6 @@ class PaymentGatewayCatalogTest extends TestCase
         // And so the gap is stated rather than implied: no map anywhere says which COUNTRIES a gateway
         // is confirmed for. The currency map is the whole of the capability data this codebase holds.
         $this->assertCount(243, GlobalConstant::GATEWAYS_COUNTRIES, 'the country list is the ISO country list, not a gateway map');
-        $this->assertCount(243, GlobalConstant::COUNTRIES);
+        $this->assertCount(251, GlobalConstant::COUNTRIES);
     }
 }

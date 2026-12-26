@@ -30,6 +30,21 @@ final class MarketRules
     /** The two counts of decimals the platform's money has been proven with (GCC-08). */
     public const DECIMALS = [2, 3];
 
+    /** The countries the International Telecommunication Union gave one dialling code to (E.164, list of assigned codes). */
+    private const ONE_DIALLING_CODE_FOR_SEVERAL = [
+        '1' => ['US', 'CA', 'DO', 'PR'],
+        '7' => ['RU', 'KZ'],
+        '39' => ['IT', 'VA'],
+        '44' => ['GB', 'GG', 'IM', 'JE'],
+        '47' => ['NO', 'SJ'],
+        '61' => ['AU', 'CC', 'CX'],
+        '212' => ['MA', 'EH'],
+        '262' => ['RE', 'YT'],
+        '358' => ['FI', 'AX'],
+        '590' => ['GP', 'BL', 'MF'],
+        '599' => ['CW', 'BQ'],
+    ];
+
     private const ONE_CODE = '/^[A-Z]{2}$/';
 
     private const SECOND_SHOP_CODE = '/^X[A-Z]$/';
@@ -100,7 +115,8 @@ final class MarketRules
             !$isASecondShop && $country !== $code => "the shop of a country has the code of its country; a second shop in {$country} takes one of XA to XZ",
             !$isASecondShop && !self::isACountry($code) => "{$code} is not the ISO 3166-1 code of a country",
             default => $this->refusalOfAPathThatIsTaken(market: $market, storefronts: $storefronts)
-                ?? $this->refusalOfTheDecimals(currency: $currency, count: $market->decimals, storefronts: $storefronts, decimals: $decimals),
+                ?? $this->refusalOfTheDecimals(currency: $currency, count: $market->decimals, storefronts: $storefronts, decimals: $decimals)
+                ?? $this->refusalOfAnotherCountThanTheCurrencys(currency: $currency, count: $market->decimals),
         };
     }
 
@@ -128,6 +144,18 @@ final class MarketRules
         $inForce = isset($decimals[$currency]) ? (int) $decimals[$currency] : ($isTraded ? self::DECIMALS_OF_MOST_CURRENCIES : null);
 
         return $inForce === null || $inForce === $count ? null : "{$currency} has {$inForce} decimals on this platform, and one currency has one count of them";
+    }
+
+    /** An amount is sent to a provider in the smallest coin of its currency, so a dinar kept with two decimals would be charged at a tenth of its price. */
+    private function refusalOfAnotherCountThanTheCurrencys(string $currency, int $count): ?string
+    {
+        $real = WorldCurrency::decimalsOf($currency);
+
+        return match ($real) {
+            null => "{$currency} is not the code of a currency",
+            $count => null,
+            default => "{$currency} has {$real} decimals and not {$count}",
+        };
     }
 
     private function refusalOfTheNames(Market $market): ?string
@@ -175,14 +203,35 @@ final class MarketRules
 
         $dialling = (string) ($market->phone['country_code'] ?? '');
         $length = (int) ($market->phone['national_length'] ?? 0);
-        $holder = array_search($dialling, array_map(static fn (mixed $rule): string => (string) ($rule['country_code'] ?? ''), $phones), true);
+        $holder = $this->whoseNumbersCouldBeTakenForTheirs(country: (string) $market->country, dialling: $dialling, length: $length, phones: $phones);
 
         return match (true) {
             preg_match('/^[1-9]\d{0,3}$/', $dialling) !== 1 => 'A dialling code is one to four digits, without the plus and the zeros before it.',
             $length < 5 || $length > 12 => 'A national number has five to twelve digits, counted without the zero it may be dialled with.',
-            $holder !== false => "The dialling code {$dialling} is the code of {$holder}, and a customer's number could not be told apart in the two.",
+            $holder !== null => "The dialling code {$dialling} is the code of {$holder}, and a customer's number could not be told apart in the two.",
             default => null,
         };
+    }
+
+    /**
+     * Another country with this dialling code, or null when there is none or when the two may share it. Two may that were given one code and write numbers of one
+     * length: a number is then kept, compared and sent as the same digits whichever of the two it is read for, and nothing asks it which country it is of.
+     *
+     * @param array<string, array<string, mixed>> $phones
+     */
+    private function whoseNumbersCouldBeTakenForTheirs(string $country, string $dialling, int $length, array $phones): ?string
+    {
+        $shareIt = self::ONE_DIALLING_CODE_FOR_SEVERAL[$dialling] ?? [];
+
+        foreach ($phones as $other => $rule) {
+            $mayShare = in_array($country, $shareIt, true) && in_array($other, $shareIt, true) && (int) ($rule['national_length'] ?? 0) === $length;
+
+            if ((string) ($rule['country_code'] ?? '') === $dialling && !$mayShare) {
+                return (string) $other;
+            }
+        }
+
+        return null;
     }
 
     private function refusalOfThePattern(string $of, mixed $pattern): ?string

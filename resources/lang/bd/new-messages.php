@@ -1059,4 +1059,7 @@ return [
 	'languages_of_the_platform' => 'প্ল্যাটফর্মের ভাষাসমূহ',
 	'selling_in_this_market' => 'এই বাজারে বিক্রি',
 	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'এই দেশের কোম্পানি, কর ও পেমেন্টের উপায় এর প্রথম দোকানের সঙ্গে ভাগ করা এবং সেখান থেকেই পরিচালিত হয়',
+	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'একটি শিপিং পদ্ধতি একটি বাজারেরই হয়, আর তার খরচ সেই বাজারের মুদ্রায় লেখা হয়',
+	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'আগে এই বাজারের মুদ্রা চালু করুন, তারপর এর শিপিং খরচ দিন',
+	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'সংখ্যাটি মুদ্রা থেকেই ঠিক হয় এবং সংরক্ষণ করলে নিজে থেকেই বসে যায়',
 ];
