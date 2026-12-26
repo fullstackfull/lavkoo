@@ -4,3 +4,4 @@
 - Screen readers. Names, keyboard use and focus are checked, how it sounds is not.
 - The Arabic of the editor and of the ready-made themes, as a native reader reads it.
 - What customers of a second country see after publishing for it alone. The run publishes for one shop; the film shows the editor changing from one country's theme to another's.
+- Each single value of `main_menu` and `product_signs` beside the shop without it. The editor was used on both by hand and what they set was found on the list of products; the PHPUnit tests above cover the values.

@@ -25,7 +25,21 @@ const settled = async () => {
 /* A change waits a moment before it is sent. */
 const saved = async () => { await page.waitForTimeout(1100); await settled(); };
 const preview = () => page.frameLocator('#tb-frame');
+/* What these set is drawn on the cards of products and in the menu, and not in a place of its own: it is counted on the list of products of the same draft. */
+const DRAWN_ELSEWHERE = { product_signs: '.lk-signs', main_menu: '.lk-menu-links:first-of-type .lk-menu-link' };
+let elsewhere = null;
+const onTheList = async (look) => {
+    const address = new URL(frame().url());
+    address.pathname = `${new URL(BASE).pathname.replace(/\/$/, '')}/products`;
+    const list = await page.context().newPage();
+    try { await list.goto(address.toString(), { waitUntil: 'load', timeout: 60000 }); return await look(list); } finally { await list.close(); }
+};
+const countThere = () => onTheList((list) => list.evaluate((at) => {
+    const found = [...document.querySelectorAll(at)];
+    return at.includes('signs') ? new Set(found.flatMap((one) => one.dataset.lkSigns.split(' '))).size : found.length;
+}, elsewhere));
 const inPreview = async (id, there = true) => {
+    if (elsewhere) return true;
     await preview().locator(`[data-tb-section="${id}"]`).first().waitFor({ state: there ? 'attached' : 'detached', timeout: 30000 });
     return true;
 };
@@ -55,7 +69,7 @@ function another(key, field, now) {
         case 'text': case 'textarea': return key === 'cutoff' ? '23:59' : key === 'links' ? 'Offers|/offers' : `Tried ${key.replace(/_/g, ' ')}`;
         case 'image': return PICTURE;
         case 'video': return '/public/assets/lavkoo/placeholders/film.mp4';
-        case 'datetime': return new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 16);
+        case 'datetime': return new Date(Date.now() + (key === 'starts_on' ? -9 : 9) * 864e5).toISOString().slice(0, 16);
         default: return null;
     }
 }
@@ -139,6 +153,7 @@ async function live(section) {
     const fields = Object.fromEntries(section.offered.map((key) => [key, section.own[key] || plan.common[key]]));
     let id; let first; let kept = {}; const cards = {};
     errors.length = 0;
+    elsewhere = DRAWN_ELSEWHERE[section.type] || null;
     await openEditor(zone);
     if (section.type === 'recently_viewed') await haveLookedAt(page.context());
     const before = await rows();
@@ -198,6 +213,7 @@ async function live(section) {
         return `${count} changed`;
     });
     await step('seen in the preview', async () => {
+        if (elsewhere) { need(await countThere() === 1, 'it is not on the list of products'); return 'on the list of products, where it is drawn'; }
         await inPreview(id);
         await page.waitForTimeout(600);
         const after = await seen(id);
@@ -237,6 +253,7 @@ async function live(section) {
         await settled();
         copy = (await rows()).find((one) => !there.includes(one));
         await inPreview(copy);
+        if (elsewhere) need(await countThere() === 2, 'the copy is not on the list of products');
         return true;
     });
     if (!isThePage) await step('moved with the keyboard', async () => {
@@ -249,8 +266,8 @@ async function live(section) {
     });
     if (!isThePage) await step('hidden and shown', async () => {
         const eye = page.locator(`#tb-structure .tb-item[data-id="${copy}"] [data-action="toggle"]`);
-        await eye.click(); await settled(); await inPreview(copy, false);
-        await eye.click(); await settled(); await inPreview(copy);
+        await eye.click(); await settled(); await inPreview(copy, false); if (elsewhere) need(await countThere() === 1, 'a hidden one is still shown');
+        await eye.click(); await settled(); await inPreview(copy); if (elsewhere) need(await countThere() === 2, 'it does not come back');
         return true;
     });
     if (!isThePage) await step('deleted, undone, redone', async () => {
@@ -274,7 +291,7 @@ async function live(section) {
             const over = await frame().evaluate((one) => {
                 const past = [...document.querySelectorAll('body *')].find((node) => { const box = node.getBoundingClientRect(); return (box.right > innerWidth + 1 || box.left < -1) && box.width && getComputedStyle(node).position !== 'fixed'; });
                 const own = document.querySelector(`[data-tb-section="${one}"]`);
-                return document.documentElement.scrollWidth - innerWidth > 1 || own.getBoundingClientRect().width > innerWidth + 1 ? `${innerWidth} px: ${past?.className || past?.tagName}` : '';
+                return document.documentElement.scrollWidth - innerWidth > 1 || (own?.getBoundingClientRect().width ?? 0) > innerWidth + 1 ? `${innerWidth} px: ${past?.className || past?.tagName}` : '';
             }, id);
             if (over) wide.push(`${device} ${over}`);
         }
@@ -288,12 +305,14 @@ async function live(section) {
             for (let tries = 0; tries < 60; tries++) { if (await frame()?.evaluate(() => document.documentElement.dir).catch(() => '') === (language === 'en' ? 'ltr' : 'rtl')) break; await page.waitForTimeout(300); }
             await inPreview(id);
             directions.push(await frame().evaluate(() => document.documentElement.dir));
+            if (elsewhere) need(await onTheList((list) => list.locator(elsewhere).first().textContent()).then((words) => words.includes(ENGLISH) === (language === 'en')), `its words on the list are not those of ${language}`);
             if (language === 'en' && kept.title) need((await preview().locator(`[data-tb-section="${id}"]`).first().innerText()).toLowerCase().includes(ENGLISH.toLowerCase()), 'the English words are not in the English preview');
         }
         need(directions.join() === 'ltr,rtl', `directions ${directions}`);
         return true;
     });
     await step('light and dark', async () => {
+        if (elsewhere) return onTheList(async (list) => { const worn = () => list.locator(elsewhere).first().evaluate((node) => [node, ...node.querySelectorAll('*')].map((one) => getComputedStyle(one).color + getComputedStyle(one).backgroundColor).join()); const light = await worn(); await list.evaluate(() => { document.documentElement.dataset.lkMode = document.documentElement.dataset.kTheme = 'dark'; }); await list.waitForTimeout(500); return await worn() !== light ? true : 'the same in both, its own colours cover it'; });
         const [light] = [await seen(id)];
         await page.click('#ts-mode [data-mode="dark"]'); await page.waitForTimeout(500);
         const dark = await seen(id);

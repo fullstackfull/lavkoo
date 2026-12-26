@@ -193,7 +193,7 @@ async function onEachPage(page, section) {
             for (const key of keys.filter((one) => section.own[one])) {
                 const field = section.own[key];
                 const control = page.locator(`#tb-inspector [data-key="${key}"]`).first();
-                const choose = async (value) => { if (field.type === 'select') await control.selectOption(String(value)); else await control.fill(String(value)); await settled(); return drawn(); };
+                const choose = async (value) => { if (field.type === 'select') await control.selectOption(String(value)); else if (field.type === 'boolean') await control.setChecked(value === '1' || value === true, { force: true }); else await control.fill(String(value)); await settled(); return drawn(); };
                 const without = await drawn();
                 for (const value of valuesOf(key, field)) found.push({ key: `${key} @page=${zone}`, value, changes: await choose(value) === without ? [] : ['look'] });
                 if (await choose(field.default ?? '') !== without) broken.push(`${key} on ${zone} does not go back`);
@@ -220,6 +220,8 @@ async function onEachPage(page, section) {
         return url.toString();
     };
     for (const section of plan.sections) {
+        // They are drawn on the cards of products and in the menu, and the tests of those say what each setting does.
+        if (['product_signs', 'main_menu'].includes(section.type)) continue;
         if (only.length ? !only.includes(section.type) : results[section.type]) continue;
         if (app && !section.app?.engine) continue;
         if (footer && !section.inTheFooter.length) continue;

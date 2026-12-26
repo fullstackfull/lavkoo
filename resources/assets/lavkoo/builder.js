@@ -805,7 +805,7 @@
             searchTimer = setTimeout(runSearch, 220);
         });
         search.addEventListener('blur', function () {
-            setTimeout(function () { results.hidden = true; }, 180);
+            setTimeout(function () { if (document.activeElement !== search) results.hidden = true; }, 180);
         });
 
         wrapper.appendChild(hidden);
@@ -919,7 +919,7 @@
         });
         search.addEventListener('blur', function () {
             // Let a click on a result land before the list disappears.
-            setTimeout(function () { results.hidden = true; }, 180);
+            setTimeout(function () { if (document.activeElement !== search) results.hidden = true; }, 180);
         });
 
         wrapper.appendChild(hidden);
