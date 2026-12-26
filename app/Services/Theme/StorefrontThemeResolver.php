@@ -277,6 +277,15 @@ final class StorefrontThemeResolver
         }, StorefrontResolver::fromConfig()->activeStorefronts());
     }
 
+    /** Whether a storefront that wears this theme has a shared one to go back to. */
+    public function mayReturnToTheShared(Theme $theme): bool
+    {
+        return $this->keepsThemesByStorefront()
+            && $theme->is_active
+            && $this->storefrontOf(theme: $theme) !== $this->defaultStorefront()
+            && $this->activeThemeOf(storefront: $this->defaultStorefront()) !== null;
+    }
+
     /**
      * What the form of a new theme may say of its storefront: one of the configured ones, and nothing at all while themes are not kept by storefront.
      *

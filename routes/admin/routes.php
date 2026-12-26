@@ -1794,6 +1794,7 @@ Route::post(
             Route::post('store', 'store')->name('store');
             Route::post('delete', 'delete')->name('delete');
             Route::post('activate', 'activate')->name('activate');
+            Route::post('return-to-shared', 'returnToTheShared')->name('return-to-shared');
             Route::post('version/publish', 'publishVersion')->name('version.publish');
             Route::post('version/schedule', 'scheduleVersion')->name('version.schedule');
             Route::post('version/duplicate', 'duplicateVersion')->name('version.duplicate');

@@ -14,6 +14,7 @@ use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffPromotionRoutes;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Services\Theme\StorefrontThemeResolver;
+use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemePortabilityService;
@@ -244,6 +245,32 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         $activate($this->emirati);
         self::assertSame($this->emirati->id, $served());
         self::assertSame(1, $other->fresh()->versions()->published()->count(), 'the theme set aside keeps its versions');
+    }
+
+    public function test_a_market_goes_back_to_the_shared_theme_and_keeps_its_own_for_later(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $this->indexData(['storefront' => 'AE']);
+        $served = fn (): ?int => app(StorefrontThemeResolver::class)->activeThemeServedBy(storefront: 'AE')?->id;
+        $return = fn (Theme $theme) => app(ThemeManagementController::class)->returnToTheShared(Request::create('/admin/theme/return-to-shared', 'POST', ['id' => $theme->id]));
+        self::assertSame($this->emirati->id, $served());
+
+        $return($this->emirati);
+
+        self::assertSame($this->saudi->id, $served());
+        self::assertSame(1, $this->emirati->fresh()->versions()->published()->count());
+
+        app(ThemeManagementController::class)->activate(Request::create('/admin/theme/activate', 'POST', ['id' => $this->emirati->id]));
+        self::assertSame($this->emirati->id, $served(), 'its own theme can be shown again');
+
+        $return($this->saudi);
+        self::assertTrue($this->saudi->fresh()->is_active, 'the shared theme belongs to another market and is never taken away');
+    }
+
+    public function test_the_shared_theme_itself_cannot_be_taken_away(): void
+    {
+        self::assertFalse(app(ThemeManager::class)->returnToTheShared(theme: $this->saudi));
+        self::assertTrue($this->saudi->fresh()->is_active);
     }
 
     public function test_publishing_a_theme_shows_it_to_customers_only_where_that_was_asked_for(): void

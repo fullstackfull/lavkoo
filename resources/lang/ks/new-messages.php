@@ -4828,4 +4828,8 @@ return [
 	'decided_by' => 'صاحب القرار',
 	'only_the_account_holder_can_do_this' => 'هذا الإجراء لصاحب الحساب فقط',
 	'address_type_others' => 'أخرى',
+	'return_to_the_shared_theme' => 'العودة إلى الثيم المشترك',
+	'this_market_will_wear_the_shared_theme_and_keep_its_own_for_later' => 'سيعرض هذا السوق الثيم المشترك، ويبقى ثيمه الخاص محفوظًا لوقت لاحق',
+	'this_market_wears_the_shared_theme_again' => 'عاد هذا السوق إلى الثيم المشترك',
+	'there_is_no_shared_theme_to_go_back_to' => 'لا يوجد ثيم مشترك يمكن العودة إليه',
 ];

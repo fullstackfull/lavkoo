@@ -13723,4 +13723,8 @@ return [
 	'no_offer_asks_a_shop_to_pay' => 'No offer asks a shop to pay',
 	'the_platform_pays_for_every_shop_that_is_not_named_here' => 'The platform pays for every shop that is not named here',
 	'address_type_others' => 'Other',
+	'return_to_the_shared_theme' => 'Go back to the shared theme',
+	'this_market_will_wear_the_shared_theme_and_keep_its_own_for_later' => 'This market will wear the shared theme, and its own is kept for later',
+	'this_market_wears_the_shared_theme_again' => 'This market wears the shared theme again',
+	'there_is_no_shared_theme_to_go_back_to' => 'There is no shared theme to go back to',
 ];

@@ -10762,4 +10762,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'no_offer_asks_a_shop_to_pay' => 'لا يوجد عرض يطلب من متجر تحمل شيء',
 	'the_platform_pays_for_every_shop_that_is_not_named_here' => 'تتحمل المنصة الخصم عن كل متجر غير مذكور هنا',
 	'address_type_others' => 'أخرى',
+	'return_to_the_shared_theme' => 'العودة إلى الثيم المشترك',
+	'this_market_will_wear_the_shared_theme_and_keep_its_own_for_later' => 'سيعرض هذا السوق الثيم المشترك، ويبقى ثيمه الخاص محفوظًا لوقت لاحق',
+	'this_market_wears_the_shared_theme_again' => 'عاد هذا السوق إلى الثيم المشترك',
+	'there_is_no_shared_theme_to_go_back_to' => 'لا يوجد ثيم مشترك يمكن العودة إليه',
 ];
