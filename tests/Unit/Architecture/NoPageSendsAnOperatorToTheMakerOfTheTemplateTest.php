@@ -8,8 +8,8 @@ use Symfony\Component\Finder\Finder;
 /** Four "learn more" links of the panel opened the blog of the company the platform's first template was bought from. What they explained is said on the page. */
 final class NoPageSendsAnOperatorToTheMakerOfTheTemplateTest extends TestCase
 {
-    /** The installer, which only runs before there is a shop, and the sheet of samples, which shows an address as a text. */
-    private const NOT_READ = ['views/installation/', 'views/layouts/admin/components/inputs.blade.php'];
+    /** The installer only runs before there is a shop. */
+    private const NOT_READ = ['views/installation/'];
 
     public function test_no_page_links_to_its_site(): void
     {

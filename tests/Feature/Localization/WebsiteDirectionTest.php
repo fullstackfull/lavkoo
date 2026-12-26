@@ -50,6 +50,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
     private const NOT_A_PAGE_A_CUSTOMER_READS_IN_THEIR_LANGUAGE = [
         'resources/views/admin-views/' => 'the admin panel and its papers',
         'resources/views/vendor-views/' => 'the vendor panel and its papers',
+        'resources/views/seller-views/' => 'the papers of the seller panel, whose direction is App\\Services\\SellerCenter\\Shell::direction()',
         'resources/views/layouts/admin/' => 'the shell of the admin panel',
         'resources/views/layouts/vendor/' => 'the shell of the vendor panel',
         'resources/views/layouts/seller/' => 'the shell of the seller panel',

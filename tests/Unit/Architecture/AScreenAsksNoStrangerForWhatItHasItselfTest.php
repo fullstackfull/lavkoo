@@ -28,6 +28,20 @@ class AScreenAsksNoStrangerForWhatItHasItselfTest extends TestCase
         $this->assertFileExists(public_path('assets/front-end/js/moment.min.js'));
     }
 
+    /** The panels wrote themselves in a font of Google's although they carry the same font, so Google learnt of every page a seller opened. */
+    public function test_a_page_of_the_panels_reads_no_font_and_no_style_from_another_host(): void
+    {
+        $asked = [];
+        $panels = array_map(resource_path(...), ['views/layouts', 'views/admin-views', 'views/vendor-views', 'views/seller-views', 'views/components']);
+        foreach (Finder::create()->files()->name('*.blade.php')->in($panels) as $view) {
+            preg_match_all('#<link[^>]*href="https?://[^"]+|@import url\(["\']?https?://[^)]+#', $view->getContents(), $links);
+            array_push($asked, ...$links[0]);
+        }
+
+        $this->assertSame([], $asked);
+        $this->assertFileExists(public_path('assets/backend/libs/fonts/inter/inter.css'));
+    }
+
     #[DataProvider('panels')]
     public function test_the_restock_requests_are_shown_without_a_filter_again(string $panel): void
     {
