@@ -4,10 +4,12 @@ namespace App\Services\SellerCenter\Lists;
 
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\Order;
+use App\Services\Marketplace\OperationsPolicy;
 use App\Services\Marketplace\SlaService;
 use App\Services\SellerCenter\Status;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -45,6 +47,7 @@ class OrderList
     public function __construct(
         private readonly OrderRepositoryInterface $orders,
         private readonly SlaService $sla,
+        private readonly OperationsPolicy $policy,
     ) {
     }
 
@@ -96,6 +99,7 @@ class OrderList
                 'seller_id' => $sellerId,
                 'seller_is' => 'seller',
                 'whereIn_order_status' => $this->statusesFor($view, $request) ?: null,
+                'placed_until' => $this->placedUntilFor($view),
                 'from' => $isBetweenDays ? $request->query('date_from') ?: self::BEFORE_THE_FIRST_ORDER : null,
                 'to' => $isBetweenDays ? $request->query('date_to') ?: now()->toDateString() : null,
                 'date_type' => $isBetweenDays ? 'custom_date' : null,
@@ -140,7 +144,7 @@ class OrderList
      * The deadline itself comes from `SlaService`, which is also what raises the SLA issues on the
      * Control Tower — so the alert's count and this column can never tell different stories.
      *
-     * @return array{tone: string, glyph: string, state: string, minutes: ?int, deadline: ?\Illuminate\Support\Carbon}
+     * @return array{tone: string, glyph: string, state: string, minutes: ?int, deadline: ?Carbon}
      */
     public function slaFor(object $order): array
     {
@@ -188,6 +192,16 @@ class OrderList
         return self::VIEWS[$view]['statuses'] ?? null;
     }
 
+    /** What makes an order at risk or late is its deadline, not its status alone. The window is the one in which {@see slaFor()} colours the row. */
+    private function placedUntilFor(string $view): ?Carbon
+    {
+        return match ($view) {
+            'sla_risk' => $this->sla->placedUntilForMinutesLeft(minutes: $this->policy->slaBands()['soon']),
+            'late' => $this->sla->placedUntilForMinutesLeft(minutes: 0),
+            default => null,
+        };
+    }
+
     private function countFor(int $sellerId, string $view): ?int
     {
         $statuses = self::VIEWS[$view]['statuses'] ?? null;
@@ -198,6 +212,7 @@ class OrderList
                 'seller_id' => $sellerId,
                 'seller_is' => 'seller',
                 'whereIn_order_status' => $statuses,
+                'placed_until' => $this->placedUntilFor($view),
             ], static fn ($value) => $value !== null),
             whereIn: $view === 'cod' ? ['payment_method' => [self::CASH_ON_DELIVERY]] : [],
             dataLimit: 1,

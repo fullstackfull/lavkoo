@@ -164,6 +164,18 @@ class AMarketsOwnWordingScreenTest extends TestCase
         self::assertStringContainsString('name="message_' . self::A_KEY . '[]"', $page, 'the market form is keyed by the message key');
     }
 
+    /** The words of an add-on that is switched off, or of an earlier version, were deleted by the first person who opened this screen. */
+    public function test_a_message_the_screen_does_not_offer_keeps_what_somebody_wrote_when_the_screen_is_opened_and_saved(): void
+    {
+        NotificationMessage::query()->create(['user_type' => 'customer', 'key' => 'auction_won', 'message' => 'You won it']);
+
+        $page = $this->openTheScreen()->assertOk()->getContent();
+        $this->post(route('admin.push-notification.update'), ['type' => 'customer'])->assertRedirect();
+
+        self::assertSame('You won it', NotificationMessage::query()->where('key', 'auction_won')->value('message'));
+        self::assertStringNotContainsString('You won it', $page, 'a message nobody can send was offered');
+    }
+
     // ---- the save ----------------------------------------------------------------------------------------------------------------------
 
     public function test_a_markets_save_writes_a_row_only_for_the_keys_it_filled(): void

@@ -38,32 +38,8 @@ class PagesController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $defaultPages = [
-            'about_us' => 'about-us',
-            'terms_condition' => 'terms-and-conditions',
-            'privacy_policy' => 'privacy-policy',
-            'refund_policy' => 'refund-policy',
-            'return_policy' => 'return-policy',
-            'cancellation_policy' => 'cancellation-policy',
-            'shipping_policy' => 'shipping-policy',
-        ];
-
-        foreach ($defaultPages as $key => $value) {
-            $pages = \App\Models\BusinessPage::where('slug', $value)->orderBy('id')->get();
-            if ($pages->count() > 1) {
-                $idsToDelete = $pages->skip(1)->pluck('id')->toArray() ?? [];
-                foreach ($idsToDelete as $id) {
-                    $this->businessPageRepo->delete(params: ['id' => $id]);
-                }
-                if (!empty($idsToDelete)) {
-                    \App\Models\BusinessPage::destroy($idsToDelete);
-                }
-                cacheRemoveByType(type: 'business_pages');
-            }
-        }
-
         $businessPages = $this->businessPageRepo->getListWhere(orderBy: ['default_status' => 'desc'], searchValue: requestString('search') ?: null ?? '', dataLimit: 'all');
-        if ($businessPages->count() <= 0) {
+        if ($businessPages->isEmpty() && $this->businessPageRepo->getFirstWhere(params: []) === null) {
             $this->addOrUpdateBusinessPagesData();
             $businessPages = $this->businessPageRepo->getListWhere(orderBy: ['default_status' => 'desc'], dataLimit: 'all');
         }
