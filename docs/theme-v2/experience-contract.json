@@ -3670,6 +3670,79 @@
                     }
                 }
             },
+            "container": {
+                "version": 1,
+                "engine": 2,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [
+                    "area",
+                    "text",
+                    "picture",
+                    "usp",
+                    "button"
+                ],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "plain",
+                        "options": [
+                            "plain",
+                            "card"
+                        ]
+                    },
+                    "on_a_phone": {
+                        "type": "select",
+                        "default": "stack",
+                        "options": [
+                            "stack",
+                            "two"
+                        ]
+                    },
+                    "gap": {
+                        "type": "number",
+                        "default": 20,
+                        "min": 0,
+                        "max": 64,
+                        "step": 2,
+                        "responsive": true
+                    },
+                    "image_fit": {
+                        "type": "select",
+                        "default": "cover",
+                        "options": [
+                            "cover",
+                            "contain"
+                        ]
+                    },
+                    "focal_point": {
+                        "type": "focal",
+                        "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
+                    }
+                }
+            },
             "content_tabs": {
                 "version": 1,
                 "engine": 2,

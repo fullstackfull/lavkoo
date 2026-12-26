@@ -2165,6 +2165,5 @@ return [
 	'share_of_the_width' => 'প্রস্থের ভাগ',
 	'an_area_of_two_is_twice_as_wide_as_an_area_of_one' => '২ ভাগের অংশ ১ ভাগের অংশের চেয়ে দ্বিগুণ চওড়া।',
 	'space_inside' => 'ভেতরের ফাঁকা জায়গা',
-	'the_app_draws_every_area_as_one_card' => 'অ্যাপে প্রতিটি অংশ একটি কার্ড।',
 	'look_option_bottom' => 'নিচে',
 ];

@@ -2004,6 +2004,5 @@ return [
 	'share_of_the_width' => 'चौड़ाई में हिस्सेदारी',
 	'an_area_of_two_is_twice_as_wide_as_an_area_of_one' => '2 हिस्सेदारी वाला हिस्सा 1 वाले से दोगुना चौड़ा होता है।',
 	'space_inside' => 'अंदर की जगह',
-	'the_app_draws_every_area_as_one_card' => 'ऐप में हर हिस्सा एक कार्ड होता है।',
 	'look_option_bottom' => 'नीचे',
 ];

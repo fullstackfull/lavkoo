@@ -21,8 +21,8 @@ namespace App\Services\Theme\Components;
  *   without        settings every section has and this one cannot show, so the inspector does not offer them
  *   block_labels   what a card is called in it, where its own name says something else there
  *   starts_with    the cards a new one opens with in the builder
- *   app            ['version', 'engine'] the customer app needs to draw it, or the reason why it is not sent there; with 'as', the component of the app it
- *                  is turned into on its way there
+ *   app            ['version', 'engine'] the customer app needs to draw it, or the reason why it is not sent there; with 'as', the component
+ *                  it is turned into on its way to a build that does not name it among what it draws
  *   website_only   settings, or one choice of them, that the app does not follow, with the reason the inspector gives
  *   accessibility  what the person editing has to look after (ACCESSIBILITY)
  *   performance    how much it asks of a phone (PERFORMANCE)
@@ -48,7 +48,7 @@ final class ComponentLibrary
         return self::$read['blocks'] ??= self::read(folder: __DIR__ . '/definitions/blocks');
     }
 
-    /** The component the customer app draws a section with: itself, or the one it is turned into. */
+    /** The component a build of the app that does not name this one is sent in its place, or itself where there is none. */
     public static function inTheApp(string $type): string
     {
         return self::sections()[$type]['app']['as'] ?? $type;
@@ -77,11 +77,11 @@ final class ComponentLibrary
             $field,
             array_flip(['type', 'default', 'options', 'min', 'max', 'step', 'responsive', 'multiple', 'resource']),
         ), $schema);
-        $sections = array_filter(self::sections(), static fn (array $definition): bool => is_array($definition['app']) && !isset($definition['app']['as']));
+        $sections = array_filter(self::sections(), static fn (array $definition): bool => is_array($definition['app']));
 
         return [
             'every_section' => $fields(CommonFields::schema()),
-            'sections' => array_map(static fn (array $definition): array => $definition['app'] + [
+            'sections' => array_map(static fn (array $definition): array => array_diff_key($definition['app'], ['as' => true]) + [
                 'pages' => $definition['pages'],
                 'blocks' => $definition['blocks'] ?? [],
                 'settings' => $fields($definition['schema'] ?? []),

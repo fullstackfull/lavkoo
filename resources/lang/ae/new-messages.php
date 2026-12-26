@@ -19870,6 +19870,5 @@ return [
 	'share_of_the_width' => 'حصتها من العرض',
 	'an_area_of_two_is_twice_as_wide_as_an_area_of_one' => 'المنطقة التي حصتها 2 أعرض مرتين من التي حصتها 1.',
 	'space_inside' => 'المسافة الداخلية',
-	'the_app_draws_every_area_as_one_card' => 'تظهر كل منطقة في التطبيق كبطاقة واحدة.',
 	'look_option_bottom' => 'أسفل',
 ];

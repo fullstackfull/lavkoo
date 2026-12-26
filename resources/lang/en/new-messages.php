@@ -13244,6 +13244,5 @@ return [
 	'share_of_the_width' => 'Share of the width',
 	'an_area_of_two_is_twice_as_wide_as_an_area_of_one' => 'An area with a share of 2 is twice as wide as one with a share of 1.',
 	'space_inside' => 'Space inside',
-	'the_app_draws_every_area_as_one_card' => 'In the app every area is one card.',
 	'look_option_bottom' => 'Bottom',
 ];

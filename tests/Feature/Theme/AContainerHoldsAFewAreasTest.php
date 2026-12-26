@@ -162,9 +162,23 @@ class AContainerHoldsAFewAreasTest extends TestCase
     {
         $this->fillTwoAreas();
 
-        $sent = $this->sentToTheApp(new ViewerContext(platform: ViewerContext::PLATFORM_APP, supportedComponents: ['container', 'content_columns'], uiEngineVersion: 3));
+        foreach ([['container', 'content_columns'], ['container']] as $drawn) {
+            $sent = $this->sentToTheApp(new ViewerContext(platform: ViewerContext::PLATFORM_APP, supportedComponents: $drawn, uiEngineVersion: 3));
 
-        $this->assertSame(['container', 'area'], [$sent['type'], $sent['blocks'][0]['type']]);
+            $this->assertSame('container', $sent['type']);
+            $this->assertSame($this->order(), array_column($sent['blocks'], 'type'));
+            $this->assertEquals([2, '#053522', 24], array_values(array_intersect_key($sent['blocks'][0]['settings'], array_flip(['share', 'background', 'padding']))));
+        }
+    }
+
+    public function test_what_the_app_reads_of_the_library_names_the_container_and_all_it_can_be_set_to(): void
+    {
+        $published = ComponentLibrary::forTheApp();
+
+        $this->assertSame(['version' => 1, 'engine' => 2], array_intersect_key($published['sections']['container'], array_flip(['version', 'engine', 'as'])));
+        $this->assertSame(['share', 'background', 'padding', 'alignment', 'vertical'], array_keys($published['blocks']['area']));
+        $this->assertSame([], array_filter([...app(SectionRegistry::class)->editableSchemaFor(type: 'container'), ...ComponentLibrary::blocks()['area']['schema']], static fn (array $field): bool => isset($field['website_only'])));
+        $this->assertArrayNotHasKey('website_only', ComponentLibrary::blocks()['area']);
     }
 
     public function test_an_app_too_old_for_columns_is_told_it_was_left_out(): void
@@ -176,7 +190,6 @@ class AContainerHoldsAFewAreasTest extends TestCase
 
         $this->assertArrayHasKey('container', $payload['compatibility']['withheld']);
         $this->assertTrue(app(ComponentCapabilityRegistry::class)->isAppSafe('container'));
-        $this->assertArrayNotHasKey('container', ComponentLibrary::forTheApp()['sections'], 'the app has no renderer to answer for');
     }
 
     /** @return array{0: ThemeBlock, 1: ThemeBlock} */
