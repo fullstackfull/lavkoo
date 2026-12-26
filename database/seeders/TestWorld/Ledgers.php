@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\TestWorld;
 
 use App\Models\VendorLedgerEntry;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\PayoutService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -187,7 +188,9 @@ final class Ledgers
             DB::table('seller_wallets')->updateOrInsert(['seller_id' => $seller], $figures + MarketStage::at($this->stage->now));
         }
 
-        DB::table('admin_wallets')->insert(['admin_id' => 1, 'legal_entity_id' => $this->stage->company, 'currency_code' => $this->stage->market->currency, 'withdrawn' => 0] + array_map($this->stage->market->written(...), $this->platform) + MarketStage::at($this->stage->now));
+        // The platform leaves its own currency unwritten on its wallet ({@see PlatformWalletChain}).
+        $currency = $this->stage->market->currency === getCurrencyCode() ? null : $this->stage->market->currency;
+        DB::table('admin_wallets')->insert(['admin_id' => 1, 'legal_entity_id' => $this->stage->company, 'currency_code' => $currency, 'withdrawn' => 0] + array_map($this->stage->market->written(...), $this->platform) + MarketStage::at($this->stage->now));
     }
 
     /**

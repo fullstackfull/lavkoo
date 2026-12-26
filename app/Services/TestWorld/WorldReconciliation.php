@@ -116,10 +116,12 @@ final class WorldReconciliation
 
         $delivered = "SELECT currency_code, legal_entity_id, SUM(admin_commission) AS amount FROM orders WHERE order_status = 'delivered' AND seller_is = 'seller' AND order_type <> 'POS' GROUP BY currency_code, legal_entity_id";
         $back = 'SELECT currency_code, legal_entity_id, SUM(commission_given_back) AS amount FROM refund_transactions GROUP BY currency_code, legal_entity_id';
+        // The platform leaves its own currency unwritten on its wallet.
+        $platform = "SELECT id, commission_earned, legal_entity_id, COALESCE(currency_code, '{$this->currencies->platformCurrencyCode()}') AS currency_code FROM admin_wallets";
         $found[] = $this->asked(
             check: 'The commission the platform holds is that of the delivered orders, less what was given back',
             compared: 'SELECT COUNT(*) FROM admin_wallets',
-            differing: "SELECT w.id, CONCAT(w.currency_code, ': ', w.commission_earned + 0, ' held, ', COALESCE(d.amount, 0) + 0, ' earned, ', COALESCE(b.amount, 0) + 0, ' given back') AS words FROM admin_wallets w
+            differing: "SELECT w.id, CONCAT(w.currency_code, ': ', w.commission_earned + 0, ' held, ', COALESCE(d.amount, 0) + 0, ' earned, ', COALESCE(b.amount, 0) + 0, ' given back') AS words FROM ({$platform}) w
                 LEFT JOIN ({$delivered}) d ON d.currency_code = w.currency_code AND d.legal_entity_id = w.legal_entity_id LEFT JOIN ({$back}) b ON b.currency_code = w.currency_code AND b.legal_entity_id = w.legal_entity_id
                 WHERE ABS(w.commission_earned - COALESCE(d.amount, 0) + COALESCE(b.amount, 0)) > 0.0000001",
         );
