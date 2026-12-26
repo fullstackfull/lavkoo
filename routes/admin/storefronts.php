@@ -33,7 +33,7 @@ Route::group([
     /*
      * The register of markets and the setup of one (F-042, F-043): read by whoever reads the storefronts; described, retired and taken back by whoever holds the
      * lifecycle, because a market that is not described cannot be opened; its company and its tax by whoever writes its legal side, and their approval by
-     * whoever approves it. What takes a market away, brings it back or opens a way to pay there asks for the password and for a second person where the shop's
+     * whoever approves it. What takes a market away, brings it back, opens a way to pay there or gives it a warehouse and wallets of its own asks for the password and for a second person where the shop's
      * policy does, as opening the market itself does.
      */
     Route::prefix('{country}/market')->where(['country' => '[A-Za-z]{2}', 'kind' => implode('|', MarketConfirmations::KINDS)])->as('markets.')->group(function () {
@@ -41,13 +41,13 @@ Route::group([
 
         Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LIFECYCLE), 'throttle:30,1,storefront-market'])->group(function () {
             Route::post('/', [MarketRegisterController::class, 'update'])->name('update');
-            Route::post('warehouse', [MarketSetupController::class, 'makeShelf'])->name('warehouse');
-            Route::post('balances', [MarketSetupController::class, 'openBalances'])->name('balances');
 
             Route::middleware(['admin_step_up', 'second_approver:store_switch'])->group(function () {
                 Route::post('retire', [MarketRegisterController::class, 'retire'])->name('retire');
                 Route::post('restore', [MarketRegisterController::class, 'restore'])->name('restore');
                 Route::post('delete', [MarketRegisterController::class, 'delete'])->name('delete');
+                Route::post('warehouse', [MarketSetupController::class, 'makeShelf'])->name('warehouse');
+                Route::post('balances', [MarketSetupController::class, 'openBalances'])->name('balances');
                 Route::post('confirmations/{kind}', [MarketSetupController::class, 'confirm'])->name('confirm');
                 Route::post('confirmations/{kind}/withdraw', [MarketSetupController::class, 'withdrawConfirmation'])->name('confirm.withdraw');
             });

@@ -8,13 +8,16 @@ use App\Services\Markets\MarketConfirmations;
 use App\Services\Markets\MarketRegister;
 use App\Services\Markets\MarketSetup;
 use App\Services\Storefront\StorefrontCountry;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Services\Storefront\StorefrontPreflight;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontTaxApproval;
 use App\Services\Storefront\StorefrontTaxWriter;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -121,10 +124,24 @@ class AMarketIsSetUpFromThePanelTest extends AdminStorefrontScreenTestCase
         $this->take('markets.legal-review', $code, $this->confirmation());
         $this->signInAs(self::LIFECYCLE_ADMIN);
         $this->take('markets.warehouse', $code);
-        $method = DB::table('shipping_methods')->insertGetId(['creator_id' => 1, 'creator_type' => 'admin', 'title' => "Courier of {$code}", 'cost' => 50, 'status' => 1, 'storefront_country' => $code]);
+        $method = $this->giveItsShippingMethod($code);
+        $this->signInAs(self::LIFECYCLE_ADMIN);
         $this->take('markets.confirm', [$code, MarketConfirmations::SHIPPING], $this->confirmation(['shipping_method_id' => (string) $method]));
         $this->giveItsProduct($code);
         $this->forgetWhatThePlatformRemembers();
+    }
+
+    private function giveItsShippingMethod(string $code): int
+    {
+        $this->signInAs(self::MASTER);
+        $this->post(route('admin.business-settings.shipping-method.index'), ['title' => "Courier of {$code}", 'duration' => '2 days', 'cost' => '50', 'storefront_country' => $code])->assertSessionHasNoErrors();
+        $method = DB::table('shipping_methods')->where('title', "Courier of {$code}")->sole();
+        $shown = app(StorefrontCurrency::class)->within(country: $code, callback: static fn (): float => round((float) usdToDefaultCurrency(amount: $method->cost), 2));
+        $isCountedAsTheDefaultStorefrontCounts = StorefrontCountry::of($code) === StorefrontResolver::fromConfig()->defaultCountry();
+        $this->assertSame([$code, 50.0], [$method->storefront_country, $shown]);
+        $this->assertSame(!$isCountedAsTheDefaultStorefrontCounts, (float) $method->cost === 50.0, 'a cost is kept in the money of its market, and in Saudi Arabia as the Saudi ones are');
+
+        return $method->id;
     }
 
     private function stateOf(string $code): string
@@ -154,6 +171,123 @@ class AMarketIsSetUpFromThePanelTest extends AdminStorefrontScreenTestCase
 
         $this->assertSame(['EG', 'JO', 'XA'], Market::query()->orderBy('id')->pluck('code')->all());
         $this->assertSame('EGP', StorefrontResolver::fromConfig()->currencyOf('XA'));
+    }
+
+    public function test_a_warehouse_and_wallets_of_a_market_ask_for_the_password_again_and_leave_their_line(): void
+    {
+        $this->addFromThePanel($this->formOfEgypt());
+        $this->signInAs(self::LIFECYCLE_ADMIN);
+        config(['gcc.staff.step_up' => ['enabled' => true, 'minutes' => 10, 'attempts_per_minute' => 5]]);
+        $step = $this->get(route('admin.storefronts.markets.setup', ['EG', 'stock_prices_and_products']))->assertOk();
+        $step->assertSee('step_up_password', false);
+
+        foreach (['markets.warehouse', 'markets.balances'] as $act) {
+            $this->post(route("admin.storefronts.{$act}", 'EG'));
+            $this->assertContains('second_approver:store_switch', Route::getRoutes()->getByName("admin.storefronts.{$act}")->gatherMiddleware());
+        }
+        $this->assertSame(0, DB::table('inventory_locations')->count(), 'a warehouse was made by who did not say who they are');
+        $this->assertSame([], $this->auditLines('storefront.balances.opened'));
+
+        config(['gcc.staff.step_up.enabled' => false]);
+        $this->take('markets.warehouse', 'EG');
+        $this->take('markets.warehouse', 'EG');
+        $line = $this->auditLines('storefront.warehouse.made');
+        $this->assertCount(1, $line, 'one line for the warehouse that was made, and none for the one that was there');
+        $this->assertSame((string) DB::table('inventory_locations')->sole()->id, (string) $line[0]->subject_id);
+    }
+
+    private function buildTheTablesOfTheShippingScreen(): void
+    {
+        $missing = array_filter(['categories', 'category_shipping_costs', 'shipping_types', 'cart_shippings'], static fn (string $table): bool => !Schema::hasTable($table));
+        $this->beforeApplicationDestroyed(static fn (): array => array_map(Schema::dropIfExists(...), $missing));
+        $this->createOnce('categories', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('name')->nullable();
+            $table->integer('position')->default(0);
+        });
+        $this->createOnce('category_shipping_costs', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
+            $table->double('cost')->nullable();
+        });
+        $this->createOnce('shipping_types', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('shipping_type')->nullable();
+        });
+        $this->createOnce('cart_shippings', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('cart_group_id')->nullable();
+            $table->unsignedBigInteger('shipping_method_id')->nullable();
+            $table->double('shipping_cost')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function test_the_shipping_form_names_a_market_only_where_one_was_added(): void
+    {
+        $form = route('admin.business-settings.shipping-method.index');
+        $courier = ['title' => 'Courier', 'duration' => '2 days', 'cost' => '50'];
+        $this->buildTheTablesOfTheShippingScreen();
+        $this->signInAs(self::MASTER);
+        $this->get($form)->assertOk()->assertDontSee('name="storefront_country"', false);
+        $this->post($form, [...$courier, 'storefront_country' => 'KW'])->assertSessionHasNoErrors();
+        $this->assertNull(DB::table('shipping_methods')->sole()->storefront_country, 'a method is made as it always was while no market was added');
+
+        $this->addFromThePanel($this->formOfEgypt());
+        $this->get($form)->assertOk()->assertSee('<option value="EG"', false)->assertDontSee('<option value="KW"', false);
+        $this->post($form, [...$courier, 'storefront_country' => 'KW'])->assertSessionHasErrors('storefront_country');
+        $this->post($form, [...$courier, 'storefront_country' => 'EG'])->assertSessionHasErrors('storefront_country');
+        $this->assertSame(1, DB::table('shipping_methods')->count(), 'a cost was kept before the currency of the market was in force');
+
+        $this->giveItsCurrency('EGP');
+        $this->post($form, [...$courier, 'storefront_country' => 'EG'])->assertSessionHasNoErrors();
+        $this->post($form, [...$courier, 'storefront_country' => 'EG'])->assertSessionHasErrors();
+        $this->assertSame(1, DB::table('shipping_methods')->where('storefront_country', 'EG')->count());
+    }
+
+    public function test_who_works_for_one_added_market_gives_a_method_to_that_market_and_to_no_other(): void
+    {
+        $this->addFromThePanel($this->formOfEgypt());
+        $this->addFromThePanel($this->formOfJordan());
+        $this->buildTheTablesOfTheShippingScreen();
+        DB::table('admin_roles')->where('id', DB::table('admins')->where('id', self::LIFECYCLE_ADMIN)->value('admin_role_id'))->update(['module_access' => json_encode(['business_settings', 'storefront_lifecycle'])]);
+        $this->restrictTo(admin: self::LIFECYCLE_ADMIN, country: 'EG');
+        $this->signInAs(self::LIFECYCLE_ADMIN);
+        $form = route('admin.business-settings.shipping-method.index');
+        $courier = ['title' => 'Courier', 'duration' => '2 days', 'cost' => '50'];
+
+        $this->get($form)->assertOk()->assertSee('<option value="EG"', false)->assertDontSee('<option value="JO"', false)->assertDontSee('<option value=""', false);
+        $this->post($form, $courier)->assertSessionHasErrors('storefront_country');
+        $this->giveItsCurrency('EGP');
+        $this->post($form, [...$courier, 'storefront_country' => 'JO'])->assertSessionHasErrors('storefront_country');
+        $this->post($form, $courier)->assertSessionHasNoErrors();
+
+        $method = DB::table('shipping_methods')->sole();
+        $this->assertSame(['EG', 50.0], [$method->storefront_country, (float) $method->cost]);
+    }
+
+    public function test_the_cost_of_a_method_is_changed_and_shown_in_the_money_of_its_market(): void
+    {
+        $this->addFromThePanel($this->formOfJordan());
+        $this->giveItsCurrency('JOD');
+        $this->buildTheTablesOfTheShippingScreen();
+        $method = $this->giveItsShippingMethod('JO');
+        DB::table('cart_shippings')->insert(['cart_group_id' => 'cart-of-jordan', 'shipping_method_id' => $method, 'shipping_cost' => 50]);
+
+        $this->get(route('admin.business-settings.shipping-method.update', $method))->assertOk()->assertSee('value="50"', false);
+        $this->post(route('admin.business-settings.shipping-method.update', $method), ['title' => 'Courier of JO', 'duration' => '2 days', 'cost' => '2.125'])->assertSessionHasNoErrors();
+
+        $kept = DB::table('shipping_methods')->find($method);
+        $this->assertSame(['JO', 2.125], [$kept->storefront_country, (float) $kept->cost]);
+        $this->assertSame(2.125, (float) DB::table('cart_shippings')->sole()->shipping_cost, 'a cart that chose it pays the new cost');
+        $this->get(route('admin.business-settings.shipping-method.index'))->assertOk()->assertSee('2.125')->assertSee('JOD')->assertSee('data-market-of-the-method="JO"', false);
+
+        DB::table('currencies')->where('code', 'JOD')->update(['status' => 0]);
+        $this->forgetWhatThePlatformRemembers();
+        $this->post(route('admin.business-settings.shipping-method.update', $method), ['title' => 'Courier of JO', 'duration' => '2 days', 'cost' => '3'])->assertSessionHasErrors('storefront_country');
+        $this->assertSame(2.125, (float) DB::table('shipping_methods')->find($method)->cost, 'a cost was converted at the rates of another currency');
     }
 
     public function test_what_was_written_in_words_is_kept_as_the_rules_the_platform_matches_with(): void

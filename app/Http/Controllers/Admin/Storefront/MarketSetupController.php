@@ -9,7 +9,7 @@ use App\Models\InventoryLocation;
 use App\Services\Markets\MarketConfirmations;
 use App\Services\Markets\MarketRegister;
 use App\Services\Markets\NewMarketBalances;
-use App\Services\SalesChannels\Inventory\InventoryLocationService;
+use App\Services\Markets\NewMarketWarehouse;
 use App\Services\Storefront\LifecycleActor;
 use App\Services\Storefront\SellingCompanyWriter;
 use App\Services\Storefront\StorefrontCountry;
@@ -91,11 +91,10 @@ class MarketSetupController extends StorefrontAdminController
         );
     }
 
-    public function makeShelf(InventoryLocationService $locations, string $country): RedirectResponse
+    public function makeShelf(NewMarketWarehouse $warehouse, string $country): RedirectResponse
     {
         return $this->attempt(
-            step: fn (): InventoryLocation => MarketRegister::added($country) ? $locations->ensureOwnWarehouseFor($country) ?? throw new InvalidArgumentException('A warehouse cannot name its market yet: storefronts are off, or the migrations have not run.')
-                : throw new InvalidArgumentException('This market was not added from the panel: its warehouse is made where it always was.'),
+            step: fn (): InventoryLocation => $warehouse->make(storefront: $country, by: $this->person()),
             done: 'the_market_has_a_warehouse_of_its_own',
         );
     }
