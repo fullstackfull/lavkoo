@@ -1590,6 +1590,7 @@
                         "options": [
                             "featured",
                             "best_selling",
+                            "trending",
                             "new_arrival",
                             "top_rated",
                             "category",
@@ -1716,6 +1717,7 @@
                         "options": [
                             "featured",
                             "best_selling",
+                            "trending",
                             "new_arrival",
                             "top_rated",
                             "category",
@@ -4609,6 +4611,7 @@
                     "options": [
                         "featured",
                         "best_selling",
+                        "trending",
                         "new_arrival",
                         "top_rated",
                         "category",

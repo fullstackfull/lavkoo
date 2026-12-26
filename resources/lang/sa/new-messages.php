@@ -10196,4 +10196,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'إن تركتها فارغة تظهر لافتة القسم أو العلامة إن وُجدت.',
 	'the_shopper_may_choose_how_many_stand_in_a_row' => 'يختار المتسوق عدد المنتجات في الصف',
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'ثلاثة أو أربعة على الحاسوب، وواحد أو اثنان على الجوال، ويتذكر المتصفح اختياره.',
+	'look_option_trending' => 'الرائج هذا الأسبوع',
+	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => '«الرائج» هو أكثر ما فتحه الزوار أو أضافوه إلى السلة في آخر سبعة أيام. وإن كانت الزيارات قليلة تظهر الأكثر مبيعًا بدلًا منه.',
 ];

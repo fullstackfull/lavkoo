@@ -13226,4 +13226,6 @@ return [
 	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'Left empty, the banner of the department or the brand is shown, where there is one.',
 	'the_shopper_may_choose_how_many_stand_in_a_row' => 'Let shoppers choose how many stand in a row',
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'Three or four on a computer, one or two on a phone, and their browser remembers it.',
+	'look_option_trending' => 'Trending this week',
+	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'Trending is what visitors opened or put in their basket most in the last seven days. While there are too few visits, best sellers are shown instead.',
 ];

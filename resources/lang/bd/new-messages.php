@@ -2146,4 +2146,6 @@ return [
 	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'খালি রাখলে বিভাগ বা ব্র্যান্ডের ব্যানার দেখানো হয়, যদি থাকে।',
 	'the_shopper_may_choose_how_many_stand_in_a_row' => 'এক সারিতে কয়টি থাকবে তা ক্রেতা বেছে নেবেন',
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'কম্পিউটারে তিন বা চার, ফোনে এক বা দুই, আর ব্রাউজার তা মনে রাখে।',
+	'look_option_trending' => 'এই সপ্তাহে ট্রেন্ডিং',
+	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'ট্রেন্ডিং হলো গত সাত দিনে দর্শকরা যা সবচেয়ে বেশি খুলেছেন বা ঝুড়িতে রেখেছেন। ভিজিট কম হলে তার বদলে সর্বাধিক বিক্রিত পণ্য দেখানো হয়।',
 ];

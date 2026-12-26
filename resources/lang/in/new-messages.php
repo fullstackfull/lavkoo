@@ -1985,4 +1985,6 @@ return [
 	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'खाली छोड़ने पर विभाग या ब्रांड का बैनर दिखता है, यदि हो।',
 	'the_shopper_may_choose_how_many_stand_in_a_row' => 'ग्राहक चुने कि एक पंक्ति में कितने हों',
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'कंप्यूटर पर तीन या चार, फ़ोन पर एक या दो, और उनका ब्राउज़र इसे याद रखता है।',
+	'look_option_trending' => 'इस सप्ताह ट्रेंडिंग',
+	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'ट्रेंडिंग वह है जिसे पिछले सात दिनों में आगंतुकों ने सबसे अधिक खोला या बास्केट में डाला। कम विज़िट होने पर सबसे ज़्यादा बिकने वाले दिखते हैं।',
 ];

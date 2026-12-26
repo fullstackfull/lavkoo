@@ -9257,4 +9257,6 @@ return [
 	'without_one_the_banner_of_the_department_or_the_brand_is_shown' => 'Si se deja vacía, se muestra el banner del departamento o de la marca, si existe.',
 	'the_shopper_may_choose_how_many_stand_in_a_row' => 'El cliente elige cuántos hay por fila',
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'Tres o cuatro en el ordenador, uno o dos en el móvil, y su navegador lo recuerda.',
+	'look_option_trending' => 'Tendencia esta semana',
+	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'Tendencia es lo que más abrieron o añadieron a la cesta los visitantes en los últimos siete días. Si hay pocas visitas, se muestran los más vendidos.',
 ];

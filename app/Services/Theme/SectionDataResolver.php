@@ -181,6 +181,8 @@ class SectionDataResolver
      */
     public function productsFrom(ContentSource $source): Collection
     {
+        $source = app(TrendingProducts::class)->namedIn(source: $source);
+
         // Bounded once, where the source is read. Clamping again here is how the web and the app
         // ended up with two different ceilings for the same rail.
         $limit = $source->limit;
