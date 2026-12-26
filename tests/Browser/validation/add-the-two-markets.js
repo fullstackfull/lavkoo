@@ -55,7 +55,9 @@ const theTexts = async (writer, approver, code, market) => {
     for (const type of TEXTS) {
         for (const locale of ['ar', 'en']) {
             await go(writer, `/admin/storefronts/${code}/legal-texts`);
-            const drafted = await send(writer, 'form[action$="/legal-texts"]', { document_type: type, locale, template: `Template of ${type}` });
+            if (await writer.locator(`[data-required="${type}.${locale}"]`).getAttribute('data-in-force') === 'yes') continue;
+            const isBegun = await writer.locator('form[action$="/edit"]').count() > 0;
+            const drafted = isBegun ? 'begun before' : await send(writer, 'form[action$="/legal-texts"]', { document_type: type, locale, template: `Template of ${type}` });
             const body = locale === 'ar' ? `نص تجريبي (${type}) لسوق ${market.arabic}. كُتب لعالم اختبار وليس وثيقة قانونية.` : `Test text of ${type} for ${market.name}. It was written for a test world and is no legal document.`;
             const edited = await send(writer, 'form[action$="/edit"]', { body });
             await go(approver, `/admin/storefronts/${code}/legal-texts`);

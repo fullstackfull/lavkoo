@@ -18,8 +18,15 @@ const launch = () => chromium.launch({ args: ['--no-proxy-server', '--host-resol
 const visitor = async (browser, options = {}) => {
     const context = await browser.newContext({ viewport: { width: options.width || 1440, height: options.height || 1000 }, reducedMotion: 'reduce', ...options.context });
     await context.route((url) => !url.href.startsWith(BASE) && /^https?:/.test(url.protocol), (route) => route.abort());
+    // The glass of the panel is drawn by the processor here, over and over. It is put back for a picture.
+    await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+        const plain = document.createElement('style');
+        plain.id = 'plain-while-testing';
+        plain.textContent = '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important;animation:none!important;transition:none!important}';
+        document.head.append(plain);
+    }));
     const page = await context.newPage();
-    page.setDefaultTimeout(60000);
+    page.setDefaultTimeout(180000);
 
     return page;
 };
@@ -31,7 +38,7 @@ const signIn = async (browser, who, options = {}) => {
     page.who = who;
 
     // The panel answers a stranger as if it were not there.
-    if ((await page.goto(`${BASE}/admin/dashboard`)).status() !== 200) {
+    if ((await page.goto(`${BASE}/admin/dashboard`, { waitUntil: 'domcontentloaded' })).status() !== 200) {
         for (;;) {
             const door = await page.goto(`${BASE}/login/${who === 'owner' ? 'admin' : 'employee'}`);
             if (door.status() !== 429) break;
@@ -40,8 +47,8 @@ const signIn = async (browser, who, options = {}) => {
         await page.fill('[name=email]', `${who}@world.test`);
         await page.fill('[name=password]', PASSWORD);
         await page.locator('[name=password]').press('Enter');
-        await page.waitForURL((url) => !url.pathname.includes('login'), { timeout: 30000 });
-        if ((await page.goto(`${BASE}/admin/dashboard`)).status() !== 200) throw new Error(`${who} could not sign in: ${await said(page)}`);
+        await page.waitForURL((url) => !url.pathname.includes('login'), { waitUntil: 'commit' });
+        if ((await page.goto(`${BASE}/admin/dashboard`, { waitUntil: 'domcontentloaded' })).status() !== 200) throw new Error(`${who} could not sign in: ${await said(page)}`);
         await page.context().storageState({ path: kept });
     }
 
@@ -80,13 +87,17 @@ const send = async (page, form, fields = {}, button = 'button[type=submit]') => 
     const reason = box.locator('textarea[name="approval_reason"]');
     if (await reason.count() && !await reason.inputValue()) await reason.fill('A step of the test world');
 
-    await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), box.locator(button).first().click()]);
+    await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), box.locator(button).first().click()]);
+
+    await page.waitForFunction(() => window.jQuery || document.readyState === 'complete').catch(() => {});
+    await page.waitForTimeout(400);
 
     return said(page);
 };
 
 const shot = async (page, name, isFull = true) => {
     await page.waitForLoadState('load');
+    await page.evaluate(() => document.getElementById('plain-while-testing')?.remove());
     await page.addStyleTag({ content: '.toast-container,#toast-container{display:none!important}' }).catch(() => {});
     await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: isFull });
 };

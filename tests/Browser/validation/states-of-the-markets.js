@@ -1,7 +1,9 @@
 // Every market is taken through the states a storefront can be in, in the panel, and after every step a visitor opens its shop and a customer tries to buy there over HTTP.
 // What is expected is written beside each step, and one answer that is not the expected one makes the script fail at the end.
 //
-//   WORLD_PASSWORD=... node tests/Browser/validation/states-of-the-markets.js [SA AE KW QA BH OM EG SY]
+//   WORLD_PASSWORD=... node tests/Browser/validation/states-of-the-markets.js [SA AE KW QA BH OM EG SY] [--only-open]
+//
+// It begins with markets that are still drafts, and what is bought stays in the books: go back to a snapshot after it. --only-open opens the markets and buys nothing.
 const fs = require('fs');
 const path = require('path');
 const { BASE, SHOTS, launch, signIn, go, send, shot } = require('./lib');
@@ -63,8 +65,13 @@ const withoutAnApprovedTax = async (writer, approver, market) => {
     const browser = await launch();
     const [markets, legal, approver] = [await signIn(browser, 'markets'), await signIn(browser, 'legal'), await signIn(browser, 'approver')];
 
-    for (const market of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PATHS)) {
+    const asked = process.argv.slice(2).filter((word) => PATHS[word]);
+    for (const market of asked.length ? asked : Object.keys(PATHS)) {
         try {
+            if (process.argv.includes('--only-open')) {
+                if (market !== STARTED_IN) console.log(market, await move(markets, market, 'ready'), await move(markets, market, 'activate', { reference: `TEST-OPEN-${market}` }));
+                continue;
+            }
             if (market !== STARTED_IN) {
                 await look(market, 'draft', { sale: 'refused', shop: '' });
                 await look(market, 'ready', { sale: 'refused', shop: '' }, await move(markets, market, 'ready'));

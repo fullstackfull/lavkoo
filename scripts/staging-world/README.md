@@ -1,0 +1,73 @@
+# The test world: a whole LAVKOO on one machine, with nothing real in it
+
+These scripts stand up an isolated staging server on `127.0.0.1` and fill it with eight invented markets, so that a scenario, a load test, a fault or an attack can be tried
+against the whole platform and then undone. Everything in it is made up: people, shops, numbers, addresses, money.
+
+## Start
+
+```bash
+export WORLD_HOME=/some/empty/folder      # logs, storage, snapshots, settings
+export WORLD_DATABASE=lavkoo_world        # lavkoo_ and a word: anything else is refused
+export WORLD_TREE=/path/to/the/code
+
+scripts/staging-world/up.sh               # writes $WORLD_HOME/world.env the first time, with a password made up on the spot
+scripts/staging-world/status.sh
+```
+
+It needs nginx, php-fpm 8.3, redis, MariaDB, python3, zstd, rsync and iptables, and root (for the wall below). The database needs a full schema first: the platform's migrations
+do not begin from an empty database (`CLAUDE.md`), and its first dump is not in the repository.
+
+| Script | What it does |
+|---|---|
+| `up.sh`, `down.sh [workers]`, `status.sh` | Start, stop, look. |
+| `deploy.sh` | Copies the code of `WORLD_TREE` into the world. The world never runs from a working tree. |
+| `snapshot.sh NAME`, `reset.sh NAME` | Keep the database and the files, and go back to them. `clean` is the name when none is given. |
+| `work.sh` | The two queue workers and the scheduler alone. |
+
+## Fill
+
+```bash
+php artisan world:build --size=small                       # the platform and the six markets it ships
+node tests/Browser/validation/add-the-two-markets.js       # Egypt and Syria, added in the panel as an operator adds them
+php artisan world:build --markets=EG,SY --size=small
+node tests/Browser/validation/states-of-the-markets.js     # opens every market, and proves that a closed one sells nothing
+php artisan world:reconcile                                # the money, the stock and the owners: `Differences: 0`
+scripts/staging-world/snapshot.sh clean
+```
+
+`--size=full` is 20 shops, 2,000 products, 5,000 customers and 3,000 orders a market. The same `--seed` makes the same world. `world:empty` takes out what was done and leaves the
+platform, its markets and their settings. `world:build` and `world:empty` refuse to run unless `LAVKOO_TEST_WORLD` names the database that is connected, that database is called
+`lavkoo_...`, and the environment is `staging`, `testing` or `local`.
+
+`world:build` never adds a market: Egypt and Syria come from the panel or not at all.
+
+## Accounts
+
+Every account has the password `LAVKOO_TEST_WORLD_PASSWORD` of `$WORLD_HOME/world.env`.
+
+| Who | Address | Signs in at |
+|---|---|---|
+| The owner | `owner@world.test` | `/login/admin` |
+| Head office: opens markets, writes legal texts, approves them, designs | `markets`, `markets2`, `legal`, `approver`, `designer` `@world.test` | `/login/employee` |
+| Staff of a market (every tenth one is disabled) | `staff1.kw@world.test` | `/login/employee` |
+| A seller (the last one of each market is suspended) | `seller1.kw@world.test` | `/login/vendor` |
+| A customer | `customer1.kw@world.test` | the shop, or `/api/v1/auth/login` |
+
+## What stands in for the world outside
+
+| Port | What |
+|---|---|
+| 8420 | The shop, its panels and its API |
+| 8421 | Mail: every message is written to `$WORLD_HOME/outside/mail` |
+| 8422 | What was received: `GET /received?kind=mail|push|sms|whatsapp|payment|shipping|other&limit=20`. `POST /behave` makes the next answers of a kind fail or wait |
+| 8423 | Redis |
+| 8424 | The card provider (the PayTabs stand-in of `tests/Support`) |
+| 8425, 8426 | Every other address of the internet, and the name server that says so |
+
+The programs of the world run under a group of their own, and the firewall lets that group reach these ports and the database and nothing else. A call to a real provider ends at
+the stand-in, over TLS, with a certificate only the world trusts. No key of a real service is in `world.env`, and none belongs there.
+
+## What is switched on here and nowhere else
+
+`world.env` turns on what the platform ships switched off: the markets, their money, their balances, the legal gate. `gcc-overrides.php` in `$WORLD_HOME` is laid over
+`config/gcc.php` for the keys that no variable sets. Neither touches a default of the platform.

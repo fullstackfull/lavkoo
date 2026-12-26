@@ -52,9 +52,9 @@ wall_up() {
   getent group "$GROUP" >/dev/null || groupadd "$GROUP"
   wall_down
   iptables -N LAVKOO_WORLD
-  iptables -A LAVKOO_WORLD -o lo -p tcp --dport "$PORT:$((PORT + 9))" -j RETURN
-  iptables -A LAVKOO_WORLD -o lo -p udp --dport "$PORT:$((PORT + 9))" -j RETURN
-  iptables -A LAVKOO_WORLD -o lo -p tcp --dport "${WORLD_DB_PORT:-3306}" -j RETURN
+  iptables -A LAVKOO_WORLD -d 127.0.0.0/8 -p tcp --dport "$PORT:$((PORT + 9))" -j RETURN
+  iptables -A LAVKOO_WORLD -d 127.0.0.0/8 -p udp --dport "$PORT:$((PORT + 9))" -j RETURN
+  iptables -A LAVKOO_WORLD -d 127.0.0.0/8 -p tcp --dport "${WORLD_DB_PORT:-3306}" -j RETURN
   iptables -A LAVKOO_WORLD -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
   iptables -A LAVKOO_WORLD -j REJECT
   iptables -I OUTPUT -m owner --gid-owner "$GROUP" -j LAVKOO_WORLD
