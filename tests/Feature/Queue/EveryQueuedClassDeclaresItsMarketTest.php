@@ -93,6 +93,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'A mailable renders in the worker, so its amounts and links are the market\'s. It carries no record to read a market off. Nothing in this repository dispatches it.',
         ],
+        \App\Jobs\WritePlatformSitemap::class => [
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'Writes one sitemap over the pages of every market, asked for by an employee who may act for all of them. Binding the dispatcher\'s market would leave the others out of it.',
+        ],
         \App\Listeners\AddFundToWalletListener::class => [
             'market' => self::THE_DISPATCHING_REQUEST,
             'reason' => 'Tells one customer their wallet was topped up, in the market the top-up happened in.',
@@ -182,6 +186,8 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
      *    surface, invisible to the one test that counts queued work. A census of the files that mention something cannot see a file that
      *    mentions nothing, and the 27 was never the number of listeners that ought to be queued.
      *
+     *  - it reads 29 of 29 since the sitemap is written on the queue (`WritePlatformSitemap`): it walks every page of the shop.
+     *
      * The 27 is kept in this docblock rather than in an assertion because that is the figure the three criteria quote, and a reader
      * comparing the register with the code needs to know which number went where.
      */
@@ -190,10 +196,10 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
         $named = $this->everyClassThatNamesTheQueue();
         $run = $this->everyClassTheQueueRuns();
 
-        $this->assertCount(28, $named, 'the census was 27 files naming ShouldQueue, plus OrderStatusListener, which named it nowhere');
-        $this->assertCount(10, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Jobs\\')));
+        $this->assertCount(29, $named, 'the census was 27 files naming ShouldQueue, plus OrderStatusListener, which named it nowhere, plus the sitemap');
+        $this->assertCount(11, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Jobs\\')));
         $this->assertCount(18, array_filter($named, static fn (string $class): bool => str_starts_with($class, 'App\\Listeners\\')));
-        $this->assertCount(28, $run, 'a file that names the queue contract and does not implement it is not queued at all');
+        $this->assertCount(29, $run, 'a file that names the queue contract and does not implement it is not queued at all');
     }
 
     /**

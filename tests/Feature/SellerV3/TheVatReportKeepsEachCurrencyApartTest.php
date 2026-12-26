@@ -34,6 +34,7 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
     {
         parent::setUp();
         $this->buildTaxReportWorld();
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => HowATotalOverManyCurrenciesIsPrinted::AS_TODAY]);
     }
 
     /**

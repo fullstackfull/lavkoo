@@ -414,7 +414,7 @@
                 "refund_request": "0",
                 "refund_started_at": "2026-12-10 09:00:00",
                 "seller_id": "1",
-                "tax": "1.8455",
+                "tax": "1.846",
                 "tax_model": "exclude",
                 "updated_at": "2026-12-10 09:00:00",
                 "variant": "",
@@ -438,7 +438,7 @@
                 "refund_request": "4",
                 "refund_started_at": "2026-12-10 09:00:00",
                 "seller_id": "1",
-                "tax": "0.5555",
+                "tax": "0.555",
                 "tax_model": "exclude",
                 "updated_at": "2026-12-10 09:00:00",
                 "variant": "",
@@ -778,7 +778,7 @@
                 "id": "1",
                 "pending_withdraw": "0",
                 "seller_id": "1",
-                "total_earning": "1046.1515",
+                "total_earning": "1046.152",
                 "total_tax_collected": "3.623",
                 "updated_at": "2026-12-10 09:00:00",
                 "withdrawn": "0"
@@ -818,7 +818,7 @@
                 "updated_at": "2026-12-10 09:00:00"
             },
             {
-                "amount": "11.6655",
+                "amount": "11.665",
                 "approved_count": "0",
                 "change_by": "admin",
                 "created_at": "2026-12-10 09:00:00",
@@ -857,7 +857,7 @@
                 "updated_at": "2026-12-10 09:00:00"
             },
             {
-                "amount": "11.6655",
+                "amount": "11.665",
                 "created_at": "2026-12-10 09:00:00",
                 "currency_code": "KWD",
                 "currency_rate": "1",
@@ -1078,7 +1078,7 @@
                 "refund_request": "0",
                 "refund_started_at": "2026-12-10 09:00:00",
                 "seller_id": "1",
-                "tax": "1.8455",
+                "tax": "1.846",
                 "tax_model": "exclude",
                 "updated_at": "2026-12-10 09:00:00",
                 "variant": "",
@@ -1102,7 +1102,7 @@
                 "refund_request": "4",
                 "refund_started_at": "2026-12-10 09:00:00",
                 "seller_id": "1",
-                "tax": "0.5555",
+                "tax": "0.555",
                 "tax_model": "exclude",
                 "updated_at": "2026-12-10 09:00:00",
                 "variant": "",
@@ -1608,7 +1608,7 @@
                 "updated_at": "2026-12-10 09:00:00"
             },
             {
-                "amount": "11.6655",
+                "amount": "11.665",
                 "approved_count": "0",
                 "change_by": "admin",
                 "created_at": "2026-12-10 09:00:00",
@@ -1664,7 +1664,7 @@
                 "updated_at": "2026-12-10 09:00:00"
             },
             {
-                "amount": "11.6655",
+                "amount": "11.665",
                 "created_at": "2026-12-10 09:00:00",
                 "currency_code": "KWD",
                 "currency_rate": "1",
@@ -1944,7 +1944,7 @@
                 "refund_request": "0",
                 "refund_started_at": "2026-12-10 09:00:00",
                 "seller_id": "1",
-                "tax": "1.8455",
+                "tax": "1.846",
                 "tax_model": "exclude",
                 "updated_at": "2026-12-10 09:00:00",
                 "variant": "",
@@ -1968,7 +1968,7 @@
                 "refund_request": "4",
                 "refund_started_at": "2026-12-10 09:00:00",
                 "seller_id": "1",
-                "tax": "0.5555",
+                "tax": "0.555",
                 "tax_model": "exclude",
                 "updated_at": "2026-12-10 09:00:00",
                 "variant": "",
@@ -2750,7 +2750,7 @@
                 "updated_at": "2026-12-10 09:00:00"
             },
             {
-                "amount": "11.6655",
+                "amount": "11.665",
                 "approved_count": "0",
                 "change_by": "admin",
                 "created_at": "2026-12-10 09:00:00",
@@ -2822,7 +2822,7 @@
                 "updated_at": "2026-12-10 09:00:00"
             },
             {
-                "amount": "11.6655",
+                "amount": "11.665",
                 "created_at": "2026-12-10 09:00:00",
                 "currency_code": "KWD",
                 "currency_rate": "1",
