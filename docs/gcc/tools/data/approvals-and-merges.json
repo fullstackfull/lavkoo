@@ -398,6 +398,13 @@
             "note": "The message came before the work. Its words were first written in the message of the commit that classed it; the record in `DECISIONS.md` was written the same evening, after the code."
         },
         {
+            "key": "the-six-questions-and-the-validation",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-26 — Owner decisions: the six questions of the final report",
+            "date": "2026-12-26",
+            "not_placed": "Its code, F-045 to F-049, comes after it. The first commits are named here when they stand on this branch."
+        },
+        {
             "key": "nothing-waits",
             "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
             "heading": "0. Nothing here waits for an answer to build with",

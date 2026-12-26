@@ -3909,3 +3909,167 @@ draft alone (`ThemeBannerLink::DRAFT_ONLY`), so it makes no banner, and a card t
 
 **Proof.** `DailyManagementIsScopedAndAuditedTest` (every act: allowed, without its capability, another market, level 1, a second factor proved too long ago, a seller's token, the switch off, the line of the trail, the
 limit), `OwnProductsFromThePhoneTest`, `OrdersAndIssuesFromThePhoneTest`, `PromotionsFromThePhoneTest`, `ThemesFromThePhoneTest`, `DailyManagementContractFixturesTest`.
+
+## 2026-12-26 — Owner decisions: the six questions of the final report, and the full validation of the platform
+
+Taken on 2026-12-26 by the owner, in writing, as the answer to the six questions put to them at the end of the design work. The same message asks for a full validation of the platform in an isolated
+environment and for an independent review board. Their words on the six are kept here whole, because what they allow and what they keep shut is in the wording.
+
+> LAVKOO — OWNER DECISIONS
+> أعتمد القرارات الست التالية:
+> 1. عرض الأسعار والمنازل العشرية
+> نعم، وحّد عرض الأسعار في الموقع وتطبيق العميل وتطبيق البائع ولوحات الإدارة والفواتير والتقارير.
+> اعتمد الدقة النقدية لكل عملة:
+>
+> * SAR: منزلتان.
+> * AED: منزلتان.
+> * KWD: ثلاث منازل.
+> * QAR: منزلتان.
+> * BHD: ثلاث منازل.
+> * OMR: ثلاث منازل.
+> * EGP: منزلتان.
+> * SYP والعملات المستقبلية: حسب تعريف العملة المعتمد.
+>
+> لا تستخدم عددًا ثابتًا من المنازل العشرية لجميع الدول.
+> حافظ على الدقة المالية أثناء الحساب والتخزين، ولا تجعل تقريب العرض يؤثر على المبلغ الفعلي.
+> 2. خصومات مجموعات المنتجات والعروض
+> اعتمد نظامًا مرنًا يدعم:
+>
+> * Platform-funded discount.
+> * Vendor-funded discount.
+> * Shared discount.
+>
+> القاعدة الافتراضية:
+>
+> * إذا أنشأت المنصة العرض، تتحمل المنصة الخصم.
+> * إذا أنشأ البائع العرض، يتحمل البائع الخصم.
+> * إذا كان العرض مشتركًا، تحدد مساهمة كل طرف مسبقًا.
+>
+> أريد التحكم بالجهة التي تتحمل الخصم من لوحة الإدارة عند إنشاء العرض أو المجموعة.
+> لا تخصم من مستحقات البائع دون موافقته أو اتفاق معتمد.
+> إذا كانت المجموعة تحتوي على منتجات من عدة بائعين، وزّع الخصومات وفق قواعد مالية واضحة، وسجل حصة كل طرف عند إنشاء الطلب، وحافظ عليها عند الاسترداد الجزئي أو الكامل.
+> اختبر أثر الخصومات على العمولات والأرباح والتسويات والتقارير.
+> 3. حماية سعر الشراء والتكلفة
+> أوافق على إخفاء سعر الشراء وتكلفة المنتج تمامًا عن العملاء والواجهات العامة.
+> لا يكفي إخفاؤه بصريًا، وإنما يجب منعه من الوصول إلى:
+>
+> * Public APIs.
+> * Website payloads.
+> * Customer app payloads.
+> * Public product data.
+> * Search results.
+> * Public exports.
+> * Client-side cache.
+>
+> يبقى متاحًا فقط للمستخدمين الإداريين المصرح لهم، وللبائع فيما يتعلق بمنتجاته التي يحق له الاطلاع على تكلفتها.
+> حافظ على استخدام التكلفة في حساب الأرباح والتقارير المالية المصرح بها.
+> راجع جميع البيانات الحساسة الأخرى للتأكد من عدم وجود تسريبات مماثلة.
+> 4. الإدارة الكاملة من الجوال
+> أوافق على توسعة Platform Admin داخل Seller Center لدعم:
+> إدارة الثيم
+>
+> * إنشاء المسودات.
+> * تعديل الصور والبانرات.
+> * تعديل النصوص والمحتوى.
+> * ترتيب الأقسام.
+> * إضافة المكونات المدعومة.
+> * تغيير إعدادات التصميم.
+> * المعاينة.
+> * حفظ الإصدارات.
+> * نشر الثيم.
+> * استعادة الإصدارات السابقة.
+>
+> إدارة المنتجات
+>
+> * إضافة المنتجات.
+> * تعديل المنتجات.
+> * تعديل الصور والمحتوى.
+> * تعديل الأسعار.
+> * تعديل المخزون المتاح ضمن القواعد المعتمدة.
+> * إدارة حالة عرض المنتج.
+> * إدارة العروض والمجموعات والكوبونات.
+>
+> اعتمد صلاحيات مستقلة لكل إجراء، مع عزل الدول والشركات والبائعين.
+> تتطلب عمليات نشر الثيم وتعديل الأسعار والمخزون تأكيدًا صريحًا وسجل تدقيق بالقيم السابقة والجديدة، وإعادة التحقق من الهوية حسب حساسية الإجراء.
+> لا تمنح الصلاحيات الجديدة تلقائيًا للحسابات القديمة.
+> لا تسمح بتجاوز حجوزات المخزون أو تعديل الطلبات التاريخية أو تغيير أسعار الطلبات المكتملة.
+> هذه موافقة محددة على الوظائف المذكورة، وليست موافقة عامة على فتح Super Admin Level 3.
+> يبقى المستوى الثالث مغلقًا فيما يتعلق ببقية الإجراءات المالية والأمنية والقانونية الحرجة.
+> نفذ الوظائف باستخدام خدمات النظام الحالية، ولا تنشئ نظام إدارة موازٍ.
+> 5. المراجعات العربية والمالية والقانونية
+> استمر الآن باستخدام المراجعين والوكلاء المتخصصين المتاحين في بيئة التطوير.
+> نفذ:
+>
+> * مراجعة عربية شاملة.
+> * مراجعة المصطلحات التجارية.
+> * مراجعة RTL.
+> * مراجعة مالية ومحاسبية برمجية.
+> * مراجعة حسابات الخصومات والعمولات والأرصدة.
+> * مراجعة تطبيق القواعد الضريبية والفواتير برمجيًا.
+> * مراجعة النصوص القانونية واتساقها.
+>
+> أصلح جميع الأخطاء البرمجية واللغوية التي يمكن إثباتها.
+> أما الاعتماد البشري القانوني والمحاسبي النهائي، فيتم قبل الإطلاق التجاري بواسطة مختصين مناسبين لكل دولة.
+> لا تدّع حصول اعتماد بشري أو قانوني لم يحدث، ولا توقف بقية التطوير بانتظاره.
+> 6. توسعة الأسواق
+> أوافق على استكمال Dynamic Market Management الآن.
+> لا أريد أن تكون LAVKOO محصورة بالدول الخليجية الست.
+> يجب أن أستطيع إضافة دولة جديدة من لوحة الإدارة وإعداد:
+>
+> * الدولة والمتجر.
+> * الشركة القانونية.
+> * العملة.
+> * اللغة.
+> * التوقيت.
+> * الضرائب.
+> * الفواتير.
+> * المنتجات.
+> * المخزون.
+> * المحافظ.
+> * الولاء.
+> * الدفع.
+> * الشحن.
+> * التسويق.
+> * التحليلات.
+> * الثيم.
+> * التطبيقات.
+> * الصلاحيات.
+>
+> استخدم الدول الثماني في الاختبار النهائي:
+> SA, AE, KW, QA, BH, OM, EG, SY.
+> أنشئ مصر وسوريا من خلال آلية إضافة الأسواق الجديدة في لوحة الإدارة.
+> فعّل الأسواق الثمانية داخل بيئة الاختبار المعزولة، وجهز بياناتها ومتاجرها وثيماتها وحملاتها التسويقية وإعداداتها التجريبية.
+> اختبر جميع وظائفها وفق سكربت Full Scale System Validation المعتمد.
+> لا تجعل غياب عقود الدفع والشحن الفعلية سببًا لتأجيل بناء النظام واختباره باستخدام Sandbox أو Mock معتمد.
+> لكن لا تسمح بالتفعيل التجاري لأي دولة على الإنتاج قبل استيفاء متطلباتها القانونية والتجارية والمالية والتشغيلية.
+> التوجيه النهائي
+> سجل هذه القرارات في سجل القرارات الرسمي، ونفذ جميع الأعمال البرمجية الناتجة عنها.
+> استمر في التطوير والاختبار والإصلاح والمراجعات النقدية وفق الماستر بلان الموسعة.
+> لا تعِد طرح هذه الأسئلة.
+> لا تحذف أي وظيفة موجودة.
+> لا تضعف الحماية أو الاختبارات.
+> لا تدوّر المفاتيح أو تغير إعدادات المستودعات.
+> لا تنشر أو تعدل بيانات الإنتاج دون موافقتي.
+> أكمل العمل حتى تسليم منصة متكاملة ومختبرة وجاهزة لمراجعة المالك.
+
+**What is decided, in one table.**
+
+| | Decision | What stays as it was |
+|---|---|---|
+| 1 | Every surface writes an amount with the decimals of its own currency: SAR, AED, QAR and EGP two, KWD, BHD and OMR three, any other by its definition in the register | What is stored and computed keeps its precision; writing an amount never changes it |
+| 2 | An offer or a set says who pays for its discount: the platform, the shop, or both by a share fixed beforehand. Whoever creates it pays unless it says otherwise. Each party's share is kept on the order and followed by a refund | Nothing is taken from a shop without its own consent on record |
+| 3 | The purchase price reaches staff who may see it and the shop whose product it is, and nobody else, on any road | Profit and the financial reports still read it |
+| 4 | From the phone: a theme is drafted, published and brought back; products, prices, stock, offers, sets and coupons are managed. A capability for each act, a confirmation, a fresh proof of identity by how much the act weighs, the old and the new value in the trail | Level 3 stays shut for every other act. No grant that exists gains one. No reservation is passed over, no placed order is touched |
+| 5 | The reviews of language, law and money that a program or an agent can make are made now | The approval of a person of the trade stands open and is claimed by nobody |
+| 6 | Dynamic market management is completed, and tried with SA, AE, KW, QA, BH, OM, EG and SY, the last two added from the panel | No country is opened in production |
+
+**Refused, and why.** Reading decision 4 as an opening of level 3: it says itself that it is not. Marking an order delivered or cancelled, answering a customer, and sending notifications from the phone: they are not among the
+functions named, so they stay on the web. Taking a share of a discount from a shop on the platform's word alone: the decision asks for the shop's consent.
+
+**What changes.** Code on branches only, under F-045 to F-049. Every new permission is off until somebody gives it.
+
+**How to reverse it.** Each of the five is a change of its own and can be reverted alone; the columns it adds stay and are read by nothing.
+
+**What stays open.** The legal and accounting approval of each country by a person of the trade, before that country sells.
+
+**Proof.** The rows F-045 to F-049 name the tests as their code lands, and `docs/final-validation/` holds what was run.

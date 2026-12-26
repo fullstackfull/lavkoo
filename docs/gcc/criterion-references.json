@@ -178,6 +178,7 @@
             "a:737": "Registration and the account page show and store the choices",
             "b:75": "The customer app shows the chosen storefront's currency with",
             "d:145": "Invoice, e-mail, export and courier-cash figures use the ord",
+            "d:146": "KWD, BHD and OMR amounts keep three decimals through order, ",
             "d:238": "The refund flow uses it, so that a refund is not re-converte",
             "d:241": "A refund made through the flow after an exchange-rate or set",
             "d:466": "A BNPL method is offered only where the storefront's account",
