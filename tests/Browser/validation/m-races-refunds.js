@@ -9,7 +9,7 @@ const desk = async () => (head ||= await a.panel());
 
 /** A delivered line of a customer of the test world for which no refund was asked, with who bought it. */
 const aLineToGiveBack = async (market, soldBy = "o.seller_is='seller'") => {
-    for (const line of t.rows(`select d.id, d.order_id, d.seller_id, o.customer_id, substring_index(substring(u.email, 9), '.', 1) number from order_details d join orders o on o.id=d.order_id join users u on u.id=o.customer_id
+    for (const line of t.rows(`select d.id, d.order_id, d.seller_id, o.customer_id, substring_index(substring(u.email, 9), '.', 1) number from order_details d join orders o on o.id=d.order_id join users u on u.id=o.customer_id join sellers s on s.id=d.seller_id and s.status='approved'
         where o.storefront_country='${market}' and o.order_status='delivered' and o.is_guest=0 and o.order_type='default_type' and d.delivery_status='delivered' and d.refund_request=0 and ${soldBy} and u.email like 'customer%.${lower(market)}@%' and o.payment_status='paid'
         and u.loyalty_point > 12 order by o.id desc limit 10`)) {
         const who = await a.customer(market, Number(line.number)).catch(() => null);

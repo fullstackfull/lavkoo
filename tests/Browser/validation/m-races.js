@@ -1,5 +1,5 @@
 // What the shop does when two or more people do the same thing at one moment, over HTTP on MariaDB: `w js m-races.js [CASE,CASE] [--markets=KW,AE] [--rounds=3]`.
-// Every case says what must be true of the DATABASE afterwards. `w artisan world:reconcile` is asked before and after, and the deadlocks the shop answered with are counted.
+// With --record what was seen is written to docs/final-validation/results. Every case says what must be true of the DATABASE afterwards. `w artisan world:reconcile` is asked before and after, and the deadlocks the shop answered with are counted.
 const fs = require('fs');
 const path = require('path');
 const a = require('./m-actors');
@@ -15,7 +15,7 @@ let faults = 0;
 const must = (name, market, round, checks, answers) => {
     const wrong = Object.entries(checks).filter(([, [is, should]]) => !(typeof should === 'function' ? should(is) : String(is) === String(should)));
     faults += wrong.length;
-    rows.push({ name, market, round, wrong: wrong.map(([what, [is, should]]) => `${what}: ${is}, expected ${should}`), checks: Object.keys(checks).length });
+    rows.push({ name, market, round, wrong: wrong.map(([what, [is, should]]) => `${what}: ${is}, expected ${should}`), checks: Object.keys(checks), asked: answers.map(({ asked }) => asked).filter(Boolean), answered: t.tally(answers) });
     console.log(`${wrong.length ? 'WRONG' : 'ok   '} ${name} ${market} #${round}  ${t.tally(answers)}${wrong.map(([what, [is, should]]) => `\n        ${what}: ${is}, expected ${should}`).join('')}`);
 };
 const count = (table, where) => Number(t.one(`select count(*) from ${table} where ${where}`));
@@ -26,6 +26,16 @@ const wallet = (customer) => Number(t.one(`select wallet_balance from users wher
 const walletIsItsLedger = (who, since, before) => {
     const moved = Number(t.one(`select coalesce(sum(credit)-sum(debit),0) from wallet_transactions where user_id=${who.id} and id>${since}`));
     return [Math.round((wallet(who.id) - before - moved) * 1e9) / 1e9, 0];
+};
+
+/** The first shop of the market that signs in and has such goods. */
+const aShopWith = async (market, where) => {
+    for (let number = 1; number < 9; number++) {
+        const shop = await a.seller(market, number).catch(() => null);
+        const goods = shop ? await a.goods(market, `added_by='seller' and user_id=${shop.id} and ${where}`, 40) : [];
+        if (goods.length) return { shop, goods };
+    }
+    throw new Error(`no shop of ${market} has goods with ${where}`);
 };
 
 const cases = {
@@ -44,7 +54,8 @@ const cases = {
     },
     // The last piece, and eight people who want it.
     last: async (market, round) => {
-        const [product] = (await a.goods(market, 'current_stock between 21 and 100', 40)).slice(round * 3);
+        const few = await a.goods(market, 'current_stock between 21 and 100', 40);
+        const product = few[(round * 3) % few.length];
         const [first, ...others] = await a.customers(market, 9, 3);
         await a.basket(first, [[product.id, 1]]);
         await Promise.all(others.map((who) => a.basket(who, [[product.id, 1]])));
@@ -58,8 +69,8 @@ const cases = {
     },
     // Two hands on one shelf: the website and the till of the shop.
     shelf: async (market, round) => {
-        const shop = await a.seller(market);
-        const [product] = (await a.goods(market, `current_stock between 21 and 200 and added_by='seller' and user_id=${shop.id}`, 40)).slice(round * 2);
+        const { shop, goods: theirs } = await aShopWith(market, 'current_stock between 21 and 200');
+        const product = theirs[(round * 2) % theirs.length];
         const buyers = await a.customers(market, 4, 3);
         await Promise.all(buyers.map((who) => a.basket(who, [[product.id, 1]])));
         await t.together([a.till(shop, { product: product.id, quantity: a.stock(product.id) - 2 })]);
@@ -71,13 +82,12 @@ const cases = {
     },
     // One wallet: the app on one device, the app on another and the till of a shop, all at once, with money for one.
     wallet: async (market, round) => {
-        const shop = await a.seller(market);
         const rich = t.rows(`select u.id, substring_index(substring(u.email, 9), '.', 1) number from users u where u.email regexp '^customer[0-9]+\\\\.${market.toLowerCase()}@' and u.is_active=1 and u.wallet_balance > 0 order by u.wallet_balance desc`)[round];
         const who = await a.customer(market, Number(rich.number));
         const before = wallet(who.id);
-        const affordable = await a.goods(market, `unit_price < ${before * 0.9} and discount=0 and added_by='seller' and user_id=${shop.id} and current_stock > 40`, 40);
+        const { shop, goods: affordable } = await aShopWith(market, `unit_price < ${before * 0.6} and discount=0 and current_stock > 40`);
         const [product] = affordable.sort((one, other) => other.unit_price - one.unit_price);
-        const quantity = Math.floor(before * 0.9 / product.unit_price);
+        const quantity = Math.floor(before * 0.75 / product.unit_price);
         // A till sells to those who have bought from its shop before.
         await a.basket(who, [[product.id, 1]]);
         await t.together([a.place(who)]);
@@ -106,11 +116,10 @@ const cases = {
     // A coupon that may be used twice by anybody and once by one person: six people on the website, then the tills of a shop. A coupon a counter has granted is kept, and
     // the shop bears it (SellerAppTillCoupon::ofASale): the website is held to the limit, and every use of either is in the ledger.
     coupon: async (market, round) => {
-        const shop = await a.seller(market);
+        const { shop, goods: [product] } = await aShopWith(market, 'current_stock > 40');
         const code = `M-RUSH-${market}-${Date.now()}`;
         t.write(`insert into coupons (added_by,title,code,coupon_type,coupon_bearer,seller_id,customer_id,start_date,expire_date,min_purchase,max_discount,discount,discount_type,status,\`limit\`,total_uses_limit,storefront_country,created_at,updated_at)
             values ('seller','Rush','${code}','discount_on_purchase','seller',${shop.id},0,date_sub(now(), interval 2 day),date_add(now(), interval 9 day),0,0,0.5,'amount',1,1,2,'${market}',now(),now())`);
-        const [product] = await a.goods(market, `added_by='seller' and user_id=${shop.id} and current_stock > 40`);
         const people = await a.customers(market, 6, 3);
         await Promise.all(people.map((who) => a.basket(who, [[product.id, 1]])));
         let since = lastOrder();
@@ -136,8 +145,7 @@ const cases = {
     },
     // One sale of a till that lost its line and sends again.
     till: async (market, round) => {
-        const shop = await a.seller(market);
-        const [product] = await a.goods(market, `added_by='seller' and user_id=${shop.id} and current_stock > 40`);
+        const { shop, goods: [product] } = await aShopWith(market, 'current_stock > 40');
         const [since, shelf] = [lastOrder(), a.stock(product.id)];
         const key = `m-till-${market}-${round}-${Date.now()}`;
         const answers = await t.together(Array.from({ length: 6 }, () => a.till(shop, { product: product.id }, { 'Idempotency-Key': key })));
@@ -172,6 +180,21 @@ const prepare = () => {
     MARKETS.filter((market) => market !== 'SA').forEach((market) => [['loyalty_point_status', 1], ['loyalty_point_exchange_rate', 10], ['loyalty_point_minimum_point', 10]].forEach(([setting, value]) => t.artisan('gcc:storefront:money', market, setting, String(value))));
 };
 
+const record = (before, after, deadlocks) => {
+    const script = path.basename(process.argv[1], '.js');
+    const { Validation } = require('../../../scripts/validation/lib');
+    const results = new Validation(script, { role: 'customer, shop and staff over HTTP', ...(script === 'm-races-payments' ? { mock: true, provider: 'PayTabs' } : {}) });
+    for (const key of new Set(rows.map(({ name, market }) => `${market} ${name}`))) {
+        const of = rows.filter(({ name, market }) => `${market} ${name}` === key);
+        const wrong = of.flatMap((row) => row.wrong);
+        const features = [...new Set(of.flatMap((row) => row.asked).map(([method, address]) => results.address(method, address)).filter(Boolean))];
+        if (!features.length) { console.log(`not recorded, no address of the inventory: ${key}`); continue; }
+        results[wrong.length ? 'failed' : 'passed'](features, of[0].name, {
+            market: of[0].market, evidence: `tests/Browser/validation/${script}.js on MariaDB`,
+            actual: `${of.length} rounds. ${wrong.length ? `Wrong: ${wrong.join('; ')}` : `True each time: ${of[0].checks.join(', ')}`}. Answers of the first: ${of[0].answered.slice(0, 260)}. Reconciliation ${before} before, ${after} after; ${deadlocks} deadlocks`,
+        });
+    }
+};
 const run = async (all, close = () => {}) => {
     prepare();
     const before = t.differences();
@@ -181,7 +204,8 @@ const run = async (all, close = () => {}) => {
     }
     close();
     const after = t.differences();
-    console.log(`\n${rows.length} rounds, ${rows.reduce((sum, row) => sum + row.checks, 0)} checks, ${faults} wrong. Reconciliation: ${before} differences before, ${after} after. Deadlocks and lock waits the shop gave up on: ${deadlocksAnswered() - errorsBefore}`);
+    console.log(`\n${rows.length} rounds, ${rows.reduce((sum, row) => sum + row.checks.length, 0)} checks, ${faults} wrong. Reconciliation: ${before} differences before, ${after} after. Deadlocks and lock waits the shop gave up on: ${deadlocksAnswered() - errorsBefore}`);
+    if (process.argv.includes('--record')) record(before, after, deadlocksAnswered() - errorsBefore);
     fs.writeFileSync(path.join(t.HOME, 'shots', `m-races-${Date.now()}.json`), JSON.stringify({ rows, before, after }));
     process.exit(faults || after ? 1 : 0);
 };

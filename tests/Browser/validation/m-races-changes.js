@@ -79,7 +79,6 @@ const cases = {
         const answers = await t.together([...people.map((who) => a.place(who)), { ...t.sellerRequest(shop.token, 'PUT', '/products/quantity-update', { product_id: product.id, current_stock: 30, variation: [] }), after: moments[round % moments.length] }]);
         const sold = count('orders', `id>${since}`);
         const left = a.stock(product.id);
-        t.write(`update products set current_stock=100 where id=${product.id}`);
         must('the shelf is counted while six people buy', market, round, {
             sold: [sold, 6], 'left on the shelf': [left, (is) => is >= 30 - sold && is <= 30], 'server errors': noServerError(answers),
         }, answers);

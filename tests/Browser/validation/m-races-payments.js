@@ -109,7 +109,7 @@ const cases = {
             and not exists (select 1 from orders o where o.customer_id=u.id and o.is_guest=0 and o.order_status='delivered') limit 2`);
         if (news.length < 2) { console.log(`      invited ${market}: too few customers without a delivered order`); return; }
         for (const way of ['card', 'wallet']) {
-            const { who } = await aPayer(market, ' and unit_price between 5 and 40 and discount=0', news.pop().number);
+            const { who, product } = await aPayer(market, ' and discount=0', news.pop().number);
             t.write(`delete from referral_customers where user_id=${who.id}; insert into referral_customers (user_id, refer_by, customer_discount_amount, customer_discount_amount_type, customer_discount_validity, customer_discount_validity_type, created_at, updated_at)
                 values (${who.id}, 1, 10, 'percentage', 30, 'day', now(), now())`);
             const [since, ledger, before] = [lastOrder(), lastWalletRow(), wallet(who.id)];
@@ -119,7 +119,7 @@ const cases = {
                 answers = await t.together([provider.form(payment), provider.notification(payment)]);
                 paid = payment.amount;
             } else {
-                await t.together([(await a.panel()).form('/admin/customer/wallet/add-fund', { customer_id: who.id, amount: 200, reference: 'For the races', market })]);
+                await t.together([(await a.panel()).form('/admin/customer/wallet/add-fund', { customer_id: who.id, amount: Math.ceil(product.unit_price * 3 + 100), reference: 'For the races', market })]);
                 const filled = wallet(who.id);
                 answers = await t.together([a.placeByWallet(who)]);
                 paid = filled - wallet(who.id);

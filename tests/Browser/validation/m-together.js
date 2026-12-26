@@ -52,11 +52,11 @@ const together = async (requests) => {
     })));
     await new Promise((resolve) => setTimeout(resolve, 60));
 
-    return Promise.all(ready.map(({ socket, last, after }) => new Promise((resolve, reject) => {
+    return Promise.all(ready.map(({ socket, last, after }, at) => new Promise((resolve, reject) => {
         const parts = [];
         let started = 0;
         socket.on('data', (part) => parts.push(part));
-        socket.on('end', () => resolve(answerOf(Buffer.concat(parts), Date.now() - started)));
+        socket.on('end', () => resolve({ ...answerOf(Buffer.concat(parts), Date.now() - started), asked: [requests[at].method || 'GET', requests[at].address] }));
         socket.on('error', reject);
         const letGo = () => { started = Date.now(); socket.write(last); };
         after ? setTimeout(letGo, after) : letGo();
