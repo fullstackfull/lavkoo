@@ -127,7 +127,7 @@ class TheLoginUrlScreenAsksForOneOfItsTwoWordsTest extends TestCase
         $this->save('admin_login_url', 'employee');
 
         $this->assertSame('admin', $this->theStoredLoginUrls()['admin_login_url'], 'the duplicate was written');
-        $this->assertStringContainsString('cannot be same', $this->toasts());
+        $this->assertStringContainsString('must be different', $this->toasts());
     }
 
     public function test_a_save_that_changes_nothing_is_still_a_save(): void
