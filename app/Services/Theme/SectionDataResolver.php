@@ -38,6 +38,9 @@ class SectionDataResolver
     /** How many products a bundle draws — shared with the app's hint so both show one set. */
     public const BUNDLE_LIMIT = 12;
 
+    /** Settings of a card that travel with it only where its merchant chose them, so that every other card is sent as it always was. */
+    private const ONLY_WHERE_ASKED_FOR = ['first_on_phone'];
+
     /**
      * One brand with its products — the brand half of category_showcase.
      *
@@ -577,6 +580,11 @@ class SectionDataResolver
         }));
     }
 
+    /**
+     * What a visitor sees of the cards of a section, each with the banner it is tied to.
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public function blockCards(array $blocks, bool $withTargets = false): array
     {
         $cards = [];
@@ -643,6 +651,7 @@ class SectionDataResolver
                 '_resource'    => $linked !== null
                     ? ['type' => $linked['resource_type'] ?? null, 'id' => $linked['resource_id'] ?? null]
                     : null,
+                ...array_filter(array_intersect_key($settings, array_flip(self::ONLY_WHERE_ASKED_FOR))),
             ];
         }
 

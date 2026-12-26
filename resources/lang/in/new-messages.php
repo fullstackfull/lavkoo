@@ -1992,4 +1992,8 @@ return [
 	'look_option_palette_in_turn' => 'थीम के हल्के रंग, बारी-बारी से',
 	'rows_beside_each_other' => 'साथ-साथ कितनी पंक्तियाँ',
 	'on_a_phone_one_stands_under_another' => 'फ़ोन पर एक के नीचे एक',
+	'words_of_the_pictures' => 'शब्दों की जगह',
+	'under_the_picture_they_take_the_colour_of_the_page' => 'तस्वीर के नीचे शब्द पेज के रंग में दिखते हैं',
+	'first_on_a_phone_over_its_whole_width' => 'फ़ोन पर सबसे पहले, पूरी चौड़ाई में',
+	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'चौड़ी स्क्रीन पर इसकी जगह और आकार वही रहते हैं',
 ];

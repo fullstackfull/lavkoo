@@ -9264,4 +9264,8 @@ return [
 	'look_option_palette_in_turn' => 'Tonos suaves del diseño, por turnos',
 	'rows_beside_each_other' => 'Filas una al lado de otra',
 	'on_a_phone_one_stands_under_another' => 'En el móvil van una debajo de otra',
+	'words_of_the_pictures' => 'Lugar del texto',
+	'under_the_picture_they_take_the_colour_of_the_page' => 'Debajo de la imagen el texto toma el color de la página',
+	'first_on_a_phone_over_its_whole_width' => 'Primera en el móvil, a todo lo ancho',
+	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'En pantallas anchas conserva su lugar y su forma',
 ];

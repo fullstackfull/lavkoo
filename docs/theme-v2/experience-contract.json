@@ -1935,6 +1935,14 @@
                             "swipe"
                         ]
                     },
+                    "words_place": {
+                        "type": "select",
+                        "default": "over",
+                        "options": [
+                            "over",
+                            "below"
+                        ]
+                    },
                     "rotate_ms": {
                         "type": "number",
                         "default": 4000,
@@ -4403,6 +4411,10 @@
                         "large",
                         "strip"
                     ]
+                },
+                "first_on_phone": {
+                    "type": "boolean",
+                    "default": false
                 },
                 "image_2": {
                     "type": "image",

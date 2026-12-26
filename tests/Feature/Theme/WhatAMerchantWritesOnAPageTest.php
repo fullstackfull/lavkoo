@@ -167,10 +167,28 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $drawn = fn (array $settings): string => $this->drawn('category_grid', $settings, [], ['__resolver' => $data, '__placeholder' => '']);
 
         $rows = $drawn(['style' => 'rows', 'row_colors' => 'palette_in_turn', 'row_columns' => 3]);
-        $this->assertStringContainsString('class="lk-cats-rows is-palette_in_turn ml-cats--rows" style="--lk-rows:3"', $rows);
+        $this->assertStringContainsString('class="lk-cats-rows is-palette_in_turn ml-cats--rows"  style="--lk-rows:3"', $rows);
         $this->assertMatchesRegularExpression('#<a href="[^"]*category_id=4" class="lk-cat-row.*?lk-cat-row__name">Perfumes</span>\s*<span class="lk-cat-row__art is-letter" aria-hidden="true">P</span>#s', $rows);
         $this->assertStringContainsString('is-one_calm', $drawn(['style' => 'rows']));
-        $this->assertStringContainsString('class="ml-grid ml-cats--circles" >', $drawn([]));
+        $this->assertStringContainsString('class="ml-grid ml-cats--circles" ', $drawn([]));
+    }
+
+    public function test_the_words_of_a_tile_stand_under_its_picture_and_one_of_them_comes_first_on_a_phone(): void
+    {
+        $this->assertArrayNotHasKey('first_on_phone', app(SectionDataResolver::class)->blockCards([$this->card('mosaic_tile', ['title' => 'Winter'])])[0], 'a card nobody moved is sent as it always was');
+        $cards = app(SectionDataResolver::class)->blockCards([$this->card('mosaic_tile', ['title' => 'Winter']), $this->card('mosaic_tile', ['title' => 'Oud', 'first_on_phone' => true])]);
+        $drawn = fn (array $settings): string => view('theme-sections.partials.banner-mosaic', ['cards' => $cards, 'settings' => $this->settings('banner_mosaic', $settings), 'placeholder' => '/none.png', 'gap' => 16])->render();
+
+        $over = $drawn([]);
+        $this->assertStringNotContainsString('lk-words-below', $over);
+        $this->assertSame(2, substr_count($over, 'ml-tile__scrim'));
+        $this->assertMatchesRegularExpression('#lk-first-on-phone.*?Oud#s', $over);
+        $this->assertSame(1, substr_count($over, 'lk-first-on-phone'));
+
+        $below = $drawn(['words_place' => 'below']);
+        $this->assertStringNotContainsString('ml-tile__scrim', $below);
+        $this->assertStringNotContainsString('style="color:', $below, 'white letters are not written on the page');
+        $this->assertMatchesRegularExpression('#<span class="lk-tile-picture">.*?</span>\s*<span class="ml-tile__body">\s*<h4>Winter#s', $below);
     }
 
     /** @return  list<string> */

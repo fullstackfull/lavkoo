@@ -13233,4 +13233,8 @@ return [
 	'look_option_palette_in_turn' => 'Calm tints of the look, in turn',
 	'rows_beside_each_other' => 'Rows beside each other',
 	'on_a_phone_one_stands_under_another' => 'On a phone one stands under another',
+	'words_of_the_pictures' => 'Place of the words',
+	'under_the_picture_they_take_the_colour_of_the_page' => 'Under the picture the words take the text colour of the page',
+	'first_on_a_phone_over_its_whole_width' => 'First on a phone, over its whole width',
+	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'On wide screens it keeps its place and its shape',
 ];

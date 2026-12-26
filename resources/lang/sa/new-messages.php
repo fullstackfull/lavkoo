@@ -10203,4 +10203,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'look_option_palette_in_turn' => 'درجات هادئة من ألوان المظهر بالتناوب',
 	'rows_beside_each_other' => 'كم صفًا بجانب بعضها',
 	'on_a_phone_one_stands_under_another' => 'على الجوال تكون واحدًا تحت الآخر',
+	'words_of_the_pictures' => 'مكان الكلام',
+	'under_the_picture_they_take_the_colour_of_the_page' => 'تحت الصورة يأخذ الكلام لون نصوص الصفحة',
+	'first_on_a_phone_over_its_whole_width' => 'تظهر أولًا على الجوال وبكامل العرض',
+	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'على الشاشات العريضة تبقى في مكانها وبشكلها',
 ];
