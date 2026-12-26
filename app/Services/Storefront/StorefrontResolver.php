@@ -2,7 +2,9 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Markets\MarketIsNotInForce;
 use App\Services\Markets\MarketRegister;
+use Closure;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
 
@@ -48,12 +50,14 @@ final class StorefrontResolver
      *                                                                                                          key of a second shop there
      * @param string|null $landingStorefront the market a visitor who names none is served, where an administrator moved it. One that cannot be served is
      *                                       ignored and never refused: a recorded choice that went stale must not take the site down.
+     * @param (Closure(string): bool)|null $mayBeOfTheRegister whether a storefront that is not among $countries may be one the register of markets holds
      */
     public function __construct(
         private readonly bool $enabled,
         string $defaultCountry,
         private readonly array $countries,
         ?string $landingStorefront = null,
+        private readonly ?Closure $mayBeOfTheRegister = null,
     ) {
         $this->defaultCountry = $this->requireCountry($defaultCountry);
 
@@ -82,6 +86,7 @@ final class StorefrontResolver
         $enabled = (bool) config('gcc.storefronts.enabled');
         $defaultCountry = (string) config('gcc.storefronts.default_country');
         $countries = (array) config('gcc.storefronts.countries');
+        $mayBeOfTheRegister = static fn (string $code): bool => app(MarketRegister::class)->mayHold(storefront: $code);
 
         // While storefronts are off nothing depends on the configuration, so a cached config that predates it, or a typo in it, must not take the site down.
         if (!$enabled && !self::servesDefaultCountry(countries: $countries, defaultCountry: $defaultCountry)) {
@@ -89,6 +94,7 @@ final class StorefrontResolver
                 enabled: false,
                 defaultCountry: self::BUILT_IN_COUNTRY,
                 countries: [self::BUILT_IN_COUNTRY => ['path' => 'sa', 'currency' => 'SAR', 'active' => true]],
+                mayBeOfTheRegister: $mayBeOfTheRegister,
             );
         }
 
@@ -97,6 +103,7 @@ final class StorefrontResolver
             defaultCountry: $defaultCountry,
             countries: self::alsoTheMarketsAnOperatorOpened(countries: $countries, enabled: $enabled),
             landingStorefront: is_string($landing = config('gcc.storefronts.landing_country')) ? $landing : null,
+            mayBeOfTheRegister: $mayBeOfTheRegister,
         );
     }
 
@@ -225,16 +232,45 @@ final class StorefrontResolver
      * active storefront, but a payment that was taken there has to be finished there, even if the storefront was switched off, or its entry
      * was deleted, in the meantime. Narrowing needs only the code, so a storefront that is gone from the configuration takes the default
      * one's currency and is its own country. Null for a value that is not a two-letter code.
+     *
+     * A market that was added from the panel is not one of those: its orders are in its own money, so while the register that names that money is not in force
+     * the answer is refused and never the default market's.
+     *
+     * @throws MarketIsNotInForce
      */
     public function contextOfRecordedCountry(?string $countryCode): ?StorefrontContext
     {
-        $code = strtoupper(trim((string) $countryCode));
+        $code = self::recordedStorefront($countryCode);
 
-        if (preg_match('/^[A-Z]{2}$/', $code) !== 1) {
+        if ($code === null) {
             return null;
         }
 
+        $this->refuseAMarketThatIsNotInForce(storefront: $code);
+
         return $this->contextOf(storefront: $code, currency: $this->currencyOf(isset($this->countries[$code]) ? $code : $this->defaultCountry));
+    }
+
+    /**
+     * Refuses a market of the register that the configuration in force does not have, before anything is counted for it. Every other code is let through.
+     *
+     * @throws MarketIsNotInForce
+     */
+    public function refuseAMarketThatIsNotInForce(?string $storefront): void
+    {
+        $code = self::recordedStorefront($storefront);
+
+        if ($code !== null && !isset($this->countries[$code]) && $this->mayBeOfTheRegister !== null && ($this->mayBeOfTheRegister)($code)) {
+            throw MarketIsNotInForce::named(code: $code);
+        }
+    }
+
+    /** The key of the storefront a record names, for a reader that asks nothing about its money. Null for a value that is not a two-letter code. */
+    public static function recordedStorefront(?string $countryCode): ?string
+    {
+        $code = strtoupper(trim((string) $countryCode));
+
+        return preg_match('/^[A-Z]{2}$/', $code) === 1 ? $code : null;
     }
 
     /** What work that belongs to no visitor is done in -- a panel, a queue, a console command: the market the platform started in, whoever is served first. */

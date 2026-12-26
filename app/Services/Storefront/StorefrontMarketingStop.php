@@ -28,14 +28,14 @@ final class StorefrontMarketingStop
             return false;
         }
 
-        $context = $resolver->contextOfRecordedCountry(countryCode: $country);
+        $storefront = StorefrontResolver::recordedStorefront(countryCode: $country);
 
-        if ($context === null) {
+        if ($storefront === null) {
             return false;
         }
 
-        return !$resolver->servesStorefront(countryCode: $context->storefront)
-            || !$this->sellingGate->maySell(country: $context->storefront, currencyCode: $context->currency);
+        return !$resolver->servesStorefront(countryCode: $storefront)
+            || !$this->sellingGate->maySell(country: $storefront, currencyCode: $resolver->currencyOf($storefront));
     }
 
     /**

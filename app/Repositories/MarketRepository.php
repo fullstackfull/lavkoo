@@ -28,6 +28,11 @@ class MarketRepository implements MarketRepositoryInterface
         return $this->market->newQuery()->where('code', $code)->first();
     }
 
+    public function anyTradesIn(string $currency): bool
+    {
+        return $this->market->newQuery()->where('currency', $currency)->exists();
+    }
+
     public function heldOfCode(string $code): ?Market
     {
         return $this->market->newQuery()->where('code', $code)->lockForUpdate()->first();

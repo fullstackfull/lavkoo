@@ -56,7 +56,7 @@ final class MarketingMarket
             return self::homeMarket();
         }
 
-        $market = (string) $storefronts->contextOfRecordedCountry(countryCode: $country)?->storefront;
+        $market = (string) StorefrontResolver::recordedStorefront(countryCode: $country);
 
         return MarketingConsent::isMarket($market) ? $market : self::forCustomer(customerId: $customerId, isGuest: $isGuest);
     }

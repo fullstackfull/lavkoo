@@ -15,6 +15,9 @@ interface MarketRepositoryInterface
 
     public function ofCode(string $code): ?Market;
 
+    /** Whether any market of the register, a retired one included, trades in this currency. */
+    public function anyTradesIn(string $currency): bool;
+
     /** The same row, held until the transaction ends. */
     public function heldOfCode(string $code): ?Market;
 

@@ -202,6 +202,31 @@ final class MarketRegister
         }
     }
 
+    /**
+     * Whether a market the configuration in force does not have may be one of the register, and so must not be answered for by another market's currency: the
+     * register is on, where every market that exists was laid, or it is off and still holds the row, or it is there and cannot be read.
+     */
+    public function mayHold(string $storefront): bool
+    {
+        return self::isEnabled() || $this->answers(static fn (MarketRepositoryInterface $markets): bool => $markets->ofCode(code: $storefront) !== null);
+    }
+
+    /** The same of a currency whose decimals the configuration in force does not name. */
+    public function mayTradeIn(string $currency): bool
+    {
+        return $this->answers(static fn (MarketRepositoryInterface $markets): bool => $markets->anyTradesIn(currency: $currency));
+    }
+
+    /** @param callable(MarketRepositoryInterface): bool $question answered yes where there is a register nobody can read */
+    private function answers(callable $question): bool
+    {
+        try {
+            return $question($this->markets);
+        } catch (QueryException) {
+            return $this->markets->tableExists();
+        }
+    }
+
     private function lay(Market $market): void
     {
         $storefronts = (array) config(self::STOREFRONTS);
