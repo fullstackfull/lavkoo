@@ -4231,4 +4231,5 @@ return [
 	'Total_Shipping' => 'মোট শিপিং',
 	'Pending_Commission' => 'অপেক্ষমাণ কমিশন',
 	'Order_Pending' => 'অপেক্ষমাণ অর্ডার',
+	'Auction_Wallet' => 'নিলামের ওয়ালেট',
 ];

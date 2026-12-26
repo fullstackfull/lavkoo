@@ -4081,4 +4081,5 @@ return [
 	'Total_Shipping' => 'कुल शिपिंग',
 	'Pending_Commission' => 'लंबित कमीशन',
 	'Order_Pending' => 'लंबित ऑर्डर',
+	'Auction_Wallet' => 'नीलामी वॉलेट',
 ];

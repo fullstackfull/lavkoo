@@ -11388,4 +11388,5 @@ return [
 	'Total_Shipping' => 'Total de envíos',
 	'Pending_Commission' => 'Comisión pendiente',
 	'Order_Pending' => 'Pedidos pendientes',
+	'Auction_Wallet' => 'Monedero de subastas',
 ];
