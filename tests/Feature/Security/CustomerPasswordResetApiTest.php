@@ -182,6 +182,16 @@ class CustomerPasswordResetApiTest extends CustomerPasswordResetTestCase
         Http::assertNothingSent();
     }
 
+    public function test_a_code_that_could_not_be_sent_says_so_and_nothing_of_the_number_or_the_sender(): void
+    {
+        $this->customer(phone: self::OWNER_PHONE, email: self::OWNER_EMAIL);
+
+        $response = $this->forgotPassword(self::OWNER_PHONE)->assertStatus(400);
+
+        $this->assertSame(['errors'], array_keys($response->json()));
+        $this->assertStringNotContainsString(ltrim(self::OWNER_PHONE, '+'), $response->getContent());
+    }
+
     public function test_the_request_that_the_routes_do_not_reach_finds_no_customer_with_a_wildcard(): void
     {
         $this->textMessagesThroughZender();

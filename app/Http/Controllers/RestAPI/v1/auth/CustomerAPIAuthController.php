@@ -907,15 +907,11 @@ class CustomerAPIAuthController extends Controller
                 
                 $zender = \App\Models\ZenderSetting::first();
                 $sent = false;
-                $debug_reason = 'Unknown';
 
                 if ($zender && $zender->enabled) {
                     $sent = app(\App\Services\ZenderOtpService::class)->send($phoneNumber, $token);
-                    $debug_reason = $sent ? 'Zender Success' : 'Zender Service returned false';
                 } else {
                     $response = \App\Utils\SMSModule::sendCentralizedSMS($phoneNumber, $token);
-                    $debug_reason = 'Default SMS Module Response: ' . json_encode($response);
-                    
                     if ($response === 'success' || $response === true || $response == 1) {
                         $sent = true;
                     }
@@ -926,11 +922,6 @@ class CustomerAPIAuthController extends Controller
                         'errors' => [
                             ['code' => 'config-missing', 'message' => translate('Unable_to_send_the_verification_code.')]
                         ],
-                        'debug_info' => [
-                            'is_zender_enabled' => $zender ? (bool)$zender->enabled : false,
-                            'failure_reason' => $debug_reason,
-                            'phone_used' => $phoneNumber
-                        ]
                     ], 400);
                 }
 
