@@ -246,7 +246,7 @@ class WhoPaysForACouponTest extends ApiAddressTestCase
 
     public function test_before_its_migration_has_run_an_order_is_placed_and_settled_as_it_was(): void
     {
-        (require database_path(self::SHARES_MIGRATION))->down();
+        (require database_path('migrations/2027_03_25_100000_say_who_pays_for_a_discount.php'))->down();
         $coupon = $this->aCouponOfThePlatform('SA', 'seller');
         $order = $this->sellThroughTheCheckout(country: 'SA', productId: self::SAUDI_PRODUCT, price: 100, coupon: $coupon->code);
         $this->deliverTheOrder($order);

@@ -25,7 +25,7 @@ class AHiddenReviewIsWrittenOverTest extends ApiAddressTestCase
         $this->addWhatTheOrderAnswersRead();
         Schema::table('reviews', function (Blueprint $table): void {
             $table->text('comment')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
         });
     }
 

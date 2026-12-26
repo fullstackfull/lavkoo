@@ -25,7 +25,7 @@ final class WhatAnAddressWrites
     private const WRITES = [
         '/->(?:save|saveQuietly|saveOrFail|forceDelete|delete|deleteQuietly|destroy|restore|insert|insertGetId|insertOrIgnore|upsert|update|updateQuietly|updateOrInsert|updateOrCreate|firstOrCreate|create|createMany|createQuietly|increment|decrement|sync|syncWithoutDetaching|attach|detach|truncate)\s*\(/',
         '/[Rr]epo(?:sitory)?->(?:add|update|delete|remove|save|create|insert|store|upsert|destroy|force)\w*\s*\(/',
-        '/\b(?!Carbon|Sitemap|Url|Session|Secret)[A-Z]\w+::(?:create|insert|insertGetId|insertOrIgnore|upsert|updateOrInsert|updateOrCreate|firstOrCreate|destroy|truncate)\s*\(/',
+        '/\b(?:self|static|(?!Carbon|Sitemap|Url|Session|Secret)[A-Z]\w+)::(?:create|insert|insertGetId|insertOrIgnore|upsert|updateOrInsert|updateOrCreate|firstOrCreate|destroy|truncate)\s*\(/',
         '/\bFile::(?:delete|put|move|copy|append|deleteDirectory)\s*\(|\bStorage::(?!url|disk\([^)]*\)->(?:url|exists|get))\S*(?:delete|put\w*|move|copy|append)\s*\(|\bunlink\s*\(|\bfile_put_contents\s*\(/',
         '/\bDB::(?:statement|unprepared|insert|update|delete)\s*\(/',
     ];
@@ -137,7 +137,7 @@ final class WhatAnAddressWrites
         $methods = [];
         foreach ($called as [$name, $method]) {
             // The words a page shows for the first time are kept in the language file by `translate()`: true of every page, so of none in particular.
-            if ($method === 'translate' || str_contains($name, 'Repositor') || str_contains($name, '\\Models\\') || !class_exists($name) || !method_exists($name, $method)) {
+            if ($method === 'translate' || str_contains($name, 'Repositor') || !class_exists($name) || !method_exists($name, $method)) {
                 continue;
             }
             $methods["$name::$method"] = new ReflectionMethod($name, $method);

@@ -115,7 +115,7 @@ class ARiderFinishesAnOrderWithTheCustomersCodeTest extends TestCase
 
         $first = $this->deliver();
 
-        $this->assertSame(translate('Order status updated successfully!'), translate($second->json('message')));
+        $second->assertJsonPath('message', 'Order status updated successfully!');
         $first->assertExactJson(['success' => 0, 'message' => 'order is already delivered.']);
         $this->assertSame(1, DB::table('delivery_man_transactions')->where(['delivery_man_id' => WholeShop::RIDER_ID, 'transaction_type' => 'deliveryman_charge', 'credit' => 7])->count());
         $this->assertSame(1, DB::table('order_status_histories')->where(['order_id' => self::ORDER, 'status' => 'delivered'])->count());

@@ -36,8 +36,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
+    private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
+
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $order_verification_status && $orderDetails->order_type == "default_type"' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when $orderDetails->order_type == \'default_type\' && getWebConfig(name: \'order_verification\')' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when getWebConfig(\'order_verification\') && (($order[\'order_type\'] ?? \'\') == "default_type")' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
+        'resources/views/vendor-views/pos/order/order-details.blade.php :: when getWebConfig(\'order_verification\') && (($order[\'order_type\'] ?? \'\') == "default_type")' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
         'resources/themes/default/web-views/pages/help-topics.blade.php :: opens #collapseTwo{{ $helps[$i][\'id\'] }}' => 'every question still opens its answer; the two columns are one list, so the target is written with $help',
         'resources/themes/default/web-views/customer-views/auth/register.blade.php :: address {{ asset(' => 'the flags of the phone field are asked of dynamicAsset(), which finds them where the server keeps its public files',
         'resources/themes/default/web-views/order/tracking-page.blade.php :: address {{ asset(' => 'the flags of the phone field are asked of dynamicAsset(), which finds them where the server keeps its public files',

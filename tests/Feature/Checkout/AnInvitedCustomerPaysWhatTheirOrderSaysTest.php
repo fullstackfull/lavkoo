@@ -43,7 +43,7 @@ class AnInvitedCustomerPaysWhatTheirOrderSaysTest extends ApiAddressTestCase
         $this->setSetting('shipping_method', 'inhouse_shipping');
         DB::table('shipping_types')->insert(['seller_id' => 0, 'shipping_type' => 'order_wise']);
         Schema::table('referral_customers', function (Blueprint $table): void {
-            $table->unsignedBigInteger('refer_by')->nullable();
+            $table->unsignedBigInteger('refer_by')->default(0);
             $table->decimal('customer_discount_amount', 40, 20)->default(0);
             $table->string('customer_discount_amount_type')->nullable();
             $table->integer('customer_discount_validity')->default(0);

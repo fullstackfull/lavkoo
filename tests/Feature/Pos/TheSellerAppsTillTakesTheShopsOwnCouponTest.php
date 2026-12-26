@@ -142,7 +142,7 @@ class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
             'coupon_code' => 'I-MADE-THIS-UP', 'coupon_discount_amount' => 5000,
         ], idempotencyKey: 'hostile-sale');
 
-        $this->assertRefusedOnTheScreen($answer, 'Coupon invalid');
+        $this->assertRefusedOnTheScreen($answer, 'The coupon is not valid');
     }
 
     /** Beside a coupon of the shop's own, the same keys name nothing either: not the type, not the amount and not who bears it. */
@@ -199,13 +199,13 @@ class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
     public static function couponsThatLapsed(): array
     {
         return [
-            'expired' => [['expire_date' => now()->subDay()->toDateString()], 'Coupon invalid'],
+            'expired' => [['expire_date' => now()->subDay()->toDateString()], 'The coupon is not valid'],
             // Two days, because this is read before the application has set its time zone: tomorrow in UTC is today in Dhaka after 18:00.
-            'not started' => [['start_date' => now()->addDays(2)->toDateString()], 'Coupon invalid'],
-            'switched off' => [['status' => 0], 'Coupon invalid'],
-            'used up' => [['limit' => 0], 'Coupon invalid'],
-            'made for another customer than the one served now' => [['customer_id' => self::CUSTOMER + 1], 'Coupon invalid'],
-            'a minimum the goods no longer reach' => [['min_purchase' => 100.01], 'Does not satisfy minimum purchase amount'],
+            'not started' => [['start_date' => now()->addDays(2)->toDateString()], 'The coupon is not valid'],
+            'switched off' => [['status' => 0], 'The coupon is not valid'],
+            'used up' => [['limit' => 0], 'The coupon is not valid'],
+            'made for another customer than the one served now' => [['customer_id' => self::CUSTOMER + 1], 'The coupon is not valid'],
+            'a minimum the goods no longer reach' => [['min_purchase' => 100.01], 'The order is below the minimum purchase amount'],
         ];
     }
 
@@ -356,7 +356,7 @@ class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
             [self::COUPON, self::CUSTOMER, 'KW', 'KWD', 10.0],
             [$use->coupon_code, (int) $use->customer_id, $use->storefront_country, $use->currency_code, (float) $use->discount],
         );
-        $this->assertSame('Coupon invalid', $this->theCountersAnswer(goods: 100.0)['message']);
+        $this->assertSame('The coupon is not valid', $this->theCountersAnswer(goods: 100.0)['message']);
         $usesIn = static fn (string $store): int => OrderManager::countCouponUses(customerId: self::CUSTOMER, couponCode: self::COUPON, soldIn: $store);
         $this->assertSame([1, 0], [$usesIn('KW'), $usesIn('SA')]);
         Schema::dropIfExists(CouponRedemption::TABLE);
@@ -376,7 +376,7 @@ class TheSellerAppsTillTakesTheShopsOwnCouponTest extends SellerAppTillTestCase
         $live = $this->theCountersAnswer(goods: 100.0);
         $this->dropTheCampaignTables();
 
-        $this->assertSame([202, 'Coupon invalid'], [$paused['status'], $paused['message']]);
+        $this->assertSame([202, 'The coupon is not valid'], [$paused['status'], $paused['message']]);
         $this->assertSame([200, 10], [$live['status'], (int) $live['discount']]);
     }
 }

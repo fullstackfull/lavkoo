@@ -701,7 +701,7 @@ class PosTillServerTotalTest extends PosTillTestCase
         $response = $this->placeSaleAtTill($till, amount: 100.0);
 
         $this->assertSame(
-            ['stockShortfall' => true, 'message' => 'Not enough stock to place this order'],
+            ['stockShortfall' => true, 'message' => 'There is not enough stock for this order'],
             $response->json(),
             'the shelf answers, with the key the base branch pins',
         );

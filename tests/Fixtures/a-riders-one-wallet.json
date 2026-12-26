@@ -385,10 +385,10 @@
     },
     "answers": {
         "a hand-over": {
-            "message": "Amount receive successfully!"
+            "message": "Amount received"
         },
         "more than is held": {
-            "message": "Receive amount can not be more than cash in hand!"
+            "message": "The amount received cannot be more than the cash in hand"
         },
         "asking to be paid": {
             "message": "Withdraw request sent successfully!"
@@ -660,7 +660,7 @@
         {
             "token": "phone-of-the-rider",
             "data": {
-                "title": "SR30.00  cash deposit",
+                "title": "SR30.00  cash deposited",
                 "body": "Collected.",
                 "image": "",
                 "order_id": "",
@@ -682,7 +682,7 @@
                 "recipient_type": ""
             },
             "notification": {
-                "title": "SR30.00  cash deposit",
+                "title": "SR30.00  cash deposited",
                 "body": "Collected."
             },
             "apns": {
@@ -696,7 +696,7 @@
         {
             "token": "phone-of-the-rider",
             "data": {
-                "title": "SR30.00  cash deposit",
+                "title": "SR30.00  cash deposited",
                 "body": "Collected.",
                 "image": "",
                 "order_id": "",
@@ -718,7 +718,7 @@
                 "recipient_type": ""
             },
             "notification": {
-                "title": "SR30.00  cash deposit",
+                "title": "SR30.00  cash deposited",
                 "body": "Collected."
             },
             "apns": {

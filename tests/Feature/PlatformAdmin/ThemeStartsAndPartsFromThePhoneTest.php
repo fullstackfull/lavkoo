@@ -143,7 +143,7 @@ class ThemeStartsAndPartsFromThePhoneTest extends PlatformAdminTestCase
         $this->assertSame([], array_diff(array_column($parts, 'key'), array_keys(StarterDefinitions::parts())));
         $story = array_column($parts, null, 'key')['story'];
         $this->assertSame(['Editorial banner', 1], [$story['name'], $story['cards']]);
-        $this->assertFileExists(base_path(ltrim($story['picture'], '/')));
+        $this->assertFileExists(public_path(ltrim($story['picture'], '/')));
         $this->read(token: $this->token, path: 'theme-parts', query: ['market' => self::MANAGED_MARKET, 'page' => 'nowhere'])->assertStatus(422);
     }
 

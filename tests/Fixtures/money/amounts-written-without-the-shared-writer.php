@@ -3,6 +3,11 @@
 /** What the census of written amounts finds and a person has read (F-045): each place by its reason. Tests\Support\MoneyWritingCensus finds them. */
 return [
     'echoes' => [
+        'written by webCurrencyConverter() on the line above, where its length chooses the size it is drawn in' => [
+            'resources/views/theme-sections/partials/product-card.blade.php' => [
+                '$__shownPrice',
+            ],
+        ],
         'not an amount: a word, a sign, a count or a note' => [
             'resources/themes/default/auction/web-views/product/_product-details.blade.php' => [
                 '$participation?->entry_fee_denied_note',

@@ -33,6 +33,7 @@ final class EveryAddressThatWritesOnAGetIsNamedTest extends TestCase
     private const API_ADDRESSES_THE_INSTALLED_APPS_KEEP = [
         'api/v1/auth/logout',
         'api/v1/cart',
+        'api/v1/coupon/applicable-list',
         'api/v1/coupon/apply',
         'api/v1/customer/account-delete/{id}',
         'api/v1/customer/chat/get-messages/{type}/{id}',

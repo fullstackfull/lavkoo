@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *                           fatal and a new tab could never be opened. The guard, and the comment, move with the method.
  *
  * The fourth was not a twin. `clearSessionCartIds` at the ADMIN till refuses an already-empty counter
- * (`ToastMagic::warning('Cart is already empty')` and an early return) and flashes `Cart_has_been_cleared` when it does clear one.
+ * (`ToastMagic::warning('The cart is already empty')` and an early return) and flashes `Cart_has_been_cleared` when it does clear one.
  * The VENDOR copy did neither: it forgot the three session keys and redirected in silence, whether there was anything on the
  * counter or not. Measured at both tills before anything moved, and the admin's answer is the one that is kept -- a cashier who
  * presses Clear is told what happened -- so the vendor till GAINS those two messages here. Nothing else about the action changes:
@@ -128,7 +128,7 @@ final class TheTwoTillsKeepTheirCartTabsAlikeTest extends PosTillTestCase
 
         $response->assertRedirect($this->theTillsOwnIndex($till));
         $this->assertSame('walk-in-customer-1', session(SessionKey::CURRENT_USER), 'an empty counter is left where it is');
-        $this->assertSame('Cart is already empty', $this->theFlashes()['warning'] ?? null);
+        $this->assertSame('The cart is already empty', $this->theFlashes()['warning'] ?? null);
     }
 
     #[DataProvider('theTwoTills')]

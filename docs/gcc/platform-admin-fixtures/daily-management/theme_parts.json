@@ -6,21 +6,21 @@
                 "key": "first_screen",
                 "name": "First screen with two slides",
                 "about": "Full-width slideshow — add a slide per campaign",
-                "picture": "/public/assets/lavkoo/placeholders/wide-forest.webp",
+                "picture": "/assets/lavkoo/placeholders/wide-forest.webp",
                 "cards": 2
             },
             {
                 "key": "collections",
                 "name": "Beauty collections",
                 "about": "Large tiles that lead to a ready-made filtered page (skin type, concern, routine)",
-                "picture": "/public/assets/lavkoo/placeholders/tall-sage.webp",
+                "picture": "/assets/lavkoo/placeholders/tall-sage.webp",
                 "cards": 3
             },
             {
                 "key": "story",
                 "name": "Editorial banner",
                 "about": "Image on one side text on the other editorial look",
-                "picture": "/public/assets/lavkoo/placeholders/wide-ivory.webp",
+                "picture": "/assets/lavkoo/placeholders/wide-ivory.webp",
                 "cards": 1
             },
             {

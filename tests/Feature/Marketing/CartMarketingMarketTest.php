@@ -48,6 +48,17 @@ class CartMarketingMarketTest extends TestCase
         Http::fake(['*' => Http::response(['message_templates' => []], 200)]);
         $this->buildTheCartWorld();
         $this->buildTheAdmins();
+        Schema::create('currencies', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('name');
+            $table->string('symbol');
+            $table->string('code');
+            $table->string('exchange_rate');
+            $table->boolean('status')->default(true);
+            $table->timestamps();
+        });
+        DB::table('currencies')->insert(['id' => 1, 'name' => 'Riyal', 'symbol' => 'SR', 'code' => 'SAR', 'exchange_rate' => '1']);
+        DB::table('business_settings')->insert(['type' => 'system_default_currency', 'value' => '1']);
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
         StorefrontCatalog::flush();
         $this->signInAsAdmin(1);

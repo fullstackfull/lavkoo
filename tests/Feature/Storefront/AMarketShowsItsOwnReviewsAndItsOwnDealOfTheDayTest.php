@@ -25,7 +25,7 @@ class AMarketShowsItsOwnReviewsAndItsOwnDealOfTheDayTest extends TestCase
         $this->buildStorefrontCatalogTables();
         $this->buildProductRelationTables();
         $this->runStorefrontCountryMigration();
-        Schema::table('products', static fn (Blueprint $table) => $table->string('slug')->nullable());
+        Schema::table('products', static fn (Blueprint $table) => $table->string('slug')->default(''));
         $this->insertCatalogProduct(id: 1, name: 'Saudi serum');
         $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', country: 'KW');
         $this->insertCatalogProduct(id: 3, name: 'Syrian serum', country: 'SY');
@@ -71,8 +71,8 @@ class AMarketShowsItsOwnReviewsAndItsOwnDealOfTheDayTest extends TestCase
         Schema::table('reviews', static function (Blueprint $table): void {
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->decimal('rating')->default(5);
-            $table->string('comment')->nullable();
-            $table->text('attachment')->nullable();
+            $table->text('comment')->nullable();
+            $table->json('attachment')->nullable();
             $table->timestamps();
         });
         Schema::dropIfExists('deal_of_the_days');

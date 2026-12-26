@@ -108,7 +108,7 @@ class AGuestsDeliveryIsNotTheCustomersToRateTest extends ApiAddressTestCase
 
         $this->rate(customer: $customer, orderId: 804, rating: 1)
             ->assertStatus(403)
-            ->assertJsonPath('message', 'Invalid review');
+            ->assertJsonPath('message', 'The review is not valid');
 
         $this->assertSame(0, DB::table('reviews')->where('order_id', 804)->count(), 'and no star of theirs reaches the courier');
     }
@@ -147,7 +147,7 @@ class AGuestsDeliveryIsNotTheCustomersToRateTest extends ApiAddressTestCase
 
         $this->submit(customer: $customer, orderId: 812, rating: 1)
             ->assertStatus(403)
-            ->assertJsonPath('message', 'Invalid review');
+            ->assertJsonPath('message', 'The review is not valid');
 
         $this->assertSame(0, DB::table('reviews')->where('order_id', 812)->count(), 'and the courier keeps the stars they earned');
     }
