@@ -813,14 +813,9 @@ $(".action-select-onchange-get-view").on("change", function() {
 
 $(".action-upload-section-dot-area").on("change", function() {
     if (this.files && this.files[0]) {
-        let reader = new FileReader();
-        reader.onload = () => {
-            let imgName = this.files[0].name;
-            $(this)
+        $(this)
                 .closest("[data-title]")
-                .attr("data-title", imgName);
-        };
-        reader.readAsDataURL(this.files[0]);
+                .attr("data-title", this.files[0].name);
     }
 });
 
