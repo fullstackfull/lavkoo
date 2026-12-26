@@ -69,6 +69,11 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
         $this->assertStoredAmount(3.505, $stored->unit_price, $form . ' was typed 3.505 dinars');
         $this->assertStoredAmount(1.25, $stored->discount, $form . ' was typed a discount of 1.25 dinars');
         $this->assertStoredAmount(0.5, $stored->shipping_cost, $form . ' was typed a shipping cost of 0.5 dinars');
+
+        $this->editThrough($form, self::IN_KUWAIT, ['unit_price' => '1.255', 'discount' => '0.005']);
+
+        $this->assertStoredAmount(1.255, $this->stored(self::IN_KUWAIT)->unit_price, $form . ' was typed 1.255 dinars where the operator typed two decimals');
+        $this->assertStoredAmount(0.005, $this->stored(self::IN_KUWAIT)->discount, $form . ' was typed a discount of five fils');
     }
 
     #[DataProvider('everyFormThatEditsAProduct')]
