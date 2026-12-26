@@ -15005,8 +15005,6 @@ return [
 	'No_time_limit_to_claim._Click_<strong>\'Claim_Product\'</strong>_anytime_to_complete_payment.' => 'No time limit to claim. Click <strong>\'Claim Product\'</strong> anytime to complete payment.',
 	'Oops!_Time’s_Up' => 'Oops! Time’s Up',
 	'You_missed_the_time_limit_to_place_your_order.' => 'You missed the time limit to place your order.',
-	'Add_meta_titles_descriptions_and_images_for_products,_This_will_help_more_people_to_find_them
-____________________________________________________on_search_engines_and_see_the_right_details_while_sharing_on_other_social_platforms' => 'Add meta titles descriptions and images for products, This will help more people to find them on search engines and see the right details while sharing on other social platforms',
 	'Previous_request_rejected' => 'Previous request rejected',
 	'Withdraw_Pending' => 'Withdraw Pending',
 	'Please_select_an_option_to_pay_the_rest_of_the_amount' => 'Please select an option to pay the rest of the amount',

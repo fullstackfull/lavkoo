@@ -21848,9 +21848,6 @@ return [
 	'535' => '535',
 	'123412' => '123412',
 	'Are_you_sure_you_want_to_cancel_this_auction?_This_action_cannot_be_undone.' => 'Are you sure you want to cancel this auction  This action cannot be undone.',
-	'Add_meta_titles_descriptions_and_images_for_products,_This_will_help_more_people_to_find_them
-____________________________________________________on_search_engines_and_see_the_right_details_while_sharing_on_other_social_platforms' => 'Add meta titles descriptions and images for products, This will help more people to find them
-                                                    on search engines and see the right details while sharing on other social platforms',
 	'Do_you_want_to_remove_this_auction_from_your_saved_list?' => 'Do you want to remove this auction from your saved list ',
 	'Do_you_want_to_withdraw_your_bid_from_this_auction?' => 'Do you want to withdraw your bid from this auction ',
 ];

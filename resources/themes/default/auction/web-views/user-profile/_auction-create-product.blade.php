@@ -596,8 +596,7 @@
                                             <div class="">
                                                 <h3 class="mb-1 fs-18 fw-semibold">{{ translate('SEO section ') }}</h3>
                                                 <p class="fs-12 title-semidark mb-0">
-                                                    {{ translate('Add meta titles descriptions and images for products, This will help more people to find them
-                                                    on search engines and see the right details while sharing on other social platforms') }}
+                                                    {{ translate('Add meta titles descriptions and images for products, This will help more people to find them on search engines and see the right details while sharing on other social platforms') }}
                                                 </p>
                                             </div>
                                             <div class="min-w-120 d-flex justify-content-sm-end">
