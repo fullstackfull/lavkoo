@@ -18,6 +18,7 @@ $(document).ready(function() {
             allowClear: true,
             minimumResultsForSearch: $select.data("without-search") || 0,
             tags: enableTags,
+            ajax: $select.data("choices") ? asksThePageFor($select) : undefined,
             maximumSelectionLength:
                 $select.data("max-length") !== undefined
                     ? $select.data("max-length")
@@ -38,6 +39,17 @@ $(document).ready(function() {
                 ? formatImage
                 : undefined
         });
+
+        // A list too long to be written into the page: the page itself is asked for the names that match what is typed.
+        function asksThePageFor($select) {
+            return {
+                url: window.location.pathname,
+                delay: 250,
+                dataType: "json",
+                data: (asked) => ({ choices: $select.data("choices"), choices_search: asked.term || "" }),
+                processResults: (answer) => ({ results: answer.results.filter(({ id }) => String(id) !== String($select.data("choicesWithout"))) }),
+            };
+        }
 
         function formatColor(option) {
             if (!option.id) return option.text;

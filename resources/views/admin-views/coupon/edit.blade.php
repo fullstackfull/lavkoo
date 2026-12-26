@@ -80,11 +80,10 @@
                             </div>
                             <div class="col-md-6 col-lg-4 coupon_type first_order">
                                 <label for="name" class="form-label">{{translate('customer')}}<span class="text-danger">*</span></label>
-                                <select class="custom-select" name="customer_id" >
+                                <select class="custom-select" name="customer_id" data-choices="customers">
                                     <option disabled selected>{{translate('select_customer')}}</option>
-                                    <option value="0" {{$coupon['customer_id']=='0'?'selected':'' }}>{{translate('All_Customer')}}</option>
                                     @foreach($customers as $customer)
-                                        <option value="{{ $customer->id }}" {{$coupon['customer_id']==$customer->id ? 'selected':'' }}>{{ $customer->f_name. ' '. $customer->l_name }}</option>
+                                        <option value="{{ $customer['id'] }}" {{ $coupon['customer_id'] == $customer['id'] ? 'selected' : '' }}>{{ $customer['text'] }}</option>
                                     @endforeach
                                 </select>
                             </div>

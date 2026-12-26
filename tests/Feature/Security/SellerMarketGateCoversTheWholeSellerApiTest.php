@@ -358,10 +358,16 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
             $answer->getContent(),
             'and so is the Emirati one, because nothing narrows a request that holds no grant',
         );
+        $this->assertSame(2, $answer->json('total_orders'), 'counted over both markets, as it was before this change');
         $this->assertEquals(
-            self::TAX_ON_A_SAUDI_ORDER + self::TAX_ON_AN_EMIRATES_ORDER,
+            self::TAX_ON_A_SAUDI_ORDER,
             $answer->json('total_tax'),
-            'the total is both markets, as it was before this change',
+            'the one number is the riyals alone: a sum of riyals and dirhams is money in neither',
+        );
+        $this->assertEqualsCanonicalizing(
+            [(int) self::TAX_ON_A_SAUDI_ORDER, (int) self::TAX_ON_AN_EMIRATES_ORDER],
+            array_map(intval(...), array_column($answer->json('totals_by_currency'), 'total_tax')),
+            'and each market has its own total beside it',
         );
     }
 

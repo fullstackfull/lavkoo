@@ -46,6 +46,7 @@ class BrandController extends BaseController
         $brands = $this->brandRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
+            filters: ['with_order_lines_count' => true],
             relations: ['storage','seo'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
@@ -81,11 +82,16 @@ class BrandController extends BaseController
 
     public function delete(Request $request, BrandService $brandService): RedirectResponse
     {
+        $brand = $this->brandRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$brand) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->back();
+        }
         $products = $this->productRepo->getListWhere(filters: ['brand_id' => $request['id']], dataLimit: 'all');
         foreach ($products as $product) {
             $this->productRepo->updateByParams(params: ['id' => $product['id'], 'brand_id' => $request['id']], data: ['brand_id' => $request['brand_id'], 'sub_category_id' => null, 'sub_sub_category_id' => null]);
         }
-        $brand = $this->brandRepo->getFirstWhere(params: ['id' => $request['id']]);
         $brandService->deleteImage(data: $brand);
         $this->translationRepo->delete(model: 'App\Models\Brand', id: $request['id']);
         $this->brandRepo->delete(params: ['id' => $request['id']]);
@@ -133,7 +139,7 @@ class BrandController extends BaseController
 
     public function exportList(Request $request): BinaryFileResponse
     {
-        $brands = $this->brandRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: 'all');
+        $brands = $this->brandRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: ['with_order_lines_count' => true], dataLimit: 'all');
         $active = $this->brandRepo->getListWhere(filters: ['status' => 1], dataLimit: 'all')->count();
         $inactive = $this->brandRepo->getListWhere(filters: ['status' => 0], dataLimit: 'all')->count();
         return Excel::download(new BrandListExport(

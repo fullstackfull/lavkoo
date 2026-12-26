@@ -106,7 +106,7 @@
                     <label class="form-label mb-2" for="customer">{{translate('customer')}}</label>
                     <input type="hidden" id='customer-id' name="customer_id"
                            value="{{ requestString('customer_id') ?: 'all' }}">
-                    <select name="customer_id" class="custom-select">
+                    <select name="customer_id" class="custom-select" data-choices="customers">
                         @foreach($customers as $customer)
                             <option value="{{ $customer['id'] }}"
                                 {{ (request('customer_id', 'all') === (string) $customer['id']) ? 'selected' : '' }}>

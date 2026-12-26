@@ -13,7 +13,7 @@
             </div>
         </div>
 
-        @if ($minimumOrderAmountStatus || $free_delivery_status)
+        @if ($minimumOrderAmountStatus || $freeDeliveryStatus)
             <div class="mt-3">
                 <form action="{{ route('admin.business-settings.inhouse-shop-setup') }}" method="POST"
                       enctype="multipart/form-data" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
@@ -67,7 +67,7 @@
                                                        name="free_delivery_over_amount"
                                                        id="free_delivery_over_amount"
                                                        placeholder="{{ translate('ex') }}: 10"
-                                                       value="{{ usdToDefaultCurrency(amount: $freeDeliveryOverAmount['value'] ) }}">
+                                                       value="{{ usdToDefaultCurrency(amount: $freeDeliveryOverAmount['value'] ?? 0) }}">
                                             </div>
                                         </div>
                                     @endif

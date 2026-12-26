@@ -130,6 +130,12 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const WORDINGS = [
+        "Promotion/CouponController.php::getAddListView\tleft only: All_Customer" =>
+            'The line of the picker that stands for everybody, written by the admin\'s controller because `App\Services\Staff\PickerChoices` offers it beside the names; the vendor\'s screen writes the same words in its view.',
+        "Promotion/CouponController.php::getUpdateView\tleft only: All_Customer" =>
+            'The line of the picker that stands for everybody, written by the admin\'s controller because `App\Services\Staff\PickerChoices` offers it beside the names; the vendor\'s screen writes the same words in its view.',
+        "TransactionReportController.php::order_transaction_list\tleft only: All_Customer" =>
+            'The line of the picker that stands for everybody, written by the admin\'s controller because `App\Services\Staff\PickerChoices` offers it beside the names; the vendor\'s screen writes the same words in its view.',
         "Promotion/CouponController.php::add\tleft only: something_went_wrong" =>
             'The sentence for a write that failed, not a check: `Admin/Promotion/CouponController::add` answers JSON, so it catches the failure, reports it and says so. `Vendor/Coupon/CouponController::add` redirects and catches nothing, so a failure there reaches the handler, which reports it.',
         "Promotion/CouponController.php::update\tleft only: something_went_wrong" =>

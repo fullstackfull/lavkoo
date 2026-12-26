@@ -11,6 +11,7 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Services\Staff\PickerChoices;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -155,6 +156,22 @@ class AFilterNamesTheCustomersOfTheRolesThatOpenItTest extends TestCase
         config(['gcc.staff.country_roles' => false]);
         $this->signInAsStaff(adminId: self::EMPLOYEE);
         $this->assertSame(self::EVERY_CUSTOMER, $this->namedByTheFilterOf(list: $list), 'and so it is while no role is asked');
+    }
+
+    /** A page carries the first thirty and the one that is chosen; the select asks the page itself for the rest, and the page answers with its own customers. */
+    #[DataProvider('listsOfAMarket')]
+    public function test_the_filter_of_a_list_asks_its_own_page_for_the_customers_it_does_not_carry(string $list): void
+    {
+        $this->assertSame([], $this->named($this->get("$list?choices=customers&choices_search=Saudi")->assertOk()->json('results')));
+        $this->assertSame([self::KUWAITI], $this->named($this->get("$list?choices=customers&choices_search=Customer+kuwaiti")->assertOk()->json('results')));
+
+        config(['gcc.staff.country_roles' => false]);
+        $this->signInAsStaff(adminId: self::EMPLOYEE);
+        DB::table('users')->insert(array_map(static fn (int $id): array => ['id' => $id, 'f_name' => 'Late', 'l_name' => "Number$id", 'phone' => "60{$id}"], range(1000, 1050)));
+        $offered = $this->namedByTheFilterOf(list: "$list?customer_id=1050");
+        $this->assertCount(PickerChoices::SHOWN + 1, $offered);
+        $this->assertContains(1050, $offered, 'the customer the list is filtered by is still named');
+        $this->assertSame([1049], $this->named($this->get("$list?choices=customers&choices_search=601049")->assertOk()->json('results')));
     }
 
     public function test_the_search_beside_the_orders_finds_the_customers_of_those_orders_however_many_others_there_are(): void

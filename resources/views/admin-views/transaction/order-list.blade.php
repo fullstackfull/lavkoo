@@ -55,15 +55,11 @@
                         <div class="col-sm-6 col-md-3">
                             <div class="">
                                 <label class="mb-2">{{translate('select_customer')}}</label>
-                                <select class="custom-select" name="customer_id">
-                                    <option class="text-center"
-                                            value="all" {{ $customer_id == 'all' ? 'selected' : '' }}>
-                                        {{translate('All_Customer')}}
-                                    </option>
+                                <select class="custom-select" name="customer_id" data-choices="customers">
                                     @foreach($customers as $customer)
                                         <option class="text-start text-capitalize"
-                                                value="{{ $customer->id }}" {{ $customer->id == $customer_id ? 'selected' : '' }}>
-                                            {{ $customer->f_name.' '.$customer->l_name }}
+                                                value="{{ $customer['id'] }}" {{ $customer['id'] == $customer_id ? 'selected' : '' }}>
+                                            {{ $customer['text'] }}
                                         </option>
                                     @endforeach
                                 </select>

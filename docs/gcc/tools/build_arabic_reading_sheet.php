@@ -28,6 +28,8 @@ const APPS_SHEET = 'docs/gcc/reviews/R5-arabic-texts-of-the-apps.md';
 /** Where the platform keeps its Arabic. `ks`, `ae` and `sa` are three countries of one language. */
 const LOCALES = ['sa', 'ae', 'ks'];
 const FILES = ['messages.php', 'new-messages.php'];
+/** The sentences a form refuses a field with: nested, so read line by line; `ae` and `ks` answer with this file. */
+const REFUSALS = 'resources/lang/sa/validation.php';
 const PLACES = 'database/data/address/gcc';
 const ARABIC = '/[\x{0600}-\x{06FF}\x{0750}-\x{077F}\x{08A0}-\x{08FF}\x{FB50}-\x{FDFF}\x{FE70}-\x{FEFF}]/u';
 
@@ -80,7 +82,7 @@ function linesOutsideTheLanguageFiles(): array
     $paths = git(ROOT, 'grep', '-lP', ARABIC_IN_BYTES, '--', '.',
         ...array_map(static fn (string $left): string => ':(exclude)' . $left, ['docs', 'tests', 'public', 'vendor', 'node_modules', 'storage', 'resources/lang', PLACES, ...array_keys(NEVER_SHOWN)]));
     $rows = [];
-    foreach (array_filter(explode("\n", (string) $paths)) as $path) {
+    foreach ([...array_filter(explode("\n", (string) $paths)), REFUSALS] as $path) {
         $then = array_flip(array_map(trim(...), explode("\n", git(ROOT, 'show', BEFORE . ':' . $path) ?? '')));
         foreach (explode("\n", (string) file_get_contents(ROOT . '/' . $path)) as $line) {
             if (preg_match(ARABIC, $line) === 1 && !isset($then[trim($line)])) {

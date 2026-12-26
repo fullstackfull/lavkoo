@@ -54,7 +54,7 @@ class ClearanceSaleController extends BaseController
             filters: ['added_by' => 'in_house'],
             whereNotIn: ['id' => $clearanceProductIds],
             relations: ['brand', 'category', 'seller.shop'],
-            dataLimit: 'all');
+            dataLimit: 20);
 
         $inhouseShop = $this->getInHouseShopObject();
         $clearanceConfig = $this->stockClearanceSetupRepo->getFirstWhere(params: ['setup_by' => 'admin'], relations: ['seo']);
@@ -140,7 +140,7 @@ class ClearanceSaleController extends BaseController
             filters: ['added_by' => 'in_house'],
             whereNotIn: ['id' => $clearanceProductIds],
             relations: ['brand', 'category', 'seller.shop'],
-            dataLimit: 'all');
+            dataLimit: 20);
         return response()->json([
             'count' => $products->count(),
             'result' => view('admin-views.deal.clearance-sale.partials._search-product', compact('products'))->render(),

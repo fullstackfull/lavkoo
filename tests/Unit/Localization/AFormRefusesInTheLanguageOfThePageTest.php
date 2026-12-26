@@ -1,0 +1,44 @@
+<?php
+
+namespace Tests\Unit\Localization;
+
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\TestCase;
+
+/**
+ * Only English held the sentences a form refuses a field with, so a shopper or an employee reading Arabic was refused in English.
+ */
+class AFormRefusesInTheLanguageOfThePageTest extends TestCase
+{
+    #[TestWith(['sa'])]
+    #[TestWith(['ae'])]
+    #[TestWith(['ks'])]
+    public function test_the_sentence_and_the_name_of_the_field_are_arabic(string $language): void
+    {
+        app()->setLocale($language);
+
+        $refusals = Validator::make(data: ['email' => 'no', 'amount' => 0], rules: ['email' => 'email', 'amount' => 'numeric|min:1', 'coupon_type' => 'required'])->errors()->all();
+
+        $this->assertSame(['يجب أن يكون البريد الإلكتروني بريدًا إلكترونيًا صالحًا.', 'يجب ألا تقل قيمة المبلغ عن 1.', 'حقل نوع الكوبون مطلوب.'], $refusals);
+    }
+
+    public function test_every_sentence_names_what_the_english_one_names(): void
+    {
+        $arabic = Arr::dot(Arr::except(include resource_path('lang/sa/validation.php'), 'attributes'));
+        $english = Arr::dot(include base_path('vendor/laravel/framework/src/Illuminate/Translation/lang/en/validation.php'));
+
+        foreach ($arabic as $rule => $sentence) {
+            $this->assertArrayHasKey($rule, $english);
+            $this->assertSame($this->namedIn($english[$rule]), $this->namedIn($sentence), $rule);
+        }
+    }
+
+    private function namedIn(string $sentence): array
+    {
+        preg_match_all('/:[a-z]+/', $sentence, $names);
+
+        return collect($names[0])->unique()->sort()->values()->all();
+    }
+}

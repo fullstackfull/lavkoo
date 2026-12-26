@@ -15,6 +15,7 @@ use App\Http\Requests\Admin\BannerUpdateRequest;
 use App\Services\BannerService;
 use App\Services\CategoryService;
 use App\Services\Storefront\BannerMarkets;
+use App\Services\Staff\PickerChoices;
 use App\Traits\FileManagerTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -30,6 +31,7 @@ class BannerController extends BaseController
     }
 
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly BannerRepositoryInterface   $bannerRepo,
         private readonly CategoryRepositoryInterface $categoryRepo,
         private readonly ShopRepositoryInterface     $shopRepo,
@@ -72,7 +74,7 @@ class BannerController extends BaseController
         $inhouseShop = getInHouseShopConfig();
         $shops = $shops->prepend($inhouseShop);
         $brands = $this->brandRepo->getListWhere(dataLimit: 'all');
-        $products = $this->productRepo->getListWithScope(scope: 'active', dataLimit: 'all');
+        $products = $this->pickerChoices->products(request: request());
         $themeUsage = app(\App\Services\Theme\ThemeBannerLink::class)->usage();
         // The organized panel: every theme section that shows banners, with its images laid out as
         // the storefront lays them — so "which picture is the mosaic's large tile" is answered on
@@ -287,7 +289,7 @@ class BannerController extends BaseController
         $inhouseShop = getInHouseShopConfig();
         $shops = $shops->prepend($inhouseShop);
         $brands = $this->brandRepo->getListWhere(dataLimit: 'all');
-        $products = $this->productRepo->getListWithScope(scope: 'active', dataLimit: 'all');
+        $products = $this->pickerChoices->products(request: request(), chosen: $banner['resource_type'] === 'product' ? $banner['resource_id'] : null);
         return view(
             'admin-views.banner.edit',
             compact('banner', 'categories', 'shops', 'brands', 'products', 'bannerTypes') + ['promotionMarkets' => $this->markets],
@@ -362,6 +364,9 @@ class BannerController extends BaseController
     public function delete(Request $request): JsonResponse
     {
         $banner = $this->bannerRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$banner) {
+            return response()->json(['message' => translate('no_banner_found')], 404);
+        }
         $this->deleteFile(filePath: '/banner/' . $banner['photo']);
         if (!empty($banner['mobile_photo'])) {
             $this->deleteFile(filePath: '/banner/' . $banner['mobile_photo']);

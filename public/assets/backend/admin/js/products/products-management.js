@@ -39,7 +39,7 @@ $('.attribute-delete-button').on('click', function () {
 
 $('.delete-brand').on('click', function () {
     let brandId = $(this).attr("id");
-    let brands =$('#get-brands').data('brands').data
+    let brands =$('#get-brands').data('brands')
     brands = brands.filter(brands =>brands.id !== parseInt(brandId));
     let selectDropdown = $('.brand-option').empty();
     brands.forEach(brand => {
@@ -70,7 +70,7 @@ $('.delete-category').on('click', function () {
         reverseButtons: true
     }).then((result) => {
         if (result.value) {
-            let categories =$('#get-categories').data('categories').data
+            let categories =$('#get-categories').data('categories')
             categories = categories.filter(category =>category.id !== parseInt(categoryId));
             let selectDropdown = $('.category-option').empty();
             categories.forEach(category => {

@@ -251,7 +251,9 @@ function autoTranslationFunction() {
             $("#translating-modal").modal("show");
         },
         success: function (response) {
-            if (response.due_message != 0) {
+            if (response.status != 1) {
+                stopTranslating(response.message);
+            } else if (response.due_message != 0) {
                 translateInitValue +=
                     Math.round((100 / needToTranslateCall) * 100) / 100;
                 translateInitValue =
@@ -280,9 +282,15 @@ function autoTranslationFunction() {
                 }, 2000);
             }
         },
-        complete: function () {},
-        error: function (xhr, ajaxOption, thrownError) {},
+        error: function (xhr) {
+            stopTranslating(xhr.responseJSON?.message);
+        },
     });
+}
+
+function stopTranslating(message) {
+    $("#translating-modal").modal("hide");
+    toastMagic.error(message);
 }
 
 function translatingModalSuccessRate(SpeedValue) {

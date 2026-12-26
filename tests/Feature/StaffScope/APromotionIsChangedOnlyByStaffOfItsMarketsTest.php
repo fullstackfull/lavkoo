@@ -451,6 +451,19 @@ class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         $this->assertSame(['SA'], StorefrontVisibility::storefrontsOf(StorefrontVisibility::BANNER, self::SAUDI));
     }
 
+    /** Two people, or two presses, delete the same row: the second is told that it is gone. */
+    public function test_deleting_what_is_already_gone_answers_that_it_is_not_there(): void
+    {
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $banners = DB::table('banners')->count();
+
+        $this->post('/admin/banner/delete', ['id' => 9999])->assertNotFound();
+        $this->from('/admin/brand/list')->post('/admin/brand/delete', ['id' => 9999, 'brand_id' => 1])->assertRedirect('/admin/brand/list');
+        $this->from('/admin/category/view')->post('/admin/category/delete', ['id' => 9999, 'category_id' => 1])->assertRedirect('/admin/category/view');
+
+        $this->assertSame($banners, DB::table('banners')->count());
+    }
+
     // ---- the other door to a banner: the form of a category or a brand -------------------------------------------------------------------
 
     public function test_a_page_banner_uploaded_on_a_category_form_never_rewrites_one_that_heads_the_page_elsewhere(): void

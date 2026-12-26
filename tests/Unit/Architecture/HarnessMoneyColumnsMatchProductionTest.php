@@ -124,6 +124,10 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
      * @var array<string, array{count: int, why: string}>
      */
     private const UNREADABLE = [
+        'tests/Support/BuildsStaffReportWorld.php' => [
+            'count' => 1,
+            'why' => 'one loop gives `orders` and `refund_transactions` the currency and the rate a row was sold in; the rate is declared decimal(24,8), as both migrations write it',
+        ],
         'tests/Support/BuildsDispatchWorld.php' => [
             'count' => 1,
             'why' => 'one closure adds whichever of `orders` and `order_details` money columns the test schema is missing, so neither the table nor the column is written down',

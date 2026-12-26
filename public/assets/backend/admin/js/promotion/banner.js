@@ -106,6 +106,9 @@ $('.banner-delete-button').on('click', function () {
                 success: function (response) {
                     toastMagic.success(response.message);
                     location.reload();
+                },
+                error: function (response) {
+                    toastMagic.error(response.responseJSON?.message);
                 }
             });
         }

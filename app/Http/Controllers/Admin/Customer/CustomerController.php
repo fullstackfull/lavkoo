@@ -123,7 +123,7 @@ class CustomerController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault(),
             appends: $request->all(),
         );
-        $totalCustomers = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 'all')->count();
+        $totalCustomers = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total();
         return view('admin-views.customer.list', [
             'customers' => $customers,
             'totalCustomers' => $totalCustomers,

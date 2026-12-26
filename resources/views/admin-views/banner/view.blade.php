@@ -77,10 +77,10 @@
                                             <label for="product_id" class="form-label">
                                                 {{ translate('product') }}
                                             </label>
-                                            <select class="custom-select" name="product_id">
+                                            <select class="custom-select" name="product_id" data-choices="products">
                                                 @foreach($products as $product)
                                                     <option value="{{ $product['id'] }}">
-                                                        {{ $product['name'] }}
+                                                        {{ $product['text'] }}
                                                     </option>
                                                 @endforeach
                                             </select>

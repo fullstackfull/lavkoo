@@ -66,6 +66,8 @@ class CategoryController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
+        $categories->loadCount('product');
+
         $categoriesWithTrans = $this->categoryRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
@@ -232,8 +234,13 @@ class CategoryController extends BaseController
 
     public function delete(Request $request): RedirectResponse
     {
-        $this->productRepo->updateByParams(params: ['category_id' => $request['id']], data: ['category_ids' => json_encode($this->productService->getCategoriesArray(request: $request)), 'category_id' => $request['category_id'], 'sub_category_id' => null, 'sub_sub_category_id' => null]);
         $category = $this->categoryRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['childes.childes']);
+        if (!$category) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->back();
+        }
+        $this->productRepo->updateByParams(params: ['category_id' => $request['id']], data: ['category_ids' => json_encode($this->productService->getCategoriesArray(request: $request)), 'category_id' => $request['category_id'], 'sub_category_id' => null, 'sub_sub_category_id' => null]);
         $this->categoryService->deleteImages(data: $category);
         $this->categoryRepo->delete(params: ['id' => $request['id']]);
         ToastMagic::success(translate('deleted_successfully'));

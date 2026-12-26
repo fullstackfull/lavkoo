@@ -139,7 +139,7 @@ function disableOrderPlaceButton() {
         $(".action-form-submit").attr("disabled", false);
     }
 }
-$(".action-customer-change").on("click", function () {
+$(document).on("click", ".action-customer-change", function () {
     $.post({
         url: $("#route-admin-pos-change-customer").data("url"),
         data: {

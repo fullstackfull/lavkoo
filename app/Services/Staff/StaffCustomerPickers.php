@@ -55,16 +55,27 @@ final class StaffCustomerPickers
      */
     public function keepThoseOf(Request $request, Collection $customers, string $list): Collection
     {
+        $known = $this->idsOf(request: $request, list: $list)?->flip();
+
+        return $known === null ? $customers : $customers->filter(static fn (mixed $customer): bool => $known->has(data_get($customer, 'id')))->values();
+    }
+
+    /**
+     * The customers an employee may choose from in the filter of this list, or null when that is everybody.
+     *
+     * @return Collection<int, int>|null
+     */
+    public function idsOf(Request $request, string $list): ?Collection
+    {
         if (!$this->areNarrowed(request: $request)) {
-            return $customers;
+            return null;
         }
 
         if (isset(self::SUBJECTS[$list])) {
             $this->scope->narrowTo(request: $request, subjects: [self::SUBJECTS[$list]]);
         }
-        $known = $this->customersOf(list: $list)->whereNotNull()->flip();
 
-        return $customers->filter(static fn (mixed $customer): bool => $known->has(data_get($customer, 'id')))->values();
+        return $this->customersOf(list: $list)->whereNotNull()->values();
     }
 
     /** The one customer an export was filtered to, whose name stands at its head; null for one who has no row in the list. */

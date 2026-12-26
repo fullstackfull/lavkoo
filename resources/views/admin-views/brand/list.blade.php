@@ -56,7 +56,7 @@
                                     </td>
                                     <td>{{$brand['image_alt_text'] ?? '-'}}</td>
                                     <td class="k-table__num"><span class="k-num">{{ $brand['brand_all_products_count'] }}</span></td>
-                                    <td class="k-table__num"><span class="k-num">{{ $brand['brandAllProducts']->sum('order_details_count') }}</span></td>
+                                    <td class="k-table__num"><span class="k-num">{{ $brand['order_lines_count'] }}</span></td>
                                     <td>
                                         <form action="{{ route('admin.brand.status-update') }}" method="post"
                                             id="brand-status{{ $brand['id'] }}-form" class="no-reload-form">
@@ -125,7 +125,7 @@
     </div>
     <span id="route-admin-brand-delete" data-url="{{ route('admin.brand.delete') }}"></span>
     <span id="route-admin-brand-status-update" data-url="{{ route('admin.brand.status-update') }}"></span>
-    <span id="get-brands" data-brands="{{ json_encode($brands) }}"></span>
+    <span id="get-brands" data-brands="{{ $brands->getCollection()->map->only(['id', 'name'])->values()->toJson() }}"></span>
     @include("admin-views.brand.partials._select-brand-delete-modal", ['brands' => $brands])
     @if(count($brands) > 0)
         @foreach ($brands as $key => $brand)

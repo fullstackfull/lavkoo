@@ -99,9 +99,9 @@ class DashboardController extends BaseController
         $vendorEarning = $this->getEarning(from: $from, to: $to, range: $range, type: 'month', userType: 'seller');
         $commissionEarn = $this->getAdminCommission(from: $from, to: $to, range: $range, type: 'month');
         $dateType = 'yearEarn';
-        $getTotalCustomerCount = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 'all')->count();
+        $getTotalCustomerCount = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total();
         $data += [
-            'order' => $this->orderRepo->getListWhere(dataLimit: 'all')->count(),
+            'order' => $this->orderRepo->getListWhere(dataLimit: 1)->total(),
             'brand' => $this->brandRepo->getListWhere(dataLimit: 'all')->count(),
             'topSellProduct' => $topSellProduct,
             'mostRatedProducts' => $mostRatedProducts,
@@ -367,7 +367,7 @@ class DashboardController extends BaseController
         // Three kinds of news on one route of no module, so each is read for the countries whose role holds ITS module (g:254).
         app(StaffCountryScope::class)->readFor(request: request(), admin: $admin, module: 'orders');
         $newOrder = Helpers::module_permission_check(mod_name: 'orders')
-            ? $this->orderRepo->getListWhere(filters: ['checked' => 0], dataLimit: 'all')->count()
+            ? $this->orderRepo->getListWhere(filters: ['checked' => 0], dataLimit: 1)->total()
             : 0;
         app(StaffCountryScope::class)->readFor(request: request(), admin: $admin, module: 'catalog');
         $restockProductList = Helpers::module_permission_check(mod_name: 'catalog')

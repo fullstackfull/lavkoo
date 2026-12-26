@@ -12,14 +12,18 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Http\Request;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\Loyalty\LoyaltyTables;
@@ -539,15 +543,97 @@ class StaffRealViewsTest extends TestCase
         DB::table('users')->where('id', 1)->update(['loyalty_point' => -20]);
 
         $this->signInAsKuwaitEmployee(adminId: self::EMPLOYEE_WITH_PEOPLE);
-        $restricted = (string) $this->get('/admin/customer/loyalty/report')->assertOk()->getContent();
+        // The filter beside the list names the customers of the list to both of them; the panel of names is what only the master admin reads.
+        $withoutTheFilter = fn (): string => preg_replace('#<select name="customer_id".*?</select>#s', '', (string) $this->get('/admin/customer/loyalty/report')->assertOk()->getContent());
+        $restricted = $withoutTheFilter();
         $this->signInAsStaff(adminId: self::MASTER_ADMIN);
-        $master = (string) $this->get('/admin/customer/loyalty/report')->assertOk()->getContent();
+        $master = $withoutTheFilter();
 
         $this->assertStringContainsString('Loyalty Point Report', $restricted, 'the report itself is theirs to read');
         foreach (['Customers with points below zero', 'Customer One', '>-20<'] as $toldToTheMasterAdminOnly) {
             $this->assertStringNotContainsString($toldToTheMasterAdminOnly, $restricted);
             $this->assertStringContainsString($toldToTheMasterAdminOnly, $master);
         }
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function screensOfASettingNobodySaved(): array
+    {
+        return [
+            'the in-house shop' => ['/admin/business-settings/inhouse-shop/setup'],
+            'the steps of the vendor registration' => ['/admin/pages-and-media/vendor-registration-settings/business-process'],
+            'the SMS module' => ['/admin/third-party/sms-module'],
+        ];
+    }
+
+    /** The screen is where the setting is saved first, so it opens while there is none. */
+    #[DataProvider('screensOfASettingNobodySaved')]
+    public function test_the_screen_of_a_setting_opens_before_it_was_ever_saved(string $screen): void
+    {
+        Schema::dropIfExists('addon_settings');
+        Schema::create('addon_settings', static function (Blueprint $table): void {
+            $table->string('id')->primary();
+            foreach (['key_name', 'live_values', 'test_values', 'settings_type', 'mode', 'additional_data'] as $column) {
+                $table->text($column)->nullable();
+            }
+            $table->boolean('is_active')->default(false);
+            $table->timestamps();
+        });
+        Schema::dropIfExists('zender_settings');
+        Schema::create('zender_settings', static fn (Blueprint $table) => $table->id());
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+
+        $this->get($screen)->assertOk();
+    }
+
+    public function test_the_order_of_the_lists_is_saved_the_first_time_too(): void
+    {
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        DB::table('business_settings')->where('type', 'like', '%_priority')->delete();
+
+        $this->withSession(['_token' => 'of-the-form'])->post('/admin/business-settings/priority-setup', ['_token' => 'of-the-form', 'brand_list_priority' => ['custom_sorting_status' => 1, 'sort_by' => 'a_to_z']])->assertRedirect();
+
+        $this->assertEquals(['custom_sorting_status' => 1, 'sort_by' => 'a_to_z'], json_decode(DB::table('business_settings')->where('type', 'brand_list_priority')->value('value'), true));
+    }
+
+    public function test_a_logo_is_saved_in_a_shop_that_never_had_one(): void
+    {
+        Storage::fake('public');
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $logos = ['company_web_logo', 'company_footer_logo', 'company_fav_icon', 'loader_gif', 'company_mobile_logo'];
+        DB::table('business_settings')->whereIn('type', $logos)->delete();
+
+        $this->withSession(['_token' => 'of-the-form'])->post('/admin/business-settings/website-setup', ['_token' => 'of-the-form'] + array_map(static fn () => UploadedFile::fake()->image('logo.png', 60, 60), array_flip($logos)))
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        foreach ([...$logos, 'company_web_logo_png'] as $logo) {
+            $saved = json_decode(DB::table('business_settings')->where('type', $logo)->value('value') ?? '', true);
+            Storage::disk('public')->assertExists('company/' . ($saved['image_name'] ?? "nothing for {$logo}"));
+        }
+    }
+
+    public function test_a_form_that_names_nothing_is_told_so(): void
+    {
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        Schema::dropIfExists('integration_settings');
+        Schema::create('integration_settings', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('provider');
+            $table->boolean('enabled')->default(false);
+        });
+
+        foreach ([
+            '/admin/deal/day' => ['product_id' => 9999, 'title' => ['Deal'], 'lang' => ['en']],
+            '/admin/seo-settings/error-logs/index' => ['redirect_url' => '/'],
+            '/admin/integrations/manual-message/check' => ['phone' => '+96550000000'],
+            '/admin/integrations/manual-message/send' => ['phone' => '+96550000000', 'conversation_id' => 1, 'message' => 'Hello'],
+        ] as $form => $fields) {
+            $this->withSession(['_token' => 'of-the-form'])->post($form, ['_token' => 'of-the-form'] + $fields)->assertRedirect();
+            $this->assertNull(session('success'), $form);
+        }
+
+        $this->assertNotEmpty(session('error'));
+        Http::assertNothingSent();
     }
 
     private function thePeopleEmployee(): void

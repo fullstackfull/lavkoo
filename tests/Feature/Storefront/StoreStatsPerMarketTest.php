@@ -115,7 +115,7 @@ class StoreStatsPerMarketTest extends TestCase
             $table->timestamps();
         });
         if (!Schema::hasColumn('products', 'slug')) {
-            Schema::table('products', static fn (Blueprint $table) => $table->string('slug')->nullable());
+            Schema::table('products', static fn (Blueprint $table) => $table->string('slug')->default(''));
         }
         foreach ([1, 2, 3] as $product) {
             DB::table('reviews')->insert(['product_id' => $product, 'customer_id' => 1, 'comment' => "On product {$product}", 'rating' => 5]);

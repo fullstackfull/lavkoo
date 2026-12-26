@@ -62,10 +62,9 @@ class SubscriptionRepository implements SubscriptionRepositoryInterface
             });
 
         if (!empty($takeItem) && $dataLimit == 'all') {
-            return $query->get()->slice(0, $takeItem)->values();
+            return $query->limit((int) $takeItem)->get();
         } else if (!empty($takeItem) && $dataLimit != 'all') {
-            $allResults = $query->get();
-            $allResults = $allResults->slice(0, $takeItem);
+            $allResults = $query->limit((int) $takeItem)->get();
             $page = request('page') ?? 1;
             $perPage = $dataLimit;
             $paginator = new LengthAwarePaginator(

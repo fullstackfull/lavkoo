@@ -16,6 +16,7 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review as CustomerReview;
+use App\Services\Staff\PickerChoices;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Traits\InHouseTrait;
 use App\Utils\Helpers;
@@ -34,6 +35,7 @@ class ReviewController extends BaseController
     use InHouseTrait;
 
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly ReviewRepositoryInterface      $reviewRepo,
         private readonly ProductRepositoryInterface     $productRepo,
         private readonly CustomerRepositoryInterface    $customerRepo,
@@ -59,13 +61,7 @@ class ReviewController extends BaseController
 
         $fromDateFinal = $request['from'];
         $toDateFinal = $request['to'];
-        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')
-            ->filter(function ($customer) {
-                return $customer['id'] != 0;
-            })
-            ->values();
-        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: CustomerReview::class)->toArray();
-        array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
+        $customers = $this->pickerChoices->customers(request: $request, list: CustomerReview::class, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
         if ($request->filled('searchValue')) {
             $productIds = $this->productRepo->getListWhere(
                 searchValue: requestString('searchValue') ?: null,

@@ -17,6 +17,7 @@ use App\Services\CartService;
 use App\Services\POSService;
 use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCounter;
+use App\Services\Staff\PickerChoices;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Utils\ProductManager;
@@ -33,6 +34,7 @@ class POSController extends BaseController
     use CalculatorTrait, CommonTrait;
 
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly BrandRepositoryInterface           $brandRepo,
         private readonly CategoryRepositoryInterface        $categoryRepo,
         private readonly ProductRepositoryInterface         $productRepo,
@@ -83,7 +85,7 @@ class POSController extends BaseController
         );
         $cartId = $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
         $this->cartService->getNewCartSession(cartId: $cartId);
-        $customers = $this->customerRepo->getListWhereNotIn(ids: [0]);
+        $customers = $this->pickerChoices->customers(request: request(), chosen: sscanf((string) session(SessionKey::CURRENT_USER), 'saved-customer-%d')[0] ?? null);
         $getCurrentCustomerData = $this->getCustomerDataFromSessionForPOS();
         $summaryData = array_merge($this->POSService->getSummaryData(), $getCurrentCustomerData);
         $cartItems = $this->getCartData(cartName: session(SessionKey::CURRENT_USER));

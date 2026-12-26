@@ -32,6 +32,10 @@ class ErrorLogsController extends BaseController
             ToastMagic::error(translate('you_can_not_update_this_on_demo_mode'));
             return redirect()->back();
         }
+        if (!$request->filled('id')) {
+            ToastMagic::error(translate('no_data_found'));
+            return redirect()->back();
+        }
         $this->errorLogsRepo->update(id: $request['id'], data: [
             'redirect_url' => $request['redirect_url'],
             'redirect_status' => $request->get('redirect_status', '301')

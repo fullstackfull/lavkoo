@@ -162,8 +162,8 @@
                                                 </a>
                                                 <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete-category" role="button"
                                                       title="{{ translate('delete') }}"
-                                                      data-product-count="{{count($category?->product)}}"
-                                                      data-text="{{translate('there_were_').count($category?->product).translate('_products_under_this_category').'.'.translate('please_update_their_category_from_the_below_list_before_deleting_this_one').'.'}}"
+                                                      data-product-count="{{$category['product_count']}}"
+                                                      data-text="{{translate('there_were_').$category['product_count'].translate('_products_under_this_category').'.'.translate('please_update_their_category_from_the_below_list_before_deleting_this_one').'.'}}"
                                                       id="{{ $category['id'] }}">
                                                     <x-k.icon name="trash" :size="15" />
                                                 </span>
@@ -200,7 +200,7 @@
     @endforeach
 
     <span id="route-admin-category-delete" data-url="{{ route('admin.category.delete') }}"></span>
-    <span id="get-categories" data-categories="{{ json_encode($categories) }}"></span>
+    <span id="get-categories" data-categories="{{ $categories->getCollection()->map->only(['id', 'name'])->values()->toJson() }}"></span>
 
     <div class="modal fade" id="select-category-modal" tabindex="-1" aria-labelledby="toggle-modal" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">

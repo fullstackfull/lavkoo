@@ -14,6 +14,7 @@ use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Services\Reports\WalletBonusReport;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
+use App\Services\Staff\PickerChoices;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
@@ -36,6 +37,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class TransactionReportController extends Controller
 {
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly VendorRepositoryInterface   $vendorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly TransactionReportService $transactionReportService,
@@ -69,7 +71,7 @@ class TransactionReportController extends Controller
 
         $order_transaction_chart = self::order_transaction_chart_filter($request);
 
-        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: User::whereNotIn('id', [0])->get(), list: OrderTransaction::class);
+        $customers = $this->pickerChoices->customers(request: $request, list: OrderTransaction::class, chosen: $customer_id, everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
         $sellers = Seller::where(['status' => 'approved'])->get();
 
         $in_house_orders_query = Order::where(['seller_is' => 'admin']);

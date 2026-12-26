@@ -1555,12 +1555,13 @@ class ReportController extends Controller
         $commission_given_table = [];
 
         $this->whoBore->read($orders);
+        $sellers = Seller::query()->whereIntegerInRaw('id', $orders->pluck('seller_id')->unique()->all())->get()->keyBy('id');
         foreach ($orders as $order) {
             $sellerId = $order->seller_id;
             $key = $this->earningRowKey($sellerId, $order->currency_code, $order->currency_rate, $perCurrency);
 
             if (!isset($seller_earn_table[$key])) {
-                $seller = Seller::find($sellerId);
+                $seller = $sellers->get($sellerId);
                 $currency = [
                     'currency_code' => $perCurrency ? $order->currency_code : null,
                     'currency_rate' => $perCurrency ? $order->currency_rate : null,

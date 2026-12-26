@@ -467,7 +467,7 @@ class ProductRepository implements ProductRepositoryInterface
         }
 
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $currentPageItems = $query->get()->slice(($currentPage - 1) * $dataLimit, $dataLimit);
+        $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
 
         return new LengthAwarePaginator(
             $currentPageItems->values(),
@@ -560,20 +560,18 @@ class ProductRepository implements ProductRepositoryInterface
             ->whereHas('reviews', function ($query) {
                 return $query->whereNull('delivery_man_id');
             })
-            ->orderByDesc('reviews_count');
-
-        $result = $query->get();
+            ->orderByDesc('reviews_count')->orderBy('id');
 
         if ($dataLimit === 'all') {
-            return $result;
+            return $query->get();
         } else {
             $page = $offset ?? 1;
             $perPage = $dataLimit;
-            $paged = $result->slice(($page - 1) * $perPage, $perPage)->values();
+            $paged = (clone $query)->forPage(page: $page, perPage: $perPage)->get();
 
             return new LengthAwarePaginator(
                 $paged,
-                $result->count(),
+                $query->count(),
                 $perPage,
                 $page,
                 ['path' => request()->url(), 'query' => request()->query()]
@@ -614,18 +612,18 @@ class ProductRepository implements ProductRepositoryInterface
             ])->when(in_array('reviews', $withCount), function ($query) use ($withCount) {
                 return $query->withCount($withCount['reviews']);
             });
-        $result = $query->get()->sortByDesc('total_qty_sold')->values();
+        $query->orderByDesc('total_qty_sold')->orderBy('id');
 
         if ($dataLimit === 'all') {
-            return $result;
+            return $query->get();
         } else {
             $page = $offset ?? 1;
             $perPage = $dataLimit;
-            $paged = $result->slice(($page - 1) * $perPage, $perPage)->values();
+            $paged = (clone $query)->forPage(page: $page, perPage: $perPage)->get();
 
             return new LengthAwarePaginator(
                 $paged,
-                $result->count(),
+                $query->count(),
                 $perPage,
                 $page,
                 ['path' => request()->url(), 'query' => request()->query()]
