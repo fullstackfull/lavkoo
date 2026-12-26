@@ -2,10 +2,10 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 1,052 من 9,007 وظيفة قابلة للاختبار الآن (11.7%)، ونجح منها 1,052، وفشل 0؛ والمجموع 9,308.**
+**اختُبرت 1,444 من 9,007 وظيفة قابلة للاختبار الآن (16%)، ونجح منها 1,444، وفشل 0؛ والمجموع 9,308.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 1,032 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 1,735 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
 - نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`.
@@ -24,15 +24,15 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 776 | 45 | 0 | 0 | 542 | 189 | 0 | 0 | 0 |
-| لوحة الإدارة | 3433 | 27 | 0 | 773 | 2606 | 27 | 0 | 0 | 383 |
-| لوحة البائع | 905 | 37 | 0 | 196 | 659 | 13 | 0 | 0 | 119 |
+| موقع العميل | 776 | 71 | 0 | 79 | 437 | 189 | 0 | 0 | 0 |
+| لوحة الإدارة | 3433 | 335 | 0 | 1234 | 1837 | 27 | 0 | 0 | 383 |
+| لوحة البائع | 905 | 87 | 0 | 325 | 480 | 13 | 0 | 0 | 119 |
 | تطبيق العميل | 580 | 45 | 0 | 0 | 519 | 10 | 0 | 6 | 0 |
 | تطبيق البائع | 671 | 51 | 0 | 0 | 610 | 10 | 0 | 0 | 0 |
 | إدارة المنصة من الجوال | 320 | 28 | 0 | 0 | 292 | 0 | 0 | 0 | 0 |
-| استوديو الثيم | 1337 | 819 | 0 | 19 | 499 | 0 | 0 | 0 | 21 |
+| استوديو الثيم | 1337 | 825 | 0 | 45 | 467 | 0 | 0 | 0 | 21 |
 | واجهة المندوب | 40 | 0 | 0 | 0 | 40 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1246 | 0 | 0 | 44 | 1156 | 46 | 0 | 0 | 0 |
+| المنصة نفسها | 1246 | 2 | 0 | 52 | 1146 | 46 | 0 | 0 | 0 |
 
 ## حسب السوق
 
@@ -56,11 +56,11 @@
 | عناوين الخادم | 2321 | 251 | 0 | 444 | 1582 | 44 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 0 | 0 | 187 | 171 | 10 | 0 | 0 | 0 |
 | شاشات اللوحات والموقع | 550 | 0 | 0 | 357 | 174 | 19 | 0 | 0 | 0 |
-| نماذج | 780 | 6 | 0 | 0 | 754 | 20 | 0 | 0 | 0 |
-| مرشحات | 192 | 0 | 0 | 0 | 186 | 6 | 0 | 0 | 0 |
-| تبويبات | 101 | 0 | 0 | 0 | 62 | 39 | 0 | 0 | 0 |
-| أزرار | 1194 | 16 | 0 | 0 | 1082 | 96 | 0 | 0 | 0 |
-| تصدير وطباعة | 131 | 0 | 0 | 0 | 128 | 3 | 0 | 0 | 0 |
+| نماذج | 780 | 138 | 0 | 194 | 428 | 20 | 0 | 0 | 0 |
+| مرشحات | 192 | 11 | 0 | 118 | 57 | 6 | 0 | 0 | 0 |
+| تبويبات | 101 | 55 | 0 | 2 | 5 | 39 | 0 | 0 | 0 |
+| أزرار | 1194 | 178 | 0 | 352 | 568 | 96 | 0 | 0 | 0 |
+| تصدير وطباعة | 131 | 32 | 0 | 37 | 59 | 3 | 0 | 0 | 0 |
 | إعدادات | 201 | 0 | 0 | 0 | 189 | 12 | 0 | 0 | 0 |
 | سياسات | 91 | 0 | 0 | 0 | 91 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 0 | 0 | 0 | 294 | 1 | 0 | 0 | 0 |
@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 11 | 10 | 1 |
-| P2 | 38 | 30 | 8 |
-| P3 | 17 | 15 | 2 |
+| P2 | 47 | 39 | 8 |
+| P3 | 21 | 18 | 3 |
 | UX | 25 | 23 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
@@ -135,6 +135,19 @@
 | DEF-CRAWL-29 | P2 | The order tabs "SLA risk" and "Late" show every order that is not shipped | SA, AE, KW, QA, BH, OM, EG, SY | OrderList filtered both by status only | `5539f1c58` | PASSED |
 | DEF-CRAWL-30 | UX | The vendor panel asks Google for a font the platform carries, and a sheet of samples shows the address of another company | SA, AE, KW, QA, BH, OM, EG, SY | resources/views/layouts/vendor/app.blade.php linked it beside the local copy; layouts/admin/components/inputs.blade.php | `005802b4b` | PASSED |
 | DEF-CRAWL-31 | UX | What is left of DEF-CRAWL-25: staff screens in Bengali, Spanish and Hindi, and Spanish texts that are still English | SA, AE, KW, QA, BH, OM, EG, SY | Never written; the reader sees English made from the key | لم يُصلح | NOT TESTED |
+| DEF-CTL-1 | P2 | The brand and category lists were 110 MB and took 16 seconds in a shop with 16,000 products | ALL | Every product of every brand was read to show two numbers, and the whole of it was written into the page for a script that uses the names | `7fd31fb87` | PASSED |
+| DEF-CTL-2 | P2 | Selects of customers and products carried every customer and every product | ALL | The whole table was written into the page as options | `7fd31fb87` | PASSED |
+| DEF-CTL-3 | P2 | Lists read the whole table to show one page of it | ALL | The repository fetched every row with its relations and cut the page out of it afterwards | `7fd31fb87` | PASSED |
+| DEF-CTL-4 | P2 | Three settings screens answered 500 while their setting had never been saved | ALL | The views read a key of a missing row, and one asked for a variable the controller does not give | `f8ca14c56` | PASSED |
+| DEF-CTL-5 | P3 | The two earning reports take 5 to 10 seconds for a year of 18,000 sales | ALL | They work out every sale one by one in PHP, several times over; the figures are right. A change of the arithmetic of money is not made for speed alone | لم يُصلح | NOT TESTED |
+| DEF-CTL-6 | P2 | Deleting a brand, a category or a banner that another employee had already deleted answered with a server error | ALL | the row was read without asking whether it was still there | `d5d209aa9` | PASSED |
+| DEF-CTL-7 | P2 | The priority setup and the logos of the website could not be saved the first time | ALL | an array was written as it was where no row existed, and the old picture was read from a row that was not there | `ce9dd84a5` | PASSED |
+| DEF-CTL-8 | P2 | Six forms of the admin panel answered a server error to an ordinary mistake instead of a sentence | ALL | the answer read what the form had not named | `c7e75a15e` | PASSED |
+| DEF-CTL-9 | P2 | The manual message screen said that a message had been sent although nothing is sent from it | ALL | the sending behind the screen was never built; it now says that nothing was sent | `c7e75a15e` | PASSED |
+| DEF-CTL-10 | P3 | Scripts stopped on the role page, in the quantity buttons of an order being edited and under the upload boxes | ALL | a submit that called itself again, buttons looked for by a name they no longer have, a file name read after the file was refused | `c7e75a15e` | PASSED |
+| DEF-CTL-11 | P3 | A message to a seller or a rider who is not there was kept and then answered with a server error | ALL | the person was looked for after the message had been kept | `55c36ee5a` | PASSED |
+| DEF-CTL-12 | P2 | A form refused in English on an Arabic page wherever it had no sentence of its own | ALL | only English held the sentences of the rules; sa, ae and ks hold them now, and they wait for a human reader on the reading sheet | `ac6c82158` | PASSED |
+| DEF-CTL-13 | P3 | The reviews of an order opened with a script error | ALL | the page held a second copy of the lines every page loads | `ac6c82158` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -231,7 +244,7 @@
 | 390 dark | 88 | 0 |
 | Android 11 on an emulated phone, in CI | 4 | 0 |
 | desk, tablet, phone | 66 | 0 |
-| desktop 1440 | 1190 | 13 |
+| desktop 1440 | 2305 | 13 |
 | desktop 1440 Arabic | 660 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 96 | 0 |
@@ -255,7 +268,7 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 4518 | 41 |
+| chromium | 5633 | 41 |
 | firefox | 8 | 0 |
 | webkit | 8 | 0 |
 

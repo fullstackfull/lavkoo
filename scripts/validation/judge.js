@@ -56,7 +56,7 @@ const counts = {};
 const suspects = [];
 for (const name of factFiles) {
     const role = name.split('-')[0];
-    const validation = new Validation(`controls-${role}`, { market: 'ALL', role: { admin: 'owner', vendor: 'seller', website: 'customer' }[role], browser: 'chromium', device: 'desktop 1440', sha: options.sha });
+    const validation = new Validation(`controls-${role}`, { market: 'all', role: { admin: 'owner', vendor: 'seller', website: 'customer' }[role], browser: 'chromium', device: 'desktop 1440', sha: options.sha });
     for (const line of fs.readFileSync(path.join(folder, name), 'utf8').split('\n').filter(Boolean)) {
         const fact = JSON.parse(line);
         const count = (verdict) => { counts[`${role} ${fact.kind}`] = { ...counts[`${role} ${fact.kind}`], [verdict]: (counts[`${role} ${fact.kind}`]?.[verdict] || 0) + 1 }; };
