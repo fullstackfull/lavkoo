@@ -1,3 +1,4 @@
+@php($__listsShades = app(\App\Services\Theme\ProductChoices::class)->listsShades(product: $productDetails))
 <div class="bg-white product-details-sticky product-details-sticky-section pt-4 pt-md-3 pb-3 {{ $productDetails->variation && count(json_decode($productDetails->variation)) > 0 ? 'multi-variation-product' : '' }}">
     <div class="btn-circle product-details-sticky-collapse-btn d-md-none transition cursor-pointer shadow-sm position-absolute translate-middle top-0 left-50 justify-content-center align-items-center {{ $productDetails->variation && count(json_decode($productDetails->variation)) > 0 ? 'd-flex' : 'd-none' }}" style="--size: 34px">
         <i class="czi-arrow-up"></i>
@@ -17,6 +18,7 @@
                             <span class="text-muted font-weight-light product-details-sticky-color-name"></span>
                         </h6>
                         <div>
+                            @if ($__listsShades)<div class="lk-shade-line">@endif
                             <ul class="list-inline checkbox-color m-0 px-0 flex-start gap-2">
                                 @foreach (json_decode($productDetails->colors) as $key => $color)
                                     <li class="user-select-none">
@@ -34,6 +36,9 @@
                                     </li>
                                 @endforeach
                             </ul>
+                            @if ($__listsShades)
+                                @include('web-views.products.partials._more-shades', ['product' => $productDetails])
+                            </div>@endif
                         </div>
                     </div>
                     @endif

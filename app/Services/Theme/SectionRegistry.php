@@ -349,7 +349,7 @@ class SectionRegistry
     public const FIELD_GROUPS = [
         // What the section shows, as opposed to how it shows it.
         'source' => [
-            'source', 'source_id', 'product_ids', 'collection_id', 'category_id', 'category_ids',
+            'source', 'source_id', 'product_ids', 'collection_id', 'category_id', 'category_ids', 'subject_from',
             'brand_id', 'shop_id', 'shop_ids', 'deal_id', 'banner_type', 'limit', 'days',
             'min_rating', 'discount', 'cutoff',
         ],
@@ -402,7 +402,8 @@ class SectionRegistry
     }
 
     /**
-     * The settings the inspector offers for a type on one page: its own, and of the shared ones those that change something there.
+     * The settings the inspector offers for a type on one page: its own, and of the shared ones those that change something there. `on_pages` names the pages a field is
+     * offered on, where it is not all of them.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -420,11 +421,20 @@ class SectionRegistry
         $own = $this->ownSchemaFor($type);
         if ($type === ShopScreens::THE_PAGE) {
             $own = array_intersect_key($own, array_flip(ShopScreens::arrangedBy(slug: $page)));
+            if (isset($own['page_heading']) && !ShopScreens::hasAHeadBesideAPicture(slug: $page)) {
+                $own['page_heading']['options'] = array_values(array_diff($own['page_heading']['options'], ['beside']));
+            }
         }
         foreach (array_reverse($own) as $key => $field) {
             $schema = [$key => $field + ['group' => in_array($key, $arrangement, true) ? CommonFields::DESIGN : 'content']] + $schema;
         }
 
+        $schema = array_filter($schema, static fn (array $field): bool => !isset($field['on_pages']) || in_array($page, $field['on_pages'], true));
+        foreach ($schema as $key => $field) {
+            $schema[$key] = isset($field['depends_on'][PageSubject::FROM]) && !isset($schema[PageSubject::FROM])
+                ? ['depends_on' => array_diff_key($field['depends_on'], [PageSubject::FROM => true])] + $field
+                : $field;
+        }
         $schema = $this->sayingWhatTheAppLeaves($schema, $this->types()[$type]);
 
         return $hasLook ? $schema : array_filter($schema, static fn (array $field): bool => empty($field['look']));

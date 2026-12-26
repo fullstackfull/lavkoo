@@ -223,6 +223,153 @@
         });
     }
 
+    /* ---- the choices of a product: its shades in a list, and what each option costs ----------------------------------------------------------------------------- */
+    const costOf = ({ names, kinds, variants, any }, pick) => {
+        const parts = [names[pick("color")] || "", ...kinds.map((kind) => pick(kind).replaceAll(" ", ""))];
+        return any || variants[(parts[0] ? parts : parts.slice(1)).join("-")];
+    };
+    const choices = document.getElementById("lk-choices");
+    if (choices) {
+        const told = JSON.parse(choices.textContent), { names } = told;
+        const form = document.querySelector(".add-to-cart-details-form");
+        const chosen = (name) => (form.querySelector(`[name="${CSS.escape(name)}"]:checked`) || {}).value || "";
+        const priced = (instead) => costOf(told, (name) => name in instead ? instead[name] : chosen(name));
+        const lists = document.getElementById("lk-shades");
+
+        const tell = () => {
+            form.querySelectorAll("[data-lk-costs]").forEach((cost) => {
+                const option = document.getElementById(cost.closest("label").htmlFor), told = priced({ [option.name]: option.value });
+                cost.textContent = told ? told.price : "";
+                cost.classList.toggle("is-gone", Boolean(told) && !told.is_there);
+            });
+            form.querySelectorAll("[data-lk-shade-name]").forEach((name) => name.textContent = names[chosen("color")] || "");
+            document.querySelectorAll("[data-lk-more-shades]").forEach((more) => {
+                const line = [...more.parentElement.querySelectorAll("li")];
+                more.firstElementChild.textContent = `+${line.filter((shade) => getComputedStyle(shade).display === "none").length}`;
+            });
+        };
+        const fill = () => lists.querySelectorAll(".lk-choose__row").forEach((row) => {
+            const code = row.querySelector("input").value, told = priced({ color: code }), stock = row.querySelector("small");
+            row.querySelector("input").checked = code === chosen("color");
+            row.querySelector(".lk-choose__price b").textContent = told ? told.price : "";
+            row.querySelector(".lk-choose__price del").textContent = told && told.before || "";
+            row.classList.toggle("is-gone", !told || !told.is_there);
+            stock.textContent = told && told.is_there ? stock.dataset.there : stock.dataset.gone;
+        });
+
+        document.addEventListener("change", (event) => { if (!lists || !lists.contains(event.target)) tell(); });
+        addEventListener("resize", tell, { passive: true });
+        tell();
+
+        if (lists) {
+            document.addEventListener("click", (event) => {
+                if (event.target === lists) lists.close("");
+                if (!event.target.closest("[data-lk-more-shades]")) return;
+                fill();
+                lists.returnValue = "";
+                lists.showModal();
+                const now = lists.querySelector("input:checked");
+                if (now) { now.focus(); now.closest("label").scrollIntoView({ block: "center" }); }
+            });
+            lists.addEventListener("close", () => {
+                const wanted = lists.returnValue === "choose" && lists.querySelector("input:checked");
+                const shade = wanted && [...form.querySelectorAll('[name="color"]')].find((option) => option.value === wanted.value);
+                if (shade && !shade.checked) form.querySelector(`label[for="${CSS.escape(shade.id)}"]`).click();
+            });
+        }
+    }
+
+    /* ---- a product and what goes with it: one total, and one request for each ------------------------------------------------------------------------------------ */
+    document.querySelectorAll("[data-lk-pair]").forEach((pair) => {
+        const page = document.querySelector(".add-to-cart-details-form"), button = pair.querySelector("[data-lk-pair-add]"), said = pair.querySelector("[data-lk-pair-said]");
+        const items = [...pair.querySelectorAll("[data-lk-pair-item]")].map((row) => ({ row, told: JSON.parse(row.querySelector("script").textContent), tick: row.querySelector(".lk-pair__tick") }));
+        const pictures = pair.querySelectorAll(".lk-pair__pictures li"), own = items[0].row;
+        const NUMBER = /\d[\d,]*(\.\d+)?/;
+        const amount = (price) => Number(price.match(NUMBER)[0].replaceAll(",", ""));
+        const costs = ({ row, told }) => costOf(told, (name) => (row.querySelector(`select[name="${CSS.escape(name)}"]`) || {}).value || "");
+        const wanted = () => items.filter((item) => (!item.tick || item.tick.checked) && (costs(item) || {}).is_there);
+
+        /* The sum is of the prices as they are read, and written the way they are. */
+        const add = () => {
+            items.forEach((item, place) => {
+                const cost = costs(item), isThere = Boolean(cost && cost.is_there);
+                item.row.querySelector(".lk-pair__price b").textContent = isThere ? cost.price : "";
+                item.row.querySelector(".lk-pair__gone").hidden = isThere;
+                pictures[place].classList.toggle("is-out", !wanted().includes(item));
+            });
+            const some = wanted(), first = some.length ? costs(some[0]).price : "";
+            const decimals = ((first.match(NUMBER) || [])[1] || ".").length - 1;
+            const total = some.reduce((sum, item) => sum + amount(costs(item).price) * Number(item.row.dataset.quantity), 0);
+            pair.querySelector("[data-lk-pair-total]").textContent = first.replace(NUMBER, total.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+            button.disabled = !some.length;
+        };
+        const ask = async (key, { row }, more = {}) => {
+            const body = new URLSearchParams({ id: row.dataset.id, quantity: row.dataset.quantity, _token: document.querySelector('meta[name="_token"]').content, ...more });
+            row.querySelectorAll("select").forEach((select) => body.set(select.name, select.value));
+            const answer = await fetch(document.getElementById(key).dataset.url, { method: "POST", body, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" } });
+            return answer.ok ? answer.json() : {};
+        };
+        /* What is in the basket already stays there as it is: adding it again would set its number back. */
+        const put = async (item) => {
+            try {
+                if ((await ask("route-cart-variant-price", item)).in_cart_status === 1) return null;
+                const answer = await ask("route-cart-add", item, { buy_now: 0 });
+                return answer.status === 1 ? null : answer.message || said.dataset.retry;
+            } catch {
+                return said.dataset.retry;
+            }
+        };
+
+        own.addEventListener("change", ({ target }) => {
+            const same = target.matches("select") && page && [...page.querySelectorAll(`[name="${CSS.escape(target.name)}"]`)].find((option) => option.value === target.value);
+            if (same && !same.checked) page.querySelector(`label[for="${CSS.escape(same.id)}"]`).click();
+        });
+        document.addEventListener("change", ({ target }) => {
+            const same = page && page.contains(target) && target.type === "radio" && own.querySelector(`select[name="${CSS.escape(target.name)}"]`);
+            if (same) same.value = target.value;
+            if (same || pair.contains(target)) { said.replaceChildren(); add(); }
+        });
+        button.addEventListener("click", async () => {
+            const some = wanted(), failed = [];
+            button.disabled = true;
+            pair.setAttribute("aria-busy", "true");
+            said.replaceChildren();
+            for (const item of some) {
+                const why = await put(item);
+                if (why) failed.push(`${said.dataset.failed} ${item.row.querySelector(".lk-pair__name").textContent.trim()}: ${why}`);
+            }
+            said.replaceChildren(...failed.map((line) => Object.assign(document.createElement("span"), { textContent: line })));
+            pair.removeAttribute("aria-busy");
+            button.disabled = false;
+            if (failed.length < some.length && window.updateNavCart) updateNavCart(() => { if (!failed.length && window.openCartDrawer) openCartDrawer(button); });
+        });
+        if (page) own.querySelectorAll("select").forEach((select) => {
+            const now = page.querySelector(`[name="${CSS.escape(select.name)}"]:checked`);
+            if (now) select.value = now.value;
+        });
+        add();
+    });
+
+    /* ---- how many products stand in a row, as the shopper likes it ---------------------------------------------------------------------------------------------------- */
+    const rows = document.querySelector("[data-lk-rows]");
+    if (rows) {
+        const ways = [...rows.querySelectorAll("[data-lk-row]")];
+        const tellRows = () => {
+            const cells = [...document.querySelectorAll("#ajax-products-view > .product-with-bg")];
+            const now = cells.length ? Math.round(cells[0].parentElement.clientWidth / cells[0].getBoundingClientRect().width) : 0;
+            ways.forEach((way) => way.setAttribute("aria-pressed", String(Number(way.value) === now)));
+        };
+        rows.addEventListener("click", ({ target }) => {
+            const way = target.closest("[data-lk-row]");
+            if (!way) return;
+            document.body.setAttribute(`data-lk-row-${way.dataset.lkRow}`, way.value);
+            try { localStorage.setItem(`lk-row-${way.dataset.lkRow}`, way.value); } catch { /* the browser keeps nothing */ }
+            tellRows();
+        });
+        addEventListener("resize", tellRows, { passive: true });
+        tellRows();
+    }
+
     /* ---- what comes into view ------------------------------------------------------------------------------------------------------------------------------ */
     if (can("reveal") && "IntersectionObserver" in window) {
         const seen = new IntersectionObserver((entries) => {

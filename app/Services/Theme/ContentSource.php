@@ -26,7 +26,7 @@ final class ContentSource
 
     /** The catalogue orderings a product section can ask for. */
     public const KINDS = [
-        'featured', 'best_selling', 'new_arrival', 'top_rated', 'category', 'brand', 'manual',
+        'featured', 'best_selling', TrendingProducts::KIND, 'new_arrival', 'top_rated', 'category', 'brand', 'manual',
         // A merchant-defined dynamic collection (Phase 3.1). Named by id like the scoped kinds;
         // resolving it is CollectionResolver's job, and a missing or disabled collection resolves
         // to nothing so the section's fallback speaks instead.

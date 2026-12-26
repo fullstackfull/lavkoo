@@ -1,0 +1,1 @@
+<button type="button" class="lk-more-shades" data-lk-more-shades aria-haspopup="dialog" aria-label="{{ translate('see_every_shade') }}"><bdi dir="ltr">+{{ count(json_decode($product->colors)) - \App\Services\Theme\ProductChoices::ON_THE_LINE }}</bdi></button>

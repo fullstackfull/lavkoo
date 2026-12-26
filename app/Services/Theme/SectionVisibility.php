@@ -34,6 +34,7 @@ class SectionVisibility
     public const REASON_AUDIENCE   = 'audience';
     public const REASON_CHANNEL    = 'channel';
     public const REASON_MARKET     = 'market';
+    public const REASON_SUBJECT    = 'subject';
 
     /**
      * @param  array<string, mixed>  $section  a section row as the renderer holds it
@@ -60,6 +61,10 @@ class SectionVisibility
 
         if ($this->belongsToAnotherMarket($section['settings']['markets'] ?? null)) {
             return self::REASON_MARKET;
+        }
+
+        if ($viewer->subject?->isKeptAway(settings: $section['settings'] ?? [])) {
+            return self::REASON_SUBJECT;
         }
 
         if ($scheduleReason = $this->scheduleReason($section, $now)) {

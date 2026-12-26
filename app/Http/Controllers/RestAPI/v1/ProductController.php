@@ -973,7 +973,7 @@ class ProductController extends Controller
 
     #[ApiDoc(
         summary: 'A shelf of the theme, holding what the website shows on it and in the same order',
-        description: 'The endpoint behind a theme section whose products are chosen by a rule. `source` is one of `featured`, `best_selling`, `new_arrival`, `top_rated`, '
+        description: 'The endpoint behind a theme section whose products are chosen by a rule. `source` is one of `featured`, `best_selling`, `trending`, `new_arrival`, `top_rated`, '
             . '`category` and `brand`, the last two with a `source_id`, or a promotion: `flash_deal` with the id of the deal, `featured_deal` or `clearance_sale`. `limit` is bounded at 24. The whole shelf is one answer, so there is no second page.',
         audience: ApiDoc::CUSTOMER_APP,
         visibility: ApiDoc::PARTNER_VISIBLE,

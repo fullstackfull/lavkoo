@@ -2,7 +2,11 @@
 @if(count($products) > 0)
     @php($decimal_point_settings = getWebConfig(name: 'decimal_point_settings'))
     @php($products->getCollection() instanceof EloquentCollection ? $products->getCollection()->loadMissing('brand') : null)
+    @php($__arrangement = app(\App\Services\Theme\ShopScreenFrame::class)->arrangementOf(request: request()))
+    @php($__tile = \App\Services\Theme\PageCampaign::of(arrangement: $__arrangement, part: \App\Services\Theme\PageCampaign::TILE))
+    @php($__placeOfTheTile = $__tile ? \App\Services\Theme\PageCampaign::placeOfTheTile(arrangement: $__arrangement, products: count($products)) : null)
     @foreach($products as $product)
+        @includeWhen($loop->index === $__placeOfTheTile, 'web-views.products.partials._campaign-tile', ['tile' => $__tile])
         @if(!empty($product['product_id']))
             @php($product=$product->product)
         @endif
@@ -13,6 +17,7 @@
             @endif
         </div>
     @endforeach
+    @includeWhen(count($products) === $__placeOfTheTile, 'web-views.products.partials._campaign-tile', ['tile' => $__tile])
 
     <div class="col-12">
         <nav class="d-flex justify-content-between pt-2" aria-label="Page navigation"

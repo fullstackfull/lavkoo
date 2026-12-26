@@ -8,6 +8,7 @@ use App\Models\ExperiencePage;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Services\Theme\Components\ComponentLibrary;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
@@ -25,6 +26,15 @@ final class ShopScreens
 
     public const ZONE = 'screen';
 
+    /** What a page is dressed in from outside. The rest of what is arranged is asked for while the page is written. */
+    public const WORN = ['side', 'columns', 'page_width', 'page_heading'];
+
+    /** A campaign among the products of a list. */
+    private const TILE = ['tile_image', 'tile_image_alt', 'tile_title', 'tile_text', 'tile_link', 'tile_color', 'tile_position'];
+
+    /** What the head of a list says and shows where it stands beside its picture. */
+    private const HEADING = ['heading_text', 'heading_image', 'heading_image_alt', 'heading_link'];
+
     private const SEARCHES = 'search';
 
     private const ON_OFFER = ['discounted', 'featured_deal', 'flash-deals', 'clearance_sale'];
@@ -38,14 +48,14 @@ final class ShopScreens
 
     /** `routes` are the addresses it is, `page` what of the page itself may be arranged, `only` and `never` the kinds of section it takes. */
     private const SCREENS = [
-        'shop-products' => ['title' => 'screen_products', 'routes' => ['products', 'featured-products', 'latest-products', 'best-selling-products', 'top-rated-products', 'most-favorite-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
-        'shop-category' => ['title' => 'screen_category', 'routes' => ['category-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
+        'shop-products' => ['title' => 'screen_products', 'routes' => ['products', 'featured-products', 'latest-products', 'best-selling-products', 'top-rated-products', 'most-favorite-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns', ...self::TILE]],
+        'shop-category' => ['title' => 'screen_category', 'routes' => ['category-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns', ...self::TILE]],
         'shop-categories' => ['title' => 'screen_categories', 'routes' => ['categories'], 'page' => ['page_width', 'page_heading']],
         'shop-brands' => ['title' => 'screen_brands', 'routes' => ['brands'], 'page' => ['page_width', 'page_heading']],
-        'shop-brand' => ['title' => 'screen_brand', 'routes' => ['brand-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
+        'shop-brand' => ['title' => 'screen_brand', 'routes' => ['brand-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns', ...self::TILE]],
         'shop-offers' => ['title' => 'screen_offers', 'routes' => ['discounted-products', 'featured-deal-products', 'clearance-sale-products', 'flash-deals'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
-        'shop-search' => ['title' => 'screen_search', 'routes' => [], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
-        'shop-product' => ['title' => 'screen_product', 'routes' => ['product'], 'page' => ['side', 'page_width']],
+        'shop-search' => ['title' => 'screen_search', 'routes' => [], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::HEADING, 'shopper_may_change_columns']],
+        'shop-product' => ['title' => 'screen_product', 'routes' => ['product'], 'page' => ['side', 'page_width', 'bought_together', 'related_products']],
         'shop-vendors' => ['title' => 'screen_vendors', 'routes' => ['vendors', 'search-shop'], 'page' => ['side', 'page_width', 'page_heading']],
         'shop-vendor' => ['title' => 'screen_vendor', 'routes' => ['vendor-shop'], 'page' => ['side', 'columns', 'page_width']],
         'shop-cart' => ['title' => 'screen_cart', 'routes' => ['shop-cart'], 'page' => ['side', 'page_width'], 'only' => self::IN_THE_BASKET],
@@ -123,17 +133,28 @@ final class ShopScreens
         return self::SCREENS[$slug]['page'] ?? [];
     }
 
+    /** Whether its head can stand beside a picture: only the lists of products have one that does. */
+    public static function hasAHeadBesideAPicture(string $slug): bool
+    {
+        return in_array('heading_image', self::arrangedBy(slug: $slug), true);
+    }
+
     /**
-     * Where the editor shows it: the page itself with something real on it, or null for one that needs a customer or a basket first.
+     * Where the editor shows it: the page itself with something real on it, or null for one that needs a customer or a basket first. Where a section is kept for some
+     * brands or departments, one of those is opened, so that it is seen.
      *
      * @return array{0: string, 1: array<string, string>}|null
      */
-    public static function sampleOf(string $slug): ?array
+    public static function sampleOf(string $slug, ?int $brandId = null, ?int $departmentId = null): ?array
     {
         $sample = match ($slug) {
-            'shop-product' => Product::active()->latest('id')->value('slug'),
-            'shop-category' => Category::query()->where('position', 0)->orderBy('priority')->value('slug'),
-            'shop-brand' => Brand::query()->where('status', 1)->orderBy('id')->value('slug'),
+            'shop-product' => Product::active()
+                ->when($brandId, static fn (Builder $query) => $query->orderByRaw('brand_id = ? desc', [$brandId]))
+                ->when($departmentId, static fn (Builder $query) => $query->orderByRaw('(category_id = ? or sub_category_id = ? or sub_sub_category_id = ?) desc', array_fill(0, 3, $departmentId)))
+                ->latest('id')->value('slug'),
+            'shop-category' => Category::query()
+                ->when($departmentId, static fn (Builder $query) => $query->orderByRaw('id = ? desc', [$departmentId]), static fn (Builder $query) => $query->where('position', 0))->orderBy('priority')->value('slug'),
+            'shop-brand' => Brand::query()->where('status', 1)->when($brandId, static fn (Builder $query) => $query->orderByRaw('id = ? desc', [$brandId]))->orderBy('id')->value('slug'),
             'shop-vendor' => Shop::query()->where('author_type', 'admin')->value('slug'),
             default => null,
         };

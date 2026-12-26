@@ -31,7 +31,7 @@ class StorefrontThemeRenderer
     private const APPS_KEY_PART = 'apps_';
     public const GLOBAL_SETTINGS_CACHE_KEY = 'storefront_theme_global_settings';
     private const CACHE_TTL = 600; // seconds
-    private const DRAWS_A_LOOK = 'theme.draws_a_look';
+    private const LOOK = 'theme.look';
 
     public function __construct(
         private readonly SectionRegistry $registry,
@@ -102,14 +102,14 @@ class StorefrontThemeRenderer
                     app(ComponentSamples::class)->requested(request: request(), page: $page) ?? $this->buildSections($previewVersionId, $page),
                     $page,
                     forApp: $showsTheApp,
-                    viewer: $this->visitor(platform: $showsTheApp ? ViewerContext::PLATFORM_APP : ViewerContext::PLATFORM_WEB),
+                    viewer: $this->visitor(page: $page, platform: $showsTheApp ? ViewerContext::PLATFORM_APP : ViewerContext::PLATFORM_WEB),
                 );
             } catch (\Throwable) {
                 return null;
             }
         }
 
-        return $this->publishedSectionsFor(page: $page, channel: $channel, viewer: $this->visitor());
+        return $this->publishedSectionsFor(page: $page, channel: $channel, viewer: $this->visitor(page: $page));
     }
 
     /**
@@ -209,7 +209,7 @@ class StorefrontThemeRenderer
         // own per-locale text, and no override key can ride a patch past the collapse. Done here,
         // once per request, so no partial ever meets a `title_ar` key.
         $experiments = app(\App\Services\Commerce\ExperimentResolver::class);
-        $runnable = array_map(function (array $section) use ($viewer, $assignments, $experiments, $forApp) {
+        $runnable = array_values(array_filter(array_map(function (array $section) use ($viewer, $assignments, $experiments, $forApp): ?array {
             [$section['settings'], $section['experiment']] = $experiments
                 ->patch($section['uuid'] ?? null, $section['settings'] ?? [], $assignments);
 
@@ -226,6 +226,11 @@ class StorefrontThemeRenderer
                 market: static fn (): ?string => StorefrontContext::current()->storefront,
                 app: $forApp,
             );
+            $settings = $viewer->subject === null ? $section['settings'] : $viewer->subject->fill(type: (string) ($section['type'] ?? ''), settings: $section['settings']);
+            if ($settings === null) {
+                return null;
+            }
+            $section['settings'] = $settings;
             $section['blocks'] = array_map(function (array $block) use ($viewer, $forApp) {
                 $block['settings'] = LocalisedSettings::collapse(
                     $block['settings'] ?? [],
@@ -243,7 +248,7 @@ class StorefrontThemeRenderer
             }, $section['blocks'] ?? []);
 
             return $section;
-        }, $runnable);
+        }, $runnable)));
 
         // Campaign overlay (§33): live campaign overrides dress the page per request, on top of
         // the cached base — so a campaign opens and closes on time, and the base page is never
@@ -294,7 +299,7 @@ class StorefrontThemeRenderer
     }
 
     /** Whoever makes this request, as the sections are filtered for them. */
-    private function visitor(string $platform = ViewerContext::PLATFORM_WEB): ViewerContext
+    private function visitor(string $page, string $platform = ViewerContext::PLATFORM_WEB): ViewerContext
     {
         return new ViewerContext(
             platform: $platform,
@@ -307,6 +312,7 @@ class StorefrontThemeRenderer
             authenticated: $this->customerIsSignedIn(),
             locale: $this->visitorLanguage(),
             segments: $this->viewerSegments(),
+            subject: PageSubject::ofRequest(request: request(), page: $page),
         );
     }
 
@@ -477,15 +483,25 @@ class StorefrontThemeRenderer
         }
     }
 
-    /** Whether the pages of this request are drawn by a look. A page asks once for every price on it, so the answer is kept with the request. */
-    public function drawsALook(): bool
+    /**
+     * The look the pages of this request are drawn by, null where they are drawn by none. A page asks once for every price and every card on it, so the answer is
+     * kept with the request.
+     *
+     * @return array<string, array<string, mixed>>|null
+     */
+    public function look(): ?array
     {
         $request = request();
-        if (!$request->attributes->has(self::DRAWS_A_LOOK)) {
-            $request->attributes->set(self::DRAWS_A_LOOK, ($this->publishedGlobalSettings(app(ThemeManager::class))['experience'] ?? null) !== null);
+        if (!$request->attributes->has(self::LOOK)) {
+            $request->attributes->set(self::LOOK, $this->publishedGlobalSettings(app(ThemeManager::class))['experience'] ?? null);
         }
 
-        return $request->attributes->get(self::DRAWS_A_LOOK);
+        return $request->attributes->get(self::LOOK);
+    }
+
+    public function drawsALook(): bool
+    {
+        return $this->look() !== null;
     }
 
     /**

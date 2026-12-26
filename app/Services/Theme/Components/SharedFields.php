@@ -2,6 +2,8 @@
 
 namespace App\Services\Theme\Components;
 
+use App\Services\Theme\PageSubject;
+
 /** Fields that mean the same thing in every component which has them. */
 final class SharedFields
 {
@@ -24,6 +26,11 @@ final class SharedFields
         'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view', 'image_key' => 'image'],
     ];
 
+    /** The brand or the department a section shows: one the merchant names, or the one of the page it stands on. */
+    public const BRAND_OF_THE_PAGE = ['type' => 'select', 'label' => 'which_brand', 'default' => 'chosen', 'options' => ['chosen', PageSubject::THE_PAGE], 'on_pages' => PageSubject::OF_A_BRAND, 'hint' => 'on_every_brand_and_product_its_own_brand_and_nothing_where_there_is_none'];
+
+    public const DEPARTMENT_OF_THE_PAGE = ['type' => 'select', 'label' => 'which_department', 'default' => 'chosen', 'options' => ['chosen', PageSubject::THE_PAGE], 'on_pages' => PageSubject::OF_A_DEPARTMENT, 'hint' => 'on_every_department_and_product_its_own_department_and_nothing_where_there_is_none'];
+
     public const HEADING = [
         'eyebrow'  => ['type' => 'text', 'label' => 'eyebrow', 'default' => ''],
         'title'    => ['type' => 'text', 'label' => 'title', 'default' => ''],
@@ -39,7 +46,8 @@ final class SharedFields
 
     /** Where the products of a section come from. The picker follows the source, and "manual" means exactly these products in this order. */
     public const PRODUCTS_FROM = [
-        'source'        => ['type' => 'source', 'label' => 'product_source', 'default' => 'featured', 'options' => ['featured', 'best_selling', 'new_arrival', 'top_rated', 'category', 'brand', 'manual', 'collection']],
+        'source'        => ['type' => 'source', 'label' => 'product_source', 'default' => 'featured', 'options' => ['featured', 'best_selling', 'trending', 'new_arrival', 'top_rated', 'category', 'brand', 'manual', 'collection'],
+                            'hint' => 'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few'],
         'source_id'     => ['type' => 'resource', 'label' => 'choose_category_or_brand', 'default' => null, 'resource_from' => 'source', 'depends_on' => ['source' => ['category', 'brand']]],
         'product_ids'   => ['type' => 'resource', 'label' => 'choose_products', 'default' => null, 'resource' => 'product', 'multiple' => true, 'depends_on' => ['source' => ['manual']]],
         'collection_id' => ['type' => 'resource', 'label' => 'choose_a_collection', 'default' => null, 'resource' => 'product_collection', 'depends_on' => ['source' => ['collection']]],

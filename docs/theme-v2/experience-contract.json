@@ -741,6 +741,22 @@
                     "dots"
                 ]
             },
+            "page_shades": {
+                "type": "select",
+                "default": "all",
+                "options": [
+                    "all",
+                    "sheet"
+                ]
+            },
+            "option_prices": {
+                "type": "select",
+                "default": "none",
+                "options": [
+                    "none",
+                    "inside"
+                ]
+            },
             "loading": {
                 "type": "select",
                 "default": "shimmer",
@@ -959,6 +975,18 @@
                     "BH",
                     "OM"
                 ]
+            },
+            "only_brands": {
+                "type": "resource",
+                "default": null,
+                "resource": "brand",
+                "multiple": true
+            },
+            "only_departments": {
+                "type": "resource",
+                "default": null,
+                "resource": "category",
+                "multiple": true
             }
         },
         "sections": {
@@ -995,14 +1023,81 @@
                             "full"
                         ]
                     },
+                    "bought_together": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "pair"
+                        ]
+                    },
+                    "related_products": {
+                        "type": "select",
+                        "default": "theme",
+                        "options": [
+                            "theme",
+                            "compact"
+                        ]
+                    },
                     "page_heading": {
                         "type": "select",
                         "default": "theme",
                         "options": [
                             "theme",
                             "center",
-                            "plain"
+                            "plain",
+                            "beside"
                         ]
+                    },
+                    "heading_text": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "heading_image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "heading_image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "heading_link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "shopper_may_change_columns": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "tile_image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "tile_image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "tile_color": {
+                        "type": "color",
+                        "default": null
+                    },
+                    "tile_position": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 1,
+                        "max": 20
                     }
                 }
             },
@@ -1495,12 +1590,21 @@
                         "options": [
                             "featured",
                             "best_selling",
+                            "trending",
                             "new_arrival",
                             "top_rated",
                             "category",
                             "brand",
                             "manual",
                             "collection"
+                        ]
+                    },
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
                         ]
                     },
                     "source_id": {
@@ -1613,6 +1717,7 @@
                         "options": [
                             "featured",
                             "best_selling",
+                            "trending",
                             "new_arrival",
                             "top_rated",
                             "category",
@@ -2289,6 +2394,14 @@
                 ],
                 "blocks": [],
                 "settings": {
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
+                        ]
+                    },
                     "category_id": {
                         "type": "resource",
                         "default": null,
@@ -2830,6 +2943,14 @@
                 ],
                 "blocks": [],
                 "settings": {
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
+                        ]
+                    },
                     "brand_id": {
                         "type": "resource",
                         "default": null,
@@ -3419,6 +3540,14 @@
                 ],
                 "blocks": [],
                 "settings": {
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
+                        ]
+                    },
                     "brand_id": {
                         "type": "resource",
                         "default": null,
@@ -4482,6 +4611,7 @@
                     "options": [
                         "featured",
                         "best_selling",
+                        "trending",
                         "new_arrival",
                         "top_rated",
                         "category",
@@ -4914,6 +5044,8 @@
             "badge": "pill",
             "mobile_nav": "floating",
             "gallery": "thumbnails",
+            "page_shades": "all",
+            "option_prices": "none",
             "loading": "shimmer"
         }
     }

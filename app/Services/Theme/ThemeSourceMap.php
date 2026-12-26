@@ -173,6 +173,7 @@ class ThemeSourceMap
      */
     public function endpointFor(ContentSource $source): array
     {
+        $source = app(TrendingProducts::class)->namedIn(source: $source);
         $paged = ['limit' => $source->limit, 'offset' => 1];
 
         return match ($source->kind) {
