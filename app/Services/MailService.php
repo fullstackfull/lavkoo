@@ -5,9 +5,12 @@ namespace App\Services;
 use Exception;
 use App\Mail\TestEmailSender;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 class MailService
 {
+    private const SIGN_IN_REFUSED = 535;
+
     public function getData(object $request): array
     {
         return [
@@ -52,7 +55,8 @@ class MailService
                 $status = 1;
             }
         } catch (Exception $exception) {
-            $message = $exception->getMessage();
+            report($exception);
+            $message = $this->whyItWasNotSent(failure: $exception);
             $status = 2;
         }
         return [
@@ -61,4 +65,14 @@ class MailService
         ];
     }
 
+    /** What whoever tests the settings can act on, in the shop's own words. What the mail host answered is in the log. */
+    private function whyItWasNotSent(Exception $failure): string
+    {
+        return match (true) {
+            !$failure instanceof TransportException => translate('something_went_wrong'),
+            $failure->getCode() === self::SIGN_IN_REFUSED => translate('wrong_credential'),
+            $failure->getCode() === 0 => translate('connection_status_failed'),
+            default => translate('something_went_wrong'),
+        };
+    }
 }

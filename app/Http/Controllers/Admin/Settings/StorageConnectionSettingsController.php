@@ -8,6 +8,7 @@ use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\S3CredentialAddOrUpdateRequest;
 use App\Http\Requests\Admin\StorageTypeRequest;
 use App\Traits\FileManagerTrait;
+use Aws\Exception\AwsException;
 use Aws\S3\S3Client;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -141,10 +142,12 @@ class StorageConnectionSettingsController extends BaseController
         try {
             $s3Client->listBuckets();
         } catch (\Exception $exception) {
+            report($exception);
+            $hostWasNotReached = $exception instanceof AwsException && $exception->isConnectionError();
+
             return response()->json([
                 'status' => 0,
-                'error' => translate('s3_wrong_credentials_are_not_acceptable') . '.',
-                'exception' => $exception->getMessage()
+                'error' => translate($hostWasNotReached ? 'connection_status_failed' : 's3_wrong_credentials_are_not_acceptable') . '.',
             ]);
         }
         $this->businessSettingRepo->updateOrInsert(type: 'storage_connection_s3_credential', value: json_encode($data));

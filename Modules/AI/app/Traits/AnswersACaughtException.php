@@ -23,6 +23,9 @@ use Throwable;
  * `getStatusCode()`; anything else is trusted only when its code is an integer inside the range HTTP
  * statuses occupy, because `response()->json()` refuses the rest. Everything else means 500.
  *
+ * The words follow the same line: an `ApiException` was written by this module for whoever asked, and is told. Anything
+ * else is the text of a database, a provider or PHP: it is reported, and the caller is told that something went wrong.
+ *
  * For use in a subclass of `App\Http\Controllers\Controller`, whose `errorResponse()` this wraps.
  */
 trait AnswersACaughtException
@@ -35,8 +38,12 @@ trait AnswersACaughtException
 
     protected function errorResponseFor(Throwable $exception): JsonResponse
     {
+        if (!$exception instanceof ApiException) {
+            report($exception);
+        }
+
         return $this->errorResponse(
-            message: $exception->getMessage(),
+            message: $exception instanceof ApiException ? $exception->getMessage() : translate('something_went_wrong'),
             status: $this->statusTheExceptionMeans(exception: $exception),
         );
     }

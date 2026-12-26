@@ -5,12 +5,15 @@ namespace Tests\Unit\Http;
 use App\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\JsonResponse;
 use Modules\AI\app\Exceptions\ApiException;
 use Modules\AI\app\Exceptions\UsageLimitException;
 use Modules\AI\app\Traits\AnswersACaughtException;
 use PDOException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -44,6 +47,20 @@ class TheStatusACaughtExceptionMeansTest extends TestCase
                 return $this->errorResponseFor($exception);
             }
         };
+
+        // The language the refusal is written in is a setting of the shop.
+        Schema::create('business_settings', function (Blueprint $table): void {
+            $table->id();
+            $table->string('type');
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('business_settings');
+        parent::tearDown();
     }
 
     public function test_a_database_errors_code_is_a_string_that_the_old_ternary_called_a_status(): void
@@ -108,9 +125,9 @@ class TheStatusACaughtExceptionMeansTest extends TestCase
         $this->assertSame(500, $this->controller->statusOf(new ApiException('nothing happened', 0)));
     }
 
-    public function test_the_refusal_carries_the_exceptions_own_message_and_status(): void
+    public function test_a_refusal_the_module_wrote_carries_its_own_message_and_status(): void
     {
-        $response = $this->controller->responseFor(new Exception('The auction add-on is not installed', 404));
+        $response = $this->controller->responseFor(new ApiException('The auction add-on is not installed', 404));
 
         $this->assertSame(404, $response->getStatusCode());
         $this->assertSame(
@@ -125,6 +142,21 @@ class TheStatusACaughtExceptionMeansTest extends TestCase
 
         $this->assertSame(500, $response->getStatusCode());
         $this->assertFalse($response->getData(true)['success']);
+    }
+
+    /** It carried the text of whatever failed, which is for the log and not for whoever asked. The status it means is unchanged. */
+    public function test_what_the_module_did_not_write_is_reported_and_not_told(): void
+    {
+        Exceptions::fake();
+
+        foreach ([$this->aMissingTableError(), new Exception('a key was refused by the host 10.0.0.1', 401)] as $failure) {
+            $response = $this->controller->responseFor($failure);
+
+            $this->assertSame(['success' => false, 'message' => translate('something_went_wrong'), 'data' => []], $response->getData(true));
+            $this->assertSame($this->controller->statusOf($failure), $response->getStatusCode());
+        }
+
+        Exceptions::assertReportedCount(2);
     }
 
     private function aMissingTableError(): QueryException

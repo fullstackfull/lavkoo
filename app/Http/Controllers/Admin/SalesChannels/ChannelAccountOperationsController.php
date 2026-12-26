@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
+use PDOException;
 use RuntimeException;
 
 /**
@@ -137,7 +138,7 @@ class ChannelAccountOperationsController extends Controller
         try {
             $registered = $this->webhooks->register($account, $address, $statuses);
         } catch (InvalidArgumentException|RuntimeException $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', $this->wordsOf(refusal: $exception));
 
             return $this->toAccount($account);
         }
@@ -157,7 +158,7 @@ class ChannelAccountOperationsController extends Controller
         try {
             $held = $this->webhooks->list($account);
         } catch (RuntimeException $exception) {
-            SafeToast::error(translate('webhook_list_failed'), $exception->getMessage());
+            SafeToast::error(translate('webhook_list_failed'), $this->wordsOf(refusal: $exception));
 
             return $this->toAccount($account);
         }
@@ -179,7 +180,7 @@ class ChannelAccountOperationsController extends Controller
         try {
             [$rows, $problem, $note] = $this->askTheChannel($request, $account, $kind);
         } catch (RuntimeException $exception) {
-            SafeToast::error(translate('channel_lookup_failed'), $exception->getMessage());
+            SafeToast::error(translate('channel_lookup_failed'), $this->wordsOf(refusal: $exception));
 
             return $this->toAccount($account);
         }
@@ -207,7 +208,7 @@ class ChannelAccountOperationsController extends Controller
             $list = $this->productTypes->read($account);
             SafeToast::success(translate('channel_product_types_read'), (string) count($list->types));
         } catch (RuntimeException $exception) {
-            SafeToast::error(translate('channel_product_types_could_not_be_read'), $exception->getMessage());
+            SafeToast::error(translate('channel_product_types_could_not_be_read'), $this->wordsOf(refusal: $exception));
         }
 
         return redirect()->back(fallback: route('admin.sales-channels.taxonomy.index'));
@@ -315,12 +316,18 @@ class ChannelAccountOperationsController extends Controller
         return $rows;
     }
 
+    /** A failure of the database is an exception of the same family, and is not a refusal: its text holds the statement and is not for the screen. */
+    private function wordsOf(InvalidArgumentException|RuntimeException $refusal): string
+    {
+        return $refusal instanceof PDOException ? throw $refusal : $refusal->getMessage();
+    }
+
     private function settle(SalesChannelAccount $account): void
     {
         try {
             $this->announcer->announceSettled($this->publisher->settle($account));
         } catch (RuntimeException $exception) {
-            SafeToast::error(translate('run_failed_explained'), $exception->getMessage());
+            SafeToast::error(translate('run_failed_explained'), $this->wordsOf(refusal: $exception));
         }
     }
 

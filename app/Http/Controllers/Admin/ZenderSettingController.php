@@ -8,6 +8,7 @@ use App\Models\ZenderSetting;
 use App\Services\Security\LoggableMessagingPayload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
@@ -341,14 +342,12 @@ public function test(Request $request)
 
         } catch (\Throwable $e) {
 
-            \Log::error('Zender SMS Exception', [
-                'message' => $e->getMessage(),
-            ]);
+            report($e);
 
             return response()->json([
                 'success' => false,
                 'message' => 'Could not send test SMS.',
-                'error' => $e->getMessage(),
+                'error' => translate($e instanceof ConnectionException ? 'connection_status_failed' : 'something_went_wrong'),
             ], 500);
         }
     }
@@ -446,14 +445,12 @@ public function test(Request $request)
 
     } catch (\Throwable $e) {
 
-        \Log::error('Zender WhatsApp Exception', [
-            'message' => $e->getMessage(),
-        ]);
+        report($e);
 
         return response()->json([
             'success' => false,
             'message' => 'Could not send test WhatsApp message.',
-            'error' => $e->getMessage(),
+            'error' => translate($e instanceof ConnectionException ? 'connection_status_failed' : 'something_went_wrong'),
         ], 500);
     }
 }
