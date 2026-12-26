@@ -102,7 +102,7 @@ final class StorefrontCurrency
      */
     private const MONEY_KEPT_IN_THE_SESSION = ['system_default_currency_info', 'currency_code', 'currency_symbol', 'currency_exchange_rate', 'usd', 'default'];
 
-    private const DEFAULT_DECIMALS = 2;
+    public const DEFAULT_DECIMALS = 2;
 
     private ?bool $currenciesTableExists = null;
 

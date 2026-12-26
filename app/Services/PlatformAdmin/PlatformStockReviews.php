@@ -147,6 +147,19 @@ final class PlatformStockReviews
         ];
     }
 
+    /** The shop counted the product it was asked about: that is the answer, and the product may be asked about again. */
+    public function answeredBy(int $productId, int $sellerId): void
+    {
+        if (!Schema::hasTable(self::TABLE)) {
+            return;
+        }
+
+        DB::table(self::TABLE)
+            ->where(['product_id' => $productId, 'seller_id' => $sellerId])
+            ->whereNull('closed_at')
+            ->update(['closed_at' => now(), 'updated_at' => now()]);
+    }
+
     /**
      * The seller the ask is for: a product of a shop, whose shop is still a shop.
      *

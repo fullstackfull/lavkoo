@@ -26,10 +26,8 @@ namespace App\Services\Admin\Reports;
  * holds no rate between two markets' money to convert WITH. A single converted figure would have to invent one. A mixed total is not
  * a smaller truth than six; it is a different and false one.
  *
- * **It ships on the default**, under the owner's rule of 2026-12-20 that new behaviour goes behind a switch shipped off and that
- * Saudi behaviour stays as it is. On a Saudi-only platform there is one currency and therefore one block, so the figures do not move
- * -- but the symbol beside them would, wherever the panel's default currency is not the one its orders were sold in, and that is a
- * change to a Saudi document which this rule reserves to the owner.
+ * **It ships on a block per currency**, by the owner's word of 2026-12-26. On a Saudi-only platform there is one currency and therefore one block, so the figures do not move
+ * -- but the symbol beside them would, wherever the panel's default currency is not the one its orders were sold in.
  *
  * Reversing it is this one setting: nothing is written, no column is added, no stored figure is touched. The documents go back to a
  * single scalar the moment the value does.

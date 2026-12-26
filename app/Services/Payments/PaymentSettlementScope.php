@@ -30,6 +30,7 @@ final class PaymentSettlementScope
         public readonly ?User $newCustomer,
         /** @var list<array{units: array<int, int>, percent: int}> the sets that were on sale when the payment started; none for one that kept none */
         public readonly array $bundleOffers = [],
+        public readonly PricesAPaymentStartedWith $prices = new PricesAPaymentStartedWith(lines: []),
     ) {
     }
 

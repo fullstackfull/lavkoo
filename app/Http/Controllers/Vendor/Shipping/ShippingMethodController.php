@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Vendor\Shipping;
 
+use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Storefront\StorefrontShippingMethods;
 use App\Contracts\Repositories\CartShippingRepositoryInterface;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\CategoryShippingCostRepositoryInterface;
@@ -41,6 +43,8 @@ class ShippingMethodController extends BaseController
         private readonly CartShippingRepositoryInterface         $categoryShippingRepo,
         private readonly CategoryShippingCostService             $categoryShippingCostService,
         private readonly ShippingTypeRepositoryInterface         $shippingTypeRepo,
+        private readonly SellerMarketScope                       $sellerMarketScope,
+        private readonly StorefrontShippingMethods               $storefrontShippingMethods,
     )
     {
     }
@@ -92,7 +96,8 @@ class ShippingMethodController extends BaseController
      */
     public function add(ShippingMethodRequest $request): RedirectResponse
     {
-        $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller'));
+        $market = $this->storefrontShippingMethods->tableCarriesAMarket() ? $this->sellerMarketScope->marketOfANewRow() : null;
+        $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller', market: $market));
         ToastMagic::success(translate('Order_wise_shipping_method_added_successfully'));
         return redirect()->back();
     }

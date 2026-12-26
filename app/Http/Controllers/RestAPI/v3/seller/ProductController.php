@@ -510,7 +510,7 @@ class ProductController extends Controller
             ->when($stockLimit > 0, function ($query) use ($stockLimit) {
                 return $query->where('current_stock', '<', $stockLimit);
             })
-            ->paginate($request['limit'], ['*'], 'page', $request['offset']);
+            ->paginate(PagedList::sizeOrTheShopsDefault($request['limit']), ['*'], 'page', PagedList::pageCountedFromOne($request['offset']));
 
         $products->map(function ($data) {
             return Helpers::product_data_formatting($this->withItsCurrency(product: $data));

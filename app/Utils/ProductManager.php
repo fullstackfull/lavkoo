@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Payments\PaymentSettlementScope;
 use App\Http\Requests\Request;
 use App\Models\Cart;
 use App\Models\Color;
@@ -2594,6 +2595,12 @@ class ProductManager
 
         foreach ($cartItemsList as $cartItem) {
             $cartItemProduct = $cartItem?->product;
+
+            $priceOfThePayment = PaymentSettlementScope::current()?->prices->priceOfLine(line: (int) $cartItem['id']);
+            if ($priceOfThePayment !== null) {
+                Cart::where(['id' => $cartItem['id']])->update(['price' => $priceOfThePayment]);
+                continue;
+            }
 
             if (empty($cartItem->variant)) {
                 $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);

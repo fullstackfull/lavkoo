@@ -239,10 +239,16 @@ class SellerController extends Controller
             'orders' => fn (Builder $query): Builder => $this->markets->narrowOrders(
                 $query->where(['seller_id' => $seller['id'], 'seller_is' => ($seller['id'] == 0 ? 'admin' : 'seller')]),
             ),
-        ])->find($seller['id'])->makeVisible(Seller::OWNER_ONLY_ATTRIBUTES);
+        ])->find($seller['id']);
+
+        $principal = $request->attributes->get(SellerApiAuthMiddleware::PRINCIPAL);
+        $mayReadTheMoney = !$principal instanceof SellerPrincipal || $principal->can(permission: 'finance.view');
+        if ($mayReadTheMoney) {
+            $data->makeVisible(Seller::OWNER_ONLY_ATTRIBUTES);
+        }
 
         // One row of money over every market the shop sells in, and nothing on it says which part is whose.
-        $showsTheWholeShop = $this->account->showsTheWholeOf(sellerId: $seller['id']);
+        $showsTheWholeShop = $mayReadTheMoney && $this->account->showsTheWholeOf(sellerId: $seller['id']);
         if (!$showsTheWholeShop) {
             $data->setRelation('wallet', null);
         }

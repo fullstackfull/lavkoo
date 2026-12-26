@@ -52,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->use([
             TrustProxies::class,
+            \App\Http\Middleware\SayHowAPageMayBeUsed::class,
             CheckForMaintenanceMode::class,
             ValidatePostSize::class,
             TrimStrings::class,
@@ -74,7 +75,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->group('web', [
             \App\Http\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-            \Illuminate\Session\Middleware\StartSession::class,
+            \App\Http\Middleware\StartSessionThatStaysEnded::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             // A GET is asked no token, so the few that write are refused when the page of another site asks for them.

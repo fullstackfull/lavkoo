@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
@@ -517,6 +518,7 @@ class PaymentController extends Controller
             'requestObj' => $request,
         ]);
         $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
+        $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] = PricesAPaymentStartedWith::ofTheBasket(vendorWiseCartList: $vendorWiseCartList);
         // Taken before the amount is turned into the currency a gateway is asked for: a routing limit is typed in the shop's own (d:614).
         $totalInTheShopsCurrency = usdAmountInDefaultCurrency(amount: $paymentAmount);
 

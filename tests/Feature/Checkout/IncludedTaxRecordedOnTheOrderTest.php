@@ -126,6 +126,22 @@ class IncludedTaxRecordedOnTheOrderTest extends ApiAddressTestCase
         $this->assertSame(2, DB::table('order_taxes')->count(), 'and its per-rate rows are still written');
     }
 
+    public function test_every_amount_of_an_order_is_a_whole_number_of_the_smallest_coin_and_they_add_up(): void
+    {
+        $this->openTheTaxSetup();
+        $customer = $this->makeCustomer();
+        $this->putOneProductInTheCart($customer->id);
+        DB::table('products')->where('id', 1)->update(['unit_price' => 48.35, 'discount' => 5, 'discount_type' => 'percent']);
+        DB::table('carts')->update(['quantity' => 2, 'price' => 48.35, 'discount' => 2.4175]);
+
+        $this->asCustomer($customer)->getJson(self::COD)->assertOk();
+
+        $line = DB::table('order_details')->first();
+        $order = DB::table('orders')->first();
+        $this->assertSame([4.84, 18.37], [(float) $line->discount, (float) $line->tax], 'two units of 48.35 less 5% is 4.835 off, and 20% of the 91.86 left is 18.372');
+        $this->assertSame([18.37, 110.23], [(float) $order->total_tax_amount, (float) $order->order_amount]);
+    }
+
     public function test_a_store_whose_database_has_not_run_the_migration_places_its_order_exactly_as_before(): void
     {
         $this->dropTheIncludedTaxColumns();

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Payments\PaymentSettlementScope;
 use App\Models\Currency;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Storefront\CurrenciesReadForAMarket;
@@ -935,6 +936,11 @@ if (!function_exists('getProductPriceByType')) {
         }
 
         if ($type == 'discounted_amount') {
+            $discountOfThePayment = PaymentSettlementScope::current()?->prices->discountOfAUnit(product: (int) ($product['id'] ?? 0), price: (float) $price);
+            if ($discountOfThePayment !== null && $result == 'value') {
+                return $discountOfThePayment;
+            }
+
             if ((isset($product['clearanceSale']) && $product['clearanceSale']) || isset($product['clearance_sale']) && $product['clearance_sale']) {
                 $clearanceSale = $product['clearanceSale'] ?? $product['clearance_sale'];
                 $discountAmount = 0;

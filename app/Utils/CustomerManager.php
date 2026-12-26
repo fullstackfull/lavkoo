@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Checkout\WholeCoins;
 use App\Models\Wishlist;
 use App\Models\OrderDetail;
 use App\Models\SupportTicket;
@@ -211,7 +212,7 @@ class CustomerManager
             $totalAmount = 0;
             if (!empty($cart)) {
                 foreach ($cart as $item) {
-                    $totalAmount += ($item['price'] - CartManager::discountOfAUnit(line: $item)) * $item['quantity'];
+                    $totalAmount += CartManager::costOfALine(line: $item);
                 }
             }
             $couponDiscount = is_null($couponDiscount) ? 0 : (float)$couponDiscount;
@@ -222,7 +223,7 @@ class CustomerManager
             $referralCustomerCheck = ReferralCustomer::where('user_id', $user['id'])->where('is_used', 0)->first();
 
             // The whole cart is one group here, so the figure quoted is the figure the order writer charges: the same reader answers both.
-            return ReferralDiscount::of(referralCustomer: $referralCustomerCheck, totalAmount: $totalAmount, groupAmount: $totalAmount);
+            return WholeCoins::of(amount: ReferralDiscount::of(referralCustomer: $referralCustomerCheck, totalAmount: $totalAmount, groupAmount: $totalAmount));
         }
         return 0;
     }

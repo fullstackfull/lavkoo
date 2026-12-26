@@ -2730,7 +2730,7 @@ return [
     'reports' => [
         'how_a_total_over_many_currencies_is_printed' => env(
             'GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED',
-            App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted::AS_TODAY,
+            App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY,
         ),
     ],
 

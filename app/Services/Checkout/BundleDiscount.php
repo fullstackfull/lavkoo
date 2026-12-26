@@ -40,9 +40,18 @@ final class BundleDiscount
             if ($line->bundleDiscount > 0) {
                 $line->discount += $line->bundleDiscount / $line->quantity;
             }
+            $line->discount = self::aUnitsShareOfWholeCoins(line: $line);
         }
 
         return $lines;
+    }
+
+    /** The unit's discount whose sum over the line is whole coins, which is what the order takes off: every screen and app multiplies it by the units. */
+    private static function aUnitsShareOfWholeCoins(Cart $line): float
+    {
+        $units = (int) $line->quantity;
+
+        return $units > 0 ? WholeCoins::of(amount: $line->discount * $units) / $units : (float) $line->discount;
     }
 
     /** @param list<int|string> $cartGroupIds */
@@ -97,7 +106,7 @@ final class BundleDiscount
                     $unitsLeft[$line->id] -= $taken;
                     $unitsToTake -= $taken;
                     $saved = BundleOffers::isGivenOnProductsOf(seller: $line->seller_is, terms: $terms)
-                        ? $taken * $this->priceOfAUnit($line) * $offer['percent'] / 100
+                        ? WholeCoins::of(amount: $taken * $this->priceOfAUnit($line) * $offer['percent'] / 100)
                         : 0.0;
                     if ($saved > 0) {
                         $savings[$line->id][] = ['discount' => $saved, 'terms' => $terms];

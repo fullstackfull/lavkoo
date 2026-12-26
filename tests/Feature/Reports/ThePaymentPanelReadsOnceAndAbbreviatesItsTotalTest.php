@@ -170,6 +170,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
 
     public function test_as_it_ships_the_panel_reads_the_window_once_however_many_currencies_it_holds(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aStore();
         $this->oneOrderIn('SAR', 'KWD', 'AED');
 
@@ -222,6 +223,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
     #[DataProvider('ordersAPassPerCurrencyCanLose')]
     public function test_every_delivered_order_of_the_window_is_in_the_total_under_either_reading(string $code, string $soldOn, string $perCurrency): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aStore();
         $this->delivered(amount: 500.0, paidBy: 'cash_on_delivery', currency: 'SAR', soldOn: '2020-02-01 09:00:00');
         $this->delivered(amount: 7.0, paidBy: 'cash_on_delivery', currency: $code, soldOn: $soldOn);
@@ -404,6 +406,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
     /** The cards beside the panel: a block keeps its distance from the one below it, and as they ship there is none below. */
     public function test_a_block_of_the_cards_keeps_a_distance_only_from_a_block_below_it(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aStore();
         $this->oneOrderIn('SAR', 'KWD');
         $figures = 'class="coupon__discount d-flex flex-wrap justify-content-around';

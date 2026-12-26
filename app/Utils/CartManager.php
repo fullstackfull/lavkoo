@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Checkout\WholeCoins;
 use App\Services\Analytics\Analytics;
 use App\Services\Checkout\BundleDiscount;
 use App\Services\Identity\GuestIdentifier;
@@ -384,12 +385,18 @@ class CartManager
         return $line->bundleDiscount > 0 ? $ofTheProduct + $line->bundleDiscount / $line->quantity : $ofTheProduct;
     }
 
+    /** What a line comes to, with what is taken off it counted in whole coins. */
+    public static function costOfALine(Cart $line): float
+    {
+        return $line->price * $line->quantity - WholeCoins::of(amount: self::discountOfAUnit(line: $line) * $line->quantity);
+    }
+
     public static function getCartListTotalAppliedDiscount($cart): float|int
     {
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $productSubtotal = ($item['price'] - self::discountOfAUnit(line: $item)) * $item['quantity'];
+                $productSubtotal = self::costOfALine(line: $item);
                 $total += $productSubtotal;
             }
         }
@@ -408,7 +415,7 @@ class CartManager
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $productSubtotal = ($item['price'] - self::discountOfAUnit(line: $item)) * $item['quantity'];
+                $productSubtotal = self::costOfALine(line: $item);
                 $total += $productSubtotal;
             }
             $total += $shippingCost;
@@ -426,7 +433,7 @@ class CartManager
         $total = 0;
         if (!empty($cart)) {
             foreach ($cart as $item) {
-                $productSubtotal = ($item['price'] - self::discountOfAUnit(line: $item)) * $item['quantity'];
+                $productSubtotal = self::costOfALine(line: $item);
                 $total += $productSubtotal;
             }
         }

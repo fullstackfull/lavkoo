@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Payments;
 
+use App\Models\Cart;
 use App\Models\PaymentRequest;
+use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +57,28 @@ class ASettlementReportsWhatDoesNotMatchTest extends ApiAddressTestCase
         $this->assertSame(375.0, $reported()['orders_total']);
         $this->assertSame('SAR', $reported()['currency']);
         $this->assertSame(self::PAYMENT_ROW, $reported()['payment_id'], 'and it names the payment, so a person can reconcile it against a real record');
+    }
+
+    public function test_an_order_is_written_at_the_price_and_the_discount_its_payment_started_with(): void
+    {
+        $this->expectNoCriticalLine();
+        $line = ['line' => 1, 'product' => 1, 'price' => 100.0, 'discount' => 20.0];
+
+        $this->settle(paid: 80.0, unitPrice: 150.0, linePrices: [$line]);
+
+        $this->assertSame(80.0, (float) DB::table('orders')->value('order_amount'));
+        $this->assertSame([100.0, 20.0], array_map(floatval(...), array_values((array) DB::table('order_details')->first(['price', 'discount']))));
+    }
+
+    public function test_a_basket_keeps_what_each_of_its_lines_cost_when_the_payment_starts(): void
+    {
+        $this->putOneProductInTheCart(callerId: $this->makeCustomer()->id);
+        DB::table('products')->where('id', 1)->update(['unit_price' => 100, 'discount' => 20, 'discount_type' => 'percent']);
+        DB::table('carts')->update(['price' => 100]);
+
+        $kept = PricesAPaymentStartedWith::ofTheBasket(vendorWiseCartList: [['cart_list' => Cart::with('product')->get()]]);
+
+        $this->assertSame([['line' => (int) DB::table('carts')->value('id'), 'product' => 1, 'price' => 100.0, 'discount' => 20.0]], $kept);
     }
 
     public function test_the_order_is_still_built_paid_and_referenced_when_the_figures_do_not_match(): void
@@ -147,7 +171,7 @@ class ASettlementReportsWhatDoesNotMatchTest extends ApiAddressTestCase
         });
     }
 
-    private function settle(float $paid, float $unitPrice = 100.0): void
+    private function settle(float $paid, float $unitPrice = 100.0, array $linePrices = []): void
     {
         $customer = $this->makeCustomer();
         $this->putOneProductInTheCart(callerId: $customer->id, stock: 10);
@@ -162,6 +186,7 @@ class ASettlementReportsWhatDoesNotMatchTest extends ApiAddressTestCase
             'additional_data' => json_encode([
                 'payment_mode' => 'web', 'customer_id' => $customer->id, 'is_guest' => 0, 'is_guest_in_order' => 0,
                 'address_id' => $addressId, 'billing_address_id' => null, 'order_note' => null, 'coupon_code' => null,
+                PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS => $linePrices,
             ]),
         ]);
 

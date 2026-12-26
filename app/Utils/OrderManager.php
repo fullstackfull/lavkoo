@@ -2,6 +2,8 @@
 
 namespace App\Utils;
 
+use App\Services\OperationalCosts\Support\Money;
+use App\Services\Checkout\WholeCoins;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Refund\TheCashiersDiscountOfALine;
@@ -577,7 +579,7 @@ class OrderManager
                 ];
             }
 
-            $discount = $discountTheCouponGives;
+            $discount = WholeCoins::of(amount: $discountTheCouponGives);
         } elseif ($coupon->coupon_type == 'free_delivery') {
             foreach ($cartList as $cartItem) {
                 if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
@@ -1030,7 +1032,7 @@ class OrderManager
 
         $couponCode = $data['coupon_code'] ?? session('coupon_code');
         $totalCouponDiscountInfo = OrderManager::getTotalCouponAmount(request: ($data['requestObj'] ?? request()), couponCode: $couponCode);
-        $totalCouponDiscount = $totalCouponDiscountInfo['discount'] ?? 0;
+        $totalCouponDiscount = WholeCoins::of(amount: $totalCouponDiscountInfo['discount'] ?? 0);
 
         $vendorWiseCartList = [];
         foreach ($cartListQueryGroup as $groupId => $cartListQueryGroupItem) {
@@ -1043,6 +1045,7 @@ class OrderManager
                 groupId: $groupId,
                 cartListGroup: $cartListQueryGroup
             );
+            $couponInfo['discount'] = WholeCoins::of(amount: $couponInfo['discount'] ?? 0);
             $shippingCost = CartManager::get_shipping_cost(groupId: $groupId, type: 'checked');
             $freeDelivery = OrderManager::getFreeDeliveryOrderAmountArray($groupId);
             $isShippingFree = 0;
@@ -1070,11 +1073,11 @@ class OrderManager
             $shippingMethodId = isset($shippingMethod) ? $shippingMethod->shipping_method_id : 0;
             $cartGroupOrderAmount = $cartGroupGrandTotal - ($couponInfo['discount'] ?? 0) - $freeShippingDiscount;
 
-            $referAndEarnDiscount = OrderManager::redeemReferralDiscount(
+            $referAndEarnDiscount = WholeCoins::of(amount: OrderManager::redeemReferralDiscount(
                 referralCustomer: $checkReferralDiscount,
                 totalAmount: $onlyProductPriceGrandTotal - $totalCouponDiscount,
-                groupAmount: $onlyGroupPriceGrandTotal - ($couponInfo['discount'] ?? 0),
-            );
+                groupAmount: $onlyGroupPriceGrandTotal - $couponInfo['discount'],
+            ));
 
             $vendorWiseCartList[$groupId] = [
                 'seller_id' => $firstCartItem['seller_id'],
@@ -1136,7 +1139,7 @@ class OrderManager
             $totalApplicableShippingAmount = 0;
             foreach ($vendorWiseCart['cart_list'] as $cartItem) {
                 if ($cartItem->product) {
-                    $currentProductDiscountedPrice = ($cartItem->price - $cartItem->discount) * $cartItem->quantity;
+                    $currentProductDiscountedPrice = CartManager::costOfALine(line: $cartItem);
                     $totalDiscountProductPrice += $currentProductDiscountedPrice;
                     $totalApplicableShippingAmount += $cartItem?->product?->product_type == 'digital' ? 0 : $currentProductDiscountedPrice;
                 }
@@ -1147,7 +1150,7 @@ class OrderManager
             $vendorWiseCart['applied_tax_cart_list'] = [];
             foreach ($vendorWiseCart['cart_list'] as $cartItem) {
                 if ($cartItem->product) {
-                    $totalDiscountPrice = ($cartItem->price - $cartItem->discount) * $cartItem->quantity;
+                    $totalDiscountPrice = CartManager::costOfALine(line: $cartItem);
                     $appliedDiscountAmount = $totalDiscountOnProduct > 0 ? ($totalDiscountOnProduct * $totalDiscountPrice) / $totalDiscountProductPrice : 0;
                     $appliedTaxAmount = CartManager::getAppliedTaxAmount(
                         product: $cartItem->product,
@@ -1215,6 +1218,9 @@ class OrderManager
                     ];
                 }
             }
+            if (WholeCoins::theBooksAreInTheMoneyCharged()) {
+                [$vendorWiseCart['applied_tax_cart_list'], $vendorWiseCartAppliedTax] = self::taxOfTheLinesInWholeCoins(lines: $vendorWiseCart['applied_tax_cart_list'], tax: $vendorWiseCartAppliedTax);
+            }
             $vendorWiseCart['total_tax_amount'] = $vendorWiseCartAppliedTax;
             $vendorWiseCart['order_amount_with_tax'] = $vendorWiseCart['order_amount'] + $vendorWiseCartAppliedTax;
 
@@ -1227,6 +1233,29 @@ class OrderManager
         }
 
         return $modifiedVendorWiseCartList;
+    }
+
+    /**
+     * The tax of an order in whole coins, and each line's share of it with the shares adding up to it.
+     *
+     * @param list<array<string, mixed>> $lines
+     * @return array{0: list<array<string, mixed>>, 1: float}
+     */
+    private static function taxOfTheLinesInWholeCoins(array $lines, float|int $tax): array
+    {
+        $exact = [];
+        foreach ($lines as $key => $line) {
+            foreach (['applied_tax_amount', 'applied_shipping_cost_tax'] as $kind) {
+                $exact["$key.$kind"] = $line[$kind];
+            }
+        }
+
+        $whole = WholeCoins::of(amount: $tax);
+        foreach (Money::of($whole)->acrossParts(exactParts: $exact, scale: WholeCoins::places()) as $part => $amount) {
+            data_set($lines, $part, $amount->toFloat());
+        }
+
+        return [$lines, $whole];
     }
 
     public static function getOrderAddData(int $orderId, string $orderGroupId, object|array $customerData = [], object|array $cartData = [], object|array $orderData = [], object|array $totalTax = []): array
@@ -1527,7 +1556,7 @@ class OrderManager
                 'product_details' => json_encode($product),
                 'qty' => $cartSingleItem['quantity'],
                 'price' => $cartSingleItem['price'],
-                'discount' => $productDiscount * $cartSingleItem['quantity'] + $bundleDiscount,
+                'discount' => WholeCoins::of(amount: $productDiscount * $cartSingleItem['quantity'] + $bundleDiscount),
                 'discount_type' => 'discount_on_product',
                 'variant' => $cartSingleItem['variant'],
                 'variation' => $cartSingleItem['variations'],
@@ -1560,7 +1589,7 @@ class OrderManager
                 $orderDetails['included_tax'] = collect($vendorCart['applied_tax_cart_list'])->where('cart_id', $cartSingleItem['id'])->sum('included_tax_amount');
             }
 
-            $finalAmount = ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'] - $bundleDiscount;
+            $finalAmount = $cartSingleItem['price'] * $cartSingleItem['quantity'] - $orderDetails['discount'];
             $totalPrice += $finalAmount;
 
             if ($cartSingleItem['variant'] != null) {

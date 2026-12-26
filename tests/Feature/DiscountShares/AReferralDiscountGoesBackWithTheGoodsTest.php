@@ -125,7 +125,8 @@ class AReferralDiscountGoesBackWithTheGoodsTest extends ApiAddressTestCase
     {
         $order = $this->sellToAReferredCustomer($country, $product, $prices, percent: $percent);
         $discount = (float) $order->refer_and_earn_discount;
-        $this->assertEqualsWithDelta(array_sum($prices) * $percent / 100, $discount, 1e-9);
+        $worked = array_sum($prices) * $percent / 100;
+        $this->assertEqualsWithDelta($country === 'KW' ? round($worked, 3) : $worked, $discount, 1e-9, 'whole fils in Kuwait; the riyals of this world are kept in dollars and stay as they are');
         $this->deliverTheOrder($order);
 
         $lines = DB::table('order_details')->where('order_id', $order->id)->orderBy('id')->pluck('id')->all();

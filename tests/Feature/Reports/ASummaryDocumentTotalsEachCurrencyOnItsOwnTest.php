@@ -60,8 +60,10 @@ class ASummaryDocumentTotalsEachCurrencyOnItsOwnTest extends TestCase
     }
 
     /** The default reading: one block, no currency, and the figures the document has always printed. */
-    public function test_the_default_reading_prints_one_block_in_no_particular_currency(): void
+    public function test_one_block_in_no_particular_currency_is_still_there_for_whoever_chooses_it(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
+
         $transactions = $this->transactions([
             $this->anOrderSoldIn(self::SAUDI, lineTotal: 1000),
             $this->anOrderSoldIn(self::KUWAIT, lineTotal: 300),

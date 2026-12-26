@@ -800,7 +800,7 @@ GET api/v3/seller/delivery-man/reviews/{id} | (none) | api, api_lang, seller_api
 GET api/v3/seller/delivery-man/withdraw/details/{id} | (none) | api, api_lang, seller_api_auth, seller_market, seller_can:orders.manage
 GET api/v3/seller/delivery-man/withdraw/list | (none) | api, api_lang, seller_api_auth, seller_market, seller_can:orders.manage
 GET api/v3/seller/get-earning-statitics | (none) | api, api_lang, seller_api_auth, seller_market, seller_can:finance.view
-GET api/v3/seller/get-vat-tax-report-list | (none) | api, seller_api_auth, seller_market, api_lang
+GET api/v3/seller/get-vat-tax-report-list | (none) | api, seller_api_auth, seller_market, api_lang, seller_can:finance.view
 GET api/v3/seller/messages/get-message/{type}/{id} | (none) | api, api_lang, seller_api_auth, seller_market, seller_can:orders.view,orders.manage
 GET api/v3/seller/messages/list/{type} | (none) | api, api_lang, seller_api_auth, seller_market, seller_can:orders.view,orders.manage
 GET api/v3/seller/messages/search/{type} | (none) | api, api_lang, seller_api_auth, seller_market, seller_can:orders.view,orders.manage

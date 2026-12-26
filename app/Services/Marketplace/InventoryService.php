@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Services\PlatformAdmin\PlatformStockReviews;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\SaleNotRecordedException;
 use App\Models\Product;
@@ -283,6 +284,10 @@ class InventoryService
             createdBy: $id,
             createdByType: $person,
         );
+
+        if ($person === 'seller') {
+            app(PlatformStockReviews::class)->answeredBy(productId: (int) $product->id, sellerId: $id);
+        }
     }
 
     /** @param list<int> $productIds the products of one sheet, which are written to the table without their model */

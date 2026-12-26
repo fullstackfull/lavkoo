@@ -26,6 +26,7 @@ class TheExpenseDocumentTotalsEachCurrencyOnItsOwnTest extends TestCase
     /** The default reading: one block, no currency, and the figures the document has always printed. */
     public function test_the_default_reading_prints_one_block_in_no_particular_currency(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $orders = [
             $this->anOrderCosting(self::SAUDI, couponDiscount: 100),
             $this->anOrderCosting(self::KUWAIT, couponDiscount: 30),
