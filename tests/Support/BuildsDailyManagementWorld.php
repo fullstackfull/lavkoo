@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Models\ExperienceCampaign;
 use App\Models\ExperiencePage;
+use App\Models\InventoryLocation;
 use App\Models\Theme;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
@@ -15,12 +16,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * One market with a little of everything the daily management of the platform admin API works on (F-036, F-037): a product of the platform's own, an
- * order, a support issue, a banner, a theme with a draft. Built beside the world of {@see BuildsPlatformAdminWorld}, with synthetic rows only.
+ * One market with a little of everything the daily management of the platform admin API works on (F-036, F-037, F-048): a product of the platform's own
+ * with units held for an order, an order, a support issue, a banner, a coupon, an offer, a set of products, a theme with a draft and an earlier version. Built beside the world of {@see BuildsPlatformAdminWorld}, with synthetic rows only.
  */
 trait BuildsDailyManagementWorld
 {
     use BuildsAuditLogTable;
+    use BuildsInventoryHolds;
     use BuildsPlatformStaffWorld;
     use BuildsThemeWorld;
 
@@ -31,6 +33,17 @@ trait BuildsDailyManagementWorld
     protected const ORDER = 7000;
 
     protected const BANNER = 70;
+
+    /** What the shop's own shelf holds of the product, and how much of it is promised to an order. */
+    protected const STOCK = 20;
+
+    protected const HELD = 4;
+
+    protected const COUPON = 80;
+
+    protected const OFFER = 90;
+
+    protected const PRODUCT_SET = 95;
 
     protected int $issue;
 
@@ -61,7 +74,7 @@ trait BuildsDailyManagementWorld
         DB::table('categories')->insert(['id' => 5, 'name' => 'Serums', 'slug' => 'serums', 'position' => 0]);
         DB::table('products')->insert([
             'id' => self::OWN_PRODUCT, 'name' => 'Rose serum', 'slug' => 'rose-serum', 'code' => 'ROSE700', 'added_by' => 'admin', 'user_id' => 1, 'status' => 0, 'request_status' => 1,
-            'details' => 'Made of roses', 'unit_price' => 5, 'images' => json_encode([['image_name' => 'a.webp', 'storage' => 'public']]), 'thumbnail' => 'main.webp',
+            'details' => 'Made of roses', 'unit_price' => 5, 'discount' => 0, 'discount_type' => 'flat', 'current_stock' => self::STOCK, 'unit' => 'pc', 'minimum_order_qty' => 1, 'category_id' => 5, 'images' => json_encode([['image_name' => 'a.webp', 'storage' => 'public']]), 'thumbnail' => 'main.webp',
             'storefront_country' => self::MANAGED_MARKET, 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('orders')->insert([
@@ -75,6 +88,50 @@ trait BuildsDailyManagementWorld
         ]);
         $this->giveBanner(id: self::BANNER, markets: [self::MANAGED_MARKET]);
         $this->giveManagedTheme();
+        $this->givePromotions();
+        $this->holdStock();
+    }
+
+    private function givePromotions(): void
+    {
+        DB::table('coupons')->insert([
+            'id' => self::COUPON, 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => 'inhouse', 'seller_id' => null, 'customer_id' => 0, 'title' => 'Winter', 'code' => 'WINTER5',
+            'start_date' => now()->toDateString(), 'expire_date' => now()->addMonth()->toDateString(), 'min_purchase' => 5, 'max_discount' => 2, 'discount' => 5, 'discount_type' => 'percentage',
+            'limit' => 1, 'storefront_country' => self::MANAGED_MARKET, 'added_by' => 'admin', 'status' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->giveOffer(id: self::OFFER, markets: [self::MANAGED_MARKET], products: [self::OWN_PRODUCT]);
+        DB::table('product_collections')->insert([
+            'id' => self::PRODUCT_SET, 'name' => 'Gentle care', 'slug' => 'gentle-care', 'status' => 0, 'rules' => json_encode([['field' => 'price', 'operator' => 'greater_than', 'value' => 1]]), 'sort_by' => 'newest',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * @param list<string> $markets none for every market
+     * @param list<int> $products
+     */
+    protected function giveOffer(int $id, array $markets, array $products = [], string $kind = 'flash_deal', bool $isOn = false): void
+    {
+        DB::table('flash_deals')->insert([
+            'id' => $id, 'title' => "Offer {$id}", 'slug' => "offer-{$id}", 'deal_type' => $kind, 'status' => $isOn ? 1 : 0, 'featured' => 0, 'banner' => 'def.webp',
+            'start_date' => now()->toDateString(), 'end_date' => now()->addWeek()->toDateString(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        foreach ($products as $product) {
+            DB::table('flash_deal_products')->insert(['flash_deal_id' => $id, 'product_id' => $product, 'discount' => 0, 'discount_type' => 'flat', 'created_at' => now(), 'updated_at' => now()]);
+        }
+        StorefrontVisibility::set(entityType: StorefrontVisibility::FLASH_DEAL, entityId: $id, countries: $markets);
+    }
+
+    private function holdStock(): void
+    {
+        $this->buildInventoryTables();
+        (require database_path('migrations/2026_12_27_100000_add_market_and_company_to_inventory_locations.php'))->up();
+        DB::table('inventory_locations')->where('id', 1)->delete();
+        DB::table('inventory_locations')->insert([
+            'id' => 1, 'code' => 'OWN-KW', 'name' => 'Our shelf', 'type' => InventoryLocation::TYPE_OWN, 'source_of_truth' => InventoryLocation::TRUTH_PLATFORM, 'storefront_country' => self::MANAGED_MARKET,
+            'is_active' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->hold(product: self::OWN_PRODUCT, quantity: self::HELD);
     }
 
     /** @param list<string> $markets none for every market */
@@ -120,6 +177,9 @@ trait BuildsDailyManagementWorld
     {
         return (string) match (true) {
             str_starts_with($route, 'platform_admin.own_products.') => self::OWN_PRODUCT,
+            str_starts_with($route, 'platform_admin.coupons.') => self::COUPON,
+            str_starts_with($route, 'platform_admin.offers.') => self::OFFER,
+            str_starts_with($route, 'platform_admin.product_sets.') => self::PRODUCT_SET,
             str_starts_with($route, 'platform_admin.order_steps.') => self::ORDER,
             str_starts_with($route, 'platform_admin.theme_section.') => $this->hero->id,
             default => $otherwise,
@@ -129,14 +189,15 @@ trait BuildsDailyManagementWorld
     private function buildManagedTables(): void
     {
         $this->widen(table: 'products', columns: [
-            'bought_together_ids', 'preview_file', 'preview_file_storage_type', 'digital_file_ready_storage_type', 'meta_description', 'meta_image', 'denied_note', 'refundable', 'free_shipping',
+            'bought_together_ids', 'preview_file', 'preview_file_storage_type', 'digital_file_ready_storage_type', 'meta_description', 'meta_image', 'denied_note', 'refundable', 'free_shipping', 'discount', 'discount_type', 'unit', 'minimum_order_qty', 'sub_category_id', 'sub_sub_category_id', 'variation', 'category_ids',
         ]);
         $this->widen(table: 'reviews', columns: ['rating', 'comment']);
         $this->widen(table: 'categories', columns: ['priority', 'home_status', 'icon']);
         $this->widen(table: 'orders', columns: ['delivery_man_id', 'edit_due_amount', 'edit_return_amount', 'cause', 'third_party_delivery_tracking_id', 'storefront_country', 'currency_code', 'transaction_ref']);
         $this->widen(table: 'order_details', columns: ['is_stock_decreased', 'refund_started_at', 'digital_file_after_sell']);
 
-        foreach (['banners', 'coupons', 'experience_campaigns', 'product_seos', 'tags', 'product_tag', 'theme_assets', 'order_edit_histories', 'users', 'delivery_men', 'order_status_histories', 'order_transactions', 'brands'] as $table) {
+        foreach (['banners', 'coupons', 'experience_campaigns', 'product_seos', 'tags', 'product_tag', 'theme_assets', 'order_edit_histories', 'users', 'delivery_men', 'order_status_histories', 'order_transactions', 'brands',
+            'flash_deals', 'flash_deal_products', 'product_collections', 'product_price_changes', 'stock_movements', 'digital_product_variations', 'stock_clearance_products', 'stock_clearance_setups', 'seo_meta_info'] as $table) {
             Schema::dropIfExists($table);
         }
         $this->tableOf('banners', ['theme', 'photo', 'mobile_photo', 'url', 'title', 'sub_title', 'button_text', 'background_color', 'layout', 'priority', 'resource_type', 'resource_id', 'banner_type'], static function (Blueprint $table): void {
@@ -152,6 +213,23 @@ trait BuildsDailyManagementWorld
             $table->string('status')->default(ExperienceCampaign::STATUS_DRAFT);
             $table->integer('priority')->default(0);
         });
+        $this->tableOf('flash_deals', ['title', 'slug', 'start_date', 'end_date', 'background_color', 'text_color', 'banner', 'deal_type', 'product_id'], static function (Blueprint $table): void {
+            $table->boolean('status')->default(false);
+            $table->boolean('featured')->default(false);
+        });
+        $this->tableOf('flash_deal_products', ['discount', 'discount_type'], static function (Blueprint $table): void {
+            $table->unsignedBigInteger('flash_deal_id');
+            $table->unsignedBigInteger('product_id');
+        });
+        $this->tableOf('product_collections', ['name', 'slug', 'rules', 'sort_by', 'merchandising'], static function (Blueprint $table): void {
+            $table->boolean('status')->default(true);
+        });
+        $this->tableOf('product_price_changes', ['product_id', 'seller_id', 'previous_price', 'new_price', 'previous_discount', 'new_discount', 'previous_discount_type', 'new_discount_type', 'source', 'reason', 'actor_type', 'actor_id', 'actor_name']);
+        $this->tableOf('stock_movements', ['product_id', 'seller_id', 'type', 'qty_change', 'balance_after', 'reason', 'reference_type', 'reference_id', 'note', 'created_by', 'created_by_type']);
+        $this->tableOf('digital_product_variations', ['product_id', 'variant_key', 'sku', 'price', 'file']);
+        $this->tableOf('stock_clearance_setups', ['setup_by', 'user_id', 'shop_id', 'is_active', 'discount_type', 'discount_amount']);
+        $this->tableOf('stock_clearance_products', ['added_by', 'product_id', 'user_id', 'shop_id', 'setup_id', 'is_active', 'discount_type', 'discount_amount']);
+        $this->tableOf('seo_meta_info', ['seoable_type', 'seoable_id', 'title', 'description', 'image']);
         $this->tableOf('product_seos', [
             'product_id', 'title', 'description', 'index', 'no_follow', 'no_image_index', 'no_archive', 'no_snippet', 'max_snippet', 'max_snippet_value', 'max_video_preview', 'max_video_preview_value',
             'max_image_preview', 'max_image_preview_value', 'image',

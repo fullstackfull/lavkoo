@@ -115,7 +115,7 @@ class CapabilitiesTest extends PlatformAdminTestCase
             }
 
             if (in_array($route->getName(), self::STEP_UP_ROUTES, true) || isset(DailyManagementRoutes::ACTS[$route->getName()])) {
-                $expected[] = 'platform_admin_step_up';
+                $expected[] = DailyManagementRoutes::stepUpOf(route: (string) $route->getName());
             }
 
             // The hourly limit is asked last: a request that was refused for any other reason is not counted against the operator.

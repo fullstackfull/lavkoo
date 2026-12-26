@@ -300,7 +300,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
 
         foreach ($this->platformRoutes() as $route) {
             $writes = array_values(array_diff($route->methods(), ['HEAD'])) !== ['GET'];
-            $stepsUp = in_array('platform_admin_step_up', $route->gatherMiddleware(), true);
+            $stepsUp = in_array(DailyManagementRoutes::stepUpOf(route: (string) $route->getName()), $route->gatherMiddleware(), true);
 
             if ($writes && !in_array($route->getName(), self::SESSION_AND_DEVICE_WRITES, true) && !$stepsUp) {
                 $missing[] = $route->methods()[0] . ' ' . $route->uri();
@@ -343,7 +343,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
     {
         $carrying = array_values(array_filter(
             $this->platformRoutes(),
-            static fn (RoutingRoute $route): bool => in_array('platform_admin_step_up', $route->gatherMiddleware(), true),
+            static fn (RoutingRoute $route): bool => in_array(DailyManagementRoutes::stepUpOf(route: (string) $route->getName()), $route->gatherMiddleware(), true),
         ));
 
         $this->assertNotEmpty($carrying, 'if nothing carries the step-up the ratchet proves nothing: it would hold for a reason that is not the rule');

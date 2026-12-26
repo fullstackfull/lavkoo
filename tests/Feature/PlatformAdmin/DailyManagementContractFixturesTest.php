@@ -35,6 +35,12 @@ class DailyManagementContractFixturesTest extends PlatformAdminTestCase
         'error_panel_permission_missing' => 'panel_permission_missing',
         'error_theme_draft_not_found' => 'theme_draft_not_found',
         'error_level_not_allowed' => 'level_not_allowed',
+        'error_product_price_changed' => 'product_price_changed',
+        'error_product_stock_changed' => 'product_stock_changed',
+        'error_stock_is_below_what_is_held' => 'not_possible',
+        'error_coupon_changed' => 'coupon_changed',
+        'error_theme_version_changed' => 'theme_version_changed',
+        'error_step_up_required_sooner' => 'step_up_required',
     ];
 
     private string $token;
@@ -74,6 +80,16 @@ class DailyManagementContractFixturesTest extends PlatformAdminTestCase
         $this->fixture('error_invalid_body', $this->send(token: $this->token, path: 'coupon-drafts', body: ['title' => 'Spring']));
         $this->fixture('error_level_not_allowed', $this->perform(act: 'banners.draft', token: $this->operator(level: 1)['token']));
         $this->fixture('error_panel_permission_missing', $this->perform(act: 'banners.draft', token: $this->operator(adminOverrides: ['id' => 9, 'admin_role_id' => $this->roleWithNothing()])['token']));
+
+        $this->fixture('error_product_price_changed', $this->send(token: $this->token, path: 'own-products/' . self::OWN_PRODUCT . '/price', body: ['price' => '4.500', 'discount' => '0', 'discount_type' => 'flat', 'seen' => ['price' => '6.000'] + $this->priceThatStands()], market: null));
+        $this->fixture('error_product_stock_changed', $this->send(token: $this->token, path: 'own-products/' . self::OWN_PRODUCT . '/stock', body: ['stock' => 15, 'seen' => 25, 'reason' => 'count_correction'], market: null));
+        $this->fixture('error_stock_is_below_what_is_held', $this->send(token: $this->token, path: 'own-products/' . self::OWN_PRODUCT . '/stock', body: ['stock' => self::HELD - 1, 'seen' => self::STOCK, 'reason' => 'count_correction'], market: null));
+        $this->fixture('error_coupon_changed', $this->send(token: $this->token, path: 'coupons/' . self::COUPON . '/state', body: ['stamp' => 'read-long-ago', 'state' => 'active']));
+        $this->fixture('error_theme_version_changed', $this->send(token: $this->token, path: 'theme-publication', body: ['seen' => ['web' => $this->draft->id, 'app' => $this->draft->id]] + $this->publicationOfTheDraft()));
+        config(['gcc.platform_admin.mfa.required' => true]);
+        $aWhileAgo = $this->operator(tokenOverrides: ['mfa_method' => 'totp', 'stepped_up_at' => now()->subMinutes(3)])['token'];
+        $this->fixture('error_step_up_required_sooner', $this->perform(act: 'own_products.price', token: $aWhileAgo));
+        config(['gcc.platform_admin.mfa.required' => false]);
 
         $this->prepareFor(act: 'theme_draft.start');
         $this->fixture('error_theme_draft_not_found', $this->read(token: $this->token, path: 'theme-draft'));
@@ -119,17 +135,24 @@ class DailyManagementContractFixturesTest extends PlatformAdminTestCase
             'theme_preview' => ['theme-preview', $market],
             'theme_starts' => ['theme-starts', $market],
             'theme_parts' => ['theme-parts', $market + ['page' => 'home']],
+            'own_product_figures' => ['own-products/' . self::OWN_PRODUCT . '/figures', []],
+            'offers' => ['offers', $market],
+            'offer' => ['offers/' . self::OFFER, $market + ['search' => 'Lip']],
+            'coupons' => ['coupons', $market],
+            'product_sets' => ['product-sets', $market],
+            'product_set' => ['product-sets/' . self::PRODUCT_SET, $market],
+            'theme_publication' => ['theme-publication', $market],
         ];
     }
 
     /**
-     * The three things that are new on every run: the stamp of a draft, the name a picture is stored under, and the key of a preview, which is not for a
+     * The three things that are new on every run: the stamp of a draft or of a row, the name a picture is stored under, and the key of a preview, which is not for a
      * file of the repository besides.
      */
     private function render(TestResponse $response): string
     {
         $response->setContent(preg_replace(
-            ['/"stamp":"[0-9a-f]{20}"/', '/theme-1-[A-Za-z0-9]+-/', '/theme_preview=[^"&]+/'],
+            ['/"stamp":"(?:[0-9a-f]{20}){1,2}"/', '/theme-1-[A-Za-z0-9]+-/', '/theme_preview=[^"&]+/'],
             ['"stamp":"the-stamp-it-has-now"', 'theme-1-picture-', 'theme_preview=KEY'],
             $response->getContent(),
         ));

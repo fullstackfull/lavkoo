@@ -173,7 +173,7 @@ class RoutesTest extends PlatformAdminTestCase
             // The export asks for a second factor proved minutes ago because it takes a market's rows OFF the platform; an act of daily operations asks
             // for one because it changes business data.
             if (in_array($route->getName(), self::STEP_UP_ROUTES, true) || $isManagement) {
-                $expected[] = 'platform_admin_step_up';
+                $expected[] = DailyManagementRoutes::stepUpOf(route: (string) $route->getName());
             }
 
             if ($isManagement) {
