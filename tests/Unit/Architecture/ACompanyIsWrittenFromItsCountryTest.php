@@ -108,6 +108,10 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/Marketplace/TheLedgerFollowsAnEdit.php' => [
             '$this->ledger->companyOfEntry($sale->id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],
         ],
+        // What a refund takes back of the platform's part of a discount stands in the books of the sale that paid it.
+        'app/Services/DiscountShares/DiscountSharesOfARefund.php' => [
+            '$this->ledger->companyOfEntry(entryId: $first->id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],
+        ],
         'app/Services/Marketplace/PayoutService.php' => [
             '$chain === null ? $this->ledger->companyOfSeller(sellerId: $sellerId, sellerIs: $sellerIs) : $chain->company()' => [self::LEDGER, '->pluck(LedgerChain::ENTITY_COLUMN)'],
             '$this->ledger->companyOfEntry(entryId: $reserve?->id)' => [self::LEDGER, '->value(LedgerChain::ENTITY_COLUMN)'],

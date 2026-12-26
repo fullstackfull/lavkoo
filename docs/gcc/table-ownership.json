@@ -1186,6 +1186,11 @@
             "scope": "derived",
             "by": "product_id -> products.storefront_country"
         },
+        "discount_agreements": {
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "What a shop agreed to pay of the discounts of the platform, or refused: who said it, when and to which terms. The market of an offer is one of its terms."
+        },
         "email_templates": {
             "scope": "storefront",
             "by": "storefront_country, NULL being the platform-wide template",
@@ -1467,6 +1472,16 @@
         "order_details_rewards": {
             "scope": "derived",
             "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
+        },
+        "order_discount_returns": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country",
+            "why": "What a refund took back of a share of a discount."
+        },
+        "order_discount_shares": {
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country",
+            "why": "What the platform and the shop bear of a coupon or a set on one line of an order, written when the order is placed. The order names the market and the currency for it."
         },
         "order_edit_histories": {
             "scope": "derived",
