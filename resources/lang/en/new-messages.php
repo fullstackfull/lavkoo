@@ -15015,4 +15015,12 @@ return [
 	'This_blog_is_not_published_yet._Edit_option_is_disabled.' => 'This blog is not published yet. Edit option is disabled.',
 	'stock_is_below_what_is_held' => 'This is fewer units than orders were already promised. Enter at least the promised units, or settle those orders first.',
 	'decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own' => 'Prices are written with the decimals of their own currency: two for the riyal of Saudi Arabia, for example, and three for the Kuwaiti dinar. This number is used only for a currency whose decimals the shop does not know.',
+	'refund_requested' => 'Refund requested',
+	'delivery_man_assigned' => 'Courier assigned',
+	'expected_delivery_date_changed' => 'Expected delivery date changed',
+	'fulfillment_picked' => 'Items picked',
+	'fulfillment_packed' => 'Packed',
+	'fulfillment_shipped' => 'Shipped',
+	'order_edited' => 'Order edited',
+	'legacy_seller_percentage' => 'Shop commission rate',
 ];

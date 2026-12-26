@@ -4234,4 +4234,12 @@ return [
 	'Auction_Wallet' => 'নিলামের ওয়ালেট',
 	'stock_is_below_what_is_held' => 'এই সংখ্যা অর্ডারের জন্য আগে থেকে নির্ধারিত ইউনিটের চেয়ে কম। অন্তত নির্ধারিত ইউনিট লিখুন, অথবা আগে সেই অর্ডারগুলো নিষ্পত্তি করুন।',
 	'decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own' => 'দাম তার নিজের মুদ্রার দশমিক ঘর অনুযায়ী লেখা হয়: যেমন সৌদি রিয়ালের জন্য দুই এবং কুয়েতি দিনারের জন্য তিন। এই সংখ্যাটি শুধু সেই মুদ্রার জন্য, যার দশমিক ঘর দোকানের জানা নেই।',
+	'refund_requested' => 'ফেরতের অনুরোধ করা হয়েছে',
+	'delivery_man_assigned' => 'ডেলিভারি কর্মী নির্ধারিত',
+	'expected_delivery_date_changed' => 'প্রত্যাশিত ডেলিভারির তারিখ পরিবর্তিত',
+	'fulfillment_picked' => 'পণ্য সংগ্রহ করা হয়েছে',
+	'fulfillment_packed' => 'প্যাক করা হয়েছে',
+	'fulfillment_shipped' => 'পাঠানো হয়েছে',
+	'order_edited' => 'অর্ডার সম্পাদিত',
+	'legacy_seller_percentage' => 'দোকানের কমিশন হার',
 ];

@@ -12285,4 +12285,12 @@ ____________________________________________________on_search_engines_and_see_th
 	'shop_name_not_found' => 'لم نجد اسم المتجر',
 	'stock_is_below_what_is_held' => 'هذا العدد أقل من الوحدات المحجوزة لطلبات سابقة. أدخل عدد الوحدات المحجوزة على الأقل، أو أنهِ تلك الطلبات أولاً.',
 	'decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own' => 'تُكتب الأسعار بعدد الخانات العشرية لعملتها: خانتان للريال السعودي مثلاً، وثلاث خانات للدينار الكويتي. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية.',
+	'refund_requested' => 'تم طلب استرداد المبلغ',
+	'delivery_man_assigned' => 'تم تعيين المندوب',
+	'expected_delivery_date_changed' => 'تغيّر موعد التوصيل المتوقع',
+	'fulfillment_picked' => 'تم تجميع المنتجات',
+	'fulfillment_packed' => 'تم التغليف',
+	'fulfillment_shipped' => 'تم الشحن',
+	'order_edited' => 'تم تعديل الطلب',
+	'legacy_seller_percentage' => 'نسبة عمولة المتجر',
 ];

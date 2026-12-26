@@ -4084,4 +4084,12 @@ return [
 	'Auction_Wallet' => 'नीलामी वॉलेट',
 	'stock_is_below_what_is_held' => 'यह संख्या उन इकाइयों से कम है जो पहले से ऑर्डरों के लिए तय हैं। कम से कम उतनी इकाइयाँ दर्ज करें, या पहले वे ऑर्डर निपटाएँ।',
 	'decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own' => 'कीमतें अपनी मुद्रा के दशमलव अंकों के साथ लिखी जाती हैं: जैसे सऊदी रियाल के लिए दो और कुवैती दीनार के लिए तीन। यह संख्या केवल उस मुद्रा के लिए है जिसके दशमलव अंक दुकान को पता नहीं हैं।',
+	'refund_requested' => 'धनवापसी का अनुरोध किया गया',
+	'delivery_man_assigned' => 'डिलीवरी कर्मी नियुक्त',
+	'expected_delivery_date_changed' => 'अनुमानित डिलीवरी तिथि बदली गई',
+	'fulfillment_picked' => 'वस्तुएँ चुनी गईं',
+	'fulfillment_packed' => 'पैक किया गया',
+	'fulfillment_shipped' => 'भेज दिया गया',
+	'order_edited' => 'ऑर्डर संपादित',
+	'legacy_seller_percentage' => 'दुकान की कमीशन दर',
 ];
