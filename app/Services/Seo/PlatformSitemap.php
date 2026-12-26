@@ -70,22 +70,22 @@ final class PlatformSitemap
 
         // One file for each other market that is live, each holding only its own products under its own addresses. None while the markets are switched off,
         // so the panel writes the single file it writes today.
-        $files = [$name => $xml, ...$this->storefrontSitemap->files(at: $at, stamp: $stamp)];
-        foreach ($files as $file => $content) {
+        $markets = $this->storefrontSitemap->files(at: $at, stamp: $stamp);
+        foreach ([$name => $xml, ...$markets] as $file => $content) {
             $this->put(path: $directory . '/' . $file, content: $content);
         }
 
         if ($isPublished) {
-            $published = ['sitemap.xml' => $xml, ...array_diff_key($files, [$name => true])];
-            foreach ($published as $file => $content) {
-                foreach ($file === 'sitemap.xml' ? self::publishedPaths(name: $file) : [public_path($file)] as $path) {
-                    $this->put(path: $path, content: $content);
-                }
+            foreach (self::publishedPaths(name: 'sitemap.xml') as $path) {
+                $this->put(path: $path, content: $xml);
+            }
+            foreach ($markets as $file => $content) {
+                $this->put(path: public_path($file), content: $content);
             }
 
             // Only here: this is the one moment the stamped names of the markets are known AND the files can be fetched at the web root. What stays in
             // the storage is not advertised, because its address answers nothing.
-            $this->robotsFile->publish(sitemapFileNames: array_keys($published));
+            $this->robotsFile->publish(sitemapFileNames: ['sitemap.xml', ...array_keys($markets)]);
         }
 
         return $name;
