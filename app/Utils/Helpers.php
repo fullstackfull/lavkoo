@@ -20,6 +20,7 @@ use App\Models\Seller;
 use App\Models\Setting;
 use App\Traits\CommonTrait;
 use App\Models\User;
+use App\Services\Catalog\ProductAsOthersReadIt;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Storefront\StorefrontCurrency;
@@ -95,6 +96,8 @@ class Helpers
 
     public static function set_data_format($data)
     {
+        $data = self::asTheReaderMayReadIt(product: $data);
+
         // json_decode(null) and json_decode('bad') both return null, and whereIn() rejects null —
         // so ONE product with no colours took the whole listing endpoint down with a 500. A product
         // without colours has no colours, not no listing.
@@ -158,6 +161,8 @@ class Helpers
 
     public static function setDataFormatForJsonData($data): mixed
     {
+        $data = self::asTheReaderMayReadIt(product: $data);
+
         $colors = [0];
         if (isset($data['colors'])) {
             $colors = is_array($data['colors']) ? $data['colors'] : json_decode($data['colors']);
@@ -216,6 +221,12 @@ class Helpers
         }
         $data['variation'] = $variation;
         return $data;
+    }
+
+    /** The copy of a product an order line keeps reaches an answer as an array; a product itself is narrowed when it is serialised. */
+    private static function asTheReaderMayReadIt(mixed $product): mixed
+    {
+        return is_array($product) ? app(ProductAsOthersReadIt::class)->copyForTheReader(product: $product) : $product;
     }
 
     public static function product_data_formatting($data, $multi_data = false)

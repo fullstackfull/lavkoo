@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\Catalog\ProductAsOthersReadIt;
 use App\Services\DigitalFileAddressService;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Scopes\StaffCountryOrderScope;
@@ -43,6 +45,11 @@ use Illuminate\Support\Facades\DB;
 class OrderDetail extends Model
 {
     use StorageTrait;
+
+    private const THE_FILE_ITS_BUYER_PAID_FOR = [
+        'digital_file_after_sell' => null,
+        'digital_file_after_sell_full_url' => ['key' => null, 'path' => null, 'status' => 404],
+    ];
 
     protected $fillable = [
         'product_id',
@@ -164,6 +171,27 @@ class OrderDetail extends Model
 
         return app(DigitalFileAddressService::class)->privateAnswer(name: $this->digital_file_after_sell, kind: 'order-line', id: $this->id, storageType: $storageType)
             ?? $this->storageLink('product/digital-product', $this->digital_file_after_sell, $storageType);
+    }
+
+    /** The copy of the product is written whole, whoever's request writes it: the profit of the sale is read from the cost in it. */
+    public function setProductDetailsAttribute(mixed $value): void
+    {
+        $this->attributes['product_details'] = $value instanceof Model ? ReaderOfTheAnswer::writingARecord(write: fn (): string => $value->toJson()) : $value;
+    }
+
+    public function attributesToArray(): array
+    {
+        $attributes = parent::attributesToArray();
+
+        if (isset($attributes['product_details'])) {
+            $attributes['product_details'] = app(ProductAsOthersReadIt::class)->storedCopyForTheReader(copy: $attributes['product_details']);
+        }
+
+        if (app(ReaderOfTheAnswer::class)->isARider()) {
+            $attributes = array_replace($attributes, array_intersect_key(self::THE_FILE_ITS_BUYER_PAID_FOR, $attributes));
+        }
+
+        return $attributes;
     }
 
     /** The product of the line the way it was when the order was placed. */

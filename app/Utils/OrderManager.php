@@ -87,6 +87,7 @@ use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Payments\OneOrderPerPayment;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Pos\HowATillCountsASale;
@@ -1493,7 +1494,7 @@ class OrderManager
             $productModel = Product::where(['id' => $cartSingleItem['product_id']])->with(['digitalVariation', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])->lockForUpdate()->first();
-            $product = $productModel->toArray();
+            $product = ReaderOfTheAnswer::writingARecord(write: fn (): array => $productModel->toArray());
             unset($product['is_shop_temporary_close']);
             unset($product['meta_image_full_url']);
             unset($product['reviews']);
@@ -1502,7 +1503,7 @@ class OrderManager
             unset($product['seo_info']);
 
             if (!isset($product['digital_variation'])) {
-                $allDigitalVariation = DigitalProductVariation::with(['storage'])->where(['product_id' => $cartSingleItem['product_id']])->get()->toArray() ?? [];
+                $allDigitalVariation = ReaderOfTheAnswer::writingARecord(write: fn (): array => DigitalProductVariation::with(['storage'])->where(['product_id' => $cartSingleItem['product_id']])->get()->toArray());
                 $product['digital_variation'] = $allDigitalVariation;
             }
 

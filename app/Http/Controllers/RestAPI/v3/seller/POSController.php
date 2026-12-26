@@ -41,6 +41,7 @@ use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCustomers;
 use App\Services\Pos\TillPricingRelations;
 use App\Services\Pos\TillTaxRows;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Settlement\AWalletSaleAtAShopsTill;
 use App\Services\Storefront\InvoiceNumberAllocator;
 use App\Services\Storefront\LedgerAttribution;
@@ -560,7 +561,7 @@ class POSController extends Controller
                     $orderDetailsData = [
                         'order_id' => $generateOrderID,
                         'product_id' => $cartItem['id'],
-                        'product_details' => $line['product_details'],
+                        'product_details' => ReaderOfTheAnswer::writingARecord(write: fn (): string => $line['product_details']->toJson()),
                         'qty' => $cartItem['quantity'],
                         'price' => $line['price'],
                         'seller_id' => $line['product']['user_id'],

@@ -141,6 +141,10 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             'count' => 4,
             'why' => 'one closure creates seventeen tables of the digital catalogue, so a column it adds belongs to all of them; `payout_amount` and `exchange_rate` are declared by no migration at all. It was five while that closure also built `digital_product_variations`, whose price it declared decimal(24,8) -- its create migration\'s precision, and not production\'s since the 2026-05-07 sweep widened every money column to decimal(40,20). That table has an owner now ({@see \Tests\Support\DigitalProductVariationsTable}), which is the only way a shared closure stops being able to get one table\'s precision wrong.',
         ],
+        'tests/Support/PublicAnswers/WholeShop.php' => [
+            'count' => 1,
+            'why' => 'it builds every table of the platform from `tests/Fixtures/whole-shop-structure.json`; each amount is declared decimal(40,20)',
+        ],
     ];
 
     /** @var ?array<string, array{current: array{0: int, 1: int}, states: array<string, string>}> */

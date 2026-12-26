@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Models\Builders\CustomerBuilder;
+use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Services\Identity\CustomerIdentityClaims;
 use App\Services\Identity\CustomerPhone;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -64,6 +66,10 @@ class User extends Authenticatable
     public const BALANCE_ATTRIBUTES = ['wallet_balance', 'loyalty_point', 'referral_code'];
 
     use Notifiable, HasApiTokens,StorageTrait, DemoMaskingTrait;
+    use KeepsFieldsForItsOwner;
+
+    /** What proves that an address of theirs is read by them. It is sent to the address, so nobody reads it here. */
+    private const FOR_ITS_OWNER = ['email_verification_token' => null];
 
     /**
      * The attributes that are mass assignable.
@@ -126,6 +132,11 @@ class User extends Authenticatable
         // The platform's own bookkeeping about an account: which number it is known by, and which shop added it.
         'canonical_phone', 'added_by_seller_id',
     ];
+
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return false;
+    }
 
     /**
      * The attributes that should be cast to native types.
