@@ -1975,4 +1975,8 @@ return [
 	'add_them_to_the_cart' => 'इन्हें कार्ट में डालें',
 	'this_was_not_added' => 'हम नहीं जोड़ सके',
 	'the_connection_was_lost_please_try_again' => 'कनेक्शन टूट गया। कृपया फिर कोशिश करें।',
+	'campaign_among_the_products' => 'उत्पादों के बीच अभियान',
+	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'उत्पाद जितना बड़ा एक कार्ड, सूची के हर पेज पर एक बार। छिपाने के लिए चित्र और शीर्षक खाली छोड़ें।',
+	'a_line_under_the_title' => 'शीर्षक के नीचे एक पंक्ति',
+	'place_among_the_products' => 'उत्पादों के बीच स्थान',
 ];

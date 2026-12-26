@@ -1047,6 +1047,36 @@
                             "center",
                             "plain"
                         ]
+                    },
+                    "tile_image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "tile_image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_text": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "tile_link": {
+                        "type": "link",
+                        "default": ""
+                    },
+                    "tile_color": {
+                        "type": "color",
+                        "default": null
+                    },
+                    "tile_position": {
+                        "type": "number",
+                        "default": 4,
+                        "min": 1,
+                        "max": 20
                     }
                 }
             },

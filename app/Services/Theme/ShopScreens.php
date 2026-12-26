@@ -29,6 +29,9 @@ final class ShopScreens
     /** What a page is dressed in from outside. The rest of what is arranged is asked for while the page is written. */
     public const WORN = ['side', 'columns', 'page_width', 'page_heading'];
 
+    /** A campaign among the products of a list. */
+    private const TILE = ['tile_image', 'tile_image_alt', 'tile_title', 'tile_text', 'tile_link', 'tile_color', 'tile_position'];
+
     private const SEARCHES = 'search';
 
     private const ON_OFFER = ['discounted', 'featured_deal', 'flash-deals', 'clearance_sale'];
@@ -42,11 +45,11 @@ final class ShopScreens
 
     /** `routes` are the addresses it is, `page` what of the page itself may be arranged, `only` and `never` the kinds of section it takes. */
     private const SCREENS = [
-        'shop-products' => ['title' => 'screen_products', 'routes' => ['products', 'featured-products', 'latest-products', 'best-selling-products', 'top-rated-products', 'most-favorite-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
-        'shop-category' => ['title' => 'screen_category', 'routes' => ['category-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
+        'shop-products' => ['title' => 'screen_products', 'routes' => ['products', 'featured-products', 'latest-products', 'best-selling-products', 'top-rated-products', 'most-favorite-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::TILE]],
+        'shop-category' => ['title' => 'screen_category', 'routes' => ['category-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::TILE]],
         'shop-categories' => ['title' => 'screen_categories', 'routes' => ['categories'], 'page' => ['page_width', 'page_heading']],
         'shop-brands' => ['title' => 'screen_brands', 'routes' => ['brands'], 'page' => ['page_width', 'page_heading']],
-        'shop-brand' => ['title' => 'screen_brand', 'routes' => ['brand-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
+        'shop-brand' => ['title' => 'screen_brand', 'routes' => ['brand-products'], 'page' => ['side', 'columns', 'page_width', 'page_heading', ...self::TILE]],
         'shop-offers' => ['title' => 'screen_offers', 'routes' => ['discounted-products', 'featured-deal-products', 'clearance-sale-products', 'flash-deals'], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
         'shop-search' => ['title' => 'screen_search', 'routes' => [], 'page' => ['side', 'columns', 'page_width', 'page_heading']],
         'shop-product' => ['title' => 'screen_product', 'routes' => ['product'], 'page' => ['side', 'page_width', 'bought_together', 'related_products']],

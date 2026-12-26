@@ -2136,4 +2136,8 @@ return [
 	'add_them_to_the_cart' => 'এগুলো কার্টে যোগ করুন',
 	'this_was_not_added' => 'আমরা যোগ করতে পারিনি',
 	'the_connection_was_lost_please_try_again' => 'সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করুন।',
+	'campaign_among_the_products' => 'পণ্যের মাঝে প্রচারণা',
+	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'পণ্যের সমান একটি টাইল, তালিকার প্রতিটি পেজে একবার। লুকাতে ছবি ও শিরোনাম খালি রাখুন।',
+	'a_line_under_the_title' => 'শিরোনামের নিচে একটি লাইন',
+	'place_among_the_products' => 'পণ্যের মাঝে অবস্থান',
 ];

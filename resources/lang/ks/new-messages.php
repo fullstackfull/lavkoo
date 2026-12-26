@@ -4254,4 +4254,8 @@ return [
 	'add_them_to_the_cart' => 'أضفها معًا إلى السلة',
 	'this_was_not_added' => 'لم نتمكن من إضافة',
 	'the_connection_was_lost_please_try_again' => 'انقطع الاتصال، حاول مرة أخرى.',
+	'campaign_among_the_products' => 'حملة بين المنتجات',
+	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'بطاقة بحجم بطاقة المنتج، تظهر مرة واحدة في كل صفحة من القائمة. اترك الصورة والعنوان فارغين لإخفائها.',
+	'a_line_under_the_title' => 'سطر تحت العنوان',
+	'place_among_the_products' => 'موضعها بين المنتجات',
 ];

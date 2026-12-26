@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Theme\Components\CommonFields;
+use App\Services\Theme\Components\SharedFields;
 use App\Services\Theme\ShopScreens;
 
 return [
@@ -15,5 +16,12 @@ return [
         'bought_together' => ['type' => 'select', 'label' => 'bought_together_panel', 'default' => 'theme', 'options' => ['theme', 'pair'], 'hint' => 'the_panel_is_there_where_it_is_switched_on_for_the_shop_and_the_product_has_companions'],
         'related_products' => ['type' => 'select', 'label' => 'similar_products', 'default' => 'theme', 'options' => ['theme', 'compact']],
         'page_heading' => ['type' => 'select', 'label' => 'heading_style', 'default' => 'theme', 'options' => ['theme', 'center', 'plain']],
+        'tile_image' => ['label' => 'campaign_among_the_products', 'hint' => 'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list'] + SharedFields::PICTURE,
+        'tile_image_alt' => SharedFields::DESCRIPTION,
+        'tile_title' => ['type' => 'text', 'label' => 'title', 'default' => ''],
+        'tile_text' => ['type' => 'text', 'label' => 'a_line_under_the_title', 'default' => ''],
+        'tile_link' => ['type' => 'link', 'label' => 'link', 'default' => ''],
+        'tile_color' => ['type' => 'color', 'label' => 'panel_background', 'default' => null, 'hint' => 'the_words_stand_on_this_colour_and_choose_a_light_or_a_dark_ink_for_it'],
+        'tile_position' => ['type' => 'number', 'label' => 'place_among_the_products', 'default' => 4, 'min' => 1, 'max' => 20],
     ],
 ];

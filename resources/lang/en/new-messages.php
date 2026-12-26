@@ -13216,4 +13216,8 @@ return [
 	'add_them_to_the_cart' => 'Add them to the cart',
 	'this_was_not_added' => 'We could not add',
 	'the_connection_was_lost_please_try_again' => 'The connection was lost. Please try again.',
+	'campaign_among_the_products' => 'Campaign among the products',
+	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'A tile as large as a product, shown once on each page of the list. Leave the picture and the title empty to hide it.',
+	'a_line_under_the_title' => 'A line under the title',
+	'place_among_the_products' => 'Place among the products',
 ];

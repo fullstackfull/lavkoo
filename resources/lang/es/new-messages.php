@@ -9247,4 +9247,8 @@ return [
 	'add_them_to_the_cart' => 'Añadirlos al carrito',
 	'this_was_not_added' => 'No pudimos añadir',
 	'the_connection_was_lost_please_try_again' => 'Se perdió la conexión. Inténtalo de nuevo.',
+	'campaign_among_the_products' => 'Campaña entre los productos',
+	'a_tile_as_large_as_a_product_shown_once_on_each_page_of_the_list' => 'Un recuadro del tamaño de un producto, una vez en cada página de la lista. Deja la imagen y el título vacíos para ocultarlo.',
+	'a_line_under_the_title' => 'Una línea bajo el título',
+	'place_among_the_products' => 'Lugar entre los productos',
 ];
