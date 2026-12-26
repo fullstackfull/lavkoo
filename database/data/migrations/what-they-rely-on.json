@@ -2135,5 +2135,17 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_26_100000_find_the_reviews_and_the_wishes_of_a_product": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "product_id": [],
+            "reviews_of_a_product_index": [],
+            "status": [],
+            "wishlists_of_a_product_index": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }
