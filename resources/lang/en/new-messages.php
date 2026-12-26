@@ -13228,4 +13228,5 @@ return [
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'Three or four on a computer, one or two on a phone, and their browser remembers it.',
 	'look_option_trending' => 'Trending this week',
 	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'Trending is what visitors opened or put in their basket most in the last seven days. While there are too few visits, best sellers are shown instead.',
+	'the_app_draws_this_page_its_own_way_so_this_is_seen_on_the_website' => 'This is seen on the website. The app draws this page its own way.',
 ];

@@ -1987,4 +1987,5 @@ return [
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'कंप्यूटर पर तीन या चार, फ़ोन पर एक या दो, और उनका ब्राउज़र इसे याद रखता है।',
 	'look_option_trending' => 'इस सप्ताह ट्रेंडिंग',
 	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'ट्रेंडिंग वह है जिसे पिछले सात दिनों में आगंतुकों ने सबसे अधिक खोला या बास्केट में डाला। कम विज़िट होने पर सबसे ज़्यादा बिकने वाले दिखते हैं।',
+	'the_app_draws_this_page_its_own_way_so_this_is_seen_on_the_website' => 'यह वेबसाइट पर दिखता है। ऐप इस पेज को अपने तरीके से दिखाता है।',
 ];

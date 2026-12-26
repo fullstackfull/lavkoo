@@ -9259,4 +9259,5 @@ return [
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'Tres o cuatro en el ordenador, uno o dos en el móvil, y su navegador lo recuerda.',
 	'look_option_trending' => 'Tendencia esta semana',
 	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'Tendencia es lo que más abrieron o añadieron a la cesta los visitantes en los últimos siete días. Si hay pocas visitas, se muestran los más vendidos.',
+	'the_app_draws_this_page_its_own_way_so_this_is_seen_on_the_website' => 'Esto se ve en la web. La app dibuja esta página a su manera.',
 ];

@@ -2148,4 +2148,5 @@ return [
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'কম্পিউটারে তিন বা চার, ফোনে এক বা দুই, আর ব্রাউজার তা মনে রাখে।',
 	'look_option_trending' => 'এই সপ্তাহে ট্রেন্ডিং',
 	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => 'ট্রেন্ডিং হলো গত সাত দিনে দর্শকরা যা সবচেয়ে বেশি খুলেছেন বা ঝুড়িতে রেখেছেন। ভিজিট কম হলে তার বদলে সর্বাধিক বিক্রিত পণ্য দেখানো হয়।',
+	'the_app_draws_this_page_its_own_way_so_this_is_seen_on_the_website' => 'এটি ওয়েবসাইটে দেখা যায়। অ্যাপ এই পেজটি নিজের মতো করে দেখায়।',
 ];

@@ -7,6 +7,7 @@ use App\Services\Theme\Components\CommonFields;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\ShopScreens;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -144,8 +145,12 @@ class EveryComponentIsCompleteTest extends TestCase
         $told = 0;
         foreach (ComponentLibrary::sections() as $type => $definition) {
             $reasons = $definition['website_only'] ?? [];
-            $this->assertSame([], array_diff_key($reasons, $registry->editableSchemaFor(type: $type)), "{$type} explains a setting nobody is offered");
-            $this->assertEquals($reasons, array_filter(array_map(static fn (array $field): ?string => $field['website_only'] ?? null, $registry->editableSchemaFor(type: $type))), $type);
+            // The page itself is offered other settings on every screen, so it is asked for on each of them.
+            $offered = $type === ShopScreens::THE_PAGE
+                ? array_merge(...array_map(static fn (string $page): array => $registry->editableSchemaFor(type: $type, page: $page), ShopScreens::slugs()))
+                : $registry->editableSchemaFor(type: $type);
+            $this->assertSame([], array_diff_key($reasons, $offered), "{$type} explains a setting nobody is offered");
+            $this->assertEquals($reasons, array_filter(array_map(static fn (array $field): ?string => $field['website_only'] ?? null, $offered)), $type);
             $this->assertTrue($reasons === [] || is_array($definition['app']), "{$type} is not sent to the app at all");
             $told += count($reasons);
         }

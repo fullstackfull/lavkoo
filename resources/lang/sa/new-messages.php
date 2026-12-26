@@ -10198,4 +10198,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'three_or_four_on_a_computer_and_one_or_two_on_a_phone_and_their_browser_remembers_it' => 'ثلاثة أو أربعة على الحاسوب، وواحد أو اثنان على الجوال، ويتذكر المتصفح اختياره.',
 	'look_option_trending' => 'الرائج هذا الأسبوع',
 	'trending_is_what_visitors_opened_most_this_week_and_best_sellers_stand_in_while_there_are_too_few' => '«الرائج» هو أكثر ما فتحه الزوار أو أضافوه إلى السلة في آخر سبعة أيام. وإن كانت الزيارات قليلة تظهر الأكثر مبيعًا بدلًا منه.',
+	'the_app_draws_this_page_its_own_way_so_this_is_seen_on_the_website' => 'يظهر هذا على الموقع، فللتطبيق طريقته الخاصة في عرض هذه الصفحة.',
 ];

@@ -9,6 +9,7 @@ return [
     'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'bar', 'label' => 'the_page_itself', 'pages' => [ShopScreens::ZONE], 'hint' => 'what_this_page_does_stays_in_its_place_and_cannot_be_removed',
     'without' => array_keys(CommonFields::schema()),
+    'website_only' => array_fill_keys(['bought_together', 'related_products', 'heading_image', 'shopper_may_change_columns', 'tile_image'], 'the_app_draws_this_page_its_own_way_so_this_is_seen_on_the_website'),
     'schema' => [
         'side' => ['type' => 'select', 'label' => 'side_of_its_column', 'default' => 'theme', 'options' => ['theme', 'start', 'end'], 'hint' => 'filters_the_menu_of_the_account_or_the_pictures_of_a_product'],
         'columns' => ['type' => 'number', 'label' => 'products_in_a_row', 'default' => null, 'min' => 2, 'max' => 5],
