@@ -3014,22 +3014,6 @@
                         "min": 0,
                         "max": 90
                     },
-                    "who_pays": {
-                        "type": "select",
-                        "default": "own_products",
-                        "options": [
-                            "own_products",
-                            "platform",
-                            "shop",
-                            "shared"
-                        ]
-                    },
-                    "shop_share": {
-                        "type": "number",
-                        "default": 50,
-                        "min": 1,
-                        "max": 99
-                    },
                     "button_text": {
                         "type": "text",
                         "default": ""
