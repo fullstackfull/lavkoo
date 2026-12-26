@@ -107,6 +107,7 @@ class AnInventedMarketAddsUpTest extends TestCase
     private function build(string $code, int $seed): string
     {
         $this->startOver();
+        session(['system_default_currency_info' => (object) ['code' => 'SAR']]);
         DB::table('attributes')->insert([['name' => 'Size'], ['name' => 'Colour']]);
         DB::table('admin_roles')->insert(array_map(static fn (string $name): array => ['name' => $name], array_keys(PlatformWorld::STAFF_ROLES)));
         DB::table('brands')->insert(array_map(static fn (string $name): array => ['name' => $name], array_keys(Goods::BRANDS)));
