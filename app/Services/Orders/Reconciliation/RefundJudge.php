@@ -123,7 +123,7 @@ final readonly class RefundJudge
         $toThePayment = (float) ($refund['original_payment_amount'] ?? 0);
         $itsCurrency = strtoupper(trim((string) ($refund['original_payment_currency'] ?? '')));
 
-        if ($toThePayment > 0 && !$this->thePaymentTookIt(refund: $refund, payments: $payments, ofTheOrder: $ofTheOrder, currency: $itsCurrency)) {
+        if ($toThePayment > 0 && !$this->thePaymentTookIt(order: $order, payments: $payments, ofTheOrder: $ofTheOrder, currency: $itsCurrency)) {
             $this->tally->differs(kind: OrderDifference::RefundOtherWay, order: $order, amount: (float) $refund['amount']);
         }
         if (($refund['payment_method'] ?? '') !== self::TO_THE_WALLET) {
@@ -147,14 +147,15 @@ final readonly class RefundJudge
     }
 
     /**
-     * Whether the payment of the order was captured, in that currency, and for at least everything given back to it.
+     * Whether the payment of the order was captured, in that currency, and for at least everything given back to it. Money that no gateway took, with
+     * the goods or from the wallet, is recorded by the order alone, which costs what it took.
      *
      * @param list<array<string, mixed>> $payments
      * @param list<array<string, mixed>> $ofTheOrder
      */
-    private function thePaymentTookIt(array $refund, array $payments, array $ofTheOrder, string $currency): bool
+    private function thePaymentTookIt(OrderMoney $order, array $payments, array $ofTheOrder, string $currency): bool
     {
-        $took = 0.0;
+        $took = $order->paidWithoutAGateway() !== null && $order->currency === $currency ? $order->amount('order_amount') : 0.0;
 
         foreach ($payments as $payment) {
             $took += (strtoupper(trim((string) $payment['currency_code'])) ?: $this->baseCurrency) === $currency ? (float) $payment['payment_amount'] : 0.0;

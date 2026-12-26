@@ -127,10 +127,7 @@ class CouponService
 
     /**
      * `'status' => 1` used to be the sixth key here and was dead: CouponRepository::add() goes through `create()`, which filters by
-     * `Coupon::$fillable`, and `status` is not in it. It read as stamping a new coupon live and did not, so a new coupon's status came
-     * from the column's own default either way. Removed rather than made to land: making it land would change what a new coupon's status
-     * IS on an installation whose default is not 1, and no migration in this repository creates the `coupons` table, so that default
-     * cannot be read here.
+     * `Coupon::$fillable`, and `status` is not in it. That a new coupon is on is said by `Coupon::$attributes`, for every writer of one.
      */
     public function getAddData(object $request): array
     {

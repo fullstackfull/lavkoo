@@ -39,8 +39,8 @@ use Tests\TestCase;
  *     and neither document did. The first bites an in-house order whose coupon is borne by the seller.
  *   - the vendor's own net income: `TransactionReportService::getVendorNetIncome()` has two terms commented OUT -- the
  *     in-house coupon bearer's discount added back, and the seller-borne free delivery subtracted -- and both documents still
- *     applied them. Whether they SHOULD apply is the owner's call; what is not a decision is that the screen and the document
- *     answered it differently.
+ *     applied them. The books have since answered which: the delivery pays the shop the coupon the platform bears, and moves nothing
+ *     for a delivery the shop carried for nothing. {@see \Tests\Feature\Money\TheNetIncomeOfTheReportIsWhatTheWalletsGotTest}.
  *
  * So the rule landed here is the one the labels already state: a summary row named after a column IS that column's total, and
  * the column is the service's. Where the three disagreed the screen won, because three screens already show it and the two
@@ -168,7 +168,7 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
         );
     }
 
-    /** The fourth, and the one a vendor cares about most: the two terms the screen's net income no longer applies. */
+    /** The fourth, and the one a vendor cares about most: what the shop is left, which is what its delivery put in its wallet. */
     public function test_the_vendors_net_income_in_the_document_is_the_vendors_net_income_on_the_screen(): void
     {
         $transactions = $this->transactions([
@@ -188,13 +188,13 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
         ]);
 
         $this->assertSame(
-            [360.0],
+            [430.0],
             $this->columnOfTheScreen('vendor_net_income', $transactions),
-            'the screen no longer answers 400 - 40 here, so the two commented-out terms are back and this case must be re-measured',
+            'the screen no longer answers 400 - 40 + 70, the order less the commission and with the coupon the platform pays the shop for',
         );
 
         $this->assertSame(
-            360.0,
+            430.0,
             $this->rowOfTheDocument('total_seller_net_income', $transactions),
             'the document pays the vendor a different net income from the one the screen shows them',
         );
@@ -264,6 +264,31 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
             $this->assertSame($soldBy === 'seller' ? 50.0 + $tookOff : 0.0, $this->figureBeside(printedLabel: translate('vendor_Discount'), printed: $printed), $paper);
             $this->assertSame($soldBy === 'admin' ? 50.0 + $tookOff : 0.0, $this->figureBeside(printedLabel: translate('admin_Discount'), printed: $printed), $paper);
         }
+    }
+
+    /** The paper printed what a shop and the platform had left from sums of its own, which counted the delivery and a rider's parcel otherwise than the line did. */
+    public function test_the_paper_of_one_order_leaves_the_shop_and_the_platform_what_the_reports_line_leaves_them(): void
+    {
+        $sale = $this->aTransaction(
+            transaction: ['order_amount' => 500, 'admin_commission' => 45, 'delivery_charge' => 30],
+            order: [
+                'shipping_responsibility' => 'inhouse_shipping', 'shipping_cost' => 30, 'discount_type' => 'coupon_discount', 'discount_amount' => 20,
+                'coupon_discount_bearer' => 'inhouse', 'refer_and_earn_discount' => 10,
+            ],
+            coupon: ['coupon_type' => 'discount_on_purchase'],
+            deliverymanOfSeller: 0,
+        );
+        $figures = ['vendor_net_income' => ['vendor_Net_Income', 455.0], 'admin_net_income' => ['admin_Net_Income', 45.0]];
+
+        foreach ($figures as $column => [$label, $expected]) {
+            $this->assertSame([$expected], $this->columnOfTheScreen($column, $this->transactions([$sale])), $column);
+        }
+        $adminPaper = $this->thePaperOf($sale, 'admin-views.transaction.order_wise_pdf');
+        foreach ($figures as [$label, $expected]) {
+            $this->assertSame($expected, $this->figureBeside(printedLabel: translate($label), printed: $adminPaper), $label);
+        }
+        $shopPaper = $this->thePaperOf($sale, 'vendor-views.transaction.order_wise_pdf');
+        $this->assertSame(455.0, $this->figureBeside(printedLabel: translate('vendor_Net_Income'), printed: $shopPaper));
     }
 
     /** On every other order that column is the delivery money of a free delivery: it was never part of the goods, and its bearer is named. */

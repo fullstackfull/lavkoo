@@ -13,8 +13,8 @@ use App\Services\Reports\TotalsInCurrencyBlocks;
  * amount the screen takes it out of; this one added `deliveryman_charge` for every order with no condition at all, including a
  * parcel no deliveryman carried; its `total_referral_discount` was initialised and then never added to, so the row printed
  * 0.00 whatever the orders held; neither copy had the `seller_is` clauses the screen's coupon predicates have; and both still
- * applied two terms that {@see TransactionReportService::getVendorNetIncome()} has commented out, so a vendor's net income in
- * the document was not the one on their screen.
+ * applied two terms of the vendor's net income that the screen had commented out, so the figure in the document was not the one on
+ * their screen. {@see TransactionReportService::getNetIncomes()} now answers for the screen and every document.
  *
  * So there is one owner of the figures -- the rows {@see TransactionReportService::getOrderTransactionListFormatedData()}
  * builds -- and this class totals them. A row of the document named after a column of the screen IS that column's total.

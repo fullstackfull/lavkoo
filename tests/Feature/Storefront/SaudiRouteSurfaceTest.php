@@ -126,6 +126,7 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST vendor/platform-offers/standing-agreement | vendor.platform-offers.agree-beforehand',
         'DELETE vendor/platform-offers/standing-agreement | vendor.platform-offers.end-the-agreement',
         'GET api/v3/seller/platform-offers | (none)',
+        'GET api/v3/seller/platform-offers/history | (none)',
         'POST api/v3/seller/platform-offers/answer | (none)',
         'PUT api/v3/seller/platform-offers/standing-agreement | (none)',
         'DELETE api/v3/seller/platform-offers/standing-agreement | (none)',

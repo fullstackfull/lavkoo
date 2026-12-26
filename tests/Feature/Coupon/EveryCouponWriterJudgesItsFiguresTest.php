@@ -10,6 +10,7 @@ use App\Models\Coupon;
 use App\Models\Seller;
 use App\Services\Coupon\CouponFigures;
 use App\Services\CouponService;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -241,6 +242,24 @@ class EveryCouponWriterJudgesItsFiguresTest extends TestCase
 
         $this->appEdits(self::VENDORS_COUPON, $allowed)->assertOk();
         $this->assertSame(0, $this->statusOf(self::VENDORS_COUPON), 'the seller app published a coupon the shop had paused');
+    }
+
+    /**
+     * No form of a new coupon asks whether it is on, and it is: every screen lists it so. Two of the three writers left that to the default of the column, and
+     * no migration here says what that is, so where it has none the coupon was saved neither on nor off and no customer was offered it.
+     */
+    public function test_a_new_coupon_is_on_whatever_the_column_says_of_itself(): void
+    {
+        Schema::table('coupons', static fn (Blueprint $table) => $table->dropColumn('status'));
+        Schema::table('coupons', static fn (Blueprint $table) => $table->integer('status')->nullable());
+        $figures = ['discount_type' => 'percentage', 'discount' => 20, 'min_purchase' => 10, 'max_discount' => 50];
+
+        $this->vendorAdds($figures, code: 'VENDORNEW')->assertRedirect();
+        $this->adminAdds($figures, code: 'ADMINNEW')->assertOk()->assertJsonPath('status', 1);
+        $this->appStores($figures, code: 'APPNEW')->assertOk();
+
+        $status = DB::table('coupons')->whereIn('code', ['VENDORNEW', 'ADMINNEW', 'APPNEW'])->pluck('status', 'code')->all();
+        $this->assertEquals(['VENDORNEW' => 1, 'ADMINNEW' => 1, 'APPNEW' => 1], $status);
     }
 
     /**

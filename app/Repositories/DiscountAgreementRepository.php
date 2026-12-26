@@ -51,8 +51,8 @@ class DiscountAgreementRepository implements DiscountAgreementRepositoryInterfac
         return $this->agreement->newQuery()->with('seller.shop')->orderByDesc('id')->paginate($perPage);
     }
 
-    public function historyOf(int $sellerId, int $perPage): LengthAwarePaginator
+    public function historyOf(int $sellerId, int $perPage, ?int $page = null): LengthAwarePaginator
     {
-        return $this->agreement->newQuery()->where('seller_id', $sellerId)->orderByDesc('id')->paginate($perPage);
+        return $this->agreement->newQuery()->where('seller_id', $sellerId)->orderByDesc('id')->paginate(perPage: $perPage, page: $page);
     }
 }

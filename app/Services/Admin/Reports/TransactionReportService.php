@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Services\DiscountShares\DiscountTerms;
 use App\Services\DiscountShares\WhoBoreTheDiscounts;
+use App\Services\Settlement\DeliverySettlement;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
@@ -37,6 +38,8 @@ class TransactionReportService
                 $adminTillDiscount = $transaction['seller_is'] == 'admin' ? $tillDiscount : 0;
                 $sellerTillDiscount = $transaction['seller_is'] == 'seller' ? $tillDiscount : 0;
 
+                $netIncomes = $this->getNetIncomes($transaction);
+
                 $firstItem = $this->getFirstItem($transactions);
 
                 $transactionsTableData[$firstItem + $key] = [
@@ -67,8 +70,8 @@ class TransactionReportService
                     'admin_discount' => $this->getAdminDiscount($adminCouponDiscount, $adminShippingDiscount, $referAndEarnDiscount, $adminTillDiscount) + $setDiscount['platform'],
                     'vendor_discount' => $this->getVendorDiscount($sellerCouponDiscount, $sellerShippingDiscount, $sellerTillDiscount) + $setDiscount['shop'],
                     'admin_commission' => $transaction?->admin_commission ?? 0,
-                    'admin_net_income' => $this->getAdminNetIncome($transaction, $adminCouponDiscount + $setDiscount['platform'], $adminShippingDiscount, $sellerCouponDiscount),
-                    'vendor_net_income' => $this->getVendorNetIncome($transaction, $adminCouponDiscount + $setDiscount['platform']),
+                    'admin_net_income' => $netIncomes['admin'],
+                    'vendor_net_income' => $netIncomes['vendor'],
                     'payment_method' => $transaction?->payment_method ?? '',
                     'payment_status' => $transaction?->status ?? '',
                     'seller_is' => $transaction->seller_is ?? '',
@@ -168,76 +171,56 @@ class TransactionReportService
         return $sellerCouponDiscount + $sellerShippingDiscount + $sellerTillDiscount;
     }
 
-    private function getAdminNetIncome($transaction, $paidToTheShop, $adminShippingDiscount, $sellerCouponDiscount): float
+    /**
+     * What a settled order left the platform and what it left the shop, as its delivery put it in the books: the two have between them what the customer paid,
+     * less what a rider was given of it. {@see DeliverySettlement} is what moved the money.
+     *
+     * @return array{admin: float, vendor: float}
+     */
+    public function getNetIncomes($transaction): array
     {
-        $adminNetIncome = 0;
+        $order = $transaction->order;
+        $commission = (float) $transaction['admin_commission'];
+        $forTheRider = $this->isASelfDelivery($order) ? (float) $order->deliveryman_charge : 0.0;
+        $shippedBy = $order->shipping_responsibility;
 
-        if ($transaction['seller_is'] == 'admin') {
-            $adminNetIncome += $transaction['order_amount'];
+        if ($transaction['seller_is'] != 'seller') {
+            return ['admin' => $transaction['order_amount'] + $commission - $forTheRider, 'vendor' => 0.0];
         }
 
-        if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id == 0) {
-            $adminNetIncome += $transaction['delivery_charge'];
-        } elseif (!isset($transaction->order->deliveryMan) && ($transaction['seller_is'] == 'seller') && ($transaction->order->shipping_responsibility == 'inhouse_shipping' || $transaction['seller_is'] == 'admin')) {
-            $adminNetIncome += $transaction->order->is_shipping_free && $transaction->order->free_delivery_bearer == 'admin' ? 0 : $transaction->order->shipping_cost;
-        }
+        $referral = (float) ($order->refer_and_earn_discount ?? 0);
+        $paidToTheShop = $this->getAdminCouponDiscount($transaction)
+            + app(WhoBoreTheDiscounts::class)->asReported($order)[DiscountTerms::SET][DiscountTerms::PLATFORM];
+        $deliveryOfThePlatform = $this->getDeliveryKeptByThePlatform($order);
 
-        $adminNetIncome += $transaction['admin_commission'];
-        $adminNetIncome -= $transaction?->order?->refer_and_earn_discount ?? 0;
-
-        if ((empty($transaction?->order?->delivery_type) || $transaction->order->delivery_type == 'self_delivery') && ($transaction->order->shipping_responsibility == 'inhouse_shipping' || $transaction->order->seller_is == 'admin')) {
-            $adminNetIncome -= $transaction->order->deliveryman_charge;
-        }
-
-        if ($transaction['seller_is'] == 'seller') {
-            $adminNetIncome -= $paidToTheShop;
-        }
-
-        if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-            if (!$transaction->order->is_shipping_free) {
-                $adminNetIncome += $transaction['seller_is'] == 'seller' ? $transaction->order->shipping_cost : 0;
-            }
-            if ($transaction->order->is_shipping_free) {
-                $adminNetIncome += 0;
-            } else if ((isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type == 'free_delivery')) {
-                $adminNetIncome += $sellerCouponDiscount;
-            }
-        } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction['seller_is'] == 'seller') {
-            $adminNetIncome -= $transaction->order->free_delivery_bearer == 'admin' ? $adminShippingDiscount : 0;
-        }
-
-        return $adminNetIncome;
+        return [
+            'admin' => $commission + $deliveryOfThePlatform - $paidToTheShop - $referral - ($shippedBy == 'inhouse_shipping' ? $forTheRider : 0),
+            'vendor' => $transaction['order_amount'] - $commission - $deliveryOfThePlatform + $paidToTheShop
+                + ($this->didTheShopCollectTheMoney($transaction) ? 0 : $referral) - ($shippedBy == 'sellerwise_shipping' ? $forTheRider : 0),
+        ];
     }
 
-    private function getVendorNetIncome($transaction, $paidByThePlatform): float
+    private function isASelfDelivery($order): bool
     {
-        $vendorNetIncome = 0;
+        return empty($order->delivery_type) || $order->delivery_type == 'self_delivery';
+    }
 
-        if ($transaction['seller_is'] == 'seller') {
-            $vendorNetIncome += $transaction['order_amount'] - $transaction['admin_commission'];
-            if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id != 0) {
-                $vendorNetIncome += $transaction['delivery_charge'];
-            }
+    /** What the customer or the shop paid the platform for carrying a shop's parcel, below nothing where the platform paid the shop for carrying it. */
+    private function getDeliveryKeptByThePlatform($order): float
+    {
+        $paidByThePlatform = $order->is_shipping_free && $order->free_delivery_bearer == 'admin';
+        if ($order->shipping_responsibility == 'inhouse_shipping') {
+            return $paidByThePlatform ? 0 : $order->shipping_cost;
         }
 
-        if ((empty($transaction?->order?->delivery_type) || $transaction->order->delivery_type == 'self_delivery') && $transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction->order->seller_is == 'seller') {
-            $vendorNetIncome -= $transaction->order->deliveryman_charge;
-        }
+        return $paidByThePlatform ? -$order->extra_discount : 0;
+    }
 
-        if ($transaction['seller_is'] == 'seller') {
-            $vendorNetIncome += app(WhoBoreTheDiscounts::class)->isRecorded($transaction->order) ? $paidByThePlatform : 0;
-        }
-
-        if ($transaction['seller_is'] == 'seller') {
-            if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-                $vendorNetIncome -= $transaction->order->shipping_cost;
-                $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free ? $transaction->order->shipping_cost : 0;
-            } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping') {
-                $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' ? $transaction->order->shipping_cost : 0;
-                //$vendorNetIncome -= ($transaction->order->free_delivery_bearer == 'seller') ? $transaction->order->shipping_cost : 0;
-            }
-        }
-        return $vendorNetIncome;
+    /** A shop that collects the money of its sale itself holds what the customer paid, and the delivery credits it with no referral discount. */
+    private function didTheShopCollectTheMoney($transaction): bool
+    {
+        return $transaction->order->shipping_responsibility == 'sellerwise_shipping'
+            && in_array($transaction['payment_method'], ['cash_on_delivery', 'offline_payment']);
     }
 
     private function getFirstItem($transactions): int

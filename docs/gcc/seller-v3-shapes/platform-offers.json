@@ -1,0 +1,59 @@
+{
+    "endpoint": "GET /api/v3/seller/platform-offers",
+    "shape": {
+        "agreed_beforehand": {
+            "at": "string",
+            "by": "string",
+            "by_type": "string",
+            "discount_percent_up_to": "float",
+            "shop_percent_up_to": "float",
+            "through": "string",
+            "until": "string"
+        },
+        "is_offered": "bool",
+        "offers": {
+            "[]": {
+                "amounts": {
+                    "discount": "null",
+                    "maximum_discount": "string",
+                    "minimum_purchase": "string"
+                },
+                "answered": {
+                    "at": "string",
+                    "by": "string",
+                    "by_type": "string",
+                    "through": "string"
+                },
+                "code": "string",
+                "discount_percent": "int",
+                "key": "string",
+                "products": {
+                    "[]": "empty"
+                },
+                "shop_pays_now": "bool",
+                "shop_pays_of_each_hundred_sold": "int",
+                "shop_percent": "int",
+                "source": "string",
+                "state": "string",
+                "terms": {
+                    "budget": "null",
+                    "code": "string",
+                    "coupon_id": "int",
+                    "coupon_type": "string",
+                    "discount": "int",
+                    "discount_type": "string",
+                    "eligible_items": "null",
+                    "ends": "string",
+                    "market": "null",
+                    "max_discount": "int",
+                    "min_purchase": "int",
+                    "starts": "string",
+                    "uses_in_total": "null",
+                    "uses_per_customer": "int"
+                },
+                "title": "string",
+                "who_is_asked_to_pay": "string"
+            }
+        }
+    }
+}
