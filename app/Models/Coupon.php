@@ -43,8 +43,8 @@ class Coupon extends Model
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::COUPON;
 
-    /** How much the shop is ready to spend on it. */
-    private const FOR_ITS_OWNER = ['budget' => null, 'total_uses_limit' => null];
+    /** How much its owner is ready to spend on it, and what part of it a shop pays. */
+    private const FOR_ITS_OWNER = ['budget' => null, 'total_uses_limit' => null, 'shop_share_percent' => null];
 
     /**
      * What `min_purchase`, `discount` and `max_discount` may be set to. Each is a figure an operator types on a coupon form: a number,
