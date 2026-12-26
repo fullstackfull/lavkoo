@@ -21,7 +21,7 @@
     $__resolver = app(\App\Services\Theme\SectionDataResolver::class);
     $__ready = app(\App\Services\Theme\SectionReadiness::class);
     $__where = app(\App\Services\Theme\SectionDestination::class);
-    $__placeholder = dynamicAsset(path: 'public/assets/front-end/img/image-place-holder.png');
+    $__placeholder = dynamicAsset(path: 'public/assets/lavkoo/placeholders/none.svg');
 @endphp
 
 @if (!empty($__sections))
@@ -177,7 +177,7 @@
     .ml-off{ position:absolute; top:9px; inset-inline-start:9px; z-index:3; border-radius:7px;
         padding:4px 8px; color:#fff; font-size:.66rem; font-weight:800; letter-spacing:.02em;
         background:linear-gradient(135deg,#E23A3A,#F0603C); box-shadow:0 4px 12px rgba(226,58,58,.28); }
-    .ml-soldout{ position:absolute; z-index:3; inset-inline-start:50%; transform:translateX(-50%); bottom:10px;
+    .ml-soldout{ position:absolute; z-index:3; inset-inline:0; width:fit-content; margin-inline:auto; bottom:10px;
         border-radius:7px; padding:4px 10px; font-size:.66rem; font-weight:700;
         background:rgba(11,46,34,.82); color:#fff; white-space:nowrap; }
 

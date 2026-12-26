@@ -45,7 +45,7 @@
             @endphp
             <a class="ml-tile ml-reveal {{ count($frames) > 1 ? 'ml-tile--frames' : '' }} {{ $swipe && $shape ? 'ml-tile--' . $shape : '' }}"
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
-               href="{{ ($card['link'] ?? null) ?: 'javascript:void(0)' }}"
+               @if (!empty($card['link'])) href="{{ $card['link'] }}" @endif
                style="{{ $aspect !== 'auto' && !$swipe ? 'aspect-ratio:' . $aspect . ';' : '' }}">
                 @if (count($frames) < 2)
                     @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder, 'class' => 'ml-tile__frame is-on'])

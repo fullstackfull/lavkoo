@@ -134,6 +134,7 @@ body.lk .product-single-hover {
   }
   .product-price { margin-bottom: 12px !important; } .rating-show { margin-bottom: 10px; }
 }
+body.lk .ml-stars small { color: var(--lk-muted-text); }
 body.lk .ml-stars i, body.lk .rating-show i, body.lk .star-rating i, body.lk .tio-star { color: #A9804E !important; }
 html[data-lk-mode="dark"] body.lk :is(.ml-stars i, .rating-show i, .star-rating i, .tio-star) { color: #C9A77E !important; }
 

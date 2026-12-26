@@ -9,7 +9,7 @@
     <div class="ml-grid {{ $uspStyle === 'dark' ? 'ml-usp-dark' : '' }}">
         @foreach ($blocks as $card)
             <div class="ml-reveal" data-delay="{{ $loop->index % 6 }}">
-                <a class="ml-usp {{ $boxed ? 'is-boxed' : '' }}" href="{{ $card['link'] ?: 'javascript:void(0)' }}">
+                <a class="ml-usp {{ $boxed ? 'is-boxed' : '' }}" @if ($card['link']) href="{{ $card['link'] }}" @endif>
                     <span class="ml-usp__icon">
                         @if (!empty($card['image']))
                             <img src="{{ $card['image'] }}" alt="" width="22" height="22" loading="lazy">

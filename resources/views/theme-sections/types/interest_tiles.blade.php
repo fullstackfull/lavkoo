@@ -24,7 +24,7 @@
         @foreach ($blocks as $tile)
             @php $tileOverlay = max(0, min(90, (int) ($tile['overlay'] ?? 35))) / 100; @endphp
             <a class="ml-tile ml-interest ml-interest--{{ $interestStyle }} ml-reveal" data-delay="{{ $loop->index % 6 }}"
-               href="{{ $tile['link'] ?: 'javascript:void(0)' }}"
+               @if ($tile['link']) href="{{ $tile['link'] }}" @endif
                style="color:{{ $tile['text_color'] ?: '#fff' }}{{ in_array(strtolower($tile['text_color'] ?? ''), ['', '#fff', '#ffffff'], true) ? '' : ';--lk-veil:0%' }};min-height:var(--tb-h,260px)">
                 @include('theme-sections.partials.picture', ['card' => $tile, 'section' => $s, 'placeholder' => $__placeholder])
                 <span class="ml-tile__scrim" style="background:linear-gradient(180deg,rgba(0,0,0,{{ $tileOverlay / 3 }}),rgba(0,0,0,{{ $tileOverlay }}))"></span>

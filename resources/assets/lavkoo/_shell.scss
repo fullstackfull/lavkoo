@@ -148,6 +148,7 @@ body.lk .k-foot {
   > * { position: relative; }
   :is(h6, b, a, li, p, span, i) { color: var(--lk-foot-text) !important; }
   .k-foot__about, small, .k-foot__copy { color: var(--lk-foot-soft) !important; }
+  .k-foot__copy { opacity: 1; }
   h6 { margin-bottom: 16px; font-size: calc(16px * var(--lk-scale, 1)); }
   .k-foot__col a:hover, .k-foot__mini a:hover { color: #C9A77E !important; }
   .k-foot__logo { .lk-logo { height: 52px; } .lk-logo__light { display: none !important; } .lk-logo__dark { display: block !important; } }

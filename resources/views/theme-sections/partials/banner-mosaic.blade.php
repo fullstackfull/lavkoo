@@ -36,7 +36,7 @@
             @endphp
             <a class="ml-tile ml-tile--{{ $span }}{{ !empty($card['first_on_phone']) ? ' lk-first-on-phone' : '' }} ml-reveal {{ count($frames) > 1 ? 'ml-tile--frames' : '' }}"
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
-               href="{{ ($card['link'] ?? null) ?: 'javascript:void(0)' }}"
+               @if (!empty($card['link'])) href="{{ $card['link'] }}" @endif
                @if (!$isBelow) style="color:{{ ($card['text_color'] ?? null) ?: '#ffffff' }}{{ in_array(strtolower($card['text_color'] ?? ''), ['', '#fff', '#ffffff'], true) ? '' : ';--lk-veil:0%' }}" @endif>
                 @if ($isBelow)<span class="lk-tile-picture">@endif
                 @if (count($frames) < 2)

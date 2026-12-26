@@ -28,7 +28,7 @@
 <article class="ml-card product-cart-option-container">
     <div class="ml-card__media">
         @if ($__off > 0)
-            <span class="ml-off">-{{ $__off }}%</span>
+            <span class="ml-off"><bdi dir="ltr">-{{ $__off }}%</bdi></span>
         @endif
         @include('theme-sections.partials.product-signs', ['product' => $product])
         @if ($__soldOut)
