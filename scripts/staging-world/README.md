@@ -19,6 +19,8 @@ It needs nginx, php-fpm 8.3, redis, MariaDB, python3, zstd, rsync and iptables, 
 do not begin from an empty database (`CLAUDE.md`), and its first dump is not in the repository. A structure whose column types were
 inferred from the code needs a few of them corrected as well; that list is not in the repository either.
 
+A snapshot keeps the settings of the code it was taken with. After a change of them (`PlatformWorld::settings()`), run `w artisan world:build --markets=` and `w snapshot NAME` once.
+
 | Script | What it does |
 |---|---|
 | `up.sh`, `down.sh [workers]`, `status.sh` | Start, stop, look. |
