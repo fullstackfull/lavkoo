@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\TestWorld;
 
+use App\Http\Controllers\InstallController;
 use App\Services\Storefront\StorefrontPermissionService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -106,7 +107,18 @@ final class PlatformWorld
             DB::table('login_setups')->updateOrInsert(['key' => $key], ['value' => is_array($value) ? json_encode($value) : (string) $value] + $this->stamps());
         }
         $this->providers();
+        $this->wordsOfTheMessages();
         DB::table('shipping_types')->updateOrInsert(['seller_id' => 0], ['shipping_type' => 'order_wise'] + $this->stamps());
+    }
+
+    /** The letters and the notices of a new installation, written by its own installer. Without them no order tells anybody anything. */
+    private function wordsOfTheMessages(): void
+    {
+        $installer = app(InstallController::class);
+        $installer::notification_message_import();
+        foreach (['admin', 'customer', 'vendor', 'delivery-man'] as $reader) {
+            $installer->getEmailTemplateDataForUpdate($reader);
+        }
     }
 
     /** An account for the stand-in of the push service. Its key is made here and opens nothing. */
