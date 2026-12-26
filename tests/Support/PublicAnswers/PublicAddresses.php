@@ -55,7 +55,7 @@ final class PublicAddresses
         'app/blog/{slug}' => ['a-post'],
         'vendor-shop/{slug}' => ['shop-21', 'the-shop'],
         'vendor-shop/{id}' => [21, 0],
-        'chat/{type}' => ['vendor', 'delivery-man'],
+        'chat/{type}' => ['vendor', 'delivery-man', 'nobody'],
         '{slug}' => ['lamp-12', 'lamp-11'],
         '{product_id}' => [12],
         '{category_id}' => [1],

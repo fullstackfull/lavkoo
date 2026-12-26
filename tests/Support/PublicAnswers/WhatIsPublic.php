@@ -133,31 +133,6 @@ final class WhatIsPublic
 
     private const FILE_THEY_BOUGHT = ['products' => ['digital_file_ready']];
 
-    /** @var array<string, string> the addresses this sweep has not read, because they answer 500 in its shop, and why each does */
-    public const NOT_READ_BECAUSE_IT_FAILS = [
-        'account-address-add' => 'the page belongs to a theme that is not in this repository',
-        'account-payment' => 'the page belongs to a theme that is not in this repository',
-        'account-wishlist' => 'the page belongs to a theme that is not in this repository',
-        'ajax-filter-products' => 'the list belongs to a theme that is not in this repository',
-        'cart/floating-nav-cart-items' => 'the small cart belongs to a theme that is not in this repository',
-        'customer/auth/get-login-modal-data' => 'the window belongs to a theme that is not in this repository',
-        'flash-deals/{id}' => 'the list that is posted for belongs to a theme that is not in this repository',
-        'product-compare/index' => 'the page belongs to a theme that is not in this repository',
-        'searched-products-for-compare' => 'the list belongs to a theme that is not in this repository',
-        'seller-profile/{id}' => 'the page belongs to a theme that is not in this repository',
-        'wallet-account' => 'the page belongs to a theme that is not in this repository',
-        'track-order/last' => 'the page is given no $order_verification_status',
-        'vendor-shop/{id}' => 'the page of the shop that is posted for is given no $shopInfoArray',
-        'api/v1/seller/{slug}/seller-best-selling-products' => 'a slug that names no shop is read as a shop',
-        'api/v1/customer/order/deliveryman-review' => 'a guest is read as a customer',
-        'api/v1/auth/logout' => 'the customer of this sweep holds no token to revoke',
-        'cart/add-all-to-cart' => 'it takes the wish list from a form of its own',
-        'customer/auth/ajax-verify' => 'it takes a customer who has just registered',
-        'digital-product-download-otp-reset' => 'it takes a line of an order from a form of its own',
-        'shop-follow' => 'its handler asks for the number of a shop its address does not carry',
-        'system/subscribe-to-topic' => 'the key of Firebase in this shop is a mark and not a key',
-    ];
-
     public static function mayBeReadBy(string $reader, Mark $mark, string $address): bool
     {
         if ($reader === self::OTHER_SHOP && $mark->owner === WholeShop::OTHER_SHOP) {

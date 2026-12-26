@@ -3,6 +3,7 @@
 namespace Tests\Support\PublicAnswers;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\ColumnDefinition;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -149,6 +150,28 @@ final class WholeShop
             $this->tables[$table] ??= ['columns' => []];
         }
         unset($this->tables['sqlite_sequence'], $this->tables['migrations']);
+        $this->widenWhatIsTooNarrowForAMark();
+    }
+
+    /** The migration of a column gives it the width of its values, such as a percentage, and a real engine refuses a mark in it. */
+    private function widenWhatIsTooNarrowForAMark(): void
+    {
+        foreach ($this->tables as $name => $table) {
+            foreach (Schema::getColumns($name) as ['name' => $column, 'type' => $type]) {
+                if (isset($table['columns'][$column])) {
+                    continue;
+                }
+                $wider = match (true) {
+                    preg_match('/^decimal\((\d+),(\d+)\)/', $type, $width) === 1 && $width[1] - $width[2] < Marks::NUMBER_LENGTH => 'decimal',
+                    preg_match('/^(?:var)?char\((\d+)\)/', $type, $width) === 1 && $width[1] < Marks::WORD_LENGTH => 'text:191',
+                    str_starts_with($type, 'smallint') => 'integer',
+                    default => null,
+                };
+                if ($wider !== null) {
+                    Schema::table($name, fn (Blueprint $blueprint) => $this->addColumn(blueprint: $blueprint, name: $column, type: $wider)->change());
+                }
+            }
+        }
     }
 
     /** The functions of MySQL the searches and the reports of the shop ask for. */
@@ -169,7 +192,7 @@ final class WholeShop
         }
     }
 
-    private function addColumn(Blueprint $blueprint, string $name, string $type): void
+    private function addColumn(Blueprint $blueprint, string $name, string $type): ColumnDefinition
     {
         [$kind, $default] = explode('=', $type, 2) + [1 => null];
         [$kind, $length] = explode(':', $kind) + [1 => null];
@@ -191,6 +214,8 @@ final class WholeShop
         if ($default !== null) {
             $column->default($default);
         }
+
+        return $column;
     }
 
     private function kindOf(string $type): string
@@ -201,6 +226,8 @@ final class WholeShop
             preg_match('/(decimal|numeric|double|float|real)/', $type) === 1 => 'decimal',
             preg_match('/(datetime|timestamp)/', $type) === 1 => 'moment',
             in_array($type, ['date', 'time', 'json', 'blob'], true) => $type,
+            // What MariaDB calls a JSON column, which refuses a word that is not JSON.
+            $type === 'longtext' => 'json',
             default => 'text',
         };
     }
@@ -246,7 +273,7 @@ final class WholeShop
             'seller_id', 'vendor_id', 'shop_id' => $owner === self::OTHER_SHOP ? self::OTHER_SHOP_ID : self::SHOP_ID,
             'product_id' => $owner === self::OTHER_SHOP ? self::OTHER_PRODUCT : self::PRODUCT,
             'order_id' => $stranger ? self::STRANGERS_ORDER : self::CUSTOMERS_ORDER,
-            'order_details_id', 'order_detail_id' => $stranger ? 2 : 1,
+            'order_details_id', 'order_detail_id', 'refund_request_id', 'order_discount_share_id' => $stranger ? 2 : 1,
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
             'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id' => 1,
             default => null,

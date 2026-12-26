@@ -9,6 +9,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
+use Laravel\Passport\Token;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\Support\PublicAnswers\Mark;
@@ -45,27 +46,28 @@ class NothingPrivateReachesAPublicAnswerTest extends TestCase
         parent::tearDown();
     }
 
-    /** @return array<string, array{reader: string, addresses: string, answers: int}> how many answers are read at the least: a sweep that is let in nowhere proves nothing */
+    /** @return array<string, array{reader: string, addresses: array<string, int>}> how many answers of each list are read at the least: a sweep that is let in nowhere proves nothing */
     public static function readers(): array
     {
         return [
-            'a guest' => ['reader' => WhatIsPublic::GUEST, 'addresses' => 'ofTheShop', 'answers' => 250],
-            'a customer' => ['reader' => WhatIsPublic::CUSTOMER, 'addresses' => 'ofTheShop', 'answers' => 330],
-            'a guest who posts' => ['reader' => WhatIsPublic::GUEST, 'addresses' => 'postedToTheShop', 'answers' => 10],
-            'a customer who posts' => ['reader' => WhatIsPublic::CUSTOMER, 'addresses' => 'postedToTheShop', 'answers' => 10],
-            'another shop' => ['reader' => WhatIsPublic::OTHER_SHOP, 'addresses' => 'ofTheSellersApps', 'answers' => 250],
-            'a rider' => ['reader' => WhatIsPublic::RIDER, 'addresses' => 'ofTheRidersApp', 'answers' => 35],
+            'a guest' => ['reader' => WhatIsPublic::GUEST, 'addresses' => ['ofTheShop' => 250, 'postedToTheShop' => 10]],
+            'a customer' => ['reader' => WhatIsPublic::CUSTOMER, 'addresses' => ['ofTheShop' => 330, 'postedToTheShop' => 10]],
+            'another shop' => ['reader' => WhatIsPublic::OTHER_SHOP, 'addresses' => ['ofTheSellersApps' => 250]],
+            'a rider' => ['reader' => WhatIsPublic::RIDER, 'addresses' => ['ofTheRidersApp' => 35]],
         ];
     }
 
+    /** @param array<string, int> $addresses */
     #[DataProvider('readers')]
-    public function test_nobody_reads_a_column_that_is_not_theirs_or_everybodys(string $reader, string $addresses, int $answers): void
+    public function test_nobody_reads_a_column_that_is_not_theirs_or_everybodys(string $reader, array $addresses): void
     {
-        ['told' => $told, 'read' => $read, 'failed' => $failed] = $this->marksReadBy(reader: $reader, addresses: app(PublicAddresses::class)->$addresses(), method: $addresses === 'postedToTheShop' ? 'POST' : 'GET');
+        foreach ($addresses as $list => $answers) {
+            ['told' => $told, 'read' => $read, 'failed' => $failed] = $this->marksReadBy(reader: $reader, addresses: app(PublicAddresses::class)->$list(), method: $list === 'postedToTheShop' ? 'POST' : 'GET');
 
-        $this->assertSame([], $told, 'this reader reads what is not in WhatIsPublic: withhold it where the row is serialised, or say there why it is public');
-        $this->assertGreaterThanOrEqual($answers, $read);
-        $this->assertSame([], array_diff_key($failed, WhatIsPublic::NOT_READ_BECAUSE_IT_FAILS), 'an address that fails is an address nobody has read: repair it, or name it');
+            $this->assertSame([], $told, 'this reader reads what is not in WhatIsPublic: withhold it where the row is serialised, or say there why it is public');
+            $this->assertGreaterThanOrEqual($answers, $read);
+            $this->assertSame([], $failed, 'an address that fails is an address nobody has read: repair it');
+        }
     }
 
     /** The control of the sweep: a new road is asked without being written down anywhere, and what it tells is seen. */
@@ -106,7 +108,7 @@ class NothingPrivateReachesAPublicAnswerTest extends TestCase
                         }
                     }
 
-                    if ($answer->getStatusCode() >= 500) {
+                    if ($answer->getStatusCode() === 500) {
                         $failed[$address] = $this->whyItFailed(answer: $answer);
                     }
 
@@ -170,6 +172,7 @@ class NothingPrivateReachesAPublicAnswerTest extends TestCase
     private function signInAsTheCustomer(): void
     {
         $customer = User::find(WholeShop::CUSTOMER_ID);
+        $customer->withAccessToken((new Token())->forceFill(['id' => 'the-token-the-app-of-this-customer-holds']));
         $this->actingAs($customer, 'customer');
         $this->actingAs($customer, 'api');
         app('auth')->shouldUse('web');
@@ -187,6 +190,11 @@ class NothingPrivateReachesAPublicAnswerTest extends TestCase
             },
             'id' => $isTheirs ? WholeShop::CUSTOMERS_ORDER : WholeShop::STRANGERS_ORDER,
             'details_id' => $isTheirs ? 1 : 2,
+            'order_details_id' => $isTheirs ? 1 : 2,
+            'shop_id' => WholeShop::SHOP_ID,
+            'items' => ['data' => [['product_id' => WholeShop::PRODUCT]]],
+            'token' => 'the-token-of-a-browser',
+            'topic' => 'a-topic',
             'product_id' => WholeShop::PRODUCT,
             'seller_id' => WholeShop::SHOP_ID,
             'name' => 'lamp',

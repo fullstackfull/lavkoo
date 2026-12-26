@@ -10,6 +10,8 @@ final class Marks
 {
     public const WORD_LENGTH = 7;
 
+    public const NUMBER_LENGTH = 6;
+
     private const FIRST_NUMBER = 612_407;
 
     /** Apart from each other by a prime, so that a sum, a rounding or a neighbour of one mark is not another mark. */
