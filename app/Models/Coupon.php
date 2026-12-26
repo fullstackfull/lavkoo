@@ -123,6 +123,16 @@ class Coupon extends Model
         return ($this->attributes['added_by'] ?? null) === 'seller' && $reader->isTheShop(sellerId: $this->attributes['seller_id'] ?? null);
     }
 
+    /** A coupon that names no shop is for the platform's own goods, one of shop 0 for everybody's, and any other for the goods of its shop. */
+    public function isForTheGoodsOf(?string $sellerIs, int|string|null $sellerId): bool
+    {
+        return match ($this->seller_id) {
+            null => $sellerIs === 'admin',
+            0 => true,
+            default => $sellerIs === 'seller' && $this->seller_id == $sellerId,
+        };
+    }
+
     public function scopeActive($query)
     {
         $shippingMethod = getWebConfig(name: 'shipping_method');
