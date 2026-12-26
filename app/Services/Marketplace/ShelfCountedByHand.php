@@ -51,13 +51,14 @@ final class ShelfCountedByHand
             return null;
         }
 
-        $counts = array_filter($form->all(), static fn (string|int $field): bool => str_starts_with((string) $field, 'qty_'), ARRAY_FILTER_USE_KEY);
+        // What is no figure is refused by the rules of the form itself, which are asked beside this.
+        $counts = array_map(intval(...), array_filter($form->all(), static fn (string|int $field): bool => str_starts_with((string) $field, 'qty_'), ARRAY_FILTER_USE_KEY));
         $byVariant = array_map(
-            static fn (array $standing): int => (int) ($counts['qty_' . str_replace('.', '_', (string) ($standing['type'] ?? ''))] ?? 0),
+            static fn (array $standing): int => ($counts['qty_' . str_replace('.', '_', (string) ($standing['type'] ?? ''))] ?? 0),
             $this->variantsOf(product: $product),
         );
 
-        return $this->refusalOf(product: $product, units: $counts === [] ? (int) $form['current_stock'] : (int) array_sum($counts), byVariant: $byVariant);
+        return $this->refusalOf(product: $product, units: $counts === [] ? (int) $form['current_stock'] : array_sum($counts), byVariant: $byVariant);
     }
 
     /** @param array<string, int|string> $byVariant */

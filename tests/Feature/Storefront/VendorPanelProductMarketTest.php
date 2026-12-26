@@ -74,6 +74,34 @@ class VendorPanelProductMarketTest extends TestCase
         );
     }
 
+    public function test_a_shop_granted_several_markets_takes_the_one_its_form_names_when_it_holds_it(): void
+    {
+        $this->switchMarketScopesOn();
+        $this->grantMarket(sellerId: self::SELLER, market: 'AE');
+        $this->grantMarket(sellerId: self::SELLER, market: 'KW');
+        $markets = app(SellerMarketScope::class);
+
+        request()->merge([SellerMarketScope::REQUEST_FIELD => 'KW']);
+        $this->assertSame('KW', $this->marketTheProductWouldTake());
+        $this->assertNull($markets->whyItMayNotCreateInAMarket());
+
+        request()->merge([SellerMarketScope::REQUEST_FIELD => 'QA']);
+        $this->assertSame([], $this->attributesTheProductWouldTake());
+        $this->assertNotNull($markets->whyItMayNotCreateInAMarket(), 'a market the shop does not hold is not a market it named');
+        $this->assertEqualsCanonicalizing(['AE', 'KW'], $markets->marketsToChooseInThePanel());
+    }
+
+    public function test_the_form_of_a_product_is_refused_until_it_names_one_of_several_markets(): void
+    {
+        $this->switchMarketScopesOn();
+        $this->grantMarket(sellerId: self::SELLER, market: 'AE');
+        $this->grantMarket(sellerId: self::SELLER, market: 'KW');
+        $this->actingAsTheShopInThePanel();
+
+        $this->assertArrayHasKey(SellerMarketScope::REQUEST_FIELD, $this->refusalsOfTheForm(market: null));
+        $this->assertArrayNotHasKey(SellerMarketScope::REQUEST_FIELD, $this->refusalsOfTheForm(market: 'KW'));
+    }
+
     public function test_a_shop_with_no_grant_takes_exactly_what_it_always_took(): void
     {
         $this->switchMarketScopesOn();
@@ -95,6 +123,14 @@ class VendorPanelProductMarketTest extends TestCase
             $this->attributesTheProductWouldTake(),
             'the switch off reads no row at all, so a granted shop adds nothing either',
         );
+    }
+
+    /** @return array<string, list<string>> */
+    private function refusalsOfTheForm(?string $market): array
+    {
+        $answer = $this->postJson(route('vendor.products.add'), array_filter([SellerMarketScope::REQUEST_FIELD => $market]));
+
+        return collect($answer->json('errors'))->groupBy('error_code')->map(static fn ($errors) => $errors->pluck('message')->all())->all();
     }
 
     private function marketTheProductWouldTake(): ?string

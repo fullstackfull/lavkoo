@@ -69,8 +69,8 @@ final class ProductCountry
      * The country a product form is filled in for, so the lists it offers are that country's (B-12).
      *
      * A saved product's own country never changes, so the form that edits it is that country's form. A new product takes the country
-     * the form carries — the default storefront's until the operator picks another — and a seller's product takes the table default,
-     * because sellers do not choose a country yet. While nothing is tracked every form is the default storefront's, which is the one
+     * the form carries — the default storefront's until the operator picks another — and a seller's product the market the shop named, or
+     * the only one it holds. While nothing is tracked every form is the default storefront's, which is the one
      * answer the platform has today.
      */
     public static function countryOfForm(mixed $product = null, mixed $requestedCountry = null): string

@@ -33,6 +33,7 @@ use App\Repositories\TranslationRepository;
 use App\Services\DigitalProductFileService;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\InventoryService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\ProductBarcodeSheetService;
@@ -209,7 +210,7 @@ class ProductController extends BaseController
         $digitalProductSetting = getWebConfig(name: 'digital_product');
         $colors = $this->colorRepo->getList(orderBy: ['name' => 'desc'], dataLimit: 'all');
         $attributes = $this->attributeRepo->getListOfferedIn(
-            storefrontCountry: ProductCountry::countryOfForm(),
+            storefrontCountry: ProductCountry::countryOfForm(requestedCountry: app(SellerMarketScope::class)->marketOfANewRow()),
             orderBy: ['name' => 'desc'],
             dataLimit: 'all',
         );
@@ -912,6 +913,11 @@ class ProductController extends BaseController
         $request->validate([
             'products_file' => 'required'
         ]);
+        $noMarket = app(SellerMarketScope::class)->whyItMayNotCreateInAMarket();
+        if ($noMarket !== null) {
+            ToastMagic::error(SellerMarketScope::refusalInWords($noMarket));
+            return back();
+        }
         $shopId = $this->shopRepo->getFirstWhere(params: ['seller_id' => auth('seller')->user()->id])['id'] ?? null;
         $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId);
         if (!$dataArray['status']) {

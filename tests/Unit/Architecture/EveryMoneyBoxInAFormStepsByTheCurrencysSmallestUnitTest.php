@@ -130,6 +130,13 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         }
     }
 
+    public function test_no_money_box_begins_at_one_whole_unit(): void
+    {
+        $begins = array_filter($this->everyBladeView(), static fn (string $contents): bool => preg_match('/<input(?:[^>]|(?<=[-=])>)*smallestUnitOfTheDefaultCurrency\(\)(?:[^>]|(?<=[-=])>)*\smin="1"/', $contents) === 1);
+
+        $this->assertSame([], array_keys($begins), 'half a dinar is money: a box that steps by the smallest coin and begins at one refuses it');
+    }
+
     public function test_the_helper_answers_each_markets_own_smallest_unit(): void
     {
         $this->assertSame('0.01', $this->helperFor(decimals: 2), 'Two decimals, which is what Saudi has, must answer 0.01 '

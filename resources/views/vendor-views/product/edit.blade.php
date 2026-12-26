@@ -34,6 +34,7 @@
               enctype="multipart/form-data" id="product_form">
             @csrf
 
+            @includeWhen(request('product-gallery') == 1, 'vendor-views.partials._market-of-a-new-row')
             @include('vendor-views.product.update._basic-setup')
             @include("vendor-views.product.update._general-setup")
             @include("vendor-views.product.update._pricing-others")

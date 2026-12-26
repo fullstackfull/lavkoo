@@ -532,7 +532,8 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
 
         $writers = [];
         foreach ($pieces as $piece) {
-            $writesTheColumn = str_contains($piece, "'current_stock' =>") || preg_match('/->current_stock\s*=[^=]/', $piece) === 1;
+            $writesTheColumn = str_contains($piece, "'current_stock' =>") || str_contains($piece, 'ShelfCountedByHand::class)->set(')
+                || preg_match('/->current_stock\s*=[^=]/', $piece) === 1;
             $fromThePostedFigure = preg_match('/\$request(?:\[\'current_stock\'\]|->current_stock)|\$stock_?[Cc]ount/', $piece) === 1;
             if (!$writesTheColumn || !$fromThePostedFigure) {
                 continue;

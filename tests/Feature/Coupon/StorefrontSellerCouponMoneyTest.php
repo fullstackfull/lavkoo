@@ -129,16 +129,21 @@ class StorefrontSellerCouponMoneyTest extends TestCase
         $this->assertNull($stored->storefront_country, $surface . ' stamped a market on the coupon of a shop that holds none');
     }
 
-    public function test_the_panel_leaves_the_market_unstamped_for_a_shop_that_holds_more_than_one(): void
+    public function test_the_panel_asks_a_shop_that_holds_more_than_one_market_which_one_a_coupon_is_for(): void
     {
         $this->grantMarket(sellerId: self::VENDOR, market: 'AE');
+        $this->actAsTheVendorInThePanel();
 
-        $stored = $this->sellerTypesACoupon(surface: 'panel', code: 'TWOMARKETS', minimum: '10.505', discount: '1.505');
+        $this->post(route('vendor.coupon.add'), $this->couponFields(code: 'TWOMARKETS', minimum: '10.505', discount: '1.505'));
+        $this->assertDatabaseMissing('coupons', ['code' => 'TWOMARKETS']);
+        $this->post(route('vendor.coupon.add'), [SellerMarketScope::REQUEST_FIELD => 'QA'] + $this->couponFields(code: 'TWOMARKETS', minimum: '10.505', discount: '1.505'));
+        $this->assertDatabaseMissing('coupons', ['code' => 'TWOMARKETS']);
 
-        $this->assertNull($stored->storefront_country, 'the panel chose one of the two markets the shop holds, where there is no one market'
-            . ' to choose: the panel carries no bound market, so a shop with several has to be asked rather than guessed');
-        $this->assertEqualsWithDelta(10.505 / self::RIYAL_RATE, (float) $stored->min_purchase, 0.0000001,
-            'the panel read the money of a market it had not established');
+        $this->post(route('vendor.coupon.add'), [SellerMarketScope::REQUEST_FIELD => 'KW'] + $this->couponFields(code: 'TWOMARKETS', minimum: '10.505', discount: '1.505'));
+        $stored = DB::table('coupons')->where('code', 'TWOMARKETS')->first();
+
+        $this->assertSame('KW', $stored?->storefront_country, 'the coupon does not belong to the market the shop named on the form');
+        $this->assertEqualsWithDelta(10.505, (float) $stored->min_purchase, 0.0000001, 'the figure was not read in the money of the market that was named');
     }
 
     #[DataProvider('theSellersTwoSurfaces')]
@@ -216,19 +221,7 @@ class StorefrontSellerCouponMoneyTest extends TestCase
 
     private function sellerTypesACoupon(string $surface, string $code, string $minimum, string $discount): object
     {
-        $fields = [
-            'coupon_type' => 'discount_on_purchase',
-            'coupon_bearer' => 'seller',
-            'customer_id' => 1,
-            'limit' => 10,
-            'discount_type' => 'amount',
-            'discount' => $discount,
-            'min_purchase' => $minimum,
-            'code' => $code,
-            'title' => 'Seller offer',
-            'start_date' => '2026-01-01',
-            'expire_date' => '2030-01-01',
-        ];
+        $fields = $this->couponFields(code: $code, minimum: $minimum, discount: $discount);
 
         if ($surface === 'app') {
             $this->asTheVendor()->postJson('/api/v3/seller/coupon/store', $fields)->assertOk();
@@ -241,5 +234,23 @@ class StorefrontSellerCouponMoneyTest extends TestCase
         $this->assertNotNull($stored, $surface . ' wrote no coupon at all');
 
         return $stored;
+    }
+
+    /** @return array<string, int|string> */
+    private function couponFields(string $code, string $minimum, string $discount): array
+    {
+        return [
+            'coupon_type' => 'discount_on_purchase',
+            'coupon_bearer' => 'seller',
+            'customer_id' => 1,
+            'limit' => 10,
+            'discount_type' => 'amount',
+            'discount' => $discount,
+            'min_purchase' => $minimum,
+            'code' => $code,
+            'title' => 'Seller offer',
+            'start_date' => '2026-01-01',
+            'expire_date' => '2030-01-01',
+        ];
     }
 }
