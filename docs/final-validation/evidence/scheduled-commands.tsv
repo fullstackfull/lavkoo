@@ -1,0 +1,45 @@
+1	api:snapshot	The snapshot tables are not installed, so nothing was captured. Run php artisan migrate.
+0	cart:remind-abandoned	Abandoned-cart reminders are switched off. Enable them in the admin settings first.
+0	analytics:rollup	Wrote 106 rollup row(s).
+1	analytics:rollup --days=2 --prune	      App\Console\Commands\AnalyticsRollup::deleteInChunks()
+0	cart:remind-abandoned --stage=2	Abandoned-cart reminders are switched off. Enable them in the admin settings first.
+0	channels:amazon-reports	No enabled Amazon account.
+0	channels:amazon-reports --discover	No enabled Amazon account.
+0	channels:decisions	Sales channel integrations are switched off (SALES_CHANNELS_ENABLED); nothing to do.
+0	channels:find-shipments	Shipment discovery is switched off; nothing to do.
+0	channels:dispatch	Managed dispatch or buyer-data transfer is switched off; nothing to do.
+0	channels:dispatch-sync	Dispatch sync: linked 0, updated 0, cancelled 0, attention 0, untouched 0
+0	channels:prune	Deleted 0 worked stock event(s) older than 7 days; dead ones are kept.
+0	channels:publish --only=stock,price,shipments	Sales channel integrations are switched off (SALES_CHANNELS_ENABLED); nothing to do.
+0	channels:publish --only=settle	Sales channel integrations are switched off (SALES_CHANNELS_ENABLED); nothing to do.
+0	channels:publish --only=allocate	Sales channel integrations are switched off (SALES_CHANNELS_ENABLED); nothing to do.
+0	channels:purge-buyer-data	Buyer data: purged 0, reset 0, skipped 0
+0	commerce:campaigns-tick	
+0	channels:stock-events	Sales channel integrations are switched off (SALES_CHANNELS_ENABLED); nothing to do.
+0	channels:sync --due	Sales channel integrations are switched off (SALES_CHANNELS_ENABLED); nothing to do.
+0	commerce:metrics-refresh	Refreshed metrics for 681 product(s).
+0	fulfillment:poll	Fulfillment integrations are disabled; nothing to do.
+0	fulfillment:prune	Deleted 0 API log row(s), cleared 0 stored provider payload(s), 0 recorded dry-run request(s) and deleted 0 failed job(s), all older than 60
+0	fulfillment:recover	Fulfillment integrations are disabled (FULFILLMENT_INTEGRATIONS_ENABLED); nothing to do.
+0	fulfillment:sync --only=products,inventory --due	Fulfillment integrations are disabled; nothing to do.
+0	fulfillment:sync --only=cities	Fulfillment integrations are disabled; nothing to do.
+0	gcc:invoice-numbers:issue	Numbered 0 invoice(s).
+0	marketplace:evaluate-sla	SLA evaluated: 24 seller breach ledger(s) reconciled.
+0	monitoring:flush	Monitoring keeps nothing on this host: it is without the database connection [monitoring], which `monitoring.connection` names and config/da
+0	monitoring:evaluate	Monitoring keeps nothing on this host: it is without the database connection [monitoring], which `monitoring.connection` names and config/da
+0	monitoring:rollup	Monitoring keeps nothing on this host: it is without the database connection [monitoring], which `monitoring.connection` names and config/da
+0	odoo:drain	The Odoo integration is switched off (ODOO_ENABLED); nothing to do.
+0	monitoring:rollup --prune	Monitoring keeps nothing on this host: it is without the database connection [monitoring], which `monitoring.connection` names and config/da
+0	odoo:reconcile	The Odoo integration is switched off (ODOO_ENABLED); nothing to do.
+0	odoo:enqueue	The Odoo integration is switched off (ODOO_ENABLED); nothing to do.
+0	seller:escalate-issues	0 issue(s) escalated.
+0	seller:retry-webhooks	0 deliverie(s) re-queued.
+0	seller:run-automation	0 rule(s) evaluated, 0 change(s) applied.
+0	seller:run-stuck-bulk-jobs	
+1	telemetry:rollup	      Illuminate\Foundation\Console\Kernel::handle()
+1	telemetry:rollup --date=yesterday	      Illuminate\Foundation\Console\Kernel::handle()
+1	telemetry:rollup --prune	      Illuminate\Foundation\Console\Kernel::handle()
+0	theme:publish-due	
+0	search:reindex-products	Done: 681 products in 4.7s.
+0	seller:refresh-insights	24 seller(s): 389 insight(s) written, 0 resolved, 0 announced.
+0	marketplace:settle --release	46 settlement(s) calculated. None is paid — each needs approval.

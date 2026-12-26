@@ -2,10 +2,10 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 1,047 من 9,007 وظيفة قابلة للاختبار الآن (11.6%)، ونجح منها 1,044، وفشل 3؛ والمجموع 9,308.**
+**اختُبرت 1,047 من 9,007 وظيفة قابلة للاختبار الآن (11.6%)، ونجح منها 1,047، وفشل 0؛ والمجموع 9,308.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 988 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 1,032 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
 - نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`.
@@ -25,14 +25,14 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 776 | 45 | 0 | 0 | 542 | 189 | 0 | 0 | 0 |
-| لوحة الإدارة | 3433 | 24 | 3 | 773 | 2606 | 27 | 0 | 0 | 383 |
+| لوحة الإدارة | 3433 | 27 | 0 | 773 | 2606 | 27 | 0 | 0 | 383 |
 | لوحة البائع | 905 | 37 | 0 | 196 | 659 | 13 | 0 | 0 | 119 |
 | تطبيق العميل | 580 | 43 | 0 | 0 | 521 | 10 | 0 | 6 | 0 |
 | تطبيق البائع | 671 | 48 | 0 | 0 | 613 | 10 | 0 | 0 | 0 |
 | إدارة المنصة من الجوال | 320 | 28 | 0 | 0 | 292 | 0 | 0 | 0 | 0 |
 | استوديو الثيم | 1337 | 819 | 0 | 19 | 499 | 0 | 0 | 0 | 21 |
 | واجهة المندوب | 40 | 0 | 0 | 0 | 40 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1246 | 0 | 0 | 0 | 1200 | 46 | 0 | 0 | 0 |
+| المنصة نفسها | 1246 | 0 | 0 | 44 | 1156 | 46 | 0 | 0 | 0 |
 
 ## حسب السوق
 
@@ -40,7 +40,7 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6867 | 616 | 3 | 743 | 5229 | 270 | 0 | 6 |
+| السعودية (SA) | 6867 | 619 | 0 | 743 | 5229 | 270 | 0 | 6 |
 | الإمارات (AE) | 6865 | 208 | 0 | 0 | 6381 | 270 | 0 | 6 |
 | الكويت (KW) | 6865 | 223 | 0 | 0 | 6365 | 271 | 0 | 6 |
 | قطر (QA) | 6865 | 249 | 0 | 0 | 6340 | 270 | 0 | 6 |
@@ -53,7 +53,7 @@
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 248 | 3 | 444 | 1582 | 44 | 0 | 0 | 523 |
+| عناوين الخادم | 2321 | 251 | 0 | 444 | 1582 | 44 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 0 | 0 | 187 | 171 | 10 | 0 | 0 | 0 |
 | شاشات اللوحات والموقع | 550 | 0 | 0 | 357 | 174 | 19 | 0 | 0 | 0 |
 | نماذج | 780 | 6 | 0 | 0 | 754 | 20 | 0 | 0 | 0 |
@@ -69,7 +69,7 @@
 | إعدادات مظهر الثيم | 136 | 134 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | ثيمات جاهزة | 13 | 8 | 0 | 0 | 5 | 0 | 0 | 0 | 0 |
 | صفحات الثيم | 19 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
-| مهام مجدولة | 51 | 0 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
+| مهام مجدولة | 51 | 0 | 0 | 44 | 7 | 0 | 0 | 0 | 0 |
 | مهام خلفية | 29 | 0 | 0 | 0 | 29 | 0 | 0 | 0 | 0 |
 | أوامر الخادم | 161 | 0 | 0 | 0 | 161 | 0 | 0 | 0 | 0 |
 | أحداث | 24 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 |
@@ -92,7 +92,7 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 10 | 9 | 1 |
-| P2 | 37 | 29 | 8 |
+| P2 | 38 | 30 | 8 |
 | P3 | 17 | 15 | 2 |
 | UX | 25 | 23 | 2 |
 | Performance | 3 | 2 | 1 |
@@ -195,6 +195,7 @@
 | DEF-E3-17 | P2 | A way of sending that a shop writes at its website names no market, so it is one of Saudi Arabia | AE, KW, QA, BH, OM, EG, SY | Vendor\Shipping\ShippingMethodController::add() calls addShippingMethodData() without a market, where the seller API passes SellerMarketScope::marketOfANewRow() | `9d7a4aa29` | PASSED: AShippingMethodOfThePanelNamesItsMarketTest, and a shop of Kuwait and Qatar in the browser: the method it wrote for Qatar carries QA |
 | DEF-E3-30 | Financial | Two deliveries at the same moment could leave one without its settlement |  | The tables of the wallets and of the settlement rows had no index on their owner, so each write held every row of the table; the engine gave one of two up and the settlement was not made again | `HEAD` | PASSED |
 | DEF-F-01 | P1 | Two purchases in the same moment could be given one order number, and one of the customers read an error | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/OrderManager.php generateNewOrderID: the reading did not see an order written a moment before by another request | `9d7a4aa29` | PASSED: ANumberTakenMeanwhileIsNotHandedOutAgainTest on MariaDB, which fails without the repair |
+| DEF-J-31 | P2 | Nightly commands stop at a table the installation does not have |  | The clean-up named tables that no migration makes | `HEAD` | PASSED |
 | DEF-M-01 | Financial | One basket sent several times at once became several orders | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/OrderManager.php generateOrder: the basket was emptied after its order was written | `a4b14caa5` | PASSED: m-races.js in the eight markets, one order each time, no deadlock given up on |
 | DEF-M-02 | Financial | A refund asked for, decided or cancelled by several hands at once was written more than once | SA, AE, KW, QA, BH, OM, EG, SY | The status of the request was read and written without holding its row | `ebe833cdd` | PASSED: m-races-refunds.js, one request, one credit; deciding by several hands not repeated in QA and OM after a fault of the test data |
 | DEF-M-03 | P2 | The command that gives a market its programme of points left out what it said it wrote | SA, AE, KW, QA, BH, OM, EG, SY | The loyalty settings of the command were not saved | `4a7cfc475` | PASSED: its PHPUnit test |
@@ -211,7 +212,7 @@
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
 | RB-1 | P3 | The picture of a category floats as a square in its circle |  | style gave every picture the size of an icon | `HEAD` | PASSED |
-| RB-2 | P3 | The small pictures of a product are ovals |  | width and height from two rules, and a circle for the corner | `HEAD` | PASSED |
+| RB-2 | P3 | The dots under the pictures of a product are stretched into ovals |  | the size of a small picture won over the size of a dot | `HEAD` | PASSED |
 | RB-3 | P2 | Every discount is called limited in time |  | the badge asked whether there is a discount, not whether it ends | `HEAD` | PASSED |
 | RB-4 | P2 | The language switch says Arabic to an Arabic reader |  | the stored English name was printed | `HEAD` | PASSED |
 | RB-5 | P2 | An empty basket shows a note, totals of zero and two buy buttons |  | the page drew the summary whatever the basket held | `HEAD` | PASSED |
@@ -228,7 +229,7 @@
 | 390 | 176 | 0 |
 | 390 dark | 88 | 0 |
 | desk, tablet, phone | 66 | 0 |
-| desktop 1440 | 1187 | 13 |
+| desktop 1440 | 1190 | 13 |
 | desktop 1440 Arabic | 660 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 96 | 0 |
@@ -251,7 +252,7 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 4515 | 41 |
+| chromium | 4518 | 41 |
 | firefox | 8 | 0 |
 | webkit | 8 | 0 |
 

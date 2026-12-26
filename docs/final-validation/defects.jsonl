@@ -140,7 +140,7 @@
 {"id": "DEF-E3-30", "fix": "HEAD", "retest": "PASSED", "evidence": "Index on the owner of three tables and up to five attempts; a test gives a settlement up once and counts it once; three shops delivering together afterwards all settled, world:reconcile Differences: 0", "at": "2026-12-26T19:40:00Z"}
 {"id": "RB-1", "class": "P3", "title": "The picture of a category floats as a square in its circle", "reproduced": "Review board, pictures of the test world", "cause": "style gave every picture the size of an icon", "at": "2026-12-26T18:50:00Z"}
 {"id": "RB-1", "fix": "HEAD", "retest": "PASSED", "evidence": "Second look at the same screens after the fix", "at": "2026-12-26T19:55:00Z"}
-{"id": "RB-2", "class": "P3", "title": "The small pictures of a product are ovals", "reproduced": "Review board, pictures of the test world", "cause": "width and height from two rules, and a circle for the corner", "at": "2026-12-26T18:50:00Z"}
+{"id": "RB-2", "class": "P3", "title": "The dots under the pictures of a product are stretched into ovals", "reproduced": "Review board, pictures of the test world", "cause": "the size of a small picture won over the size of a dot", "at": "2026-12-26T18:50:00Z"}
 {"id": "RB-2", "fix": "HEAD", "retest": "PASSED", "evidence": "Second look at the same screens after the fix", "at": "2026-12-26T19:55:00Z"}
 {"id": "RB-3", "class": "P2", "title": "Every discount is called limited in time", "reproduced": "Review board, pictures of the test world", "cause": "the badge asked whether there is a discount, not whether it ends", "at": "2026-12-26T18:50:00Z"}
 {"id": "RB-3", "fix": "HEAD", "retest": "PASSED", "evidence": "Second look at the same screens after the fix", "at": "2026-12-26T19:55:00Z"}
