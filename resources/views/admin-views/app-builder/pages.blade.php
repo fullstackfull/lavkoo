@@ -37,7 +37,7 @@
                                     @forelse ($pages as $page)
                                         <tr>
                                             <td>
-                                                <div class="fw-bold">{{ translate($page['title']) }}</div>
+                                                <div class="fw-bold">{{ $page['kind'] === 'system' ? translate($page['title']) : $page['title'] }}</div>
                                                 <small class="text-muted"><code dir="ltr">{{ $page['slug'] }}</code></small>
                                                 @if ($page['kind'] === 'system')
                                                     {{-- A built-in page is one the engine guarantees: the storefront and
