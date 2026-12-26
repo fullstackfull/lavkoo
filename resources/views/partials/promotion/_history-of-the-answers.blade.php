@@ -2,7 +2,7 @@
 @use('App\Services\DiscountShares\DiscountTerms')
 @if ($history->total() > 0)
     <div class="k-card">
-        <div class="k-card__body"><h3 class="k-card__title">{{ translate('history') }}</h3></div>
+        <div class="k-card__head"><h3 class="k-card__title">{{ translate('history') }}</h3></div>
         <div class="k-table-wrap">
             <table class="k-table">
                 <thead>

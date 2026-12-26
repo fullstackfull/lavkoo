@@ -15,6 +15,7 @@
         </x-k.page-header>
 
         <div class="k-card mb-3">
+            <div class="k-card__head"><h3 class="k-card__title">{{ translate('answers_of_the_shops') }}</h3></div>
             <div class="k-table-wrap">
                 <table class="k-table">
                     <thead>
@@ -60,7 +61,7 @@
 
         @if ($standing->isNotEmpty())
             <div class="k-card mb-3">
-                <div class="k-card__body"><h3 class="k-card__title">{{ translate('offer_agreed_beforehand') }}</h3></div>
+                <div class="k-card__head"><h3 class="k-card__title">{{ translate('offer_agreed_beforehand') }}</h3></div>
                 <div class="k-table-wrap">
                     <table class="k-table">
                         <thead>

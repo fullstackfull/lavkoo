@@ -401,7 +401,7 @@
                                             <td class="text-start text-dark">
                                                 <span>{{ translate('coupon_Discount') }}</span>
                                                 <br>
-                                                {{(!in_array($order['coupon_code'], [0, NULL]) ? '('.translate('expense_bearer_').($order['coupon_discount_bearer']=='inhouse' ? 'admin' : ($order['coupon_discount_bearer'] == 'seller' ? 'vendor' : $order['coupon_discount_bearer'])).')': '' )}}
+                                                {{(!in_array($order['coupon_code'], [0, NULL]) ? '('.translate('expense_bearer_').($order['coupon_discount_bearer']=='inhouse' ? 'admin' : ($order['coupon_discount_bearer'] == 'seller' ? 'vendor' : ($order['coupon_discount_bearer'] == 'shared' ? translate('shared_by_the_platform_and_the_vendor') : $order['coupon_discount_bearer']))).')': '' )}}
                                             </td>
                                             <td class="text-end text-dark">
                                                     <span>-

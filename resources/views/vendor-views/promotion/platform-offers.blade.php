@@ -13,6 +13,7 @@
                          :subtitle="translate('the_platform_pays_for_each_of_these_discounts_until_your_shop_agrees_to_pay_its_part')" />
 
         <div class="k-card mb-3">
+            <div class="k-card__head"><h3 class="k-card__title">{{ translate('what_your_shop_is_asked_to_pay') }}</h3></div>
             <div class="k-table-wrap">
                 <table class="k-table">
                     <thead>
