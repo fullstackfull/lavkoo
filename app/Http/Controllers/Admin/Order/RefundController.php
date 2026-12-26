@@ -32,6 +32,7 @@ use App\Services\Marketplace\RefundReversalService;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\DiscountShares\DiscountSharesOfARefund;
 use App\Services\Refund\TheCommissionOfARefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
 use App\Services\RefundStatusService;
@@ -74,6 +75,7 @@ class RefundController extends BaseController
         private readonly ReturnLogisticsService                     $returnLogistics,
         private readonly RefundReversalService                      $refundReversal,
         private readonly TheCommissionOfARefund                     $commissionOfARefund,
+        private readonly DiscountSharesOfARefund                    $discountSharesOfARefund,
         private readonly AWalletSaleAtAShopsTill                    $walletSales,
         private readonly BnplOrderDesk                              $payLater,
     ) {
@@ -193,7 +195,7 @@ class RefundController extends BaseController
         $decide = fn (): bool => DB::transaction(function () use (
             $request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $markingPaid,
         ): bool {
-            if ($request['refund_status'] == 'refunded' && !$markingPaid->claim(refundId: $refund['id'], orderId: $refund['order_id'])) {
+            if (!$markingPaid->mayDecide(status: $request['refund_status'], refundId: $refund['id'], orderId: $refund['order_id'])) {
                 return false;
             }
 
@@ -338,6 +340,7 @@ class RefundController extends BaseController
                 paidForByThePlatform: $onTheLedger['paidForByThePlatform'],
             );
             $this->commissionOfARefund->giveBack(order: $order, refund: $refundTransaction);
+            $this->discountSharesOfARefund->takeBack(order: $order, refund: $refund);
         }
 
         if ($refund['status'] == 'refunded') {

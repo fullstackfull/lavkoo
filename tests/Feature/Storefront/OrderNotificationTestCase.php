@@ -41,7 +41,7 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
     /** 'order' in resources/lang/en/messages.php and in resources/lang/sa/messages.php: the title of every order push. */
     protected const TITLE_IN_ENGLISH = 'Order';
 
-    protected const TITLE_IN_ARABIC = 'النظام';
+    protected const TITLE_IN_ARABIC = 'الطلب';
 
     protected const CUSTOMER_TEXT = 'Order {orderId} is pending';
 

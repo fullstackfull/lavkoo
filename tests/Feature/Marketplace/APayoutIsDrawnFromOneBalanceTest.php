@@ -10,6 +10,7 @@ use App\Services\ApprovalEngine;
 use App\Services\Marketplace\LedgerChainFindings;
 use App\Services\Marketplace\PayoutService;
 use App\Services\Storefront\LegalEntityRegistry;
+use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
@@ -40,7 +41,7 @@ class APayoutIsDrawnFromOneBalanceTest extends TestCase
     {
         parent::setUp();
 
-        Event::fake();
+        Event::fakeExcept([CacheFlushed::class]);
         Schema::dropIfExists('legal_entities');
         $this->buildSellerLedgerWorld();
         (require database_path('migrations/2026_11_27_100000_create_legal_entities_table.php'))->up();

@@ -8,7 +8,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-settings-sliders"></i> {{ translate('operating_rules') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-settings-sliders"></i> {{ translate('operating_rules') }}</h1>
             <p class="mb-0 fs-12">{{ translate('the_rules_the_platform_applies_to_itself_every_one_of_them_settable_bounded_and_audited') }}.</p>
             <p class="mb-0 fs-12 text-muted">{{ translate('these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages_and_in_each_storefronts_legal_texts') }}.</p>
         </div>

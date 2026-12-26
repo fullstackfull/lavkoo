@@ -35,6 +35,10 @@ class SellerController extends Controller
     public function get_seller_info(Request $request): JsonResponse
     {
         $shop = Shop::where('slug', $request['slug'])->first();
+        if (!$shop) {
+            return response()->json(['errors' => [['code' => 'shop-001', 'message' => translate('shop_not_found')]]], 404);
+        }
+
         $data = [];
         $seller = $shop['author_type'] != 'admin' ? Seller::with(['shop'])->where(['id' => $shop['seller_id']])->first(['id', 'f_name', 'l_name', 'phone', 'image', 'minimum_order_amount']) : null;
 
@@ -114,7 +118,7 @@ class SellerController extends Controller
         $sellers = $this->seller->when($type == 'top', function ($query) {
             return $query->whereHas('orders');
         })
-            ->approved()->with(['shop'])
+            ->approved()->sellsInCurrentStorefront()->with(['shop'])
             ->select('sellers.*')
             ->withCount(['orders', 'product' => function ($query) {
                 $query->active();
@@ -208,7 +212,12 @@ class SellerController extends Controller
 
     public function get_seller_best_selling_products($slug, Request $request)
     {
-        $products = ProductManager::get_seller_best_selling_products($request, $slug, $request['limit'], $request['offset']);
+        $shop = Shop::where('slug', $slug)->first();
+        if (!$shop) {
+            return response()->json(['errors' => [['code' => 'shop-001', 'message' => translate('shop_not_found')]]], 404);
+        }
+
+        $products = ProductManager::get_seller_best_selling_products($request, $shop, $request['limit'], $request['offset']);
         $products['products'] = isset($products['products'][0]) ? Helpers::product_data_formatting($products['products'], true) : [];
 
         return response()->json($products, 200);
@@ -218,6 +227,10 @@ class SellerController extends Controller
     {
         $user = Helpers::getCustomerInformation($request);
         $shop = Shop::where('slug', $slug)->first();
+        if (!$shop) {
+            return response()->json(['errors' => [['code' => 'shop-001', 'message' => translate('shop_not_found')]]], 404);
+        }
+
         $featuredProducts = Product::active()->with(['reviews', 'rating', 'clearanceSale' => function ($query) {
             return $query->active();
         }])
@@ -225,10 +238,10 @@ class SellerController extends Controller
                 $query->where('customer_id', $user != 'offline' ? $user->id : '0');
             }])
             ->where(['featured' => '1'])
-            ->when($shop && $shop['author_type'] == 'admin', function ($query) {
+            ->when($shop['author_type'] == 'admin', function ($query) {
                 return $query->where(['added_by' => 'admin']);
             })
-            ->when($shop && $shop['author_type'] != 'admin', function ($query) use ($shop) {
+            ->when($shop['author_type'] != 'admin', function ($query) use ($shop) {
                 return $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]);
             });
 
@@ -246,14 +259,18 @@ class SellerController extends Controller
         ];
     }
 
-    public function get_sellers_recommended_products($slug, Request $request): array
+    public function get_sellers_recommended_products($slug, Request $request): array|JsonResponse
     {
         $shop = Shop::where('slug', $slug)->first();
+        if (!$shop) {
+            return response()->json(['errors' => [['code' => 'shop-001', 'message' => translate('shop_not_found')]]], 404);
+        }
+
         $products = Product::active()->with(['category', 'reviews'])
-            ->when($shop && $shop['author_type'] == 'admin', function ($query) {
+            ->when($shop['author_type'] == 'admin', function ($query) {
                 return $query->where(['added_by' => 'admin']);
             })
-            ->when($shop && $shop['author_type'] != 'admin', function ($query) use ($shop) {
+            ->when($shop['author_type'] != 'admin', function ($query) use ($shop) {
                 return $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]);
             })
             ->withCount('orderDelivered')

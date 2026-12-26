@@ -11,6 +11,7 @@ use App\Models\FlashDealProduct;
 use App\Models\PublishingHouse;
 use App\Models\StockClearanceSetup;
 use App\Services\Catalogue\PriceFilter;
+use App\Traits\LeavesAMissingPage;
 use App\Utils\BrandManager;
 use App\Utils\CategoryManager;
 use App\Http\Controllers\Controller;
@@ -32,6 +33,8 @@ use Throwable;
 
 class ProductListController extends Controller
 {
+    use LeavesAMissingPage;
+
     public function __construct(
         private readonly CategoryPageService                  $categoryPageService,
         private readonly BrandPageService                     $brandPageService,
@@ -59,7 +62,7 @@ class ProductListController extends Controller
         $brand = Brand::active()->where('slug', $slug)->with(['seo'])->first();
         if (!$brand) {
             Toastr::warning(translate('brand_not_found'));
-            return back();
+            return $this->leaveTheMissingPage();
         }
 
         $request->merge(['data_from' => $dataForm]);
@@ -67,7 +70,7 @@ class ProductListController extends Controller
         return self::getProductsListPage(
             request: $request,
             pageType: $dataForm,
-            pageTitle: ucwords(str_replace(['-', '_'], ' ', $brand['name'])) . ' ' . translate('products'),
+            pageTitle: str_replace(':name', ucwords(str_replace(['-', '_'], ' ', $brand['name'])), translate('products_of_a_name')),
             metaData: $brand?->seo,
             brand: $brand,
         );
@@ -78,7 +81,7 @@ class ProductListController extends Controller
         $category = Category::where('slug', $slug)->with(['seo'])->first();
         if (!$category) {
             Toastr::warning(translate('category_not_found'));
-            return back();
+            return $this->leaveTheMissingPage();
         }
 
         $dataForm = 'category';
@@ -94,7 +97,7 @@ class ProductListController extends Controller
         return self::getProductsListPage(
             request: $request,
             pageType: $dataForm,
-            pageTitle: ucwords(str_replace(['-', '_'], ' ', $category['name'])) . ' ' . translate('products'),
+            pageTitle: str_replace(':name', ucwords(str_replace(['-', '_'], ' ', $category['name'])), translate('products_of_a_name')),
             metaData: $category?->seo
         );
     }
@@ -350,7 +353,7 @@ class ProductListController extends Controller
 
         if (!isset($flashDeal['flashDeal']) || $flashDeal['flashDeal'] == null) {
             Toastr::warning(translate('not_found'));
-            return back();
+            return $this->leaveTheMissingPage();
         }
 
         $data = self::getProductListRequestData(request: $request);

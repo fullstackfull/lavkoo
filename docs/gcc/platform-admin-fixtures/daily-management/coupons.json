@@ -1,0 +1,49 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": 81,
+                "title": "Spring",
+                "code": "SPRING10",
+                "state": "draft",
+                "discount_type": "percentage",
+                "discount": "10.00",
+                "min_purchase": "5.000",
+                "max_discount": "3.000",
+                "limit": 1,
+                "start_date": "2026-11-17",
+                "expire_date": "2026-12-17",
+                "kind": "discount_on_purchase",
+                "currency": "KWD",
+                "may_change": true,
+                "stamp": "the-stamp-it-has-now"
+            },
+            {
+                "id": 80,
+                "title": "Winter",
+                "code": "WINTER5",
+                "state": "draft",
+                "discount_type": "percentage",
+                "discount": "5.00",
+                "min_purchase": "5.000",
+                "max_discount": "2.000",
+                "limit": 1,
+                "start_date": "2026-11-17",
+                "expire_date": "2026-12-17",
+                "kind": "discount_on_purchase",
+                "currency": "KWD",
+                "may_change": true,
+                "stamp": "the-stamp-it-has-now"
+            }
+        ],
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 2,
+            "has_more": false
+        }
+    }
+}

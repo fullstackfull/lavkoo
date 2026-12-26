@@ -60,12 +60,13 @@
                             <td>
                                 <div class="variation-upload-item">
                                     <label class="variation-upload-file {{ $digitalVariation['file'] ? 'collapse' : '' }}">
-                                        <input type="file" class="d-none" accept="" data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
+                                        <input type="file" data-picture="digital_product" class="d-none" accept="" data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                name="digital_files[{{ $uniqueKey }}]">
                                         <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/upload-icon.png') }}"
                                             alt="">
                                         <span>{{ translate('Upload_File') }}</span>
                                     </label>
+                                    <x-media-guide for="digital_product" />
 
                                     <div class="variation-upload-file uploading-item collapse">
                                         <img

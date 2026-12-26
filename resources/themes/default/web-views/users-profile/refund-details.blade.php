@@ -36,7 +36,7 @@
                         {{ webCurrencyConverter(amount: $order_details->price) }}
                         </span></small>
                     </div>
-                    <div><small class="text-muted">{{ $order_details->created_at->format('d M Y, h:i a') }}</small>
+                    <div><small class="text-muted"><bdi dir="ltr">{{ $order_details->created_at->format('d M Y, h:i a') }}</bdi></small>
                     </div>
                 </div>
             @else
@@ -57,7 +57,7 @@
         </div>
         <div class="d-flex justify-content-between gap-2">
             <div class="text-muted text-capitalize">{{translate('product_discount')}}</div>
-            <div>-{{ webCurrencyConverter(amount: $refundDetailsSummery['product_discount']) }}</div>
+            <div><bdi dir="ltr">-{{ webCurrencyConverter(amount: $refundDetailsSummery['product_discount']) }}</bdi></div>
         </div>
         <div class="d-flex justify-content-between gap-2">
             <div class="text-muted">{{translate('vat')}}/{{translate('tax')}}</div>
@@ -69,11 +69,11 @@
         </div>
         <div class="d-flex justify-content-between gap-2">
             <div class="text-muted text-capitalize">{{translate('coupon_discount')}}</div>
-            <div> -{{ webCurrencyConverter(amount: $refundDetailsSummery['coupon_discount']) }}</div>
+            <div><bdi dir="ltr">-{{ webCurrencyConverter(amount: $refundDetailsSummery['coupon_discount']) }}</bdi></div>
         </div>
         <div class="d-flex justify-content-between gap-2">
             <div class="text-muted text-capitalize">{{translate('referral_discount')}}</div>
-            <div> -{{ webCurrencyConverter(amount: $refundDetailsSummery['referral_discount']) }}</div>
+            <div><bdi dir="ltr">-{{ webCurrencyConverter(amount: $refundDetailsSummery['referral_discount']) }}</bdi></div>
         </div>
     </div>
 

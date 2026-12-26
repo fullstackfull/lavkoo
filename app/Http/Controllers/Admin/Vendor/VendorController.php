@@ -984,7 +984,7 @@ public function destroy(int $id): RedirectResponse
         
     } catch (\Exception $e) {
         report($e);
-        ToastMagic::error(translate('Failed_to_delete_vendor') . ': ' . $e->getMessage());
+        ToastMagic::error(translate('Failed_to_delete_vendor'));
     }
 
     return redirect()->route('admin.vendors.vendor-list');

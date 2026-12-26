@@ -145,7 +145,7 @@ class RestockBudgetConcurrencyTest extends TestCase
         $this->assertSame(0, (int) DB::table('order_details')->where('id', $rma->order_details_id)->value('is_stock_decreased'));
         $this->assertLessThanOrEqual(
             1,
-            StockMovement::where('type', StockMovement::TYPE_RETURN)->where('reference_id', $rma->id)->count(),
+            StockMovement::where('type', StockMovement::TYPE_RETURN)->where('reference_type', 'return_shipment')->where('reference_id', $rma->id)->count(),
             'the receipt wrote at most one movement row for the return',
         );
         $this->assertLanguageFilesUnchanged();
@@ -272,7 +272,7 @@ class RestockBudgetConcurrencyTest extends TestCase
         );
         $this->assertLessThanOrEqual(
             1,
-            StockMovement::where('type', StockMovement::TYPE_RETURN)->where('reference_id', $rma->id)->count(),
+            StockMovement::where('type', StockMovement::TYPE_RETURN)->where('reference_type', 'return_shipment')->where('reference_id', $rma->id)->count(),
             'the receipt wrote at most one movement row for the return',
         );
         $this->assertLanguageFilesUnchanged();

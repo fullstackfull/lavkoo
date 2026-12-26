@@ -10,6 +10,7 @@ use App\Models\VendorLedgerEntry;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -73,7 +74,7 @@ class FinanceIntegrityProducer implements InsightProducer
             return [];
         }
 
-        $uncredited = round($missing->sum(fn (object $line) => (float) $line->price * (int) $line->qty), 2);
+        $uncredited = round($missing->sum(fn (object $line) => (float) $line->price * (int) $line->qty), app(StorefrontCurrency::class)->finestDecimals());
 
         yield new InsightDraft(
             sellerId: $sellerId,

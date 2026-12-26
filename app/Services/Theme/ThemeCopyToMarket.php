@@ -11,6 +11,8 @@ use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontVisibility;
+use App\Services\Theme\Studio\PictureSizes;
+use App\Services\Theme\Studio\ThemeDraftHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -67,6 +69,8 @@ class ThemeCopyToMarket
         private readonly SectionRegistry $registry,
         private readonly ThemePortabilityService $portability,
         private readonly StorefrontThemeResolver $themes,
+        private readonly ThemeManager $manager,
+        private readonly ThemeDraftHistory $history,
     ) {
     }
 
@@ -75,7 +79,7 @@ class ThemeCopyToMarket
      *
      * @return array{theme: ?Theme, version: ?ThemeVersion, report: array<string, mixed>, refused: ?string}
      */
-    public function copy(ThemeVersion $source, string $market, ?string $name = null, ?int $adminId = null): array
+    public function copy(ThemeVersion $source, string $market, ?int $adminId = null): array
     {
         $market = strtoupper(trim($market));
         $refused = $this->whyItMayNotCopy($source, $market);
@@ -92,11 +96,10 @@ class ThemeCopyToMarket
             return $section;
         }, $payload['sections'] ?? []);
 
-        $imported = $this->portability->import(
-            $payload,
-            $name ?: $this->nameFor($source, $market),
-            $adminId,
-        );
+        $own = $this->themes->themeOf(storefront: $market);
+        $imported = $own === null
+            ? $this->portability->import(payload: $payload, nameOverride: ThemePortabilityService::THEME_NAME, adminId: $adminId, storefront: $market)
+            : $this->portability->importInto(theme: $own, payload: $payload);
 
         if ($imported['theme'] === null || $imported['version'] === null) {
             return ['theme' => null, 'version' => null, 'report' => $imported['result'], 'refused' => 'the_theme_could_not_be_copied'];
@@ -104,9 +107,6 @@ class ThemeCopyToMarket
 
         $theme = $imported['theme'];
         $version = $imported['version'];
-
-        $theme->storefront_country = $market;
-        $theme->save();
 
         $report = [
             'market' => $market,
@@ -118,6 +118,63 @@ class ThemeCopyToMarket
         ];
 
         return ['theme' => $theme->refresh(), 'version' => $version->refresh(), 'report' => $report, 'refused' => null];
+    }
+
+    /**
+     * Copy chosen sections to the end of the same page of a draft of another market, which keeps everything it already had.
+     *
+     * @param  array<int, int>  $sectionIds
+     * @return array{version: ?ThemeVersion, report: array<string, mixed>, refused: ?string}
+     */
+    public function copySections(ThemeVersion $source, array $sectionIds, string $market): array
+    {
+        $market = strtoupper(trim($market));
+        $refused = $this->whyItMayNotCopy($source, $market);
+        $draft = $refused === null ? $this->draftOfMarket($market) : null;
+        $sections = ThemeSection::query()->with('blocks')->where('theme_version_id', $source->id)->whereIn('id', $sectionIds)->orderBy('sort_order')->get();
+        $refused ??= match (true) {
+            $sections->isEmpty() => 'section_not_found',
+            $draft === null => 'that_market_has_no_theme_yet_copy_the_whole_theme_to_it_first',
+            default => null,
+        };
+
+        if ($refused !== null) {
+            return ['version' => null, 'report' => [], 'refused' => $refused];
+        }
+
+        $this->history->remember(version: $draft);
+        $copies = DB::transaction(static fn (): array => $sections->map(static function (ThemeSection $section) use ($draft): int {
+            $last = ThemeSection::query()->where('theme_version_id', $draft->id)->where('page', $section->page)->max('sort_order');
+            $copy = ThemeSection::create([
+                'theme_version_id' => $draft->id, 'page' => $section->page, 'type' => $section->type, 'sort_order' => (int) $last + 1,
+                'is_visible' => $section->is_visible, 'settings' => $section->settings,
+                // When, where and to whom it is shown travels; the page row it sits on belongs to the theme it came from.
+                ...array_diff_key($section->copyableDeliveryRules(keepUuid: false), ['experience_page_id' => true]),
+            ]);
+            $section->blocks->each(static fn (ThemeBlock $block): ThemeBlock => ThemeBlock::create([
+                'theme_section_id' => $copy->id, 'type' => $block->type, 'sort_order' => $block->sort_order, 'is_visible' => $block->is_visible,
+                'settings' => $block->settings,
+            ]));
+
+            return $copy->id;
+        })->all());
+
+        return ['version' => $draft, 'refused' => null, 'report' => [
+            'market' => $market,
+            'sections' => count($copies),
+            'banners' => $this->moveTheBanners(version: $draft, market: $market, sourceMarket: $this->themes->storefrontOf(theme: $source->theme), only: $copies),
+            'catalogue_missing' => $this->catalogueTheTargetDoesNotOffer(version: $draft, market: $market, only: $copies),
+        ]];
+    }
+
+    /** The draft a market's editor works on: the newest of its theme, made from what that theme publishes when it has none. */
+    private function draftOfMarket(string $market): ?ThemeVersion
+    {
+        $theme = $this->themes->themeOf(storefront: $market);
+        $draft = $theme === null ? null : ThemeVersion::query()->draft()->where('theme_id', $theme->id)->latest('id')->first();
+        $published = $draft === null ? $this->themes->versionToEditFrom(theme: $theme) : null;
+
+        return $draft ?? ($published === null ? null : $this->manager->createDraftFrom($published));
     }
 
     /** Why this copy cannot be made, or null when it can. */
@@ -177,16 +234,16 @@ class ThemeCopyToMarket
      *
      * @return array{mode: string, duplicated: array<int, int>, shared: array<int, int>, missing: array<int, int>}
      */
-    private function moveTheBanners(ThemeVersion $version, string $market, string $sourceMarket): array
+    private function moveTheBanners(ThemeVersion $version, string $market, string $sourceMarket, ?array $only = null): array
     {
-        $mode = $this->bannerMode();
+        $mode = ThemeBannerLink::mayOnlyChangeTheDraft() ? self::BANNERS_DUPLICATE : $this->bannerMode();
         $report = ['mode' => $mode, 'duplicated' => [], 'shared' => [], 'missing' => []];
 
         if (!Schema::hasTable('banners')) {
             return $report;
         }
 
-        foreach ($this->blocksOf($version) as $block) {
+        foreach ($this->blocksOf(version: $version, only: $only) as $block) {
             $settings = $block->settings ?? [];
             $bannerId = (int) ($settings['banner_id'] ?? 0);
 
@@ -239,12 +296,16 @@ class ThemeCopyToMarket
      * Without the transaction the `catch` below would report the banner as not copied while a row for it existed in `banners` --
      * assigned to no market, pointing at nothing, and invisible to the operator who was told the copy was fine. Rolled back, "not
      * copied" is true. The hook itself is the root cause and is not this service's to repair.
+     *
+     * On a request that may change a draft alone the copy is a Theme Banner whatever it was copied from: a main banner or a popup has a place of its own on
+     * the site, and a copy of one would be shown to the customers of the target market before anybody published its theme.
      */
     private function duplicateBanner(Banner $banner): ?Banner
     {
         try {
             return DB::transaction(static function () use ($banner): Banner {
                 $copy = $banner->replicate(['id', 'created_at', 'updated_at']);
+                $copy->banner_type = ThemeBannerLink::mayOnlyChangeTheDraft() ? ThemeBannerLink::THEME_BANNER_TYPE : $copy->banner_type;
                 $copy->save();
 
                 return $copy;
@@ -311,8 +372,14 @@ class ThemeCopyToMarket
                 return null;
             }
 
-            $extension = pathinfo((string) $asset->path, PATHINFO_EXTENSION) ?: 'img';
-            $path = 'theme-assets/' . $copy->id . '/theme-' . $copy->id . '-' . Str::random(24) . '.' . $extension;
+            $base = 'theme-assets/' . $copy->id . '/theme-' . $copy->id . '-' . Str::random(24);
+            $size = preg_match('~-\d{1,5}x\d{1,5}(?=\.)~', (string) $asset->path, $said) === 1 ? $said[0] : '';
+            $path = $base . $size . '.' . (pathinfo((string) $asset->path, PATHINFO_EXTENSION) ?: 'img');
+            foreach (array_combine(PictureSizes::copiesOf((string) $asset->path), PictureSizes::copiesOf($path)) as $from => $to) {
+                if ($disk->exists($from)) {
+                    $disk->copy($from, $to);
+                }
+            }
 
             return $disk->copy((string) $asset->path, $path) ? $path : null;
         } catch (\Throwable) {
@@ -328,11 +395,11 @@ class ThemeCopyToMarket
      *
      * @return array<string, array<int, int>>
      */
-    private function catalogueTheTargetDoesNotOffer(ThemeVersion $version, string $market): array
+    private function catalogueTheTargetDoesNotOffer(ThemeVersion $version, string $market, ?array $only = null): array
     {
         $missing = [];
 
-        foreach ($this->referencedIds($version) as $kind => $ids) {
+        foreach ($this->referencedIds(version: $version, only: $only) as $kind => $ids) {
             foreach ($ids as $id) {
                 if ($kind === 'product' ? $this->marketSellsTheProduct($id, $market) : $this->marketShows($kind, $id, $market)) {
                     continue;
@@ -389,12 +456,15 @@ class ThemeCopyToMarket
      *
      * @return array<string, array<int, int>>
      */
-    private function referencedIds(ThemeVersion $version): array
+    private function referencedIds(ThemeVersion $version, ?array $only = null): array
     {
         $ids = [];
         $types = $this->registry->types();
 
-        foreach (ThemeSection::query()->with('blocks')->where('theme_version_id', $version->id)->get() as $section) {
+        $sections = ThemeSection::query()->with('blocks')->where('theme_version_id', $version->id)
+            ->when($only !== null, static fn ($query) => $query->whereIn('id', $only))->get();
+
+        foreach ($sections as $section) {
             $this->collect($ids, $types[$section->type]['schema'] ?? [], $section->settings ?? []);
 
             foreach ($section->blocks as $block) {
@@ -444,15 +514,11 @@ class ThemeCopyToMarket
     }
 
     /** @return \Illuminate\Support\Collection<int, ThemeBlock> */
-    private function blocksOf(ThemeVersion $version): \Illuminate\Support\Collection
+    private function blocksOf(ThemeVersion $version, ?array $only = null): \Illuminate\Support\Collection
     {
         return ThemeBlock::query()
-            ->whereIn('theme_section_id', ThemeSection::query()->where('theme_version_id', $version->id)->select('id'))
+            ->whereIn('theme_section_id', ThemeSection::query()->where('theme_version_id', $version->id)
+                ->when($only !== null, static fn ($query) => $query->whereIn('id', $only))->select('id'))
             ->get();
-    }
-
-    private function nameFor(ThemeVersion $source, string $market): string
-    {
-        return trim(($source->theme?->name ?: 'Theme') . ' — ' . $market);
     }
 }

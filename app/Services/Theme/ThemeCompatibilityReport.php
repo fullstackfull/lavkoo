@@ -45,6 +45,7 @@ class ThemeCompatibilityReport
         $sections = ThemeSection::query()
             ->where('theme_version_id', $version->id)
             ->where('is_visible', true)
+            ->where('type', '!=', ShopScreens::THE_PAGE)
             ->get();
 
         $withheld = [];

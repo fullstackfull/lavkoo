@@ -515,7 +515,7 @@ class OverviewPanel implements Panel
             $items[] = [
                 'severity' => 'critical',
                 'title' => 'monitoring_has_stopped_receiving_data',
-                'detail' => 'the_dashboard_cannot_see_the_shop_right_now_so_nothing_below_can_be_trusted_as_current',
+                'detail' => translate('the_dashboard_cannot_see_the_shop_right_now_so_nothing_below_can_be_trusted_as_current'),
                 'section' => 'settings',
             ];
         }

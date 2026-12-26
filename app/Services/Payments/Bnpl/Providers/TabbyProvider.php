@@ -6,6 +6,7 @@ use App\Enums\Bnpl\AttemptStatus;
 use App\Enums\Bnpl\Operation;
 use App\Models\BnplPaymentAttempt;
 use App\Models\PaymentGatewayAccount;
+use App\Services\Markets\MarketRegister;
 use App\Services\Payments\Bnpl\BnplNotice;
 use App\Services\Payments\Bnpl\BnplPaymentIntent;
 use App\Services\Payments\Bnpl\BnplProvider;
@@ -81,7 +82,10 @@ final readonly class TabbyProvider implements BnplProvider
         $merchantCode = $this->secrets->read($account, 'merchant_id');
         $isForTests = $account->environment === GatewayAccountRegistry::ENVIRONMENT_TEST;
 
-        if ($key === null || $merchantCode === null || str_starts_with($key, self::TEST_KEY) !== $isForTests) {
+        $country = StorefrontCountry::of((string) $account->storefront_country);
+
+        // Which of its servers answers for a country that was added from the panel is not known, and a guess would hand the company's key to the wrong one.
+        if ($key === null || $merchantCode === null || str_starts_with($key, self::TEST_KEY) !== $isForTests || MarketRegister::added($country)) {
             throw ProviderUnavailable::accountCannotBeUsed(self::GATEWAY);
         }
 
@@ -90,7 +94,7 @@ final readonly class TabbyProvider implements BnplProvider
             pages: $this->pages,
             connection: new ProviderConnection(
                 provider: self::GATEWAY,
-                host: self::HOSTS[StorefrontCountry::of((string) $account->storefront_country)] ?? self::HOST_OF_THE_OTHERS,
+                host: self::HOSTS[$country] ?? self::HOST_OF_THE_OTHERS,
                 credential: $key,
             ),
             merchantCode: $merchantCode,

@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Payments\PaymentSettlementScope;
 use App\Http\Requests\Request;
 use App\Models\Cart;
 use App\Models\Color;
@@ -10,6 +11,7 @@ use App\Models\ProductTag;
 use App\Models\RestockProduct;
 use App\Models\Shop;
 use App\Models\Tag;
+use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\RatingFilter;
 use Exception;
@@ -297,10 +299,9 @@ class ProductManager
         return $productListData;
     }
 
-    public static function get_seller_best_selling_products($request, $slug, $limit = 10, $offset = 1)
+    public static function get_seller_best_selling_products($request, Shop $shop, $limit = 10, $offset = 1)
     {
         $user = Helpers::getCustomerInformation($request);
-        $shop = Shop::where('slug', $slug)->first();
         $paginator = OrderDetail::with(['product.rating', 'product' => function ($query) use ($user) {
             return $query->withCount(['wishList' => function ($query) use ($user) {
                 return $query->where('customer_id', $user != 'offline' ? $user->id : '0');
@@ -1633,7 +1634,7 @@ class ProductManager
             Cache::put(CACHE_FLASH_DEAL_KEYS, $cacheKeys, CACHE_FOR_3_HOURS);
         }
 
-        $flashDeal = Cache::remember($cacheKey, CACHE_FOR_3_HOURS, function () use ($id) {
+        $flashDeal = rememberInTheLanguageRead(key: $cacheKey, keptFor: CACHE_FOR_3_HOURS, read: function () use ($id) {
             return FlashDeal::where(['deal_type' => 'flash_deal', 'status' => 1])
                 ->when($id, function ($query) use ($id) {
                     return $query->where(['id' => $id]);
@@ -2436,9 +2437,9 @@ class ProductManager
             if ($productSortBy == 'latest') {
                 $productListData = $productListData->sortByDesc('id');
             } elseif ($productSortBy == 'low-high') {
-                $productListData = $productListData->sortBy('unit_price');
+                $productListData = $productListData->sortBy(PriceAfterDiscount::of(...));
             } elseif ($productSortBy == 'high-low') {
-                $productListData = $productListData->sortByDesc('unit_price');
+                $productListData = $productListData->sortByDesc(PriceAfterDiscount::of(...));
             } elseif ($productSortBy == 'a-z') {
                 $productListData = $productListData->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($productSortBy == 'z-a') {
@@ -2594,6 +2595,12 @@ class ProductManager
 
         foreach ($cartItemsList as $cartItem) {
             $cartItemProduct = $cartItem?->product;
+
+            $priceOfThePayment = PaymentSettlementScope::current()?->prices->priceOfLine(line: (int) $cartItem['id']);
+            if ($priceOfThePayment !== null) {
+                Cart::where(['id' => $cartItem['id']])->update(['price' => $priceOfThePayment]);
+                continue;
+            }
 
             if (empty($cartItem->variant)) {
                 $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);

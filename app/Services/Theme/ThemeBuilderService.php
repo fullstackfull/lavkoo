@@ -6,6 +6,8 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
+use App\Services\Theme\Components\ContainerAreas;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -45,9 +47,10 @@ class ThemeBuilderService
     /** Append a section to a page, at the end of the current order. */
     public function addSection(ThemeVersion $version, string $page, string $type, array $settings = []): ?ThemeSection
     {
-        if (!$this->isEditable($version) || !$this->registry->has($type)) {
+        if (!$this->isEditable($version) || !$this->registry->has($type) || !$this->mayStandOn(page: $page, type: $type)) {
             return null;
         }
+        $this->keepThePageItselfOn(version: $version, page: $page);
 
         $nextOrder = (int) ThemeSection::where('theme_version_id', $version->id)
             ->where('page', $page)->max('sort_order');
@@ -58,7 +61,7 @@ class ThemeBuilderService
             'type'             => $type,
             'sort_order'       => $nextOrder + 1,
             'is_visible'       => true,
-            'settings'         => $this->registry->normalizeSettings($type, $settings),
+            'settings'         => $this->sectionSettings(type: $type, settings: $settings + $this->registry->startingSettings($type)),
             // The page row beside the slug: the slug is what renders, the id is what lets the page
             // be renamed or disabled later without touching a section. Column-guarded like every
             // other newer field here — the builder runs against databases this migration has not
@@ -76,6 +79,45 @@ class ThemeBuilderService
         return $section;
     }
 
+    private function mayStandOn(string $page, string $type): bool
+    {
+        return ShopScreens::has(slug: $page) ? ShopScreens::takes(slug: $page, type: $type) : $type !== ShopScreens::THE_PAGE;
+    }
+
+    /** What stands for the page itself is written with the first section put beside it, so there is a place above it and one below. */
+    public function keepThePageItselfOn(ThemeVersion $version, string $page): void
+    {
+        $there = ThemeSection::query()->where('theme_version_id', $version->id)->where('page', $page);
+        if (!ShopScreens::has(slug: $page) || $there->clone()->where('type', ShopScreens::THE_PAGE)->exists()) {
+            return;
+        }
+
+        $there->clone()->increment('sort_order');
+        ThemeSection::create([
+            'theme_version_id' => $version->id,
+            'page' => $page,
+            'type' => ShopScreens::THE_PAGE,
+            'sort_order' => 1,
+            'is_visible' => true,
+            'settings' => $this->sectionSettings(type: ShopScreens::THE_PAGE, settings: []),
+        ]);
+    }
+
+    private function isThePageItself(ThemeSection $section): bool
+    {
+        return $section->type === ShopScreens::THE_PAGE;
+    }
+
+    private function sectionSettings(string $type, array $settings, array $before = []): array
+    {
+        return $this->registry->withinBounds(schema: $this->registry->schemaFor($type), settings: $this->registry->normalizeSettings($type, $settings), before: $before);
+    }
+
+    private function blockSettings(string $type, array $settings, array $before = []): array
+    {
+        return $this->registry->withinBounds(schema: $this->registry->blockSchemaFor($type), settings: $this->registry->normalizeBlockSettings($type, $settings), before: $before);
+    }
+
     /** Update a section's settings (normalized against its schema — unknown keys are dropped). */
     public function updateSection(ThemeSection $section, array $settings): bool
     {
@@ -84,7 +126,7 @@ class ThemeBuilderService
         }
 
         $before = $section->settings;
-        $section->settings = $this->registry->normalizeSettings($section->type, $settings);
+        $section->settings = $this->sectionSettings(type: $section->type, settings: $settings, before: $before ?? []);
         $saved = $section->save();
 
         if ($saved) {
@@ -111,7 +153,7 @@ class ThemeBuilderService
      */
     public function setDeliveryRules(ThemeSection $section, array $rules): bool
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return false;
         }
 
@@ -185,7 +227,7 @@ class ThemeBuilderService
      *
      * @return array<string, int|null>
      */
-    private function pageReference(ThemeVersion $version, string $page): array
+    public function pageReference(ThemeVersion $version, string $page): array
     {
         if (!\Illuminate\Support\Facades\Schema::hasColumn((new ThemeSection())->getTable(), 'experience_page_id')) {
             return [];
@@ -233,7 +275,7 @@ class ThemeBuilderService
 
     public function setSectionVisibility(ThemeSection $section, bool $visible): bool
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return false;
         }
         $section->is_visible = $visible;
@@ -287,7 +329,7 @@ class ThemeBuilderService
     /** Duplicate a section (with its blocks) directly after the original. */
     public function duplicateSection(ThemeSection $section): ?ThemeSection
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return null;
         }
 
@@ -328,7 +370,7 @@ class ThemeBuilderService
     /** Delete a section and close the gap in the ordering. */
     public function deleteSection(ThemeSection $section): bool
     {
-        if (!$this->isEditable($section->version)) {
+        if (!$this->isEditable($section->version) || $this->isThePageItself(section: $section)) {
             return false;
         }
 
@@ -339,6 +381,7 @@ class ThemeBuilderService
             $page = $section->page;
             $order = $section->sort_order;
 
+            ThemeBlock::where('theme_section_id', $section->id)->delete();
             $section->delete();
 
             ThemeSection::where('theme_version_id', $versionId)
@@ -368,8 +411,12 @@ class ThemeBuilderService
     // a hero carousel.
     // -----------------------------------------------------------------------------------------
 
-    /** Append a block to a section. Returns null when the section is not editable or rejects the type. */
-    public function addBlock(ThemeSection $section, string $type, array $settings = []): ?ThemeBlock
+    /**
+     * Put a block into a section. Returns null when the section is not editable or rejects the type.
+     *
+     * @param  ThemeBlock|null  $after  the block of the same section it is put behind; behind the last one where none is named
+     */
+    public function addBlock(ThemeSection $section, string $type, array $settings = [], ?ThemeBlock $after = null): ?ThemeBlock
     {
         if (!$this->isEditable($section->version) || !$this->registry->hasBlockType($section->type, $type)) {
             return null;
@@ -379,15 +426,25 @@ class ThemeBuilderService
             return null;
         }
 
-        $nextOrder = (int) ThemeBlock::where('theme_section_id', $section->id)->max('sort_order');
+        if ($type === ContainerAreas::AREA && !ContainerAreas::hasRoomIn($section)) {
+            return null;
+        }
 
-        return ThemeBlock::create([
-            'theme_section_id' => $section->id,
-            'type'             => $type,
-            'sort_order'       => $nextOrder + 1,
-            'is_visible'       => true,
-            'settings'         => $this->registry->normalizeBlockSettings($type, $settings),
-        ]);
+        $last = $after !== null && $after->theme_section_id === $section->id
+            ? (int) $after->sort_order
+            : (int) ThemeBlock::where('theme_section_id', $section->id)->max('sort_order');
+
+        return DB::transaction(function () use ($section, $type, $settings, $last): ThemeBlock {
+            ThemeBlock::where('theme_section_id', $section->id)->where('sort_order', '>', $last)->increment('sort_order');
+
+            return ThemeBlock::create([
+                'theme_section_id' => $section->id,
+                'type'             => $type,
+                'sort_order'       => $last + 1,
+                'is_visible'       => true,
+                'settings'         => $this->blockSettings(type: $type, settings: $settings),
+            ]);
+        });
     }
 
     public function updateBlock(ThemeBlock $block, array $settings): bool
@@ -400,7 +457,7 @@ class ThemeBuilderService
         // Banner Setup row, and only a diff against these can say WHICH fields this save changed.
         $previousSettings = $block->settings ?? [];
 
-        $block->settings = $this->registry->normalizeBlockSettings($block->type, $settings);
+        $block->settings = $this->blockSettings(type: $block->type, settings: $settings, before: $previousSettings);
         $saved = $block->save();
 
         // A banner image uploaded straight in the builder is registered in Promotion -> Banners
@@ -459,23 +516,36 @@ class ThemeBuilderService
             return null;
         }
 
-        if ($section->blocks()->count() >= SectionRegistry::MAX_BLOCKS_PER_SECTION) {
+        $copied = $this->blockWithWhatStandsInIt(block: $block, section: $section);
+        if ($section->blocks()->count() + $copied->count() > SectionRegistry::MAX_BLOCKS_PER_SECTION
+            || ($block->type === ContainerAreas::AREA && !ContainerAreas::hasRoomIn($section))) {
             return null;
         }
 
-        return DB::transaction(function () use ($block, $section) {
+        return DB::transaction(function () use ($copied, $section) {
+            $last = (int) $copied->last()->sort_order;
             ThemeBlock::where('theme_section_id', $section->id)
-                ->where('sort_order', '>', $block->sort_order)
-                ->increment('sort_order');
+                ->where('sort_order', '>', $last)
+                ->increment('sort_order', $copied->count());
 
-            return ThemeBlock::create([
+            return $copied->values()->map(static fn (ThemeBlock $one, int $position): ThemeBlock => ThemeBlock::create([
                 'theme_section_id' => $section->id,
-                'type'             => $block->type,
-                'sort_order'       => $block->sort_order + 1,
-                'is_visible'       => $block->is_visible,
-                'settings'         => $block->settings,
-            ]);
+                'type'             => $one->type,
+                'sort_order'       => $last + 1 + $position,
+                'is_visible'       => $one->is_visible,
+                'settings'         => $one->settings,
+            ]))->first();
         });
+    }
+
+    /** @return Collection<int, ThemeBlock> the block, and behind an area of a container the blocks in it */
+    private function blockWithWhatStandsInIt(ThemeBlock $block, ThemeSection $section): Collection
+    {
+        $behind = $block->type === ContainerAreas::AREA
+            ? $section->blocks()->where('sort_order', '>', $block->sort_order)->orderBy('sort_order')->get()->takeUntil(static fn (ThemeBlock $one): bool => $one->type === ContainerAreas::AREA)
+            : collect();
+
+        return collect([$block, ...$behind]);
     }
 
     public function deleteBlock(ThemeBlock $block): bool
@@ -526,6 +596,7 @@ class ThemeBuilderService
             'id'         => $block->id,
             'type'       => $block->type,
             'label'      => $label,
+            'title'      => $label === ($this->registry->blockTypes()[$block->type]['label'] ?? $block->type) ? '' : $label,
             'image'      => $image,
             'sort_order' => $block->sort_order,
             'is_visible' => $block->is_visible,
@@ -536,17 +607,20 @@ class ThemeBuilderService
     /** The full ordered structure of a page — what the builder's left panel renders. */
     public function getPageStructure(ThemeVersion $version, string $page): array
     {
-        return ThemeSection::with('blocks')
+        $rows = ThemeSection::with('blocks')
             ->where('theme_version_id', $version->id)
             ->where('page', $page)
             ->orderBy('sort_order')
-            ->get()
+            ->get();
+
+        return $rows
             ->map(fn (ThemeSection $s) => [
                 'id'         => $s->id,
                 'type'       => $s->type,
                 'label'      => $this->registry->types()[$s->type]['label'] ?? $s->type,
                 'sort_order' => $s->sort_order,
                 'is_visible' => $s->is_visible,
+                'is_locked'  => $this->isThePageItself(section: $s),
                 'settings'   => $s->settings,
                 // For the structure panel's small badges: a scheduled or targeted section should
                 // not look identical to one that always runs everywhere.
@@ -565,7 +639,7 @@ class ThemeBuilderService
                 'readiness'  => $this->readiness->verdict(
                     $s->type,
                     $this->registry->normalizeSettings($s->type, (array) ($s->settings ?? [])),
-                    $s->blocks->map(fn (ThemeBlock $b) => ['settings' => $this->registry->normalizeBlockSettings($b->type, (array) ($b->settings ?? []))])->all(),
+                    $s->blocks->map(fn (ThemeBlock $b) => ['type' => $b->type, 'settings' => $this->registry->normalizeBlockSettings($b->type, (array) ($b->settings ?? []))])->all(),
                 ),
                 'blocks'     => $s->blocks->map(fn (ThemeBlock $b) => $this->presentBlock($b))->all(),
             ])->all();

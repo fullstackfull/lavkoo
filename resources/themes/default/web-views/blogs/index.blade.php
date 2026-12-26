@@ -96,7 +96,7 @@
                                     <input placeholder="{{ translate('Search_Blog') }}" value="{{ request('search') }}"
                                            class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control h-45px"
                                            type="text" name="search" id="search" required>
-                                    <button type="submit" class="input-group-append-overlay p-0 shadow-none bg-transparent border-0 d-inline-block">
+                                    <button type="submit" aria-label="{{ translate('search') }}" class="input-group-append-overlay p-0 shadow-none bg-transparent border-0 d-inline-block">
                                     <span class="input-group-text p-0 pb-2">
                                         <i class="czi-search"></i>
                                     </span>

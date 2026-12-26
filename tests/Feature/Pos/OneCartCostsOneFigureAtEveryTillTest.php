@@ -226,8 +226,8 @@ class OneCartCostsOneFigureAtEveryTillTest extends SellerAppTillTestCase
     }
 
     /**
-     * What a shop chooses to PRINT decides no figure of a sale: the places are the checkout's, and its wallet debit takes two. A shop that prints
-     * no decimals asks for 272 at a panel and for 273 in the app, and one that prints three asks for 272.849 in the app. Each pays for the sale.
+     * What the operator typed for the decimals decides neither a figure of a sale nor what a till asks for: the places are the checkout's, and a
+     * riyal is written with its two at every till (F-045).
      */
     #[DataProvider('decimalsAShopPrints')]
     public function test_the_places_are_the_checkouts_and_not_the_ones_the_shop_prints(
@@ -254,13 +254,13 @@ class OneCartCostsOneFigureAtEveryTillTest extends SellerAppTillTestCase
     }
 
     /**
-     * The decimals the shop prints, what a panel shows for 272.849, what the app shows, and what the app then records as paid.
+     * The decimals the operator typed, what a panel shows for 272.849, what the app shows, and what the app then records as paid.
      *
      * @return array<string, array{0: int, 1: float, 2: float, 3: float}>
      */
     public static function decimalsAShopPrints(): array
     {
-        return ['none' => [0, 272.0, 273.0, 273.0], 'three' => [3, 272.85, 272.849, 272.85]];
+        return ['none' => [0, 272.85, 272.85, 272.85], 'three' => [3, 272.85, 272.85, 272.85]];
     }
 
     /** What is handed over beyond the sale is still written as it was stated, so that the change can be read off the order. */

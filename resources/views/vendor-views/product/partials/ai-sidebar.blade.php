@@ -84,10 +84,10 @@
                             </div>
                             <div class="text-center mb-4">
                                 <label class="upload-zone w-100 mx-auto" id="chooseImageBtn">
-                                    <input type="file" id="aiImageUpload" class="image-compressor d-none" hidden
+                                    <input type="file" data-picture="picture_to_describe" id="aiImageUpload" class="image-compressor d-none" hidden
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}">
-                                    <input type="file" id="aiImageUploadOriginal" class="d-none"
+                                    <input type="file" data-picture="picture_to_describe" id="aiImageUploadOriginal" class="d-none"
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}">
                                     <div class="text-box mx-auto">
@@ -122,6 +122,7 @@
                                         </div>
                                     </div>
                                 </label>
+                                <x-media-guide for="picture_to_describe" />
                                 <div class="mt-4 text-center analyzeImageBtn_wrapper">
                                     <button type="button"
                                             class="btn btn-primary text-white mb-3 d-flex align-items-center gap-2 opacity-1 border-0 mx-auto px-4 py-3 position-relative"

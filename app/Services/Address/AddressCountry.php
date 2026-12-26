@@ -4,6 +4,10 @@ namespace App\Services\Address;
 
 use App\Enums\GlobalConstant;
 use App\Services\Fulfillment\Support\ArabicText;
+use App\Services\Markets\MarketRegister;
+use App\Services\Storefront\StorefrontCatalog;
+use Collator;
+use Locale;
 
 /**
  * Is a stored or submitted country value Saudi Arabia? The address book has always held the English name ("Saudi Arabia"), and
@@ -50,7 +54,8 @@ final class AddressCountry
     ];
 
     /**
-     * The ISO alpha-2 code of one of the SIX MARKETS this platform sells in, or null for anything else.
+     * The ISO alpha-2 code of one of the MARKETS of this platform, or null for anything else: the six it ships with, and a country that was
+     * added to the register of markets from the panel.
      *
      * Narrow on purpose, because a market is not a country: a market decides which consent row is read and which
      * unsubscribe link is offered, and an address in Egypt is in none of them, so it has to answer null and let the
@@ -72,7 +77,7 @@ final class AddressCountry
             return 'SA';
         }
 
-        foreach (self::GCC_SPELLINGS as $code => $spellings) {
+        foreach ([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()] as $code => $spellings) {
             if (in_array($key, array_map(self::compact(...), $spellings), true)) {
                 return $code;
             }
@@ -120,7 +125,20 @@ final class AddressCountry
      */
     public static function spellingsOf(array $markets): array
     {
-        return array_intersect_key(self::GCC_SPELLINGS, array_flip($markets));
+        return array_intersect_key([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()], array_flip($markets));
+    }
+
+    /** @return array<string, list<string>> how a country that was added from the panel is written: its code, its name in the list of countries, and the names its row gives it */
+    private static function spellingsOfTheAdded(): array
+    {
+        $spellings = [];
+
+        foreach (MarketRegister::addedCountries() as $code) {
+            $listed = array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$code] ?? $code;
+            $spellings[$code] = array_values(array_unique([$code, $listed, ...MarketRegister::namesOf($code)]));
+        }
+
+        return $spellings;
     }
 
     /** Do two country values name the same country? False when either names none that can be recognised. */
@@ -129,6 +147,46 @@ final class AddressCountry
         $a = self::anyCountryIsoCode($one);
 
         return $a !== null && $a === self::anyCountryIsoCode($other);
+    }
+
+    /**
+     * The countries of a form, each under its name in the language the page is read in and sorted by that name. `name` stays the English one, which is what is posted and stored.
+     *
+     * @param iterable<array{name: string, code: string}> $countries
+     * @return list<array{name: string, code: string, label: string}>
+     */
+    public static function inTheLanguageOfThePage(iterable $countries): array
+    {
+        $language = getLanguageCode(country_code: getDefaultLanguage());
+        $listed = [];
+        foreach ($countries as $country) {
+            $listed[] = ['name' => $country['name'], 'code' => $country['code'], 'label' => self::label(name: $country['name'], code: $country['code'], language: $language)];
+        }
+        $byName = new Collator($language);
+        usort($listed, static fn (array $one, array $other): int => $byName->compare($one['label'], $other['label']));
+
+        return $listed;
+    }
+
+    /** A country as it was stored, under its name in the language the page is read in; what no list knows stays as it was written. */
+    public static function readable(?string $country): ?string
+    {
+        $code = self::anyCountryIsoCode($country);
+
+        return $code === null ? $country : self::label(name: $country, code: $code, language: getLanguageCode(country_code: getDefaultLanguage()));
+    }
+
+    private static function label(string $name, string $code, string $language): string
+    {
+        $label = $language === 'en' ? $name : Locale::getDisplayRegion("-{$code}", $language);
+
+        return in_array($label, ['', $code], true) ? $name : $label;
+    }
+
+    /** The country a new address starts with: the one the shop of this request stands in. Without storefronts only the structured address, which is Saudi, starts with one. */
+    public static function ofANewAddress(bool $isStructured): ?string
+    {
+        return StorefrontCatalog::country() ?? ($isStructured ? 'SA' : null);
     }
 
     /** The country spelled without case, diacritics, punctuation or spaces: "K.S.A.", "Saudi-Arabia" and "ksa" are one value. */

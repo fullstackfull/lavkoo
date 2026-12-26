@@ -270,9 +270,10 @@ class StorefrontCouponOnTheCustomersPagesTest extends StorefrontTestCase
     {
         $signs = implode('|', array_map(static fn (array $currency): string => preg_quote($currency['symbol'], '/'), self::MONEY_CURRENCIES));
 
-        preg_match_all('/\d[\d,]*(?:\.\d+)?(?:' . $signs . ')/', $page, $matches);
+        preg_match_all('/\d[\d,]*(?:\.\d+)?\x{00A0}?(?:' . $signs . ')/u', $page, $matches);
 
-        return $matches[0];
+        // The look sets the letters of a currency apart from its amount, with a space that never breaks.
+        return str_replace("\u{00A0}", '', $matches[0]);
     }
 
     /** The home page of the market, rendered the way {@see StorefrontThemeProductRailTest} renders it: the sections themselves, not the route. */

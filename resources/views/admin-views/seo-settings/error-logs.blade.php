@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/seo-settings.svg') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('SEO_Settings') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.seo-settings._inline-menu')
         <div class="card shadow-none">
@@ -17,9 +16,7 @@
                     <h3 class="">{{translate('404_Logs')}}</h3>
                     <p class="m-0">
                         {{ translate('track_instances_of_page_not_found_errors_faced_by_users_on_your_website') }}
-                        <a href="{{ 'https://6amtech.com/blog/404-logs/' }}" target="_blank" class="text-primary text-decoration-underline fw-semibold text-nowrap">
-                            {{translate('Learn_more')}}
-                        </a>
+                        {{ translate('send_an_address_people_still_ask_for_to_the_page_that_took_its_place') }}
                     </p>
                 </div>
                 <div>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\WhatsAppNotSentException;
 use App\Models\IntegrationSetting;
 use App\Services\Notification\NotificationProfiles;
 use Illuminate\Support\Facades\Crypt;
@@ -44,7 +45,7 @@ class ChatwootService
             ->first();
 
         if (!$integration) {
-            throw new RuntimeException('Chatwoot integration is not enabled.');
+            throw new WhatsAppNotSentException('Chatwoot integration is not enabled.');
         }
 
         $this->baseUrl = rtrim($integration->base_url, '/');
@@ -71,7 +72,7 @@ class ChatwootService
     private function refuseAnIncompleteAccount(): void
     {
         if (!$this->baseUrl || !$this->token || !$this->accountId || !$this->inboxId) {
-            throw new RuntimeException(
+            throw new WhatsAppNotSentException(
                 'Chatwoot integration configuration is incomplete.'
             );
         }
@@ -317,7 +318,7 @@ class ChatwootService
         $phone = preg_replace('/[^\d+]/', '', $phone);
 
         if (!str_starts_with($phone, '+')) {
-            throw new RuntimeException(
+            throw new WhatsAppNotSentException(
                 'Phone number must include country code, e.g. +491234567890.'
             );
         }

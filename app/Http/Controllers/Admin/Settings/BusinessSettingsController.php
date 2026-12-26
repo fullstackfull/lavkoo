@@ -375,7 +375,8 @@ class BusinessSettingsController extends BaseController
 
             ToastMagic::success(translate('updated_successfully'));
         } catch (\Exception $e) {
-            ToastMagic::error(translate('update_failed') . ': ' . $e->getMessage());
+            report($e);
+            ToastMagic::error(translate('update_failed'));
         }
 
         return back();

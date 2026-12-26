@@ -51,6 +51,7 @@ trait BuildsApiConfigWorld
             $table->id();
             $table->string('type')->default('default');
             $table->boolean('status')->default(true);
+            $table->bigInteger('ranking')->nullable();
             $table->timestamps();
         });
         Schema::hasTable('colors') || Schema::create('colors', function (Blueprint $table): void {

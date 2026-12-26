@@ -1,43 +1,32 @@
 /* ============================================================================
    SELLER CENTER — implementation tokens
-   Layer 1: Nocturne design system (do not edit values)
+   Layer 1: the LAVKOO palette of the panels
    Layer 2: operational extension (severity, shell surfaces, density, z-index)
-   Reference: design_handoff_seller_center/03-design-tokens.md
    ============================================================================ */
 
 :root {
-  /* ── Layer 1 · roles ─────────────────────────────────────────────────── */
-  --color-bg: #161826;
-  --color-surface: #232532;
-  --color-text: #e9e9ed;
-  --color-accent: #9184d9;
-  --color-divider: color-mix(in srgb, #e9e9ed 16%, transparent);
+  /* ── Layer 1 · roles: the palette of the panels (resources/assets/lavkoo-panels/_tokens.scss), light and dark ── */
+  --color-bg: var(--p-canvas);
+  --color-surface: var(--p-surface);
+  --color-text: var(--p-text);
+  --color-accent: var(--p-link);
+  --color-divider: var(--p-line-strong);
 
-  /* ── Layer 1 · ramps ─────────────────────────────────────────────────── */
-  --color-neutral-100: #f3f5fe;
-  --color-neutral-200: #e4e7f5;
-  --color-neutral-300: #cfd3e5;
-  --color-neutral-400: #b2b6ca;
-  --color-neutral-500: #9397ab;
-  --color-neutral-600: #75798c;
-  --color-neutral-700: #595d6c;
-  --color-neutral-800: #3f424d;
-  --color-neutral-900: #292b31;
-
-  --color-accent-100: #f5f4ff;
-  --color-accent-200: #e7e5fe;
-  --color-accent-300: #d2cefd;
-  --color-accent-400: #b5abfc;
-  --color-accent-500: #968ae0;
-  --color-accent-600: #796cbf;
-  --color-accent-700: #5d5294;
-  --color-accent-800: #423a6a;
-  --color-accent-900: #2b2741;
+  /* ── Layer 1 · steps between the roles ───────────────────────────────── */
+  --color-neutral-400: var(--p-muted);
+  --color-neutral-600: var(--p-muted);
+  --color-neutral-700: var(--p-line-strong);
+  --color-neutral-800: var(--p-line-strong);
+  --color-neutral-900: #021a11;
+  --color-accent-100: var(--p-on-primary);
+  --color-accent-200: var(--p-text);
+  --color-accent-300: var(--p-primary-hover);
+  --color-accent-800: var(--p-primary);
 
   /* ── Layer 1 · type, space, radius, elevation ────────────────────────── */
-  --font-heading: "Inter", system-ui, sans-serif;   /* Flutter app: "Cairo" */
-  --font-body: "Inter", system-ui, sans-serif;      /* Flutter app: "Cairo" */
-  --font-heading-weight: 500;
+  --font-heading: var(--p-font);
+  --font-body: var(--p-font);
+  --font-heading-weight: 600;
 
   --space-1: 2.8px;
   --space-2: 5.6px;
@@ -46,19 +35,19 @@
   --space-6: 16.8px;
   --space-8: 22.4px;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 
-  --shadow-sm: 0 0 0 1px #3f424d;
-  --shadow-md: 0 0 0 1px #595d6c, 0 6px 18px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 0 0 1px #9397ab, 0 16px 40px rgba(0, 0, 0, 0.65);
+  --shadow-sm: 0 0 0 1px var(--p-line);
+  --shadow-md: 0 0 0 1px var(--p-line), var(--p-float);
+  --shadow-lg: 0 0 0 1px var(--p-line), var(--p-float);
 
-  /* ── Layer 2 · operational severity (canonical: OKLCH) ───────────────── */
-  --st-critical: oklch(0.66 0.145 22);   /* ≈ #e2736b */
-  --st-high:     oklch(0.72 0.115 62);   /* ≈ #d99a63 */
-  --st-medium:   oklch(0.79 0.095 96);   /* ≈ #dcb66f */
-  --st-good:     oklch(0.72 0.095 165);  /* ≈ #59b899 */
+  /* ── Layer 2 · operational severity ───────────────── */
+  --st-critical: var(--p-bad);
+  --st-high: var(--p-warn);
+  --st-medium: var(--p-accent-text);
+  --st-good: var(--p-ok);
   --st-neutral:  var(--color-neutral-400);
   --st-info:     var(--color-accent);
 
@@ -73,12 +62,12 @@
   --st-good-bd:     color-mix(in srgb, var(--st-good) 34%, transparent);
 
   /* ── Layer 2 · shell surfaces, lines, text steps ─────────────────────── */
-  --sc-rail: color-mix(in srgb, var(--color-bg) 78%, #000);
-  --sc-panel: color-mix(in srgb, var(--color-bg) 92%, #000);
-  --sc-line: color-mix(in srgb, var(--color-text) 11%, transparent);
-  --sc-line-soft: color-mix(in srgb, var(--color-text) 7%, transparent);
-  --sc-dim: color-mix(in srgb, var(--color-text) 72%, transparent);
-  --sc-muted: color-mix(in srgb, var(--color-text) 55%, transparent);
+  --sc-rail: var(--p-forest);
+  --sc-panel: var(--p-surface);
+  --sc-line: var(--p-line);
+  --sc-line-soft: var(--p-line);
+  --sc-dim: var(--p-text-2);
+  --sc-muted: var(--p-muted);
   --sc-hover: color-mix(in srgb, var(--color-text) 7%, transparent);
   --sc-hover-strong: color-mix(in srgb, var(--color-text) 14%, transparent);
   --sc-sel: color-mix(in srgb, var(--color-accent) 9%, transparent);
@@ -86,19 +75,19 @@
   --sc-scrim: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
 
   /* ── Layer 2 · shell geometry ────────────────────────────────────────── */
-  --shell-topbar-h: 52px;
-  --shell-rail-w: 58px;
-  --shell-panel-w: 206px;
-  --shell-gutter: 20px;
+  --shell-topbar-h: 60px;
+  --shell-rail-w: 84px;
+  --shell-panel-w: 226px;
+  --shell-gutter: 18px;
   --shell-drawer-w: 520px;
   --shell-palette-w: 620px;
   --shell-context-w: 300px;
 
   /* ── Layer 2 · table density (default: compact) ──────────────────────── */
-  --row-h: 32px;
+  --row-h: 42px;
   --row-pad-block: var(--space-2);
-  --row-head-h: 30px;
-  --row-action-h: 24px;
+  --row-head-h: 40px;
+  --row-action-h: 32px;
 
   /* ── Layer 2 · motion ────────────────────────────────────────────────── */
   --dur-fast: 90ms;
@@ -118,10 +107,10 @@
 
 /* Comfortable density — set data-density="comfortable" on the app root */
 [data-density="comfortable"] {
-  --row-h: 40px;
+  --row-h: 52px;
   --row-pad-block: var(--space-3);
-  --row-head-h: 34px;
-  --row-action-h: 28px;
+  --row-head-h: 44px;
+  --row-action-h: 36px;
 }
 
 /* Arabic type adjustments — set lang="ar" dir="rtl" on the app root.

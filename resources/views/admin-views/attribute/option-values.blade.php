@@ -5,17 +5,16 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex gap-2 align-items-center">
-                <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/attribute.png') }}" alt="">
+            <h1 class="h1 mb-0 d-flex gap-2 align-items-center">
                 {{ translate('option_values') }} &mdash; {{ $attribute->name }}
-            </h2>
+            </h1>
             <p class="mb-0 fs-12">
                 {{ translate('values_recorded_here_are_offered_on_the_product_forms_beside_the_field_a_value_that_is_not_on_the_list_can_still_be_typed') }}
             </p>
         </div>
 
-        <div class="row g-3">
-            <div class="col-lg-4">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-body">
                         <form action="{{ route('admin.attribute.option-values.store', ['attribute' => $attribute->id]) }}" method="post">
@@ -49,7 +48,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-8">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">

@@ -28,12 +28,13 @@
                         @endif
                     @endif
                 @endforeach
-                <div class="bg-white cus-shadow rounded-10 mobile-full">
-                    <div class="p-xxl-4 p-lg-3 p-0">
+                @include('web-views.partials._order-progress', ['order' => $order])
+                <div class="mobile-full">
+                    <div class="lk-order">
                         @if(($order['payment_method'] == 'cash_on_delivery' || $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery') && $order['bring_change_amount'] > 0)
                             <div class="__badge soft-primary py-2 px-xxl-4 px-3 fs-14 text-dark rounded mb-3">
                                 {{ translate('Please bring') }}
-                                <strong> {{ $order['bring_change_amount'] }} {{ $order['bring_change_amount_currency'] ?? '' }}</strong> {{ translate('in change when making the delivery') }}
+                                <strong> {{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}</strong> {{ translate('in change when making the delivery') }}
                             </div>
                         @endif
 
@@ -51,13 +52,19 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span
                                             class="m-0 fs-12 title-semidark lh-1">{{ translate('payment_status') }} :</span>
-                                        <h6 class="m-0 fs-12 text-success fw-semibold lh-1">{{ $order['payment_status'] }}</h6>
+                                        <h6 class="m-0 fs-12 text-success fw-semibold lh-1">{{ translate($order['payment_status']) }}</h6>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                         <span
                                             class="m-0 fs-12 title-semidark lh-1">{{ translate('Payment_Method') }} :</span>
                                         <h6 class="m-0 fs-12 text-dark fw-semibold lh-1">{{ translate(str_replace('_',' ',$order['payment_method'])) }}</h6>
                                     </div>
+                                    @if($order->delivery_man_id && $order->order_status != 'delivered' && getWebConfig(name: 'order_verification'))
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="m-0 fs-12 title-semidark lh-1">{{ translate('Order verification code') }} :</span>
+                                            <h6 class="m-0 fs-12 text-dark fw-semibold lh-1">{{ $order['verification_code'] }}</h6>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         @endif
@@ -138,7 +145,7 @@
                                                                         class="text-success text-capitalize fw-semibold">{{ translate("Partially_Paid") }}</span>
                                                                 @else
                                                                     <span
-                                                                        class="text-{{$order['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize fw-semibold">{{$order['payment_status']}}</span>
+                                                                        class="text-{{$order['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize fw-semibold">{{ translate($order['payment_status']) }}</span>
                                                                 @endif
                                                             </div>
                                                             <div class="fs-12 d-flex justify-content-start gap-2">
@@ -328,7 +335,7 @@
                                                     : {{ $shipping['contact_person_name'] ?? '' }}<br>
                                                     <span
                                                         class="min-w-60px title-semidark">{{ translate('phone') }}</span>
-                                                    : {{ $shipping['phone'] ?? '' }}<br>
+                                                    : <bdi dir="ltr">{{ $shipping['phone'] ?? '' }}</bdi><br>
                                                     @foreach(AddressSnapshotLines::location($shipping) as $line)
                                                         <span
                                                             class="min-w-60px title-semidark">{{ translate($line['label']) }}</span>
@@ -367,7 +374,7 @@
                                                         <span
                                                             class="min-w-60px title-semidark">{{ translate('phone') }}</span>
                                                         :
-                                                        {{ $billing['phone'] ?? '' }}<br>
+                                                        <bdi dir="ltr">{{ $billing['phone'] ?? '' }}</bdi><br>
                                                         @foreach(AddressSnapshotLines::location($billing) as $line)
                                                             <span
                                                                 class="min-w-60px title-semidark">{{ translate($line['label']) }}</span>
@@ -387,9 +394,9 @@
                             </div>
                         @endif
                         @include('web-views.partials._fulfillment-shipments', ['orderId' => $order['id']])
-                        <div class="border overflow-hidden rounded-10 mb-3">
+                        <div class="lk-order__items">
                             <div class="payment table-responsive d-nones d-lg-block">
-                                <table class="table table-border min-width-600px">
+                                <table class="table table-border">
                                     <thead class="thead-light text-capitalize">
                                     <tr class="fs-13 font-semi-bold">
                                         <th class="fw-semibold fs-14 text-nowrap ">{{translate('Sl')}}</th>
@@ -471,24 +478,24 @@
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td class="align-middle">
+                                                <td class="align-middle" data-lk-name="{{ translate('qty') }}">
                                                     <div class="pl-2">
                                                                <span class="word-nobreak">
                                                                    {{$detail->qty}}
                                                                </span>
                                                     </div>
                                                 </td>
-                                                <td class="text-right align-middle">
+                                                <td class="text-right align-middle" data-lk-name="{{ translate('price') }}">
                                                            <span class="fw-semibold amount text-nowrap">
                                                                {{webCurrencyConverter($detail->price * $detail->qty)}}
                                                            </span>
                                                 </td>
-                                                <td class="text-right align-middle">
+                                                <td class="text-right align-middle" data-lk-name="{{ translate('discount') }}">
                                                            <span class="fw-semibold amount text-nowrap">
                                                                {{webCurrencyConverter($detail->discount)}}
                                                            </span>
                                                 </td>
-                                                <td class="text-right align-middle">
+                                                <td class="text-right align-middle" data-lk-name="{{ translate('Total') }}">
                                                            <span class="fw-semibold amount text-nowrap">
                                                                {{webCurrencyConverter(($detail->qty*$detail->price)-$detail->discount)}}
                                                            </span>
@@ -563,8 +570,8 @@
 
 
                         @php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))
-                        <div class="row d-flex justify-content-end mt-2">
-                            <div class="col-md-8 col-lg-5">
+                        <div class="lk-order__sum">
+                            <div>
                                 <div class="bg-white border rounded">
                                     <div class="card-body p-2">
                                         @if($order['edited_status'])
@@ -638,7 +645,7 @@
                                                     <td>
                                                         <div class="text-end">
                                                            <span class="fs-15">
-                                                               - {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}
+                                                               <bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}</bdi>
                                                            </span>
                                                         </div>
                                                     </td>
@@ -674,7 +681,7 @@
                                                 <td>
                                                     <div class="text-end">
                                                        <span class="fs-15">
-                                                           - {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}
+                                                           <bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}</bdi>
                                                        </span>
                                                     </div>
                                                 </td>
@@ -693,7 +700,7 @@
                                                     <td>
                                                         <div class="text-end">
                                                        <span class="fs-15">
-                                                           - {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}
+                                                           <bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}</bdi>
                                                        </span>
                                                         </div>
                                                     </td>

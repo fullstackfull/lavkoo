@@ -348,7 +348,8 @@ class DeliveryManController extends Controller
         $data['total_earn'] = $total_earn;
         $data['withdrawable_balance'] = $withdrawable_balance;
         $data['delivery_man'] = $delivery_man;
-        $data['orders'] = $orders->items();
+        // The rows are of this shop's own rider and do not name their shop, so what the rider earned is said here.
+        $data['orders'] = $orders->map(static fn (Order $order): array => array_replace($order->toArray(), ['deliveryman_charge' => $order->deliveryman_charge]));
         $data += $balances->forAnApp(deliveryManId: $id, only: $this->account->currencies(sellerId: $seller->id));
 
         return response()->json($data, 200);

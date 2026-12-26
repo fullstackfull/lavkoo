@@ -23,7 +23,7 @@
 
     @if ($brandStyle === 'story')
         <div class="ml-story">
-            @foreach ($brands->take(6) as $brand)
+            @foreach ($brands as $brand)
                 <a class="ml-storycard ml-reveal" data-delay="{{ $loop->index % 6 }}" href="{{ $brandUrl($brand) }}">
                     <img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="{{ $brand->name }}" loading="lazy">
                     <h3>{{ $brand->name }}</h3>
@@ -44,7 +44,7 @@
         <div class="ml-marquee ml-reveal">
             <div class="ml-marquee__track">
                 @foreach ($brands->concat($brands) as $brand)
-                    <a href="{{ $brandUrl($brand) }}" class="ml-brand" aria-hidden="{{ $loop->index >= $brands->count() ? 'true' : 'false' }}">
+                    <a href="{{ $brandUrl($brand) }}" class="ml-brand" @if ($loop->index >= $brands->count()) aria-hidden="true" tabindex="-1" @endif>
                         <img src="{{ getStorageImages(path: $brand->image_full_url, type: 'brand') }}" alt="{{ $brand->name }}" loading="lazy">
                     </a>
                 @endforeach

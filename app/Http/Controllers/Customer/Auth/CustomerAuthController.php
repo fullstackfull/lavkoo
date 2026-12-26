@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoginSetupRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
+use App\Models\LoginSetup;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
 use App\Rules\OneAccountPerPhone;
@@ -75,10 +76,7 @@ class CustomerAuthController extends Controller
         }
         $authAttemptRedirectUrl = $this->customerAuthService->getCustomerAuthReturnURL();
 
-        // `?? ''` and not `?? []`: with no `login_options` row saved, `json_decode()` was handed an ARRAY and threw a TypeError, so every
-        // sign-in attempt answered 500 instead of falling through to the redirect below. `AppServiceProvider` reads the same row with
-        // `?? ''`, which is the form that works: `json_decode('')` is null, and null reaches neither branch.
-        $loginOptions = json_decode($this->loginSetupRepo->getFirstWhere(params: ['key' => 'login_options'])?->value ?? '', true);
+        $loginOptions = json_decode($this->loginSetupRepo->getFirstWhere(params: ['key' => 'login_options'])?->value ?? '', true) ?? LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES;
         session()->forget('tempCustomerInfo');
         $this->customerAuthService->forgetVerifiedPhone();
         if (isset($loginOptions['otp_login']) && $loginOptions['otp_login'] && $request['login_type'] == 'otp-login') {

@@ -6,13 +6,12 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/push_notification.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('send_notification')}}
-            </h2>
+            </h1>
         </div>
-        <div class="row gx-2 gx-lg-3">
-            <div class="col-sm-12 col-lg-12 mb-3 mb-lg-2">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-body">
                         <form action="{{route('admin.notification.index')}}" method="post" class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate"
@@ -53,11 +52,10 @@
                                         <div class="d-flex flex-column gap-30 w-100">
                                             <div class="text-center">
                                                 <label for="" class="form-label fw-semibold mb-0">
-                                                    {{translate('image')}} <span class="text-info-dark">({{ translate('Ratio') . " " . '1:1' }})</span>
-                                                </label>
+                                                    {{translate('image')}}                                                </label>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file" name="image" class="upload-file__input single_file_input"
+                                                <input type="file" data-picture="notification" name="image" class="upload-file__input single_file_input"
                                                        data-max-size="{{ getFileUploadMaxSize() }}"
                                                     accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"  value="">
                                                 <label
@@ -83,9 +81,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="fs-12 mb-0 text-center max-w-360 m-auto">
-                                                {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            </p>
+                                            <x-media-guide for="notification" />
                                         </div>
                                     </div>
                                 </div>
@@ -100,7 +96,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-12 col-lg-12 mb-3 mb-lg-2">
+            <div class="k-desk__list">
                 <x-k.data-view :title="translate('push_notification_table')" :count="$notifications->total()"
                                searchName="searchValue" :searchValue="$searchValue"
                                :searchPlaceholder="translate('search_by_title')">

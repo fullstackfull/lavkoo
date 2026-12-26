@@ -6,10 +6,9 @@
     @php($unit = app(\App\Services\Catalogue\ProductMoneyUnit::class))
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('Vendor_Details')}}
-            </h2>
+            </h1>
         </div>
 
         <div class="flex-between d-sm-flex row align-items-center justify-content-between mb-2 mx-1">
@@ -391,7 +390,7 @@
                                     <span id="discount-symbol">(%)</span>
                                 </label>
                                 <div class="input-group">
-                                    <input type="number" name="discount_amount" class="form-control" placeholder="Ex : 10" placeholder="">
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="discount_amount" class="form-control" placeholder="Ex : 10" placeholder="">
                                     <div class="input-group-append">
                                         <select name="discount_type" id="discount_type" class="form-control js-select2-custom">
                                             <option value="percentage">%</option>

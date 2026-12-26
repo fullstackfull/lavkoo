@@ -1,0 +1,13 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "url": "http://localhost?storefront=KW&theme_preview=KEY",
+            "expires_in": 3600
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

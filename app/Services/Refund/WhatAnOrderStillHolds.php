@@ -5,6 +5,7 @@ namespace App\Services\Refund;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Money\DecimalAmount;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Payments\WhatAPaymentCovered;
 use ArrayAccess;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -21,8 +22,9 @@ use Illuminate\Support\Facades\DB;
  *  - the wallet is debited ONCE for a whole checkout and the debit is rounded once, so an order that shares its checkout with others carries
  *    its share of that rounding. The orders are added up in the order of their ids and each is given the difference it makes to the rounded
  *    sum, so the shares add up to the one debit, whatever was rounded away;
- *  - what a checkout adds up is each order BEFORE its referral discount, which comes off the order's amount and not off the debit: orders of
- *    90 and 45 under a discount of ten per cent were one debit of 150, and 150 is what the customer's wallet is short of;
+ *  - a referral discount comes off the debit as it comes off the order. It did not always: orders of 90 and 45 under ten per cent were one debit
+ *    of 150, and 150 is what that customer's wallet is short of. The record of the payment says which of the two an order was, and one that has
+ *    no record was placed before there was one;
  *  - a till debits one sale at a time and rounds nothing, so a counter sale's share is the sale.
  *
  * What the refund desk has given back comes off the whole order, whichever way the desk paid it. What it and the returns of an edit gave back
@@ -90,7 +92,7 @@ final readonly class WhatAnOrderStillHolds
         }
 
         $before = self::addedUpBefore($order);
-        $withThisOne = $before->plus(self::beforeTheReferralDiscount(order: $order, edits: $edits));
+        $withThisOne = $before->plus(self::addedToTheDebit(order: $order, edits: $edits));
 
         return self::asTheCheckoutRounds(order: $order, sum: $withThisOne)->minus(self::asTheCheckoutRounds(order: $order, sum: $before));
     }
@@ -119,7 +121,7 @@ final readonly class WhatAnOrderStillHolds
 
         $edits = WhatAnOrderGaveBack::editsOf($earlier->pluck('id')->all())->groupBy('order_id');
 
-        return Money::sum($earlier->map(static fn (object $one): Money => self::beforeTheReferralDiscount(
+        return Money::sum($earlier->map(static fn (object $one): Money => self::addedToTheDebit(
             order: (array) $one,
             edits: $edits->get($one->id, collect()),
         )));
@@ -129,9 +131,21 @@ final readonly class WhatAnOrderStillHolds
      * @param array<string, mixed>|ArrayAccess<string, mixed> $order
      * @param Collection<int, object> $edits
      */
-    private static function beforeTheReferralDiscount(array|ArrayAccess $order, Collection $edits): Money
+    private static function addedToTheDebit(array|ArrayAccess $order, Collection $edits): Money
     {
-        return self::chargedAtTheCheckout(order: $order, edits: $edits)->plus(self::money($order['refer_and_earn_discount'] ?? null));
+        $charged = self::chargedAtTheCheckout(order: $order, edits: $edits);
+        $discount = self::money($order['refer_and_earn_discount'] ?? null);
+
+        return $discount->isPositive() && self::wasTakenBeforeTheDiscount(orderId: $order['id'], discount: $discount) ? $charged->plus($discount) : $charged;
+    }
+
+    /** The debit is nearer to the orders with their discount than to the orders without it: the two differ by its rounding otherwise. */
+    private static function wasTakenBeforeTheDiscount(int|string $orderId, Money $discount): bool
+    {
+        $payment = app(WhatAPaymentCovered::class)->of($orderId)->firstWhere('payment_type', WhatAPaymentCovered::WALLET);
+
+        return $payment === null
+            || self::money($payment->payment_amount)->minus(self::money($payment->covered_in_all))->toFloat() > $discount->toFloat() / 2;
     }
 
     /**

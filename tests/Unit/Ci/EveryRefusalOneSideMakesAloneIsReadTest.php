@@ -130,6 +130,10 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const WORDINGS = [
+        "Promotion/CouponController.php::add\tleft only: something_went_wrong" =>
+            'The sentence for a write that failed, not a check: `Admin/Promotion/CouponController::add` answers JSON, so it catches the failure, reports it and says so. `Vendor/Coupon/CouponController::add` redirects and catches nothing, so a failure there reaches the handler, which reports it.',
+        "Promotion/CouponController.php::update\tleft only: something_went_wrong" =>
+            'The sentence for a write that failed, not a check: `Admin/Promotion/CouponController::update` answers JSON, so it catches the failure, reports it and says so. `Vendor/Coupon/CouponController::update` redirects and catches nothing, so a failure there reaches the handler, which reports it.',
         "Promotion/ClearanceSaleController.php::updateDiscountAmount\tleft only: discount_amount_can_not_be_zero" =>
             'A duplicated sentence, not a missing check. Both panels reach `StockClearanceProductService::checkConditions()`, which refuses `!is_numeric($amount) || $amount <= 0` with `Discount_amount_can_not_be_less_than_zero`; `Admin/Promotion/ClearanceSaleController::updateDiscountAmount` keeps an inline `<= 0` copy of that question ahead of it whose sentence differs, and the vendor has no inline copy. Reading this row is what surfaced the missing-product hole the same commit closes.',
         "Auth/LoginController.php::login\tleft only: credentials_does_not_match_or_your_account_has_been_suspended" =>

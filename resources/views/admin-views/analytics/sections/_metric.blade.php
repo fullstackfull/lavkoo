@@ -14,7 +14,7 @@
         @elseif (($suffix ?? '') === '%')
             {{ $metric['value'] }}<i>%</i>
         @elseif (($format ?? '') === 'money')
-            {{ number_format((float) $metric['value'], 2) }}
+            {{ amountWithoutCode(amount: $metric['value'], currencyCode: $metric['currency_code'] ?? null) }}
         @elseif (($format ?? '') === 'duration')
             {{ gmdate((float) $metric['value'] >= 3600 ? 'H:i:s' : 'i:s', (int) $metric['value']) }}
         @elseif (($format ?? '') === 'decimal')

@@ -58,55 +58,11 @@
                 </div>
             </form>
         </div>
-        <div class="card card-body mb-20">
-            <div class="row g-4">
-                <div class="col-lg-6 col-xl-4">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-info-dark bg-opacity-10 d-flex align-items-center gap-2 justify-content-between p-3 rounded-10 flex-sm-nowrap flex-wrap">
-                            <div class="d-flex gap-2 align-items-center">
-                                <img width="30" class="aspect-1" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-order.png') }}" alt="">
-                                <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Orders') }}">
-                                    {{ translate('Total_Orders') }}
-                                </h4>
-                            </div>
-                            <span class="overflow-wrap-anywhere fw-bold text-info h2 mb-0">
-                                {{ $totalOrders }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-xl-4">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-success-dark bg-opacity-10 d-flex align-items-center gap-2 justify-content-between p-3 rounded-10 flex-sm-nowrap flex-wrap">
-                            <div class="d-flex gap-2 align-items-center">
-                                <img width="30" class="aspect-1" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-order-amount.png') }}" alt="">
-                                <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_Order_Amount') }}">
-                                    {{ translate('Total_Order_Amount') }}
-                                </h4>
-                            </div>
-                            <span class="overflow-wrap-anywhere fw-bold text-success h2 mb-0">
-                                {{ $reportMoney->printed(figures: $totalOrderAmount) }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-xl-4">
-                    <div class="d-flex align-items-center h-100">
-                        <div class="w-100 h-100 bg-warning-dark bg-opacity-10 d-flex align-items-center gap-2 justify-content-between p-3 rounded-10 flex-sm-nowrap flex-wrap">
-                            <div class="d-flex gap-2 align-items-center">
-                                <img width="30" class="aspect-1" src="{{ dynamicAsset(path: 'public/assets/back-end/img/total-vat-amount.png') }}" alt="">
-                                <h4 class="fw-medium line-1 mb-0" title="{{ translate('Total_VAT_Amount') }}">
-                                    {{ translate('Total_VAT_Amount') }}
-                                </h4>
-                            </div>
-                            <span class="overflow-wrap-anywhere fw-bold text-warning h2 mb-0">
-                                {{ $reportMoney->printed(figures: $totalTax) }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-k.figures class="mb-20" :rows="[
+            ['label' => translate('Total_Orders'), 'value' => $totalOrders],
+            ['label' => translate('Total_Order_Amount'), 'value' => $reportMoney->printed(figures: $totalOrderAmount)],
+            ['label' => translate('Total_VAT_Amount'), 'value' => $reportMoney->printed(figures: $totalTax)],
+        ]" />
         <div class="card">
             <div class="card-body d-flex flex-column gap-20">
                 <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">

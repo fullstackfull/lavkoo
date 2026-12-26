@@ -370,7 +370,6 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
      */
     private const EVERY_PLACE_THAT_NAMES_THE_PLATFORMS_WALLET = [
         'app/Contracts/Repositories/AdminWalletRepositoryInterface.php' => 'declares the two chain-aware methods',
-        'app/Http/Controllers/Admin/DashboardController.php' => 'reads the base chain for the dashboard card',
         'app/Http/Controllers/Admin/Order/RefundController.php' => 'reverses an inhouse earning in the chain of the order it refunds',
         'app/Http/Controllers/Customer/PaymentController.php' => 'imports the model and names no row of it',
         'app/Http/Controllers/RestAPI/v1/OrderEditController.php' => 'imports the model and names no row of it',

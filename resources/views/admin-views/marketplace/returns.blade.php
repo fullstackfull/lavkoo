@@ -9,12 +9,12 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-undo"></i> {{ translate('returns') }} <span class="fs-12 text-muted">(RMA)</span></h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-undo"></i> {{ translate('returns') }} <span class="fs-12 text-muted">(RMA)</span></h1>
             <p class="mb-0 fs-12">{{ translate('authorize_returns_track_them_back_and_restock_on_receipt') }}.</p>
         </div>
 
-        <div class="row">
-            <div class="col-lg-4">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('authorize_a_return') }}</h5></div>
                     <div class="card-body">
@@ -46,7 +46,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-8">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <h5 class="mb-0">{{ translate('return_queue') }}</h5>

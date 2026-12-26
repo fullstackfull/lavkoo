@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Models\NotificationSeen;
 use App\Services\Notification\BroadcastMarkets;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 /**
@@ -25,15 +24,16 @@ class NotificationController extends Controller
 
     public function list(Request $request): array
     {
+        $readerId = (int) auth('api')->id();
         $notification_data = $this->markets->onlyForTheMarketInForce(Notification::active()->where(['sent_to' => 'customer']));
-        $notification = $notification_data->with('notificationSeenBy')
+        $notification = $notification_data->withWhatWasSeenBy('user_id', $readerId)
             ->latest()->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
         return [
             'total_size' => $notification->total(),
             'limit' => (int)$request['limit'],
             'offset' => (int)$request['offset'],
-            'new_notification' => $notification_data->whereDoesntHave('notificationSeenBy')->count(),
+            'new_notification' => $notification_data->unseenBy('user_id', $readerId)->count(),
             'notification' => $notification->items()
         ];
     }
@@ -41,13 +41,11 @@ class NotificationController extends Controller
     public function notification_seen(Request $request): array
     {
         $user = $request->user();
-        NotificationSeen::updateOrInsert(['user_id' => $user->id, 'notification_id' => $request->id], [
-            'created_at' => Carbon::now(),
-        ]);
+        NotificationSeen::record(audience: 'customer', column: 'user_id', readerId: $user->id, notificationId: $request['id']);
 
         // The counter counts the same rows the list shows: a counter of three over a list of one is how a customer learns to ignore the badge.
         $notification_count = $this->markets->onlyForTheMarketInForce(Notification::active()->where('sent_to', 'customer'))
-            ->whereDoesntHave('notificationSeenBy')
+            ->unseenBy('user_id', $user->id)
             ->count();
 
         return [

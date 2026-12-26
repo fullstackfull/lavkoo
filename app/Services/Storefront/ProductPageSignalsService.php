@@ -86,6 +86,16 @@ class ProductPageSignalsService
         return $unitPrice > 0 && $saved > 0 ? (int) round($saved / $unitPrice * 100) : 0;
     }
 
+    /** Whether the discount of a product has a last day: a flash deal or a clearance that is running now. */
+    public function discountHasALastDay(Product $product): bool
+    {
+        $today = now()->toDateString();
+
+        return $product->clearanceSale()->active()->exists()
+            || $product->flashDealProducts()->whereHas('flashDeal', static fn ($deal) => $deal
+                ->whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today))->exists();
+    }
+
     /** The merchant's authenticity badge ("100% original"), or null when it is switched off. */
     public function authenticityBadge(): ?string
     {

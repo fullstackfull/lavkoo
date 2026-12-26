@@ -10,6 +10,7 @@ use App\Enums\GlobalConstant;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\LoginSetupRequest;
 use App\Http\Requests\Admin\OtpSetupRequest;
+use App\Models\LoginSetup;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\SettingsTrait;
@@ -46,11 +47,7 @@ class SystemLoginSetupController extends BaseController
     public function getCustomerLoginSetupView(): View
     {
         $loginOptionsValue = $this->loginSetupRepo->getFirstWhere(params: ['key' => 'login_options']);
-        $loginOptions = $loginOptionsValue ? json_decode($loginOptionsValue?->value ?? [], true) : [
-            'manual_login' => 0,
-            'otp_login' => 0,
-            'social_login' => 0,
-        ];
+        $loginOptions = json_decode($loginOptionsValue?->value ?? '', true) ?? LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES;
         $socialMediaForLoginValue = $this->loginSetupRepo->getFirstWhere(params: ['key' => 'social_media_for_login']);
         $socialMediaLoginOptions = $socialMediaForLoginValue ? json_decode($socialMediaForLoginValue?->value ?? [], true) : [
             'google' => 0,

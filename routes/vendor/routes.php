@@ -26,6 +26,7 @@ use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
+use App\Http\Controllers\Vendor\Promotion\PlatformOfferController;
 use App\Http\Controllers\Vendor\RefundController;
 use App\Http\Controllers\Vendor\ReviewController;
 use App\Http\Controllers\Vendor\Shipping\CategoryShippingCostController;
@@ -176,7 +177,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::get('update/{id}', 'getUpdateView')->name('update');
                     Route::post('update/{id}', 'update');
                     Route::post('update-product-images/{id}', 'updateProductImages')->name('update-product-images');
-                    Route::get('delete-image', 'deleteImage')->name('delete-image');
+                    Route::post('delete-image', 'deleteImage')->name('delete-image');
                     Route::get('get-variations', 'getVariations')->name('get-variations');
                     Route::get('bulk-import', 'getBulkImportView')->name('bulk-import');
                     Route::post('bulk-import', 'importBulkProduct');
@@ -202,7 +203,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post('address-update', 'updateAddress')->name('address-update');// update address from order details
                     Route::post('payment-status', 'updatePaymentStatus')->name('payment-status');
                     Route::post('update-deliver-info', 'updateDeliverInfo')->name('update-deliver-info');
-                    Route::get('add-delivery-man/{order_id}/{d_man_id}', 'addDeliveryMan')->name('add-delivery-man');
+                    Route::post('add-delivery-man/{order_id}/{d_man_id}', 'addDeliveryMan')->name('add-delivery-man');
                     Route::post('amount-date-update', 'updateAmountDate')->name('amount-date-update');
                     Route::post('digital-file-upload-after-sell', 'uploadDigitalFileAfterSell')->name('digital-file-upload-after-sell');
                     Route::get('digital-file/{id}/{fileName?}', 'downloadDigitalFile')->name('digital-file');
@@ -232,7 +233,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
             Route::group(['prefix' => 'reviews', 'as' => 'reviews.'], function () {
                 Route::controller(ReviewController::class)->group(function () {
                     Route::get(Review::INDEX[URI], 'index')->name('index');
-                    Route::get(Review::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
+                    Route::post(Review::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
                     Route::get(Review::EXPORT[URI], 'exportList')->name('export');
                     Route::post(Review::REVIEW_REPLY[URI], 'addReviewReply')->name('add-review-reply');
                 });
@@ -246,10 +247,22 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post(Coupon::ADD[URI], 'add')->name('add');
                     Route::get(Coupon::UPDATE[URI] . '/{id}', 'getUpdateView')->name('update');
                     Route::post(Coupon::UPDATE[URI] . '/{id}', 'update');
-                    Route::get(Coupon::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
+                    Route::post(Coupon::UPDATE_STATUS[URI] . '/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('update-status');
                     Route::delete(Coupon::DELETE[URI] . '/{id}', 'delete')->name('delete');
                     Route::get(Coupon::QUICK_VIEW[URI], 'getQuickView')->name('quick-view');
                     Route::get(Coupon::EXPORT[URI], 'exportList')->name('export');
+                });
+            });
+
+            // The platform's discounts that ask the shop to pay a part. An answer holds in every market the shop sells in.
+            Route::group(['prefix' => 'platform-offers', 'as' => 'platform-offers.'], function () {
+                Route::controller(PlatformOfferController::class)->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::middleware('seller_shop_markets:panel')->group(function () {
+                        Route::post('answer', 'answer')->name('answer');
+                        Route::post('standing-agreement', 'agreeBeforehand')->name('agree-beforehand');
+                        Route::delete('standing-agreement', 'endTheAgreement')->name('end-the-agreement');
+                    });
                 });
             });
 
@@ -362,7 +375,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                             Route::post('add', 'add')->name('add');
                             Route::post('update', 'update')->name('update');
                             Route::get('edit/{id?}', 'getUpdateView')->name('update-view');
-                            Route::get('delete/{id?}', 'delete')->name('delete');
+                            Route::post('delete/{id?}', 'delete')->name('delete');
                             Route::post('default', 'updateDefault')->name('default');
                             Route::post('status', 'updateStatus')->name('update-status');
                         });

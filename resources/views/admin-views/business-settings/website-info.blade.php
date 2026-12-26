@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('business_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.business-settings.business-setup-inline-menu')
 
@@ -112,7 +112,9 @@
             </div>
         </div>
 
-        <form action="{{ route('admin.business-settings.web-config.update') }}" method="POST" enctype="multipart/form-data" class="get-checked-required-field form-advance-inputs-validation form-advance-file-validation form-advance-validation non-ajax-form-validate" novalidate>
+        <div class="k-editor">
+        <x-k.contents of="web-config-form" />
+        <form id="web-config-form" action="{{ route('admin.business-settings.web-config.update') }}" method="POST" enctype="multipart/form-data" class="get-checked-required-field form-advance-inputs-validation form-advance-file-validation form-advance-validation non-ajax-form-validate" novalidate>
             @csrf
 
             <div class="card mb-3 mb-sm-4">
@@ -309,8 +311,8 @@
                                         <div class="bg-danger bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3">
                                             <i class="fi fi-sr-triangle-warning text-danger"></i>
                                             <span>
-                                                {{ translate('currently_no_payment_gateway_supported_for_' . $systemCurrency->name . ' currency.') }}
-                                                {{ translate('select_at_least_one__gateway_that_support_' . $systemCurrency->name . '_to_digital_payment_work_properly.') }}
+                                                {{ translate('no_payment_gateway_that_is_switched_on_takes_the_currency') }}: {{ $systemCurrency->name }}.
+                                                {{ translate('switch_on_a_gateway_that_takes_it_so_that_digital_payment_works') }}.
                                             </span>
                                         </div>
                                     @endif
@@ -378,8 +380,8 @@
                                                     for="">{{ translate('Digit_After_Decimal_Point') }} <span class="text-danger">*</span>
                                                     <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                         data-bs-placement="right"
-                                                        aria-label="{{ translate('Enter_digit_after_decimal_point') }}"
-                                                        data-bs-title="{{ translate('Enter_digit_after_decimal_point') }}">
+                                                        aria-label="{{ translate('decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own') }}"
+                                                        data-bs-title="{{ translate('decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own') }}">
                                                         <i class="fi fi-sr-info"></i>
                                                     </span>
                                                 </label>
@@ -528,7 +530,7 @@
                                                                 {{ translate('cash_on_delivery') }}
                                                             </label>
                                                             <p class="fs-12 mb-0">
-                                                                {{ translate('enabling_cash_on_delivery') }} ({{ translate('COD') }}) {{ translate('will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}
+                                                                {{ translate('enabling_cash_on_delivery') }} ({{ translate('cod') }}) {{ translate('will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process') }}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -661,6 +663,7 @@
                 </div>
             </div>
         </form>
+        </div>
 
         @include("admin-views.business-settings.partials._maintenance-mode-modal")
 

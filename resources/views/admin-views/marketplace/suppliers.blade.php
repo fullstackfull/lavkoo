@@ -5,16 +5,16 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-truck-side"></i> {{ translate('suppliers') }}
-            </h2>
+            </h1>
             <a href="{{ route('admin.marketplace.purchase-orders.index') }}" class="btn btn-outline-primary btn-sm">
                 {{ translate('purchase_orders') }}
             </a>
         </div>
 
-        <div class="row">
-            <div class="col-lg-4">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('add_supplier') }}</h5></div>
                     <div class="card-body">
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-8">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <h5 class="mb-0">{{ translate('all_suppliers') }}</h5>

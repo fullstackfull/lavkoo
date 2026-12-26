@@ -15,7 +15,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use App\Http\Requests\Vendor\ShippingMethodRequest;
 use App\Services\CategoryShippingCostService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ShippingMethodService;
+use App\Services\Storefront\StorefrontShippingMethods;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -41,6 +43,8 @@ class ShippingMethodController extends BaseController
         private readonly CartShippingRepositoryInterface         $categoryShippingRepo,
         private readonly CategoryShippingCostService             $categoryShippingCostService,
         private readonly ShippingTypeRepositoryInterface         $shippingTypeRepo,
+        private readonly SellerMarketScope                       $sellerMarketScope,
+        private readonly StorefrontShippingMethods               $storefrontShippingMethods,
     )
     {
     }
@@ -92,7 +96,17 @@ class ShippingMethodController extends BaseController
      */
     public function add(ShippingMethodRequest $request): RedirectResponse
     {
-        $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller'));
+        $recordsItsMarket = $this->storefrontShippingMethods->tableCarriesAMarket();
+        $noMarket = $this->sellerMarketScope->whyItMayNotCreateInAMarket(
+            whenSeveralAndNoneNamed: 'name_the_market_this_belongs_to_your_account_works_in_more_than_one',
+            theRowRecordsItsMarket: $recordsItsMarket,
+        );
+        if ($noMarket !== null) {
+            ToastMagic::error(SellerMarketScope::refusalInWords($noMarket));
+            return redirect()->back()->withInput();
+        }
+        $market = $recordsItsMarket ? $this->sellerMarketScope->marketOfANewRow() : null;
+        $this->shippingMethodRepo->add($this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'seller', market: $market));
         ToastMagic::success(translate('Order_wise_shipping_method_added_successfully'));
         return redirect()->back();
     }

@@ -6,6 +6,10 @@ use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\RefundStatusService;
+use Illuminate\Cache\Events\CacheFlushed;
+use Illuminate\Cache\Events\KeyForgetFailed;
+use Illuminate\Cache\Events\KeyForgotten;
+use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
@@ -67,7 +71,8 @@ class RefundsAreDecidedWhileAMarketIsStoppedTest extends TestCase
         parent::setUp();
 
         $this->rememberLanguageFiles();
-        Event::fake();
+        // The settings a request holds are put away by the events of the cache, so those are left to happen.
+        Event::fakeExcept([KeyWritten::class, KeyForgotten::class, KeyForgetFailed::class, CacheFlushed::class]);
         RefundFlows::createTables();
         RefundFlows::seedSettingsAndCustomer();
         $this->ordersCanRecordTheirMarket();

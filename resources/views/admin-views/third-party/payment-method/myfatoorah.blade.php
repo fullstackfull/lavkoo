@@ -9,9 +9,9 @@
             {{-- A brand name, so it is not run through translate(): there is nothing to translate, and
                  passing an Arabic string as a translation KEY would add that string to the language
                  files as a key of its own on first render. --}}
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 MyFatoorah — ماي فاتورة السعودية
-            </h2>
+            </h1>
             <a href="{{ route('admin.third-party.payment-method.index') }}" class="btn btn-outline-primary">
                 {{ translate('back_to_payment_gateways') }}
             </a>
@@ -350,10 +350,10 @@
                                         <br><small class="text-muted">{{ $attempt->payment_id ?? '—' }}</small>
                                     </td>
                                     <td>
-                                        {{ $attempt->expected_amount }} {{ $attempt->expected_currency }}
+                                        {{ amountWithCode(amount: $attempt->expected_amount, currencyCode: $attempt->expected_currency) }}
                                         @if($attempt->captured_amount !== null && (float) $attempt->captured_amount !== (float) $attempt->expected_amount)
                                             <br><small class="text-danger">
-                                                {{ translate('captured') }}: {{ $attempt->captured_amount }} {{ $attempt->captured_currency }}
+                                                {{ translate('captured') }}: {{ amountWithCode(amount: $attempt->captured_amount, currencyCode: $attempt->captured_currency) }}
                                             </small>
                                         @endif
                                     </td>
@@ -432,7 +432,7 @@
                                                 @csrf
                                                 <div class="col-md-2">
                                                     <label class="form-label">{{ translate('amount') }}</label>
-                                                    <input type="number" step="{{ min($smallestRefund, smallestUnitOfTheDefaultCurrency()) }}" min="{{ $smallestRefund }}" name="amount" class="form-control form-control-sm"
+                                                    <input type="number" step="{{ $smallestRefund }}" min="{{ $smallestRefund }}" name="amount" class="form-control form-control-sm"
                                                            value="{{ $attempt->captured_amount ?? $attempt->expected_amount }}" required>
                                                 </div>
                                                 <div class="col-md-6">
@@ -464,7 +464,7 @@
                                                         @foreach($attempt->refunds as $refund)
                                                             <tr>
                                                                 <td><code>{{ $refund->myfatoorah_reference ?? Str::limit($refund->external_identifier, 14, '…') }}</code></td>
-                                                                <td>{{ $refund->amount }} {{ $refund->currency }}</td>
+                                                                <td>{{ amountWithCode(amount: $refund->amount, currencyCode: $refund->currency) }}</td>
                                                                 <td>
                                                                     <span class="badge {{ $refund->isExecuted() ? 'bg-success' : ($refund->status === 'failed' || $refund->status === 'rejected' ? 'bg-secondary' : 'bg-warning text-dark') }}">
                                                                         {{ translate($refund->status) }}

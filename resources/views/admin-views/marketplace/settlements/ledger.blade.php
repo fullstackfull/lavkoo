@@ -6,7 +6,7 @@
     $entryColours = [
         'order_earning' => 'success', 'commission_charge' => 'warning', 'refund' => 'danger',
         'return_adjustment' => 'info', 'payout' => 'info', 'penalty' => 'danger',
-        'bonus' => 'success', 'manual_adjustment' => 'secondary',
+        'bonus' => 'success', 'manual_adjustment' => 'secondary', 'discount_share' => 'info',
     ];
     $statusColours = ['pending' => 'warning', 'available' => 'success', 'reserved' => 'info', 'paid' => 'accent'];
 @endphp
@@ -14,10 +14,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-book"></i>
                 {{ translate('vendor_ledger') }} #{{ $sellerId }}
-            </h2>
+            </h1>
             <p class="mb-0 fs-12">{{ translate('every_financial_event_for_this_vendor_as_an_immutable_entry') }}</p>
         </div>
 

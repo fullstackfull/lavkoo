@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\Product;
+use App\Models\Seller;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
@@ -142,6 +143,26 @@ class StorefrontCatalogTest extends TestCase
 
         $this->serveAsHttpRequest('/products');
         $this->assertSame([1], $this->visibleProductIds());
+    }
+
+    /** The list of the shops named, in every market, the sellers of all the others: each led to a page with no product on it. */
+    public function test_a_seller_who_sells_nothing_here_is_not_among_the_shops_of_this_storefront(): void
+    {
+        DB::table('sellers')->insert(array_map(static fn (int $id): array => ['id' => $id, 'status' => 'approved'], [11, 12, 13, 14]));
+        foreach ([[11, 'SA'], [12, 'AE'], [12, 'SA'], [13, 'AE']] as $at => [$seller, $country]) {
+            DB::table('products')->insert(['id' => 20 + $at, 'name' => 'Sold by a seller', 'added_by' => 'seller', 'user_id' => $seller, 'status' => 1, 'request_status' => 1, 'storefront_country' => $country]);
+        }
+        $listed = fn (): array => Seller::approved()->sellsInCurrentStorefront()->orderBy('id')->pluck('id')->all();
+
+        $this->serveRequestFrom('SA');
+        $this->assertSame([11, 12, 13, 14], $listed(), 'one shop for all: as it was');
+
+        $this->switchStorefrontsOn();
+        $this->serveRequestFrom('SA');
+        $this->assertSame([11, 12, 14], $listed(), 'who has no product yet is listed as before');
+
+        $this->serveRequestFrom('AE');
+        $this->assertSame([12, 13, 14], $listed());
     }
 
     public function test_an_unbound_request_for_a_panel_or_a_seller_api_still_sees_every_country(): void
@@ -353,6 +374,10 @@ class StorefrontCatalogTest extends TestCase
      *
      * `TabbyProvider` reads no product. `unit_price` is the name of a field of the order Tabby is told about, filled from the lines of one stored
      * payment, and the market of the company's account chooses which of Tabby's two regional addresses is asked.
+     *
+     * `PlatformOwnProducts` is the phone's page for the platform's own products (F-036). It names the market column to find the products of ONE market
+     * and to write the market of a new draft, and the price in two places: the draft is written at ZERO, and a product whose price is zero cannot be
+     * shown to customers from there. It carries no price anywhere and converts none; `OwnProductsFromThePhoneTest` measures both.
      */
     public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
@@ -363,6 +388,7 @@ class StorefrontCatalogTest extends TestCase
             'app/Services/Catalog/ProductCopyToCountry.php',
             'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php',
             'app/Services/Payments/Bnpl/Providers/TabbyProvider.php',
+            'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php',
             'app/Services/ProductService.php',
             'app/Utils/OrderManager.php',
         ], $this->sourceFilesNamingAll(['unit_price', 'storefront_country']));

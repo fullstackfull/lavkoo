@@ -75,6 +75,7 @@ class DeliveryManCashCollectController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'amount' => 'required|numeric|gt:0',
+            'deliveryman_id' => 'required|integer',
             'currency_code' => 'nullable|string|max:8',
         ]);
 

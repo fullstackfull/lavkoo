@@ -131,7 +131,7 @@ class AccountDeletionKeepsLedgerTest extends TestCase
     {
         $this->actingAs($customer, 'customer');
 
-        return $this->get(self::WEBSITE_DELETE . $customer->id);
+        return $this->post(self::WEBSITE_DELETE . $customer->id);
     }
 
     /**
@@ -429,7 +429,7 @@ class AccountDeletionKeepsLedgerTest extends TestCase
         $appAnswer->assertForbidden();
         $this->assertSame('Due to ongoing orders, you are unable to delete your account.', $appAnswer->json('message'));
         $websiteAnswer->assertRedirect();
-        $this->assertSame(['You can not delete account due ongoing order'], $this->toastrMessages());
+        $this->assertSame(['You cannot delete your account while an order is in progress'], $this->toastrMessages());
         $this->assertNotNull(User::find($appCustomer->id));
         $this->assertNotNull(User::find($websiteCustomer->id));
     }
@@ -442,7 +442,7 @@ class AccountDeletionKeepsLedgerTest extends TestCase
         $this->actingAs($customer, 'api');
         $appAnswer = $this->getJson(self::APP_DELETE . $neighbour->id);
         $this->actingAs($customer, 'customer');
-        $websiteAnswer = $this->get(self::WEBSITE_DELETE . $neighbour->id);
+        $websiteAnswer = $this->post(self::WEBSITE_DELETE . $neighbour->id);
 
         $appAnswer->assertForbidden();
         $this->assertSame('access_denied!!', $appAnswer->json('message'));
@@ -540,7 +540,7 @@ class AccountDeletionKeepsLedgerTest extends TestCase
         $response = $this->websiteDeletes($customer);
 
         $response->assertRedirect();
-        $this->assertSame(['You can not delete account due ongoing order'], $this->toastrMessages());
+        $this->assertSame(['You cannot delete your account while an order is in progress'], $this->toastrMessages());
         $this->assertNotNull(User::find($customer->id), 'the account was deleted after the refusal');
     }
 

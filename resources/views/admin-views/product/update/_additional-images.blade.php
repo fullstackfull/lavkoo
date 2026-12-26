@@ -4,15 +4,12 @@
             <h3 class="mb-1">{{ translate('Product_Additional_Images') }}</h3>
             <p class="fs-12 mb-0">
                 {{ translate('Upload_additional_images_for_this_product_from_here.') }}
-                <span class="text-info">
-                    {{ getFileUploadFormats(skip: '.svg, .gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                    ({{ THEME_RATIO[theme_root_path()]['Product Image'] }})
-                </span>
             </p>
         </div>
         <div class="d-flex flex-column bg-section rounded-10" id="additional_Image_Section">
+            <x-media-guide for="product" />
             <div class="position-relative">
-                <div class="multi_image_picker d-flex gap-20 p-3"
+                <div data-picture="product" class="multi_image_picker d-flex gap-20 p-3"
                     data-ratio="1/1"
                     data-field-name="images[]"
                     data-max-filesize="{{ getFileUploadMaxSize() }}"
@@ -50,7 +47,7 @@
                                     </button>
                                 @else
                                     <a class="delete_file_input_css remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                        href="{{ route('admin.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
+                                        data-by-post href="{{ route('admin.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
                                         <i class="fi fi-rr-cross"></i>
                                     </a>
                                 @endif
@@ -87,7 +84,7 @@
                                     @php($unique_id = rand(1111, 9999))
                                     <div class="upload-file m-0 position-relative">
                                         <a class="delete_file_input_css remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                            href="{{ route('admin.products.delete-image', ['id' => $product['id'], 'name' => $photo['image_name']['key']]) }}">
+                                            data-by-post href="{{ route('admin.products.delete-image', ['id' => $product['id'], 'name' => $photo['image_name']['key']]) }}">
                                             <i class="fi fi-rr-cross"></i>
                                         </a>
 
@@ -126,7 +123,7 @@
                                             </button>
                                         @else
                                             <a class="delete_file_input_css remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                                href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
+                                                data-by-post href="{{ route('vendor.products.delete-image', ['id' => $product['id'], 'name' => $photo['key']]) }}">
                                                 <i class="fi fi-rr-cross"></i>
                                             </a>
                                         @endif

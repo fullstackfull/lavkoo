@@ -9,14 +9,13 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/support-ticket.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('chatting_List')}}
-            </h2>
+            </h1>
         </div>
 
-        <div class="row">
-            <div class="col-xl-3 col-lg-4 chatSel">
+        <div class="k-inbox">
+            <div class="k-inbox__people chatSel">
                 <div class="card card-body px-0 h-100 position-relative max-h-100vh-150px">
                     <div class="inbox_people">
                         <form class="search-form mb-4 px-20" id="chat-search-form">
@@ -176,7 +175,7 @@
                 </div>
             </div>
 
-            <section class="col-xl-9 col-lg-8 mt-4 mt-lg-0">
+            <section class="k-inbox__talk">
                 <div class="card card-body card-chat justify-content-center Chat pt-3 px-0 pb-0">
                     @if(isset($lastChatUser))
                         <div class="inbox_msg_header d-flex flex-wrap gap-3 justify-content-between align-items-center border px-3 py-2 rounded mb-4 mx-3">
@@ -190,11 +189,11 @@
                                 </div>
                                 <div class="media-body">
                                     <h5 class="profile-name mb-0" id="profile_name">
-                                        <a href="{{ Request::is('admin/messages/index/customer') ? route('admin.customer.view', $lastChatUser->id) : route('admin.delivery-man.earning-statement-overview', $lastChatUser->id) }}" style="color: black; text-decoration: none;">
+                                        <a href="{{ Request::is('admin/messages/index/customer') ? route('admin.customer.view', $lastChatUser->id) : route('admin.delivery-man.earning-statement-overview', $lastChatUser->id) }}" style="color: inherit; text-decoration: none;">
                                             {{ $lastChatUser['f_name'].' '.$lastChatUser['l_name'] }}
                                         </a>
                                     </h5>
-                                    <a href="tel:{{$lastChatUser['phone']}}" style="color: black; text-decoration: none;">
+                                    <a href="tel:{{$lastChatUser['phone']}}" style="color: inherit; text-decoration: none;">
                                         <span class="fs-12" id="profile_phone">{{ $lastChatUser['country_code'] }} {{ $lastChatUser['phone'] }}</span>
                                     </a>
                                 </div>
@@ -230,14 +229,14 @@
                                         <div class="d-flex align-items-center m-0 position-absolute top-3 px-3 gap-2">
                                             <label class="py-0 cursor-pointer">
                                                 <img width="20" src="{{dynamicAsset('/public/assets/back-end/img/chatting-image-icon.svg')}}" alt="">
-                                                <input type="file" id="select-media"
+                                                <input type="file" id="select-media" data-picture="chat_media"
                                                        data-max-size="{{ getFileUploadMaxSize() }}"
                                                        class="h-100 position-absolute w-100 " hidden multiple
                                                        accept=".jpg, .jpeg, .jpe, .jif, .jfif, .jfi, .png, .gif, .webp, .tiff, .tif, .bmp, .svg, .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm, .mpeg, .mpg, .m4v, .3gp, .ogv">
                                             </label>
                                             <label class="py-0 cursor-pointer">
                                                 <img width="20" src="{{dynamicAsset('/public/assets/back-end/img/chatting-file-icon.svg')}}" alt="">
-                                                <input type="file" id="select-file"
+                                                <input type="file" id="select-file" data-picture="chat_file"
                                                        data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                        class="h-100 position-absolute w-100 select-file" hidden multiple
                                                        data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
@@ -285,6 +284,8 @@
                                         </div>
                                     </div>
                                 </form>
+                                <x-media-guide for="chat_media" />
+                                <x-media-guide for="chat_file" />
                             </div>
                         </div>
                     @else
@@ -304,7 +305,6 @@
               data-url="{{ Request::is('admin/messages/index/customer') ? route('admin.messages.message').'?user_id=' : route('admin.messages.message').'?delivery_man_id=' }}"></span>
         <span id="image-url" data-url="{{ asset('storage/app/public/chatting') }}"></span>
 
-        @include('admin-views.chatting.partials._share-product-offcanvas')
     </div>
     <span id="get-file-icon" data-default-icon="{{dynamicAsset("public/assets/back-end/img/default-icon.png")}}"
           data-word-icon="{{dynamicAsset("public/assets/back-end/img/default-icon.png")}}"></span>

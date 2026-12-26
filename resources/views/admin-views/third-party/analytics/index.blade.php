@@ -9,9 +9,9 @@
 @section('content')
     <div class="content container-fluid">
 <div class="mb-3 mb-sm-20 d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+    <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
         {{ translate('Marketing_Tools') }}
-    </h2>
+    </h1>
 
     <a href="{{ route('admin.meta-app.index') }}"
        class="btn btn-outline-primary d-flex align-items-center gap-2">
@@ -28,7 +28,9 @@
 
         @include('admin-views.third-party.analytics._market-choice')
 
-        <div class="row g-3">
+        <div class="k-editor">
+        <x-k.contents of="analytics-tools" />
+        <div id="analytics-tools" class="row g-3">
             <div class="col-lg-6">
                 <div class="card">
                     <div class="card-body">
@@ -540,6 +542,7 @@
                     </div>
                 </div>
             </div>
+        </div>
         </div>
     </div>
 

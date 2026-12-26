@@ -36,9 +36,9 @@
                  As tabs the active order is the thing you read first. --}}
             <x-slot:tabs>
                 <a class="k-tab" href="{{ route('admin.vendors.vendor-list', ['searchValue' => request('searchValue')]) }}"
-                   aria-selected="{{ empty($activeSort) ? 'true' : 'false' }}">{{ translate('all') }}</a>
+                   aria-current="{{ empty($activeSort) ? 'true' : 'false' }}">{{ translate('all') }}</a>
                 @foreach ($sortOptions as $value => $label)
-                    <a class="k-tab" aria-selected="{{ $activeSort === $value ? 'true' : 'false' }}"
+                    <a class="k-tab" aria-current="{{ $activeSort === $value ? 'true' : 'false' }}"
                        href="{{ route('admin.vendors.vendor-list', ['sort_by' => $value, 'searchValue' => request('searchValue')]) }}">
                         {{ $label }}
                     </a>
@@ -113,7 +113,7 @@
                             <a href="mailto:{{ $seller->email }}" class="k-truncate" style="display:block;max-inline-size:210px">
                                 {{ $seller->email }}
                             </a>
-                            <a href="tel:{{ $seller->phone }}" class="k-text-subtle">{{ $seller->phone }}</a>
+                            @if ($seller->phone)<a href="tel:{{ $seller->phone }}" class="k-text-subtle">{{ $seller->phone }}</a>@endif
                         </td>
 
                         <td>

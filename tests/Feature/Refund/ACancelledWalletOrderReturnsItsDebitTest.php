@@ -270,12 +270,50 @@ class ACancelledWalletOrderReturnsItsDebitTest extends ApiAddressTestCase
         $this->assertSame([['order_cancel_' . $second, 0.33]], $this->givenBackTo($customer));
     }
 
-    /**
-     * A referral discount comes off the orders and NOT off the debit: orders of 90 and 45 are taken as 150. What the wallet is short of is
-     * 150, so that is what comes back, and the discount on each order is what says so.
-     */
-    public function test_a_referral_discount_comes_back_with_the_debit_it_did_not_lower(): void
+    /** A referral discount comes off the orders and off the debit alike: orders of 90 and 45 are taken as 135, and 135 is what comes back. */
+    public function test_a_referral_discount_lowers_the_debit_and_what_comes_back(): void
     {
+        [$customer, $orders] = $this->twoOrdersOfAnInvitedCustomer();
+        $this->assertSame(135.0, $this->debitedFrom($customer), 'the checkout took what the orders say');
+
+        foreach ($orders as $order) {
+            $this->moveAsTheAdministrator($order, 'canceled')->assertOk();
+        }
+
+        $this->assertSame([['order_cancel_' . $orders[0], 90.0], ['order_cancel_' . $orders[1], 45.0]], $this->givenBackTo($customer));
+        $this->assertSame(self::OPENING, $this->walletOf($customer));
+    }
+
+    /** The debit was once taken before the discount, and an order of that time gives back the 150 its customer paid, on record or not. */
+    #[DataProvider('whetherThePaymentIsOnRecord')]
+    public function test_an_order_debited_before_its_referral_discount_gives_back_what_was_debited(bool $isOnRecord): void
+    {
+        [$customer, $orders] = $this->twoOrdersOfAnInvitedCustomer();
+        DB::table('users')->where('id', $customer->id)->update(['wallet_balance' => self::OPENING - 150]);
+        DB::table('wallet_transactions')->where('user_id', $customer->id)->update(['debit' => 150]);
+        $isOnRecord
+            ? DB::table('order_payment_shares')->update(['payment_amount' => 150])
+            : DB::table('order_payment_shares')->delete();
+
+        foreach ($orders as $order) {
+            $this->moveAsTheAdministrator($order, 'canceled')->assertOk();
+        }
+
+        $this->assertSame([['order_cancel_' . $orders[0], 100.0], ['order_cancel_' . $orders[1], 50.0]], $this->givenBackTo($customer));
+        $this->assertSame(self::OPENING, $this->walletOf($customer));
+    }
+
+    /** @return array<string, array{0: bool}> */
+    public static function whetherThePaymentIsOnRecord(): array
+    {
+        return ['with the payment on record' => [true], 'placed before there was a record' => [false]];
+    }
+
+    /** @return array{0: User, 1: list<int>} */
+    private function twoOrdersOfAnInvitedCustomer(): array
+    {
+        Schema::dropIfExists('order_payment_shares');
+        (require database_path('migrations/2027_03_02_143000_create_order_payment_shares_table.php'))->up();
         $customer = $this->aCustomer();
         $this->theCustomerWasReferredFor($customer, percent: 10);
         $this->putInTheCartFromTheShopOf($customer, seller: 11, price: 100);
@@ -285,14 +323,8 @@ class ACancelledWalletOrderReturnsItsDebitTest extends ApiAddressTestCase
         $amounts = DB::table('orders')->whereIn('id', $orders)->orderBy('id')->get(['order_amount', 'refer_and_earn_discount']);
         $this->assertSame([90.0, 45.0], $amounts->map(static fn (object $order): float => (float) $order->order_amount)->all());
         $this->assertSame([10.0, 5.0], $amounts->map(static fn (object $order): float => (float) $order->refer_and_earn_discount)->all());
-        $this->assertSame(150.0, $this->debitedFrom($customer), 'the checkout took what the orders cost before the discount');
 
-        foreach ($orders as $order) {
-            $this->moveAsTheAdministrator($order, 'canceled')->assertOk();
-        }
-
-        $this->assertSame([['order_cancel_' . $orders[0], 100.0], ['order_cancel_' . $orders[1], 50.0]], $this->givenBackTo($customer));
-        $this->assertSame(self::OPENING, $this->walletOf($customer));
+        return [$customer, $orders];
     }
 
     /** The invitation the checkout reads the discount from, in the table production has rather than the short one an address test needs. */

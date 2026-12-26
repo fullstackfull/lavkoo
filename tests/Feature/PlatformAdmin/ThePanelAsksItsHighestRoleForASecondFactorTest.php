@@ -42,6 +42,9 @@ class ThePanelAsksItsHighestRoleForASecondFactorTest extends MfaTestCase
     {
         parent::setUp();
 
+        // A code belongs to thirty seconds: a test that crossed into the next ones would meet another answer.
+        $this->travelTo(now()->startOfMinute()->addSeconds(10));
+
         $this->buildAuditLogTable();
         DB::table('audit_logs')->delete();
         Schema::table('admins', static fn (Blueprint $table) => $table->string('remember_token', 100)->nullable());
@@ -84,6 +87,7 @@ class ThePanelAsksItsHighestRoleForASecondFactorTest extends MfaTestCase
     /** One answer for everything, so that nobody learns from it that the password was the right one. */
     public function test_without_the_right_code_the_right_password_is_answered_as_a_wrong_one_is(): void
     {
+        $this->freezeTime();
         $master = $this->enrolledAdmin(adminOverrides: ['id' => 1]);
         $spent = $this->totpFor($master['factor'], steps: -1);
         DB::table('platform_admin_mfa_factors')->where('admin_id', 1)->update(['last_used_step' => intdiv(now()->timestamp, 30) - 1]);

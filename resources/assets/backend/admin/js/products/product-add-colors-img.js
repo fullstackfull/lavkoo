@@ -74,7 +74,7 @@ function colorWiseImageFunctionality(t) {
                     </label>
                     `+
                     ( colorItem?.image_name?.key && productGalleryPage === false ?
-                        `<a href="` + remove_url + `?id=${product_id}&name=${colorItem?.image_name?.key}&color=${key}"
+                        `<a data-by-post href="` + remove_url + `?id=${product_id}&name=${colorItem?.image_name?.key}&color=${key}"
                            class="btn btn-danger cursor-pointer icon-btn fs-10" style="--size: 24px;"><i class="fi fi-rr-trash"></i></a>` : ``
                     )
                     + `

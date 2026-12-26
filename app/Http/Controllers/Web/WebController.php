@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
@@ -41,13 +42,8 @@ use App\Models\ShippingAddress;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\Shop;
-use App\Models\Subscription;
-use App\Services\Notification\NewsletterMarkets;
-use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentChoice;
-use App\Services\Marketing\MarketingConsentGate;
-use App\Services\Marketing\MarketingConsentRecorder;
-use App\Services\Marketing\MarketingMarket;
+use App\Services\Marketing\NewsletterSignup;
 use App\Models\OrderDetail;
 use App\Models\Review;
 use App\Models\Brand;
@@ -320,7 +316,7 @@ class WebController extends Controller
         $categories   = CategoryManager::getCategoriesWithCountingAndPriorityWiseSorting();
         $activeBrands = BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting();
 
-        $shopQuery = Shop::active()
+        $shopQuery = Shop::active()->sellsInCurrentStorefront()
             ->applyNameFilter($request->shop_name)
             ->withCount(['products' => function ($query) {
                return $query->active();
@@ -392,7 +388,7 @@ class WebController extends Controller
             $query->orWhere('name', 'like', "%{$request['name']}%");
         })->whereHas('seller', function ($query) {
             return $query->where(['status' => 'approved']);
-        })->with('products', function ($query) {
+        })->sellsInCurrentStorefront()->with('products', function ($query) {
             return $query->active()->where('added_by', 'seller');
         })->get();
 
@@ -559,7 +555,7 @@ class WebController extends Controller
 
         $vendorWiseCartListCollection = collect($vendorWiseCartList);
         $couponDiscount = $vendorWiseCartListCollection?->sum('coupon_discount') ?? 0;
-        $amount = $vendorWiseCartListCollection?->sum('order_amount_with_tax') ?? 0;
+        $amount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
         // Payment orchestration (Phase 3, Stage E): apply routing rules to the storefront gateway list
         // for this order's context (total + destination country). Backward-compatible — with no active
@@ -1027,7 +1023,7 @@ class WebController extends Controller
             'coupon_code' => session('coupon_code') ?? '',
             'requestObj' => $request,
         ]);
-        $paymentAmount = collect($vendorWiseCartList)->sum('order_amount_with_tax');
+        $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
         $user = Helpers::getCustomerInformation($request);
         // As in the API path: an emptied cart is sent back to the cart rather than charged 0.00. A free product in the cart is not this.
@@ -1091,7 +1087,7 @@ class WebController extends Controller
                     'address_id' => session('address_id'),
                     'billing_address_id' => session('billing_address_id'),
                     'requestObj' => $request,
-                    'walletPayment' => ['customerId' => $user->id, 'amount' => $walletDebit->amountInUsd(), 'amountInUsd' => true],
+                    'walletPayment' => ['customerId' => $user->id],
                 ]);
             } catch (WalletPaymentRefused) {
                 Toastr::warning(translate('Inefficient_balance_in_your_wallet_to_pay_for_this_order') . '!!');
@@ -1160,26 +1156,24 @@ class WebController extends Controller
         return redirect('customer/auth/login');
     }
 
-    public function seller_shop_product(Request $request, $id): View|JsonResponse
+    public function seller_shop_product(Request $request, $id): RedirectResponse|JsonResponse
     {
+        $shop = Shop::where('seller_id', $id)->firstOrFail();
+
+        if (!$request->ajax()) {
+            return redirect()->route('vendor-shop', ['slug' => $shop['slug']]);
+        }
+
         $products = Product::active()->withCount('reviews')->with('shop')->where(['added_by' => 'seller'])
             ->where('user_id', $id)
             ->whereJsonContains('category_ids', [
                 ['id' => strval($request->category_id)],
             ])
             ->paginate(12);
-        $shop = Shop::where('seller_id', $id)->first();
-        if ($request['sort_by'] == null) {
-            $request['sort_by'] = 'latest';
-        }
 
-        if ($request->ajax()) {
-            return response()->json([
-                'view' => view(VIEW_FILE_NAMES['products__ajax_partials'], compact('products'))->render(),
-            ], 200);
-        }
-
-        return view(VIEW_FILE_NAMES['shop_view_page'], compact('products', 'shop'))->with('seller_id', $id);
+        return response()->json([
+            'view' => view(VIEW_FILE_NAMES['products__ajax_partials'], compact('products'))->render(),
+        ], 200);
     }
 
     public function getQuickView(Request $request): JsonResponse
@@ -1641,6 +1635,9 @@ class WebController extends Controller
             $token = random_int(1000, 9999);
 
             $orderDetailsData = OrderDetail::with('order.customer')->find($request['order_details_id']);
+            if (!$orderDetailsData?->order) {
+                return response()->json(['status' => 0, 'message' => translate('order_not_found')], 404);
+            }
 
             try {
                 if ($orderDetailsData->order->is_guest) {
@@ -1697,7 +1694,7 @@ class WebController extends Controller
             }
 
             $response = SMSModule::sendCentralizedSMS($guestPhone, $token);
-            $smsStatus = $response == "not_found" ? 0 : 1;
+            $smsStatus = $response == 'success' ? 1 : 0;
 
             return response()->json([
                 'mail_status' => $mailStatus,
@@ -1782,7 +1779,7 @@ class WebController extends Controller
 
                 $response = SMSModule::sendCentralizedSMS($customer['phone'], $token);
 
-                $smsStatus = ($response == "not_found" || $smsConfigStatus == 0) ? 0 : 1;
+                $smsStatus = ($response != 'success' || $smsConfigStatus == 0) ? 0 : 1;
                 if ($mailStatus || $smsStatus) {
                     return response()->json([
                         'status' => $status,
@@ -1812,93 +1809,16 @@ class WebController extends Controller
         $request->validate([
             'subscription_email' => 'required|email'
         ]);
-        // The list belongs to the market the visitor is on (I1-04). The duplicate check moves with it, and that is the part that had
-        // to change: a GLOBAL check meant a Kuwaiti visitor whose address was already on the Saudi list was told they had already
-        // subscribed and no Kuwaiti row was written, so the Kuwaiti operator's list would never hold them. While storefronts are off
-        // the check is the global one and the row is the row this site has always written.
-        $markets = app(NewsletterMarkets::class);
+        $customerId = auth('customer')->id();
 
-        if ($markets->alreadySubscribed((string) $request['subscription_email'])) {
-            Toastr::info(translate('You_already_subscribed_this_site'));
-        } else {
-            $newSubscription = new Subscription;
-            $newSubscription->email = $request['subscription_email'];
-            $newSubscription->forceFill($markets->columnForThisSignup());
-            $newSubscription->save();
-            Toastr::success(translate('Your_subscription_successfully_done'));
-        }
-        $this->recordNewsletterConsent(email: $request['subscription_email']);
+        app(NewsletterSignup::class)->signUp(email: (string) $request['subscription_email'], customerId: $customerId === null ? null : (int) $customerId)
+            ? Toastr::success(translate('Your_subscription_successfully_done'))
+            : Toastr::info(translate('You_already_subscribed_this_site'));
+
         if (str_contains(url()->previous(), 'checkout-complete') || str_contains(url()->previous(), 'web-payment')) {
             return redirect()->route('home');
         }
         return back();
-    }
-
-    /**
-     * The one place on main where a customer states a marketing choice of their own: the newsletter box.
-     *
-     * `subscriptions` holds an e-mail address and nothing else — no customer, no market, no text, no way to withdraw —
-     * so while the consent gate is on the choice is ALSO written as a consent decision, which does carry all of those.
-     * The `subscriptions` row is still written exactly as before, so nothing that reads that table changes.
-     *
-     * CALLED FOR AN ADDRESS THAT IS ALREADY SUBSCRIBED TOO, which it was not before: the duplicate check on
-     * `subscriptions` meant that somebody who had unsubscribed through the link could never state a choice again, in
-     * the only form that exists — an independent review drove three real POSTs and measured the second and third
-     * writing nothing. The `subscriptions` row and the toast an administrator's visitor sees are untouched either way;
-     * what changes is that a signed-in customer can now agree again after withdrawing.
-     *
-     * Nothing is written when the answer in force is already a grant, so subscribing twice still records once.
-     *
-     * A SIGNED-IN CUSTOMER'S CHOICE IS A GRANT; AN ANONYMOUS VISITOR'S IS A CLAIM. The form asks nothing of whoever
-     * types the address, so a stranger can enter somebody else's — see MarketingConsentRecorder::claimForEmail.
-     *
-     * With the gate off this writes nothing at all.
-     */
-    private function recordNewsletterConsent(string $email): void
-    {
-        $gate = app(MarketingConsentGate::class);
-
-        if (!$gate->enabled()) {
-            return;
-        }
-
-        $customer = auth('customer')->user();
-        $customerId = $customer ? (int) $customer->id : null;
-        $market = MarketingMarket::ofTheShopBeingServed(customerId: $customerId);
-
-        $alreadyAnswered = $gate->choiceAlreadyRecorded(
-            customerId: $customerId,
-            email: $customerId ? null : $email,
-            market: $market,
-            channel: MarketingConsent::CHANNEL_EMAIL,
-            purpose: MarketingConsent::PURPOSE_NEWSLETTER,
-        );
-
-        if ($alreadyAnswered) {
-            return;
-        }
-
-        $recorder = app(MarketingConsentRecorder::class);
-
-        if ($customerId) {
-            $recorder->grantForCustomer(
-                customerId: $customerId,
-                market: $market,
-                channel: MarketingConsent::CHANNEL_EMAIL,
-                purpose: MarketingConsent::PURPOSE_NEWSLETTER,
-                source: MarketingConsent::SOURCE_NEWSLETTER_FORM,
-            );
-
-            return;
-        }
-
-        $recorder->claimForEmail(
-            email: $email,
-            market: $market,
-            channel: MarketingConsent::CHANNEL_EMAIL,
-            purpose: MarketingConsent::PURPOSE_NEWSLETTER,
-            source: MarketingConsent::SOURCE_NEWSLETTER_FORM,
-        );
     }
 
     public function review_list_product(Request $request): JsonResponse

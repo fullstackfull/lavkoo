@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\PagedList;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Refund\RefundClaims;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketing\MarketingConsentChoice;
@@ -588,6 +589,7 @@ class UserProfileController extends Controller
             'attachment' => json_encode($images),
             'created_at' => now(),
             'updated_at' => now(),
+            ...CustomerManager::marketOfANewTicket(),
         ];
         DB::table('support_tickets')->insert($ticket);
         return back();
@@ -763,19 +765,8 @@ class UserProfileController extends Controller
 
     public function track_order_result(Request $request)
     {
-        $isOrderOnlyDigital = false;
         $user = auth('customer')->user();
         $user_phone = $request['phone_number'] ?? '';
-        $order_verification_status = getWebConfig(name: 'order_verification');
-        $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
-        $isPhysicalProduct = false;
-        $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
-        $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
-        $paymentGatewayList = payment_gateways();
-        $availablePaymentMethod = [];
-        $walletStatus = getWebConfig(name: 'wallet_status');
-        $digitalPayment = getWebConfig(name: 'digital_payment')['status'] ?? 0;
-        $orderEditPaymentHistory = OrderEditHistory::where('order_id', $request['order_id'])->get();
 
         $orderExist = null;
         $order = Order::with('shippingAddress', 'billingAddress', 'details', 'latestEditHistory')
@@ -818,34 +809,35 @@ class UserProfileController extends Controller
 
         if (isset($orderExist)) {
             if ($orderExist['order_type'] == 'POS') {
-                Toastr::error(translate('this_order_is_created_by_') . ($orderExist['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_from POS') . ',' . translate('please_contact_with_') . ($orderDetails['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_to_know_more_details') . '.');
+                Toastr::error(translate('this_order_is_created_by_') . ($orderExist['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_from POS') . ',' . translate('please_contact_with_') . ($orderExist['seller_is'] == 'seller' ? 'vendor' : 'admin') . translate('_to_know_more_details') . '.');
                 return redirect()->back();
             }
-            if ($orderExist && $orderExist->orderDetails()->whereHas('product', fn($q) => $q->where('product_type', 'physical'))->exists()) {
-                $isPhysicalProduct = true;
-            }
-            $isOrderOnlyDigital = self::getCheckIsOrderOnlyDigital($orderExist);
-            $orderDetails = $orderExist;
             session([self::VERIFIED_TRACKING_ORDER_SESSION_KEY => $orderExist->id]);
-            return view(VIEW_FILE_NAMES['track_order'], compact(
-                'orderDetails',
-                'user_phone',
-                'order_verification_status',
-                'orderEditPaymentHistory',
-                'isOrderOnlyDigital',
-                'paymentGatewayList',
-                'cashOnDeliveryStatus',
-                'isPhysicalProduct',
-                'offlinePaymentStatus',
-                'digitalPayment',
-                'walletStatus',
-                'offlinePaymentMethods',
-                'availablePaymentMethod',
-            ));
+
+            return $this->trackingPageOf(orderDetails: $orderExist, phone: $user_phone);
         }
 
         Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
         return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+    }
+
+    private function trackingPageOf(Order $orderDetails, ?string $phone): View
+    {
+        return view(VIEW_FILE_NAMES['track_order'], [
+            'orderDetails' => $orderDetails,
+            'user_phone' => $phone,
+            'order_verification_status' => getWebConfig(name: 'order_verification'),
+            'orderEditPaymentHistory' => OrderEditHistory::where('order_id', $orderDetails->id)->get(),
+            'isOrderOnlyDigital' => self::getCheckIsOrderOnlyDigital($orderDetails),
+            'paymentGatewayList' => payment_gateways(),
+            'cashOnDeliveryStatus' => getWebConfig(name: 'cash_on_delivery'),
+            'isPhysicalProduct' => $orderDetails->orderDetails()->whereHas('product', fn ($query) => $query->where('product_type', 'physical'))->exists(),
+            'offlinePaymentStatus' => getWebConfig(name: 'offline_payment'),
+            'digitalPayment' => getWebConfig(name: 'digital_payment')['status'] ?? 0,
+            'walletStatus' => getWebConfig(name: 'wallet_status'),
+            'offlinePaymentMethods' => app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get(),
+            'availablePaymentMethod' => [],
+        ]);
     }
 
     public function track_last_order()
@@ -858,7 +850,7 @@ class UserProfileController extends Controller
         }])->ownedByCustomer(customerId: auth('customer')->id())->latest()->first();
 
         if ($orderDetails != null) {
-            return view('web-views.order.tracking', compact('orderDetails'));
+            return $this->trackingPageOf(orderDetails: $orderDetails, phone: auth('customer')->user()->phone);
         } else {
             return redirect()->route('track-order.index')->with('Error', translate('invalid_Order_Id_or_phone_Number'));
         }
@@ -893,14 +885,11 @@ class UserProfileController extends Controller
             Toastr::error(translate('order_not_found'));
             return back();
         }
-        if ($order['payment_method'] == 'cash_on_delivery' && $order['order_status'] == 'pending') {
+        if (app(RefundClaims::class)->claimCancellationByItsCustomer($order['id'])) {
             OrderManager::getStockUpdateOnOrderStatusChange($order, 'canceled');
             $orderStatusHistoryData = $this->orderStatusHistoryService->getOrderHistoryData(orderId: $id, userId: auth('customer')->id(), userType: 'customer', status: 'canceled');
             $this->orderStatusHistoryRepo->add($orderStatusHistoryData);
             OrderManager::removeOldStatusHistory(orderId: $id, orderStatus: 'canceled');
-            Order::where(['id' => $id])->update([
-                'order_status' => 'canceled'
-            ]);
             Toastr::success(translate('successfully_canceled'));
         } elseif ($order['payment_method'] == 'offline_payment') {
             Toastr::error(translate('The_order_status_cannot_be_updated_as_it_is_an_offline_payment'));
@@ -967,6 +956,11 @@ class UserProfileController extends Controller
             Toastr::warning(translate('you_have_not_sufficient_loyalty_point_to_refund_this_order') . '!!');
             return back();
         }
+        if ($orderDetails->refund_request != 0) {
+            Toastr::error(translate('already_applied_for_refund_request!!'));
+            return back();
+        }
+
         $refundRequest = new RefundRequest;
         $refundRequest->order_details_id = $request->order_details_id;
         $refundRequest->customer_id = auth('customer')->id();
@@ -989,10 +983,12 @@ class UserProfileController extends Controller
             }
             $refundRequest->images = $images;
         }
-        $refundRequest->save();
-
-        $orderDetails->refund_request = 1;
-        $orderDetails->save();
+        $isFiled = DB::transaction(fn (): bool => app(RefundClaims::class)->claimLineForARequest($orderDetails->id) && $refundRequest->save());
+        if (!$isFiled) {
+            Toastr::error(translate('already_applied_for_refund_request!!'));
+            return back();
+        }
+        $orderDetails->refresh();
 
         $order = Order::find($orderDetails->order_id);
         event(new RefundEvent(status: 'refund_request', order: $order, refund: $refundRequest, orderDetails: $orderDetails));

@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Enums\Address\AddressChannel;
 use App\Events\AddFundToWalletEvent;
 use App\Models\AdminWallet;
@@ -9,6 +10,7 @@ use App\Models\OrderEditHistory;
 use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\OrderAddressService;
+use App\Services\Checkout\BundleOffers;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Identity\RegisteredCustomer;
@@ -142,6 +144,8 @@ if (!function_exists('digital_payment_place_orders')) {
             addressId: $additionalData['address_id'] ?? null,
             billingAddressId: $additionalData['billing_address_id'] ?? null,
             newCustomer: $newCustomer,
+            bundleOffers: $additionalData[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
+            prices: new PricesAPaymentStartedWith(lines: $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] ?? []),
         );
         $settlement->run(function () use ($additionalData, $paymentData, $newCustomer, $holder, $customerId, $isGuestInOrder, $requestObj) {
             $orderIds = OrderManager::generateOrder(data: [

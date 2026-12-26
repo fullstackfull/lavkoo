@@ -63,7 +63,7 @@ class FlashDealController extends BaseController
             withCount: ['products' => 'products'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value']);
+        $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value'] ?? '');
         return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority') + ['promotionMarkets' => $this->markets]);
     }
 
@@ -197,7 +197,10 @@ class FlashDealController extends BaseController
 
     public function delete(Request $request): JsonResponse
     {
-        $this->flashDealProductRepo->delete(params: ['product_id' => $request['id']]);
+        $this->flashDealProductRepo->delete(params: [
+            'product_id' => $request['id'],
+            ...($request->filled('deal_id') ? ['flash_deal_id' => $request['deal_id']] : []),
+        ]);
         return response()->json(['message' => translate('product_removed_successfully')], 200);
     }
 

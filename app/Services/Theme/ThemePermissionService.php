@@ -102,20 +102,25 @@ class ThemePermissionService
         return $this->mayWorkOn($theme instanceof Theme ? $theme : null);
     }
 
-    /** The three verbs F-15 names, each asked of one theme: the capability and the market together. */
+    /** The verbs F-15 names and the one of the look, each asked of one theme: the capability in the market the theme is of, whatever the request says it works on, and the market together. */
     public function canEditTheme(?Theme $theme): bool
     {
-        return $this->canEdit() && $this->mayWorkOn($theme);
+        return $this->mayWorkOn($theme) && $this->canEdit(countries: [$this->themes->storefrontOf(theme: $theme)]);
     }
 
     public function canPublishTheme(?Theme $theme): bool
     {
-        return $this->canPublish() && $this->mayWorkOn($theme);
+        return $this->mayWorkOn($theme) && $this->canPublish(countries: [$this->themes->storefrontOf(theme: $theme)]);
     }
 
     public function canRestoreTheme(?Theme $theme): bool
     {
-        return $this->canRestore() && $this->mayWorkOn($theme);
+        return $this->mayWorkOn($theme) && $this->canRestore(countries: [$this->themes->storefrontOf(theme: $theme)]);
+    }
+
+    public function canManageStylesOfTheme(?Theme $theme): bool
+    {
+        return $this->mayWorkOn($theme) && $this->canManageStyles(countries: [$this->themes->storefrontOf(theme: $theme)]);
     }
 
     /**
@@ -221,14 +226,16 @@ class ThemePermissionService
         ) === array_values($countries);
     }
 
-    public function canRestore(): bool
+    /** @param list<string> $countries the markets the theme is of, when the request does not say it */
+    public function canRestore(array $countries = []): bool
     {
-        return $this->can(self::RESTORE);
+        return $this->can(self::RESTORE, $countries);
     }
 
-    public function canManageStyles(): bool
+    /** @param list<string> $countries the markets the theme is of, when the request does not say it */
+    public function canManageStyles(array $countries = []): bool
     {
-        return $this->can(self::STYLES);
+        return $this->can(self::STYLES, $countries);
     }
 
     /**

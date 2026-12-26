@@ -13,7 +13,7 @@
                 <div class="card border-0">
                     <div class="card-body">
                         <div>
-                            @if($orderDetails->order_type == 'default_type' && getWebConfig(name: 'order_verification'))
+                            @if(($orderDetails->order_type == 'default_type' || $orderDetails->delivery_man_id) && getWebConfig(name: 'order_verification'))
                             <div class="d-flex gap-3 flex-wrap mb-4">
                                 <div class="bg-light rounded py-2 px-3 d-flex align-items-center">
                                     <div class="fs-14">
@@ -137,7 +137,7 @@
                                                     </h6>
                                                     @if($statusData['date_time'])
                                                         <span class="title-semidark fs-14 m-0">
-                                                        {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                        <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                                     </span>
                                                     @endif
                                                 </div>
@@ -171,7 +171,7 @@
                                                     </h6>
                                                     @if($statusData['date_time'])
                                                         <span class="title-semidark fs-14 m-0">
-                                                    {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                    <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                                 </span>
                                                     @endif
 
@@ -233,7 +233,7 @@
                                                     </h6>
                                                     @if($statusData['date_time'])
                                                         <span class="title-semidark fs-14 m-0">
-                                                        {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                        <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                                     </span>
                                                     @endif
 

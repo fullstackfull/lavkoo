@@ -31,7 +31,7 @@ class CouponAddRequest extends FormRequest
             'coupon_type' => ['required', Rule::in(CouponService::TYPES)],
             'title' => 'required',
             'code' => 'required|unique:coupons',
-            'coupon_bearer' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
+            ...CouponService::whoPaysRules(),
             'seller_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
@@ -58,6 +58,7 @@ class CouponAddRequest extends FormRequest
     {
         $data = [
             'coupon_bearer.required_if' => translate('coupon_bearer_is_required'),
+            'shop_share_percent.*' => translate('the_shops_share_of_a_shared_discount_is_between_1_and_99_percent'),
             'seller_id.required_if' => translate('select_vendor_is_required'),
             'customer_id.required_if' => translate('select_customer_is_required'),
             'limit.required_if' => translate('limit_for_same_user_is_required'),

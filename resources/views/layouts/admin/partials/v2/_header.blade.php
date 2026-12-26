@@ -1,6 +1,5 @@
 @php
     use App\Utils\Helpers;
-    $v2Logo = getWebConfig(name: 'company_web_logo');
     $v2Favicon = getWebConfig(name: 'company_fav_icon');
     $v2Local = session()->has('local') ? session('local') : 'en';
     $v2Languages = getWebConfig(name: 'language') ?? [];
@@ -29,9 +28,6 @@
 
 <header class="v2-header">
     <div class="v2-header-brand">
-        <a class="v2-brand-logo" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
-            <img src="{{ getStorageImages(path: $v2Logo, type: 'backend-logo') }}" alt="{{ translate('logo') }}">
-        </a>
         {{-- Compact "mini" mark shown only when the sidebar is collapsed. --}}
         <a class="v2-brand-logo-mini" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
             <img src="{{ getStorageImages(path: $v2Favicon, type: 'backend-logo') }}" alt="{{ translate('logo') }}">
@@ -60,7 +56,7 @@
     <div class="v2-header-right">
         {{-- Search --}}
         <button class="v2-search-btn" id="v2-header-search" type="button"
-                data-v2-tooltip="{{ translate('Search') }} · ⌘K" aria-label="{{ translate('Search') }}">
+                data-v2-tooltip="{{ translate('Search') }} · ⌘K" aria-label="{{ translate('Search') }}… ⌘K">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
@@ -85,7 +81,7 @@
         @if (Helpers::module_permission_check('orders'))
             <div class="v2-dropdown">
                 <button class="v2-icon-btn" type="button" data-v2-dropdown-toggle
-                        data-v2-tooltip="{{ translate('pending_Orders') }}" aria-label="{{ translate('pending_Orders') }}">
+                        data-v2-tooltip="{{ translate('pending_Orders') }}" aria-label="{{ translate('pending_Orders') }} {{ $v2PendingOrderCount > 99 ? '99+' : ($v2PendingOrderCount ?: '') }}">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 8h14l-1 12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 8Z"/>
@@ -188,7 +184,7 @@
         {{-- Messages --}}
         @if (Helpers::module_permission_check('people'))
             <a class="v2-icon-btn" href="{{ route('admin.contact.list') }}"
-               data-v2-tooltip="{{ translate('message') }}" aria-label="{{ translate('message') }}">
+               data-v2-tooltip="{{ translate('message') }}" aria-label="{{ translate('message') }} {{ $v2UnseenMessages > 99 ? '99+' : ($v2UnseenMessages ?: '') }}">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 5h16a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H8l-4 3V6a1 1 0 0 1 1-1Z"/>
@@ -203,7 +199,7 @@
         {{-- Language switcher --}}
         <div class="v2-dropdown">
             <button class="v2-lang-btn" type="button" data-v2-dropdown-toggle
-                    aria-label="{{ translate('Language') }}">
+                    aria-label="{{ strtoupper($v2LocalFlag ?: $v2Local) }} {{ translate('Language') }}">
                 <img class="v2-flag-img" width="18" height="18"
                      src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LocalFlag . '.png') }}"
                      alt="{{ $v2Local }}">
@@ -277,7 +273,7 @@
         {{-- Profile --}}
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle
-                    data-v2-tooltip="{{ auth('admin')->user()->name }}" aria-label="{{ auth('admin')->user()->name }}">
+                    data-v2-tooltip="{{ auth('admin')->user()->name }}" aria-label="{{ auth('admin')->user()->name }} {{ ucwords(auth('admin')->user()?->role?->name ?? '') }}">
                 <span class="v2-avatar">
                     <img src="{{ getStorageImages(path: auth('admin')->user()->image_full_url, type: 'backend-profile') }}"
                          alt="{{ translate('image_description') }}">

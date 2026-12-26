@@ -255,6 +255,7 @@ trait BuildsOrderCurrencySurfaces
                 $table->id();
                 $table->integer('notification_id')->nullable();   // 2023_08_20_230911_create_notification_seens_table declares its ids integer
                 $table->integer('user_id')->nullable();
+                $table->integer('seller_id')->nullable();
                 $table->unsignedBigInteger('vendor_id')->nullable();
                 $table->unsignedBigInteger('delivery_man_id')->nullable();
                 $table->timestamps();

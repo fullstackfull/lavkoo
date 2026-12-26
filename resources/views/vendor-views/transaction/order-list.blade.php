@@ -3,14 +3,13 @@
 @section('content')
     <div class="content container-fluid ">
         <div class="mb-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/order_report.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('transaction_report') }}
-            </h2>
+            </h1>
         </div>
         @include('vendor-views.transaction.transaction-report-inline-menu')
 
-        <div class="card mb-2">
+        <div class="card k-report-filter">
             <div class="card-body">
                 <h4 class="mb-3">{{ translate('filter_Data') }}</h4>
                 <form action="#" id="form-data" method="GET" class="w-100">
@@ -82,30 +81,30 @@
                 </form>
             </div>
         </div>
-        <div class="store-report-content mb-2">
-            <div class="left-content">
-                <div class="left-content-card">
+        <div class="k-report">
+            <div class="k-report__figures">
+                <div class="card card-body">
                     <img src="{{dynamicAsset(path: 'public/assets/back-end/img/cart.svg') }}" alt="">
                     <div class="info">
                         <h4 class="subtitle">{{ $product_data['total_products'] }}</h4>
                         <h6 class="subtext">{{ translate('total_Products') }}</h6>
                     </div>
                 </div>
-                <div class="left-content-card">
+                <div class="card card-body">
                     <img src="{{dynamicAsset(path: 'public/assets/back-end/img/products.svg') }}" alt="">
                     <div class="info">
                         <h4 class="subtitle">{{ $product_data['active_products'] }}</h4>
                         <h6 class="subtext">{{ translate('active_Products') }}</h6>
                     </div>
                 </div>
-                <div class="left-content-card">
+                <div class="card card-body">
                     <img src="{{dynamicAsset(path: 'public/assets/back-end/img/inactive-product.svg') }}" alt="">
                     <div class="info">
                         <h4 class="subtitle">{{ $product_data['inactive_products'] }}</h4>
                         <h6 class="subtext">{{ translate('inactive_Products') }}</h6>
                     </div>
                 </div>
-                <div class="left-content-card">
+                <div class="card card-body">
                     <img src="{{dynamicAsset(path: 'public/assets/back-end/img/pending_products.svg') }}" alt="">
                     <div class="info">
                         <h4 class="subtitle">{{ $product_data['pending_products'] }}</h4>
@@ -116,11 +115,11 @@
             @foreach($order_transaction_chart['order_amount'] as $amount)
                 @php($chartVal[] = usdToDefaultCurrency(amount: $amount))
             @endforeach
-            <div class="center-chart-area">
+            <div class="k-report__chart">
                 @include('layouts.vendor.partials._apexcharts',['title'=>'order_Statistics','statisticsValue'=>$chartVal,'label'=> $chartTransactionOrderLabel, 'statisticsTitle'=>'total_order_amount'])
             </div>
-            <div class="right-content">
-                <div class="card h-100 bg-white payment-statistics-shadow">
+            <div class="k-report__shares">
+                <div class="card h-100">
                     <div class="card-header border-0 ">
                         <h5 class="card-title">
                             <span>{{ translate('payment_Statistics') }}</span>
@@ -136,19 +135,19 @@
                             </div>
                         </div>
                         <div class="apex-legends">
-                            <div class="before-bg-A2CEEE">
+                            <div data-k-slice="2">
                                 <span>{{ translate('cash_payments') }} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['cash_payment']) }})@endforeach</span>
                             </div>
-                            <div class="before-bg-004188">
+                            <div data-k-slice="1">
                                 <span>{{ translate('digital_payments') }} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['digital_payment']) }})@endforeach &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
                             </div>
-                            <div class="before-bg-0177CD">
+                            <div data-k-slice="3">
                                 <span>{{ translate('wallet') }} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['wallet_payment']) }})@endforeach</span>
                             </div>
-                            <div class="before-bg-7B94A4">
+                            <div data-k-slice="4">
                                 <span>{{ translate('offline_payments') }} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['offline_payment']) }})@endforeach</span>
                             </div>
-                            <div class="before-bg-FFA500">
+                            <div data-k-slice="5">
                                 <span>{{translate('Returned_Amount')}} @foreach($payment_blocks as $block)({{ orderMoney(order: $block, amount: $block['statistics']['return_amount']) }})@endforeach</span>
                             </div>
                         </div>

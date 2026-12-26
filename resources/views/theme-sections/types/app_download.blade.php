@@ -15,6 +15,7 @@
             @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
             <h3>{{ $s['title'] ?: translate('get_the_app') }}</h3>
             @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
+            @include('theme-sections.partials.app-figures')
             <div class="ml-getapp__badges">
                 @if ($androidUrl)
                     <a class="ml-btn ml-btn-gold" href="{{ $androidUrl }}" rel="noopener">{{ translate('Google_Play') }}</a>
@@ -26,7 +27,8 @@
         </div>
         @if ($qrSvg)
             <div class="ml-getapp__qr">{!! $qrSvg !!}</div>
-        @elseif (!empty($s['image']))
+        @endif
+        @if (!empty($s['image']))
             <div class="ml-getapp__art"><img src="{{ $s['image'] }}" alt="" loading="lazy"></div>
         @endif
     </div>

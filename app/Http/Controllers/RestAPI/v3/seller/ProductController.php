@@ -36,6 +36,7 @@ use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\DigitalProductFileService;
@@ -509,7 +510,7 @@ class ProductController extends Controller
             ->when($stockLimit > 0, function ($query) use ($stockLimit) {
                 return $query->where('current_stock', '<', $stockLimit);
             })
-            ->paginate($request['limit'], ['*'], 'page', $request['offset']);
+            ->paginate(PagedList::sizeOrTheShopsDefault($request['limit']), ['*'], 'page', PagedList::pageCountedFromOne($request['offset']));
 
         $products->map(function ($data) {
             return Helpers::product_data_formatting($this->withItsCurrency(product: $data));
@@ -1024,6 +1025,12 @@ class ProductController extends Controller
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
 
         $validator->after($this->brandClaimGuard($request, $seller));
+        $validator->after(static function (ValidatorInstance $validator) use ($product, $request): void {
+            $refusal = app(ShelfCountedByHand::class)->refusalOfTheForm(product: $product, form: $request);
+            if ($refusal !== null) {
+                $validator->errors()->add('current_stock', ShelfCountedByHand::inWords($refusal));
+            }
+        });
 
         $this->refuseWhatBothOfThisApisProductFormsRefuse(request: $request, validator: $validator);
 
@@ -1411,10 +1418,10 @@ class ProductController extends Controller
         // became a shelf of minus five units.
         $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($product && $units !== null) {
-            $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $units,
-                'variation' => $request['variation'],
-            ]);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
+            if ($refusal !== null) {
+                return response()->json(['message' => ShelfCountedByHand::inWords($refusal)], 403);
+            }
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
 
@@ -1496,6 +1503,14 @@ class ProductController extends Controller
 
     public function top_selling_products(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         $topSellProducts = $this->productRepo->getTopSellList(
@@ -1507,8 +1522,8 @@ class ProductController extends Controller
             whereIn: $this->theGrantAsAWhereIn(sellerId: $seller['id']),
             relations: ['rating', 'orderDetails', 'refundRequest'],
             withCount: ['reviews' => 'reviews'],
-            dataLimit: (int)$request['limit'],
-            offset: (int)$request['offset'],
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $collection = [];
@@ -1522,7 +1537,7 @@ class ProductController extends Controller
         }
 
         return response()->json([
-            'total_size' => count($collection),
+            'total_size' => $topSellProducts->total(),
             'limit' => $request['limit'],
             'offset' => $request['offset'],
             'products' => $collection
@@ -1873,10 +1888,10 @@ class ProductController extends Controller
         // reached an INTEGER column -- stored as it stands on SQLite, refused outright by MySQL in strict mode.
         $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($product && $units !== null) {
-            $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $units,
-                'variation' => $request['variation'],
-            ]);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
+            if ($refusal !== null) {
+                return response()->json(['message' => ShelfCountedByHand::inWords($refusal)], 403);
+            }
 
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);

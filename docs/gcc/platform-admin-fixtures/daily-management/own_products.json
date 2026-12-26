@@ -1,0 +1,61 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": 700,
+                "name": "Rose serum",
+                "code": "ROSE700",
+                "state": "hidden",
+                "picture": "http://localhost/assets/back-end/img/placeholder/product.png",
+                "updated_at": "2026-11-17T06:00:00Z"
+            }
+        ],
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 1,
+            "has_more": false,
+            "categories": [
+                {
+                    "id": 5,
+                    "name": "Serums"
+                }
+            ],
+            "locales": [
+                "en"
+            ],
+            "guide": {
+                "key": "product",
+                "for": "product_in_lists_and_on_its_own_page",
+                "kind": "picture",
+                "width": 1200,
+                "height": 1200,
+                "ratio": "1:1",
+                "least_width": 800,
+                "least_height": 800,
+                "largest_kb": 2048,
+                "aim_kb": 200,
+                "formats": [
+                    "webp",
+                    "jpg",
+                    "jpeg",
+                    "png",
+                    "gif"
+                ],
+                "preferred": "webp",
+                "fit": "contain",
+                "transparent": "no",
+                "free_shape": false,
+                "safe": [
+                    90,
+                    90
+                ],
+                "phone": null,
+                "app": null
+            }
+        }
+    }
+}

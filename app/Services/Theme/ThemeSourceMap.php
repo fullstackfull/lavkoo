@@ -2,6 +2,9 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Theme\Components\ComponentLibrary;
+use Illuminate\Support\Carbon;
+
 /**
  * Where a section's DATA comes from, named per instance.
  *
@@ -25,12 +28,71 @@ class ThemeSourceMap
     /**
      * @param  array<string, mixed>  $settings
      * @param  array<int, array<string, mixed>>  $blocks
+     * @param  bool  $shelvesOfTheWebsite  whether this app asks for a shelf where the website reads it, rather than at the older lists that answer in another order
      * @return array<string, mixed>
      */
-    public function for(string $type, array $settings, array $blocks): array
+    public function for(string $type, array $settings, array $blocks, bool $shelvesOfTheWebsite = false): array
+    {
+        $source = $this->sourceOf(type: $type, settings: $settings, blocks: $blocks);
+        if (!$shelvesOfTheWebsite) {
+            return $source;
+        }
+
+        return match ($type) {
+            'product_slider', 'editorial_collection' => $this->shelf(ContentSource::fromSettings($settings)),
+            'product_tabs' => [...$source, 'tabs' => array_map(
+                fn (array $block): array => $this->shelf(ContentSource::fromSettings(($block['settings'] ?? []) + ['limit' => $settings['limit'] ?? null])),
+                array_values(array_filter($blocks, static fn (array $block): bool => ($block['type'] ?? null) === 'tab')),
+            )],
+            'category_showcase' => $this->shelf(ContentSource::scoped('category', $settings['category_id'] ?? null, $settings['limit'] ?? null)),
+            'brand_showcase' => $this->shelf(ContentSource::scoped('brand', $settings['brand_id'] ?? null, $settings['limit'] ?? null)),
+            'coupon_strip' => ['kind' => 'inline'],
+            'flash_deal' => $this->flashDealOfTheWebsite($settings),
+            'featured_deal', 'clearance_sale' => $this->promotion($type, $settings),
+            default => $source,
+        };
+    }
+
+    /** Products named one by one and collections already answer the same on both; every other shelf is read by the website's own query. */
+    private function shelf(ContentSource $source): array
+    {
+        return in_array($source->kind, ['manual', 'collection'], true)
+            ? $this->endpointFor($source)
+            : $this->api('/api/v1/products/theme-shelf', array_filter(['source' => $source->kind, 'source_id' => $source->id, 'limit' => $source->limit]));
+    }
+
+    private function promotion(string $promotion, array $settings, ?int $dealId = null): array
+    {
+        return $this->api('/api/v1/products/theme-shelf', array_filter([
+            'source' => $promotion, 'source_id' => $dealId, 'limit' => ContentSource::fromSettings($settings)->limit,
+        ]));
+    }
+
+    /** The endpoint of the deal answers its product alone, and the website writes what the deal is called above it. */
+    private function titleOfTheDealOfTheDay(): array
+    {
+        return array_filter(['title' => app(SectionDataResolver::class)->dealOfTheDay()['deal']->title ?? null]);
+    }
+
+    /** The deal the website counts down, to the end of its last day. */
+    private function flashDealOfTheWebsite(array $settings): array
+    {
+        $deal = app(SectionDataResolver::class)->flashDeal(dealId: ((int) ($settings['deal_id'] ?? 0)) ?: null);
+
+        return $deal === null
+            ? ['kind' => 'none', 'note' => 'No live flash deal. Hide this section.']
+            : [...$this->promotion('flash_deal', $settings, $deal['id']), 'deal_ends_at' => Carbon::createFromTimestamp($deal['end_timestamp'])->toIso8601String(), 'title' => $deal['title']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $settings
+     * @param  array<int, array<string, mixed>>  $blocks
+     * @return array<string, mixed>
+     */
+    private function sourceOf(string $type, array $settings, array $blocks): array
     {
         return match ($type) {
-            'product_slider' => $this->products($settings),
+            'product_slider', 'editorial_collection' => $this->products($settings),
 
             'product_tabs' => [
                 'kind' => 'api',
@@ -42,7 +104,7 @@ class ThemeSourceMap
             ],
 
             'category_grid' => $this->api('/api/v1/categories'),
-            'brand_slider' => $this->api('/api/v1/brands'),
+            'brand_slider', 'brand_directory' => $this->api('/api/v1/brands'),
 
             // The showcases are product rails scoped to one picked category/brand — their data is
             // that scope's products, not the taxonomy list.
@@ -68,26 +130,21 @@ class ThemeSourceMap
             // The web counts this section down to midnight; the app ticks against the same
             // moment, carried the same way the flash deal carries its end.
             'deal_of_the_day' => $this->api('/api/v1/dealsoftheday/deal-of-the-day')
-                + ['deal_ends_at' => now()->endOfDay()->toIso8601String()],
+                + ['deal_ends_at' => now()->endOfDay()->toIso8601String()] + $this->titleOfTheDealOfTheDay(),
             'featured_deal' => $this->api('/api/v1/deals/featured'),
             'clearance_sale' => $this->api('/api/v1/products/clearance-sale'),
 
             'coupon_strip' => $this->couponHint(),
 
-            'recently_viewed' => ['kind' => 'none',
-                'note' => 'Backed by the web visitor cookie; no app equivalent yet. Hide this section in the app.'],
-            'blog_posts' => ['kind' => 'none',
-                'note' => 'The Blog module exposes no public API. Hide this section in the app.'],
-            'trending_searches' => ['kind' => 'none',
-                'note' => 'Search-term aggregation has no public endpoint. Hide this section in the app.'],
-            // The storefront's own newsletter form submits nowhere — there is no
-            // subscribe endpoint on either surface. An app screen that collected
-            // an address and dropped it would be worse than no section at all.
-            'newsletter' => ['kind' => 'none',
-                'note' => 'No subscribe endpoint exists. Hide this section in the app.'],
+            // The website remembers these by a cookie of its own; a phone remembers them itself and asks for them by their numbers.
+            'recently_viewed' => ['kind' => 'device', 'endpoint' => '/api/v1/products/by-ids', 'params' => ['guest_id' => 1]],
 
-            // Everything else renders entirely from its own payload.
-            default => ['kind' => 'inline'],
+            // What fills these is in the section itself; the newsletter also has an address its form writes to.
+            'blog_posts', 'trending_searches' => ['kind' => 'inline'],
+            'newsletter' => ['kind' => 'form', 'endpoint' => '/api/v1/newsletter', 'params' => []],
+
+            // Everything else renders entirely from its own payload, beside the products it names.
+            default => $this->namedProducts($type, $settings, $blocks),
         };
     }
 
@@ -116,6 +173,7 @@ class ThemeSourceMap
      */
     public function endpointFor(ContentSource $source): array
     {
+        $source = app(TrendingProducts::class)->namedIn(source: $source);
         $paged = ['limit' => $source->limit, 'offset' => 1];
 
         return match ($source->kind) {
@@ -242,6 +300,21 @@ class ThemeSourceMap
             ? ['kind' => 'none', 'note' => 'No shop is chosen for this showcase. Hide this section.']
             : $this->api('/api/v1/seller/' . $slug . '/products',
                 ['limit' => max(1, (int) ($settings['limit'] ?? 10)), 'offset' => 1]);
+    }
+
+    private function namedProducts(string $type, array $settings, array $blocks): array
+    {
+        $needs = ComponentLibrary::sections()[$type]['needs'] ?? [];
+        $ofCards = $needs['picks'] ?? $needs['looks_up'] ?? null;
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ofCards !== null
+            ? array_map(static fn (array $block): string => (string) ($block['settings'][$ofCards] ?? ''), $blocks)
+            : explode(',', (string) ($settings[$needs['products'] ?? ''] ?? ''))))));
+
+        $endsOn = $settings[$needs['until'] ?? ''] ?? null;
+
+        // A moment is written in the time of the shop; a phone is told which moment that is, wherever it stands.
+        return ($ids === [] ? ['kind' => 'inline'] : $this->api('/api/v1/products/by-ids', ['ids' => implode(',', $ids)]))
+            + (empty($endsOn) ? [] : ['ends_at' => Carbon::parse($endsOn)->toIso8601String()]);
     }
 
     private function api(string $endpoint, array $params = [], ?string $note = null): array

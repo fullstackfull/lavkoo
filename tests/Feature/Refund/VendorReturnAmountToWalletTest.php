@@ -7,9 +7,12 @@ use App\Models\Seller;
 use App\Services\CustomerWalletService;
 use App\Services\OrderEditReturnAmountService;
 use App\Services\Refund\RefundClaims;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use PDO;
+use RuntimeException;
 use Tests\Support\Refund\RefundFlows;
 use Tests\TestCase;
 
@@ -157,5 +160,21 @@ class VendorReturnAmountToWalletTest extends TestCase
             'the amount of an order this seller does not own is untouched',
         );
         $this->assertSame(0, DB::table('wallet_transactions')->where('transaction_type', 'return_order_amount_by_admin')->count());
+    }
+
+    /** The seller was handed the text of whatever failed, a statement among them. */
+    public function test_a_failure_is_reported_and_the_seller_is_told_the_amount_was_not_returned(): void
+    {
+        RefundFlows::seedOrderLine(orderStatus: 'confirmed', sellerId: self::SELLER, editReturnAmount: RefundFlows::RETURN_AMOUNT, sellerIs: 'seller');
+        RefundFlows::holdItsMoney();
+        Exceptions::fake();
+        $this->mock(OrderEditReturnAmountService::class)->shouldReceive('getReturnAmountData')->andThrow(new RuntimeException('select * from seller_wallets'));
+        ToastMagic::shouldReceive('error')->once()->with(translate('Failed_to_return_amount_'));
+        $before = $this->money();
+
+        $this->returnTheAmount(RefundFlows::storedReturnAmount());
+
+        $this->assertEquals($before, $this->money());
+        Exceptions::assertReported(RuntimeException::class);
     }
 }

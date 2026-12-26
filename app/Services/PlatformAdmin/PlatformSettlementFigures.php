@@ -116,7 +116,7 @@ final class PlatformSettlementFigures
                 'legal_entity' => $this->entities->byId($entityId)['name'] ?? null,
                 'currency' => $currency,
                 'settlements' => (int) $row->settlements,
-                'net' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->net),
+                'net' => $currency === null ? null : PlatformAdminPresenter::amount(sum: $row->net, currencyCode: $currency),
             ];
         }
 

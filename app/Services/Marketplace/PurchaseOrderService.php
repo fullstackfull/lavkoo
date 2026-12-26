@@ -5,6 +5,7 @@ namespace App\Services\Marketplace;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Services\AuditLogger;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -64,7 +65,8 @@ class PurchaseOrderService
     public function addItem(PurchaseOrder $po, array $item): PurchaseOrderItem
     {
         $qty = max(0, (int) ($item['qty_ordered'] ?? 0));
-        $unitCost = round((float) ($item['unit_cost'] ?? 0), 2);
+        $decimals = $this->decimalsOf($po);
+        $unitCost = round((float) ($item['unit_cost'] ?? 0), $decimals);
 
         return $po->items()->create([
             'product_id' => $item['product_id'] ?? null,
@@ -73,7 +75,7 @@ class PurchaseOrderService
             'qty_ordered' => $qty,
             'qty_received' => 0,
             'unit_cost' => $unitCost,
-            'line_total' => round($qty * $unitCost, 2),
+            'line_total' => round($qty * $unitCost, $decimals),
         ]);
     }
 
@@ -208,10 +210,18 @@ class PurchaseOrderService
 
     public function recalculateTotals(PurchaseOrder $po): void
     {
-        $subtotal = (float) $po->items()->sum('line_total');
-        $po->subtotal = round($subtotal, 2);
-        $po->total = round($subtotal, 2);   // no tax/shipping on the PO yet — total mirrors subtotal
+        $subtotal = round((float) $po->items()->sum('line_total'), $this->decimalsOf($po));
+        $po->subtotal = $subtotal;
+        $po->total = $subtotal;   // no tax/shipping on the PO yet — total mirrors subtotal
         $po->save();
+    }
+
+    /** How many decimals the amounts of an order to a supplier are kept in: those of the currency it names, or of the finest money the platform sells in. */
+    private function decimalsOf(PurchaseOrder $po): int
+    {
+        $currencies = app(StorefrontCurrency::class);
+
+        return blank($po->currency) ? $currencies->finestDecimals() : $currencies->decimalsWrittenIn($po->currency);
     }
 
     /**

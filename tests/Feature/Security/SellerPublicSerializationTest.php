@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Security;
 
+use App\Models\SellerStaff;
+use App\Services\Marketplace\SellerPrincipal;
+use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Http\Controllers\RestAPI\v2\seller\SellerController as SellerControllerV2;
 use App\Http\Controllers\RestAPI\v3\seller\SellerController as SellerControllerV3;
 use App\Models\Seller;
@@ -213,6 +216,23 @@ class SellerPublicSerializationTest extends TestCase
         $this->assertEquals(17.5, $profile['sales_commission_percentage']);
         foreach (['password', 'auth_token', 'remember_token', 'cm_firebase_token', 'cm_firebase_token_web'] as $credential) {
             $this->assertArrayNotHasKey($credential, $profile, $credential);
+        }
+    }
+
+    public function test_a_member_of_the_shop_without_the_finance_permission_reads_the_profile_and_none_of_its_money(): void
+    {
+        $seller = Seller::findOrFail($this->sellerWithEverything());
+        foreach ([[['orders.view'], false], [['finance.view'], true]] as [$permissions, $readsTheMoney]) {
+            $request = Request::create('/api/v3/seller/seller-info', 'GET');
+            $request->merge(['seller' => $seller]);
+            $request->attributes->set(SellerApiAuthMiddleware::PRINCIPAL, SellerPrincipal::staff(seller: $seller, staff: new SellerStaff(), permissions: $permissions));
+
+            $profile = app(SellerControllerV3::class)->getSellerInfo($request)->getData(true);
+
+            $this->assertSame($seller->id, $profile['id']);
+            foreach (Seller::OWNER_ONLY_ATTRIBUTES as $attribute) {
+                $this->assertSame($readsTheMoney, array_key_exists($attribute, $profile), $attribute);
+            }
         }
     }
 

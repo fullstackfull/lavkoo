@@ -7,6 +7,7 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
+use App\Services\Theme\Experience\ExperienceResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -54,10 +55,21 @@ class ThemeManager
      */
     public function resolveSettings(?ThemeVersion $version, string $channel = ThemeVersion::CHANNEL_WEB): array
     {
-        $overrides = $version?->settings ?? [];
-        $shared = app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version, channel: $channel);
+        [$own, $shared] = $this->ownAndShared(version: $version, channel: $channel);
+        $looks = app(ExperienceResolver::class);
 
-        return $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), is_array($overrides) ? $overrides : []);
+        return $looks->layOver(
+            settings: $this->deepMerge($this->deepMerge($this->defaultSettings(), $shared), $own),
+            experience: $looks->resolve(own: ExperienceResolver::lookIn($own), shared: ExperienceResolver::lookIn($shared), channel: $channel, olderColors: ExperienceResolver::olderColorsIn($own)),
+        );
+    }
+
+    /** @return array{0: array<string, mixed>, 1: array<string, mixed>} */
+    private function ownAndShared(?ThemeVersion $version, string $channel): array
+    {
+        $own = $version?->settings ?? [];
+
+        return [is_array($own) ? $own : [], app(StorefrontThemeResolver::class)->sharedIdentityBeneath(version: $version, channel: $channel)];
     }
 
     /** Create a theme together with an initial empty draft version. */
@@ -109,14 +121,37 @@ class ThemeManager
         // storefront, only the copies of the storefront this theme is for go stale (F-02).
         $themes = app(StorefrontThemeResolver::class);
         $storefronts = $themes->storefrontsAffectedBy(theme: $activated);
-        app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts);
-        app(ThemeDelivery::class)->flush(storefronts: $storefronts);
+        // After the commit of whoever asked, which is this one unless it runs inside a transaction of its own (F-048).
+        DB::afterCommit(static function () use ($storefronts): void {
+            app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts);
+            app(ThemeDelivery::class)->flush(storefronts: $storefronts);
+        });
 
         // After the commit, like every audit line here: a rolled-back activation never happened,
         // and the trail must not say otherwise.
         app(AuditLogger::class)->record(action: 'theme.activated', subject: $activated, context: $themes->auditContextOf(theme: $activated) ?: null);
 
         return $activated;
+    }
+
+    /** Takes the theme of a storefront out of sight, so that storefront wears the shared one again. Nothing of the theme is lost, and the shared theme itself is never taken away. */
+    public function returnToTheShared(Theme $theme): bool
+    {
+        $themes = app(StorefrontThemeResolver::class);
+        if (!$themes->mayReturnToTheShared(theme: $theme)) {
+            return false;
+        }
+
+        $theme->is_active = false;
+        $theme->save();
+        $storefronts = $themes->storefrontsAffectedBy(theme: $theme);
+        DB::afterCommit(static function () use ($storefronts): void {
+            app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts);
+            app(ThemeDelivery::class)->flush(storefronts: $storefronts);
+        });
+        app(AuditLogger::class)->record(action: 'theme.returned_to_shared', subject: $theme, context: $themes->auditContextOf(theme: $theme) ?: null);
+
+        return true;
     }
 
     /** Publish a version: previous published version of the same theme is archived. Atomic. */
@@ -210,20 +245,29 @@ class ThemeManager
         // A publish for ONE channel flushes that channel's cache and leaves the other's alone: an app still serving the previous design
         // must not be told to refetch, and a website still serving it must not be emptied. With no channel both are flushed, as always. The
         // renderer is asked either way, because it holds a copy of a page for each surface and drops the one that is named.
-        app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts, channel: $channel);
-
-        if ($channel !== ThemeVersion::CHANNEL_WEB) {
-            app(ThemeDelivery::class)->flush(storefronts: $storefronts);
-        }
-
+        //
+        // The commit is the outermost one: an act of the platform app publishes inside the transaction that also holds its line of the audit trail, and a
+        // cache emptied before that one ends would be filled again from the version it replaces (F-048).
+        //
         // Announced AFTER the commit, never inside it: a client woken by the beacon must find the
         // new revision, and a rolled-back transaction must announce nothing. The beacon's topic is
         // global on purpose (see ThemeSyncBeacon), so the markets this publish is for travel in the
         // payload instead: a client of another market can then ignore a revision that is not its own.
         // The beacon wakes the APPS, so a publish for the website alone does not sound it: a phone woken by it would fetch a design that
         // is not live for it.
-        if ($channel !== ThemeVersion::CHANNEL_WEB) {
-            app(ThemeSyncBeacon::class)->announce(revision: (int) ($published->revision ?: 1), storefronts: $storefronts);
+        DB::afterCommit(static function () use ($storefronts, $channel, $published): void {
+            app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts, channel: $channel);
+
+            if ($channel !== ThemeVersion::CHANNEL_WEB) {
+                app(ThemeDelivery::class)->flush(storefronts: $storefronts);
+                app(ThemeSyncBeacon::class)->announce(revision: (int) ($published->revision ?: 1), storefronts: $storefronts);
+            }
+        });
+
+        // A storefront that serves no theme yet is served this one from its first publish on. Where another is served, choosing between them stays an act of its own.
+        $theme ??= $published->theme;
+        if ($theme !== null && !$themes->themesSharingStorefrontWith(theme: $theme)->where('is_active', true)->exists()) {
+            $this->activate($theme);
         }
 
         // The system-wide trail (spec §49). Publishing is the action that changes what every
@@ -306,7 +350,7 @@ class ThemeManager
      */
     public function restoreVersion(ThemeVersion $source): ThemeVersion
     {
-        $draft = $this->createDraftFrom($source, 'Restored from #' . $source->id);
+        $draft = $this->createDraftFrom($source, self::labelOfARestored(versionId: (int) $source->id));
 
         $themes = app(StorefrontThemeResolver::class);
         $theme = $themes->keepsThemesByStorefront() ? $source->theme : null;
@@ -318,6 +362,11 @@ class ThemeManager
         );
 
         return $draft;
+    }
+
+    public static function labelOfARestored(int $versionId): string
+    {
+        return 'Restored from #' . $versionId;
     }
 
     /** Version history for a theme, newest first — what the revision list renders. */

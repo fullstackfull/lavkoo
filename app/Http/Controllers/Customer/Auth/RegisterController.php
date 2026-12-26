@@ -430,6 +430,9 @@ class RegisterController extends Controller
         $phone_status = getLoginConfig(key: 'phone_verification');
 
         $user = $this->customerRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$user) {
+            return response()->json(['status' => 'error', 'message' => translate('user_not_found')], 404);
+        }
         $verify = PhoneOrEmailVerification::where(['phone_or_email' => $user['email']])->holdingToken($request['token'])->withinLifetime()->first();
 
         $maxOTPHit = getWebConfig(name: 'maximum_otp_hit') ?? 5;

@@ -101,7 +101,7 @@
                                     </span>
                                 </label>
                                 <div class="input-group">
-                                    <input type="number" min="0" value="0" step="0.01"
+                                    <input type="number" min="0" value="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                            placeholder="{{ translate('ex: 5') }}"
                                            name="discount" id="discount" class="form-control"  data-required-msg="{{ translate('discount_is_required') }}" required>
                                     <div class="input-group-append select-wrapper">
@@ -151,7 +151,7 @@
                                         <i class="fi fi-sr-info"></i>
                                     </span>
                                 </label>
-                                <input type="number" min="0" value="0" step="1"
+                                <input type="number" min="0" value="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('shipping_cost') }}" name="shipping_cost" id="shipping_cost_input" data-required-msg="{{ translate('shipping_cost_is_required') }}"
                                        class="form-control" required>
                             </div>

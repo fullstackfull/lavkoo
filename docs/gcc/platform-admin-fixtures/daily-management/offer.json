@@ -1,0 +1,34 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 90,
+            "title": "Offer 90",
+            "kind": "flash_deal",
+            "state": "draft",
+            "words": {
+                "en": "Offer 90"
+            },
+            "start_date": "2026-11-17",
+            "end_date": "2026-11-24",
+            "picture": null,
+            "products_count": 1,
+            "may_change": true,
+            "stamp": "the-stamp-it-has-now",
+            "products": [
+                {
+                    "id": 700,
+                    "name": "Rose serum",
+                    "code": "ROSE700",
+                    "is_own": true,
+                    "picture": "http://localhost/assets/back-end/img/placeholder/product.png"
+                }
+            ],
+            "found": []
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

@@ -2,13 +2,14 @@
 
 @section('title', translate('coupon_Edit'))
 
+@use('App\Services\DiscountShares\DiscountAgreements')
+
 @section('content')
 <div class="content container-fluid">
     <div class="mb-3">
-        <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-            <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/coupon_setup.png') }}" alt="">
+        <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
             {{translate('coupon_update') }}
-        </h2>
+        </h1>
     </div>
     <div class="row">
         <div class="col-md-12">
@@ -55,8 +56,12 @@
                                         <option disabled selected>{{translate('select_coupon_bearer')}}</option>
                                         <option value="seller" {{$coupon['coupon_bearer']=='seller'?'selected':'' }}>{{translate('vendor')}}</option>
                                         <option value="inhouse" {{$coupon['coupon_bearer']=='inhouse'?'selected':'' }}>{{translate('admin')}}</option>
+                                        @if (DiscountAgreements::areKept())
+                                            <option value="shared" {{ $coupon['coupon_bearer'] == 'shared' ? 'selected' : '' }}>{{ translate('shared_by_the_platform_and_the_vendor') }}</option>
+                                        @endif
                                     </select>
                                 </div>
+                                @include('admin-views.coupon.partials._share-of-the-shop', ['coupon' => $coupon])
                             </div>
                             <div class="col-md-6 col-lg-4 coupon_by first_order">
                                 <label for="name" class="form-label">{{translate('vendor')}}<span class="text-danger">*</span></label>

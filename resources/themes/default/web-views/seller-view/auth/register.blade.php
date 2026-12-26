@@ -19,13 +19,11 @@
             <div class="first-el">
                 <section>
                     <div class="container">
-                        <div class="create-an-account p-3 p-sm-4">
-                            <img src="{{ theme_asset('assets/img/media/form-bg.png') }}" alt=""
-                                class="create-an-account-bg-img">
+                        <div class="lk-join">
                             <div class="row">
                                 @include('web-views.seller-view.auth.partial.header')
                                 <div class="col-lg-8">
-                                    <div class="bg-white p-3 p-sm-4 rounded">
+                                    <div class="lk-join__form">
                                         <h4 class="mb-4 text text-capitalize">{{ translate('create_an_account') }}</h4>
                                         <div class="row">
                                             <div class="col-sm-6">
@@ -150,7 +148,7 @@
 
 @push('script')
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/vendor-registration.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/min/moment.min.js"></script>
+    <script src="{{ theme_asset(path: 'public/assets/front-end/js/moment.min.js') }}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/daterangepicker.min.js') }}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/file-upload/pdf.min.js') }}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/file-upload/pdf-worker.min.js') }}"></script>

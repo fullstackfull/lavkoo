@@ -7,6 +7,7 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\DeveloperPortal\ApiManifest;
 use App\Services\Theme\ComponentCapabilityRegistry;
+use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\ViewerContext;
 use Illuminate\Testing\TestResponse;
@@ -27,13 +28,25 @@ class StorefrontThemeAppContractTest extends TestCase
 
     /** The section types no app build draws, and why, as the app is told. */
     private const NEVER_SENT_TO_THE_APP = [
-        'blog_posts' => 'the_blog_module_exposes_no_public_api',
         'footer_columns' => 'the_app_draws_its_own_navigation_chrome',
-        'newsletter' => 'the_app_has_no_newsletter_signup_surface',
-        'recently_viewed' => 'backed_by_the_web_visitor_cookie_no_app_equivalent',
-        'trending_searches' => 'no_public_endpoint_for_search_terms',
-        'vendor_showcase' => 'needs_a_by_id_shop_products_endpoint_the_api_only_serves_by_slug',
+        'main_menu' => 'the_app_draws_its_own_navigation_chrome',
     ];
+
+    /** The section types that came with the third engine. `page_core` is the place of a screen the app draws itself. */
+    private const OF_THE_THIRD_ENGINE = [
+        'ticker', 'product_signs', 'campaign_takeover', 'floating_strip', 'editorial_collection', 'brand_directory', 'compare_products',
+        'page_core', 'recently_viewed', 'newsletter', 'blog_posts', 'trending_searches', 'vendor_showcase', 'quote', 'offer_calendar',
+    ];
+
+    /** The section types that came with the second engine: a build that names no engine is one that shipped before them. */
+    private const OF_THE_SECOND_ENGINE = [
+        'container',
+        'video_banner', 'featured_product', 'countdown', 'shop_the_look', 'routine', 'brand_story', 'image_gallery', 'rich_text', 'content_columns', 'content_tabs',
+        'social_links', 'section_heading', 'button_group', 'divider',
+    ];
+
+    /** Why one of those is withheld from it. */
+    private const NEEDS_A_NEWER_BUILD = self::NOT_REPORTED;
 
     /** Why a section the app can draw is withheld from a build that did not say it holds it. */
     private const NOT_REPORTED = 'this_build_does_not_report_support_for_this_section';
@@ -48,7 +61,7 @@ class StorefrontThemeAppContractTest extends TestCase
 
     private const SECTION_KEYS = ['uuid', 'id', 'type', 'variant', 'component_version', 'settings', 'blocks', 'cards', 'source', 'experiment', 'view_all'];
     private const BLOCK_KEYS = ['id', 'type', 'settings'];
-    private const TOKEN_KEYS = ['colors', 'typography', 'layout', 'branding'];
+    private const TOKEN_KEYS = ['colors', 'typography', 'layout', 'branding', 'experience'];
     private const COMPATIBILITY_KEYS = ['delivered', 'withheld'];
     private const VERSION_KEYS = ['revision', 'checksum', 'schema_version', 'engine_version', 'published_at'];
 
@@ -134,10 +147,16 @@ class StorefrontThemeAppContractTest extends TestCase
 
         $home = $this->home();
 
-        $sent = ['spacer', ...array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP)))];
+        $sent = ['spacer', ...array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP), self::OF_THE_SECOND_ENGINE, self::OF_THE_THIRD_ENGINE))];
         $this->assertSame($sent, $this->deliveredTypes($home), 'a section type that is neither sent nor named here is a type the app was never given a decision about: add it to the registry of what the app draws, or to the ones it does not');
         $this->assertSame(count($sent), $home->json('compatibility.delivered'));
-        $this->assertSame(self::NEVER_SENT_TO_THE_APP, $this->withheld($home));
+        $withheld = self::NEVER_SENT_TO_THE_APP + array_fill_keys([...self::OF_THE_SECOND_ENGINE, ...self::OF_THE_THIRD_ENGINE], self::NEEDS_A_NEWER_BUILD);
+        ksort($withheld);
+        $this->assertSame($withheld, $this->withheld($home));
+
+        $drawn = static fn (array $not): array => ['spacer', ...array_map(ComponentLibrary::inTheApp(...), array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP), $not)))];
+        $this->assertSame($drawn(self::OF_THE_THIRD_ENGINE), $this->deliveredTypes($this->home(headers: ['X-UI-Engine' => '2'])), 'a build of the second engine is sent what came with it');
+        $this->assertSame($drawn([]), $this->deliveredTypes($this->home(headers: ['X-UI-Engine' => '3'])), 'and one of the third is sent them all');
     }
 
     public function test_a_client_that_names_the_section_types_it_can_draw_is_not_sent_the_others_and_is_told_why(): void
@@ -150,8 +169,8 @@ class StorefrontThemeAppContractTest extends TestCase
         $this->assertSame(2, $home->json('compatibility.delivered'));
         $this->assertSame([
             'custom_html' => self::NOT_REPORTED,
-            'newsletter' => self::NEVER_SENT_TO_THE_APP['newsletter'],
-            'recently_viewed' => self::NEVER_SENT_TO_THE_APP['recently_viewed'],
+            'newsletter' => self::NEEDS_A_NEWER_BUILD,
+            'recently_viewed' => self::NEEDS_A_NEWER_BUILD,
             'usp_strip' => self::NOT_REPORTED,
         ], $this->withheld($home));
     }
@@ -163,7 +182,7 @@ class StorefrontThemeAppContractTest extends TestCase
         $home = $this->home(headers: ['X-UI-Engine' => '1']);
 
         $this->assertSame(['spacer', 'faq', 'custom_html'], $this->deliveredTypes($home));
-        $this->assertSame(['recently_viewed' => self::NEVER_SENT_TO_THE_APP['recently_viewed']], $this->withheld($home));
+        $this->assertSame(['recently_viewed' => self::NEEDS_A_NEWER_BUILD], $this->withheld($home));
     }
 
     public function test_a_section_type_nobody_decided_about_is_withheld_from_every_client_whatever_it_declares(): void

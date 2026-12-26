@@ -69,7 +69,7 @@
                                 <p class="fs-12 mb-0">{{ translate('Upload_meta_image') }}</p>
                             </div>
                             <div class="upload-file">
-                                <input type="file" name="meta_image" id="meta_image_input" class="upload-file__input single_file_input" accept="{{getFileUploadFormats(skip: '.svg')}}" value="">
+                                <input type="file" data-picture="social_sharing" name="meta_image" id="meta_image_input" class="upload-file__input single_file_input" accept="{{getFileUploadFormats(skip: '.svg')}}" value="">
                                     <button type="button" class="remove_btn btn btn-danger btn-circle w-20 h-20 fs-8" style="opacity: 0;">
                                         <i class="fi fi-sr-cross"></i>
                                     </button>
@@ -97,11 +97,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <p class="fs-10 mb-0 text-center">
-                                {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                <br>
-                                <span class="fw-medium">{{ ' 325 x 100 px' }}</span>
-                            </p>
+                            <x-media-guide for="social_sharing" />
                         </div>
                     </div>
                 </div>

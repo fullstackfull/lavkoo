@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Services\Analytics\Analytics;
 use App\Models\Cart;
 use App\Models\Coupon;
-use App\Models\Product;
 use App\Models\Shop;
+use App\Services\Coupon\CouponAllowance;
+use App\Services\Coupon\CouponEligibleItems;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CouponController extends Controller
@@ -45,63 +47,48 @@ class CouponController extends Controller
 
     public function applicable_list(Request $request): JsonResponse
     {
-        $coupons = collect();
-        $customer_id = $request->user() ? $request->user()->id : '0';
-
-        $cart_data = Cart::where(['customer_id' => $customer_id, 'is_guest' => 0, 'is_checked' => 1])->pluck('product_id');
-        $productGroup = Product::whereIn('id', $cart_data)->select('id', 'added_by', 'user_id')->get();
-
-        if ($cart_data->count() > 0 && $productGroup->count() > 0) {
-            $couponQuery = Coupon::active()
-                ->forStorefront()
-                ->with('seller.shop')
-                ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
-                ->whereIn('customer_id', [$customer_id, '0'])
-                ->whereDate('start_date', '<=', now())
-                ->whereDate('expire_date', '>=', now())
-                ->get();
-
-            $adminCoupon = null;
-            $vendorCoupon = null;
-
-            if ($productGroup->where('added_by', 'admin')->count() > 0) {
-                $adminCoupon = $couponQuery->where('coupon_bearer', 'inhouse');
-            }
-
-
-            if ($productGroup->where('added_by', 'seller')->count() > 0) {
-                $sellerIds = $productGroup->pluck('user_id')->unique()->toArray();
-                $sellerIds = array_merge($sellerIds, [0]);
-                $vendorCoupon = $couponQuery->where('coupon_bearer', 'seller')->whereIn('seller_id', $sellerIds);
-            }
-
-            if ($adminCoupon) {
-                $coupons = $coupons->merge($adminCoupon);
-            }
-
-            if ($vendorCoupon) {
-                $coupons = $coupons->merge($vendorCoupon);
-            }
-
-            // The count the apply route makes: a coupon is used once by a checkout, however many sellers it was split between.
-            $uses = OrderManager::couponUsesOfEach(customerId: $customer_id, couponCodes: $coupons->pluck('code'));
-            $coupons->each(static fn (Coupon $coupon) => $coupon->setAttribute('order_count', $uses[strtolower($coupon->code)] ?? 0));
-
-            $coupons = $coupons->filter(function ($data) {
-                return (($data->order_count < $data->limit) || empty($data->limit)) && ($data->start_date <= now() && $data->expire_date >= now());
-            });
-
-            // The one first-order rule, which carries the per-market clause (Q-04) and asks only this customer's own orders: counting by
-            // `customer_id` alone counted a stranger's GUEST order as theirs, because a guest id comes from `guest_users`' own counter and
-            // starts at 1 as the customers' does, and took the coupon off the list of somebody entitled to it.
-            if (OrderManager::customerHasOrderedBefore(customerId: $customer_id)) {
-                $coupons = $coupons->filter(function ($data) {
-                    return $data->coupon_type != 'first_order';
-                });
-            }
+        $customerId = $request->user()?->id ?? '0';
+        $basket = CartManager::getCartListQueryAPI(request: $request, type: 'checked');
+        if ($basket->isEmpty()) {
+            return response()->json([]);
         }
 
-        return response()->json($coupons->values() ?? [], 200);
+        $coupons = Coupon::active()
+            ->forStorefront()
+            ->with('seller.shop')
+            ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
+            ->whereIn('customer_id', [$customerId, '0'])
+            ->whereDate('start_date', '<=', now())
+            ->whereDate('expire_date', '>=', now())
+            ->get()
+            ->filter(fn (Coupon $coupon): bool => $this->isForSomethingIn(basket: $basket, coupon: $coupon));
+
+        // The count the apply route makes: a coupon is used once by a checkout, however many sellers it was split between.
+        $uses = OrderManager::couponUsesOfEach(customerId: $customerId, couponCodes: $coupons->pluck('code'));
+        $coupons->each(static fn (Coupon $coupon) => $coupon->setAttribute('order_count', $uses[strtolower($coupon->code)] ?? 0));
+
+        // The one first-order rule, which carries the per-market clause (Q-04) and asks only this customer's own orders: counting by
+        // `customer_id` alone counted a stranger's GUEST order as theirs, because a guest id comes from `guest_users`' own counter and
+        // starts at 1 as the customers' does, and took the coupon off the list of somebody entitled to it.
+        $isTheirFirstOrder = !OrderManager::customerHasOrderedBefore(customerId: $customerId);
+        $coupons = $coupons->filter(static fn (Coupon $coupon): bool => ($coupon->coupon_type === 'first_order'
+                ? $isTheirFirstOrder
+                : $coupon->limit > $coupon->order_count)
+            && CouponAllowance::refusalFor(coupon: $coupon) === null);
+
+        return response()->json($coupons->values());
+    }
+
+    /** The basket's own question: a first order takes the coupon whoever sells, and any other coupon needs a line of its shop and of its items. */
+    private function isForSomethingIn(Collection $basket, Coupon $coupon): bool
+    {
+        $coveredProductIds = CouponEligibleItems::coveredProductIds(
+            coupon: $coupon,
+            productIds: $basket->pluck('product_id')->map(static fn (mixed $id): int => (int) $id)->unique()->values()->all(),
+        );
+
+        return $basket->contains(static fn (Cart $line): bool => CouponEligibleItems::covers($coveredProductIds, $line)
+            && ($coupon->coupon_type === 'first_order' || $coupon->isForTheGoodsOf(sellerIs: $line->seller_is, sellerId: $line->seller_id)));
     }
 
     public function apply(Request $request): JsonResponse

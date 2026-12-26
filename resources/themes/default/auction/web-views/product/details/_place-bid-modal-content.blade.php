@@ -48,6 +48,7 @@
                 <div class="max-w-90px mx-auto">
                     <input type="text" class="form-control border-0 text-center outline-0 place-bid-amount-input"
                            placeholder="{{ webCurrencyConverter(amount: $minimumRequired) }}"
+                           data-decimals="{{ moneyDecimals(type: 'web') }}"
                            min="{{ webCurrencyConverterOnlyDigit(amount: $minimumRequired) }}"
                            value="{{ !is_null($defaultValue) ? webCurrencyConverterOnlyDigit(amount: $defaultValue) : '' }}"
                            inputmode="decimal"

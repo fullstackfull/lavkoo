@@ -47,8 +47,17 @@ final class CouponCountry
             return $query;
         }
 
+        return self::belongingTo(query: $query, country: $country ?? StorefrontCatalog::storefront() ?? StorefrontResolver::fromConfig()->defaultCountry());
+    }
+
+    /**
+     * Keeps the coupons that are of this storefront by what they record, whether or not the storefronts have money of their own now: a coupon that was
+     * typed for another one does not become the default storefront's when the currencies are switched off.
+     */
+    public static function belongingTo(Builder $query, string $country): Builder
+    {
         $default = StorefrontResolver::fromConfig()->defaultCountry();
-        $country = strtoupper($country ?? StorefrontCatalog::storefront() ?? $default);
+        $country = strtoupper($country);
 
         if (!self::columnReady()) {
             return $country === $default ? $query : $query->whereRaw('1 = 0');
@@ -203,11 +212,11 @@ final class CouponCountry
 
     /**
      * The amounts of each coupon of a page, written in the money of its own storefront and keyed by the coupon's id: the discount, or its
-     * percentage, which has no currency, and the minimum purchase. The rows are read one storefront at a time, so a page that holds the coupons
-     * of several storefronts enters the money of each once rather than once a row.
+     * percentage, which has no currency, the most that percentage takes off, and the minimum purchase. The rows are read one storefront at
+     * a time, so a page that holds the coupons of several storefronts enters the money of each once rather than once a row.
      *
      * @param iterable<mixed> $coupons
-     * @return array<int|string, array{discount: string, minimumPurchase: string}>
+     * @return array<int|string, array{discount: string, maximumDiscount: string|null, minimumPurchase: string}>
      */
     public static function amountsOfEach(iterable $coupons): array
     {
@@ -234,7 +243,7 @@ final class CouponCountry
 
     /**
      * @param list<mixed> $coupons
-     * @return array<int|string, array{discount: string, minimumPurchase: string}>
+     * @return array<int|string, array{discount: string, maximumDiscount: string|null, minimumPurchase: string}>
      */
     private static function amountsOfOneStorefront(string $country, array $coupons): array
     {
@@ -257,7 +266,7 @@ final class CouponCountry
     /**
      * @param list<mixed> $coupons
      * @param Closure(float): string $write
-     * @return array<int|string, array{discount: string, minimumPurchase: string}>
+     * @return array<int|string, array{discount: string, maximumDiscount: string|null, minimumPurchase: string}>
      */
     private static function written(array $coupons, Closure $write): array
     {
@@ -268,6 +277,7 @@ final class CouponCountry
                 'discount' => data_get($coupon, 'discount_type') === 'percentage'
                     ? data_get($coupon, 'discount') . '%'
                     : $write((float) data_get($coupon, 'discount')),
+                'maximumDiscount' => data_get($coupon, 'max_discount') > 0 ? $write((float) data_get($coupon, 'max_discount')) : null,
                 'minimumPurchase' => $write((float) data_get($coupon, 'min_purchase')),
             ];
         }

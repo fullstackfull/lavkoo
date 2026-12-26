@@ -110,7 +110,7 @@
                                 </div>
                                 <div class="input-group input-group-merge input-group--merge">
                                     <input type="number" min="0"
-                                        value="{{ $product->discount_type == 'flat' ? $prefill->amount($product->discount) : $prefill->figure($product->discount) }}" step="0.01"
+                                        value="{{ $product->discount_type == 'flat' ? $prefill->amount($product->discount) : $prefill->figure($product->discount) }}" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                         placeholder="{{ translate('ex: 5') }}" name="discount" id="discount"
                                         class="form-control" required>
                                     <select class="form-control input-group--merge-action" name="discount_type" id="discount_type">
@@ -160,7 +160,7 @@
                                 </div>
 
                                 <input type="number" min="0" value="{{ $prefill->amount($product->shipping_cost) }}"
-                                        step="1"
+                                        step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                         placeholder="{{ translate('shipping_cost') }}" id="shipping_cost"
                                         name="shipping_cost" class="form-control" required>
                             </div>

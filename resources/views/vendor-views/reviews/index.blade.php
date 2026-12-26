@@ -5,12 +5,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/product-review.png')}}" class="mb-1 me-1"
-                     alt="">
+            <h1 class="h1 mb-0 text-capitalize">
                 {{translate('product_reviews')}}
                 <span class="badge badge-soft-dark radius-50 fs-12">{{ $reviews->total() }}</span>
-            </h2>
+            </h1>
         </div>
 
         @php($vendorReviewReplyStatus = getWebConfig('vendor_review_reply_status') ?? 0)
@@ -120,8 +118,9 @@
                             <td><span class="k-num">{{ date('d M Y', strtotime($review->created_at)) }}</span></td>
                             <td>
                                 <form action="{{ route('vendor.reviews.update-status', [$review['id'], $review->status ? 0 : 1]) }}"
-                                      method="get" id="reviews-status{{$review['id']}}-form"
+                                      method="post" id="reviews-status{{$review['id']}}-form"
                                       class="reviews_status_form">
+                                    @csrf
                                     <label class="switcher mx-auto">
                                         <input type="checkbox" class="switcher_input toggle-switch-message"
                                                id="reviews-status{{$review['id']}}"

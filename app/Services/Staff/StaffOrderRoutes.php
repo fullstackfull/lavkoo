@@ -331,7 +331,9 @@ final class StaffOrderRoutes
             'pdf_order_wise_transaction' => ['order.input:order_id', 'list:orders', 'list:order_lines', 'list:order_transactions'],
             'orderTransactionExportExcel' => ['list:orders', 'list:order_lines', 'list:order_transactions'],
             'order_transaction_summary_pdf' => ['list:orders', 'list:order_lines', 'list:order_transactions'],
-            'wallet_bonus' => ['none'],
+            'wallet_bonus' => ['list:wallet_transactions'],
+            'walletBonusExportExcel' => ['list:wallet_transactions'],
+            'walletBonusPdf' => ['list:wallet_transactions'],
         ],
         ExpenseTransactionReportController::class => [
             'getExpenseTransactionList' => ['list:orders', 'list:order_transactions'],

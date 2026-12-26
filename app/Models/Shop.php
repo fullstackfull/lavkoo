@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
+use App\Services\Privacy\ReaderOfTheAnswer;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Model;
@@ -42,7 +45,18 @@ use Carbon\Carbon;
  */
 class Shop extends Model
 {
-    use StorageTrait, CacheManagerTrait;
+    use StorageTrait, CacheManagerTrait, KeepsFieldsForItsOwner;
+
+    /** The tax papers of the shop and how far it is with its own setup. */
+    private const FOR_ITS_OWNER = [
+        'tax_identification_number' => null,
+        'tin_expire_date' => null,
+        'tin_certificate' => null,
+        'tin_certificate_storage_type' => null,
+        'tin_certificate_full_url' => ['key' => null, 'path' => null, 'status' => 404],
+        'setup_guide' => null,
+        'setup_guide_app' => null,
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -95,6 +109,11 @@ class Shop extends Model
         'tin_expire_date' => 'date',
     ];
 
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return $reader->isTheShop(sellerId: $this->attributes['seller_id'] ?? null);
+    }
+
     public function seller(): BelongsTo
     {
         return $this->belongsTo(Seller::class, 'seller_id');
@@ -111,6 +130,11 @@ class Shop extends Model
         return $query->whereHas('seller', function ($query) {
             $query->where(['status' => 'approved']);
         });
+    }
+
+    public function scopeSellsInCurrentStorefront($query): void
+    {
+        StorefrontCatalog::restrictSellers(query: $query, column: $query->qualifyColumn('seller_id'));
     }
 
     public function getImageFullUrlAttribute(): string|null|array

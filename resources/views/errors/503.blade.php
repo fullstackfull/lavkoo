@@ -10,15 +10,16 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
     <link rel="stylesheet" media="screen" href="{{dynamicAsset(path: 'public/assets/front-end/css/theme.css')}}">
+    @include('errors.partials.look')
 </head>
 
 <body>
 
-<div class="container rtl">
+<div class="container rtl full-height">
     <div class="row vh-100 align-content-center">
         <div class="col-12">
             <div class="text-center">
-                <img class="object-fit-contain height-300px" loading="lazy" src="{{dynamicAsset(path: 'public/assets/front-end/img/maintenance-mode-icon.png')}}" alt="{{ translate('Maintenance_Mode') }}">
+                <div class="text-primary"><img class="object-fit-contain height-300px" loading="lazy" src="{{dynamicAsset(path: 'public/assets/front-end/img/maintenance-mode-icon.png')}}" alt="{{ translate('Maintenance_Mode') }}"></div>
                 <h3 class="mt-3">
                     {{ translate('the_store_is_under_a_short_maintenance_break_and_will_be_back_within_minutes') }}
                 </h3>

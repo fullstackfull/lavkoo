@@ -99,7 +99,7 @@ class StorefrontThemeServingTest extends TestCase
 
     public function test_the_colours_of_the_page_head_are_those_of_the_theme_of_the_storefront(): void
     {
-        Theme::query()->where('name', 'Emirati')->firstOrFail()->publishedVersion->update(['settings' => ['colors' => ['primary' => '#ae0000']]]);
+        Theme::query()->where('name', 'Emirati')->firstOrFail()->publishedVersion->update(['settings' => ['experience' => ['light' => ['primary' => '#AE0000']]]]);
         $renderer = app(StorefrontThemeRenderer::class);
         $manager = app(ThemeManager::class);
 
@@ -108,8 +108,8 @@ class StorefrontThemeServingTest extends TestCase
         $this->serveRequestFromStorefront('SA');
         $saudi = $renderer->publishedGlobalSettings($manager);
 
-        $this->assertSame('#ae0000', $emirati['colors']['primary']);
-        $this->assertSame($manager->defaultSettings()['colors']['primary'], $saudi['colors']['primary']);
+        $this->assertSame('#AE0000', $emirati['colors']['primary']);
+        $this->assertSame($manager->resolveSettings(version: null)['colors']['primary'], $saudi['colors']['primary']);
     }
 
     public function test_a_storefront_whose_own_theme_has_nothing_published_is_served_the_built_in_pages_not_the_default_storefronts_theme(): void

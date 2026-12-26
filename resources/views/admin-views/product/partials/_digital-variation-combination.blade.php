@@ -63,7 +63,7 @@
                         <td class="p-2">
                             <div class="variation-upload-item d-flex">
                                 <label class="variation-upload-file flex-shrink-0 w-100 {{ $combination['file'] ? 'collapse' : '' }}">
-                                    <input type="file" class="d-none"
+                                    <input type="file" data-picture="digital_product" class="d-none"
                                             data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                             accept=""
                                             name="digital_files[{{ $combination['unique_key'] }}]">
@@ -72,6 +72,7 @@
                                         alt="">
                                     <span>{{ translate('Upload_File') }}</span>
                                 </label>
+                                <x-media-guide for="digital_product" />
 
                                 <div class="variation-upload-file uploading-item collapse border flex-shrink-0 w-100">
                                     <img
@@ -172,7 +173,7 @@
                                         </div>
                                     </div>
                                     <div class="document-upload-wrapper lg mw-100 doc-upload-wrapper">
-                                        <input type="file" class="document_input z-index-1"
+                                        <input type="file" data-picture="digital_product" class="document_input z-index-1"
                                                name="digital_file_ready"
                                                data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
@@ -193,6 +194,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                <x-media-guide for="digital_product" />
                             </div>
                         </div>
 

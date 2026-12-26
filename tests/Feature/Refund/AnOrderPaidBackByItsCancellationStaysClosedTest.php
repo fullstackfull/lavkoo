@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Order;
 use App\Models\Seller;
 use App\Models\User;
+use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
@@ -122,6 +123,26 @@ class AnOrderPaidBackByItsCancellationStaysClosedTest extends ApiAddressTestCase
         $this->assertSame($onTheShelf, $this->stockLeft(), 'nothing was taken off the shelf for an order that stays closed');
         $this->assertSame(self::OPENING, WalletTables::walletBalance($customer->id));
         $this->assertSame(0.0, (float) DB::table('deliveryman_wallets')->value('current_balance'));
+    }
+
+    /** Found on MariaDB with the shop and the customer at one moment: the order was confirmed, with its pieces back on the shelf. */
+    #[DataProvider('theDoorsOfTheApps')]
+    public function test_a_move_that_was_read_before_the_cancellation_does_not_write_over_it(string $move): void
+    {
+        [, $order] = $this->anOrderPaidFromTheWallet();
+        $live = $this->aLiveStatusOf($move);
+        // The customer's cancellation lands after the last question this request asks and before it writes.
+        $guard = $this->createPartialMock(FulfillmentOrderGuard::class, ['statusChangeBlockedReason']);
+        $guard->method('statusChangeBlockedReason')->willReturnCallback(static function () use ($order): ?string {
+            DB::table('orders')->where('id', $order)->update(['order_status' => 'canceled']);
+
+            return null;
+        });
+        $this->app->instance(FulfillmentOrderGuard::class, $guard);
+
+        $answer = $this->$move($order, $live);
+
+        $this->assertSame([0, 'canceled'], [$answer->json('success'), $this->statusOf($order)]);
     }
 
     /** The bulk screen says which order was left behind and why, as for every other refusal. */

@@ -1,0 +1,13 @@
+{
+    "status": 403,
+    "body": {
+        "errors": [
+            {
+                "code": "level_not_allowed",
+                "message": "This account is not at the level that action belongs to.",
+                "level_required": 2,
+                "level_held": 1
+            }
+        ]
+    }
+}

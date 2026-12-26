@@ -14,6 +14,7 @@ use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Storefront\MarketSupportTelephone;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Marketing\MarketingConsentChoice;
@@ -30,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\AI\app\Traits\AIModuleManager;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
 use function App\Utils\payment_gateways;
+use App\Models\LoginSetup;
 use App\Models\MetaAppIntegration;
 class ConfigController extends Controller
 {
@@ -79,7 +81,7 @@ class ConfigController extends Controller
         $companyFavIcon = getWebConfig(name: 'company_fav_icon');
         $companyShopBanner = getWebConfig(name: 'shop_banner');
 
-        $loginOptions = getLoginConfig(key: 'login_options');
+        $loginOptions = getLoginConfig(key: 'login_options') ?? LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES;
         $socialMediaLoginOptions = loginConfigList(key: 'social_media_for_login');
 
         foreach ($socialMediaLoginOptions as $socialMediaLoginKey => $socialMediaLogin) {
@@ -160,7 +162,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'seller_registration' => (string)getWebConfig(name: 'seller_registration') ?? 0,
             'pos_active' => (string)getWebConfig(name: 'seller_pos') ?? 0,
             'company_name' => getWebConfig(name: 'company_name') ?? '',
-            'company_phone' => getWebConfig(name: 'company_phone') ?? '',
+            'company_phone' => app(MarketSupportTelephone::class)->shown(),
             'company_email' => getWebConfig(name: 'company_email') ?? '',
             'company_logo' => $companyLogo,
             'company_cover_image' => $companyShopBanner,
@@ -208,7 +210,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'shipping_method' => getWebConfig(name: 'shipping_method'),
             'email_verification' => (boolean)getLoginConfig(key: 'email_verification'),
             'phone_verification' => (boolean)getLoginConfig(key: 'phone_verification'),
-            'country_code' => getWebConfig(name: 'country_code'),
+            'country_code' => StorefrontCatalog::country() ?? getWebConfig(name: 'country_code'),
             'social_login' => $socialLoginConfig,
             'currency_model' => getWebConfig(name: 'currency_model'),
             'forgot_password_verification' => getWebConfig(name: 'forgot_password_verification'),
@@ -268,7 +270,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'customer_verification' => $customerVerification,
             'otp_resend_time' => app(OneTimeCodeResendInterval::class)->seconds(),
             'vendor_forgot_password_method' => getWebConfig(name: 'vendor_forgot_password_method') ?? 'phone',
-            'vendor_forgot_password_sms_method' => $firebaseOTPVerification['status'] == 1 ? 'firebase' : 'sms',
+            'vendor_forgot_password_sms_method' => ($firebaseOTPVerification['status'] ?? 0) == 1 ? 'firebase' : 'sms',
             'deliveryman_forgot_password_method' => getWebConfig(name: 'deliveryman_forgot_password_method') ?? 'phone',
             'blog_page' => Route::has('app.blog.index') && getWebConfig(name: 'blog_feature_active_status') ? route('app.blog.index') : '',
             'in_house_shop' => getInHouseShopConfig(),

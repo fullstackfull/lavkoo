@@ -36,7 +36,7 @@
             <div class="ana-chart__legend">
                 <span class="ana-chart__key"><i></i>{{ translate('visits') }} ({{ translate('peak') }} {{ number_format($maxSessions) }})</span>
                 @if ($hasRevenue)
-                    <span class="ana-chart__key ana-chart__key--revenue"><i></i>{{ translate('revenue') }} ({{ translate('peak') }} {{ number_format($maxRevenue, 2) }})</span>
+                    <span class="ana-chart__key ana-chart__key--revenue"><i></i>{{ translate('revenue') }} ({{ translate('peak') }} {{ amountWithoutCode(amount: $maxRevenue, currencyCode: $points->first()['currency_code'] ?? null) }})</span>
                 @endif
             </div>
         </div>
@@ -57,7 +57,7 @@
                         <td class="ana-num">{{ number_format($point['visitors']) }}</td>
                         <td class="ana-num">{{ number_format($point['pageviews']) }}</td>
                         <td class="ana-num">{{ number_format($point['orders']) }}</td>
-                        <td class="ana-num">{{ $point['revenue'] > 0 ? number_format($point['revenue'], 2) : '—' }}</td>
+                        <td class="ana-num">{{ $point['revenue'] > 0 ? amountWithoutCode(amount: $point['revenue'], currencyCode: $point['currency_code'] ?? null) : '—' }}</td>
                     </tr>
                 @endforeach
                 </tbody>

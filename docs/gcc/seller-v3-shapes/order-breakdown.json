@@ -16,6 +16,14 @@
             },
             "commissionable_amount": "int",
             "currency": "string",
+            "discounts": {
+                "[]": {
+                    "discount": "float",
+                    "paid_by_the_platform": "float",
+                    "paid_by_the_shop": "float",
+                    "source": "string"
+                }
+            },
             "is_settled": "bool",
             "items": {
                 "count": "int",

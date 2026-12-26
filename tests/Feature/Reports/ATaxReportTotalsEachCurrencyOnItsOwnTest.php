@@ -86,6 +86,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
     /** Dinars beside them change nothing until the setting is on. The sum is a figure in no currency, which is why there is a setting. */
     public function test_the_default_reading_keeps_the_one_sum(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->buildTaxReportWorld();
         $this->sellInRiyals();
         $this->sellInDinars();
@@ -290,6 +291,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
     /** Dinars cost one read of their currency, by the first screen that prints one. Keeping them apart from the riyals costs none. */
     public function test_a_second_currency_is_read_once_and_the_setting_reads_nothing(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->buildTaxReportWorld();
         $this->sellInRiyals();
         $this->sellInDinars();

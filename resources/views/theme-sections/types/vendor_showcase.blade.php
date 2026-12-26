@@ -32,7 +32,7 @@
                         <span><i class="fa fa-star"></i> {{ number_format($shop->average_rating, 1) }}
                             <small>({{ $shop->review_count }})</small></span>
                     @endif
-                    <span>{{ $shop->products_count }} {{ translate('products') }}</span>
+                    <span>{{ $shop->products_count }} {{ translate('products_counted') }}</span>
                     @if ($shop->is_vacation_mode_now ?? false)
                         <span class="ml-shop__closed">{{ translate('closed_now') }}</span>
                     @endif

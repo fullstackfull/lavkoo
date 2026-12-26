@@ -78,6 +78,11 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
                 . 'A code the platform has no rate for gives no converted cost: LastPurchaseOrderCost answers null. The bounded twin is '
                 . 'the currency of a pay-later provider\'s terms',
         ],
+        'app/Http/Controllers/Admin/Commerce/CampaignController.php' => [
+            'page' => 'the page a campaign dresses. The rule bounds its length and the handler, a few lines below it, refuses a page the shop '
+                . 'does not serve in words of its own (servablePageSlugs()). The bounded twin, the campaign draft of the platform admin app, '
+                . 'asks for one of the same pages inside its rule',
+        ],
         'app/Http/Requests/API/v1/SupportTicketRequest.php' => [
             'type' => 'a ticket\'s own category word from the customer app, branched on nowhere; the admin view shows it as '
                 . 'translate(str_replace(\'_\', \' \', $ticket[\'type\'])). The bounded twins are a login channel and an image slot',

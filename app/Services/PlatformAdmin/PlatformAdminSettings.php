@@ -54,9 +54,15 @@ final class PlatformAdminSettings
     /** A step-up older than this is not a step-up, whatever the configuration says. */
     private const MAX_STEP_UP_MINUTES = 15;
 
+    private const DEFAULT_WEIGHTY_STEP_UP_MINUTES = 2;
+
     private const DEFAULT_EXPORTS_PER_HOUR = 3;
 
     private const MAX_EXPORTS_PER_HOUR = 20;
+
+    private const DEFAULT_ACTS_PER_HOUR = 240;
+
+    private const MAX_ACTS_PER_HOUR = 1000;
 
     private const DEFAULT_ZERO_STOCK_WARNING_COUNT = 10;
 
@@ -166,10 +172,25 @@ final class PlatformAdminSettings
         return min($this->positiveInteger(key: 'step_up_minutes', default: self::DEFAULT_STEP_UP_MINUTES), self::MAX_STEP_UP_MINUTES);
     }
 
+    /**
+     * How long that proof stays fresh for the acts that weigh most (F-048): what a product costs, how many of it there are, and the theme customers see.
+     * Never longer than for the other acts, whatever is configured, because an act that weighs more must not be easier to do.
+     */
+    public function weightyStepUpMinutes(): int
+    {
+        return min($this->positiveInteger(key: 'weighty_step_up_minutes', default: self::DEFAULT_WEIGHTY_STEP_UP_MINUTES), $this->stepUpMinutes());
+    }
+
     /** How many exports one admin may ask for in an hour. At most 20: an export is a bounded read of a market, not a way to walk the platform. */
     public function exportsPerHour(): int
     {
         return min($this->positiveInteger(key: 'exports_per_hour', default: self::DEFAULT_EXPORTS_PER_HOUR), self::MAX_EXPORTS_PER_HOUR);
+    }
+
+    /** How many acts of daily management one admin may make in an hour. Arranging a page takes dozens of small ones, so the number is far above the exports'. */
+    public function actsPerHour(): int
+    {
+        return min($this->positiveInteger(key: 'acts_per_hour', default: self::DEFAULT_ACTS_PER_HOUR), self::MAX_ACTS_PER_HOUR);
     }
 
     /** The longest span of days any query of the API may read. */

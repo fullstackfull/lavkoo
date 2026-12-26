@@ -858,7 +858,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
 
         $this->asTheAdministrator()
-            ->getJson(route('admin.orders.add-delivery-man', ['order_id' => $orderId, 'd_man_id' => self::DELIVERY_MAN_ID]))
+            ->postJson(route('admin.orders.add-delivery-man', ['order_id' => $orderId, 'd_man_id' => self::DELIVERY_MAN_ID]))
             ->assertOk()
             ->assertJsonPath('status', true);
 

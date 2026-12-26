@@ -16,14 +16,11 @@ use Illuminate\Support\Facades\Session;
 
 class FirebaseController extends Controller
 {
-    protected mixed $messaging;
-
     public function __construct(
         private readonly BrowserPushTopics $browserTopics,
         private readonly SellerPermissionService $permissions,
         private readonly SellerDevices $devices,
     ) {
-        $this->messaging = app('firebase.messaging');
     }
 
     public function subscribeToTopic(Request $request): JsonResponse
@@ -47,14 +44,17 @@ class FirebaseController extends Controller
         }
 
         try {
-            if($this->messaging){
-                $this->messaging->subscribeToTopic($topic, $token);
-                $this->browserTopics->leaveTheOthers(messaging: $this->messaging, token: $token, joined: $topic);
+            $messaging = app('firebase.messaging');
+            if ($messaging) {
+                $messaging->subscribeToTopic($topic, $token);
+                $this->browserTopics->leaveTheOthers(messaging: $messaging, token: $token, joined: $topic);
                 return response()->json(['message' => 'Successfully subscribed to topic'], 200);
             }
             return response()->json(['message' => 'Unauthorized'], 401);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+        } catch (\Exception $exception) {
+            report($exception);
+
+            return response()->json(['message' => translate('something_went_wrong')], 503);
         }
     }
 

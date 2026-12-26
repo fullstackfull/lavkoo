@@ -70,8 +70,10 @@ class StableReportPaginationTest extends TestCase
      * 12 -> 11 on 2026-12-12: the twelfth was the operator's expense screen in `Admin/TransactionReportController`, a whole
      * second copy of a report the panel routes to `Admin/ExpenseTransactionReportController`. No route and no entry in
      * `StaffOrderRoutes` named it, so no reader could reach it; it was deleted with the expense report's one owner.
+     *
+     * 11 -> 12 on 2026-12-26: the report of wallet bonuses reads the ledger, page by page, where it printed five typed-in rows.
      */
-    private const PAGINATED_SCREENS = 11;
+    private const PAGINATED_SCREENS = 12;
 
     private const TABLE = 'zz_report_pagination_rows';
 

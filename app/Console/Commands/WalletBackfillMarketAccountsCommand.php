@@ -288,7 +288,7 @@ class WalletBackfillMarketAccountsCommand extends Command
                     $row['already_open'],
                     $row['filled'],
                     $row['nothing_to_carry'],
-                    number_format($row['amount'], 2, '.', ''),
+                    amountForAFile(amount: $row['amount']),
                     $row['refused'] === 0 ? '0' : $row['refused'] . ' (' . json_encode($row['refusals']) . ')',
                 ],
                 array_keys($counts),

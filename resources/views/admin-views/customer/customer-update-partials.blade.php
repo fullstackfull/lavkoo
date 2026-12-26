@@ -14,10 +14,9 @@
                         {{ translate('Customer_Profile') }}
                         <span class="text-danger">*</span>
                     </label>
-                    <p class="fs-12 mb-0"> {{ translate('JPG,_JPEG,_PNG_Less_Than_1MB_(Ratio_1:1)') }}</p>
                 </div>
                 <div class="upload-file">
-                    <input type="file" name="image" class="upload-file__input single_file_input"
+                    <input type="file" data-picture="person" name="image" class="upload-file__input single_file_input"
                            accept=".webp, .jpg, .jpeg, .png, .gif" value="">
                     <label class="upload-file__wrapper">
                         <div class="upload-file-textbox text-center">
@@ -45,6 +44,7 @@
                         </div>
                     </div>
                 </div>
+                <x-media-guide for="person" />
 
             </div>
             <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20 d-flex flex-column gap-20">

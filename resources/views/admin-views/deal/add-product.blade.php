@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" class="mb-1 me-1" alt="">
+            <h1 class="h1 mb-0 text-capitalize">
                 {{ translate('add_new_product') }}
-            </h2>
+            </h1>
         </div>
         <div class="row">
             <div class="col-md-12">
@@ -203,7 +202,7 @@
                                             <div class="d-flex justify-content-center">
                                                 <a title="{{ translate ('delete') }}"
                                                    class="btn btn-outline-danger icon-btn delete-data-without-form"
-                                                   data-action="{{route('admin.deal.delete-product') }}" data-id="{{ $product['id'] }}">
+                                                   data-action="{{ route('admin.deal.delete-product', ['deal_id' => $deal['id']]) }}" data-id="{{ $product['id'] }}">
                                                     <i class="fi fi-rr-trash"></i>
                                                 </a>
                                             </div>

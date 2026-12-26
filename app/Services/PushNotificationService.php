@@ -108,6 +108,7 @@ class PushNotificationService
             'customer' => $customer,
             'seller' => $vendor,
             'delivery_man' => $delivery_man,
+            default => [],
         };
     }
 

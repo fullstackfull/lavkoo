@@ -274,7 +274,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
         $response = $this->placePosWalletSale(customer: $customer, amount: $amount);
 
         $response->assertOk()->assertExactJson([]);
-        $this->assertSame(['You cannot place an order with an amount of zero. Please enter a valid amount.'], $this->toastMessages());
+        $this->assertSame(['An order cannot have a total of zero. Enter a valid amount.'], $this->toastMessages());
         $this->assertSame(['orders' => 0, 'order_details' => 0, 'wallet_transactions' => 0, 'wallet_balance' => 100.0], $before);
         $this->assertSame($before, $this->ledgerOf(customerId: $customer->id));
     }

@@ -84,7 +84,7 @@
                         <form method="get" class="d-flex gap-2 align-items-end mt-2">
                             <div>
                                 <label class="form-label small mb-1">{{ translate('preview_as_of') }}</label>
-                                <input type="datetime-local" name="at" class="form-control form-control-sm"
+                                <input type="datetime-local" name="at" aria-label="{{ translate('preview_as_of') }}" class="form-control form-control-sm"
                                        value="{{ $at?->format('Y-m-d\TH:i') }}">
                             </div>
                             <button type="submit" class="btn btn-sm btn-outline-primary">{{ translate('evaluate') }}</button>
@@ -118,7 +118,7 @@
                     <div class="card-body">
                         {{-- §62: a synthetic viewer carrying one segment — never a real customer. --}}
                         <form method="get" class="d-flex gap-2 mb-3">
-                            <select name="as_segment" class="form-control form-control-sm">
+                            <select name="as_segment" aria-label="{{ translate('choose_a_segment') }}" class="form-control form-control-sm">
                                 <option value="">{{ translate('choose_a_segment') }}</option>
                                 @foreach ($segments as $key => $name)
                                     <option value="{{ $key }}" @selected($asSegment === $key)>{{ $name }}</option>

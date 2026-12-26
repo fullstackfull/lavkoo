@@ -88,7 +88,7 @@
                                             </span>
                                         @endif
                                     </div>
-                                    @if(getWebConfig('order_verification') && (($order['order_type'] ?? '') == "default_type"))
+                                    @if(getWebConfig('order_verification') && (($order['order_type'] ?? '') == "default_type" || !empty($order['delivery_man_id'])))
                                         <span class="d-flex justify-content-sm-end gap-10 fs-12">
                                             <b>
                                                 {{translate('order_verification_code')}} : {{$order['verification_code'] ?? '' }}
@@ -263,7 +263,7 @@
                                                                     </div>
                                                                 </div>
                                                                 <div class="document-upload-wrapper lg mw-100 doc-upload-wrapper">
-                                                                    <input type="file" class="document_input z-index-1"
+                                                                    <input type="file" data-picture="digital_product" class="document_input z-index-1"
                                                                         name="digital_file_after_sell"
                                                                         data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                                         data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
@@ -284,6 +284,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
+                                                            <x-media-guide for="digital_product" />
                                                             <input type="hidden" value="{{ $detail['id'] ?? '' }}"
                                                                    name="order_id">
                                                         @endif
@@ -523,7 +524,7 @@
                                             {{translate('delivery_man_incentive')}} ({{ orderCurrencySymbol(order: $order) }})
                                         </label>
                                         <div class="d-flex gap-2 align-items-center">
-                                            <input type="number"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                                    value="{{ orderAmount(order: $order, amount: $order->deliveryman_charge) }}"
                                                    name="deliveryman_charge" data-order-id="{{$order['id']}}"
                                                    class="form-control" placeholder="{{translate('ex').': 20'}}"

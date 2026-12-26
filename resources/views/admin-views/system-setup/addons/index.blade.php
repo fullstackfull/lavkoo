@@ -27,7 +27,7 @@
                                 <div class="bg-section rounded-8 p-12 p-sm-20">
                                     <div class="file-upload-parent {{ $conditionOne && $conditionTwo ? "" : 'disabled' }}">
                                         <div class="custom-file-upload mb-4">
-                                            <input type="file"  data-required-msg="{{ translate('only_zip_file_is_allowed') }}"
+                                            <input type="file" data-picture="software_archive"  data-required-msg="{{ translate('only_zip_file_is_allowed') }}"
                                                    data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                    accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream"
                                                     name="file_upload" id="input-file" required />
@@ -63,6 +63,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <x-media-guide for="software_archive" />
                                 </div>
                             </div>
 

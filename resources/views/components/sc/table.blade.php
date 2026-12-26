@@ -43,7 +43,7 @@
                         @foreach ($columns as $column)
                             @php($key = $column['key'] ?? '')
                             <th class="{{ ($column['num'] ?? false) ? 'sc-cell--num' : '' }}{{ $dropClass($column['priority'] ?? null) }}"
-                                @if (!empty($column['width'])) style="width:{{ $column['width'] }}px" @endif
+                                style="{{ empty($column['width']) ? 'min-width:150px' : 'width:' . $column['width'] . 'px' }}"
                                 scope="col"
                                 @if ($sort === $key) aria-sort="{{ $dir === 'desc' ? 'descending' : 'ascending' }}" @endif>
                                 @if (($column['sortable'] ?? false) && isset($sortUrls[$key]))

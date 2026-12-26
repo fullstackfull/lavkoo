@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Services\PlatformAdmin\PlatformStockReviews;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\SaleNotRecordedException;
 use App\Models\Product;
@@ -11,6 +12,7 @@ use App\Models\StockMovement;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\ProviderStockOwnership;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -40,9 +42,11 @@ class InventoryService
     /**
      * Apply a reasoned manual adjustment to a product's stock.
      *
-     * @return array{ok: bool, reason?: string, balance_after?: int}
+     * @param string|null $variant the variant whose own quantity moves with the total, for a product that is counted by variant; null leaves the variants as they are
+     *
+     * @return array{ok: bool, reason?: string, balance_after?: int, is_written_down?: bool} `is_written_down` is false when the stock moved and its line in the ledger could not be kept
      */
-    public function adjust(int|string $productId, int $delta, string $reason, ?string $note = null, int|string|null $by = null, string $byType = 'admin'): array
+    public function adjust(int|string $productId, int $delta, string $reason, ?string $note = null, int|string|null $by = null, string $byType = 'admin', ?string $variant = null): array
     {
         if (!Schema::hasTable('products')) {
             return ['ok' => false, 'reason' => 'products_unavailable'];
@@ -51,7 +55,7 @@ class InventoryService
             return ['ok' => false, 'reason' => 'adjustment_cannot_be_zero'];
         }
 
-        return DB::transaction(function () use ($productId, $delta, $reason, $note, $by, $byType) {
+        return DB::transaction(function () use ($productId, $delta, $reason, $note, $by, $byType, $variant) {
             $product = DB::table('products')->where('id', $productId)->lockForUpdate()->first();
             if (!$product) {
                 return ['ok' => false, 'reason' => 'product_not_found'];
@@ -68,9 +72,14 @@ class InventoryService
                 return ['ok' => false, 'reason' => 'adjustment_would_make_stock_negative'];
             }
 
-            DB::table('products')->where('id', $productId)->update(['current_stock' => $new, 'updated_at' => now()]);
+            $variation = $variant === null ? [] : $this->variationMovedBy(stored: $product->variation, variant: $variant, delta: $delta);
+            if (is_string($variation)) {
+                return ['ok' => false, 'reason' => $variation];
+            }
 
-            $this->record(
+            DB::table('products')->where('id', $productId)->update(['current_stock' => $new, 'updated_at' => now()] + $variation);
+
+            $movement = $this->record(
                 productId: $productId,
                 type: StockMovement::TYPE_ADJUSTMENT,
                 qtyChange: $delta,
@@ -89,8 +98,26 @@ class InventoryService
                 after: ['current_stock' => $new, 'reason' => $reason],
             );
 
-            return ['ok' => true, 'balance_after' => $new];
+            return ['ok' => true, 'balance_after' => $new, 'is_written_down' => $movement !== null];
         });
+    }
+
+    /** @return array{variation: string}|string the quantities with one of them moved, or why it cannot be */
+    private function variationMovedBy(?string $stored, string $variant, int $delta): array|string
+    {
+        $variations = json_decode((string) $stored, true);
+        $place = is_array($variations) ? array_search($variant, array_map(static fn (mixed $entry): string => is_array($entry) ? (string) ($entry['type'] ?? '') : '', $variations), true) : false;
+        if ($place === false) {
+            return 'product_variant_not_found';
+        }
+
+        $quantity = (int) ($variations[$place]['qty'] ?? 0) + $delta;
+        if ($quantity < 0) {
+            return 'adjustment_would_make_stock_negative';
+        }
+        $variations[$place]['qty'] = $quantity;
+
+        return ['variation' => json_encode($variations)];
     }
 
     /**
@@ -193,6 +220,95 @@ class InventoryService
             // just moved and nothing says so. Throwing rolls the whole sale back, which is recoverable; an unlogged sale is not.
             throw new SaleNotRecordedException(productId: $productId, productName: $product->name, quantity: $quantity);
         }
+    }
+
+    /**
+     * What a change of an order's status did to the shelf: units put back by a cancellation, a failed delivery or a return, or the same units taken off again when the order is opened once
+     * more. The second is the first undone and not another sale, which the order would then have twice.
+     *
+     * The shelf stops at nothing, so what is written is what it lost and not what the line asked for.
+     */
+    public function recordWhatAStatusMoved(Product $before, int|string $orderId, int $units, string $status): void
+    {
+        if (($before->product_type ?? 'physical') !== 'physical') {
+            return;    // its sale wrote no movement either: a file has no shelf
+        }
+
+        $balance = (int) Product::where('id', $before->id)->value('current_stock');
+        $moved = $balance - (int) $before->current_stock;
+
+        $this->record(
+            productId: $before->id,
+            type: StockMovement::TYPE_RETURN,
+            qtyChange: $moved,
+            balanceAfter: $balance,
+            referenceType: 'order',
+            referenceId: $orderId,
+            note: $status . (abs($moved) === $units ? '' : " ({$units} asked for)"),
+            sellerId: $this->sellerOfSale($before),
+        );
+    }
+
+    /** The units the edit of an order's lines moved, as one line for each product: what the old lines gave back less what the new ones take. */
+    public function recordWhatAnEditMoved(int $productId, int|string $orderId, int $units): void
+    {
+        $product = Product::find($productId);
+        if ($product === null || $units === 0 || ($product->product_type ?? 'physical') !== 'physical') {
+            return;
+        }
+
+        $this->record(
+            productId: $productId,
+            type: StockMovement::TYPE_RETURN,
+            qtyChange: $units,
+            balanceAfter: (int) $product->current_stock,
+            referenceType: 'order',
+            referenceId: $orderId,
+            note: 'order_edited',
+            sellerId: $this->sellerOfSale($product),
+        );
+    }
+
+    /** A stock somebody typed: the one a product is listed with, or a count over the one that stood. */
+    public function recordWhatAPersonCounted(Product $product, string $type, int $change, ?string $reason): void
+    {
+        [$person, $id] = $this->whoIsAtWork();
+
+        $this->record(
+            productId: $product->id,
+            type: $type,
+            qtyChange: $change,
+            balanceAfter: (int) $product->current_stock,
+            reason: $reason,
+            sellerId: $this->sellerOfSale($product),
+            createdBy: $id,
+            createdByType: $person,
+        );
+
+        if ($person === 'seller') {
+            app(PlatformStockReviews::class)->answeredBy(productId: (int) $product->id, sellerId: $id);
+        }
+    }
+
+    /** @param list<int> $productIds the products of one sheet, which are written to the table without their model */
+    public function recordWhatAnImportBrought(array $productIds): void
+    {
+        foreach (Product::whereIn('id', $productIds)->where('product_type', 'physical')->where('current_stock', '>', 0)->get() as $product) {
+            $this->recordWhatAPersonCounted(product: $product, type: StockMovement::TYPE_RECEIPT, change: (int) $product->current_stock, reason: null);
+        }
+    }
+
+    /** @return array{0: string, 1: int|null} */
+    private function whoIsAtWork(): array
+    {
+        foreach (['admin', 'seller'] as $guard) {
+            if (auth($guard)->check()) {
+                return [$guard, (int) auth($guard)->id()];
+            }
+        }
+
+        // The seller app signs in by its token, which the request carries and no guard holds.
+        return request()->get('seller') instanceof Seller ? ['seller', (int) request()->get('seller')->id] : ['system', null];
     }
 
     /**
@@ -321,6 +437,12 @@ class InventoryService
 
     public function recent(?int $productId = null, ?string $type = null, int $perPage = 25, int|string|null $sellerId = null, ?Closure $only = null)
     {
+        return $this->recentMovements(productId: $productId, type: $type, sellerId: $sellerId, only: $only)->paginate($perPage)->withQueryString();
+    }
+
+    /** @return Builder<StockMovement> newest first, narrowed as {@see recent()} narrows them */
+    public function recentMovements(?int $productId = null, ?string $type = null, int|string|null $sellerId = null, ?Closure $only = null): Builder
+    {
         $query = StockMovement::query()->orderByDesc('id');
         if ($productId) {
             $query->where('product_id', $productId);
@@ -335,6 +457,6 @@ class InventoryService
             $only($query);
         }
 
-        return $query->paginate($perPage)->withQueryString();
+        return $query;
     }
 }

@@ -18,6 +18,8 @@ use App\Models\Product;
 use App\Models\RefundTransaction;
 use App\Models\Seller;
 use App\Models\SellerWallet;
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\TotalsInCurrencyBlocks;
@@ -48,6 +50,7 @@ class ReportController extends Controller
         private readonly EarningReportsService $earningReportsService,
         private readonly WhatThePlatformEarnedInBlocks $platformEarning,
         private readonly HowATotalOverManyCurrenciesIsPrinted $printing,
+        private readonly WhoBoreTheDiscounts $whoBore,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -1551,6 +1554,7 @@ class ReportController extends Controller
         $seller_earn_table = [];
         $commission_given_table = [];
 
+        $this->whoBore->read($orders);
         foreach ($orders as $order) {
             $sellerId = $order->seller_id;
             $key = $this->earningRowKey($sellerId, $order->currency_code, $order->currency_rate, $perCurrency);
@@ -1666,6 +1670,7 @@ class ReportController extends Controller
             ->where(['seller_is' => 'seller'])
             ->whereBetween('created_at', [$start_date, $end_date])
             ->latest('created_at')->get()
+            ->tap(fn (Collection $orders) => $this->whoBore->read($orders))
             ->groupBy(fn (Order $order): string => $this->earningRowKey($order->seller_id, $order->currency_code, $order->currency_rate, $perCurrency));
 
         $discount_given_table = [];
@@ -1677,9 +1682,9 @@ class ReportController extends Controller
 
             $discountAmount = 0;
             foreach ($ordersGroup as $order) {
-                if ($order->discount_type === 'coupon_discount' && $order->coupon_discount_bearer === 'seller') {
-                    $discountAmount += $order->discount_amount;
-                }
+                $borneByTheShop = $this->whoBore->of($order);
+                $discountAmount += $order->discount_type === 'coupon_discount' ? $borneByTheShop[DiscountTerms::COUPON]['shop'] : 0;
+                $discountAmount += $borneByTheShop[DiscountTerms::SET]['shop'];
                 if ((int)$order->is_shipping_free === 1 && $order->free_delivery_bearer === 'seller') {
                     $discountAmount += $order->extra_discount;
                 }

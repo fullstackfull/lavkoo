@@ -40,7 +40,7 @@
                         </div>
                     @else
                         <div class="d-flex flex-column gap-2 align-items-center py-4">
-                            <img src="{{ theme_asset(path: 'assets/img/icons/export.svg') }}" alt="" width="50">
+                            <img src="{{ theme_asset(path: 'public/assets/back-end/img/icons/export.svg') }}" alt="" width="50">
                             <h4 class="mt-2">{{ translate('Download_Preview_File.') }}</h4>
                             <span class="text-muted text-sm">{{ $product->preview_file }}</span>
                             <span class="text-sm">{{ $previewFileInfo['sizeReadable'] }}</span>

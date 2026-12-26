@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\BusinessPageService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class BusinessPageAddRequest extends FormRequest
@@ -11,6 +12,14 @@ class BusinessPageAddRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /** The form asks for a title only, so two titles that make one address were both taken. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this['title'])) {
+            $this->merge(['slug' => app(BusinessPageService::class)->getPageSlug(title: $this['title'])]);
+        }
     }
 
     public function rules(): array

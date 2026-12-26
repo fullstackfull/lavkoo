@@ -5,12 +5,12 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-badge-percent"></i> {{ translate('commission_rules') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-badge-percent"></i> {{ translate('commission_rules') }}</h1>
             <p class="mb-0 fs-12">{{ translate('set_the_marketplace_commission_by_scope_and_priority_with_no_active_rule_the_legacy_flat_percentage_applies') }}.</p>
         </div>
 
-        <div class="row">
-            <div class="col-lg-5">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('add_rule') }}</h5></div>
                     <div class="card-body">
@@ -69,16 +69,16 @@
                         </form>
                         @if ($preview)
                             <div class="mt-3 fs-12">
-                                <div>{{ translate('rule') }}: <strong>{{ $preview['result']['rule_label'] ?? translate('none') }}</strong> ({{ $preview['result']['rule_scope_type'] ?? translate('legacy') }})</div>
-                                <div>{{ translate('commission') }}: <strong>{{ number_format($preview['result']['commission_amount'] ?? 0, 2) }}</strong></div>
-                                <div>{{ translate('seller_net') }}: <strong>{{ number_format($preview['result']['seller_net_amount'] ?? 0, 2) }}</strong></div>
+                                <div>{{ translate('rule') }}: <strong>{{ isset($preview['result']['rule_label']) ? translateIfKnown($preview['result']['rule_label']) : translate('none') }}</strong> ({{ $preview['result']['rule_scope_type'] ?? translate('legacy') }})</div>
+                                <div>{{ translate('commission') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['commission_amount'] ?? 0) }}</strong></div>
+                                <div>{{ translate('seller_net') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['seller_net_amount'] ?? 0) }}</strong></div>
                             </div>
                         @endif
                     </div>
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header"><h5 class="mb-0">{{ translate('rules') }}</h5></div>
                     <div class="card-body p-0">
@@ -100,8 +100,8 @@
                                             <td>{{ $rule->label ?: '—' }}</td>
                                             <td>{{ translate($rule->scope_type) }}{{ $rule->scope_id ? ' #'.$rule->scope_id : '' }}</td>
                                             <td>
-                                                @if ($rule->rate_type === 'fixed') {{ number_format($rule->fixed_amount, 2) }}
-                                                @elseif ($rule->rate_type === 'percentage_plus_fixed') {{ $rule->percentage }}% + {{ number_format($rule->fixed_amount, 2) }}
+                                                @if ($rule->rate_type === 'fixed') {{ amountWithoutCode(amount: $rule->fixed_amount) }}
+                                                @elseif ($rule->rate_type === 'percentage_plus_fixed') {{ $rule->percentage }}% + {{ amountWithoutCode(amount: $rule->fixed_amount) }}
                                                 @else {{ $rule->percentage }}% @endif
                                             </td>
                                             <td>{{ $rule->priority }}</td>

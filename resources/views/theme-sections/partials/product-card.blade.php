@@ -7,7 +7,9 @@
      and cart flows — `.product-action-add-wishlist` and the `.addToCartDynamicForm` +
      `.product-add-to-cart-button` pair that custom.js already binds. A product that needs a choice
      (colour, size, any variation) opens the quick view instead of guessing a variant. --}}
+@inject('__card', 'App\Services\Theme\ProductCard')
 @php
+    $__further = $__card->furtherPictures(product: $product);
     $__addToCart = $addToCart ?? false;
     $__wishlisted = in_array($product->id, $wishlisted ?? [], true);
 
@@ -22,14 +24,13 @@
     $__reviewCount = count($product->reviews ?? []);
 
     $__soldOut = $product->product_type === 'physical' && $product->current_stock <= 0;
-    $__needsChoice = count(json_decode($product->colors ?? '[]') ?: []) > 0
-        || count(json_decode($product->choice_options ?? '[]') ?: []) > 0;
 @endphp
 <article class="ml-card product-cart-option-container">
     <div class="ml-card__media">
         @if ($__off > 0)
-            <span class="ml-off">-{{ $__off }}%</span>
+            <span class="ml-off"><bdi dir="ltr">-{{ $__off }}%</bdi></span>
         @endif
+        @include('theme-sections.partials.product-signs', ['product' => $product])
         @if ($__soldOut)
             <span class="ml-soldout">{{ translate('out_of_stock') }}</span>
         @endif
@@ -40,10 +41,13 @@
             <i class="fa {{ $__wishlisted ? 'fa-heart' : 'fa-heart-o' }} wishlist_icon_{{ $product->id }}"></i>
         </button>
 
-        <a href="{{ route('product', $product->slug) }}" class="ml-card__thumb" tabindex="-1" aria-hidden="true">
+        <a href="{{ route('product', $product->slug) }}" class="ml-card__thumb{{ $__further ? ' lk-pictures' : '' }}" tabindex="-1" aria-hidden="true">
             <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
                  alt="{{ $product->name }}" loading="lazy">
+            @include('theme-sections.partials.more-pictures', ['further' => $__further])
         </a>
+        @if ($__further)<span class="lk-pictures__line" style="--lk-of:{{ count($__further) + 1 }}" aria-hidden="true"></span>@endif
+        @include('theme-sections.partials.shades', ['product' => $product])
     </div>
 
     <div class="ml-card__body">
@@ -72,31 +76,18 @@
             </span>
         @endif
 
-        <div class="ml-price">
-            <b>{{ webCurrencyConverter(amount: $__price) }}</b>
+        @php($__shownPrice = webCurrencyConverter(amount: $__price))
+        <div @class(['ml-price', 'is-long' => mb_strlen($__shownPrice) > 12])>
+            <b>{{ $__shownPrice }}</b>
             @if ($__saved > 0)
                 <del>{{ webCurrencyConverter(amount: $__unitPrice) }}</del>
             @endif
         </div>
 
+        @include('theme-sections.partials.shade-picker', ['product' => $product])
+
         @if ($__addToCart)
-            @if ($__soldOut)
-                <button type="button" class="ml-cart-btn" disabled>{{ translate('out_of_stock') }}</button>
-            @elseif ($__needsChoice)
-                <button type="button" class="ml-cart-btn action-product-quick-view" data-product-id="{{ $product->id }}">
-                    {{ translate('choose_options') }}
-                </button>
-            @else
-                <form class="addToCartDynamicForm d-none">
-                    @csrf
-                    <input type="hidden" name="id" value="{{ $product->id }}">
-                    <input type="hidden" name="quantity" value="{{ max(1, (int) $product->minimum_order_qty) }}">
-                </form>
-                <button type="button" class="ml-cart-btn product-add-to-cart-button">
-                    <i class="fi fi-rr-shopping-cart"></i>
-                    {{ translate('add_to_cart') }}
-                </button>
-            @endif
+            @include('theme-sections.partials.cart-button', ['product' => $product])
         @endif
     </div>
 </article>

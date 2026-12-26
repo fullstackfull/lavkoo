@@ -2,6 +2,9 @@
 
 namespace App\Utils;
 
+use App\Services\OperationalCosts\Support\Money;
+use App\Services\Checkout\WholeCoins;
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Refund\TheCashiersDiscountOfALine;
 use App\Services\Platform\Policy;
@@ -49,11 +52,13 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\DeliverySyria\DeliverySyriaClient;
 use App\Services\Wallet\WalletPaymentRefused;
 use App\Services\DeliverySyria\DeliverySyriaRateCalculator;
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Models\DeliverySyriaGovernorateRate;
 use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\LinesOfOneOrder;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
@@ -73,6 +78,7 @@ use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\WalletOrderDebit;
 use App\Services\Customer\WalletPosting;
 use App\Services\Shipping\OrderCustomsQuote;
 use App\Services\Shipping\OrderShippingDecision;
@@ -85,6 +91,8 @@ use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
+use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Payments\OneOrderPerPayment;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Pos\HowATillCountsASale;
@@ -219,6 +227,7 @@ class OrderManager
                         Product::where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
             });
         }
     }
@@ -523,7 +532,7 @@ class OrderManager
         $couponVendorsApplicable = false;
         if ($coupon->coupon_type != 'first_order') {
             foreach ($cartList as $cartItem) {
-                if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id'])) {
                     $couponVendorsApplicable = true;
                 }
             }
@@ -537,7 +546,7 @@ class OrderManager
 
         if ($coupon->coupon_type == 'discount_on_purchase') {
             foreach ($cartList as $cartItem) {
-                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -570,10 +579,10 @@ class OrderManager
                 ];
             }
 
-            $discount = $discountTheCouponGives;
+            $discount = WholeCoins::of(amount: $discountTheCouponGives);
         } elseif ($coupon->coupon_type == 'free_delivery') {
             foreach ($cartList as $cartItem) {
-                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -583,7 +592,7 @@ class OrderManager
                 if ($cartItem) {
                     // A delivery charge is of a PARCEL and not of a line, so a coupon limited to items frees the delivery of a group that
                     // holds one of them and not the delivery of a group that holds none. Halving a parcel is not an answer.
-                    if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
+                    if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
                         $discount += CartManager::get_shipping_cost(groupId: $cartItem['cart_group_id'], type: 'checked');
                     }
                 }
@@ -750,7 +759,7 @@ class OrderManager
             foreach ($cartListGroup as $cartListGroupKey => $cartList) {
                 if ($cartListGroupKey == $groupId) {
                     foreach ($cartList as $cartItem) {
-                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                        if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                             $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                         }
                     }
@@ -766,7 +775,7 @@ class OrderManager
                 if ($cartListGroupKey == $groupId) {
                     $cartItem = $cartList->first();
                     if ($cartItem) {
-                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
+                        if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
                             $discount += CartManager::get_shipping_cost(groupId: $groupId, type: 'checked');
                         }
                     }
@@ -852,32 +861,23 @@ class OrderManager
      * not which number it produces.
      */
     /**
-     * Whether the rows of this cart group are still in the cart (owner-decisions item 16).
+     * The lines this checkout is about to write into orders, held until its transaction ends: the ids of those that are still in the
+     * basket. Another checkout of the same basket has either not begun to write or has taken them, and nothing is in between. By their
+     * own ids, so that no line of anybody else is held with them, and without the model, whose scopes narrow what is seen to a market.
      *
-     * Asked INSIDE the placement transaction, per group, because the group's lines are what the order is built from and another checkout
-     * of the same cart deletes them when it places its own order. A group whose rows are gone is a group somebody else has already
-     * ordered, and this checkout places nothing for it.
-     *
-     * **Read with the query builder and NOT through the model**, which is the whole subtlety and was measured the hard way: the model
-     * carries the storefront's global scope, so `Cart::where(...)` answers "are there rows of THIS MARKET" while the question here is "are
-     * there rows AT ALL". Thirty-three checkout tests went red on that difference -- a checkout serving one market dropping a group whose
-     * rows the narrowing could not see, and answering 403 on a cart that was perfectly there. Whether another process has deleted the rows
-     * is not a question about markets.
-     *
-     * A missing table answers TRUE rather than false: a platform mid-migration must place orders exactly as it does now, and a guard that
-     * refused every checkout because a table was not there yet would be worse than the error it replaces.
-     *
-     * The id passed in is the group's OWN `cart_group_id` and not the key of the list it sits in. Measured the hard way too: the loop's
-     * key is the VENDOR's, so asking about it found no rows for any checkout and dropped every group -- 33 checkout tests, each answering
-     * 403 on a cart that was perfectly there. `getOrderAddData` reads the same field for the same reason.
+     * @return list<int>
      */
-    private static function theCartGroupIsStillThere(string|int $cartGroupId): bool
+    private static function lockTheLinesOfTheBasket(array $vendorWiseCartList): array
     {
-        if (!Schema::hasTable('carts')) {
-            return true;
-        }
+        $lines = DB::table('carts')->whereIn('id', self::idsOfTheLines($vendorWiseCartList))->orderBy('id')->lockForUpdate()->get(['id']);
 
-        return DB::table('carts')->where('cart_group_id', $cartGroupId)->exists();
+        return self::idsOfTheLines([['cart_list' => $lines]]);
+    }
+
+    /** @return list<int> */
+    private static function idsOfTheLines(array $vendorWiseCartList): array
+    {
+        return collect($vendorWiseCartList)->pluck('cart_list')->flatten(1)->pluck('id')->filter()->map(static fn (int|string $lineId): int => (int) $lineId)->values()->all();
     }
 
     public static function generateNewOrderID()
@@ -897,7 +897,9 @@ class OrderManager
         // which number comes back. `value()` returns the column or null, which is the same `?? $baseID` case as before.
         $baseID = 100001;
         $orderDetailsId = DB::table('order_details')->orderByDesc('order_id')->lockForUpdate()->value('order_id') ?? $baseID;
-        if (DB::table('orders')->where('id', $orderDetailsId)->exists()) {
+        // Locked as the other two are: a plain read answers from the moment the transaction began, so an order made since then was "not there" and
+        // its own number was handed out again.
+        if (DB::table('orders')->where('id', $orderDetailsId)->lockForUpdate()->value('id') !== null) {
             $orderDetailsId = (int) DB::table('orders')->orderByDesc('id')->lockForUpdate()->value('id') + 1;
         }
         return $orderDetailsId;
@@ -1032,7 +1034,7 @@ class OrderManager
 
         $couponCode = $data['coupon_code'] ?? session('coupon_code');
         $totalCouponDiscountInfo = OrderManager::getTotalCouponAmount(request: ($data['requestObj'] ?? request()), couponCode: $couponCode);
-        $totalCouponDiscount = $totalCouponDiscountInfo['discount'] ?? 0;
+        $totalCouponDiscount = WholeCoins::of(amount: $totalCouponDiscountInfo['discount'] ?? 0);
 
         $vendorWiseCartList = [];
         foreach ($cartListQueryGroup as $groupId => $cartListQueryGroupItem) {
@@ -1045,6 +1047,7 @@ class OrderManager
                 groupId: $groupId,
                 cartListGroup: $cartListQueryGroup
             );
+            $couponInfo['discount'] = WholeCoins::of(amount: $couponInfo['discount'] ?? 0);
             $shippingCost = CartManager::get_shipping_cost(groupId: $groupId, type: 'checked');
             $freeDelivery = OrderManager::getFreeDeliveryOrderAmountArray($groupId);
             $isShippingFree = 0;
@@ -1072,11 +1075,11 @@ class OrderManager
             $shippingMethodId = isset($shippingMethod) ? $shippingMethod->shipping_method_id : 0;
             $cartGroupOrderAmount = $cartGroupGrandTotal - ($couponInfo['discount'] ?? 0) - $freeShippingDiscount;
 
-            $referAndEarnDiscount = OrderManager::redeemReferralDiscount(
+            $referAndEarnDiscount = WholeCoins::of(amount: OrderManager::redeemReferralDiscount(
                 referralCustomer: $checkReferralDiscount,
                 totalAmount: $onlyProductPriceGrandTotal - $totalCouponDiscount,
-                groupAmount: $onlyGroupPriceGrandTotal - ($couponInfo['discount'] ?? 0),
-            );
+                groupAmount: $onlyGroupPriceGrandTotal - $couponInfo['discount'],
+            ));
 
             $vendorWiseCartList[$groupId] = [
                 'seller_id' => $firstCartItem['seller_id'],
@@ -1138,7 +1141,7 @@ class OrderManager
             $totalApplicableShippingAmount = 0;
             foreach ($vendorWiseCart['cart_list'] as $cartItem) {
                 if ($cartItem->product) {
-                    $currentProductDiscountedPrice = ($cartItem->price - $cartItem->discount) * $cartItem->quantity;
+                    $currentProductDiscountedPrice = CartManager::costOfALine(line: $cartItem);
                     $totalDiscountProductPrice += $currentProductDiscountedPrice;
                     $totalApplicableShippingAmount += $cartItem?->product?->product_type == 'digital' ? 0 : $currentProductDiscountedPrice;
                 }
@@ -1149,7 +1152,7 @@ class OrderManager
             $vendorWiseCart['applied_tax_cart_list'] = [];
             foreach ($vendorWiseCart['cart_list'] as $cartItem) {
                 if ($cartItem->product) {
-                    $totalDiscountPrice = ($cartItem->price - $cartItem->discount) * $cartItem->quantity;
+                    $totalDiscountPrice = CartManager::costOfALine(line: $cartItem);
                     $appliedDiscountAmount = $totalDiscountOnProduct > 0 ? ($totalDiscountOnProduct * $totalDiscountPrice) / $totalDiscountProductPrice : 0;
                     $appliedTaxAmount = CartManager::getAppliedTaxAmount(
                         product: $cartItem->product,
@@ -1217,6 +1220,9 @@ class OrderManager
                     ];
                 }
             }
+            if (WholeCoins::theBooksAreInTheMoneyCharged()) {
+                [$vendorWiseCart['applied_tax_cart_list'], $vendorWiseCartAppliedTax] = self::taxOfTheLinesInWholeCoins(lines: $vendorWiseCart['applied_tax_cart_list'], tax: $vendorWiseCartAppliedTax);
+            }
             $vendorWiseCart['total_tax_amount'] = $vendorWiseCartAppliedTax;
             $vendorWiseCart['order_amount_with_tax'] = $vendorWiseCart['order_amount'] + $vendorWiseCartAppliedTax;
 
@@ -1229,6 +1235,29 @@ class OrderManager
         }
 
         return $modifiedVendorWiseCartList;
+    }
+
+    /**
+     * The tax of an order in whole coins, and each line's share of it with the shares adding up to it.
+     *
+     * @param list<array<string, mixed>> $lines
+     * @return array{0: list<array<string, mixed>>, 1: float}
+     */
+    private static function taxOfTheLinesInWholeCoins(array $lines, float|int $tax): array
+    {
+        $exact = [];
+        foreach ($lines as $key => $line) {
+            foreach (['applied_tax_amount', 'applied_shipping_cost_tax'] as $kind) {
+                $exact["$key.$kind"] = $line[$kind];
+            }
+        }
+
+        $whole = WholeCoins::of(amount: $tax);
+        foreach (Money::of($whole)->acrossParts(exactParts: $exact, scale: WholeCoins::places()) as $part => $amount) {
+            data_set($lines, $part, $amount->toFloat());
+        }
+
+        return [$lines, $whole];
     }
 
     public static function getOrderAddData(int $orderId, string $orderGroupId, object|array $customerData = [], object|array $cartData = [], object|array $orderData = [], object|array $totalTax = []): array
@@ -1268,8 +1297,8 @@ class OrderManager
             'discount_type' => $cartData['discount_type'],
             'coupon_code' => $cartData['coupon_code'],
             'coupon_discount_bearer' => $cartData['coupon_bearer'],
-            'order_amount' => $cartData['order_amount_with_tax'] - $cartData['refer_and_earn_discount'],
-            'init_order_amount' => $cartData['order_amount_with_tax'] - $cartData['refer_and_earn_discount'],
+            'order_amount' => WhatTheCustomerPays::ofAnOrder($cartData),
+            'init_order_amount' => WhatTheCustomerPays::ofAnOrder($cartData),
             'total_tax_amount' => $cartData['total_tax_amount'],
             'tax_type' => $taxConfig['SystemTaxVatType'],
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
@@ -1315,6 +1344,8 @@ class OrderManager
         $product,
         float $netLineAmount,
         ?LinesOfOneOrder $linesOfTheOrder = null,
+        float $owedForDiscounts = 0,
+        ?LinesOfOneOrder $duesOfTheOrder = null,
     ): void {
         try {
             if (!\Illuminate\Support\Facades\Schema::hasTable('order_item_commissions')) {
@@ -1439,6 +1470,24 @@ class OrderManager
                         legalEntityId: $legalEntityId,
                     );
                 }
+
+                // What the platform pays the shop of a coupon or a set, beside what the customer paid. Settled with the earning, so that the two are the shop's due.
+                [$due] = ($duesOfTheOrder ?? app(LinesOfOneOrder::class))->add(sale: $netLineAmount + $owedForDiscounts, commission: 0, currency: $currency);
+                $owed = round($due - (float) $calculated['commissionable_amount'], 4);
+                if ($owed != 0) {
+                    $ledger->record(
+                        sellerId: $sellerId,
+                        entryType: \App\Models\VendorLedgerEntry::TYPE_DISCOUNT_SHARE,
+                        credit: max(0, $owed),
+                        debit: max(0, -$owed),
+                        referenceType: 'order_details',
+                        referenceId: $orderDetailsId,
+                        description: 'Discount of the platform on order #' . $orderId,
+                        currency: $currency,
+                        availableAt: $availableAt,
+                        legalEntityId: $legalEntityId,
+                    );
+                }
             }
         } catch (\Throwable $exception) {
             Log::warning('Commission snapshot failed for order detail ' . $orderDetailsId . ': ' . $exception->getMessage());
@@ -1471,7 +1520,7 @@ class OrderManager
             $productModel = Product::where(['id' => $cartSingleItem['product_id']])->with(['digitalVariation', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])->lockForUpdate()->first();
-            $product = $productModel->toArray();
+            $product = ReaderOfTheAnswer::writingARecord(write: fn (): array => $productModel->toArray());
             unset($product['is_shop_temporary_close']);
             unset($product['meta_image_full_url']);
             unset($product['reviews']);
@@ -1480,7 +1529,7 @@ class OrderManager
             unset($product['seo_info']);
 
             if (!isset($product['digital_variation'])) {
-                $allDigitalVariation = DigitalProductVariation::with(['storage'])->where(['product_id' => $cartSingleItem['product_id']])->get()->toArray() ?? [];
+                $allDigitalVariation = ReaderOfTheAnswer::writingARecord(write: fn (): array => DigitalProductVariation::with(['storage'])->where(['product_id' => $cartSingleItem['product_id']])->get()->toArray());
                 $product['digital_variation'] = $allDigitalVariation;
             }
 
@@ -1498,6 +1547,10 @@ class OrderManager
             }
 
             $productDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price']);
+            $bundleDiscount = BundleDiscountOfALine::ofTheBasket(
+                cartLine: $cartSingleItem,
+                leftOfThePrice: ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'],
+            );
             $orderDetails = [
                 'order_id' => $orderId,
                 'product_id' => $cartSingleItem['product_id'],
@@ -1505,7 +1558,7 @@ class OrderManager
                 'product_details' => json_encode($product),
                 'qty' => $cartSingleItem['quantity'],
                 'price' => $cartSingleItem['price'],
-                'discount' => $productDiscount * $cartSingleItem['quantity'],
+                'discount' => WholeCoins::of(amount: $productDiscount * $cartSingleItem['quantity'] + $bundleDiscount),
                 'discount_type' => 'discount_on_product',
                 'variant' => $cartSingleItem['variant'],
                 'variation' => $cartSingleItem['variations'],
@@ -1514,7 +1567,7 @@ class OrderManager
                 'payment_status' => 'unpaid',
                 'created_at' => now(),
                 'updated_at' => now()
-            ];
+            ] + BundleDiscountOfALine::toRecord(discount: $bundleDiscount);
 
             $appliedTaxAmount = 0;
             $appliedTaxRate = 0;
@@ -1538,7 +1591,7 @@ class OrderManager
                 $orderDetails['included_tax'] = collect($vendorCart['applied_tax_cart_list'])->where('cart_id', $cartSingleItem['id'])->sum('included_tax_amount');
             }
 
-            $finalAmount = ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'];
+            $finalAmount = $cartSingleItem['price'] * $cartSingleItem['quantity'] - $orderDetails['discount'];
             $totalPrice += $finalAmount;
 
             if ($cartSingleItem['variant'] != null) {
@@ -1655,6 +1708,7 @@ class OrderManager
                 'product' => $product,
                 'order_details_id' => $orderDetailsId,
                 'net_amount' => $finalAmount,
+                'sets' => BundleDiscountOfALine::ofEachSet(cartLine: $cartSingleItem, discount: $bundleDiscount),
                 'applied_tax_amount' => $appliedTaxAmount,
                 'applied_tax_rate' => $appliedTaxRate,
             ];
@@ -1684,9 +1738,16 @@ class OrderManager
         // discount is re-summed from the group each time rather than added to. Silent while the coupon ledger is off.
         CouponRedemption::record($orderId);
 
+        // Who bears its discounts, settled on the terms of this moment and before a figure of the shop's money is worked out from them.
+        $discountShares = app(OrderDiscountShares::class);
+        $discountShares->recordAPlacement(orderId: $orderId, lines: $savedLines);
+
         $linesOfTheOrder = app(LinesOfOneOrder::class);
+        $duesOfTheOrder = app(LinesOfOneOrder::class);
 
         foreach ($savedLines as $savedLine) {
+            $inTheBooks = $discountShares->lineInTheBooks(orderDetailsId: $savedLine['order_details_id'], lineAmount: $savedLine['net_amount']);
+
             // Freeze the commission for this line, here, inside the order transaction.
             //
             // Until now the only figure kept was one aggregate `orders.admin_commission`, derived
@@ -1701,8 +1762,10 @@ class OrderManager
                 orderDetailsId: $savedLine['order_details_id'],
                 cartItem: $savedLine['cart_item'],
                 product: $savedLine['product'],
-                netLineAmount: $savedLine['net_amount'],
+                netLineAmount: $inTheBooks['sold'],
                 linesOfTheOrder: $linesOfTheOrder,
+                owedForDiscounts: $inTheBooks['owed'],
+                duesOfTheOrder: $duesOfTheOrder,
             );
 
             self::addOrderLineTaxDetails(orderId: $orderId, taxConfig: $taxConfig, vendorCart: $vendorCart, savedLine: $savedLine);
@@ -1909,13 +1972,8 @@ class OrderManager
 
         // A wallet checkout pays inside this transaction: the debit is written with the order, and a refused debit rolls the order
         // back. Debiting after the commit would leave a paid order behind whenever the debit is refused.
-        $walletPayment = isset($data['walletPayment'])
-            ? [
-                'customerId' => $data['walletPayment']['customerId'],
-                'amount' => (float) $data['walletPayment']['amount'],
-                'amountInUsd' => (bool) ($data['walletPayment']['amountInUsd'] ?? false),
-            ]
-            : null;
+        // The caller names the wallet and not the amount: a price or a coupon can change after it looked, and the wallet pays what the orders say.
+        $walletPayment = isset($data['walletPayment']) ? ['customerId' => $data['walletPayment']['customerId']] : null;
 
         // Which submit of the customer's checkout this is (D1-14), read from the request before the transaction opens because the key is
         // the client's header and the transaction is no place to read a request from. Null for every checkout of this platform today:
@@ -1974,6 +2032,16 @@ class OrderManager
 
                     return;
                 }
+
+                // The lines of the basket are taken with the order: locked here, and deleted before the commit. A second submit of the same
+                // basket waits on them and then finds them gone. They were deleted after the commit until 2026-12-26, behind the letters and
+                // the calls to a courier, and every submit that arrived in between read them again and placed the order again.
+                //
+                // Before the customer and the products, because the refresh of a basket's prices and delivery holds a line while it asks
+                // for its product: a checkout that asked for them the other way round deadlocked with it.
+                $linesStillInTheBasket = self::lockTheLinesOfTheBasket(vendorWiseCartList: $vendorWiseCartList);
+                $linesOrdered = [];
+                $owed = 0.0;
 
                 // The customer row is locked before any product row, and the wallet writer locks the same row again. Every wallet
                 // checkout therefore takes its locks in one order, customer then stock, and two of them cannot wait on each other.
@@ -2049,15 +2117,18 @@ class OrderManager
             //
             // Telling the customer WHY -- "this basket has already been ordered" -- is the better answer for the person, and it needs a
             // refusal shape every one of the seven placement paths understands. That is option B of item 16 and is the owner's.
-            if (!self::theCartGroupIsStillThere($vendorWiseCart['cart_group_id'] ?? $vendorWiseGroupId)) {
+            $linesOfTheGroup = self::idsOfTheLines([$vendorWiseCart]);
+            if (array_diff($linesOfTheGroup, $linesStillInTheBasket) !== []) {
                 $groupsThatWereGone++;
 
                 continue;
             }
+            array_push($linesOrdered, ...$linesOfTheGroup);
 
             $vendorWiseCart['stock_policy'] = $stockPolicy;
             $order_id = OrderManager::generateNewOrderID();
             $orderPlacedIds[] = $order_id;
+            $owed += WhatTheCustomerPays::ofAnOrder($vendorWiseCart);
 
             foreach ($vendorWiseCart['applied_tax_cart_list'] as $cartItem) {
                 $shippingTaxes = collect($cartItem['applied_shipping_cost_tax_ids'])
@@ -2221,9 +2292,9 @@ class OrderManager
                 // arithmetic rather than by this rule. A winner that took half the balance would have left the loser debited for an order
                 // that does not exist.
                 if ($walletPayment !== null && $orderPlacedIds !== []) {
-                    $walletDebit = CustomerManager::create_wallet_transaction($walletPayment['customerId'], $walletPayment['amount'], 'order_place', 'order payment', amountInUsd: $walletPayment['amountInUsd'], origin: LedgerOrigin::checkout(orderIds: $orderPlacedIds));
+                    $walletDebit = CustomerManager::create_wallet_transaction($walletPayment['customerId'], WalletOrderDebit::forOrderAmount($owed)->amountInUsd(), 'order_place', 'order payment', amountInUsd: true, origin: LedgerOrigin::checkout(orderIds: $orderPlacedIds));
                     if ($walletDebit === false) {
-                        throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $walletPayment['amount']);
+                        throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $owed);
                     }
                     app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: $orderPlacedIds, paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
                 } elseif (($data['payment_status'] ?? null) === 'paid') {
@@ -2234,6 +2305,8 @@ class OrderManager
                         reference: $data['transaction_ref'] ?? null,
                     );
                 }
+
+                DB::table('carts')->whereIn('id', $linesOrdered)->delete();
 
                 // Last, inside the same transaction: the key now names the orders it placed, so a repeat is answered with them. Written
                 // after the wallet debit, because a refused debit throws and this submit then wrote no order to name. A submit that
@@ -2319,13 +2392,6 @@ app(FulfillmentHooks::class)->ordersPlaced(orderIds: $orderPlacedIds);
 */
 
 foreach ($orderPlacedIds as $deliverySyriaOrderId) {
-
-
-    Log::warning('Delivery Syria DEBUG: hook reached', [
-        'order_id' => $deliverySyriaOrderId,
-    ]);
-
-
     try {
         $order = Order::find($deliverySyriaOrderId);
 
@@ -2344,17 +2410,6 @@ foreach ($orderPlacedIds as $deliverySyriaOrderId) {
         $shippingMethod = ShippingMethod::where('id', $order->shipping_method_id)
             ->where('status', 1)
             ->first();
-
-
-
-            Log::warning('Delivery Syria DEBUG: shipping method found', [
-    'order_id' => $order->id,
-    'shipping_method_id' => $order->shipping_method_id,
-    'shipping_method_name' => $shippingMethod?->name,
-    'shipping_method_status' => $shippingMethod?->status,
-]);
-
-
 
         if (!$shippingMethod) {
             continue;
@@ -2645,7 +2700,8 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             }
         }
 
-        if (!$answeredFromAnEarlierSubmit) {
+        // What is left of a group that was ordered, the delivery chosen for it among it. A submit that placed nothing leaves the basket as it is.
+        if (!$answeredFromAnEarlierSubmit && $orderPlacedIds !== []) {
             CartManager::cartCleanByCartGroupIds(cartGroupIDs: collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
         }
 

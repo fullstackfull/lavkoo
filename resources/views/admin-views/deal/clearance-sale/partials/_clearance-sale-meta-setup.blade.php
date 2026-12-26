@@ -49,12 +49,9 @@
                         <div class="d-flex justify-content-center">
                             <label for="meta_Image" class="form-label fw-semibold mb-0">
                                 {{ translate('Meta_Image') }}
-                                <span class="badge badge-info text-bg-info">
-                                    {{ THEME_RATIO[theme_root_path()]['Meta Thumbnail'] }}
-                                </span>
                                 <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                      aria-label="{{ translate('add_Meta_Image_in') }} {{ getFileUploadFormats(skip:'.svg,.gif') }} {{ translate('format_within') }} {{ getFileUploadMaxSize().'MB' }}, {{ translate('which_will_be_shown_in_search_engine_results') }}."
-                                      data-bs-title="{{ translate('add_Meta_Image_in') }} {{ getFileUploadFormats(skip:'.svg,.gif') }} {{ translate('format_within') }} {{ getFileUploadMaxSize().'MB' }}, {{ translate('which_will_be_shown_in_search_engine_results') }}."
+                                      aria-label="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
+                                      data-bs-title="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
                                 >
                                     <i class="fi fi-sr-info"></i>
                                 </span>
@@ -62,7 +59,7 @@
                         </div>
                         <div class="d-flex justify-content-center pt-4">
                             <div class="upload-file">
-                                <input type="file" name="meta_image"
+                                <input type="file" data-picture="social_sharing" name="meta_image"
                                        class="upload-file__input single_file_input"
                                        data-max-size="{{ getFileUploadMaxSize() }}"
                                        id="meta_image_input"
@@ -97,6 +94,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <x-media-guide for="social_sharing" />
                         </div>
                     </div>
                 </div>

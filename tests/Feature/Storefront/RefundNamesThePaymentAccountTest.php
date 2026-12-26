@@ -55,25 +55,27 @@ class RefundNamesThePaymentAccountTest extends ApiAddressTestCase
      * The figures are per engine because the two write the same work differently: MariaDB qualifies the column of an update with its table and gives a
      * decimal(20,8) back as 1.00000000 where SQLite gives 1. Both were measured on the base, and both are what the base did.
      *
+     * Since 2026-12-26 the line is claimed before the request is written, so that two requests for it cannot both be made: `work` was 20.
+     *
      * @var array{work: int, digest: string, writes: list<string>, insert: string}
      */
     private const BASE_ON_SQLITE = [
-        'work' => 20,
-        'digest' => '79da99f44483a40003541a3889c65ef60f4c3a14d68d9ff3ec07cc69fe06e047',
+        'work' => 23,
+        'digest' => '2dac1ddf8205a784a95ed832f1ee0e1448c0c60fcc1d2926e723f4a79ac01a6c',
         'writes' => [
+            'update order_details set refund_request = ?, updated_at = ? where id = ? and refund_request = ?',
             'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'update order_details set refund_request = ?, updated_at = ? where id = ?',
         ],
         'insert' => 'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) -- [1,1,pending,250,2,100001,wrong item,AE,AED,1,<moment>,<moment>]',
     ];
 
     /** @var array{work: int, digest: string, writes: list<string>, insert: string} */
     private const BASE_ON_MYSQL = [
-        'work' => 20,
-        'digest' => '27dbab16ee3854e4fbcee8f3af5118301aeaf4a96ef5fbf292a547ae9a091539',
+        'work' => 23,
+        'digest' => '2dac1ddf8205a784a95ed832f1ee0e1448c0c60fcc1d2926e723f4a79ac01a6c',
         'writes' => [
+            'update order_details set refund_request = ?, updated_at = ? where id = ? and refund_request = ?',
             'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            'update order_details set refund_request = ?, order_details.updated_at = ? where id = ?',
         ],
         'insert' => 'insert into refund_requests (order_details_id, customer_id, status, amount, product_id, order_id, refund_reason, storefront_country, currency_code, currency_rate, updated_at, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) -- [1,1,pending,250,2,100001,wrong item,AE,AED,1.00000000,<moment>,<moment>]',
     ];

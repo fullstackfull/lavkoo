@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/seo-settings.svg') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('SEO_Settings') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.seo-settings._inline-menu')
 
@@ -83,7 +82,7 @@
                                            {{ $pageListSingle['meta_title'] ? translate('edit_Content') : translate('add_Content') }}
                                         </a>
                                         <a class="btn btn-outline-danger icon-btn {{ getDemoModeFormButton(type: 'class') }}"
-                                           href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.robots-meta-content.delete-page', ['id' => $pageListSingle['id']]) : 'javascript:' }}">
+                                           data-by-post href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.robots-meta-content.delete-page', ['id' => $pageListSingle['id']]) : 'javascript:' }}">
                                             <i class="fi fi-rr-trash"></i>
                                         </a>
                                     </div>

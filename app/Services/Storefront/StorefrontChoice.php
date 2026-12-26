@@ -3,6 +3,7 @@
 namespace App\Services\Storefront;
 
 use App\Enums\GlobalConstant;
+use App\Services\Markets\MarketRegister;
 use Illuminate\Container\Attributes\Singleton;
 
 /**
@@ -82,21 +83,31 @@ final class StorefrontChoice
     }
 
     /**
-     * The country's name as the platform already spells it (GlobalConstant::COUNTRIES), or the code when it spells it nowhere. A second
-     * shop in a country carries its own key beside that name, because two entries of one name in a list cannot be told apart.
+     * The country's name as the platform already spells it (GlobalConstant::COUNTRIES), in the language the page is read in, or the code when it spells it nowhere. A second
+     * shop in a country carries its own key beside that name, because two entries of one name in a list cannot be told apart. What the register
+     * of markets calls it wins, in that language too.
      */
     public static function nameOf(string $country): string
     {
         $code = strtoupper(trim($country));
         $standsIn = StorefrontCountry::of($code);
+        $named = MarketRegister::nameOf(storefront: $code);
 
-        foreach (GlobalConstant::COUNTRIES as $listed) {
-            if (($listed['code'] ?? null) === $standsIn) {
-                return $listed['name'] . ($standsIn === $code ? '' : ' (' . $code . ')');
-            }
+        if ($named !== null) {
+            return $named;
         }
 
-        return $code;
+        $country = match ($standsIn) {
+            'SA' => translate('market_SA'),
+            'AE' => translate('market_AE'),
+            'KW' => translate('market_KW'),
+            'QA' => translate('market_QA'),
+            'BH' => translate('market_BH'),
+            'OM' => translate('market_OM'),
+            default => array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$standsIn] ?? null,
+        };
+
+        return $country === null || $standsIn === $code ? ($country ?? $code) : "{$country} ({$code})";
     }
 
     private function isReachable(string $country): bool

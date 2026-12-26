@@ -15,6 +15,7 @@
 {{-- The structured Saudi address replaces the free-text city and the ZIP code for Saudi Arabia only; rows marked data-ua-other
      are the old ones, shown (and posted) for the other countries. --}}
 @php($otherRow = $unified_address ? ' data-ua-other' : '')
+@php($countryOfTheShop = \App\Services\Address\AddressCountry::ofANewAddress(isStructured: (bool) $unified_address))
     <div class="container py-4 pt-3 rtl __inline-56 px-0 px-md-3 text-align-direction">
         <div class="row mx-max-md-0">
             <section class="col-lg-8 px-max-md-0">
@@ -52,7 +53,7 @@
                                                                         <i class="tio-briefcase"></i>
                                                                     </div>
                                                                     <div class="media-body">
-                                                                        <div class="mb-1 text-capitalize">{{$address->address_type}}</div>
+                                                                        <div class="mb-1 text-capitalize">{{ addressTypeName(type: $address->address_type) }}</div>
                                                                         <div class="text-muted fs-12 text-capitalize text-wrap">{{$address->address}}</div>
                                                                         @if(in_array($address->id, $incomplete_address_ids))
                                                                             <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>
@@ -71,7 +72,7 @@
                                                     <div class="row">
                                                         <div class="col-sm-6">
                                                             <div class="form-group">
-                                                                <label>{{ translate('contact_person_name')}}
+                                                                <label for="name">{{ translate('contact_person_name')}}
                                                                     <span class="text-danger">*</span>
                                                                 </label>
                                                                 <input type="text" class="form-control" name="contact_person_name" {{$shippingAddresses->count()==0?'required':''}} id="name">
@@ -79,7 +80,7 @@
                                                         </div>
                                                         <div class="col-sm-6">
                                                             <div class="form-group">
-                                                                <label>{{ translate('phone')}}
+                                                                <label for="phone">{{ translate('phone')}}
                                                                     <span class="text-danger">*</span>
                                                                 </label>
                                                                 <input type="tel" class="form-control" id="phone" {{ $shippingAddresses->count()==0?'required':'' }} name="phone">
@@ -98,24 +99,25 @@
                                                         @endif
                                                         <div class="col-6">
                                                             <div class="form-group">
-                                                                <label>{{ translate('address_type')}}</label>
+                                                                <label for="address_type">{{ translate('address_type')}}</label>
                                                                 <select class="form-control" name="address_type" id="address_type">
                                                                     <option value="permanent">{{ translate('permanent')}}</option>
-                                                                    <option value="home">{{ translate('home')}}</option>
+                                                                    <option value="home">{{ addressTypeName(type: 'home')}}</option>
                                                                     <option value="office">{{ translate('office')}}</option>
+                                                                    <option value="others">{{ addressTypeName(type: 'others') }}</option>
                                                                 </select>
                                                             </div>
                                                         </div>
                                                         <div class="col-6">
                                                             <div class="form-group">
-                                                                <label>{{ translate('country')}}
+                                                                <label for="country">{{ translate('country')}}
                                                                     <span class="text-danger">*</span></label>
                                                                 <select name="country" id="country" class="form-control selectpicker" data-live-search="true" required>
                                                                     <option value="" readonly>
                                                                         {{ translate('Select Your Country') }}
                                                                     </option>
-                                                                    @forelse($countries as $country)
-                                                                        <option value="{{ $country['name'] }}"{{ $unified_address && $country['code'] === 'SA' ? ' selected' : '' }}>{{ $country['name'] }}</option>
+                                                                    @forelse(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                                                        <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
                                                                     @empty
                                                                         <option value="">{{ translate('no_country_to_deliver') }}</option>
                                                                     @endforelse
@@ -124,7 +126,7 @@
                                                         </div>
                                                         <div class="col-6"{{ $otherRow }}>
                                                             <div class="form-group">
-                                                                <label>{{ translate('city')}}<span  class="text-danger">*</span></label>
+                                                                <label for="city">{{ translate('city')}}<span  class="text-danger">*</span></label>
                                                                 <input type="text" class="form-control" name="city" id="city" {{$shippingAddresses->count()==0?'required':''}}>
                                                             </div>
                                                         </div>
@@ -156,7 +158,7 @@
                                                         @endif
                                                         <div class="col-12">
                                                             <div class="form-group mb-1">
-                                                                <label>{{ $unified_address ? translate('address_street_details') : translate('address') }}<span class="text-danger">*</span></label>
+                                                                <label for="address">{{ $unified_address ? translate('address_street_details') : translate('address') }}<span class="text-danger">*</span></label>
                                                                 <textarea class="form-control" id="address" type="text" name="address" {{$shippingAddresses->count()==0?'required':''}}></textarea>
                                                                 <span class="fs-14 text-danger font-semi-bold opacity-0 map-address-alert">
                                                                     {{ translate('note') }}: {{ translate('you_need_to_select_address_from_your_selected_country') }}
@@ -205,8 +207,8 @@
                             <div class="card __card mt-3">
                                 <div class="card-body">
                                     <div class="d-flex align-items-center flex-wrap justify-content-between gap-3">
-                                        <div class="min-h-45 form-check d-flex gap-3 align-items-center cursor-pointer user-select-none">
-                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input mt-0" value="1">
+                                        <div class="min-h-45 form-check ps-0 pl-0 pr-0 d-flex gap-3 align-items-center cursor-pointer user-select-none">
+                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input position-static m-0" value="1">
                                             <label class="form-check-label font-weight-bold fs-13" for="is_check_create_account">
                                                 {{translate('Create_an_account_with_the_above_info')}}
                                             </label>
@@ -295,7 +297,7 @@
                                                                             <i class="tio-briefcase"></i>
                                                                         </div>
                                                                         <div class="media-body">
-                                                                            <div class="mb-1 text-capitalize">{{$address->address_type}}</div>
+                                                                            <div class="mb-1 text-capitalize">{{ addressTypeName(type: $address->address_type) }}</div>
                                                                             <div class="text-muted fs-12 text-capitalize text-wrap">{{$address->address}}</div>
                                                                             @if(in_array($address->id, $incomplete_address_ids))
                                                                                 <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>
@@ -314,14 +316,14 @@
                                                         <div class="row">
                                                             <div class="col-sm-6">
                                                                 <div class="form-group">
-                                                                    <label>{{ translate('contact_person_name')}}<span class="text-danger">*</span></label>
+                                                                    <label for="billing_contact_person_name">{{ translate('contact_person_name')}}<span class="text-danger">*</span></label>
                                                                     <input type="text" class="form-control"
                                                                            name="billing_contact_person_name" id="billing_contact_person_name"  {{$billingAddresses->count()==0?'required':''}}>
                                                                 </div>
                                                             </div>
                                                             <div class="col-sm-6">
                                                                 <div class="form-group">
-                                                                    <label>{{ translate('phone')}}
+                                                                    <label for="billing_phone">{{ translate('phone')}}
                                                                         <span class="text-danger">*</span>
                                                                     </label>
                                                                     <input type="tel" class="form-control phone-input-with-country-picker-2" name="billing_phone"
@@ -341,30 +343,31 @@
                                                             @endif
                                                             <div class="col-6">
                                                                 <div class="form-group">
-                                                                    <label>{{ translate('address_type')}}</label>
+                                                                    <label for="billing_address_type">{{ translate('address_type')}}</label>
                                                                     <select class="form-control" name="billing_address_type" id="billing_address_type">
                                                                         <option value="permanent">{{ translate('permanent')}}</option>
-                                                                        <option value="home">{{ translate('home')}}</option>
+                                                                        <option value="home">{{ addressTypeName(type: 'home')}}</option>
                                                                         <option value="office">{{ translate('office')}}</option>
+                                                                        <option value="others">{{ addressTypeName(type: 'others') }}</option>
                                                                     </select>
                                                                 </div>
                                                             </div>
                                                             <div class="col-6">
                                                                 <div class="form-group">
-                                                                    <label>{{ translate('country')}}<span class="text-danger">*</span></label>
+                                                                    <label for="billing_country">{{ translate('country')}}<span class="text-danger">*</span></label>
                                                                     <select name="billing_country" class="form-control selectpicker" data-live-search="true" id="billing_country">
                                                                         <option value="" readonly>
                                                                             {{ translate('Select Your Country') }}
                                                                         </option>
-                                                                        @foreach($countries as $country)
-                                                                            <option value="{{ $country['name'] }}"{{ $unified_address && $country['code'] === 'SA' ? ' selected' : '' }}>{{ $country['name'] }}</option>
+                                                                        @foreach(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                                                            <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
                                                                         @endforeach
                                                                     </select>
                                                                 </div>
                                                             </div>
                                                             <div class="col-6"{{ $otherRow }}>
                                                                 <div class="form-group">
-                                                                    <label for="exampleInputEmail1">{{ translate('city')}}<span
+                                                                    <label for="billing_city">{{ translate('city')}}<span
                                                                             class="text-danger">*</span></label>
                                                                     <input type="text" class="form-control" id="billing_city"
                                                                            name="billing_city" {{$billingAddresses->count()==0?'required':''}}>
@@ -397,7 +400,7 @@
                                                         </div>
 
                                                         <div class="form-group mb-1">
-                                                            <label>{{ $unified_address ? translate('address_street_details') : translate('address') }}<span class="text-danger">*</span></label>
+                                                            <label for="billing_address">{{ $unified_address ? translate('address_street_details') : translate('address') }}<span class="text-danger">*</span></label>
                                                             <textarea class="form-control" id="billing_address" type="billing_text" name="billing_address" id="billing_address" {{$billingAddresses->count()==0?'required':''}}></textarea>
 
                                                             <span class="fs-14 text-danger font-semi-bold opacity-0 map-address-alert">
@@ -449,8 +452,8 @@
                             <div class="card __card mt-3">
                                 <div class="card-body">
                                     <div class="d-flex align-items-center flex-wrap justify-content-between gap-3">
-                                        <div class="min-h-45 form-check d-flex gap-3 align-items-center cursor-pointer user-select-none">
-                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input mt-0" value="1">
+                                        <div class="min-h-45 form-check ps-0 pl-0 pr-0 d-flex gap-3 align-items-center cursor-pointer user-select-none">
+                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input position-static m-0" value="1">
                                             <label class="form-check-label font-weight-bold fs-13" for="is_check_create_account">
                                                 {{translate('Create_an_account_with_the_above_info')}}
                                             </label>

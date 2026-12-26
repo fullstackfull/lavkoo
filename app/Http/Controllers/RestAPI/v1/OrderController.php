@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Refund\RefundClaims;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
@@ -55,6 +57,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -263,11 +266,8 @@ class OrderController extends Controller
             return response()->json(['message' => translate('order_not_found')], 404);
         }
 
-        if ($order['payment_method'] == 'cash_on_delivery' && $order['order_status'] == 'pending') {
+        if (app(RefundClaims::class)->claimCancellationByItsCustomer($order['id'])) {
             OrderManager::getStockUpdateOnOrderStatusChange($order, 'canceled');
-            Order::where(['id' => $request->order_id])->update([
-                'order_status' => 'canceled'
-            ]);
 
             return response()->json(translate('order_canceled_successfully'), 200);
         }
@@ -566,7 +566,7 @@ class OrderController extends Controller
             'coupon_code' => $request['coupon_code'] ?? '',
             'requestObj' => $request,
         ]);
-        $paymentAmount = collect($vendorWiseCartList)->sum('order_amount_with_tax');
+        $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
         $user = Helpers::getCustomerInformation($request);
         if ($refusal = $this->addressRefusal(request: $request, user: $user)) {
@@ -633,7 +633,7 @@ class OrderController extends Controller
                     'order_note' => $request['order_note'],
                     'coupon_code' => $request['coupon_code'],
                     'requestObj' => $request,
-                    'walletPayment' => ['customerId' => $user->id, 'amount' => $walletDebit->amountInUsd(), 'amountInUsd' => true],
+                    'walletPayment' => ['customerId' => $user->id],
                 ]);
             } catch (WalletPaymentRefused) {
                 return $this->insufficientWalletBalance();
@@ -765,8 +765,11 @@ class OrderController extends Controller
             $refund_request->images = $images;
         }
 
-        $refund_request->save();
-        $orderDetails->update(['refund_request' => 1]);
+        $isFiled = DB::transaction(fn (): bool => app(RefundClaims::class)->claimLineForARequest($orderDetails->id) && $refund_request->save());
+        if (!$isFiled) {
+            return response()->json(translate('already_applied_for_refund_request!!'), 302);
+        }
+        $orderDetails->refresh();
         $order = Order::find($orderDetails->order_id);
 
         event(new RefundEvent(

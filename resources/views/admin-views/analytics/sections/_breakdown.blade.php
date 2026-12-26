@@ -40,7 +40,7 @@
                     @endif
                     <td class="ana-num">{{ number_format($row['orders']) }}</td>
                     @if ($showRevenue ?? true)
-                        <td class="ana-num">{{ $row['revenue'] > 0 ? number_format($row['revenue'], 2) : '—' }}</td>
+                        <td class="ana-num">{{ $row['revenue'] > 0 ? amountWithoutCode(amount: $row['revenue'], currencyCode: $breakdown['currency_code'] ?? null) : '—' }}</td>
                     @endif
                     <td class="ana-num">
                         <span class="ana-bar"><i style="width: {{ min(100, (float) ($row['share'] ?? 0)) }}%"></i></span>

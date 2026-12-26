@@ -1,3 +1,4 @@
+@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Equal tiles in a responsive grid — the classic promotional row, with an optional text overlay. --}}
 @php
     $cards = array_values(array_filter($cards ?? [], fn ($card) => !empty($card['image']) || !empty($card['title'])));
@@ -28,7 +29,7 @@
 @endphp
 
 @if (count($cards))
-    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }}"
+    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }} {{ $style === 'tiles' && count($cards) === 1 ? 'is-alone' : '' }} @if (empty($settings['columns_mobile'])) {{ $columns > 2 ? 'is-many' : ($ratio === 'wide' ? 'is-wide' : '') }} @endif"
          @if ($swipe)
              style="--ml-sh:{{ max(120, (int) ($settings['height'] ?? 240)) }}px;gap:{{ $gap }}px"
          @elseif ($style !== 'rail')
@@ -44,12 +45,16 @@
             @endphp
             <a class="ml-tile ml-reveal {{ count($frames) > 1 ? 'ml-tile--frames' : '' }} {{ $swipe && $shape ? 'ml-tile--' . $shape : '' }}"
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
-               href="{{ ($card['link'] ?? null) ?: 'javascript:void(0)' }}"
+               @if (!empty($card['link'])) href="{{ $card['link'] }}" @endif
                style="{{ $aspect !== 'auto' && !$swipe ? 'aspect-ratio:' . $aspect . ';' : '' }}">
-                @foreach ($frames === [] ? [$placeholder] : $frames as $frame)
-                    <img src="{{ $frame }}" alt="{{ $card['title'] ?? '' }}" loading="lazy"
-                         class="{{ count($frames) > 1 ? 'ml-tile__frame ' . ($loop->first ? 'is-on' : '') : '' }}">
-                @endforeach
+                @if (count($frames) < 2)
+                    @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder, 'class' => 'ml-tile__frame is-on'])
+                @else
+                    @foreach ($frames as $frame)
+                        <img src="{{ $frame }}" alt="{{ ($card['image_alt'] ?? null) ?: ($card['title'] ?? '') }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
+                             class="{{ count($frames) > 1 ? 'ml-tile__frame ' . ($loop->first ? 'is-on' : '') : '' }}">
+                    @endforeach
+                @endif
                 @if (!empty($card['badge']))<span class="ml-tile__badge">{{ $card['badge'] }}</span>@endif
                 @if ($showText && (!empty($card['title']) || !empty($card['subtitle'])))
                     <span class="ml-tile__scrim"></span>
@@ -62,4 +67,7 @@
             </a>
         @endforeach
     </div>
+    @if (collect($cards)->contains(fn (array $card): bool => count(array_filter($card['images'] ?? [])) > 1))
+        @include('theme-sections.partials._pause', ['place' => 'is-under'])
+    @endif
 @endif

@@ -31,6 +31,7 @@ use App\Http\Controllers\Admin\ProductStockReportController;
 use App\Http\Controllers\Admin\ProductWishlistReportController;
 use App\Http\Controllers\Admin\Promotion\BannerController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
+use App\Http\Controllers\Admin\Promotion\CouponController;
 use App\Http\Controllers\Admin\Promotion\DealOfTheDayController;
 use App\Http\Controllers\Admin\Promotion\FlashDealController;
 use App\Http\Controllers\Admin\Promotion\MostDemandedController;
@@ -129,6 +130,10 @@ final class StaffProductInventory
             'class' => self::SCOPED, 'slice' => 'slice 4',
             'reason' => 'Picks the product of the day. Narrowed in slice 4: the picker lists the employee\'s countries\' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row\'s product and the product it is being changed to.',
         ],
+        CouponController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The answers of the shops to the platform\'s offers name the products of a set. The coupons are narrowed by StaffCountryCouponScope, a set by the market of the theme it stands in, its products by the product scope, and a shop\'s agreement given beforehand is shown to whoever may see that shop; the history of every shop is for an employee of every market (PlatformOffers).',
+        ],
         ClearanceSaleController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
             'reason' => 'Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee\'s countries\' products, and because these screens name their rows by `product_id` rather than by the row\'s own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The in-house shop\'s clearance SETUP and its SEO text change a sale that runs in markets, so they need every one of them (a:234).',
@@ -152,10 +157,6 @@ final class StaffProductInventory
         SeoHealthController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
             'reason' => 'Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit.',
-        ],
-        SiteMapController::class => [
-            'class' => self::SCOPED, 'slice' => 'slice 4',
-            'reason' => 'The site map lists the active products of every country, and generating it rewrites every market\'s file. Settled in slice 4 by a REFUSAL, not a narrowing: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. Generating one file per storefront for the markets an employee holds is the storefront lane\'s to build.',
         ],
         OrderController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
@@ -299,6 +300,7 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Commerce\CollectionController' => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market.'],
         'App\Http\Controllers\Admin\Order\RefundController' => ['class' => self::SCOPED, 'slice' => 'slice 2', 'reason' => 'A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Telemetry\AnalyticsController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes).'],
+        SiteMapController::class => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The site map lists the active products of every country, which `App\Services\Seo\PlatformSitemap` asks `StorefrontSitemap` for: two hops out, further than the scan reads. It is refused, not narrowed: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them.'],
     ];
 
     /**
@@ -330,6 +332,7 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Settings\PrioritySetupController' => ['slice' => 'slice 4', 'reason' => 'The order the lists of the shop are shown in. The box of the deals\' pages orders the products of every market\'s deals, so it is for an employee of every market (StaffPromotionRoutes, a:234); the general screen orders no promotion. It reads no product.'],
         'App\Http\Controllers\Admin\Settings\ThemeManagementController' => ['slice' => 'slice 4', 'reason' => 'The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue.'],
         'App\Http\Controllers\Admin\Settings\ThemeSettingsController' => ['slice' => 'slice 4', 'reason' => 'The global styles of a theme version -- its branding, colours, typography and layout -- judged by the market of the theme the version it names belongs to (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a palette is a shop front, not a catalogue.'],
+        'App\Http\Controllers\Admin\Settings\ThemeStudioController' => ['slice' => 'slice 4', 'reason' => 'The theme studio: the look of a draft, its steps back and forward, and a copy of sections into another market\'s draft, judged by the market of the theme the version it names belongs to, and by the target market as well for the copy (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-033). It reads no product: a look is a shop front, not a catalogue.'],
         'App\Http\Controllers\Admin\Settings\AppBuilderController' => ['slice' => 'slice 4', 'reason' => 'The App Builder: its screens are left whole, and renaming or deleting a page is judged by the market of the theme that page belongs to (`experience_pages.theme_id` -> `themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a page of the shop front holds no catalogue of its own.'],
     ];
 

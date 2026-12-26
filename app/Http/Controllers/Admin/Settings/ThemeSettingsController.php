@@ -3,21 +3,23 @@
 namespace App\Http\Controllers\Admin\Settings;
 
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\ThemeAsset;
 use App\Models\ThemeVersion;
-use App\Services\Theme\ThemePermissionService;
-use App\Services\Theme\ThemeManager;
 use App\Services\Theme\StorefrontThemeRenderer;
+use App\Services\Theme\ThemeManager;
+use App\Services\Theme\ThemePermissionService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Global theme settings — branding, colors, typography, layout (Phase 1.2).
+ * The logo and the icon of the store. Its colours, fonts, sizes and motion are the look, which Theme Studio edits.
  *
  * ThemeManager already defined the settings schema and merge semantics, but there was no way for a
  * merchant to actually edit them, which made the whole global-settings feature unusable. This is
@@ -38,6 +40,7 @@ class ThemeSettingsController extends BaseController
         // themes of their own markets. Inert while the switch is off, and it refuses an action this screen gains until somebody gives it a
         // rule in `StaffPromotionRoutes`.
         $this->middleware(ScopePromotionsToStaffCountries::class);
+        $this->middleware(RememberThemeDraft::class)->only('update');
     }
 
     public function index(Request|null $request, ?string $type = null): View|RedirectResponse
@@ -53,7 +56,6 @@ class ThemeSettingsController extends BaseController
         return view('admin-views.theme.settings', [
             'version'  => $version,
             'settings' => $this->themeManager->resolveSettings($version),
-            'defaults' => $this->themeManager->defaultSettings(),
             'editable' => $version?->status === ThemeVersion::STATUS_DRAFT,
             // Uploaded images for this theme, so branding fields can be filled by clicking a
             // thumbnail instead of hand-copying a URL from the theme list.
@@ -95,10 +97,9 @@ class ThemeSettingsController extends BaseController
             return back();
         }
 
-        $version->settings = $this->sanitize(
-            (array) $request->get('settings', []),
-            $this->themeManager->defaultSettings()
-        );
+        // This form holds the logo and the icon alone: everything else a version keeps, its look first of all, is Theme Studio's.
+        $branding = $this->sanitize((array) $request->get('settings', []), Arr::only($this->themeManager->defaultSettings(), ['branding']));
+        $version->settings = array_filter(['branding' => $branding['branding'] ?? []] + ($version->settings ?? []));
         $version->save();
 
         $this->storefront->flush();

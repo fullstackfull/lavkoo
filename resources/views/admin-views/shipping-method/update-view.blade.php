@@ -5,10 +5,9 @@
 @section('content')
 <div class="content container-fluid">
     <div class="mb-3">
-        <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-            <img src="{{dynamicAsset(path: 'public/assets/back-end/img/business-setup.png')}}" alt="">
+        <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
             {{translate('shipping_method_update')}}
-        </h2>
+        </h1>
     </div>
     <div class="row">
         <div class="col-md-12">
@@ -41,8 +40,8 @@
                             <div class="row ">
                                 <div class="col-md-12">
                                     <label class="title-color" for="cost">{{translate('Shipping_Cost')}} <span class="text-danger">*</span></label>
-                                    <input type="number" min="0" max="1000000" name="cost"
-                                           value="{{usdToDefaultCurrency(amount: $method['cost'])}}"
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" max="1000000" name="cost"
+                                           value="{{ $newMarkets->inItsMoney(storefront: $method['storefront_country'], callback: static fn (): float|int => usdToDefaultCurrency(amount: $method['cost'])) }}"
                                            class="form-control"
                                            placeholder="{{translate('ex').' '.':'.' '.translate('10')}}$">
                                 </div>

@@ -86,7 +86,7 @@
                                             -{{ round($recommendedProduct->discount,(!empty($decimal_point_settings) ? $decimal_point_settings: 0))}}
                                             %
                                         @elseif($recommendedProduct->discount_type =='flat')
-                                            -{{ webCurrencyConverter(amount: $recommendedProduct->discount) }}
+                                            <bdi dir="ltr">-{{ webCurrencyConverter(amount: $recommendedProduct->discount) }}</bdi>
                                         @endif
                                     </span>
                                 </span>

@@ -18,7 +18,15 @@ use Tests\TestCase;
  * kept apart. It is a record and not a wish: it holds the one wallet's sum of two currencies, which is what the setting exists to end.
  *
  * One statement of it was written again since: an order its cancellation has paid back is not reopened (e:331), so moving an order asks first whether
- * it is such a one, and says so in the update as well. Every row, answer, screen, file and push of the day is still the one recorded then.
+ * it is such a one, and says so in the update as well. Every row, answer, file and push of the day is still the one recorded then.
+ *
+ * The seven screens were written again when the panels were laid out anew. Before that they were read beside the old ones: every word, amount, address
+ * and field of each is on it as often as it was, and each amount stands beside its own name. Where the name stood under an amount, it leads it now.
+ *
+ * Two lines were written again on 2026-12-26 (F-045): the box of a withdrawal takes the smallest coin of the money, and the hand-over to the platform asks for
+ * the default currency once more, because its decimals are read from the currency. No amount, row, answer, file or push moved.
+ *
+ * Seven headings of the two files were written again the same day, in plainer words. Every figure under them is still the one recorded then.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

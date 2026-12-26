@@ -14,6 +14,7 @@ use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Http\Middleware\ModulePermissionMiddleware;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Http\Middleware\SellerMiddleware;
+use App\Services\Http\OutsideServiceDidNotAnswer;
 use App\Services\Seo\AddressNotFound;
 use App\Services\Staff\AdminStepUp;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,8 @@ use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Foundation\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -49,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->use([
             TrustProxies::class,
+            \App\Http\Middleware\SayHowAPageMayBeUsed::class,
             CheckForMaintenanceMode::class,
             ValidatePostSize::class,
             TrimStrings::class,
@@ -71,9 +75,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->group('web', [
             \App\Http\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-            \Illuminate\Session\Middleware\StartSession::class,
+            \App\Http\Middleware\StartSessionThatStaysEnded::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
+            // A GET is asked no token, so the few that write are refused when the page of another site asks for them.
+            \App\Http\Middleware\RefuseAForeignAskForAChange::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\Localization::class,
             \App\Http\Middleware\DetectMobile::class,
@@ -86,6 +92,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // keeps that page out of search results and shared caches for as long as the token
             // that summoned it is alive.
             \App\Http\Middleware\NoIndexThemePreview::class,
+            // Theme Studio shows a draft in the other language and direction without changing the language of the admin beside it.
+            \App\Http\Middleware\PreviewThemeInLanguage::class,
             // A storefront that is switched on but not yet allowed to sell is a market being prepared. It stays reachable to whoever
             // is preparing it and stays out of search results until it is live (B-17).
             \App\Http\Middleware\NoIndexUnlaunchedStorefront::class,
@@ -187,8 +195,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform_admin_level' => \App\Http\Middleware\EnsurePlatformAdminLevel::class,
             // Asks a session that already holds a token to have proved the second factor again minutes ago, which only the export carries (L-15).
             'platform_admin_step_up' => \App\Http\Middleware\EnsurePlatformAdminStepUp::class,
+            'platform_admin_act_limit' => \App\Http\Middleware\LimitPlatformAdminActs::class,
+            'platform_admin_language' => \App\Http\Middleware\AnswerInTheOperatorsLanguage::class,
             // Adopted only by the routes that browse a storefront, never by the ones that serve what a customer already has (I2-14, I2-16).
             'storefront.available' => \App\Http\Middleware\EnsureStorefrontIsAvailable::class,
+            // Adopted by the addresses of the website whose page only some themes have.
+            'theme.has' => \App\Http\Middleware\EnsureTheThemeHasThePage::class,
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
             // Names the way to pay a route takes (storefront.method:cash_on_delivery) and refuses it in a storefront that has switched it off (D2-V2).
             'storefront.method' => \App\Http\Middleware\EnsureStorefrontOffersPaymentMethod::class,
@@ -226,5 +238,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // unless an operator has both switched `gcc.not_found.recorded` on and written a redirect for that address IN THAT MARKET.
         $exceptions->render(static fn (NotFoundHttpException $e, Request $request): ?RedirectResponse => app(AddressNotFound::class)
             ->answer(request: $request, statusCode: $e->getStatusCode()));
+
+        $exceptions->render(static fn (ConnectionException $e, Request $request): JsonResponse|RedirectResponse|null => app(OutsideServiceDidNotAnswer::class)
+            ->answer(request: $request));
     })
     ->create();

@@ -156,7 +156,7 @@ class StorefrontPaymentMethodConfigAnswerTest extends ApiAddressTestCase
         config($state);
 
         foreach ([null, 'SA', 'AE', 'KW'] as $country) {
-            $this->assertSame($asAlways, $this->configOf($country), (string) $country);
+            $this->assertSame($this->inTheMarket($asAlways), $this->inTheMarket($this->configOf($country)), (string) $country);
         }
     }
 
@@ -166,8 +166,14 @@ class StorefrontPaymentMethodConfigAnswerTest extends ApiAddressTestCase
         $this->switchOff(['KW' => StorefrontPaymentMethods::METHODS]);
 
         $this->assertSame($asAlways, $this->configOf('AE'));
-        $this->assertSame($asAlways, $this->configOf('SA'));
-        $this->assertNotSame($asAlways, $this->configOf('KW'));
+        $this->assertSame($this->inTheMarket($asAlways), $this->inTheMarket($this->configOf('SA')));
+        $this->assertNotSame($this->inTheMarket($asAlways), $this->inTheMarket($this->configOf('KW')));
+    }
+
+    /** The answer without the country it is given for, which each market names as its own. */
+    private function inTheMarket(string $answer): string
+    {
+        return preg_replace('/"country_code":(?:"[A-Z]*"|null)/', '"country_code":"the market"', $answer);
     }
 
     #[DataProvider('methodsAndTheirFlagWhenOff')]

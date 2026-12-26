@@ -11,6 +11,7 @@ use App\Models\OrderExpectedDeliveryHistory;
 use App\Models\Product;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Settlement\DeliverySettlement;
@@ -286,6 +287,9 @@ class OrderRepository implements OrderRepositoryInterface
                     $query->whereDate('created_at', '>=', $filters['from'])
                         ->whereDate('created_at', '<=', $filters['to']);
                 }
+            )->when(isset($filters['placed_until']), function ($query) use ($filters) {
+                    $query->where('created_at', '<=', $filters['placed_until']);
+                }
             )->when(isset($filters['delivery_man_id']), function ($query) use ($filters) {
                     $query->where('delivery_man_id', $filters['delivery_man_id']);
                 }
@@ -348,6 +352,9 @@ class OrderRepository implements OrderRepositoryInterface
                 }
             )->when(isset($filters['whereIn_payment_status']) && $filters['whereIn_payment_status'] !== 'all', function ($query) use ($filters) {
                     $query->whereIn('payment_status', $filters['whereIn_payment_status']);
+                }
+            )->when(isset($filters['other_than_payment_method']), function ($query) use ($filters) {
+                    $query->where('payment_method', '!=', $filters['other_than_payment_method']);
                 }
             )->when(isset($filters['storefront_grant']), function ($query) use ($filters) {
                     // The bound first, so a market the list asks for can only narrow inside the grant, never beside it (K-09).
@@ -774,6 +781,7 @@ class OrderRepository implements OrderRepositoryInterface
                         $this->product->where(['id' => $product['id']])->update(['current_stock' => 0]);
                     }
                 }
+                app(InventoryService::class)->recordWhatAStatusMoved(before: $product, orderId: $detail['order_id'], units: $units, status: $status);
             });
         }
 

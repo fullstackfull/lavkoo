@@ -21,7 +21,7 @@
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                             <h5 class="font-bold m-0 fs-16">{{ translate('wallet') }}</h5>
 
-                            <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1 d-lg-none">
+                            <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1 d-lg-none" aria-label="{{ translate('menu') }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15"
                                      fill="none">
                                     <path fill-rule="evenodd" clip-rule="evenodd"
@@ -127,7 +127,7 @@
                                                                 class="add-fund-carousel-card z-1 w-100 border rounded-10 p-4 ml-1">
                                                                 <div>
                                                                     <h4 class="mb-2 text-accent">{{ $bonus->title }}</h4>
-                                                                    <p class="mb-2 text-dark">{{ translate('valid_till') }} {{ date('d M, Y',strtotime($bonus->end_date_time)) }}</p>
+                                                                    <p class="mb-2 text-dark">{{ translate('valid_till') }} <bdi>{{ dateForItsReaders(date: $bonus->end_date_time, format: 'd M, Y') }}</bdi></p>
                                                                 </div>
                                                                 <div>
                                                                     @if ($bonus->bonus_type == 'percentage')
@@ -419,7 +419,7 @@
                                                         <div class="text-end small">
                                                             <div
                                                                 class="text-muted mb-1 text-nowrap text-capitalize font-semibold">
-                                                                {{ date('d M, Y H:i A', strtotime($item['created_at'])) }}
+                                                                <bdi>{{ dateForItsReaders(date: $item['created_at'], format: 'd M, Y h:i A') }}</bdi>
                                                             </div>
                                                             @if($item['debit'] != 0)
                                                                 <p class="text-danger fs-12">{{ translate('debit') }}</p>
@@ -464,7 +464,7 @@
                                                     </div>
                                                     <div class="text-end small">
                                                         <div
-                                                            class="text-muted mb-1 text-nowrap text-capitalize font-semibold">{{date('d M, Y H:i A',strtotime($item['created_at']))}}</div>
+                                                            class="text-muted mb-1 text-nowrap text-capitalize font-semibold"><bdi>{{dateForItsReaders(date: $item['created_at'], format: 'd M, Y h:i A')}}</bdi></div>
                                                         @if($item['debit'] != 0)
                                                             <p class="text-danger fs-12 m-0">{{ translate('debit') }}</p>
                                                         @else

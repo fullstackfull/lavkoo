@@ -73,8 +73,22 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * names come from the closed lists of `App\Services\Approvals`, and which of them a change has is known only when it is asked for, so the key
      * cannot be written in the page. What this census cannot see of it, {@see EveryWordOfAWaitingChangeHasATextTest} holds: every name on those
      * lists has a text in each of the seven languages, in the spelling the page asks for.
+     *
+     * Seven more were decided on 2026-12-25 (F-033): the theme studio names every group, value and choice of a look from the one contract the
+     * website and the apps are drawn from, so a value added there appears in the studio without a second list to keep.
+     * {@see \Tests\Unit\Theme\EveryWordOfTheThemeStudioHasATextTest} holds that each of them has a text in each of the seven languages.
+     *
+     * Four more were decided on 2026-12-25 (F-037): the management app is sent a theme's sections, fields, notes and choices with their words, read from the
+     * component library the studio reads, so the phone keeps no list of its own. {@see \Tests\Unit\Theme\EveryComponentIsCompleteTest} holds that each of
+     * those words has a text in each language.
+     *
+     * Two more were decided on 2026-12-26 (F-039): the studio names the parts of a section, and the phone a field with the part it belongs to, from that same component
+     * library. The same test holds each of those words.
+     *
+     * Six more were decided on 2026-12-26 (F-051): the sheets of the Seller Center name a movement and an order by what the row holds, as the screens they are
+     * the sheets of do. {@see EveryWordOfAStockMovementHasATextTest} holds the words of a movement.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1551;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1570;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.
@@ -792,6 +806,14 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'why_sell_with_Us' => 'Why_Sell_With_Us',
     ];
 
+    /**
+     * The answered spellings no page asks for any more, each with what stands there now. The owner's answer about the word stays on the list above, and a line
+     * that comes back under its old spelling is still refused.
+     */
+    private const ANSWERED_LINES_THAT_WERE_REPLACED = [
+        'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
+    ];
+
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
     {
         $mismatched = $this->keysWhoseSpellingNobodyWrote(
@@ -978,6 +1000,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. The owner answered on 2026-12-15 that all 47 of the"
                 . " storefront's wording rows move to the spelling translators wrote, and this one belongs at '{$destination}'; if the"
                 . ' wording is being changed back, say in the commit who decided it and take the row out of this list.');
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$destination])) {
+                $this->assertArrayNotHasKey($destination, $asked, "'{$destination}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call moved off '{$key}'"
                 . ' has been moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the'
                 . ' owner made about the English a reader sees.');
@@ -1174,6 +1200,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. The owner answered on 2026-12-15 that all five of the"
                 . " conditionals' wording rows move to the spelling translators wrote, and this one belongs at '{$destination}'; if the"
                 . ' wording is being changed back, say in the commit who decided it and take the row out of this list.');
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$destination])) {
+                $this->assertArrayNotHasKey($destination, $asked, "'{$destination}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call moved off '{$key}'"
                 . ' has been moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the'
                 . ' owner made about the English a reader sees.');

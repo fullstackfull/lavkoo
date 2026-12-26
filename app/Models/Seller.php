@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
+use App\Services\Privacy\ReaderOfTheAnswer;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -40,7 +43,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;  // أضف هذا في الأعل�
  */
 class Seller extends Authenticatable
 {
-    use Notifiable, StorageTrait, DemoMaskingTrait, SoftDeletes;
+    use Notifiable, StorageTrait, DemoMaskingTrait, SoftDeletes, KeepsFieldsForItsOwner;
+
+    /** The person behind the shop. A customer reaches the shop through `shops.contact`, which the shop gives for that; a rider rings the person. */
+    private const FOR_ITS_OWNER = [...self::PHONE, 'email' => null, 'gst' => null, 'stock_limit' => null];
+
+    private const PHONE = ['phone' => null, 'country_code' => null];
 
     protected $fillable = [
         'f_name',
@@ -100,9 +108,26 @@ class Seller extends Authenticatable
         ...self::OWNER_ONLY_ATTRIBUTES,
     ];
 
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return $reader->isTheShop(sellerId: $this->attributes['id'] ?? null);
+    }
+
+    protected function asOthersReadIt(array $attributes): array
+    {
+        $fields = app(ReaderOfTheAnswer::class)->isARider() ? array_diff_key(self::FOR_ITS_OWNER, self::PHONE) : self::FOR_ITS_OWNER;
+
+        return array_replace($attributes, array_intersect_key($fields, $attributes));
+    }
+
     public function scopeApproved($query)
     {
         return $query->where(['status' => 'approved']);
+    }
+
+    public function scopeSellsInCurrentStorefront($query): void
+    {
+        StorefrontCatalog::restrictSellers(query: $query, column: $query->qualifyColumn('id'));
     }
 
     public function shop(): HasOne
@@ -141,7 +166,8 @@ class Seller extends Authenticatable
     {
         return $this->hasMany(Coupon::class, 'seller_id')
             ->forStorefront()
-            ->where(['coupon_bearer' => 'seller', 'status' => 1])
+            ->whereIn('coupon_bearer', ['seller', 'shared'])
+            ->where('status', 1)
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'));
     }
@@ -149,7 +175,7 @@ class Seller extends Authenticatable
     public function getImageFullUrlAttribute(): array
     {
         if ($this->id == 0) {
-            return getWebConfig(name: 'company_fav_icon');
+            return getWebConfig(name: 'company_fav_icon') ?? $this->storageLink('company', null, 'public');
         }
         $value = $this->image;
         if (count($this->storage) > 0) {

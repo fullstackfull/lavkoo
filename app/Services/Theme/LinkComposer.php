@@ -25,6 +25,8 @@ use App\Models\Shop;
  */
 class LinkComposer
 {
+    private const WITH_A_SCHEME = '/^[a-z][a-z0-9+.\-]*:/i';
+
     /** Destination kinds a merchant picks a subject for. */
     public const SUBJECT_KINDS = ['product', 'category', 'brand', 'vendor', 'campaign'];
 
@@ -96,7 +98,7 @@ class LinkComposer
 
             // Anything the merchant typed themselves, kept exactly as typed — an external link is a
             // real destination, and rewriting it would break the one case nothing else covers.
-            'url' => is_string($reference) && trim($reference) !== '' ? trim($reference) : null,
+            'url' => $this->typed($reference),
 
             default => null,
         };
@@ -105,7 +107,18 @@ class LinkComposer
             return null;
         }
 
-        return str_starts_with($path, 'http') ? $path : url($path);
+        return preg_match(self::WITH_A_SCHEME, $path) === 1 ? $path : url($path);
+    }
+
+    /** An address somebody typed: a path of this shop, or one behind a scheme a link may carry. */
+    private function typed(mixed $reference): ?string
+    {
+        $address = is_string($reference) ? trim($reference) : '';
+        if ($address === '' || preg_match('/[<>"\x00-\x1F]/', $address) === 1) {
+            return null;
+        }
+
+        return preg_match(self::WITH_A_SCHEME, $address) !== 1 || preg_match('#^(https?://|mailto:|tel:)#i', $address) === 1 ? $address : null;
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Services\Marketing;
 
 use App\Models\ShippingAddress;
 use App\Services\Address\AddressCountry;
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
@@ -55,7 +56,7 @@ final class MarketingMarket
             return self::homeMarket();
         }
 
-        $market = (string) $storefronts->contextOfRecordedCountry(countryCode: $country)?->storefront;
+        $market = (string) StorefrontResolver::recordedStorefront(countryCode: $country);
 
         return MarketingConsent::isMarket($market) ? $market : self::forCustomer(customerId: $customerId, isGuest: $isGuest);
     }
@@ -76,7 +77,7 @@ final class MarketingMarket
         $storefronts = StorefrontResolver::fromConfig();
 
         return $storefronts->isEnabled()
-            ? [...MarketingConsent::MARKETS, ...array_filter($storefronts->configuredCountries(), StorefrontCountry::isASecondShop(...))]
+            ? [...MarketingConsent::MARKETS, ...MarketRegister::addedCountries(), ...array_filter($storefronts->configuredCountries(), StorefrontCountry::isASecondShop(...))]
             : [self::homeMarket()];
     }
 

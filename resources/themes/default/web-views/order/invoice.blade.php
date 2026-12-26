@@ -30,7 +30,7 @@
             font-style: normal;
             font-weight: 100 900;
             font-display: swap;
-            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa0ZL7SUc.woff')}}) format('woff2');
+            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa0ZL7SUc.woff2')}}) format('woff2');
             unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
         }
 
@@ -40,7 +40,7 @@
             font-style: normal;
             font-weight: 100 900;
             font-display: swap;
-            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa2ZL7SUc.woff')}}) format('woff2');
+            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa2ZL7SUc.woff2')}}) format('woff2');
             unicode-range: U+1F00-1FFF;
         }
 
@@ -50,7 +50,7 @@
             font-style: normal;
             font-weight: 100 900;
             font-display: swap;
-            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa1pL7SUc.woff')}}) format('woff2');
+            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa1pL7SUc.woff2')}}) format('woff2');
             unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
         }
 
@@ -60,7 +60,7 @@
             font-style: normal;
             font-weight: 100 900;
             font-display: swap;
-            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa2pL7SUc.woff')}}) format('woff2');
+            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa2pL7SUc.woff2')}}) format('woff2');
             unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
         }
 
@@ -70,7 +70,7 @@
             font-style: normal;
             font-weight: 100 900;
             font-display: swap;
-            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa25L7SUc.woff')}}) format('woff2');
+            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa25L7SUc.woff2')}}) format('woff2');
             unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
         }
 
@@ -80,7 +80,7 @@
             font-style: normal;
             font-weight: 100 900;
             font-display: swap;
-            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa1ZL7.woff')}}) format('woff2');
+            src: url({{dynamicAsset('public/assets/front-end/fonts/Inter/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa1ZL7.woff2')}}) format('woff2');
             unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
         }
 
@@ -683,7 +683,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 @if($billingAddress)
                                     <tr>
                                         <td class="px-2" colspan="3">
-                                            <h5>{{ translate('Billing_address') }} <span class="fw-normal">({{ translate($billingAddress['address_type'] ?? '') }})</span>
+                                            <h5>{{ translate('Billing_address') }} <span class="fw-normal">({{ addressTypeName(type: $billingAddress['address_type'] ?? '') }})</span>
                                             </h5>
                                         </td>
                                     </tr>
@@ -735,7 +735,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                 @if($shipping)
                                     <tr>
                                         <td class="px-2" colspan="3">
-                                            <h5>{{ translate('shipping_Address') }} <span class="fw-normal">({{ translate($shipping['address_type'] ?? '') }})</span>
+                                            <h5>{{ translate('shipping_Address') }} <span class="fw-normal">({{ addressTypeName(type: $shipping['address_type'] ?? '') }})</span>
                                             </h5>
                                         </td>
                                     </tr>
@@ -878,7 +878,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                         <tr>
                                             <td colspan="2" class="note text-left mb-3">
                                                 <span>* {{ translate('please_ensure_the_deliveryman_has') }} </span>
-                                                <span class="fw-semibold">{{ $order['bring_change_amount'] }} {{ $order['bring_change_amount_currency'] ?? '' }}</span>
+                                                <span class="fw-semibold">{{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}</span>
                                                 <span> {{ translate('in_change_ready_for_the_customer') }}</span>
                                             </td>
                                         </tr>

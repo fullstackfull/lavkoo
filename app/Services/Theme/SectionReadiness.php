@@ -2,6 +2,11 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\Components\ContainerAreas;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
 /**
  * Whether a section will actually appear on the storefront, and — when it will not — why.
  *
@@ -50,7 +55,8 @@ class SectionReadiness
             'deal_of_the_day' => !empty($resolved['dealOfTheDay']),
             'featured_deal', 'clearance_sale' => !empty($resolved['offerProducts']),
             'coupon_strip' => !empty($resolved['coupons']),
-            'product_slider' => !empty($resolved['sliderProducts']),
+            'brand_directory' => !empty($resolved['brandsByLetter']),
+            'product_slider', 'editorial_collection' => !empty($resolved['sliderProducts']),
             'bundle' => !empty($resolved['bundle']),
             'blog_posts' => !empty($resolved['posts']),
             'shipping_cutoff' => !empty($resolved['secondsLeft']),
@@ -59,8 +65,70 @@ class SectionReadiness
             'trending_searches' => !empty($resolved['searchTerms']),
             'recently_viewed' => !empty($resolved['seenProducts']),
             'app_download' => !empty($resolved['appStores']),
-            default => true,
+            default => $this->hasWhatItNeeds($type, $settings, $blocks, $resolved),
         };
+    }
+
+    /**
+     * What a definition says its component cannot be drawn without (`needs`):
+     *   settings          one of these settings of its own says something
+     *   every             each of these does
+     *   blocks            a card with one of these filled in
+     *   products          the setting that names its products, and at least one of them is on sale here
+     *   picks             the setting of its cards that does
+     *   until             the setting that holds its last moment, where it goes with it
+     */
+    private function hasWhatItNeeds(string $type, array $settings, array $blocks, array $resolved): bool
+    {
+        $needs = $this->needsOf($type);
+        $isPicking = isset($needs['products']) || isset($needs['picks']);
+
+        return (!isset($needs['settings']) || array_filter(array_intersect_key($settings, array_flip($needs['settings']))) !== [])
+            && $this->saysAll(keys: $needs['every'] ?? [], settings: $settings)
+            && (!isset($needs['blocks']) || $this->cardsOf($type, $blocks) !== [])
+            && (!$isPicking || count($resolved['picked'] ?? []) > 0)
+            && (!isset($needs['until']) || ($settings['when_over'] ?? 'hide') !== 'hide' || !$this->isOver($settings[$needs['until']] ?? null))
+            && ($type !== 'social_links' || count($resolved['accounts'] ?? []) > 0);
+    }
+
+    /** @param  list<string>  $keys */
+    private function saysAll(array $keys, array $settings): bool
+    {
+        return array_filter($keys, static fn (string $key): bool => trim((string) ($settings[$key] ?? '')) === '') === [];
+    }
+
+    /** The cards of a section that carry what its definition asks of them. */
+    public function cardsOf(string $type, array $blocks): array
+    {
+        if ($type === ContainerAreas::SECTION) {
+            return ContainerAreas::of($blocks) === [] ? [] : $blocks;
+        }
+
+        $wanted = $this->needsOf($type)['blocks'] ?? [];
+
+        return $wanted === [] ? $blocks : $this->data->blocksWithContent($blocks, either: $wanted);
+    }
+
+    /** The products a definition says its section or its cards name, in their order. */
+    public function pickedFor(string $type, array $settings, array $blocks): Collection
+    {
+        $needs = $this->needsOf($type);
+        $ofCards = $needs['picks'] ?? $needs['looks_up'] ?? null;
+        $ids = $ofCards !== null
+            ? array_map(static fn (array $block): string => (string) ($block['settings'][$ofCards] ?? ''), $blocks)
+            : (isset($needs['products']) ? explode(',', (string) ($settings[$needs['products']] ?? '')) : []);
+
+        return $this->data->pickedProducts(implode(',', array_unique(array_filter($ids))), limit: 24);
+    }
+
+    public function isOver(?string $moment): bool
+    {
+        return $moment !== null && $moment !== '' && Carbon::parse($moment)->isPast();
+    }
+
+    private function needsOf(string $type): array
+    {
+        return ComponentLibrary::sections()[$type]['needs'] ?? [];
     }
 
     /**
@@ -93,6 +161,10 @@ class SectionReadiness
      */
     private function decide(string $type, array $settings, array $blocks): array
     {
+        if (($settings[PageSubject::FROM] ?? null) === PageSubject::THE_PAGE) {
+            return $this->ready();
+        }
+
         return match ($type) {
             'flash_deal' => $this->data->flashDeal(isset($settings['deal_id']) ? (int) $settings['deal_id'] : null) !== null
                 ? $this->ready()
@@ -144,13 +216,13 @@ class SectionReadiness
                 ? $this->ready()
                 : $this->missing(self::NOT_NOW, 'todays_cut_off_time_has_passed_so_this_appears_again_tomorrow_morning'),
 
-            'product_slider' => $this->sourceVerdict(ContentSource::fromSettings($settings, defaultLimit: 8)),
+            'product_slider', 'editorial_collection' => $this->sourceVerdict(ContentSource::fromSettings($settings, defaultLimit: 8)),
 
             'category_grid' => $this->data->categories((int) ($settings['limit'] ?? 12), $settings['category_ids'] ?? null)->isNotEmpty()
                 ? $this->ready()
                 : $this->missing(self::NO_CONTENT, 'no_category_is_available_to_show'),
 
-            'brand_slider' => $this->data->brands((int) ($settings['limit'] ?? 12))->isNotEmpty()
+            'brand_slider', 'brand_directory' => $this->data->brands((int) ($settings['limit'] ?? 12))->isNotEmpty()
                 ? $this->ready()
                 : $this->missing(self::NO_CONTENT, 'no_brand_is_available_to_show'),
 
@@ -171,9 +243,15 @@ class SectionReadiness
             // Both of these are drawn from what the shop has measured, so "nothing yet" is a real
             // and temporary state rather than a misconfiguration — and saying which it is matters:
             // one is fixed by waiting, the other by installing analytics.
-            'trending_searches' => $this->data->trendingSearches((int) ($settings['days'] ?? 30), (int) ($settings['limit'] ?? 10))->isNotEmpty()
-                ? $this->ready()
-                : $this->missing(self::NO_CONTENT, 'no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search'),
+            'trending_searches' => match (true) {
+                $this->data->searchTerms(settings: $settings, blocks: $blocks)->isNotEmpty() => $this->ready(),
+                ($settings['terms_from'] ?? 'customers') === 'written' => $this->missing(self::NEEDS_CHOICE, 'write_a_phrase_for_this_section_to_have_something_to_show'),
+                default => $this->missing(self::NO_CONTENT, 'no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search'),
+            },
+
+            'offer_calendar' => $this->cardsOf($type, $blocks) !== [] && OfferCalendar::shown(settings: $settings, offers: $this->cardsOf($type, $blocks)) === []
+                ? $this->missing(self::NOT_NOW, 'every_offer_written_here_is_over')
+                : $this->needsVerdict($type, $settings, $blocks),
 
             'recently_viewed' => $this->missing(self::NOT_NOW, 'this_shows_each_visitor_their_own_history_so_it_is_empty_until_they_have_one'),
 
@@ -189,7 +267,25 @@ class SectionReadiness
             'promotional_banner', 'split_banner', 'banner_mosaic', 'footer_columns',
             'product_tabs', 'price_tiles' => $this->blockVerdict($type, $blocks),
 
-            default => $this->ready(),
+            default => $this->needsVerdict($type, $settings, $blocks),
+        };
+    }
+
+    /** @return array{state: string, reason_key: ?string} */
+    private function needsVerdict(string $type, array $settings, array $blocks): array
+    {
+        $needs = $this->needsOf($type);
+        $resolved = ['picked' => $this->pickedFor($type, $settings, $blocks), 'accounts' => $type === 'social_links' ? $this->data->socialAccounts() : []];
+
+        return match (true) {
+            $this->hasWhatItNeeds($type, $settings, $blocks, $resolved) => $this->ready(),
+            $type === 'social_links' => $this->missing(self::NO_CONTENT, 'the_shop_has_no_accounts_yet_they_are_added_in_its_settings'),
+            isset($needs['blocks']) && $this->cardsOf($type, $blocks) === [] => $this->missing(self::NEEDS_CHOICE, $blocks === [] ? 'add_at_least_one_card_to_this_section' : 'the_cards_in_this_section_have_no_content_yet'),
+            isset($needs['until']) && !empty($settings[$needs['until']]) => $this->missing(self::NOT_NOW, 'the_moment_it_counts_down_to_has_passed'),
+            isset($needs['products']) && empty($settings[$needs['products']]) => $this->missing(self::NEEDS_CHOICE, 'pick_the_products_this_section_should_show'),
+            isset($needs['settings']) && !array_filter(array_intersect_key($settings, array_flip($needs['settings']))) => $this->missing(self::NEEDS_CHOICE, 'fill_in_what_this_section_should_say_or_show'),
+            !$this->saysAll(keys: $needs['every'] ?? [], settings: $settings) => $this->missing(self::NEEDS_CHOICE, 'fill_in_what_this_section_should_say_or_show'),
+            default => $this->missing(self::NO_CONTENT, 'the_chosen_products_are_no_longer_available'),
         };
     }
 

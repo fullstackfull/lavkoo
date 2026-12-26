@@ -14,6 +14,7 @@ use App\Http\Requests\Admin\OperationalCosts\ContractRequest;
 use App\Models\Admin;
 use App\Models\OperationalCostContract;
 use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\Markets\MarketRegister;
 use App\Services\OperationalCosts\ContractService;
 use App\Services\OperationalCosts\Exceptions\InvalidContractChange;
 use App\Services\OperationalCosts\Support\FxConverter;
@@ -197,7 +198,7 @@ class ContractController extends Controller
             'partyTypes' => ContractService::PARTY_TYPES,
             'components' => CostComponent::contractPriced(),
             'providerCodes' => array_values(array_unique([...$knownCompanies, ...OperationalCostContract::query()->distinct()->orderBy('provider_code')->limit(self::PROVIDER_OPTION_LIMIT)->pluck('provider_code')->all()])),
-            'currencyCodes' => array_values(array_unique([$this->fx->baseCurrency(), 'USD', 'EUR', 'AED', 'TRY'])),
+            'currencyCodes' => array_values(array_unique([$this->fx->baseCurrency(), 'USD', 'EUR', 'AED', 'TRY', ...MarketRegister::addedCurrencies()])),
         ];
     }
 

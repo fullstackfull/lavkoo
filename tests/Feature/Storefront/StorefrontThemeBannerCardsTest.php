@@ -323,6 +323,21 @@ class StorefrontThemeBannerCardsTest extends TestCase
         $this->assertSame(['Saudi serum offer', ...self::BANNERS_OF_NO_PRODUCT], array_column(collect($withStorefrontsOn['sections'])->firstWhere('type', 'banner_mosaic')['cards'], 'title'));
     }
 
+    public function test_the_app_is_told_where_the_second_button_of_a_slide_leads_only_where_there_is_one(): void
+    {
+        $this->givePublishedBannerTheme(sections: ['hero_banner']);
+        ThemeBlock::query()->delete();
+        $hero = ThemeSection::query()->where('type', 'hero_banner')->value('id');
+        foreach ([['title' => 'One', 'link' => '/products'], ['title' => 'Two', 'link' => '/products', 'second_link' => '/brands', 'second_button_text' => 'Our brands']] as $order => $slide) {
+            ThemeBlock::query()->create(['theme_section_id' => $hero, 'type' => 'slide', 'sort_order' => $order, 'settings' => $slide]);
+        }
+
+        [$one, $two] = collect($this->homeOfTheDefaultStorefront()['sections'])->firstWhere('type', 'hero_banner')['cards'];
+        $this->assertArrayNotHasKey('second_action', $one);
+        $this->assertSame(['Our brands', '/brands'], [$two['second_button_text'], $two['second_action']['url']]);
+        $this->assertNotSame($two['action'], $two['second_action']);
+    }
+
     /** @return array<string, mixed> everything the app is given for the home page, as the default storefront, from a cache that holds nothing: the key of the default storefront is the same with storefronts off */
     private function homeOfTheDefaultStorefront(): array
     {

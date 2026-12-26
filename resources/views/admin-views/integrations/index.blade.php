@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', 'Integrations')
+@section('title', translate('integrations'))
 
 @section('content')
 
@@ -8,11 +8,11 @@
 
     <div class="mb-4">
         <h1 class="page-header-title">
-            Integrations
+            {{ translate('integrations') }}
         </h1>
 
         <p class="text-muted">
-            Configure Lynomia Chat and other external platform integrations.
+            {{ translate('Configure_Lynomia_Chat_and_other_external_platform_integrations.') }}
         </p>
     </div>
 
@@ -51,11 +51,11 @@
 
                 <div>
                     <h4 class="mb-1">
-                        Lynomia Chat
+                        {{ translate('Lynomia_Chat') }}
                     </h4>
 
                     <span class="text-muted">
-                        Customer communication and WhatsApp automation integration
+                        {{ translate('Customer_communication_and_WhatsApp_automation_integration') }}
                     </span>
                 </div>
 
@@ -66,14 +66,14 @@
                         href="{{ route('admin.integrations.templates.index') }}"
                         class="btn btn-outline-primary"
                     >
-                        Template Automations
+                        {{ translate('Template_Automations') }}
                     </a>
 
                     <a
                         href="{{ route('admin.integrations.cart-marketing.index') }}"
                         class="btn btn-outline-primary"
                     >
-                        Cart Marketing
+                        {{ translate('cart_marketing') }}
                     </a>
 
                 </div>
@@ -111,7 +111,7 @@
                             class="form-check-label"
                             for="chatwoot_enabled"
                         >
-                            Enable Lynomia Chat
+                            {{ translate('Enable_Lynomia_Chat') }}
                         </label>
 
                     </div>
@@ -123,7 +123,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        WhatsApp Inbox ID
+                        {{ translate('WhatsApp_Inbox_ID') }}
                     </label>
 
                     <input
@@ -139,7 +139,7 @@
                     >
 
                     <small class="text-muted">
-                        Lynomia Chat WhatsApp inbox used for outgoing messages.
+                        {{ translate('Lynomia_Chat_WhatsApp_inbox_used_for_outgoing_messages.') }}
                     </small>
 
                 </div>
@@ -149,7 +149,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        Base URL
+                        {{ translate('base_url') }}
                     </label>
 
                     <input
@@ -164,7 +164,7 @@
                     >
 
                     <small class="text-muted">
-                        Your Lynomia Chat installation URL.
+                        {{ translate('Your_Lynomia_Chat_installation_URL.') }}
                     </small>
 
                 </div>
@@ -174,7 +174,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        Account ID
+                        {{ translate('Account_ID') }}
                     </label>
 
                     <input
@@ -196,7 +196,7 @@
                 <div class="form-group mb-4">
 
                     <label class="form-label">
-                        API Access Token
+                        {{ translate('API_Access_Token') }}
                     </label>
 
                     <input
@@ -212,13 +212,13 @@
                     @if ($chatwoot?->credentials)
 
                         <small class="text-success">
-                            API token is currently configured.
+                            {{ translate('API_token_is_currently_configured.') }}
                         </small>
 
                     @else
 
                         <small class="text-muted">
-                            No API token configured.
+                            {{ translate('No_API_token_configured.') }}
                         </small>
 
                     @endif
@@ -230,7 +230,7 @@
                     type="submit"
                     class="btn btn-primary"
                 >
-                    Save Lynomia Chat Settings
+                    {{ translate('Save_Lynomia_Chat_Settings') }}
                 </button>
 
             </form>
@@ -246,11 +246,11 @@
         <div class="card-body">
 
             <h5 class="mb-2">
-                More Integrations
+                {{ translate('More_Integrations') }}
             </h5>
 
             <p class="text-muted mb-0">
-                Zender and additional communication integrations can be configured here later.
+                {{ translate('Zender_and_additional_communication_integrations_can_be_configured_here_later.') }}
             </p>
 
         </div>

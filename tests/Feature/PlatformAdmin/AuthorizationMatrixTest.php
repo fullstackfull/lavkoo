@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsDailyManagementWorld;
 use Tests\Support\LoadsPassportKeys;
 
 /**
@@ -24,6 +25,7 @@ use Tests\Support\LoadsPassportKeys;
  */
 class AuthorizationMatrixTest extends PlatformAdminTestCase
 {
+    use BuildsDailyManagementWorld;
     use LoadsPassportKeys;
 
     /** The reads that are of ONE market and refuse "every market at once": a report, and an export (L-14). */
@@ -48,16 +50,17 @@ class AuthorizationMatrixTest extends PlatformAdminTestCase
     {
         // One token per grantable LEVEL, because a read of the daily-operations class is reached by a grant of that class and by no other: a walk
         // holding one level-1 token would read its 403 as the thing this test is about (GCC-20 level 2).
+        $this->buildDailyManagementWorld();
         $tokens = $this->tokensForEveryLevel();
         $reads = array_filter($this->platformRoutes(), static fn ($route): bool => in_array('GET', $route->methods(), true));
         $this->assertNotEmpty($reads);
-        $raised = $this->idOfAnAlertRaisedIn(market: 'SA');
+        $raised = $this->idOfAnAlertRaisedIn(market: self::MANAGED_MARKET);
 
         foreach ($reads as $route) {
-            [$method, $uri] = $this->requestTo($route, id: $raised);
+            [$method, $uri] = $this->requestTo($route, id: $this->rowBehind(route: (string) $route->getName(), otherwise: $raised));
             // A report and an export are of ONE market and refuse "every market at once", so they are asked about one. Every other read
             // answers about all of them and is asked as it always was, so the market is added rather than sent to everything.
-            $asked = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=SA' : $uri;
+            $asked = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=' . self::MANAGED_MARKET : $uri;
 
             $this->json($method, $asked, [], $this->bearer($this->tokenReaching($route, $tokens)))->assertOk();
         }

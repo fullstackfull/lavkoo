@@ -25,6 +25,17 @@ final class MarkingARefundRequestPaid
     }
 
     /**
+     * Whether this word may be written on the request now, for the four desks that decide one: `refunded` is claimed, any other holds the
+     * row. Call it first in the transaction that writes the word, as {@see claim()} asks.
+     *
+     * @throws OrderPaidBackByItsCancellationException as {@see claim()} does
+     */
+    public function mayDecide(string $status, int|string $refundId, int|string $orderId, bool $byTheShop = false): bool
+    {
+        return $this->claims->holdForADecision($refundId, $byTheShop) && ($status !== 'refunded' || $this->claim($refundId, $orderId));
+    }
+
+    /**
      * Marks the request paid, or answers false when it already was. Everything the refund does belongs after it, in the same transaction.
      *
      * Call it first in that transaction and read nothing before it, for the reason {@see WhatACancellationGaveBack::forTheOrderHeld()} gives.

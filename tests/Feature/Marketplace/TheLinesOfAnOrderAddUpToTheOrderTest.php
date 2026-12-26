@@ -51,9 +51,9 @@ class TheLinesOfAnOrderAddUpToTheOrderTest extends ApiAddressTestCase
     {
         yield 'five lines alike' => [self::FIVE_ALIKE, [61.725, 6.173, 55.552]];
         yield 'two lines alike' => [[['price' => 12.345], ['price' => 12.345]], [24.69, 2.469, 22.221]];
-        yield 'percentages, and several units' => [self::THREE_UNLIKE, [34.546, 3.455, 31.091]];
-        yield 'one line whose discount ends on half a fils' => [[['price' => 12.345, 'discount' => 10, 'discount_type' => 'percent']], [11.111, 1.111, 10.0]];
-        yield 'taxed' => [self::THREE_UNLIKE, [34.546, 3.455, 31.091], self::MUNICIPALITY_FEE];
+        yield 'percentages, and several units' => [self::THREE_UNLIKE, [34.545, 3.455, 31.09]];
+        yield 'one line whose discount ends on half a fils' => [[['price' => 12.345, 'discount' => 10, 'discount_type' => 'percent']], [11.11, 1.111, 9.999]];
+        yield 'taxed' => [self::THREE_UNLIKE, [34.545, 3.455, 31.09], self::MUNICIPALITY_FEE];
     }
 
     /**

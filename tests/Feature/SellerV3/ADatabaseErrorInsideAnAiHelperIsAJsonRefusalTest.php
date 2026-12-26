@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\SellerV3;
 
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsSellerApiStaff;
 use Tests\Support\BuildsSellerApiWorld;
@@ -16,7 +18,7 @@ use Tests\TestCase;
  * STRING, '42S02' or 'HY000' -- as its code. A non-numeric string satisfies `> 0` under PHP's loose comparison, so the
  * ternary handed a string to a parameter declared `int` and the catch block raised a `TypeError` of its own. The
  * caller got a 500 naming `errorResponse(): Argument #2 ($status) must be of type int, string given` instead of the
- * message the exception carried.
+ * refusal.
  *
  * Measured live on 2026-12-18 at what are now lines 74 and 157 of this controller, while the test beside this one was
  * being written. `setupAutoFill` builds `AuctionInfoTemplate`, which asks `AuctionResourceService::taxOptions()` for
@@ -72,15 +74,18 @@ class ADatabaseErrorInsideAnAiHelperIsAJsonRefusalTest extends TestCase
         );
     }
 
-    public function test_the_refusal_names_the_read_that_failed(): void
+    /** It passed the statement on to the seller. Whoever asked is told that something went wrong, and the statement is kept where the shop reads it. */
+    public function test_the_read_that_failed_is_reported_and_not_told(): void
     {
+        Exceptions::fake();
+
         $message = (string) $this->sellerApi(
             method: 'POST',
             uri: self::SETUP_AUTO_FILL,
             data: ['name' => 'A sealed first edition'],
         )->json('message');
 
-        $this->assertNotSame('', $message, 'the exception carries a message and the refusal passes it on');
-        $this->assertStringContainsStringIgnoringCase('select', $message, 'a failed read names its own statement');
+        $this->assertSame(translate('something_went_wrong'), $message);
+        Exceptions::assertReported(static fn (QueryException $failure): bool => str_contains($failure->getSql(), 'select'));
     }
 }

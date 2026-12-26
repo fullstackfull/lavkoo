@@ -11,14 +11,16 @@
     <div class="content container-fluid">
 
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('system_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.system-setup.system-settings-inline-menu')
 
 
-        <div class="d-flex flex-column gap-3 gap-sm-20">
+        <div class="k-editor">
+        <x-k.contents of="app-settings-parts" />
+        <div id="app-settings-parts" class="d-flex flex-column gap-3 gap-sm-20">
             <div>
                 <div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded">
                     <div class="d-flex gap-2 align-items-center mb-2">
@@ -385,6 +387,7 @@
                 </div>
             </div>
 
+        </div>
         </div>
 
     </div>

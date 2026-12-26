@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Notifications;
 
+use App\Enums\EmailTemplateKey;
 use App\Http\Controllers\Admin\EmailTemplatesController;
 use App\Models\EmailTemplate;
 use App\Models\Translation;
@@ -9,6 +10,7 @@ use App\Repositories\EmailTemplatesRepository;
 use App\Services\Notification\MarketEmailTemplate;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
+use App\Traits\EmailTemplateTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Storefront\OrderNotificationTestCase;
@@ -73,6 +75,30 @@ class AMarketsOwnEmailTemplateTest extends OrderNotificationTestCase
 
         $this->captureTheEmailsTheMailerRenders();
         $this->runTheMarketTemplateMigration();
+    }
+
+    // ---- the text as shipped ----------------------------------------------------------------------------------------------------------------
+
+    /** The rows of the templates are written when the panel's screen is first opened: before that a letter was promised and never written. */
+    public function test_a_letter_whose_template_nobody_has_opened_yet_is_sent_as_it_is_shipped(): void
+    {
+        $sender = new class {
+            use EmailTemplateTrait;
+
+            public function send(string $template): void
+            {
+                $this->sendingMail(sendMailTo: 'reader@example.test', userType: 'customer', templateName: $template, data: [
+                    'userName' => 'Reader', 'subject' => 'Password reset', 'title' => 'Password reset', 'passwordResetURL' => 'https://shop.example/reset/abc',
+                ]);
+            }
+        };
+
+        $sender->send(template: 'a-letter-no-list-names');
+        self::assertSame([], $this->bodiesOfTheEmailsTheMailerSent());
+
+        $sender->send(template: EmailTemplateKey::FORGET_PASSWORD);
+        self::assertStringContainsString('https://shop.example/reset/abc', $this->bodyOfTheEmailTheMailerSent());
+        self::assertSame(0, EmailTemplate::query()->count(), 'the row is the panel\'s to write');
     }
 
     // ---- the switch ships off ----------------------------------------------------------------------------------------------------------

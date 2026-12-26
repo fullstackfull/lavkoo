@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('business_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.business-settings.business-setup-inline-menu')
 
@@ -240,7 +240,7 @@
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
-                                    <input type="number" class="form-control" min="0"
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" min="0"
                                            name="free_delivery_over_amount_seller" id="free_delivery_over_amount_vendor"
                                            placeholder="{{ translate('ex') . ': ' . '10' }}"
                                            value="{{ usdToDefaultCurrency($freeDeliveryOverAmountSeller) ?? 0 }}">

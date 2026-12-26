@@ -97,7 +97,7 @@ class TheMoneyAMarketTookIsItsPaidOrdersTest extends ApiAddressTestCase
             ['method' => self::GATEWAY, 'currency' => 'AED', 'orders' => 1, 'paid_orders' => 1, 'unpaid_orders' => 0, 'paid' => '250.00'],
         ], $this->takenIn(market: 'AE'));
         $this->assertSame([
-            ['method' => self::GATEWAY, 'currency' => 'KWD', 'orders' => 1, 'paid_orders' => 1, 'unpaid_orders' => 0, 'paid' => '30.00'],
+            ['method' => self::GATEWAY, 'currency' => 'KWD', 'orders' => 1, 'paid_orders' => 1, 'unpaid_orders' => 0, 'paid' => '30.000'],
         ], $this->takenIn(market: 'KW'));
         $this->assertSame([
             ['method' => 'card', 'currency' => 'SAR', 'orders' => 1, 'paid_orders' => 1, 'unpaid_orders' => 0, 'paid' => '100.00'],
@@ -128,7 +128,7 @@ class TheMoneyAMarketTookIsItsPaidOrdersTest extends ApiAddressTestCase
 
         $this->assertSame([0.0, 0.0], array_map(static fn (mixed $sum): float => (float) $sum, DB::table('orders')->whereIn('id', [$wallet, $gateway])->pluck('paid_amount')->all()));
         $this->assertSame('100.00', $this->takenIn(market: 'SA')[0]['paid']);
-        $this->assertSame('30.00', $this->takenIn(market: 'KW')[0]['paid']);
+        $this->assertSame('30.000', $this->takenIn(market: 'KW')[0]['paid']);
     }
 
     public function test_an_edited_order_brings_what_was_received_until_the_difference_is_settled(): void

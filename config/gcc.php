@@ -509,6 +509,10 @@ return [
         // before the products migration has run, because there is then no column and so no second market's row to keep out.
         'off_is_one_market' => filter_var(env('GCC_STOREFRONTS_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether a market's shop front shows the support telephone an operator wrote for that market (`platform_market_settings`), in place of the one
+        // number of the platform's settings. A market nobody wrote one for goes on showing the platform's, whatever this says.
+        'own_support_telephone' => filter_var(env('GCC_STOREFRONTS_OWN_SUPPORT_TELEPHONE', false), FILTER_VALIDATE_BOOLEAN),
+
         // The market the platform STARTED in: every row that names no market is this one's. It is not the way to choose which market a visitor
         // is served first. That is `landing_country` below, moved from the panel (Storefronts > make this the default) to any market that may
         // sell, recorded and audited, with no deploy, and it moves no order, balance, invoice, customer, warehouse or setting with it.
@@ -543,6 +547,15 @@ return [
             'QA' => ['path' => 'qa', 'currency' => 'QAR', 'active' => false, 'name' => 'Qatar', 'timezone' => 'Asia/Qatar'],
             'BH' => ['path' => 'bh', 'currency' => 'BHD', 'active' => false, 'name' => 'Bahrain', 'timezone' => 'Asia/Bahrain'],
             'OM' => ['path' => 'om', 'currency' => 'OMR', 'active' => false, 'name' => 'Oman', 'timezone' => 'Asia/Muscat'],
+        ],
+
+        'register' => [
+            // Whether the markets of the register (the `markets` table, kept in the panel under Storefronts) join the ones above. Off by default, and off is the platform
+            // of today: not one query is made and this file is the whole answer. On, its rows are laid into the keys of this file when the application boots, so every
+            // reader goes on reading the same key (App\Services\Markets\MarketRegister). A market of this file keeps its code, country, path, currency, decimals and
+            // dialling code whatever a row says; a market that is only in the register always starts with `active` false and is opened by its lifecycle alone, for which
+            // `lifecycle.opens_a_market` below has to be on. The way there and the way back are written in docs/gcc/DYNAMIC-MARKETS.md.
+            'enabled' => filter_var(env('GCC_DYNAMIC_MARKETS', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
         'paths' => [
@@ -610,14 +623,14 @@ return [
             // storefront's amounts, and the three money settings (default currency, currency model, decimals) answer for that storefront alone. A storefront
             // may sell only while its currency exists and is active in the currencies table. Read docs/gcc/GCC-05-STOREFRONT-CURRENCY.md before turning it on.
             'enabled' => filter_var(env('GCC_STOREFRONT_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
-            // The currencies that do not use two decimals (ISO 4217). Every other currency uses two.
+            // The currencies that do not use two decimals (ISO 4217). The register of markets is laid over this list; a currency neither of them names is
+            // written with the decimals ISO 4217 gives it, and one the standard does not know with the number typed under `decimal_point_settings`.
             'decimals' => ['KWD' => 3, 'BHD' => 3, 'OMR' => 3],
             // Whether the customer app is told how many decimals each currency is written with, where a storefront keeps the platform's money: the default one, and
-            // every one while `enabled` above is off. Off by default, and off is the answer of today: GET api/v1/config says nothing of it and the app writes whole
-            // numbers there, 12.50 as 13. When it is on, that answer carries `currency_decimals`, the decimals of every active currency by its code from the list
-            // above, and the app writes each price with the decimals of the currency it prints, once a build that reads the field is installed; an older build ignores
-            // it. Only the writing of a price changes: no stored and no charged amount moves. Back to false reverses it with no release of the app.
-            'app_writes_decimals' => filter_var(env('GCC_STOREFRONT_APP_WRITES_DECIMALS', false), FILTER_VALIDATE_BOOLEAN),
+            // every one while `enabled` above is off. On, by the owner's decision 1 of 2026-12-26 (F-045): GET api/v1/config carries `currency_decimals`, the
+            // decimals of every active currency by its code, and the app writes 13.99 where the website does. An older build ignores the field and reads the rest
+            // of the answer as it was. Only the writing of a price changes: no stored and no charged amount moves. False takes the field away again.
+            'app_writes_decimals' => filter_var(env('GCC_STOREFRONT_APP_WRITES_DECIMALS', true), FILTER_VALIDATE_BOOLEAN),
             // How many decimals Convert::default() keeps of a figure it converts into the platform's default currency. It moves money: in a
             // multi_currency store whose default currency has three decimals it also moves what a loyalty point credits (at 0.307 a dollar's
             // worth of points goes from 0.31 dinars to 0.307), so it is part of the same question as financial decision 1 (docs/gcc/DECISIONS.md)
@@ -852,6 +865,10 @@ return [
             // the platform at two decimals, because until now nothing asked. Measured over `tests/Feature/Currency` and
             // `tests/Feature/Storefront`: 6,216 tests GREEN with the gate off, and 591 failures with 12 errors with it on. The owner's own
             // rule -- new behaviour behind a switch that ships off -- was right and the departure from it was not.
+            //
+            // SINCE 2026-12-26 (the owner's decision 1, F-045) every surface writes a currency by its definition, whatever number is typed under
+            // `decimal_point_settings`, so the conflict above cannot arise for KWD, BHD, OMR or any other currency the platform can look up. What the
+            // gate still refuses is a currency NOTHING defines, while the number typed is smaller than the coins it is counted in.
             //
             // So the decision is recorded and reachable, and turning it on is a deliberate act with a known cost: the worlds above have to
             // raise their own decimals first. What the gate asks of them is exactly what it asks of an operator.
@@ -1101,7 +1118,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Platform admin API (GCC-20: level 1 monitors, level 2 does the six acts of daily operations)
+    | Platform admin API (GCC-20: level 1 monitors, level 2 does the daily operations of sections 5a and 5b of its contract)
     |--------------------------------------------------------------------------
     |
     | Every market for the platform owner, signed in with the admin identity and a token of its own (docs/gcc/GCC-20-PLATFORM-ADMIN-API.md). A grant is of level 1, which
@@ -1161,7 +1178,13 @@ return [
         // How long a proof of the second factor stays fresh for an action that asks for one again (L-15), and how many exports one admin may ask for in
         // an hour. Each has a ceiling the configuration cannot pass: 15 minutes and 20 exports.
         'step_up_minutes' => (int) env('GCC_PLATFORM_ADMIN_STEP_UP_MINUTES', 5),
+        // The same for the acts that weigh most: a price, a stock, publishing a theme and bringing an earlier version back. Never longer than the one above.
+        'weighty_step_up_minutes' => (int) env('GCC_PLATFORM_ADMIN_WEIGHTY_STEP_UP_MINUTES', 2),
         'exports_per_hour' => (int) env('GCC_PLATFORM_ADMIN_EXPORTS_PER_HOUR', 3),
+
+        // How many acts of daily management (products, order steps, banners, drafts, themes) one admin may make in an hour, at most 1000. The six acts of
+        // 2026-12-20 are not counted here.
+        'acts_per_hour' => (int) env('GCC_PLATFORM_ADMIN_ACTS_PER_HOUR', 240),
 
         'reports' => [
             // Turning six currencies into one figure. It ships EMPTY, so no combined figure is ever produced and every answer says why
@@ -1700,6 +1723,17 @@ return [
     'campaigns' => [
         'coupons' => [
             'enabled' => filter_var(env('GCC_CAMPAIGN_COUPONS', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+    ],
+
+    // Who pays for a discount: the platform, the shop, or both in parts fixed beforehand (docs/gcc/WHO-PAYS-FOR-A-DISCOUNT.md).
+    //
+    // On, once 2027_03_25_100000 has run: what each party bears of a coupon and of a set is written on the order when it is placed, a shop pays for nothing of the
+    // platform's it has not agreed to, and the settlement, the seller ledger, a refund and the reports keep to that record. Off, or before the migration, every
+    // order is placed and settled as it was before. An order that has the record keeps to it whatever this says.
+    'discounts' => [
+        'shares' => [
+            'enabled' => filter_var(env('GCC_DISCOUNT_SHARES', true), FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 
@@ -2413,6 +2447,9 @@ return [
             // id worth having: a wrong guess stops being something to keep guessing from. It is turned on together with `unguessable`,
             // and not before the installation knows that no app build still holds an id from a database that was restored or re-seeded --
             // those callers would be refused a cart they are given today.
+            //
+            // It has no effect until guest number 1 exists, which older builds name where they mean nobody in particular. A shop that
+            // issued random ids from its first day creates that row first (`docs/gcc/DECISIONS.md`, PERM-05, step 4).
             'must_be_issued' => filter_var(env('GCC_GUEST_ID_MUST_BE_ISSUED', false), FILTER_VALIDATE_BOOLEAN),
 
             // Whom the shop asks to PROVE that they are the guest they name (A2-07, `docs/address/README.md` decision 9). The two settings
@@ -2693,7 +2730,7 @@ return [
     'reports' => [
         'how_a_total_over_many_currencies_is_printed' => env(
             'GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED',
-            App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted::AS_TODAY,
+            App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY,
         ),
     ],
 

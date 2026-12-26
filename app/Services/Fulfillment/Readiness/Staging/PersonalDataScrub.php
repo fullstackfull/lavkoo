@@ -119,6 +119,7 @@ final class PersonalDataScrub
             new ScrubTable('product_moderation_events', ['moderator_name' => $text('Employee')]),
             new ScrubTable('product_price_changes', ['actor_name' => $text('Employee')]),
             new ScrubTable('shipping_rule_drafts', ['copied_by_name' => $text('Employee'), 'published_by_name' => $text('Employee')]),
+            new ScrubTable('discount_agreements', ['decided_by_name' => $text('Employee')]),
             new ScrubTable('seller_webhook_deliveries', ['payload' => $emptied, 'response_body' => $text('')]),
             new ScrubTable('approval_requests', ['payload' => $emptied, 'request_note' => $text(''), 'decision_note' => $text('')]),
             new ScrubTable('approval_decisions', ['actor_name' => $text(''), 'note' => $text('')]),

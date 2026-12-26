@@ -15,7 +15,19 @@
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
+    <div class="v2-menu-top">
+        <a class="v2-brand-logo" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
+            <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="{{ translate('logo') }}">
+        </a>
+        <label class="v2-menu-filter">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input type="search" id="v2-menu-filter" placeholder="{{ translate('find_a_page') }}" aria-label="{{ translate('find_a_page') }}" autocomplete="off">
+        </label>
+    </div>
     <div class="v2-ctx-scroll">
+    <p class="v2-menu-none" id="v2-menu-none" role="status" hidden>{{ translate('no_page_of_the_menu_has_that_name') }}</p>
 
     {{-- ================= HOME (active by default so menu shows even
          before JS has a chance to hydrate from URL or localStorage) ===== --}}
@@ -125,7 +137,7 @@
                     </a>
                     <div class="v2-nav-right">
                         <button class="v2-pin-btn" type="button" data-pin="category-setup" aria-label="Pin"></button>
-                        <span class="v2-nav-chev" aria-label="{{ translate('toggle') }}">
+                        <span class="v2-nav-chev" aria-hidden="true">
                             <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg>
                         </span>
@@ -182,7 +194,7 @@
                             <span data-v2-tag="primary">{{ $sidebarOrderCounts['pending'] }}</span>
                         @endif
                         <button class="v2-pin-btn" type="button" data-pin="orders-all" aria-label="Pin"></button>
-                        <span class="v2-nav-chev" aria-label="{{ translate('toggle') }}">
+                        <span class="v2-nav-chev" aria-hidden="true">
                             <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg>
                         </span>
@@ -334,7 +346,7 @@
                     </a>
                     <div class="v2-nav-right">
                         <button class="v2-pin-btn" type="button" data-pin="auction-entry-fee-payments" aria-label="Pin"></button>
-                        <span class="v2-nav-chev" aria-label="{{ translate('toggle') }}">
+                        <span class="v2-nav-chev" aria-hidden="true">
                             <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg>
                         </span>
@@ -386,10 +398,16 @@
                         </div>
                     </div>
                     <div class="v2-nav-children v2-is-collapsed" data-children-for="offers">
-                        <a class="v2-nav-child {{ Request::is('admin/coupon*') ? 'v2-is-on' : '' }}" href="{{ route('admin.coupon.add') }}">
+                        <a class="v2-nav-child {{ Request::is('admin/coupon*') && !Request::is('admin/coupon/agreements') ? 'v2-is-on' : '' }}" href="{{ route('admin.coupon.add') }}">
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
                             <span class="v2-nav-child-label">{{ translate('coupon') }}</span>
                         </a>
+                        @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
+                            <a class="v2-nav-child {{ Request::is('admin/coupon/agreements') ? 'v2-is-on' : '' }}" href="{{ route('admin.coupon.agreements') }}">
+                                <span class="v2-nav-child-dot" data-tone="primary"></span>
+                                <span class="v2-nav-child-label">{{ translate('agreements_of_the_shops') }}</span>
+                            </a>
+                        @endif
                         <a class="v2-nav-child {{ (Request::is('admin/deal/flash') || Request::is('admin/deal/flash-add') || Request::is('admin/deal/update*')) ? 'v2-is-on' : '' }}" href="{{ route('admin.deal.flash') }}">
                             <span class="v2-nav-child-dot" data-tone="warn"></span>
                             <span class="v2-nav-child-label">{{ translate('flash_Deals') }}</span>
@@ -1206,7 +1224,7 @@
     @endphp
     @if ($v2ShowSetupGuide)
         <div class="v2-ctx-foot">
-            <button type="button" class="v2-setup-guide" data-v2-setup-trigger aria-label="{{ translate('Setup_Guide') }}">
+            <button type="button" class="v2-setup-guide" data-v2-setup-trigger aria-label="{{ translate('Setup_Guide') }} {{ $v2Setup['completePercent'] ?? 0 }}% {{ translate('complete') }}">
                 <div class="v2-setup-guide-icon">
                     <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/setup_guide.png') }}"
                          width="18" height="18" alt="">

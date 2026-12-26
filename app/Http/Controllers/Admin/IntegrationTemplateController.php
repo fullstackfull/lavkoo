@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\WhatsAppNotSentException;
 use App\Http\Controllers\Controller;
 use App\Models\NotificationTemplateMapping;
 use App\Services\ChatwootService;
@@ -23,13 +24,15 @@ class IntegrationTemplateController extends Controller
     {
         try {
             $templates = $this->chatwoot->getWhatsAppTemplates();
-        } catch (Throwable $e) {
+        } catch (WhatsAppNotSentException $refusal) {
             $templates = [];
 
-            session()->flash(
-                'error',
-                'Unable to load WhatsApp templates: ' . $e->getMessage()
-            );
+            session()->flash('error', 'Unable to load WhatsApp templates: ' . $refusal->getMessage());
+        } catch (Throwable $e) {
+            $templates = [];
+            report($e);
+
+            session()->flash('error', translate('something_went_wrong'));
         }
 
         /*

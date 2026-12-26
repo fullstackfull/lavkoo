@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('3rd_Party') }} - {{ translate('Other_Configurations') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.third-party._third-party-others-menu')
 
@@ -313,9 +313,10 @@
                                                         <label class="form-label" for="customFileUpload">
                                                             {{ translate('choose_updated_file') }}
                                                         </label>
-                                                        <input type="file" class="form-control" name="service_file" accept=".p8"
+                                                        <input type="file" data-picture="apple_key" class="form-control" name="service_file" accept=".p8"
                                                                id="customFileUpload">
                                                     </div>
+                                                    <x-media-guide for="apple_key" />
                                                 </div>
                                                 <x-k.step-up :id="'social-login-' . $appleLoginService['login_medium']" action="credential_change" />
                                                 <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">

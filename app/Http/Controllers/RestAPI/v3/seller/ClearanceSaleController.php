@@ -81,6 +81,8 @@ class ClearanceSaleController extends Controller
 
     public function addClearanceProduct(Request $request): JsonResponse
     {
+        $request->validate(['products' => 'required|array', 'products.*.id' => 'required|integer']);
+
         $seller = $request['seller'];
         $condition = [];
         $productIds = [];

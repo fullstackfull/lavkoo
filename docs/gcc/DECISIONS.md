@@ -595,7 +595,8 @@ and not only from the code.
 4. **Nothing on the storefront reads these values yet, and that is deliberate.** A Saudi shopper sees exactly what they saw before this table existed.
    The row's "what it changes" column says "what an operator and a customer see in that market": the operator half is built, and the customer half is a
    separate change behind a switch that ships off. **That is the one part of L2-5 still open**, and it is recorded here rather than taken, because
-   wiring a market's shop front to a new record changes what a live storefront shows.
+   wiring a market's shop front to a new record changes what a live storefront shows. *(2026-12-26: the telephone is wired, behind
+   `gcc.storefronts.own_support_telephone`, off. The other two are still read by nobody.)*
 
 ---
 
@@ -1479,7 +1480,7 @@ red; answering the column with 0 for every type → 2 red.
 
 ### Owner-register decision §3.18 — a coupon typed with three decimals loses the third, wherever the platform shows two
 
-**The option taken: (ب), REFUSE THE CONFLICT — a market whose currency uses more decimals than the platform SHOWS is not ready to sell**,
+*(Superseded on 2026-12-26 by the owner's decision 1 (F-045), written at the end of this file: every surface writes a currency by its definition.)* **The option taken: (ب), REFUSE THE CONFLICT — a market whose currency uses more decimals than the platform SHOWS is not ready to sell**,
 and the readiness report names the number to raise. That is the register's own recommendation (`OWNER_DECISIONS_AR.md` §3 item 18,
 column توصيتي) and its own reason: **«بوابة إعداد أوضح من حساب»** — a settings gate is clearer than arithmetic.
 
@@ -1862,11 +1863,15 @@ knows its id.
 1. Deploy the server and run the migration. Nothing changes for anybody.
 2. Release the build of the customer app that keeps a secret. Only the customer app has guests, so the seller app needs no release for this.
 3. `GCC_UNGUESSABLE_GUEST_ID=true`, once nobody relies on a guest id being small: it protects the guests of every build.
-4. `GCC_GUEST_ID_MUST_BE_ISSUED=true`, once no older build still holds an id from a database that was restored.
-5. `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one`, possible while older builds are in use, because they never hold a secret.
-6. `GCC_GUEST_ID_PROOF=asked_of_every_guest`, when the older builds are retired: the guests they still hold lose their cart and addresses.
+4. See that guest number 1 exists: `guest_users` has a row whose `id` is 1. Older builds name that number where they mean nobody in particular,
+   with their calls for the catalogue among others. A shop that counted its guests from the start has the row; one that gave out random ids from
+   its first day has none and creates it, holding no secret and nothing of a customer. Until the row is there, step 5 changes nothing.
+5. `GCC_GUEST_ID_MUST_BE_ISSUED=true`, once no older build still holds an id from a database that was restored.
+6. `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one`, possible while older builds are in use, because they never hold a secret.
+7. `GCC_GUEST_ID_PROOF=asked_of_every_guest`, when the older builds are retired: the guests they still hold lose their cart and addresses.
 
-After step 5 the rule holds for every guest the new build and the website made from then on; after step 6 it holds for all.
+After step 6 the rule holds for every guest the new build and the website made from then on; after step 7 it holds for all. Row number 1 is kept
+from then on: without it the setting of step 5 has no effect again, whatever its value says.
 
 ### Owner-register decision d:383, the marketplace half — what becomes of a marketplace order whose buyer ordered after our market had stopped
 
@@ -3185,7 +3190,7 @@ needed somebody who did not write it. The links to analytics and to social chat 
 
 ### The app writes the riyal with two decimals, while a switch of the server is on (`b:75`, `j:109`)
 
-Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+*(The switch ships ON since 2026-12-26, by the owner's decision 1 (F-045), written at the end of this file.)* Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
 
 **What is decided.** The customer app writes a price with the decimals of the currency it prints. Five markets already name theirs. The default storefront shows the
 platform's money, so its answer lists the decimals of every active currency by code while `GCC_STOREFRONT_APP_WRITES_DECIMALS` is on.
@@ -3876,3 +3881,312 @@ an approval of a later pull request: they name these merges.
 **What stays open.** The reviews of a person of the trade (law, tax, a native reader), which decision 10 does not turn into an engineer's work.
 
 **Proof.** The runs 51609508166 (server), 51609769133 (customer app) and 51609802087 (seller app), each on the `main` of that day; `EachApprovalPrecedesTheWorkItEnablesTest`.
+
+## 2026-12-25 — GCC-20 level 2: daily management of the platform, and the drafts of its themes, from the phone
+
+Taken on 2026-12-25 under the owner's directive of that day («Mobile Admin Functions», «Mobile Theme Management», «Super Admin Security Boundaries»), which names the functions he wants in the administration
+inside the seller app, keeps level 3 shut, asks for a capability for every new operation and gives none of them to an account that exists.
+
+**What is decided.** Level 2 has a second part beside the six acts of 2026-12-20: the platform's own products (words, pictures, shown or hidden, and a new one as a hidden product), the steps of an order as far
+as "out for delivery", opening and closing a support issue, banners, coupons and campaigns as drafts, and the draft of a market's theme (its words, pictures and links, the order of its sections, which of them
+show, its colours and a few settings of the glass and the motion, undo and redo). The readiness of a market can be read. Eighteen new acts and fourteen new reads, behind nineteen new capabilities.
+
+| | Where it stands |
+|---|---|
+| A capability for each operation, given to nobody by itself | All nineteen are in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`; a grant that names none has what it had |
+| The class, a fresh second factor, the market, the line of the trail | The middleware and `PlatformAdminActs` of the first six, unchanged. The guard tests read the new routes from a declared list and hold each to the same rule |
+| A limit | 240 acts in an hour for one admin (`GCC_PLATFORM_ADMIN_ACTS_PER_HOUR`) |
+| The panel's own rules | Each act is done by the service of the panel, and only if the employee's role holds that part of the panel in that market |
+| The switch | Everything is behind `GCC_PLATFORM_ADMIN_ENABLED`, which is off. There is no migration |
+
+**Refused, and why.** Publishing a theme or bringing a version back: GCC-20 does not authorise it, and the directive says to stop at drafts and ask. A price or a stock count: money, and what is sold against. The end of
+an order (delivered, cancelled, returned, failed): each settles money, points or stock. Switching a coupon or a campaign on: it gives money away. Answering a customer, or showing what they wrote: personal data. A
+theme editor of its own for the phone: the fields, their limits and their words come from the registry of the web editor, and the check that nobody else changed the draft is the web editor's.
+
+**One thing the web editor does was held back here.** Saving a card of a draft keeps its picture as a banner of the shop, and rewrites the banner a card shares. Those rows are live. A request of the phone may change a
+draft alone (`ThemeBannerLink::DRAFT_ONLY`), so it makes no banner, and a card that shares one is given a row of its own. The web editor is as it was.
+
+**What changes.** Nothing while the switch is off, and nothing for a grant that names none of the new capabilities.
+
+**How to reverse it.** Take the capabilities off the grants, or revert the change. What was done with them stays what it is: a hidden product, a coupon that is off, a draft.
+
+**What stays open.** Six questions for the owner, in [GCC-20-DAILY-MANAGEMENT-AUDIT.md](GCC-20-DAILY-MANAGEMENT-AUDIT.md). The security review of GCC-20 covers these routes too.
+
+**Proof.** `DailyManagementIsScopedAndAuditedTest` (every act: allowed, without its capability, another market, level 1, a second factor proved too long ago, a seller's token, the switch off, the line of the trail, the
+limit), `OwnProductsFromThePhoneTest`, `OrdersAndIssuesFromThePhoneTest`, `PromotionsFromThePhoneTest`, `ThemesFromThePhoneTest`, `DailyManagementContractFixturesTest`.
+
+## 2026-12-26 — Owner decisions: the six questions of the final report, and the full validation of the platform
+
+Taken on 2026-12-26 by the owner, in writing, as the answer to the six questions put to them at the end of the design work. The same message asks for a full validation of the platform in an isolated
+environment and for an independent review board. Their words on the six are kept here whole, because what they allow and what they keep shut is in the wording.
+
+> LAVKOO — OWNER DECISIONS
+> أعتمد القرارات الست التالية:
+> 1. عرض الأسعار والمنازل العشرية
+> نعم، وحّد عرض الأسعار في الموقع وتطبيق العميل وتطبيق البائع ولوحات الإدارة والفواتير والتقارير.
+> اعتمد الدقة النقدية لكل عملة:
+>
+> * SAR: منزلتان.
+> * AED: منزلتان.
+> * KWD: ثلاث منازل.
+> * QAR: منزلتان.
+> * BHD: ثلاث منازل.
+> * OMR: ثلاث منازل.
+> * EGP: منزلتان.
+> * SYP والعملات المستقبلية: حسب تعريف العملة المعتمد.
+>
+> لا تستخدم عددًا ثابتًا من المنازل العشرية لجميع الدول.
+> حافظ على الدقة المالية أثناء الحساب والتخزين، ولا تجعل تقريب العرض يؤثر على المبلغ الفعلي.
+> 2. خصومات مجموعات المنتجات والعروض
+> اعتمد نظامًا مرنًا يدعم:
+>
+> * Platform-funded discount.
+> * Vendor-funded discount.
+> * Shared discount.
+>
+> القاعدة الافتراضية:
+>
+> * إذا أنشأت المنصة العرض، تتحمل المنصة الخصم.
+> * إذا أنشأ البائع العرض، يتحمل البائع الخصم.
+> * إذا كان العرض مشتركًا، تحدد مساهمة كل طرف مسبقًا.
+>
+> أريد التحكم بالجهة التي تتحمل الخصم من لوحة الإدارة عند إنشاء العرض أو المجموعة.
+> لا تخصم من مستحقات البائع دون موافقته أو اتفاق معتمد.
+> إذا كانت المجموعة تحتوي على منتجات من عدة بائعين، وزّع الخصومات وفق قواعد مالية واضحة، وسجل حصة كل طرف عند إنشاء الطلب، وحافظ عليها عند الاسترداد الجزئي أو الكامل.
+> اختبر أثر الخصومات على العمولات والأرباح والتسويات والتقارير.
+> 3. حماية سعر الشراء والتكلفة
+> أوافق على إخفاء سعر الشراء وتكلفة المنتج تمامًا عن العملاء والواجهات العامة.
+> لا يكفي إخفاؤه بصريًا، وإنما يجب منعه من الوصول إلى:
+>
+> * Public APIs.
+> * Website payloads.
+> * Customer app payloads.
+> * Public product data.
+> * Search results.
+> * Public exports.
+> * Client-side cache.
+>
+> يبقى متاحًا فقط للمستخدمين الإداريين المصرح لهم، وللبائع فيما يتعلق بمنتجاته التي يحق له الاطلاع على تكلفتها.
+> حافظ على استخدام التكلفة في حساب الأرباح والتقارير المالية المصرح بها.
+> راجع جميع البيانات الحساسة الأخرى للتأكد من عدم وجود تسريبات مماثلة.
+> 4. الإدارة الكاملة من الجوال
+> أوافق على توسعة Platform Admin داخل Seller Center لدعم:
+> إدارة الثيم
+>
+> * إنشاء المسودات.
+> * تعديل الصور والبانرات.
+> * تعديل النصوص والمحتوى.
+> * ترتيب الأقسام.
+> * إضافة المكونات المدعومة.
+> * تغيير إعدادات التصميم.
+> * المعاينة.
+> * حفظ الإصدارات.
+> * نشر الثيم.
+> * استعادة الإصدارات السابقة.
+>
+> إدارة المنتجات
+>
+> * إضافة المنتجات.
+> * تعديل المنتجات.
+> * تعديل الصور والمحتوى.
+> * تعديل الأسعار.
+> * تعديل المخزون المتاح ضمن القواعد المعتمدة.
+> * إدارة حالة عرض المنتج.
+> * إدارة العروض والمجموعات والكوبونات.
+>
+> اعتمد صلاحيات مستقلة لكل إجراء، مع عزل الدول والشركات والبائعين.
+> تتطلب عمليات نشر الثيم وتعديل الأسعار والمخزون تأكيدًا صريحًا وسجل تدقيق بالقيم السابقة والجديدة، وإعادة التحقق من الهوية حسب حساسية الإجراء.
+> لا تمنح الصلاحيات الجديدة تلقائيًا للحسابات القديمة.
+> لا تسمح بتجاوز حجوزات المخزون أو تعديل الطلبات التاريخية أو تغيير أسعار الطلبات المكتملة.
+> هذه موافقة محددة على الوظائف المذكورة، وليست موافقة عامة على فتح Super Admin Level 3.
+> يبقى المستوى الثالث مغلقًا فيما يتعلق ببقية الإجراءات المالية والأمنية والقانونية الحرجة.
+> نفذ الوظائف باستخدام خدمات النظام الحالية، ولا تنشئ نظام إدارة موازٍ.
+> 5. المراجعات العربية والمالية والقانونية
+> استمر الآن باستخدام المراجعين والوكلاء المتخصصين المتاحين في بيئة التطوير.
+> نفذ:
+>
+> * مراجعة عربية شاملة.
+> * مراجعة المصطلحات التجارية.
+> * مراجعة RTL.
+> * مراجعة مالية ومحاسبية برمجية.
+> * مراجعة حسابات الخصومات والعمولات والأرصدة.
+> * مراجعة تطبيق القواعد الضريبية والفواتير برمجيًا.
+> * مراجعة النصوص القانونية واتساقها.
+>
+> أصلح جميع الأخطاء البرمجية واللغوية التي يمكن إثباتها.
+> أما الاعتماد البشري القانوني والمحاسبي النهائي، فيتم قبل الإطلاق التجاري بواسطة مختصين مناسبين لكل دولة.
+> لا تدّع حصول اعتماد بشري أو قانوني لم يحدث، ولا توقف بقية التطوير بانتظاره.
+> 6. توسعة الأسواق
+> أوافق على استكمال Dynamic Market Management الآن.
+> لا أريد أن تكون LAVKOO محصورة بالدول الخليجية الست.
+> يجب أن أستطيع إضافة دولة جديدة من لوحة الإدارة وإعداد:
+>
+> * الدولة والمتجر.
+> * الشركة القانونية.
+> * العملة.
+> * اللغة.
+> * التوقيت.
+> * الضرائب.
+> * الفواتير.
+> * المنتجات.
+> * المخزون.
+> * المحافظ.
+> * الولاء.
+> * الدفع.
+> * الشحن.
+> * التسويق.
+> * التحليلات.
+> * الثيم.
+> * التطبيقات.
+> * الصلاحيات.
+>
+> استخدم الدول الثماني في الاختبار النهائي:
+> SA, AE, KW, QA, BH, OM, EG, SY.
+> أنشئ مصر وسوريا من خلال آلية إضافة الأسواق الجديدة في لوحة الإدارة.
+> فعّل الأسواق الثمانية داخل بيئة الاختبار المعزولة، وجهز بياناتها ومتاجرها وثيماتها وحملاتها التسويقية وإعداداتها التجريبية.
+> اختبر جميع وظائفها وفق سكربت Full Scale System Validation المعتمد.
+> لا تجعل غياب عقود الدفع والشحن الفعلية سببًا لتأجيل بناء النظام واختباره باستخدام Sandbox أو Mock معتمد.
+> لكن لا تسمح بالتفعيل التجاري لأي دولة على الإنتاج قبل استيفاء متطلباتها القانونية والتجارية والمالية والتشغيلية.
+> التوجيه النهائي
+> سجل هذه القرارات في سجل القرارات الرسمي، ونفذ جميع الأعمال البرمجية الناتجة عنها.
+> استمر في التطوير والاختبار والإصلاح والمراجعات النقدية وفق الماستر بلان الموسعة.
+> لا تعِد طرح هذه الأسئلة.
+> لا تحذف أي وظيفة موجودة.
+> لا تضعف الحماية أو الاختبارات.
+> لا تدوّر المفاتيح أو تغير إعدادات المستودعات.
+> لا تنشر أو تعدل بيانات الإنتاج دون موافقتي.
+> أكمل العمل حتى تسليم منصة متكاملة ومختبرة وجاهزة لمراجعة المالك.
+
+**What is decided, in one table.**
+
+| | Decision | What stays as it was |
+|---|---|---|
+| 1 | Every surface writes an amount with the decimals of its own currency: SAR, AED, QAR and EGP two, KWD, BHD and OMR three, any other by its definition in the register | What is stored and computed keeps its precision; writing an amount never changes it |
+| 2 | An offer or a set says who pays for its discount: the platform, the shop, or both by a share fixed beforehand. Whoever creates it pays unless it says otherwise. Each party's share is kept on the order and followed by a refund | Nothing is taken from a shop without its own consent on record |
+| 3 | The purchase price reaches staff who may see it and the shop whose product it is, and nobody else, on any road | Profit and the financial reports still read it |
+| 4 | From the phone: a theme is drafted, published and brought back; products, prices, stock, offers, sets and coupons are managed. A capability for each act, a confirmation, a fresh proof of identity by how much the act weighs, the old and the new value in the trail | Level 3 stays shut for every other act. No grant that exists gains one. No reservation is passed over, no placed order is touched |
+| 5 | The reviews of language, law and money that a program or an agent can make are made now | The approval of a person of the trade stands open and is claimed by nobody |
+| 6 | Dynamic market management is completed, and tried with SA, AE, KW, QA, BH, OM, EG and SY, the last two added from the panel | No country is opened in production |
+
+**Refused, and why.** Reading decision 4 as an opening of level 3: it says itself that it is not. Marking an order delivered or cancelled, answering a customer, and sending notifications from the phone: they are not among the
+functions named, so they stay on the web. Taking a share of a discount from a shop on the platform's word alone: the decision asks for the shop's consent.
+
+**What changes.** Code on branches only, under F-045 to F-049. Every new permission is off until somebody gives it.
+
+**How to reverse it.** Each of the five is a change of its own and can be reverted alone; the columns it adds stay and are read by nothing.
+
+**What stays open.** The legal and accounting approval of each country by a person of the trade, before that country sells.
+
+**Proof.** The rows F-045 to F-049 name the tests as their code lands, and `docs/final-validation/` holds what was run.
+
+### Decision 1 as it was carried out: one rule for how an amount is written (F-045)
+
+**The rule.** An amount is written with the decimals of ITS currency, asked of `StorefrontCurrency::decimalsWrittenIn()`: the configuration and the register of markets first, ISO 4217 for every other
+currency, and the number typed under "digit after decimal point" for a currency none of them names. Every writer reads it: `setCurrencySymbol()`, `webCurrencyConverter()`, `orderMoney()` and the rest of
+`app/Utils/currency.php`, with `amountWithoutCode()` and `amountForAFile()` for a table, a file and a log.
+
+**Reversed.** The refusal of option (أ) in §3.18: the number of the operator is no longer the master of how a dinar is written. The gate of §3.18 stays, off as it was, and can only refuse a currency nothing
+defines. The wait of `b:75` and `j:109`: `GCC_STOREFRONT_APP_WRITES_DECIMALS` ships on, and the default market tells the app the decimals of each currency.
+
+**What does not change.** What is stored, what is computed and the smallest coin an amount is counted in (`decimalsOf()`, `CurrencyMinorUnit`). No column was touched: after the migrations of 2026-12 every column of
+money holds three decimals or more. The answer of the settings to an older app keeps every field it had.
+
+**What a reader will see change.** A store whose operator had typed 0, 1 or 3 shows riyals with two decimals. The home and the orders of the seller center wrote whole riyals and write halalas. The box of an amount takes
+the smallest coin of the money it is typed in, and where a page has not yet been told its market, the smallest coin of any money the platform sells in.
+
+**How to reverse it.** The app: the switch. The rest: revert the commits of F-045; nothing stored depends on them.
+
+**Proof.** `EveryAmountIsWrittenWithTheDecimalsOfItsCurrencyTest` and, against a new place that writes an amount itself, `EveryAmountIsWrittenByTheSharedMoneyWriterTest`, whose list names what was read and why it is
+not money; in the apps `every_amount_is_written_by_the_price_converter_test.dart`. Three cases that pinned the old rule now hold the new one under a new name:
+`test_a_three_decimal_coupon_keeps_its_third_decimal_whatever_the_operator_typed`, `test_a_single_currency_shop_prints_its_own_order_with_the_decimals_of_its_currency` and
+`test_an_order_in_a_currency_the_configuration_does_not_list_is_printed_with_the_decimals_of_that_currency`.
+
+## 2026-12-26 — How decision 2 is carried out: who pays for a discount
+
+**What is decided.** The rules are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md). The five that were not in the owner's words, and were taken to carry them out:
+
+- An agreement is to exact terms. A change of any of them is a new offer, asked again, and the platform pays until it is answered.
+- A shop may agree beforehand to percentage offers within bounds it sets itself, for a year at the most, and only the holder of the account may.
+- The commission is charged on what the customer paid for the goods, whoever bears the discount.
+- The discount of a set is divided line by line, each between the platform and the shop that sold it.
+- On a refund the platform's part goes back to the platform.
+
+**What it replaces.** The decision of 2026-12-23 that a discount borne by the platform stays with the shop on a refund, for orders that keep the record. Orders without it are settled as before.
+
+**Refused, and why.** An answer given by the platform's staff for a shop, and one given by an API key: neither is the shop's consent. Taking a coupon that already names the shop as its bearer for an agreement: nobody at
+the shop ever gave one.
+
+**What changes.** From the migration on, the platform pays for such a coupon until the shop agrees.
+
+**How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it, and the migration refuses to be rolled back over them.
+
+**What stays open.** The accountant's approval of the entries, with the rest of decision 5.
+
+**Proof.** `tests/Unit/DiscountShares`, `tests/Feature/DiscountShares`.
+
+## 2026-12-26 — The owner's three answers on the "invite a friend" discount
+
+**What was asked, and answered.**
+
+1. The "invite a friend" discount is paid by the platform; when the customer returns the whole order it stays with the shop today (goods 100, 10 off, the shop is left 10 richer); should it go back to the platform like
+   the coupons, for new orders only? It was asked in Arabic, with a recommendation to say yes. The owner: «نعم».
+2. A shop that ships itself and collects the cash receives 90 of goods of 100 with an invitation discount of 10, and the platform does not make up the 10 today, while it does for a platform-paid coupon. «هل تدفع المنصة
+   خصم «دعوة صديق» للبائع الذي يوصل بنفسه ويستلم النقد، للطلبات الجديدة فقط؟» The owner: «نعم للطلبات الجديدة».
+3. A shop or the staff edit an order with an invitation discount: the discount disappears today and the customer pays the full price, and the shop that takes the cash itself could be paid the discount too. «هل يبقى خصم
+   «دعوة صديق» للزبون بعد تعديل طلبه؟», for new orders only, with a recommendation to say yes. The owner: «نعم يبقى الخصم».
+
+**What is decided.** For orders placed from now on, the referral discount is treated as a coupon the platform pays: every shop is paid it, whoever took the money, and a refund takes it back, whole or in part. The figures
+are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md#the-referral-discount). So an edit of a new order keeps the discount off what the customer pays, up to what is left to pay for the goods.
+
+**What it replaces.** For those orders, rule 2 of the refund decision of 2026-12-23, by which a discount the platform bears stays with the shop. An order without the discount on record keeps that rule.
+
+**What does not change.** Who pays a coupon or a set, the size of the discount at the sale, the commission, and every order placed before.
+
+**How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it.
+
+**Proof.** `AReferralDiscountGoesBackWithTheGoodsTest`, `ManyRandomOrdersAreAccountedForTest`, `TheShopGetsTheCommissionOfARefundBackTest`.
+
+## 2026-12-26 — The owner's answer on the customer's delivery code
+
+**What was asked, and answered.** The option "order verification" gives the customer a code to tell the rider at the door. Should a rider be refused to finish an order as delivered until that code was entered? It was asked in
+Arabic, with a recommendation to say yes, and with the note that a rider whose app is old and does not ask for the code has to update it. The owner: «نعم اشترط الرمز».
+
+**What is decided.** While the option is on, the riders' API neither moves an order to delivered nor marks it paid before the customer's code was entered. Nothing of the order, its money, its stock, its points or its messages
+changes, and the rider reads that the customer's code comes first. The move itself asks for the proof, in the statement that makes it, so a code replaced a moment before stops it.
+
+**The edges, taken to carry it out.**
+
+- A code is compared exactly. After five wrong ones the order waits fifteen minutes, whoever tries and whether or not the code was replaced.
+- An order without a code, sold by the till or placed before codes were given, is proven by nothing. The rider asks for a code from the app, the order is given one, and the customer is sent it.
+- A customer whose telephone cannot be written to finds the code on the page of the order, in the app and on the website; the shop and the staff read it in their panels. The code they have is then kept, not replaced.
+- A new code has to be entered anew. No other change of the order takes the proof away.
+- The photographs of a delivery are kept as before and are not the proof.
+
+**What does not change.** With the option off, nothing. The staff and the shops mark an order delivered in their panels and in the seller app as before: the question was about riders.
+
+**What stays open.** The riders' API still names the code among the fields of an order. The riders' app is not in these repositories. Before the field is taken out, that app has to be read for two things: whether it compares the
+code itself or sends it to be compared, and whether it needs the field to open an order at all.
+
+**How to reverse it.** Turn the option "order verification" off in the settings of orders.
+
+**Proof.** `ARiderFinishesAnOrderWithTheCustomersCodeTest`; that a rider reaches no order but their own, `ARiderReachesOnlyTheOrdersAssignedToThemTest`.
+
+## 2026-12-26 — "Fix all of them": what the owner's answer changes
+
+**What was asked, and answered.** Twelve faults of the validation were still open, some of them about money or about who sees it. The owner: «اصلح الكل».
+
+**What is decided.**
+
+- The bank account, the wallet and the VAT of a shop are shown to its owner and to the members the owner gave the permission "finance". Nobody was given it automatically.
+- A discount in percent and a tax are rounded to the smallest coin of the money charged, once, where they are worked out. An order says one total everywhere.
+- The totals of a report are kept apart by currency. Currencies are never added together.
+- An order paid at a provider keeps the price the customer was shown when the payment began. The difference is still reported.
+- A way of sending that a shop writes in its panel belongs to a market the shop works in. A shop of several markets is asked which one, as it is for a coupon.
+- An account stops answering sign-ins after thirty tries in ten minutes, whichever addresses they come from.
+
+**What does not change.** Orders placed before keep their figures. A shop with an owner alone sees what it saw.
+
+**What was left as it is, on purpose.** `session.same_site` stays unset: browsers already treat it as "lax", and writing "lax" down would lose the customer's session when a card provider sends them back with a form. The books of the home market keep a mirror that is
+switched off (`GCC_MARKET_WALLETS_SHADOW`), so the test world shows four lines of difference after purchases in Saudi Arabia (DEF-M-10); the ledger itself is right. Bengali, Spanish and Hindi words of the staff screens are still missing (DEF-CRAWL-31).
+
+**Proof.** The rows of these defects in `docs/final-validation/defects.jsonl`.

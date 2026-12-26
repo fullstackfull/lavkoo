@@ -189,6 +189,16 @@ class StaffPromotionScreensTest extends TestCase
         $this->assertSame(2, DB::table('flash_deal_products')->count());
     }
 
+    public function test_a_product_is_taken_out_of_the_deal_on_the_screen_and_stays_in_the_other(): void
+    {
+        DB::table('flash_deals')->insert(['id' => 5, 'title' => 'A second deal', 'status' => 1]);
+        DB::table('flash_deal_products')->insert(['id' => 9, 'flash_deal_id' => 5, 'product_id' => 2]);
+
+        $this->asKuwaitMarketer()->post('/admin/deal/delete-product?deal_id=1', ['id' => 2])->assertOk();
+
+        $this->assertSame([5], DB::table('flash_deal_products')->where('product_id', 2)->pluck('flash_deal_id')->map('intval')->all());
+    }
+
     // ---- the deal of the day -----------------------------------------------------------------------------------------------------
 
     public function test_the_deal_of_the_day_list_holds_only_the_rows_whose_product_is_the_employees(): void
@@ -210,6 +220,33 @@ class StaffPromotionScreensTest extends TestCase
 
         $this->assertSame(1, (int) DB::table('deal_of_the_days')->where('id', 1)->value('status'), 'the Saudi deal of the day was not touched');
         $this->assertSame(2, DB::table('deal_of_the_days')->count());
+    }
+
+    public function test_each_market_keeps_a_deal_of_the_day_of_its_own(): void
+    {
+        $this->switchStaffScopesOn();
+        config(['gcc.storefronts.enabled' => true]);
+        DB::table('deal_of_the_days')->insert(['id' => 3, 'title' => 'Second Saudi day', 'product_id' => 7, 'status' => 0]);
+        $running = static fn (): array => DB::table('deal_of_the_days')->where('status', 1)->orderBy('id')->pluck('id')->all();
+
+        $this->signInAsStaff(adminId: 1)->post('/admin/deal/day-status-update', ['id' => 2, 'status' => 1])->assertOk();
+        $this->assertSame([1, 2], $running(), 'the Kuwaiti deal does not end the Saudi one');
+
+        $this->post('/admin/deal/day-status-update', ['id' => 3, 'status' => 1])->assertOk();
+        $this->assertSame([2, 3], $running(), 'a market runs one deal at a time');
+    }
+
+    public function test_a_deal_of_the_day_switched_on_puts_out_the_other_of_its_market_alone(): void
+    {
+        DB::table('deal_of_the_days')->update(['status' => 1]);
+        DB::table('deal_of_the_days')->insert(['id' => 9, 'title' => 'The next one of Kuwait', 'product_id' => 2, 'status' => 0]);
+        $this->switchStaffScopesOn();
+
+        $this->signInAsStaff(adminId: 1)->post('/admin/deal/day-status-update', ['id' => 9, 'status' => 1])->assertOk();
+        $this->assertSame([1 => 1, 2 => 0, 9 => 1], DB::table('deal_of_the_days')->orderBy('id')->pluck('status', 'id')->map('intval')->all());
+
+        $this->post('/admin/deal/day-status-update', ['id' => 9, 'status' => 0])->assertOk();
+        $this->assertSame([1 => 1, 2 => 0, 9 => 0], DB::table('deal_of_the_days')->orderBy('id')->pluck('status', 'id')->map('intval')->all());
     }
 
     public function test_a_deal_of_the_day_cannot_be_moved_onto_a_product_of_another_country(): void

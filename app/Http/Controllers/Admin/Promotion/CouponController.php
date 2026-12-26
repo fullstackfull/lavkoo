@@ -14,6 +14,8 @@ use App\Http\Requests\Admin\CouponUpdateRequest;
 use App\Services\Coupon\CouponAllowance;
 use App\Services\Coupon\CouponFigures;
 use App\Services\CouponService;
+use App\Services\DiscountShares\DiscountAgreements;
+use App\Services\DiscountShares\PlatformOffers;
 use App\Services\Storefront\CouponCountry;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
@@ -65,6 +67,18 @@ class CouponController extends BaseController
         return view('admin-views.coupon.add-new', compact('coupons', 'customers'));
     }
 
+    /** Which shops agreed to pay a part of the platform's discounts. Read only: an answer is the shop's own to give, in its panel or its app. */
+    public function agreements(PlatformOffers $offers): View
+    {
+        abort_unless(DiscountAgreements::areKept(), 404);
+
+        return view('admin-views.coupon.agreements', [
+            'offers' => $offers->withTheAnswersOfTheShops(),
+            'standing' => $offers->standing(),
+            'history' => $offers->historyOfTheAnswers(),
+        ]);
+    }
+
     public function add(CouponAddRequest $request, CouponService $couponService): JsonResponse
     {
         try {
@@ -90,9 +104,11 @@ class CouponController extends BaseController
                 'message' => translate('coupon_added_successfully')
             ]);
         }catch (Exception $e){
+            report($e);
+
             return response()->json([
                 'status' => 0,
-                'message' => translate($e->getMessage())
+                'message' => translate('something_went_wrong')
             ]);
         }
     }
@@ -162,9 +178,11 @@ class CouponController extends BaseController
                'redirect_url' => route('admin.coupon.add')
            ]);
        }catch (Exception $e){
+           report($e);
+
            return response()->json([
                'status' => 0,
-               'message' => translate($e->getMessage()),
+               'message' => translate('something_went_wrong')
            ]);
        }
 
@@ -248,6 +266,7 @@ class CouponController extends BaseController
     public function quickView(Request $request): JsonResponse
     {
         $coupon = $this->couponRepo->getFirstWhere(params: ['id' => $request['id'], 'added_by' => 'admin']);
+        abort_if($coupon === null, 404);
         $spend = CouponAllowance::spendOf($coupon);
 
         return response()->json([

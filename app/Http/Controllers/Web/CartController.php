@@ -207,8 +207,10 @@ class CartController extends Controller
 
     public function addAllToCartFromWishtList(Request $request): JsonResponse
     {
+        $request->validate(['items.data' => 'required|array', 'items.data.*.product_id' => 'required']);
+
         foreach ($request->items['data'] as $wishlist) {
-            $product = $wishlist['product_full_info'];
+            $product = $wishlist['product_full_info'] ?? [];
             $cartData = [
                 'id' => $wishlist['product_id'],
                 'quantity' => $product['minimum_order_qty'] ?? 1,
@@ -328,7 +330,9 @@ class CartController extends Controller
         }
 
         $quantity_price = webCurrencyConverter($product['price'] * (int)$product['quantity']);
-        $discount_price = webCurrencyConverter(($product['price'] - $product['discount']) * (int)$product['quantity']);
+        // One line more or less completes a set or breaks it, and that changes the price of the other lines of the set too.
+        $priceOfEachLine = $cart->mapWithKeys(static fn (Cart $line): array => [$line['id'] => webCurrencyConverter(($line['price'] - $line['discount']) * (int)$line['quantity'])]);
+        $discount_price = $priceOfEachLine->get($product['id']) ?? webCurrencyConverter(($product['price'] - $product['discount']) * (int)$product['quantity']);
         $total_discount = 0;
         foreach ($cart as $cartItem) {
             $sub_total += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
@@ -357,6 +361,7 @@ class CartController extends Controller
             'qty' => $response['status'] == 0 ? $response['qty'] : $request->quantity,
             'total_price' => $total_price,
             'discount_price' => $discount_price,
+            'price_of_each_line' => $priceOfEachLine,
             'quantity_price' => $quantity_price,
             'total_discount_price' => $total_discount_price,
             'free_delivery_status' => $free_delivery_status,
@@ -441,7 +446,7 @@ class CartController extends Controller
         $price = 0;
         $discount = 0;
         if ($request->has('color')) {
-            $str = Color::where('code', $request['color'])->first()->name;
+            $str = Color::where('code', $request['color'])->first()?->name ?? '';
             $variations['color'] = $str;
         }
 

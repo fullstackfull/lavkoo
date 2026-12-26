@@ -1,13 +1,16 @@
 @extends('layouts.admin.app')
 
+@use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
+
 @section('title', translate('Shipping_Method'))
 
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Business_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.business-settings.business-setup-inline-menu')
 
@@ -258,6 +261,20 @@
                                                            placeholder="{{ translate('define_the_cost_based_on_the_time_frame') }}:"   data-required-msg="{{ translate('shipping_cost_is_required') }}" required="">
                                                 </div>
                                             </div>
+                                            @if ($marketsToChooseFrom !== [])
+                                                <div class="col-xl-4 col-md-6">
+                                                    <x-k.field :label="translate('market')" name="storefront_country" :hint="translate('a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market')" :error="$errors->first('storefront_country')">
+                                                        <select class="form-select" id="storefront_country" name="storefront_country">
+                                                            @unless ($newMarkets->marketOfWhoWorksForNoOther())
+                                                                <option value="">{{ StorefrontChoice::nameOf(country: StorefrontResolver::fromConfig()->defaultCountry()) }}</option>
+                                                            @endunless
+                                                            @foreach ($marketsToChooseFrom as $code => $name)
+                                                                <option value="{{ $code }}" @selected(old('storefront_country') === $code)>{{ $name }} ({{ StorefrontResolver::fromConfig()->currencyOf($code) }})</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </x-k.field>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                     <div class="d-flex justify-content-end flex-wrap gap-3">
@@ -316,7 +333,10 @@
                                                         {{ $method['duration'] }}
                                                     </td>
                                                     <td>
-                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $method['cost']), currencyCode: getCurrencyCode(type: 'default')) }}
+                                                        {{ $newMarkets->inItsMoney(storefront: $method['storefront_country'], callback: static fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $method['cost']), currencyCode: getCurrencyCode(type: 'default'))) }}
+                                                        @isset($marketsToChooseFrom[$method['storefront_country']])
+                                                            <span class="fs-12 text-muted" data-market-of-the-method="{{ $method['storefront_country'] }}">{{ $marketsToChooseFrom[$method['storefront_country']] }}</span>
+                                                        @endisset
                                                     </td>
                                                     <td>
                                                         <form

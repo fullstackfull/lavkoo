@@ -62,7 +62,7 @@ class PaymentConversionNotSettledException extends RuntimeException
     private function saysTheRateIsMissing(): string
     {
         return sprintf('What %s %s is worth in the stored unit cannot be said: %s has no rate. Money path [%s] refused.',
-            number_format($this->amount, 2, '.', ''),
+            (string) $this->amount,
             $this->currencyCode === '' ? '?' : $this->currencyCode,
             (string) $this->currencyWithoutARate === '' ? 'the currency' : $this->currencyWithoutARate,
             $this->path,
@@ -73,7 +73,7 @@ class PaymentConversionNotSettledException extends RuntimeException
     {
         return sprintf(
             'What %s %s is worth in the stored unit is not settled: [%s] would store %s, the correction %s. Money path [%s] refused.',
-            number_format($this->amount, 2, '.', ''),
+            (string) $this->amount,
             $this->currencyCode === '' ? '?' : $this->currencyCode,
             WhatAPaymentIsWorth::AS_TODAY,
             $this->asToday,

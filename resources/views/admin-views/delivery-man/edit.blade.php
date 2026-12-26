@@ -5,17 +5,15 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/deliveryman.png') }}" width="20"
-                    alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('update_Deliveryman') }}
-            </h2>
+            </h1>
         </div>
 
         <div class="row">
             <div class="col-12 mb-3">
                 <form action="{{ route('admin.delivery-man.update', [$deliveryMan['id']]) }}" method="post"
-                    id="update-delivery-man-form" enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation" novalidate>
+                    id="update-delivery-man-form" enctype="multipart/form-data" class="k-two-parts form-advance-validation form-advance-file-validation" novalidate>
                     @csrf
                     <div class="card">
                         <div class="card-body">
@@ -112,7 +110,7 @@
                                                                 </p>
                                                             </div>
                                                             <div class="upload-file">
-                                                                <input type="file" name="image" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $deliveryMan->image_full_url, type: 'backend-placeholder') ?? '' }}" {{ $deliveryMan?->image_full_url ? '' : 'required' }}
+                                                                <input type="file" data-picture="person" name="image" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $deliveryMan->image_full_url, type: 'backend-placeholder') ?? '' }}" {{ $deliveryMan?->image_full_url ? '' : 'required' }}
                                                                 data-max-size="{{ getFileUploadMaxSize() }}"
                                                                        accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}"
                                                                        data-required-msg="{{ translate('Deliveryman_image_field_is_required') }}">
@@ -140,12 +138,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <p class="fs-10 mb-0 text-center">
-                                                                {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                                <span class="text-dark fw-medium">
-                                                                    ({{ translate('Ratio') }} {{ "1:1" }})
-                                                                </span>
-                                                            </p>
+                                                            <x-media-guide for="person" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -164,8 +157,9 @@
                                                                 </p>
                                                             </div>
                                                             <div class="d-flex flex-column">
+                                                                <x-media-guide for="identity_photo" />
                                                                 <div class="position-relative">
-                                                                    <div class="multi_image_picker d-flex gap-20 pt-20"
+                                                                    <div data-picture="identity_photo" class="multi_image_picker d-flex gap-20 pt-20"
                                                                          data-ratio="1/1"
                                                                          data-max-count="5"
                                                                          data-max-filesize="{{getFileUploadMaxSize()}}"

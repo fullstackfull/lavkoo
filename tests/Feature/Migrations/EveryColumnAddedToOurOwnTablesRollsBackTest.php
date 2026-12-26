@@ -97,6 +97,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_03_17_103000_let_a_legal_receipt_name_the_text_that_was_shown.php',
         '2027_03_21_100000_keep_what_a_provider_agreed_to_on_its_account.php',
         '2027_03_22_100000_say_from_which_day_a_company_numbers_its_invoices.php',
+        '2027_03_25_100000_say_who_pays_for_a_discount.php',
     ];
 
     /**
@@ -113,6 +114,9 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
             . 'and its refunds go from decimal(14, 2) to decimal(14, 3), for the same three thousandth-pricing markets; down() narrows them '
             . 'again',
     ];
+
+    /** The one that widens a type for good: going back would cut every amount that needed the room, so its rollback leaves the wide column. */
+    private const WIDENS_A_TYPE_FOR_GOOD = ['2027_03_25_100000_let_four_amounts_reach_a_million.php'];
 
     /** Floors, so a glob that matched nothing could not pass as "every migration walked". */
     private const AT_LEAST_CREATES = 55;
@@ -289,7 +293,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
 
         $this->assertSame(
             [],
-            array_values(array_diff($reached, self::REACHES_OUR_OWN_TABLES, array_keys(self::CHANGES_A_TYPE_NOT_A_COLUMN))),
+            array_values(array_diff($reached, self::REACHES_OUR_OWN_TABLES, array_keys(self::CHANGES_A_TYPE_NOT_A_COLUMN), self::WIDENS_A_TYPE_FOR_GOOD)),
             'a migration changed a table this programme creates and is in no register here, so nothing rolls it back: add its basename to '
             . 'REACHES_OUR_OWN_TABLES (a column) or CHANGES_A_TYPE_NOT_A_COLUMN (a type) and it will be walked',
         );
@@ -370,7 +374,7 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
     {
         $walked = $this->walkTheAlters();
 
-        $declared = array_merge(self::REACHES_OUR_OWN_TABLES, array_keys(self::CHANGES_A_TYPE_NOT_A_COLUMN));
+        $declared = array_merge(self::REACHES_OUR_OWN_TABLES, array_keys(self::CHANGES_A_TYPE_NOT_A_COLUMN), self::WIDENS_A_TYPE_FOR_GOOD);
 
         foreach ($walked as $basename => $result) {
             if (in_array($basename, $declared, true)) {

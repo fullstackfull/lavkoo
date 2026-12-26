@@ -1,0 +1,49 @@
+<?php
+
+namespace Tests\Support\PublicAnswers;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Tests\Support\BootsTheStorefront;
+use Tests\Support\LoadsPassportKeys;
+use Tests\Support\RestoresLanguageFiles;
+
+/** {@see WholeShop} behind the real boot of the website, with its theme, and no way out to a provider. */
+trait OpensTheWholeShop
+{
+    use BootsTheStorefront;
+    use LoadsPassportKeys;
+    use RestoresLanguageFiles;
+
+    protected WholeShop $shop;
+
+    protected function openTheWholeShop(): void
+    {
+        $this->rememberLanguageFiles();
+        $this->loadPassportKeys();
+        Http::preventStrayRequests();
+
+        // A running shop answers a failure with its own page; the page of a developer prints the settings and the queries with it.
+        config(['app.debug' => false]);
+        $this->app->bound('debugbar') && $this->app['debugbar']->disable();
+
+        // The array store hands out the very object it was given, so what one request adds to a cached row is still on it in the next. No store
+        // of a running shop does that.
+        config(['cache.stores.array.serialize' => true]);
+        Cache::forgetDriver('array');
+
+        $this->shop = (new WholeShop())->build();
+        $this->bootForAWebRequestAt('http://localhost/');
+        app('view')->addLocation(resource_path('themes/default'));
+
+        if (!defined('VIEW_FILE_NAMES')) {
+            define('VIEW_FILE_NAMES', include resource_path('themes/default/file_names.php'));
+        }
+    }
+
+    protected function closeTheWholeShop(): void
+    {
+        $this->removePassportKeys();
+        $this->restoreLanguageFiles();
+    }
+}

@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\BusinessSetting;
 use App\Models\Color;
 use App\Models\LoginSetup;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\Settings\SettingsInHand;
 use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Notification\BrowserPushTopics;
 use App\Services\Storefront\AuctionMarkets;
@@ -15,6 +15,7 @@ use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Services\Theme\StorefrontBrand;
 use App\Utils\Helpers;
 use Carbon\Carbon;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
 
@@ -58,10 +59,7 @@ if (!function_exists('getWebConfig')) {
         // name -- `setWebConfigCache()`, despite its name, only shaped a value and returned it. The branch cost an `in_array` and a
         // `Cache::has` on every one of the hundred-odd calls a page makes, and it left `language` and `company_name` as cache keys any
         // other feature could have taken for its own. Round 19 removed it, with the list it read.
-        $settings = Cache::remember(CACHE_BUSINESS_SETTINGS_TABLE, CACHE_FOR_3_HOURS, function () {
-            return BusinessSetting::all();
-        });
-        $data = $settings?->firstWhere('type', $name);
+        $data = app(SettingsInHand::class)->named(name: (string) $name);
         $config = isset($data) ? shapeWebConfigValue($name, $data) : null;
 
         return in_array($name, StorefrontPaymentMethods::METHODS, true)
@@ -513,7 +511,7 @@ if (!function_exists('getStoreTempResponse')) {
         $folder = base_path('storage/app/temp-note');
         $counterFile = $folder . '/temp-note-counter.txt';
 
-        is_dir($folder) || mkdir($folder, 0777, true);
+        is_dir($folder) || mkdir($folder, 0755, true);
 
         $serial = (int)@file_get_contents($counterFile) + 1;
         file_put_contents($counterFile, $serial);
@@ -565,6 +563,47 @@ if (!function_exists('storefrontCacheKey')) {
     }
 }
 
+if (!function_exists('rememberInTheLanguageRead')) {
+    /**
+     * `Cache::remember()` for a list whose models carry their names in the language they were read in: one entry holds a list per language, so a
+     * visitor is never handed the names of the one before him, and forgetting the key forgets every language.
+     *
+     * One visitor fills it and the others wait for that copy: at the moment a list of a large catalogue ran out, every page then open read it again.
+     */
+    function rememberInTheLanguageRead(string $key, DateTimeInterface|int $keptFor, Closure $read): mixed
+    {
+        $language = getDefaultLanguage();
+        $kept = static function () use ($key): array {
+            $lists = Cache::get($key);
+
+            return is_array($lists) ? $lists : [];
+        };
+
+        if (isset(($lists = $kept())[$language])) {
+            return $lists[$language];
+        }
+
+        $turn = Cache::lock('filling|' . $key . '|' . $language, 60);
+        try {
+            $turn->block(15);
+        } catch (LockTimeoutException) {
+            return $read();
+        }
+
+        try {
+            $lists = $kept();
+            if (!isset($lists[$language])) {
+                $lists[$language] = $read();
+                Cache::put($key, $lists, $keptFor);
+            }
+
+            return $lists[$language];
+        } finally {
+            $turn->release();
+        }
+    }
+}
+
 if (!function_exists('businessPageUrl')) {
     /** The link to a business page. A visitor of a storefront other than the default one is sent to that storefront's own page, which carries its own text. */
     function businessPageUrl(string $slug): string
@@ -607,6 +646,7 @@ if (!function_exists('cacheRemoveByType')) {
             Cache::forget(CACHE_FOR_CURRENCY_TABLE);
             Cache::forget('active_currency_list');
             app(CurrenciesReadForAMarket::class)->forget();
+            app(StorefrontCurrency::class)->forgetTheCurrencies();
         } else if ($type == 'categories') {
             cacheForgetInEveryStorefront(key: CACHE_MAIN_CATEGORIES_LIST);
             Cache::forget(FIND_WHAT_YOU_NEED_CATEGORIES_LIST);

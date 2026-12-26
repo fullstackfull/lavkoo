@@ -5,15 +5,14 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2 text-capitalize">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2 text-capitalize">
                 {{ translate('role_update') }}
-            </h2>
+            </h1>
         </div>
         <div class="card">
             <div class="card-body">
                 <form id="submit-create-role" action="{{ route('admin.custom-role.update',[$role['id']]) }}"
-                      method="post" class="text-start">
+                      method="post" class="k-rights text-start">
                     @csrf
                     <div class="row">
                         <div class="col-lg-6">

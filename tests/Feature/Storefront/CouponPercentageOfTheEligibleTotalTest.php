@@ -272,28 +272,26 @@ class CouponPercentageOfTheEligibleTotalTest extends ApiAddressTestCase
     /**
      * The sharp case the owner named: a percentage of a THREE-DECIMAL amount, which must not be rounded to two anywhere.
      *
-     * 12.345% of 30.000 dinars is 3.70350 -- a figure whose third decimal is followed by a half fils. Rounded to two it is 3.70, five fils
-     * the customer is owed; rounded to three it is 3.704 or 3.703, half a fils either way. The assertion is the exact quotient, through the
-     * apply route and then on the order row, with the two roundings named so that a future rounding of this number fails HERE and says what
-     * it did.
+     * 12.345% of 30.000 dinars is 3.70350 -- a figure whose third decimal is followed by a half fils. Rounded to two it is 3.70, four fils
+     * the customer is owed. Nobody can pay half a fils, so since 2026-12-26 a discount is counted in whole coins of its currency and this one is
+     * 3.704, through the apply route and then on the order row.
      */
     #[DataProvider('threeDecimalMarkets')]
-    public function test_a_percentage_of_a_three_decimal_cart_keeps_every_decimal_of_its_share(string $market, int $product, float $price): void
+    public function test_a_percentage_of_a_three_decimal_cart_is_counted_in_whole_fils(string $market, int $product, float $price): void
     {
         $this->judgeAPercentageByItsShare();
         $this->serveTheStorefronts();
         $this->givePercentageCoupon(figure: self::AWKWARD_PERCENTAGE, maximumDiscount: 1000, market: $market);
         $customer = $this->makeCustomer();
         $this->fillTheCartFrom(customer: $customer, country: $market, productId: $product);
-        $share = $price * self::AWKWARD_PERCENTAGE / 100;
+        $share = round($price * self::AWKWARD_PERCENTAGE / 100, 3);
 
         $this->assertCouponApplied(discount: $share, response: $this->applyFrom(market: $market, customer: $customer, code: 'PCT'));
 
         $this->placeFrom(market: $market, customer: $customer, code: 'PCT')->assertOk();
         $discountCharged = (float) DB::table('orders')->where('customer_id', $customer->id)->value('discount_amount');
-        $this->assertEqualsWithDelta($share, $discountCharged, 0.0000001, 'the order is lowered by the exact share');
+        $this->assertEqualsWithDelta($share, $discountCharged, 0.0000001, 'the order is lowered by the share in whole fils');
         $this->assertNotEqualsWithDelta(round($share, 2), $discountCharged, 0.0000001, 'the share was rounded to two decimals, which is the halala and not the fils');
-        $this->assertNotEqualsWithDelta(round($share, 3), $discountCharged, 0.0000001, 'the share was rounded to the fils, and half a fils of it is gone');
     }
 
     /** @return array<string, array{string, bool}> a minimum purchase on either side of a cart of 12.500 dinars, and whether the coupon may be used */
@@ -326,35 +324,26 @@ class CouponPercentageOfTheEligibleTotalTest extends ApiAddressTestCase
         $response = $this->applyFrom(market: 'BH', customer: $customer, code: 'PCT');
 
         $mayBeUsed
-            ? $this->assertCouponApplied(discount: 0.3125, response: $response)
+            ? $this->assertCouponApplied(discount: 0.313, response: $response)
             : $this->assertCouponRefused(message: $this->minimumNotReached(), response: $response);
     }
 
-    /** @return array<string, array{string, bool}> a budget on either side of the exact share, and whether the coupon may be used */
+    /** @return array<string, array{string, bool}> a budget on either side of the discount, and whether the coupon may be used */
     public static function budgetsAroundTheShare(): array
     {
         return [
-            'a budget equal to the share, half a fils and all' => ['0.312500', true],
-            'a budget half a fils short of the share' => ['0.312000', false],
-            'a budget half a fils above the share' => ['0.313000', true],
+            'a budget equal to the discount' => ['0.313000', true],
+            'a budget half a fils short of the discount' => ['0.312500', false],
+            'a budget one fils short of the discount' => ['0.312000', false],
         ];
     }
 
     /**
-     * And the budget is judged against that same exact share, which is the other half of "do not round it".
-     *
-     * 2.5% of 12.5 Bahraini dinars is 0.3125 -- 312 fils and a half. Rounded DOWN to the fils (0.312) it would fit a budget of 0.312 that
-     * it has actually overshot; rounded UP (0.313) it would be refused by a budget of 0.3125 that it fits exactly. Both directions are
-     * wrong and both are money, so the boundary is asserted on three budgets half a fils apart.
-     *
-     * The figures are deliberately ones a double holds EXACTLY (0.3125 is five sixteenths), because the comparison inside
-     * `CouponAllowance` is a float one: with 12.345% of 30 dinars the quotient a double holds is a whisker ABOVE the stored decimal, so an
-     * "equal to the budget" case built on it would be refused by a hair's breadth and would be measuring PHP rather than the rule. Named
-     * here rather than papered over -- a budget met to the last decimal is knife-edge for any share a double cannot hold exactly, and that
-     * is a property of the existing comparison and not of this correction.
+     * And the budget is judged against the discount the customer is given, in whole fils: 2.5% of 12.5 Bahraini dinars is 312 fils and a half, the
+     * order is lowered by 313, and a budget of less than 313 does not cover it.
      */
     #[DataProvider('budgetsAroundTheShare')]
-    public function test_the_budget_is_judged_against_the_exact_share_of_a_three_decimal_cart(string $budget, bool $mayBeUsed): void
+    public function test_the_budget_is_judged_against_the_discount_of_a_three_decimal_cart(string $budget, bool $mayBeUsed): void
     {
         $this->judgeAPercentageByItsShare();
         $this->switchTheLimitsOn();
@@ -362,9 +351,7 @@ class CouponPercentageOfTheEligibleTotalTest extends ApiAddressTestCase
         $this->givePercentageCoupon(figure: 2.5, maximumDiscount: 1000, market: 'BH', attributes: ['budget' => $budget]);
         $customer = $this->makeCustomer();
         $this->fillTheCartFrom(customer: $customer, country: 'BH', productId: 5);
-        $share = 12.5 * 2.5 / 100;
-
-        $this->assertSame(0.3125, $share, 'the share is 312 fils and a half');
+        $share = 0.313;
 
         $response = $this->applyFrom(market: 'BH', customer: $customer, code: 'PCT');
 

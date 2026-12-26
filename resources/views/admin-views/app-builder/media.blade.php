@@ -31,9 +31,10 @@
                                     <input type="hidden" name="theme_id" value="{{ $theme->id }}">
                                     <div class="mb-3">
                                         <label class="form-label" for="ab-asset-file">{{ translate('image') }}</label>
-                                        <input type="file" id="ab-asset-file" name="asset" class="form-control" required
+                                        <input type="file" data-picture="theme_picture" id="ab-asset-file" name="asset" class="form-control" required
                                                accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/x-icon">
                                     </div>
+                                    <x-media-guide for="theme_picture" />
                                     <div class="mb-3">
                                         <label class="form-label" for="ab-asset-label">{{ translate('label') }}</label>
                                         <input type="text" id="ab-asset-label" name="label" class="form-control" maxlength="120"
@@ -41,7 +42,6 @@
                                     </div>
                                     <button type="submit" class="btn btn-primary w-100">{{ translate('upload') }}</button>
                                     <small class="text-muted d-block mt-2">
-                                        {{ translate('images_only_up_to') }} {{ round($maxAssetSize / 1024 / 1024) }}MB.
                                         {{ translate('the_file_type_is_verified_from_the_file_contents_not_its_name') }}
                                     </small>
                                 </form>

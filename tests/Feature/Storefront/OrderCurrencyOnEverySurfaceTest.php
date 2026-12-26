@@ -1317,12 +1317,10 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /**
-     * DORMANCY of the decimals. A single-currency shop records its own orders in its own currency, so putting that currency in force must not
-     * replace the operator's decimal_point_settings: usdToDefaultCurrency() FLOORS at whatever decimal count is in force, so an invoice forced
-     * to two decimals understates a riyal sale of 10.555 as 10.55, a halala less than was charged — while every other screen of the same shop
-     * still shows three.
+     * A riyal is written with its two decimals, whatever number the operator typed under "digit after decimal point" (the owner's decision 1 of
+     * 2026-12-26, F-045). Until then an order's document followed that number, and a dinar shop and a riyal shop could not both be right.
      */
-    public function test_a_single_currency_shop_prints_its_own_order_with_the_decimals_its_operator_set(): void
+    public function test_a_single_currency_shop_prints_its_own_order_with_the_decimals_of_its_currency(): void
     {
         $this->setSetting('currency_model', 'single_currency');
         $this->setSetting('decimal_point_settings', '3');
@@ -1339,17 +1337,12 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             fn () => $this->get(route('admin.orders.generate-invoice', ['id' => $order->id])),
         ));
 
-        $this->assertContains('10.500SAR', $printed, 'the three decimals the operator set, on the shop whose own currency the order names');
-        $this->assertNotContains('10.50SAR', $printed, 'and never two, which is what the currency configuration names for every code it does not list');
-        $this->assertSame('10.555SAR', $this->moneyOfThatOrder($order, 10.555), 'and a halala is not floored away: the helpers every template calls keep the third decimal');
+        $this->assertContains('10.50SAR', $printed);
+        $this->assertNotContains('10.500SAR', $printed, 'the operator typed three, and a riyal has two');
     }
 
-    /**
-     * The same, for a currency that is not the platform's default. ISO 4217 names three decimals for the dinar, the Bahraini dinar and the rial
-     * and nothing for the dirham, and a configuration that names nothing is not an instruction to print two: the operator's own setting is what
-     * every surface printed this order's amounts with, and anything less floors a charged figure.
-     */
-    public function test_an_order_in_a_currency_the_configuration_names_no_decimals_for_keeps_the_operators_decimals(): void
+    /** The same for a currency that is not the platform's default and that the configuration does not list: ISO 4217 gives the dirham two. */
+    public function test_an_order_in_a_currency_the_configuration_does_not_list_is_printed_with_the_decimals_of_that_currency(): void
     {
         $this->setSetting('decimal_point_settings', '3');
         DB::table('products')->where('id', self::EMIRATI_PRODUCT)->update(['unit_price' => 10.5]);
@@ -1362,12 +1355,11 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             fn () => $this->get(route('admin.orders.generate-invoice', ['id' => $order->id])),
         ));
 
-        $this->assertContains('10.500AED', $printed, 'the dirhams that were charged, to the three decimals the operator set');
-        $this->assertNotContains('10.50AED', $printed, 'and never two, because the configuration names no decimals for the dirham');
-        $this->assertSame('10.555AED', $this->moneyOfThatOrder($order, 10.555), 'and a fils is not floored away either');
+        $this->assertContains('10.50AED', $printed);
+        $this->assertNotContains('10.500AED', $printed, 'the operator typed three, and a dirham has two');
     }
 
-    /** And the other way round: where the configuration does name a currency's decimals, they stand over an operator who set fewer. */
+    /** And the other way round, over an operator who typed fewer. */
     public function test_a_dinar_order_keeps_the_three_decimals_of_its_currency_over_an_operator_who_set_two(): void
     {
         $this->setSetting('decimal_point_settings', '2');

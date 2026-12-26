@@ -5,12 +5,14 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('customer_login') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.system-setup.login-settings.partials.login-settings-menu')
 
+        <div class="k-editor">
+        <x-k.contents of="customer-login-setup-update" />
         <form action="{{ route('admin.system-setup.login-settings.customer-login-setup') }}" method="post"
               enctype="multipart/form-data" id="customer-login-setup-update">
             @csrf
@@ -308,6 +310,7 @@
                 </div>
             </div>
         </form>
+        </div>
     </div>
 
     <div class="modal fade" id="customerLoginConfigValidation" tabindex="-1" aria-labelledby="toggle-modal" aria-hidden="true">

@@ -117,7 +117,7 @@ class StorefrontUnmigratedStoreTest extends StorefrontTestCase
         $this->get(route('account-address'))->assertOk()->assertSee('Olaya St 3')->assertDontSee('data-unified-address', false);
         $this->get(route('address-edit', ['id' => $address->id]))->assertOk()->assertSee('value="جدة"', false)->assertDontSee('data-unified-address', false);
 
-        $this->get(route('address-delete', ['id' => $address->id]))->assertRedirect();
+        $this->post(route('address-delete', ['id' => $address->id]))->assertRedirect();
         $this->assertSame(0, ShippingAddress::count());
     }
 

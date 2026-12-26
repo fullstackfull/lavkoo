@@ -6,10 +6,9 @@
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
             <div class="">
-                <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                    <img src="{{dynamicAsset(path: 'public/assets/back-end/img/3rd-party.png')}}" alt="">
+                <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                     {{translate('add_Offline_Payment_Method')}}
-                </h2>
+                </h1>
                 <a href="{{ route('admin.third-party.offline-payment-method.index') }}" class="d-flex mt-2 gap-1 align-items-center text-decoration-none">
                     <i class="fi fi-rr-arrow-small-left mt-1 fs-5"></i>
                     <span class="text text-capitalize">{{translate('Back_to_Offline_Payment_Mathods')}}</span>

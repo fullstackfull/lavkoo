@@ -123,7 +123,7 @@
                                     </div>
                                     <div class="upload-file">
                                         @php($imagePath = imagePathProcessing(imageData:isset($businessProcessStep[$index-1]) ? $businessProcessStep[$index-1]?->image : null, path: 'vendor-registration-setting'))
-                                        <input type="file" name="section_{{$index}}_image" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}" value="{{ getStorageImages(path:$imagePath,type: 'backend-banner') ?? '' }}">
+                                        <input type="file" data-picture="join_step" name="section_{{$index}}_image" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}" value="{{ getStorageImages(path:$imagePath,type: 'backend-banner') ?? '' }}">
                                         <label
                                             class="upload-file__wrapper">
                                             <div class="upload-file-textbox text-center">
@@ -150,10 +150,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <p class="fs-10 mb-0 text-center">
-                                        {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                        <span class="fw-medium text-dark">{{ "(1:1)" }}</span>
-                                    </p>
+                                    <x-media-guide for="join_step" />
                                 </div>
                             </div>
                         </div>

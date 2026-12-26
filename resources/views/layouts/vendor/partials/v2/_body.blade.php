@@ -19,6 +19,7 @@
      primary / secondary picker in business settings is intentionally
      NOT propagated here — v2 stays on its design colours. --}}
 
+<a class="v2-skip" href="#content">{{ translate('skip_to_the_page') }}</a>
 <div class="app-v2" id="appV2">
     @include('layouts.vendor.partials.v2._header')
     @include('layouts.vendor.partials.v2._rail')
@@ -30,8 +31,8 @@
          the sidebar. Without this the home section is hard-shown until
          vendor-v2.js's DOMContentLoaded boot runs hydrateActive() — that
          gap is the visible "Dashboard flicker" on every navigation.
-         Reads the rendered hrefs (same source-of-truth vendor-v2.js uses
-         for pickActiveSectionFromURL), so URL changes flow through with
+         Reads the rendered hrefs and keeps the last section that has the
+         page, as pickActiveSectionFromURL in vendor-v2.js does, so URL changes flow through with
          no separate pattern map to maintain. --}}
     <script>
     (function () {
@@ -51,7 +52,6 @@
                     break;
                 }
             }
-            if (match) break;
         }
         if (!match) return;
         for (var k = 0; k < sections.length; k++) {
@@ -64,7 +64,7 @@
     })();
     </script>
 
-    <main class="v2-main" id="content" role="main">
+    <main class="v2-main" id="content" role="main" tabindex="-1">
         @yield('content')
         @include('layouts.vendor.partials.image-modal')
     </main>

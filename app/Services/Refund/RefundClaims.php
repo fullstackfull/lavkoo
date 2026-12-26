@@ -26,6 +26,9 @@ final class RefundClaims
     /** The state a refund request is in once it has been paid, and the one a delivery's reward is in once its points are credited. */
     private const REFUNDED = 'refunded';
 
+    /** Who decided a request, as `change_by` names an administrator. */
+    private const THE_PLATFORM = 'admin';
+
     /**
      * Claims the right to pay this refund by moving it to `refunded`. False when it is already there, whoever put it there.
      *
@@ -38,6 +41,36 @@ final class RefundClaims
             ->where('id', $refundId)
             ->where('status', '!=', self::REFUNDED)
             ->update(['status' => self::REFUNDED, 'updated_at' => now()]) === 1;
+    }
+
+    /**
+     * Holds a refund request while a word other than `refunded` is written on it. False when it was paid since it was read, and, for a shop,
+     * when the platform has decided it: a word written over a paid request opens it to be paid again.
+     */
+    public function holdForADecision(int|string $refundId, bool $byTheShop): bool
+    {
+        $request = DB::table('refund_requests')->where('id', $refundId)->lockForUpdate()->first(['status', 'change_by']);
+
+        return $request !== null && $request->status !== self::REFUNDED && !($byTheShop && $request->change_by === self::THE_PLATFORM);
+    }
+
+    /** Claims an order line for the one refund request it may have, by marking it asked for. False when a request was filed on it already. */
+    public function claimLineForARequest(int|string $orderDetailsId): bool
+    {
+        return DB::table('order_details')
+            ->where('id', $orderDetailsId)
+            ->where('refund_request', 0)
+            ->update(['refund_request' => 1, 'updated_at' => now()]) === 1;
+    }
+
+    /** Claims the cancellation a customer may make alone, of a cash order nobody has taken up. False when it left `pending` since it was read. */
+    public function claimCancellationByItsCustomer(int|string $orderId): bool
+    {
+        return DB::table('orders')
+            ->where('id', $orderId)
+            ->where('order_status', 'pending')
+            ->where('payment_method', 'cash_on_delivery')
+            ->update(['order_status' => 'canceled', 'updated_at' => now()]) === 1;
     }
 
     /**
@@ -61,14 +94,16 @@ final class RefundClaims
      * @param string|null $readAs the status the caller read before it asked whether the order may move. Given one, a move to a live status is
      *                            false as well when the order was closed after that reading, because the answer the caller got was about an
      *                            order that no longer stands there: a cancellation may have paid it back in between
+     * @param array<string, mixed> $onlyWhile what the row has to hold for the move to be made, asked in the statement that makes it
      */
-    public function claimOrderStatus(int|string $orderId, string $status, array $andSet = [], ?string $readAs = null): bool
+    public function claimOrderStatus(int|string $orderId, string $status, array $andSet = [], ?string $readAs = null, array $onlyWhile = []): bool
     {
         $wouldRevive = $readAs !== null && !in_array($status, OrderEligibility::CLOSED_STATUSES, true);
 
         return DB::table('orders')
             ->where('id', $orderId)
             ->where('order_status', '!=', $status)
+            ->where($onlyWhile)
             ->when($wouldRevive, static fn (Builder $orders): Builder => $orders->where(static fn (Builder $unmoved): Builder => $unmoved
                 ->where('order_status', $readAs)
                 ->orWhereNotIn('order_status', OrderEligibility::CLOSED_STATUSES)))

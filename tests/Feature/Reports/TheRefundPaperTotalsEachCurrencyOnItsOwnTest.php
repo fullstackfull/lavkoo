@@ -54,6 +54,7 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
     #[DataProvider('currencyModels')]
     public function test_the_paper_prints_the_one_figure_it_always_printed_while_the_decision_is_off(string $currencyModel, string $printed): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->theSettings(['currency_model' => $currencyModel]);
         $this->refundsOfTwoMarkets();
 

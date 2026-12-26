@@ -9,6 +9,7 @@ use App\Services\Monitoring\Support\MonitoringSettings;
 use App\Services\Monitoring\Support\Redactor;
 use App\Services\Monitoring\Support\SeriesReader;
 use App\Services\Storefront\SmallestUnit;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\Request;
@@ -389,7 +390,7 @@ class OrderIntegrityPanel implements Panel
                     'id', 'customer_id', 'is_guest', 'order_status', 'payment_status', 'order_amount',
                     'shipping_cost', 'discount_amount', 'extra_discount', 'refer_and_earn_discount',
                     'total_tax_amount', 'created_at', 'updated_at',
-                    ...(Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? [SellerRevenueCurrency::CURRENCY_COLUMN] : []),
+                    ...$this->currencyColumn(),
                 ]);
         } catch (\Throwable $exception) {
             return array_merge($base, [
@@ -845,7 +846,7 @@ class OrderIntegrityPanel implements Panel
                     ->where('updated_at', '<', $threshold)
                     ->orderBy('created_at')
                     ->limit(self::MAX_STUCK_PER_STATUS + 1)
-                    ->get(['id', 'order_status', 'payment_status', 'order_amount', 'created_at', 'updated_at']);
+                    ->get(['id', 'order_status', 'payment_status', 'order_amount', 'created_at', 'updated_at', ...$this->currencyColumn()]);
 
                 $truncated = $truncated || $found->count() > self::MAX_STUCK_PER_STATUS;
 
@@ -858,6 +859,7 @@ class OrderIntegrityPanel implements Panel
                             'order_status' => $this->vocabulary($row->order_status),
                             'payment_status' => $this->vocabulary($row->payment_status),
                             'amount' => $this->floatOrNull($row->order_amount),
+                            'currency' => trim((string) ($row->{SellerRevenueCurrency::CURRENCY_COLUMN} ?? '')) ?: null,
                             'created_at' => $row->created_at,
                             'updated_at' => $row->updated_at,
                         ],
@@ -1098,6 +1100,7 @@ class OrderIntegrityPanel implements Panel
             // False when the read stopped at its limit: the number is then a floor, not a total.
             'count_exact' => $state === 'ok' && !$sampled && !$truncated,
             'amount' => $state === 'ok' ? $this->sumAmounts($rows) : null,
+            'currency' => $this->oneCurrencyOf($rows),
             'amount_known' => $state === 'ok' && $this->amountsKnown($rows),
             'rows' => array_slice($rows, 0, self::MAX_FINDING_ROWS),
             'truncated' => $truncated || count($rows) > self::MAX_FINDING_ROWS,
@@ -1164,6 +1167,7 @@ class OrderIntegrityPanel implements Panel
             'payment_status' => $order['payment_status']['value'],
             'payment_status_known' => $order['payment_status']['known'],
             'amount' => $order['amount'],
+            'currency' => $order['currency'] ?? null,
             'age_hours' => $this->shopHoursSince($order['created_at'] ?? null),
             'created_at' => $this->shopStamp($order['created_at'] ?? null),
             'updated_at' => $this->shopStamp($order['updated_at'] ?? null),
@@ -1562,7 +1566,25 @@ class OrderIntegrityPanel implements Panel
     {
         $amounts = array_filter(array_column($rows, 'amount'), static fn ($amount) => $amount !== null);
 
-        return $amounts === [] ? null : round(array_sum($amounts), 2);
+        return $amounts === [] ? null : round(array_sum($amounts), app(StorefrontCurrency::class)->finestDecimals());
+    }
+
+    /**
+     * The currency every one of these orders is in, or null where they are in several.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    private function oneCurrencyOf(array $rows): ?string
+    {
+        $codes = array_unique(array_column($rows, 'currency'));
+
+        return count($codes) === 1 ? reset($codes) : null;
+    }
+
+    /** @return list<string> the column that says which money an order is in, where the table has it */
+    private function currencyColumn(): array
+    {
+        return Schema::hasColumn('orders', SellerRevenueCurrency::CURRENCY_COLUMN) ? [SellerRevenueCurrency::CURRENCY_COLUMN] : [];
     }
 
     /**

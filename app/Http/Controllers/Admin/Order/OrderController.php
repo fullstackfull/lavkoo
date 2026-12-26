@@ -83,6 +83,7 @@ use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\CancellationRefund;
 use App\Services\Refund\CancellationRefundOutcome;
+use App\Services\Refund\ThePaymentsCannotGiveThisBack;
 use App\Services\Refund\WhatAnEditGivesBack;
 use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Payments\DeliveryMoneyFacts;
@@ -371,9 +372,14 @@ class OrderController extends BaseController
             ToastMagic::success(translate('Amount_returned_successfully'));
             return redirect()->back();
 
+        } catch (ThePaymentsCannotGiveThisBack $refusal) {
+            DB::rollBack();
+            ToastMagic::error($refusal->getMessage());
+            return redirect()->back();
         } catch (\Throwable $exception) {
             DB::rollBack();
-            ToastMagic::error(translate('Failed_to_return_amount_') . $exception->getMessage());
+            report($exception);
+            ToastMagic::error(translate('Failed_to_return_amount_'));
             return redirect()->back();
         }
 
@@ -439,7 +445,8 @@ class OrderController extends BaseController
             });
             ToastMagic::success(translate('Mark_as_paid_successfully'));
         } catch (\Throwable $e) {
-            ToastMagic::error($e->getMessage());
+            report($e);
+            ToastMagic::error(translate('something_went_wrong'));
         }
         return redirect()->back();
     }
@@ -488,7 +495,7 @@ class OrderController extends BaseController
         if (!empty($orderAmountSettlement)) {
             $filters['has_order_edit_settlement'] = $orderAmountSettlement;
         }
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop'], dataLimit: 'all');
+        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all');
 
         /** order status count  */
         $status_array = [

@@ -79,6 +79,11 @@ class CouponController extends BaseController
      */
     public function add(CouponRequest $request, CouponService $couponService, SellerMarketScope $sellerMarkets): RedirectResponse
     {
+        $noMarket = $sellerMarkets->whyItMayNotCreateInAMarket(whenSeveralAndNoneNamed: 'name_the_market_this_belongs_to_your_account_works_in_more_than_one');
+        if ($noMarket !== null) {
+            ToastMagic::error(SellerMarketScope::refusalInWords($noMarket));
+            return redirect()->back()->withInput();
+        }
         if (!$couponService->checkConditions(request: $request)) {
             return redirect()->back();
         }

@@ -35,7 +35,7 @@ use Tests\TestCase;
  * exactly `TransactionBeginning` on the placement transaction: measured on this world, `generateOrder` opens one transaction and it opens
  * it after its cart read (every `carts` select is logged at transaction level 0, the BEGIN after the last of them).
  *
- * **The teeth, measured on SQLite on 2026-12-02, three guards one at a time.** Take `theCartGroupIsStillThere` out of the group loop and
+ * **The teeth, measured on SQLite on 2026-12-02, three guards one at a time.** Take `lockTheLinesOfTheBasket` out of the group loop and
  * 5 of the 9 cases below ERROR with `ErrorException: Undefined array key 0` at `app/Utils/Helpers.php:606`, through
  * `OrderManager.php:1457` and `:2250` -- which is the very failure CI run 46874463062 produced in the two wallet races, reproduced here
  * with no timing in it at all. Take the `OrderRefused::because(OrderRefused::CART_CHANGED)` block out and 2 go red: the customer is left

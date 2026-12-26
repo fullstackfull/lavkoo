@@ -29,13 +29,13 @@ class StorefrontThemeSharedIdentityTest extends TestCase
     use BuildsThemeWorld;
 
     /** What the default storefront's theme sets: the shared identity, four values of three groups that the code defaults hold otherwise. */
-    private const SHARED_IDENTITY = ['colors' => ['primary' => '#ae0000', 'text' => '#111111'], 'typography' => ['base_font_size' => 19], 'layout' => ['border_radius' => 12]];
+    private const SHARED_IDENTITY = ['colors' => ['primary' => '#AE0000', 'text' => '#111111'], 'typography' => ['base_font_size' => 19], 'layout' => ['border_radius' => 12]];
 
     /** What the shared identity is changed to: every value of it, and one more. */
-    private const CHANGED_IDENTITY = ['colors' => ['primary' => '#005a5a', 'text' => '#222222'], 'typography' => ['base_font_size' => 17], 'layout' => ['border_radius' => 4, 'container_width' => 1100]];
+    private const CHANGED_IDENTITY = ['colors' => ['primary' => '#005A5A', 'text' => '#222222'], 'typography' => ['base_font_size' => 17], 'layout' => ['border_radius' => 4, 'container_width' => 1100]];
 
     /** What the Emirati storefront overrides: one colour. */
-    private const EMIRATI_OVERRIDE = ['colors' => ['secondary' => '#00a651']];
+    private const EMIRATI_OVERRIDE = ['colors' => ['secondary' => '#00A651']];
 
     protected function setUp(): void
     {
@@ -55,11 +55,36 @@ class StorefrontThemeSharedIdentityTest extends TestCase
 
     // ---- the services a merchant's actions go through ---------------------------------------------------------------------------------------
 
+    /**
+     * What a version stores of its look for the older groups to come out with these tokens: the palette, the size of the text and the radius are decided by the
+     * look, and everything else a version sets stays where it was.
+     */
+    private function asALook(array $tokens): array
+    {
+        $colours = ['primary' => 'primary', 'secondary' => 'accent', 'text' => 'text'];
+        $look = [];
+        foreach ($colours as $token => $field) {
+            if (isset($tokens['colors'][$token])) {
+                $look['light'][$field] = $tokens['colors'][$token];
+            }
+        }
+        if (isset($tokens['typography']['base_font_size'])) {
+            $look['typography']['scale'] = (int) ceil($tokens['typography']['base_font_size'] * 100 / 16);
+        }
+        foreach (['border_radius' => ['shape', 'radius_card'], 'container_width' => ['layout', 'container_width']] as $token => [$group, $field]) {
+            if (isset($tokens['layout'][$token])) {
+                $look[$group][$field] = $tokens['layout'][$token];
+            }
+        }
+
+        return array_filter(['experience' => $look, 'branding' => $tokens['branding'] ?? []]);
+    }
+
     /** A theme made, published with these settings and activated, as the theme screens do it. */
     private function publishThemeOf(?string $country, array $settings, string $name): Theme
     {
         $manager = app(ThemeManager::class);
-        $theme = $manager->createTheme(attributes: ['name' => $name, 'slug' => str($name)->slug()->value(), 'is_active' => false, 'is_system' => false, 'storefront_country' => $country], settings: $settings);
+        $theme = $manager->createTheme(attributes: ['name' => $name, 'slug' => str($name)->slug()->value(), 'is_active' => false, 'is_system' => false, 'storefront_country' => $country], settings: $this->asALook($settings));
         $manager->publish(version: $theme->versions()->firstOrFail());
 
         return $manager->activate(theme: $theme);
@@ -70,7 +95,7 @@ class StorefrontThemeSharedIdentityTest extends TestCase
     {
         $manager = app(ThemeManager::class);
         $draft = $manager->createDraftFrom(source: $theme->publishedVersion()->firstOrFail());
-        $draft->update(['settings' => $settings === [] ? null : $settings]);
+        $draft->update(['settings' => $settings === [] ? null : $this->asALook($settings)]);
 
         return $manager->publish(version: $draft);
     }
@@ -113,10 +138,10 @@ class StorefrontThemeSharedIdentityTest extends TestCase
         return Arr::dot(array: Arr::only(array: $tokens, keys: ['colors', 'typography', 'layout']));
     }
 
-    /** What the tokens of a storefront must be: the code defaults, laid under every layer given, the last one winning key by key. */
+    /** What the tokens of a storefront must be: the look as it ships, laid under every layer given, the last one winning key by key. */
     private function expectedTokens(array ...$layers): array
     {
-        return $this->sharedTokens(array_replace_recursive(app(ThemeManager::class)->defaultSettings(), ...$layers));
+        return $this->sharedTokens(array_replace_recursive(app(ThemeManager::class)->resolveSettings(version: null), ...$layers));
     }
 
     private function assertGiven(string $country, array $expected, string $when): void
@@ -177,7 +202,7 @@ class StorefrontThemeSharedIdentityTest extends TestCase
     public function test_a_change_of_the_shared_identity_reaches_the_keys_a_storefront_inherits_and_leaves_the_key_it_overrides_alone(): void
     {
         $saudi = $this->publishThemeOf(country: null, settings: self::SHARED_IDENTITY, name: 'Saudi');
-        $overridden = ['colors' => ['primary' => '#00a651']];
+        $overridden = ['colors' => ['primary' => '#00A651']];
         $this->publishThemeOf(country: 'AE', settings: $overridden, name: 'Emirati');
         $this->assertGiven(country: 'AE', expected: $this->expectedTokens(self::SHARED_IDENTITY, $overridden), when: 'before the change');
         $this->assertGiven(country: 'SA', expected: $this->expectedTokens(self::SHARED_IDENTITY), when: 'before the change');
@@ -238,7 +263,7 @@ class StorefrontThemeSharedIdentityTest extends TestCase
         $told = $this->stampTheAppIsToldFor(country: 'AE');
 
         $draft = app(ThemeManager::class)->createDraftFrom(source: $saudi->publishedVersion()->firstOrFail());
-        $draft->update(['settings' => self::CHANGED_IDENTITY]);
+        $draft->update(['settings' => $this->asALook(self::CHANGED_IDENTITY)]);
         Cache::flush();
 
         $this->assertNotSame($inherited, $this->expectedTokens(self::CHANGED_IDENTITY, $emiratiSettings ?? []), 'the premise: the edit is a change');
@@ -306,7 +331,7 @@ class StorefrontThemeSharedIdentityTest extends TestCase
         $this->publishThemeOf(country: null, settings: self::SHARED_IDENTITY, name: 'Saudi');
         $emirati = $this->publishThemeOf(country: 'AE', settings: [], name: 'Emirati');
         $draft = app(ThemeManager::class)->createDraftFrom(source: $emirati->publishedVersion()->firstOrFail());
-        $draft->update(['settings' => self::EMIRATI_OVERRIDE]);
+        $draft->update(['settings' => $this->asALook(self::EMIRATI_OVERRIDE)]);
 
         $this->assertSame($this->expectedTokens(self::SHARED_IDENTITY, self::EMIRATI_OVERRIDE), $this->sharedTokens(app(ThemeManager::class)->resolveSettings(version: $draft->fresh())));
     }

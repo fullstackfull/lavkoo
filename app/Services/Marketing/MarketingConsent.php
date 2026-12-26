@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketing;
 
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontCountry;
 
 /**
@@ -65,7 +66,8 @@ final class MarketingConsent
     public const POLICY_OPT_OUT = 'opt_out';
 
     /**
-     * The six markets, spelled the one way they are stored.
+     * The six markets the platform ships with, spelled the one way they are stored. One that was added from the panel is known by its row in the
+     * register and not by this list: {@see isMarket()} asks both.
      *
      * A PHP constant cannot be computed, so this list cannot literally BE AddressCountry's: it is the five
      * GCC_SPELLINGS keys plus Saudi Arabia, which AddressCountry answers from its own SAUDI list. What keeps the two
@@ -99,7 +101,7 @@ final class MarketingConsent
     }
 
     /**
-     * Is this one of the six markets, or a second shop in one of them?
+     * Is this one of the six markets, a second shop in one of them, or a market that was added from the panel?
      *
      * Asked wherever a market arrives from outside this application — a deployment's own configuration, a token out of
      * an e-mail — because `market` is char(2): a longer value is SILENTLY TRUNCATED by a non-strict MySQL and RAISES
@@ -109,6 +111,8 @@ final class MarketingConsent
      */
     public static function isMarket(string $market): bool
     {
-        return in_array(self::market($market), self::MARKETS, true) || StorefrontCountry::isASecondShop($market);
+        return in_array(self::market($market), self::MARKETS, true)
+            || StorefrontCountry::isASecondShop($market)
+            || MarketRegister::added($market);
     }
 }

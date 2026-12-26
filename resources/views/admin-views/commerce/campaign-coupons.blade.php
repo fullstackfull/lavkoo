@@ -7,7 +7,7 @@
         @include('admin-views.commerce._nav', ['current' => 'campaigns'])
 
         <div class="mb-3">
-            <h2 class="h1 mb-1">{{ translate('coupons_of_the_campaign') }}: {{ $campaign->name }}</h2>
+            <h1 class="h1 mb-1">{{ translate('coupons_of_the_campaign') }}: {{ $campaign->name }}</h1>
             <p class="text-muted mb-0">{{ translate('a_coupon_chosen_here_can_be_used_only_while_this_campaign_runs_in_its_market_its_amounts_and_limits_are_changed_on_the_coupon_screen') }}</p>
         </div>
 

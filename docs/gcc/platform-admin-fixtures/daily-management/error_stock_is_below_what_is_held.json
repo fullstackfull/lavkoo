@@ -1,0 +1,13 @@
+{
+    "status": 409,
+    "body": {
+        "errors": [
+            {
+                "code": "not_possible",
+                "message": "This cannot be done now, or cannot be done from here.",
+                "reason": "stock_is_below_what_is_held",
+                "held": 4
+            }
+        ]
+    }
+}

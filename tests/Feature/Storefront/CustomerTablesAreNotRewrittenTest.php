@@ -338,6 +338,10 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         ],
         // d:144: currency_code and currency_rate on the rest of the tables that hold an order's money. None of the four is a customer table.
         'database/migrations/2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php' => ['transactions', 'order_taxes', 'order_details_rewards', 'order_edit_histories'],
+        // orders.billing_address_data and the note on a withdrawal, allowed to be empty again: the first is argued in RETYPES_A_CUSTOMER_COLUMN.
+        'database/migrations/2027_03_27_100000_let_two_empty_fields_be_empty_again.php' => ['orders', 'withdraw_requests'],
+        // An index on the owner of each row. None of the three is a customer table.
+        'database/migrations/2027_03_29_100000_find_the_wallet_and_the_books_of_one_owner.php' => ['seller_wallets', 'deliveryman_wallets', 'order_transactions'],
     ];
 
     /**
@@ -390,10 +394,17 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         // users.added_by_seller_id: the shop whose till opened the account. Nullable and empty for every account that exists, which is read as an account
         // no shop is recorded for.
         'database/migrations/2027_02_21_113800_add_the_adding_shop_to_users_table.php (users)',
+        // order_details.bundle_discount: the part of a line's `discount` that a set of products took off, kept so that an edit of the order does not
+        // take it away again. Nullable and empty for every line that exists, and inside `discount` already, so no amount of a sold line reads differently.
+        'database/migrations/2027_03_24_100000_let_an_order_line_say_what_its_set_took_off.php (order_details)',
+        // The tax inside an order and inside its line, widened from 18,12 to 40,20: argued in RETYPES_A_CUSTOMER_COLUMN below.
+        'database/migrations/2027_03_25_100000_let_four_amounts_reach_a_million.php (orders, order_details)',
+        // orders.billing_address_data, allowed to be empty again as it was made: argued in RETYPES_A_CUSTOMER_COLUMN below.
+        'database/migrations/2027_03_27_100000_let_two_empty_fields_be_empty_again.php (orders)',
     ];
 
     /**
-     * The one retype of a customer table's own column this chain makes, and the exact statement that makes it.
+     * The retypes of a customer table's own columns this chain makes, and the exact statements that make them.
      *
      * `refusedChangesOfShape()` refuses every `->change()` on a guarded table and cannot see which direction it goes, which is the right
      * way round for a guard: a retype has to be argued, not assumed. This is the argument, and it is not a relaxation -- the statement
@@ -406,12 +417,38 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
      * for byte as it is -- which is why this, and only this, direction of `change()` is argued here. Width 100 rather than 32 to match
      * `payment_requests.transaction_id`; `GccMigrationsContractTest::NOT_EXPAND_ONLY` carries the same decision for the schema contract.
      *
-     * @var array<string, array{offence: string, statement: string}>
+     * `orders.included_tax_amount` and `order_details.included_tax` stopped at 999,999.99, and a database without a strict mode wrote that in the
+     * place of a larger amount and said nothing. A million is an ordinary order in Syrian pounds. 40,20 holds every digit 18,12 held on both sides
+     * of the point, and is what every other amount of an order is.
+     *
+     * `orders.billing_address_data` was made as a field that may be empty and an old `->change()` took that away without a word, so a database
+     * built since refused every sale of a till to a customer who gave no address. It may be empty again. No value changes.
+     *
+     * @var array<string, array{offence: string, statements: list<string>, changes: int, width: string}>
      */
     private const RETYPES_A_CUSTOMER_COLUMN = [
         'database/migrations/2026_11_30_120000_widen_orders_transaction_ref.php' => [
             'offence' => 'an existing column is retyped (orders)',
-            'statement' => "\$table->string('transaction_ref', self::WIDTH)->nullable()->change();",
+            'statements' => ["\$table->string('transaction_ref', self::WIDTH)->nullable()->change();"],
+            'changes' => 1,
+            'width' => 'private const WIDTH = 100;',
+        ],
+        'database/migrations/2027_03_25_100000_let_four_amounts_reach_a_million.php' => [
+            'offence' => 'an existing column is retyped (orders, order_details)',
+            'statements' => [
+                "Schema::table('orders', fn (Blueprint \$table) => \$table->decimal('included_tax_amount', 40, 20)->nullable()->change());",
+                "Schema::table('order_details', fn (Blueprint \$table) => \$table->decimal('included_tax', 40, 20)->nullable()->change());",
+            ],
+            // The two others are the budget of a coupon and what one use of it took off, which are no customer table.
+            'changes' => 4,
+            'width' => "decimal('included_tax', 40, 20)",
+        ],
+        'database/migrations/2027_03_27_100000_let_two_empty_fields_be_empty_again.php' => [
+            'offence' => 'an existing column is retyped (orders)',
+            'statements' => ["Schema::table(\$table, fn (Blueprint \$blueprint) => \$blueprint->text(\$field)->nullable()->change());"],
+            // One statement, and the words `->change()` in the comment that says what the two old migrations did.
+            'changes' => 2,
+            'width' => "FIELDS = ['orders' => 'billing_address_data', 'withdraw_requests' => 'transaction_note']",
         ],
     ];
 
@@ -522,9 +559,11 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
             $source = (string) file_get_contents(base_path($migration));
             $deployed = $this->whatRunsOnADeploy(source: $source);
 
-            $this->assertStringContainsString($retype['statement'], $deployed, $migration . ' no longer makes the change this guard argues for it');
-            $this->assertSame(1, preg_match_all('/->\s*change\s*\(\s*\)/', $deployed), $migration . ' changes more than the one column that was argued');
-            $this->assertMatchesRegularExpression('/private const WIDTH = 100;/', $source, $migration . ' no longer widens to the width the owner chose, so the argument for it does not hold');
+            foreach ($retype['statements'] as $statement) {
+                $this->assertStringContainsString($statement, $deployed, $migration . ' no longer makes the change this guard argues for it');
+            }
+            $this->assertSame($retype['changes'], preg_match_all('/->\s*change\s*\(\s*\)/', $deployed), $migration . ' changes more than the columns that were argued');
+            $this->assertStringContainsString($retype['width'], $source, $migration . ' no longer widens to the width it was argued with, so the argument for it does not hold');
         }
     }
 
@@ -553,7 +592,7 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
             $offences,
             'a migration of this chain takes something away from a customer table, or writes its rows, on a deploy; the body of down() is not read, unless a deploy reaches it, because a rollback is supposed to undo. '
             . 'If the reason is that the guard cannot name the table: write the name instead of taking it from a variable, a method or the configuration, so that a migration of this chain says which table it changes. '
-            . 'The six that hand the name on through an argument are written down in NAMES_ITS_TABLES_IN_A_CONSTANT with every table each really changes, and that is checked against their own constants.',
+            . 'The ones that hand the name on through an argument are written down in NAMES_ITS_TABLES_IN_A_CONSTANT with every table each really changes, and that is checked against their own constants.',
         );
     }
 
@@ -839,12 +878,17 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
     {
         $before = $this->shapeAndRowsOfTheCustomerTables();
         $statements = [];
-        DB::listen(static function (QueryExecuted $query) use (&$statements): void {
-            $statements[] = $query->sql;
+        $running = '';
+        DB::listen(static function (QueryExecuted $query) use (&$statements, &$running): void {
+            // SQLite retypes a column by copying its table; that no value moved is read from the rows themselves below.
+            if (!isset(self::RETYPES_A_CUSTOMER_COLUMN[$running]) || !preg_match('/^insert into "__temp__\w+"/', $query->sql)) {
+                $statements[] = $query->sql;
+            }
         });
 
         $offences = [];
         foreach ($migrations as $name => $path) {
+            $running = $name;
             try {
                 (require $path)->up();
             } catch (Throwable $failure) {

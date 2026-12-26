@@ -148,6 +148,7 @@ class PlatformMaintenanceModeTest extends TestCase
             $table->id();
             $table->string('type')->default('default');
             $table->boolean('status')->default(true);
+            $table->bigInteger('ranking')->nullable();
         });
         Schema::create('colors', function (Blueprint $table) {
             $table->id();

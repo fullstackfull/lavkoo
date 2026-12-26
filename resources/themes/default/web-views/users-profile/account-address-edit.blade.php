@@ -40,12 +40,17 @@
                                     <li class="address_type_li">
                                         <input type="radio" class="address_type" id="a50" name="address_type" value="home"
                                             {{ Str::lower($shippingAddress->address_type) == 'home' ? 'checked' : ''}} />
-                                        <label for="a50" class="component">{{translate('home')}}</label>
+                                        <label for="a50" class="component">{{addressTypeName(type: 'home')}}</label>
                                     </li>
                                     <li class="address_type_li">
                                         <input type="radio" class="address_type" id="a75" name="address_type" value="office"
                                             {{ Str::lower($shippingAddress->address_type) == 'office' ? 'checked' : ''}}/>
                                         <label for="a75" class="component">{{translate('office')}}</label>
+                                    </li>
+                                    <li class="address_type_li">
+                                        <input type="radio" class="address_type" id="a100" name="address_type" value="others"
+                                            {{ in_array(Str::lower($shippingAddress->address_type), ['permanent', 'home', 'office']) ? '' : 'checked' }}/>
+                                        <label for="a100" class="component">{{ addressTypeName(type: 'others') }}</label>
                                     </li>
                                 </ul>
                             </div>
@@ -86,7 +91,7 @@
                             <div class="form-group col-md-6 {{ $zipFieldStatus ? '' : 'd-none' }}"{{ $otherRow }}>
                                 <label for="zip_code">{{translate('zip_code')}}</label>
                                 @if($zip_restrict_status)
-                                    <select name="zip" class="form-control selectpicker" data-live-search="true" id="" required>
+                                    <select name="zip" class="form-control selectpicker" data-live-search="true" id="zip_code" required>
                                         @foreach($delivery_zipcodes as $zip)
                                             <option value="{{ $zip->zipcode }}" {{ $zip->zipcode == $shippingAddress->zip? 'selected' : ''}}>{{ $zip->zipcode }}</option>
                                         @endforeach
@@ -98,15 +103,15 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group col-md-12">
-                                <label for="city">{{translate('country')}}</label>
-                                <select name="country" class="form-control selectpicker" data-live-search="true" id="" required>
+                                <label for="address-country">{{translate('country')}}</label>
+                                <select name="country" class="form-control selectpicker" data-live-search="true" id="address-country" required>
                                     @if($country_restrict_status)
-                                        @foreach($delivery_countries as $country)
-                                            <option value="{{$country['name']}}" {{ $country['name'] == $shippingAddress->country || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : ''}}>{{$country['name']}}</option>
+                                        @foreach(AddressCountry::inTheLanguageOfThePage(countries: $delivery_countries) as $country)
+                                            <option value="{{$country['name']}}" {{ $country['name'] == $shippingAddress->country || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : ''}}>{{$country['label']}}</option>
                                         @endforeach
                                     @else
-                                        @foreach(COUNTRIES as $country)
-                                            <option value="{{ $country['name'] }}" {{ $shippingAddress->country == $country['name'] || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : '' }}>{{ $country['name'] }}</option>
+                                        @foreach(AddressCountry::inTheLanguageOfThePage(countries: COUNTRIES) as $country)
+                                            <option value="{{ $country['name'] }}" {{ $shippingAddress->country == $country['name'] || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : '' }}>{{ $country['label'] }}</option>
                                         @endforeach
                                     @endif
                                 </select>
@@ -134,7 +139,7 @@
                         <div class="form-row">
                             <div class=" col-md-12">
                                 <div class="form-group mb-1">
-                                    <label for="own_address">{{ $unified_address ? translate('address_street_details') : translate('address') }}</label>
+                                    <label for="address">{{ $unified_address ? translate('address_street_details') : translate('address') }}</label>
                                     <textarea class="form-control" id="address"
                                               type="text"  name="address" required>{{$shippingAddress->address}}</textarea>
                                     <span class="fs-14 text-danger font-semi-bold opacity-0 map-address-alert">

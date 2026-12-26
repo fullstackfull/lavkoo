@@ -5,17 +5,16 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/seo-settings.svg') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('SEO_Settings') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.seo-settings._inline-menu')
 
-        <div class="row g-3">
+        <div class="k-desk">
             {{-- Add / edit form --}}
-            <div class="col-lg-4">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-header">
                         <h5 class="mb-0" id="redirect-form-title">{{ translate('Add_Redirect') }}</h5>
@@ -64,7 +63,7 @@
             </div>
 
             {{-- List --}}
-            <div class="col-lg-8">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <h5 class="mb-0">{{ translate('Redirects') }} <span class="badge badge-soft-primary">{{ $redirects->total() }}</span></h5>
@@ -98,7 +97,7 @@
                                             <td class="text-center">{{ $redirect->hits }}</td>
                                             <td class="text-center">
                                                 <label class="switcher">
-                                                    <a href="{{ route('admin.seo-settings.redirects.status', ['id' => $redirect->id, 'status' => $redirect->is_active ? 0 : 1]) }}"
+                                                    <a data-by-post href="{{ route('admin.seo-settings.redirects.status', ['id' => $redirect->id, 'status' => $redirect->is_active ? 0 : 1]) }}"
                                                        class="badge {{ $redirect->is_active ? 'badge-soft-success' : 'badge-soft-danger' }}">
                                                         {{ $redirect->is_active ? translate('on') : translate('off') }}
                                                     </a>
@@ -116,7 +115,7 @@
                                                         data-action="{{ route('admin.seo-settings.redirects.update', ['id' => $redirect->id]) }}">
                                                     <i class="fi fi-rr-edit"></i>
                                                 </button>
-                                                <a href="{{ route('admin.seo-settings.redirects.delete', ['id' => $redirect->id]) }}"
+                                                <a data-by-post href="{{ route('admin.seo-settings.redirects.delete', ['id' => $redirect->id]) }}"
                                                    class="btn btn-sm btn-outline-danger square-btn"
                                                    onclick="return confirm('{{ translate('are_you_sure') }}?')">
                                                     <i class="fi fi-rr-trash"></i>

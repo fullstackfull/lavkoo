@@ -45,7 +45,26 @@
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
+    @php
+        $v2ShopOfTheMenu = auth('seller')->user()?->shop;
+        $v2ShopLogoOfTheMenu = $v2ShopOfTheMenu?->image_full_url;
+        $v2HasALogoOfItsOwn = is_array($v2ShopLogoOfTheMenu) && ($v2ShopLogoOfTheMenu['status'] ?? 0) === 200 && !empty($v2ShopLogoOfTheMenu['path']);
+        $v2BrandLogoSrc = $v2HasALogoOfItsOwn ? $v2ShopLogoOfTheMenu['path'] : getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo');
+        $v2BrandLogoAlt = $v2ShopOfTheMenu?->name ?: translate('logo');
+    @endphp
+    <div class="v2-menu-top">
+        <a class="v2-brand-logo" href="{{ route('vendor.dashboard.index') }}" title="{{ $v2BrandLogoAlt }}">
+            <img src="{{ $v2BrandLogoSrc }}" alt="{{ $v2BrandLogoAlt }}">
+        </a>
+        <label class="v2-menu-filter">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input type="search" id="v2-menu-filter" placeholder="{{ translate('find_a_page') }}" aria-label="{{ translate('find_a_page') }}" autocomplete="off">
+        </label>
+    </div>
     <div class="v2-ctx-scroll">
+    <p class="v2-menu-none" id="v2-menu-none" role="status" hidden>{{ translate('no_page_of_the_menu_has_that_name') }}</p>
 
     {{-- ================= HOME (active by default) ================= --}}
     <div class="v2-ctx-section v2-is-on" data-section="home">
@@ -91,7 +110,7 @@
                         <span data-v2-tag="primary">{{ $v2OrderCountPending }}</span>
                     @endif
                     <button class="v2-pin-btn" type="button" data-pin="v-orders" aria-label="Pin"></button>
-                    <span class="v2-nav-chev" aria-label="{{ translate('toggle') }}">
+                    <span class="v2-nav-chev" aria-hidden="true">
                         <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg>
                     </span>
@@ -313,6 +332,12 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('coupons') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-coupons" aria-label="Pin"></button></div>
             </a>
+            @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
+                <a class="v2-nav-item {{ Request::is('vendor/platform-offers*') ? 'v2-is-active' : '' }}" data-item="v-platform-offers" href="{{ route('vendor.platform-offers.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('offers_of_the_platform') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-platform-offers" aria-label="Pin"></button></div>
+                </a>
+            @endif
             <a class="v2-nav-item {{ Request::is('vendor/clearance-sale*') ? 'v2-is-active' : '' }}" data-item="v-clearance" href="{{ route('vendor.clearance-sale.index') }}">
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Clearance_Sale') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-clearance" aria-label="Pin"></button></div>
@@ -495,7 +520,7 @@
     @endphp
     @if ($v2ShowSetupGuide)
         <div class="v2-ctx-foot">
-            <button type="button" class="v2-setup-guide" data-v2-setup-trigger aria-label="{{ translate('Setup_Guide') }}">
+            <button type="button" class="v2-setup-guide" data-v2-setup-trigger aria-label="{{ translate('Setup_Guide') }} {{ $v2Setup['completePercent'] ?? 0 }}% {{ translate('complete') }}">
                 <div class="v2-setup-guide-icon">
                     <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/setup_guide.png') }}"
                          width="18" height="18" alt="">

@@ -102,7 +102,7 @@
                                 </span>
                                 </div>
                                 <div class="input-group input-group-merge input-group--merge">
-                                    <input type="number" min="0" value="0" step="0.01"
+                                    <input type="number" min="0" value="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                             placeholder="{{ translate('ex: 5') }}"
                                             name="discount" id="discount" class="form-control" required>
                                     <select class="form-control input-group--merge-action" name="discount_type" id="discount_type">
@@ -149,7 +149,7 @@
                                 </span>
                                 </div>
 
-                                <input type="number" min="0" value="0" step="1"
+                                <input type="number" min="0" value="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                         placeholder="{{ translate('shipping_cost') }}" name="shipping_cost" id="shipping_cost"
                                         class="form-control" required>
                             </div>

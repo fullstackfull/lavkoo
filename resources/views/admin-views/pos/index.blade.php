@@ -6,10 +6,26 @@
 @endpush
 @section('content')
     <div class="content container-fluid">
-        <div class="row mt-2">
-            <div class="col-lg-7 mb-4 mb-lg-0">
+        <div class="k-till">
+            <div class="k-till__shelf">
                 <div class="card card-body">
-                    <div class="d-flex flex-wrap justify-content-end gap-3 mb-4">
+                    <div class="position-relative nav--tab-wrapper">
+                        <ul class="nav nav-pills nav--tab lang_tab gap-3">
+                            <li class="nav-item p-0">
+                                <a class="nav-link {{ $productType != 'digital' ? 'active' : '' }}"
+                                   href="{{ url()->current() }}?product_type=physical">
+                                    {{ translate('Physical_Products') }}
+                                </a>
+                            </li>
+                            <li class="nav-item p-0">
+                                <a class="nav-link {{ $productType == 'digital' ? 'active' : '' }}"
+                                   href="{{ url()->current() }}?product_type=digital">
+                                    {{ translate('Digital_Products') }}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="k-till__find">
                         <div class="flex-grow-1">
                             <form action="{{ route('admin.pos.index') }}" method="get">
                                 @if(request()->query('product_type') && request()->query('product_type') == 'digital')
@@ -40,7 +56,7 @@
                         </div>
 
                         <div class="position-relative">
-                            <buton type="btn"
+                            <button type="button"
                                    @if(!empty(request('filter_sort_by')) || !empty(request('filter_product_types')) || !empty(request('product_status')) || !empty(request('filter_shop_ids')) || !empty(request('filter_brand_ids')) || !empty(request('filter_category_ids')))
                                        class="btn btn-primary px-4"
                                    @else
@@ -48,28 +64,12 @@
                                    @endif
                                    data-bs-toggle="offcanvas" data-bs-target="#offcanvasPosFilter">
                                 <i class="fi fi-sr-settings-sliders d-flex"></i> {{ translate('Filter') }}
-                            </buton>
+                            </button>
                             @if(!empty(request('filter_sort_by')) || !empty(request('filter_product_types')) || !empty(request('product_status')) || !empty(request('filter_shop_ids')) || !empty(request('filter_brand_ids')) || !empty(request('filter_category_ids')))
                                 <div class="position-absolute top-n1 inset-inline-end-n1 btn-circle bg-danger border border-white border-2" style="--size: 12px;"></div>
                             @endif
                         </div>
 
-                    </div>
-                    <div class="position-relative nav--tab-wrapper mb-3">
-                        <ul class="nav nav-pills nav--tab lang_tab gap-3">
-                            <li class="nav-item p-0">
-                                <a class="nav-link {{ $productType != 'digital' ? 'active' : '' }}"
-                                   href="{{ url()->current() }}?product_type=physical">
-                                    {{ translate('Physical_Products') }}
-                                </a>
-                            </li>
-                            <li class="nav-item p-0">
-                                <a class="nav-link {{ $productType == 'digital' ? 'active' : '' }}"
-                                   href="{{ url()->current() }}?product_type=digital">
-                                    {{ translate('Digital_Products') }}
-                                </a>
-                            </li>
-                        </ul>
                     </div>
                     <!-- Tab Content -->
                     <div class="card-body pt-2 pb-80 px-2 overflow-hidden" id="items">
@@ -98,7 +98,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-5">
+            <div class="k-till__bill">
                 <div class="card billing-section-wrap overflow-hidden">
                     <div class="card-header border-0 bg-section2 p-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <h3 class="px-3 m-0">{{ translate('Billing_Section') }}</h3>

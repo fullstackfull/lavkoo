@@ -18,86 +18,73 @@
     $revenueCurrency = $revenue['currency_code'] ?? null;
 @endphp
 
-<div class="row g-2 mb-3">
-    {{-- Revenue this month --}}
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">{{ translate('revenue_this_month') }}</div>
-                @if($revenueRefused !== null)
-                    @foreach($revenue['revenue_by_currency'] ?? [] as $earnedInCurrency)
-                        <div class="h4 mb-1 text-nowrap" dir="ltr">
-                            {{ amountWithCode($earnedInCurrency['revenue'], $earnedInCurrency['currency_code']) }}
-                        </div>
-                    @endforeach
-                    <span class="text-muted small">{{ translate($revenueRefused) }}</span>
+<div class="k-stats k-overview__totals">
+    <div class="k-stat">
+        <div class="k-stat__head">
+            <span>{{ translate('revenue_this_month') }}</span>
+            <span class="k-stat__icon"><x-k.icon name="trend-up" :size="15" /></span>
+        </div>
+        @if($revenueRefused !== null)
+            @foreach($revenue['revenue_by_currency'] ?? [] as $earnedInCurrency)
+                <div class="k-stat__value k-num text-nowrap" dir="ltr">{{ amountWithCode($earnedInCurrency['revenue'], $earnedInCurrency['currency_code']) }}</div>
+            @endforeach
+            <div class="k-stat__foot">{{ translate($revenueRefused) }}</div>
+        @else
+            <div class="k-stat__value k-num">
+                @if($revenueCurrency !== null && $revenueCurrency !== getCurrencyCode())
+                    <span class="text-nowrap" dir="ltr">{{ accountMoney($revenueCurrency, $revenue['current']) }}</span>
                 @else
-                    @if($revenueCurrency !== null && $revenueCurrency !== getCurrencyCode())
-                        <div class="h4 mb-1"><span class="text-nowrap" dir="ltr">{{ accountMoney($revenueCurrency, $revenue['current']) }}</span></div>
-                    @else
-                        <div class="h4 mb-1"><x-ui.money :amount="$revenue['current'] ?? 0" /></div>
-                    @endif
-                    @if($revenueCurrency)
-                        <div class="text-muted small">{{ $revenueCurrency }}</div>
-                    @endif
-                    @if(($revenue['state'] ?? '') === 'comparable' && $revenue['change'] !== null)
-                        <span class="badge {{ $revenue['direction'] === 'up' ? 'badge-soft-success' : ($revenue['direction'] === 'down' ? 'badge-soft-danger' : 'badge-soft-secondary') }}">
-                            {{ $revenue['change'] > 0 ? '+' : '' }}{{ $revenue['change'] }}% {{ translate('vs_previous_period') }}
-                        </span>
-                    @elseif(($revenue['state'] ?? '') === 'new')
-                        <span class="badge badge-soft-info">{{ translate('first_sales_no_previous_period') }}</span>
-                    @else
-                        <span class="text-muted small">{{ translate('no_comparison_data_yet') }}</span>
-                    @endif
+                    <x-ui.money :amount="$revenue['current'] ?? 0" />
+                @endif
+                @if($revenueCurrency)
+                    <small>{{ $revenueCurrency }}</small>
                 @endif
             </div>
-        </div>
-    </div>
-
-    {{-- Orders this month --}}
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">{{ translate('orders_this_month') }}</div>
-                <div class="h4 mb-1">{{ (int) ($orders['current'] ?? 0) }}</div>
-                @if(($orders['state'] ?? '') === 'comparable' && $orders['change'] !== null)
-                    <span class="badge {{ $orders['direction'] === 'up' ? 'badge-soft-success' : ($orders['direction'] === 'down' ? 'badge-soft-danger' : 'badge-soft-secondary') }}">
-                        {{ $orders['change'] > 0 ? '+' : '' }}{{ $orders['change'] }}% {{ translate('vs_previous_period') }}
+            <div class="k-stat__foot">
+                @if(($revenue['state'] ?? '') === 'comparable' && $revenue['change'] !== null)
+                    <span class="badge {{ $revenue['direction'] === 'up' ? 'badge-soft-success' : ($revenue['direction'] === 'down' ? 'badge-soft-danger' : 'badge-soft-secondary') }}">
+                        {{ $revenue['change'] > 0 ? '+' : '' }}{{ $revenue['change'] }}% {{ translate('vs_previous_period') }}
                     </span>
-                @elseif(($orders['state'] ?? '') === 'new')
-                    <span class="badge badge-soft-info">{{ translate('first_orders_no_previous_period') }}</span>
+                @elseif(($revenue['state'] ?? '') === 'new')
+                    <span class="badge badge-soft-info">{{ translate('first_sales_no_previous_period') }}</span>
                 @else
-                    <span class="text-muted small">{{ translate('no_comparison_data_yet') }}</span>
+                    <span>{{ translate('no_comparison_data_yet') }}</span>
                 @endif
             </div>
-        </div>
+        @endif
     </div>
-
-    {{-- Low stock --}}
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">{{ translate('low_stock_products') }}</div>
-                <div class="h4 mb-1 {{ ($inventoryAlerts['low_stock'] ?? 0) > 0 ? 'text-warning' : '' }}">
-                    {{ (int) ($inventoryAlerts['low_stock'] ?? 0) }}
-                </div>
-                <span class="text-muted small">
-                    {{ translate('at_or_below') }} {{ (int) ($inventoryAlerts['threshold'] ?? 5) }}
+    <div class="k-stat">
+        <div class="k-stat__head">
+            <span>{{ translate('orders_this_month') }}</span>
+            <span class="k-stat__icon"><x-k.icon name="orders" :size="15" /></span>
+        </div>
+        <div class="k-stat__value k-num">{{ (int) ($orders['current'] ?? 0) }}</div>
+        <div class="k-stat__foot">
+            @if(($orders['state'] ?? '') === 'comparable' && $orders['change'] !== null)
+                <span class="badge {{ $orders['direction'] === 'up' ? 'badge-soft-success' : ($orders['direction'] === 'down' ? 'badge-soft-danger' : 'badge-soft-secondary') }}">
+                    {{ $orders['change'] > 0 ? '+' : '' }}{{ $orders['change'] }}% {{ translate('vs_previous_period') }}
                 </span>
-            </div>
+            @elseif(($orders['state'] ?? '') === 'new')
+                <span class="badge badge-soft-info">{{ translate('first_orders_no_previous_period') }}</span>
+            @else
+                <span>{{ translate('no_comparison_data_yet') }}</span>
+            @endif
         </div>
     </div>
-
-    {{-- Out of stock --}}
-    <div class="col-sm-6 col-xl-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">{{ translate('out_of_stock_products') }}</div>
-                <div class="h4 mb-1 {{ ($inventoryAlerts['out_of_stock'] ?? 0) > 0 ? 'text-danger' : '' }}">
-                    {{ (int) ($inventoryAlerts['out_of_stock'] ?? 0) }}
-                </div>
-                <span class="text-muted small">{{ translate('needs_restocking') }}</span>
-            </div>
+    <a class="k-stat k-stat--link" href="{{ route('vendor.products.stock-limit-list') }}">
+        <div class="k-stat__head">
+            <span>{{ translate('low_stock_products') }}</span>
+            <span class="k-stat__icon"><x-k.icon name="alert" :size="15" /></span>
         </div>
-    </div>
+        <div class="k-stat__value k-num {{ ($inventoryAlerts['low_stock'] ?? 0) > 0 ? 'text-warning' : '' }}">{{ (int) ($inventoryAlerts['low_stock'] ?? 0) }}</div>
+        <div class="k-stat__foot">{{ translate('at_or_below') }} {{ (int) ($inventoryAlerts['threshold'] ?? 5) }}</div>
+    </a>
+    <a class="k-stat k-stat--link" href="{{ route('vendor.products.stock-limit-list') }}">
+        <div class="k-stat__head">
+            <span>{{ translate('out_of_stock_products') }}</span>
+            <span class="k-stat__icon"><x-k.icon name="catalog" :size="15" /></span>
+        </div>
+        <div class="k-stat__value k-num {{ ($inventoryAlerts['out_of_stock'] ?? 0) > 0 ? 'text-danger' : '' }}">{{ (int) ($inventoryAlerts['out_of_stock'] ?? 0) }}</div>
+        <div class="k-stat__foot">{{ translate('needs_restocking') }}</div>
+    </a>
 </div>

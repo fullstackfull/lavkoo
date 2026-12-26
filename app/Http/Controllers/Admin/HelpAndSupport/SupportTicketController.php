@@ -6,6 +6,7 @@ use App\Contracts\Repositories\SupportTicketConvRepositoryInterface;
 use App\Contracts\Repositories\SupportTicketRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopeSupportTicketsToStaffCountries;
 use App\Http\Requests\Admin\SupportTicketRequest;
 use App\Repositories\SupportTicketRepository;
 use App\Services\SupportTicketService;
@@ -25,6 +26,7 @@ class SupportTicketController extends BaseController
         private readonly SupportTicketConvRepositoryInterface $supportTicketConvRepo,
     )
     {
+        $this->middleware(ScopeSupportTicketsToStaffCountries::class);
     }
 
     /**

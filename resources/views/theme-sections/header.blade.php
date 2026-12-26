@@ -12,12 +12,14 @@
         @continue(($s['visible'] ?? true) === false)
 
         @if (($__section['type'] ?? null) === 'announcement_bar' && trim((string) ($s['text'] ?? '')) !== '')
+            @php $__ownWidths = theme_section_breakpoint_css(settings: $s, selector: '.tb-announcement[data-tb-section="' . (int) ($__section['id'] ?? 0) . '"]'); @endphp
+            @if ($__ownWidths)<style>{!! $__ownWidths !!}</style>@endif
             <div class="tb-announcement text-center position-relative px-4 py-2"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
                  data-tb-dismiss-key="tb-announcement-{{ $__section['id'] ?? 0 }}"
-                 style="background: {{ $s['background'] ?: 'var(--web-primary, #673ab7)' }}; color: #fff;">
+                @if ($s['background']) style="background: {{ $s['background'] }}; color: #fff" @endif>
                 @if (!empty($s['link']))
-                    <a href="{{ $s['link'] }}" class="text-white text-decoration-underline">{{ $s['text'] }}</a>
+                    <a href="{{ $s['link'] }}">{{ $s['text'] }}</a>
                 @else
                     <span>{{ $s['text'] }}</span>
                 @endif
@@ -27,6 +29,15 @@
                             style="inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: inherit; font-size: 18px; line-height: 1;">&times;</button>
                 @endif
             </div>
+        @elseif (($__section['type'] ?? null) === 'ticker')
+            @php $__ownWidths = theme_section_breakpoint_css(settings: $s, selector: '.lk-ticker-row[data-tb-section="' . (int) ($__section['id'] ?? 0) . '"]'); @endphp
+            @if ($__ownWidths)<style>{!! $__ownWidths !!}</style>@endif
+            <div class="lk-ticker-row" data-tb-section="{{ $__section['id'] ?? '' }}">@include('theme-sections.partials.ticker', ['messages' => $__section['blocks'] ?? []])</div>
+        @elseif (($__section['type'] ?? null) === 'product_signs')
+            @once
+                @include('theme-sections.partials.product-signs-sheet')
+            @endonce
+        {{-- 'main_menu' is drawn by the menu itself, in layouts/front-end/partials/_header. --}}
         @endif
     @endforeach
 

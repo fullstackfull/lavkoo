@@ -143,6 +143,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/SalesChannels/Dispatch/ChannelRecipient.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'the market whose number is refused under the reason code it has always had; every other market has the general one, and which country a recipient may be in is asked of ChannelOrderMarket'],
         ],
+        'app/Services/Storefront/StorefrontChoice.php' => [
+            'SA' => ['count' => 1, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of the markets by their names', 'why' => 'one of the six markets that have a name in every language, beside the other five'],
+        ],
         'app/Services/Storefront/StorefrontContext.php' => [
             'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'UNSCOPED_COUNTRY: the country a request belonging to no storefront is read as, which is what the whole platform was before storefronts existed. A storefront request never reads it'],
         ],
@@ -183,7 +186,7 @@ class SaudiLiteralsAllowListTest extends TestCase
         ],
         'app/Services/Address/AddressCountry.php' => [
             'sa' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'one of the spellings by which an address book entry is recognised as Saudi'],
-            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code isoCode() answers with once isSaudi() has recognised one of those spellings, before it looks through the five other markets'],
+            'SA' => ['count' => 2, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code isoCode() answers with once isSaudi() has recognised one of those spellings, before it looks through the five other markets, and the country a new structured address -- the Saudi one -- starts with on a platform without storefronts'],
         ],
         'app/Services/Payments/GatewayCapabilityRegistry.php' => [
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'E-07/E-08 (gateway capabilities per market)', 'why' => 'one row of MARKETS, beside AE, KW, QA, BH and OM: the six the registry answers a gateway question for'],
@@ -196,6 +199,12 @@ class SaudiLiteralsAllowListTest extends TestCase
         ],
         'app/Services/Approvals/SecondApprover.php' => [
             'SAR' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'G-14 (a second approver of a refund)', 'why' => 'one row of REFUND_AMOUNTS, beside AED, KWD, QAR, BHD and OMR: the setting that holds each currency\'s own amount, because one figure is not the same money in six currencies'],
+        ],
+        'app/Services/Theme/Starters/StarterContent.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae and ar; it chooses the words of a ready-made theme, never a market'],
+        ],
+        'app/Services/Theme/OfferCalendar.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae and ks; it chooses how a date is written, never a market'],
         ],
         'app/Services/ShippingAddressService.php' => [
             'SA' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); h:105', 'why' => 'the market whose rules an address always had: its places are listed whatever the switch of the other five says, a region of another market is refused while that switch is off, and its refusal of a phone keeps its own words'],

@@ -5,6 +5,7 @@ namespace Tests\Feature\Marketing;
 use App\Http\Controllers\Admin\CartMarketingController;
 use App\Models\Admin;
 use App\Models\Cart;
+use App\Services\ChatwootService;
 use App\Services\Notification\CartMarketingMarkets;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontCatalog;
@@ -12,7 +13,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+use Tests\Support\RecordingChatwootService;
 use Tests\TestCase;
 
 /**
@@ -44,6 +48,17 @@ class CartMarketingMarketTest extends TestCase
         Http::fake(['*' => Http::response(['message_templates' => []], 200)]);
         $this->buildTheCartWorld();
         $this->buildTheAdmins();
+        Schema::create('currencies', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('name');
+            $table->string('symbol');
+            $table->string('code');
+            $table->string('exchange_rate');
+            $table->boolean('status')->default(true);
+            $table->timestamps();
+        });
+        DB::table('currencies')->insert(['id' => 1, 'name' => 'Riyal', 'symbol' => 'SR', 'code' => 'SAR', 'exchange_rate' => '1']);
+        DB::table('business_settings')->insert(['type' => 'system_default_currency', 'value' => '1']);
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
         StorefrontCatalog::flush();
         $this->signInAsAdmin(1);
@@ -126,6 +141,21 @@ class CartMarketingMarketTest extends TestCase
 
         $this->assertStringNotContainsString('not in the market this send is for', $error);
         $this->assertStringContainsString('WhatsApp template not found', $error);
+    }
+
+    /** What the provider answered is logged; the list of customers who were not written to says that something went wrong. */
+    public function test_what_the_provider_answered_is_not_shown_beside_the_customer(): void
+    {
+        Log::spy();
+        $this->app->instance(ChatwootService::class, new class extends RecordingChatwootService {
+            public function getWhatsAppTemplate(string $templateName, ?string $language = null): ?array
+            {
+                throw new RuntimeException('Chatwoot inbox fetch failed: {"trace":"/srv/chatwoot"}');
+            }
+        });
+
+        $this->assertStringEndsWith('Customer #' . self::SAUDI_CUSTOMER . ': ' . translate('something_went_wrong'), $this->send(customerId: self::SAUDI_CUSTOMER, market: 'SA'));
+        Log::shouldHaveReceived('error')->withArgs(static fn (string $what, array $context): bool => str_contains($context['error'], '/srv/chatwoot'));
     }
 
     public function test_a_restricted_operator_cannot_send_to_another_markets_customer_whatever_the_form_carries(): void

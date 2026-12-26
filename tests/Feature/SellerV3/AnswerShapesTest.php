@@ -3,6 +3,12 @@
 namespace Tests\Feature\SellerV3;
 
 use App\Enums\Fulfillment\FulfillmentStatus;
+use App\Models\Coupon;
+use App\Models\DiscountAgreement;
+use App\Models\OrderDiscountShare;
+use App\Services\DiscountShares\DecidedBy;
+use App\Services\DiscountShares\DiscountAgreements;
+use App\Services\DiscountShares\DiscountTerms;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -213,6 +219,7 @@ class AnswerShapesTest extends TestCase
         $this->giveTheOrdersTheirAddressCopies();
         $this->payTheOrderOffline(orderId: self::ORDER);
         $this->fillTheListsThatWouldOtherwiseBeEmpty();
+        $this->answerAnOfferOfThePlatform();
     }
 
     protected function tearDown(): void
@@ -270,6 +277,8 @@ class AnswerShapesTest extends TestCase
             'the till catalogue' => $get('pos-product-list', 'pos/product-list?limit=10&offset=1'),
             'the product list' => $get('product-list', 'products/list?limit=10&offset=1'),
             'the shop' => $get('shop-info', 'shop-info'),
+            'the offers of the platform' => $get('platform-offers', 'platform-offers'),
+            'what the shop answered to them' => $get('platform-offers-history', 'platform-offers/history'),
         ];
     }
 
@@ -556,6 +565,59 @@ class AnswerShapesTest extends TestCase
             description: 'Earning on order ' . self::ORDER,
             availableAt: '2026-11-15 10:00:00',
         );
+
+        $this->recordWhoPaidForADiscountOf(lineId: $lineId);
+    }
+
+    /** A set of the platform's that the shop agreed to share, so that the breakdown names what each party paid of it. */
+    private function recordWhoPaidForADiscountOf(int $lineId): void
+    {
+        if (!Schema::hasTable('order_discount_shares')) {
+            (require database_path('migrations/2027_03_25_100000_say_who_pays_for_a_discount.php'))->up();
+        }
+
+        OrderDiscountShare::query()->create([
+            'order_id' => self::ORDER, 'order_details_id' => $lineId, 'seller_id' => self::SELLER, 'seller_is' => 'seller', 'source' => DiscountTerms::SET,
+            'taken_off' => OrderDiscountShare::OFF_THE_GOODS, 'asked_who_pays' => DiscountTerms::SHARED, 'who_pays' => DiscountTerms::SHARED, 'shop_percent' => 40,
+            'discount' => 5.25, 'platform_amount' => 3.15, 'shop_amount' => 2.10, 'currency_code' => 'SAR',
+        ]);
+    }
+
+    /** A coupon of the platform's that the shop agreed to share, beside bounds it agreed to beforehand, so the offers and their history both hold a row. */
+    private function answerAnOfferOfThePlatform(): void
+    {
+        Schema::dropIfExists('coupons');
+        Schema::create('coupons', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('added_by');
+            $table->string('coupon_type');
+            $table->string('coupon_bearer');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('title');
+            $table->string('code');
+            $table->date('start_date');
+            $table->date('expire_date');
+            $table->decimal('min_purchase', 40, 20)->default(0);
+            $table->decimal('max_discount', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount_type');
+            $table->integer('limit')->nullable();
+            $table->integer('status');
+            $table->decimal('shop_share_percent', 5, 2)->nullable();
+            $table->timestamps();
+        });
+        $coupon = Coupon::query()->create([
+            'added_by' => 'admin', 'coupon_type' => 'discount_on_purchase', 'coupon_bearer' => 'shared', 'shop_share_percent' => 40, 'seller_id' => self::SELLER,
+            'title' => 'Ten off', 'code' => 'TENOFF', 'start_date' => '2026-01-01', 'expire_date' => '2099-12-31', 'min_purchase' => 20, 'max_discount' => 15,
+            'discount' => 10, 'discount_type' => 'percentage', 'limit' => 1,
+        ]);
+
+        $owner = new DecidedBy(type: DecidedBy::OWNER, id: self::SELLER, name: 'The owner', through: DecidedBy::APP);
+        $agreements = app(DiscountAgreements::class);
+        $agreements->agreeBeforehand(
+            sellerId: self::SELLER, bounds: ['shop_percent_up_to' => 25.5, 'discount_percent_up_to' => 12.5, 'until' => today()->addMonth()->toDateString()], by: $owner,
+        );
+        $agreements->decide(terms: DiscountTerms::ofCoupon($coupon->fresh()), sellerId: self::SELLER, decision: DiscountAgreement::ACCEPTED, by: $owner);
     }
 
     /** One movement of stock, so the movements answer is a list with a row in it rather than an empty one. */

@@ -17,8 +17,8 @@ use Tests\TestCase;
  * `ThemePermissionService::mayWorkOn`) and the publish capability are wired into THIS one; an editor added beside it would start with
  * neither, and the first sign of that would be one market's employee repainting another market's storefront.
  *
- * So this class is an INVENTORY, in the same shape as the other registers in this repository: the 52 admin routes of the theme surface
- * with the controller each is handled by, the five Blade files of the editor's view tree, and the three controller classes that exist.
+ * So this class is an INVENTORY, in the same shape as the other registers in this repository: the admin routes of the theme surface
+ * with the controller each is handled by, the Blade files of the editor's view tree, and the four controller classes that exist.
  * Adding an editor, a route group or a view tree fails it by name; removing one fails it too.
  *
  * It does NOT and cannot pin "by any PR": a test runs on one head. What it does is make the next addition visible on THIS head, which is
@@ -39,18 +39,26 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
 
     private const EDITOR_VIEWS = [
         'builder.blade.php',
+        'components.blade.php',
         'index.blade.php',
-        'partials/_publish-channel.blade.php',
+        'partials/_demo-pictures.blade.php', 'partials/_publish-channel.blade.php',
+        'partials/_ready-made-themes.blade.php',
+        'partials/_show-to-customers.blade.php',
         'partials/_storefront-field.blade.php',
         'partials/_storefronts-served.blade.php',
+        'partials/_studio-data.blade.php',
+        'partials/_studio-media.blade.php',
+        'partials/_studio-pages.blade.php',
+        'partials/_theme-choice.blade.php',
         'settings.blade.php',
     ];
 
-    /** The classes that may handle an admin theme route. A fourth is a second editor. */
+    /** The classes that may handle an admin theme route. Theme Studio's saves the look of a draft for the builder's own screen; a fifth is a second editor. */
     private const EDITOR_CONTROLLERS = [
         'app/Http/Controllers/Admin/Settings/ThemeBuilderController.php',
         'app/Http/Controllers/Admin/Settings/ThemeManagementController.php',
         'app/Http/Controllers/Admin/Settings/ThemeSettingsController.php',
+        'app/Http/Controllers/Admin/Settings/ThemeStudioController.php',
     ];
 
     /**
@@ -69,6 +77,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.builder.block.reorder' => 'ThemeBuilderController',
         'admin.theme.builder.block.toggle' => 'ThemeBuilderController',
         'admin.theme.builder.block.update' => 'ThemeBuilderController',
+        'admin.theme.builder.components' => 'ThemeBuilderController',
         'admin.theme.builder.index' => 'ThemeBuilderController',
         'admin.theme.builder.link.compose' => 'ThemeBuilderController',
         'admin.theme.builder.media.delete' => 'ThemeBuilderController',
@@ -93,9 +102,24 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         'admin.theme.import' => 'ThemeManagementController',
         'admin.theme.import-preset' => 'ThemeManagementController',
         'admin.theme.index' => 'ThemeManagementController',
+        'admin.theme.return-to-shared' => 'ThemeManagementController',
         'admin.theme.settings.index' => 'ThemeSettingsController',
         'admin.theme.settings.update' => 'ThemeSettingsController',
         'admin.theme.store' => 'ThemeManagementController',
+        'admin.theme.studio.look' => 'ThemeStudioController',
+        'admin.theme.studio.media.adopt' => 'ThemeStudioController',
+        'admin.theme.studio.media.crop' => 'ThemeStudioController',
+        'admin.theme.studio.media.describe' => 'ThemeStudioController',
+        'admin.theme.studio.media.exchange' => 'ThemeStudioController',
+        'admin.theme.studio.parts' => 'ThemeStudioController',
+        'admin.theme.studio.parts.forget' => 'ThemeStudioController',
+        'admin.theme.studio.parts.keep' => 'ThemeStudioController',
+        'admin.theme.studio.parts.put' => 'ThemeStudioController',
+        'admin.theme.studio.parts.take' => 'ThemeStudioController',
+        'admin.theme.studio.pictures' => 'ThemeStudioController',
+        'admin.theme.studio.redo' => 'ThemeStudioController',
+        'admin.theme.studio.sections.copy' => 'ThemeStudioController',
+        'admin.theme.studio.undo' => 'ThemeStudioController',
         'admin.theme.version.duplicate' => 'ThemeManagementController',
         'admin.theme.version.export' => 'ThemeManagementController',
         'admin.theme.version.publish' => 'ThemeManagementController',
@@ -146,7 +170,7 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
             self::THEME_ROUTES,
             $this->registeredThemeRoutes(),
             'the admin theme surface has changed. A route ADDED here is a change to the one editor and belongs in this list with the '
-            . 'controller that handles it; a route handled by a controller that is not one of the three is a SECOND editor, which F-330 '
+            . 'controller that handles it; a route handled by a controller that is not one of the four is a SECOND editor, which F-330 '
             . 'says must not exist. A route removed is just as much a change: take it out of the list.',
         );
     }
@@ -165,12 +189,12 @@ class TheAdminThemeEditorIsTheOnlyOneTest extends TestCase
         $this->assertSame([], $ungated, 'a theme editor route is not inside the themes_and_addons gate, so any signed-in employee reaches it');
     }
 
-    public function test_only_three_controllers_handle_the_theme_surface(): void
+    public function test_only_four_controllers_handle_the_theme_surface(): void
     {
         $this->assertSame(
-            ['ThemeBuilderController', 'ThemeManagementController', 'ThemeSettingsController'],
+            ['ThemeBuilderController', 'ThemeManagementController', 'ThemeSettingsController', 'ThemeStudioController'],
             $this->handlingControllers(),
-            'a controller other than the three that make up the one editor handles an admin theme route',
+            'a controller other than the four that make up the one editor handles an admin theme route',
         );
 
         foreach (self::EDITOR_CONTROLLERS as $path) {

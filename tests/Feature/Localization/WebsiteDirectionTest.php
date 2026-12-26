@@ -50,9 +50,11 @@ class WebsiteDirectionTest extends ApiAddressTestCase
     private const NOT_A_PAGE_A_CUSTOMER_READS_IN_THEIR_LANGUAGE = [
         'resources/views/admin-views/' => 'the admin panel and its papers',
         'resources/views/vendor-views/' => 'the vendor panel and its papers',
+        'resources/views/seller-views/' => 'the papers of the seller panel, whose direction is App\\Services\\SellerCenter\\Shell::direction()',
         'resources/views/layouts/admin/' => 'the shell of the admin panel',
         'resources/views/layouts/vendor/' => 'the shell of the vendor panel',
         'resources/views/layouts/seller/' => 'the shell of the seller panel',
+        'resources/views/components/k/entry.blade.php' => 'the page of entry of the admin and vendor panels',
         'resources/views/layouts/blank.blade.php' => 'the shell of the installer and of the update screen, which are in English',
         'resources/views/auction-time-form.blade.php' => 'a form of the admin panel',
         'resources/views/email-templates/' => 'an e-mail, which opens in the direction of its recipient',

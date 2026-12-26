@@ -40,9 +40,15 @@ final class PlatformAdminStepUp
         return $this->settings->mfaRequired();
     }
 
-    public function isFresh(PlatformAdminPrincipal $principal): bool
+    public function isFresh(PlatformAdminPrincipal $principal, bool $isWeighty = false): bool
     {
-        return !$this->isRequired() || $principal->token->isSteppedUp(minutes: $this->settings->stepUpMinutes());
+        return !$this->isRequired() || $principal->token->isSteppedUp(minutes: $this->minutes(isWeighty: $isWeighty));
+    }
+
+    /** Within how many minutes of the proof an action has to be asked for. */
+    public function minutes(bool $isWeighty): int
+    {
+        return $isWeighty ? $this->settings->weightyStepUpMinutes() : $this->settings->stepUpMinutes();
     }
 
     /** The outcome of one try: accepted, refused, or refused because the admin is locked out and the code was not looked at. */

@@ -1,6 +1,6 @@
 <div>
     <h6 class="font-semibold fs-13 mb-3">{{ translate('categories') }}</h6>
-    <div class="accordion mt-n1 product-categories-list" id="shop-categories">
+    <div class="accordion mt-n1 product-categories-list" id="shop-categories" tabindex="0" role="group" aria-label="{{ translate('categories') }}">
         @foreach($productCategories as $category)
             <?php
                 $dropdownActive = false;
@@ -29,7 +29,7 @@
                     <div>
                         <label class="for-hover-label cursor-pointer get-view-by-onclick d-flex gap-10px align-items-center {{ request('category_id') == $category['id'] ? 'text-primary' : '' }}"
                                data-link="{{ $categoryRoute }}">
-                            <img width="20" class="aspect-1 rounded-circle object-cover" src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
+                            <img loading="lazy" width="20" height="20" class="aspect-1 rounded-circle object-cover" src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
                             <span class="line--limit-2">
                                 {{$category['name']}}
                             </span>

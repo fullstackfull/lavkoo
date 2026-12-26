@@ -615,7 +615,8 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $ofTheProduct = array_values(array_filter($rows[0], static fn (string $row): bool => str_contains($row, 'Product ' . $productId)));
         $this->assertCount(1, $ofTheProduct, 'the page has no one row for product ' . $productId);
 
-        return $ofTheProduct[0];
+        // A form carries forty random letters, and once in some thousand pages three of them spell a currency.
+        return (string) preg_replace('~name="_token" value="[^"]*"~', '', $ofTheProduct[0]);
     }
 
     /** @return list<float> the price, the discount and the price after it, of those a row prints in this unit */

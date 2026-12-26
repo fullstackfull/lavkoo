@@ -4,14 +4,32 @@ namespace Tests\Unit\OperationalCosts;
 
 use App\Http\Controllers\Admin\OperationalCosts\CostFormat;
 use App\Services\OperationalCosts\Support\Money;
-use PHPUnit\Framework\TestCase;
+use Tests\Support\BuildsStorefrontMoneyWorld;
+use Tests\TestCase;
 
 class CostFormatTest extends TestCase
 {
-    public function test_an_amount_is_shown_with_two_decimals_and_its_currency(): void
+    use BuildsStorefrontMoneyWorld;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->buildStorefrontMoneyWorld();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->dropStorefrontMoneyWorld();
+
+        parent::tearDown();
+    }
+
+    public function test_an_amount_is_shown_with_its_currency_and_the_decimals_of_it(): void
     {
         $this->assertSame('12.50 SAR', CostFormat::amount('12.5', 'SAR'));
         $this->assertSame('12.50 SAR', CostFormat::amount(Money::of('12.499999')->plus('0.000001'), 'SAR'));
+        $this->assertSame('1.255 KWD', CostFormat::amount('1.255', 'KWD'));
         $this->assertSame('1.01', CostFormat::amount('1.005'));
         $this->assertSame('-3.20 USD', CostFormat::amount('-3.2', 'USD'));
         $this->assertSame('0.00 SAR', CostFormat::amount(Money::zero(), 'SAR'), 'A zero that really is one is shown.');

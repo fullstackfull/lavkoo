@@ -3,6 +3,7 @@
 namespace App\Services\Storefront;
 
 use App\Services\BusinessSettingService;
+use App\Services\Markets\MarketRegister;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -127,7 +128,7 @@ final class StorefrontLifecycle
             $code = $this->codeOf((string) $country);
             $status = $this->statusOf($code);
 
-            if (($status['state'] ?? null) !== self::PAUSED) {
+            if (($status['state'] ?? null) !== self::PAUSED || MarketRegister::isRetired($code)) {
                 continue;
             }
 
@@ -415,7 +416,11 @@ final class StorefrontLifecycle
 
     private function refusalOfAnUnknownStorefront(string $code): ?string
     {
-        return in_array($code, StorefrontResolver::fromConfig()->configuredCountries(), true) ? null : "{$code} is not a configured storefront.";
+        return match (true) {
+            !in_array($code, StorefrontResolver::fromConfig()->configuredCountries(), true) => "{$code} is not a configured storefront.",
+            MarketRegister::isRetired($code) => "{$code} is a retired market: take it back in the register before anything else is decided about it.",
+            default => null,
+        };
     }
 
     private function refusalOfTheReference(string $reference): ?string

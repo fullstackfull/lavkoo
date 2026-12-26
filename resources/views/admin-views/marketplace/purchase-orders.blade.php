@@ -9,7 +9,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-inbox-in"></i> {{ translate('purchase_orders') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-inbox-in"></i> {{ translate('purchase_orders') }}</h1>
             <div class="d-flex gap-2">
                 <a href="{{ route('admin.marketplace.suppliers.index') }}" class="btn btn-outline-primary btn-sm">{{ translate('suppliers') }}</a>
                 <a href="{{ route('admin.marketplace.purchase-orders.create') }}" class="btn btn-primary btn-sm">{{ translate('new_purchase_order') }}</a>
@@ -42,7 +42,7 @@
                                 <td><a href="{{ route('admin.marketplace.purchase-orders.show', $o->id) }}">{{ $o->reference }}</a></td>
                                 <td>{{ $o->supplier->name ?? '—' }}</td>
                                 <td><span class="k-badge k-badge--{{ $statusMap[$o->status] ?? 'secondary' }}">{{ translate($o->status) }}</span></td>
-                                <td class="text-end">{{ number_format((float) $o->total, 2) }}</td>
+                                <td class="text-end">{{ amountWithoutCode(amount: $o->total, currencyCode: $o->currency) }}</td>
                                 <td class="fs-12">{{ $o->expected_at?->toDateString() ?: '—' }}</td>
                                 <td class="text-end"><a href="{{ route('admin.marketplace.purchase-orders.show', $o->id) }}" class="btn btn-sm btn-outline-primary">{{ translate('open') }}</a></td>
                             </tr>

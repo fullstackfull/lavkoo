@@ -2,10 +2,17 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Exports\SellerCenterSheet;
+use App\Models\StockMovement;
 use App\Services\SellerCenter\Lists\InventoryList;
 use App\Services\SellerCenter\TableFilters;
+use Generator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Stock risk before it becomes a stockout, and the log that explains every change.
@@ -15,6 +22,8 @@ use Illuminate\Http\Request;
  */
 class InventoryController extends SellerCenterController
 {
+    private const MOVEMENTS_READ_AT_ONCE = 500;
+
     public function __construct(private readonly InventoryList $inventory)
     {
     }
@@ -49,5 +58,48 @@ class InventoryController extends SellerCenterController
             'types' => $this->inventory->movementTypes(),
             'state' => $this->listState($movements->total(), $request->query('type') || $request->query('product_id')),
         ]);
+    }
+
+    public function exportMovements(Request $request): BinaryFileResponse
+    {
+        $headings = [
+            translate('timestamp'),
+            translate('SKU'),
+            translate('product'),
+            translate('type'),
+            translate('change'),
+            translate('before'),
+            translate('after'),
+            translate('reference'),
+            translate('note'),
+            translate('by'),
+        ];
+        $movements = $this->inventory->allMovements($this->sellerId($request), $request)->with(['product' => static fn (Relation $products) => $products->withoutGlobalScope('translate')]);
+
+        return Excel::download(new SellerCenterSheet(headings: $headings, rows: $this->rowsOfTheSheet($movements)), 'stock-movements.xlsx');
+    }
+
+    /**
+     * @param Builder<StockMovement> $movements
+     * @return Generator<int, list<string|int|float|null>>
+     */
+    private function rowsOfTheSheet(Builder $movements): Generator
+    {
+        foreach ($movements->reorder()->lazyByIdDesc(self::MOVEMENTS_READ_AT_ONCE) as $movement) {
+            $change = (int) $movement->qty_change;
+            $balance = $movement->balance_after === null ? null : (int) $movement->balance_after;
+            yield [
+                $movement->created_at?->format('Y-m-d H:i'),
+                $movement->product?->code,
+                $movement->product?->getRawOriginal('name') ?: '#' . $movement->product_id,
+                translate($movement->type),
+                $change,
+                $balance === null ? null : $balance - $change,
+                $balance,
+                $movement->reason ? translate($movement->reason) : ($movement->reference_type ? translate($movement->reference_type) . ' ' . $movement->reference_id : null),
+                $movement->note,
+                translate($movement->created_by_type ?: 'system'),
+            ];
+        }
     }
 }

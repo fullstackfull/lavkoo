@@ -1,6 +1,8 @@
+@use('App\Services\Theme\SectionDataResolver')
 @props([
     'product',
     'variant' => 'inline',
+    'aboveTheFold' => false,
 ])
 {{--
     The storefront's grid product card.
@@ -12,9 +14,7 @@
 
     What it does not remove is the genuine variation between them: they are not
     one card with drift, they are four presentations. They disagree on heading
-    level, on whether the rating sits above or below the title, on alignment —
-    and "inline-plain" even computes the discounted price by hand instead of
-    through getProductPriceByType(). Flattening that into one layout would
+    level, on whether the rating sits above or below the title, on alignment. Flattening that into one layout would
     silently restyle the category and brand pages, so each presentation is
     declared in the table below and rendered exactly as it was. The differences
     are now readable side by side instead of spread across four files, which is
@@ -29,8 +29,10 @@
     (_product-card-1 and -2 are deliberately not folded in — those are the
     horizontal flash-deal layout, a genuinely different component.)
 --}}
+@inject('__card', 'App\Services\Theme\ProductCard')
 @if (isset($product))
     @php
+        $further = $__card->furtherPictures(product: $product);
         $presets = [
             'inline' => [
                 'wrapper'      => 'product-single-hover style--card h-100',
@@ -49,7 +51,6 @@
                 'priceClass'   => 'product-price text-center d-flex flex-wrap justify-content-center align-items-center gap-8 mb-0 letter-spacing-0',
                 'delClass'     => 'category-single-product-price fs-14 font-weight-normal',
                 'ratingClass'  => 'rating-show justify-content-between text-center mt-1',
-                'legacyPrice'  => false,
             ],
             'inline-plain' => [
                 'wrapper'      => 'product-single-hover style--card',
@@ -68,9 +69,6 @@
                 'priceClass'   => 'product-price text-center d-flex flex-wrap justify-content-center align-items-center gap-8 mb-0 letter-spacing-0',
                 'delClass'     => 'category-single-product-price fs-14 font-weight-normal',
                 'ratingClass'  => 'rating-show justify-content-between text-center',
-                // Predates getProductPriceByType(): shows the ->discount column and
-                // subtracts manually. Kept as-is so no price moves on screen.
-                'legacyPrice'  => true,
             ],
             'category' => [
                 'wrapper'      => 'product-single-hover style--category shadow-none rounded',
@@ -89,7 +87,6 @@
                 'priceClass'   => 'product-price d-flex flex-wrap gap-8 align-items-center row-gap-0 mb-0 letter-spacing-0',
                 'delClass'     => 'category-single-product-price fs-14 font-weight-normal',
                 'ratingClass'  => 'rating-show justify-content-between mb-2',
-                'legacyPrice'  => false,
             ],
             'filter' => [
                 'wrapper'      => 'product-single-hover style--card h-100',
@@ -108,17 +105,17 @@
                 'priceClass'   => 'product-price text-center d-flex flex-wrap justify-content-center align-items-baseline gap-1 mb-0 lh-1 letter-spacing-0',
                 'delClass'     => 'category-single-product-price font-weight-normal fs-14',
                 'ratingClass'  => 'rating-show justify-content-between text-center',
-                'legacyPrice'  => false,
             ],
         ];
 
         $preset = $presets[$variant] ?? $presets['inline'];
         $overallRating = getOverallRating($product?->reviews);
         $discount = getProductPriceByType(product: $product, type: 'discount', result: 'value');
-        $showDel = $preset['legacyPrice'] ? $product->discount > 0 : $discount > 0;
+        $showDel = $discount > 0;
+        $wanted = in_array($product->id, SectionDataResolver::wishlistOfThisVisit(), true);
     @endphp
 
-    <div class="{{ $preset['wrapper'] }}">
+    <div class="{{ $preset['wrapper'] }} product-cart-option-container">
         <div class="overflow-hidden position-relative">
             <div class="inline_product clickable d-flex justify-content-center">
                 @if ($discount > 0)
@@ -135,13 +132,20 @@
                     </div>
                 @endif
 
+                @if ($aboveTheFold)
+                    @push('first_pictures')
+                        <link rel="preload" as="image" fetchpriority="high" href="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
+                    @endpush
+                @endif
                 <div class="d-flex pb-0">
-                    <a href="{{ route('product', $product->slug) }}" class="{{ $preset['imageLink'] }}">
+                    <a href="{{ route('product', $product->slug) }}" class="{{ $preset['imageLink'] }}{{ $further ? ' lk-pictures' : '' }}"@if (!$preset['showAlt']) aria-label="{{ $product['name'] }}"@endif>
                         <img alt="{{ $preset['showAlt'] ? $product['name'] : '' }}"
                              @if ($preset['imageClass'] !== '') class="{{ $preset['imageClass'] }}" @endif
                              src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
-                             loading="lazy" width="300" height="300" decoding="async">
+                             @if ($aboveTheFold) fetchpriority="high" @else loading="lazy" @endif width="300" height="300" decoding="async">
+                        @include('theme-sections.partials.more-pictures', ['further' => $further])
                     </a>
+                    @if ($further)<span class="lk-pictures__line" style="--lk-of:{{ count($further) + 1 }}" aria-hidden="true"></span>@endif
                 </div>
 
                 @if ($preset['quickView'])
@@ -158,7 +162,7 @@
                                      alt="{{ $typeLabel }}">
                             </div>
                         </div>
-                        <a class="btn-circle stopPropagation action-product-quick-view" href="javascript:"
+                        <a class="btn-circle stopPropagation action-product-quick-view" href="javascript:" role="button" aria-label="{{ translate('quick_view') }}"
                            data-product-id="{{ $product->id }}">
                             <i class="czi-eye align-middle"></i>
                         </a>
@@ -168,9 +172,21 @@
                 @if ($product->product_type == 'physical' && $product->current_stock <= 0)
                     <span class="out_fo_stock">{{ translate('out_of_stock') }}</span>
                 @endif
+
+                @include('theme-sections.partials.shades', ['product' => $product])
             </div>
 
+            @include('theme-sections.partials.product-signs', ['product' => $product])
+            <button type="button" class="ml-fav product-action-add-wishlist {{ $wanted ? 'is-on' : '' }}" data-product-id="{{ $product->id }}"
+                    aria-label="{{ translate('add_to_wishlist') }}" title="{{ translate('add_to_wishlist') }}">
+                <i class="fa {{ $wanted ? 'fa-heart' : 'fa-heart-o' }} wishlist_icon_{{ $product->id }}"></i>
+            </button>
+
             <div class="{{ $preset['details'] }}">
+                @if ($product->relationLoaded('brand') && $product->brand?->name)
+                    <span class="ml-brandline">{{ $product->brand->name }}</span>
+                @endif
+
                 @if ($preset['ratingFirst'])
                     @include('components.k.product-card-rating', ['class' => $preset['ratingClass']])
                 @endif
@@ -190,13 +206,7 @@
                             </del>
                         @endif
                         <span class="text-accent text-dark fs-15">
-                            @if ($preset['legacyPrice'])
-                                {{ webCurrencyConverter(amount:
-                                    $product->unit_price - getProductDiscount(product: $product, price: $product->unit_price)
-                                ) }}
-                            @else
-                                {{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string') }}
-                            @endif
+                            {{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string') }}
                         </span>
                     </{{ $preset['priceTag'] }}>
                 </div>
@@ -204,6 +214,9 @@
                 @unless ($preset['ratingFirst'])
                     @include('components.k.product-card-rating', ['class' => $preset['ratingClass']])
                 @endunless
+
+                @include('theme-sections.partials.shade-picker', ['product' => $product])
+                @include('theme-sections.partials.cart-button', ['product' => $product])
             </div>
         </div>
     </div>

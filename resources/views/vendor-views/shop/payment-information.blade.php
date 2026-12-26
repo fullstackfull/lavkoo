@@ -10,7 +10,7 @@
 
 @section('content')
     <div class="content container-fluid">
-        <h2 class="h1 mb-0 text-capitalize d-flex mb-3">{{ translate('Payment_Information') }}</h2>
+        <h1 class="h1 mb-0 text-capitalize d-flex mb-3">{{ translate('Payment_Information') }}</h1>
 
         @include('vendor-views.shop.inline-menu')
 
@@ -185,18 +185,15 @@
                     </div>
 
                     @if ($vendorWithdrawMethods->isEmpty())
-                        <div class="my-5 text-center">
-                            <img class="mb-3"
-                                src="{{ dynamicAsset(path: 'public/assets/back-end/img/svg/no_payment.svg') }}"
-                                alt="">
-                            <p class="fs-16 text-muted">{{ translate('no_payment_info_added_yet') }}</p>
-
-                            <button type="button" class="btn btn--primary text-nowrap" data-toggle="offcanvas"
-                                data-target=".add-payment-offcanvas">
-                                <i class="fi fi-sr-add mt-1"></i>
-                                {{ translate('add_payment_info') }}
-                            </button>
-                        </div>
+                        <x-k.empty icon="reports" :title="translate('no_payment_info_added_yet')">
+                            <x-slot:action>
+                                <button type="button" class="btn btn--primary text-nowrap" data-toggle="offcanvas"
+                                    data-target=".add-payment-offcanvas">
+                                    <i class="fi fi-sr-add mt-1"></i>
+                                    {{ translate('add_payment_info') }}
+                                </button>
+                            </x-slot:action>
+                        </x-k.empty>
                     @endif
 
                     @include('vendor-views.shop.partials._payment-information-modals')
@@ -216,7 +213,7 @@
                     </button>
                 </div>
 
-                <form id="add-payment-info-form" class="d-flex flex-column flex-grow-1"
+                <form id="add-payment-info-form" class="d-flex flex-column flex-grow-1" method="post"
                     action="{{ route('vendor.shop.payment-information.add') }}">
                     @csrf
                     <div class="offcanvas-body p-3 overflow-auto flex-grow-1">

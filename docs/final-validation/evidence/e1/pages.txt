@@ -1,0 +1,120 @@
+KW-categories-en-dark-phone 1 sections nothing wrong
+KW-categories-en-dark-desktop 1 sections nothing wrong
+KW-brand-en-dark-phone 1 sections axe ["color-contrast .brand-header__chip:nth-child(2) 1.1 <a class=\"brand-header__chip \" href=\"http://127.0.0.1:8440/kw/bra
+KW-brand-en-dark-desktop 1 sections axe ["color-contrast .brand-header__chip:nth-child(2) 1.1 <a class=\"brand-header__chip \" href=\"http://127.0.0.1:8440/kw/b
+KW-products-en-dark-phone 1 sections nothing wrong
+KW-products-en-dark-desktop 1 sections nothing wrong
+KW-product-en-dark-phone 1 sections axe ["color-contrast .pd-badge 2.76 <span class=\"pd-badge pd-badge--deal\"> <i class=\"fi fi-sr-bolt\"></i>Li"]
+KW-product-en-dark-desktop 1 sections axe ["color-contrast .pd-badge 2.76 <span class=\"pd-badge pd-badge--deal\"> <i class=\"fi fi-sr-bolt\"></i>Li"]
+KW-vendors-en-dark-phone 1 sections nothing wrong
+KW-vendors-en-dark-desktop 1 sections nothing wrong
+KW-search-en-dark-phone 1 sections nothing wrong
+KW-search-en-dark-desktop 1 sections nothing wrong
+KW-cart-en-dark-phone 1 sections nothing wrong
+KW-cart-en-dark-desktop 1 sections nothing wrong
+KW-offers-en-dark-phone 1 sections nothing wrong
+KW-offers-en-dark-desktop 1 sections nothing wrong
+KW-login-en-dark-phone 1 sections nothing wrong
+KW-login-en-dark-desktop 1 sections nothing wrong
+EG-categories-en-dark-phone 1 sections nothing wrong
+EG-categories-en-dark-desktop 1 sections nothing wrong
+EG-brand-en-dark-phone 1 sections nothing wrong
+EG-brand-en-dark-desktop 1 sections nothing wrong
+EG-products-en-dark-phone 1 sections nothing wrong
+EG-products-en-dark-desktop 1 sections nothing wrong
+EG-product-en-dark-phone 1 sections axe ["color-contrast -to-cart-details-form\"][data-update=\"Update cart\"][data-add=\"Add to cart\"] > .string-limit 1.01 <s
+EG-product-en-dark-desktop 1 sections nothing wrong
+EG-vendors-en-dark-phone 1 sections nothing wrong
+EG-vendors-en-dark-desktop 1 sections nothing wrong
+EG-search-en-dark-phone 1 sections nothing wrong
+EG-search-en-dark-desktop 1 sections nothing wrong
+EG-cart-en-dark-phone 1 sections nothing wrong
+EG-cart-en-dark-desktop 1 sections nothing wrong
+EG-offers-en-dark-phone 1 sections nothing wrong
+EG-offers-en-dark-desktop 1 sections nothing wrong
+EG-login-en-dark-phone 1 sections nothing wrong
+EG-login-en-dark-desktop 1 sections nothing wrong
+QA-home-ar-light-phone 23 sections latin [" Arabic","Empty shelf","Weekend deal Qatar","Yara Testani","I ordered it again.","Sami Mithali","Hani Khayali","Test 
+QA-home-ar-light-tablet 23 sections latin [" Arabic","QAR 0.00","Empty shelf","Weekend deal Qatar","Yara Testani","I ordered it again.","Sami Mithali","Hani Kha
+QA-home-ar-light-desktop 23 sections latin [" Arabic","QAR 0.00","Empty shelf","Weekend deal Qatar","Yara Testani","I ordered it again.","Sami Mithali","Hani Kh
+QA-home-ar-dark-phone 23 sections latin [" Arabic","Empty shelf","Weekend deal Qatar","Yara Testani","I ordered it again.","Sami Mithali","Hani Khayali","Test s
+QA-home-ar-dark-tablet 23 sections latin [" Arabic","QAR 0.00","Empty shelf","Weekend deal Qatar","Yara Testani","I ordered it again.","Sami Mithali","Hani Khay
+QA-home-ar-dark-desktop 23 sections latin [" Arabic","QAR 0.00","Empty shelf","Weekend deal Qatar","Yara Testani","I ordered it again.","Sami Mithali","Hani Kha
+QA-home-en-light-phone 23 sections nothing wrong
+QA-home-en-light-tablet 23 sections nothing wrong
+QA-home-en-light-desktop 23 sections nothing wrong
+QA-home-en-dark-phone 23 sections nothing wrong
+QA-home-en-dark-tablet 23 sections nothing wrong
+QA-home-en-dark-desktop 23 sections nothing wrong
+SY-home-ar-light-phone 16 sections latin [" Arabic","Syria main banner","Test world","Weekend deal Syria","Deal of the day Syria","Syria footer banner","Shop","
+SY-home-ar-light-tablet 16 sections latin [" Arabic","SYP 0.00","Syria main banner","Test world","Weekend deal Syria","Deal of the day Syria","Syria footer bann
+SY-home-ar-light-desktop 16 sections latin [" Arabic","SYP 0.00","Syria main banner","Test world","Weekend deal Syria","Deal of the day Syria","Syria footer ban
+SY-home-ar-dark-phone 16 sections latin [" Arabic","Syria main banner","Test world","Weekend deal Syria","Deal of the day Syria","Syria footer banner","Shop","T
+SY-home-ar-dark-tablet 16 sections latin [" Arabic","SYP 0.00","Syria main banner","Test world","Weekend deal Syria","Deal of the day Syria","Syria footer banne
+SY-home-ar-dark-desktop 16 sections latin [" Arabic","SYP 0.00","Syria main banner","Test world","Weekend deal Syria","Deal of the day Syria","Syria footer bann
+SY-home-en-light-phone 16 sections nothing wrong
+SY-home-en-light-tablet 16 sections nothing wrong
+SY-home-en-light-desktop 16 sections nothing wrong
+SY-home-en-dark-phone 16 sections mode light
+SY-home-en-dark-tablet 16 sections mode light
+SY-home-en-dark-desktop 16 sections mode light
+AE-brand-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-brand-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-product-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-product-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-products-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-products-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-vendors-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-vendors-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+AE-brand-en-light-phone 1 sections nothing wrong
+AE-brand-en-dark-phone 1 sections nothing wrong
+AE-product-en-light-phone 1 sections nothing wrong
+AE-product-en-dark-phone 1 sections nothing wrong
+AE-products-en-light-phone 1 sections nothing wrong
+AE-products-en-dark-phone 1 sections nothing wrong
+AE-vendors-en-light-phone 1 sections nothing wrong
+AE-vendors-en-dark-phone 1 sections nothing wrong
+BH-brand-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-brand-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-product-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-product-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-products-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-products-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-vendors-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-vendors-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-brand-en-light-phone 1 sections nothing wrong
+BH-brand-en-dark-phone 1 sections nothing wrong
+BH-product-en-light-phone 1 sections nothing wrong
+BH-product-en-dark-phone 1 sections nothing wrong
+BH-products-en-light-phone 1 sections nothing wrong
+BH-products-en-dark-phone 1 sections nothing wrong
+BH-vendors-en-light-phone 1 sections nothing wrong
+BH-vendors-en-dark-phone 1 sections nothing wrong
+OM-brand-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-brand-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-product-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-product-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-products-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-products-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-vendors-ar-light-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-vendors-ar-dark-phone 1 sections latin [" Arabic","Test store","Card payment (test)"]
+OM-brand-en-light-phone 1 sections nothing wrong
+OM-brand-en-dark-phone 1 sections nothing wrong
+OM-product-en-light-phone 1 sections nothing wrong
+OM-product-en-dark-phone 1 sections nothing wrong
+OM-products-en-light-phone 1 sections nothing wrong
+OM-products-en-dark-phone 1 sections nothing wrong
+OM-vendors-en-light-phone 1 sections nothing wrong
+OM-vendors-en-dark-phone 1 sections nothing wrong
+SA-home-ar-light-small 23 sections latin [" Arabic","Empty shelf","Weekend deal Saudi Arabia","The size is as written.","Karim Namuthaji","Maha Namuthaji","Test
+SA-home-ar-light-large 23 sections latin [" Arabic","SAR 0.00","Empty shelf","Weekend deal Saudi Arabia","The size is as written.","Karim Namuthaji","Maha Namut
+SA-home-en-light-small 23 sections nothing wrong
+SA-home-en-light-large 23 sections nothing wrong
+KW-home-ar-light-small 14 sections latin [" Arabic","The size is as written.","Nour Iftiradi","Arrived on time.","Yara Mithali","I ordered it again.","Test stor
+KW-home-ar-light-large 14 sections latin [" Arabic","KWD 0.000","The size is as written.","Nour Iftiradi","Arrived on time.","Yara Mithali","I ordered it again.
+KW-home-en-light-small 14 sections nothing wrong
+KW-home-en-light-large 14 sections nothing wrong
+BH-home-ar-light-small 13 sections latin [" Arabic","Test store","Card payment (test)"]
+BH-home-ar-light-large 13 sections latin [" Arabic","BHD 0.000","Test store","Card payment (test)"]
+BH-home-en-light-small 13 sections nothing wrong
+BH-home-en-light-large 13 sections nothing wrong

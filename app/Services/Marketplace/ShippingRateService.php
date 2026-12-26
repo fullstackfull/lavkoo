@@ -63,7 +63,7 @@ class ShippingRateService
             return ['zone' => $zone, 'cost' => 0.0, 'free' => true];
         }
 
-        $cost = round((float) $zone->base_cost + (float) $zone->per_kg_cost * max(0.0, $weight), 2);
+        $cost = round((float) $zone->base_cost + (float) $zone->per_kg_cost * max(0.0, $weight), moneyDecimals());
 
         return ['zone' => $zone, 'cost' => $cost, 'free' => false];
     }

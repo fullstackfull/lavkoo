@@ -5,16 +5,15 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/seo-settings.svg') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('SEO_Settings') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.seo-settings._inline-menu')
 
-        <div class="row g-3">
-            <div class="col-lg-5">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-header"><h5 class="mb-0">{{ translate('Add_or_Update_Template') }}</h5></div>
                     <div class="card-body">
@@ -74,7 +73,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="k-desk__list">
                 {{-- Google-style preview --}}
                 <div class="card mb-3">
                     <div class="card-header"><h6 class="mb-0">{{ translate('search_result_preview') }}</h6></div>
@@ -117,7 +116,7 @@
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            <a href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}"
+                                            <a data-by-post href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}"
                                                class="btn btn-sm btn-outline-danger square-btn"
                                                onclick="return confirm('{{ translate('are_you_sure') }}?')">
                                                 <i class="fi fi-rr-trash"></i>

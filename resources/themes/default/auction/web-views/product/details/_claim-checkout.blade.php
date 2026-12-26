@@ -341,7 +341,7 @@
                             <button type="button" id="claim-change-payment-btn"
                                     class="btn p-0 text-primary fs-16 outline-0 d-none"
                                     data-bs-toggle="modal" data-bs-target="#payment_method-choose">
-                                {{ translate('Change') }}
+                                {{ translate('change') }}
                             </button>
                         </div>
 

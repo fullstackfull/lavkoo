@@ -1,0 +1,74 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 700,
+            "name": "Rose serum",
+            "code": "ROSE700",
+            "state": "hidden",
+            "picture": "http://localhost/assets/back-end/img/placeholder/product.png",
+            "updated_at": "2026-11-17T06:00:00Z",
+            "market": "KW",
+            "words": [
+                {
+                    "locale": "en",
+                    "name": "Rose serum",
+                    "description": "Made of roses"
+                }
+            ],
+            "pictures": [
+                "http://localhost/assets/back-end/img/placeholder/product.png"
+            ],
+            "most_pictures": 12,
+            "guide": {
+                "key": "product",
+                "for": "product_in_lists_and_on_its_own_page",
+                "kind": "picture",
+                "width": 1200,
+                "height": 1200,
+                "ratio": "1:1",
+                "least_width": 800,
+                "least_height": 800,
+                "largest_kb": 2048,
+                "aim_kb": 200,
+                "formats": [
+                    "webp",
+                    "jpg",
+                    "jpeg",
+                    "png",
+                    "gif"
+                ],
+                "preferred": "webp",
+                "fit": "contain",
+                "transparent": "no",
+                "free_shape": false,
+                "safe": [
+                    90,
+                    90
+                ],
+                "phone": null,
+                "app": null
+            },
+            "has_price": true,
+            "details": {
+                "code": "ROSE700",
+                "category_id": 5,
+                "unit": "pc",
+                "minimum_order_qty": 1
+            },
+            "units": [
+                "kg",
+                "pc",
+                "gms",
+                "ltrs",
+                "pair",
+                "oz",
+                "lb"
+            ]
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

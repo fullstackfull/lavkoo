@@ -87,7 +87,7 @@ class ARidersMoneyIsKeptInEachCurrencyTest extends TestCase
 
         $this->assertSame(['0.000', '100.000'], [$this->held('cash_in_hand', 'KWD'), $this->held('cash_in_hand')], 'the riyals are untouched');
         $this->assertSame([['KWD', 10.5]], $this->ledgerOf(type: 'cash_in_hand', column: 'credit'));
-        $this->assertSame(['KD10.500  cash deposit'], $this->titlesOfThePushes());
+        $this->assertSame(['KD10.500  cash deposited'], $this->titlesOfThePushes());
         $this->assertEquals(
             ['SAR' => 0, 'KWD' => 10.5],
             collect($this->riderApi('get', 'info')->json('balances_by_currency'))->pluck('total_deposit', 'currency_code')->all(),
@@ -102,7 +102,7 @@ class ARidersMoneyIsKeptInEachCurrencyTest extends TestCase
 
         $this->assertSame(['60.000', '10.500'], [$this->held('cash_in_hand'), $this->held('cash_in_hand', 'KWD')]);
         $this->assertSame([['SAR', 40.0]], $this->ledgerOf(type: 'cash_in_hand', column: 'credit'));
-        $this->assertSame(['SR40.00  cash deposit'], $this->titlesOfThePushes());
+        $this->assertSame(['SR40.00  cash deposited'], $this->titlesOfThePushes());
     }
 
     /** 50 riyals would cover any of these, and none of them is riyals. */
@@ -144,7 +144,7 @@ class ARidersMoneyIsKeptInEachCurrencyTest extends TestCase
 
         $this->assertSame(['0.000', '100.000'], [$this->held('cash_in_hand', 'KWD'), $this->held('cash_in_hand')]);
         $this->assertSame([['KWD', 4.255], ['KWD', 6.245]], $this->ledgerOf(type: 'cash_in_hand', column: 'credit'));
-        $this->assertSame(['KD4.255  cash deposit', 'KD6.245  cash deposit'], $this->titlesOfThePushes());
+        $this->assertSame(['KD4.255  cash deposited', 'KD6.245  cash deposited'], $this->titlesOfThePushes());
     }
 
     public function test_earnings_in_dinars_are_asked_for_and_paid_in_dinars(): void
@@ -259,7 +259,7 @@ class ARidersMoneyIsKeptInEachCurrencyTest extends TestCase
         $this->handOver('10.500', 'KWD')->assertOk();
         $this->handOver('100')->assertOk();
         $this->assertSame(['0.000', '0.000'], [$this->held('cash_in_hand'), $this->held('cash_in_hand', 'KWD')]);
-        $this->assertSame(['KD10.500  cash deposit', 'SR100.00  cash deposit'], $this->titlesOfThePushes());
+        $this->assertSame(['KD10.500  cash deposited', 'SR100.00  cash deposited'], $this->titlesOfThePushes());
         $this->askToBePaid('20')->assertOk();
         $this->assertSame(['5.333', '0.000'], [$this->held('pending_withdraw'), $this->held('pending_withdraw', 'KWD')]);
         $this->assertSame([['KWD', 10.5], [null, 26.667]], $this->ledgerOf(type: 'cash_in_hand', column: 'credit'), 'a unit of rates has no code to name');

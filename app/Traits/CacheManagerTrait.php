@@ -6,7 +6,6 @@ use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Models\AnalyticScript;
 use App\Models\Banner;
 use App\Models\BusinessPage;
-use App\Models\BusinessSetting;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Coupon;
@@ -26,6 +25,7 @@ use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Models\StockClearanceSetup;
 use App\Models\Tag;
+use App\Services\Settings\SettingsInHand;
 use App\Utils\BrandManager;
 use App\Utils\ProductManager;
 use Illuminate\Support\Arr;
@@ -36,9 +36,7 @@ trait CacheManagerTrait
 {
     public function cacheBusinessSettingsTable()
     {
-        return Cache::remember(CACHE_BUSINESS_SETTINGS_TABLE, CACHE_FOR_3_HOURS, function () {
-            return BusinessSetting::all();
-        });
+        return app(SettingsInHand::class)->all();
     }
 
     public function cacheBannerTable($bannerType = null, $dataLimit = null)
@@ -109,7 +107,7 @@ trait CacheManagerTrait
     {
         $productReviews = $this->cacheProductsReviews();
         return Cache::remember(storefrontCacheKey(key: CACHE_SHOP_TABLE), CACHE_FOR_3_HOURS, function () use ($productReviews) {
-            return Shop::active()
+            return Shop::active()->sellsInCurrentStorefront()
                 ->withCount(['products' => function ($query) {
                     $query->active();
                 }])
@@ -139,7 +137,7 @@ trait CacheManagerTrait
     public function cacheHelpTopicTable()
     {
         return Cache::remember(CACHE_HELP_TOPICS_TABLE, CACHE_FOR_3_HOURS, function () {
-            return HelpTopic::where(['type' => 'default', 'status' => 1])->get();
+            return HelpTopic::where(['type' => 'default', 'status' => 1])->orderBy('ranking')->orderBy('id')->get();
         });
     }
 
@@ -162,10 +160,8 @@ trait CacheManagerTrait
 
     public function cacheMainCategoriesList()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_MAIN_CATEGORIES_LIST), CACHE_FOR_3_HOURS, function () {
-            return Category::with(['product' => function ($query) {
-                return $query->active()->withCount(['orderDetails']);
-            }])->withCount(['product' => function ($query) {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_MAIN_CATEGORIES_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
+            return Category::withCount(['product' => function ($query) {
                 $query->active();
             }])->with(['childes' => function ($query) {
                 $query->with(['childes' => function ($query) {
@@ -181,7 +177,7 @@ trait CacheManagerTrait
 
     public function cacheHomeCategoriesList()
     {
-        $homeCategories = Cache::remember(storefrontCacheKey(key: CACHE_HOME_CATEGORIES_LIST), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_HOME_CATEGORIES_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             $homeCategories = Category::whereHas('product', function ($query) {
                 return $query->active();
             })->with(['product' => function ($query) {
@@ -217,27 +213,25 @@ trait CacheManagerTrait
                     return $product;
                 });
             });
-            return $homeCategories;
-        });
 
-        $homeCategories->each(function ($data) {
-            $data['products'] = $data['products']?->take(10);
-            $data->setRelation('product', $data['product']?->take(10));
+            // Shortened before it is kept: the page shows ten of a category, and a copy of the whole catalogue was read on every visit.
+            return $homeCategories->each(function ($data) {
+                $data['products'] = $data['products']?->take(10);
+                $data->setRelation('product', $data['product']?->take(10));
+            });
         });
-
-        return $homeCategories;
     }
 
     public function cachePriorityWiseBrandList()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_PRIORITY_WISE_BRANDS_LIST), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_PRIORITY_WISE_BRANDS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             return BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting();
         });
     }
 
     public function cacheInHouseAllProducts()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_IN_HOUSE_ALL_PRODUCTS), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_IN_HOUSE_ALL_PRODUCTS), keptFor: CACHE_FOR_3_HOURS, read: function () {
             return Product::active()->with(['reviews', 'rating'])->withCount('reviews')->where(['added_by' => 'admin'])->get();
         });
     }
@@ -313,10 +307,10 @@ trait CacheManagerTrait
 
     public function cacheHomePageTopVendorsList()
     {
-        $inHouseProducts = $this->cacheInHouseAllProducts();
-        $productReviews = $this->cacheProductsReviews();
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST), CACHE_FOR_3_HOURS, function () use ($inHouseProducts, $productReviews) {
-            $topVendorsList = Shop::active()
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
+            $inHouseProducts = $this->cacheInHouseAllProducts();
+            $productReviews = $this->cacheProductsReviews();
+            $topVendorsList = Shop::active()->sellsInCurrentStorefront()
                 ->withCount(['products' => function ($query) {
                     $query->active();
                 }])
@@ -326,11 +320,7 @@ trait CacheManagerTrait
                     }]);
                 }])
                 ->with('seller', function ($query) {
-                    $query->with('product', function ($query) {
-                        $query->active()->with('reviews', function ($query) {
-                            $query->active();
-                        });
-                    }, 'storage')->with('coupon')->withCount(['orders']);
+                    $query->with('coupon')->withCount(['orders']);
                 })
                 ->get()
                 ->each(function ($shop) use ($productReviews) {
@@ -348,6 +338,7 @@ trait CacheManagerTrait
                     $positiveReviewsCount = $productReviews->where('rating', '>=', 4)->count();
                     $shop->positive_review = ($shop->review_count !== 0) ? ($positiveReviewsCount * 100) / $shop->review_count : 0;
                     $shop->is_vacation_mode_now = checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
+                    $shop->unsetRelation('products');
                 });
 
             $inHouseCoupon = Coupon::where(['added_by' => 'admin', 'coupon_bearer' => 'inhouse', 'status' => 1])
@@ -379,9 +370,9 @@ trait CacheManagerTrait
 
     public function cacheHomePageMoreVendorsList()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_MORE_VENDORS_LIST), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_MORE_VENDORS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             $productReviews = $this->cacheProductsReviews();
-            return Seller::approved()
+            return Seller::approved()->sellsInCurrentStorefront()
                 ->with(['shop' => function ($query) {
                     return $query->with(['seller' => function ($query) {
                         return $query->withCount(['orders']);
@@ -389,7 +380,6 @@ trait CacheManagerTrait
                 }, 'product' => function ($query) {
                     $query->active();
                 }])
-                ->whereHas('shop')
                 ->withCount(['product' => function ($query) {
                     $query->active();
                 }])
@@ -409,7 +399,7 @@ trait CacheManagerTrait
 
     public function cacheHomePageJustForYouProductList()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_JUST_FOR_YOU_PRODUCT_LIST), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_JUST_FOR_YOU_PRODUCT_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             return Product::active()->with(['clearanceSale' => function ($query) {
                     $query->active();
                 },
@@ -426,7 +416,7 @@ trait CacheManagerTrait
 
     public function cacheHomePageRandomSingleProductItem()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_RANDOM_SINGLE_PRODUCT), now()->addMinutes(10), function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_RANDOM_SINGLE_PRODUCT), keptFor: now()->addMinutes(10), read: function () {
             return $this->product->active()->with(['clearanceSale' =>function ($query) {
                 return $query->active();
             }])->where('discount', '>', 0)->inRandomOrder()->first();
@@ -435,7 +425,7 @@ trait CacheManagerTrait
 
     public function cacheMostDemandedProductItem()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_MOST_DEMANDED_PRODUCT_ITEM), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_MOST_DEMANDED_PRODUCT_ITEM), keptFor: CACHE_FOR_3_HOURS, read: function () {
             return MostDemanded::where('status', 1)->with(['product' => function ($query) {
                 $query->withCount('wishList', 'orderDetails', 'orderDelivered', 'reviews');
             }])->whereHas('product', function ($query) {
@@ -446,7 +436,7 @@ trait CacheManagerTrait
 
     public function cacheTopRatedProductList()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_RATED_PRODUCT_LIST), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_RATED_PRODUCT_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             return Product::active()->with(['seller.shop', 'clearanceSale' =>function ($query) {
                 return $query->active();
             }])
@@ -461,7 +451,7 @@ trait CacheManagerTrait
 
     public function cacheBestSellProductList()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_BEST_SELL_PRODUCT_LIST), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_BEST_SELL_PRODUCT_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             return Product::active()
                 ->with(['reviews', 'seller.shop', 'clearanceSale' => function ($query) {
                     return $query->active();
@@ -477,7 +467,7 @@ trait CacheManagerTrait
 
     public function cacheHomePageLatestProductList()
     {
-        return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_LATEST_PRODUCT_LIST), CACHE_FOR_3_HOURS, function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_LATEST_PRODUCT_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             $latestProductsList = Product::active()->with(['seller.shop', 'flashDealProducts.flashDeal', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])->orderBy('id', 'desc')->take(10)->get();

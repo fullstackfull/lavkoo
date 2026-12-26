@@ -172,7 +172,7 @@ anybody. The rules of the 45 routes:
 | `GET admin/products/update/{id}` | `ProductController::getUpdateView` | `route:id` | module:catalog |
 | `POST admin/products/update/{id}` | `ProductController::update` | `route:id` | module:catalog |
 | `POST admin/products/update-product-images/{id}` | `ProductController::updateProductImages` | `route:id` | module:catalog |
-| `GET admin/products/delete-image` | `ProductController::deleteImage` | `input:id` | module:catalog |
+| `POST admin/products/delete-image` | `ProductController::deleteImage` | `input:id` | module:catalog |
 | `GET admin/products/get-variations` | `ProductController::getVariations` | `input:id` | module:catalog |
 | `POST admin/products/update-quantity` | `ProductController::updateQuantity` | `input:product_id` | module:catalog |
 | `GET admin/products/bulk-import` | `ProductController::getBulkImportView` | `none` | module:catalog |
@@ -304,7 +304,7 @@ The rules of the 52 routes:
 | `GET admin/orders/details/{id}` | `OrderController::getView` | `order.route:id` + `list:orders` | module:orders |
 | `POST admin/orders/address-update` | `OrderController::updateAddress` | `order.input:order_id` | module:orders |
 | `POST admin/orders/update-deliver-info` | `OrderController::updateDeliverInfo` | `order.input:order_id` | module:orders |
-| `GET admin/orders/add-delivery-man/{order_id}/{d_man_id}` | `OrderController::addDeliveryMan` | `order.route:order_id` | module:orders |
+| `POST admin/orders/add-delivery-man/{order_id}/{d_man_id}` | `OrderController::addDeliveryMan` | `order.route:order_id` | module:orders |
 | `POST admin/orders/amount-date-update` | `OrderController::updateAmountDate` | `order.input:order_id` | module:orders |
 | `GET admin/orders/customers` | `OrderController::getCustomers` | `none` | module:orders |
 | `POST admin/orders/payment-status` | `OrderController::updatePaymentStatus` | `order.input:id` | module:orders |
@@ -535,7 +535,9 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/transaction/pdf-order-wise-transaction` | `TransactionReportController::pdf_order_wise_transaction` | `order.input:order_id` + `list:orders` + `list:order_lines` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/order-transaction-export-excel` | `TransactionReportController::orderTransactionExportExcel` | `list:orders` + `list:order_lines` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/order-transaction-summary-pdf` | `TransactionReportController::order_transaction_summary_pdf` | `list:orders` + `list:order_lines` + `list:order_transactions` | module:reports |
-| `GET admin/transaction/wallet-bonus` | `TransactionReportController::wallet_bonus` | `none` | module:reports |
+| `GET admin/transaction/wallet-bonus` | `TransactionReportController::wallet_bonus` | `list:wallet_transactions` | module:reports |
+| `GET admin/transaction/wallet-bonus-export-excel` | `TransactionReportController::walletBonusExportExcel` | `list:wallet_transactions` | module:reports |
+| `GET admin/transaction/wallet-bonus-pdf` | `TransactionReportController::walletBonusPdf` | `list:wallet_transactions` | module:reports |
 | `GET admin/transaction/expense-transaction-list` | `ExpenseTransactionReportController::getExpenseTransactionList` | `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/pdf-order-wise-expense-transaction` | `ExpenseTransactionReportController::generateOrderWiseExpenseTransactionPdf` | `order.input:id` + `list:orders` + `list:order_transactions` | module:reports |
 | `GET admin/transaction/expense-transaction-export-excel` | `ExpenseTransactionReportController::expenseTransactionExportExcel` | `list:orders` + `list:order_transactions` | module:reports |
@@ -638,10 +640,10 @@ employee owns -- generating it rewrites every market's file and downloading it h
 them. Generating one file per storefront, for the markets an employee holds, is the storefront lane's to build.
 
 A product out of the employee's countries is answered like a product that does not exist (a 404), for an id of the path, of the request and of a list, so that belonging to a
-country is not something an employee can find out by asking. The rules of the 129 routes (the figure was 87 and the table 102 rows:
+country is not something an employee can find out by asking. The rules of the 145 routes (the figure was 87 and the table 102 rows:
 G-10's fifteen theme-library actions were added to the registry and to the table and the sentence was not changed, F-15's two
 remaining screens add eleven more, and a:234 adds the five of the featured deals, the six of the shops' clearance sales, the two of their order and the
-three of the priority screens):
+three of the priority screens; the theme studio adds four and its saved sections five, each judged by the version it names, its pictures three, judged by the picture, and what fits them and the copy of a ready one two, judged by the version, the playground of its components one, and the way back to the shared theme one):
 
 <!-- slice-4-rules-start -->
 | Route | Action | Rule | Permission |
@@ -715,6 +717,7 @@ three of the priority screens):
 | `POST admin/commerce/collections/delete` | `CollectionController::delete` | `none` | module:themes_and_addons |
 | `GET admin/commerce/collections/preview` | `CollectionController::preview` | `list` | module:themes_and_addons |
 | `GET admin/theme/builder` | `ThemeBuilderController::index` | `theme_version.input:version?` | module:themes_and_addons |
+| `GET admin/theme/builder/components` | `ThemeBuilderController::components` | `theme_version.input:version` | module:themes_and_addons |
 | `GET admin/theme/builder/section-schema` | `ThemeBuilderController::sectionSchema` | `theme_section.input:section_id?` | module:themes_and_addons |
 | `GET admin/theme/builder/resources` | `ThemeBuilderController::resources` | `list` | module:themes_and_addons |
 | `GET admin/theme/builder/resource-labels` | `ThemeBuilderController::resourceLabels` | `list` | module:themes_and_addons |
@@ -739,10 +742,25 @@ three of the priority screens):
 | `POST admin/theme/builder/media/upload` | `ThemeBuilderController::uploadMedia` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/builder/media/delete` | `ThemeBuilderController::deleteMedia` | `theme_asset.input:id` | module:themes_and_addons |
 | `GET admin/theme/builder/media/library` | `ThemeBuilderController::mediaLibrary` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/look` | `ThemeStudioController::saveLook` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/undo` | `ThemeStudioController::undo` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/redo` | `ThemeStudioController::redo` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/sections/copy` | `ThemeStudioController::copySections` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/theme/studio/parts` | `ThemeStudioController::parts` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/theme/studio/parts/take` | `ThemeStudioController::takeParts` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/parts/keep` | `ThemeStudioController::keepPart` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/parts/put` | `ThemeStudioController::putPart` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/parts/forget` | `ThemeStudioController::forgetPart` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/pictures` | `ThemeStudioController::guidePictures` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/studio/media/describe` | `ThemeStudioController::describeMedia` | `theme_asset.input:id` | module:themes_and_addons |
+| `POST admin/theme/studio/media/crop` | `ThemeStudioController::cropMedia` | `theme_asset.input:id` | module:themes_and_addons |
+| `POST admin/theme/studio/media/exchange` | `ThemeStudioController::exchangeMedia` | `theme_version.input:version_id` + `theme_asset.input:id` | module:themes_and_addons |
+| `POST admin/theme/studio/media/adopt` | `ThemeStudioController::adoptMedia` | `theme_version.input:version_id` | module:themes_and_addons |
 | `GET admin/theme` | `ThemeManagementController::index` | `none` | module:themes_and_addons |
 | `POST admin/theme/store` | `ThemeManagementController::store` | `none` | module:themes_and_addons |
 | `POST admin/theme/delete` | `ThemeManagementController::delete` | `theme.input:id` | module:themes_and_addons |
 | `POST admin/theme/activate` | `ThemeManagementController::activate` | `theme.input:id` | module:themes_and_addons |
+| `POST admin/theme/return-to-shared` | `ThemeManagementController::returnToTheShared` | `theme.input:id` | module:themes_and_addons |
 | `POST admin/theme/version/publish` | `ThemeManagementController::publishVersion` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/version/schedule` | `ThemeManagementController::scheduleVersion` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/version/duplicate` | `ThemeManagementController::duplicateVersion` | `theme_version.input:version_id` | module:themes_and_addons |
@@ -767,14 +785,14 @@ three of the priority screens):
 | `POST admin/app-builder/pages/delete` | `AppBuilderController::deletePage` | `experience_page.input:page_id` | module:themes_and_addons |
 | `GET admin/seo-settings/translations` | `SeoTranslationController::index` | `seo_entity:entity_type,entity_id` + `list` | module:business_settings |
 | `POST admin/seo-settings/translations/save` | `SeoTranslationController::save` | `seo_entity:entity_type,entity_id` | module:business_settings |
-| `GET admin/seo-settings/translations/delete` | `SeoTranslationController::delete` | `seo_entity:entity_type,entity_id` | module:business_settings |
+| `POST admin/seo-settings/translations/delete` | `SeoTranslationController::delete` | `seo_entity:entity_type,entity_id` | module:business_settings |
 | `GET admin/seo-settings/health` | `SeoHealthController::index` | `list` | module:business_settings |
 | `GET admin/seo-settings/sitemap` | `SiteMapController::index` | `unavailable` | module:business_settings |
-| `GET admin/seo-settings/sitemap-generate-download` | `SiteMapController::getGenerateAndDownload` | `unavailable` | module:business_settings |
-| `GET admin/seo-settings/sitemap-generate-upload` | `SiteMapController::getGenerateAndUpload` | `unavailable` | module:business_settings |
+| `POST admin/seo-settings/sitemap-generate-download` | `SiteMapController::getGenerateAndDownload` | `unavailable` | module:business_settings |
+| `POST admin/seo-settings/sitemap-generate-upload` | `SiteMapController::getGenerateAndUpload` | `unavailable` | module:business_settings |
 | `POST admin/seo-settings/sitemap-manual-upload` | `SiteMapController::getUpload` | `unavailable` | module:business_settings |
 | `GET admin/seo-settings/sitemap-download` | `SiteMapController::getDownload` | `unavailable` | module:business_settings |
-| `GET admin/seo-settings/sitemap-delete` | `SiteMapController::getDelete` | `unavailable` | module:business_settings |
+| `POST admin/seo-settings/sitemap-delete` | `SiteMapController::getDelete` | `unavailable` | module:business_settings |
 <!-- slice-4-rules-end -->
 
 ## What slice 5 enforces (the marketplace screens and the reviews)
@@ -1022,7 +1040,7 @@ typed property or parameter of its own -- because a route whose service reads pr
 the name of a field in a form's schema as a product a route was handed.
 
 **51 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 10 scoped in slice 4, 8 scoped in slice 5, 10 scoped in slice 6, 6 not needed, 0 out of slice 6.**
-**163 routes read or name a product: 47 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 22 scoped in slice 4, 15 scoped in slice 5, 28 scoped in slice 6, 23 not needed, 0 out of slice 6.**
+**164 routes read or name a product: 47 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 15 scoped in slice 5, 28 scoped in slice 6, 23 not needed, 0 out of slice 6.**
 
 The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
 
@@ -1046,13 +1064,13 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Settings\SeoTranslationController` | 3 | 0 | scoped in slice 4 | Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
 | `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL itself is judged by its own markets, which the storefronts read it through (a:234): the list shows the deals that run in a market of theirs, and its name, dates, markets and status are changed only by an employee every one of its markets belongs to. |
 | `Admin\Promotion\DealOfTheDayController` | 6 | 4 | scoped in slice 4 | Picks the product of the day. Narrowed in slice 4: the picker lists the employee's countries' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row's product and the product it is being changed to. |
+| `Admin\Promotion\CouponController` | 11 | 1 | scoped in slice 4 | The answers of the shops to the platform's offers name the products of a set. The coupons are narrowed by StaffCountryCouponScope, a set by the market of the theme it stands in, its products by the product scope, and a shop's agreement given beforehand is shown to whoever may see that shop; the history of every shop is for an employee of every market (PlatformOffers). |
 | `Admin\Promotion\ClearanceSaleController` | 11 | 8 | scoped in slice 4 | Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee's countries' products, and because these screens name their rows by `product_id` rather than by the row's own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The in-house shop's clearance SETUP and its SEO text change a sale that runs in markets, so they need every one of them (a:234). |
 | `Admin\Promotion\MostDemandedController` | 6 | 0 | scoped in slice 4 | The most-demanded screens were retired with the fashion theme and redirect to the dashboard; the writes still name a product, and in slice 4 they are judged by it at both ends, the row and the posted product. |
 | `Admin\Promotion\BannerController` | 8 | 2 | scoped in slice 4 | A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee's countries' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER itself is judged by its own markets, as a deal is (a:234): the list shows the ones that run in a market of theirs, and editing, publishing or deleting one needs every market it runs in. |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | scoped in slice 4 | The in-house shop page counts the in-house products, the reviews of those products and the in-house ORDERS. Narrowed in slice 4: the product and review counts by the product scope, the order count by the order subject the rule names (`list:orders`). |
-| `Admin\Settings\ThemeBuilderController` | 25 | 2 | scoped in slice 4 | The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee's countries' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17. |
+| `Admin\Settings\ThemeBuilderController` | 26 | 2 | scoped in slice 4 | The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee's countries' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17. |
 | `Admin\Settings\SeoHealthController` | 1 | 1 | scoped in slice 4 | Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit. |
-| `Admin\Settings\SiteMapController` | 6 | 0 | scoped in slice 4 | The site map lists the active products of every country, and generating it rewrites every market's file. Settled in slice 4 by a REFUSAL, not a narrowing: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. Generating one file per storefront for the markets an employee holds is the storefront lane's to build. |
 | `Admin\Order\OrderController` | 18 | 1 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order (status, payment, address, courier, invoice, bulk change). Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 6 | scoped in slice 2 | The order edit: the product picker is narrowed by the product scope, the order is looked up by id and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSController` | 6 | 4 | scoped in slice 2 | The POS grid and search offer the products of the employee's countries (the product scope), and a product of another country is refused by id. Every action has a rule in StaffOrderRoutes. Its discount and coupon actions left this count when the two of them moved into `App\Services\Pos\TillCart`: each held a product read its own loop never used, and the collapse deleted it. The coupon action came back when the uses of a coupon began to be counted in one place: it reads the coupon and its uses, and names no product. |
@@ -1064,7 +1082,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\ProductStockReportController` | 2 | 2 | scoped in slice 3 | The stock report and its export list the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ProductWishlistReportController` | 2 | 2 | scoped in slice 3 | The wishlist report and its export list the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\InhouseProductSaleController` | 1 | 1 | scoped in slice 3 | The in-house sales report lists the in-house products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
-| `Admin\TransactionReportController` | 5 | 1 | scoped in slice 3 | The transaction report counts the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
+| `Admin\TransactionReportController` | 7 | 1 | scoped in slice 3 | The transaction report counts the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\VendorProductSaleReportController` | 2 | 1 | scoped in slice 3 | The vendor sales report lists the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Product\ReviewController` | 7 | 3 | scoped in slice 5 | The reviews of the catalogue. Narrowed in slice 5 through the product each review is about (StaffCountryProductRowScope on Review): the list, its export and the per-shop averages of the vendor picker hold one market, and publishing or replying to a review is judged by the product of the review the form names. Every action has a rule in StaffMarketplaceRoutes. |
 | `Admin\Vendor\VendorController` | 17 | 1 | scoped in slice 3 | The request is bound for the whole controller (it lists orders), so a vendor's product tab lists the products of the employee's countries only. Every action has a rule in StaffOrderRoutes. |
@@ -1129,13 +1147,13 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Settings\SeoTranslationController` |  |
 | `Admin\Promotion\FlashDealController` | `POST admin/deal/delete-product`<br>`GET admin/deal/add-product/{deal_id}`<br>`POST admin/deal/add-product/{deal_id}`<br>`GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/deal/search-product` |
 | `Admin\Promotion\DealOfTheDayController` | `GET admin/deal/day`<br>`POST admin/deal/day`<br>`GET admin/deal/day-update/{id}`<br>`POST admin/deal/day-update/{id}` |
+| `Admin\Promotion\CouponController` | `GET admin/coupon/agreements` |
 | `Admin\Promotion\ClearanceSaleController` | `GET admin/deal/clearance-sale`<br>`GET admin/deal/clearance-sale/search`<br>`GET admin/deal/clearance-sale/multiple-product-details`<br>`POST admin/deal/clearance-sale/add-clearance-product`<br>`POST admin/deal/clearance-sale/clearance-product-status-update`<br>`DELETE admin/deal/clearance-sale/clearance-delete/{product_id}`<br>`DELETE admin/deal/clearance-sale/clearance-products-delete`<br>`POST admin/deal/clearance-sale/update-discount` |
 | `Admin\Promotion\MostDemandedController` |  |
 | `Admin\Promotion\BannerController` | `GET admin/banner/list`<br>`GET admin/banner/update/{id}` |
 | `Admin\Settings\InhouseShopController` | `GET admin/business-settings/inhouse-shop` |
 | `Admin\Settings\ThemeBuilderController` | `GET admin/theme/builder/resources`<br>`GET admin/theme/builder/resource-labels` |
 | `Admin\Settings\SeoHealthController` | `GET admin/seo-settings/health` |
-| `Admin\Settings\SiteMapController` |  |
 
 ### Routes that read or name a product, of the controllers scoped in slice 5
 
@@ -1179,6 +1197,7 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Commerce\CollectionController` | scoped in slice 4 | The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market. |
 | `Admin\Order\RefundController` | scoped in slice 2 | A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes. |
 | `Admin\Telemetry\AnalyticsController` | scoped in slice 3 | The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes). |
+| `Admin\Settings\SiteMapController` | scoped in slice 4 | The site map lists the active products of every country, which `App\Services\Seo\PlatformSitemap` asks `StorefrontSitemap` for: two hops out, further than the scan reads. It is refused, not narrowed: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. |
 | `Admin\Order\DeliverySyriaDispatchController` | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product. |
 | `Admin\Order\PayLaterOrderController` | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product. |
 | `Admin\Customer\CustomerController` | scoped in slice 3 | Lists the orders and refund requests of a customer and counts the orders of each customer (StaffOrderRoutes). It reads no product. |
@@ -1202,6 +1221,7 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Settings\PrioritySetupController` | scoped in slice 4 | The order the lists of the shop are shown in. The box of the deals' pages orders the products of every market's deals, so it is for an employee of every market (StaffPromotionRoutes, a:234); the general screen orders no promotion. It reads no product. |
 | `Admin\Settings\ThemeManagementController` | scoped in slice 4 | The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue. |
 | `Admin\Settings\ThemeSettingsController` | scoped in slice 4 | The global styles of a theme version -- its branding, colours, typography and layout -- judged by the market of the theme the version it names belongs to (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a palette is a shop front, not a catalogue. |
+| `Admin\Settings\ThemeStudioController` | scoped in slice 4 | The theme studio: the look of a draft, its steps back and forward, and a copy of sections into another market's draft, judged by the market of the theme the version it names belongs to, and by the target market as well for the copy (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-033). It reads no product: a look is a shop front, not a catalogue. |
 | `Admin\Settings\AppBuilderController` | scoped in slice 4 | The App Builder: its screens are left whole, and renaming or deleting a page is judged by the market of the theme that page belongs to (`experience_pages.theme_id` -> `themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a page of the shop front holds no catalogue of its own. |
 
 ## The survey: every admin route that reads orders or names one
@@ -1212,8 +1232,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**38 controllers: 7 scoped in slice 2, 17 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 5 not needed, 0 out of slice 6.**
-**130 routes read or name an order: 39 scoped in slice 2, 56 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 14 not needed, 0 out of slice 6.**
+**39 controllers: 7 scoped in slice 2, 17 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 6 not needed, 0 out of slice 6.**
+**133 routes read or name an order: 39 scoped in slice 2, 58 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 15 not needed, 0 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1239,7 +1259,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\DashboardController` | 5 | 5 | scoped in slice 3 | The counters, earnings and graphs, the top lists and the real-time poller of the dashboard read the orders, lines, money records and refunds of the employee's countries. The wallets (the admin wallet, the top vendors by earning, the auction wallet) cannot be told apart by country and are not shown to a restricted employee. Every action has a rule in StaffOrderRoutes. |
 | `Admin\OrderReportController` | 3 | 3 | scoped in slice 3 | The order report, its totals and its charts sum the orders of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ReportController` | 6 | 5 | scoped in slice 3 | The earning reports sum the orders, their money records and refunds of the employee's countries, and its export by vendor does the same. The vendor earning report is made of the wallets of the vendors and is unavailable to a restricted employee. Every action has a rule in StaffOrderRoutes. |
-| `Admin\TransactionReportController` | 5 | 5 | scoped in slice 3 | The order transaction report lists and sums the money records of the orders of the employee's countries. The wallet bonus tab lists the bonuses of customers' wallets, which carry no order and no country, and is not narrowed. Every action has a rule in StaffOrderRoutes. |
+| `Admin\TransactionReportController` | 7 | 7 | scoped in slice 3 | The order transaction report lists and sums the money records of the orders of the employee's countries. The wallet bonus tab, its sheet and its paper read the customers' ledger, each row by the country it records. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ExpenseTransactionReportController` | 4 | 4 | scoped in slice 3 | The expense transaction report lists and sums the discounts and delivery expenses of the orders of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Report\RefundTransactionController` | 3 | 3 | scoped in slice 3 | The refund transaction report lists the money records of the refunds about a line of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\VendorProductSaleReportController` | 2 | 2 | scoped in slice 3 | The vendor sales report sums the orders, lines and refund money records of the employee's countries. Every action has a rule in StaffOrderRoutes. |
@@ -1252,6 +1272,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Settings\OrderSettingsController` | 2 | 2 | not needed | The order settings page is a setting of the shop. It reads no order. |
 | `Admin\Settings\AbandonedCartSettingsController` | 2 | 1 | not needed | The abandoned-cart reminder is one setting of the installation -- one idle window, one maximum age, one minimum cart value -- and the two figures the page shows are the platform's counts: the reminders sent, clicked and recovered, and how many carts are pending now. The pending count asks each candidate's orders whether they have already bought (AbandonedCartService), which is the order read the scan finds; it lists no order and names none, and the settings family of the admin panel is outside the six slices, as the refund setup and the order settings pages beside it are. |
 | `Admin\Marketplace\PurchaseOrderController` | 7 | 7 | not needed | Purchase orders to suppliers are not customer orders: they have no order, no order line and no country of their own. |
+| `Admin\Storefront\MarketSetupController` | 8 | 1 | not needed | One question of the numbering of the invoices: whether an order of the company was already placed on the day its numbers are to start (SellingCompanyWriter). It lists no order, answers yes or no, and the setup of a market is judged by the country in its own path, as every screen of the storefronts is (StorefrontPermissionService). |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | scoped in slice 4 | The in-house shop page counts the in-house orders. Narrowed in slice 4 by the `list:orders` part of its rule in StaffPromotionRoutes, which is the slice that took the page: an order and a product are two subjects, and one middleware carries both. |
 | `Admin\Marketplace\FulfillmentController` | 4 | 2 | scoped in slice 5 | The marketplace fulfilments are shipments of orders. Narrowed in slice 5 through the order each one ships (StaffCountryOrderScope on OrderFulfillment, subject `fulfillments`), and opening, advancing or cancelling one is judged by that order. Only the queue is narrowed: the service that opens one has to see the fulfilments an order already has, whatever market they are in. Every action has a rule in StaffMarketplaceRoutes. |
 | `Admin\Marketplace\ReturnLogisticsController` | 5 | 2 | scoped in slice 5 | A marketplace return names an order, a line, a product or several of those, and is judged by whichever it names; the queue is narrowed through the order each return is of. Every action has a rule in StaffMarketplaceRoutes. |
@@ -1293,6 +1314,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Settings\OrderSettingsController` | `GET admin/business-settings/order-settings/index`<br>`POST admin/business-settings/order-settings/update-order-settings` |
 | `Admin\Settings\AbandonedCartSettingsController` | `GET admin/business-settings/abandoned-cart/index` |
 | `Admin\Marketplace\PurchaseOrderController` | `GET admin/marketplace/purchase-orders`<br>`GET admin/marketplace/purchase-orders/create`<br>`POST admin/marketplace/purchase-orders`<br>`GET admin/marketplace/purchase-orders/{id}`<br>`POST admin/marketplace/purchase-orders/{id}/place`<br>`POST admin/marketplace/purchase-orders/{id}/receive`<br>`POST admin/marketplace/purchase-orders/{id}/cancel` |
+| `Admin\Storefront\MarketSetupController` | `POST admin/storefronts/{country}/market/company` |
 
 ### Routes that read or name an order, of the controllers scoped in slice 4
 

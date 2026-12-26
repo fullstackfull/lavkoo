@@ -22,7 +22,7 @@
                 </div>
                 <div class="form-group">
                     <label class="title-color">{{ translate('discount') }}</label>
-                    <input type="number" value="{{ $currentCustomerSessionInfo['ext_discount'] ?? 0 }}" id="dis_amount" class="form-control no-negative-input only-number-input-with-decimal-point" name="discount" placeholder="Ex: 500">
+                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" value="{{ $currentCustomerSessionInfo['ext_discount'] ?? 0 }}" id="dis_amount" class="form-control no-negative-input only-number-input-with-decimal-point" name="discount" placeholder="Ex: 500">
                 </div>
                 <div class="form-group">
                     <button class="btn btn--primary action-extra-discount"  data-error-message="{{translate('please_enter_discount_amount')}}">

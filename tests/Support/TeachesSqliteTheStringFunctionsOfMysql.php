@@ -3,9 +3,10 @@
 namespace Tests\Support;
 
 use Illuminate\Support\Facades\DB;
+use PDO;
 
 /**
- * The two MySQL functions the panel's name lists are written in, and the one the product search keeps its ranking with, taught to SQLite.
+ * The two MySQL functions the panel's name lists are written in, and the two the product search is ordered with, taught to SQLite.
  *
  * `getCustomerNameList()` -- which both panels' order list screens call to fill their customer filter -- selects
  * `IF(id <> "0", CONCAT(f_name, " ", COALESCE(l_name, ""), " (", phone, ")"), ...)`. SQLite has neither `IF` nor `CONCAT`, so those screens
@@ -16,7 +17,10 @@ use Illuminate\Support\Facades\DB;
  * statement fails, so without the third function a search by an ordinary Arabic spelling finds nothing on SQLite and finds its product on a
  * real server: the test would record the wrong answer and stay green.
  *
- * **ALL THREE ARE MYSQL'S SEMANTICS, NOT PHP'S.** `CONCAT` answers NULL when ANY argument is NULL, which is exactly why the statement above wraps
+ * The words the search box suggests are ordered with `LOCATE(<the typed word>, name)`, which counts characters from one and answers zero for a
+ * word that is not there.
+ *
+ * **ALL FOUR ARE MYSQL'S SEMANTICS, NOT PHP'S.** `CONCAT` answers NULL when ANY argument is NULL, which is exactly why the statement above wraps
  * `l_name` in `COALESCE` -- a customer with no surname would otherwise have no name at all -- so this answers NULL too. `IF` treats a value
  * as true when it is neither NULL nor zero, which is MySQL's rule and not PHP's truthiness. `FIELD` answers the place of the first match
  * counted from one, and zero for NULL and for a value that is not in the list, so an unlisted row sorts first. An implementation that was
@@ -33,8 +37,11 @@ trait TeachesSqliteTheStringFunctionsOfMysql
             return;
         }
 
-        $pdo = DB::connection()->getPdo();
+        self::teachTheStringFunctionsOfMysqlTo(DB::connection()->getPdo());
+    }
 
+    public static function teachTheStringFunctionsOfMysqlTo(PDO $pdo): void
+    {
         $pdo->sqliteCreateFunction('CONCAT', static function (mixed ...$parts): ?string {
             foreach ($parts as $part) {
                 if ($part === null) {
@@ -54,5 +61,14 @@ trait TeachesSqliteTheStringFunctionsOfMysql
 
             return $place === false ? 0 : $place + 1;
         }, -1);
+
+        $pdo->sqliteCreateFunction('LOCATE', static function (?string $part, ?string $text): ?int {
+            if ($part === null || $text === null) {
+                return null;
+            }
+            $place = mb_stripos($text, $part);
+
+            return $place === false ? 0 : $place + 1;
+        }, 2);
     }
 }

@@ -91,7 +91,7 @@
                                 <span class="border-inline-end pe-3">
                                         {{ $blogData['click_count'] ?? 0 }} {{ translate('views') }}
                                     </span>
-                                <span>{{ date('M d, Y', strtotime($blogData['publish_date'] ?? null)) }}</span>
+                                <span>{{ dateForItsReaders(date: $blogData['publish_date'] ?? null, format: 'M d, Y') }}</span>
                             </div>
                         </div>
 

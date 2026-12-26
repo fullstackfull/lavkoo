@@ -62,10 +62,16 @@ class GccMigrationsContractTest extends TestCase
     private const CREATES_WITHOUT_A_GUARD = [];
 
     /** A column added without a `hasColumn`, and why re-running it is safe all the same. */
-    private const COLUMNS_ADDED_WITHOUT_A_GUARD = [];
+    private const COLUMNS_ADDED_WITHOUT_A_GUARD = [
+        '2027_03_27_100000_let_two_empty_fields_be_empty_again.php'
+            => 'adds no column: it lets two that exist be empty, and only where getColumns() says they may not be, so a second run does nothing',
+    ];
 
     /** A migration that drops, renames or changes on the way up, and why that is what the change needed. */
     private const NOT_EXPAND_ONLY = [
+        '2027_03_27_100000_let_two_empty_fields_be_empty_again.php'
+            => 'lets two columns be empty that refused it, so every write the code before it makes is still taken and no row changes; a column '
+            . 'beside them could not do it, because the existing writers write these',
         '2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php'
             => 'widens the SCALE of five decimal columns (14,2 -> 14,3) so a fils amount is not rounded away on the way in, which a new '
             . 'column beside them could not do: the existing writers write these. Widening a decimal is lossless (12.34 becomes 12.340) '
@@ -163,6 +169,10 @@ class GccMigrationsContractTest extends TestCase
             . 'demanded one would have to be given a document the customer never saw. Letting a column be empty is lossless -- every receipt '
             . 'keeps what it holds -- and code from before the deploy fills all three on every receipt it writes. The migration re-runs, and '
             . 'its down() is refused while a receipt names what was shown',
+        '2027_03_25_100000_let_four_amounts_reach_a_million.php'
+            => 'widens four amounts that held at most 999,999.99 to the twenty digits every other amount of an order has, so nothing that is stored is '
+            . 'cut and code running before the deploy writes and reads them as it did. Measured on MariaDB on 2026-12-26: 24,000 orders, 51,983 lines, '
+            . '400 coupons and 2,239 uses hold the same values after it as before, in 4 seconds. change() to the size a column already has is the same statement again, so it re-runs',
     ];
 
     /**

@@ -2,6 +2,8 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Markets\MarketRegister;
+use App\Services\Markets\NewMarketReadiness;
 use App\Services\Payments\StorefrontPaymentReadiness;
 use App\Services\Theme\StorefrontThemeReadiness;
 use Closure;
@@ -24,6 +26,8 @@ use Closure;
  *  - {@see SHIPPING} -- a customer of it can be quoted a delivery charge ({@see StorefrontShippingReadiness}), under
  *    `gcc.storefronts.sale_gate.needs_shipping`. A market reads no other market's shipping methods, so one with none of its own offers
  *    a full basket nothing to deliver it with.
+ *
+ * A market that was added from the panel is asked all of them whatever the switches say, and for a shelf of its own besides ({@see NewMarketReadiness}).
  */
 final class StorefrontPreflight
 {
@@ -44,6 +48,9 @@ final class StorefrontPreflight
 
     public const SHIPPING = 'shipping';
 
+    /** Asked of a market that was added from the panel only. */
+    public const WAREHOUSE = 'warehouse';
+
     public function __construct(
         private readonly StorefrontLegalReadiness $legalReadiness,
         private readonly StorefrontLegalReview $legalReview,
@@ -54,7 +61,26 @@ final class StorefrontPreflight
         private readonly StorefrontCatalogueReadiness $catalogueReadiness,
         private readonly StorefrontThemeReadiness $themeReadiness,
         private readonly StorefrontShippingReadiness $shippingReadiness,
+        private readonly NewMarketReadiness $newMarket,
     ) {
+    }
+
+    /** What a prerequisite is called on a screen, in the language of the reader, or its own name where the screens have no words for it. */
+    public static function label(string $prerequisite): string
+    {
+        return match ($prerequisite) {
+            self::LEGAL_TEXTS => translate('its_legal_texts_are_published_and_approved'),
+            self::LEGAL_REVIEW => translate('the_independent_review_of_its_legal_texts_is_on_record'),
+            self::CURRENCY => translate('the_currency_it_trades_in_is_ready'),
+            self::TAX => translate('its_tax_is_approved_or_recorded_as_none'),
+            self::LEGAL_ENTITY => translate('the_company_that_sells_there_is_registered'),
+            self::PAYMENT_ACCOUNT => translate('a_way_to_pay_is_confirmed_for_its_country'),
+            self::SHIPPING => translate('a_shipping_method_is_confirmed_for_it'),
+            self::WAREHOUSE => translate('it_has_a_warehouse_to_ship_from'),
+            self::THEME => translate('its_shoppers_have_a_theme_on_every_surface'),
+            self::CATALOGUE => translate('it_has_a_product_that_can_be_sold'),
+            default => $prerequisite,
+        };
     }
 
     /**
@@ -65,11 +91,13 @@ final class StorefrontPreflight
      * of the six prerequisites, so a market blocked on its payment account was reported as blocked with every line it printed reading
      * "ok". A reader that iterates this cannot do that again.
      *
+     * A storefront may be named, because one that was added from the panel is asked more than the others.
+     *
      * @return list<string>
      */
-    public function prerequisites(): array
+    public function prerequisites(string $country = ''): array
     {
-        return array_keys($this->checks(country: '', currencyCode: ''));
+        return array_keys($this->checks(country: $country, currencyCode: ''));
     }
 
     /** Whether every prerequisite is met. It stops at the first one that is not, because the gate asks it on every sale. */
@@ -100,7 +128,7 @@ final class StorefrontPreflight
      */
     private function checks(string $country, string $currencyCode): array
     {
-        return [
+        $checks = [
             self::LEGAL_TEXTS => fn (): bool => $this->legalReadiness->isReady($country),
             self::LEGAL_REVIEW => fn (): bool => $this->legalReview->isRecorded($country),
             self::CURRENCY => fn (): bool => $this->currency->isReady(country: $country, currencyCode: $currencyCode),
@@ -113,5 +141,7 @@ final class StorefrontPreflight
             self::THEME => fn (): bool => $this->themeReadiness->isReady(country: $country),
             self::SHIPPING => fn (): bool => $this->shippingReadiness->isReady(country: $country),
         ];
+
+        return MarketRegister::added($country) ? [...$checks, ...$this->newMarket->checks(storefront: strtoupper($country), currencyCode: $currencyCode)] : $checks;
     }
 }

@@ -2061,5 +2061,141 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_23_100000_create_markets_table": {
+        "creates": [
+            "markets"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_23_100000_create_theme_saved_parts_table": {
+        "creates": [
+            "theme_saved_parts"
+        ],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_24_100000_let_an_order_line_say_what_its_set_took_off": {
+        "creates": [],
+        "adds": [
+            "bundle_discount"
+        ],
+        "relies_on": {
+            "order_details": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_24_100000_remember_the_picture_another_one_was_cropped_from": {
+        "creates": [],
+        "adds": [
+            "cropped_from_id"
+        ],
+        "relies_on": {
+            "theme_assets": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_25_100000_let_four_amounts_reach_a_million": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "coupon_redemptions": [],
+            "coupons": [],
+            "order_details": [],
+            "orders": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_03_25_100000_say_who_pays_for_a_discount": {
+        "creates": [
+            "discount_agreements",
+            "order_discount_shares",
+            "order_discount_returns"
+        ],
+        "adds": [
+            "shop_share_percent"
+        ],
+        "relies_on": {
+            "coupons": [
+                "order_discount_share_id",
+                "order_id",
+                "refund_request_id",
+                "replaced_at",
+                "seller_id",
+                "terms_hash"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_26_100000_find_the_reviews_and_the_wishes_of_a_product": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "reviews": [
+                "product_id",
+                "status"
+            ],
+            "wishlists": [
+                "product_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_26_100000_keep_one_page_of_each_platform_policy": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_03_27_100000_let_two_empty_fields_be_empty_again": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "orders": [],
+            "withdraw_requests": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
+    },
+    "2027_03_28_100000_find_the_products_of_a_market": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "products": [
+                "request_status",
+                "status",
+                "storefront_country"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_29_100000_find_the_wallet_and_the_books_of_one_owner": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "deliveryman_wallets": [
+                "delivery_man_id"
+            ],
+            "order_transactions": [
+                "order_id"
+            ],
+            "seller_wallets": [
+                "seller_id"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

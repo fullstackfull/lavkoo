@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Enums\PagedList;
 use App\Contracts\Repositories\AuthorRepositoryInterface;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
@@ -9,6 +10,8 @@ use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Theme\ContentSource;
+use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionRegistry;
 use App\Http\Requests\API\v1\DeliveryManReviewSubmitRequest;
 use App\Models\Author;
@@ -26,6 +29,7 @@ use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\Wishlist;
+use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\ProductService;
 use App\Services\Retention\ReviewEligibilityService;
 use App\Services\Storefront\StorefrontContext;
@@ -35,6 +39,7 @@ use App\Utils\CategoryManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use App\Utils\ProductManager;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -279,10 +284,10 @@ class ProductController extends Controller
             })
             ->when($request->has('sort_by') && !empty($request->sort_by), function ($query) use ($request) {
                     return $query->when($request['sort_by'] == 'low-high', function ($query) {
-                        return $query->orderBy('unit_price', 'ASC');
+                        return PriceAfterDiscount::sort(products: $query, direction: 'asc');
                     })
                     ->when($request['sort_by'] == 'high-low', function ($query) {
-                        return $query->orderBy('unit_price', 'DESC');
+                        return PriceAfterDiscount::sort(products: $query, direction: 'desc');
                     })
                     ->when($request['sort_by'] == 'a-z', function ($query) {
                         return $query->orderBy('name', 'ASC');
@@ -303,9 +308,9 @@ class ProductController extends Controller
             });
 
         if (request('offer_type') == 'clearance_sale') {
-            $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: $request['limit'], offset: $request['offset']);
+            $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']));
         } else {
-            $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, keyword: implode(' ', $search), dataLimit: $request['limit'], offset: $request['offset'], type: 'searched');
+            $products = ProductManager::getPriorityWiseSearchedProductQuery(query: $products, keyword: implode(' ', $search), dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']), offset: PagedList::pageCountedFromOne($request['offset']), type: 'searched');
         }
 
         return response()->json([
@@ -590,7 +595,7 @@ class ProductController extends Controller
         }
 
 
-        $reviewData = Review::where([
+        $reviewData = Review::withoutGlobalScope('active')->where([
             'delivery_man_id' => null,
             'customer_id' => $request->user()->id,
             'product_id' => $request['product_id'],
@@ -615,7 +620,7 @@ class ProductController extends Controller
             ];
 
 
-            $oldReview = Review::where(['order_id' => $request['order_id']])->get();
+            $oldReview = Review::withoutGlobalScope('active')->where(['order_id' => $request['order_id']])->get();
             if (count($oldReview) > 0) {
                 $review_id = $oldReview[0]['order_id'] . (count($oldReview) + 1);
             } else {
@@ -951,7 +956,7 @@ class ProductController extends Controller
         // order, and a hand-picked rail rendered in database order is not the rail the merchant
         // arranged — so the picked order is restored after the fetch.
         $products = Product::active()
-            ->with(['brand:id,name,slug', 'clearanceSale' => function ($query) {
+            ->with(['brand:id,name,slug', 'category:id,name', 'rating', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])
             ->withCount(['reviews', 'wishList' => function ($query) use ($user) {
@@ -966,6 +971,35 @@ class ProductController extends Controller
             'total_size' => $products->count(),
             'products' => Helpers::product_data_formatting($products, true),
         ], 200);
+    }
+
+    #[ApiDoc(
+        summary: 'A shelf of the theme, holding what the website shows on it and in the same order',
+        description: 'The endpoint behind a theme section whose products are chosen by a rule. `source` is one of `featured`, `best_selling`, `trending`, `new_arrival`, `top_rated`, '
+            . '`category` and `brand`, the last two with a `source_id`, or a promotion: `flash_deal` with the id of the deal, `featured_deal` or `clearance_sale`. `limit` is bounded at 24. The whole shelf is one answer, so there is no second page.',
+        audience: ApiDoc::CUSTOMER_APP,
+        visibility: ApiDoc::PARTNER_VISIBLE,
+        stability: ApiDoc::STABLE,
+        since: 'v1',
+    )]
+    public function getThemeShelfProducts(Request $request, SectionDataResolver $resolver): JsonResponse
+    {
+        $user = Helpers::getCustomerInformation($request);
+        $source = ContentSource::fromSettings($request->only(['source', 'source_id', 'limit']));
+        $products = in_array($request->input('source'), SectionDataResolver::PROMOTIONS, true)
+            ? $resolver->productsOfPromotion(promotion: $request->input('source'), dealId: (int) $source->id, limit: $source->limit)
+            : $resolver->productsFrom($source);
+
+        if ($products->isNotEmpty()) {
+            $products->load(['brand:id,name,slug', 'category:id,name', 'rating', 'clearanceSale' => fn ($query) => $query->active()]);
+            $products->loadAvg('reviews', 'rating');
+            $products->loadCount(['reviews', 'wishList' => fn ($query) => $query->where('customer_id', $user != 'offline' ? $user->id : '0')]);
+        }
+
+        return response()->json([
+            'total_size' => $products->count(),
+            'products' => $products->isNotEmpty() ? Helpers::product_data_formatting($products, true) : [],
+        ]);
     }
 
     /**
@@ -984,11 +1018,10 @@ class ProductController extends Controller
             (int) ($request['limit'] ?? 10) ?: 10,
         );
 
-        // The same rating surface every sibling list carries, loaded in one query — a collection
-        // card must not render starless beside a best-sellers card that has its stars.
-        if ($products->isNotEmpty()) {
-            $products->loadCount('reviews');
-        }
+        // The same rating surface every sibling list carries — a collection card must not render
+        // starless beside a best-sellers card that has its stars. Pins and boosts come back in a
+        // plain collection, which cannot load anything.
+        EloquentCollection::make($products)->loadAvg('reviews', 'rating')->loadCount('reviews')->load('rating');
 
         // The whole composed list in one answer, never a page of one: pins are woven by
         // position, and slicing the weave would move them. total_size IS the total, and the

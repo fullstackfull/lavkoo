@@ -385,6 +385,70 @@
             "note": "The owner's words came before the merges, in the conversation. Nothing written in the repository before the merges says so."
         },
         {
+            "key": "daily-management-from-the-phone",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-25 — GCC-20 level 2: daily management of the platform",
+            "date": "2026-12-25",
+            "quoted_in": "54892400",
+            "quote": "sections 13 to 16 of the owner's directive of 2026-12-25",
+            "work": {
+                "62889a63": "nineteen capabilities, a limit on acts",
+                "4c28f99f": "the routes and what stands behind them"
+            },
+            "note": "The message came before the work. Its words were first written in the message of the commit that classed it; the record in `DECISIONS.md` was written the same evening, after the code."
+        },
+        {
+            "key": "the-six-questions-and-the-validation",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-26 — Owner decisions: the six questions of the final report",
+            "date": "2026-12-26",
+            "work": {
+                "64ef7884": "F-045, the decimals of each currency",
+                "4a815f8e": "F-046, who pays for a discount",
+                "f26ed2c0": "F-047, the cost of a product stays with its shop",
+                "14778a42": "F-048, what the acts of the phone stand on"
+            },
+            "note": "The message came before the work, in the conversation. It was written into the record in 03cba1ed, before the first of these commits."
+        },
+        {
+            "key": "who-pays-carried-out",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-26 — How decision 2 is carried out: who pays for a discount",
+            "date": "2026-12-26",
+            "approves_nothing": "Says how decision 2 of the same day is carried out. The approval is that decision, and it is placed there."
+        },
+        {
+            "key": "the-invitation-discount",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-26 — The owner's three answers on the \"invite a friend\" discount",
+            "date": "2026-12-26",
+            "work": {
+                "0d50dba1": "the referral discount as a coupon the platform pays",
+                "ef2e6835": "an edited order keeps its referral discount"
+            },
+            "note": "The answer came in the conversation, before the work; the record was written with the code or after it, on the same day."
+        },
+        {
+            "key": "the-delivery-code",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-26 — The owner's answer on the customer's delivery code",
+            "date": "2026-12-26",
+            "work": {
+                "76ca1f22": "a rider finishes an order with the customer's code"
+            },
+            "note": "The answer came in the conversation, before the work; the record was written with the code or after it, on the same day."
+        },
+        {
+            "key": "fix-all-of-them",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2026-12-26 — \"Fix all of them\": what the owner's answer changes",
+            "date": "2026-12-26",
+            "work": {
+                "8abae13c": "the twelve faults still open"
+            },
+            "note": "The answer came in the conversation, before the work; the record was written with the code or after it, on the same day."
+        },
+        {
             "key": "nothing-waits",
             "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
             "heading": "0. Nothing here waits for an answer to build with",

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\PlatformAdmin\v1;
 use App\Exceptions\PlatformAdminApiException;
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\PlatformAdmin\Management\PlatformPanelHand;
 use App\Services\PlatformAdmin\MarketSelection;
 use App\Services\PlatformAdmin\MarketSelector;
 use App\Services\PlatformAdmin\PlatformAdminAct;
@@ -38,6 +39,7 @@ class SupportIssueController extends Controller
         private readonly MarketSelector $selector,
         private readonly PlatformSupportIssues $issues,
         private readonly PlatformAdminActs $acts,
+        private readonly PlatformPanelHand $hand,
     ) {
     }
 
@@ -103,6 +105,40 @@ class SupportIssueController extends Controller
                 detail: ['issue_id' => $moved['id'], 'from' => $moved['from'], 'to' => $moved['to']],
             );
         });
+    }
+
+    #[ApiDoc(
+        audience: ApiDoc::ADMIN,
+        visibility: ApiDoc::INTERNAL,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+        group: 'platform_admin',
+        summary: 'Close a support issue, or open it again',
+        description: 'The body is `status`: `open` or `close`, the two states of the panel\'s own switch. The MARKET IS THE ISSUE\'S and is never sent. The customer is written nothing.',
+        idempotent: true,
+    )]
+    public function setStatus(Request $request, int $id): JsonResponse
+    {
+        $this->refuseWhileTheTableCannotAnswer();
+
+        $principal = PlatformAdminPrincipal::fromRequest(request: $request);
+        $status = PlatformAdminBody::oneOf(request: $request, field: 'status', allowed: PlatformSupportIssues::STATUSES);
+        $market = $this->issues->marketOfIssue(principal: $principal, issueId: $id);
+
+        return $this->hand->carry(request: $request, market: $market, module: PlatformPanelHand::SUPPORT, work: fn (): JsonResponse => $this->acts->carryOut(
+            request: $request,
+            act: function () use ($principal, $id, $status): PlatformAdminAct {
+                $moved = $this->issues->setStatus(principal: $principal, issueId: $id, status: $status);
+
+                return new PlatformAdminAct(
+                    market: $moved['market'],
+                    answer: $moved,
+                    before: ['status' => $moved['from']],
+                    after: ['status' => $moved['to']],
+                    detail: ['issue_id' => $moved['id']],
+                );
+            },
+        ));
     }
 
     /**

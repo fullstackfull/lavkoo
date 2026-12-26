@@ -6,11 +6,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/push-notification.png') }}"
-                     alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Notification_Messages') }}
-            </h2>
+            </h1>
         </div>
         <div class="row g-4 align-items-center justify-content-between mb-4">
             <div class="col-auto">
@@ -43,7 +41,7 @@
                 <div class="row g-4 align-items-center justify-content-between mb-4">
                     <div class="col-auto">
                         <div class="table-responsive w-auto overflow-y-hidden">
-                            @php($language = $language->value ?? null)
+                            @php($language = $language->value ?? '["en"]')
                             @php($default_lang = 'en')
                             @php($default_lang = json_decode($language)[0])
                             <div class="position-relative nav--tab-wrapper">

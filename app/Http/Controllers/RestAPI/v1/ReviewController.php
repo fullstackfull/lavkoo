@@ -34,6 +34,9 @@ class ReviewController extends Controller
         }
 
         $user = Helpers::getCustomerInformation($request);
+        if ($user === 'offline') {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
         // THEIR OWN paid order (A2-10): read by `customer_id` alone, a guest's paid order of the same id answered as this customer's, and
         // the courier's review of a stranger's delivery was read back to them.
         $order = $this->reviewEligibility->customersPaidOrder(customerId: $user['id'], orderId: $request['order_id']);
@@ -63,6 +66,9 @@ class ReviewController extends Controller
         }
 
         $user = Helpers::getCustomerInformation($request);
+        if ($user === 'offline') {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
         // THEIR OWN paid order (A2-10): the write half of the read above, so a guest's delivery could be rated by whoever held the same id.
         $order = $this->reviewEligibility->customersPaidOrder(customerId: $user['id'], orderId: $request['order_id']);
         if (!isset($order->delivery_man_id)) {

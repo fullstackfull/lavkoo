@@ -1,0 +1,12 @@
+{
+    "status": 403,
+    "body": {
+        "errors": [
+            {
+                "code": "panel_permission_missing",
+                "message": "Your role in the admin panel does not hold this part of the panel in this market.",
+                "module": "marketing"
+            }
+        ]
+    }
+}

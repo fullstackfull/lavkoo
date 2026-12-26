@@ -65,6 +65,8 @@ class NoJobRemovesAHistoricalRecordByItsAgeTest extends TestCase
         'app/Services/Catalog/ProductCodeIndex.php' => ['products'],
         'app/Services/Shipping/CrossBorderRouteRateBook.php' => [CrossBorderRouteRate::TABLE],
         'app/Services/Staff/StaffCountryAssignments.php' => [StaffCountryScope::TABLE],
+        // Undo in Theme Studio takes back the sections and blocks a draft did not hold before.
+        'app/Services/Theme/Studio/ThemeDraftHistory.php' => ['theme_sections', 'theme_blocks'],
     ];
 
     /** A way of asking when a row was written, or of reckoning a moment to compare it with. */

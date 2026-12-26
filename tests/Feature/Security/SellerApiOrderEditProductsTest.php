@@ -349,6 +349,35 @@ class SellerApiOrderEditProductsTest extends TestCase
         $this->assertSame([49, 50, 50], $this->stockOfEachProduct());
     }
 
+    public function test_a_saved_edit_leaves_one_line_of_what_it_moved_for_each_product(): void
+    {
+        if (!Schema::hasTable('stock_movements')) {
+            Schema::create('stock_movements', static function (Blueprint $table): void {
+                $table->id();
+                $table->integer('product_id');
+                $table->integer('qty_change');
+                foreach (['seller_id', 'balance_after', 'reference_id', 'created_by'] as $number) {
+                    $table->integer($number)->nullable();
+                }
+                foreach (['type', 'reason', 'reference_type', 'note', 'created_by_type'] as $word) {
+                    $table->string($word)->nullable();
+                }
+                $table->timestamps();
+            });
+        }
+
+        $this->submitEdit([$this->item(self::OWN_PRODUCT, quantity: 3)])->assertJsonPath('status', 'success');
+
+        $line = DB::table('stock_movements')->sole();
+        $this->assertSame(
+            [self::OWN_PRODUCT, 'return', -1, 49, 'order', self::OWN_ORDER, 'order_edited'],
+            [(int) $line->product_id, $line->type, (int) $line->qty_change, (int) $line->balance_after, $line->reference_type, (int) $line->reference_id, $line->note],
+        );
+
+        $this->submitEdit([$this->item(self::OWN_PRODUCT, quantity: 3)])->assertJsonPath('status', 'success');
+        $this->assertSame(1, DB::table('stock_movements')->count(), 'an edit that moves nothing writes nothing');
+    }
+
     public function test_the_shared_edit_lets_the_admin_edit_an_order_sellers_may_not_edit_and_refuses_the_admin_a_delivered_one(): void
     {
         $editor = new class {
@@ -667,7 +696,7 @@ class SellerApiOrderEditProductsTest extends TestCase
         ]);
         DB::table('business_settings')->insert(['type' => 'shipping_method', 'value' => 'inhouse_shipping']);
         Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
-        DB::table('orders')->where('id', self::OWN_ORDER)->update(['coupon_code' => 'TEN', 'shipping_cost' => 20]);
+        DB::table('orders')->where('id', self::OWN_ORDER)->update(['coupon_code' => 'TEN', 'discount_amount' => 40, 'shipping_cost' => 20]);
         $this->theOrderAlsoHoldsTwoUnitsWithoutAProductId();
         $order = Order::with('details')->findOrFail(self::OWN_ORDER);
 

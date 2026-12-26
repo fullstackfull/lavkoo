@@ -42,6 +42,7 @@ use App\Services\SellerIntelligence\Producers\StaleInventoryProducer;
 use App\Services\SellerIntelligence\Producers\ListingQualityProducer;
 use App\Services\SellerIntelligence\Producers\OrderSlaProducer;
 use App\Services\Marketplace\PricingPolicyService;
+use App\Services\Markets\MarketRegister;
 use App\Services\Payments\Bnpl\Providers\TabbyProvider;
 use App\Services\Payments\Bnpl\Providers\TamaraProvider;
 use App\Services\SellerAutomation\Actions\HideListingAction;
@@ -55,6 +56,7 @@ use App\Services\SellerAutomation\Triggers\StaleStockTrigger;
 use App\Services\SellerIntelligence\SellerInsightEngine;
 use App\Services\SellerIntelligence\Severity\SellerBaselineProvider;
 use App\Services\SellerIntelligence\Severity\SeverityEngine;
+use App\Services\Settings\SettingsInHand;
 use App\Services\Storefront\MarketsAnOperatorHasOpened;
 use App\Services\Storefront\StorefrontDefault;
 use App\Traits\UpdateClass;
@@ -62,9 +64,15 @@ use App\Utils\Helpers;
 use App\Utils\ProductManager;
 use App\Utils\RequestArea;
 use Exception;
+use Illuminate\Cache\Events\CacheFlushed;
+use Illuminate\Cache\Events\KeyForgetFailed;
+use Illuminate\Cache\Events\KeyForgotten;
+use Illuminate\Cache\Events\KeyWritten;
+use Illuminate\Cache\Repository;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
@@ -109,6 +117,7 @@ class AppServiceProvider extends ServiceProvider
         // `gcc.storefronts.lifecycle.opens_a_market` is off, which is how the platform ships: the switch is answered before the
         // reader is asked anything.
         $this->app->scoped(MarketsAnOperatorHasOpened::class);
+        $this->app->scoped(SettingsInHand::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.
@@ -189,9 +198,30 @@ class AppServiceProvider extends ServiceProvider
         // `__invoke`, never a subscriber's own method names.
         Event::subscribe(RecordAuthenticationEvents::class);
 
+        // Laravel says that a cache was emptied by `clear()` and is silent about `flush()`, which is the one this application calls.
+        Repository::macro('flush', fn (): bool => $this->clear());
+        Event::listen(
+            [KeyWritten::class, KeyForgotten::class, KeyForgetFailed::class, CacheFlushed::class],
+            static fn (KeyWritten|KeyForgotten|KeyForgetFailed|CacheFlushed $event) => app(SettingsInHand::class)->putAwayWith(event: $event),
+        );
+
         if (!in_array(request()->ip(), ['127.0.0.1', '::1']) && env('FORCE_HTTPS')) {
             \URL::forceScheme('https');
         }
+
+        // The markets of the register join the ones of the configuration file, before anything asks which markets there are. A worker runs for days, so
+        // it reads the register again before each job; while GCC_DYNAMIC_MARKETS is off neither reads anything.
+        try {
+            app(MarketRegister::class)->applyToConfig();
+        } catch (\Throwable $theRegisterCouldNotBeRead) {
+            report($theRegisterCouldNotBeRead);
+        }
+
+        Event::listen(JobProcessing::class, static function (): void {
+            if (MarketRegister::isEnabled()) {
+                app(MarketRegister::class)->applyToConfig();
+            }
+        });
 
         // Which market a visitor who names none is served, when a person has recorded one (GCC-19, A1-03). Read once, here, and applied to
         // the configuration, so that the resolver stays a value object with no database behind it and the whole process -- a request, a
@@ -264,7 +294,7 @@ class AppServiceProvider extends ServiceProvider
 
                         $shops = Shop::whereHas('seller', function ($query) {
                             return $query->approved();
-                        })->take(9)->get();
+                        })->sellsInCurrentStorefront()->take(9)->get();
 
                         $paymentGatewayPublishedStatus = config('get_payment_publish_status') ?? 0;
 
@@ -325,7 +355,7 @@ class AppServiceProvider extends ServiceProvider
                             'header_banner' => $this->cacheBannerTable(bannerType: 'Header Banner'),
                             'payments_list' => $paymentsGatewaysList, // Fashion_theme
                             'ref_earning_status' => getWebConfig('ref_earning_status'),
-                            'customer_login_options' => json_decode($customerLoginOptions, true),
+                            'customer_login_options' => json_decode($customerLoginOptions, true) ?? LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES,
                             'customer_social_login_options' => $customerSocialLoginOptions,
                             'customer_phone_verification' => getLoginConfig(key: 'phone_verification'),
                             'customer_email_verification' => getLoginConfig(key: 'email_verification'),

@@ -1,0 +1,11 @@
+{
+    "status": 404,
+    "body": {
+        "errors": [
+            {
+                "code": "theme_draft_not_found",
+                "message": "What this names is not there, or is not of this market."
+            }
+        ]
+    }
+}

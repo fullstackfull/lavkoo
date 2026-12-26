@@ -67,6 +67,7 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
     protected function tearDown(): void
     {
         $this->restoreLanguageFiles();
+        Schema::dropIfExists('users');
         Schema::dropIfExists('wallet_transactions');
         Schema::dropIfExists('loyalty_point_transactions');
 
@@ -76,8 +77,8 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
     private function buildTheTwoEmployees(): void
     {
         DB::table('admin_roles')->insert([
-            ['id' => 51, 'name' => 'People', 'module_access' => json_encode(['people']), 'status' => 1],
-            ['id' => 52, 'name' => 'Finance', 'module_access' => json_encode(['people', StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY]), 'status' => 1],
+            ['id' => 51, 'name' => 'People', 'module_access' => json_encode(['people', 'reports']), 'status' => 1],
+            ['id' => 52, 'name' => 'Finance', 'module_access' => json_encode(['people', 'reports', StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY]), 'status' => 1],
         ]);
         DB::table('admins')->insert([
             ['id' => self::NARROWED_STAFF, 'name' => 'People', 'email' => 'people@example.test', 'admin_role_id' => 51],
@@ -135,6 +136,30 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
         DB::table('admin_country_scopes')->where('admin_id', $adminId)->delete();
         $this->giveCountries($adminId, $countries);
         $this->signInAsStaff($adminId);
+    }
+
+    public function test_the_report_of_wallet_bonuses_follows_the_same_rule(): void
+    {
+        Schema::table('wallet_transactions', static function (Blueprint $table): void {
+            $table->string('payment_method')->nullable();
+            $table->string('currency_code')->nullable();
+        });
+        DB::table('wallet_transactions')->update(['admin_bonus' => 2]);
+        Schema::dropIfExists('users');
+        Schema::create('users', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
+            $table->timestamps();
+        });
+        $this->renderNoViews();
+        $idsOfTheBonuses = fn (): array => collect($this->get('/admin/transaction/wallet-bonus')->assertOk()->viewData('bonuses')->items())->pluck('id')->sort()->values()->all();
+
+        $this->signInNarrowedTo(self::NARROWED_STAFF, ['KW']);
+        $this->assertSame([self::KUWAITI], $idsOfTheBonuses());
+
+        $this->signInNarrowedTo(self::FINANCE_STAFF, ['KW']);
+        $this->assertSame([self::KUWAITI, self::SAUDI, self::NO_MARKET], $idsOfTheBonuses());
     }
 
     public function test_the_wallet_report_shows_an_employee_of_one_market_every_market_once_their_role_holds_the_key(): void

@@ -303,7 +303,7 @@
             event.preventDefault();
             $.ajax({
                 url: $(this).attr('action'),
-                method: 'GET',
+                method: 'POST',
                 data: $(this).serialize(),
                 success: function (response) {
                     if (response.status === 0) {

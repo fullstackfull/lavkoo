@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
+use App\Enums\PagedList;
 use App\Enums\Address\AddressChannel;
 use App\Enums\LedgerActor;
 use App\Services\DigitalFileAddressService;
@@ -134,8 +135,8 @@ class OrderController extends Controller
             filters: $filters,
             whereIn: $filterWhereIn,
             relations: ['customer', 'shipping', 'deliveryMan', 'orderDetails', 'offlinePayments'],
-            dataLimit: $request['limit'],
-            offset: $request['offset'],
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
             servedBySeller: (int) $seller['id'],
         );
         app(CustomersASellerMayServe::class)->leaveGuestsWithoutACustomer(orders: $orders, sellerId: (int) $seller['id']);
@@ -566,6 +567,9 @@ class OrderController extends Controller
             channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3,
             by: LedgerActor::Seller,
         );
+        if ($move->closedMeanwhile) {
+            return response()->json(['success' => 0, 'message' => translate('status_not_changeable_now')], 200);
+        }
         if ($request['order_status'] == 'delivered' && !$move->claimed) {
             $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: 'delivered');
 
@@ -892,6 +896,9 @@ class OrderController extends Controller
                     channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3,
                     by: LedgerActor::Seller,
                 );
+                if ($move->closedMeanwhile) {
+                    return response()->json(['success' => 0, 'message' => translate('status_not_changeable_now')], 200);
+                }
                 if ($request['order_status'] == 'delivered' && !$move->claimed) {
                     $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order['id'], newStatus: 'delivered');
 

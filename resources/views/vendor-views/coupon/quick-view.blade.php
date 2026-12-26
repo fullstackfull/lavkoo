@@ -38,11 +38,7 @@
             <div class="coupon-info-item d-flex gap-1 align-items-center flex-wrap">
                 <span class="w-120 font-weight-normal">{{translate('discount_bearer')}}</span> :
                 <span id="expire_date">
-                    @if($coupon->coupon_bearer == 'inhouse')
-                        {{ translate('admin') }}
-                    @elseif($coupon->coupon_bearer == 'seller')
-                        {{ translate('vendor') }}
-                    @endif
+                    {{ \App\Services\CouponService::whoPaysInWords(coupon: $coupon) }}
                 </span>
             </div>
         </div>

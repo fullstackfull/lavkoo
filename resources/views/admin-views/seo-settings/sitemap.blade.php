@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/seo-settings.svg') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('SEO_Settings') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.seo-settings._inline-menu')
 
@@ -43,7 +42,7 @@
                             </span>
                             <span>{{ translate('Generate_&_Download') }}</span>
                         </button>
-                        <a href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.sitemap-generate-upload') : 'javascript:' }}"
+                        <a data-by-post href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.sitemap-generate-upload') : 'javascript:' }}"
                            class="btn btn-outline-primary px-5 {{ getDemoModeFormButton(type: 'class') }}">
                             {{ translate('Generate_&_Upload_to_Server') }}
                         </a>
@@ -100,7 +99,7 @@
                                         </a>
 
                                         <a class="btn btn-outline-danger icon-btn {{ getDemoModeFormButton(type: 'class') }}"
-                                           href="{{ config('app.mode') != 'demo'? route('admin.seo-settings.sitemap-delete', ['path' => base64_encode($siteMap['name'])]) : 'javascript:'}}">
+                                           data-by-post href="{{ config('app.mode') != 'demo'? route('admin.seo-settings.sitemap-delete', ['path' => base64_encode($siteMap['name'])]) : 'javascript:'}}">
                                             <i class="fi fi-rr-trash"></i>
                                         </a>
                                     </div>

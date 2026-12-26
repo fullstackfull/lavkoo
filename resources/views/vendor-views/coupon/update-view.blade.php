@@ -5,11 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize">
-                <img src="{{dynamicAsset(path: 'public/assets/back-end/img/coupon_setup.png') }}" class="mb-1 me-1"
-                     alt="">
+            <h1 class="h1 mb-0 text-capitalize">
                 {{ translate('coupon_update') }}
-            </h2>
+            </h1>
         </div>
         <div class="row">
             <div class="col-md-12">

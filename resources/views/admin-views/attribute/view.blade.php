@@ -5,14 +5,13 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex gap-2 align-items-center">
-                <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/attribute.png') }}" alt="">
+            <h1 class="h1 mb-0 d-flex gap-2 align-items-center">
                 {{ translate('Attribute_Setup') }}
-            </h2>
+            </h1>
         </div>
 
-        <div class="row product-attribute-management">
-            <div class="col-md-12 mb-3">
+        <div class="k-desk product-attribute-management">
+            <div class="k-desk__make">
                 <div class="card">
                     <div class="card-body">
                         <form id="attribute-form" action="{{ route('admin.attribute.store') }}" method="post" class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
@@ -77,7 +76,7 @@
                 </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="k-desk__list">
                 <x-k.data-view :title="translate('Attribute_List')" :count="$attributes->total()"
                                searchName="searchValue" :searchValue="requestString('searchValue')"
                                :searchPlaceholder="translate('search_by_Attribute_Name')">

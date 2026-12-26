@@ -9,10 +9,9 @@ use Illuminate\Support\Facades\Session;
     @php($direction = Session::get('direction'))
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Vendor_Details') }}
-            </h2>
+            </h1>
         </div>
 
         <div class="flex-between d-sm-flex row align-items-center justify-content-between mb-2 mx-1">
@@ -45,7 +44,7 @@ use Illuminate\Support\Facades\Session;
         </div>
 
         <div class="page-header mb-4">
-            <h2 class="page-header-title mb-3">{{ $seller?->shop->name ?? translate("Shop_Name").' : '. translate("Update_Please") }}</h2>
+            <h2 class="page-header-title mb-3">{{ $seller?->shop->name ?? translate("Shop_Name").' : '. translate("update_Please") }}</h2>
 
             <div class="position-relative nav--tab-wrapper">
                 <ul class="nav nav-pills nav--tab">
@@ -434,9 +433,6 @@ use Illuminate\Support\Facades\Session;
 
                 minInput.val(minValue !== null ? minValue : minInput.attr('placeholder'));
                 maxInput.val(maxValue !== null ? maxValue : maxInput.attr('placeholder'));
-
-                let distance = maxValue - minValue;
-                $('#slider_distance').text("$" + distance.toLocaleString());
             }
 
             function clamp(value, min, max) {

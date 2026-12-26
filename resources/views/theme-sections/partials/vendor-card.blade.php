@@ -40,7 +40,7 @@
                     @if ($shop->average_rating > 0)
                         <span class="ml-vendor__rating"><i class="fa fa-star"></i>{{ number_format($shop->average_rating, 1) }}</span>
                     @endif
-                    <span>{{ $shop->products_count }} {{ translate('products') }}</span>
+                    <span>{{ $shop->products_count }} {{ translate('products_counted') }}</span>
                 </span>
             @endif
         </span>

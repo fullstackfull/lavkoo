@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0">{{ translate('account_verification') }} <span class="fs-12 text-muted">(KYC)</span></h2>
+            <h1 class="h1 mb-0">{{ translate('account_verification') }} <span class="fs-12 text-muted">(KYC)</span></h1>
             <p class="mb-0 fs-12">{{ translate('submit_your_identity_and_business_documents_for_review') }}.</p>
         </div>
 
@@ -32,8 +32,8 @@
             </div>
         @endif
 
-        <div class="row">
-            <div class="col-lg-5">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('submit_a_document') }}</h5></div>
                     <div class="card-body">
@@ -81,9 +81,10 @@
                                 <input type="date" class="form-control" id="doc-expiry" name="expires_at">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fs-12" for="doc-file">{{ translate('file') }} <span class="text-muted">(pdf, jpg, png — {{ translate('optional') }})</span></label>
-                                <input type="file" class="form-control" id="doc-file" name="document_file" accept=".pdf,.jpg,.jpeg,.png">
+                                <label class="form-label fs-12" for="doc-file">{{ translate('file') }} <span class="text-muted">({{ translate('optional') }})</span></label>
+                                <input type="file" data-picture="vendor_document" class="form-control" id="doc-file" name="document_file" accept=".pdf,.jpg,.jpeg,.png">
                             </div>
+                            <x-media-guide for="vendor_document" />
                             <button class="btn btn-primary w-100">{{ translate('submit_for_review') }}</button>
                         </form>
                         @endif
@@ -91,7 +92,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="k-desk__list">
                 <x-k.card :title="translate('your_documents')" :padded="false">
                     <div class="k-table-wrap">
                         <table class="k-table">

@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Storefront\StorefrontContext;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -32,6 +33,8 @@ class SectionVisibility
     public const REASON_DEVICE     = 'device';
     public const REASON_AUDIENCE   = 'audience';
     public const REASON_CHANNEL    = 'channel';
+    public const REASON_MARKET     = 'market';
+    public const REASON_SUBJECT    = 'subject';
 
     /**
      * @param  array<string, mixed>  $section  a section row as the renderer holds it
@@ -56,6 +59,14 @@ class SectionVisibility
             return self::REASON_HIDDEN;
         }
 
+        if ($this->belongsToAnotherMarket($section['settings']['markets'] ?? null)) {
+            return self::REASON_MARKET;
+        }
+
+        if ($viewer->subject?->isKeptAway(settings: $section['settings'] ?? [])) {
+            return self::REASON_SUBJECT;
+        }
+
         if ($scheduleReason = $this->scheduleReason($section, $now)) {
             return $scheduleReason;
         }
@@ -74,6 +85,10 @@ class SectionVisibility
      */
     private function hiddenBySettings(array $settings, ViewerContext $viewer): bool
     {
+        if ($viewer->platform === ViewerContext::PLATFORM_APP && ($settings['visible_app'] ?? '') !== '') {
+            return !$this->truthy($settings['visible_app']);
+        }
+
         if ($viewer->device !== ViewerContext::DEVICE_DESKTOP) {
             $scoped = $settings['visible_' . $viewer->device] ?? null;
             if ($scoped !== null && $scoped !== '') {
@@ -82,6 +97,14 @@ class SectionVisibility
         }
 
         return array_key_exists('visible', $settings) && !$this->truthy($settings['visible']);
+    }
+
+    /** A theme that reaches several markets may keep a section for some of them. None named is every one. */
+    private function belongsToAnotherMarket(mixed $markets): bool
+    {
+        $named = $this->tokens($markets);
+
+        return $named !== [] && !in_array(StorefrontContext::current()->storefront, $named, true);
     }
 
     /**

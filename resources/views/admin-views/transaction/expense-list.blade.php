@@ -4,15 +4,14 @@
 @section('content')
     <div class="content container-fluid ">
         <div class="mb-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/order_report.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('transaction_report') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.report.transaction-report-inline-menu')
 
-        <div class="card mb-3">
+        <div class="card k-report-filter">
             <div class="card-body">
                 <form action="#" id="form-data" method="GET">
                     <h3 class="mb-3">{{ translate('filter_Data') }}</h3>
@@ -59,8 +58,8 @@
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-3 mb-3">
-            <div class="d-flex flex-column gap-3 flex-grow-1 expense--content">
+        <div class="k-report">
+            <div class="k-report__figures">
                 <div class="card card-body">
                     <div class="d-flex align-items-center gap-3">
                         <img width="35" src="{{dynamicAsset(path: 'public/assets/back-end/img/expense.svg') }}" alt="">
@@ -124,12 +123,24 @@
                         </div>
                     </div>
                 </div>
+                @if(collect($expenseBlocks)->contains(fn ($block) => $block['totals']['set_discount'] > 0))
+                    <div class="card card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/coupon-discount.svg') }}" alt="">
+                            <div class="info">
+                                @foreach($expenseBlocks as $block)<h4 class="subtitle h1">{{ orderMoney(order: $block, amount: $block['totals']['set_discount']) }}</h4>@if(count($expenseBlocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+
+                                @endforeach<h5 class="subtext">{{ translate('set_discount') }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
             @foreach($expenseTransactionChart['discount_amount'] as $amount)
                 @php($amountArray[] = usdToDefaultCurrency(amount: $amount))
             @endforeach
 
-            <div class="center-chart-area flex-grow-1">
+            <div class="k-report__chart">
                 @include('layouts.admin.partials._apexcharts',[
                     'title' => 'expense_Statistics',
                     'statisticsValue' => $amountArray,
@@ -167,7 +178,9 @@
                 </tr>
                 </thead>
                 <tbody>
+                @php($whoBore = app(\App\Services\DiscountShares\WhoBoreTheDiscounts::class))
                 @foreach($expenseTransactionsTable as $key => $transaction)
+                    @php($borne = $whoBore->asReported(order: $transaction))
                     <tr>
                         <td><span class="k-num">{{ $expenseTransactionsTable->firstItem()+$key }}</span></td>
                         <td><span class="k-num">{{ $transaction->orderTransaction->transaction_id }}</span></td>
@@ -179,11 +192,11 @@
                             </a>
                         </td>
                         <td class="k-table__num">
-                            <span class="k-num">{{ orderMoney(order: $transaction, amount: ($transaction?->refer_and_earn_discount ?? 0) + (($transaction['seller_is'] == 'admin' || $transaction->coupon_discount_bearer == 'inhouse') ? $transaction->discount_amount:0) + ($transaction->free_delivery_bearer == 'admin' ? $transaction->extra_discount : 0)) }}</span>
+                            <span class="k-num">{{ orderMoney(order: $transaction, amount: ($transaction?->refer_and_earn_discount ?? 0) + $whoBore->borneBy(order: $transaction, party: 'platform') + ($transaction->free_delivery_bearer == 'admin' ? $transaction->extra_discount : 0)) }}</span>
                         </td>
                         <td>
                             <div class="d-flex flex-column gap-1">
-                                @if ($transaction->coupon_discount_bearer == 'inhouse' || ($transaction->coupon_discount_bearer == 'seller' && $transaction->seller_is == 'admin'))
+                                @if ($transaction->coupon_discount_bearer == 'inhouse' || $borne['coupon']['platform'] > 0 || ($transaction->coupon_discount_bearer == 'seller' && $transaction->seller_is == 'admin'))
                                     @if (isset($transaction->coupon->coupon_type))
                                         @if ($transaction->coupon->coupon_type == 'free_delivery')
                                             <div>{{ translate('Free_Delivery_Promotion') }}</div>
@@ -193,6 +206,9 @@
                                     @elseif(!is_null($transaction->coupon_code) && $transaction?->coupon_code != 0)
                                         <div>{{ translate('Coupon_Discount') }}</div>
                                     @endif
+                                @endif
+                                @if ($borne['set']['platform'] > 0)
+                                    <div>{{ translate('set_discount') }}</div>
                                 @endif
                                 @if ($transaction->free_delivery_bearer == 'admin')
                                     <div>{{ ucwords(str_replace('_', ' ', $transaction->extra_discount_type)) }}</div>

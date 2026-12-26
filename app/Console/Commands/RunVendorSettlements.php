@@ -64,9 +64,9 @@ class RunVendorSettlements extends Command
                 array_map(static fn (array $line): array => [
                     $line['seller_id'],
                     $line['entries'],
-                    number_format($line['credits'], 2),
-                    number_format($line['debits'], 2),
-                    number_format($line['net'], 2),
+                    amountWithoutCode(amount: $line['credits']),
+                    amountWithoutCode(amount: $line['debits']),
+                    amountWithoutCode(amount: $line['net']),
                 ], $waiting)
             );
             $this->info(sprintf('Dry run: %d settlement(s) would be created. Nothing was written.', count($waiting)));
@@ -87,12 +87,12 @@ class RunVendorSettlements extends Command
         if ($currency->areToldApart()) {
             $this->table(
                 ['reference', 'vendor', 'currency', 'entries', 'net', 'status'],
-                array_map(fn ($s) => [$s->reference, $s->seller_id, $currency->of(label: $s->currency), $s->entry_count, $currency->amount(amount: $s->net_amount), $s->status], $settlements)
+                array_map(fn ($s) => [$s->reference, $s->seller_id, $currency->of(label: $s->currency), $s->entry_count, amountWithoutCode(amount: $s->net_amount, currencyCode: $currency->of(label: $s->currency)), $s->status], $settlements)
             );
         } else {
             $this->table(
                 ['reference', 'vendor', 'entries', 'net', 'status'],
-                array_map(fn ($s) => [$s->reference, $s->seller_id, $s->entry_count, number_format($s->net_amount, 2), $s->status], $settlements)
+                array_map(fn ($s) => [$s->reference, $s->seller_id, $s->entry_count, amountWithoutCode(amount: $s->net_amount), $s->status], $settlements)
             );
         }
 
@@ -144,9 +144,9 @@ class RunVendorSettlements extends Command
                 $line['seller_id'],
                 $line['currency'],
                 $line['entries'],
-                $currency->amount(amount: $line['credits']),
-                $currency->amount(amount: $line['debits']),
-                $currency->amount(amount: $line['net']),
+                amountWithoutCode(amount: $line['credits'], currencyCode: $line['currency']),
+                amountWithoutCode(amount: $line['debits'], currencyCode: $line['currency']),
+                amountWithoutCode(amount: $line['net'], currencyCode: $line['currency']),
             ], $waiting)
         );
 

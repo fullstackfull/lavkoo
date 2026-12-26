@@ -1,7 +1,7 @@
 # GCC-20 — Platform admin API: level 1 (monitor) and level 2 (daily operations)
 
 **Status:** implemented on a feature branch, switched off by default and dormant until its migrations run. Level 1 reads; level 2 is the six acts of section 5a, which the owner
-authorised on 2026-12-20; **level 3 is not authorised, and nothing of it is built**. Not release ready: the review gates at the end of this
+authorised on 2026-12-20, and the daily management and theme drafts of section 5b, which the owner asked for on 2026-12-25; **level 3 is not authorised, and nothing of it is built**. Not release ready: the review gates at the end of this
 document apply (GCC-20 privileged authentication needs a security review before merge or release, `AUTONOMOUS_DEVELOPMENT_CHARTER.md` section 5).
 **This document is the contract the Flutter seller-app shell is built on.** Business requirement: [GCC-20-SUPER-ADMIN-MOBILE.md](./GCC-20-SUPER-ADMIN-MOBILE.md).
 
@@ -42,7 +42,7 @@ merely comes to carry the same id (a deleted admin whose id is reused, a restore
 some **capabilities** (parts of the API): a viewer who is to see only the alerts is given only those.
 
 Level 1 only reads. The only things it writes are its own session rows (sign-in, sign-out, ending a session, the time a session was last used), its sign-in challenges, the
-counters of its limits and its own audit lines. **Level 2 adds six acts of daily operations** (section 5a), each behind a capability of its own, a grant of level 2 and a second
+counters of its limits and its own audit lines. **Level 2 adds the acts of daily operations** (sections 5a and 5b), each behind a capability of its own, a grant of level 2 and a second
 factor proved minutes ago. **No HTTP route can enrol, reset or weaken a second factor**: that is done only by the console commands of section 3.
 
 **The web panel can ask its highest role for the same factor** (`GCC_ADMIN_SECOND_FACTOR`, off as it ships; the owner's decisions of 2026-12-24). It is one factor with two doors: a code
@@ -82,6 +82,7 @@ weaken a protection when they grow have a ceiling that nothing configured can li
 | `GCC_PLATFORM_ADMIN_MFA_LOCKOUT_MINUTES` | 15 | 60 | The window those failures are counted in, and how long the lock lasts |
 | `GCC_PLATFORM_ADMIN_SESSION_IDLE_MINUTES` | 60 | 1440 | Unused for this long, a session is over |
 | `GCC_PLATFORM_ADMIN_SESSION_MAX_CONCURRENT` | 5 | 20 | Open sessions of one admin; a new one ends the oldest beyond this |
+| `GCC_PLATFORM_ADMIN_ACTS_PER_HOUR` | 240 | 1000 | Acts of daily management (section 5b) of one admin in an hour, all of them together |
 
 **The alert push has a switch of its own and ships off** (`gcc.platform_admin.alerts.push`; what it does is under the `devices` routes of section 5). Three things have to be said
 before an alert is told to a phone, and all three are the owner's:
@@ -141,7 +142,7 @@ GCC_PLATFORM_ADMIN_ENABLED=true                              # then clear the co
 | Make a platform owner | `gcc:platform-admin:grant {admin_id} --confirm-owner` | Every market, every capability, no end. **A grant with no `--countries` is a grant for every market, and the command refuses it unless `--confirm-owner` says that is meant.** Refuses an unknown admin, an **inactive admin (status must be exactly 1, the first admin included)**, and any level but 1 and 2. |
 | Restrict, narrow or widen | `gcc:platform-admin:grant {admin_id} --countries=KW,AE` | The grant is updated in place. Codes are case-insensitive, deduplicated and stored in configuration order. An unknown code, or a list with no code in it, is refused and nothing is written. `--confirm-owner` together with `--countries` is refused: it says the opposite. |
 | Limit to parts of the API | `... --capabilities=overview,alerts` | Of the capabilities listed below (case-insensitive, deduplicated, kept in that order). Leaving it out is the first five, `overview`, `markets`, `alerts`, `audit` and `sessions`, and none of the others. An unknown name, or a list with none in it, is refused. |
-| Let somebody do daily operations | `... --level=2 --capabilities=alert_acknowledgement,... --owner-approval="..."` | The acts of section 5a that the capabilities name and no others: a level 2 grant that names none of the six reads what level 1 reads. **Every grant above level 1 needs the owner's approval named, whatever the countries.** `--owner-approval` says WHERE it is written (a document and its heading, a ticket, a dated message; at most 255 characters). Without it nothing is written, and it is asked for each time the grant is made again. It is kept on the audit line. `--confirm-owner` still means every market and nothing else, so level 2 for every market needs both. The option is refused beside level 1, which it says nothing about. **Level 3 is refused with an approval as without one.** |
+| Let somebody do daily operations | `... --level=2 --capabilities=alert_acknowledgement,... --owner-approval="..."` | The acts of sections 5a and 5b that the capabilities name and no others: a level 2 grant that names none of them reads what level 1 reads. **Every grant above level 1 needs the owner's approval named, whatever the countries.** `--owner-approval` says WHERE it is written (a document and its heading, a ticket, a dated message; at most 255 characters). Without it nothing is written, and it is asked for each time the grant is made again. It is kept on the audit line. `--confirm-owner` still means every market and nothing else, so level 2 for every market needs both. The option is refused beside level 1, which it says nothing about. **Level 3 is refused with an approval as without one.** |
 | Give it an end | `... --expires=2027-03-31` | The grant is good through the end of that day (23:59:59 in the time zone the platform stamps its rows in, the one of section 9, point 10), and then it is no grant. A date that has passed, or anything that is not `YYYY-MM-DD`, is refused. Leaving it out is no end. |
 | Look at the grants | `gcc:platform-admin:list` | Every grant: the admin, the markets, the capabilities, the end, and its state (`active`, `revoked`, `expired`, `admin inactive`, `admin row replaced`, `admin missing`). While the staff country scopes are on and enforced it adds two columns: the countries the staff scope restricts the admin to, and the markets that leaves them (section 12). Read only. |
 | Tell the phones what stands | `gcc:platform-admin:alerts:push` | Every fifteen minutes on the clock **while the push of section 2 is on**, and never otherwise. Tells each alert of the named severities once while it stands, and prints how many stand, how many were told and how many the push service refused, with the phones it would not move and the alerts held back because of them (exit 1 if there is any of these, and the next run tries again). Off, or with a severity or the project not named, it says that nothing was sent. Until `2027_02_21_172600_create_platform_alert_pushes_table` and `2027_02_21_172700_add_what_is_unsettled_to_platform_admin_devices_table` have run it refuses: it could not remember what it told, nor which phone is still to be taken off a topic. |
@@ -165,7 +166,11 @@ leaves them fewer markets than the grant gives (section 12).
 ### Capabilities and expiry
 
 * **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`,
-  and the six of level 2, `support_assignment`, `stock_reviews`, `alert_acknowledgement`, `market_notes`, `market_settings`, `seller_task_approvals` (section 5a).
+  and the six of level 2, `support_assignment`, `stock_reviews`, `alert_acknowledgement`, `market_notes`, `market_settings`, `seller_task_approvals` (section 5a),
+  then `market_readiness`, and the twenty-one of daily management and theme drafts, `own_products`, `product_drafts`, `product_words`, `product_pictures`, `product_visibility`, `order_steps`, `support_status`, `banners`, `banner_drafts`, `banner_words`,
+  `banner_pictures`, `banner_visibility`, `coupon_drafts`, `campaign_drafts`, `themes`, `theme_drafts`, `theme_starts`, `theme_additions`, `theme_words`, `theme_arrangement`, `theme_look` (section 5b),
+  and the nineteen of the owner's decision of 2026-12-26, `product_details`, `product_figures`, `product_prices`, `product_stock`, `offers`, `offer_drafts`, `offer_changes`, `offer_products`, `offer_switch`, `coupons`, `coupon_changes`, `coupon_switch`,
+  `product_sets`, `product_set_drafts`, `product_set_changes`, `product_set_switch`, `theme_versions`, `theme_publication`, `theme_restoration` (section 5c).
   **A grant with none named has the first five and NONE of the others.** That rule is the one thing to read twice: naming none meant "all" when the list was fixed, and a growing list would hand an operator trusted with yesterday's API
   tomorrow's the moment a release shipped, so every capability added after the first grant was made is in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and has to be named. Health reads payment and integration failures; reports and exports reach
   money and take rows off the platform; the four lists name rows an operator may then go looking for. Each of those is a decision rather than an inheritance.
@@ -292,18 +297,25 @@ what matters is not which build is installed but whether it understands the answ
 | 401 | `platform_admin_auth` | Any failure to authenticate or to sign in |
 | 403 | `capability_not_allowed` | The grant does not include the part of the API the route belongs to (section 3, "Capabilities and expiry"); the error carries `capability`, the one that is missing. Not an authentication failure: the token is good, and `GET /me` says what is allowed |
 | 403 | `market_not_allowed` | The market is not one the admin may see: not in their grant, or not left to them by their staff country scope (section 12); the answer is the same, so it says nothing about which (`market=all` is never refused: it means all of theirs) |
-| 403 | `step_up_required` | The route asks for the second factor proved again minutes ago and this session's proof is older or absent (the export, L-15); the error carries `within_minutes`. The token is good, so this is not an authentication failure: `POST /auth/step-up` fixes it without signing in again |
+| 403 | `step_up_required` | The route asks for the second factor proved again minutes ago and this session's proof is older or absent (the export, L-15); the error carries `within_minutes`, which is smaller for the four acts of section 5c that weigh most. The token is good, so this is not an authentication failure: `POST /auth/step-up` fixes it without signing in again |
+| 403 | `level_not_allowed` | The route is of level 2 and the grant is not, or is of a level nobody may be given (section 5a). Carries `level_required` and `level_held` |
+| 403 | `panel_permission_missing` | The admin's own role in the panel does not hold that part of it in that market (section 5b). Carries `module` |
 | 404 | `alert_not_found` | No alert of that id is being shown to this admin just now: an id nobody has, an alert of a market they may not see, a health alert asked for without `health`, and an alert that is over all answer alike (`GET /alerts/{id}`, `POST /alerts/{id}/acknowledgement`) |
 | 404 | `session_not_found` | The session is not one of the admin's own open sessions (another admin's id, an ended one and an unknown one all answer alike) |
 | 404 | `device_not_found` | The device is not one of THIS session's own (another session's id, a forgotten one and an unknown one all answer alike) |
+| 404 | `product_not_found`, `order_not_found`, `support_issue_not_found`, `banner_not_found`, `theme_not_found`, `theme_version_not_found`, `theme_draft_not_found`, `theme_section_not_found`, `theme_card_not_found`, `offer_not_found`, `coupon_not_found`, `product_set_not_found` | What an act of section 5a, 5b or 5c names is not there, or is not of this market |
 | 404 | (router's own) | The API is switched off, or the path does not exist |
 | 409 | `order_market_not_recorded` | An export of a market's orders was asked for on an installation where an order records no market (the GCC-05 migration has not run), so there is nothing to export BY market. 409 rather than 503: the API is serving, this one answer cannot be given |
 | 409 | `order_legal_entity_not_recorded` | A market's orders were asked to be divided by the company that sold them, on an installation where an order records no company (the GCC-13 migration has not run). 409 for the reason above: the list itself is served, this one narrowing cannot be |
+| 409 | `not_possible` | An act of section 5b or 5c cannot be done now, or not from here. `reason` says why: a word of this document, or the sentence the panel answers |
+| 409 | `theme_draft_changed` | Somebody changed the draft after it was read. Carries the `stamp` it has now |
+| 409 | `product_price_changed`, `product_stock_changed`, `offer_changed`, `coupon_changed`, `product_set_changed`, `theme_version_changed`, `theme_draft_in_use_changed` | What the person was looking at changed before the act arrived (section 5c). Nothing was written; `current` holds what stands now, to be shown and decided again |
 | 422 | `invalid_market` | `market` is not `all` or a configured code; the error carries `valid` |
 | 422 | `invalid_legal_entity` | `legal_entity` is not the id of a company this market's orders were sold by, in this window: another market's company, a value that is not a whole number, or one no order names. The error carries `valid`, the ids that would have been taken |
 | 422 | `invalid_window` | `from` or `to` is not a date written `YYYY-MM-DD`, or `from` is after `to` |
 | 422 | `invalid_severity` | `severity` is not `info`, `warning` or `critical`; the error carries `valid` |
 | 422 | `invalid_field` | A field holds something the route does not take: the `condition` or the `id` of a list, a window or a company beside a `condition`, or a field of an act (section 5a). The error carries `field` and `expected`, and `allowed` where the field is one of a few words |
+| 422 | `invalid_body` | A form of section 5b has fields that are missing or not allowed. `fields` says which, and why |
 | 422 | `one_market_only` | `market=all` was asked of an answer that is of ONE market: the report, the export and the orders list. The message names none of the three, because it is read by whoever asked |
 | 422 | `invalid_device_platform` | `platform` is not `android` or `ios`; the error carries `valid` |
 | 422 | `invalid_push_token` | `push_token` is missing, empty or longer than 512 characters |
@@ -449,6 +461,8 @@ its own. A market the registry records no company for answers null for all three
 belongs to no company. `legal_entity_id` is the id a FIGURE of the past names its company by (`/reports` and `/overview` carry it on each `sales.by_currency`
 row), because an order sold by a company that has since been closed was still sold by it; here it is the company selling TODAY, which is the registry's active
 row for that country. `legal_entities.country` is UNIQUE -- one company per country is the approved rule -- so this member is one company and never a list.
+A market of the register of markets says how it is called, because no app was released with its name: `name`, and `names` by the language codes of the apps (`{"ar": "مصر"}`).
+Neither member is there for a market the register says nothing about.
 
 ### `GET /overview?market=all|SA|AE|KW|QA|BH|OM&from=YYYY-MM-DD&to=YYYY-MM-DD`
 
@@ -984,7 +998,7 @@ page, at most 100, and the page number is at most 1000. The **platform owner rea
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
 `auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`, `alerts.entities`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
-`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`, and `before` and `after` as on every act), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value), `seller_task_approvals.view`, `seller_task_approvals.decide` (context: `approval_id`, `seller_id`, `task`, `decision` -- never the note) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), the daily-operations actions of section 5a -- `support_issues.view`, `support_issues.assign` (context: `issue_id`, `from`, `to`, and `before` and `after` as on every act), `stock_reviews.view`, `stock_reviews.ask` (context: `review_id`, `product_id`, `seller_id`), `alerts.acknowledge` (context: `acknowledgement_id`, `alert_code`, `severity`), `market_notes.view`, `market_notes.write` (context: `note_id`, `note_length` -- never the text), `market_settings.view`, `market_settings.write` (context: `change_id`, `setting`, `cleared` -- never a value), `seller_task_approvals.view`, `seller_task_approvals.decide` (context: `approval_id`, `seller_id`, `task`, `decision` -- never the note), the actions of section 5b (`market_readiness.view`, and the names in its table with the ids they are about) -- `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `condition`, `page`, `per_page`; `ended` for `sessions.end_others`) and, for an act of section 5a, what stood `before` it and what stands `after`; a `grant.*` line of a grant above level 1 holds `owner_approval`, where the owner's approval is written; never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown. **The keys of a `context` are sorted at every depth**, and a list inside it keeps its order: the stored value is the one part of a line that no presenter builds, and MySQL 8's `json` type gives an object's keys back ordered by length and then bytewise, so sorting them is what makes the answer the same bytes whichever engine the platform runs on. It is the same canonicalisation the line's own hash is taken over.
 
@@ -1177,6 +1191,270 @@ in a market is exactly a shop that market's card lists.
 those three tasks off every shop's team until an operator decides; that is deliberate, because a requirement that failed open would be a gate that
 refuses nothing. It is inert until its table exists. Until the migration has run, both routes answer `503 seller_task_approvals_not_migrated`.
 
+## 5b. Daily management and theme drafts (level 2)
+
+**Asked for by the owner on 2026-12-25** (sections 13 to 16 of the directive "Complete beauty platform experience, theme content and mobile admin expansion") and recorded in
+[`DECISIONS.md`](DECISIONS.md), and widened by the owner on 2026-12-26 (section 5c). What each function the directive lists has become -- there already, added, or waiting for the owner -- is in
+[GCC-20-DAILY-MANAGEMENT-AUDIT.md](./GCC-20-DAILY-MANAGEMENT-AUDIT.md). **Nothing here is of level 3**, and what this section leaves out by name is the end of an order (delivered,
+cancelled, returned, failed) and switching a campaign on. A price, a stock, switching a coupon on and **publishing a theme** are in section 5c, each behind a capability of its own.
+
+Every route below carries what section 5a says of an act, in the same order, and three things more:
+
+| | |
+|---|---|
+| `platform_admin_act_limit` | On every route that WRITES: `GCC_PLATFORM_ADMIN_ACTS_PER_HOUR` (240 as it ships, at most 1000) acts of this section in an hour for one admin, whichever they are, and then `429 platform_admin_throttled` with `Retry-After`. It is asked last, so a request that was refused for another reason is not counted. |
+| The employee's own role | The admin's role in the PANEL has to hold that part of it in that market, as it does when they sit at the panel: `403 panel_permission_missing`, with `module`. What the phone may do is the narrower of the two answers, the capability and the role. Where the countries of an employee name roles of their own (`gcc.staff.country_roles`), a theme asks the role of the market it is of, and a row that several markets share -- an offer, a banner, a set, the theme other markets are served -- asks the role of every one of them. |
+| The panel's own service | Each act is done by the service, the action or the model the panel does it with. What the panel refuses is `409 not_possible` with its sentence in `reason`, and nothing is kept. |
+
+The line of each act says the market and what stood before and after, as in section 5a: ids, states and codes, the NAMES of the fields that were rewritten, and never a word that was written.
+
+| Act | Capability | `before` and `after` |
+|---|---|---|
+| `own_products.draft` | `product_drafts` | `state`: null, `hidden`; `code` |
+| `own_products.words` | `product_words` | `rewritten`: none, the fields |
+| `own_products.picture` | `product_pictures` | `main`: the file it was, the file it is; or `gallery`: how many there were and are |
+| `own_products.visibility` | `product_visibility` | `state` |
+| `order_steps.move` | `order_steps` | `status` |
+| `support_issues.status` | `support_status` | `status` |
+| `banners.draft`, `banners.visibility` | `banner_drafts`, `banner_visibility` | `state` |
+| `banners.words` | `banner_words` | `rewritten` |
+| `banners.picture` | `banner_pictures` | `picture`, `mobile_picture` or both: the file it was, the file it is |
+| `coupon_drafts.write` | `coupon_drafts` | `state`: null, `draft`; `code` |
+| `campaign_drafts.write` | `campaign_drafts` | `state`: null, `draft` |
+| `theme_draft.start` | `theme_drafts` | `draft_id` |
+| `theme_draft.step` | `theme_drafts` | `stamp` |
+| `theme_starts.begin` | `theme_starts` | `draft_id` |
+| `theme_parts.add` | `theme_additions` | `stamp` |
+| `theme_section.words` | `theme_words` | `stamp` |
+| `theme_pictures.keep` | `theme_words` | `picture_id` |
+| `theme_draft.order`, `theme_section.visibility` | `theme_arrangement` | `stamp` |
+| `theme_look.write` | `theme_look` | `stamp` |
+
+`own_products`, `banners` and `themes` only read: they open the lists, and `order_steps`, `coupon_drafts` and `campaign_drafts` open both the reading and the act, as the
+keys of section 5a do. `market_readiness` is a read of level 1. All twenty-two, and the nineteen of section 5c, are in `NOT_GIVEN_BY_DEFAULT`, so no grant that exists gained any of them.
+
+### `GET /market-readiness?market=KW`
+
+Capability `market_readiness`, any level. ONE market. `{"data": [{"requirement", "is_met"}], "meta": {"market", "generated_at"}}`: every requirement the panel asks before a market can be
+sold in, in the order it asks them (`App\Services\Storefront\StorefrontPreflight`). It opens and closes nothing.
+
+### `GET /own-products?market=KW&state=&search=&page=&per_page=`, `GET /own-products/{id}`
+
+Capability `own_products`. The platform's OWN products of one market, newest first, 25 to a page and at most 50: `{"id", "name", "code", "state", "picture", "updated_at"}`. `state` is `visible` or
+`hidden`; `search` is part of a name or a whole code. A seller's product is not in it, and asked for by its id it is `404 product_not_found`, as is one of a market this operator does not see. `meta` adds what a form needs: `locales`, the languages a
+product can be written in, `categories`, and `guide`, what fits a picture of a product. One product adds `market`, `words` (`locale`, `name`, `description` for every language), `pictures`, `most_pictures`, `guide`, `has_price`, `details` (`code`, `category_id`, `unit`,
+`minimum_order_qty`) and `units`, the ones the platform sells in. **No price, stock, tax or cost is in either answer**: the price and the stock are read with a capability of their own (section 5c).
+
+### `POST /own-products?market=KW`
+
+Capability `product_drafts`. A form (`multipart/form-data`): `words[en][name]` (required) and the other languages beside it with `name` and `description`, `code` (6 to 20 letters and digits,
+of no other product of the market), `category_id` and `picture`. The product is physical, hidden, **without a price and without stock**, whatever else the form names: somebody at the panel finishes it.
+
+### `POST /own-products/{id}/words`, `POST /own-products/{id}/pictures`, `POST /own-products/{id}/visibility`
+
+Capabilities `product_words`, `product_pictures`, `product_visibility`. The market is the product's and is never sent.
+
+* `words`: `locale` and `name`, `description` or both. Only that language changes.
+* `pictures`: a form with `picture` and `place`. `main` takes the place of the main picture, `gallery` adds one at the end, up to `most_pictures`. No picture is removed from here, and the file that was replaced is kept.
+* `visibility`: `state`. A product that has no price (`product_has_no_price`) or is not approved (`product_is_not_approved`) is not shown.
+
+**A `guide` says what fits a picture before it is sent**: `width`, `height`, `ratio`, `least_width`, `least_height`, `largest_kb`, `aim_kb`, `formats` and the rest of an entry of `config/media-specifications.php`, the one
+place those figures stand and the one the forms of the panel are read from. The door still decides.
+
+### `GET /orders/{id}/step`, `POST /orders/{id}/step`
+
+Capability `order_steps`. `{"id", "market", "status", "next"}`: where the order stands and the steps ahead of it, out of `pending`, `confirmed`, `processing` and `out_for_delivery`. `next` is empty from the
+last of them on. An order of a market this operator does not see is `404 order_not_found`, like one that is not there. The body of the act is `from`, the status the operator was looking at, and `to`. It is the panel's own action with every guard and every message it sends to the customer. An order that
+somebody moved meanwhile is `409 not_possible` with `order_status_changed_meanwhile` and its `status`. **Delivered, cancelled, returned and failed are not here**: each of them settles money, points or stock.
+
+### `POST /support-issues/{id}/status`
+
+Capability `support_status`. `status` is `open` or `close`. The customer is written nothing.
+
+### `GET /banners?market=KW&page=&per_page=`, `POST /banners?market=KW`
+
+Capabilities `banners` and `banner_drafts`. The banners customers of the market can be shown, and in `meta` the `places` a new one can be for and the `guides`: for a banner of every place, what fits its `picture` and its
+`mobile_picture`. `mobile_picture` of a row is null when phones show the other one. `may_change` is false for a banner that also runs in a
+market this operator does not see. The pictures a theme minted for itself are not in the list. A new one is a form: `place`, `url` (http or https), `picture`, and `title`, `sub_title`, `button_text` and
+`mobile_picture` when wanted. It is hidden, and of this market alone.
+
+### `POST /banners/{id}/words?market=KW`, `POST /banners/{id}/visibility?market=KW`
+
+Capabilities `banner_words` and `banner_visibility`. The words are `title`, `sub_title` and `button_text`, and only the ones that are named change. `state` is `shown` or `hidden`. A banner that also runs
+elsewhere is `409 not_possible` with `banner_also_runs_in_another_market`. A popup stands another popup down, so only an operator who sees every market shows one.
+
+### `POST /banners/{id}/picture?market=KW`
+
+Capability `banner_pictures`. A form with `picture`, `mobile_picture` (the one phones and the apps show) or both, held to the rules of a new banner's; the one that is not sent stays. A banner that is
+shown goes on being shown, with its new picture. A banner that also runs elsewhere is refused like its words. **The file that was replaced is deleted once the change and its line are kept, and only when no other
+banner, no theme and no campaign names it** (`App\Utils\BannerFileHolders`): a banner copied for another market or for a draft names the file of the one it was copied from.
+
+### `GET /coupon-drafts?market=KW&page=&per_page=`, `POST /coupon-drafts?market=KW`
+
+Capability `coupon_drafts`. The platform's coupons of the market that are switched off. A new one is one kind, a discount for everybody that the platform bears: `title`, `code`, `discount_type`
+(`percentage` or `amount`), `discount`, `min_purchase`, `max_discount` (for a percentage), `limit`, `start_date` and `expire_date`, in the money of the market and by the panel's own rules of the figures.
+**It is stored switched off, and a customer who types its code is answered as if there were none** until somebody switches it on, at the panel or with `POST /coupons/{id}/state` (section 5c).
+
+### `GET /campaign-drafts?market=KW&page=&per_page=`, `POST /campaign-drafts?market=KW`
+
+Capability `campaign_drafts`. `name`, `page` (one of `meta.pages`), `starts_at` and `ends_at`. A draft that changes no page: what it shows, and starting it, are the panel's.
+
+### `GET /themes`
+
+Capability `themes`. Every market of the grant in which the employee's role holds the themes, **whichever they are**: `{"market", "can_be_edited", "theme", "published", "draft"}`. `theme.is_own` is false
+where a market is served another one's theme. A market added to the platform is in this answer without a change of the app.
+
+All the reads of a theme answer their labels in the language of the `Accept-Language` header, which the app sends with every request.
+
+### `GET /theme-versions?market=KW`
+
+Capability `themes`. The versions of the market's theme, newest first: `{"id", "label", "state", "created_at", "published_at"}`. Bringing one back is in section 5c.
+
+### `GET /theme-draft?market=KW&page=home`, `POST /theme-draft?market=KW`
+
+Capabilities `themes` and `theme_drafts`. One page of the draft: `draft_id`, `stamp`, `steps` (`undo`, `redo`), `draft`, `pages`, `page` and `sections` in their order, each with `label`, `is_visible`,
+`is_scheduled`, `cards` and `picture`. `404 theme_draft_not_found` when there is none; the `POST` starts one from the version customers see, and `409` with `theme_draft_is_there_already` while there is one.
+
+**The stamp is the check of the web editor.** Every change of a draft is sent with the `stamp` it was read with. A draft that somebody changed meanwhile is `409 theme_draft_changed` with the `stamp` it
+has now, and nothing is written. Every change answers `{"draft_id", "stamp", "steps"}`, and is one step of the undo the web editor has.
+
+### `GET /theme-starts?market=QA`, `POST /theme-starts?market=QA`
+
+Capabilities `themes` and `theme_starts`. For a market that has no theme of its own, which `POST /theme-draft` answers with `404`. The read answers `has_its_own`, `starters` (the ready-made themes: `key`, `name`,
+`about`, `picture`, `pages`, `sections`, and in `left_out` the kinds of category the shop has nothing on sale for, whose sections it would leave out) and `themes`: what customers of the operator's OTHER markets see, and
+only of the markets in which their role holds the themes. The act takes `starter` or `from_market`, and answers `draft_id`, `stamp`, `steps`, `left_out` and `not_brought` (how many products, pictures and banners could
+not come along). It is the panel's library (`StarterThemeLibrary`) and the panel's copier (`ThemeCopyToMarket`). **The theme it makes is not in use, and customers of the market go on seeing what they saw**; a
+banner a copied theme draws is copied as a theme's banner, which has no place of its own on the site. A market that has a theme is `409` with `market_has_a_theme_of_its_own`.
+
+### `GET /theme-parts?market=KW&page=home`, `POST /theme-parts?market=KW`
+
+Capabilities `themes` and `theme_additions`. The ready-made sections of the web editor's library that can stand on that page: `key`, `name`, `about`, `picture` and `cards`. The act takes `stamp`, `page`, `part` and, when
+wanted, `after` (the section it comes after; last without it), and answers the draft's new `stamp` and `section_id`, whose words and pictures are then changed like any other section's. One step of undo takes it away.
+
+### `POST /theme-draft/step?market=KW`, `POST /theme-draft/order?market=KW`
+
+Capabilities `theme_drafts` and `theme_arrangement`. `step` takes `stamp` and `direction` (`undo` or `redo`). `order` takes `stamp`, `page` and `sections`: every section of the page once, in the order it is to have.
+
+### `GET /theme-sections/{id}?market=KW`
+
+Capability `themes`. The form of a section and of each of its cards. **The fields come from the registry of the web editor**, so the app holds no list of components: `key`, `type` (`text`, `textarea`, `image`,
+`link`, `boolean`, `select`, `number`, `color`), `label`, `hint`, `value`, `options`, `min`, `max`, `step`, `languages` and, for a picture, its `guide` as the section is set now. A picture that has a version for phones (`image_mobile`) or for the app (`image_app`) is followed by a field for each, because that one is what a phone goes on showing when only the first is changed. `only_on_the_web` counts the fields that need the web editor and are not in the form.
+
+### `POST /theme-sections/{id}/words?market=KW`, `POST /theme-sections/{id}/visibility?market=KW`
+
+Capabilities `theme_words` and `theme_arrangement`. `words` takes `stamp`, `fields` (keys of the form with their new values) and `card` for one card. A key the form does not have, or a value its field does
+not take, is `422 invalid_body` with `fields`, and nothing of the change is kept. `visibility` takes `stamp`, `state` (`visible` or `hidden`) and `card`.
+**A banner customers see is never changed by it**: a card that shares one is given a row of its own in the draft (`ThemeBannerLink::DRAFT_ONLY`).
+
+### `GET /theme-look?market=KW`, `POST /theme-look?market=KW`
+
+Capabilities `themes` and `theme_look`. The colours of the brand's roles in light and dark, four settings of the glass and three of the motion, each with its value and its limits, and in `contrast` the
+pairs that cannot be read now. The act takes `stamp` and `look`, only the settings that change. **A colour that makes something unreadable is refused** (`colours_cannot_be_read_on_each_other`, with the pairs in
+`contrast`), by the check the web editor shows as a warning. The other settings of a look are the web editor's.
+
+### `GET /theme-pictures?market=KW&page=`, `POST /theme-pictures?market=KW`
+
+Capabilities `themes` and `theme_words`. The pictures kept for the market's theme (`{"items", "more"}`), and a form with `picture` and `label` that adds one. It is shown nowhere until a draft names it.
+
+### `GET /theme-preview?market=KW&version=`
+
+Capability `themes`. `{"url", "expires_in"}`: the link the web editor gives for the draft, or for the version named. It ends by itself, and the trail does not keep it.
+
+## 5c. Prices, stock, offers, sets, coupons and the publication of a theme (level 2)
+
+**Allowed by the owner on 2026-12-26** ([`DECISIONS.md`](DECISIONS.md)): from the phone the platform's own products may be given a price and a stock, offers, sets of products and coupons may be made, changed and switched, and a
+theme may be published and brought back. It is not an approval of level 3: the end of an order, refunds, permissions, keys, legal text, opening a market and messages to customers have no route.
+
+Every route carries what sections 5a and 5b say of an act, in the same order. What is new:
+
+| | |
+|---|---|
+| A capability for each act | None is in a grant that exists: all nineteen are in `NOT_GIVEN_BY_DEFAULT`, and `platform-admin:grant` has to name them. |
+| `platform_admin_step_up:weighty` | A price, a stock, publishing and bringing a version back ask for a proof of the second factor made within `GCC_PLATFORM_ADMIN_WEIGHTY_STEP_UP_MINUTES` (2 as it ships, never longer than the ordinary minutes). |
+| What the person saw | Each act names it: `seen` for a price, a stock and the live versions, `stamp` for an offer, a coupon, a set and a draft, `draft_id` for a restoration. When it is not what stands, nothing is written and the answer is 409 with `current`. |
+| A repeat | An act that finds the row as it was asked to be answers 200 and writes nothing twice. |
+
+A stamp is an opaque text: it is sent back as it was read.
+
+| Act | Capability | `before` and `after` |
+|---|---|---|
+| `own_products.details` | `product_details` | the members that changed |
+| `own_products.price` | `product_prices` | `price`, `discount`, `discount_type`, and in `variants` the price of each variant that changed, by its key |
+| `own_products.stock` | `product_stock` | `stock` |
+| `offers.draft`, `offers.switch` | `offer_drafts`, `offer_switch` | `state`; the offers that were switched off with it are in `stood_down` |
+| `offers.change` | `offer_changes` | `start_date`, `end_date`; the languages that were rewritten are in `rewritten` |
+| `offers.products` | `offer_products` | `products`: how many there were and are; which are in `added` and `removed` |
+| `coupons.change` | `coupon_changes` | the `code`, the figures and the days that changed; `title` is named under `rewritten` |
+| `coupons.switch` | `coupon_switch` | `state` |
+| `product_sets.draft`, `product_sets.switch` | `product_set_drafts`, `product_set_switch` | `state` |
+| `product_sets.change` | `product_set_changes` | `rules`, `sort_by`; `name` is named under `rewritten` |
+| `theme_versions.keep` | `theme_versions` | `draft_id` |
+| `theme_publication.publish` | `theme_publication` | `web`, `app`: the version each serves |
+| `theme_versions.restore` | `theme_restoration` | `draft_id` |
+
+`product_figures`, `offers`, `coupons` and `product_sets` only read; what a publication would change is read with `themes`.
+
+### `POST /own-products/{id}/details`
+
+Capability `product_details`. One or more of `code`, `category_id` (a main category), `unit` and `minimum_order_qty`, by the rules of the panel's form. A digital product has no unit (`product_has_no_unit`).
+
+### `GET /own-products/{id}/figures`
+
+Capability `product_figures`. `{"id", "name", "market", "state", "currency", "decimals", "price", "discount", "discount_type", "stock", "held", "variants", "price_is_not_set_here", "stock_is_not_set_here", "reasons"}`. Amounts are text in the money of
+the market with its decimals. `held` is what is promised to orders. A variant has `key`, `price`, `stock` and `held`. `price_is_not_set_here` and `stock_is_not_set_here` are null, or the reason the act would answer. `reasons` are the ones a change of stock can give.
+
+### `POST /own-products/{id}/price`
+
+Capability `product_prices`, second factor of the weighty kind. `price`, `discount`, `discount_type` (`percent` or `flat`), `variants` (`[{"key", "price"}]`) and `seen`, which holds the same members as they were read. An amount with more
+decimals than the money of the market has is refused and never rounded. The rules are the panel's: a price of nothing (`price_is_zero`) and a discount that is not below the price (`discount_is_not_below_the_price`) are refused, and a digital product
+that is priced by its files is priced on the web (`product_is_priced_by_its_files`). An order that was placed keeps its price: it holds its own.
+
+### `POST /own-products/{id}/stock`
+
+Capability `product_stock`, second factor of the weighty kind. `stock`, `seen`, `reason` (one of `reasons`), `note`, and `variant` for a product that has them. It is one movement of the inventory ledger, by the service the panel's stock screen uses.
+**A stock below what is held for orders is refused** (`stock_is_below_what_is_held`, with `held`, the least there may be). Units held under a key no variant has any more count too: what the other variants have to spare covers them, and the variant that is being set covers the rest. **A change that cannot be written in the ledger is not made** (`stock_change_could_not_be_written_down`). A product that is not counted (`product_is_not_counted`) and one whose stock the warehouse sets (`stock_is_set_by_the_warehouse_sync`) are refused too.
+
+### `GET /offers?market=KW&search=&page=&per_page=`, `GET /offers/{id}?market=KW`
+
+Capability `offers`. The flash deals and featured deals that run in the market: `{"id", "title", "kind", "state", "words", "start_date", "end_date", "picture", "products_count", "may_change", "stamp"}`. `may_change` is false for an offer that
+also runs in a market the operator does not see. `meta` holds `kinds`, `locales` and `guide`. One offer adds `products`, those of this market (`products_count` counts those of the other markets it runs in too), and, with `search`, `found`: what customers can buy in the market and is not in the offer.
+
+### `POST /offers?market=KW`, `POST /offers/{id}?market=KW`
+
+Capabilities `offer_drafts` and `offer_changes`. A form: `kind` (a new one only), `words[en]` and the other languages, `start_date`, `end_date`, `picture`; a change adds `stamp`. A new offer runs in this market alone and is switched off.
+
+### `POST /offers/{id}/products?market=KW`, `POST /offers/{id}/state?market=KW`
+
+Capabilities `offer_products` and `offer_switch`. `add` and `remove` are lists of ids; a product customers cannot buy in the market is refused (`product_is_not_sold_in_this_market`). `state` is `active` or `draft`, with `stamp`. As in the panel one offer of a kind is on
+in a market, so switching one on switches the other off and says which in `stood_down`; that is refused while the other also runs in a market the operator does not see (`offer_would_replace_one_of_another_market`).
+`offer_has_ended` and `offer_has_no_products` are refused too.
+
+### `GET /coupons?market=KW&state=&page=&per_page=`, `POST /coupons/{id}?market=KW`, `POST /coupons/{id}/state?market=KW`
+
+Capabilities `coupons`, `coupon_changes` and `coupon_switch`. The platform's coupons of the market, on and off, with their figures in its money, `may_change` and `stamp`. A change is `stamp` and every field of a new coupon; it does not switch one on, and an order that used the coupon keeps
+the discount it was given. A coupon that names a seller or a customer is switched here and changed on the web (`coupon_is_changed_on_the_web`). Switching changes `status` and nothing else: who pays for a coupon a shop is asked to share is decided where an order is placed, from what the shop agreed to. A coupon whose days are over is not switched on (`coupon_has_ended`).
+
+### `GET /product-sets?market=KW&page=&per_page=`, `GET /product-sets/{id}?market=KW`
+
+Capability `product_sets`. The sets a section of a theme can be filled from: `{"id", "state", "name", "rules", "sort_by", "may_change", "stamp"}`, and in `meta` what a form needs (`fields`, `sorts`, `categories`, `brands`). One set adds `products`, the first ones its rules find in this market, whether or not it is switched on.
+
+### `POST /product-sets?market=KW`, `POST /product-sets/{id}?market=KW`, `POST /product-sets/{id}/state?market=KW`
+
+Capabilities `product_set_drafts`, `product_set_changes` and `product_set_switch`. `name`, `rules` (`[{"field", "operator", "value"}]`) and `sort_by`, with `stamp` for a change. **A set is one row for every market**, so only an operator who sees every market of the platform writes one
+(`product_set_belongs_to_every_market`). A new one is switched off.
+
+### `GET /theme-publication?market=KW`, `POST /theme-publication?market=KW`
+
+Capabilities `themes` and `theme_publication`, the act with the second factor of the weighty kind. The read: `theme`, `draft` with its `stamp`, `live` (`web` and `app`, the version each serves), `markets` (the open markets that see this theme), `may_publish`, `surfaces`, and what the last check of the web editor says, `blocking` and `warnings`.
+The act: `draft_id`, `stamp`, `seen` (`{"web", "app"}`, the ids that were live, null for none), `note`, and `surface` where the website and the apps are published apart (`website_and_apps_are_published_together`). A draft with something in `blocking` is not published (`theme_is_not_ready_to_publish`).
+A market without a theme of its own is served the default market's, so a publish of that one changes them all: an operator who does not see every market in `markets` is refused (`theme_is_seen_in_markets_that_are_not_yours`). While the default market has no theme in use, `markets` holds every open market that is served none.
+The employee's role at the panel has to hold `theme_publish` in each market of `markets`, which having the themes does not give.
+
+### `POST /theme-versions?market=KW`, `POST /theme-versions/{id}/restoration?market=KW`
+
+Capabilities `theme_versions` and `theme_restoration`, the second with the second factor of the weighty kind. Keeping: `draft_id`, `stamp` and `name`; the draft stays as it is under that name and work goes on in a copy. Bringing back: `draft_id`, the draft in use as it was read, or null. **An earlier version comes back as a new
+draft**, as at the panel, so customers see it once it is published; the draft that stood stays among the versions.
+
 ## 6. How a figure is put in a market, and what the schema cannot say
 
 An order carries **no country and no currency** of its own (`docs/gcc/STOREFRONT_FLAG_RUNBOOK.md`: "Orders carry no country. It follows from their lines"). Each product row belongs to
@@ -1240,9 +1518,9 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 * **Push topics, the export and the step-up are no longer among the things level 1 does not do** -- they were, when this was written. The three `devices` routes subscribe a phone to
   topics the SERVER names (L-16), `GET /exports/orders` takes one market's orders off the platform as a file (L-14), and `POST /auth/step-up` is what that file asks for (L-15). What
   is still true of the three is narrower and is said where each is described: a notification carries market, code and count and no deep link to an entity; an export is one market,
-  watermarked, streamed, stored nowhere and rationed per operator; and the step-up guards that export and the six acts of section 5a, and nothing else, because nothing else writes.
+  watermarked, streamed, stored nowhere and rationed per operator; and the step-up guards that export and the acts of sections 5a, 5b and 5c, and nothing else, because nothing else writes.
 * **No level 3** (store status, payment accounts, legal publication, stock release, permissions, integrations): it is not authorised, no route of it exists, and a grant of it cannot be
-  made, with an approval or without. Level 2 is the six acts of section 5a and no more, for a grant of level 2 that names their capability; a grant of level 1 reaches none of them.
+  made, with an approval or without. Level 2 is the acts of sections 5a, 5b and 5c and no more, for a grant of level 2 that names their capability; a grant of level 1 reaches none of them.
 * Not in the OVERVIEW, and now answered by `GET /health` instead -- which is the "new read endpoint without changing these" this bullet predicted (L-09): stuck payment attempts,
   reconciliation breaks, channel and carrier sync, the accounting queue, open shop issues and pending approvals, each per market. **Two of the things named here are still absent and
   are absent on purpose:** STAFF issues and ESCALATIONS, because this platform keeps no record of either and a zero would read as "none open", so `means` says so rather than
@@ -1337,6 +1615,8 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 12. **Capability sets and ends of grants as policy.** The five capabilities are the surface of the API, not roles. Which set a country manager gets, whether `sessions` (the right to end one's own sessions) should always be included, and whether every grant of a restricted
     viewer, or of the owner, must carry an end date, are the owner's to decide; the commands make any of them possible and none of them a default.
 13. **The staff country scopes (GCC-14c)** narrow what an admin who is also a restricted employee reaches here. The decisions it leaves are listed in section 12.
+14. **What daily management leaves to the owner** (section 5b): delivering, cancelling, returning or failing an order; switching a campaign on; answering a customer; sending a notification. Publishing a theme, prices, stock and coupons were
+    answered on 2026-12-26 (section 5c). Each is in [GCC-20-DAILY-MANAGEMENT-AUDIT.md](./GCC-20-DAILY-MANAGEMENT-AUDIT.md) with what it would need.
 
 ## 11. Review gates before merge and release
 

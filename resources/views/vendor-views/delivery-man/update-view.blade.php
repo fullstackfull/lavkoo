@@ -5,13 +5,12 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/deliveryman.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Update_Delivery_Man') }}
-            </h2>
+            </h1>
         </div>
 
-        <form action="{{ route('vendor.delivery-man.update',[$deliveryMan['id']]) }}" method="post" id="update-delivery-man-form" enctype="multipart/form-data" class="form-advance-validation" novalidate="novalidate">
+        <form action="{{ route('vendor.delivery-man.update',[$deliveryMan['id']]) }}" method="post" id="update-delivery-man-form" enctype="multipart/form-data" class="k-two-parts form-advance-validation" novalidate="novalidate">
             @csrf
             <div class="card mb-3">
                 <div class="card-body">
@@ -106,7 +105,7 @@
                                                         </p>
                                                     </div>
                                                     <div class="upload-file">
-                                                        <input type="file" name="image" class="upload-file__input single_file_input action-upload-color-image"
+                                                        <input type="file" data-picture="person" name="image" class="upload-file__input single_file_input action-upload-color-image"
                                                                accept="{{ getFileUploadFormats(skip: '.svg') }}"
                                                                data-max-size="{{ getFileUploadMaxSize() }}"
                                                                value="" data-imgpreview="pre_img_viewer"
@@ -139,12 +138,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <p class="fs-10 mb-0 text-center">
-                                                        {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                        <span class="fw-medium">
-                                                            ({{ translate('Ratio') }} {{ "1:1" }})
-                                                        </span>
-                                                    </p>
+                                                    <x-media-guide for="person" />
                                                 </div>
                                             </div>
                                         </div>
@@ -163,8 +157,9 @@
                                                         </p>
                                                     </div>
                                                     <div class="d-flex flex-column bg-section rounded-10">
+                                                        <x-media-guide for="identity_photo" />
                                                         <div class="position-relative">
-                                                            <div class="multi_image_picker d-flex gap-4 p-3"
+                                                            <div data-picture="identity_photo" class="multi_image_picker d-flex gap-4 p-3"
                                                                  data-ratio="1/1"
                                                                  data-max-filesize="{{ getFileUploadMaxSize() }}"
                                                                  data-max-count="5"

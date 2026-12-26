@@ -5,12 +5,12 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-warehouse-alt"></i> {{ translate('warehouses') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-warehouse-alt"></i> {{ translate('warehouses') }}</h1>
             <p class="mb-0 fs-12">{{ translate('locations_partition_sellable_stock_they_do_not_change_it') }}.</p>
         </div>
 
-        <div class="row">
-            <div class="col-lg-5">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('add_warehouse') }}</h5></div>
                     <div class="card-body">
@@ -53,7 +53,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="k-desk__list">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('product_distribution') }}</h5></div>
                     <div class="card-body">

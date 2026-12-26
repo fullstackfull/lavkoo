@@ -104,7 +104,7 @@ final class TheLoyaltyPageSaysWhyPointsAreBelowZeroTest extends TestCase
             page: fn (): string => $this->loyaltyPage(points: $points),
         );
 
-        $this->assertStringContainsString('Total Loyalty Point', $before);
+        $this->assertStringContainsString('Total loyalty points', $before);
         $this->assertSame($before, $this->loyaltyPage(points: $points));
     }
 

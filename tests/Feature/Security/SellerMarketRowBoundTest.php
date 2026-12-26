@@ -586,6 +586,7 @@ class SellerMarketRowBoundTest extends TestCase
             'the stock-out list' => ['get', 'products/stock-out-list?limit=50&offset=1'],
             'the stock-limit status' => ['get', 'products/stock-limit-status'],
             'the top sellers' => ['get', 'products/top-selling-product?limit=50&offset=1'],
+            'the top sellers of a call that names no page' => ['get', 'products/top-selling-product'],
             'the restock-request list' => ['post', 'products/restock-request-list?limit=50&offset=1'],
         ];
     }

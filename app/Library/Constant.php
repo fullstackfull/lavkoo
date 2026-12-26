@@ -471,29 +471,6 @@ const TELEPHONE_CODES = [
 const SOFTWARE_VERSION = '16.3';
 const SOFTWARE_ID = 'MzE0NDg1OTc=';
 
-const THEME_RATIO = [
-    'default' => [
-        'Main Banner'=>'Ratio 3:1',
-        'Footer Banner'=>'Ratio 2:1',
-        'Popup Banner'=>'Ratio 1:1 (1200 x 1200 px)',
-        'Main Section Banner'=>'Ratio 4:1 (2000 x 500 px)',
-        // The placement types; this is the copy the banner form's ratio hint reads.
-        'Home Promo Banner'=>'Ratio 4:1 (2000 x 500 px)',
-        'Category Section Banner'=>'Ratio 4:1 (2000 x 500 px)',
-        'Category Banner'=>'Ratio 4:1 (2000 x 500 px)',
-        'Brand Banner'=>'Ratio 4:1 (2000 x 500 px)',
-        'Store cover Image'=>'Ratio 4:1 (2000 x 500 px)',
-        'Main website Logo'=>'(1000 x 308 px)',
-        'Product Image'=>'Ratio 1:1 (500 x 500 px)',
-        'Category Image'=>'Ratio 1:1 (500 x 500 px)',
-        'Brand Image'=>'Ratio 1:1 (500 x 500 px)',
-        'Seller Image'=>'Ratio 1:1 (500 x 500 px)',
-        'Meta Thumbnail' => '(Ratio 2:1)',
-        'Theme Banner' => '(free ratio — sized by its theme section)'
-    ],
-
-];
-
 //payment methods
 const GATEWAYS_PAYMENT_METHODS = [
     ['key' => 'ssl_commerz', 'value' => 'SSLCOMMERZ'],
@@ -1151,7 +1128,8 @@ const CACHE_HOME_CATEGORIES_LIST = 'cache_home_categories_list';
 const CACHE_HOME_CATEGORIES_API_LIST = 'cache_home_categories_api_list';
 const FIND_WHAT_YOU_NEED_CATEGORIES_LIST = 'find_what_you_need_categories_list';
 const CACHE_FOR_IN_HOUSE_ALL_PRODUCTS = 'cache_for_in_house_all_products';
-const CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST = 'cache_for_home_page_top_vendors_list';
+/** Its entry holds products as arrays. The name changed when they stopped carrying what the shop paid, so an entry written before is never read again. */
+const CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST = 'cache_for_home_page_top_vendors_list_without_costs';
 const CACHE_FOR_HOME_PAGE_MORE_VENDORS_LIST = 'cache_for_home_page_more_vendors_list';
 const CACHE_FLASH_DEAL_KEYS = 'cache_flash_deal_keys';
 const CACHE_FOR_CLEARANCE_SALE_PRODUCTS_COUNT = 'cache_for_clearance_sale_products_count';

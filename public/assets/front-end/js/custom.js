@@ -998,7 +998,7 @@ function removeWishlist(productId, modalId) {
 function renderQuickViewFunction() {
     $(".action-product-quick-view").on("click", function () {
         let productId = $(this).data("product-id");
-        productQuickView(productId);
+        productQuickView(productId, this.dataset.shade);
     });
 }
 
@@ -1006,12 +1006,13 @@ $(window).on("load", function () {
     renderQuickViewFunction();
 });
 
-function productQuickView(product_id) {
+function productQuickView(product_id, color) {
     $.get({
         url: $("#route-quick-view").data("url"),
         dataType: "json",
         data: {
             product_id: product_id,
+            color: color,
         },
         beforeSend: function () {
             $("#loading").show();
@@ -1230,6 +1231,23 @@ function addToCart(
     }
 }
 
+// Bound once for the whole page: a list that is filtered brings new cards, and a quick view must not bind the cards behind it again.
+$(document).on("click", ".product-add-to-cart-button", function () {
+    let parentElement = $(this).closest(".product-cart-option-container");
+    let productCartForm = parentElement.find(".addToCartDynamicForm");
+    if (!productCartForm.length && $(this).data("product-id")) {
+        productCartForm = $("<form>")
+            .append($("<input>", { type: "hidden", name: "id", value: $(this).data("product-id") }))
+            .append($("<input>", { type: "hidden", name: "quantity", value: $(this).data("quantity") || 1 }));
+    }
+    addToCart(productCartForm);
+});
+
+$(document).on("click", ".product-action-add-wishlist", function () {
+    let id = $(this).data("product-id");
+    addWishlist(id);
+});
+
 function commonFunctionalityForProductView() {
     $(".product-buy-now-button").on("click", function () {
         let parentForm = $(this).data("form");
@@ -1247,17 +1265,6 @@ function commonFunctionalityForProductView() {
         }
     });
 
-    $(".product-add-to-cart-button").on("click", function () {
-        let parentElement = $(this).closest(".product-cart-option-container");
-        let productCartForm = parentElement.find(".addToCartDynamicForm");
-        addToCart(productCartForm ?? $(".add-to-cart-details-form"));
-    });
-
-    $(".product-action-add-wishlist").on("click", function () {
-        let id = $(this).data("product-id");
-        addWishlist(id);
-    });
-
     $(".product-restock-request-button").on("click", function () {
         let isLoggedIn = $(this).data("auth")?.toString();
         if (isLoggedIn === "true" || isLoggedIn === "1") {
@@ -1270,45 +1277,53 @@ function commonFunctionalityForProductView() {
             if (productCartForm?.length <= 0 && getFrom && getFrom !== "") {
                 productCartForm = $(getFrom);
             }
-            getRequestForProductRestock(productCartForm);
+            requestProductRestock(productCartForm.serializeArray(), $(".product-restock-request-button"));
         } else {
             $("#login-alert-modal").modal("show");
         }
     });
-
-    function getRequestForProductRestock(formElement) {
-        let button = $(".product-restock-request-button");
-        $.ajaxSetup({
-            headers: {
-                "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
-            },
-        });
-        $.ajax({
-            url: $("#route-product-restock-request").data("url"),
-            type: "POST",
-            data: formElement.serializeArray(),
-            beforeSend: function () {
-                $("#loading").show();
-            },
-            success: function (response) {
-                responseManager(response);
-                button.attr("disabled", true);
-                button.text(button.data("requested"));
-
-                try {
-                    subscribeToNotificationTopics([response?.fcm_topic]);
-                } catch (e) {
-                    console.log(e);
-                }
-            },
-            complete: function () {
-                $("#loading").hide();
-            },
-        });
-    }
 }
 
 commonFunctionalityForProductView();
+
+function requestProductRestock(fields, button) {
+    $.ajaxSetup({
+        headers: {
+            "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
+        },
+    });
+    $.ajax({
+        url: $("#route-product-restock-request").data("url"),
+        type: "POST",
+        data: fields,
+        beforeSend: function () {
+            $("#loading").show();
+        },
+        success: function (response) {
+            responseManager(response);
+            button.attr("disabled", true);
+            button.text(button.data("requested"));
+
+            try {
+                subscribeToNotificationTopics([response?.fcm_topic]);
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        complete: function () {
+            $("#loading").hide();
+        },
+    });
+}
+
+$(document).on("click", "[data-restock-of]", function () {
+    if (this.dataset.auth !== "1") {
+        $("#login-alert-modal").modal("show");
+        return;
+    }
+    let productId = this.dataset.restockOf;
+    requestProductRestock({ id: productId, product_variation_code: "" }, $(`[data-restock-of="${productId}"]`));
+});
 
 function checkoutFromCartList() {
     let orderNote = $("#order_note").val();
@@ -1827,6 +1842,9 @@ function updateCartQuantity(cart_id, product_id, action, event) {
                     $(`.discount_price_of_${cart_id}`).html(
                         response["discount_price"]
                     );
+                    Object.entries(response["price_of_each_line"] || {}).forEach(
+                        ([line, price]) => $(`.discount_price_of_${line}`).html(price)
+                    );
                     $(`.quantity_price_of_${cart_id}`).html(
                         response["quantity_price"]
                     );
@@ -1928,6 +1946,20 @@ $(".add-to-cart-details-form").on("submit", function (event) {
 // two requests for every option or quantity change.
 
 let checkFirstTimeVariant = true;
+function quantitiesChosen() {
+    return $(".product-details-cart-qty").map((_, field) => $(field).val()).get().join();
+}
+
+// What was chosen when the first question still without an answer was asked: a question that replaces another one keeps it.
+let quantitiesBeforeTheAnswer = null;
+
+// The answer names the quantity it was asked for: a quantity chosen while it was on its way stands.
+function showTheQuantityOfTheAnswer(formSelector, response) {
+    if (!response?.quantity_changed_since) {
+        $(formSelector).find(".product-details-cart-qty").val(response?.in_cart_quantity);
+    }
+}
+
 function getVariantPrice(formSelector = ".add-to-cart-details-form") {
     $(".btn-number").attr("disabled", false);
     if (checkValidityForVariantPrice(formSelector)) {
@@ -1941,6 +1973,7 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
             currentPriceRequest.abort();
         }
 
+        quantitiesBeforeTheAnswer ??= quantitiesChosen();
         currentPriceRequest = $.ajax({
             type: "POST",
             url: $("#route-cart-variant-price").data("url"),
@@ -1954,6 +1987,8 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                 $(".btn-number").attr("disabled", true);
             },
             success: function (response) {
+                response.quantity_changed_since = quantitiesBeforeTheAnswer !== quantitiesChosen();
+                quantitiesBeforeTheAnswer = null;
                 if (formSelector === ".add-to-cart-sticky-form" || checkFirstTimeVariant) {
                     checkFirstTimeVariant = false;
                 }
@@ -1971,6 +2006,10 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                     $(formSelector).find(".discounted-badge-element").addClass("d-none");
                 }
 
+                if (response.quantity_changed_since) {
+                    getVariantPrice(formSelector);
+                }
+
                 setTimeout(() => {
                     $(".btn-number").attr("disabled", false);
                 }, 1000)
@@ -1980,8 +2019,11 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                     $(".btn-number").attr("disabled", false);
                 }, 3000)
             },
-            error: function () {
+            error: function (request, reason) {
                 currentPriceRequest = null;
+                if (reason !== "abort") {
+                    quantitiesBeforeTheAnswer = null;
+                }
             },
         });
     }
@@ -2049,7 +2091,8 @@ function updateProductDetailsBottomSection(formSelector, response) {
     let productDetailsStickySection = $(".product-details-sticky-section");
     $(".product-bottom-section-price").text(response?.price);
 
-    $(formSelector).find(".product-details-cart-qty").val(response?.in_cart_quantity).attr("max", response?.quantity);
+    $(formSelector).find(".product-details-cart-qty").attr("max", response?.quantity);
+    showTheQuantityOfTheAnswer(formSelector, response);
 
     productDetailsStickySection.find(".discounted-unit-price").html(response?.discounted_unit_price);
     productDetailsStickySection.find(".product-total-unit-price").html(response?.discount_amount > 0 ? response?.total_unit_price : "");
@@ -2124,7 +2167,7 @@ function updateProductDetailsTopSection(formSelector, response) {
         }
     }
 
-    $(formSelector).find(".product-details-cart-qty").val(response?.in_cart_quantity);
+    showTheQuantityOfTheAnswer(formSelector, response);
     $(formSelector).find(".product-generated-variation-code").val(response?.variation_code);
     $(formSelector).find(".product-generated-variation-text").text(response?.variation_code);
 

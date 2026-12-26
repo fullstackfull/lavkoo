@@ -236,7 +236,7 @@
             </div>
 
             <div class="amount">
-                {{ number_format((float) $payment->payment_amount, 2) }}
+                {{ amountWithoutCode(amount: $payment->payment_amount, currencyCode: $payment->currency_code) }}
                 {{ $payment->currency_code }}
             </div>
 

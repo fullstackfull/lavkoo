@@ -44,6 +44,8 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
         self::CAPABILITY_SUPPORT_ASSIGNMENT, self::CAPABILITY_STOCK_REVIEWS, self::CAPABILITY_ALERT_ACKNOWLEDGEMENT,
         self::CAPABILITY_MARKET_NOTES, self::CAPABILITY_MARKET_SETTINGS, self::CAPABILITY_SELLER_TASK_APPROVALS,
+        self::CAPABILITY_MARKET_READINESS,
+        ...self::CAPABILITIES_OF_DAILY_MANAGEMENT,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -177,6 +179,176 @@ class PlatformAdminGrant extends Model
      */
     public const CAPABILITY_SELLER_TASK_APPROVALS = 'seller_task_approvals';
 
+    /** Reading the platform's own products of one market, with what may be edited of them. Apart from `products`, which COUNTS and lists every seller's too. (F-036) */
+    public const CAPABILITY_OWN_PRODUCTS = 'own_products';
+
+    /** Adding a product of the platform's own as a draft: hidden, without a price and without stock. (F-036) */
+    public const CAPABILITY_PRODUCT_DRAFTS = 'product_drafts';
+
+    /** Rewriting the name and the description of one of the platform's own products, one language at a time. (F-036) */
+    public const CAPABILITY_PRODUCT_WORDS = 'product_words';
+
+    /** Putting a picture on one of the platform's own products. No picture is removed with it. (F-036) */
+    public const CAPABILITY_PRODUCT_PICTURES = 'product_pictures';
+
+    /** Showing one of the platform's own products to customers, or hiding it. What has no price is not shown. (F-036) */
+    public const CAPABILITY_PRODUCT_VISIBILITY = 'product_visibility';
+
+    /** Moving an order one step forward in its handling, up to sent out. Delivering, cancelling, returning and failing one settle money and are not here. (F-036) */
+    public const CAPABILITY_ORDER_STEPS = 'order_steps';
+
+    /** Closing a support issue or opening it again. Apart from assigning one: who takes the work and whether it is finished are two decisions. (F-036) */
+    public const CAPABILITY_SUPPORT_STATUS = 'support_status';
+
+    /** Reading the banners of one market. (F-036) */
+    public const CAPABILITY_BANNERS = 'banners';
+
+    /** Adding a banner to one market, not shown to anybody. (F-036) */
+    public const CAPABILITY_BANNER_DRAFTS = 'banner_drafts';
+
+    /** Rewriting the words of a banner that runs in no market but the operator's own. (F-036) */
+    public const CAPABILITY_BANNER_WORDS = 'banner_words';
+
+    /** Putting a new picture on a banner that runs in no market but the operator's own. (F-036) */
+    public const CAPABILITY_BANNER_PICTURES = 'banner_pictures';
+
+    /** Showing a banner or hiding it, through the panel's own switch. (F-036) */
+    public const CAPABILITY_BANNER_VISIBILITY = 'banner_visibility';
+
+    /** Preparing a coupon that is switched off. Switching one on is `coupon_switch`. (F-036) */
+    public const CAPABILITY_COUPON_DRAFTS = 'coupon_drafts';
+
+    /** Preparing a campaign as a draft. Nothing in this API schedules or starts one. (F-036) */
+    public const CAPABILITY_CAMPAIGN_DRAFTS = 'campaign_drafts';
+
+    /** Reading the theme of a market: what customers see, its versions, its draft and a preview of it. (F-037) */
+    public const CAPABILITY_THEMES = 'themes';
+
+    /** Starting a draft of a market's theme, and going one step back or forward in it. (F-037) */
+    public const CAPABILITY_THEME_DRAFTS = 'theme_drafts';
+
+    /** Starting the first draft of a market that has no theme of its own, from a ready-made theme or from the theme of another market of the operator. (F-037) */
+    public const CAPABILITY_THEME_STARTS = 'theme_starts';
+
+    /** Adding a ready-made section to a page of a draft. (F-037) */
+    public const CAPABILITY_THEME_ADDITIONS = 'theme_additions';
+
+    /** Changing the words, the pictures and the links of a section in a draft. (F-037) */
+    public const CAPABILITY_THEME_WORDS = 'theme_words';
+
+    /** Ordering the sections of a page in a draft, and showing or hiding them. (F-037) */
+    public const CAPABILITY_THEME_ARRANGEMENT = 'theme_arrangement';
+
+    /** Changing the colours, the glass and the motion of a draft, within the settings the server offers. (F-037) */
+    public const CAPABILITY_THEME_LOOK = 'theme_look';
+
+    /** Changing how one of the platform's own products is filed: its code, its category, its unit and the least a customer may order. (F-048) */
+    public const CAPABILITY_PRODUCT_DETAILS = 'product_details';
+
+    /** Reading what one of the platform's own products costs and how many of it there are. Apart from `own_products`, which says neither. (F-048) */
+    public const CAPABILITY_PRODUCT_FIGURES = 'product_figures';
+
+    /** Setting the price and the discount of one of the platform's own products. An order that was placed keeps its price. (F-048) */
+    public const CAPABILITY_PRODUCT_PRICES = 'product_prices';
+
+    /** Setting the stock of one of the platform's own products, through the inventory ledger and never below what is held. (F-048) */
+    public const CAPABILITY_PRODUCT_STOCK = 'product_stock';
+
+    /** Reading the offers of one market. (F-048) */
+    public const CAPABILITY_OFFERS = 'offers';
+
+    /** Preparing an offer that is switched off. (F-048) */
+    public const CAPABILITY_OFFER_DRAFTS = 'offer_drafts';
+
+    /** Changing the words, the days and the picture of an offer that runs in no market but the operator's own. (F-048) */
+    public const CAPABILITY_OFFER_CHANGES = 'offer_changes';
+
+    /** Putting products in such an offer, and taking them out. (F-048) */
+    public const CAPABILITY_OFFER_PRODUCTS = 'offer_products';
+
+    /** Switching such an offer on or off. (F-048) */
+    public const CAPABILITY_OFFER_SWITCH = 'offer_switch';
+
+    /** Reading the platform's coupons of one market, with what each gives. (F-048) */
+    public const CAPABILITY_COUPONS = 'coupons';
+
+    /** Changing what a coupon gives, and when. (F-048) */
+    public const CAPABILITY_COUPON_CHANGES = 'coupon_changes';
+
+    /** Switching a coupon on or off. (F-048) */
+    public const CAPABILITY_COUPON_SWITCH = 'coupon_switch';
+
+    /** Reading the sets of products a section of a theme can be filled from. (F-048) */
+    public const CAPABILITY_PRODUCT_SETS = 'product_sets';
+
+    /** Preparing a set of products that is switched off. A set is of every market, so its writers see every market. (F-048) */
+    public const CAPABILITY_PRODUCT_SET_DRAFTS = 'product_set_drafts';
+
+    /** Changing the rules of a set of products. (F-048) */
+    public const CAPABILITY_PRODUCT_SET_CHANGES = 'product_set_changes';
+
+    /** Switching a set of products on or off. (F-048) */
+    public const CAPABILITY_PRODUCT_SET_SWITCH = 'product_set_switch';
+
+    /** Keeping a draft of a market's theme as a version under a name. (F-048) */
+    public const CAPABILITY_THEME_VERSIONS = 'theme_versions';
+
+    /** Publishing the draft of a market's theme: what its customers see changes with it. (F-048) */
+    public const CAPABILITY_THEME_PUBLICATION = 'theme_publication';
+
+    /** Bringing an earlier version of a market's theme back, as a new draft. (F-048) */
+    public const CAPABILITY_THEME_RESTORATION = 'theme_restoration';
+
+    /** What still stands between a market and being sold in, read from the same checks that open one. A read, and it opens nothing (F-036). */
+    public const CAPABILITY_MARKET_READINESS = 'market_readiness';
+
+    /**
+     * The keys of the daily management the owner asked for on 2026-12-25 (F-036, F-037) and on 2026-12-26 (F-048), one for each act.
+     * They are of the class of daily operations like the six before them, and are held by no grant that does not name them.
+     */
+    public const CAPABILITIES_OF_DAILY_MANAGEMENT = [
+        self::CAPABILITY_OWN_PRODUCTS,
+        self::CAPABILITY_PRODUCT_DRAFTS,
+        self::CAPABILITY_PRODUCT_WORDS,
+        self::CAPABILITY_PRODUCT_PICTURES,
+        self::CAPABILITY_PRODUCT_VISIBILITY,
+        self::CAPABILITY_ORDER_STEPS,
+        self::CAPABILITY_SUPPORT_STATUS,
+        self::CAPABILITY_BANNERS,
+        self::CAPABILITY_BANNER_DRAFTS,
+        self::CAPABILITY_BANNER_WORDS,
+        self::CAPABILITY_BANNER_PICTURES,
+        self::CAPABILITY_BANNER_VISIBILITY,
+        self::CAPABILITY_COUPON_DRAFTS,
+        self::CAPABILITY_CAMPAIGN_DRAFTS,
+        self::CAPABILITY_THEMES,
+        self::CAPABILITY_THEME_DRAFTS,
+        self::CAPABILITY_THEME_STARTS,
+        self::CAPABILITY_THEME_ADDITIONS,
+        self::CAPABILITY_THEME_WORDS,
+        self::CAPABILITY_THEME_ARRANGEMENT,
+        self::CAPABILITY_THEME_LOOK,
+        self::CAPABILITY_PRODUCT_DETAILS,
+        self::CAPABILITY_PRODUCT_FIGURES,
+        self::CAPABILITY_PRODUCT_PRICES,
+        self::CAPABILITY_PRODUCT_STOCK,
+        self::CAPABILITY_OFFERS,
+        self::CAPABILITY_OFFER_DRAFTS,
+        self::CAPABILITY_OFFER_CHANGES,
+        self::CAPABILITY_OFFER_PRODUCTS,
+        self::CAPABILITY_OFFER_SWITCH,
+        self::CAPABILITY_COUPONS,
+        self::CAPABILITY_COUPON_CHANGES,
+        self::CAPABILITY_COUPON_SWITCH,
+        self::CAPABILITY_PRODUCT_SETS,
+        self::CAPABILITY_PRODUCT_SET_DRAFTS,
+        self::CAPABILITY_PRODUCT_SET_CHANGES,
+        self::CAPABILITY_PRODUCT_SET_SWITCH,
+        self::CAPABILITY_THEME_VERSIONS,
+        self::CAPABILITY_THEME_PUBLICATION,
+        self::CAPABILITY_THEME_RESTORATION,
+    ];
+
     /**
      * The capabilities that are an ACT of daily operations rather than a read (GCC-20 level 2), in the order of {@see CAPABILITIES}.
      *
@@ -184,8 +356,8 @@ class PlatformAdminGrant extends Model
      * route that carries one also carries `platform_admin_level:2`. A key added to this list and to nothing else fails those tests, which is how an
      * action cannot be shipped as though it were a read.
      *
-     * **It grows one action at a time, and a key is added in the change that GATES something with it.** All six actions the owner authorised on
-     * 2026-12-20 are built, and these are their six keys. The rule stands for the seventh, whenever one is authorised: a capability that gates no
+     * **It grows one action at a time, and a key is added in the change that GATES something with it.** The six actions the owner authorised on
+     * 2026-12-20 have the first six keys, and the daily management he asked for on 2026-12-25 has the rest. The rule stands for the next: a capability that gates no
      * route is a grant nobody can use for anything, which is dead code of the worst kind -- it reads as a power that exists. `CapabilitiesTest` fails
      * on any key that gates nothing, which is what keeps that true.
      */
@@ -196,6 +368,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_MARKET_NOTES,
         self::CAPABILITY_MARKET_SETTINGS,
         self::CAPABILITY_SELLER_TASK_APPROVALS,
+        ...self::CAPABILITIES_OF_DAILY_MANAGEMENT,
     ];
 
     /**
@@ -211,6 +384,7 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
         self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
+        self::CAPABILITY_MARKET_READINESS,
         ...self::CAPABILITIES_OF_DAILY_OPERATIONS,
     ];
 

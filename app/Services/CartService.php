@@ -6,6 +6,7 @@ use App\Enums\SessionKey;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Pos\PosSaleTotal;
 use App\Services\Pos\SaleCountedAsTheCheckout;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
@@ -182,8 +183,9 @@ class CartService
         $cart = session($cartId);
         $cartKeeper = [];
         if (is_array($cart)) {
-            foreach ($cart as $cartItem) {
-                $cartKeeper[] = $cartItem;
+            // Under its own name: the coupon and the discount lie beside the lines.
+            foreach ($cart as $key => $cartItem) {
+                $cartKeeper[$key] = $cartItem;
             }
         }
         session()->put($cartId, $cartKeeper);
@@ -582,11 +584,11 @@ class CartService
         $cart = session(session(SessionKey::CURRENT_USER));
         $cartKeeper = [];
         if (session()->has(session(SessionKey::CURRENT_USER)) && count($cart) > 0) {
-            foreach ($cart as $cartItem) {
+            foreach ($cart as $key => $cartItem) {
                 if (is_array($cartItem)) {
                     $cartItem['customerOnHold'] = $status;
                 }
-                $cartKeeper[] = $cartItem;
+                $cartKeeper[$key] = $cartItem;
             }
         }
         session()->put(session(SessionKey::CURRENT_USER), $cartKeeper);
@@ -711,6 +713,11 @@ class CartService
         }
 
         $market = StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen);
+        // A till with nothing on it yet writes its zeros in the money the shop sells in, not in the platform's.
+        if (count($cartProductsOnScreen) === 0) {
+            $sellerMarkets = app(SellerMarketScope::class);
+            $market = $sellerMarkets->marketOfANewRow() ?? $sellerMarkets->marketsToChooseInThePanel()[0] ?? null;
+        }
         $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
         $countedSale = HowATillCountsASale::followsTheCheckout()
             ? $this->getSaleCountedAsTheCheckout(cartList: $cartItemValue, cartName: $cartName, products: collect($cartProductsOnScreen))

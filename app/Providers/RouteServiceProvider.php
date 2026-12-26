@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\Route;
 
 class RouteServiceProvider extends ServiceProvider
 {
+    private const SIGN_IN_PAGES_PER_MINUTE = 60;
+
+    private const ATTEMPTS_AT_AN_ACCOUNT = 30;
+
+    private const MINUTES_OF_AN_ACCOUNT = 10;
+
     /**
      * This namespace is applied to your controller routes.
      *
@@ -343,8 +349,27 @@ class RouteServiceProvider extends ServiceProvider
             app(Policy::class)->int('api_requests_per_minute'),
         )->by($request->user()?->getAuthIdentifier() ?? $request->route()?->getDomain() . '|' . $request->ip()));
 
-        RateLimiter::for('auth', function (Request $request) {
-            return Limit::perMinute(app(Policy::class)->int('auth_attempts_per_minute'))->by($request->ip());
+        // Opening the form is not an attempt: counted together, a person who opened it and mistyped twice was shut out. The pages keep a limit of their own, because the address of the
+        // administration's form is itself something to be guessed.
+        //
+        // An account has a limit of its own beside that of the address, because a guess sent from many addresses is under every one of theirs.
+        RateLimiter::for('auth', function (Request $request): Limit|array {
+            $attempts = app(Policy::class)->int('auth_attempts_per_minute');
+
+            if ($request->isMethodSafe()) {
+                return Limit::perMinute(max(self::SIGN_IN_PAGES_PER_MINUTE, $attempts))->by('pages|' . $request->ip());
+            }
+
+            $account = collect(['email', 'email_or_phone', 'phone', 'user_id', 'user_identity', 'identity'])
+                ->map(static fn (string $field): mixed => $request->input($field))
+                ->first(static fn (mixed $name): bool => is_scalar($name) && $name !== '');
+            $ofTheAddress = Limit::perMinute($attempts)->by($request->ip());
+
+            return $account === null ? $ofTheAddress : [
+                $ofTheAddress,
+                Limit::perMinutes(self::MINUTES_OF_AN_ACCOUNT, self::ATTEMPTS_AT_AN_ACCOUNT)
+                    ->by('account|' . $request->path() . '|' . hash('sha256', mb_strtolower(trim((string) $account)))),
+            ];
         });
     }
 }

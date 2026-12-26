@@ -2,12 +2,15 @@
 
 namespace App\Services\Payments\Bnpl;
 
+use App\Services\Payments\PricesAPaymentStartedWith;
 use App\Models\Cart;
 use App\Models\PaymentRequest;
 use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\AddressCountry;
 use App\Services\Address\AddressSnapshot;
+use App\Services\Checkout\BundleOffers;
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Storefront\PaymentStorefront;
@@ -74,6 +77,8 @@ final class BnplPurchaseReader
             addressId: $recorded['address_id'] ?? null,
             billingAddressId: $recorded['billing_address_id'] ?? null,
             newCustomer: null,
+            bundleOffers: $recorded[BundleOffers::KEPT_WITH_A_PAYMENT_AS] ?? [],
+            prices: new PricesAPaymentStartedWith(lines: $recorded[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] ?? []),
         );
         $sellers = $settlement->run(static fn (): array => OrderManager::processOrderGenerateData(data: [
             'coupon_code' => $recorded['coupon_code'] ?? null,
@@ -82,7 +87,7 @@ final class BnplPurchaseReader
             'requestObj' => $asTheHookAsks,
         ]));
 
-        $total = $this->inTheMoneyOf($asked->currency, collect($sellers)->sum('order_amount_with_tax'));
+        $total = $this->inTheMoneyOf($asked->currency, WhatTheCustomerPays::ofTheOrders($sellers));
         if ($sellers === [] || !$asked->isWhatWasRequested(amount: $total, currency: $asked->currency)) {
             return self::BASKET_CHANGED;
         }

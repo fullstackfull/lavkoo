@@ -4,7 +4,10 @@ namespace App\Traits;
 
 use App\Events\OrderEditDuePaymentEvent;
 use App\Events\OrderEditEvent;
+use App\Exceptions\GatewayNotConfirmedForMarketException;
 use App\Exceptions\PaymentNamesNoCurrencyException;
+use App\Exceptions\StorefrontPaymentMethodNotOfferedException;
+use App\Exceptions\StorefrontPaymentNotSupportedException;
 use App\Exceptions\WalletDebitRefusedException;
 use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
@@ -14,7 +17,6 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Models\Cart;
 use App\Models\CartShipping;
-use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderDetailsRewards;
@@ -29,9 +31,13 @@ use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\RestockBudget;
+use App\Services\Coupon\CouponOfAPlacedOrder;
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\OrderEditService;
+use App\Services\Orders\BundleDiscountOfALine;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\WhatAPaymentCovered;
@@ -44,6 +50,7 @@ use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Modules\TaxModule\app\Models\OrderTax;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
@@ -51,58 +58,21 @@ trait OrderEditManager
 {
     use VatTaxManagement, Payment;
 
-    public static function calculateTotalCouponAmount(object|array $order = [], object|array $editedOrder = [], object|array|null $coupon = null): array
+    public static function calculateTotalCouponAmount(object|array $order = [], object|array $editedOrder = []): array
     {
-        $onlyProductTotalAmount = 0;
-        foreach ($editedOrder as $editedItem) {
-            $onlyProductTotalAmount += ($editedItem['price'] - $editedItem['discount']) * $editedItem['qty'];
-        }
-
-        if (!$coupon || $order['is_guest']) {
-            return [
-                'status' => false,
-                'discount' => 0,
-                'coupon_type' => null,
-                'coupon_code' => null,
-                'coupon_bearer' => null,
-                'total_cart_amount' => $onlyProductTotalAmount,
-            ];
-        }
-
-        $discount = 0;
-        $couponDiscount = $coupon?->discount ?? 0;
-
-        if ($coupon?->coupon_type == 'first_order' || $coupon?->coupon_type == 'discount_on_purchase') {
-            if (!($onlyProductTotalAmount <= 0 || $couponDiscount > $onlyProductTotalAmount || $coupon['min_purchase'] > $onlyProductTotalAmount)) {
-                if ($coupon->discount_type == 'percentage') {
-                    $discountAmount = ($onlyProductTotalAmount * $couponDiscount) / 100;
-                    $discount = min($discountAmount, $coupon['max_discount']);
-                } else {
-                    $discount = $couponDiscount;
-                }
-            }
-        } elseif ($coupon?->coupon_type == 'free_delivery') {
-            $discount = self::getEditOrderTotalShippingCost(order: $order, editedOrder: $editedOrder);
-        }
-
-        if ($discount > 0) {
-            return [
-                'status' => true,
-                'discount' => $discount,
-                'coupon_type' => $coupon?->coupon_type,
-                'coupon_code' => $coupon?->code,
-                'coupon_bearer' => $coupon?->coupon_bearer,
-                'total_cart_amount' => $onlyProductTotalAmount,
-            ];
-        }
+        $coupon = app(CouponOfAPlacedOrder::class)->on(
+            order: $order,
+            editedLines: collect($editedOrder)->values()->all(),
+            deliveryCharge: (float) self::getEditOrderTotalShippingCost(order: $order, editedOrder: $editedOrder),
+        );
 
         return [
-            'status' => false,
-            'discount' => 0,
-            'coupon_type' => null,
-            'coupon_code' => null,
-            'coupon_bearer' => null,
-            'total_cart_amount' => $onlyProductTotalAmount,
+            'status' => $coupon['discount'] > 0,
+            'discount' => $coupon['discount'],
+            'coupon_type' => $coupon['type'],
+            'coupon_code' => $coupon['code'],
+            'coupon_bearer' => $coupon['bearer'],
+            'total_cart_amount' => collect($editedOrder)->sum(static fn (mixed $line): float => ($line['price'] - $line['discount']) * $line['qty']),
         ];
     }
 
@@ -206,8 +176,10 @@ trait OrderEditManager
             return;
         }
         $lockedLines = $this->lockTheLinesThisEditGivesBack($order);
+        $moved = [];
         foreach (collect($order->details ?? []) as $detail) {
-            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, $this->unitsThisEditMayGiveBack($detail, $lockedLines), 'increment');
+            $units = $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, $this->unitsThisEditMayGiveBack($detail, $lockedLines), 'increment');
+            $moved[$detail['product_id']] = ($moved[$detail['product_id']] ?? 0) + $units;
         }
         // A line without a product is kept as it is, with its rewards: it is never written, and it counts in the total the rewards are shared over.
         $linesWithoutProduct = collect($order->details ?? [])->filter(fn ($detail) => empty($detail['product_id']));
@@ -253,7 +225,7 @@ trait OrderEditManager
                     'refund_request' => $item['refund_request'] ?? 0,
                     'refund_started_at' => $item['refund_started_at'] ?? $now,
                     'updated_at' => $now,
-                ]
+                ] + BundleDiscountOfALine::toRecord(discount: (float) ($item[BundleDiscountOfALine::COLUMN] ?? 0))
             );
 
             $keepIds[] = $detail->id;
@@ -276,7 +248,11 @@ trait OrderEditManager
         }
 
         foreach (OrderDetail::where('order_id', $order->id)->get() as $detail) {
-            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
+            $units = $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
+            $moved[$detail['product_id']] = ($moved[$detail['product_id']] ?? 0) + $units;
+        }
+        foreach (array_filter($moved) as $productId => $units) {
+            app(InventoryService::class)->recordWhatAnEditMoved(productId: (int) $productId, orderId: $order->id, units: $units);
         }
         $this->syncOrderDetailsRewards(rewardsData: $rewardsData, totalPrice: $totalPrice);
         if (PointsRecordedOnTheLines::areInForce()) {
@@ -391,16 +367,17 @@ trait OrderEditManager
         );
     }
 
-    private function adjustProductStock(?int $productId, ?string $variant, int $qty, string $mode): void
+    /** @return int the units the shelf gained, below nothing for the ones it lost: it stops at nothing, so that is not always what was asked */
+    private function adjustProductStock(?int $productId, ?string $variant, int $qty, string $mode): int
     {
-        if (!$productId || !$qty) {return;}
+        if (!$productId || !$qty) {return 0;}
 
         // Lock the product row and change stock atomically. The old unlocked read-modify-write
         // (current_stock +/- qty from a stale Product::find) lost concurrent updates when two order
         // edits touched the same product, and the decrement branch could drive stock negative.
-        \Illuminate\Support\Facades\DB::transaction(function () use ($productId, $variant, $qty, $mode) {
+        return DB::transaction(function () use ($productId, $variant, $qty, $mode): int {
             $product = Product::where('id', $productId)->lockForUpdate()->first();
-            if (!$product) {return;}
+            if (!$product) {return 0;}
 
             // The options keep their own keys: see OrderManager::getStockUpdateOnOrderStatusChange.
             $variationData = [];
@@ -422,6 +399,8 @@ trait OrderEditManager
                     Product::where('id', $product['id'])->update(['current_stock' => 0]);
                 }
             }
+
+            return (int) Product::where('id', $product['id'])->value('current_stock') - (int) $product['current_stock'];
         });
     }
 
@@ -472,22 +451,11 @@ trait OrderEditManager
             }
         }
 
-        $coupon = Coupon::active()->with('seller')
-            ->whereIn('customer_id', [$order?->customer_id, '0'])
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))
-            ->when($order?->seller_is == 'admin', function ($query) use ($order) {
-                return $query->whereNull('seller_id');
-            })
-            ->when($order?->seller_is == 'seller', function ($query) use ($order) {
-                return $query->where('seller_id', $order?->seller_id);
-            })
-            ->where('code', $order?->coupon_code)->first();
-
         $shippingCost = self::getEditOrderTotalShippingCost(order: $order, editedOrder: $editedOrder);
-        $couponSummary = self::calculateTotalCouponAmount(order: $order, editedOrder: $editedOrder, coupon: $coupon);
+        $couponSummary = self::calculateTotalCouponAmount(order: $order, editedOrder: $editedOrder);
         $freeDeliveryOverAmount = self::checkFreeDeliveryOrderAmountArray(request: $request, order: $order, editedOrder: $editedOrder);
-        $orderAmount = $couponSummary['total_cart_amount'] - $couponSummary['discount'] + $shippingCost;
+        $referralDiscount = $this->recordedReferralDiscountOfTheEdit(order: $order, couponSummary: $couponSummary);
+        $orderAmount = $couponSummary['total_cart_amount'] - $couponSummary['discount'] + $shippingCost - ($referralDiscount ?? 0);
 
         $isShippingFree = 0;
         if ($freeDeliveryOverAmount['status'] && $freeDeliveryOverAmount['shipping_cost_saved'] > 0 && $couponSummary['coupon_type'] != 'free_delivery') {
@@ -500,7 +468,7 @@ trait OrderEditManager
             'order_amount' => $orderAmount,
             'is_shipping_free' => $isShippingFree || ($couponSummary['coupon_type'] == 'free_delivery' ?? false),
             'coupon_discount' => $couponSummary['discount'] ?? 0,
-            'refer_and_earn_discount' => $order['refer_and_earn_discount'] ?? 0,
+            'refer_and_earn_discount' => $referralDiscount ?? $order['refer_and_earn_discount'] ?? 0,
             'free_delivery_discount' => $isShippingFree || ($couponSummary['coupon_type'] == 'free_delivery') ? $shippingCost : 0,
         ];
 
@@ -526,10 +494,14 @@ trait OrderEditManager
             'discount_amount' => $couponSummary['discount'] ?? 0,
             'discount_type' => ($couponSummary['discount'] ?? 0) <= 0 ? null : 'coupon_discount',
             'coupon_code' => $couponSummary['coupon_code'],
-            'coupon_discount_bearer' => $couponSummary['coupon_bearer'],
+            // What an order without a coupon says, because the column takes no null.
+            'coupon_discount_bearer' => $couponSummary['coupon_bearer'] ?? 'inhouse',
             'tax_type' => $taxConfig['SystemTaxVatType'],
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
-            'admin_commission' => $this->commissionOfTheEditedOrder(order: $order, totalCartAmount: $couponSummary['total_cart_amount']),
+            'admin_commission' => $this->commissionOfTheEditedOrder(
+                order: $order,
+                totalCartAmount: $couponSummary['total_cart_amount'] - $this->couponOffTheGoodsOfARecordedOrder(order: $order, couponSummary: $couponSummary),
+            ),
 
             'edit_due_amount' => $orderDueAmount,
             'edit_return_amount' => $orderReturnAmount,
@@ -543,6 +515,10 @@ trait OrderEditManager
             'edited_status' => 1,
             'updated_at' => Carbon::now(),
         ];
+
+        if ($referralDiscount !== null) {
+            $orderArray['refer_and_earn_discount'] = $referralDiscount;
+        }
 
         if ($order['payment_method'] == 'cash_on_delivery') {
             $orderDueAmount = 0;
@@ -585,6 +561,36 @@ trait OrderEditManager
         );
 
         return (float) str_replace(',', '', (string) $commission);
+    }
+
+    /**
+     * An order whose discounts are recorded is charged its commission on what the customer paid for the goods, in the wallet and line by line, when it is edited
+     * as when it was placed. One that is not is charged as an edit always charged it.
+     *
+     * @param array<string, mixed> $couponSummary
+     */
+    private function couponOffTheGoodsOfARecordedOrder(object|array $order, array $couponSummary): float
+    {
+        return $couponSummary['coupon_type'] !== 'free_delivery' && app(OrderDiscountShares::class)->areRecordedOf(orderId: $order['id'])
+            ? (float) $couponSummary['discount']
+            : 0.0;
+    }
+
+    /**
+     * An order with its referral discount on record keeps it through an edit, up to what is left to pay for the goods. The shop is paid that discount by the
+     * platform, so it has to be off what the customer pays. Null for any other order: an edit has always let the discount go there, and goes on doing so.
+     *
+     * @param array<string, mixed> $couponSummary
+     */
+    private function recordedReferralDiscountOfTheEdit(object|array $order, array $couponSummary): ?float
+    {
+        if (!app(OrderDiscountShares::class)->isTheReferralRecordedOf(orderId: $order['id'])) {
+            return null;
+        }
+
+        $goods = $couponSummary['total_cart_amount'] - $this->couponOffTheGoodsOfARecordedOrder(order: $order, couponSummary: $couponSummary);
+
+        return min((float) $order['refer_and_earn_discount'], max(0.0, $goods));
     }
 
     public function checkEditOrderMinimumOrderAmount(object|array $order = [], int|float|null $totalCartAmount = 0, object|array $data = []): array
@@ -740,6 +746,7 @@ trait OrderEditManager
             'tax' => $orderData['total_tax_amount'],
         ]);
 
+        app(OrderDiscountShares::class)->recordAnEdit(orderId: $order['id']);
         app(TheLedgerFollowsAnEdit::class)->record(orderId: $order['id'], editId: $edit->id);
     }
 
@@ -1097,10 +1104,14 @@ trait OrderEditManager
                 'redirect_link' => null,
                 'refusal' => PaymentNamesNoCurrencyException::CODE,
             ];
-        } catch (\Exception $e) {
+        } catch (InvalidArgumentException|StorefrontPaymentMethodNotOfferedException|StorefrontPaymentNotSupportedException|GatewayNotConfirmedForMarketException $refusal) {
+            return ['status' => false, 'message' => $refusal->getMessage(), 'redirect_link' => null];
+        } catch (\Exception $exception) {
+            report($exception);
+
             return [
                 'status' => false,
-                'message' => $e->getMessage(),
+                'message' => translate('something_went_wrong'),
                 'redirect_link' => null,
             ];
         }

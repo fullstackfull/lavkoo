@@ -7,10 +7,9 @@
 
         <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-3">
             <div>
-                <h2 class="h1 mb-1 text-capitalize d-flex align-items-center gap-2">
-                    <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/banner.png') }}" alt="">
+                <h1 class="h1 mb-1 text-capitalize d-flex align-items-center gap-2">
                     {{ translate('banner_update_form') }}
-                </h2>
+                </h1>
             </div>
             <div>
                 <a class="btn btn-primary text-white" href="{{ route('admin.banner.list') }}">
@@ -150,11 +149,9 @@
                                                 <label for="" class="form-label fw-semibold mb-1">
                                                     {{ translate('banner_image') }} <span class="text-danger">*</span>
                                                 </label>
-                                                <h4 class="mb-0"><span class="text-info-dark" id="theme_ratio"> ( {{ translate('ratio') }} 4:1 )</span></h4>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file"
-                                                       name="image"
+                                                <input type="file" data-picture="main_banner" name="image"
                                                        id="banner"
                                                        class="upload-file__input single_file_input"
                                                        data-max-size="{{ getFileUploadMaxSize() }}"
@@ -192,9 +189,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="fs-12 text-center max-w-360 m-auto">
-                                                {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            </p>
+                                            @include('admin-views.banner.partials._picture-guides', ['phone' => false])
                                             <p class="fs-12 text-center max-w-360 m-auto">
                                                 {{ translate('banner_Image_ratio_is_not_same_for_all_sections_in_website.') }}
                                                 {{ translate('please_review_the_ratio_before_upload') }}
@@ -208,11 +203,9 @@
                                                     {{ translate('mobile_app_image') }}
                                                     <span class="text-muted fs-12">({{ translate('optional') }})</span>
                                                 </label>
-                                                <h4 class="mb-0"><span class="text-info-dark"> ( {{ translate('ratio') }} 2:1 )</span></h4>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file"
-                                                       name="mobile_image"
+                                                <input type="file" data-picture="main_banner_phone" name="mobile_image"
                                                        id="banner-mobile"
                                                        class="upload-file__input single_file_input"
                                                        data-max-size="{{ getFileUploadMaxSize() }}"
@@ -245,6 +238,7 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            @include('admin-views.banner.partials._picture-guides', ['phone' => true])
                                             <p class="fs-12 text-center max-w-360 m-auto">
                                                 {{ translate('used_by_the_mobile_apps_where_a_wide_banner_would_crop_badly_on_a_phone') }}
                                             </p>
@@ -283,9 +277,6 @@
     <script src="{{ dynamicAsset(path: 'public/assets/backend/admin/js/promotion/banner.js') }}"></script>
     <script>
         "use strict";
-        $(document).on('ready', function () {
-            getThemeWiseRatio();
-        });
         let elementBannerTypeSelect = $('#banner_type_select');
         let requiredResourceByType = {!! json_encode(\App\Services\BannerService::REQUIRED_RESOURCE_TYPES) !!};
 
@@ -302,19 +293,11 @@
         }
 
         elementBannerTypeSelect.on('change', function () {
-            getThemeWiseRatio();
             lockResourceForBannerType();
         });
         $(document).on('ready', function () {
             lockResourceForBannerType();
         });
-        function getThemeWiseRatio() {
-            let bannerType = elementBannerTypeSelect.val();
-            let theme = '{{ theme_root_path() }}';
-            window.bannerGridTypes = {!! json_encode(\App\Services\BannerService::GRID_TYPES) !!};
-            let themeRatio = {!! json_encode(THEME_RATIO) !!};
-            let getRatio = themeRatio[theme][bannerType];
-            $('#theme_ratio').text(getRatio);
-        }
+        window.bannerGridTypes = {!! json_encode(\App\Services\BannerService::GRID_TYPES) !!};
     </script>
 @endpush

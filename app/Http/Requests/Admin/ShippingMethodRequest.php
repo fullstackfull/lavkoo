@@ -3,7 +3,10 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\ShippingMethod;
+use App\Services\Markets\NewMarketShipping;
+use App\Services\Storefront\StorefrontShippingMethods;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class ShippingMethodRequest extends FormRequest
@@ -23,7 +26,25 @@ class ShippingMethodRequest extends FormRequest
             'duration' => 'required',
             // Money a customer pays: `numeric` was asked here from the first commit and a bound never was. ShippingMethod::COST_RULES.
             'cost' => ShippingMethod::COST_RULES,
+            ...$this->mayNameAMarket() ? [StorefrontShippingMethods::COLUMN => ['nullable', Rule::in(array_keys($this->newMarkets()->marketsToChooseFrom()))]] : [],
         ];
+    }
+
+    /** The market that was added from the panel this method is for, or null for a method that names none, which every method did before a market could be added. */
+    public function market(): ?string
+    {
+        return $this->mayNameAMarket() ? $this->validated(StorefrontShippingMethods::COLUMN) ?? $this->newMarkets()->marketOfWhoWorksForNoOther() : null;
+    }
+
+    /** A method that exists keeps the market it was made for. */
+    private function mayNameAMarket(): bool
+    {
+        return $this->route('id') === null && $this->newMarkets()->marketsToChooseFrom() !== [];
+    }
+
+    private function newMarkets(): NewMarketShipping
+    {
+        return app(NewMarketShipping::class);
     }
 
     /**
@@ -44,10 +65,17 @@ class ShippingMethodRequest extends FormRequest
         return [
             function (Validator $validator) {
                 $id = $this->route('id');
+                $market = $validator->errors()->isEmpty() ? $this->market() ?? $this->newMarkets()->marketOfTheMethod(id: $id) : null;
+
+                if ($market !== null && !$this->newMarkets()->canBePricedIn(storefront: $market)) {
+                    $validator->errors()->add(StorefrontShippingMethods::COLUMN, translate('switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost'));
+                }
+
                 $exists = ShippingMethod::where('title', $this->input('title'))
                     ->where('duration', $this->input('duration'))
                     ->where('creator_id', auth('admin')->id())
                     ->where('creator_type', 'admin')
+                    ->when($market, static fn ($query) => $query->where(StorefrontShippingMethods::COLUMN, $market))
                     ->when($id, function ($query) use ($id) {
                         $query->where('id', '!=', $id);
                     })

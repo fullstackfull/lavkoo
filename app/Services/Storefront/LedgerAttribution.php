@@ -191,7 +191,7 @@ final class LedgerAttribution
         $payment = DB::table('payment_requests')->where('id', $paymentId)->first(['additional_data', 'currency_code']);
         $additionalData = json_decode((string) $payment?->additional_data, true);
         $recorded = is_array($additionalData) ? ($additionalData[PaymentStorefront::KEY] ?? null) : null;
-        $country = StorefrontResolver::fromConfig()->contextOfRecordedCountry(is_string($recorded) ? $recorded : null)?->storefront;
+        $country = StorefrontResolver::recordedStorefront(is_string($recorded) ? $recorded : null);
 
         if ($country === null) {
             return [];

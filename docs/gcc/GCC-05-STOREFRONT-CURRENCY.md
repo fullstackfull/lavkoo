@@ -14,7 +14,7 @@ While `GCC_STOREFRONT_CURRENCY` and `GCC_STOREFRONTS_ENABLED` are both on, and a
 |---|---|---|
 | `system_default_currency` | the platform's default currency | the id of the storefront's currency in the `currencies` table |
 | `currency_model` | `single_currency` or `multi_currency` | `single_currency`: an amount is shown as it is stored, with no rate |
-| `decimal_point_settings` | the platform's decimals | the decimals of the currency: three for KWD, BHD and OMR, two for the rest (`gcc.storefronts.currency.decimals`) |
+| `decimal_point_settings` | the decimals of the platform's own currency, by its definition (F-045) | the decimals of the currency: three for KWD, BHD and OMR, two for the rest (`gcc.storefronts.currency.decimals`) |
 
 Every converter, symbol and formatter that already asks `getWebConfig()` follows (`webCurrencyConverter`, `usdToDefaultCurrency`, `currencyConverter`, `setCurrencySymbol`, `loadCurrency`, the payment, order-edit and fulfillment readers), without a change of its own. The values are computed per call and never written to the settings table or to the settings cache, so the platform's own values stay what they were for every other request.
 

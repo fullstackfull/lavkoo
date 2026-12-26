@@ -1,0 +1,267 @@
+<?php
+
+namespace Tests\Unit\Architecture;
+
+use Tests\Support\FeaturePreservation;
+use Tests\Support\PageInventory;
+use Tests\Support\RouteInventory;
+use Tests\TestCase;
+
+/**
+ * The redesign of the panels and the shop moves controls and loses none.
+ *
+ * The owner's instruction is that no button, menu, field, filter, setting, report, tab or action goes without their word, not even an old
+ * one and not one that the demo data leaves empty. A page can only be looked at in the state it happens to be in, so what stood on every
+ * page before the first change is committed as a baseline and compared here with the templates in hand ({@see PageInventory} says what is
+ * read and what cannot be). The routes are compared with the middleware they are declared with: a panel address that lost its permission
+ * still answers, and nothing else would say so.
+ *
+ * When this fails, put the control back. If the owner agreed that it goes, or it was replaced by another that does the same, write the
+ * line it names below with the reason.
+ */
+final class TheRedesignLosesNoFunctionTest extends TestCase
+{
+    private const ASKED_BY_POST = 'it changes data, and a GET does that for whoever opens the link; the same address, name and guards are asked by POST with the token of the page';
+
+    private const A_FILTER_NOBODY_READ = 'the page held five invented rows and read none of its filters; it filters by country, customer, payment method, period and two days '
+        . 'now, under the names of the reports beside it. The ledger does not keep whether a bonus was fixed or a share, so that choice became the payment method';
+
+    private const A_DRAFT_NOBODY_COULD_OPEN = 'a drawing with invented figures that no controller ever returned; the report itself is the page of Modules/TaxModule under the same menu';
+
+    private const A_SAMPLE_LEFT_IN_THE_HELP = 'the help of the page ended with a sample of the design kit, a "New Slider" of dummy Latin text and two demonstration pictures';
+
+    private const A_PANEL_NOTHING_OPENED = 'a side panel "share product" with nine invented products lay in the page of the messages; no button opened it and no address took what it chose';
+
+    private const THE_NUMBER_OF_THE_MARKET = 'MarketSupportTelephone reads the same setting and shows it, or the number written for the market being visited';
+
+    private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
+
+    private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
+
+    /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
+    private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/products/details.blade.php :: when $__authenticity || $__off > 0' => 'the badge of a discount that will not come back is shown for a discount that has a last day, and no longer for every discount',
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $order_verification_status && $orderDetails->order_type == "default_type"' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when $orderDetails->order_type == \'default_type\' && getWebConfig(name: \'order_verification\')' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when getWebConfig(\'order_verification\') && (($order[\'order_type\'] ?? \'\') == "default_type")' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
+        'resources/views/vendor-views/pos/order/order-details.blade.php :: when getWebConfig(\'order_verification\') && (($order[\'order_type\'] ?? \'\') == "default_type")' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
+        'resources/themes/default/web-views/pages/help-topics.blade.php :: opens #collapseTwo{{ $helps[$i][\'id\'] }}' => 'every question still opens its answer; the two columns are one list, so the target is written with $help',
+        'resources/themes/default/web-views/customer-views/auth/register.blade.php :: address {{ asset(' => 'the flags of the phone field are asked of dynamicAsset(), which finds them where the server keeps its public files',
+        'resources/themes/default/web-views/order/tracking-page.blade.php :: address {{ asset(' => 'the flags of the phone field are asked of dynamicAsset(), which finds them where the server keeps its public files',
+        'resources/views/admin-views/banner/edit.blade.php :: #theme_ratio' => 'the ratio of the chosen banner type is written under its picture by <x-media-guide>, with its size, and follows the type as before',
+        'resources/views/admin-views/banner/view.blade.php :: #theme_ratio' => 'the ratio of the chosen banner type is written under its picture by <x-media-guide>, with its size, and follows the type as before',
+        'resources/views/admin-views/report/admin-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
+        'resources/views/admin-views/report/order-index.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
+        'resources/views/admin-views/report/seller-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
+        'resources/views/admin-views/system/dashboard.blade.php :: .apex-legends' => 'the legend of the users chart is a list of names and numbers, coloured by the stylesheet',
+        'resources/views/admin-views/system/dashboard.blade.php :: .get-view-by-onclick' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/admin-views/system/dashboard.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
+        'resources/views/admin-views/system/dashboard.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/admin-views/transaction/order-list.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
+        'resources/views/admin-views/theme/builder.blade.php :: #tb-file' => 'the picture manager of the studio stands in partials/_studio-media, opened from every picture field; its own script takes the element by its id',
+        'resources/views/admin-views/theme/builder.blade.php :: #tb-media' => 'the picture manager of the studio stands in partials/_studio-media, opened from every picture field; its own script takes the element by its id',
+        'resources/views/admin-views/theme/builder.blade.php :: #tb-media-grid' => 'the picture manager of the studio stands in partials/_studio-media, opened from every picture field; its own script takes the element by its id',
+        'resources/views/admin-views/theme/builder.blade.php :: data-url-media-delete' => 'the picture manager reads the same address from the data of the studio (partials/_studio-data)',
+        'resources/views/admin-views/theme/builder.blade.php :: data-url-media-library' => 'the picture manager reads the same address from the data of the studio (partials/_studio-data)',
+        'resources/views/admin-views/theme/builder.blade.php :: data-url-media-upload' => 'the picture manager reads the same address from the data of the studio (partials/_studio-data)',
+        'resources/views/admin-views/theme/builder.blade.php :: when !$goLive[\'active\']' => 'the button stands where the theme has a published version to show; one with none is shown by publishing it, with the choice beside that button',
+        'resources/views/admin-views/theme/index.blade.php :: when !$theme->is_active' => 'the theme customers see stands first, the others under it in partials/_theme-choice, where each has the same button once it has something published',
+        'resources/views/admin-views/theme/index.blade.php :: when !$theme->is_active && !$theme->is_system' => 'deleting a theme stands with the other themes in partials/_theme-choice under the same two conditions',
+        'resources/views/admin-views/theme/settings.blade.php :: field settings[colors][{{ $key }}]' => 'the colours are chosen in Theme Studio, for light and for dark, with their contrast; the Classic theme goes on wearing the ones chosen here before',
+        'resources/views/admin-views/theme/settings.blade.php :: field settings[layout][{{ $field }}]' => 'corners and widths are chosen in Theme Studio; page_spacing, button_style, input_style and card_style were stored and read by no page',
+        'resources/views/admin-views/theme/settings.blade.php :: field settings[typography][base_font_size]' => 'the size of text is chosen in Theme Studio, as a part of a hundred',
+        'resources/views/admin-views/theme/settings.blade.php :: field settings[typography][line_height]' => 'the height of a line is chosen in Theme Studio; the old value was stored and read by no page',
+        'resources/views/admin-views/theme/settings.blade.php :: field settings[typography][{{ $field }}]' => 'the fonts are chosen in Theme Studio; the four old names were stored and read by no page',
+        'resources/views/theme-sections/types/banner_strip.blade.php :: address {{ $image ?: $placeholder }}' => 'the picture is drawn by partials/picture, which every banner shares: the same picture, with its versions for a phone, the dark palette and each market',
+        'resources/views/theme-sections/types/brand_showcase.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/brand_showcase.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/brand_showcase.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/category_showcase.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/category_showcase.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/category_showcase.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/clearance_sale.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/clearance_sale.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/clearance_sale.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/deal_of_the_day.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/deal_of_the_day.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/deal_of_the_day.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/flash_deal.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/flash_deal.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/flash_deal.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/product_slider.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/product_slider.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/product_slider.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/product_tabs.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/product_tabs.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/product_tabs.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/recently_viewed.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/recently_viewed.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/recently_viewed.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/vendor_showcase.blade.php :: field id' => 'the button carries the product itself (data-product-id): a form inside the form of a list was dropped by the browser, and the button did nothing there',
+        'resources/views/theme-sections/types/vendor_showcase.blade.php :: field quantity' => 'the button carries the quantity itself (data-quantity), the least that may be ordered, as before',
+        'resources/views/theme-sections/types/vendor_showcase.blade.php :: form GET the page itself' => 'the form was only read by the script of the basket; the script takes the same two values from the button and sends them to the same address',
+        'resources/views/theme-sections/types/coupon_strip.blade.php :: when $coupon->discount_type === \'percent\'' => 'the condition is kept and also knows `percentage`, the word the coupon form stores, so a percentage coupon reads as one',
+        'resources/views/admin-views/theme/builder.blade.php :: when !empty($publishCheck[\'warnings\'])' => 'the warnings are shown as before, in two lists that are each shown when they hold something: the pictures that are only examples, and the rest',
+        'resources/views/theme-sections/types/faq.blade.php :: when !empty($qaSettings[\'question\'])' => 'a question without words is left out before the list is drawn, so its subject is not offered either',
+        'resources/views/theme-sections/types/newsletter.blade.php :: form GET the page itself' => 'the form did nothing when it was sent; it now posts to the subscription of the shop',
+        'resources/views/theme-sections/types/store_banner.blade.php :: address {{ $image ?: $placeholder }}' => 'the picture is drawn by partials/picture, which every banner shares: the same picture, with its versions for a phone, the dark palette and each market',
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php :: .title' => 'the slogan beside the form is written by the page of entry they all share',
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php :: address {{ dynamicAsset(path: ' => 'the picture behind the slogan is the monogram, drawn by the page of entry they all share',
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php :: when $web_config[\'primary_color\']' => 'the colours of the pages of entry are those of the panels',
+        'resources/views/vendor-views/auth/forgot-password/verify-otp-view.blade.php :: .title' => 'the slogan beside the form is written by the page of entry they all share',
+        'resources/views/vendor-views/auth/forgot-password/verify-otp-view.blade.php :: address {{ dynamicAsset(path: ' => 'the picture behind the slogan is the monogram, drawn by the page of entry they all share',
+        'resources/views/vendor-views/auth/forgot-password/verify-otp-view.blade.php :: when $web_config[\'primary_color\']' => 'the colours of the pages of entry are those of the panels',
+        'resources/views/vendor-views/dashboard/index.blade.php :: .get-view-by-onclick' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
+        'resources/views/vendor-views/order/list.blade.php :: when $status ==\'failed\'' => 'the title of the page is written in one expression with the same words for the same status',
+        'resources/views/vendor-views/order/list.blade.php :: when $status ==\'processing\'' => 'the title of the page is written in one expression with the same words for the same status',
+        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
+        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
+        'resources/views/admin-views/coupon/add-new.blade.php :: form GET {{route(\'admin.coupon.status\',[$coupon[\'id\'],$coupon[\'status\']?0:1])}}' => self::ASKED_BY_POST,
+        'resources/views/admin-views/system-setup/language/index.blade.php :: form GET {{ route(\'admin.system-setup.language.delete\', [$language[\'code\']]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/coupon/index.blade.php :: form GET {{ route(\'vendor.coupon.update-status\',[$coupon[\'id\'],$coupon->status?0:1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/product/view.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/reviews/index.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.delete\', [$method[\'id\']]) }}' => self::ASKED_BY_POST,
+        'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: form GET {{ route(\'admin.helpTopic.status\', [\'id\'=>$help[\'id\']])}}' => self::ONLY_ANSWERED_POST,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.add\') }}' => self::ONLY_ANSWERED_POST,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: #start_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field all_customers' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field all_stores' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field custom_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field end_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field expense_type' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: field start_date' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/transaction/wallet-bonus.blade.php :: form GET #' => self::A_FILTER_NOBODY_READ,
+        'resources/views/admin-views/vat-tax/admin-tax-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vendor-vat-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vendor-vat-report/list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vat-tax/vat-tax-list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .myOffcanvasSwiper' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-next-offcanvas' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-button-prev-offcanvas' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-pagination-bullets' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-pagination-fraction' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-slide' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/admin-views/business-settings/website-info.blade.php :: opens #collapseNewSlider' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/layouts/admin/app.blade.php :: form POST {{ route(\'admin.logout\') }}' => 'the address has always answered GET alone, so the form of this dialog could only be refused; its button is the link the other sign-out dialog uses',
+        'resources/views/admin-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/admin-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: .offcanvas-sidebar' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
+        'resources/themes/default/layouts/front-end/app.blade.php :: setting company_phone' => self::THE_NUMBER_OF_THE_MARKET,
+        'resources/themes/default/layouts/front-end/app.blade.php :: when getWebConfig(name: \'company_phone\')' => self::THE_NUMBER_OF_THE_MARKET,
+        'resources/themes/default/web-views/maintenance-mode.blade.php :: setting company_phone' => self::THE_NUMBER_OF_THE_MARKET,
+    ];
+
+    /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
+    private const ROUTES_CHANGED_ON_PURPOSE = [
+        'DELETE admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'DELETE admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'DELETE admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'GET account-address-delete | address-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck' => self::ASKED_BY_POST,
+        'GET account-delete/{id} | account-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET admin/blog/category/status | admin.blog.category.status-update | web, admin, module:marketing' => self::ASKED_BY_POST,
+        'GET admin/coupon/status/{id}/{status} | admin.coupon.status | web, admin, actch:admin_panel, module:marketing, money.market:coupon' => self::ASKED_BY_POST,
+        'GET admin/orders/add-delivery-man/{order_id}/{d_man_id} | admin.orders.add-delivery-man | web, admin, actch:admin_panel, module:orders' => self::ASKED_BY_POST,
+        'GET admin/products/delete-image | admin.products.delete-image | web, admin, actch:admin_panel, module:catalog, money.market' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/redirects/delete | admin.seo-settings.redirects.delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/redirects/status | admin.seo-settings.redirects.status | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/robots-meta-content/delete-page | admin.seo-settings.robots-meta-content.delete-page | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/sitemap-delete | admin.seo-settings.sitemap-delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/sitemap-generate-download | admin.seo-settings.sitemap-generate-download | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/sitemap-generate-upload | admin.seo-settings.sitemap-generate-upload | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/templates/delete | admin.seo-settings.templates.delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/seo-settings/translations/delete | admin.seo-settings.translations.delete | web, admin, actch:admin_panel, module:business_settings' => self::ASKED_BY_POST,
+        'GET admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'GET admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'GET admin/system-setup/language/delete/{lang} | admin.system-setup.language.delete | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'GET admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'GET cart/remove-all | cart.remove-all | web, storefront, storefront.session, logUserBrowsingNavigation, storefront.available' => self::ASKED_BY_POST,
+        'GET customer/reward-points/convert | customer.reward-points.convert | web, storefront, storefront.session, logUserBrowsingNavigation, auth:customer' => self::ASKED_BY_POST,
+        'GET delete-wishlist-all | delete-wishlist-all | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET order-cancel/{id} | order-cancel | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET product-compare/delete | product-compare.delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available' => self::ASKED_BY_POST,
+        'GET product-compare/delete-all | product-compare.delete-all | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available' => self::ASKED_BY_POST,
+        'GET support-ticket/close/{id} | support-ticket.close | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET support-ticket/delete/{id} | support-ticket.delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET user-restock-request-delete | user-restock-request-delete | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer' => self::ASKED_BY_POST,
+        'GET vendor/coupon/update-status/{id}/{status} | vendor.coupon.update-status | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market, money.market:seller-coupon' => self::ASKED_BY_POST,
+        'GET vendor/orders/add-delivery-man/{order_id}/{d_man_id} | vendor.orders.add-delivery-man | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market' => self::ASKED_BY_POST,
+        'GET vendor/products/delete-image | vendor.products.delete-image | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market, money.market:seller-product' => self::ASKED_BY_POST,
+        'GET vendor/reviews/update-status/{id}/{status} | vendor.reviews.update-status | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market' => self::ASKED_BY_POST,
+        'GET vendor/shop/payment-information/delete/{id?} | vendor.shop.payment-information.delete | web, maintenance_mode, actch:admin_panel, seller, seller_staff_access, seller_panel_market, seller_market_named:panel,vendor_withdraw_method_infos' => self::ASKED_BY_POST,
+        'OPTIONS admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'OPTIONS admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'OPTIONS admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'PATCH admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PATCH admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PATCH admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+        'PUT admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PUT admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
+        'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
+    ];
+
+    public function test_no_page_loses_a_control(): void
+    {
+        $lost = PageInventory::lost(before: FeaturePreservation::pagesBefore(), now: PageInventory::of(root: base_path()));
+
+        $this->assertSame([], array_values(array_diff($lost, array_keys(self::GONE_ON_PURPOSE))), 'a page can do less than before the redesign');
+        $this->assertSame([], array_values(array_diff(array_keys(self::GONE_ON_PURPOSE), $lost)), 'declared as gone and still there; take it off the list');
+    }
+
+    public function test_no_route_is_lost_or_guarded_differently(): void
+    {
+        $lost = array_values(array_diff(FeaturePreservation::routesBefore(), RouteInventory::lines()));
+
+        $this->assertSame([], array_values(array_diff($lost, array_keys(self::ROUTES_CHANGED_ON_PURPOSE))), 'a route is gone, renamed or has other middleware');
+    }
+
+    public function test_what_is_asked_by_post_now_keeps_its_address_its_name_and_its_guards(): void
+    {
+        $asPost = array_map(static fn (string $line): string => preg_replace('/^\w+ /', 'POST ', $line), array_keys(self::ROUTES_CHANGED_ON_PURPOSE, self::ASKED_BY_POST, true));
+
+        $this->assertSame([], array_values(array_diff($asPost, RouteInventory::lines())));
+    }
+
+    public function test_the_baseline_is_the_whole_of_the_panels_and_the_shop(): void
+    {
+        $before = FeaturePreservation::pagesBefore();
+        $orders = PageInventory::holds(inventory: $before, page: 'resources/views/admin-views/order/list.blade.php');
+
+        $this->assertGreaterThan(1500, count($before));
+        $this->assertGreaterThan(2400, count(FeaturePreservation::routesBefore()));
+        foreach (['route admin.orders.export-excel', 'route admin.orders.bulk-status', 'field payment_status[]', 'opens #offcanvasOrderFilter', '#from_date'] as $control) {
+            $this->assertContains($control, $orders);
+        }
+    }
+
+    public function test_a_control_that_moves_within_its_page_is_kept_and_one_that_goes_is_named(): void
+    {
+        $page = 'resources/views/admin-views/a.blade.php';
+        $part = 'resources/views/admin-views/partials/b.blade.php';
+        $before = [$page => ['in' => [$part], 'has' => ['field name']], $part => ['in' => [], 'has' => ['route admin.a.export']]];
+
+        $this->assertSame([], PageInventory::lost(before: $before, now: [$page => ['in' => [], 'has' => ['field name', 'route admin.a.export']]]));
+        $this->assertSame(
+            [$page . ' :: route admin.a.export'],
+            PageInventory::lost(before: $before, now: [$page => ['in' => [], 'has' => ['field name']], $part => $before[$part]]),
+        );
+        $this->assertSame([$page . ' :: the whole page'], PageInventory::lost(before: $before, now: [$part => $before[$part]]));
+    }
+
+    public function test_the_matrix_has_a_line_for_every_page(): void
+    {
+        $matrix = (string) file_get_contents(base_path(FeaturePreservation::MATRIX));
+
+        foreach (PageInventory::pages(FeaturePreservation::pagesBefore()) as $page) {
+            $this->assertStringContainsString('| `' . str_replace(['resources/views/', 'resources/themes/default/', '.blade.php'], '', $page) . '` |', $matrix);
+        }
+    }
+}

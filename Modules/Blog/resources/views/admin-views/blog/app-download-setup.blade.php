@@ -135,16 +135,16 @@
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="icon" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats() }}" value="" {{$downloadAppIcon ? '' :  'required'}}
+                                            <input type="file" data-picture="blog_app_icon" name="icon" class="upload-file__input single_file_input" accept="{{ getFileUploadFormats() }}" value="" {{$downloadAppIcon ? '' :  'required'}}
                                             data-required-msg="{{ translate('Icon_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}"
                                             >
                                             <label class="upload-file__wrapper w-325">
                                                 <div class="upload-file-textbox text-center">
-                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="image upload">
+                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="{{ translate('image_upload') }}">
                                                     <h6 class="mt-1 fw-medium lh-base text-center">
-                                                        <span class="text-info">Click to upload</span>
+                                                        <span class="text-info">{{ translate('Click_to_upload') }}</span>
                                                         <br>
-                                                        Or drag and drop
+                                                        {{ translate('Or_drag_and_drop') }}
                                                     </h6>
                                                 </div>
                                                 <img class="upload-file-img" loading="lazy" src="{{ $downloadAppIcon ? getStorageImages(path: $downloadAppIcon , type: 'backend-basic') : '' }}" data-default-src="" alt="" style="display: none;">
@@ -160,7 +160,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">{{ getFileUploadFormats() }} . {{ translate('_Image_size_Max_') }} :  {{ getFileUploadMaxSize().'MB' }} <span class="fw-medium">(325 x 100 px)</span></p>
+                                        <x-media-guide for="blog_app_icon" />
                                     </div>
                                     <div class="d-flex flex-column gap-20">
                                         <div>
@@ -170,7 +170,7 @@
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file"
+                                            <input type="file" data-picture="blog_app_background"
                                                    name="image"
                                                    class="upload-file__input single_file_input"
                                                    accept="{{ getFileUploadFormats() }}"
@@ -180,11 +180,11 @@
 
                                             <label class="upload-file__wrapper w-325">
                                                 <div class="upload-file-textbox text-center" style="">
-                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="image upload">
+                                                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="{{ translate('image_upload') }}">
                                                     <h6 class="mt-1 fw-medium lh-base text-center">
-                                                        <span class="text-info">Click to upload</span>
+                                                        <span class="text-info">{{ translate('Click_to_upload') }}</span>
                                                         <br>
-                                                        Or drag and drop
+                                                        {{ translate('Or_drag_and_drop') }}
                                                     </h6>
                                                 </div>
                                                 <img class="upload-file-img" loading="lazy" src="{{ $downloadAppBackground ? getStorageImages(path: $downloadAppBackground , type: 'backend-basic') : '' }}" data-default-src="" alt="" style="display: none;">
@@ -200,7 +200,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">{{ getFileUploadFormats() }} . {{ translate('_Image_size_Max_') }} :  {{ getFileUploadMaxSize().'MB' }} <span class="fw-medium">(325 x 100 px)</span></p>
+                                        <x-media-guide for="blog_app_background" />
                                     </div>
                                 </div>
                                 <div class="d-flex flex-wrap gap-3 justify-content-end">

@@ -1,0 +1,23 @@
+{
+    "endpoint": "GET /api/v3/seller/platform-offers/history",
+    "shape": {
+        "history": {
+            "[]": {
+                "at": "string",
+                "by": "string",
+                "by_type": "string",
+                "code": "null|string",
+                "decision": "string",
+                "discount_percent_up_to": "float|null",
+                "shop_percent": "float|int",
+                "source": "string",
+                "through": "string",
+                "title": "null|string",
+                "until": "null|string"
+            }
+        },
+        "limit": "int",
+        "offset": "int",
+        "total_size": "int"
+    }
+}

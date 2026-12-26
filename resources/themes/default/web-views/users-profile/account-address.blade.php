@@ -1,3 +1,4 @@
+@use('App\Services\Address\AddressCountry')
 @use('App\Services\Address\AddressSnapshot')
 @use('App\Services\Address\AddressSnapshotLines')
 @extends('layouts.front-end.app')
@@ -38,11 +39,15 @@
                                         </li>
                                         <li>
                                             <input type="radio" id="a50" name="address_type" value="home"/>
-                                            <label for="a50" class="component">{{translate('home')}}</label>
+                                            <label for="a50" class="component">{{addressTypeName(type: 'home')}}</label>
                                         </li>
                                         <li>
                                             <input type="radio" id="a75" name="address_type" value="office"/>
                                             <label for="a75" class="component">{{translate('office')}}</label>
+                                        </li>
+                                        <li>
+                                            <input type="radio" id="a100" name="address_type" value="others"/>
+                                            <label for="a100" class="component">{{ addressTypeName(type: 'others') }}</label>
                                         </li>
                                     </ul>
                                 </div>
@@ -117,8 +122,8 @@
                                             </label>
                                             <select name="country" id="" class="form-control selectpicker"
                                                     data-live-search="true">
-                                                @foreach($countries as $d)
-                                                    <option value="{{ $d['name'] }}"{{ $unified_address && $d['code'] === 'SA' ? ' selected' : '' }}>{{ $d['name'] }}</option>
+                                                @foreach(AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                                    <option value="{{ $country['name'] }}"{{ $country['code'] === AddressCountry::ofANewAddress(isStructured: (bool) $unified_address) ? ' selected' : '' }}>{{ $country['label'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -202,7 +207,7 @@
                                 </button>
 
                                 <div class="d-flex justify-content-end d-lg-none">
-                                    <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1">
+                                    <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1" aria-label="{{ translate('menu') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15"
                                              fill="none">
                                             <path fill-rule="evenodd" clip-rule="evenodd"
@@ -230,7 +235,7 @@
                                             class="card-header d-flex justify-content-between d-flex align-items-center bg-aliceblue border-0">
                                             <div class="w-0 flex-grow-1">
                                                 <h6 class="mb-0 fw-semibold">
-                                                    {{translate($shippingAddress['address_type'])}}
+                                                    {{ addressTypeName(type: $shippingAddress['address_type']) }}
                                                     <span class="font-semibold fs-12">( {{$shippingAddress['is_billing']==1?translate('Billing_address'):translate('shipping_address')}} )</span>
                                                     @if(in_array($shippingAddress->id, $incomplete_address_ids))
                                                         <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>
@@ -246,7 +251,7 @@
                                                         width="15" alt="">
                                                 </a>
 
-                                                <button class="no-gutter remove-address-by-modal p-0 text-danger lh-1"
+                                                <button class="no-gutter remove-address-by-modal p-0 text-danger lh-1" aria-label="{{ translate('delete') }}"
                                                         data-link="{{ route('address-delete',['id'=>$shippingAddress->id])}}">
                                                     <i class="fa fa-lg fa-trash"></i>
                                                 </button>
@@ -268,7 +273,7 @@
                                                         {{translate('phone')}}
                                                     </span>
                                                     <span class="px-1">:</span>
-                                                    {{$shippingAddress['phone']}}
+                                                    <bdi dir="ltr">{{$shippingAddress['phone']}}</bdi>
                                                 </span>
                                             </div>
                                             @if($unified_address)
@@ -318,7 +323,7 @@
                                                         {{translate('country')}}
                                                     </span>
                                                     <span class="px-1">:</span>
-                                                    {{$shippingAddress['country']}}
+                                                    {{ AddressCountry::readable(country: $shippingAddress['country']) }}
                                                 </span>
                                             </div>
 

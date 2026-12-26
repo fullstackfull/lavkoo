@@ -179,6 +179,21 @@ class DailyOperationsStockReviewsTest extends PlatformAdminTestCase
         $this->assertSame(2, DB::table(PlatformStockReviews::TABLE)->count());
     }
 
+    public function test_the_shop_that_counts_its_stock_has_answered_and_nobody_else_has(): void
+    {
+        $product = $this->sellersProduct(market: 'KW');
+        $operator = $this->operator(countries: ['KW']);
+        $this->postJson(self::LIST, ['product_id' => $product], $this->bearer($operator['token']))->assertOk();
+
+        $reviews = app(PlatformStockReviews::class);
+        $reviews->answeredBy(productId: $product, sellerId: 11);
+        $this->assertNull(DB::table(PlatformStockReviews::TABLE)->value('closed_at'), 'another shop answers nothing');
+
+        $reviews->answeredBy(productId: $product, sellerId: 10);
+        $this->assertNotNull(DB::table(PlatformStockReviews::TABLE)->value('closed_at'));
+        $this->postJson(self::LIST, ['product_id' => $product], $this->bearer($operator['token']))->assertOk();
+    }
+
     public function test_an_in_house_product_and_a_shop_that_is_no_longer_one_are_refused_with_the_same_answer(): void
     {
         $operator = $this->operator(countries: null);

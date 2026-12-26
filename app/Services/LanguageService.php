@@ -29,7 +29,7 @@ class LanguageService
         $codes[] = $request['code'];
 
         if (!file_exists(base_path('resources/lang/' . $request['code']))) {
-            mkdir(base_path('resources/lang/' . $request['code']), 0777, true);
+            mkdir(base_path('resources/lang/' . $request['code']), 0755, true);
         }
 
         $messagesNewFile = fopen(base_path('resources/lang/' . $request['code'] . '/' . 'new-messages.php'), "w") or die("Unable to open file!");
@@ -57,7 +57,7 @@ class LanguageService
             $filename = public_path('json/admin/lang/' . $request['code'] . '.json');
             if (!file_exists($filename)) {
                 if (!file_exists(dirname($filename))) {
-                    File::makeDirectory(public_path('json/admin/lang'), 0777, true, true);
+                    File::makeDirectory(public_path('json/admin/lang'), 0755, true, true);
                 }
                 if (file_exists($eng)) {
                     $content = file_get_contents($eng);
@@ -384,7 +384,7 @@ class LanguageService
 
                 if (!file_exists($filename)) {
                     if (!file_exists(dirname($filename))) {
-                        File::makeDirectory(dirname($filename), 0777, true, true);
+                        File::makeDirectory(dirname($filename), 0755, true, true);
                     }
 
                     if (file_exists($eng)) {

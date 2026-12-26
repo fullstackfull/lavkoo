@@ -39,11 +39,11 @@
                                     @endif
                                 </h6>
 
-                                @if ($order_verification_status && $orderDetails->order_type == "default_type")
+                                @if ($order_verification_status && ($orderDetails->order_type == "default_type" || $orderDetails->delivery_man_id))
                                     <h5 class="fs-12 mb-0">{{translate('verification_code')}}
                                         : {{ $orderDetails['verification_code'] }}</h5>
                                 @endif
-                                <p class="fs-12 mb-0">{{date('D, d M, Y ',strtotime($orderDetails['created_at']))}}</p>
+                                <p class="fs-12 mb-0"><bdi>{{dateForItsReaders(date: $orderDetails['created_at'], format: 'D, d M, Y ')}}</bdi></p>
                             </div>
                         </div>
                         <div class="d-flex flex-column gap-2">
@@ -89,7 +89,7 @@
                         <div class="col-md-12">
                             <div class="__badge soft-primary py-2 fs-14 text-dark rounded">
                                 {{ translate('Please bring') }}
-                                <strong> {{ $orderDetails['bring_change_amount'] }} {{ $orderDetails['bring_change_amount_currency'] ?? '' }}</strong> {{ translate('in change when making the delivery') }}
+                                <strong> {{ amountWithCode(amount: $orderDetails['bring_change_amount'], currencyCode: $orderDetails['bring_change_amount_currency']) }}</strong> {{ translate('in change when making the delivery') }}
                             </div>
                         </div>
                         @endif
@@ -176,7 +176,7 @@
                                         <span
                                             class="text-capitalize text-dark fw-semibold">{{translate('Return_Payment_info')}}</span>
                                         <span
-                                            class="fs-12 fw-semibold text-{{$orderDetails['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize">{{$orderDetails['payment_status']}}</span>
+                                            class="fs-12 fw-semibold text-{{$orderDetails['payment_status'] == 'paid' ? 'success' : 'danger'}} text-capitalize">{{ translate($orderDetails['payment_status']) }}</span>
                                     </h6>
                                     <div class="fs-12 d-flex justify-content-start gap-2">
                                         <span class="text-muted text-capitalize">{{translate('Return_Payment_method')}} :</span>
@@ -288,10 +288,10 @@
                                     @if($orderDetails['tax_model'] == 'exclude')
                                         <td>{{ webCurrencyConverter($orderDetails['total_tax_amount']) }}</td>
                                     @endif
-                                    <td>-{{ webCurrencyConverter($total_discount_on_product) }}</td>
-                                    <td>-{{ webCurrencyConverter($coupon_discount) }}</td>
+                                    <td><bdi dir="ltr">-{{ webCurrencyConverter($total_discount_on_product) }}</bdi></td>
+                                    <td><bdi dir="ltr">-{{ webCurrencyConverter($coupon_discount) }}</bdi></td>
                                     @if ($orderDetails['order_type'] == 'POS')
-                                        <td>-{{ webCurrencyConverter($extra_discount) }}</td>
+                                        <td><bdi dir="ltr">-{{ webCurrencyConverter($extra_discount) }}</bdi></td>
                                     @endif
                                     <td>{{ webCurrencyConverter($total_amount) }}</td>
                                 </tr>
@@ -491,7 +491,7 @@
                                                 </h6>
                                                 @if($statusData['date_time'])
                                                     <span class="title-semidark fs-14 m-0">
-                                                    {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                    <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                                 </span>
                                                 @endif
 
@@ -541,7 +541,7 @@
                                                 </h6>
                                                 @if($statusData['date_time'])
                                                     <span class="title-semidark fs-14 m-0">
-                                                {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                             </span>
                                                 @endif
 
@@ -602,7 +602,7 @@
 
                                                 @if ($statusData['date_time'])
                                                     <span class="title-semidark fs-14 m-0">
-                                                    {{ $statusData['date_time']->format('h:i A, d M Y') }}
+                                                    <bdi dir="ltr">{{ $statusData['date_time']->format('h:i A, d M Y') }}</bdi>
                                                 </span>
                                                 @endif
 

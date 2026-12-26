@@ -13,6 +13,7 @@ use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
 use App\Services\OrderService;
 use App\Utils\OrderManager;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -344,10 +345,15 @@ class OrderSnapshotTest extends ApiAddressTestCase
         $this->insertOrder(101, ['delivery_man_id' => 9, 'shipping_address_data' => json_encode(['address' => 'Mine', 'phone' => '0551234567'])]);
         $controller = app(DeliveryManController::class);
 
-        $theirs = $controller->getOrderItem($this->courierRequest(['id' => 100]));
+        $theirs = null;
+        try {
+            $controller->getOrderItem($this->courierRequest(['id' => 100]));
+        } catch (HttpResponseException $refused) {
+            $theirs = $refused->getResponse();
+        }
         $mine = json_decode($controller->getOrderItem($this->courierRequest(['id' => 101]))->getContent(), true);
 
-        $this->assertSame([], json_decode($theirs->getContent(), true), 'the order of another courier is not there, as an order that does not exist is not');
+        $this->assertSame(404, $theirs?->getStatusCode(), 'the order of another courier is not there, as an order that does not exist is not');
         $this->assertSame('Mine', $mine['shipping_address']['address']);
     }
 

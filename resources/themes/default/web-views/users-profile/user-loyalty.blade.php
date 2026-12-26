@@ -21,7 +21,7 @@
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                             <h5 class="font-bold m-0 fs-16 text-capitalize">{{translate('loyalty_point')}}</h5>
 
-                            <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1 d-lg-none">
+                            <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1 d-lg-none" aria-label="{{ translate('menu') }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15"
                                      fill="none">
                                     <path fill-rule="evenodd" clip-rule="evenodd"
@@ -34,7 +34,7 @@
                         <div class="d-flex justify-content-end mb-2 mb-sm-0 d-sm-none">
                             <div class="position-relative">
                                 <button type="button"
-                                        class="border-0 bg-transparent p-0 how-to-use-info-button rounded-circle lh-1">
+                                        aria-label="{{ translate('how_to_use') }}" class="border-0 bg-transparent p-0 how-to-use-info-button rounded-circle lh-1">
                                     <img src="{{theme_asset(path: 'public/assets/front-end/img/icons/icon-i.png')}}"
                                          alt=""
                                          width="18">

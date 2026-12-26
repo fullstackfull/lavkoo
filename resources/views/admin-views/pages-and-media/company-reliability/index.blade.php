@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/Pages.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('pages') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.pages-and-media._pages-and-media-inline-menu')
@@ -68,7 +67,7 @@
                                             </label>
                                         </div>
                                         <div class="upload-file">
-                                            <input type="file" name="image_{{ $key + 1 }}"
+                                            <input type="file" data-picture="promise_icon" name="image_{{ $key + 1 }}"
                                                    class="upload-file__input single_file_input"
                                                    data-max-size="{{ getFileUploadMaxSize() }}"
                                                    data-required-msg="{{ translate($value['item'] . '_image_field_name_is_required') }}"
@@ -109,10 +108,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="fs-10 mb-0 text-center">
-                                            {{ translate( getFileUploadFormats(skip: '.svg')).' Less Than '. getFileUploadMaxSize().'MB' }}
-                                            <span class="fw-medium">{{ '('.translate('ratio').' 1:1)' }}</span>
-                                        </p>
+                                        <x-media-guide for="promise_icon" />
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label" for="">

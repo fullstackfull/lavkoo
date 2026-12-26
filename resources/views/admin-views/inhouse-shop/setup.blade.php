@@ -44,7 +44,7 @@
                                                 <input type="number" min="0" class="form-control" step="any"
                                                        name="minimum_order_amount" id="minimum_order_amount"
                                                        placeholder="{{ translate('ex') }}: {{ '10' }}"
-                                                       value="{{ usdToDefaultCurrency(amount: $minimumOrderAmount['value']) }}">
+                                                       value="{{ usdToDefaultCurrency(amount: $minimumOrderAmount['value'] ?? 0) }}">
                                             </div>
                                         </div>
                                     @endif

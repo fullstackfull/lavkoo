@@ -1,0 +1,17 @@
+SA ar: website 23, app 22 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+SA en: website 23, app 22 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+AE ar: website 19, app 18 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+AE en: website 19, app 18 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+KW ar: website 14, app 13 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+KW en: website 14, app 13 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+QA ar: website 11, app 11 of revision 1, only on the website [], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+QA en: website 11, app 11 of revision 1, only on the website [], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+BH ar: website 13, app 13 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [featured_deal], withheld [] | the same sections, order and titles
+BH en: website 13, app 13 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [featured_deal], withheld [] | the same sections, order and titles
+OM ar: website 14, app 14 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [clearance_sale], withheld [] | the same sections, order and titles
+OM en: website 14, app 14 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [clearance_sale], withheld [] | the same sections, order and titles
+EG ar: website 14, app 13 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+EG en: website 14, app 13 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [], withheld [] | the same sections, order and titles
+SY ar: website 16, app 16 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [featured_deal], withheld [] | the same sections, order and titles
+SY en: website 16, app 16 of revision 1, only on the website [main_menu], only in the app [], without goods and so drawn by neither [featured_deal], withheld [] | the same sections, order and titles
+no difference

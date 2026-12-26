@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Model;
@@ -30,7 +32,22 @@ use Illuminate\Support\Facades\DB;
  */
 class DeliveryMan extends Model
 {
-    use StorageTrait, DemoMaskingTrait;
+    use StorageTrait, DemoMaskingTrait, KeepsFieldsForItsOwner;
+
+    /** A customer sees who brings the order and calls them: the name, the picture and the phone stay. */
+    private const FOR_ITS_OWNER = [
+        'email' => null,
+        'address' => null,
+        'identity_number' => null,
+        'identity_type' => null,
+        'identity_image' => null,
+        'identity_images_full_url' => [],
+        'bank_name' => null,
+        'branch' => null,
+        'account_no' => null,
+        'holder_name' => null,
+        'fcm_token' => null,
+    ];
 
     protected $hidden = ['password', 'auth_token'];
 
@@ -76,6 +93,11 @@ class DeliveryMan extends Model
         'fcm_token' => 'string',
         'app_language' => 'string',
     ];
+
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return $reader->isTheRider(riderId: $this->attributes['id'] ?? null) || $reader->isTheShop(sellerId: $this->attributes['seller_id'] ?? null);
+    }
 
     public function orders(): HasMany
     {

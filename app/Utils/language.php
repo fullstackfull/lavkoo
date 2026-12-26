@@ -1,6 +1,7 @@
 <?php
 
 use App\Utils\RequestArea;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -23,8 +24,8 @@ if (!function_exists('translate')) {
     function getOrPutTranslateMessageValueByKey(string $local, string $key): array|string|null
     {
         try {
-            $translatedMessagesArray = include(base_path('resources/lang/' . $local . '/messages.php'));
-            $newMessagesArray = include(base_path('resources/lang/' . $local . '/new-messages.php'));
+            $translatedMessagesArray = messagesOfLanguageFile(path: base_path('resources/lang/' . $local . '/messages.php'));
+            $newMessagesArray = messagesOfLanguageFile(path: base_path('resources/lang/' . $local . '/new-messages.php'));
             $key = str_replace('"', '', $key);
             $key = str_replace(' ', '_', $key);
             $processedKey = ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)));
@@ -69,6 +70,41 @@ if (!function_exists('translate')) {
             $message = ucfirst(str_replace('_', ' ', removeSpecialCharacters(str_replace("\'", "'", $key))));
         }
         return $local == 'en' ? ucfirst($message) : $message;
+    }
+}
+
+if (!function_exists('messagesOfLanguageFile')) {
+    /**
+     * A page asks for hundreds of words and the two files are a megabyte and a half, which PHP reads anew for each word when OPcache does not hold
+     * them: on the command line, and for as long as a file is younger than the request. They are read once, and again when the file is another one.
+     */
+    function messagesOfLanguageFile(string $path): array
+    {
+        static $read = [];
+        clearstatcache();
+        $version = is_file($path) ? [fileinode($path), filesize($path), filemtime($path)] : null;
+
+        if ($version === null || ($read[$path]['version'] ?? null) !== $version) {
+            $read[$path] = ['version' => $version, 'messages' => include($path)];
+        }
+
+        return $read[$path]['messages'];
+    }
+}
+
+if (!function_exists('translateIfKnown')) {
+    /**
+     * What a record holds and somebody may have typed: the title of a notification, the reference of a wallet movement. It is translated when it
+     * is a word of the platform and shown as it is otherwise. translate() would write it into the language file, where every order number and
+     * every title became a row of the admin's translation screen.
+     */
+    function translateIfKnown(?string $text): string
+    {
+        $folder = base_path('resources/lang/' . getDefaultLanguage());
+        $key = str_replace(['"', ' '], ['', '_'], (string) $text);
+        $isKnown = array_key_exists($key, messagesOfLanguageFile(path: "$folder/messages.php")) || array_key_exists($key, messagesOfLanguageFile(path: "$folder/new-messages.php"));
+
+        return $isKnown ? (string) translate($key) : (string) $text;
     }
 }
 
@@ -150,6 +186,18 @@ if (!function_exists('isApiRequest')) {
     function isApiRequest(): bool
     {
         return request()->segment(1) === 'api';
+    }
+}
+
+if (!function_exists('addressTypeName')) {
+    /** What an address calls itself. The word for somebody's home is not, in every language, the word for a store's first page, nor is "other" the word for other people. */
+    function addressTypeName(?string $type): string
+    {
+        return (string) match (strtolower((string) $type)) {
+            'home' => translate('address_type_home'),
+            'others' => translate('address_type_others'),
+            default => translate($type),
+        };
     }
 }
 
@@ -479,6 +527,27 @@ if (!function_exists('getLanguageCode')) {
             }
         }
         return "en";
+    }
+}
+
+if (!function_exists('languageNameForItsReaders')) {
+    /** The name a language has among those who read it. A name the shop chose itself is left as it is. */
+    function languageNameForItsReaders(string $code, string $name): string
+    {
+        $locale = getLanguageCode(country_code: $code);
+        if (!class_exists(Locale::class) || strcasecmp(trim($name), (string) Locale::getDisplayLanguage($locale, 'en')) !== 0) {
+            return $name;
+        }
+
+        return Str::ucfirst(Locale::getDisplayLanguage($locale, $locale));
+    }
+}
+
+if (!function_exists('dateForItsReaders')) {
+    /** A date with its month and its half of the day in the words of the language the page is read in. */
+    function dateForItsReaders(mixed $date, string $format): string
+    {
+        return empty($date) ? '' : Carbon::parse($date)->locale(getLanguageCode(country_code: getDefaultLanguage()))->translatedFormat($format);
     }
 }
 

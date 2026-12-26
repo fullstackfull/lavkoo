@@ -20,6 +20,8 @@ final readonly class CancellationRefundOutcome
         public float $paid = 0.0,
         /** What it should have credited and could not: the wallet is switched off, or the customer has none any more. */
         public float $owed = 0.0,
+        /** The order was closed after the caller read it, so nothing was moved and the caller refuses. */
+        public bool $closedMeanwhile = false,
     ) {
     }
 

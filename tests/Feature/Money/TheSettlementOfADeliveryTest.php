@@ -10,6 +10,7 @@ use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Utils\OrderManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\OrderPipelineTestCase;
 use Tests\Support\BuildsTheSettlementTables;
@@ -614,9 +615,33 @@ class TheSettlementOfADeliveryTest extends OrderPipelineTestCase
         $this->assertSame(20.0, (float) DB::table('seller_wallets')->where('seller_id', self::SELLER_ID)->value('commission_given'));
     }
 
-    // ---- the world -------------------------------------------------------------------------------------------------------------------
+    /** The database gives one of two colliding settlements up: that one is made again, and what it had gathered is counted once. */
+    #[DataProvider('bothCopiesOfTheSettlement')]
+    public function test_a_settlement_given_up_for_another_delivery_is_made_again_and_counted_once(string $copy): void
+    {
+        $cash = ['payment_method' => 'cash_on_delivery', 'shipping_responsibility' => 'inhouse_shipping'];
+        $this->settle($this->anOrder(id: 1, overrides: $cash), $copy);
+        $once = $this->shopsBooks();
+
+        $refusals = 0;
+        DB::listen(static function ($query) use (&$refusals): void {
+            if ($refusals === 0 && str_starts_with(str_replace('`', '"', $query->sql), 'update "seller_wallets"')) {
+                $refusals++;
+                throw new PDOException('Deadlock found when trying to get lock; try restarting transaction');
+            }
+        });
+        $this->settle($this->anOrder(id: 2, overrides: $cash), $copy);
+
+        $this->assertSame(1, $refusals);
+        foreach ($this->shopsBooks() as $column => $figure) {
+            $this->assertEqualsWithDelta(2 * $once[$column], $figure, 0.001, $column);
+        }
+        $this->assertSame(1, DB::table('order_transactions')->where('order_id', 2)->count());
+    }
 
     /** One line of 100 with 5 of tax and 10 of commission: the order every case above starts from. */
+    // ---- the world -------------------------------------------------------------------------------------------------------------------
+
     private function anOrder(int $id, array $overrides = []): Order
     {
         $this->insertOrder(id: $id, overrides: $overrides + [

@@ -112,7 +112,8 @@ class AnalyticsController extends BaseController
                 fputcsv($handle, [
                     $row['key'], $row['sessions'], $row['visitors'], $row['new_visitors'],
                     $row['pageviews'], $row['events'], $row['bounce_rate'], $row['engagement_rate'],
-                    $row['avg_duration'], $row['cart_adds'], $row['orders'], $row['revenue'],
+                    $row['avg_duration'], $row['cart_adds'], $row['orders'],
+                    $row['revenue'] === null ? null : amountForAFile(amount: $row['revenue'], currencyCode: $breakdown['currency_code'] ?? null),
                     $row['conversion_rate'], $row['share'],
                 ]);
             }
@@ -233,6 +234,7 @@ class AnalyticsController extends BaseController
                 'campaigns' => $this->campaigns->all(),
                 // A campaign's revenue is one sum of its whole life, in whatever money each sale was.
                 'has_one_money' => $this->reporting->hasOnlyEverSoldInOneCurrency(),
+                'currency_code' => $this->reporting->currencyOfEverythingSold(),
                 'allowed_hosts' => app(\App\Services\Analytics\Support\CampaignDestination::class)->allowedHosts(),
                 'ready' => $this->campaigns->ready(),
                 // Whether a short link opens the app on a phone that has it. Without this the
@@ -337,6 +339,7 @@ class AnalyticsController extends BaseController
             'visitor' => $visitorId,
             'journey' => $visitorId !== '' ? $this->reporting->journey($visitorId) : null,
             'has_one_money' => $this->reporting->hasOnlyEverSoldInOneCurrency(),
+            'currency_code' => $this->reporting->currencyOfEverythingSold(),
         ];
     }
 

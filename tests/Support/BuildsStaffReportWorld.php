@@ -19,6 +19,13 @@ trait BuildsStaffReportWorld
     protected function buildStaffReportTables(): void
     {
         $this->buildStaffOrderTables();
+        // The money each row was sold in: 2026_11_26_100000 for the orders and 2027_03_08_100000 for what was given back.
+        foreach (['orders', 'refund_transactions'] as $table) {
+            Schema::table($table, static function (Blueprint $blueprint): void {
+                $blueprint->char('currency_code', 3)->nullable();
+                $blueprint->decimal('currency_rate', 24, 8)->nullable();
+            });
+        }
         $this->addStaffReportRole();
 
         foreach (['shipping_types', 'coupons', 'order_delivery_verifications', 'offline_payments', 'shipping_methods', 'delivery_country_codes', 'delivery_zip_codes', 'shipping_addresses', 'seller_wallets', 'admin_wallets', 'deliveryman_wallets', 'wishlists', 'chattings', 'restock_product_customers', 'restock_products'] as $table) {

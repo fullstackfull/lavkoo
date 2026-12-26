@@ -122,7 +122,7 @@ class VendorPosOwnershipTest extends VendorPanelTestCase
     {
         $response = $this->postToPos('/vendor/pos/get-variant-price', ['quantity' => 1], self::OWN_PRODUCT);
 
-        $response->assertOk()->assertJson(['price' => '100$', 'quantity' => 5]);
+        $response->assertOk()->assertJson(['price' => '100.00$', 'quantity' => 5]);
     }
 
     // ---- the cart read back from the session ----

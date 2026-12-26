@@ -415,11 +415,15 @@ class StaffReportScreensTest extends TestCase
         $master = $this->visit('GET', '/admin/dashboard')->viewData('data');
 
         $this->assertTrue($kuwait['wallet_figures_hidden']);
-        $this->assertSame([0, 0, 0, 0, 0], [$kuwait['inhouse_earning'], $kuwait['commission_earned'], $kuwait['delivery_charge_earned'], $kuwait['pending_amount'], $kuwait['total_tax_collected']]);
+        $this->assertSame([], $kuwait['platformWallets']);
         $this->assertCount(0, $kuwait['topVendorByEarning']);
         $this->assertFalse($kuwait['auction_wallet_visible']);
         $this->assertFalse($master['wallet_figures_hidden']);
-        $this->assertEquals([123456, 777, 55, 9, 3], [$master['inhouse_earning'], $master['commission_earned'], $master['delivery_charge_earned'], $master['pending_amount'], $master['total_tax_collected']]);
+        $this->assertCount(1, $master['platformWallets'], 'the control: the platform\'s wallet is there to be hidden');
+        $this->assertEquals(
+            ['inhouse_earning' => 123456, 'commission_earned' => 777, 'delivery_charge_earned' => 55, 'pending_amount' => 9, 'total_tax_collected' => 3],
+            $master['platformWallets'][0]['figures'],
+        );
         $this->assertCount(1, $master['topVendorByEarning'], 'the control: the vendor wallet is there to be hidden');
     }
 
@@ -427,7 +431,9 @@ class StaffReportScreensTest extends TestCase
     {
         $dashboard = (string) file_get_contents(resource_path('views/admin-views/system/dashboard.blade.php'));
 
-        $this->assertMatchesRegularExpression("/@if\\(empty\\(\\\$data\\['wallet_figures_hidden'\\]\\)\\)\\s*<div class=\"card mb-3 remove-card-shadow\">(?:(?!@endif).)*_dashboard-wallet-stats/s", $dashboard);
+        $this->assertMatchesRegularExpression("/@if\\(empty\\(\\\$data\\['wallet_figures_hidden'\\]\\)\\)(?:(?!@endif|@else).)*_dashboard-wallet-stats/s", $dashboard);
+        $this->assertSame(1, substr_count($dashboard, '_dashboard-wallet-stats'), 'the card stands on the page once, inside that condition');
+        $this->assertStringNotContainsString('Admin_Wallet', $dashboard, 'and its title is part of the card, so it goes with it');
     }
 
     public function test_the_report_of_the_wallets_of_the_vendors_is_unavailable_to_a_restricted_employee_and_the_same_for_one_that_does_not_exist(): void

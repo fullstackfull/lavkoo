@@ -10,6 +10,7 @@
     $entryColours = [
         'order_earning' => 'success', 'commission_charge' => 'warning', 'refund' => 'danger',
         'return_adjustment' => 'info', 'payout' => 'accent', 'penalty' => 'danger', 'bonus' => 'success',
+        'discount_share' => 'info',
     ];
 @endphp
 
@@ -17,7 +18,7 @@
     <div class="content container-fluid">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <div>
-                <h2 class="h1 mb-0">{{ $settlement->reference }}</h2>
+                <h1 class="h1 mb-0">{{ $settlement->reference }}</h1>
                 <p class="mb-0 fs-12">
                     {{ translate('vendor') }} #{{ $settlement->seller_id }} &middot;
                     {{ optional($settlement->period_start)->format('d M Y') }}

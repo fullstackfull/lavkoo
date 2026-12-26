@@ -111,6 +111,15 @@
                         {{ orderMoney(order: $block, amount: $block['totals']['coupon_discount']) }}
                     </td>
                 </tr>
+                @if($block['totals']['set_discount'] > 0)
+                <tr>
+                    <td class="text-center">3</td>
+                    <td>{{ translate('set_discount') }}</td>
+                    <td class="text-right">
+                        {{ orderMoney(order: $block, amount: $block['totals']['set_discount']) }}
+                    </td>
+                </tr>
+                @endif
                 <tr>
                     <td class="text-center">3</td>
                     <td>{{ translate('referral_Discount_Amount') }}</td>

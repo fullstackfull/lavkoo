@@ -58,6 +58,12 @@ class DealOfTheDay extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /** The deals a shop may show: switched on, and for a product that this shop sells. */
+    public function scopeRunning(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('status'), 1)->whereHas('product', fn ($product) => $product->active());
+    }
+
     public function translations(): MorphMany
     {
         return $this->morphMany(Translation::class, 'translationable');

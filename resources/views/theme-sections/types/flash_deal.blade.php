@@ -18,7 +18,7 @@
 @endphp
 @if ($deal)
     <div class="ml-flash ml-flash--{{ $dealStyle }} ml-reveal"
-         @if ($dealStyle === 'banner' && !empty($deal['banner'])) style="background-image:linear-gradient(120deg,rgba(20,8,46,.72),rgba(20,8,46,.35)),url('{{ $deal['banner'] }}');background-size:cover;background-position:center" @endif>
+         @if ($dealStyle === 'banner' && !empty($deal['banner'])) style="background-image:linear-gradient(120deg,rgba(11,46,34,.72),rgba(11,46,34,.35)),url('{{ $deal['banner'] }}');background-size:cover;background-position:center" @endif>
         <div class="ml-flash__copy">
             <h3>{{ $s['title'] ?: ($deal['title'] ?: translate('flash_deals')) }}</h3>
             <p>{{ $s['subtitle'] ?: translate('grab_the_best_offers_before_time_runs_out') }}</p>

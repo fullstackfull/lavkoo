@@ -1,0 +1,13 @@
+{"repository":"lavkoo","features":[
+{"id":"PM-661ca4ac5b","kind":"permission","surface":"vendor","name":"Shop staff may: Finance.view","key":"staff finance.view","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-109b7989ba","kind":"permission","surface":"vendor","name":"Shop staff may: Inventory.manage","key":"staff inventory.manage","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-1df03a791b","kind":"permission","surface":"vendor","name":"Shop staff may: Orders.manage","key":"staff orders.manage","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-b363139462","kind":"permission","surface":"vendor","name":"Shop staff may: Orders.view","key":"staff orders.view","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-c7ebcaf7d1","kind":"permission","surface":"vendor","name":"Shop staff may: Payouts.request","key":"staff payouts.request","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-37eab1c025","kind":"permission","surface":"vendor","name":"Shop staff may: Products.manage","key":"staff products.manage","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-3a0b5429ed","kind":"permission","surface":"vendor","name":"Shop staff may: Products.view","key":"staff products.view","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-df149775d0","kind":"permission","surface":"vendor","name":"Shop staff may: Promotions.manage","key":"staff promotions.manage","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-8dbbb3a903","kind":"permission","surface":"vendor","name":"Shop staff may: Reviews.view","key":"staff reviews.view","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-b829e510d1","kind":"permission","surface":"vendor","name":"Shop staff may: Shop settings.manage","key":"staff shop_settings.manage","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"},
+{"id":"PM-e30fb53b65","kind":"permission","surface":"vendor","name":"Shop staff may: Staff.manage","key":"staff staff.manage","source":"app/Services/Marketplace/SellerPermissionService.php","market":"each","role":"staff of a shop"}
+]}

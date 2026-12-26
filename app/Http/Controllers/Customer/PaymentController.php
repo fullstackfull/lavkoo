@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Services\Payments\PricesAPaymentStartedWith;
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
@@ -12,6 +14,7 @@ use App\Enums\Address\AddressChannel;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
+use App\Services\Checkout\BundleOffers;
 use App\Services\Identity\GuestIdentifier;
 use App\Services\Identity\RegisteredCustomer;
 use App\Services\Marketing\MarketingConsentChoice;
@@ -60,6 +63,7 @@ class PaymentController extends Controller
         private readonly OrderAddressService $orderAddresses,
         private readonly GuestIdentifier $identifiers,
         private readonly AcceptedLegalTexts $acceptedLegalTexts,
+        private readonly BundleOffers $bundleOffers,
     ) {
     }
 
@@ -500,6 +504,7 @@ class PaymentController extends Controller
         $additionalData['is_guest_in_order'] = $isGuestUserInOrder;
         // The order is written when the gateway reports back, in a request that knows nothing of what this customer was shown.
         $additionalData += $this->acceptedLegalTexts->toKeepWithAPayment(request: $request);
+        $additionalData[BundleOffers::KEPT_WITH_A_PAYMENT_AS] = $this->bundleOffers->onSaleTo(customerId: $user == 'offline' ? null : (int) $user['id']);
 
         if (in_array($request['payment_request_from'], ['app'])) {
             $couponCode = $request['coupon_code'] ?? '';
@@ -512,7 +517,8 @@ class PaymentController extends Controller
             'coupon_code' => $couponCode,
             'requestObj' => $request,
         ]);
-        $paymentAmount = collect($vendorWiseCartList)->sum('order_amount_with_tax');
+        $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
+        $additionalData[PricesAPaymentStartedWith::KEPT_WITH_A_PAYMENT_AS] = PricesAPaymentStartedWith::ofTheBasket(vendorWiseCartList: $vendorWiseCartList);
         // Taken before the amount is turned into the currency a gateway is asked for: a routing limit is typed in the shop's own (d:614).
         $totalInTheShopsCurrency = usdAmountInDefaultCurrency(amount: $paymentAmount);
 

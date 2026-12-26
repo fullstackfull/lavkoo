@@ -5,10 +5,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-shield-check"></i>
                 {{ translate('product_moderation') }}
-            </h2>
+            </h1>
             <p class="mb-0 fs-12">{{ translate('approve_reject_or_request_changes_with_a_reason_the_seller_can_see') }}</p>
         </div>
 

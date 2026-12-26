@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="content container-fluid">
-        <h2 class="h1 mb-3">{{ translate('new_purchase_order') }}</h2>
+        <h1 class="h1 mb-3">{{ translate('new_purchase_order') }}</h1>
 
         <form action="{{ route('admin.marketplace.purchase-orders.store') }}" method="post">
             @csrf

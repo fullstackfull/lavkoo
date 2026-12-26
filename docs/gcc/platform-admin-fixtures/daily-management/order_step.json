@@ -1,0 +1,19 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 7000,
+            "market": "KW",
+            "status": "pending",
+            "next": [
+                "confirmed",
+                "processing",
+                "out_for_delivery"
+            ]
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

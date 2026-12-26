@@ -18,11 +18,14 @@ use App\Models\Seller;
 use App\Models\Shop;
 use App\Models\User;
 use App\Services\Admin\Reports\ExpenseReportService;
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View as ViewResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -63,6 +66,7 @@ class ExpenseTransactionReportController extends Controller
             'total_free_delivery' => $expense['free_delivery_coupon'],
             'total_free_delivery_over_amount' => $expense['free_over_amount_discount'],
             'total_coupon_discount' => $expense['coupon_discount'],
+            'total_set_discount' => $expense['set_discount'],
             'total_referral_discount' => $expense['referral_discount'],
         ];
     }
@@ -75,17 +79,21 @@ class ExpenseTransactionReportController extends Controller
                 'order_status' => 'delivered'
             ])
             ->where(function ($query) {
-                return $query->where('coupon_discount_bearer', 'inhouse')
+                $query->where('coupon_discount_bearer', 'inhouse')
                     ->orWhere('free_delivery_bearer', 'admin');
+
+                return WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::PLATFORM);
             })
             ->where(function ($query) {
-                return $query->whereNotIn('coupon_code', ['0', 'NULL'])
+                $query->whereNotIn('coupon_code', ['0', 'NULL'])
                     ->orWhere(function ($query) {
                         return $query->where([
                             'extra_discount_type' => 'free_shipping_over_order_amount',
                             'free_delivery_bearer' => 'admin'
                         ]);
                     })->orWhere('refer_and_earn_discount', '>', 0);
+
+                return WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::PLATFORM);
             })
             ->when(!empty($request['search']), function ($query) use ($request) {
                 $searchKeyword = $request['search'];
@@ -164,7 +172,7 @@ class ExpenseTransactionReportController extends Controller
         $company_email = getWebConfig(name: 'company_email');
         $company_name = getWebConfig(name: 'company_name');
 
-        $transaction = Order::with(['orderTransaction', 'coupon'])->where('id', $request['id'])->first();
+        $transaction = Order::with(['orderTransaction', 'coupon'])->where('id', $request['id'])->firstOrFail();
         // One order's document, so one order's money is in force for all of it -- the same scoping
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
         // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
@@ -280,6 +288,14 @@ class ExpenseTransactionReportController extends Controller
         }
     }
 
+    private function whoBoreTheDiscountsOf(Collection $orders): WhoBoreTheDiscounts
+    {
+        $whoBore = app(WhoBoreTheDiscounts::class);
+        $whoBore->read($orders);
+
+        return $whoBore;
+    }
+
     public function expense_transaction_same_month($request, $start_date, $end_date, $month_date, $number, $default_inc)
     {
         $year_month = date('Y-m', strtotime($start_date));
@@ -287,6 +303,7 @@ class ExpenseTransactionReportController extends Controller
         $orders = self::getExpenseChartCommonQuery($request)
             ->selectRaw("*, DATE_FORMAT(created_at, '%d') as day")
             ->latest('created_at')->get();
+        $whoBore = $this->whoBoreTheDiscountsOf($orders);
 
         $discountAmount = [];
         for ($inc = $default_inc; $inc <= $number; $inc++) {
@@ -296,7 +313,7 @@ class ExpenseTransactionReportController extends Controller
                     if ($match->is_shipping_free && $match->free_delivery_bearer == 'admin') {
                         $discountAmount[$inc] += $match->extra_discount; // freeDeliveryDiscount
                     }
-                    $discountAmount[$inc] += ($match->coupon_discount_bearer == 'inhouse' ? $match->discount_amount : 0); // couponDiscount
+                    $discountAmount[$inc] += $whoBore->borneBy($match, DiscountTerms::PLATFORM); // coupon and set discounts
                     $discountAmount[$inc] += $match['refer_and_earn_discount']; // referralDiscount
                 }
             }
@@ -319,6 +336,7 @@ class ExpenseTransactionReportController extends Controller
         $orders = self::getExpenseChartCommonQuery($request)
             ->selectRaw("*, ((DAYOFWEEK(created_at) + 5) % 7) as day")
             ->latest('created_at')->get();
+        $whoBore = $this->whoBoreTheDiscountsOf($orders);
 
         $discountAmount = [];
         for ($inc = 0; $inc <= $number; $inc++) {
@@ -328,7 +346,7 @@ class ExpenseTransactionReportController extends Controller
                     if ($match->is_shipping_free && $match->free_delivery_bearer == 'admin') {
                         $discountAmount[$day_name[$inc]] += $match->extra_discount; // freeDeliveryDiscount
                     }
-                    $discountAmount[$day_name[$inc]] += ($match->coupon_discount_bearer == 'inhouse' ? $match->discount_amount : 0); // couponDiscount
+                    $discountAmount[$day_name[$inc]] += $whoBore->borneBy($match, DiscountTerms::PLATFORM); // coupon and set discounts
                     $discountAmount[$day_name[$inc]] += $match['refer_and_earn_discount']; // referralDiscount
                 }
             }
@@ -346,6 +364,7 @@ class ExpenseTransactionReportController extends Controller
         $orders = self::getExpenseChartCommonQuery($request)
             ->selectRaw("*, DATE_FORMAT(created_at, '%W') as day")
             ->latest('created_at')->get();
+        $whoBore = $this->whoBoreTheDiscountsOf($orders);
 
         for ($inc = 0; $inc < $number; $inc++) {
             $discountAmount[$dayName[$inc]] = 0;
@@ -354,7 +373,7 @@ class ExpenseTransactionReportController extends Controller
                     if ($match->is_shipping_free && $match->free_delivery_bearer == 'admin') {
                         $discountAmount[$dayName[$inc]] += $match->extra_discount; // freeDeliveryDiscount
                     }
-                    $discountAmount[$dayName[$inc]] += ($match->coupon_discount_bearer == 'inhouse' ? $match->discount_amount : 0); // couponDiscount
+                    $discountAmount[$dayName[$inc]] += $whoBore->borneBy($match, DiscountTerms::PLATFORM); // coupon and set discounts
                     $discountAmount[$dayName[$inc]] += $match['refer_and_earn_discount']; // referralDiscount
                 }
             }
@@ -370,6 +389,7 @@ class ExpenseTransactionReportController extends Controller
         $orders = self::getExpenseChartCommonQuery($request)
             ->selectRaw("*, DATE_FORMAT(created_at, '%m') as month")
             ->latest('created_at')->get();
+        $whoBore = $this->whoBoreTheDiscountsOf($orders);
 
         $discountAmount = [];
         for ($inc = $default_inc; $inc <= $number; $inc++) {
@@ -380,7 +400,7 @@ class ExpenseTransactionReportController extends Controller
                     if ($match->is_shipping_free && $match->free_delivery_bearer == 'admin') {
                         $discountAmount[$month] += $match->extra_discount; // freeDeliveryDiscount
                     }
-                    $discountAmount[$month] += ($match['seller_is'] == 'admin' || $match->coupon_discount_bearer == 'inhouse') ? $match->discount_amount : 0; // couponDiscount
+                    $discountAmount[$month] += $whoBore->borneBy($match, DiscountTerms::PLATFORM); // coupon and set discounts
                     $discountAmount[$month] += $match['refer_and_earn_discount']; // referralDiscount
                 }
             }
@@ -396,6 +416,7 @@ class ExpenseTransactionReportController extends Controller
         $orders = self::getExpenseChartCommonQuery($request)
             ->selectRaw("*, DATE_FORMAT(created_at, '%Y') as year")
             ->latest('created_at')->get();
+        $whoBore = $this->whoBoreTheDiscountsOf($orders);
 
         $discountAmount = [];
         for ($inc = $from_year; $inc <= $to_year; $inc++) {
@@ -405,7 +426,7 @@ class ExpenseTransactionReportController extends Controller
                     if ($match->is_shipping_free && $match->free_delivery_bearer == 'admin') {
                         $discountAmount[$inc] += $match->extra_discount; // freeDeliveryDiscount
                     }
-                    $discountAmount[$inc] += ($match->coupon_discount_bearer == 'inhouse' ? $match->discount_amount : 0); // couponDiscount
+                    $discountAmount[$inc] += $whoBore->borneBy($match, DiscountTerms::PLATFORM); // coupon and set discounts
                     $discountAmount[$inc] += $match['refer_and_earn_discount']; // referralDiscount
                 }
             }

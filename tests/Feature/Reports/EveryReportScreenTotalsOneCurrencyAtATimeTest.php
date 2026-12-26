@@ -109,6 +109,7 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
 
     public function test_while_the_decision_is_off_a_period_in_two_currencies_prints_the_one_sum_it_always_printed(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aPeriodInTwoCurrencies();
 
         foreach (['admin', 'vendor'] as $panel) {

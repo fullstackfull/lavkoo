@@ -8,9 +8,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('3rd_Party') }} - {{ translate('Other_Configurations') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.third-party._third-party-others-menu')
 
@@ -370,7 +370,7 @@
     @include("layouts.admin.partials.offcanvas._3rd-party-sms-setup")
 
     <span id="payment-gateway-published-status" data-status="{{ $paymentGatewayPublishedStatus == 1 }}"></span>
-    ></span>
+
 
 @endsection
 

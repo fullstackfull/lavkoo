@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\ExperiencePage;
 use App\Models\Theme;
+use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Services\AuditLogger;
 use Illuminate\Support\Collection;
@@ -68,16 +69,19 @@ class ExperiencePageService
      * alone, which is what makes an app-only "Offers" screen possible without inventing a second
      * theme for it.
      *
-     * Falls back to the guaranteed system slugs when the pages table has not been migrated yet, so
-     * a mid-migration install keeps editing its home page.
+     * Falls back to the guaranteed system slugs while the theme has no page written, which is so
+     * before the pages table is migrated and until somebody opens the builder: every shop serves
+     * them either way, and a campaign has to be able to name one.
      *
      * @return array<int, array{id: ?int, slug: string, title: string, kind: string, enabled: bool, channel: string}>
      */
     public function forChannel(int $themeId, string $channel): array
     {
-        if (!$this->isReady()) {
+        $written = $this->forTheme($themeId);
+
+        if ($written->isEmpty()) {
             return array_map(static fn (string $slug) => [
-                // No id: without the table there is no row to act on, and the screen offers only
+                // No id: there is no row to act on, and the screen offers only
                 // the actions a system page has anyway.
                 'id' => null, 'slug' => $slug, 'title' => ucfirst($slug),
                 'kind' => ExperiencePage::KIND_SYSTEM,
@@ -85,7 +89,7 @@ class ExperiencePageService
             ], ExperiencePage::SYSTEM_SLUGS);
         }
 
-        return $this->forTheme($themeId)
+        return $written
             ->filter(fn (ExperiencePage $page) => $page->channel === ExperiencePage::CHANNEL_SHARED
                 || $page->channel === $channel)
             ->map(fn (ExperiencePage $page) => [
@@ -170,7 +174,7 @@ class ExperiencePageService
 
         $slug = $this->normaliseSlug($slug ?: $title);
 
-        if ($slug === null || $this->find($theme->id, $slug) !== null) {
+        if ($slug === null || ShopScreens::has(slug: $slug) || $this->find($theme->id, $slug) !== null) {
             return null;
         }
 
@@ -261,6 +265,7 @@ class ExperiencePageService
         $slug = $page->slug;
         $themeId = $page->theme_id;
 
+        ThemeBlock::whereIn('theme_section_id', ThemeSection::where('experience_page_id', $page->id)->select('id'))->delete();
         ThemeSection::where('experience_page_id', $page->id)->delete();
         $page->delete();
 

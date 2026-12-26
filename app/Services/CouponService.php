@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Models\Coupon;
 use App\Services\Coupon\CouponFigures;
+use App\Services\DiscountShares\DiscountAgreements;
+use App\Services\DiscountShares\DiscountTerms;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Storefront\CouponCountry;
 use Brian2694\Toastr\Facades\Toastr;
+use Illuminate\Validation\Rule;
 
 class CouponService
 {
@@ -54,6 +57,48 @@ class CouponService
             || app(CustomersASellerMayServe::class)->mayServe(customerId: $customerId, sellerId: $sellerId);
     }
 
+    public static function whoPaysInWords(object|array $coupon): string
+    {
+        $shopPercent = (float) ($coupon['shop_share_percent'] ?? 0);
+
+        return match ($coupon['coupon_bearer']) {
+            DiscountTerms::BEARER_OF[DiscountTerms::PLATFORM] => translate('admin'),
+            DiscountTerms::BEARER_OF[DiscountTerms::SHOP] => translate('vendor'),
+            DiscountTerms::BEARER_OF[DiscountTerms::SHARED] => translate('vendor') . " {$shopPercent}% + " . translate('admin') . ' ' . round(100 - $shopPercent, 2) . '%',
+            default => '',
+        };
+    }
+
+    /**
+     * The per cent of a shared coupon that the shop is asked to pay, and none on any other. Nothing at all while it cannot be kept.
+     *
+     * @return array{shop_share_percent?: float|null}
+     */
+    private static function shareOfTheShop(object|array $request): array
+    {
+        return !DiscountAgreements::areKept() ? [] : [
+            'shop_share_percent' => $request['coupon_bearer'] === DiscountTerms::BEARER_OF[DiscountTerms::SHARED] ? round((float) $request['shop_share_percent'], 2) : null,
+        ];
+    }
+
+    /**
+     * What the forms of the administration may answer to who pays for a coupon.
+     *
+     * @return array<string, mixed>
+     */
+    public static function whoPaysRules(): array
+    {
+        $bearers = array_values(DiscountTerms::BEARER_OF);
+        $shared = DiscountTerms::BEARER_OF[DiscountTerms::SHARED];
+
+        return [
+            'coupon_bearer' => [
+                'required_if:coupon_type,discount_on_purchase,free_delivery', 'nullable', Rule::in(DiscountAgreements::areKept() ? $bearers : array_diff($bearers, [$shared])),
+            ],
+            'shop_share_percent' => ["required_if:coupon_bearer,{$shared}", 'nullable', 'numeric', 'min:1', 'max:99'],
+        ];
+    }
+
     /**
      * @return array
      * This array return column name and there value when add coupon
@@ -82,10 +127,7 @@ class CouponService
 
     /**
      * `'status' => 1` used to be the sixth key here and was dead: CouponRepository::add() goes through `create()`, which filters by
-     * `Coupon::$fillable`, and `status` is not in it. It read as stamping a new coupon live and did not, so a new coupon's status came
-     * from the column's own default either way. Removed rather than made to land: making it land would change what a new coupon's status
-     * IS on an installation whose default is not 1, and no migration in this repository creates the `coupons` table, so that default
-     * cannot be read here.
+     * `Coupon::$fillable`, and `status` is not in it. That a new coupon is on is said by `Coupon::$attributes`, for every writer of one.
      */
     public function getAddData(object $request): array
     {
@@ -101,6 +143,7 @@ class CouponService
         if ($request['coupon_type'] == 'discount_on_purchase' || $request['coupon_type'] == 'free_delivery') {
             $data += [
                 'coupon_bearer' => $request['coupon_bearer'],
+                ...self::shareOfTheShop(request: $request),
                 'seller_id' => $request['seller_id'] == 'inhouse' ? NULL : $request['seller_id'],
                 'customer_id' => $request['customer_id'],
                 'limit' => $request['limit'],
@@ -141,6 +184,7 @@ class CouponService
         if ($request['coupon_type'] == 'discount_on_purchase' || $request['coupon_type'] == 'free_delivery') {
             $data += [
                 'coupon_bearer' => $request['coupon_bearer'],
+                ...self::shareOfTheShop(request: $request),
                 'seller_id' => $request['seller_id'] == 'inhouse' ? NULL : $request['seller_id'],
                 'customer_id' => $request['customer_id'],
                 'limit' => $request['limit'],
@@ -171,6 +215,7 @@ class CouponService
             $data['max_discount'] = 0;
         } elseif ($request['coupon_type'] == 'first_order') {
             $data['coupon_bearer'] = 'inhouse';
+            $data = array_merge($data, self::shareOfTheShop(request: ['coupon_bearer' => 'inhouse']));
             $data['seller_id'] = NULL;
             $data['customer_id'] = 0;
             $data['limit'] = 0;

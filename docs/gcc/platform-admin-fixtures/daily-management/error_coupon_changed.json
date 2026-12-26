@@ -1,0 +1,28 @@
+{
+    "status": 409,
+    "body": {
+        "errors": [
+            {
+                "code": "coupon_changed",
+                "message": "This changed after you opened it. Look at what stands now and decide again.",
+                "current": {
+                    "id": 80,
+                    "title": "Winter",
+                    "code": "WINTER5",
+                    "state": "draft",
+                    "discount_type": "percentage",
+                    "discount": "5.00",
+                    "min_purchase": "5.000",
+                    "max_discount": "2.000",
+                    "limit": 1,
+                    "start_date": "2026-11-17",
+                    "expire_date": "2026-12-17",
+                    "kind": "discount_on_purchase",
+                    "currency": "KWD",
+                    "may_change": true,
+                    "stamp": "the-stamp-it-has-now"
+                }
+            }
+        ]
+    }
+}

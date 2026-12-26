@@ -238,9 +238,9 @@ final class TheRobotsFileNamesEveryMarketTest extends TestCase
      */
     public function test_the_panels_upload_advertises_every_sitemap_it_published(): void
     {
-        $file = base_path('app/Http/Controllers/Admin/Settings/SiteMapController.php');
+        $file = base_path('app/Services/Seo/PlatformSitemap.php');
         $stream = TokenStream::of((string) file_get_contents($file), $file);
-        $owner = 'App\\Http\\Controllers\\Admin\\Settings\\SiteMapController::processGenerateAndDownload';
+        $owner = 'App\\Services\\Seo\\PlatformSitemap::writeFiles';
 
         $collectedInto = null;
         $advertised = null;

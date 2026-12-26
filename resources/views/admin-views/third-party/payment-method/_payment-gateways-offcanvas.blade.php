@@ -20,7 +20,7 @@
             <button type="button"
                     class="btn-close"
                     data-bs-dismiss="offcanvas"
-                    aria-label="Close"></button>
+                    aria-label="{{ translate('Close') }}"></button>
         </div>
 
         <div class="offcanvas-body">
@@ -146,7 +146,7 @@
                 <div class="upload-file">
 
                     <input
-                        type="file"
+                        type="file" data-picture="payment_logo"
                         name="gateway_image"
                         class="upload-file__input single_file_input"
                         data-required-msg="{{ translate('logo_is_required') }}"
@@ -207,22 +207,7 @@
                     </div>
                 </div>
 
-                <p class="fs-10 mt-3 text-center">
-                    {{
-                        getFileUploadFormats(skip: '.svg,', asBladeMessage: true)
-                        .' '.
-                        translate('Image_size')
-                        .' : '.
-                        translate('Max')
-                        .' '.
-                        getFileUploadMaxSize()
-                        .'MB'
-                    }}
-
-                    <span class="fw-medium">
-                        ({{ translate('Ratio') }} {{ '3 : 1' }})
-                    </span>
-                </p>
+                <x-media-guide for="payment_logo" />
             </div>
 
             <div class="mb-3 mb-sm-20">
@@ -507,12 +492,12 @@
                             <div class="p-3 border rounded mb-4">
 
                                 <h5 class="mb-3">
-                                    MTN Terminal Security
+                                    {{ translate('MTN_Terminal_Security') }}
                                 </h5>
 
                                 <div class="d-flex justify-content-between align-items-center mb-3">
 
-                                    <span>RSA Keys</span>
+                                    <span>{{ translate('RSA_Keys') }}</span>
 
                                     @if(
                                         $mtnTerminal
@@ -520,13 +505,13 @@
                                     )
 
                                         <span class="badge bg-success">
-                                            Generated
+                                            {{ translate('generated') }}
                                         </span>
 
                                     @else
 
                                         <span class="badge bg-danger">
-                                            Not Generated
+                                            {{ translate('Not_Generated') }}
                                         </span>
 
                                     @endif
@@ -536,7 +521,7 @@
                                 <div class="d-flex justify-content-between align-items-center mb-3">
 
                                     <span>
-                                        Terminal Activation
+                                        {{ translate('Terminal_Activation') }}
                                     </span>
 
                                     @if(
@@ -545,13 +530,13 @@
                                     )
 
                                         <span class="badge bg-success">
-                                            Activated
+                                            {{ translate('Activated') }}
                                         </span>
 
                                     @else
 
                                         <span class="badge bg-warning text-dark">
-                                            Not Activated
+                                            {{ translate('Not_Activated') }}
                                         </span>
 
                                     @endif
@@ -570,7 +555,7 @@
                                         form="mtn-generate-keys-form"
                                         class="btn btn-outline-primary w-100">
 
-                                        Generate RSA Keys
+                                        {{ translate('Generate_RSA_Keys') }}
 
                                     </button>
 
@@ -592,7 +577,7 @@
                            @else
 
     <div class="alert alert-success mb-0">
-        RSA keys are safely stored for this terminal.
+        {{ translate('RSA_keys_are_safely_stored_for_this_terminal.') }}
     </div>
 
     @if($mtnTerminal && !$mtnTerminal->is_activated)
@@ -603,7 +588,7 @@
             type="submit"
             form="mtn-activate-form"
             class="btn btn-primary w-100 mt-3">
-            Activate MTN Terminal
+            {{ translate('Activate_MTN_Terminal') }}
         </button>
 
     @endif

@@ -25,6 +25,15 @@
     function remember() { lastInvoker = document.activeElement; }
     function restoreFocus() { if (lastInvoker && lastInvoker.focus) { lastInvoker.focus(); } lastInvoker = null; }
 
+    /* ── light or dark: one choice for the vendor panel and the Seller Center ── */
+    qsa('[data-sc-theme-toggle]').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+            var chosen = document.documentElement.getAttribute('data-k-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-k-theme', chosen);
+            try { localStorage.setItem('6v_vendor_v2_theme', JSON.stringify(chosen)); } catch (error) { /* a private window remembers nothing */ }
+        });
+    });
+
     /* ── overlays: palette, notifications, drawers, modals, menus ───────── */
     function closeAllMenus() {
         qsa('.sc-menu:not([data-sc-filter-panel])').forEach(hide);

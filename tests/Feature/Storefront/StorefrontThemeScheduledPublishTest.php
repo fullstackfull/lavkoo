@@ -84,8 +84,8 @@ class StorefrontThemeScheduledPublishTest extends TestCase
     private function giveThemesOfTwoStorefronts(string $first, string $second): array
     {
         return [
-            $first => $this->giveTheme(name: "Theme of {$first}", country: $first),
-            $second => $this->giveTheme(name: "Theme of {$second}", country: $second),
+            $first => $this->giveTheme(name: "Theme of {$first}", country: $first, active: true),
+            $second => $this->giveTheme(name: "Theme of {$second}", country: $second, active: true),
         ];
     }
 
@@ -242,7 +242,8 @@ class StorefrontThemeScheduledPublishTest extends TestCase
 
         $this->assertSame([ThemeVersion::STATUS_PUBLISHED, null], [$draft->fresh()->status, $draft->fresh()->publish_at]);
         $this->assertEquals(['theme_id' => $theme->id, 'storefront' => $storefront], $this->auditContext(action: 'theme.published', version: $draft));
-        $this->assertSame(['theme.published'], $this->recordedActions());
+        $this->assertSame(['theme.activated', 'theme.published'], $this->recordedActions(), 'the first publish of a storefront is what makes its theme the one it is served');
+        $this->assertTrue($theme->fresh()->is_active);
     }
 
     /** @return array<string, array{0: string, 1: string, 2: bool}> the storefront whose publish is due, the storefront whose publish is not, and whether the theme of the first is created before the theme of the other */
@@ -551,7 +552,7 @@ class StorefrontThemeScheduledPublishTest extends TestCase
 
     public function test_unsetting_when_nothing_is_scheduled_records_nothing(): void
     {
-        $draft = $this->draftOf(theme: $this->giveTheme(name: 'Emirati', country: 'AE'));
+        $draft = $this->draftOf(theme: $this->giveTheme(name: 'Emirati', country: 'AE', active: true));
 
         $this->postedSchedule(input: ['version_id' => $draft->id, 'cancel' => 1])->assertRedirect(route('admin.theme.index'));
 
@@ -657,7 +658,7 @@ class StorefrontThemeScheduledPublishTest extends TestCase
 
     public function test_the_lines_of_one_schedule_name_the_same_storefront_from_the_moment_it_is_set_to_the_moment_it_goes_live(): void
     {
-        $draft = $this->draftOf(theme: $this->giveTheme(name: 'Emirati', country: 'AE'));
+        $draft = $this->draftOf(theme: $this->giveTheme(name: 'Emirati', country: 'AE', active: true));
         $this->postedSchedule(input: ['version_id' => $draft->id, 'publish_at' => $this->asFormMoment(moment: now()->addDay())]);
 
         $this->travel(2)->days();
@@ -674,7 +675,7 @@ class StorefrontThemeScheduledPublishTest extends TestCase
     /** Every audit line this class tests, written for a theme that names a storefront wherever the database can say so: none of them may name it. */
     private function assertEveryLineIsWhatItWasBeforeStorefrontThemes(): void
     {
-        $theme = $this->giveTheme(name: 'Only', country: 'AE');
+        $theme = $this->giveTheme(name: 'Only', country: 'AE', active: true);
         $byHand = $this->draftOf(theme: $theme);
         $this->postedSchedule(input: ['version_id' => $byHand->id, 'publish_at' => $this->asFormMoment(moment: now()->addDay())]);
         $this->postedSchedule(input: ['version_id' => $byHand->id, 'cancel' => 1]);

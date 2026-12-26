@@ -4,14 +4,13 @@
 @section('content')
 <div class="content container-fluid">
     <div class="mb-3">
-        <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-            <img src="{{dynamicAsset(path: 'public/assets/back-end/img/add-new-employee.png')}}" alt="">
+        <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
             {{translate('employee_update')}}
-        </h2>
+        </h1>
     </div>
 
     <form action="{{route('admin.employee.update',[$employee['id']])}}" method="post" enctype="multipart/form-data"
-            class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
+            class="k-two-parts text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
         @csrf
         <div class="card">
             <div class="card-body">
@@ -91,7 +90,7 @@
                                                     </p>
                                                 </div>
                                                 <div class="upload-file">
-                                                    <input type="file" name="image" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $employee->image_full_url, type: 'backend-placeholder') ?? '' }}" {{ $employee?->image_full_url ? '' : 'required' }}
+                                                    <input type="file" data-picture="person" name="image" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $employee->image_full_url, type: 'backend-placeholder') ?? '' }}" {{ $employee?->image_full_url ? '' : 'required' }}
                                                     data-max-size="{{ getFileUploadMaxSize() }}"
                                                            accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}"
                                                            data-required-msg="{{ translate('employee_image_field_is_required') }}">
@@ -119,12 +118,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <p class="fs-10 mb-0 text-center">
-                                                    {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                    <span class="fw-medium">
-                                                        ({{ translate('Ratio') }} {{ "1:1" }})
-                                                    </span>
-                                                </p>
+                                                <x-media-guide for="person" />
                                             </div>
                                         </div>
                                     </div>
@@ -143,8 +137,9 @@
                                                     </p>
                                                 </div>
                                                 <div class="d-flex flex-column">
+                                                    <x-media-guide for="identity_photo" />
                                                     <div class="position-relative">
-                                                        <div class="multi_image_picker d-flex gap-20 pt-20"
+                                                        <div data-picture="identity_photo" class="multi_image_picker d-flex gap-20 pt-20"
                                                              data-ratio="1/1"
                                                              data-max-count="5"
                                                              data-max-filesize="{{ getFileUploadMaxSize() }}"

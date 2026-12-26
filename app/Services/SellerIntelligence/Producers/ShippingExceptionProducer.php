@@ -9,6 +9,7 @@ use App\Services\DeliverySyria\DeliverySyriaStatus;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -77,7 +78,7 @@ class ShippingExceptionProducer implements InsightProducer
             return [];
         }
 
-        $value = round((float) $silent->sum('order_amount'), 2);
+        $value = round((float) $silent->sum('order_amount'), app(StorefrontCurrency::class)->finestDecimals());
         $oldest = $silent->first();
         $silentSince = $oldest->status_updated_at ?? $oldest->created_at;
         $longestSilenceHours = round(\Illuminate\Support\Carbon::parse($silentSince)->diffInMinutes(now()) / 60, 1);

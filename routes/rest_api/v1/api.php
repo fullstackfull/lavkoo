@@ -27,6 +27,8 @@ use App\Http\Controllers\RestAPI\v1\DealOfTheDayController;
 use App\Http\Controllers\RestAPI\v1\FlashDealController;
 use App\Http\Controllers\RestAPI\v1\GeneralController;
 use App\Http\Controllers\RestAPI\v1\MapApiController;
+use App\Http\Controllers\RestAPI\v1\MediaSpecificationController;
+use App\Http\Controllers\RestAPI\v1\NewsletterController;
 use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
@@ -69,6 +71,9 @@ Route::get('/cash', function () {
     });
 
     Route::get('storefronts', [StorefrontController::class, 'index'])->middleware('throttle:60,1')->name('api.v1.storefronts');
+
+    // The same for every visitor and every market, so a phone and a shared cache keep it for an hour.
+    Route::get('media-specifications', MediaSpecificationController::class)->middleware(['throttle:60,1', 'cache.headers:public;max_age=3600;etag'])->name('api.v1.media-specifications');
 
     Route::group(['prefix' => 'address', 'middleware' => ['throttle:120,1,address-catalog-api']], function () {
         Route::get('regions', [AddressCatalogController::class, 'regions']);
@@ -280,6 +285,8 @@ Route::get('/cash', function () {
                 // A merchant-defined dynamic collection — the endpoint behind a theme section
                 // whose product source is "collection". Same response dialect as its siblings.
                 Route::get('theme-collection', 'getThemeCollectionProducts');
+                // Every other shelf of a theme, read by the website's own query so that both show the same products in the same order.
+                Route::get('theme-shelf', 'getThemeShelfProducts');
             });
         });
 
@@ -515,6 +522,9 @@ Route::get('/cash', function () {
             Route::get('brand', 'brand')->name('api.v1.theme.brand');
         });
     });
+
+    // Writes a row for an address anybody can type, so it is asked for far less often than a page.
+    Route::post('newsletter', [NewsletterController::class, 'signUp'])->middleware(['throttle:10,1', 'storefront'])->name('api.v1.newsletter');
 
     Route::group(['prefix' => 'banners'], function () {
         Route::controller(BannerController::class)->group(function () {

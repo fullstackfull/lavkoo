@@ -26,7 +26,8 @@ class FirebaseServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(Messaging::class, function ($app) {
-            return $app->make(Factory::class)->createMessaging();
+            // A key somebody filled in by half is no key: the shop works without notifications until it is whole, and the reason is in the log.
+            return empty(getWebConfig('push_notification_key')) ? null : rescue(static fn (): Messaging => $app->make(Factory::class)->createMessaging());
         });
 
         // Optionally, you can bind it to a simpler alias

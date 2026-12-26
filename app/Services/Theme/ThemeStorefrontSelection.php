@@ -142,22 +142,10 @@ final class ThemeStorefrontSelection
         return $theme !== null && $this->themes->storefrontOf(theme: $theme) === $this->current(request: request());
     }
 
-    /**
-     * Narrows a theme list to the selected storefront, which is what the theme index shows.
-     *
-     * The rule itself -- that the default storefront also owns every theme naming no country -- stays in `StorefrontThemeResolver`, where
-     * the renderer, the delivery and the activation already read it. One definition, four readers.
-     */
-    public function narrowThemes(Builder $themes): Builder
+    /** The one theme of the selected storefront, which an employee bound to countries reads for no market but their own. */
+    public function theme(?Request $request = null): ?Theme
     {
-        if (!$this->themes->keepsThemesByStorefront()) {
-            return $themes;
-        }
-
-        return $themes->whereIn(
-            $themes->qualifyColumn($themes->getModel()->getKeyName()),
-            $this->themes->themesOf(storefront: $this->current(request: request()))->select('id'),
-        );
+        return $this->themes->themeOf(storefront: $this->current(request: $request));
     }
 
     /**

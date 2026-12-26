@@ -13,8 +13,11 @@ use App\Models\ThemeVersion;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffPromotionRoutes;
 use App\Services\Storefront\StorefrontVisibility;
+use App\Services\Theme\StorefrontThemeResolver;
+use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemePermissionService;
+use App\Services\Theme\ThemePortabilityService;
 use App\Services\Theme\ThemeStorefrontSelection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -108,7 +111,8 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         $data = $this->indexData();
 
         self::assertSame([], $data['storefrontChoices'], 'no selector while there is nothing to select');
-        self::assertSame(['Kuwaiti', 'Emirati', 'Saudi'], $this->themeNames($data), 'every theme, newest first, as the list always showed');
+        self::assertSame([app(StorefrontThemeResolver::class)->activeTheme()?->name], $this->themeNames($data), 'the one theme the platform serves');
+        self::assertCount(0, $data['otherThemes'], 'the theme of another market is not an old one');
         self::assertTrue(app(ThemePermissionService::class)->mayWorkOn($this->emirati), 'and no market refusal');
         self::assertSame(
             ['Second Emirati lamp', 'Emirati lamp', 'Saudi lamp'],
@@ -170,13 +174,134 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertTrue($data['editable'], 'and the page the admin asked for is editable, not read-only');
     }
 
-    public function test_a_theme_created_from_a_markets_list_belongs_to_that_market(): void
+    public function test_the_design_of_a_market_is_started_once_and_belongs_to_that_market(): void
     {
+        Theme::query()->where('storefront_country', 'KW')->delete();
+        $this->signInAsRestrictedEmployee(countries: ['KW']);
         $this->indexData(['storefront' => 'KW']);
 
-        app(ThemeManagementController::class)->store(Request::create('/admin/theme', 'POST', ['name' => 'Kuwaiti second']));
+        app(ThemeManagementController::class)->store(Request::create('/admin/theme', 'POST'));
+        app(ThemeManagementController::class)->store(Request::create('/admin/theme', 'POST'));
 
-        self::assertSame('KW', Theme::query()->where('name', 'Kuwaiti second')->value('storefront_country'));
+        self::assertSame([[ThemePortabilityService::THEME_NAME, false]], Theme::query()->where('storefront_country', 'KW')->get()->map(static fn (Theme $theme): array => [$theme->name, $theme->is_active])->all());
+    }
+
+    public function test_another_theme_is_shown_apart_and_can_be_deleted_while_the_one_in_use_cannot(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $old = $this->giveTheme(name: 'Kept from before', country: 'AE');
+        $data = $this->indexData(['storefront' => 'AE']);
+
+        self::assertSame(['Emirati'], $this->themeNames($data));
+        self::assertSame([$old->id], $data['otherThemes']->pluck('id')->all());
+
+        foreach ([$this->emirati, $old] as $theme) {
+            app(ThemeManagementController::class)->delete(Request::create('/admin/theme/delete', 'POST', ['id' => $theme->id]));
+        }
+
+        self::assertNotNull($this->emirati->fresh());
+        self::assertNull($old->fresh());
+    }
+
+    // ---- the ready-made themes and the choice between themes -------------------------------------------------------------------------------
+
+    public function test_a_ready_made_theme_is_a_new_draft_of_the_selected_market_and_asking_twice_makes_one(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $this->indexData(['storefront' => 'AE']);
+        $before = $this->everythingAboutTheThemes();
+
+        foreach (['forest', 'forest', 'classic', 'nobody_knows_this_one'] as $preset) {
+            app(ThemeManagementController::class)->importPreset(Request::create('/admin/theme/import-preset', 'POST', ['preset' => $preset]));
+        }
+
+        $made = Theme::query()->where('slug', 'like', 'starter-%')->with('versions')->orderBy('id')->get();
+        self::assertSame(['starter-forest-ae', 'starter-classic-ae'], $made->pluck('slug')->all());
+        foreach ($made as $theme) {
+            self::assertSame(['AE', false, ['draft']], [$theme->storefront_country, $theme->is_active, $theme->versions->pluck('status')->all()]);
+        }
+        self::assertSame('forest', $made->first()->versions->first()->settings['experience']['preset']);
+        self::assertSame($before, array_intersect_key($this->everythingAboutTheThemes(), $before), 'no theme that was there is touched');
+    }
+
+    public function test_customers_see_another_theme_only_once_it_is_chosen_and_the_first_one_can_come_back(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $this->indexData(['storefront' => 'AE']);
+        $served = fn (): ?int => app(StorefrontThemeResolver::class)->themeOf(storefront: 'AE')?->id;
+        $activate = fn (Theme $theme) => app(ThemeManagementController::class)->activate(Request::create('/admin/theme/activate', 'POST', ['id' => $theme->id]));
+
+        $other = $this->giveTheme(name: 'Another', country: 'AE');
+        $activate($other);
+        self::assertSame($this->emirati->id, $served(), 'nothing of it was published, so there is nothing to show');
+
+        $this->givePublishedVersion(theme: $other, revision: 1, spacerHeight: 30);
+        self::assertSame($this->emirati->id, $served(), 'publishing it is not choosing it');
+
+        $activate($other);
+        self::assertSame($other->id, $served());
+        self::assertTrue($this->saudi->fresh()->is_active, 'the theme of another market stays the one it shows');
+
+        $activate($this->emirati);
+        self::assertSame($this->emirati->id, $served());
+        self::assertSame(1, $other->fresh()->versions()->published()->count(), 'the theme set aside keeps its versions');
+    }
+
+    public function test_a_market_goes_back_to_the_shared_theme_and_keeps_its_own_for_later(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $this->indexData(['storefront' => 'AE']);
+        $served = fn (): ?int => app(StorefrontThemeResolver::class)->activeThemeServedBy(storefront: 'AE')?->id;
+        $return = fn (Theme $theme) => app(ThemeManagementController::class)->returnToTheShared(Request::create('/admin/theme/return-to-shared', 'POST', ['id' => $theme->id]));
+        self::assertSame($this->emirati->id, $served());
+
+        $return($this->emirati);
+
+        self::assertSame($this->saudi->id, $served());
+        self::assertSame(1, $this->emirati->fresh()->versions()->published()->count());
+
+        app(ThemeManagementController::class)->activate(Request::create('/admin/theme/activate', 'POST', ['id' => $this->emirati->id]));
+        self::assertSame($this->emirati->id, $served(), 'its own theme can be shown again');
+
+        $return($this->saudi);
+        self::assertTrue($this->saudi->fresh()->is_active, 'the shared theme belongs to another market and is never taken away');
+    }
+
+    public function test_the_shared_theme_itself_cannot_be_taken_away(): void
+    {
+        self::assertFalse(app(ThemeManager::class)->returnToTheShared(theme: $this->saudi));
+        self::assertTrue($this->saudi->fresh()->is_active);
+    }
+
+    public function test_publishing_a_theme_shows_it_to_customers_only_where_that_was_asked_for(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $other = $this->giveTheme(name: 'Another', country: 'AE');
+        $publish = fn (array $more) => app(ThemeManagementController::class)->publishVersion(Request::create('/admin/theme/version/publish', 'POST', ['version_id' => $this->draftOf($other)->id] + $more));
+        $this->givePublishedVersion(theme: $other, revision: 1, spacerHeight: 30);
+
+        $publish([]);
+        self::assertFalse($other->fresh()->is_active);
+
+        $publish(['activate' => 1]);
+        self::assertSame([true, false], [$other->fresh()->is_active, $this->emirati->fresh()->is_active]);
+    }
+
+    public function test_the_theme_of_another_market_cannot_be_chosen(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $saudi = $this->giveTheme(name: 'Another Saudi one');
+        $this->givePublishedVersion(theme: $saudi, revision: 1, spacerHeight: 30);
+
+        app(ThemeManagementController::class)->activate(Request::create('/admin/theme/activate', 'POST', ['id' => $saudi->id]));
+
+        self::assertFalse($saudi->fresh()->is_active);
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function everythingAboutTheThemes(): array
+    {
+        return Theme::query()->with('versions')->get()->keyBy('id')->map(static fn (Theme $theme): array => [$theme->getRawOriginal(), $theme->versions->map->getRawOriginal()->all()])->all();
     }
 
     // ---- criterion 2: the pickers --------------------------------------------------------------------------------------------------
@@ -208,6 +333,22 @@ class AdminThemeStorefrontSelectorTest extends TestCase
             'and both are offered in the market that shows both',
         );
         self::assertSame(['Everywhere brand', 'Mapped brand'], $this->pickerLabels(resource: 'brand', query: ['storefront' => 'AE']));
+    }
+
+    public function test_a_section_given_only_shops_that_sell_elsewhere_says_why_it_stays_hidden(): void
+    {
+        $shopOf = static fn (int $seller): int => DB::table('shops')->insertGetId(['name' => "Shop {$seller}", 'seller_id' => $seller]);
+        DB::table('sellers')->insertOrIgnore([['id' => 71, 'status' => 'approved'], ['id' => 72, 'status' => 'approved']]);
+        DB::table('products')->where('id', 1)->update(['added_by' => 'seller', 'user_id' => 71]);
+        DB::table('products')->where('id', 3)->update(['added_by' => 'seller', 'user_id' => 72]);
+        [$saudiShop, $emiratiShop] = [$shopOf(71), $shopOf(72)];
+
+        $reason = $this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $emiratiShop]);
+        self::assertNotNull($reason);
+        self::assertNull($this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $saudiShop]));
+        self::assertNull($this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $emiratiShop], query: ['storefront' => 'AE']));
+        self::assertSame($reason, $this->noteOf(type: 'vendor_slider', settings: ['shop_ids' => (string) $emiratiShop]));
+        self::assertNotSame($reason, $this->noteOf(type: 'vendor_slider', settings: ['shop_ids' => "{$saudiShop},{$emiratiShop}"]), 'one of the two sells here');
     }
 
     // ---- F-V1: a mutation acts only on the theme of the storefront being edited -----------------------------------------------------
@@ -305,6 +446,20 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertSame(ThemeVersion::STATUS_PUBLISHED, $saudiDraft->fresh()->status, 'the same call, by an employee of that market');
     }
 
+    public function test_an_employee_scoped_to_one_market_cannot_make_a_theme_for_another_one(): void
+    {
+        $this->signInAsRestrictedEmployee(countries: ['AE']);
+        $before = Theme::query()->count();
+        $make = static fn (string $country): RedirectResponse => app(ThemeManagementController::class)
+            ->store(Request::create('/admin/theme/store', 'POST', ['name' => 'Look of ' . $country, 'storefront_country' => $country]));
+
+        $make('SA');
+        self::assertSame($before, Theme::query()->count(), 'the form of another market was posted and made nothing');
+
+        $make('AE');
+        self::assertSame('AE', Theme::query()->where('name', 'Look of AE')->value('storefront_country'));
+    }
+
     /**
      * The RE-SKIN of criterion 3, which the library's own refusal did not cover.
      *
@@ -321,7 +476,7 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         $answer = app(ThemeSettingsController::class)->update(
             Request::create('/admin/theme/settings/update', 'POST', [
                 'version_id' => $saudiDraft->id,
-                'settings' => ['colors' => ['primary' => '#000000']],
+                'settings' => ['branding' => ['logo' => 'theirs.png']],
             ]),
         );
 
@@ -337,13 +492,13 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         app(ThemeSettingsController::class)->update(
             Request::create('/admin/theme/settings/update', 'POST', [
                 'version_id' => $saudiDraft->id,
-                'settings' => ['colors' => ['primary' => '#000000']],
+                'settings' => ['branding' => ['logo' => 'theirs.png']],
             ]),
         );
 
         self::assertSame(
-            '#000000',
-            $saudiDraft->fresh()->settings['colors']['primary'] ?? null,
+            'theirs.png',
+            $saudiDraft->fresh()->settings['branding']['logo'] ?? null,
             'the same call, by an employee of that market',
         );
     }
@@ -503,6 +658,20 @@ class AdminThemeStorefrontSelectorTest extends TestCase
             static fn (array $option): string => explode(' · ', (string) $option['label'])[0],
             $response->getData(true)['options'],
         );
+    }
+
+    /** What the inspector says beside a section that would draw nothing. */
+    private function noteOf(string $type, array $settings, array $query = []): ?string
+    {
+        $market = $query['storefront'] ?? 'SA';
+        $section = ThemeSection::query()->create([
+            'theme_version_id' => $this->draftOf($market === 'AE' ? $this->emirati : $this->saudi)->id,
+            'page' => 'home', 'region' => 'main', 'type' => $type, 'position' => 9, 'is_visible' => true, 'settings' => $settings,
+        ]);
+        $request = Request::create('/admin/theme/builder/section-schema', 'GET', ['type' => $type, 'section_id' => $section->id, 'storefront' => $market]);
+        app()->instance('request', $request);
+
+        return app(ThemeBuilderController::class)->sectionSchema($request)->getData(true)['dataNote'];
     }
 
     private function sectionCountOf(ThemeVersion $version): int

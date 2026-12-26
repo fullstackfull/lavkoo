@@ -4,15 +4,14 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/earning_report.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('earning_Reports') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.report.earning-report-inline-menu')
 
-        <div class="card mb-3">
+        <div class="card k-report-filter">
             <div class="card-body">
                 <form action="" id="form-data" method="GET">
                     <h4 class="mb-3">{{ translate('filter_Data')}}</h4>
@@ -59,8 +58,8 @@
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-3 mb-3">
-            <div class="d-flex flex-column gap-3 flex-grow-1">
+        <div class="k-report">
+            <div class="k-report__figures">
                 <div class="card card-body">
                     <div class="d-flex gap-3 align-items-center">
                         <img width="35" src="{{ dynamicAsset(path: 'public/assets/back-end/img/stores.svg')}}" alt="">
@@ -108,11 +107,11 @@
             @foreach($chart_earning_statistics as $amount)
                 @php($chartEarningStatistics[] = usdToDefaultCurrency(amount: $amount))
             @endforeach
-            <div class="center-chart-area flex-grow-1">
+            <div class="k-report__chart">
                 @include('layouts.admin.partials._apexcharts',['title'=>'earning_Statistics','statisticsValue'=>$chartEarningStatistics, 'label'=> $chartEarningStatisticsLabel ,'statisticsTitle'=>'total_Earnings','average'=>(array_sum($chartEarningStatistics)/count($chartEarningStatistics))])
             </div>
-            <div class="flex-grow-1">
-                <div class="card h-100 bg-white payment-statistics-shadow">
+            <div class="k-report__shares">
+                <div class="card h-100">
                     <div class="card-header border-0 ">
                         <h4 class="card-title">{{ translate('vendor_Wallet_Status')}}</h4>
                     </div>
@@ -125,13 +124,13 @@
                             </div>
                         </div>
                         <div class="apex-legends">
-                            <div data-color="#004188">
+                            <div data-k-slice="1">
                                 <span>{{translate('withdrawble_Balance')}} ({{$walletMoney->written(amount: $payment_data['withdrawable_balance'] ?? 0) }})</span>
                             </div>
-                            <div data-color="#0177CD">
+                            <div data-k-slice="2">
                                 <span>{{translate('pending_Withdraws')}} ({{$walletMoney->written(amount: $payment_data['pending_withdraw'] ?? 0) }})</span>
                             </div>
-                            <div data-color="#A2CEEE">
+                            <div data-k-slice="3">
                                 <span>{{translate('already_Withdrawn')}} ({{$walletMoney->written(amount: $payment_data['already_withdrawn'] ?? 0) }})</span>
                             </div>
                         </div>

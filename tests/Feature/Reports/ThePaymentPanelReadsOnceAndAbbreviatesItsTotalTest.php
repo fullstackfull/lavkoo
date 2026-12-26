@@ -81,10 +81,10 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
                 'settings' => ['currency_symbol_position' => 'right'], 'stored' => 65.75, 'ring' => 'SR65.75', 'legend' => '(65.75SR)',
             ],
             'it has two decimals where the store has not said how many it prints' => [
-                'settings' => ['decimal_point_settings' => null], 'stored' => 65.75, 'ring' => 'SR65.75', 'legend' => '(SR66)',
+                'settings' => ['decimal_point_settings' => null], 'stored' => 65.75, 'ring' => 'SR65.75', 'legend' => '(SR65.75)',
             ],
-            'and two where the store prints three' => [
-                'settings' => ['system_default_currency' => '3', 'decimal_point_settings' => '3'], 'stored' => 20.185, 'ring' => 'KD20.19', 'legend' => '(KD20.185)',
+            'and three where the money is a dinar' => [
+                'settings' => ['system_default_currency' => '3', 'decimal_point_settings' => '3'], 'stored' => 20.185, 'ring' => 'KD20.185', 'legend' => '(KD20.185)',
             ],
             'a store that converts abbreviates the converted figure' => [
                 'settings' => ['currency_model' => 'multi_currency'], 'stored' => 2000.0, 'ring' => 'SR7.5K+', 'legend' => '(SR7,500.00)',
@@ -141,19 +141,19 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
                                         </div>
                                     </div>
                                     <div class="apex-legends">
-                                        <div data-color="#A2CEEE">
+                                        <div data-k-slice="2">
                                             <span>{$cash} (SR7,150.37)</span>
                                         </div>
-                                        <div data-color="#004188">
+                                        <div data-k-slice="1">
                                             <span>{$digital} (SR0.00) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
                                         </div>
-                                        <div data-color="#0177CD">
+                                        <div data-k-slice="3">
                                             <span>{$wallet} (SR0.00)</span>
                                         </div>
-                                        <div data-color="#7B94A4">
+                                        <div data-k-slice="4">
                                             <span>{$offline} (SR0.00)</span>
                                         </div>
-                                        <div data-color="#FFA500">
+                                        <div data-k-slice="5">
                                             <span>{$returned} (SR0.00)</span>
                                         </div>
                                     </div>
@@ -170,6 +170,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
 
     public function test_as_it_ships_the_panel_reads_the_window_once_however_many_currencies_it_holds(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aStore();
         $this->oneOrderIn('SAR', 'KWD', 'AED');
 
@@ -222,6 +223,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
     #[DataProvider('ordersAPassPerCurrencyCanLose')]
     public function test_every_delivered_order_of_the_window_is_in_the_total_under_either_reading(string $code, string $soldOn, string $perCurrency): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aStore();
         $this->delivered(amount: 500.0, paidBy: 'cash_on_delivery', currency: 'SAR', soldOn: '2020-02-01 09:00:00');
         $this->delivered(amount: 7.0, paidBy: 'cash_on_delivery', currency: $code, soldOn: $soldOn);
@@ -404,6 +406,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
     /** The cards beside the panel: a block keeps its distance from the one below it, and as they ship there is none below. */
     public function test_a_block_of_the_cards_keeps_a_distance_only_from_a_block_below_it(): void
     {
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aStore();
         $this->oneOrderIn('SAR', 'KWD');
         $figures = 'class="coupon__discount d-flex flex-wrap justify-content-around';

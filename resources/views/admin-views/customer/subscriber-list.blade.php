@@ -6,11 +6,10 @@
 @section('content')
 <div class="content container-fluid">
     <div class="mb-3">
-        <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-            <img src="{{dynamicAsset(path: 'public/assets/back-end/img/subscribers.png')}}" width="20" alt="">
+        <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
             {{translate('subscriber_list')}}
             <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">{{ $totalSubscribers }}</span>
-        </h2>
+        </h1>
     </div>
     <div class="card mb-3">
         <div class="card-body">

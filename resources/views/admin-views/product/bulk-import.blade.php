@@ -7,7 +7,6 @@
 
         <div class="mb-4">
             <h1 class="mb-1 text-capitalize d-flex gap-2">
-                <img src="{{dynamicAsset(path: 'public/assets/back-end/img/bulk-import.png')}}" alt="">
                 {{translate('Bulk_Import')}}
             </h1>
         </div>
@@ -136,7 +135,7 @@
                                     <div class="form-group inputDnD input_image input_image_edit"
                                          data-title="{{translate('drag_&_drop_file_or_browse_file')}}">
                                         <div class="text-center">
-                                            <input type="file"
+                                            <input type="file" data-picture="products_sheet"
                                                    name="products_file"
                                                    accept=".xlsx, .xls"
                                                    class="form-control-file font-weight-bold action-upload-section-dot-area"
@@ -147,6 +146,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                <x-media-guide for="products_sheet" />
                             </div>
                         </div>
                     </div>

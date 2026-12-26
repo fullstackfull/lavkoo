@@ -476,13 +476,28 @@ final class SellerMarketScope
     /**
      * The market a new row of this seller's belongs to, on either of the two surfaces they type on (K-04).
      *
-     * The API narrows the request and {@see workingMarket()} is the market it was narrowed to; the vendor web panel carries no grant, so
-     * {@see onlyMarketOfTheSignedInSeller()} asks the shop instead. Null for a shop that holds no market -- every shop while the switch is
-     * off -- and null again for a shop that holds several through the panel, where there is no one market to choose.
+     * The API narrows the request and {@see workingMarket()} is the market it was narrowed to; the vendor web panel carries no grant, so the
+     * market its form names is taken, and {@see onlyMarketOfTheSignedInSeller()} asks the shop where it names none. Null for a shop that holds
+     * no market -- every shop while the switch is off -- and null again for a shop that holds several and has not named one of them.
      */
     public function marketOfANewRow(): ?string
     {
-        return $this->workingMarket() ?? $this->onlyMarketOfTheSignedInSeller();
+        return $this->workingMarket() ?? $this->marketNamedInThePanel() ?? $this->onlyMarketOfTheSignedInSeller();
+    }
+
+    /** @return list<string> the markets a form of the panel asks a shop to choose among, or none where there is nothing to choose */
+    public function marketsToChooseInThePanel(): array
+    {
+        $grant = $this->grantOfTheSignedInSeller() ?? [];
+
+        return count($grant) > 1 ? $grant : [];
+    }
+
+    private function marketNamedInThePanel(): ?string
+    {
+        $named = $this->requestedMarket(request());
+
+        return in_array($named, $this->marketsToChooseInThePanel(), true) ? $named : null;
     }
 
     /**
@@ -662,7 +677,7 @@ final class SellerMarketScope
 
         return match (true) {
             $bound !== null && !$theRowRecordsItsMarket && !in_array(StorefrontResolver::fromConfig()->defaultCountry(), $bound, true) => 'your_account_does_not_work_in_that_market',
-            $bound === null, $this->workingMarket() !== null, count((array) $bound) === 1 => null,
+            $bound === null, $this->workingMarket() !== null, $this->marketNamedInThePanel() !== null, count((array) $bound) === 1 => null,
             $bound === [] => 'your_account_does_not_work_in_any_market',
             default => $whenSeveralAndNoneNamed,
         };

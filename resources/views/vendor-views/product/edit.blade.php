@@ -13,9 +13,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2 flex-grow-1">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2 flex-grow-1">
                 {{ translate(request('product-gallery')==1 ?'product_Add' :'product_Edit') }}
-            </h2>
+            </h1>
 
             @if(getActiveAIProviderConfigCache())
             <div class="form-control border-0 badge-pill bg-white d-flex justify-content-center align-items-center px-12 py-2 shadow-sm w-auto text-nowrap" id="ai-remaining-count">
@@ -28,10 +28,13 @@
 
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="product_form" />
         <form class="product-form text-start form-advance-validation form-advance-file-validation" action="{{request('product-gallery')==1?route('vendor.products.add') : route('vendor.products.update',$product->id)}}" method="post"
               enctype="multipart/form-data" id="product_form">
             @csrf
 
+            @includeWhen(request('product-gallery') == 1, 'vendor-views.partials._market-of-a-new-row')
             @include('vendor-views.product.update._basic-setup')
             @include("vendor-views.product.update._general-setup")
             @include("vendor-views.product.update._pricing-others")
@@ -78,6 +81,7 @@
             @endif
 
         </form>
+        </div>
     </div>
 
     {{-- Where the gallery's copy leaves its source's market, the variation requests carry the flag too: they re-render the price of every variant,
@@ -276,7 +280,7 @@
                                 <div class="position-relative p-2 border-dashed-2">
                                     <div class="upload--icon-btns d-flex gap-2 position-absolute z-index-2 p-2" >
                                         <button type="button" class="btn btn-square text-white btn-sm" aria-label="{{ translate('selected_color') }}" style="background: #${color_value['color']}"><i class="tio-done"></i></button>
-                                        <a href="` + remove_url + `?id=` + product_id + `&name=` + image_name['key'] + `&color=` + color_value['color'] + `"
+                                        <a data-by-post href="` + remove_url + `?id=` + product_id + `&name=` + image_name['key'] + `&color=` + color_value['color'] + `"
                                     class="btn btn-outline-danger btn-sm square-btn"><i class="tio-delete"></i></a>
                                     </div>
                                     <img class="w-100 aspect-ratio-1-img" height="auto"
@@ -302,7 +306,7 @@
                                         <label style='border-radius: 3px; cursor: pointer; text-align: center; overflow: hidden; position : relative; display: flex; align-items: center; margin: auto; justify-content: center; flex-direction: column;'>
                                         <span class="upload--icon product-image-edit-icon" style="background: ${value}">
                                         <i class="tio-edit"></i>
-                                            <input type="file" name="` + input_image_name + `" id="` + value_id + `"data-max-size="{{ getFileUploadMaxSize() }}"  class="d-none custom-upload-input-file action-upload-color-image" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
+                                            <input type="file" data-picture="product_color" name="` + input_image_name + `" id="` + value_id + `"data-max-size="{{ getFileUploadMaxSize() }}"  class="d-none custom-upload-input-file action-upload-color-image" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
                                         </span>
 
                                         <div class="h-100 top-0 aspect-1 w-100 d-flex align-content-center justify-content-center overflow-hidden">
@@ -350,7 +354,7 @@
                             <label style='border-radius: 3px; cursor: pointer; text-align: center; overflow: hidden; position : relative; display: flex; align-items: center; margin: auto; justify-content: center; flex-direction: column;'>
                                 <span class="upload--icon product-image-edit-icon" style="background: ${value}">
                                 <i class="tio-edit"></i>
-                                    <input type="file" name="` + color + `" id="` + value_id + `" class="d-none" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
+                                    <input type="file" data-picture="product_color" name="` + color + `" id="` + value_id + `" class="d-none" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
                                 </span>
 
                                 <div class="h-100 top-0 aspect-1 w-100 d-flex align-content-center justify-content-center overflow-hidden">

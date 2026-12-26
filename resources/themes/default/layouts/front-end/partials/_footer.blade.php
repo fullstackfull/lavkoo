@@ -1,3 +1,4 @@
+@use('App\Services\Payments\MethodsThisMarketCanCollectWith')
 @use('App\Services\Storefront\StorefrontPaymentMethods')
 {{-- Themed footer (Theme Builder "footer" page): when the published version composes footer
      sections they replace this built-in footer wholesale — same replace-not-stack contract as the
@@ -26,8 +27,7 @@
 
     $__gateways = collect();
     try {
-        $__gateways = \App\Models\Setting::where(['settings_type' => 'payment_config', 'is_active' => 1])
-            ->get()
+        $__gateways = app(MethodsThisMarketCanCollectWith::class)->keep(methods: \App\Models\Setting::where(['settings_type' => 'payment_config', 'is_active' => 1])->get())
             ->map(function ($gateway) {
                 $extra = json_decode($gateway->additional_data ?? '{}');
                 $image = $extra?->gateway_image ?? null;
@@ -51,12 +51,16 @@
 
 <footer class="k-foot rtl" role="contentinfo">
     <div class="container">
-        <div class="k-foot__grid">
+        <div class="k-foot__lead">
             {{-- Who we are --}}
             <div class="k-foot__brand">
                 <a class="k-foot__logo" href="{{ route('home') }}">
+                    @isset($__experience)
+                        @include('partials.experience.logo')
+                    @else
                     <img src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'logo') }}"
                          alt="{{ $web_config['company_name'] }}">
+                    @endisset
                 </a>
                 {{-- The shop's own words: the summary of the About us page the merchant wrote. --}}
                 @if (!empty($web_config['meta_description']))
@@ -78,6 +82,19 @@
                 @endif
             </div>
 
+            <div>
+                <h6>{{ translate('newsletter') }}</h6>
+                <form class="k-foot__news" action="{{ route('subscription') }}" method="post">
+                    @csrf
+                    <input type="email" name="subscription_email" required
+                           placeholder="{{ translate('your_Email_Address') }}"
+                           aria-label="{{ translate('newsletter') }}">
+                    <button type="submit">{{ translate('subscribe') }}</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="k-foot__grid">
             {{-- Important links: the merchant's own policy pages --}}
             <nav class="k-foot__col" aria-label="{{ translate('important_links') }}">
                 <h6>{{ translate('important_links') }}</h6>
@@ -113,28 +130,7 @@
             {{-- Talk to us --}}
             <div class="k-foot__col k-foot__contact">
                 <h6>{{ translate('contact_Us') }}</h6>
-                @if (getWebConfig(name: 'company_phone'))
-                    <a class="k-foot__contact-line" href="{{ 'tel:' . getWebConfig(name: 'company_phone') }}">
-                        <i class="fi fi-rr-phone-call"></i>
-                        <span class="direction-ltr">{{ getWebConfig(name: 'company_phone') }}</span>
-                    </a>
-                @endif
-                @if (getWebConfig(name: 'company_email'))
-                    <a class="k-foot__contact-line" href="{{ 'mailto:' . getWebConfig(name: 'company_email') }}">
-                        <i class="fi fi-rr-envelope"></i>
-                        <span class="direction-ltr">{{ getWebConfig(name: 'company_email') }}</span>
-                    </a>
-                @endif
-                @if (getWebConfig(name: 'shop_address'))
-                    <span class="k-foot__contact-line">
-                        <i class="fi fi-rr-marker"></i>
-                        <span>{{ getWebConfig(name: 'shop_address') }}</span>
-                    </span>
-                @endif
-                <a class="k-foot__contact-line" href="{{ auth('customer')->check() ? route('account-tickets') : route('customer.auth.login') }}">
-                    <i class="fi fi-rr-headset"></i>
-                    <span>{{ translate('support_ticket') }}</span>
-                </a>
+                @include('web-views.partials._contact-lines')
 
                 @if (!empty($web_config['social_media']) && count($web_config['social_media']))
                     <div class="k-foot__social">
@@ -146,14 +142,6 @@
                         @endforeach
                     </div>
                 @endif
-
-                <form class="k-foot__news" action="{{ route('subscription') }}" method="post">
-                    @csrf
-                    <input type="email" name="subscription_email" required
-                           placeholder="{{ translate('your_Email_Address') }}"
-                           aria-label="{{ translate('newsletter') }}">
-                    <button type="submit">{{ translate('subscribe') }}</button>
-                </form>
 
                 @if ((isset($web_config['ios']['status']) && $web_config['ios']['status']) || (isset($web_config['android']['status']) && $web_config['android']['status']))
                     <div class="k-foot__apps">
@@ -176,6 +164,11 @@
     <div class="k-foot__bar">
         <div class="container k-foot__bar-inner">
             <p class="k-foot__copy">{{ $web_config['copyright_text'] }}</p>
+            @if (($__experience['motion']['level'] ?? 'off') !== 'off')
+                <button type="button" class="lk-foot-motion" data-lk-toggle="motion" data-lk-level="{{ $__experience['motion']['level'] }}" aria-pressed="false">
+                    <i class="lk-i lk-i-motion" aria-hidden="true"></i>{{ translate('reduce_motion') }}
+                </button>
+            @endif
 
             @if ($__gateways->isNotEmpty() || (getWebConfig(name: 'cash_on_delivery') && !$__cashOnDeliveryIsSwitchedOff))
                 <ul class="k-foot__pay" aria-label="{{ translate('payment_methods') }}">

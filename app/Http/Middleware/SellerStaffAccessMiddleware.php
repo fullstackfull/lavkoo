@@ -139,7 +139,7 @@ class SellerStaffAccessMiddleware
             'customer' => 'orders.view',
 
             // Promotions.
-            'coupon', 'clearance-sale' => 'promotions.manage',
+            'coupon', 'clearance-sale', 'platform-offers' => 'promotions.manage',
 
             // Reviews.
             'reviews' => 'reviews.view',

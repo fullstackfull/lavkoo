@@ -9,15 +9,17 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-            <h2 class="h1 mb-0">
+            <h1 class="h1 mb-0">
                 {{ translate('Add_New_Product') }}
-            </h2>
+            </h1>
              <a class="btn btn-primary text-capitalize"
                 href="{{ route('admin.products.product-gallery') }}">
                 {{ translate('add_info_from_gallery') }}
             </a>
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="product_form" />
         <form class="product-form text-start form-advance-validation form-advance-file-validation" action="{{ route('admin.products.store') }}"  method="POST"
               enctype="multipart/form-data" id="product_form" data-ajax="true" novalidate="novalidate">
              @csrf
@@ -46,6 +48,7 @@
                 </div>
             </div>
         </form>
+        </div>
 
         @if(getActiveAIProviderConfigCache())
         <div class="floating-ai-button">

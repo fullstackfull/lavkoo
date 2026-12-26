@@ -5,12 +5,14 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('business_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.business-settings.business-setup-inline-menu')
 
+        <div class="k-editor">
+        <x-k.contents of="website-setup-form-element" />
         <form data-k-save-bar action="{{ route('admin.business-settings.website-setup') }}" method="POST" enctype="multipart/form-data" id="website-setup-form-element" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
             @csrf
             <div class="d-flex flex-column gap-sm-20 gap-3 mb-3 sm-sm-4">
@@ -57,7 +59,7 @@
                                                                 <p class="fs-12 mb-0">{{ translate('it_will_show_at_website_header_left_side') }}</p>
                                                             </div>
                                                             <div class="upload-file">
-                                                                <input type="file" name="company_web_logo" class="upload-file__input single_file_input" id="imageInput" value="{{ getStorageImages(path:$businessSetting['web_logo'],type: 'backend-placeholder') ?? '' }}"
+                                                                <input type="file" data-picture="website_logo" name="company_web_logo" class="upload-file__input single_file_input" id="imageInput" value="{{ getStorageImages(path:$businessSetting['web_logo'],type: 'backend-placeholder') ?? '' }}"
                                                                        accept="{{ getFileUploadFormats(skip: '.svg') }}" {{ !empty($businessSetting['web_logo']) ? '' : 'required' }} data-required-msg="{{ translate('website_header_logo_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
                                                                 <label
                                                                     class="upload-file__wrapper w-325">
@@ -82,12 +84,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <p class="fs-10 mb-0 text-center text-capitalize">
-                                                                {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                                <span class="text-dark fw-medium">
-                                                                    {{ "(325 x 100 px)" }}
-                                                                </span>
-                                                            </p>
+                                                            <x-media-guide for="website_logo" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -106,7 +103,7 @@
                                                                 </p>
                                                             </div>
                                                             <div class="upload-file">
-                                                                <input type="file" name="company_mobile_logo" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $businessSetting['mob_logo'],type: 'backend-placeholder') ?? '' }}" {{ ($businessSetting['mob_logo']['path'] ?? '') ? '' : 'required' }}
+                                                                <input type="file" data-picture="phone_logo" name="company_mobile_logo" class="upload-file__input single_file_input" value="{{ getStorageImages(path: $businessSetting['mob_logo'],type: 'backend-placeholder') ?? '' }}" {{ ($businessSetting['mob_logo']['path'] ?? '') ? '' : 'required' }}
                                                                 accept="{{ getFileUploadFormats(skip: '.svg') }}" data-required-msg="{{ translate('website_header_logo_mobile_view_field_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
 
                                                                 <label
@@ -133,10 +130,7 @@
                                                                 </div>
                                                             </div>
 
-                                                            <p class="fs-10 mb-0 text-center">
-                                                                {{ getFileUploadFormats(skip: '.svg,', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                                <span class="fw-medium">{{ "(325 x 100 px)" }}</span>
-                                                            </p>
+                                                            <x-media-guide for="phone_logo" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -154,7 +148,7 @@
                                                                 <p class="fs-12 mb-0">{{ translate('it_will_show_at_website_footer_left_side') }}</p>
                                                             </div>
                                                             <div class="upload-file">
-                                                                <input type="file" name="company_footer_logo" class="upload-file__input single_file_input"
+                                                                <input type="file" data-picture="footer_logo" name="company_footer_logo" class="upload-file__input single_file_input"
                                                                        accept="{{ getFileUploadFormats(skip: '.svg') }}"  value="{{ getStorageImages(path:$businessSetting['footer_logo'],type: 'backend-placeholder') ?? '' }}" {{ !empty($businessSetting['footer_logo']) ? '' : 'required' }} data-max-size="{{ getFileUploadMaxSize() }}" data-required-msg="{{ translate('website_footer_logo_is_required') }}">
                                                                 <label
                                                                     class="upload-file__wrapper w-325">
@@ -179,11 +173,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <p class="fs-10 mb-0 text-center">
-                                                                {{ getFileUploadFormats(skip: '.svg,', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                                <span class="fw-medium">{{ "(325 x 100 px)" }}
-                                                                </span>
-                                                            </p>
+                                                            <x-media-guide for="footer_logo" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -200,7 +190,7 @@
                                                                 <p class="fs-12 mb-0">{{ translate('it_will_show_as_a_website_favicon') }}.</p>
                                                             </div>
                                                             <div class="upload-file">
-                                                                <input type="file" name="company_fav_icon" class="upload-file__input single_file_input" value="{{ getStorageImages(path:$businessSetting['fav_icon'],type: 'backend-placeholder') ?? '' }}" {{ !empty($businessSetting['fav_icon']) ? '' : 'required' }}
+                                                                <input type="file" data-picture="favicon" name="company_fav_icon" class="upload-file__input single_file_input" value="{{ getStorageImages(path:$businessSetting['fav_icon'],type: 'backend-placeholder') ?? '' }}" {{ !empty($businessSetting['fav_icon']) ? '' : 'required' }}
                                                                        accept="{{ getFileUploadFormats(skip: '.svg') }}" data-required-msg="{{ translate('website_favicon_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
                                                                 <label
                                                                     class="upload-file__wrapper">
@@ -225,10 +215,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <p class="fs-10 mb-0 text-center">
-                                                                {{ getFileUploadFormats(skip: '.svg,', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                                <span class="fw-medium">{{ "(325 x 100 px)" }}</span>
-                                                            </p>
+                                                            <x-media-guide for="favicon" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -244,7 +231,7 @@
                                                                 <p class="fs-12 mb-0">{{ translate('it_will_show_when_website_load_any_page') }}.</p>
                                                             </div>
                                                             <div class="upload-file">
-                                                                <input type="file" name="loader_gif" class="upload-file__input single_file_input" value="{{ getStorageImages(path:$businessSetting['loader_gif'],type: 'backend-placeholder') ?? '' }}" {{ !empty($businessSetting['loader_gif']) ? '' : 'required' }}
+                                                                <input type="file" data-picture="loader" name="loader_gif" class="upload-file__input single_file_input" value="{{ getStorageImages(path:$businessSetting['loader_gif'],type: 'backend-placeholder') ?? '' }}" {{ !empty($businessSetting['loader_gif']) ? '' : 'required' }}
                                                                        accept="{{ getFileUploadFormats(skip: '.svg') }}" data-required-msg="{{ translate('website_loader_gif_is_required') }}" data-max-size="{{ getFileUploadMaxSize() }}">
                                                                 <label
                                                                     class="upload-file__wrapper">
@@ -269,10 +256,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <p class="fs-10 mb-0 text-center">
-                                                                {{ getFileUploadFormats(skip: '.svg,', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                                                <span class="fw-medium">{{ "(325 x 100 px)" }}</span>
-                                                            </p>
+                                                            <x-media-guide for="loader" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -414,6 +398,7 @@
             </div>
             <x-k.save-bar />
         </form>
+        </div>
     </div>
     @include("layouts.admin.partials.offcanvas._website-setup")
 @endsection

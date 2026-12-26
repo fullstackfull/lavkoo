@@ -4,6 +4,7 @@ namespace App\Services\Shipping;
 
 use App\Models\Cart;
 use App\Models\ShippingAddress;
+use App\Services\Checkout\BundleDiscount;
 use App\Services\Marketplace\ShippingRateService;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
@@ -175,7 +176,7 @@ final class DestinationShippingCost
             return 0.0;
         }
 
-        return (float) Cart::where('cart_group_id', $cartGroupId)->get()
+        return (float) app(BundleDiscount::class)->addTo(lines: Cart::where('cart_group_id', $cartGroupId)->get())
             ->sum(fn ($item) => ((float) $item->price - (float) $item->discount) * (int) $item->quantity);
     }
 }

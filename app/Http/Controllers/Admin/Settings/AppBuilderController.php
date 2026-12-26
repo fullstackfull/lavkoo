@@ -11,8 +11,9 @@ use App\Services\Theme\BuilderReadiness;
 use App\Services\Theme\Channel;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\StorefrontThemeResolver;
-use App\Services\Theme\ThemeAssetService;
+use App\Services\Theme\ThemeStorefrontSelection;
 use App\Services\Theme\ThemePermissionService;
 use App\Services\Theme\ThemePortabilityService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -44,6 +45,8 @@ class AppBuilderController extends BaseController
         private readonly BuilderReadiness $readiness,
         private readonly ThemePortabilityService $portability,
         private readonly StorefrontThemeResolver $themes,
+        private readonly ThemeStorefrontSelection $selection,
+        private readonly StarterThemeLibrary $starters,
     ) {
         // Slice 4 of the staff country scopes (GCC-14c), as on the theme library and the builder: a restricted employee reaches only the
         // pages of the themes of their own markets. Inert while the switch is off, and it refuses an action this screen gains until
@@ -111,17 +114,13 @@ class AppBuilderController extends BaseController
             // learns the table is missing, and it must not 500 while telling them.
             'theme'        => $assetsReady ? $theme?->load('assets') : $theme,
             'assetsReady'  => $assetsReady,
-            'maxAssetSize' => ThemeAssetService::maxBytes(),
             'editable'     => $this->permissions->canEdit(),
         ]);
     }
 
     /**
-     * Ready-made starting points and the file form of a composed experience.
-     *
-     * All four actions already exist on Theme Management — presets, import, export, the annotated
-     * example — and stay there; this is the same catalogue shown where a merchant starting an app
-     * from nothing will actually look for it.
+     * The ready-made themes, and the file form of a composed experience: import, export and the annotated example of Theme
+     * Management, shown where a merchant working on the app will look for them.
      */
     public function templates(Request $request): View
     {
@@ -139,8 +138,9 @@ class AppBuilderController extends BaseController
         return view('admin-views.app-builder.templates', [
             'channel'    => $this->channel($request),
             'theme'      => $theme,
-            'presets'    => $this->portability->presets(),
             'exportable' => $exportable,
+            'starters'   => $this->starters->all(),
+            'installedStarters' => $this->starters->installedOnes(storefront: $this->selection->current(request: $request)),
             'editable'   => $this->permissions->canEdit(),
         ]);
     }
@@ -248,10 +248,15 @@ class AppBuilderController extends BaseController
             return back();
         }
 
-        $theme = $this->activeTheme();
+        // Asked for from inside the editor, the page belongs to the theme being edited. That is often a draft beside the live one.
+        $edited = $request->filled('version_id') ? ThemeVersion::query()->with('theme')->find($request->integer('version_id')) : null;
+        if ($edited !== null && ($refusal = $this->refuseAnotherMarket($edited))) {
+            return $refusal;
+        }
+        $theme = $edited?->theme ?? $this->activeTheme();
 
         if ($theme === null) {
-            ToastMagic::error(translate('activate_a_theme_first') . '!');
+            ToastMagic::error(translate('start_the_design_of_this_storefront_first') . '!');
             return back();
         }
 
@@ -273,7 +278,9 @@ class AppBuilderController extends BaseController
 
         ToastMagic::success(translate('page_created_successfully'));
 
-        return back();
+        return $edited === null ? back() : redirect()->route('admin.theme.builder.index', [
+            'page' => $page->slug, 'version' => $edited->id, 'channel' => $this->channel($request),
+        ]);
     }
 
     public function updatePage(Request $request): RedirectResponse
@@ -371,7 +378,7 @@ class AppBuilderController extends BaseController
      * another market's shop front. Creating one needs no such check: it is made in the theme the resolver answers for the storefront
      * being composed, which is already one of theirs. Returns null when the action may proceed.
      */
-    private function refuseAnotherMarket(ExperiencePage $page): ?RedirectResponse
+    private function refuseAnotherMarket(ExperiencePage|ThemeVersion $page): ?RedirectResponse
     {
         if ($this->permissions->mayWorkOnTheThemeOf($page)) {
             return null;

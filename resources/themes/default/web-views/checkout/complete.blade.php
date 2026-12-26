@@ -9,7 +9,7 @@
                 <div class="card">
                     @if(auth('customer')->check() || session('guest_id'))
                         <div class="card-body">
-                            <div class="mb-3 text-center">
+                            <div class="mb-3 text-center" @if (!empty($order_ids)) data-lk-celebrate @endif>
                                 <i class="fa fa-check-circle __text-60px __color-0f9d58"></i>
                             </div>
 

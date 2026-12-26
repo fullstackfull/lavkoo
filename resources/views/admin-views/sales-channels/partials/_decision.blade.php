@@ -53,7 +53,7 @@
                 <dt class="col-sm-4">{{ translate('who_pays_the_carrier') }}</dt><dd class="col-sm-8">{{ $labels->carrierPayer($inputs['carrier_payer'] ?? null) }}</dd>
                 <dt class="col-sm-4">{{ translate('cash_on_delivery') }}</dt><dd class="col-sm-8">{{ ($inputs['cod'] ?? false) ? translate('yes') : translate('no') }}</dd>
                 <dt class="col-sm-4">{{ translate('destination') }}</dt><dd class="col-sm-8">{{ collect([$inputs['city'] ?? null, $inputs['country'] ?? null])->filter()->implode(', ') ?: '—' }}</dd>
-                <dt class="col-sm-4">{{ translate('order_total') }}</dt><dd class="col-sm-8">{{ $inputs['order_total'] ?? '—' }}</dd>
+                <dt class="col-sm-4">{{ translate('order_total') }}</dt><dd class="col-sm-8">{{ isset($inputs['order_total']) ? amountWithCode(amount: $inputs['order_total'], currencyCode: $currency ?? null) : '—' }}</dd>
             </dl>
             @if (! empty($inputs['lines']))
                 <div class="k-table-wrap table-responsive">

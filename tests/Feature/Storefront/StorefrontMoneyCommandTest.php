@@ -218,6 +218,18 @@ class StorefrontMoneyCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
+    public function test_it_keeps_the_loyalty_programme_it_says_it_gave_beside_the_amounts(): void
+    {
+        $this->artisan('gcc:storefront:money', ['country' => 'KW', 'setting' => 'loyalty_point_status', 'amount' => '1'])->assertExitCode(0);
+        $this->artisan('gcc:storefront:money', ['country' => 'KW', 'setting' => 'minimum_order_amount', 'amount' => '5'])->assertExitCode(0);
+        $this->artisan('gcc:storefront:money', ['country' => 'KW', 'setting' => 'loyalty_point_exchange_rate', 'amount' => '10'])->assertExitCode(0);
+
+        $kept = $this->storedRow('KW');
+
+        $this->assertSame('5.000', $kept['minimum_order_amount']);
+        $this->assertSame([1.0, 10.0], [(float) ($kept['loyalty_point_status'] ?? 0), (float) ($kept['loyalty_point_exchange_rate'] ?? 0)]);
+    }
+
     public function test_it_never_writes_a_platform_row(): void
     {
         $platformBefore = $this->platformRows();

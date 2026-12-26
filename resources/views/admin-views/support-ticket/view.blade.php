@@ -6,17 +6,16 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/support_ticket.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('support_ticket')}}
                 <span class="badge badge-soft-dark radius-50 fz-14">{{ $tickets->total() }}</span>
-            </h2>
+            </h1>
         </div>
 
         <div class="row mt-20">
             <div class="col-md-12">
-                <div class="">
-                    <div class="py-3 mb-3 border-bottom">
+                <div class="card k-tickets">
+                    <div class="k-tickets__tools">
                         <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
                             <div class="flex-grow-1 max-w-300 min-w-100-mobile">
                                 <form action="{{ url()->current() }}" method="GET">
@@ -56,10 +55,11 @@
                             </div>
                         </div>
                     </div>
+                    @php($priorityTones = ['urgent' => 'danger', 'high' => 'danger', 'medium' => 'warning'])
                     @foreach($tickets as $key => $ticket)
-                        <div class="border-bottom mb-3 pb-3">
-                            <div class="card">
-                                <div class="card-body align-items-center d-flex flex-wrap justify-content-between gap-3 border-bottom">
+                        <article class="k-tickets__one">
+                            <div class="k-tickets__row">
+                                <div class="k-tickets__who">
                                     <div class="d-flex gap-3">
                                         @if($ticket->customer)
                                         <img width="50" height="50" class="rounded object-fit-cover flex-shrink-0" src="{{ getStorageImages(path: $ticket->customer->image_full_url??"", type: 'backend-profile') }}" alt="">
@@ -68,9 +68,7 @@
                                             <h5 class="mb-0">{{$ticket->customer->f_name??""}} {{$ticket->customer->l_name??""}}</h5>
                                             <div class="mb-2 fs-12">{{$ticket->customer->email??""}}</div>
                                             <div class="d-flex flex-wrap gap-2 align-items-center">
-                                                <span class="badge text-bg-danger badge-danger badge-sm">
-                                                    {{ translate(str_replace('_',' ',$ticket->priority)) }}
-                                                </span>
+                                                <x-k.badge :tone="$priorityTones[$ticket->priority] ?? 'neutral'">{{ translate(str_replace('_',' ',$ticket->priority)) }}</x-k.badge>
                                                 <span class="badge text-bg-info badge-info badge-sm">
                                                     {{ translate(str_replace('_',' ', $ticket->status)) }}
                                                 </span>
@@ -113,8 +111,9 @@
                                         </label>
                                     </form>
                                 </div>
-                                <div class="card-body align-items-center d-flex flex-wrap flex-md-nowrap justify-content-between gap-4">
+                                <div class="k-tickets__what">
                                     <div class="fs-12">
+                                        <strong class="k-tickets__subject">{{ $ticket->subject }}</strong>
                                         {{$ticket->description}}
                                     </div>
                                     <div class="text-nowrap">
@@ -125,7 +124,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </article>
                     @endforeach
                 </div>
 

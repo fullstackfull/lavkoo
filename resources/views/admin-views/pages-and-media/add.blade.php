@@ -11,9 +11,9 @@
         <div class="mb-4 pb-2">
             <div class="d-flex gap-10 align-items-center justify-content-between flex-wrap">
                 <div>
-                    <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+                    <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                         {{ translate('add_new_business_page') }}
-                    </h2>
+                    </h1>
 
                     <p>
                         {{ translate('in_tis_page_you_can_create_a_new_business_pages.') }}
@@ -61,7 +61,7 @@
                                     </label>
                                 </div>
                                 <div class="upload-file">
-                                    <input type="file" name="banner" class="upload-file__input single_file_input"
+                                    <input type="file" data-picture="new_page_banner" name="banner" class="upload-file__input single_file_input"
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}"  value="">
                                     <button type="button" class="remove_btn btn btn-danger btn-circle w-20 h-20 fs-8">
@@ -90,10 +90,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <p class="fs-10 mb-0 text-center">
-                                    {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                    <span class="fw-medium">{{'(7:1)'}}</span>
-                                </p>
+                                <x-media-guide for="new_page_banner" />
                             </div>
                         </div>
 

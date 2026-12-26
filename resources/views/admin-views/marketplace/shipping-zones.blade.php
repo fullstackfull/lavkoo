@@ -5,7 +5,7 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shipping-fast"></i> {{ translate('shipping_zones') }}</h2>
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shipping-fast"></i> {{ translate('shipping_zones') }}</h1>
             <p class="mb-0 fs-12">{{ translate('price_shipping_by_destination_and_weight_where_no_zone_matches_the_existing_flat_shipping_applies') }}.</p>
         </div>
 
@@ -28,8 +28,8 @@
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-lg-5">
+        <div class="k-desk">
+            <div class="k-desk__make">
                 <div class="card mb-3">
                     <div class="card-header"><h5 class="mb-0">{{ translate('add_zone') }}</h5></div>
                     <div class="card-body">
@@ -72,7 +72,7 @@
                                     @if ($preview['result']['free'])
                                         <span class="text-success">{{ translate('free') }}</span>
                                     @else
-                                        {{ number_format($preview['result']['cost'], 2) }}
+                                        {{ amountWithoutCode(amount: $preview['result']['cost']) }}
                                     @endif
                                 </div>
                             @else
@@ -83,7 +83,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="k-desk__list">
                 <div class="card">
                     <div class="card-header"><h5 class="mb-0">{{ translate('all_zones') }}</h5></div>
                     <div class="card-body p-0">
@@ -102,9 +102,9 @@
                                             <span class="fs-10 text-muted">{{ translate('priority') }} {{ $z->priority }}</span>
                                         </td>
                                         <td class="fs-12">{{ !empty($z->countries) ? implode(', ', $z->countries) : translate('rest_of_world') }}</td>
-                                        <td class="text-end">{{ number_format((float) $z->base_cost, 2) }}</td>
-                                        <td class="text-end">{{ number_format((float) $z->per_kg_cost, 2) }}</td>
-                                        <td class="text-end">{{ $z->free_over !== null ? number_format((float) $z->free_over, 2) : '—' }}</td>
+                                        <td class="text-end">{{ amountWithoutCode(amount: $z->base_cost) }}</td>
+                                        <td class="text-end">{{ amountWithoutCode(amount: $z->per_kg_cost) }}</td>
+                                        <td class="text-end">{{ $z->free_over !== null ? amountWithoutCode(amount: $z->free_over) : '—' }}</td>
                                         <td><span class="k-badge k-badge--{{ $z->status === 'active' ? 'success' : 'secondary' }}">{{ translate($z->status) }}</span></td>
                                         <td class="text-end">
                                             <form action="{{ route('admin.marketplace.shipping-zones.destroy', $z->id) }}" method="post" onsubmit="return confirm('{{ translate('are_you_sure') }}')">

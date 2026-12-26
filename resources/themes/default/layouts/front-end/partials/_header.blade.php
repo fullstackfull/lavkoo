@@ -18,19 +18,20 @@
     </div>
 @endif
 {{-- The "rtl" class is the live direction hook for header CSS — not dead code. --}}
+@php($supportTelephone = app(\App\Services\Storefront\MarketSupportTelephone::class)->shown())
 <header class="rtl __inline-10">
     <div class="topbar py-1 bg-light">
         <div class="container">
             <div class="d-flex align-items-center gap-1 justify-content-between w-100">
                 <div>
                     <div class="topbar-text dropdown d-md-none ms-auto">
-                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $web_config['phone'] }}">
-                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $web_config['phone'] }}
+                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $supportTelephone }}">
+                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $supportTelephone }}
                         </a>
                     </div>
                     <div class="d-none d-md-block mr-2 text-nowrap">
-                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $web_config['phone'] }}">
-                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $web_config['phone'] }}
+                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $supportTelephone }}">
+                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $supportTelephone }}
                         </a>
                     </div>
                 </div>
@@ -94,8 +95,8 @@
                                         ?>
                                     <img width="18"
                                          src="{{theme_asset(path: 'public/assets/front-end/img/flags/'.strtolower($langFlagCode).'.png')}}"
-                                         alt="{{ $data['name'] }}">
-                                    {{$data['name']}}
+                                         alt="{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}">
+                                    {{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}
                                 @endif
                             @endforeach
                         </a>
@@ -114,8 +115,8 @@
                                             <img class="mr-2"
                                                  width="20"
                                                  src="{{theme_asset(path: 'public/assets/front-end/img/flags/'.strtolower($langFlagCode).'.png')}}"
-                                                 alt="{{$data['name']}}"/>
-                                            <span class="text-capitalize">{{$data['name']}}</span>
+                                                 alt="{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}"/>
+                                            <span class="text-capitalize">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</span>
                                         </a>
                                     </li>
                                 @endif
@@ -128,35 +129,48 @@
     </div>
 
     <div class="navbar-sticky bg-light mobile-head">
+        @isset($__experience)
+            <span class="lk-pane" aria-hidden="true"></span>
+        @endisset
         <div class="navbar navbar-expand-md navbar-light">
             <div class="container ">
                 <div>
-                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse">
+                    <button class="navbar-toggler" aria-label="{{ translate('menu') }}" type="button" data-toggle="collapse" data-target="#navbarCollapse">
                         <span class="navbar-toggler-icon"></span>
                     </button>
                     <a class="navbar-brand d-sm-none system-logo-element"
                        href="{{route('home')}}">
+                        @isset($__experience)
+                            @include('partials.experience.logo')
+                        @else
                         <img src="{{ getStorageImages(path: $web_config['mob_logo'], type: 'logo') }}"
                              alt="{{$web_config['company_name']}}"/>
+                        @endisset
                     </a>
                 </div>
                 <a class="navbar-brand d-none d-sm-block me-3 flex-shrink-0 system-logo-element mb-2"
                    href="{{route('home')}}">
+                    @isset($__experience)
+                        @include('partials.experience.logo')
+                    @else
                     <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'logo') }}"
                          alt="{{ $web_config['company_name'] }}">
+                    @endisset
                 </a>
 
                 <div class="input-group-overlay mx-lg-4 search-form-mobile text-align-direction">
+                    @php($searchExamples = isset($__experience) ? \App\Services\Theme\Experience\SearchExamples::of(experience: $__experience, locale: getDefaultLanguage()) : [])
                     <form action="{{route('products')}}" type="submit" class="search_form">
                         <div class="d-flex align-items-center gap-2">
                             <input class="form-control appended-form-control search-bar-input" type="search"
                                    autocomplete="off" data-given-value=""
-                                   placeholder="{{ translate("search_for_items")}}..."
+                                   placeholder="{{ $searchExamples[0] ?? translate("search_for_items") . '...' }}"
+                                   @if ($searchExamples !== []) aria-label="{{ translate('search_for_items') }}" data-lk-examples="{{ json_encode($searchExamples, JSON_UNESCAPED_UNICODE) }}" @endif
                                    name="name" value="{{ request('name') }}">
 
                             <input type="hidden" name="global_search_input" value="1">
 
-                            <button class="input-group-append-overlay search_button d-none d-md-block" type="submit">
+                            <button class="input-group-append-overlay search_button d-none d-md-block" aria-label="{{ translate('search') }}" type="submit">
                                 <span class="input-group-text __text-20px">
                                     <i class="czi-search text-white"></i>
                                 </span>
@@ -191,10 +205,15 @@
                         </div>
                     </a>
                     <div class="navbar-tool open-search-form-mobile d-lg-none {{Session::get('direction') === "rtl" ? 'mr-md-3' : 'ml-md-3'}}">
-                        <a class="navbar-tool-icon-box bg-secondary" href="javascript:">
+                        <a class="navbar-tool-icon-box bg-secondary" aria-label="{{ translate('search') }}" role="button" href="javascript:">
                             <i class="tio-search"></i>
                         </a>
                     </div>
+                    @if($__experience['appearance']['allow_toggle'] ?? false)
+                        <div class="navbar-tool">
+                            @include('partials.experience.mode-toggle')
+                        </div>
+                    @endif
                     <div class="navbar-tool dropdown d-none d-md-block {{Session::get('direction') === "rtl" ? 'mr-md-3' : 'ml-md-3'}}">
                         <a class="navbar-tool-icon-box bg-secondary" href="{{route('wishlists')}}"
                            aria-label="{{ translate('wishlist') }}">
@@ -303,6 +322,10 @@
                         </li>
                     </ul>
 
+                    @inject('mainMenu', 'App\Services\Theme\MainMenu')
+                    @if($mainMenu->picturedDepartments())
+                        @include('theme-sections.partials.phone-departments', ['menu' => $mainMenu->picturedDepartments(), 'links' => $mainMenu->linksOverTheDepartments(), 'departments' => $categories])
+                    @else
                     <ul class="navbar-nav mega-nav1 pr-md-2 pl-md-2 d-block d-xl-none">
                         <li class="nav-item dropdown d-md-none">
                             <a class="nav-link fw-semibold dropdown-toggle ps-0"
@@ -313,6 +336,9 @@
                                 </span>
                             </a>
                             <ul class="dropdown-menu __dropdown-menu-2 text-align-direction">
+                                @foreach($mainMenu->linksOverTheDepartments() as $menuLink)
+                                    <li><a class="dropdown-item lk-menu-link is-{{ $menuLink['tone'] }}" href="{{ $menuLink['link'] }}"><span>{{ $menuLink['text'] }}</span></a></li>
+                                @endforeach
                                 @php($categoryIndex=0)
                                 @foreach($categories as $category)
                                     @php($categoryIndex++)
@@ -320,7 +346,7 @@
                                         <li class="dropdown">
 
                                             <a href="{{ route('category-products', ['slug' => $category['slug']]) }}" class="d-flex gap-10px align-items-center">
-                                                <img class="aspect-1 rounded-circle" width="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
+                                                <img loading="lazy" class="aspect-1 rounded-circle" width="20" height="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
                                                 <span>{{$category['name']}}</span>
                                             </a>
                                             @if ($category->childes->count() > 0)
@@ -370,16 +396,23 @@
                             </ul>
                         </li>
                     </ul>
+                    @endif
 
                     <ul class="navbar-nav">
                         <li class="nav-item dropdown d-none d-md-block {{request()->is('/')?'active':''}}">
                             <a class="nav-link fw-semibold" href="{{route('home')}}">{{ translate('home')}}</a>
                         </li>
 
+                        @foreach($mainMenu->linksInTheBar() as $menuLink)
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold lk-menu-link is-{{ $menuLink['tone'] }}" href="{{ $menuLink['link'] }}"><span>{{ $menuLink['text'] }}</span></a>
+                            </li>
+                        @endforeach
+
                         @if(getWebConfig(name: 'product_brand'))
                             <li class="nav-item dropdown">
                                 <a class="nav-link fw-semibold dropdown-toggle" href="#"
-                                   data-toggle="dropdown">{{ translate('brand') }}</a>
+                                   data-toggle="dropdown">{{ translate('Brands') }}</a>
                                 <ul class="text-align-direction dropdown-menu __dropdown-menu-sizing dropdown-menu-{{Session::get('direction') === "rtl" ? 'right' : 'left'}} scroll-bar">
                                     @php($brandIndex=0)
                                     @foreach(\App\Utils\BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting() as $brand)
@@ -545,7 +578,7 @@
 
                         @php($businessMode = getWebConfig(name: 'business_mode'))
                         @if ($businessMode == 'multi')
-                            <li class="nav-item dropdown {{request()->is('/')?'active':''}}">
+                            <li class="nav-item dropdown {{request()->routeIs('vendors')?'active':''}}">
                                 <a class="nav-link fw-semibold text-capitalize"
                                    href="{{route('vendors')}}">{{ translate('all_vendors')}}</a>
                             </li>
@@ -641,11 +674,18 @@
             <div class="container">
                 <div class="category-menu-wrap">
                     <ul class="category-menu">
+                        @if($mainMenu->linksOverTheDepartments())
+                            <li class="lk-menu-links">
+                                @foreach($mainMenu->linksOverTheDepartments() as $menuLink)
+                                    <a class="lk-menu-link is-{{ $menuLink['tone'] }}" href="{{ $menuLink['link'] }}"><span>{{ $menuLink['text'] }}</span></a>
+                                @endforeach
+                            </li>
+                        @endif
                         @foreach ($categories as $key=>$category)
                             <li>
                                 <a href="{{ route('category-products', ['slug' => $category['slug']]) }}">
                                     <span class="d-flex gap-10px justify-content-start align-items-center">
-                                        <img class="aspect-1 rounded-circle" width="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
+                                        <img loading="lazy" class="aspect-1 rounded-circle" width="20" height="20" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
                                         <span class="line--limit-2">{{ $category->name }}</span>
                                     </span>
                                 </a>
@@ -668,6 +708,13 @@
                                                     @endforeach
                                                 @endif
                                             </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @if($mainMenu->picturesBy($category))
+                                    <div class="lk-menu-pictures">
+                                        @foreach($mainMenu->picturesBy($category) as $menuPicture)
+                                            <a href="{{ $menuPicture['link'] }}">@include('theme-sections.partials.picture', ['card' => ['image_alt' => $menuPicture['image_alt'], 'title' => ''] + $menuPicture])<span>{{ $menuPicture['title'] }}</span></a>
                                         @endforeach
                                     </div>
                                 @endif

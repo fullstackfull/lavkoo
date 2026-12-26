@@ -1,0 +1,686 @@
+/**
+ * What a page on the signature engine does as it is used: the header gathers, the dock slides, a product's picture travels and a finished action is seen to
+ * have finished. Nothing here sends a request, delays one or decides anything about a cart, a price or an order: it listens for the answers the storefront's
+ * own scripts receive and shows them.
+ */
+(function (root, body) {
+    "use strict";
+
+    const moves = new Set((body.dataset.lkMoves || "").split(" "));
+    const time = () => parseFloat(getComputedStyle(root).getPropertyValue("--lk-time")) || 0;
+    const still = () => root.dataset.lkMotion === "off" || time() === 0;
+    const can = (move) => moves.has(move) && !still();
+    const remember = (key, value) => {
+        try {
+            value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
+        } catch (unavailable) { /* the choice lasts for this page */ }
+    };
+
+    /* ---- header and dock ------------------------------------------------------------------------------------------------------------------------------ */
+    let last = scrollY, waiting = false;
+    const settle = () => {
+        waiting = false;
+        const now = Math.max(0, scrollY), down = now > last + 6, up = now < last - 6;
+        if (moves.has("header")) {
+            root.classList.toggle("lk-gathered", now > 96 && (down || (!up && root.classList.contains("lk-gathered"))));
+        }
+        root.classList.toggle("lk-away", can("mobile_nav") && now > 240 && (down || (!up && root.classList.contains("lk-away"))) && now + innerHeight < root.scrollHeight - 80);
+        if (down || up) root.classList.toggle("lk-returning", up && now > innerHeight / 2);
+        if (now + innerHeight > root.scrollHeight - 80) root.classList.remove("lk-returning");
+        if (down || up) last = now;
+    };
+    addEventListener("scroll", () => {
+        if (!waiting) {
+            waiting = true;
+            requestAnimationFrame(settle);
+        }
+    }, { passive: true });
+
+    /* The round buttons stand above the bar that lies along the bottom, and the page ends above it. Beside a total that is being paid they leave the
+       screen's edge and wait at the end of the page. */
+    const corner = document.querySelector(".floating-btn-grp"), foot = document.querySelector("footer");
+    if (corner && foot && document.querySelector(".__cart-total_sticky, .bottom-sticky3")) {
+        foot.before(corner);
+        corner.classList.add("lk-in-page");
+    }
+    /* On a phone the page fills the screen, so once it comes to rest the buttons show only where they lie on nothing that is read or pressed. */
+    const read = "dd, dt, a, button, input, select, textarea, label, p, li, td, h1, h2, h3, h4, h5, h6, [class*='price']";
+    const covers = (one) => {
+        const box = one.getBoundingClientRect();
+        if (!box.width) return false;
+        return [.1, .5, .9].some((x) => [.1, .5, .9].some((y) => {
+            const under = document.elementsFromPoint(box.left + box.width * x, box.top + box.height * y).find((each) => !corner.contains(each));
+            return under && under.closest(read);
+        }));
+    };
+    let rest = 0;
+    const stepAside = () => {
+        clearTimeout(rest);
+        if (!corner || corner.classList.contains("lk-in-page")) return;
+        if (innerWidth > 767) return corner.classList.remove("lk-aside");
+        corner.classList.add("lk-aside");
+        rest = setTimeout(() => corner.classList.toggle("lk-aside", [...corner.querySelectorAll("a")].some(covers)), 220);
+    };
+    addEventListener("scroll", stepAside, { passive: true });
+    addEventListener("resize", stepAside, { passive: true });
+    addEventListener("load", stepAside);
+    stepAside();
+
+    const fixed = [...document.querySelectorAll(".lk-dock, .product-details-sticky")];
+    const clear = () => root.style.setProperty("--lk-bars", Math.max(0, ...fixed.map((one) => one.offsetHeight ? innerHeight - one.offsetTop : 0)) + "px");
+    if (window.ResizeObserver) {
+        const watcher = new ResizeObserver(() => requestAnimationFrame(clear));
+        fixed.forEach((one) => watcher.observe(one));
+    }
+    addEventListener("resize", clear, { passive: true });
+    clear();
+
+    document.querySelectorAll(".order-details-nav .active").forEach((tab) => {
+        const row = tab.closest(".order-details-nav"), at = tab.getBoundingClientRect(), box = row.getBoundingClientRect();
+        row.scrollLeft += (at.left + at.right - box.left - box.right) / 2;
+    });
+    const chat = document.querySelector(".lk-chat");
+    if (chat) {
+        chat.addEventListener("click", (event) => {
+            if (event.target.closest(".get-ajax-message-view")) {
+                chat.classList.add("is-reading");
+            } else if (event.target.closest(".lk-chat__back")) {
+                chat.classList.remove("is-reading");
+            }
+        });
+    }
+    const bar = document.querySelector(".navbar-sticky");
+    if (bar && window.jQuery) {
+        jQuery(bar).on("shown.bs.dropdown hidden.bs.dropdown", (event) => bar.classList.toggle("is-open", event.type === "shown"));
+    }
+
+    const dock = document.querySelector(".lk-dock");
+    const count = dock && dock.querySelector("[data-lk-cart-count]");
+    const cartCount = () => {
+        const label = document.querySelector("#cart_items .navbar-tool-label");
+        const amount = label ? parseInt(label.textContent, 10) || 0 : 0;
+        if (count) count.textContent = amount ? String(amount) : "";
+    };
+    if (dock) {
+        const tabs = [...dock.querySelectorAll(".lk-dock__tab")], active = tabs.findIndex((tab) => tab.classList.contains("is-active"));
+        const point = (index) => dock.style.setProperty("--lk-tab", String(index));
+        if (active > -1) {
+            point(active);
+            dock.classList.add("has-active");
+        }
+        dock.addEventListener("pointerdown", (event) => {
+            const tab = event.target.closest(".lk-dock__tab");
+            if (tab && can("mobile_nav")) {
+                point(tabs.indexOf(tab));
+                dock.classList.add("has-active");
+            }
+        });
+        addEventListener("pageshow", () => active > -1 && point(active));
+    }
+    cartCount();
+
+    /* ---- the panes a page can afford ------------------------------------------------------------------------------------------------------------------- */
+    const allowed = parseInt(body.dataset.lkLivePanes, 10) || 3;
+    const budget = () => {
+        let live = 0;
+        document.querySelectorAll(".lk-pane, .lk-dock__pane, .product-details-sticky-section, .ml-hero__slide.is-active .ml-hero__cap").forEach((pane) => {
+            const box = pane.getBoundingClientRect(), seen = box.height > 0 && getComputedStyle(pane).display !== "none";
+            pane.classList.toggle("is-flat", seen && ++live > allowed);
+        });
+    };
+    budget();
+    addEventListener("resize", () => requestAnimationFrame(budget), { passive: true });
+
+    /* ---- light, dark and less movement ------------------------------------------------------------------------------------------------------------------ */
+    const speak = () => {
+        document.querySelectorAll('[data-lk-toggle="mode"]').forEach((button) => button.setAttribute("aria-pressed", String(root.dataset.lkMode === "dark")));
+        document.querySelectorAll('[data-lk-toggle="motion"]').forEach((button) => button.setAttribute("aria-pressed", String(root.dataset.lkMotion === "off")));
+        const colour = document.querySelector('meta[name="theme-color"]');
+        if (colour) colour.content = getComputedStyle(root).getPropertyValue("--lk-background").trim();
+    };
+    const turn = (mode) => {
+        root.dataset.lkMode = root.dataset.kTheme = mode;
+        remember("lk-mode", mode);
+        speak();
+    };
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-lk-toggle]");
+        if (!button) return;
+        if (button.dataset.lkToggle === "motion") {
+            const off = root.dataset.lkMotion !== "off";
+            remember("lk-motion", off ? "off" : null);
+            root.dataset.lkMotion = off ? "off" : button.dataset.lkLevel;
+            speak();
+            return;
+        }
+        const mode = root.dataset.lkMode === "dark" ? "light" : "dark";
+        if (!can("theme_reveal") || !document.startViewTransition) return turn(mode);
+        const box = button.getBoundingClientRect();
+        root.style.setProperty("--lk-x", box.left + box.width / 2 + "px");
+        root.style.setProperty("--lk-y", box.top + box.height / 2 + "px");
+        root.classList.add("lk-turning");
+        document.startViewTransition(() => turn(mode)).finished.finally(() => root.classList.remove("lk-turning"));
+    });
+    speak();
+
+    /* ---- a finished action is seen ------------------------------------------------------------------------------------------------------------------------ */
+    const replay = (element, name) => {
+        if (!element) return;
+        element.classList.remove(name);
+        void element.offsetWidth;
+        element.classList.add(name);
+        element.addEventListener("animationend", () => element.classList.remove(name), { once: true });
+    };
+    const cartIcon = () => [...document.querySelectorAll("#cart_items .navbar-tool-icon-box, .lk-dock [data-lk-cart-count]")].map((found) => found.closest(".lk-dock__icon") || found)
+        .find((found) => found.getBoundingClientRect().height > 0);
+    let pressed = null;
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest(".product-add-to-cart-button");
+        if (button) pressed = button;
+    }, true);
+    const travel = () => {
+        const card = pressed && (pressed.closest(".ml-card, .product-single-hover, .product-cart-option-container, .modal-body") || document);
+        const picture = card && (card.querySelector(".quickviewSlider2 .swiper-slide-active img, .ml-card__thumb img, .inline_product img, img") || document.querySelector(".quickviewSlider2 .swiper-slide-active img"));
+        const goal = cartIcon();
+        if (!picture || !goal || !can("add_to_cart")) return;
+        const from = picture.getBoundingClientRect(), to = goal.getBoundingClientRect();
+        if (from.width < 24 || from.bottom < 0 || from.top > innerHeight) return;
+        const ghost = new Image();
+        ghost.src = picture.currentSrc || picture.src;
+        ghost.alt = "";
+        ghost.className = "is-flying";
+        const size = Math.min(from.width, 220);
+        Object.assign(ghost.style, { left: from.left + (from.width - size) / 2 + "px", top: from.top + (from.height - size) / 2 + "px", width: size + "px", height: size + "px" });
+        body.appendChild(ghost);
+        const x = to.left + to.width / 2 - (from.left + from.width / 2), y = to.top + to.height / 2 - (from.top + from.height / 2);
+        ghost.animate([
+            { transform: "none", opacity: 1 },
+            { transform: `translate3d(${x * .45}px, ${y * .62 - 40}px, 0) scale(.52)`, opacity: .95, offset: .55 },
+            { transform: `translate3d(${x}px, ${y}px, 0) scale(.08)`, opacity: .2 },
+        ], { duration: time() * 1.5, easing: "cubic-bezier(.32,.72,0,1)" }).finished.finally(() => {
+            ghost.remove();
+            replay(cartIcon(), "lk-pop");
+        });
+    };
+    if (window.jQuery) {
+        const address = (id) => (document.getElementById(id) || { dataset: {} }).dataset.url;
+        const same = (asked, known) => known && new URL(asked, location.href).pathname === new URL(known, location.href).pathname;
+        jQuery(document).ajaxSuccess((event, request, settings) => {
+            const answer = request.responseJSON || {};
+            if (same(settings.url, address("route-cart-add")) && Number(answer.status) === 1) {
+                travel();
+                if (pressed && can("add_to_cart")) {
+                    const button = pressed;
+                    button.classList.add("lk-done");
+                    setTimeout(() => button.classList.remove("lk-done"), 1600);
+                }
+            }
+            if (same(settings.url, address("route-cart-nav-cart"))) setTimeout(cartCount);
+            if (same(settings.url, address("route-store-wishlist")) && Number(answer.value) === 1 && can("wishlist")) {
+                const product = new URLSearchParams(typeof settings.data === "string" ? settings.data : "").get("product_id");
+                if (/^\d+$/.test(product || "")) document.querySelectorAll(".wishlist_icon_" + product).forEach((heart) => replay(heart, "lk-heart"));
+            }
+        });
+    }
+
+    /* ---- the choices of a product: its shades in a list, and what each option costs ----------------------------------------------------------------------------- */
+    const costOf = ({ names, kinds, variants, any }, pick) => {
+        const parts = [names[pick("color")] || "", ...kinds.map((kind) => pick(kind).replaceAll(" ", ""))];
+        return any || variants[(parts[0] ? parts : parts.slice(1)).join("-")];
+    };
+    const choices = document.getElementById("lk-choices");
+    if (choices) {
+        const told = JSON.parse(choices.textContent), { names } = told;
+        const form = document.querySelector(".add-to-cart-details-form");
+        const chosen = (name) => (form.querySelector(`[name="${CSS.escape(name)}"]:checked`) || {}).value || "";
+        const priced = (instead) => costOf(told, (name) => name in instead ? instead[name] : chosen(name));
+        const lists = document.getElementById("lk-shades");
+
+        const tell = () => {
+            form.querySelectorAll("[data-lk-costs]").forEach((cost) => {
+                const option = document.getElementById(cost.closest("label").htmlFor), told = priced({ [option.name]: option.value });
+                cost.textContent = told ? told.price : "";
+                cost.classList.toggle("is-gone", Boolean(told) && !told.is_there);
+            });
+            form.querySelectorAll("[data-lk-shade-name]").forEach((name) => name.textContent = names[chosen("color")] || "");
+            document.querySelectorAll("[data-lk-more-shades]").forEach((more) => {
+                const line = [...more.parentElement.querySelectorAll("li")];
+                more.firstElementChild.textContent = `+${line.filter((shade) => getComputedStyle(shade).display === "none").length}`;
+            });
+        };
+        const fill = () => lists.querySelectorAll(".lk-choose__row").forEach((row) => {
+            const code = row.querySelector("input").value, told = priced({ color: code }), stock = row.querySelector("small");
+            row.querySelector("input").checked = code === chosen("color");
+            row.querySelector(".lk-choose__price b").textContent = told ? told.price : "";
+            row.querySelector(".lk-choose__price del").textContent = told && told.before || "";
+            row.classList.toggle("is-gone", !told || !told.is_there);
+            stock.textContent = told && told.is_there ? stock.dataset.there : stock.dataset.gone;
+        });
+
+        document.addEventListener("change", (event) => { if (!lists || !lists.contains(event.target)) tell(); });
+        addEventListener("resize", tell, { passive: true });
+        tell();
+
+        if (lists) {
+            document.addEventListener("click", (event) => {
+                if (event.target === lists) lists.close("");
+                if (!event.target.closest("[data-lk-more-shades]")) return;
+                fill();
+                lists.returnValue = "";
+                lists.showModal();
+                const now = lists.querySelector("input:checked");
+                if (now) { now.focus(); now.closest("label").scrollIntoView({ block: "center" }); }
+            });
+            lists.addEventListener("close", () => {
+                const wanted = lists.returnValue === "choose" && lists.querySelector("input:checked");
+                const shade = wanted && [...form.querySelectorAll('[name="color"]')].find((option) => option.value === wanted.value);
+                if (shade && !shade.checked) form.querySelector(`label[for="${CSS.escape(shade.id)}"]`).click();
+            });
+        }
+    }
+
+    /* ---- a product and what goes with it: one total, and one request for each ------------------------------------------------------------------------------------ */
+    document.querySelectorAll("[data-lk-pair]").forEach((pair) => {
+        const page = document.querySelector(".add-to-cart-details-form"), button = pair.querySelector("[data-lk-pair-add]"), said = pair.querySelector("[data-lk-pair-said]");
+        const items = [...pair.querySelectorAll("[data-lk-pair-item]")].map((row) => ({ row, told: JSON.parse(row.querySelector("script").textContent), tick: row.querySelector(".lk-pair__tick") }));
+        const pictures = pair.querySelectorAll(".lk-pair__pictures li"), own = items[0].row;
+        const NUMBER = /\d[\d,]*(\.\d+)?/;
+        const amount = (price) => Number(price.match(NUMBER)[0].replaceAll(",", ""));
+        const costs = ({ row, told }) => costOf(told, (name) => (row.querySelector(`select[name="${CSS.escape(name)}"]`) || {}).value || "");
+        const wanted = () => items.filter((item) => (!item.tick || item.tick.checked) && (costs(item) || {}).is_there);
+
+        /* The sum is of the prices as they are read, and written the way they are. */
+        const add = () => {
+            items.forEach((item, place) => {
+                const cost = costs(item), isThere = Boolean(cost && cost.is_there);
+                item.row.querySelector(".lk-pair__price b").textContent = isThere ? cost.price : "";
+                item.row.querySelector(".lk-pair__gone").hidden = isThere;
+                pictures[place].classList.toggle("is-out", !wanted().includes(item));
+            });
+            const some = wanted(), first = some.length ? costs(some[0]).price : "";
+            const decimals = ((first.match(NUMBER) || [])[1] || ".").length - 1;
+            const total = some.reduce((sum, item) => sum + amount(costs(item).price) * Number(item.row.dataset.quantity), 0);
+            pair.querySelector("[data-lk-pair-total]").textContent = first.replace(NUMBER, total.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+            button.disabled = !some.length;
+        };
+        const ask = async (key, { row }, more = {}) => {
+            const body = new URLSearchParams({ id: row.dataset.id, quantity: row.dataset.quantity, _token: document.querySelector('meta[name="_token"]').content, ...more });
+            row.querySelectorAll("select").forEach((select) => body.set(select.name, select.value));
+            const answer = await fetch(document.getElementById(key).dataset.url, { method: "POST", body, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" } });
+            return answer.ok ? answer.json() : {};
+        };
+        /* What is in the basket already stays there as it is: adding it again would set its number back. */
+        const put = async (item) => {
+            try {
+                if ((await ask("route-cart-variant-price", item)).in_cart_status === 1) return null;
+                const answer = await ask("route-cart-add", item, { buy_now: 0 });
+                return answer.status === 1 ? null : answer.message || said.dataset.retry;
+            } catch {
+                return said.dataset.retry;
+            }
+        };
+
+        own.addEventListener("change", ({ target }) => {
+            const same = target.matches("select") && page && [...page.querySelectorAll(`[name="${CSS.escape(target.name)}"]`)].find((option) => option.value === target.value);
+            if (same && !same.checked) page.querySelector(`label[for="${CSS.escape(same.id)}"]`).click();
+        });
+        document.addEventListener("change", ({ target }) => {
+            const same = page && page.contains(target) && target.type === "radio" && own.querySelector(`select[name="${CSS.escape(target.name)}"]`);
+            if (same) same.value = target.value;
+            if (same || pair.contains(target)) { said.replaceChildren(); add(); }
+        });
+        button.addEventListener("click", async () => {
+            const some = wanted(), failed = [];
+            button.disabled = true;
+            pair.setAttribute("aria-busy", "true");
+            said.replaceChildren();
+            for (const item of some) {
+                const why = await put(item);
+                if (why) failed.push(`${said.dataset.failed} ${item.row.querySelector(".lk-pair__name").textContent.trim()}: ${why}`);
+            }
+            said.replaceChildren(...failed.map((line) => Object.assign(document.createElement("span"), { textContent: line })));
+            pair.removeAttribute("aria-busy");
+            button.disabled = false;
+            if (failed.length < some.length && window.updateNavCart) updateNavCart(() => { if (!failed.length && window.openCartDrawer) openCartDrawer(button); });
+        });
+        if (page) own.querySelectorAll("select").forEach((select) => {
+            const now = page.querySelector(`[name="${CSS.escape(select.name)}"]:checked`);
+            if (now) select.value = now.value;
+        });
+        add();
+    });
+
+    /* ---- how many products stand in a row, as the shopper likes it ---------------------------------------------------------------------------------------------------- */
+    const rows = document.querySelector("[data-lk-rows]");
+    if (rows) {
+        const ways = [...rows.querySelectorAll("[data-lk-row]")];
+        const tellRows = () => {
+            const cells = [...document.querySelectorAll("#ajax-products-view > .product-with-bg")];
+            const now = cells.length ? Math.round(cells[0].parentElement.clientWidth / cells[0].getBoundingClientRect().width) : 0;
+            ways.forEach((way) => way.setAttribute("aria-pressed", String(Number(way.value) === now)));
+        };
+        rows.addEventListener("click", ({ target }) => {
+            const way = target.closest("[data-lk-row]");
+            if (!way) return;
+            document.body.setAttribute(`data-lk-row-${way.dataset.lkRow}`, way.value);
+            try { localStorage.setItem(`lk-row-${way.dataset.lkRow}`, way.value); } catch { /* the browser keeps nothing */ }
+            tellRows();
+        });
+        addEventListener("resize", tellRows, { passive: true });
+        tellRows();
+    }
+
+    /* ---- the pictures of a product inside its card: a finger swipes them, a pointer sees the second, and none is fetched before it is come to ------------------------ */
+    const slides = (frame) => [...frame.querySelectorAll("img")];
+    const fetchUpTo = (frame, last) => slides(frame).slice(0, last + 1).forEach((image) => {
+        if (!image.dataset.lkSrc) return;
+        image.src = image.dataset.lkSrc;
+        delete image.dataset.lkSrc;
+    });
+    const show = (frame, index) => frame.scrollTo({ left: index * frame.clientWidth * (getComputedStyle(frame).direction === "rtl" ? -1 : 1), behavior: still() ? "auto" : "smooth" });
+    const frameOf = (event) => event.target instanceof Element && event.target.closest(".lk-pictures");
+    document.addEventListener("touchstart", (event) => {
+        const frame = frameOf(event);
+        if (frame && getComputedStyle(frame).overflowX === "auto") fetchUpTo(frame, 1);
+    }, { passive: true });
+    document.addEventListener("scroll", (event) => {
+        const frame = event.target;
+        if (!(frame instanceof Element) || !frame.matches(".lk-pictures")) return;
+        const at = Math.abs(frame.scrollLeft) / frame.clientWidth;
+        fetchUpTo(frame, Math.round(at) + 1);
+        frame.parentElement.querySelector(".lk-pictures__line").style.setProperty("--lk-at", at.toFixed(3));
+    }, { capture: true, passive: true });
+    document.addEventListener("pointerover", (event) => {
+        const frame = frameOf(event);
+        if (!frame || event.pointerType !== "mouse" || frame.contains(event.relatedTarget)) return;
+        fetchUpTo(frame, 1);
+        show(frame, 1);
+        frame.addEventListener("pointerleave", () => show(frame, 0), { once: true });
+    });
+
+    /* ---- the shop's own signs on a card open what they mean ----------------------------------------------------------------------------------------- */
+    document.addEventListener("click", (event) => {
+        const signs = event.target.closest("[data-lk-signs]");
+        const sheet = document.getElementById("lk-signs-sheet");
+        if (!sheet) return;
+        if (event.target === sheet) return sheet.close();
+        if (!signs) return;
+        event.preventDefault();
+        const meant = signs.dataset.lkSigns.split(" ");
+        sheet.querySelectorAll("[data-lk-sign]").forEach((sign) => { sign.hidden = !meant.includes(sign.dataset.lkSign); });
+        sheet.showModal();
+    });
+
+    /* ---- a colour picked on a card: its own picture, and the quick view opens with it --------------------------------------------------------------------------- */
+    document.addEventListener("click", (event) => {
+        const shade = event.target.closest("[data-lk-shade]");
+        if (!shade) return;
+        const card = shade.closest(".ml-card, .product-single-hover"), chosen = shade.getAttribute("aria-pressed") !== "true";
+        card.querySelectorAll("[data-lk-shade]").forEach((other) => other.setAttribute("aria-pressed", String(chosen && other === shade)));
+        card.querySelectorAll(".action-product-quick-view").forEach((button) => {
+            chosen ? button.dataset.shade = shade.dataset.lkShade : delete button.dataset.shade;
+        });
+        const picture = card.querySelector(".ml-card__thumb img, .inline_product a img");
+        show(picture.parentElement, 0);
+        picture.dataset.first = picture.dataset.first || picture.src;
+        const wanted = chosen && shade.dataset.picture || picture.dataset.first;
+        if (picture.src === wanted) return;
+        const loaded = new Image();
+        loaded.onload = () => {
+            if (shade.getAttribute("aria-pressed") === String(chosen)) picture.src = wanted;
+        };
+        loaded.src = wanted;
+    });
+
+    /* ---- what comes into view ------------------------------------------------------------------------------------------------------------------------------ */
+    if (can("reveal") && "IntersectionObserver" in window) {
+        const seen = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting).forEach((entry, order) => {
+                entry.target.style.setProperty("--lk-order", String(Math.min(order, 6)));
+                entry.target.classList.add("is-in");
+                seen.unobserve(entry.target);
+            });
+        }, { rootMargin: "0px 0px -6% 0px", threshold: .06 });
+        const cards = document.querySelectorAll(".product-single-hover, .brand_div, .others-store-card");
+        cards.forEach((card) => {
+            if (card.closest("[data-lk-enter]")) return;
+            if (card.getBoundingClientRect().top > innerHeight) {
+                card.classList.add("lk-rise");
+                seen.observe(card);
+            }
+        });
+    }
+
+    /* ---- a section with an entrance of its own ----------------------------------------------------------------------------------------------------------------- */
+    const PARTS = ".ml-sec-head, .ml-grid > *, .ml-rail > *, .ml-cats > *, .ml-mosaic > *, .ml-story > *, .ml-quotes > *, .ml-brandgrid > *, .ml-stories > *, .ml-faq__list > *, .lk-items > *";
+    const enter = (section) => {
+        const own = innerWidth < 768 && section.dataset.lkEnterMobile || innerWidth < 992 && section.dataset.lkEnterTablet || section.dataset.lkEnter;
+        const box = section.firstElementChild;
+        if (own === "none" || !box || typeof box.animate !== "function") return;
+        const parts = section.dataset.lkTogether ? [] : [...box.querySelectorAll(PARTS)].filter((part) => !part.parentElement.closest(".ml-grid > *, .ml-rail > *"));
+        // What holds no such part arrives as one, after the heading above it: nothing of a section is left standing while the rest moves.
+        const whole = section.dataset.lkTogether ? [] : [...box.children].filter((child) => child.getClientRects().length && !parts.some((part) => child.contains(part)));
+        const items = parts.length + whole.length ? [...parts, ...whole].sort((one, other) => (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)) : [box];
+        const style = getComputedStyle(section);
+        const read = (name, otherwise) => style.getPropertyValue(name).trim() || otherwise;
+        const power = parseFloat(read("--lk-in-power", "1"));
+        const rtl = getComputedStyle(root).direction === "rtl" ? -1 : 1;
+        const way = section.dataset.lkWay || "up";
+        const shift = Math.round(34 * power) + "px";
+        const from = {
+            fade: {},
+            rise: { translate: { up: "0 " + shift, down: "0 -" + shift, forward: `calc(${shift} * ${-rtl}) 0`, backward: `calc(${shift} * ${rtl}) 0` }[way] },
+            zoom: { scale: String(1 - .09 * power) },
+            blur: { filter: `blur(${Math.round(12 * power)}px)` },
+            wipe: { opacity: 1, clipPath: { up: "inset(100% 0 0 0)", down: "inset(0 0 100% 0)", forward: rtl > 0 ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)", backward: rtl > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }[way] },
+        }[own];
+        if (!from) return;
+        const to = { opacity: 1, translate: "0 0", scale: "1", filter: "blur(0)", clipPath: "inset(0)" };
+        const start = Object.assign({ opacity: 0 }, from);
+        const end = Object.fromEntries(Object.keys(start).map((property) => [property, to[property]]));
+        const again = section.dataset.lkAgain === "every_time";
+        const play = (item, order) => {
+            item.classList.remove("lk-waits");
+            const move = item.animate([start, end], {
+                duration: parseFloat(read("--lk-in-time", "")) || time() || 1,
+                delay: (parseFloat(read("--lk-in-delay", "0")) || 0) + Math.min(order, 8) * (parseFloat(read("--lk-stagger", "0")) || 0),
+                easing: read("--lk-in-ease", "ease-out"),
+                fill: "backwards",
+            });
+            move.id = "lk-enter";
+        };
+        if (section.dataset.lkWhen === "page_opens" || !("IntersectionObserver" in window)) return items.forEach(play);
+        const watch = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting && entry.target.classList.contains("lk-waits")).forEach((entry, order) => {
+                play(entry.target, order);
+                if (!again) watch.unobserve(entry.target);
+            });
+            if (again) entries.filter((entry) => !entry.isIntersecting).forEach((entry) => entry.target.classList.add("lk-waits"));
+        }, { threshold: .05 });
+        items.forEach((item) => {
+            item.classList.add("lk-waits");
+            watch.observe(item);
+        });
+    };
+    if (!still() && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("[data-lk-enter]").forEach(enter);
+
+    /* ---- a film plays while it is looked at, without sound, and never for a visitor who asked for less movement ------------------------------------------------ */
+    document.querySelectorAll("[data-lk-film]").forEach((film) => {
+        const video = film.querySelector("video"), button = film.querySelector(".lk-film__play");
+        if (!video || !button) return;
+        let stopped = video.dataset.autoplay !== "1" || still() || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const say = () => {
+            film.classList.toggle("is-playing", !video.paused);
+            button.setAttribute("aria-label", video.paused ? button.dataset.play : button.dataset.pause);
+        };
+        ["play", "pause", "ended"].forEach((name) => video.addEventListener(name, say));
+        button.addEventListener("click", () => {
+            stopped = !video.paused;
+            stopped ? video.pause() : video.play().catch(say);
+        });
+        if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => {
+            entry.isIntersecting && !stopped ? video.play().catch(say) : video.pause();
+        }, { threshold: .25 }).observe(film);
+    });
+
+    /* ---- several texts in one place --------------------------------------------------------------------------------------------------------------------------------- */
+    /* ---- a short offer that floats: it comes once, and whoever closes it is left alone until its days are over. The editor always shows it. ---- */
+    document.querySelectorAll("[data-lk-floating]").forEach((strip) => {
+        const key = `lk-floating-${strip.dataset.lkFloating}`, edited = new URLSearchParams(location.search).has("preview_theme_version") || window.top !== window;
+        let closedUntil = 0;
+        try {
+            closedUntil = Number(localStorage.getItem(key)) || 0;
+        } catch (unavailable) { /* it is shown again on the next page */ }
+        if (!edited && closedUntil > Date.now()) return;
+        setTimeout(() => { strip.hidden = false; }, edited ? 0 : Number(strip.dataset.after) * 1000);
+        strip.querySelector(".lk-floating__close").addEventListener("click", () => {
+            strip.hidden = true;
+            remember(key, String(Date.now() + Number(strip.dataset.closedFor) * 864e5));
+        });
+    });
+
+    document.querySelectorAll("[data-lk-brands]").forEach((directory) => {
+        const field = directory.querySelector("input[type=search]");
+        if (!field) return;
+        field.addEventListener("input", () => {
+            const wanted = field.value.trim().toLowerCase();
+            let found = 0;
+            directory.querySelectorAll(".lk-brands__letter").forEach((letter) => {
+                const names = [...letter.querySelectorAll("li")];
+                names.forEach((name) => { name.hidden = !name.dataset.name.includes(wanted); });
+                const left = names.filter((name) => !name.hidden).length;
+                letter.hidden = left === 0;
+                found += left;
+            });
+            directory.querySelector(".lk-brands__none").hidden = found > 0;
+        });
+    });
+
+    /* Arabic is typed with and without its small marks, and with one alef for another. */
+    const plain = (words) => words.normalize("NFKD").replace(/[\u0300-\u036f\u0640\u064b-\u0655\u0670]/g, "").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").toLowerCase().trim();
+    document.querySelectorAll("[data-lk-asked]").forEach((asked) => {
+        const by = asked.querySelector(".lk-asked__by"), field = by.querySelector("input"), subjects = [...by.querySelectorAll("button")];
+        const none = asked.querySelector(".lk-asked__none"), questions = [...asked.querySelectorAll("details")].map((one) => ({ one, says: plain(one.textContent) }));
+        const find = () => {
+            const chosen = subjects.find((button) => button.getAttribute("aria-pressed") === "true"), subject = chosen ? chosen.dataset.subject : "", wanted = field ? plain(field.value) : "";
+            questions.forEach(({ one, says }) => { one.hidden = (subject !== "" && one.dataset.subject !== subject) || !says.includes(wanted); });
+            none.textContent = questions.every(({ one }) => one.hidden) ? asked.dataset.none : "";
+        };
+        subjects.forEach((button) => button.addEventListener("click", () => {
+            subjects.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+            find();
+        }));
+        if (field) field.addEventListener("input", find);
+        by.hidden = false;
+    });
+
+    document.querySelectorAll("[data-lk-fold]").forEach((words) => {
+        const way = words.nextElementSibling, button = way.querySelector("button"), more = button.textContent;
+        const isOpen = () => button.getAttribute("aria-expanded") === "true";
+        const open = (isWanted) => {
+            words.classList.toggle("is-folded", !isWanted);
+            button.setAttribute("aria-expanded", String(isWanted));
+            button.textContent = isWanted ? button.dataset.less : more;
+        };
+        const measure = () => {
+            if (isOpen()) return;
+            words.classList.add("is-folded");
+            way.hidden = words.scrollHeight <= words.clientHeight + 4 && words.scrollWidth <= words.clientWidth + 4;
+            words.classList.toggle("is-folded", !way.hidden);
+        };
+        button.addEventListener("click", () => {
+            open(!isOpen());
+            if (!isOpen()) words.scrollIntoView({ block: "nearest" });
+        });
+        words.addEventListener("focusin", () => { if (!way.hidden) open(true); });
+        window.addEventListener("resize", measure);
+        measure();
+    });
+
+    document.querySelectorAll("[data-lk-tabs]").forEach((group) => {
+        const tabs = [...group.querySelectorAll('[role="tab"]')];
+        const choose = (tab, focus) => {
+            tabs.forEach((other) => {
+                other.setAttribute("aria-selected", String(other === tab));
+                other.tabIndex = other === tab ? 0 : -1;
+                document.getElementById(other.getAttribute("aria-controls")).hidden = other !== tab;
+            });
+            if (focus) tab.focus();
+        };
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => choose(tab));
+            tab.addEventListener("keydown", (event) => {
+                const rtl = getComputedStyle(group).direction === "rtl" ? -1 : 1;
+                const step = { ArrowRight: rtl, ArrowLeft: -rtl, ArrowDown: 1, ArrowUp: -1 }[event.key];
+                if (!step) return;
+                event.preventDefault();
+                choose(tabs[(index + step + tabs.length) % tabs.length], true);
+            });
+        });
+    });
+
+    document.querySelectorAll(".ml-card__thumb img, .inline_product a img, .ml-cat-tile img").forEach((image) => {
+        if (image.complete) return;
+        const frame = image.closest("a, .ml-card__media");
+        if (!frame) return;
+        frame.classList.add("lk-waiting");
+        const arrived = () => frame.classList.remove("lk-waiting");
+        image.addEventListener("load", arrived, { once: true });
+        image.addEventListener("error", arrived, { once: true });
+    });
+
+    /* ---- the empty field to search in shows what may be asked, one phrase after the other, and stands still while somebody is in it -------------------------- */
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelectorAll("[data-lk-examples]").forEach((field) => {
+        const phrases = JSON.parse(field.dataset.lkExamples);
+        let at = 0;
+        if (phrases.length > 1) setInterval(() => {
+            if (still() || calm.matches || document.hidden || field.value || field.matches(":focus, :hover") || !field.offsetWidth) return;
+            at = (at + 1) % phrases.length;
+            field.classList.add("lk-changes");
+            setTimeout(() => {
+                field.placeholder = phrases[at];
+                field.classList.remove("lk-changes");
+            }, 220);
+        }, 3600);
+    });
+
+    /* ---- from a card to its page ------------------------------------------------------------------------------------------------------------------------------ */
+    addEventListener("pageswap", (event) => {
+        if (!event.viewTransition || !event.activation || !event.activation.entry) return;
+        if (still() || !moves.has("page")) return event.viewTransition.skipTransition();
+        if (!moves.has("product_image") || root.dataset.lkMotion === "subtle" || document.querySelector(".quickviewSlider2")) return;
+        const picture = pressedCard && pressedCard.href === event.activation.entry.url ? pressedCard.querySelector("img") : null;
+        const image = picture || window.lkCard(event.activation.entry.url);
+        if (image) image.style.viewTransitionName = "lk-product";
+    });
+    let pressedCard = null;
+    document.addEventListener("click", (event) => { pressedCard = event.target.closest("a[href]"); }, true);
+    addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            document.querySelectorAll('[style*="view-transition-name"]').forEach((image) => { image.style.viewTransitionName = ""; });
+            cartCount();
+        }
+    });
+
+    /* ---- a row that opens a page by a click opens it from the keyboard too ------------------------------------------------------------------------------------- */
+    document.querySelectorAll(".get-view-by-onclick").forEach((row) => {
+        if (row.matches("a, button") || row.querySelector("a, button")) return;
+        row.tabIndex = 0;
+        row.setAttribute("role", "link");
+        if (row.matches("li")) row.parentElement.setAttribute("role", "none");
+        row.addEventListener("keydown", (event) => { if (event.key === "Enter") row.click(); });
+    });
+
+    /* ---- a page nobody is looking at does not move, and an order that was placed is marked once ------------------------------------------------------------------ */
+    document.addEventListener("visibilitychange", () => root.classList.toggle("lk-hidden", document.hidden));
+    if (can("celebration") && document.querySelector("[data-lk-celebrate]")) {
+        for (let drop = 0; drop < 26; drop++) {
+            const spark = document.createElement("span");
+            spark.className = "lk-spark";
+            spark.style.cssText = `left:${Math.random() * 100}vw;animation-delay:${Math.random() * .8}s;--lk-drift:${Math.random() * 120 - 60}px;background:${["#C9A77E", "#D9A3AD", "#C7D3C2"][drop % 3]}`;
+            spark.addEventListener("animationend", () => spark.remove());
+            body.appendChild(spark);
+        }
+    }
+})(document.documentElement, document.body);

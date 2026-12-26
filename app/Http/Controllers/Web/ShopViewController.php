@@ -16,6 +16,7 @@ use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Models\StockClearanceSetup;
 use App\Services\Catalogue\PriceFilter;
+use App\Traits\LeavesAMissingPage;
 use App\Utils\CartManager;
 use App\Utils\CategoryManager;
 use App\Utils\ProductManager;
@@ -30,6 +31,8 @@ use Illuminate\Routing\Redirector;
 
 class ShopViewController extends Controller
 {
+    use LeavesAMissingPage;
+
     public function getShopInfoArray($shop, $shopProducts, $sellerType, $sellerId): array
     {
         $totalOrder = Order::when($sellerType == 'admin', function ($query) {
@@ -131,7 +134,7 @@ class ShopViewController extends Controller
 
         if (!$shop) {
             Toastr::error(translate('Shop_does_not_exist'));
-            return back();
+            return $this->leaveTheMissingPage();
         }
 
         if ($shop['author_type'] != 'admin' && $businessMode == 'single') {
@@ -265,6 +268,7 @@ class ShopViewController extends Controller
                 'message' => translate('Minimum_price_should_be_less_than_or_equal_to_maximum_price.'),
             ]);
         }
+        abort_unless(view()->exists('theme-views.product._ajax-products'), 404);
 
         $singlePageProductCount = $request['per_page_product'] ?? 25;
         if ($request->has('shop_id')) {

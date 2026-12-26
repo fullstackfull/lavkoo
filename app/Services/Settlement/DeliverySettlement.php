@@ -9,6 +9,8 @@ use App\Models\OrderTransaction;
 use App\Models\SellerWallet;
 use App\Models\Shop;
 use App\Models\Transaction;
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Utils\OrderManager;
@@ -40,6 +42,9 @@ use Illuminate\Support\Facades\Log;
  */
 final class DeliverySettlement
 {
+    /** The order is already delivered when its money is booked, so the settlement the database gives up for another one is made again. */
+    private const ATTEMPTS_AGAINST_ANOTHER_DELIVERY = 5;
+
     public function settle(object|array $order, string $receivedBy): void
     {
         $order = Order::find($order['id']);
@@ -56,13 +61,13 @@ final class DeliverySettlement
 
         $this->makeTheWalletRowsExist(order: $order);
 
-        $platform = new WalletDeltas();
-        $shop = new WalletDeltas();
-
-        DB::transaction(function () use ($order, $summary, $paid, $orderAmount, $commission, $shippingModel, $receivedBy, $platform, $shop): void {
+        DB::transaction(function () use ($order, $summary, $paid, $orderAmount, $commission, $shippingModel, $receivedBy): void {
+            $platform = new WalletDeltas();
+            $shop = new WalletDeltas();
             $expenses = [
                 ...$this->whatACouponMoves(order: $order, shop: $shop),
-                ...$this->whatAReferralDiscountRecords(order: $order),
+                ...$this->whatASetMoves(order: $order, shop: $shop),
+                ...$this->whatAReferralDiscountMoves(order: $order, shop: $shop),
                 ...$this->whatFreeDeliveryMoves(order: $order, platform: $platform, shop: $shop),
             ];
 
@@ -88,7 +93,7 @@ final class DeliverySettlement
             }
 
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'transactions', orderId: $order['id']);
-        });
+        }, attempts: self::ATTEMPTS_AGAINST_ANOTHER_DELIVERY);
     }
 
     /**
@@ -123,8 +128,7 @@ final class DeliverySettlement
     /**
      * A coupon the platform bears is money it owes the shop; one the shop bears is money the shop owes it.
      *
-     * The four names are left null where the bearer is neither, which is what the statement this replaces stored for such an order: it
-     * read variables it had not set.
+     * One they share is both, each for its own part.
      *
      * @return list<array<string, mixed>>
      */
@@ -138,23 +142,43 @@ final class DeliverySettlement
             $this->chargeTheCouponToTheShopThatSold(order: $order);
         }
 
-        $paidBy = $payerId = $paidTo = null;
+        return $this->whatEachPartyPays(
+            order: $order, shop: $shop, paymentFor: 'coupon_discount', borne: app(WhoBoreTheDiscounts::class)->of($order)[DiscountTerms::COUPON],
+        );
+    }
 
-        if ($order->coupon_discount_bearer == 'inhouse') {
-            $shop->add('total_earning', $order->discount_amount);
+    /**
+     * What a set took off the shop's goods is off the price of its lines, so the shop has given all of it already: the platform's part is paid back to it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function whatASetMoves(Order $order, WalletDeltas $shop): array
+    {
+        return $order->seller_is !== 'seller' ? [] : $this->whatEachPartyPays(
+            order: $order, shop: $shop, paymentFor: 'set_discount', borne: app(WhoBoreTheDiscounts::class)->of($order)[DiscountTerms::SET],
+        );
+    }
 
-            [$paidBy, $payerId, $paidTo] = ['admin', PlatformWalletChain::PLATFORM_ADMIN_ID, 'seller'];
-        } elseif ($order->coupon_discount_bearer == 'seller') {
-            [$paidBy, $payerId, $paidTo] = ['seller', $order->seller_id, 'admin'];
+    /**
+     * @param array{platform: float, shop: float} $borne
+     * @return list<array<string, mixed>>
+     */
+    private function whatEachPartyPays(Order $order, WalletDeltas $shop, string $paymentFor, array $borne): array
+    {
+        $expenses = [];
+        if ($borne['platform'] > 0) {
+            $shop->add('total_earning', $borne['platform']);
+            $expenses[] = $this->anExpense(
+                order: $order, paymentFor: $paymentFor, paidBy: 'admin', payerId: PlatformWalletChain::PLATFORM_ADMIN_ID, paidTo: 'seller', amount: $borne['platform'],
+            );
+        }
+        if ($borne['shop'] > 0) {
+            $expenses[] = $this->anExpense(
+                order: $order, paymentFor: $paymentFor, paidBy: 'seller', payerId: $order->seller_id, paidTo: 'admin', amount: $borne['shop'],
+            );
         }
 
-        if ($paidBy === null) {
-            return [];
-        }
-
-        return [$this->anExpense(
-            order: $order, paymentFor: 'coupon_discount', paidBy: $paidBy, payerId: $payerId, paidTo: $paidTo, amount: $order->discount_amount,
-        )];
+        return $expenses;
     }
 
     /**
@@ -182,12 +206,22 @@ final class DeliverySettlement
      * Only the panels' copy recorded it, so the same delivery through a seller app or the courier's app paid the shop the full amount
      * with no expense standing against the platform. Recorded on every screen now.
      *
+     * A shop is paid for its goods out of what the platform holds, with the discount still in what they are worth. A shop that shipped the order and took the
+     * customer's money itself has the discount less, and the platform makes it up, as it does a coupon of its own. An order without the discount on record was
+     * placed before that was decided, and is settled as it always was.
+     *
      * @return list<array<string, mixed>>
      */
-    private function whatAReferralDiscountRecords(Order $order): array
+    private function whatAReferralDiscountMoves(Order $order, WalletDeltas $shop): array
     {
         if ($order['refer_and_earn_discount'] <= 0) {
             return [];
+        }
+
+        $isTheMoneyWithTheShop = $order->seller_is === 'seller' && $order->shipping_responsibility === 'sellerwise_shipping'
+            && in_array($order->payment_method, ['cash_on_delivery', 'offline_payment'], true);
+        if ($isTheMoneyWithTheShop && app(WhoBoreTheDiscounts::class)->isTheReferralRecorded($order)) {
+            $shop->add('total_earning', $order['refer_and_earn_discount']);
         }
 
         return [$this->anExpense(

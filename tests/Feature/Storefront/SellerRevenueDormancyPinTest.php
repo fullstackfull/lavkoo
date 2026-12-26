@@ -79,7 +79,9 @@ class SellerRevenueDormancyPinTest extends TestCase
         'dashboard' => ['statements' => 3, 'digest' => 'ff05413bb957311489c2accc2eb036701b2b1cdc25b550920f953b871061208d', 'schema' => 3],
         'kpis' => ['statements' => 10, 'digest' => '10323887acda8ad5141f88bae94101da092ba19cf6f19f4de2d69bb470cf55a3', 'schema' => 10],
         'trend' => ['statements' => 2, 'digest' => '9d353472408007797bcfee61536cd74014efec6d27cd00d9005d09831bfb1a15', 'schema' => 2],
-        'briefing' => ['statements' => 12, 'digest' => 'b1a5e6ed81cccdb726b9160a8a35657cd5e699a69b94d8c4f6d2ba522ee2c446', 'schema' => 12],
+        // Since 2026-12-26 (F-045) the briefing rounds its sum to the decimals of the store's currencies, so it reads the settings before the counts and not after
+        // them, and asks once whether there are currencies and which is the default. Without that one read, in the old order, it is the base's digest. Before: 12, 'b1a5e6ed81cccdb726b9160a8a35657cd5e699a69b94d8c4f6d2ba522ee2c446'.
+        'briefing' => ['statements' => 13, 'digest' => '23287761871c3f6e5c8c048c20371bf7bcf7872a69a19f344af2bf51cd755a59', 'schema' => 13],
     ];
 
     protected function setUp(): void

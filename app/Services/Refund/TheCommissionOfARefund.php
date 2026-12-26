@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderItemCommission;
 use App\Models\RefundTransaction;
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\SellerMoney;
 use App\Services\Settlement\WalletDeltas;
@@ -42,7 +43,7 @@ final class TheCommissionOfARefund
     /** Null for a refund the setting was off for, and 0 for one it was on for that had nothing to give back. */
     private const COLUMN = 'commission_given_back';
 
-    public function __construct(private readonly SellerMoney $money)
+    public function __construct(private readonly SellerMoney $money, private readonly OrderDiscountShares $discountShares)
     {
     }
 
@@ -52,25 +53,47 @@ final class TheCommissionOfARefund
      * The ledger holds a line at its price. A coupon the shop bears came off what the customer paid and so off what they get back, and the shop never had it:
      * the refund takes it off the ledger with the rest. A discount the platform bears was paid to the shop, and a refund leaves it there.
      *
-     * While the setting is off the ledger is told the refund itself, as it always was.
+     * An order whose discounts are recorded holds its line at what the customer paid for it, and the platform's part beside it: that part goes back by itself
+     * ({@see \App\Services\DiscountShares\DiscountSharesOfARefund}).
+     *
+     * A referral discount is not beside the line but in its price, and goes back with the line where the order has it on record.
+     *
+     * While the setting is off the ledger is told the refund itself, as it always was, and beside it the part of a recorded referral discount.
      *
      * @return array{refundedAmount: float, paidForByThePlatform: float}
      */
     public function onTheLedger(?Order $order, object $refund): array
     {
         if (!$this->isOnFor(order: $order)) {
-            return ['refundedAmount' => (float) $refund['amount'], 'paidForByThePlatform' => 0.0];
+            return [
+                'refundedAmount' => $refund['amount'] + $this->recordedReferralDiscountOf(order: $order, refund: $refund),
+                'paidForByThePlatform' => 0.0,
+            ];
         }
 
         $line = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund['order_details_id']);
-        $couponOfThePlatform = $order->coupon_discount_bearer === 'inhouse' ? $line['coupon_discount'] : 0;
-        $byThePlatform = $this->money->kept(amount: $couponOfThePlatform + $line['referral_discount'], currency: $order->currency_code);
+        $held = $this->heldInTheBooks(orderDetailsId: $refund['order_details_id'], line: $line);
+        $couponOfThePlatform = $order->coupon_discount_bearer === 'inhouse' && !$this->discountShares->areRecordedOf(orderId: $order->id) ? $line['coupon_discount'] : 0;
+        $referralLeftWithTheShop = $this->discountShares->isTheReferralRecordedOf(orderId: $order->id) ? 0 : $line['referral_discount'];
+        $byThePlatform = $this->money->kept(amount: $couponOfThePlatform + $referralLeftWithTheShop, currency: $order->currency_code);
 
         return [
             'refundedAmount' => $this->partReturned(refunded: (float) $refund['amount'], refundable: $line['total_refundable_amount'])
-                * ($line['sub_total'] - $line['tax'] - $byThePlatform),
+                * ($held - $byThePlatform),
             'paidForByThePlatform' => $byThePlatform,
         ];
+    }
+
+    /** The part of the referral discount that belongs to what is returned, for an order placed with it on record. */
+    private function recordedReferralDiscountOf(?Order $order, object $refund): float
+    {
+        if ($order === null || !$this->discountShares->isTheReferralRecordedOf(orderId: $order->id)) {
+            return 0.0;
+        }
+
+        $line = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund['order_details_id']);
+
+        return $line['referral_discount'] * $this->partReturned(refunded: (float) $refund['amount'], refundable: $line['total_refundable_amount']);
     }
 
     public function giveBack(?Order $order, RefundTransaction $refund): void
@@ -130,10 +153,10 @@ final class TheCommissionOfARefund
     {
         $charged = (float) $order->admin_commission;
         $slack = $this->money->slackOf($order->currency_code);
-        $lines = OrderDetail::query()->where('order_id', $order->id)->pluck('id')->mapWithKeys(static function (int $id): array {
+        $lines = OrderDetail::query()->where('order_id', $order->id)->pluck('id')->mapWithKeys(function (int $id): array {
             $line = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $id);
 
-            return [$id => ['sold' => (float) ($line['sub_total'] - $line['tax']), 'refundable' => (float) $line['total_refundable_amount']]];
+            return [$id => ['sold' => $this->heldInTheBooks(orderDetailsId: $id, line: $line), 'refundable' => (float) $line['total_refundable_amount']]];
         });
 
         $recorded = OrderItemCommission::query()->whereIn('order_details_id', $lines->keys())->get()->keyBy('order_details_id');
@@ -153,6 +176,12 @@ final class TheCommissionOfARefund
                 default => 0.0,
             },
         ]);
+    }
+
+    /** @param array<string, mixed> $line */
+    private function heldInTheBooks(int|string $orderDetailsId, array $line): float
+    {
+        return $this->discountShares->lineInTheBooks(orderDetailsId: $orderDetailsId, lineAmount: (float) ($line['sub_total'] - $line['tax']))['sold'];
     }
 
     private function partReturned(float $refunded, float $refundable): float

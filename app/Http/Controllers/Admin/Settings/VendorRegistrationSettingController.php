@@ -32,21 +32,21 @@ class VendorRegistrationSettingController extends BaseController
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
-        $vendorRegistrationHeader = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_header'])['value']);
+        $vendorRegistrationHeader = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_header'])['value'] ?? '');
         return view('admin-views.business-settings.vendor-registration-setting.header', compact('vendorRegistrationHeader'));
     }
 
     public function getSellWithUsView(Request $request): View
     {
         $vendorRegistrationReasons = $this->vendorRegistrationReasonRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, dataLimit: 10);
-        $sellWithUs = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_sell_with_us'])['value']);
+        $sellWithUs = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_sell_with_us'])['value'] ?? '');
         return view('admin-views.business-settings.vendor-registration-setting.with-us', compact('sellWithUs', 'vendorRegistrationReasons'));
     }
 
     public function getBusinessProcessView(): View
     {
-        $businessProcess = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'business_process_main_section'])['value']);
-        $businessProcessStep = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'business_process_step'])['value']);
+        $businessProcess = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'business_process_main_section'])['value'] ?? '');
+        $businessProcessStep = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'business_process_step'])['value'] ?? '');
         return view('admin-views.business-settings.vendor-registration-setting.business-process', compact('businessProcess', 'businessProcessStep'));
     }
 
@@ -68,7 +68,7 @@ class VendorRegistrationSettingController extends BaseController
 
     public function updateHeaderSection(VendorRegistrationHeaderRequest $request): RedirectResponse
     {
-        $vendorRegistrationHeader = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_header'])['value']);
+        $vendorRegistrationHeader = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_header'])['value'] ?? '');
         $this->businessSettingRepo->updateOrInsert(type: 'vendor_registration_header',
             value: $this->vendorRegistrationSettingService->getHeaderAndSellWithUsUpdateData(request: $request, image: $vendorRegistrationHeader->image ?? null));
         ToastMagic::success(translate('updated_successfully'));
@@ -77,7 +77,7 @@ class VendorRegistrationSettingController extends BaseController
 
     public function updateSellWithUsSection(SellWithUsUpdateSectionRequest $request): RedirectResponse
     {
-        $sellWithUs = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_sell_with_us'])['value']);
+        $sellWithUs = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'vendor_registration_sell_with_us'])['value'] ?? '');
         $this->businessSettingRepo->updateOrInsert(type: 'vendor_registration_sell_with_us',
             value: $this->vendorRegistrationSettingService->getHeaderAndSellWithUsUpdateData(request: $request, image: $sellWithUs->image ?? null));
         ToastMagic::success(translate('updated_successfully'));
@@ -89,7 +89,7 @@ class VendorRegistrationSettingController extends BaseController
         $this->businessSettingRepo->updateOrInsert(
             type: 'business_process_main_section',
             value: $this->vendorRegistrationSettingService->getBusinessProcessUpdateData(request: $request));
-        $businessProcessStep = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'business_process_step'])['value']);
+        $businessProcessStep = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'business_process_step'])['value'] ?? '');
         $this->businessSettingRepo->updateOrInsert(type: 'business_process_step',
             value: $this->vendorRegistrationSettingService->getBusinessProcessStepUpdateData(request: $request, businessProcessStep: $businessProcessStep));
         ToastMagic::success(translate('updated_successfully'));

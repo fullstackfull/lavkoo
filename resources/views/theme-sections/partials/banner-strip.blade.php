@@ -9,9 +9,9 @@
 @endphp
 
 @if (!empty($image) || !empty($card['title']))
-    <div class="ml-strip ml-reveal {{ $parallax ? 'is-parallax' : '' }}"
+    <div class="ml-strip is-placed-{{ $settings['place'] ?? 'center' }} ml-reveal {{ $parallax ? 'is-parallax' : '' }}"
          style="min-height:var(--tb-h,{{ $height }}px);color:{{ $textColor }}">
-        <div class="ml-strip__bg" style="background-image:url('{{ $image ?: $placeholder }}')"></div>
+        <div class="ml-strip__bg">@include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder])</div>
         <div class="ml-strip__scrim" style="opacity:{{ $overlay }}"></div>
         <div class="ml-strip__body">
             @if (!empty($card['eyebrow']))<span class="ml-eyebrow" style="color:inherit;opacity:.85">{{ $card['eyebrow'] }}</span>@endif

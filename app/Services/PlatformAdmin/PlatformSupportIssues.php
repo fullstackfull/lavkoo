@@ -38,6 +38,9 @@ final class PlatformSupportIssues
 
     public const ASSIGNEE = 'assigned_admin_id';
 
+    /** The two states of an issue, as the panel's switch writes them. */
+    public const STATUSES = ['open', 'close'];
+
     /** The columns an answer of this service is built from: the issue's shape and its state, never what the customer wrote. */
     private const LISTED = ['id', 'subject', 'type', 'priority', 'status', 'created_at', 'updated_at', self::ASSIGNEE, 'assigned_at', 'assigned_by'];
 
@@ -95,17 +98,7 @@ final class PlatformSupportIssues
      */
     public function assign(PlatformAdminPrincipal $principal, int $issueId, int $assigneeId): array
     {
-        $issue = DB::table(self::TABLE)->where('id', $issueId)->lockForUpdate()->first(['id', StorefrontMarketRows::COLUMN, self::ASSIGNEE]);
-
-        if ($issue === null) {
-            throw PlatformAdminApiException::supportIssueNotFound();
-        }
-
-        $market = $this->marketOf(recorded: $issue->{StorefrontMarketRows::COLUMN} ?? null);
-
-        if ($market === null || !$principal->canSee(market: $market)) {
-            throw PlatformAdminApiException::marketNotAllowed();
-        }
+        ['issue' => $issue, 'market' => $market] = $this->seenBy(principal: $principal, issueId: $issueId, forWriting: true);
 
         $this->refuseAnAssigneeOutsideTheMarket(assigneeId: $assigneeId, market: $market);
 
@@ -118,6 +111,52 @@ final class PlatformSupportIssues
         ]);
 
         return ['id' => $issueId, 'market' => $market, 'from' => $was, 'to' => $assigneeId];
+    }
+
+    /** The market an issue was raised in, for the caller that has to ask about the employee's role in it first. */
+    public function marketOfIssue(PlatformAdminPrincipal $principal, int $issueId): string
+    {
+        return $this->seenBy(principal: $principal, issueId: $issueId, forWriting: false)['market'];
+    }
+
+    /**
+     * Closes an issue or opens it again: the two states the panel's own switch has. The customer is written nothing, and the issue's text is not read.
+     *
+     * @return array{id: int, market: string, from: string, to: string}
+     *
+     * @throws PlatformAdminApiException
+     */
+    public function setStatus(PlatformAdminPrincipal $principal, int $issueId, string $status): array
+    {
+        ['issue' => $issue, 'market' => $market] = $this->seenBy(principal: $principal, issueId: $issueId, forWriting: true);
+
+        DB::table(self::TABLE)->where('id', $issueId)->update(['status' => $status, 'updated_at' => now()]);
+
+        return ['id' => $issueId, 'market' => $market, 'from' => (string) $issue->status, 'to' => $status];
+    }
+
+    /**
+     * An issue of a market this operator sees; held until the act is written, when it is read for one.
+     *
+     * @return array{issue: object, market: string}
+     *
+     * @throws PlatformAdminApiException when there is no such issue, or its market is not one of the operator's
+     */
+    private function seenBy(PlatformAdminPrincipal $principal, int $issueId, bool $forWriting): array
+    {
+        $issue = DB::table(self::TABLE)->where('id', $issueId)->when($forWriting, static fn ($query) => $query->lockForUpdate())->first(['id', 'status', StorefrontMarketRows::COLUMN, self::ASSIGNEE]);
+
+        if ($issue === null) {
+            throw PlatformAdminApiException::supportIssueNotFound();
+        }
+
+        $market = $this->marketOf(recorded: $issue->{StorefrontMarketRows::COLUMN} ?? null);
+
+        if ($market === null || !$principal->canSee(market: $market)) {
+            throw PlatformAdminApiException::marketNotAllowed();
+        }
+
+        return ['issue' => $issue, 'market' => $market];
     }
 
     /**

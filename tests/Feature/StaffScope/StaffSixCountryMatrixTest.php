@@ -443,7 +443,7 @@ class StaffSixCountryMatrixTest extends TestCase
                 $this->assertSame($visible, $this->lets('POST', '/admin/orders/payment-status', ['id' => $id, 'payment_status' => 'paid']), $name . ': the payment of order ' . $id);
                 $this->assertSame($visible, $this->lets('POST', '/admin/orders/status', ['id' => $id, 'order_status' => 'confirmed']), $name . ': the status of order ' . $id);
                 $this->assertSame($visible, $this->lets('POST', '/admin/orders/address-update', ['order_id' => $id]), $name . ': the address of order ' . $id);
-                $this->assertSame($visible, $this->lets('GET', '/admin/orders/add-delivery-man/' . $id . '/1'), $name . ': a courier for order ' . $id);
+                $this->assertSame($visible, $this->lets('POST', '/admin/orders/add-delivery-man/' . $id . '/1'), $name . ': a courier for order ' . $id);
                 $this->assertSame($visible, $this->lets('POST', '/admin/orders/customer-return-amount', ['order_id' => $id]), $name . ': the return amount of order ' . $id);
             }
 

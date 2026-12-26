@@ -5,12 +5,11 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/profile_setting.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('Profile_Information') }}
-            </h2>
+            </h1>
 
-            <a class="btn btn-primary px-3 rounded" href="{{ route('vendor.dashboard.index') }}">
+            <a class="btn btn-primary px-3" href="{{ route('vendor.dashboard.index') }}">
                 <i class="fi fi-rr-home"></i>
                 <span class="d-none d-md-block">{{ translate('dashboard') }}</span>
             </a>
@@ -142,12 +141,13 @@
                                 </div>
 
                                 <div class="d-none" id="select-img">
-                                    <input type="file" name="image" id="custom-file-upload" class="custom-file-input image-input"
+                                    <input type="file" data-picture="person" name="image" id="custom-file-upload" class="custom-file-input image-input"
                                            data-image-id="viewer"
                                            data-max-size="{{ getFileUploadMaxSize() }}"
                                            data-required-msg="{{ translate('profile_image_is_required') }}"
                                            accept="{{ getFileUploadFormats(skip: '.svg') }}">
                                 </div>
+                                <x-media-guide for="person" />
                                 <div class="d-flex justify-content-end">
                                     <button type="button" data-form-id="update-profile-form" data-message="{{ translate('want_to_update_vendor_info').'?'}}" class="btn btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
                                 </div>

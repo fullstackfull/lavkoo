@@ -119,6 +119,17 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // F-046, what a discount of the platform asks a shop to pay: the shop reads it and answers, the administration reads the answers.
+        'GET admin/coupon/agreements | admin.coupon.agreements',
+        'GET vendor/platform-offers | vendor.platform-offers.index',
+        'POST vendor/platform-offers/answer | vendor.platform-offers.answer',
+        'POST vendor/platform-offers/standing-agreement | vendor.platform-offers.agree-beforehand',
+        'DELETE vendor/platform-offers/standing-agreement | vendor.platform-offers.end-the-agreement',
+        'GET api/v3/seller/platform-offers | (none)',
+        'GET api/v3/seller/platform-offers/history | (none)',
+        'POST api/v3/seller/platform-offers/answer | (none)',
+        'PUT api/v3/seller/platform-offers/standing-agreement | (none)',
+        'DELETE api/v3/seller/platform-offers/standing-agreement | (none)',
         // K-12, a till sale that never arrived, let go by the owner or a role that may. Ships off.
         'POST api/v3/seller/pos/unsent-sales/write-off | (none)',
         // L-10, what one alert is about. It changes nothing.
@@ -142,6 +153,72 @@ class SaudiRouteSurfaceTest extends TestCase
         // L2-6, the platform's decision about a shop's DELEGATED tasks. It grants no permission.
         'GET api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.view',
         'POST api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.decide',
+        // F-036, 2026-12-25, what a market still lacks before it is sold in. It is only read.
+        'GET api/platform-admin/v1/market-readiness | platform_admin.market_readiness.view',
+        // F-036, the platform's own products: words, pictures, shown or hidden, and a new one hidden. No price and no stock.
+        'GET api/platform-admin/v1/own-products | platform_admin.own_products.view',
+        'GET api/platform-admin/v1/own-products/{id} | platform_admin.own_products.one',
+        'POST api/platform-admin/v1/own-products | platform_admin.own_products.draft',
+        'POST api/platform-admin/v1/own-products/{id}/pictures | platform_admin.own_products.picture',
+        'POST api/platform-admin/v1/own-products/{id}/visibility | platform_admin.own_products.visibility',
+        'POST api/platform-admin/v1/own-products/{id}/words | platform_admin.own_products.words',
+        // F-036, the steps of an order as far as out for delivery, and a support issue opened or closed.
+        'GET api/platform-admin/v1/orders/{id}/step | platform_admin.order_steps.view',
+        'POST api/platform-admin/v1/orders/{id}/step | platform_admin.order_steps.move',
+        'POST api/platform-admin/v1/support-issues/{id}/status | platform_admin.support_issues.status',
+        // F-036, banners, and coupons and campaigns as drafts that nobody can switch on from here.
+        'GET api/platform-admin/v1/banners | platform_admin.banners.view',
+        'GET api/platform-admin/v1/campaign-drafts | platform_admin.campaign_drafts.view',
+        'GET api/platform-admin/v1/coupon-drafts | platform_admin.coupon_drafts.view',
+        'POST api/platform-admin/v1/banners | platform_admin.banners.draft',
+        'POST api/platform-admin/v1/banners/{id}/visibility | platform_admin.banners.visibility',
+        'POST api/platform-admin/v1/banners/{id}/words | platform_admin.banners.words',
+        'POST api/platform-admin/v1/campaign-drafts | platform_admin.campaign_drafts.write',
+        'POST api/platform-admin/v1/coupon-drafts | platform_admin.coupon_drafts.write',
+        // F-048, the owner's decision 4 of 2026-12-26: prices, stock and words of the platform's own products, its offers and sets, its coupons, the parts and the
+        // publication of a theme. Each write has a part of the grant of its own, which no grant that exists carries, and none is of level three.
+        'GET api/platform-admin/v1/coupons | platform_admin.coupons.view',
+        'GET api/platform-admin/v1/offers | platform_admin.offers.view',
+        'GET api/platform-admin/v1/offers/{id} | platform_admin.offers.one',
+        'GET api/platform-admin/v1/own-products/{id}/figures | platform_admin.own_products.figures',
+        'GET api/platform-admin/v1/product-sets | platform_admin.product_sets.view',
+        'GET api/platform-admin/v1/product-sets/{id} | platform_admin.product_sets.one',
+        'GET api/platform-admin/v1/theme-parts | platform_admin.theme_parts.view',
+        'GET api/platform-admin/v1/theme-publication | platform_admin.theme_publication.view',
+        'GET api/platform-admin/v1/theme-starts | platform_admin.theme_starts.view',
+        'POST api/platform-admin/v1/banners/{id}/picture | platform_admin.banners.picture',
+        'POST api/platform-admin/v1/coupons/{id} | platform_admin.coupons.change',
+        'POST api/platform-admin/v1/coupons/{id}/state | platform_admin.coupons.switch',
+        'POST api/platform-admin/v1/offers | platform_admin.offers.draft',
+        'POST api/platform-admin/v1/offers/{id} | platform_admin.offers.change',
+        'POST api/platform-admin/v1/offers/{id}/products | platform_admin.offers.products',
+        'POST api/platform-admin/v1/offers/{id}/state | platform_admin.offers.switch',
+        'POST api/platform-admin/v1/own-products/{id}/details | platform_admin.own_products.details',
+        'POST api/platform-admin/v1/own-products/{id}/price | platform_admin.own_products.price',
+        'POST api/platform-admin/v1/own-products/{id}/stock | platform_admin.own_products.stock',
+        'POST api/platform-admin/v1/product-sets | platform_admin.product_sets.draft',
+        'POST api/platform-admin/v1/product-sets/{id} | platform_admin.product_sets.change',
+        'POST api/platform-admin/v1/product-sets/{id}/state | platform_admin.product_sets.switch',
+        'POST api/platform-admin/v1/theme-parts | platform_admin.theme_parts.add',
+        'POST api/platform-admin/v1/theme-publication | platform_admin.theme_publication.publish',
+        'POST api/platform-admin/v1/theme-starts | platform_admin.theme_starts.begin',
+        'POST api/platform-admin/v1/theme-versions | platform_admin.theme_versions.keep',
+        'POST api/platform-admin/v1/theme-versions/{id}/restoration | platform_admin.theme_versions.restore',
+        // F-037, the draft of a market's theme. Nothing here publishes one.
+        'GET api/platform-admin/v1/theme-draft | platform_admin.theme_draft.view',
+        'GET api/platform-admin/v1/theme-look | platform_admin.theme_look.view',
+        'GET api/platform-admin/v1/theme-pictures | platform_admin.theme_pictures.view',
+        'GET api/platform-admin/v1/theme-preview | platform_admin.theme_preview.view',
+        'GET api/platform-admin/v1/theme-sections/{id} | platform_admin.theme_section.view',
+        'GET api/platform-admin/v1/theme-versions | platform_admin.theme_versions.view',
+        'GET api/platform-admin/v1/themes | platform_admin.themes.view',
+        'POST api/platform-admin/v1/theme-draft | platform_admin.theme_draft.start',
+        'POST api/platform-admin/v1/theme-draft/order | platform_admin.theme_draft.order',
+        'POST api/platform-admin/v1/theme-draft/step | platform_admin.theme_draft.step',
+        'POST api/platform-admin/v1/theme-look | platform_admin.theme_look.write',
+        'POST api/platform-admin/v1/theme-pictures | platform_admin.theme_pictures.keep',
+        'POST api/platform-admin/v1/theme-sections/{id}/visibility | platform_admin.theme_section.visibility',
+        'POST api/platform-admin/v1/theme-sections/{id}/words | platform_admin.theme_section.words',
         // A2-10, the panel's till finds a customer by the full number they give. It answers nobody while a shop is not held to its own
         // customers (`GCC_SELLER_CUSTOMERS_SERVED_ONLY`), because the till's own list has everybody then.
         'GET vendor/pos/customer-by-number | vendor.pos.customer-by-number',
@@ -170,10 +247,97 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.update',
         // h:753, one account's list of its channel's own product types, read from the channel. A 404 while the taxonomy switch is off, as it ships.
         'POST admin/sales-channels/accounts/{account}/product-types | admin.sales-channels.accounts.product-types',
+        // F-033, the theme studio: the look of a draft, the steps back and forward, and a copy into another market's draft. None publishes.
+        'POST admin/theme/studio/look | admin.theme.studio.look',
+        'POST admin/theme/studio/redo | admin.theme.studio.redo',
+        'POST admin/theme/studio/sections/copy | admin.theme.studio.sections.copy',
+        'POST admin/theme/studio/undo | admin.theme.studio.undo',
+        // F-033, sections copied, kept by name and put on a page of a draft. None publishes.
+        'GET admin/theme/studio/parts | admin.theme.studio.parts',
+        'GET admin/theme/studio/parts/take | admin.theme.studio.parts.take',
+        'POST admin/theme/studio/parts/keep | admin.theme.studio.parts.keep',
+        'POST admin/theme/studio/parts/put | admin.theme.studio.parts.put',
+        'POST admin/theme/studio/parts/forget | admin.theme.studio.parts.forget',
+        // F-033, each component by itself.
+        'GET admin/theme/builder/components | admin.theme.builder.components',
+        // F-033, the pictures of a theme: described, cropped into new ones, and exchanged in a draft.
+        'POST admin/theme/studio/media/describe | admin.theme.studio.media.describe',
+        'POST admin/theme/studio/media/crop | admin.theme.studio.media.crop',
+        'POST admin/theme/studio/media/exchange | admin.theme.studio.media.exchange',
+        // F-035, what picture fits each field of a component as it is set now. It is asked with settings nobody saved yet, so it is a POST, and it writes nothing.
+        'POST admin/theme/studio/pictures | admin.theme.studio.pictures',
+        // F-035, what fits an upload, for the two apps. A public read of figures the forms already show, kept for an hour by any cache.
+        'GET api/v1/media-specifications | api.v1.media-specifications',
+        // F-039, a ready-made demonstration picture copied among the shop's own, so that it can be cropped. It touches no draft.
+        'POST admin/theme/studio/media/adopt | admin.theme.studio.media.adopt',
+        // A market that has a theme of its own goes back to the one all markets share. The theme it leaves is kept.
+        'POST admin/theme/return-to-shared | admin.theme.return-to-shared',
+        // F-040, the newsletter's box as the app fills it in: one address, on the list of the market it is asked from, by the website's own rules.
+        'POST api/v1/newsletter | api.v1.newsletter',
+        // F-040, a shelf of the theme as the website reads it, for the app. A public read of products already on the website.
+        'GET api/v1/products/theme-shelf | (none)',
+        // F-042, the register of markets: read, added to, and a market changed, retired, taken back or, while nothing names it, deleted. It says it is off while the switch is.
+        'GET admin/storefronts/markets | admin.storefronts.markets.index',
+        'GET admin/storefronts/markets/new | admin.storefronts.markets.create',
+        'POST admin/storefronts/markets | admin.storefronts.markets.store',
+        'POST admin/storefronts/{country}/market | admin.storefronts.markets.update',
+        'POST admin/storefronts/{country}/market/delete | admin.storefronts.markets.delete',
+        'POST admin/storefronts/{country}/market/restore | admin.storefronts.markets.restore',
+        'POST admin/storefronts/{country}/market/retire | admin.storefronts.markets.retire',
+        // F-043, the setup of a market and the parts of it that had no screen. Each write is for a market that was added; the six keep the way they had.
+        'GET admin/storefronts/{country}/market/{step?} | admin.storefronts.markets.setup',
+        'POST admin/storefronts/{country}/market/balances | admin.storefronts.markets.balances',
+        'POST admin/storefronts/{country}/market/company | admin.storefronts.markets.company',
+        'POST admin/storefronts/{country}/market/confirmations/{kind} | admin.storefronts.markets.confirm',
+        'POST admin/storefronts/{country}/market/confirmations/{kind}/withdraw | admin.storefronts.markets.confirm.withdraw',
+        'POST admin/storefronts/{country}/market/legal-review | admin.storefronts.markets.legal-review',
+        'POST admin/storefronts/{country}/market/tax | admin.storefronts.markets.tax',
+        'POST admin/storefronts/{country}/market/tax/approve | admin.storefronts.markets.tax.approve',
+        'POST admin/storefronts/{country}/market/warehouse | admin.storefronts.markets.warehouse',
+
+        // What changes data and was a link: the same address and name, asked by POST (see EveryAddressThatWritesOnAGetIsNamedTest).
+        'POST account-address-delete | address-delete',
+        'POST account-delete/{id} | account-delete',
+        'POST admin/blog/category/status | admin.blog.category.status-update',
+        'POST admin/coupon/status/{id}/{status} | admin.coupon.status',
+        'POST admin/orders/add-delivery-man/{order_id}/{d_man_id} | admin.orders.add-delivery-man',
+        'POST admin/products/delete-image | admin.products.delete-image',
+        'POST admin/seo-settings/redirects/delete | admin.seo-settings.redirects.delete',
+        'POST admin/seo-settings/redirects/status | admin.seo-settings.redirects.status',
+        'POST admin/seo-settings/robots-meta-content/delete-page | admin.seo-settings.robots-meta-content.delete-page',
+        'POST admin/seo-settings/sitemap-delete | admin.seo-settings.sitemap-delete',
+        'POST admin/seo-settings/sitemap-generate-download | admin.seo-settings.sitemap-generate-download',
+        'POST admin/seo-settings/sitemap-generate-upload | admin.seo-settings.sitemap-generate-upload',
+        'POST admin/seo-settings/templates/delete | admin.seo-settings.templates.delete',
+        'POST admin/seo-settings/translations/delete | admin.seo-settings.translations.delete',
+        'POST admin/system-setup/language/delete/{lang} | admin.system-setup.language.delete',
+        'POST cart/remove-all | cart.remove-all',
+        'POST customer/reward-points/convert | customer.reward-points.convert',
+        'POST delete-wishlist-all | delete-wishlist-all',
+        'POST order-cancel/{id} | order-cancel',
+        'POST product-compare/delete | product-compare.delete',
+        'POST product-compare/delete-all | product-compare.delete-all',
+        'POST support-ticket/close/{id} | support-ticket.close',
+        'POST support-ticket/delete/{id} | support-ticket.delete',
+        'POST user-restock-request-delete | user-restock-request-delete',
+        'POST vendor/coupon/update-status/{id}/{status} | vendor.coupon.update-status',
+        'POST vendor/orders/add-delivery-man/{order_id}/{d_man_id} | vendor.orders.add-delivery-man',
+        'POST vendor/products/delete-image | vendor.products.delete-image',
+        'POST vendor/reviews/update-status/{id}/{status} | vendor.reviews.update-status',
+        'POST vendor/shop/payment-information/delete/{id?} | vendor.shop.payment-information.delete',
+
+        // The sheet and the paper of the report of wallet bonuses, whose buttons led nowhere.
+        'GET admin/transaction/wallet-bonus-export-excel | admin.transaction.wallet-bonus-export-excel',
+        'GET admin/transaction/wallet-bonus-pdf | admin.transaction.wallet-bonus-pdf',
+
+        // Export and Print labels of the Seller Center, whose buttons led nowhere.
+        'GET vendor/inventory/movements/export | seller.inventory.movements.export',
+        'GET vendor/orders/export | seller.orders.export',
+        'GET vendor/orders/labels | seller.orders.labels',
     ];
 
     /**
-     * The eleven lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
+     * The lines of main that this branch does not serve, and why each one is allowed to go. Everything else main serves is still
      * served, which is what test_no_route_of_the_saudi_platform_has_disappeared asks.
      *
      * Not one of the first nine could ever be served: each names a controller method or a Blade view nobody wrote, so every request any of
@@ -211,6 +375,53 @@ class SaudiRouteSurfaceTest extends TestCase
         // It put a question about an MTN Cash invoice to the shop's own terminal for whoever opened it, and gave them the answer. No screen and no
         // script of the shop names it: the server asks by itself, for the payment it settles.
         'GET payment/mtn-cash/check-invoice | mtn-cash.check-invoice' => 'removed: a public reading of the shop\'s terminal, called by nothing',
+
+        // Each changed data for whoever opened the link, with the session they carried. The address and the name stay, asked by POST with the
+        // token of the page; the three that answered every method keep that one. Our own pages were their only callers: neither app names one.
+        'DELETE admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'DELETE admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'DELETE admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'GET account-address-delete | address-delete' => 'moved to POST, at the same address and under the same name',
+        'GET account-delete/{id} | account-delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/blog/category/status | admin.blog.category.status-update' => 'moved to POST, at the same address and under the same name',
+        'GET admin/coupon/status/{id}/{status} | admin.coupon.status' => 'moved to POST, at the same address and under the same name',
+        'GET admin/orders/add-delivery-man/{order_id}/{d_man_id} | admin.orders.add-delivery-man' => 'moved to POST, at the same address and under the same name',
+        'GET admin/products/delete-image | admin.products.delete-image' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/redirects/delete | admin.seo-settings.redirects.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/redirects/status | admin.seo-settings.redirects.status' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/robots-meta-content/delete-page | admin.seo-settings.robots-meta-content.delete-page' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/sitemap-delete | admin.seo-settings.sitemap-delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/sitemap-generate-download | admin.seo-settings.sitemap-generate-download' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/sitemap-generate-upload | admin.seo-settings.sitemap-generate-upload' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/templates/delete | admin.seo-settings.templates.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/seo-settings/translations/delete | admin.seo-settings.translations.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'GET admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'GET admin/system-setup/language/delete/{lang} | admin.system-setup.language.delete' => 'moved to POST, at the same address and under the same name',
+        'GET admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'GET cart/remove-all | cart.remove-all' => 'moved to POST, at the same address and under the same name',
+        'GET customer/reward-points/convert | customer.reward-points.convert' => 'moved to POST, at the same address and under the same name',
+        'GET delete-wishlist-all | delete-wishlist-all' => 'moved to POST, at the same address and under the same name',
+        'GET order-cancel/{id} | order-cancel' => 'moved to POST, at the same address and under the same name',
+        'GET product-compare/delete | product-compare.delete' => 'moved to POST, at the same address and under the same name',
+        'GET product-compare/delete-all | product-compare.delete-all' => 'moved to POST, at the same address and under the same name',
+        'GET support-ticket/close/{id} | support-ticket.close' => 'moved to POST, at the same address and under the same name',
+        'GET support-ticket/delete/{id} | support-ticket.delete' => 'moved to POST, at the same address and under the same name',
+        'GET user-restock-request-delete | user-restock-request-delete' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/coupon/update-status/{id}/{status} | vendor.coupon.update-status' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/orders/add-delivery-man/{order_id}/{d_man_id} | vendor.orders.add-delivery-man' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/products/delete-image | vendor.products.delete-image' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/reviews/update-status/{id}/{status} | vendor.reviews.update-status' => 'moved to POST, at the same address and under the same name',
+        'GET vendor/shop/payment-information/delete/{id?} | vendor.shop.payment-information.delete' => 'moved to POST, at the same address and under the same name',
+        'OPTIONS admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'OPTIONS admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'OPTIONS admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'PATCH admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'PATCH admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'PATCH admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
+        'PUT admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all' => 'moved to POST, at the same address and under the same name',
+        'PUT admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate' => 'moved to POST, at the same address and under the same name',
+        'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update' => 'moved to POST, at the same address and under the same name',
     ];
 
     /** @return list<string> one line per route of this tree, as the fixture spells them */

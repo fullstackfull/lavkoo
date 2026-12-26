@@ -5,10 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/Pages.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('pages') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.pages-and-media._pages-and-media-inline-menu')
         <form action="{{ route('admin.pages-and-media.features-section.submit') }}" method="POST"
@@ -96,10 +95,10 @@
                                                     </div>
 
                                                     <div class="custom_upload_input">
-                                                        <input type="file" name="features_section_bottom_icon[]"
+                                                        <input type="file" data-picture="promise_icon" name="features_section_bottom_icon[]"
                                                                class="custom-upload-input-file aspect-ratio-3-15 upload-color-image"
                                                                data-imgpreview="pre_img_header_logo"
-                                                               accept=".jpg, .png, .jpeg, .gif">
+                                                               accept=".webp, .jpg, .png, .jpeg, .gif">
                                                         <span class="delete-file-input btn btn-outline-danger icon-btn d-none">
                                                     <i class="fi fi-rr-trash"></i>
                                                 </span>
@@ -117,6 +116,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
+                                                    <x-media-guide for="promise_icon" />
 
                                                 </div>
                                             </div>

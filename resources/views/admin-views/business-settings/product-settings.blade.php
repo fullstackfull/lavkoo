@@ -5,13 +5,15 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('business_Setup') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.business-settings.business-setup-inline-menu')
 
-        <form data-k-save-bar action="{{ route('admin.business-settings.product-settings.index') }}" method="post" enctype="multipart/form-data">
+        <div class="k-editor">
+        <x-k.contents of="product-settings-form" />
+        <form id="product-settings-form" data-k-save-bar action="{{ route('admin.business-settings.product-settings.index') }}" method="post" enctype="multipart/form-data">
             @csrf
 
             <div class="card mb-3">
@@ -349,6 +351,7 @@
             </div>
             <x-k.save-bar />
         </form>
+        </div>
     </div>
     @include("layouts.admin.partials.offcanvas._product-settings")
 @endsection

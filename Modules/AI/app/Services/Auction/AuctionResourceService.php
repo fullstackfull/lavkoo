@@ -2,7 +2,7 @@
 
 namespace Modules\AI\app\Services\Auction;
 
-use Exception;
+use Modules\AI\app\Exceptions\ApiException;
 use Modules\AI\app\Services\ProductResourceService;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
@@ -32,12 +32,12 @@ class AuctionResourceService
      * and the vendor panel each answered a 500 where the add-on is not installed. The code on the exception is what those controllers
      * turn into the status, so a caller is told 404 -- there is nothing behind this helper on this installation -- rather than a fault.
      *
-     * @throws Exception where the auction add-on is not installed.
+     * @throws ApiException where the auction add-on is not installed.
      */
     public function generalSetupData(): array
     {
         if (!getCheckAddonPublishedStatus(moduleName: self::THE_AUCTION_ADDON)) {
-            throw new Exception(self::WITHOUT_THE_ADDON, 404);
+            throw new ApiException(self::WITHOUT_THE_ADDON, 404);
         }
 
         $productResources = $this->productResourceService->productGeneralSetupData();

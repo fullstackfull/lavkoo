@@ -103,7 +103,7 @@
                                    <p class="fs-12 mb-0">{{ translate('Upload_thumbnail_image') }}</p>
                                </div>
                                <div class="upload-file">
-                                    <input type="file" name="image"
+                                    <input type="file" data-picture="blog_cover_changed" name="image"
                                         data-required-msg="{{ translate('thumbnail_image_is_required') }}"
                                         class="upload-file__input single_file_input"
                                         accept="{{getFileUploadFormats(skip:'.svg')}}" value=""
@@ -135,10 +135,7 @@
                                         </div>
                                     </div>
                                 </div>
-                               <p class="fs-10 mb-0 text-center">
-                                   {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                   <span class="fw-medium">(325 x 100 px)</span>
-                               </p>
+                               <x-media-guide for="blog_cover_changed" />
                            </div>
                        </div>
                    </div>

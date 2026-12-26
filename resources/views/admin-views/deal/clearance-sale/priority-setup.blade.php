@@ -9,10 +9,9 @@
     @php($direction = Session::get('direction'))
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/note.png') }}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('clearance_sale') }}
-            </h2>
+            </h1>
         </div>
 
         @include('admin-views.deal.clearance-sale.partials.clearance-sale-inline-menu')

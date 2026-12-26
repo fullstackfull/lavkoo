@@ -27,7 +27,7 @@
                           ['label' => translate('nav_movements')],
                       ]">
         <x-slot:actions>
-            <x-sc.button variant="secondary" icon="download-simple">{{ translate('export') }}</x-sc.button>
+            <x-sc.button variant="secondary" icon="download-simple" :href="route('seller.inventory.movements.export', request()->only(['type', 'product_id']))">{{ translate('export') }}</x-sc.button>
         </x-slot:actions>
     </x-sc.page-header>
 

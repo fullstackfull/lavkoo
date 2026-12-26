@@ -378,7 +378,7 @@ class StaffOrderScreensTest extends TestCase
 
         $this->postJson('/admin/orders/payment-status', ['id' => 101, 'payment_status' => 'paid'])->assertNotFound();
         $this->post('/admin/orders/update-deliver-info', ['order_id' => 101, 'delivery_service_name' => 'Elsewhere', 'third_party_delivery_tracking_id' => 'T1'])->assertNotFound();
-        $this->get('/admin/orders/add-delivery-man/101/1')->assertNotFound();
+        $this->post('/admin/orders/add-delivery-man/101/1')->assertNotFound();
         $this->postJson('/admin/orders/amount-date-update', ['order_id' => 101, 'field_name' => 'deliveryman_charge', 'field_val' => 5])->assertNotFound();
         $this->postJson('/admin/orders/status', ['id' => 101, 'order_status' => 'delivered'])->assertNotFound();
         $this->postJson('/admin/orders/bulk-status', ['ids' => [102, 101], 'order_status' => 'confirmed'])->assertNotFound();
@@ -396,7 +396,7 @@ class StaffOrderScreensTest extends TestCase
     {
         $this->asKuwaitEmployee();
 
-        $this->get('/admin/orders/add-delivery-man/102/1')->assertOk()->assertJson(['status' => true]);
+        $this->post('/admin/orders/add-delivery-man/102/1')->assertOk()->assertJson(['status' => true]);
         $this->assertSame(1, (int) DB::table('orders')->where('id', 102)->value('delivery_man_id'));
 
         $this->post('/admin/orders/update-deliver-info', ['order_id' => 103, 'delivery_service_name' => 'Courier Co', 'third_party_delivery_tracking_id' => 'T9'])->assertRedirect();

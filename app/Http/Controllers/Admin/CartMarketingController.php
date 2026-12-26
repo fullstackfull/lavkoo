@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\WhatsAppNotSentException;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\User;
@@ -79,6 +80,7 @@ class CartMarketingController extends Controller
                 'phone' => $customer->phone,
                 'items_count' => $itemsCount,
                 'cart_total' => $cartTotal,
+                'currency_code' => $this->currencyOf(carts: $customerCarts),
                 'last_activity' => $lastActivity,
             ];
         }
@@ -174,7 +176,7 @@ if (!$mapping) {
             $customer = User::find($customerId);
 
             if (!$customer || empty($customer->phone)) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer or phone number not found.'
                 );
             }
@@ -185,7 +187,7 @@ if (!$mapping) {
                 ->get();
 
             if ($carts->isEmpty()) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer cart is empty.'
                 );
             }
@@ -193,7 +195,7 @@ if (!$mapping) {
             $carts = $this->withoutStoppedStorefronts($carts);
 
             if ($carts->isEmpty()) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer cart is in a storefront that may not sell.'
                 );
             }
@@ -201,7 +203,7 @@ if (!$mapping) {
             $carts = $this->markets->within($carts, $marketsInForce);
 
             if ($carts->isEmpty()) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer cart is not in the market this send is for.'
                 );
             }
@@ -223,7 +225,7 @@ if (!$mapping) {
             $carts = $shop === null ? $carts : $shops[$shop];
 
             if ($shop === null && !$this->holdsTheMoneyOfOneStorefront(carts: $carts)) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer carts are in two storefronts, each with its own money.'
                 );
             }
@@ -238,13 +240,17 @@ if (!$mapping) {
 
             $sent++;
 
+        } catch (WhatsAppNotSentException $refusal) {
+
+            $failed++;
+
+            $errors[] = 'Customer #' . $customerId . ': ' . $refusal->getMessage();
+
         } catch (\Throwable $e) {
 
             $failed++;
 
-            $errors[] =
-                'Customer #' . $customerId .
-                ': ' . $e->getMessage();
+            $errors[] = 'Customer #' . $customerId . ': ' . translate('something_went_wrong');
 
             \Illuminate\Support\Facades\Log::error(
                 'Cart marketing send failed',
@@ -289,7 +295,7 @@ private function sendTemplate(ChatwootService $chatwoot, NotificationTemplateMap
     $template = $chatwoot->getWhatsAppTemplate($mapping->template_name, $mapping->template_language);
 
     if (!$template) {
-        throw new \RuntimeException('WhatsApp template not found in Chatwoot.');
+        throw new WhatsAppNotSentException('WhatsApp template not found in Chatwoot.');
     }
 
     // The readable text of the message, which is what the conversation shows.
@@ -303,7 +309,7 @@ private function sendTemplate(ChatwootService $chatwoot, NotificationTemplateMap
     }
 
     if ($this->consentGate->enabled() && !MarketingUnsubscribeLink::hasAPlaceIn(variableMapping: $mapping->variable_mapping, templateText: $content)) {
-        throw new \RuntimeException(translate('this_whatsapp_template_has_no_unsubscribe_link'));
+        throw new WhatsAppNotSentException(translate('this_whatsapp_template_has_no_unsubscribe_link'));
     }
 
     $bodyParams = [];
@@ -373,19 +379,32 @@ private function withoutStoppedStorefronts(Collection $carts): Collection
  * there is no such figure: a customer whose carts span two storefronts is left out rather than sent a number in no currency. Nothing is
  * asked while that switch is off, where every storefront reads the platform's own currency settings and the amounts can be added.
  */
+/** The code of the money some carts of one customer are priced in: that of the storefront their goods are in. */
+private function currencyOf(Collection $carts): string
+{
+    return withinTheMarketOf(
+        market: $this->countriesOf(carts: $carts)[0] ?? null,
+        callback: static fn (): string => getCurrencyCode(),
+    );
+}
+
+/** @return list<string> the countries the goods of some carts are sold in, a country named once for each cart group that holds some of its goods */
+private function countriesOf(Collection $carts): array
+{
+    $countries = StorefrontCatalog::countriesOfCartGroups(
+        cartGroupIds: $carts->pluck('cart_group_id')->unique()->values()->all(),
+    );
+
+    return array_values(array_filter(array_merge(...array_values($countries)), static fn (string $country): bool => $country !== ''));
+}
+
 private function holdsTheMoneyOfOneStorefront(Collection $carts): bool
 {
     if (!$this->storefrontCurrency->isEnabled()) {
         return true;
     }
 
-    $countries = StorefrontCatalog::countriesOfCartGroups(
-        cartGroupIds: $carts->pluck('cart_group_id')->unique()->values()->all(),
-    );
-
-    $named = array_filter(array_merge(...array_values($countries)), static fn (string $country): bool => $country !== '');
-
-    return count(array_unique($named)) <= 1;
+    return count(array_unique($this->countriesOf(carts: $carts))) <= 1;
 }
 
 protected function resolveMarketingField(
@@ -432,10 +451,10 @@ protected function resolveMarketingField(
         }
 
         if ($key === 'total') {
-            return $carts->sum(function ($cart) {
-                return (float) $cart->price
-                    * (int) $cart->quantity;
-            });
+            return amountWithoutCode(
+                amount: $carts->sum(static fn ($cart): float => (float) $cart->price * (int) $cart->quantity),
+                currencyCode: $this->currencyOf(carts: $carts),
+            );
         }
 
         return data_get(

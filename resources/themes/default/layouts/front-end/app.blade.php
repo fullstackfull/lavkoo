@@ -1,3 +1,4 @@
+@php($__screen = app(\App\Services\Theme\ShopScreenFrame::class)->of(request: request()))
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
 
@@ -13,13 +14,16 @@
     <meta name="yandex-verification" content="{{getWebConfig('yandex_webmaster_code')}}">
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- The pictures of the first screen are asked for with the style sheets, not after everything that stands before them in the page has been read. --}}
+    @stack('first_pictures')
     <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
 
-    <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/vendor/simplebar/dist/simplebar.min.css') }}">
+    {{-- What a script draws once it is asked to (a toast, a zoom, a gallery), a webfont and an icon font: none of them is waited for before the first paint. --}}
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/vendor/simplebar/dist/simplebar.min.css') }}" media="print" onload="this.media='all'">
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/vendor/tiny-slider/dist/tiny-slider.css') }}">
-    <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/vendor/drift-zoom/dist/drift-basic.min.css') }}">
-    <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/vendor/lightgallery.js/dist/css/lightgallery.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/vendor/drift-zoom/dist/drift-basic.min.css') }}" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/vendor/lightgallery.js/dist/css/lightgallery.min.css') }}" media="print" onload="this.media='all'">
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/theme.css') }}">
     {{-- slick was removed: nothing in this theme calls .slick() and no markup carries a
          slick- class, so its 54 KB shipped on every page for nothing. Owl, Swiper and
@@ -40,12 +44,19 @@
     <noscript>
         <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/webfonts/uicons-regular-rounded.css') }}">
         <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/webfonts/uicons-solid-rounded.css') }}">
+        <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/vendor/simplebar/dist/simplebar.min.css') }}">
+        <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/vendor/drift-zoom/dist/drift-basic.min.css') }}">
+        <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/vendor/lightgallery.js/dist/css/lightgallery.min.css') }}">
+        <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/css/toastr.css') }}">
+        <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/roboto-font.css') }}">
+        <link rel="stylesheet" href="{{ theme_asset(path: 'public/css/lightbox.css') }}">
+        <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}">
     </noscript>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/css/toastr.css') }}"/>
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/css/toastr.css') }}" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/master.css') }}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/roboto-font.css')  }}">
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/css/lightbox.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/roboto-font.css')  }}" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/css/lightbox.css') }}" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/owl.carousel.min.css') }}">
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/front-end/plugin/swiper/swiper-bundle.min.css') }}"/>
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/css/intlTelInput.css') }}">
@@ -98,6 +109,12 @@
          section. It styles nothing that does not opt in with a .k- class. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/store.css') }}">
 
+    {{-- A theme on the signature engine: its tokens, its style sheet and the visitor's own light or dark, over everything above. --}}
+    @php($__experience = $__themeSettings['experience'] ?? null)
+    @if($__experience)
+        @include('partials.experience.head', ['experience' => $__experience])
+    @endif
+
     {!! getSystemDynamicPartials(type: 'analytics_script') !!}
 
     @if(config('app.mode')=='demo')
@@ -111,7 +128,8 @@
     @endif
 </head>
 
-<body class="k k-store toolbar-enabled {{ config('app.mode')=='demo'?'demo':'' }}" id="demo">
+<body class="k k-store toolbar-enabled {{ config('app.mode')=='demo'?'demo':'' }}{{ $__experience ? ' lk' : '' }}" id="demo"
+    @if($__experience) @foreach(\App\Services\Theme\Experience\ExperienceStyles::attributes($__experience) as $__name => $__value) {{ $__name }}="{{ $__value }}" @endforeach @endif>
 
 @include('layouts.front-end.partials._modals')
 
@@ -149,7 +167,7 @@
         <div class="loading-parent-first-div">
            <div class="text-center">
             <img width="200" alt="{{ translate('Loader') }}"
-                 src="{{ getStorageImages(path: getWebConfig(name: 'loader_gif'), type: 'source', source: theme_asset(path: 'public/assets/front-end/img/loader.gif')) }}">
+                 src="{{ $__experience ? dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') : getStorageImages(path: getWebConfig(name: 'loader_gif'), type: 'source', source: theme_asset(path: 'public/assets/front-end/img/loader.gif')) }}">
             </div>
         </div>
     </div>
@@ -159,7 +177,15 @@
     <span class="loader"></span>
 </div>
 
-@yield('content')
+{!! $__screen['above'] !!}
+@if ($__screen['page'] !== [] || $__screen['row'] !== null)
+    <div class="lk-screen" @if ($__screen['row'] !== null) data-tb-section="{{ $__screen['row'] }}" @endif @foreach ($__screen['page'] as $arranged => $value) data-lk-{{ str_replace('page_', '', $arranged) }}="{{ $value }}"@endforeach>
+        @yield('content')
+    </div>
+@else
+    @yield('content')
+@endif
+{!! $__screen['below'] !!}
 
 <span id="message-otp-sent-again" data-text="{{ translate('OTP_has_been_sent_again.') }}"></span>
 <span id="message-wait-for-new-code" data-text="{{ translate('please_wait_for_new_code.') }}"></span>
@@ -208,7 +234,7 @@
 
 <span id="password-error-message" data-max-character="{{translate('at_least_8_characters').'.'}}" data-uppercase-character="{{translate('at_least_one_uppercase_letter_').'(A...Z)'.'.'}}" data-lowercase-character="{{translate('at_least_one_lowercase_letter_').'(a...z)'.'.'}}"
       data-number="{{translate('at_least_one_number').'(0...9)'.'.'}}" data-symbol="{{translate('at_least_one_symbol').'(!...%)'.'.'}}"></span>
-<span class="system-default-country-code" data-value="{{ getWebConfig(name: 'country_code') ?? 'us' }}"></span>
+<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\StorefrontCatalog::country() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
 <span id="system-session-direction" data-value="{{ session()->get('direction') ?? 'ltr' }}"></span>
 
 <span id="is-request-customer-auth-sign-up" data-value="{{ Request::is('customer/auth/sign-up*') ? 1:0 }}"></span>
@@ -231,7 +257,7 @@
             </div>
         @endif
     </div>
-    <a class="btn-scroll-top btn--primary" href="#top" data-scroll>
+    <a class="btn-scroll-top btn--primary" aria-label="{{ translate('back_to_top') }}" href="#top" data-scroll>
         <i class="btn-scroll-top-icon czi-arrow-up"></i>
     </a>
 </div>
@@ -270,6 +296,7 @@
 <script src="{{ theme_asset(path: "public/assets/back-end/js/toastr.js" )}}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/theme.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/sweet_alert.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/change-by-post.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/custom.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/seller-filter.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/account-order-details.js') }}"></script>
@@ -374,7 +401,7 @@
             reverseButtons: true
         }).then((result) => {
             if (result.value) {
-                location.href = route;
+                changeByPost(route);
             }
         })
     }
@@ -437,7 +464,12 @@
      filter's pushState navigations, and interactions that never navigate. --}}
 @if (config('analytics.enabled', true) && config('analytics.beacon.enabled', true))
     <div id="analytics-beacon" data-endpoint="{{ route('analytics.collect') }}" hidden></div>
-    <script src="{{ asset('assets/front-end/js/analytics-beacon.js') }}" defer></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/front-end/js/analytics-beacon.js') }}" defer></script>
+@endif
+
+@if($__experience)
+    @include('partials.experience.mobile-nav')
+    <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/signature.js') }}?v={{ @filemtime(public_path('assets/lavkoo/js/signature.js')) ?: 1 }}" defer></script>
 @endif
 
 @stack('script')

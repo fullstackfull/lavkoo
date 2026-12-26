@@ -19,12 +19,12 @@ trait BuildsInventoryHolds
     }
 
     /** One hold of stock for an order. Only a `reserved` one holds anything: `committed` and `released` are the two correct ends of a hold's life. */
-    protected function hold(int $product, int $quantity, string $state = 'reserved'): void
+    protected function hold(int $product, int $quantity, string $state = 'reserved', string $variant = ''): void
     {
         DB::table('inventory_reservations')->insert([
             'location_id' => 1,
             'product_id' => $product,
-            'variant_key' => '',
+            'variant_key' => $variant,
             'quantity' => $quantity,
             'reservation_key' => 'hold-' . DB::table('inventory_reservations')->count() . '-' . $product . '-' . $state,
             'state' => $state,

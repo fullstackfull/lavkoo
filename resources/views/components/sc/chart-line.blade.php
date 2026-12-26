@@ -21,7 +21,7 @@
     $lastY = $series === [] ? 0 : round($plotTop + $plotHeight - (end($series) / $max) * $plotHeight, 1);
     $gradientId = 'sc-fill-' . substr(md5($line . $comparison), 0, 8);
 @endphp
-<svg class="sc-chart" viewBox="0 0 {{ $width }} {{ $height }}" preserveAspectRatio="none" style="height:{{ $height }}px" role="img">
+<svg class="sc-chart" viewBox="0 0 {{ $width }} {{ $height }}" preserveAspectRatio="none" style="height:{{ $height }}px" role="img" aria-label="{{ translate('chart') }}: {{ count($series) }} {{ translate('days') }}, {{ translate('highest') }} {{ $max }}">
     <defs>
         <linearGradient id="{{ $gradientId }}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="var(--color-accent)" stop-opacity=".22" />

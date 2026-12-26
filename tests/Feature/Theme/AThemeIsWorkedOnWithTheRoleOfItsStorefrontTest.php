@@ -129,8 +129,18 @@ class AThemeIsWorkedOnWithTheRoleOfItsStorefrontTest extends TestCase
         $this->assertSame([true, true], $this->capabilitiesOn(uri: '/admin/theme/version/publish', input: ['version_id' => $this->drafts['AE']->id]));
         $this->assertSame([true, true], $this->capabilitiesOn(uri: '/admin/theme/store', input: ['storefront' => 'AE']), 'the storefront the screens are set to');
         $this->assertSame([true, false], $this->capabilitiesOn(uri: '/admin/theme/store', input: ['storefront' => 'SA']));
-        $this->assertSame([false, false], $this->capabilitiesOn(uri: '/admin/theme/activate', input: ['theme_id' => 999999]), 'a theme nobody finds asks every country');
+        $this->assertSame([false, false], $this->capabilitiesOn(uri: '/admin/theme/delete', input: ['id' => 999999]), 'a theme nobody finds asks every country');
         $this->assertSame([false, false], $this->capabilitiesOn(uri: '/admin/commerce/collections/store', input: []), 'a collection dresses every storefront');
+    }
+
+    /** The form of a new theme names its storefront itself, and the screen may be set to another one meanwhile. */
+    public function test_a_new_theme_asks_the_role_of_the_storefront_it_is_made_for(): void
+    {
+        foreach (['KW', 'AE', 'SA'] as $storefront) {
+            $this->post('/admin/theme/store', ['name' => "New in {$storefront}", 'storefront' => 'AE', 'storefront_country' => $storefront]);
+        }
+
+        $this->assertSame(['New in AE' => 'AE', 'New in SA' => null], Theme::query()->where('name', 'like', 'New in%')->orderBy('id')->pluck('storefront_country', 'name')->all());
     }
 
     public function test_with_the_setting_off_the_own_role_answers_for_every_storefront(): void

@@ -90,7 +90,7 @@
                         "amount": orderData.amount,
                         "currency": orderData.currency,
                         "name": "{{ $business_name }}",
-                        "description": "{{ $data->payment_amount }}",
+                        "description": "{{ amountWithCode(amount: $data->payment_amount, currencyCode: $data->currency_code) }}",
 
                         @if(!empty($business_logo))
                             "image": "{{ $business_logo }}",

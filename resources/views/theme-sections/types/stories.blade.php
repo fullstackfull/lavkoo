@@ -18,7 +18,7 @@
             @if (!empty($story['image']) || !empty($story['video']))
                 <button type="button" class="ml-story-dot" data-ml-story="{{ $storyIndex }}">
                     <span class="ml-story-dot__ring">
-                        <img src="{{ $story['image'] ?: $__placeholder }}" alt="{{ $story['title'] ?? '' }}" loading="lazy">
+                        @include('theme-sections.partials.picture', ['card' => $story, 'section' => $s, 'placeholder' => $__placeholder])
                     </span>
                     <small>{{ Str::limit($story['title'] ?? '', 14) }}</small>
                 </button>
@@ -26,7 +26,7 @@
         @endforeach
     </div>
 
-    <div class="ml-story-viewer" hidden>
+    <div class="ml-story-viewer" popover="manual" hidden>
         <button type="button" class="ml-story-viewer__close" aria-label="{{ translate('close') }}">&times;</button>
         <div class="ml-story-viewer__stage">
             @foreach ($rawBlocks as $storyIndex => $storyBlock)
@@ -36,7 +36,7 @@
                         @if (!empty($story['video']))
                             <video src="{{ $story['video'] }}" playsinline muted loop controls></video>
                         @else
-                            <img src="{{ $story['image'] }}" alt="{{ $story['title'] ?? '' }}">
+                            @include('theme-sections.partials.picture', ['card' => $story, 'section' => $s])
                         @endif
                         <figcaption>
                             @if (!empty($story['title']))<b>{{ $story['title'] }}</b>@endif

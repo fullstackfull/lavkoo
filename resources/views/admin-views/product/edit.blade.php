@@ -9,10 +9,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" alt="">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 {{ translate(request('product-gallery')==1 ?'product_Add' : 'product_Edit') }}
-            </h2>
+            </h1>
         </div>
 
         <form class="product-form text-start"
@@ -410,7 +409,7 @@
 
                                 <input type="number" min="0"
                                        value="{{ $product->discount_type == 'flat' ? usdToDefaultCurrency($product->discount) : $product->discount }}"
-                                       step="0.01"
+                                       step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('ex: 5') }}" name="discount" id="discount"
                                        class="form-control" required>
                             </div>
@@ -469,7 +468,7 @@
                                 </label>
 
                                 <input type="number" min="0" value="{{ usdToDefaultCurrency($product->shipping_cost) }}"
-                                       step="1"
+                                       step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('shipping_cost') }}"
                                        name="shipping_cost" class="form-control" required>
                             </div>
@@ -656,18 +655,16 @@
                                             <span class="text-danger">*</span>
                                         </label>
                                         <div>
-                                            <span
-                                                class="badge text-bg-info badge-info badge-lg">{{ THEME_RATIO[theme_root_path()]['Product Image'] }}</span>
                                             <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                                  aria-label="{{ translate('add_your_products_thumbnail_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB"
-                                                  data-bs-title="{{ translate('add_your_products_thumbnail_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB"
+                                                  aria-label="{{ translate('product_in_lists_and_on_its_own_page') }}"
+                                                  data-bs-title="{{ translate('product_in_lists_and_on_its_own_page') }}"
                                             >
                                                 <i class="fi fi-sr-info"></i>
                                             </span>
                                         </div>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="image" class="upload-file__input single_file_input"
+                                        <input type="file" data-picture="product" name="image" class="upload-file__input single_file_input"
                                                accept=".jpg, .webp, .png, .jpeg, .gif"
                                                value="" required>
                                         <label
@@ -698,6 +695,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <x-media-guide for="product" />
                                 </div>
                             </div>
                         </div>
@@ -713,8 +711,6 @@
                                                 {{ translate('colour_wise_product_image') }}
                                                 <span class="input-required-icon">*</span>
                                             </label>
-                                            <span
-                                                class="badge badge-info text-bg-info">{{ THEME_RATIO[theme_root_path()]['Product Image'] }}</span>
                                             <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
                                                   aria-label="{{ translate('add_color-wise_product_images_here') }}."
                                                   data-bs-title="{{ translate('add_color-wise_product_images_here') }}."
@@ -731,6 +727,7 @@
 
                                     <div id="color-wise-image-area" class="d-flex justify-content-start flex-wrap gap-3 mb-4">
                                         <div class="d-flex justify-content-start flex-wrap gap-3" id="color_wise_existing_image"></div>
+                                        <x-media-guide for="product_color" />
                                         <div class="d-flex justify-content-start flex-wrap gap-3" id="color-wise-image-section"></div>
                                     </div>
                                 </div>
@@ -746,8 +743,6 @@
                                         <div>
                                             <label for="name"
                                                    class="form-label fw-bold mb-0">{{ translate('upload_additional_image') }}</label>
-                                            <span
-                                                class="badge badge-info text-bg-info">{{ THEME_RATIO[theme_root_path()]['Product Image'] }}</span>
                                             <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
                                                   aria-label="{{ translate('upload_any_additional_images_for_this_product_from_here') }}."
                                                   data-bs-title="{{ translate('upload_any_additional_images_for_this_product_from_here') }}."
@@ -760,8 +755,9 @@
                                     <p class="text-muted">{{ translate('upload_additional_product_images') }}</p>
 
                                     <div class="d-flex flex-column" id="additional_Image_Section">
+                                        <x-media-guide for="product" />
                                         <div class="position-relative">
-                                            <div class="multi_image_picker d-flex gap-20 pt-20"
+                                            <div data-picture="product" class="multi_image_picker d-flex gap-20 pt-20"
                                                  data-ratio="1/1"
                                                  data-field-name="images[]"
                                                  data-max-filesize="{{ getFileUploadMaxSize() }}"
@@ -802,7 +798,7 @@
                                                                 </button>
                                                             @else
                                                                 <a class="delete_file_input_css remove_btn btn btn-danger btn-circle w-20 h-20 fs-8"
-                                                                   href="{{ route('admin.products.delete-image',['id'=>$product['id'],'name'=>$photo['key']]) }}">
+                                                                   data-by-post href="{{ route('admin.products.delete-image',['id'=>$product['id'],'name'=>$photo['key']]) }}">
                                                                     <i class="fi fi-rr-cross"></i>
                                                                 </a>
                                                             @endif
@@ -855,7 +851,7 @@
                                                                         </button>
                                                                     @else
                                                                         <a class="delete_file_input_css btn btn-outline-danger icon-btn"
-                                                                           href="{{ route('admin.products.delete-image',['id'=>$product['id'],'name'=>$photo['key']]) }}">
+                                                                           data-by-post href="{{ route('admin.products.delete-image',['id'=>$product['id'],'name'=>$photo['key']]) }}">
                                                                             <i class="fi fi-rr-trash"></i>
                                                                         </a>
                                                                     @endif
@@ -913,7 +909,7 @@
                                     </div>
 
                                     <div class="image-uploader">
-                                        <input type="file" name="preview_file" class="image-uploader__zip"  data-max-size="{{ getFileUploadMaxSize(type: 'file')  }}" id="input-file">
+                                        <input type="file" data-picture="digital_preview" name="preview_file" class="image-uploader__zip"  data-max-size="{{ getFileUploadMaxSize(type: 'file')  }}" id="input-file">
                                         <div class="image-uploader__zip-preview">
                                             <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/product-upload-icon.svg') }}"
                                                 class="mx-auto" width="50" alt="">
@@ -948,10 +944,7 @@
                                             </span>
                                         @endif
                                     </div>
-                                    <p class="text-muted mt-2 fs-12">
-                                        {{ translate('Format') }} : {{ " pdf, mp4, mp3" }}
-                                        <br>
-                                        {{ translate('image_size') }} : {{ translate('max') }} {{ "10 MB" }}</p>
+                                    <x-media-guide for="digital_preview" />
                                 </div>
                             </div>
                         </div>
@@ -1046,18 +1039,16 @@
                                     <div>
                                         <label for="meta_Image" class="form-label fw-semibold mb-1">
                                             {{ translate('meta_Image') }}
-                                            <span
-                                                class="badge badge-info text-bg-info">{{ THEME_RATIO[theme_root_path()]['Meta Thumbnail'] }}</span>
                                             <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                                  aria-label="{{ translate('add_Meta_Image_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB, {{ translate('which_will_be_shown_in_search_engine_results') }}."
-                                                  data-bs-title="{{ translate('add_Meta_Image_in') }} JPG, PNG or JPEG {{ translate('format_within') }} 2MB, {{ translate('which_will_be_shown_in_search_engine_results') }}."
+                                                  aria-label="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
+                                                  data-bs-title="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
                                             >
                                                 <i class="fi fi-sr-info"></i>
                                             </span>
                                         </label>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="meta_image"
+                                        <input type="file" data-picture="social_sharing" name="meta_image"
                                                class="upload-file__input single_file_input"
                                                id="meta_image_input"
                                                accept=".jpg, .webp, .png, .jpeg, .gif"
@@ -1091,6 +1082,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <x-media-guide for="social_sharing" />
                                 </div>
                             </div>
                         </div>
@@ -1249,7 +1241,7 @@
                                 <div class="upload-file position-relative">
                                     <div class="upload--icon-btns d-flex gap-2 position-absolute inset-inline-end-0 z-3 p-2" >
                                         <button type="button" class="btn text-white icon-btn shadow" aria-label="{{ translate('selected_color') }}" style="background: #${color_value['color']}"><i class="fi fi-sr-check"></i></button>
-                                        <a href="` + remove_url + `?id=` + product_id + `&name=` + image_name['key'] + `&color=` + color_value['color'] + `"
+                                        <a data-by-post href="` + remove_url + `?id=` + product_id + `&name=` + image_name['key'] + `&color=` + color_value['color'] + `"
                                     class="btn btn-outline-danger icon-btn"><i class="fi fi-rr-trash"></i></a>
                                     </div>
                                      <div class="upload-file__wrapper">
@@ -1278,7 +1270,7 @@
                                         <label class-"cursor-pointer d-flex flex-column align-items-center justify-content-center m-auto overflow-hidden rounded">
                                         <span class="btn icon-btn inset-inline-end-0 position-absolute shadow top-0 upload--icon z-3 m-2" style="background: ${value}">
                                             <i class="fi fi-rr-pencil"></i>
-                                            <input type="file" name="` + input_image_name + `" id="` + value_id + `" class="d-none" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
+                                            <input type="file" data-picture="product_color" name="` + input_image_name + `" id="` + value_id + `" class="d-none" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
                                         </span>
 
                                         <div class="upload-file__wrapper">
@@ -1333,7 +1325,7 @@
                             <label class-"cursor-pointer d-flex flex-column align-items-center justify-content-center m-auto overflow-hidden rounded">
                                 <span class="btn icon-btn inset-inline-end-0 position-absolute shadow top-0 upload--icon z-3 m-2" style="background: ${value}">
                                 <i class="fi fi-rr-pencil"></i>
-                                    <input type="file" name="` + color + `" id="` + value_id + `" class="d-none" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
+                                    <input type="file" data-picture="product_color" name="` + color + `" id="` + value_id + `" class="d-none" accept=".jpg, .webp, .png, .jpeg, .gif" required="">
                                 </span>
 
                                  <div class="upload-file-textbox text-center">

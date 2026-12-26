@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Refund;
 
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\Refund\TheCommissionOfARefund;
 use App\Services\Storefront\CouponCountry;
@@ -198,7 +199,10 @@ class TheShopGetsTheCommissionOfARefundBackTest extends ApiAddressTestCase
         $this->assertSame($commission, round(array_sum($this->givenBack()), 4));
     }
 
-    /** What the platform took off the price it paid the shop itself, and a refund leaves that with the shop. The two books say so alike. */
+    /**
+     * What the platform took off the price it paid the shop itself, and a refund leaves that with the shop. The two books say so alike. This is the rule of
+     * 2026-12-23, and the rule still of every order that has no record of who paid for its discounts.
+     */
     #[DataProvider('storefronts')]
     public function test_a_sale_with_a_discount_of_the_platforms_given_back_whole_ends_at_one_figure(string $country, int $productId): void
     {
@@ -214,6 +218,21 @@ class TheShopGetsTheCommissionOfARefundBackTest extends ApiAddressTestCase
         $this->deliverTheOrder($order);
         $this->returnTheGoodsOf($order);
         $this->assertSame([[10.0, 10.0], [0.0, 0.0]], [[$this->earned(), $this->onTheLedger()], $this->commissionInTheWallets()], 'a referral');
+    }
+
+    /** The rule of 2026-12-26, beside it: the same sale with its referral discount on record leaves the shop nothing of it. */
+    #[DataProvider('storefronts')]
+    public function test_a_referral_discount_on_record_goes_back_to_the_platform(string $country, int $productId): void
+    {
+        $this->createTheSettlementTables();
+        (require database_path('migrations/2027_03_25_100000_say_who_pays_for_a_discount.php'))->up();
+        $order = $this->sellThroughTheCheckout(country: $country, productId: $productId, price: 100);
+        DB::table('orders')->where('id', $order->id)->update(['refer_and_earn_discount' => 10, 'order_amount' => $order->order_amount - 10]);
+        app(OrderDiscountShares::class)->recordAPlacement(orderId: $order->id, lines: []);
+        $this->deliverTheOrder($order);
+        $this->returnTheGoodsOf($order);
+
+        $this->assertSame([[0.0, 0.0], [0.0, 0.0]], [[$this->earned(), $this->onTheLedger()], $this->commissionInTheWallets()]);
     }
 
     /** A refund paid while the setting was off gave no commission back, and the refunds after it do not make up for it. */

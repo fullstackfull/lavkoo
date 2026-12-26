@@ -12,10 +12,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
                 <i class="fi fi-rr-money-check-edit"></i>
                 {{ translate('seller_payouts') }}
-            </h2>
+            </h1>
             <p class="mb-0 fs-12">{{ translate('ledger-based_payout_requests_-_approve_then_mark_paid,_or_reject_to_release_the_reserved_funds') }}</p>
         </div>
 

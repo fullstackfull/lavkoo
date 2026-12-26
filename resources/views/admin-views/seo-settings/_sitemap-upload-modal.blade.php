@@ -21,7 +21,7 @@
                                         <div id="xml-file-upload-placeholder">
                                             <label
                                                 class="custom_upload_input d-flex mx-2 cursor-pointer align-items-center justify-content-center border-dashed border-2 border-light-subtle">
-                                                <input type="file" name="xml_file" id="xml_file_input"
+                                                <input type="file" data-picture="sitemap_file" name="xml_file" id="xml_file_input"
                                                        class="custom-file-input d-none"
                                                          data-required-msg="{{ translate('please_select_a_file') }}"
                                                             data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
@@ -36,6 +36,7 @@
                                                     </div>
                                                 </div>
                                             </label>
+                                            <x-media-guide for="sitemap_file" />
                                             <p class="text-muted mt-2 fz-12 m-0">
                                                 {{ translate('upload_your_sitemap_file_here') }}
                                             </p>

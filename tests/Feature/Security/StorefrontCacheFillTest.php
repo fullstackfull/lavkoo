@@ -134,6 +134,7 @@ class StorefrontCacheFillTest extends TestCase
     private function reviewsInTheCategoryTreeThatAreNotApproved(): array
     {
         return collect(Cache::get(CACHE_MAIN_CATEGORIES_LIST, []))
+            ->flatMap(fn (Collection $treeInOneLanguage): Collection => $treeInOneLanguage)
             ->flatMap(fn (Category $category): Collection => $category->product)
             ->flatMap(fn (Product $product): Collection => $product->reviews)
             ->reject(fn ($review): bool => (int) $review->status === 1)

@@ -5,15 +5,14 @@
 @section('content')
     <div class="content container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h2 class="h1 mb-1 text-capitalize d-flex align-items-center gap-2 flex-wrap">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/banner.png') }}" alt="">
+            <h1 class="h1 mb-1 text-capitalize d-flex align-items-center gap-2 flex-wrap">
                 {{ translate('banner_Setup') }}
                 <small>
                     <strong class="text-primary text-capitalize">
                         ({{ str_replace("_", " ", theme_root_path()) }})
                     </strong>
                 </small>
-            </h2>
+            </h1>
         </div>
 
         <div class="row pb-4 d--none text-start" id="main-banner">
@@ -136,10 +135,9 @@
                                                 <label for="" class="form-label fw-semibold mb-1">
                                                     {{ translate('banner_image') }}  <span class="text-danger">*</span>
                                                 </label>
-                                                <h4 class="mb-0"><span class="text-info-dark" id="theme_ratio"> ( {{ translate('ratio') }} 4:1 )</span></h4>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file" name="image" class="upload-file__input single_file_input"
+                                                <input type="file" data-picture="main_banner" name="image" class="upload-file__input single_file_input"
                                                        id="banner" accept="{{ getFileUploadFormats(skip: '.svg') }}" required  data-max-size="{{ getFileUploadMaxSize() }}"
                                                        data-required-msg="{{ translate('banner_image_is_required') }}"
                                                        value="">
@@ -171,9 +169,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="fs-12 text-center max-w-360 m-auto">
-                                                {{ getFileUploadFormats(skip: '.svg', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            </p>
+                                            @include('admin-views.banner.partials._picture-guides', ['phone' => false])
                                             <p class="fs-12 text-center max-w-360 m-auto">
                                                 {{ translate('banner_Image_ratio_is_not_same_for_all_sections_in_website.') }}
                                                 {{ translate('please_review_the_ratio_before_upload') }}
@@ -186,10 +182,9 @@
                                                     {{ translate('mobile_app_image') }}
                                                     <span class="text-muted fs-12">({{ translate('optional') }})</span>
                                                 </label>
-                                                <h4 class="mb-0"><span class="text-info-dark"> ( {{ translate('ratio') }} 2:1 )</span></h4>
                                             </div>
                                             <div class="upload-file">
-                                                <input type="file" name="mobile_image" class="upload-file__input single_file_input"
+                                                <input type="file" data-picture="main_banner_phone" name="mobile_image" class="upload-file__input single_file_input"
                                                        id="banner-mobile" accept="{{ getFileUploadFormats(skip: '.svg') }}"
                                                        data-max-size="{{ getFileUploadMaxSize() }}" value="">
                                                 <div class="upload-file__wrapper ratio-2-1">
@@ -216,6 +211,7 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            @include('admin-views.banner.partials._picture-guides', ['phone' => true])
                                             <p class="fs-12 text-center max-w-360 m-auto">
                                                 {{ translate('used_by_the_mobile_apps_where_a_wide_banner_would_crop_badly_on_a_phone') }}
                                             </p>
@@ -505,21 +501,11 @@
     <script>
         "use strict";
 
-        $(document).on('ready', function () {
-            getThemeWiseRatio();
-        });
         let elementBannerTypeSelect = $('#banner_type_select');
 
-        function getThemeWiseRatio() {
-            let banner_type = elementBannerTypeSelect.val();
-            let theme = '{{ theme_root_path() }}';
-            {{-- Fed from BannerService so the form and the server agree on which types
-                 take a layout; the JS used to carry its own copy of the list. --}}
-            window.bannerGridTypes = {!! json_encode(\App\Services\BannerService::GRID_TYPES) !!};
-            let theme_ratio = {!! json_encode(THEME_RATIO) !!};
-            let get_ratio = theme_ratio[theme][banner_type];
-            $('#theme_ratio').text(get_ratio);
-        }
+        {{-- Fed from BannerService so the form and the server agree on which types
+             take a layout; the JS used to carry its own copy of the list. --}}
+        window.bannerGridTypes = {!! json_encode(\App\Services\BannerService::GRID_TYPES) !!};
 
         {{-- Category/Brand banners MUST point at their resource or the save is rejected — which
              read as "the brand banner does not work". Lock the resource select to the required
@@ -539,7 +525,6 @@
         }
 
         elementBannerTypeSelect.on('change', function () {
-            getThemeWiseRatio();
             lockResourceForBannerType();
         });
 

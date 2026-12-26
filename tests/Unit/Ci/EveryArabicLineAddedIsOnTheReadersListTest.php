@@ -131,6 +131,29 @@ class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
         $this->assertSame(0, $run->getExitCode(), $run->getOutput() . $run->getErrorOutput());
     }
 
+    public function test_a_document_too_big_to_read_does_not_hide_a_new_word_beside_it(): void
+    {
+        $this->commit([
+            'docs/pictures/screen.svg' => str_repeat("a picture of a screen\n", 400_000),
+            'resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'kept' => 'Kept',\n    'fresh' => '" . self::UNREVIEWED . "',\n];\n",
+        ], 'a big document and a new word');
+
+        $run = $this->runGuard();
+
+        $this->assertSame(1, $run->getExitCode(), $run->getOutput() . $run->getErrorOutput());
+        $this->assertStringContainsString('fresh', $run->getOutput());
+    }
+
+    public function test_a_change_of_the_platforms_own_files_too_big_to_read_still_stops_the_check(): void
+    {
+        $this->commit(['resources/views/big.blade.php' => str_repeat("a line of a page of the platform\n", 300_000)], 'more than the check may read');
+
+        $run = $this->runGuard();
+
+        $this->assertSame(2, $run->getExitCode(), $run->getOutput() . $run->getErrorOutput());
+        $this->assertStringContainsString('too large to read', $run->getOutput() . $run->getErrorOutput());
+    }
+
     public function test_a_line_taken_away_is_not_a_line_added(): void
     {
         $this->commit(['resources/lang/sa/new-messages.php' => "<?php\nreturn [\n    'kept' => 'Kept',\n    'gone' => '" . self::UNREVIEWED . "',\n];\n"], 'add it');

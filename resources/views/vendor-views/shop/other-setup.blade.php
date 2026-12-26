@@ -11,9 +11,9 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
 
 @section('content')
     <div class="content container-fluid">
-        <h2 class="h1 mb-0 text-capitalize d-flex mb-3">
+        <h1 class="h1 mb-0 text-capitalize d-flex mb-3">
             {{ translate('Other_Setup') }}
-        </h2>
+        </h1>
 
         @include('vendor-views.shop.inline-menu')
 
@@ -70,7 +70,7 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                                             <span class="switcher_control"></span>
                                         </label>
                                     </div>
-                                    <input type="number" class="form-control" name="free_delivery_over_amount"
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" name="free_delivery_over_amount"
                                         id="free-delivery-over-amount" min="0"
                                         placeholder="{{ translate('ex') . ':' . translate('10') }}"
                                         value="{{ usdToDefaultCurrency($vendor['free_delivery_over_amount']) ?? 0 }}">
@@ -154,9 +154,6 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                                         <label class="form-label text-dark font-weight-semibold">
                                             {{ translate('TIN_Certificate') }}
                                         </label>
-                                        <p class="fs-12 mb-0">
-                                            {{ 'pdf, doc, jpg. ' . translate('File_size') . ' : ' . translate('Max_5_MB') }}
-                                        </p>
                                     </div>
                                     <div class="d-flex gap-3 align-items-center">
                                         <button type="button" id="tin-certificate-edit-btn"
@@ -186,10 +183,10 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                                     </div>
                                     <div class="document-upload-wrapper mw-100 doc-upload-wrapper"
                                         {!! $certificatePathExist ? 'style="display: none"' : '' !!}>
-                                        <input type="file" name="tin_certificate" class="document_input"
+                                        <input type="file" data-picture="tax_certificate" name="tin_certificate" class="document_input"
                                                data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
-                                            accept=".pdf, .doc, .docx, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf">
+                                            accept=".pdf, .doc, .docx, .jpg, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf">
                                         <div class="textbox">
                                             <img class="svg"
                                                 src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/doc-upload-icon.svg') }}"
@@ -202,6 +199,7 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                                             </p>
                                         </div>
                                     </div>
+                                    <x-media-guide for="tax_certificate" />
                                     @if ($certificatePathExist)
                                         <div class="pdf-single" data-file-name="{{ $shop?->tin_certificate }}"
                                             data-file-url="{{ $certificatePath }}">

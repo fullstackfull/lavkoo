@@ -6,9 +6,9 @@
     <div class="content container-fluid text-start">
         <div class="d-flex align-items-stretch justify-content-end flex-wrap gap-3 mb-3">
             <div class="flex-grow-1">
-                <h2 class="h1 text-capitalize mb-1">
+                <h1 class="h1 text-capitalize mb-1">
                     {{ translate('product_details') }}
-                </h2>
+                </h1>
                 <p class="mb-0">
                     {{ translate('Created_At') }} {{ date('d M, Y', strtotime($product['created_at'])) }}
                 </p>
@@ -791,7 +791,8 @@
                                         <td>
                                             <form
                                                 action="{{ route('vendor.reviews.update-status', [$review['id'], $review->status ? 0 : 1]) }}"
-                                                method="get" id="reviews-status{{ $review['id']}}-form">
+                                                method="post" id="reviews-status{{ $review['id']}}-form">
+                                                @csrf
                                                 <label class="switcher mx-auto">
                                                     <input type="checkbox" class="switcher_input toggle-switch-message"
                                                            name="status"

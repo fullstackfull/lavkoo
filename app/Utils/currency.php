@@ -1,12 +1,15 @@
 <?php
 
+use App\Services\Payments\PaymentSettlementScope;
 use App\Models\Currency;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Wallet\WalletRowMoney;
+use App\Utils\RequestArea;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -166,8 +169,7 @@ if (!function_exists('usdToDefaultCurrencyForEditing')) {
      */
     function usdToDefaultCurrencyForEditing(float|int|null $amount = 0): float|int
     {
-        $decimals = getWebConfig('decimal_point_settings') ?? 2;
-        $factor = pow(10, $decimals);
+        $factor = pow(10, moneyDecimals());
 
         return floor(round(usdAmountInDefaultCurrency(amount: $amount) * $factor, 6)) / $factor;
     }
@@ -195,8 +197,7 @@ if (!function_exists('webCurrencyConverter')) {
         } else {
             $rate = 1;
         }
-        $decimalPointSettings = getWebConfig('decimal_point_settings') ?? 2;
-        return setCurrencySymbol(amount: round($amount * $rate, $decimalPointSettings), currencyCode: getCurrencyCode(type: 'web'), type: 'web');
+        return setCurrencySymbol(amount: round($amount * $rate, moneyDecimals(type: 'web')), currencyCode: getCurrencyCode(type: 'web'), type: 'web');
     }
 }
 
@@ -266,8 +267,7 @@ if (!function_exists('webCurrencyConverterOnlyDigit')) {
             $rate = 1;
         }
 
-        $decimalPointSettings = getWebConfig('decimal_point_settings') ?? 2;
-        return round($amount * $rate, $decimalPointSettings);
+        return round($amount * $rate, moneyDecimals(type: 'web'));
     }
 }
 
@@ -286,8 +286,7 @@ if (!function_exists('usdToAnotherCurrencyConverter')) {
         $usd = Currency::where(['code' => 'USD'])->first()->exchange_rate;
         $myCurrency = Currency::where(['code' => $currencyCode])->first()->exchange_rate;
         $rate = $myCurrency / $usd;
-        $decimalPointSettings = getWebConfig('decimal_point_settings') ?? 2;
-        return round($amount * $rate, $decimalPointSettings);
+        return round($amount * $rate, app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode));
     }
 }
 
@@ -331,6 +330,39 @@ if (!function_exists('getCurrencySymbol')) {
     }
 }
 
+if (!function_exists('spaceBesideCurrencySymbol')) {
+    /**
+     * A currency written in letters stands apart from its amount, SAR 56.00 and not SAR56.00, on the pages a look draws. The space never breaks a line.
+     * Everything else, the panels, the apps' answers and a store without a look, reads the amount as it was written before.
+     */
+    function spaceBesideCurrencySymbol(string $symbol): string
+    {
+        $apart = preg_match('/\p{L}/u', $symbol) === 1
+            && !RequestArea::isPanel()
+            && !RequestArea::isApi()
+            && app(StorefrontThemeRenderer::class)->drawsALook();
+
+        return $apart ? "\u{00A0}" : '';
+    }
+}
+
+if (!function_exists('moneyDecimals')) {
+    /**
+     * How many decimals the money of this request is written with: those of the currency whose sign stands beside the amount (F-045).
+     *
+     * On the website that is the currency a visitor picked from the list where the platform converts, and one number for the shop wrote a dinar with the
+     * decimals of the riyal.
+     */
+    function moneyDecimals(string $type = 'default'): int
+    {
+        $currencies = app(StorefrontCurrency::class);
+
+        return $type === 'web' && $currencies->currencyCodeInForce() === null
+            ? $currencies->decimalsWrittenIn(getCurrencyCode(type: 'web'))
+            : $currencies->decimalsInForce();
+    }
+}
+
 if (!function_exists('setCurrencySymbol')) {
     /**
      * @param string|int|float|null $amount
@@ -340,14 +372,12 @@ if (!function_exists('setCurrencySymbol')) {
      */
     function setCurrencySymbol(string|int|float|null $amount = 0, string $currencyCode = USD, string $type = 'default'): string
     {
-        $decimalPointSettings = getWebConfig('decimal_point_settings');
         $position = getWebConfig('currency_symbol_position');
-        if ($position === 'left') {
-            $string = getCurrencySymbol(currencyCode: $currencyCode, type: $type) . '' . number_format($amount, (!empty($decimalPointSettings) ? $decimalPointSettings : 0));
-        } else {
-            $string = number_format($amount, !empty($decimalPointSettings) ? $decimalPointSettings : 0) . getCurrencySymbol(currencyCode: $currencyCode, type: $type);
-        }
-        return $string;
+        $symbol = getCurrencySymbol(currencyCode: $currencyCode, type: $type);
+        $gap = spaceBesideCurrencySymbol(symbol: $symbol);
+        $written = number_format($amount, moneyDecimals(type: $type));
+
+        return $position === 'left' ? $symbol . $gap . $written : $written . $gap . $symbol;
     }
 }
 
@@ -680,11 +710,33 @@ if (!function_exists('riderMoneyOfEach')) {
     }
 }
 
+if (!function_exists('amountWithoutCode')) {
+    /**
+     * An amount with nothing beside it, for a column or a card whose currency is named elsewhere: "1,234.50" of a riyal, "12.345" of a dinar. A row that
+     * names no currency is the store's own money.
+     */
+    function amountWithoutCode(string|int|float|null $amount, ?string $currencyCode = null): string
+    {
+        return number_format(
+            (float) $amount,
+            blank($currencyCode) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode),
+        );
+    }
+}
+
+if (!function_exists('amountForAFile')) {
+    /** The same amount for a program to read, a file that is opened in a spreadsheet or a line of a log: no separator between the thousands. */
+    function amountForAFile(string|int|float|null $amount, ?string $currencyCode = null): string
+    {
+        return str_replace(',', '', amountWithoutCode(amount: $amount, currencyCode: $currencyCode));
+    }
+}
+
 if (!function_exists('amountWithCode')) {
     /** An amount with the code of its currency after it, to that currency's decimals: "1,234.50 SAR", "12.345 KWD". */
     function amountWithCode(string|int|float|null $amount, ?string $currencyCode): string
     {
-        return number_format((float) $amount, app(StorefrontCurrency::class)->decimalsKeptIn($currencyCode)) . ' ' . $currencyCode;
+        return trim(amountWithoutCode(amount: $amount, currencyCode: $currencyCode) . ' ' . $currencyCode);
     }
 }
 
@@ -699,27 +751,13 @@ if (!function_exists('amountOfEach')) {
     {
         $storesOwn = getCurrencyCode();
         $isTheStoresOwn = array_diff(array_filter(array_keys($byCurrency)), [$storesOwn]) === [];
-        $decimals = app(StorefrontCurrency::class)->decimalsKeptIn($storesOwn);
 
         return implode(' · ', array_map(
             static fn (string|int $code): string => $isTheStoresOwn
-                ? number_format((float) ($byCurrency[$code][$figure] ?? 0), $decimals)
+                ? amountWithoutCode(amount: $byCurrency[$code][$figure] ?? 0, currencyCode: $storesOwn)
                 : amountWithCode($byCurrency[$code][$figure], (string) $code),
             array_keys($byCurrency ?: ['' => []]),
         ));
-    }
-}
-
-if (!function_exists('amountInWholeUnits')) {
-    /**
-     * An amount as the pages of the Seller Center print one: in whole riyals, and to the last coin in a currency whose coins are a thousandth. A whole
-     * dinar is worth a dozen riyals, and an order of 12.831 printed as "13" is not the order that was sold.
-     */
-    function amountInWholeUnits(string|int|float|null $amount, ?string $currencyCode): string
-    {
-        $decimals = app(StorefrontCurrency::class)->decimalsKeptIn($currencyCode);
-
-        return number_format((float) $amount, $decimals > 2 ? $decimals : 0);
     }
 }
 
@@ -772,7 +810,7 @@ if (!function_exists('asTheTillRoundsIt')) {
     /**
      * A figure of the counter before `cartMoney()` prints it.
      *
-     * The platform's own money has always been rounded to two decimals here. A market that sells in its own money is left to the screen, which cuts
+     * The platform's own money is rounded to its smallest coin here. A market that sells in its own money is left to the screen, which cuts
      * a figure where the sale cuts it: rounded to two first, a tax of 3.837 dinars was shown as 3.840.
      *
      * @param object|array<string, mixed>|null $cart
@@ -784,7 +822,7 @@ if (!function_exists('asTheTillRoundsIt')) {
             callback: static fn (): bool => app(StorefrontCurrency::class)->currencyCodeInForce() !== null,
         );
 
-        return $isInTheMarketsOwnMoney ? $amount : round($amount, 2);
+        return $isInTheMarketsOwnMoney ? $amount : round($amount, max(2, moneyDecimals()));
     }
 }
 
@@ -805,7 +843,7 @@ if (!function_exists('cartCurrencySymbol')) {
             market: data_get($cart, StorefrontCatalog::COLUMN),
             callback: fn (): array => [
                 'symbol' => (string) getCurrencySymbol(),
-                'decimals' => (int) (getWebConfig('decimal_point_settings') ?? 2),
+                'decimals' => moneyDecimals(),
             ],
         );
     }
@@ -814,10 +852,10 @@ if (!function_exists('cartCurrencySymbol')) {
 if (!function_exists('getFormatCurrency')) {
     /**
      * @param string|int|float $amount
-     * @param int $decimals how many a figure below a thousand is written out with
+     * @param int|null $decimals how many a figure below a thousand is written out with; those of the money in force where none are named
      * @return string
      */
-    function getFormatCurrency(string|int|float $amount, int $decimals = 2): string
+    function getFormatCurrency(string|int|float $amount, ?int $decimals = null): string
     {
         $suffixes = ["1t+" => 1000000000000, "B+" => 1000000000, "M+" => 1000000, "K+" => 1000];
         foreach ($suffixes as $suffix => $factor) {
@@ -829,7 +867,7 @@ if (!function_exists('getFormatCurrency')) {
         }
 
         if (!isset($formattedValue)) {
-            $formattedValue = number_format($amount, $decimals);
+            $formattedValue = number_format($amount, $decimals ?? moneyDecimals());
         }
 
         return $formattedValue;
@@ -842,15 +880,13 @@ if (!function_exists('orderMoneyAbbreviated')) {
      * up, with its symbol always in front.
      *
      * Below a thousand it is written out, with the decimals of the currency it is in: the dinars and the Omani rial have three, and a total
-     * cut to two is not the sum of the amounts listed beside it. An order that records no currency keeps the two it has always been written with.
+     * cut to two is not the sum of the amounts listed beside it.
      *
      * @param object|array<string, mixed>|null $order
      */
     function orderMoneyAbbreviated(object|array|null $order, string|int|float|null $amount = 0): string
     {
-        $decimals = blank(data_get($order, 'currency_code'))
-            ? 2
-            : app(StorefrontCurrency::class)->decimalsOf(currencyCode: orderCurrencyCode(order: $order));
+        $decimals = app(StorefrontCurrency::class)->decimalsWrittenIn(orderCurrencyCode(order: $order));
 
         return orderCurrencySymbol(order: $order) . getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals);
     }
@@ -900,6 +936,11 @@ if (!function_exists('getProductPriceByType')) {
         }
 
         if ($type == 'discounted_amount') {
+            $discountOfThePayment = PaymentSettlementScope::current()?->prices->discountOfAUnit(product: (int) ($product['id'] ?? 0), price: (float) $price);
+            if ($discountOfThePayment !== null && $result == 'value') {
+                return $discountOfThePayment;
+            }
+
             if ((isset($product['clearanceSale']) && $product['clearanceSale']) || isset($product['clearance_sale']) && $product['clearance_sale']) {
                 $clearanceSale = $product['clearanceSale'] ?? $product['clearance_sale'];
                 $discountAmount = 0;
@@ -971,24 +1012,17 @@ if (!function_exists('defaultCurrencyRate')) {
 
 if (!function_exists('defaultCurrencyDecimalPoints')) {
     /**
-     * How many decimal places the system default currency is shown and charged in.
+     * How many decimal places the system default currency is shown and charged in: those its definition names, or those of the market or
+     * order whose money is in force ({@see moneyDecimals()}).
      *
-     * The platform has ONE notion of a currency's exponent: this business setting. The currencies table carries a
-     * name, a symbol, a code and an exchange rate, and no decimal places, so a three-decimal Gulf currency (KWD,
-     * BHD, OMR) is served by setting this to 3 rather than by anything the currency row itself says.
-     *
-     * The figure is returned exactly as the setting holds it. The bound a guarded integer grid needs is applied where
-     * that grid lives, in App\Services\Pos\PosSaleTotal, and NOT here: clamping here made this function, which every
-     * money figure on every screen passes through, answer differently from the way it always has for a setting above
-     * MAX_CURRENCY_DECIMAL_POINTS — a change outside the point-of-sale lane that reviewer B measured
-     * (usdToDefaultCurrency(1.23456789) at a setting of 8: 1.23456788 before, 1.234567 after) and that
-     * `BusinessSettingRequest` allows, since it validates `required|integer|min:0` with no maximum.
+     * The bound a guarded integer grid needs is applied where that grid lives, in App\Services\Pos\PosSaleTotal, and NOT here: a currency
+     * nothing defines answers the number the operator typed, which `BusinessSettingRequest` validates with no maximum.
      *
      * @return int
      */
     function defaultCurrencyDecimalPoints(): int
     {
-        return (int) (getWebConfig('decimal_point_settings') ?? 2);
+        return moneyDecimals();
     }
 }
 
@@ -1004,15 +1038,19 @@ if (!function_exists('smallestUnitOfTheDefaultCurrency')) {
     /**
      * The smallest amount a money field may be typed in, as an HTML `step`: "0.01" at two decimals, "0.001" at three, "1" at none.
      *
-     * It reads the same setting {@see usdToDefaultCurrencyForEditing()} fills the field from, so the step and the value can never
-     * disagree: a form whose field is filled with three decimals accepts three. A hard `step=".01"` beside a three-decimal figure is the
-     * other half of the loss Owner-register decision §3.18 refuses -- the browser rejects the third decimal the field was filled with, so
-     * the seller cannot save the amount they are looking at.
+     * On a page that works in no single market, a new product whose country is still to be chosen, it is the unit of the finest money the platform sells
+     * in: a step of the riyal has the browser refuse the third decimal of a dinar before the server is asked.
      */
     function smallestUnitOfTheDefaultCurrency(): string
     {
-        $decimals = max(0, defaultCurrencyDecimalPoints());
+        return smallestUnitAt(decimals: app(StorefrontCurrency::class)->finestDecimals());
+    }
+}
 
-        return $decimals === 0 ? '1' : '0.' . str_repeat('0', $decimals - 1) . '1';
+if (!function_exists('smallestUnitAt')) {
+    /** The smallest amount that can be written with a number of decimals, as an HTML `step`. */
+    function smallestUnitAt(int $decimals): string
+    {
+        return $decimals <= 0 ? '1' : '0.' . str_repeat('0', $decimals - 1) . '1';
     }
 }

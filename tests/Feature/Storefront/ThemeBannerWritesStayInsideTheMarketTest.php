@@ -8,6 +8,7 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontVisibility;
+use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\ThemeBannerLink;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -223,6 +224,24 @@ class ThemeBannerWritesStayInsideTheMarketTest extends TestCase
         $block->update(['settings' => ['title' => 'Better offer'] + $previous]);
         app(ThemeBannerLink::class)->syncBlock($block, $previous);
         $this->assertSame('Better offer', $banner->fresh()->title, 'and the draft it was minted from still edits it');
+    }
+
+    /** The banner a slide is linked to is what the shop draws, so a title that came back only to the slide came back nowhere. */
+    public function test_undoing_the_text_of_a_slide_reaches_its_own_banner_and_no_other_markets(): void
+    {
+        foreach (['SA' => 'Ivory', 'AE' => 'Forest'] as $market => $afterUndo) {
+            $banner = $this->aThemeBanner(title: 'Ivory');
+            StorefrontVisibility::set(entityType: StorefrontVisibility::BANNER, entityId: $banner->id, countries: ['SA']);
+            $block = $this->aDraftBlockOf(market: $market, settings: ['banner_id' => $banner->id, 'title' => 'Ivory']);
+            $history = app(ThemeDraftHistory::class);
+
+            $history->remember(version: $block->section->version);
+            $block->update(['settings' => ['banner_id' => $banner->id, 'title' => 'Forest']]);
+            $banner->update(['title' => 'Forest']);
+            $history->undo(version: $block->section->version);
+
+            $this->assertSame(['Ivory', $afterUndo], [$block->fresh()->settings['title'], $banner->fresh()->title], $market);
+        }
     }
 
     private function signInAsAnEmployeeOf(string ...$countries): void

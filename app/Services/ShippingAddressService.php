@@ -212,7 +212,7 @@ class ShippingAddressService
     private function checksPlacesOf(?string $market): bool
     {
         return $market !== null
-            && (bool) config('address.other_markets_places', false)
+            && ((bool) config('address.other_markets_places', false) || in_array($market, (array) config('address.markets_whose_places_are_checked'), true))
             && AddressRegion::query()->where('country_code', $market)->where('is_active', true)->exists();
     }
 

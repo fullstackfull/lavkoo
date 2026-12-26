@@ -56,6 +56,18 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 2, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product lookup by a code: a read-only diagnostic that asks whether a sampled row has a variation list at all, and never resolves a product from a SKU.',
         ],
+        'app/Services/PlatformAdmin/Management/PlatformOffers.php' => [
+            'count' => 1, 'sites' => ['C5'], 'routed' => false,
+            'reason' => 'The search that adds a product to an offer in the management app, which reads the products sold in one market only (offeredIn), so a code can name no other country\'s product.',
+        ],
+        'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php' => [
+            'count' => 1, 'sites' => ['C5'], 'routed' => true,
+            'reason' => 'The search of the management app\'s product list, which reads one market\'s own products only (inMarket), so a code can name no other country\'s product.',
+        ],
+        'app/Services/TestWorld/WorldReconciliation.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product lookup by a code: the products of a test world WITH variants, whose units are added up against the shelf.',
+        ],
         'app/Services/SellerAutomation/Triggers/SelectsSimpleProducts.php' => [
             'count' => 1, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product lookup by a code: a rule that picks a seller\'s products WITHOUT variants, by the list being empty; it never resolves a product from a SKU.',
@@ -71,6 +83,18 @@ class ProductCodeLookupGuardTest extends TestCase
         'app/Services/Fulfillment/Readiness/Compatibility/CheckoutSection.php' => [
             'count' => 1, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product: the `code` of a currency row, read through a diagnostics probe that names its table in an argument.',
+        ],
+        'app/Repositories/MarketRepository.php' => [
+            'count' => 2, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the `code` of a market, which is the key of its shop in the register of markets.',
+        ],
+        'app/Services/Markets/MarketHistory.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the `code` of a market, left out while the register is asked who else names it.',
+        ],
+        'app/Services/Markets/MarketSetup.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the `code` of a market, found in the rows of the register.',
         ],
         'app/Services/OrderEditService.php' => [
             'count' => 1, 'sites' => [], 'routed' => false,

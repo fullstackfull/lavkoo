@@ -26,10 +26,6 @@ class SettlementCurrency
 
     private const BETWEEN_CURRENCIES = ' · ';
 
-    private const DECIMALS_OF_THE_LEDGER = 4;
-
-    private const FEWEST_DECIMALS = 2;
-
     private ?string $baseCurrency = null;
 
     public function __construct(private readonly VendorLedger $ledger)
@@ -96,7 +92,7 @@ class SettlementCurrency
             return setCurrencySymbol(amount: $amount);
         }
 
-        return $this->amount(amount: $amount) . ' ' . $this->of(label: $currency);
+        return amountWithCode(amount: $amount, currencyCode: $this->of(label: $currency));
     }
 
     /**
@@ -110,18 +106,6 @@ class SettlementCurrency
             fn (string|int $currency): string => $this->format(amount: $amounts[$currency], currency: (string) $currency),
             array_keys($amounts),
         ));
-    }
-
-    /**
-     * An amount to the decimals the ledger stores it with, and never fewer than two. The platform's decimal setting says how many decimals its own currency has, not
-     * how many another one has, so an amount in another currency is not rounded to it.
-     */
-    public function amount(string|int|float $amount): string
-    {
-        $stored = number_format((float) $amount, self::DECIMALS_OF_THE_LEDGER, '.', '');
-        $decimalsInUse = strlen(rtrim(substr($stored, strpos($stored, '.') + 1), '0'));
-
-        return number_format((float) $amount, max(self::FEWEST_DECIMALS, $decimalsInUse));
     }
 
     private function code(?string $label): string

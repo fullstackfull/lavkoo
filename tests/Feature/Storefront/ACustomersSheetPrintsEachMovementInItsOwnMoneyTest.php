@@ -70,6 +70,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         parent::setUp();
 
         $this->rememberLanguageFiles();
+        config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => HowATotalOverManyCurrenciesIsPrinted::AS_TODAY]);
         array_push(
             $this->ledgerWorldTables,
             'storages',

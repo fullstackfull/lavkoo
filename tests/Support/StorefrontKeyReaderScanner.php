@@ -97,6 +97,7 @@ final class StorefrontKeyReaderScanner
         StorefrontCurrency::class . '->countryinforce' => self::COUNTRY,
         StorefrontResolver::class . '->resolve' => self::STOREFRONT,
         StorefrontResolver::class . '->contextofrecordedcountry' => self::STOREFRONT,
+        StorefrontResolver::class . '::recordedstorefront' => self::STOREFRONT,
         StorefrontResolver::class . '->currencyof' => self::STOREFRONT,
         StorefrontResolver::class . '->countryofpathprefix' => self::STOREFRONT,
         StorefrontResolver::class . '->servesstorefront' => self::STOREFRONT,

@@ -5,11 +5,13 @@
 @section('content')
     <div class="content container-fluid main-card {{ Session::get('direction') }}">
         <div class="mb-4">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('add_new_Vendor') }}
-            </h2>
+            </h1>
         </div>
 
+        <div class="k-editor">
+        <x-k.contents of="add-vendor-form" />
         <form action="{{ route('admin.vendors.add') }}" enctype="multipart/form-data" id="add-vendor-form" method="POST"
             data-message="{{ translate('want_to_add_this_vendor') . '?' }}" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation"
             data-redirect-route="{{ route('admin.vendors.vendor-list') }}" novalidate="novalidate">
@@ -71,13 +73,9 @@
                                         <label for="" class="form-label fw-semibold mb-1">
                                             {{ translate('Vendor_Image')}}  <span class="text-danger">*</span>
                                         </label>
-                                        <p class="fs-12 mb-0">
-                                            {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            <span class="text-dark fw-semibold">(1:1)</span>
-                                        </p>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="image" id="custom-file-upload"
+                                        <input type="file" data-picture="person" name="image" id="custom-file-upload"
                                             class="upload-file__input single_file_input"
                                             data-required-msg="{{ translate('vendor_image_is_required') }}"
                                                data-max-size="{{ getFileUploadMaxSize() }}"
@@ -108,6 +106,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <x-media-guide for="person" />
                                 </div>
                             </div>
                         </div>
@@ -223,13 +222,9 @@
                                         <label for="" class="form-label fw-semibold mb-1">
                                             {{ translate('Shop_logo') }} <span class="text-danger">*</span>
                                         </label>
-                                        <p class="fs-12 mb-0">
-                                            {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            <span class="text-dark fw-semibold">(1:1)</span>
-                                        </p>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="logo" id="logo-upload"
+                                        <input type="file" data-picture="vendor_avatar" name="logo" id="logo-upload"
                                             class="upload-file__input single_file_input"
                                                data-max-size="{{ getFileUploadMaxSize() }}"
                                             data-required-msg="{{ translate('shop_logo_is_required') }}"
@@ -260,6 +255,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <x-media-guide for="vendor_avatar" />
                                 </div>
                             </div>
                         </div>
@@ -270,13 +266,9 @@
                                         <label for="" class="form-label fw-semibold mb-1">
                                               {{ translate('Shop_cover_image') }}<span class="text-danger">*</span>
                                         </label>
-                                        <p class="fs-12 mb-0">
-                                            {{ getFileUploadFormats(skip: '.svg,.gif', asBladeMessage: true).' '. translate('Image_size'). ' : '. translate('Max').' '. getFileUploadMaxSize() . 'MB' }}
-                                            <span class="text-dark fw-semibold">(4:1)</span>
-                                        </p>
                                     </div>
                                     <div class="upload-file">
-                                        <input type="file" name="banner" id="banner-upload"
+                                        <input type="file" data-picture="vendor_cover" name="banner" id="banner-upload"
                                             class="upload-file__input single_file_input"
                                                data-max-size="{{ getFileUploadMaxSize() }}"
                                             data-required-msg="{{ translate('shop_cover_image_is_required') }}"
@@ -307,6 +299,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <x-media-guide for="vendor_cover" />
                                 </div>
                             </div>
                         </div>
@@ -353,9 +346,6 @@
                                             <label for="" class="form-label fw-semibold mb-1">
                                                 {{ translate('TIN_Certificate') }}
                                             </label>
-                                            <p class="fs-12 mb-0">
-                                                {{ translate('PDF,_DOC_,docx,_JPG_,jpeg_File_Size') }}: {{ translate('Max').' '. getFileUploadMaxSize(type: 'file') . 'MB' }}
-                                            </p>
                                         </div>
                                         <div class="d-flex gap-3 align-items-center">
                                             <button type="button" class="btn btn-primary icon-btn doc_edit_btn">
@@ -377,10 +367,10 @@
                                                 data-file-type="">
                                             </div>
                                             <div class="document-upload-wrapper mw-100 doc-upload-wrapper">
-                                                <input type="file" name="tin_certificate" class="document_input"
+                                                <input type="file" data-picture="tax_certificate" name="tin_certificate" class="document_input"
                                                        data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
                                                        data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
-                                                    accept=".pdf,.doc,.jpg,docx,.jpeg">
+                                                    accept=".pdf,.doc,.jpg,.docx,.jpeg">
                                                 <div class="textbox">
                                                     <img class="svg"
                                                         src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/doc-upload-icon.svg') }}"
@@ -393,6 +383,7 @@
                                                     </p>
                                                 </div>
                                             </div>
+                                            <x-media-guide for="tax_certificate" />
                                         </div>
                                     </div>
                                 </div>
@@ -414,6 +405,7 @@
                 </div>
             </div>
         </form>
+        </div>
     </div>
 @endsection
 

@@ -2,13 +2,18 @@
 
 namespace App\Services\Theme;
 
+use App\Models\ExperiencePage;
 use App\Models\Theme;
+use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Storefront\StorefrontUrl;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
@@ -26,6 +31,9 @@ use Illuminate\Validation\Rule;
 final class StorefrontThemeResolver
 {
     public const COLUMN = 'storefront_country';
+
+    /** Names, on the address of a preview, the storefront whose draft it shows while customers cannot reach that storefront. */
+    public const MARKET_NOT_OPEN_YET = 'market_not_open_yet';
 
     private const TABLE = 'themes';
 
@@ -147,7 +155,8 @@ final class StorefrontThemeResolver
 
     /**
      * Whether a version may be previewed on this request (F-07): while themes are kept by storefront, only a version of a theme of the storefront the request is served from, so a preview token or a
-     * session preview of one storefront's draft is ignored on every other storefront, as a foreign token is. A theme that names no country is the default storefront's. Any version while they are not.
+     * session preview of one storefront's draft is ignored on every other storefront, as a foreign token is. A storefront customers cannot reach yet has no address of its own, so its draft is shown on an
+     * address that names it ({@see previewAddressOf()}). A theme that names no country is the default storefront's. Any version while they are not.
      */
     public function mayPreview(ThemeVersion $version): bool
     {
@@ -157,7 +166,48 @@ final class StorefrontThemeResolver
 
         $theme = $version->theme;
 
-        return $theme !== null && $this->storefrontOf(theme: $theme) === $this->requestStorefront();
+        if ($theme === null) {
+            return false;
+        }
+
+        $storefront = $this->storefrontOf(theme: $theme);
+
+        return $storefront === $this->requestStorefront()
+            || ($storefront === request()->query(self::MARKET_NOT_OPEN_YET) && !$this->customersReach(storefront: $storefront));
+    }
+
+    /** Where a version is seen as the customers of its storefront see it, or will once that storefront opens. */
+    public function previewAddressOf(ThemeVersion $version, ?string $page = null): string
+    {
+        $address = $page === null || in_array($page, ExperiencePage::SYSTEM_SLUGS, true) ? ['home', []] : ['experience-page', ['slug' => $page]];
+        $storefront = $version->theme ? $this->storefrontOf(theme: $version->theme) : $this->defaultStorefront();
+        $own = $page === null ? null : ShopScreens::sampleOf(slug: $page, brandId: $this->firstNamedOn(version: $version, page: $page, rule: PageSubject::ONLY_BRANDS), departmentId: $this->firstNamedOn(version: $version, page: $page, rule: PageSubject::ONLY_DEPARTMENTS));
+        $address = $own ?? $address;
+
+        if (!$this->keepsThemesByStorefront() || $storefront === $this->requestStorefront()) {
+            return route(...$address);
+        }
+
+        if (!$this->customersReach(storefront: $storefront)) {
+            return route($address[0], $address[1] + [self::MARKET_NOT_OPEN_YET => $storefront]);
+        }
+
+        return app(StorefrontPathPrefix::class)->isEnabled()
+            ? app(StorefrontUrl::class)->of(url: route(...$address), country: $storefront)
+            : route($address[0], $address[1] + ['storefront' => $storefront]);
+    }
+
+    private function firstNamedOn(ThemeVersion $version, string $page, string $rule): ?int
+    {
+        return in_array($page, PageSubject::OF_EITHER, true)
+            ? ThemeSection::query()->where(['theme_version_id' => $version->id, 'page' => $page, 'is_visible' => true])->orderBy('sort_order')->pluck('settings')
+                ->flatMap(static fn (?array $settings): array => ContentSource::pickedIds($settings[$rule] ?? null))->first()
+            : null;
+    }
+
+    private function customersReach(string $storefront): bool
+    {
+        return in_array($storefront, StorefrontResolver::fromConfig()->reachableCountries(), true);
     }
 
     /** The themes activating this one competes with: every theme while themes are not kept by storefront, else those of its storefront. */
@@ -227,9 +277,17 @@ final class StorefrontThemeResolver
         }, StorefrontResolver::fromConfig()->activeStorefronts());
     }
 
+    /** Whether a storefront that wears this theme has a shared one to go back to. */
+    public function mayReturnToTheShared(Theme $theme): bool
+    {
+        return $this->keepsThemesByStorefront()
+            && $theme->is_active
+            && $this->storefrontOf(theme: $theme) !== $this->defaultStorefront()
+            && $this->activeThemeOf(storefront: $this->defaultStorefront()) !== null;
+    }
+
     /**
-     * The validation of the storefront field of a new theme: a configured country. Every configured country is offered, open or not, because a theme is prepared
-     * before its storefront opens. Nothing is validated while themes are not kept by storefront.
+     * What the form of a new theme may say of its storefront: one of the configured ones, and nothing at all while themes are not kept by storefront.
      *
      * @return array<string, list<mixed>>
      */
@@ -299,6 +357,29 @@ final class StorefrontThemeResolver
     public function versionServedToTheApps(): ?ThemeVersion
     {
         return $this->versionLiveFor(ThemeVersion::CHANNEL_APP, $this->activeTheme());
+    }
+
+    /** The theme a storefront is worked on in: the active one, or the newest while none has gone live yet. */
+    public function themeOf(string $storefront): ?Theme
+    {
+        $active = $this->themesIn(storefront: $storefront)->where('is_active', true)->orderBy('id')->first();
+
+        return $active ?? $this->themesIn(storefront: $storefront)->orderByDesc('id')->first();
+    }
+
+    /** @return Collection<int, Theme> the other themes of a storefront: no customer is served one until it is chosen */
+    public function otherThemesIn(string $storefront): Collection
+    {
+        $kept = $this->themeOf(storefront: $storefront);
+
+        return $kept === null ? new Collection() : $this->themesIn(storefront: $storefront)->whereKeyNot($kept->id)->orderByDesc('id')->get()
+            ->filter(fn (Theme $theme): bool => $this->keepsThemesByStorefront() || in_array($theme->storefront_country, [null, $kept->storefront_country], true))
+            ->values();
+    }
+
+    private function themesIn(string $storefront): Builder
+    {
+        return $this->keepsThemesByStorefront() ? $this->themesOf(storefront: $storefront) : Theme::query();
     }
 
     private function activeThemeOf(string $storefront): ?Theme

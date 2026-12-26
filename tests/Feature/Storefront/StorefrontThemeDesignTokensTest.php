@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\ThemeVersion;
+use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeManager;
 use Illuminate\Support\Arr;
@@ -28,8 +29,8 @@ class StorefrontThemeDesignTokensTest extends TestCase
 
     /** What the version of each storefront's theme sets, and nothing else: each leaves some of the four tokens the page head writes at the code default. */
     private const OVERRIDES = [
-        'SA' => ['colors' => ['primary' => '#ae0000'], 'typography' => ['base_font_size' => 19]],
-        'AE' => ['colors' => ['secondary' => '#00a651'], 'layout' => ['border_radius' => 20]],
+        'SA' => ['colors' => ['primary' => '#AE0000'], 'typography' => ['base_font_size' => 19]],
+        'AE' => ['colors' => ['secondary' => '#00A651'], 'layout' => ['border_radius' => 20]],
     ];
 
     /** The groups of tokens the app payload carries as the settings resolve them and that the page head can be compared with: the page head writes no variable from the branding group (see the test of the logo sizes). */
@@ -64,16 +65,16 @@ class StorefrontThemeDesignTokensTest extends TestCase
         parent::tearDown();
     }
 
-    /** @return array<string, array{0: array<string, mixed>}> the keys a version sets, by their path: keys the code defaults hold with another value, and keys they do not hold at all */
+    /** @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>}> the keys a version sets, by their path, and the older keys a value of the look comes out under as well */
     public static function whatAVersionSets(): array
     {
         return [
-            'one colour' => [['colors.primary' => '#112233']],
-            'one key of every group' => [['branding.logo_width' => 200, 'colors.text' => '#000000', 'typography.line_height' => 1.4, 'layout.container_width' => 1400]],
-            'keys whose default is nothing' => [['branding.logo' => '/storage/logo.png', 'branding.favicon' => '/storage/favicon.ico']],
-            'a number and a word' => [['typography.base_font_size' => 18, 'layout.button_style' => 'square']],
-            'a key the defaults do not know, in a group they do' => [['colors.brand_gradient' => '#123456']],
-            'a group the defaults do not know' => [['promotion.badge_color' => '#fa5252', 'promotion.badge_shape' => 'pill']],
+            'one colour of the look' => [['experience.light.primary' => '#112233'], ['colors.primary' => '#112233']],
+            'one key of every group' => [['branding.logo_width' => 200, 'experience.light.text' => '#000000', 'layout.page_spacing' => 30, 'experience.shape.radius_card' => 14], ['colors.text' => '#000000', 'layout.border_radius' => 14]],
+            'keys whose default is nothing' => [['branding.logo' => '/storage/logo.png', 'branding.favicon' => '/storage/favicon.ico'], []],
+            'a number and a word' => [['experience.layout.container_width' => 1400, 'layout.button_style' => 'square'], ['layout.container_width' => 1400]],
+            'a key the defaults do not know, in a group they do' => [['colors.brand_gradient' => '#123456'], []],
+            'a group the defaults do not know' => [['promotion.badge_color' => '#fa5252', 'promotion.badge_shape' => 'pill'], []],
         ];
     }
 
@@ -88,10 +89,35 @@ class StorefrontThemeDesignTokensTest extends TestCase
         ];
     }
 
+    /**
+     * What a version stores of its look for the older groups to come out with these tokens: the palette, the size of the text and the radius are decided by the
+     * look, and everything else a version sets stays where it was.
+     */
+    private function asALook(array $tokens): array
+    {
+        $colours = ['primary' => 'primary', 'secondary' => 'accent', 'text' => 'text'];
+        $look = [];
+        foreach ($colours as $token => $field) {
+            if (isset($tokens['colors'][$token])) {
+                $look['light'][$field] = $tokens['colors'][$token];
+            }
+        }
+        if (isset($tokens['typography']['base_font_size'])) {
+            $look['typography']['scale'] = (int) ceil($tokens['typography']['base_font_size'] * 100 / 16);
+        }
+        foreach (['border_radius' => ['shape', 'radius_card'], 'container_width' => ['layout', 'container_width']] as $token => [$group, $field]) {
+            if (isset($tokens['layout'][$token])) {
+                $look[$group][$field] = $tokens['layout'][$token];
+            }
+        }
+
+        return array_filter(['experience' => $look, 'branding' => $tokens['branding'] ?? []]);
+    }
+
     private function givePublishedThemeTo(string $country): void
     {
         $theme = $this->giveStorefrontTheme(name: "Theme of {$country}", country: $country === 'SA' ? null : $country, revision: 1, spacerHeight: 10, page: "offers-of-{$country}", active: true);
-        $theme->publishedVersion->update(['settings' => self::OVERRIDES[$country]]);
+        $theme->publishedVersion->update(['settings' => $this->asALook(self::OVERRIDES[$country])]);
     }
 
     /** @return array<string, string> the CSS variables the page head of a storefront writes from the settings of its published theme, by name */
@@ -115,43 +141,44 @@ class StorefrontThemeDesignTokensTest extends TestCase
     // ---- the settings of a version laid over the code defaults (F-12.0) -----------------------------------------------------------------------
 
     #[DataProvider('whatAVersionSets')]
-    public function test_the_keys_a_version_sets_replace_the_code_defaults_one_by_one_and_every_other_key_keeps_its_default(array $set): void
+    public function test_the_keys_a_version_sets_replace_the_code_defaults_one_by_one_and_every_other_key_keeps_its_default(array $set, array $comesOutAs): void
     {
         $manager = app(ThemeManager::class);
-        $defaults = $manager->defaultSettings();
+        $defaults = $manager->resolveSettings(version: null);
         $expected = $defaults;
-        foreach ($set as $path => $value) {
+        foreach ($set + $comesOutAs as $path => $value) {
             Arr::set(array: $expected, key: $path, value: $value);
         }
 
         $resolved = $manager->resolveSettings(version: new ThemeVersion(['settings' => Arr::undot(array: $set)]));
 
-        $this->assertSame($expected, $resolved);
-        $this->assertEqualsCanonicalizing(array_keys($set), array_keys(array_diff_assoc(Arr::dot(array: $resolved), Arr::dot(array: $defaults))), 'a key the version did not set differs from its default, or one it set does not');
+        $this->assertEquals($expected, $resolved);
+        $this->assertEqualsCanonicalizing(array_keys($set + $comesOutAs), array_keys(array_diff_assoc(Arr::dot(array: $resolved), Arr::dot(array: $defaults))), 'a key the version did not set differs from its default, or one it set does not');
     }
 
     #[DataProvider('versionsThatSetNothing')]
-    public function test_a_version_that_sets_nothing_resolves_to_the_code_defaults(array|false|null $settings): void
+    public function test_a_version_that_sets_nothing_resolves_to_the_look_as_it_ships(array|false|null $settings): void
     {
         $manager = app(ThemeManager::class);
 
         $resolved = $manager->resolveSettings(version: $settings === false ? null : new ThemeVersion(['settings' => $settings]));
 
-        $this->assertSame($manager->defaultSettings(), $resolved);
-        $this->assertNotSame([], $resolved['colors'], 'the defaults hold something to resolve to');
+        $this->assertSame(ExperienceContract::defaults(), array_intersect_key($resolved['experience'], ExperienceContract::defaults()));
+        $this->assertSame(ExperienceContract::defaults()['light']['primary'], $resolved['colors']['primary']);
+        $this->assertSame($manager->defaultSettings()['branding'], $resolved['branding']);
     }
 
     public function test_a_version_read_back_from_the_database_resolves_the_same_way(): void
     {
         $manager = app(ThemeManager::class);
         $version = $this->giveStorefrontTheme(name: 'Saudi', country: null, revision: 1, spacerHeight: 10, page: 'offers', active: true)->publishedVersion;
-        $version->update(['settings' => ['colors' => ['primary' => '#112233'], 'layout' => ['border_radius' => 14]]]);
+        $version->update(['settings' => ['experience' => ['light' => ['primary' => '#112233'], 'shape' => ['radius_card' => 14]]]]);
 
         $resolved = $manager->resolveSettings(version: $version->fresh());
 
-        $expected = $manager->defaultSettings();
-        $expected['colors']['primary'] = '#112233';
-        $expected['layout']['border_radius'] = 14;
+        $expected = $manager->resolveSettings(version: null);
+        $expected['colors']['primary'] = $expected['experience']['light']['primary'] = '#112233';
+        $expected['layout']['border_radius'] = $expected['experience']['shape']['radius_card'] = 14;
         $this->assertEquals($expected, $resolved);
     }
 
@@ -168,7 +195,7 @@ class StorefrontThemeDesignTokensTest extends TestCase
     {
         $this->givePublishedThemeTo(country: 'SA');
         $this->givePublishedThemeTo(country: 'AE');
-        $defaults = app(ThemeManager::class)->defaultSettings();
+        $defaults = app(ThemeManager::class)->resolveSettings(version: null);
         // A storefront's own overrides lie OVER the default storefront's, which is the design identity every storefront shares
         // (F-12, StorefrontThemeResolver::sharedIdentityBeneath). A merge left a second, flatter line here that dropped the SA
         // layer, and it overwrote this one: the Emirati case then expected AE's own tokens where the page really serves AE over SA.
@@ -198,7 +225,7 @@ class StorefrontThemeDesignTokensTest extends TestCase
         $this->givePublishedThemeTo(country: 'SA');
         $this->givePublishedThemeTo(country: 'AE');
         $aeVersion = ThemeVersion::query()->whereHas('theme', fn ($themes) => $themes->where('storefront_country', 'AE'))->firstOrFail();
-        $aeVersion->update(['settings' => array_replace_recursive(self::OVERRIDES['AE'], ['branding' => ['logo_width' => 200, 'logo_height' => 60]])]);
+        $aeVersion->update(['settings' => array_replace_recursive($this->asALook(self::OVERRIDES['AE']), ['branding' => ['logo_width' => 200, 'logo_height' => 60]])]);
 
         $this->assertSame([200, 60], [$this->tokensTheAppIsGivenBy(country: 'AE')['branding']['logo_width'], $this->tokensTheAppIsGivenBy(country: 'AE')['branding']['logo_height']]);
         $this->assertSame([$defaults['logo_width'], $defaults['logo_height']], [$this->tokensTheAppIsGivenBy(country: 'SA')['branding']['logo_width'], $this->tokensTheAppIsGivenBy(country: 'SA')['branding']['logo_height']], 'a theme that sets no size gives the code default one');

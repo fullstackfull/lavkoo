@@ -55,10 +55,13 @@ class CustomerProductReadsAreNarrowedTest extends TestCase
         'app/Utils/ProductManager.php' => ['count' => 7, 'why' => 'one seller-scoped list (B-09) and six id lists intersected with the caller\'s narrowed query'],
     ];
 
-    /** What the scan read when this register was written. Both can only move in one direction, and the messages say which. */
-    private const STARTS_READ = 93;
+    /**
+     * What the scan read when this register was written. Both can only move in one direction, and the messages say which. One less of each since
+     * the coupons offered to an app are asked of the basket itself, which reads its products once.
+     */
+    private const STARTS_READ = 92;
 
-    private const NARROWED = 83;
+    private const NARROWED = 82;
 
     public function test_no_customer_facing_product_read_bypasses_the_narrowing_without_a_verdict_in_this_file(): void
     {

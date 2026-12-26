@@ -52,7 +52,7 @@ final class WhatAChangeAddsInArabic
      *   public/, vendor/ built and vendored files nobody writes by hand;
      *   node_modules/, storage/  not the repository's words at all.
      */
-    private const NOT_THE_PLATFORMS_WORDS = '#^(docs/|tests/|public/|vendor/|node_modules/|storage/)#';
+    private const PLACES_OF_OTHER_WORDS = ['docs/', 'tests/', 'public/', 'vendor/', 'node_modules/', 'storage/'];
 
     /**
      * The heading of the list's third part, which is what UNMERGED pull requests add. Everything above it is the frozen part and the
@@ -103,7 +103,10 @@ final class WhatAChangeAddsInArabic
     public function findings(string $base, string $head): array
     {
         $from = $base === str_repeat('0', strlen($base)) ? self::EMPTY_TREE : $this->mergeBase($this->revision($base), $this->revision($head));
-        $diff = $this->read(['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--text', '--unified=0', $from, $this->revision($head)]);
+        // The places above are left out by git rather than after reading them: a change that brings pictures of its own screens into
+        // docs/ would otherwise spend the whole reading budget on files whose lines are dropped one by one below.
+        $diff = $this->read(['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--text', '--unified=0', $from, $this->revision($head),
+            '--', ':(top)', ...array_map(static fn (string $place): string => ":(top,exclude){$place}", self::PLACES_OF_OTHER_WORDS)]);
         if ($diff === null) {
             throw new \RuntimeException('the difference between these revisions is too large to read.');
         }
@@ -189,7 +192,7 @@ final class WhatAChangeAddsInArabic
 
             $added = substr($row, 1);
             $line++;
-            if (preg_match(self::NOT_THE_PLATFORMS_WORDS, $path) === 1 || preg_match(self::ARABIC, $added) !== 1) {
+            if (preg_match('#^(' . implode('|', self::PLACES_OF_OTHER_WORDS) . ')#', $path) === 1 || preg_match(self::ARABIC, $added) !== 1) {
                 continue;
             }
 

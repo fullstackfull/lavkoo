@@ -62,7 +62,7 @@
                     "status": 404
                 },
                 "product_type": "physical",
-                "purchase_price": 4,
+                "purchase_price": 0,
                 "rating": [],
                 "request_status": 1,
                 "reviews": [],
@@ -153,7 +153,7 @@
                     "status": 404
                 },
                 "product_type": "physical",
-                "purchase_price": 4,
+                "purchase_price": 0,
                 "rating": [],
                 "request_status": 1,
                 "reviews": [],
@@ -263,7 +263,7 @@
                     "status": 404
                 },
                 "product_type": "physical",
-                "purchase_price": 4,
+                "purchase_price": 0,
                 "rating": [
                     {
                         "attachment_full_url": [],

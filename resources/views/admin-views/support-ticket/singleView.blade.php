@@ -9,14 +9,12 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{ dynamicAsset(path: 'public/assets/back-end/img/support_ticket.png') }}"
-                    alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('support_ticket') }}
-            </h2>
+            </h1>
         </div>
 
-        <div class="card card-body card-chat justify-content-center Chat pt-3 px-0 pb-0">
+        <div class="card card-body card-chat justify-content-center Chat pt-3 px-0 pb-0 k-talk">
             <div class="bg-section border-0 d-flex flex-wrap gap-3 justify-content-between align-items-center border px-3 py-2 rounded-8 mb-4 mx-3">
                 @foreach ($supportTicket as $ticket)
                     <div class="media d-flex gap-2 align-items-center">
@@ -30,6 +28,7 @@
                             <div class="fs-12">{{ isset($ticket->customer) ? $ticket->customer['phone'] : '' }}</div>
                         </div>
                     </div>
+                    <strong class="k-talk__subject">{{ $ticket['subject'] }}</strong>
                     <div class="d-flex align-items-center flex-wrap gap-3">
                         <div class="type fw-bold badge text-bg-info badge-info">
                             {{ translate(str_replace('_', ' ', $ticket['type'])) }}</div>
@@ -307,7 +306,7 @@
                                 <label
                                     class="d-flex align-items-center m-0 position-absolute top-3 px-3 gap-2">
                                     <img width="20" class="cursor-pointer" src="{{dynamicAsset('/public/assets/back-end/img/chatting-image-icon.svg')}}" alt="">
-                                    <input type="file" id="select-media" class="h-100 position-absolute w-100 "
+                                    <input type="file" id="select-media" data-picture="ticket_reply" class="h-100 position-absolute w-100 "
                                         hidden multiple accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}">
                                 </label>
                                 <label class="w-0 flex-grow-1 uploaded-file-container">
@@ -341,6 +340,7 @@
                                 </div>
                             </div>
                         </form>
+                        <x-media-guide for="ticket_reply" />
                     @endforeach
                 </div>
             </div>

@@ -65,6 +65,8 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
 
         Route::controller(OrderController::class)->middleware('seller_can:orders.view,orders.manage')->group(function () {
             Route::get('orders', 'index')->name('orders.index');
+            Route::get('orders/export', 'export')->name('orders.export');
+            Route::get('orders/labels', 'labels')->name('orders.labels');
             Route::get('orders/{order}', 'show')->name('orders.show')->whereNumber('order');
         });
 
@@ -75,6 +77,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
         Route::controller(InventoryController::class)->middleware('seller_can:products.view,products.manage')->group(function () {
             Route::get('inventory', 'index')->name('inventory.index');
             Route::get('inventory/movements', 'movements')->name('inventory.movements');
+            Route::get('inventory/movements/export', 'exportMovements')->name('inventory.movements.export');
         });
 
         // ── wave 3 · automation ──────────────────────────────────────────

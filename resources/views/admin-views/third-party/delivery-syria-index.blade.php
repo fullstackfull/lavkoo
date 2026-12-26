@@ -5,9 +5,9 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{ translate('3rd_Party') }} - {{ translate('Other_Configurations') }}
-            </h2>
+            </h1>
         </div>
         @include('admin-views.third-party._third-party-others-menu')
 
@@ -21,7 +21,9 @@
             </div>
         </div>
 
-        <form action="{{ config('app.mode') != 'demo' ? route('admin.third-party.delivery-syria') : 'javascript:' }}"
+        <div class="k-editor">
+        <x-k.contents of="delivery-settings-form" />
+        <form id="delivery-settings-form" action="{{ config('app.mode') != 'demo' ? route('admin.third-party.delivery-syria') : 'javascript:' }}"
               method="POST">
             @csrf
 
@@ -161,6 +163,7 @@
                 </div>
             </div>
         </form>
+        </div>
 
         {{-- Inbound webhook endpoint --}}
         <div class="card mb-3">
@@ -209,7 +212,7 @@
                             <tr>
                                 <td>{{ $rate->governorate }}</td>
                                 <td dir="ltr">{{ $rate->code }}</td>
-                                <td>{{ $rate->base_cost }}</td>
+                                <td>{{ amountWithoutCode(amount: $rate->base_cost, currencyCode: 'SYP') }}</td>
                                 <td>{{ $rate->synced_at }}</td>
                             </tr>
                         @empty

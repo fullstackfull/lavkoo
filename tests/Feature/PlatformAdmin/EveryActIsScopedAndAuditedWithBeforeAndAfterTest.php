@@ -7,14 +7,16 @@ use App\Services\PlatformAdmin\PlatformAdminAuditVerifier;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsPlatformStaffWorld;
+use Tests\Support\DailyManagementRoutes;
 use Tests\Support\SeedsPlatformMarketData;
 
 /**
  * "Level 2 actions (assign a support issue, request a stock review) are scoped by market and capability and audited with before and after" -- asked of all
- * six acts of the level in one table, through their own routes.
+ * six acts of 2026-12-20 in one table, through their own routes.
  *
  * The four words are asked one by one: the MARKET the act is in is on its line, and an operator of another market changes nothing; the CAPABILITY of the act
  * is what opens it, and a grant that holds every other one changes nothing; and the line says what stood BEFORE and what stands AFTER.
@@ -77,7 +79,7 @@ class EveryActIsScopedAndAuditedWithBeforeAndAfterTest extends PlatformAdminTest
         return self::named(actions: ['support_issues.assign', 'alerts.acknowledge', 'market_settings.write', 'seller_task_approvals.decide']);
     }
 
-    /** A seventh act fails here until it has its row in the table, and so until its line is asked for what every other one's says. */
+    /** An act fails here until it has its row in this table or in the one of {@see DailyManagementIsScopedAndAuditedTest}, and so until its line is asked for what every other one's says. */
     public function test_the_table_holds_every_route_of_the_level_that_changes_something(): void
     {
         $acts = [];
@@ -87,7 +89,7 @@ class EveryActIsScopedAndAuditedWithBeforeAndAfterTest extends PlatformAdminTest
             }
         }
 
-        $this->assertEqualsCanonicalizing(array_keys(self::ACTS), $acts);
+        $this->assertEqualsCanonicalizing([...array_keys(self::ACTS), ...array_map(static fn (string $name): string => substr($name, strlen('platform_admin.')), array_keys(DailyManagementRoutes::ACTS))], $acts);
     }
 
     #[DataProvider('acts')]
@@ -298,7 +300,7 @@ class EveryActIsScopedAndAuditedWithBeforeAndAfterTest extends PlatformAdminTest
     /** Every row of every table an act of this level writes to. */
     private function subjects(): string
     {
-        return json_encode(array_map(static fn (string $table): array => DB::table($table)->orderBy('id')->get()->all(), self::SUBJECTS_OF_DAILY_OPERATIONS), JSON_THROW_ON_ERROR);
+        return json_encode(array_map(static fn (string $table): array => DB::table($table)->orderBy('id')->get()->all(), array_filter(self::SUBJECTS_OF_DAILY_OPERATIONS, Schema::hasTable(...))), JSON_THROW_ON_ERROR);
     }
 
     /**

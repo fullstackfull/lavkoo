@@ -6,7 +6,6 @@
     $v2Local = session()->has('local') ? session('local') : 'en';
     $v2LangRow = \App\Models\BusinessSetting::where('type', 'language')->first();
     $v2Languages = settingRowList($v2LangRow);
-    $v2LogoPath = getWebConfig(name: 'company_web_logo');
     $v2FaviconMini = getWebConfig(name: 'company_fav_icon');
 
     // Vendor brand: prefer the logged-in seller's shop logo for both the
@@ -16,9 +15,6 @@
     // when available so the brand mark is self-describing.
     $v2ShopImage = $v2Vendor?->shop?->image_full_url;
     $v2HasShopLogo = is_array($v2ShopImage) && (($v2ShopImage['status'] ?? 0) === 200) && !empty($v2ShopImage['path']);
-    $v2BrandLogoSrc = $v2HasShopLogo
-        ? $v2ShopImage['path']
-        : getStorageImages(path: $v2LogoPath, type: 'backend-logo');
     $v2BrandLogoMiniSrc = $v2HasShopLogo
         ? $v2ShopImage['path']
         : getStorageImages(path: $v2FaviconMini, type: 'backend-logo');
@@ -41,9 +37,6 @@
 
 <header class="v2-header">
     <div class="v2-header-brand">
-        <a class="v2-brand-logo" href="{{ route('vendor.dashboard.index') }}" title="{{ $v2BrandLogoAlt }}">
-            <img src="{{ $v2BrandLogoSrc }}" alt="{{ $v2BrandLogoAlt }}">
-        </a>
         {{-- Compact "mini" mark shown only when the sidebar is collapsed.
              Uses the same shop image when available so the brand identity
              stays consistent in both expanded and collapsed states. --}}
@@ -99,11 +92,11 @@
                 ])
                 ->where('sent_to', 'seller');
             $v2VendorNotifList = (clone $v2VendorNotifBase)
-                ->with('notificationSeenBy')
+                ->withWhatWasSeenBy('seller_id', auth('seller')->id())
                 ->latest()
                 ->get();
             $v2VendorNotifNew = (clone $v2VendorNotifBase)
-                ->whereDoesntHave('notificationSeenBy')
+                ->unseenBy('seller_id', auth('seller')->id())
                 ->count();
 
             $v2AuctionSellerNotifs      = collect();
@@ -134,9 +127,9 @@
                 @foreach ($v2VendorNotifList as $v2VendorNotifItem)
                     <button type="button" class="v2-dropdown-item notification-data-view w-100"
                             data-id="{{ $v2VendorNotifItem->id }}">
-                        <span class="v2-notif-title">{{ translate($v2VendorNotifItem->title) }}</span>
+                        <span class="v2-notif-title">{{ translateIfKnown($v2VendorNotifItem->title) }}</span>
                         <span class="v2-notif-time">{{ $v2VendorNotifItem->created_at->diffforHumans() }}</span>
-                        @if ($v2VendorNotifItem->notification_seen_by == null)
+                        @if ($v2VendorNotifItem->notificationSeenBy === null)
                             <span class="v2-notif-new notification_data_new_badge{{ $v2VendorNotifItem->id }}">
                                 {{ translate('new') }}
                             </span>
@@ -188,7 +181,7 @@
         <div class="v2-dropdown">
             <button class="v2-icon-btn" type="button" data-v2-dropdown-toggle
                     data-v2-tooltip="{{ translate('Inbox') }}"
-                    aria-label="{{ translate('Inbox') }}">
+                    aria-label="{{ translate('Inbox') }} {{ $v2VendorMsgTotal > 99 ? '99+' : ($v2VendorMsgTotal ?: '') }}">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 5h16a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H8l-4 3V6a1 1 0 0 1 1-1Z"/>
@@ -233,7 +226,7 @@
         <div class="v2-dropdown">
             <button class="v2-icon-btn" type="button" data-v2-dropdown-toggle
                     data-v2-tooltip="{{ translate('pending_Orders') }}"
-                    aria-label="{{ translate('pending_Orders') }}">
+                    aria-label="{{ translate('pending_Orders') }} {{ $v2VendorPendingCount > 99 ? '99+' : ($v2VendorPendingCount ?: '') }}">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 8h14l-1 12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 8Z"/>
@@ -329,7 +322,7 @@
         {{-- Language switcher --}}
         <div class="v2-dropdown">
             <button class="v2-lang-btn" type="button" data-v2-dropdown-toggle
-                    aria-label="{{ translate('Language') }}">
+                    aria-label="{{ strtoupper($v2LocalFlag ?: $v2Local) }} {{ translate('Language') }}">
                 <img class="v2-flag-img" width="18" height="18"
                      src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LocalFlag . '.png') }}"
                      alt="{{ $v2Local }}">
@@ -365,6 +358,20 @@
             </div>
         </div>
 
+        {{-- Colour scheme: the shell and the page follow it together. --}}
+        <button class="v2-icon-btn" type="button" id="v2-theme-toggle"
+                data-v2-tooltip="{{ translate('dark_mode') }}" aria-label="{{ translate('dark_mode') }}">
+            <svg class="v2-theme-icon v2-theme-moon" width="19" height="19" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+            </svg>
+            <svg class="v2-theme-icon v2-theme-sun" width="19" height="19" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+            </svg>
+        </button>
+
         {{-- Fullscreen toggle --}}
         <button class="v2-icon-btn" type="button" id="v2-fullscreen-toggle"
                 data-v2-tooltip="{{ translate('Enter_fullscreen') }}" aria-label="{{ translate('Enter_fullscreen') }}"
@@ -389,7 +396,7 @@
         {{-- Profile dropdown --}}
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle
-                    data-v2-tooltip="{{ $v2Vendor->f_name ?? '' }}" aria-label="{{ $v2Vendor->f_name ?? '' }}">
+                    data-v2-tooltip="{{ $v2Vendor->f_name ?? '' }}" aria-label="{{ $v2Vendor->f_name ?? '' }} {{ $v2Vendor->email ?? '' }}">
                 <span class="v2-avatar">
                     <img src="{{ getStorageImages(path: $v2Vendor->image_full_url ?? '', type: 'backend-profile') }}"
                          alt="{{ translate('image_description') }}">

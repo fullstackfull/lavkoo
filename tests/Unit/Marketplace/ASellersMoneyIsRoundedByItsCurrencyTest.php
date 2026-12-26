@@ -17,12 +17,10 @@ class ASellersMoneyIsRoundedByItsCurrencyTest extends TestCase
     /** A line of a seller service that rounds something to two decimals by itself. */
     private const ROUNDS_TO_TWO = '/\b(?:round|number_format)\(.*,\s*2\s*[,)]/';
 
-    /** The lines that may, by service: what they round is no money of a seller's account, or is read back by a model that cuts it to two decimals. */
+    /** The lines that may, by service: what they round is no money of a seller's account. */
     private const ROUNDS_SOMETHING_ELSE = [
         'FeeSimulatorService' => 1,     // the rate a commission comes to, which is a percentage
-        'PurchaseOrderService' => 4,    // what a seller pays a supplier: its models read two decimals and it names no currency
         'SellerScorecardService' => 1,  // an average of stars
-        'ShippingRateService' => 1,     // the price of a shipping zone: its model reads two decimals and it names no currency
         'SlaService' => 1,              // hours
     ];
 

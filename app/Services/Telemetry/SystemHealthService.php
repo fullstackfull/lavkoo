@@ -128,7 +128,7 @@ class SystemHealthService
         $today = now()->startOfDay();
         return [
             'orders_today' => (int) DB::table('orders')->where('created_at', '>=', $today)->count(),
-            'revenue_today' => (float) DB::table('orders')->where('created_at', '>=', $today)->sum('order_amount'),
+            'revenue_today' => amountWithoutCode(amount: DB::table('orders')->where('created_at', '>=', $today)->sum('order_amount')),
             'pending_orders' => (int) DB::table('orders')->where('order_status', 'pending')->count(),
             'carts_active' => (int) DB::table('carts')->where('updated_at', '>=', now()->subDay())->count(),
         ];

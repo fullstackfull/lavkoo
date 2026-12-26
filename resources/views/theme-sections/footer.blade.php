@@ -5,6 +5,7 @@
      footer can never drop the legal line. --}}
 @php
     $__footerSections = app(\App\Services\Theme\StorefrontThemeRenderer::class)->sectionsFor('footer');
+    $__look = app(\App\Services\Theme\StorefrontThemeRenderer::class)->publishedGlobalSettings(app(\App\Services\Theme\ThemeManager::class))['experience'] ?? null;
 
     // Only sections that actually SHOW something count. A footer_columns section without a single
     // visible block (a merchant added the section but no columns yet) must not replace the built-in
@@ -19,6 +20,7 @@
                 'footer_columns' => count($section['blocks'] ?? []) > 0,
                 'custom_html'    => trim((string) ($settings['content'] ?? '')) !== '',
                 'newsletter'     => true,
+                'app_download'   => (bool) array_filter(array_map(app(\App\Services\DeepLink\AppLinkService::class)->storeUrl(...), ['android', 'ios'])),
                 default          => false,
             };
         })->values()->all();
@@ -41,6 +43,7 @@
     .tb-footer ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.55rem; }
     .tb-footer .tb-footer__contact li{ display:flex; gap:.5rem; align-items:baseline; }
     .tb-footer .tb-footer__social{ flex-direction:row; gap:.75rem; }
+    .tb-footer .ml-getapp__told{ flex-flow:row wrap; gap:.4rem 1.25rem; margin-top:.5rem; font-size:.85rem; }
     .tb-footer .tb-footer__social a{ display:inline-flex; align-items:center; justify-content:center;
         inline-size:38px; block-size:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); }
     .tb-footer .tb-footer__social a:hover{ background:#fff; color:#182b47; }
@@ -50,6 +53,13 @@
     .tb-footer .tb-news-form input::placeholder{ color:rgba(255,255,255,.55); }
     .tb-footer .tb-news-form button{ border:0; border-radius:100px; padding:.7rem 1.5rem; font-weight:700;
         background:var(--web-primary, #673ab7); color:#fff; }
+    .tb-footer .tb-news--inline{ justify-content:space-between; }
+    .tb-footer .tb-news--inline > *{ flex:0 1 auto; width:auto; }
+    .tb-footer .tb-news--inline .tb-news-form{ min-width:min(420px,80vw); }
+    @media (min-width:768px){ .tb-footer .tb-news--split > :first-child{ flex:0 0 66.66%; max-width:66.66%; } .tb-footer .tb-news--split > :last-child{ flex:0 0 33.33%; max-width:33.33%; } }
+    .tb-footer .tb-news--split h5{ font-size:1.4rem; text-transform:none; letter-spacing:0; }
+    .tb-footer .tb-news--split .tb-news-form{ flex-direction:column; }
+    .tb-footer .tb-apps__picture{ display:block; max-width:100%; max-height:120px; margin-bottom:.75rem; border-radius:12px; }
     .tb-footer .tb-footer__bottom{ border-top:1px solid rgba(255,255,255,.08); padding-block:1rem; font-size:.85rem; }
     .tb-footer .tb-apps img{ max-height:44px; }
 </style>
@@ -63,18 +73,24 @@
             $sectionKey = 'tbf-' . ($__section['id'] ?? $loop->index);
             $align = in_array($s['alignment'] ?? 'start', ['center', 'end'], true) ? $s['alignment'] : 'start';
             $cols = max(1, min(6, (int) ($s['columns'] ?? 4)));
-            $sectionStyle = '--tb-cols:' . $cols . ';'
+            $measures = '--tb-cols:' . $cols . ';'
                 . (isset($s['padding_top']) ? 'padding-top:' . max(0, (int) $s['padding_top']) . 'px;' : '')
-                . (isset($s['padding_bottom']) ? 'padding-bottom:' . max(0, (int) $s['padding_bottom']) . 'px;' : '')
-                . (!empty($s['background']) ? 'background:' . $s['background'] . ';' : '');
+                . (isset($s['padding_bottom']) ? 'padding-bottom:' . max(0, (int) $s['padding_bottom']) . 'px;' : '');
+            $sectionStyle = !empty($s['background']) ? 'background:' . $s['background'] . ';' : '';
             $breakpointCss = theme_section_breakpoint_css(settings: $s, selector: '#' . $sectionKey);
+            // As in the page's own sections: on the element they outrank the tablet's and the phone's values.
+            if ($__look !== null) {
+                $breakpointCss = "#{$sectionKey}{{$measures}}{$breakpointCss}";
+            } else {
+                $sectionStyle = $measures . $sectionStyle;
+            }
         @endphp
         @continue(($s['visible'] ?? true) === false)
 
         @if ($breakpointCss)<style>{!! $breakpointCss !!}</style>@endif
         <div id="{{ $sectionKey }}" class="tb-footer__section tbf-align-{{ $align }}"
              data-tb-section="{{ $__section['id'] ?? '' }}" style="{{ $sectionStyle }}">
-            <div class="{{ ($s['width'] ?? 'container') === 'full' ? 'container-fluid' : 'container' }}">
+            <div class="{{ ($s['width'] ?? 'container') === 'full' ? 'container-fluid' : 'container' }}" @if (($s['width'] ?? '') === 'narrow') style="max-width:820px" @endif>
                 @switch($type)
 
                     @case('footer_columns')
@@ -94,7 +110,7 @@
                                                         $url = trim((string) $url);
                                                     @endphp
                                                     @if ($label !== '')
-                                                        <li><a href="{{ $url !== '' ? $url : 'javascript:void(0)' }}">{{ $label }}</a></li>
+                                                        <li><a @if ($url !== '') href="{{ $url }}" @endif>{{ $label }}</a></li>
                                                     @endif
                                                 @endforeach
                                             </ul>
@@ -123,15 +139,16 @@
                                             @break
 
                                         @case('apps')
+                                            @if (!empty($b['image']))<img class="tb-apps__picture" src="{{ $b['image'] }}" alt="" loading="lazy">@endif
                                             <div class="d-flex flex-wrap gap-2 tb-apps">
                                                 @if (!empty($b['google_play']))
                                                     <a href="{{ $b['google_play'] }}" target="_blank" rel="noopener">
-                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/google-app.png') }}" alt="Google Play">
+                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play">
                                                     </a>
                                                 @endif
                                                 @if (!empty($b['app_store']))
                                                     <a href="{{ $b['app_store'] }}" target="_blank" rel="noopener">
-                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/app-app.png') }}" alt="App Store">
+                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/png/apple_app.png') }}" alt="App Store">
                                                     </a>
                                                 @endif
                                             </div>
@@ -143,7 +160,7 @@
                         @break
 
                     @case('newsletter')
-                        <div class="row align-items-center g-3">
+                        <div class="row align-items-center g-3 tb-news--{{ $s['style'] ?? 'panel' }}">
                             <div class="col-md-6">
                                 <h5 class="mb-1">{{ $s['title'] ?: translate('newsletter') }}</h5>
                                 <div class="mobile-fs-12">{{ $s['subtitle'] ?: translate('subscribe_to_our_new_channel_to_get_latest_updates') }}</div>
@@ -158,8 +175,31 @@
                         </div>
                         @break
 
+                    @case('app_download')
+                        @php
+                            $storeLinks = app(\App\Services\DeepLink\AppLinkService::class);
+                            [$androidUrl, $iosUrl] = [$storeLinks->storeUrl('android'), $storeLinks->storeUrl('ios')];
+                        @endphp
+                        @if ($androidUrl || $iosUrl)
+                            <div class="d-flex flex-wrap align-items-center gap-4 tb-getapp">
+                                @if (!empty($s['image']))<img src="{{ $s['image'] }}" alt="" loading="lazy" style="max-height:120px">@endif
+                                <div class="flex-grow-1">
+                                    @if (!empty($s['eyebrow']))<small>{{ $s['eyebrow'] }}</small>@endif
+                                    <h5 class="mb-1">{{ $s['title'] ?: translate('get_the_app') }}</h5>
+                                    @if (!empty($s['subtitle']))<div class="mobile-fs-12">{{ $s['subtitle'] }}</div>@endif
+                                    @include('theme-sections.partials.app-figures')
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 tb-apps {{ ($s['style'] ?? 'split') === 'strip' ? '' : 'flex-column' }}">
+                                    @if ($androidUrl)<a href="{{ $androidUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play"></a>@endif
+                                    @if ($iosUrl)<a href="{{ $iosUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/png/apple_app.png') }}" alt="App Store"></a>@endif
+                                </div>
+                                @if ($s['qr'] ?? true)<div class="tb-getapp__qr" style="padding:8px;border-radius:10px;background:#fff;line-height:0">{!! app(\App\Services\Analytics\Support\QrCode::class)->svg(url('/'), 96) !!}</div>@endif
+                            </div>
+                        @endif
+                        @break
+
                     @case('custom_html')
-                        <div class="mobile-fs-12">{{ $s['content'] ?? '' }}</div>
+                        <div class="mobile-fs-12">{!! \App\Services\Fulfillment\Support\HtmlSanitizer::clean($s['content'] ?? '') !!}</div>
                         @break
 
                 @endswitch

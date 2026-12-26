@@ -9,10 +9,9 @@
     @php($direction =Session::get('direction'))
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img src="{{dynamicAsset(path: 'public/assets/back-end/img/add-new-seller.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('vendor_details')}}
-            </h2>
+            </h1>
         </div>
 
         <div class="flex-between d-sm-flex row align-items-center justify-content-between mb-2 mx-1">
@@ -99,7 +98,7 @@
                                     {{ $seller['sales_commission_percentage'] != null ? 'checked':'' }}
                                     data-modal-type="input-change"
                                     data-modal-form="#update-setting-form-0"
-                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/general-icon.lpng') }}"
+                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/general-icon.png') }}"
                                     data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/general-icon.png') }}"
                                     data-on-title="{{translate('want_to_Turn_ON_Sales_Commission_For_This_Vendor')}}"
                                     data-off-title="{{translate('want_to_Turn_OFF_Sales_Commission_For_This_Vendor')}}"

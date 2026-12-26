@@ -25,7 +25,6 @@
         <div class="col-sm-12 col-lg-12 mb-3 mb-lg-2">
             <div class="mb-3">
                 <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                    <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" alt="">
                     {{ translate('generate_Barcode') }}@if (!empty($product?->name)) - {{ $product->name }}@endif
                 </h1>
             </div>
@@ -96,7 +95,6 @@
     <div class="row m-2 show-div2 pt-3">
         <div class="col-12 mb-3">
             <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/inhouse-product-list.png') }}" alt="">
                 {{ translate('generate_Barcode') }}@if (!empty($product?->name)) - {{ $product->name }}@endif
             </h1>
         </div>

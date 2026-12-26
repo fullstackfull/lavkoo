@@ -34,6 +34,14 @@ class CheckoutCustomsQuoteTest extends TestCase
         parent::setUp();
 
         $this->buildCartWorld();
+        if (!Schema::hasTable('business_settings')) {
+            Schema::create('business_settings', static function (Blueprint $table): void {
+                $table->id();
+                $table->string('type');
+                $table->text('value')->nullable();
+                $table->timestamps();
+            });
+        }
         StorefrontCatalog::flush();
     }
 

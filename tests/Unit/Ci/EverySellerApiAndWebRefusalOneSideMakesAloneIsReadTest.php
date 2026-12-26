@@ -196,6 +196,9 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
             . 'product `getWebFirstWhereActive()` does not return, which the website deliberately still accepts -- the storefront reading above '
             . 'says why. `Tests\\Feature\\Security\\ARestockRequestNamesTheCustomerWhoAskedTest::test_the_app_refuses_the_same_caller_with_its_own_sentence` '
             . 'drives this side, beside the website\'s, so the pair is read as one.',
+        "v2/v3\tauth/RegisterController.php::store\tright only: something_went_wrong" =>
+            '`RestAPI/v2/seller/auth/RegisterController::store` and its v3 twin both answer 403 for a shop that could not be saved. v3 answers a second field, `error`, that v2 never had; it '
+            . 'carried the text of the exception to a stranger and now carries this sentence.',
         "v2/v3\tauth/LoginController.php::login\tleft only: Invalid credential or account no verified yet" =>
             'One sentence where v3 says three. `RestAPI/v2/seller/auth/LoginController::login:53` answers a single `auth-001` message for a missing '
             . 'account, a wrong password and an unapproved one alike, so it is no enumeration oracle of any kind. v3\'s generic half is the next line, '

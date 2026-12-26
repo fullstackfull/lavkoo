@@ -7,11 +7,10 @@
 @section('content')
     <div class="content container-fluid">
         <div class="mb-3">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                <img width="20" src="{{dynamicAsset(path: 'public/assets/back-end/img/deliveryman.png')}}" alt="">
+            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
                 {{translate('deliveryman_List')}}
                 <span class="badge badge-soft-dark radius-50 fz-14">{{ $deliveryMen->total() }}</span>
-            </h2>
+            </h1>
         </div>
 
         <x-k.data-view :title="translate('deliveryman_List')" :count="$deliveryMen->total()"

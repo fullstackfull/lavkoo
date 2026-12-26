@@ -1,0 +1,21 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "items": [
+                {
+                    "id": 1,
+                    "url": "/storage/theme-assets/1/theme-1-picture-600x600.jpg",
+                    "label": "Spring",
+                    "width": 600,
+                    "height": 600
+                }
+            ],
+            "more": false
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

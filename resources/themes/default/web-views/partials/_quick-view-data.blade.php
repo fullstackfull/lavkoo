@@ -2,6 +2,8 @@
     $overallRating = getOverallRating($product?->reviews);
     $rating = getRating($product->reviews);
     $productReviews = \App\Utils\ProductManager::get_product_review($product->id);
+    $shades = json_decode($product->colors ?? '[]') ?: [];
+    $chosenColor = in_array(request('color'), $shades, true) ? request('color') : ($shades[0] ?? null);
 @endphp
 
 
@@ -21,6 +23,7 @@
                             $imageSources = ($product->product_type === 'physical' && !empty($product->color_image) && count($product->color_images_full_url) > 0)
                                 ? $product->color_images_full_url
                                 : $product->images_full_url;
+                            $openingSlide = (int) array_search(ltrim((string) $chosenColor, '#'), array_column($imageSources, 'color'), true);
                         @endphp
 
                         @foreach ($imageSources as $key => $photo)
@@ -63,7 +66,7 @@
                             </div>
                         @endif
                         <button type="button" data-product-id="{{ $product['id'] }}"
-                                class="btn __text-18px border wishList-pos-btn d-sm-none product-action-add-wishlist position-static rounded-circle">
+                                class="btn __text-18px border wishList-pos-btn d-sm-none product-action-add-wishlist position-static rounded-circle" aria-label="{{ translate('add_to_wishlist') }}">
                             <i class="fa {{($wishlist_status == 1?'fa-heart':'fa-heart-o')}} wishlist_icon_{{$product['id']}} web-text-primary"
                                id="wishlist_icon_{{$product['id']}}" aria-hidden="true"></i>
                             <div class="wishlist-tooltip" x-placement="top">
@@ -76,21 +79,21 @@
                         </button>
 
                         <div class="share_dropdown_wrapper">
-                            <button type="button" class="btn btn-outline-primary btn-circle p-0 share_btn" style="--size: 35px" tabindex="0">
+                            <button type="button" class="btn btn-outline-primary btn-circle p-0 share_btn" aria-label="{{ translate('share') }}" style="--size: 35px" tabindex="0">
                                 <i class="fa fa-share-alt"></i>
                             </button>
 
                             <div class="share_dropdown bg-white d-flex gap-3 align-items-center flex-column">
-                                <a href="#"  class="flex-shrink-0 btn btn-circle p-0 bg-facebook text-white share-on-social-media share_btn facebook" style="--size: 20px"   data-action="{{route('product',$product->slug)}}"    data-social-media-name="facebook.com/sharer/sharer.php?u=">
+                                <a href="#"  class="flex-shrink-0 btn btn-circle p-0 bg-facebook text-white share-on-social-media share_btn facebook" style="--size: 20px"   data-action="{{route('product',$product->slug)}}"    data-social-media-name="facebook.com/sharer/sharer.php?u=" aria-label="Facebook">
                                     <i class="czi-facebook lh-1 fs-10"></i>
                                 </a>
-                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-twitter text-white share-on-social-media share_btn twitter" style="--size: 20px"    data-action="{{route('product',$product->slug)}}" data-social-media-name="twitter.com/intent/tweet?text=">
+                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-twitter text-white share-on-social-media share_btn twitter" style="--size: 20px"    data-action="{{route('product',$product->slug)}}" data-social-media-name="twitter.com/intent/tweet?text=" aria-label="X">
                                     <i class="czi-twitter lh-1 fs-10"></i>
                                 </a>
-                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-linkedin text-white share-on-social-media share_btn linkedin" style="--size: 20px"  data-action="{{route('product',$product->slug)}}" data-social-media-name="linkedin.com/shareArticle?mini=true&url=">
+                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-linkedin text-white share-on-social-media share_btn linkedin" style="--size: 20px"  data-action="{{route('product',$product->slug)}}" data-social-media-name="linkedin.com/shareArticle?mini=true&url=" aria-label="LinkedIn">
                                     <i class="czi-linkedin lh-1 fs-10"></i>
                                 </a>
-                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-whatsapp text-white share-on-social-media share_btn whatsapp" style="--size: 20px"  data-action="{{route('product',$product->slug)}}" data-social-media-name="api.whatsapp.com/send?text=">
+                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-whatsapp text-white share-on-social-media share_btn whatsapp" style="--size: 20px"  data-action="{{route('product',$product->slug)}}" data-social-media-name="api.whatsapp.com/send?text=" aria-label="WhatsApp">
                                     <i class="fa fa-whatsapp lh-1 fs-10"></i>
                                 </a>
                             </div>
@@ -217,7 +220,7 @@
                                                 <input type="radio"
                                                        id="{{ $product->id }}-color-{{ str_replace('#','',$color) }}"
                                                        name="color" value="{{ $color }}"
-                                                       @if($key == 0) checked @endif>
+                                                       @checked($color === $chosenColor)>
                                                 <label style="background: {{ $color }};"
                                                        class="quick-view-preview-image-by-color shadow-border"
                                                        for="{{ $product->id }}-color-{{ str_replace('#','',$color) }}"
@@ -463,6 +466,7 @@
         });
 
         new Swiper(".quickviewSlider2", {
+            initialSlide: {{ $openingSlide }},
             slidesPerView: 1,
             spaceBetween: 10,
             loop: false,

@@ -38,7 +38,7 @@
                             <input placeholder="{{ translate('Search_Blog') }}" name="search" value="{{ request('search') }}" id="popular-search"
                                    class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control h-45px bg-absolute-white"
                                    type="text" required>
-                            <button type="submit" class="input-group-append-overlay p-0 shadow-none bg-transparent border-0 d-inline-block blog-search-btn">
+                            <button type="submit" aria-label="{{ translate('search') }}" class="input-group-append-overlay p-0 shadow-none bg-transparent border-0 d-inline-block blog-search-btn">
                             <span class="input-group-text p-0 pb-2">
                                 <i class="czi-search"></i>
                             </span>

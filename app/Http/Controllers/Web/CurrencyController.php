@@ -25,8 +25,12 @@ class CurrencyController extends Controller
             return response()->json(['message' => translate('this_storefront_trades_in_one_currency')], 403);
         }
 
-        session()->put('currency_code', $request['currency_code']);
         $currency = $this->currencyRepo->getFirstWhere(params: ['code' => $request['currency_code']]);
+        if (!$currency) {
+            return response()->json(['message' => translate('not_found')], 404);
+        }
+
+        session()->put('currency_code', $currency['code']);
         session()->put('currency_symbol', $currency['symbol']);
         session()->put('currency_exchange_rate', $currency['exchange_rate']);
         session()->forget('default');

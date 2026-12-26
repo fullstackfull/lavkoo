@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\Settings\SiteMapController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\Settings\ThemeManagementController;
 use App\Http\Controllers\Admin\Settings\ThemeSettingsController;
+use App\Http\Controllers\Admin\Settings\ThemeStudioController;
 use App\Services\Storefront\StorefrontVisibility;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -178,7 +179,7 @@ final class StaffPromotionRoutes
             'updateStatus' => ['banner.input:id'],
             'delete' => ['banner.input:id'],
         ],
-        // The theme LIBRARY beside the builder: creating, activating, deleting, publishing, scheduling, restoring, exporting, copying and
+        // The theme page beside the builder: starting, deleting, publishing, scheduling, restoring, exporting, copying and
         // the asset shelf. A theme belongs to a storefront (`themes.storefront_country`, F-01), so every action that names one is judged by
         // the theme's own market -- and the EXPORT with them, because a version file holds another market's whole shop front (G-10).
         //
@@ -189,13 +190,14 @@ final class StaffPromotionRoutes
             // The library itself, narrowed by the storefront selector (`ThemeStorefrontSelection`), which offers a restricted employee only
             // the markets they hold.
             'index' => ['none'],
-            // Creating, importing and presetting make a theme in the SELECTED storefront, which is already one of the employee's.
+            // Starting and importing work on the SELECTED storefront, which is already one of the employee's.
             'store' => ['none'],
             'importTheme' => ['none'],
             'importPreset' => ['none'],
             // A static example file of the import format, which names no market and holds nobody's shop.
             'downloadExample' => ['none'],
             'activate' => ['theme.input:id'],
+            'returnToTheShared' => ['theme.input:id'],
             'delete' => ['theme.input:id'],
             'uploadAsset' => ['theme.input:theme_id'],
             'deleteAsset' => ['theme_asset.input:id'],
@@ -215,6 +217,7 @@ final class StaffPromotionRoutes
             'resources' => ['list'],
             'resourceLabels' => ['list'],
             'sectionSchema' => ['theme_section.input:section_id?'],
+            'components' => ['theme_version.input:version'],
             'addSection' => ['theme_version.input:version_id'],
             'updateSection' => ['theme_section.input:section_id'],
             'reorderSections' => ['theme_version.input:version_id'],
@@ -246,6 +249,26 @@ final class StaffPromotionRoutes
             // asked for by id, and is judged.
             'index' => ['theme_version.input:version?'],
             'update' => ['theme_version.input:version_id'],
+        ],
+        // Theme Studio: the look of a draft, and its undo and redo. Each names the version it changes.
+        ThemeStudioController::class => [
+            'saveLook' => ['theme_version.input:version_id'],
+            'undo' => ['theme_version.input:version_id'],
+            'redo' => ['theme_version.input:version_id'],
+            // As `copyToMarket`: the source is the row, and the action itself refuses a destination this employee does not hold.
+            'copySections' => ['theme_version.input:version_id'],
+            // Kept sections: each request names the version it takes from or puts to, and the action shows no part of a market this employee does not hold.
+            'parts' => ['theme_version.input:version_id'],
+            'takeParts' => ['theme_version.input:version_id'],
+            'keepPart' => ['theme_version.input:version_id'],
+            'putPart' => ['theme_version.input:version_id'],
+            'forgetPart' => ['theme_version.input:version_id'],
+            'guidePictures' => ['theme_version.input:version_id'],
+            'describeMedia' => ['theme_asset.input:id'],
+            'cropMedia' => ['theme_asset.input:id'],
+            'exchangeMedia' => ['theme_version.input:version_id', 'theme_asset.input:id'],
+            // The picture itself came with the shop and is no market's; the theme it is copied to is the version's.
+            'adoptMedia' => ['theme_version.input:version_id'],
         ],
         // The App Builder: the same engine entered as the app. Its page writes name a page by the id the form posts, so each is judged by
         // the market of the theme the page hangs off.
