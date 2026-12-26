@@ -137,7 +137,7 @@ final class Results
             throw new InvalidArgumentException("$where has a depth that is neither `works` nor `opens`.");
         }
         foreach (['PASSED' => ['actual', 'evidence'], 'FAILED' => ['actual', 'evidence'], self::BLOCKED => ['actual'], self::NOT_AUTHORIZED => ['actual'], self::NOT_APPLICABLE => ['actual']][$result['status']] ?? [] as $field) {
-            if (empty($result[$field])) {
+            if (in_array($result[$field] ?? null, [null, '', []], true)) {
                 throw new InvalidArgumentException("$where says {$result['status']} and has no `$field`.");
             }
         }

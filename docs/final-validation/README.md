@@ -2,12 +2,13 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 6 من 8,907 وظيفة قابلة للاختبار الآن (أقل من 0.1%)، ونجح منها 0، وفشل 6؛ والمجموع 9,208.**
+**اختُبرت 682 من 9,007 وظيفة قابلة للاختبار الآن (7.6%)، ونجح منها 669، وفشل 13؛ والمجموع 9,308.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 1,013 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
-- مرّت الاختبارات بعناوين 525 وظيفة. المرور ليس نجاحًا.
+- فُتحت 989 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
+- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`.
 
 ## ما الذي يُختبر
 
@@ -23,15 +24,15 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 772 | 0 | 0 | 0 | 583 | 189 | 0 | 0 | 0 |
-| لوحة الإدارة | 3439 | 0 | 4 | 778 | 2630 | 27 | 0 | 0 | 385 |
-| لوحة البائع | 892 | 0 | 2 | 214 | 663 | 13 | 0 | 0 | 119 |
-| تطبيق العميل | 580 | 0 | 0 | 0 | 564 | 10 | 0 | 6 | 0 |
-| تطبيق البائع | 660 | 0 | 0 | 0 | 650 | 10 | 0 | 0 | 0 |
-| إدارة المنصة من الجوال | 264 | 0 | 0 | 0 | 264 | 0 | 0 | 0 | 0 |
-| استوديو الثيم | 1333 | 0 | 0 | 21 | 1312 | 0 | 0 | 0 | 21 |
+| موقع العميل | 776 | 43 | 2 | 0 | 542 | 189 | 0 | 0 | 0 |
+| لوحة الإدارة | 3433 | 22 | 4 | 774 | 2606 | 27 | 0 | 0 | 383 |
+| لوحة البائع | 905 | 32 | 5 | 196 | 659 | 13 | 0 | 0 | 119 |
+| تطبيق العميل | 580 | 42 | 0 | 0 | 522 | 10 | 0 | 6 | 0 |
+| تطبيق البائع | 671 | 46 | 2 | 0 | 613 | 10 | 0 | 0 | 0 |
+| إدارة المنصة من الجوال | 320 | 28 | 0 | 0 | 292 | 0 | 0 | 0 | 0 |
+| استوديو الثيم | 1337 | 456 | 0 | 19 | 862 | 0 | 0 | 0 | 21 |
 | واجهة المندوب | 40 | 0 | 0 | 0 | 40 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1228 | 0 | 0 | 0 | 1182 | 46 | 0 | 0 | 0 |
+| المنصة نفسها | 1246 | 0 | 0 | 0 | 1200 | 46 | 0 | 0 | 0 |
 
 ## حسب السوق
 
@@ -39,49 +40,49 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6766 | 0 | 6 | 765 | 5719 | 270 | 0 | 6 |
-| الإمارات (AE) | 6764 | 0 | 0 | 0 | 6488 | 270 | 0 | 6 |
-| الكويت (KW) | 6764 | 0 | 0 | 0 | 6488 | 270 | 0 | 6 |
-| قطر (QA) | 6764 | 0 | 0 | 0 | 6488 | 270 | 0 | 6 |
-| البحرين (BH) | 6764 | 0 | 0 | 0 | 6488 | 270 | 0 | 6 |
-| عُمان (OM) | 6764 | 0 | 0 | 0 | 6488 | 270 | 0 | 6 |
-| مصر (EG) | 6764 | 0 | 0 | 0 | 6488 | 270 | 0 | 6 |
-| سوريا (SY) | 6764 | 0 | 0 | 0 | 6488 | 270 | 0 | 6 |
+| السعودية (SA) | 6867 | 609 | 10 | 743 | 5229 | 270 | 0 | 6 |
+| الإمارات (AE) | 6865 | 204 | 4 | 0 | 6381 | 270 | 0 | 6 |
+| الكويت (KW) | 6865 | 220 | 3 | 0 | 6365 | 271 | 0 | 6 |
+| قطر (QA) | 6865 | 246 | 3 | 0 | 6340 | 270 | 0 | 6 |
+| البحرين (BH) | 6865 | 204 | 3 | 0 | 6381 | 271 | 0 | 6 |
+| عُمان (OM) | 6865 | 204 | 4 | 0 | 6380 | 271 | 0 | 6 |
+| مصر (EG) | 6865 | 190 | 5 | 0 | 6393 | 271 | 0 | 6 |
+| سوريا (SY) | 6865 | 161 | 4 | 0 | 6423 | 271 | 0 | 6 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2283 | 0 | 6 | 468 | 1765 | 44 | 0 | 0 | 525 |
-| بنود القوائم | 366 | 0 | 0 | 187 | 169 | 10 | 0 | 0 | 0 |
-| شاشات اللوحات والموقع | 551 | 0 | 0 | 358 | 174 | 19 | 0 | 0 | 0 |
-| نماذج | 769 | 0 | 0 | 0 | 749 | 20 | 0 | 0 | 0 |
-| مرشحات | 206 | 0 | 0 | 0 | 200 | 6 | 0 | 0 | 0 |
+| عناوين الخادم | 2321 | 236 | 13 | 445 | 1583 | 44 | 0 | 0 | 523 |
+| بنود القوائم | 368 | 0 | 0 | 187 | 171 | 10 | 0 | 0 | 0 |
+| شاشات اللوحات والموقع | 550 | 0 | 0 | 357 | 174 | 19 | 0 | 0 | 0 |
+| نماذج | 780 | 6 | 0 | 0 | 754 | 20 | 0 | 0 | 0 |
+| مرشحات | 192 | 0 | 0 | 0 | 186 | 6 | 0 | 0 | 0 |
 | تبويبات | 101 | 0 | 0 | 0 | 62 | 39 | 0 | 0 | 0 |
-| أزرار | 1188 | 0 | 0 | 0 | 1092 | 96 | 0 | 0 | 0 |
-| تصدير وطباعة | 133 | 0 | 0 | 0 | 130 | 3 | 0 | 0 | 0 |
+| أزرار | 1194 | 16 | 0 | 0 | 1082 | 96 | 0 | 0 | 0 |
+| تصدير وطباعة | 131 | 0 | 0 | 0 | 128 | 3 | 0 | 0 | 0 |
 | إعدادات | 201 | 0 | 0 | 0 | 189 | 12 | 0 | 0 | 0 |
 | سياسات | 91 | 0 | 0 | 0 | 91 | 0 | 0 | 0 | 0 |
-| مفاتيح تشغيل | 292 | 0 | 0 | 0 | 291 | 1 | 0 | 0 | 0 |
-| مكونات الثيم | 96 | 0 | 0 | 0 | 96 | 0 | 0 | 0 | 0 |
-| إعدادات مكونات الثيم | 693 | 0 | 0 | 0 | 693 | 0 | 0 | 0 | 0 |
+| مفاتيح تشغيل | 295 | 0 | 0 | 0 | 294 | 1 | 0 | 0 | 0 |
+| مكونات الثيم | 96 | 37 | 0 | 0 | 59 | 0 | 0 | 0 | 0 |
+| إعدادات مكونات الثيم | 695 | 365 | 0 | 0 | 330 | 0 | 0 | 0 | 0 |
 | إعدادات مظهر الثيم | 136 | 0 | 0 | 0 | 136 | 0 | 0 | 0 | 0 |
-| ثيمات جاهزة | 13 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 |
+| ثيمات جاهزة | 13 | 8 | 0 | 0 | 5 | 0 | 0 | 0 | 0 |
 | صفحات الثيم | 19 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
 | مهام مجدولة | 51 | 0 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
-| مهام خلفية | 28 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 0 |
-| أوامر الخادم | 157 | 0 | 0 | 0 | 157 | 0 | 0 | 0 | 0 |
+| مهام خلفية | 29 | 0 | 0 | 0 | 29 | 0 | 0 | 0 | 0 |
+| أوامر الخادم | 161 | 0 | 0 | 0 | 161 | 0 | 0 | 0 | 0 |
 | أحداث | 24 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 |
-| رسائل بريد | 33 | 0 | 0 | 0 | 33 | 0 | 0 | 0 | 0 |
+| رسائل بريد | 34 | 0 | 0 | 0 | 34 | 0 | 0 | 0 | 0 |
 | إشعارات | 140 | 0 | 0 | 0 | 120 | 20 | 0 | 0 | 0 |
 | تكاملات خارجية | 97 | 0 | 0 | 0 | 74 | 23 | 0 | 0 | 0 |
-| وحدات وإضافات | 62 | 0 | 0 | 0 | 60 | 2 | 0 | 0 | 0 |
+| وحدات وإضافات | 67 | 0 | 0 | 0 | 65 | 2 | 0 | 0 | 0 |
 | صلاحيات | 49 | 0 | 0 | 0 | 49 | 0 | 0 | 0 | 0 |
-| قدرات مالك المنصة | 43 | 0 | 0 | 0 | 43 | 0 | 0 | 0 | 0 |
+| قدرات مالك المنصة | 62 | 0 | 0 | 0 | 62 | 0 | 0 | 0 | 0 |
 | مسارات تطبيق العميل | 78 | 0 | 0 | 0 | 72 | 0 | 0 | 6 | 0 |
-| شاشات التطبيقين | 259 | 0 | 0 | 0 | 259 | 0 | 0 | 0 | 0 |
-| طلبات التطبيقين من الخادم | 430 | 0 | 0 | 0 | 430 | 0 | 0 | 0 | 0 |
-| متطلبات الخطة | 619 | 0 | 0 | 0 | 619 | 0 | 0 | 0 | 0 |
+| شاشات التطبيقين | 268 | 1 | 0 | 0 | 267 | 0 | 0 | 0 | 0 |
+| طلبات التطبيقين من الخادم | 437 | 0 | 0 | 0 | 437 | 0 | 0 | 0 | 0 |
+| متطلبات الخطة | 628 | 0 | 0 | 0 | 628 | 0 | 0 | 0 | 0 |
 
 ## العيوب حسب الفئة
 
@@ -90,14 +91,14 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 1 | 1 | 0 |
-| P2 | 6 | 4 | 2 |
-| P3 | 6 | 4 | 2 |
-| UX | 5 | 3 | 2 |
-| Performance | 2 | 0 | 2 |
-| Compatibility | 2 | 1 | 1 |
-| Security | 1 | 0 | 1 |
-| Financial | 1 | 0 | 1 |
+| P1 | 9 | 9 | 0 |
+| P2 | 31 | 24 | 7 |
+| P3 | 14 | 12 | 2 |
+| UX | 25 | 23 | 2 |
+| Performance | 2 | 2 | 0 |
+| Compatibility | 2 | 2 | 0 |
+| Security | 6 | 3 | 3 |
+| Financial | 11 | 4 | 7 |
 
 ## قائمة العيوب
 
@@ -110,35 +111,133 @@
 | DEF-CRAWL-05 | P3 | The document of an order that is gone, or of another shop, is answered 500 | SA, AE, KW, QA, BH, OM, EG, SY | first() without a question after it: Admin/TransactionReportController.php:260, Admin/ExpenseTransactionReportController.php:167, Vendor/TransactionReportController.php:227 and :846 | `51cda4300` | PASSED |
 | DEF-CRAWL-06 | UX | Pictures asked for under names no file has | SA, AE, KW, QA, BH, OM, EG, SY | Wrong file names and folders; the fonts of the invoice ended in .woff where the files are .woff2 | `6160116d2` | PASSED |
 | DEF-CRAWL-07 | P2 | The sitemap names every blog article by an address that opens none | SA, AE, KW, QA, BH, OM, EG, SY | SiteMapController.php:158 gave the model to route(), which writes its number | `7b8c2cd91` | PASSED |
-| DEF-CRAWL-08 | Security | Some addresses change a record when they are only opened | SA, AE, KW, QA, BH, OM, EG, SY | Routes that answer GET and write | لم يُصلح | NOT TESTED |
+| DEF-CRAWL-08 | Security | Some addresses change a record when they are only opened | SA, AE, KW, QA, BH, OM, EG, SY | Routes that answer GET and write | `9a0c48714` | PASSED |
 | DEF-CRAWL-09 | P3 | Four screens answer 500 when a row of the settings is missing | SA, AE, KW, QA, BH, OM, EG, SY | json_decode(null)[0] at admin-views/push-notification/index.blade.php:46; array_search() in ProductService.php:436 and :1030 when the form posted no lang; PrioritySetupController.php:34; admin-views/inhouse-shop/setup.blade.php:47 | `2d6c07648` | PASSED |
-| DEF-CRAWL-10 | P3 | The layout of the admin holds a form that posts to an address which only answers GET | SA, AE, KW, QA, BH, OM, EG, SY | layouts/admin/partials/_modals.blade.php:13; the form is pinned by tests/Fixtures/feature-preservation/pages.json, so removing it is for the owner of that list | لم يُصلح | NOT TESTED |
+| DEF-CRAWL-10 | P3 | The layout of the admin holds a form that posts to an address which only answers GET | SA, AE, KW, QA, BH, OM, EG, SY | layouts/admin/partials/_modals.blade.php:13; the form is pinned by tests/Fixtures/feature-preservation/pages.json, so removing it is for the owner of that list | `758e45d82` | PASSED |
 | DEF-CRAWL-11 | P2 | A stock review the platform asked a seller for can never be closed | SA, AE, KW, QA, BH, OM, EG, SY | platform_stock_reviews.closed_at has no writer (Services/PlatformAdmin/PlatformStockReviews.php:125 refuses while it is null) | لم يُصلح | NOT TESTED |
-| DEF-CRAWL-12 | Performance | Writing the sitemap walks the whole shop inside one request | SA, AE, KW, QA, BH, OM, EG, SY | SiteMapController.php:122 crawls every link of the site over HTTP in the request; the same call runs file:permission, which makes robots.txt and sitemap.xml writable by everyone (FilePermissionProcess.php:42) | لم يُصلح | NOT TESTED |
-| DEF-CRAWL-13 | UX | Words no translator wrote are shown to an Arabic reader in English | SA, AE, KW, QA, BH, OM, EG, SY | translate() writes a missing key into resources/lang/sa/new-messages.php as English (app/Utils/language.php:30) | لم يُصلح | NOT TESTED |
+| DEF-CRAWL-12 | Performance | Writing the sitemap walks the whole shop inside one request | SA, AE, KW, QA, BH, OM, EG, SY | SiteMapController.php:122 crawls every link of the site over HTTP in the request; the same call runs file:permission, which makes robots.txt and sitemap.xml writable by everyone (FilePermissionProcess.php:42) | `0f4496318` | PASSED |
+| DEF-CRAWL-13 | UX | Words no translator wrote are shown to an Arabic reader in English | SA, AE, KW, QA, BH, OM, EG, SY | translate() writes a missing key into resources/lang/sa/new-messages.php as English (app/Utils/language.php:30) | `b7e488fe7` | PASSED |
 | DEF-CRAWL-14 | P3 | The mail server screen answers 500 for a shop that never set one up | SA, AE, KW, QA, BH, OM, EG, SY | The eight fields were read without a default: admin-views/third-party/mail/index.blade.php:90 | `be7c87eb0` | PASSED |
 | DEF-CRAWL-15 | P2 | What a record holds is written into the language file of the platform | SA, AE, KW, QA, BH, OM, EG, SY | translate() writes a key it does not know (app/Utils/language.php:30) and was asked for data: customer/wallet/report.blade.php:221, file-exports/customer-transactions.blade.php:72, app-builder/pages.blade.php:40, theme/index.blade.php:118, theme/builder.blade.php:284, layouts/vendor/partials/v2/_header.blade.php:130 | `9738ad151` | PASSED |
 | DEF-CRAWL-16 | UX | Machine translations of the panels that say something else in Arabic | SA, AE, KW, QA, BH, OM, EG, SY | Values of resources/lang/sa, ks and ae that nobody had read | `2768b1fd8` | PASSED |
-| DEF-CRAWL-17 | Compatibility | The emoji picker of the conversations reads its list from an outside host | SA, AE, KW, QA, BH, OM, EG, SY | public/assets/back-end/js/picmo-emoji.js:45 asks for its data outside; the data would have to be served with the panel | لم يُصلح | NOT TESTED |
-| DEF-CRAWL-18 | P3 | Two forms state GET for an address that only answers POST | SA, AE, KW, QA, BH, OM, EG, SY | admin-views/pages-and-media/help-topics/list.blade.php:125 and vendor-views/shop/payment-information.blade.php:217 leave the method to the script that sends them | لم يُصلح | NOT TESTED |
+| DEF-CRAWL-17 | Compatibility | The emoji picker of the conversations reads its list from an outside host | SA, AE, KW, QA, BH, OM, EG, SY | public/assets/back-end/js/picmo-emoji.js:45 asks for its data outside; the data would have to be served with the panel | `758e45d82` | PASSED |
+| DEF-CRAWL-18 | P3 | Two forms state GET for an address that only answers POST | SA, AE, KW, QA, BH, OM, EG, SY | admin-views/pages-and-media/help-topics/list.blade.php:125 and vendor-views/shop/payment-information.blade.php:217 leave the method to the script that sends them | `9a0c48714` | PASSED |
 | DEF-CRAWL-19 | Compatibility | The registration of a seller loses its calendar where one outside host does not answer | SA, AE, KW, QA, BH, OM, EG, SY | register.blade.php:151 read moment.js from another host; the platform serves its own copy | `ed8be6081` | PASSED |
 | DEF-CRAWL-20 | UX | Clear filter on the restock requests cleared nothing | SA, AE, KW, QA, BH, OM, EG, SY | href="#" in admin-views and vendor-views/product/partials/offcanvas/_restock-list-filter-offcanvas.blade.php | `ed8be6081` | PASSED |
-| DEF-CRAWL-21 | Performance | An export of some hundred orders is cut off, because every amount reads all settings four times | SA, AE, KW, QA, BH, OM, EG, SY | getWebConfig() (app/Utils/settings.php:61) takes the whole table out of the cache and unserialises it at every call, and orderMoney() calls it four times (401 cache reads for 100 amounts); TransactionReportService asks for the coupon of each row by itself. Keeping the table for the length of a request, dropped by the cache events of its key, would remove most of it on every page that shows money | لم يُصلح | NOT TESTED |
-| DEF-CRAWL-22 | Financial | A report of the admin shows invented amounts | SA, AE, KW, QA, BH, OM, EG, SY | admin-views/transaction/wallet-bonus.blade.php is a sketch that was never connected; wallet_bonus() hands it nothing. The real figures are in wallet_transactions.admin_bonus. The page is pinned by tests/Fixtures/feature-preservation, so it needs its data, not its removal | لم يُصلح | NOT TESTED |
-| DEF-CRAWL-23 | P2 | Export and Print labels of the seller orders do nothing, nor does Export of the stock movements | SA, AE, KW, QA, BH, OM, EG, SY | Buttons without an address or a handler: seller-views/orders/index.blade.php:33 and :34, seller-views/inventory/movements.blade.php:30. The older address vendor.orders.export-excel exists and knows neither the tabs nor the filters of this screen | لم يُصلح | NOT TESTED |
-| DEF-CRAWL-24 | UX | The conversations carry an unfinished panel for sharing a product | SA, AE, KW, QA, BH, OM, EG, SY | admin-views/chatting/partials/_share-product-offcanvas.blade.php and its vendor copy | لم يُصلح | NOT TESTED |
+| DEF-CRAWL-21 | Performance | An export of some hundred orders is cut off, because every amount reads all settings four times | SA, AE, KW, QA, BH, OM, EG, SY | getWebConfig() (app/Utils/settings.php:61) takes the whole table out of the cache and unserialises it at every call, and orderMoney() calls it four times (401 cache reads for 100 amounts); TransactionReportService asks for the coupon of each row by itself. Keeping the table for the length of a request, dropped by the cache events of its key, would remove most of it on every page that shows money | `9a1ebfcd0` | PASSED |
+| DEF-CRAWL-22 | Financial | A report of the admin shows invented amounts | SA, AE, KW, QA, BH, OM, EG, SY | admin-views/transaction/wallet-bonus.blade.php is a sketch that was never connected; wallet_bonus() hands it nothing. The real figures are in wallet_transactions.admin_bonus. The page is pinned by tests/Fixtures/feature-preservation, so it needs its data, not its removal | `5035f494c` | PASSED |
+| DEF-CRAWL-23 | P2 | Export and Print labels of the seller orders do nothing, nor does Export of the stock movements | SA, AE, KW, QA, BH, OM, EG, SY | Buttons without an address or a handler: seller-views/orders/index.blade.php:33 and :34, seller-views/inventory/movements.blade.php:30. The older address vendor.orders.export-excel exists and knows neither the tabs nor the filters of this screen | `94a13bc05` | PASSED |
+| DEF-CRAWL-24 | UX | The conversations carry an unfinished panel for sharing a product | SA, AE, KW, QA, BH, OM, EG, SY | admin-views/chatting/partials/_share-product-offcanvas.blade.php and its vendor copy | `5035f494c` | PASSED |
+| DEF-CRAWL-25 | UX | Words of screens not crawled yet have no text, and the Emirati Arabic holds English where the Saudi one is Arabic | SA, AE, KW, QA, BH, OM, EG, SY | translate() writes a missing key as English into the language file of whoever reads it first (app/Utils/language.php) | `605b49f45` | PASSED |
+| DEF-CRAWL-26 | P2 | The exported sheet of categories swaps the active and the inactive count | SA, AE, KW, QA, BH, OM, EG, SY | resources/views/file-exports/category-list.blade.php took the other number for each label | `004a73dd9` | PASSED |
+| DEF-CRAWL-27 | P2 | Opening two lists of the admin panel deletes rows | SA, AE, KW, QA, BH, OM, EG, SY | PagesController::index() and PushNotificationSettingsController::getPushNotificationMessageData() cleaned up while they read | `5539f1c58` | PASSED |
+| DEF-CRAWL-28 | P2 | A shop updated from an old version loses the policies it wrote in its settings | SA, AE, KW, QA, BH, OM, EG, SY | UpdateClass::addOrUpdateBusinessPagesData() made a page only when the old setting did not exist, and deleted the setting either way | `5539f1c58` | PASSED |
+| DEF-CRAWL-29 | P2 | The order tabs "SLA risk" and "Late" show every order that is not shipped | SA, AE, KW, QA, BH, OM, EG, SY | OrderList filtered both by status only | `5539f1c58` | PASSED |
+| DEF-CRAWL-30 | UX | The vendor panel asks Google for a font the platform carries, and a sheet of samples shows the address of another company | SA, AE, KW, QA, BH, OM, EG, SY | resources/views/layouts/vendor/app.blade.php linked it beside the local copy; layouts/admin/components/inputs.blade.php | `005802b4b` | PASSED |
+| DEF-CRAWL-31 | UX | What is left of DEF-CRAWL-25: staff screens in Bengali, Spanish and Hindi, and Spanish texts that are still English | SA, AE, KW, QA, BH, OM, EG, SY | Never written; the reader sees English made from the key | لم يُصلح | NOT TESTED |
+| DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | لم يُصلح | NOT TESTED |
+| DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
+| DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
+| DEF-E1-17 | P1 | Every market listed the shops of all markets, most of them with 0 products | SA, AE, KW, QA, BH, OM, EG, SY | WebController::getAllVendorsView(), SectionDataResolver::vendors(), CacheManagerTrait (three lists) and Api/v1/SellerController::getSellerList() asked only whether the seller is approved | `9c3fdef86` | PASSED |
+| DEF-E1-18 | UX | The chosen category chip on the page of a brand had no readable word | SA, AE, KW, QA, BH, OM, EG, SY | _base.scss gives every link the primary colour, stronger than the white of category-header.css, on a chip of that same colour | `2fee8a0b5` | PASSED |
+| DEF-E1-19 | UX | The round button of a product card lay over the sold-out sign, and a Latin shop name on an Arabic page lost its first letters | SA, AE, KW, QA, BH, OM, EG, SY | _shop.scss set the button over the edge of the picture where the sign stands; the name was cut in the direction of the page and not of its own letters | `2fee8a0b5` | PASSED |
+| DEF-E1-20 | P3 | Arabic headings of brand and category pages read "name products" in English order | SA, AE, KW, QA, BH, OM, EG, SY | ProductListController glued translate(products) behind the name | `2fee8a0b5` | PASSED |
+| DEF-E1-21 | UX | Two parts of a brand page and of a product page could hardly be read in the dark look | SA, AE, KW, QA, BH, OM, EG, SY | category-header.css and _storefront-refresh.scss hold fixed colours for the light look only | `0afb6de83` | PASSED |
+| DEF-E1-22 | UX | A long price broke before its last two digits, and product cards were 145 pixels wide on a tablet | SA, AE, KW, QA, BH, OM, EG, SY | The grid kept the columns of the desktop on a tablet, and body has word-break: break-word | `618a96e7c` | PASSED |
+| DEF-E1-23 | UX | A section of a category without products stood on the website as a heading over nothing | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::categoryShowcase() answered with an empty list of products, which the page took for something to show | `15535df66` | PASSED |
+| DEF-E1-24 | UX | The studio did not say why a section of chosen shops stays out of the page | SA, AE, KW, QA, BH, OM, EG, SY | The note of the inspector asked only whether the platform has a shop at all | `a5205dbbc` | PASSED |
+| DEF-E1-25 | UX | The word on the button "add to cart" may be unreadable on a phone in the dark look | EG | Not known | لم يُصلح | NOT TESTED |
+| DEF-E2-01 | UX | The words of Buy now are the colour of the button | AE | resources/assets/lavkoo/_parts.scss:9 gave the words the colour of the first shade | `a905839d4` | PASSED |
+| DEF-E2-02 | P3 | The flags of the sign-up page and of the tracking page do not come | SA, AE, KW, QA, BH, OM, EG, SY | asset('public/…') in customer-views/auth/register.blade.php:17 and order/tracking-page.blade.php:23 | `a905839d4` | PASSED |
+| DEF-E2-03 | P2 | Every shop starts a phone number with +966 | AE, KW, QA, BH, OM, EG, SY | layouts/front-end/app.blade.php:237 and checkout/shipping.blade.php:118 named the country of the platform, not of the shop | `a905839d4` | PASSED |
+| DEF-E2-04 | P2 | An address offers 249 countries in English, none chosen or Afghanistan first | SA, AE, KW, QA, BH, OM, EG, SY | checkout/shipping.blade.php:209 and users-profile/account-address.blade.php:124 printed the bare list | `a905839d4` | PASSED |
+| DEF-E2-05 | UX | The box of a guest's new account lies on its words from right to left | SA, AE, KW, QA, BH, OM, EG, SY | checkout/shipping.blade.php:361 placed the box from the left | `a905839d4` | PASSED |
+| DEF-E2-06 | P2 | A list from the cheapest goes by the price before the discount | SA, AE, KW, QA, BH, OM, EG, SY | ProductManager.php:2439 and RestAPI/v1/ProductController.php:285 sorted by unit_price | `d33ac7b47` | PASSED |
+| DEF-E2-07 | UX | A filter by price drops the chosen order of the list | SA, AE, KW, QA, BH, OM, EG, SY | resources/assets/front-end/js/product-list-filter.js:21 read an attribute that has another name | `d33ac7b47` | PASSED |
+| DEF-E2-08 | P3 | The first page after an order stops with a script error | SA, AE, KW, QA, BH, OM, EG, SY | default/web-views/home.blade.php:474 asked for a button its window does not have | `d33ac7b47` | PASSED |
+| DEF-E2-09 | P1 | The closed menu of the departments takes the press of what lies under it | SA, AE, KW, QA, BH, OM, EG, SY | resources/assets/lavkoo/_shop.scss:45 made the inner lists visible while the menu that holds them is closed | `920e0f8f7` | PASSED |
+| DEF-E2-10 | UX | The foot of the page names a card the market does not take | KW, BH, OM | layouts/front-end/partials/_footer.blade.php:29 listed the ways of the platform | `920e0f8f7` | PASSED |
+| DEF-E2-11 | P2 | The links of a letter lead to the first market | AE, KW, QA, BH, OM, EG, SY | StorefrontUrl.php:44 and CustomerAPIAuthController.php:948 wrote the address without the market | `6aa8e2b0f` | PASSED |
+| DEF-E2-12 | P2 | The count of the visits stops where no campaign was ever kept | SA, AE, KW, QA, BH, OM, EG, SY | AnalyticsRollup.php:414 read the table without asking for it. No migration makes the two tables: that is with the owner | `6aa8e2b0f` | PASSED |
+| DEF-E2-13 | Security | A support ticket names no market, and the staff of every market reads it | SA, AE, KW, QA, BH, OM, EG, SY | SupportTicket had no market: CustomerManager.php:33 and Web/UserProfileController.php:590 kept none, SupportTicketController.php:27 asked for none | `594f4f144` | PASSED |
+| DEF-E2-14 | P2 | Reviewing again a product whose first review is hidden is a 500 | SA, AE, KW, QA, BH, OM, EG, SY | Web/ReviewController.php:81 and RestAPI/v1/ProductController.php:597 looked for the first one among the shown ones only | `594f4f144` | PASSED |
+| DEF-E2-15 | P2 | A deal of the day of one market puts out those of all the others | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController.php:89 wrote status 0 on every row; :31 left a new one behind the older live one | `9797cc6e6` | PASSED |
+| DEF-E2-16 | P2 | The bin beside a product of a flash deal takes it out of every deal | SA, AE, KW, QA, BH, OM, EG, SY | FlashDealController.php:200 deleted by the product alone | `9797cc6e6` | PASSED |
+| DEF-E2-17 | P1 | Choosing another shop on the page of a product leads back, or round in a circle | SA, AE, KW, QA, BH, OM, EG, SY | Web/ProductDetailsController.php:139, ProductListController.php:62, :81 and :353, ShopViewController.php:134 answered back(), which is the page just left | `b75a661ea` | PASSED |
+| DEF-E2-18 | UX | The button that adds money to the wallet is white on white | SA, AE, KW, QA, BH, OM, EG, SY | resources/assets/lavkoo/_base.scss:115: a light button on a coloured surface kept the words of that surface | `541df93e0` | PASSED |
+| DEF-E2-19 | P3 | Four pictures and one script are asked for where no file is | SA, AE, KW, QA, BH, OM, EG, SY | dynamicStorage() or asset('public/…') for a file of the release: pages/help-topics.blade.php:28, customer-views/auth/verify-otp.blade.php:15, products/categories.blade.php:70, layouts/admin/components/tooltip.blade.php:224, :251, :279, :306 | `541df93e0` | PASSED |
+| DEF-E2-20 | P2 | A campaign cannot be saved until somebody has opened the theme builder | SA, AE, KW, QA, BH, OM, EG, SY | ExperiencePageService.php:79 answered the rows of the theme, which the builder writes when it is first opened | `541df93e0` | PASSED |
+| DEF-E2-21 | P2 | The first page of every market shows the same reviews | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver.php:910 read every review | `541df93e0` | PASSED |
+| DEF-E2-22 | UX | The country of an address stands in English on an Arabic page | SA, AE, KW, QA, BH, OM, EG, SY | The stored name was printed: users-profile/account-address.blade.php:325, admin-views/order/order-details.blade.php:657 and :743, vendor-views/order/order-details.blade.php:652 and :741 | `541df93e0` | PASSED |
+| DEF-E2-23 | P1 | A customer who forgot the password by e-mail is told of a letter that nobody writes | SA, AE, KW, QA, BH, OM, EG, SY | The template was taken out of the list of the customer's letters (EmailTemplateKey.php:41), so no row of it was ever made, and EmailTemplateTrait.php:106 writes nothing without a row | `541df93e0` | PASSED |
+| DEF-E2-24 | P3 | The lists of the flash deals and of the featured deals fail without their sorting setting | SA, AE, KW, QA, BH, OM, EG, SY | FlashDealController.php:66 and FeaturedDealController.php:45 read a value of null | `541df93e0` | PASSED |
+| DEF-E2-25 | P2 | Every market lists the sellers of all the others | SA, AE, KW, QA, BH, OM, EG, SY | WebController.php:318, RestAPI/v1/SellerController.php:120, CacheManagerTrait.php:110, :317 and :382, AppServiceProvider.php:295 and SectionDataResolver.php:347 asked only whether a seller is approved | `55393089d` | PASSED |
+| DEF-E2-26 | P2 | On a phone the filter and the menu of the account are white under white words | BH | public/assets/front-end/css/home.css:629 paints #shop-sidebar white with an id and !important | `8dc906626` | PASSED |
+| DEF-E2-27 | P2 | The head of the wallet is white under white words | QA | The card has the class of a button, and resources/assets/lavkoo/_parts.scss:10 empties every button of that look | `a9c061d42` | PASSED |
+| DEF-E2-28 | Security | The forgotten-password answer of the app carries an engineer's note with the telephone number | SA, AE, KW, QA, BH, OM, EG, SY | CustomerAPIAuthController.php passwordResetRequest() returned debug_info | `202a70402` | PASSED |
+| DEF-E2-29 | P2 | Two pieces asked for become one | SA, AE, KW, QA, BH, OM, EG, SY | public/assets/front-end/js/custom.js getVariantPrice() and updateProductDetailsTopSection(): the answer writes in_cart_quantity over the quantity chosen since. Aborting the request on the change was tried and did not cure it | لم يُصلح | FAILED |
+| DEF-E3-01 | Financial | A stock typed by hand, an edited order and a transfer left no line in the ledger of the stock, and could take units promised to orders | SA, AE, KW, QA, BH, OM, EG, SY | The figure was written to the product without the ledger, and without asking what was held | `8553c19d9` | PASSED |
+| DEF-E3-02 | UX | A broadcast to the shops read by one shop was read for all, and two addresses of the seller app answered 500 without their number | SA, AE, KW, QA, BH, OM, EG, SY | It was asked whether anybody had opened the message; a missing number was not foreseen | `0b9788fc8` | PASSED |
+| DEF-E3-03 | UX | Every market shows the support telephone of the platform | SA, AE, KW, QA, BH, OM, EG, SY | The shop front never read it | `dc021974a` | PASSED |
+| DEF-E3-04 | UX | The steps of an order and the commission rate were said in English to everybody | SA, AE, KW, QA, BH, OM, EG, SY | The words were never translated | `cfb0d16b1` | PASSED |
+| DEF-E3-05 | Financial | A cart put on hold at the till came back without its coupon and its discount | SA, AE, KW, QA, BH, OM, EG, SY | Only the lines were kept | `d7973d5b8` | PASSED |
+| DEF-E3-06 | P1 | The till of the panel answered 500 for a customer who has no address, and the older withdrawal of a shop answered 500 | SA, AE, KW, QA, BH, OM, EG, SY | orders.billing_address_data and withdraw_requests.transaction_note had become NOT NULL on a database whose migrations ran under the Laravel of today | `72bf0dd95` | PASSED |
+| DEF-E3-07 | P3 | A list sent where a theme takes a word was an error of the server | SA, AE, KW, QA, BH, OM, EG, SY | PlatformThemeForm read it as text | `fc5da40c6` | PASSED |
+| DEF-E3-08 | P1 | The page a shop signs up on answered 500 where its words were never written, and so did the page they are written on | SA, AE, KW, QA, BH, OM, EG, SY | Five settings were read without asking whether they exist | `5c6e43261` | PASSED |
+| DEF-E3-09 | Financial | The till of the seller app: a sale the shop refused was queued as if there were no network, and its cart was emptied | SA, AE, KW, QA, BH, OM, EG, SY | Every answer that was not 200 was read as no network | `seller app aea09be` | PASSED |
+| DEF-E3-10 | UX | The seller app never showed the change an order asked for at its head, and three messages of it were English for everybody | SA, AE, KW, QA, BH, OM, EG, SY | The code of the currency was read as the amount | `seller app bd74db0` | PASSED |
+| DEF-E3-11 | Security | Everybody who works in a shop is given its bank account and its wallet by the seller app | SA, AE, KW, QA, BH, OM, EG, SY | SellerController::getSellerInfo answers the whole seller to every member | لم يُصلح | NOT TESTED |
+| DEF-E3-12 | Security | The VAT report of a shop is open to every member of it on the seller API | SA, AE, KW, QA, BH, OM, EG, SY | Modules/TaxModule/routes/api/v3/api.php asks for no permission | لم يُصلح | NOT TESTED |
+| DEF-E3-13 | Financial | A discount in percent, and a tax, are kept finer than the smallest coin, and one order is printed with two totals | SA, AE, KW, QA, BH, OM, EG, SY | Neither the coupon, nor the discount of the till, nor the tax is rounded to the decimals of the money before the order is written; the panels cut what is left over and the app and the shop round it | لم يُصلح | NOT TESTED |
+| DEF-E3-14 | Financial | The totals of the reports add the currencies together and print the sum as riyals | SA, AE, KW, QA, BH, OM, EG, SY | A decision written in DECISIONS.md 3.7, with a switch that is off | لم يُصلح | NOT TESTED |
+| DEF-E3-15 | P1 | What a shop of several markets writes at its website, goods and coupons, was saved for Saudi Arabia and priced under a riyal sign | SA, AE, KW, QA, BH, OM, EG, SY | The forms carried no market, and SellerMarketScope::whyItMayNotCreateInAMarket() was asked by the seller API alone | `97badfa82` | PASSED |
+| DEF-E3-16 | P2 | A coupon of less than one whole unit could not be written in the panels, which is much in dinars | KW, BH, OM | min="1" on the three boxes of money of the two forms | `97badfa82` | PASSED |
+| DEF-E3-17 | P2 | A way of sending that a shop writes at its website names no market, so it is one of Saudi Arabia | AE, KW, QA, BH, OM, EG, SY | Vendor\Shipping\ShippingMethodController::add() calls addShippingMethodData() without a market, where the seller API passes SellerMarketScope::marketOfANewRow() | لم يُصلح | NOT TESTED |
+| DEF-M-01 | Financial | One basket sent several times at once became several orders | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/OrderManager.php generateOrder: the basket was emptied after its order was written | `a4b14caa5` | PASSED: m-races.js in the eight markets, one order each time, no deadlock given up on |
+| DEF-M-02 | Financial | A refund asked for, decided or cancelled by several hands at once was written more than once | SA, AE, KW, QA, BH, OM, EG, SY | The status of the request was read and written without holding its row | `ebe833cdd` | PASSED: m-races-refunds.js, one request, one credit; deciding by several hands not repeated in QA and OM after a fault of the test data |
+| DEF-M-03 | P2 | The command that gives a market its programme of points left out what it said it wrote | SA, AE, KW, QA, BH, OM, EG, SY | The loyalty settings of the command were not saved | `4a7cfc475` | PASSED: its PHPUnit test |
+| DEF-M-04 | Financial | A card and a wallet were charged the total before the discount of an invited customer | SA, AE, KW, QA, BH, OM, EG, SY | The amount asked for was worked out apart from the order | `2ffa23aa4` | PASSED: AnInvitedCustomerPaysWhatTheirOrderSaysTest |
+| DEF-M-05 | P2 | A code no message gateway took was told as sent, and a silent gateway was waited for without end | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/SMSModule.php | `0e2dfe0ea` | PASSED: ACodeThatNoGatewayTookIsNotToldAsSentTest |
+| DEF-M-06 | P2 | The second courier with the same local number in another country could not sign in | SA, AE, KW, QA, BH, OM, EG, SY | app/Http/Controllers/RestAPI/v2/delivery_man/auth/LoginController.php login | `f70fb37c3` | PASSED: DeliveryManPasswordResetTest |
+| DEF-M-07 | P2 | An outside service that does not answer was shown as a server error | SA, AE, KW, QA, BH, OM, EG, SY | No answer for a ConnectionException in bootstrap/app.php | `0e2dfe0ea` | PASSED: AnOutsideServiceThatDoesNotAnswerIsNotACrashTest |
+| DEF-M-08 | P3 | The AI provider was waited for without a limit and an answer that cannot be read broke the page | SA, AE, KW, QA, BH, OM, EG, SY | Modules/AI/AIProviders/OpenAIProvider.php | `66cedd047` | PASSED: AnAnswerOfTheAiProviderThatCannotBeReadTest |
+| DEF-M-09 | Financial | An order cancelled by its customer while the shop confirmed it stood confirmed with its pieces back on the shelf | SA, AE, KW, QA, BH, OM, EG, SY | app/Services/Refund/CancellationRefund.php claimAMoveThatPays: moves that pay nothing were written without asking again | `d00276979` | PASSED: m-races-changes.js confirm, 16 rounds in SA, AE, KW, QA; four PHPUnit cases that fail without the repair |
+| DEF-M-10 | P3 | The books of the test world differ in 4 lines after a run with Saudi Arabia: its market accounts of wallet and points stay behind the ledger | SA | Read, not proved by a run: users.wallet_balance equals the ledger; the accounts of the home market are a mirror and gcc.storefronts.market_accounts.shadow_writes is off while the accounts are on | لم يُصلح | NOT TESTED |
+| DEF-M-11 | Financial | A price changed while the customer pays at the provider: the order is written at the new price and marked paid, and the difference is only reported | SA, AE, KW, QA, BH, OM, EG, SY | The order is built from today's prices when the payment is confirmed. A rule for the owner: keep the figures of the start of the payment? | لم يُصلح | NOT TESTED |
 
 ## حسب الجهاز
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| desktop 1440 | 477 | 6 |
+| 1440 | 220 | 0 |
+| 1440 dark | 44 | 0 |
+| 390 | 176 | 0 |
+| 390 dark | 88 | 0 |
+| desktop 1440 | 1101 | 10 |
+| desktop 1440 Arabic | 483 | 4 |
+| desktop 1440 and the answer sent to the app | 1 | 0 |
+| desktop 1440 and the app by its API | 96 | 0 |
+| desktop 1440; seen at 390, 820 and 1440 | 8 | 0 |
+| phone 390 Arabic | 12 | 0 |
+| phone 390, desktop 1440 | 2 | 0 |
+| phone 390, tablet 820, desktop 1440 | 1 | 0 |
+| the app by its API, the desk on a desktop 1440 | 232 | 0 |
+| the app by its API, the website on a desktop 1440 | 216 | 0 |
+| the letters in the local post | 12 | 0 |
+| the panel on a desktop 1440, the app by its API, the website | 195 | 0 |
+| the platform app by its API | 9 | 0 |
+| the platform app by its API, the website on a desktop 1440 | 112 | 0 |
+| the seller app by its API, the panel on a desktop 1440 | 535 | 16 |
+| the theme builder on a desktop 1440, the app by its API | 21 | 0 |
+| widget tests on this computer, no phone | 1 | 0 |
 
 ## حسب المتصفح
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 477 | 6 |
+| chromium | 3549 | 30 |
+| firefox | 8 | 0 |
+| webkit | 8 | 0 |
 
 ## التكاملات الخارجية
 
@@ -250,102 +349,102 @@
 
 | المكوّن | حالة المكوّن | إعداداته | اختُبر منها | ناجح | فاشل |
 | --- | --- | --- | --- | --- | --- |
-| Announcement bar | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
+| Announcement bar | ناجح (PASSED) | 3 | 3 | 3 | 0 |
 | App download | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
 | Banner mosaic | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
-| Banner strip | لم يُختبر (NOT TESTED) | 14 | 0 | 0 | 0 |
-| Before after | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
+| Banner strip | ناجح (PASSED) | 14 | 14 | 14 | 0 |
+| Before after | ناجح (PASSED) | 4 | 4 | 4 | 0 |
 | Blog posts | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Branches | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Brand directory | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
+| Branches | ناجح (PASSED) | 4 | 3 | 3 | 0 |
+| Brand directory | ناجح (PASSED) | 8 | 8 | 8 | 0 |
 | Brand showcase | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
 | Brand slider | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Brand story | لم يُختبر (NOT TESTED) | 15 | 0 | 0 | 0 |
-| Bundle | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
+| Brand story | ناجح (PASSED) | 15 | 14 | 14 | 0 |
+| Bundle | ناجح (PASSED) | 8 | 6 | 6 | 0 |
 | Button group | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Campaign takeover | لم يُختبر (NOT TESTED) | 18 | 0 | 0 | 0 |
+| Campaign takeover | ناجح (PASSED) | 18 | 18 | 18 | 0 |
 | Card: Apps | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
 | Card: Area | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Card: Banner | لم يُختبر (NOT TESTED) | 12 | 0 | 0 | 0 |
-| Card: Branch | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
+| Card: Banner | لم يُختبر (NOT TESTED) | 12 | 11 | 11 | 0 |
+| Card: Branch | لم يُختبر (NOT TESTED) | 5 | 5 | 5 | 0 |
 | Card: Button | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Card: Calendar offer | لم يُختبر (NOT TESTED) | 11 | 0 | 0 | 0 |
+| Card: Calendar offer | لم يُختبر (NOT TESTED) | 11 | 11 | 11 | 0 |
 | Card: Column | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
-| Card: Comparison | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
+| Card: Comparison | لم يُختبر (NOT TESTED) | 4 | 4 | 4 | 0 |
 | Card: Contact | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Card: Interest | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
-| Card: Look point | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
+| Card: Interest | لم يُختبر (NOT TESTED) | 8 | 8 | 8 | 0 |
+| Card: Look point | لم يُختبر (NOT TESTED) | 3 | 2 | 2 | 0 |
 | Card: Menu | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
 | Card: Menu link | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
 | Card: Menu tile | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Card: Message | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
+| Card: Message | لم يُختبر (NOT TESTED) | 2 | 2 | 2 | 0 |
 | Card: Mosaic tile | لم يُختبر (NOT TESTED) | 15 | 0 | 0 | 0 |
 | Card: Panel | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
 | Card: Phrase | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
-| Card: Picture | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
+| Card: Picture | لم يُختبر (NOT TESTED) | 6 | 6 | 6 | 0 |
 | Card: Price band | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
 | Card: Product sign | لم يُختبر (NOT TESTED) | 12 | 0 | 0 | 0 |
-| Card: Qa | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Card: Slide | لم يُختبر (NOT TESTED) | 17 | 0 | 0 | 0 |
+| Card: Qa | لم يُختبر (NOT TESTED) | 3 | 3 | 3 | 0 |
+| Card: Slide | لم يُختبر (NOT TESTED) | 17 | 16 | 16 | 0 |
 | Card: Social | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Card: Split | لم يُختبر (NOT TESTED) | 12 | 0 | 0 | 0 |
-| Card: Stat | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
+| Card: Split | لم يُختبر (NOT TESTED) | 12 | 11 | 11 | 0 |
+| Card: Stat | لم يُختبر (NOT TESTED) | 5 | 4 | 4 | 0 |
 | Card: Step | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
 | Card: Story | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
 | Card: Tab | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
 | Card: Text | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
-| Card: Usp | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Category grid | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
-| Category showcase | لم يُختبر (NOT TESTED) | 11 | 0 | 0 | 0 |
-| Clearance sale | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
+| Card: Usp | لم يُختبر (NOT TESTED) | 5 | 5 | 5 | 0 |
+| Category grid | ناجح (PASSED) | 8 | 5 | 5 | 0 |
+| Category showcase | ناجح (PASSED) | 11 | 10 | 10 | 0 |
+| Clearance sale | ناجح (PASSED) | 6 | 6 | 6 | 0 |
 | Compare products | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
 | Container | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
 | Content columns | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
 | Content tabs | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
-| Countdown | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
-| Coupon strip | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
+| Countdown | ناجح (PASSED) | 10 | 10 | 10 | 0 |
+| Coupon strip | ناجح (PASSED) | 5 | 5 | 5 | 0 |
 | Custom html | لم يُختبر (NOT TESTED) | 1 | 0 | 0 | 0 |
-| Deal of the day | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
+| Deal of the day | ناجح (PASSED) | 5 | 5 | 5 | 0 |
 | Divider | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Editorial collection | لم يُختبر (NOT TESTED) | 19 | 0 | 0 | 0 |
-| Faq | لم يُختبر (NOT TESTED) | 7 | 0 | 0 | 0 |
+| Editorial collection | ناجح (PASSED) | 19 | 15 | 15 | 0 |
+| Faq | ناجح (PASSED) | 7 | 7 | 7 | 0 |
 | Featured deal | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Featured product | لم يُختبر (NOT TESTED) | 7 | 0 | 0 | 0 |
-| Flash deal | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
-| Floating strip | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
+| Featured product | ناجح (PASSED) | 7 | 7 | 7 | 0 |
+| Flash deal | ناجح (PASSED) | 8 | 8 | 8 | 0 |
+| Floating strip | ناجح (PASSED) | 10 | 10 | 10 | 0 |
 | Footer columns | لم يُختبر (NOT TESTED) | 1 | 0 | 0 | 0 |
-| Hero banner | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
-| Image gallery | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
-| Interest tiles | لم يُختبر (NOT TESTED) | 7 | 0 | 0 | 0 |
+| Hero banner | ناجح (PASSED) | 8 | 7 | 7 | 0 |
+| Image gallery | ناجح (PASSED) | 10 | 10 | 10 | 0 |
+| Interest tiles | ناجح (PASSED) | 7 | 4 | 4 | 0 |
 | Main menu | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
 | Newsletter | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Offer calendar | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
-| Page core | لم يُختبر (NOT TESTED) | 18 | 0 | 0 | 0 |
+| Offer calendar | ناجح (PASSED) | 10 | 10 | 10 | 0 |
+| Page core | ناجح (PASSED) | 18 | 0 | 0 | 0 |
 | Price tiles | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Product signs | لم يُختبر (NOT TESTED) | 0 | 0 | 0 | 0 |
-| Product slider | لم يُختبر (NOT TESTED) | 17 | 0 | 0 | 0 |
+| Product signs | ناجح (PASSED) | 0 | 0 | 0 | 0 |
+| Product slider | ناجح (PASSED) | 17 | 9 | 9 | 0 |
 | Product tabs | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Promotional banner | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
-| Quote | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
+| Promotional banner | ناجح (PASSED) | 10 | 7 | 7 | 0 |
+| Quote | ناجح (PASSED) | 8 | 8 | 8 | 0 |
 | Recently viewed | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
 | Rich text | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
 | Routine | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
 | Section heading | لم يُختبر (NOT TESTED) | 7 | 0 | 0 | 0 |
-| Shipping cutoff | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Shop the look | لم يُختبر (NOT TESTED) | 11 | 0 | 0 | 0 |
+| Shipping cutoff | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Shop the look | ناجح (PASSED) | 11 | 11 | 11 | 0 |
 | Social links | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
 | Spacer | لم يُختبر (NOT TESTED) | 1 | 0 | 0 | 0 |
-| Split banner | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Stats bar | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Store banner | لم يُختبر (NOT TESTED) | 11 | 0 | 0 | 0 |
+| Split banner | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Stats bar | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Store banner | ناجح (PASSED) | 11 | 10 | 10 | 0 |
 | Stories | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Testimonials | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Ticker | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
+| Testimonials | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Ticker | ناجح (PASSED) | 5 | 5 | 5 | 0 |
 | Trending searches | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Usp strip | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
+| Usp strip | ناجح (PASSED) | 2 | 2 | 2 | 0 |
 | Vendor showcase | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
 | Vendor slider | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
-| Video banner | لم يُختبر (NOT TESTED) | 16 | 0 | 0 | 0 |
+| Video banner | ناجح (PASSED) | 16 | 16 | 16 | 0 |
 
 ## فحوص CI
 
