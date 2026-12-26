@@ -141,6 +141,22 @@ class DeliveryManPasswordResetTest extends TestCase
         return $this->postJson('/api/v2/delivery-man/auth/reset-password', ['phone' => $phone, 'password' => self::NEW_PASSWORD, 'confirm_password' => self::NEW_PASSWORD]);
     }
 
+    /** 550000401 is a mobile number in Saudi Arabia and in the Emirates, and the office takes a courier for each: only the pair has to be new. */
+    public function test_each_of_two_couriers_with_one_number_in_two_countries_signs_in(): void
+    {
+        foreach (['+966', '+971'] as $code) {
+            DB::table('delivery_men')->insert([
+                'f_name' => $code, 'country_code' => $code, 'phone' => '550000401', 'email' => "courier{$code}@example.test", 'password' => Hash::make("Of{$code}!password"), 'is_active' => 1,
+            ]);
+        }
+
+        foreach (['+966', '+971'] as $code) {
+            $token = $this->postJson('/api/v2/delivery-man/auth/login', ['phone' => '550000401', 'country_code' => $code, 'password' => "Of{$code}!password"])->assertOk()->json('token');
+            $this->assertSame($code, DB::table('delivery_men')->where('auth_token', $token)->value('country_code'));
+        }
+        $this->postJson('/api/v2/delivery-man/auth/login', ['phone' => '550000401', 'country_code' => '+965', 'password' => 'Of+966!password'])->assertForbidden();
+    }
+
     private function login(string $phone, string $password): TestResponse
     {
         return $this->postJson('/api/v2/delivery-man/auth/login', ['phone' => $phone, 'password' => $password]);
