@@ -29,12 +29,14 @@ use App\Models\OrderDeliveryVerification;
 use App\Models\OrderDetail;
 use App\Models\OrderEditHistory;
 use App\Models\Review;
+use App\Services\Identity\PlainRowId;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +77,16 @@ class DeliveryManController extends Controller
         }
 
         return $order;
+    }
+
+    /**
+     * The order a request names, when the rider who asks is the one it is assigned to. Any other order, and a number that is no order, is refused here
+     * and in one sentence, before a handler reads or writes anything.
+     */
+    private function orderAssignedTo(DeliveryMan $rider, mixed $orderId, array $relations = []): Order
+    {
+        return $this->order->with($relations)->where(['id' => PlainRowId::in($orderId), 'delivery_man_id' => $rider->id])->first()
+            ?? throw new HttpResponseException(response()->json(['errors' => [['code' => 'order', 'message' => translate('order_not_found')]]], 404));
     }
 
     public function info(Request $request):JsonResponse
@@ -137,7 +149,7 @@ class DeliveryManController extends Controller
 
         $deliveryMan = $request['delivery_man'];
         DB::table('delivery_histories')->insert([
-            'order_id' => $request['order_id'],
+            'order_id' => $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id'])->id,
             'deliveryman_id' => $deliveryMan['id'],
             'longitude' => $request['longitude'],
             'latitude' => $request['latitude'],
@@ -158,7 +170,7 @@ class DeliveryManController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
         $deliveryMan = $request['delivery_man'];
-        $history = DeliveryHistory::where(['order_id' => $request['order_id'], 'deliveryman_id' => $deliveryMan['id']])->get();
+        $history = DeliveryHistory::where(['order_id' => $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id'])->id, 'deliveryman_id' => $deliveryMan['id']])->get();
         return response()->json($history, 200);
     }
 
@@ -179,11 +191,7 @@ class DeliveryManController extends Controller
             $cause = $request['cause'];
         }
 
-        $order = Order::with(['customer', 'deliveryMan', 'latestEditHistory'])->where(['delivery_man_id' => $deliveryMan['id'], 'id' => $request['order_id']])->first();
-
-        if (!$order) {
-            return response()->json(['errors' => [['code' => 'order', 'message' => translate('order_not_found')]]], 403);
-        }
+        $order = $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id'], relations: ['customer', 'deliveryMan', 'latestEditHistory']);
 
         if ($order->order_status == 'delivered') {
             return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
@@ -341,7 +349,7 @@ class DeliveryManController extends Controller
         }
 
         $d_man = $request['delivery_man'];
-        $order = Order::with(['deliveryMan'])->where(['delivery_man_id' => $d_man['id'], 'id' => $request['order_id']])->first();
+        $order = $this->orderAssignedTo(rider: $d_man, orderId: $request['order_id'], relations: ['deliveryMan']);
 
         if ($order->order_status == 'delivered') {
             return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
@@ -369,7 +377,7 @@ class DeliveryManController extends Controller
         }
 
         $deliveryMan = $request['delivery_man'];
-        $order = Order::where(['delivery_man_id' => $deliveryMan['id'], 'id' => $request['order_id']])->first();
+        $order = $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id']);
 
         if ($order->order_status == 'delivered') {
             return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
@@ -385,17 +393,16 @@ class DeliveryManController extends Controller
     public function get_order_details(Request $request): JsonResponse
     {
         $deliveryMan = $request['delivery_man'];
-        $order = Order::with(['details' => function ($query) {
+        $order = $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id'], relations: ['details' => function ($query) {
             return $query->with(['order' => function ($query) {
                 return $query->with(['shippingAddress', 'customer', 'seller.shop']);
             }, 'latestEditHistory']);
-        }, 'shippingAddress', 'customer', 'seller.shop', 'latestEditHistory'])
-            ->where(['delivery_man_id' => $deliveryMan['id'], 'id' => $request['order_id']])->first();
+        }, 'shippingAddress', 'customer', 'seller.shop', 'latestEditHistory']);
 
         $this->useSnapshotAddress(order: $order);
-        $order?->details->each(fn (OrderDetail $detail) => $this->useSnapshotAddress(order: $detail->order));
+        $order->details->each(fn (OrderDetail $detail) => $this->useSnapshotAddress(order: $detail->order));
 
-        $details = $order?->details?->map(function ($detail) use ($order) {
+        $details = $order->details->map(function ($detail) use ($order) {
             $data = $detail->toArray();
             $data['is_pause'] = $order['is_pause'];
             $data['variation'] = is_array($data['variation']) ? $data['variation'] : json_decode($data['variation'], true);
@@ -456,7 +463,8 @@ class DeliveryManController extends Controller
 
     public function getOrderItem(Request $request): JsonResponse
     {
-        $order = Order::with(['shippingAddress', 'customer', 'seller.shop'])->where(['id' => $request['id'], 'delivery_man_id' => $request['delivery_man']['id']])->first();
+        $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['id'], relations: ['shippingAddress', 'customer', 'seller.shop']);
+
         return response()->json($this->useSnapshotAddress(order: $order), 200);
     }
 
@@ -469,9 +477,9 @@ class DeliveryManController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        $isTheirOrder = Order::where(['id' => $request['order_id'], 'delivery_man_id' => $request['delivery_man']['id']])->exists();
-        $last_data = $isTheirOrder ? DeliveryHistory::where(['order_id' => $request['order_id']])->latest()->first() : null;
-        return response()->json($last_data, 200);
+        $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id']);
+
+        return response()->json(DeliveryHistory::where(['order_id' => $order->id])->latest()->first(), 200);
     }
 
     public function order_payment_status_update(Request $request):JsonResponse
@@ -486,32 +494,26 @@ class DeliveryManController extends Controller
         }
 
         $deliveryMan = $request['delivery_man'];
-        $order = Order::where(['delivery_man_id' => $deliveryMan['id'], 'id' => $request['order_id']])->first();
-        if (!empty($order)) {
-            $order->payment_status = $request['payment_status'];
-            $order->save();
+        $order = $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id']);
+        $order->payment_status = $request['payment_status'];
+        $order->save();
 
-            $order->update([
-                'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
-                'payment_status' => 'paid',
-                'edit_due_amount' => 0,
+        $order->update([
+            'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
+            'payment_status' => 'paid',
+            'edit_due_amount' => 0,
+        ]);
+
+        if ($order?->latestEditHistory) {
+            OrderEditHistory::where(['id' => $order?->latestEditHistory?->id])->update([
+                'order_due_payment_status' => 'paid',
+                'order_due_payment_method' => $order?->latestEditHistory?->order_due_payment_method ?? 'cash_on_delivery',
+                'order_due_transaction_ref' => '',
+                'order_due_payment_note' => 'Marked as paid by deliveryman',
             ]);
-
-            if ($order?->latestEditHistory) {
-                OrderEditHistory::where(['id' => $order?->latestEditHistory?->id])->update([
-                    'order_due_payment_status' => 'paid',
-                    'order_due_payment_method' => $order?->latestEditHistory?->order_due_payment_method ?? 'cash_on_delivery',
-                    'order_due_transaction_ref' => '',
-                    'order_due_payment_note' => 'Marked as paid by deliveryman',
-                ]);
-            }
-            return response()->json(['message' => translate('Payment status updated')], 200);
         }
-        return response()->json([
-            'errors' => [
-                ['code' => 'order', 'message' => translate('not_found')]
-            ]
-        ], 404);
+
+        return response()->json(['message' => translate('Payment status updated')], 200);
     }
 
     public function update_fcm_token(Request $request):JsonResponse
@@ -871,7 +873,7 @@ class DeliveryManController extends Controller
     /** Dellivery man order verification */
     public function verify_order_delivery_otp(Request $request):JsonResponse
     {
-        $order = $this->order->where('id', $request['order_id'])->first();
+        $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id']);
 
         if ($order->verification_code == $request['verification_code']) {
             $order->verification_status = 1;
@@ -885,10 +887,12 @@ class DeliveryManController extends Controller
     /**Order Delivery verification */
     public function order_delivery_verification(DeliveryManOrderDeliveryVerificationRequest $request):JsonResponse
     {
+        $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id']);
+
         if($request->has('image')){
             foreach ($request->file('image') as $key => $img) {
                 $data = [
-                    'order_id' => $request->order_id,
+                    'order_id' => $order->id,
                     'image' => ImageManager::upload('delivery-man/verification-image/', 'webp', $img),
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -904,7 +908,7 @@ class DeliveryManController extends Controller
     /** Resend OTP Verification */
     public function resend_verification_code(Request $request):JsonResponse
     {
-        $order = $this->order::with('customer')->where('id', $request['order_id'])->first();
+        $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id'], relations: ['customer']);
 
         $fcm_token = $order->customer->cm_firebase_token ?? null;
         $verification_code = random_int(100000, 999999);

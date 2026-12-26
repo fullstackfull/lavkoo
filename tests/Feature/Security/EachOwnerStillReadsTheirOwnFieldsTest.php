@@ -131,7 +131,7 @@ class EachOwnerStillReadsTheirOwnFieldsTest extends TestCase
 
         $this->assertSame(WholeShop::CUSTOMERS_ORDER, $this->getJson('/api/v2/delivery-man/last-location?order_id=' . WholeShop::CUSTOMERS_ORDER)->assertOk()->json('order_id'));
         $this->assertTrue(DB::table('delivery_histories')->where('order_id', WholeShop::STRANGERS_ORDER)->exists());
-        $this->assertSame([], $this->getJson('/api/v2/delivery-man/last-location?order_id=' . WholeShop::STRANGERS_ORDER)->assertOk()->json());
+        $this->getJson('/api/v2/delivery-man/last-location?order_id=' . WholeShop::STRANGERS_ORDER)->assertNotFound()->assertJsonMissingPath('longitude');
     }
 
     /**

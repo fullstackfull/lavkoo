@@ -346,6 +346,7 @@ class ASilentColumnReadIsRefusedLocallyTest extends TestCase
             'tests/Feature/Catalog/AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest.php',
             'tests/Feature/Catalog/ASilentColumnReadIsRefusedLocallyTest.php',
             // It asks every address there is, and `whereJsonContains()` reads "json_each"."value" on SQLite, which no table declares.
+            'tests/Feature/Security/ARiderReachesOnlyTheOrdersAssignedToThemTest.php',
             'tests/Feature/Security/NothingPrivateReachesAPublicAnswerTest.php',
             'tests/Feature/Security/WhatIsNotThereIsSaidAndNotFailedTest.php',
         ], $users);
