@@ -54,9 +54,15 @@ final class MarketSales
     /** One point for every unit of the platform's own currency an order is worth, twentieth part of it. */
     private const POINTS_SHARE = 0.05;
 
+    private const ONE_COMES_BACK_OF = 9;
+
+    private const ANSWERS_IN_TURN = ['refunded', 'pending', 'refunded', 'rejected', 'refunded', 'approved'];
+
     private const REFUND_STATES = ['pending' => 1, 'approved' => 2, 'rejected' => 3, 'refunded' => 4];
 
     private readonly Dice $dice;
+
+    private int $couldComeBack = 0;
 
     /** @var list<int> the places of the goods that can be bought, by the seller they are of */
     private array $goodsOf = [];
@@ -190,7 +196,7 @@ final class MarketSales
         $isDelivered = $status === 'delivered';
         $isPaid = $isPaidAtOnce || $isDelivered;
         $changed = $this->momentOf(at: $at, step: count(self::STEPS[$status]) - 1);
-        $asked = $isDelivered && !$buyer['isGuest'] && $changed->diffInDays($this->stage->now) > 2 && $this->dice->happens(11) ? $this->askedBack() : null;
+        $asked = $isDelivered && !$buyer['isGuest'] && $changed->diffInDays($this->stage->now) > 2 ? $this->askedBack() : null;
         $coupon = $asked === null ? $coupon : null;
         $lines = $this->lines(order: $order, shop: $shop, seller: $seller, at: $at, status: $status, isPaid: $isPaid, asked: $asked);
         $goods = array_sum(array_column($lines, 'net'));
@@ -233,10 +239,12 @@ final class MarketSales
         return ['id' => $order, 'amount' => $amount];
     }
 
-    /** @return array{state: string, isWhole: bool} what a customer asked to give back, and what was answered */
-    private function askedBack(): array
+    /** @return array{state: string, isWhole: bool}|null what a customer asked to give back and what was answered, or nothing for most of them. The answers take turns, so that a small market has them all. */
+    private function askedBack(): ?array
     {
-        return ['state' => $this->dice->weighed(['refunded' => 60, 'pending' => 16, 'approved' => 12, 'rejected' => 12]), 'isWhole' => $this->dice->happens(40)];
+        $turn = $this->couldComeBack++;
+
+        return $turn % self::ONE_COMES_BACK_OF !== 0 ? null : ['state' => self::ANSWERS_IN_TURN[intdiv($turn, self::ONE_COMES_BACK_OF) % count(self::ANSWERS_IN_TURN)], 'isWhole' => $this->dice->happens(40)];
     }
 
     /**

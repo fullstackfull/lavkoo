@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Database\Seeders\TestWorld;
 
 use App\Services\Storefront\StorefrontPermissionService;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Passport\Passport;
 use RuntimeException;
 
 /** What the platform has before it has a market: its currencies, settings, people of the head office, shelves, brands and the stand-in it is paid through. */
@@ -68,6 +70,8 @@ final class PlatformWorld
         $this->shelves();
         $this->payments();
         $this->rows->writeAll();
+        $this->tokens();
+        Artisan::call('cache:clear');
     }
 
     private function currencies(): void
@@ -85,11 +89,32 @@ final class PlatformWorld
             'digital_product' => 1, 'loyalty_point_for_each_order' => 1, 'loyalty_point_each_order_status' => 1, 'sales_commission' => 10, 'new_product_approval' => 0, 'product_wise_shipping_cost_approval' => 0, 'seller_pos' => 1,
             'add_funds_to_wallet' => 1, 'minimum_add_fund_amount' => 1, 'maximum_add_fund_amount' => 100000, 'wallet_add_refund' => 1, 'guest_checkout' => 1, 'refund_day_limit' => 14, 'blog_feature_active_status' => 0, 'theme_builder_status' => 1,
             'storage_connection_type' => 'public', 'pagination_limit' => 25,
+            // Everybody who works in the world comes from one address, and the platform counts the sign-ins of an address.
+            'auth_attempts_per_minute' => 300,
+            'push_notification_key' => $this->pushAccount(),
         ];
 
         foreach ($settings as $type => $value) {
             DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => is_array($value) ? json_encode($value) : (string) $value] + $this->stamps());
         }
+    }
+
+    /** An account for the stand-in of the push service. Its key is made here and opens nothing. */
+    private function pushAccount(): array
+    {
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($key, $written);
+
+        return ['type' => 'service_account', 'project_id' => 'lavkoo-test-world', 'private_key_id' => 'test', 'private_key' => $written, 'client_email' => 'push@lavkoo-test-world.test', 'client_id' => '1', 'token_uri' => 'https://oauth2.googleapis.com/token'];
+    }
+
+    /** The apps are signed in with tokens of the platform's own, which need a pair of keys and a client. */
+    private function tokens(): void
+    {
+        if (!is_file(Passport::keyPath('oauth-private.key'))) {
+            Artisan::call('passport:keys');
+        }
+        Artisan::call('passport:client', ['--personal' => true, '--name' => 'Test world', '--no-interaction' => true]);
     }
 
     private function headOffice(): void
@@ -180,6 +205,11 @@ final class PlatformWorld
                 'additional_data' => json_encode(['gateway_title' => 'Card payment (test)', 'gateway_image' => '']),
             ] + $this->stamps());
         }
+
+        DB::table('addon_settings')->updateOrInsert(['key_name' => 'twilio', 'settings_type' => 'sms_config'], [
+            'id' => (string) Str::uuid(), 'live_values' => $sms = json_encode(['gateway' => 'twilio', 'mode' => 'live', 'status' => 1, 'sid' => 'TEST', 'messaging_service_sid' => 'TEST', 'token' => 'TEST', 'from' => 'LAVKOO', 'otp_template' => 'Your test code is #OTP#']),
+            'test_values' => $sms, 'mode' => 'live', 'is_active' => 1, 'additional_data' => null,
+        ] + $this->stamps());
 
         $this->rows->add('offline_payment_methods', [
             'method_name' => 'Test bank transfer', 'method_fields' => json_encode([['input_name' => 'bank_name', 'input_data' => 'Invented Bank']]),
