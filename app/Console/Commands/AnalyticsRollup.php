@@ -611,7 +611,8 @@ class AnalyticsRollup extends Command
 
     private function deleteInChunks(string $table, string $column, int $days): int
     {
-        if ($days <= 0) {
+        // A shop without the campaign tables still forgets its visitors in time.
+        if ($days <= 0 || !$this->connection()->getSchemaBuilder()->hasTable($table)) {
             return 0;
         }
 

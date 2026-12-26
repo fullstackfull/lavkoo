@@ -2,7 +2,7 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 684 من 9,007 وظيفة قابلة للاختبار الآن (7.6%)، ونجح منها 671، وفشل 13؛ والمجموع 9,308.**
+**اختُبرت 1,047 من 9,007 وظيفة قابلة للاختبار الآن (11.6%)، ونجح منها 1,044، وفشل 3؛ والمجموع 9,308.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
 - فُتحت 988 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
@@ -24,13 +24,13 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 776 | 43 | 2 | 0 | 542 | 189 | 0 | 0 | 0 |
-| لوحة الإدارة | 3433 | 23 | 4 | 773 | 2606 | 27 | 0 | 0 | 383 |
-| لوحة البائع | 905 | 32 | 5 | 196 | 659 | 13 | 0 | 0 | 119 |
+| موقع العميل | 776 | 45 | 0 | 0 | 542 | 189 | 0 | 0 | 0 |
+| لوحة الإدارة | 3433 | 24 | 3 | 773 | 2606 | 27 | 0 | 0 | 383 |
+| لوحة البائع | 905 | 37 | 0 | 196 | 659 | 13 | 0 | 0 | 119 |
 | تطبيق العميل | 580 | 43 | 0 | 0 | 521 | 10 | 0 | 6 | 0 |
-| تطبيق البائع | 671 | 46 | 2 | 0 | 613 | 10 | 0 | 0 | 0 |
+| تطبيق البائع | 671 | 48 | 0 | 0 | 613 | 10 | 0 | 0 | 0 |
 | إدارة المنصة من الجوال | 320 | 28 | 0 | 0 | 292 | 0 | 0 | 0 | 0 |
-| استوديو الثيم | 1337 | 456 | 0 | 19 | 862 | 0 | 0 | 0 | 21 |
+| استوديو الثيم | 1337 | 819 | 0 | 19 | 499 | 0 | 0 | 0 | 21 |
 | واجهة المندوب | 40 | 0 | 0 | 0 | 40 | 0 | 0 | 0 | 0 |
 | المنصة نفسها | 1246 | 0 | 0 | 0 | 1200 | 46 | 0 | 0 | 0 |
 
@@ -40,20 +40,20 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6867 | 609 | 10 | 743 | 5229 | 270 | 0 | 6 |
-| الإمارات (AE) | 6865 | 204 | 4 | 0 | 6381 | 270 | 0 | 6 |
-| الكويت (KW) | 6865 | 220 | 3 | 0 | 6365 | 271 | 0 | 6 |
-| قطر (QA) | 6865 | 246 | 3 | 0 | 6340 | 270 | 0 | 6 |
-| البحرين (BH) | 6865 | 204 | 3 | 0 | 6381 | 271 | 0 | 6 |
-| عُمان (OM) | 6865 | 204 | 4 | 0 | 6380 | 271 | 0 | 6 |
-| مصر (EG) | 6865 | 190 | 5 | 0 | 6393 | 271 | 0 | 6 |
-| سوريا (SY) | 6865 | 161 | 4 | 0 | 6423 | 271 | 0 | 6 |
+| السعودية (SA) | 6867 | 616 | 3 | 743 | 5229 | 270 | 0 | 6 |
+| الإمارات (AE) | 6865 | 208 | 0 | 0 | 6381 | 270 | 0 | 6 |
+| الكويت (KW) | 6865 | 223 | 0 | 0 | 6365 | 271 | 0 | 6 |
+| قطر (QA) | 6865 | 249 | 0 | 0 | 6340 | 270 | 0 | 6 |
+| البحرين (BH) | 6865 | 207 | 0 | 0 | 6381 | 271 | 0 | 6 |
+| عُمان (OM) | 6865 | 208 | 0 | 0 | 6380 | 271 | 0 | 6 |
+| مصر (EG) | 6865 | 195 | 0 | 0 | 6393 | 271 | 0 | 6 |
+| سوريا (SY) | 6865 | 167 | 0 | 0 | 6421 | 271 | 0 | 6 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 238 | 13 | 444 | 1582 | 44 | 0 | 0 | 523 |
+| عناوين الخادم | 2321 | 248 | 3 | 444 | 1582 | 44 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 0 | 0 | 187 | 171 | 10 | 0 | 0 | 0 |
 | شاشات اللوحات والموقع | 550 | 0 | 0 | 357 | 174 | 19 | 0 | 0 | 0 |
 | نماذج | 780 | 6 | 0 | 0 | 754 | 20 | 0 | 0 | 0 |
@@ -64,9 +64,9 @@
 | إعدادات | 201 | 0 | 0 | 0 | 189 | 12 | 0 | 0 | 0 |
 | سياسات | 91 | 0 | 0 | 0 | 91 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 0 | 0 | 0 | 294 | 1 | 0 | 0 | 0 |
-| مكونات الثيم | 96 | 37 | 0 | 0 | 59 | 0 | 0 | 0 | 0 |
-| إعدادات مكونات الثيم | 695 | 365 | 0 | 0 | 330 | 0 | 0 | 0 | 0 |
-| إعدادات مظهر الثيم | 136 | 0 | 0 | 0 | 136 | 0 | 0 | 0 | 0 |
+| مكونات الثيم | 96 | 65 | 0 | 0 | 31 | 0 | 0 | 0 | 0 |
+| إعدادات مكونات الثيم | 695 | 566 | 0 | 0 | 129 | 0 | 0 | 0 | 0 |
+| إعدادات مظهر الثيم | 136 | 134 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
 | ثيمات جاهزة | 13 | 8 | 0 | 0 | 5 | 0 | 0 | 0 | 0 |
 | صفحات الثيم | 19 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
 | مهام مجدولة | 51 | 0 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
@@ -92,13 +92,13 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 10 | 9 | 1 |
-| P2 | 32 | 24 | 8 |
-| P3 | 14 | 12 | 2 |
+| P2 | 37 | 29 | 8 |
+| P3 | 17 | 15 | 2 |
 | UX | 25 | 23 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
 | Security | 8 | 3 | 5 |
-| Financial | 11 | 4 | 7 |
+| Financial | 12 | 5 | 7 |
 
 ## قائمة العيوب
 
@@ -193,6 +193,7 @@
 | DEF-E3-15 | P1 | What a shop of several markets writes at its website, goods and coupons, was saved for Saudi Arabia and priced under a riyal sign | SA, AE, KW, QA, BH, OM, EG, SY | The forms carried no market, and SellerMarketScope::whyItMayNotCreateInAMarket() was asked by the seller API alone | `97badfa82` | PASSED |
 | DEF-E3-16 | P2 | A coupon of less than one whole unit could not be written in the panels, which is much in dinars | KW, BH, OM | min="1" on the three boxes of money of the two forms | `97badfa82` | PASSED |
 | DEF-E3-17 | P2 | A way of sending that a shop writes at its website names no market, so it is one of Saudi Arabia | AE, KW, QA, BH, OM, EG, SY | Vendor\Shipping\ShippingMethodController::add() calls addShippingMethodData() without a market, where the seller API passes SellerMarketScope::marketOfANewRow() | `9d7a4aa29` | PASSED: AShippingMethodOfThePanelNamesItsMarketTest, and a shop of Kuwait and Qatar in the browser: the method it wrote for Qatar carries QA |
+| DEF-E3-30 | Financial | Two deliveries at the same moment could leave one without its settlement |  | The tables of the wallets and of the settlement rows had no index on their owner, so each write held every row of the table; the engine gave one of two up and the settlement was not made again | `HEAD` | PASSED |
 | DEF-F-01 | P1 | Two purchases in the same moment could be given one order number, and one of the customers read an error | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/OrderManager.php generateNewOrderID: the reading did not see an order written a moment before by another request | `9d7a4aa29` | PASSED: ANumberTakenMeanwhileIsNotHandedOutAgainTest on MariaDB, which fails without the repair |
 | DEF-M-01 | Financial | One basket sent several times at once became several orders | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/OrderManager.php generateOrder: the basket was emptied after its order was written | `a4b14caa5` | PASSED: m-races.js in the eight markets, one order each time, no deadlock given up on |
 | DEF-M-02 | Financial | A refund asked for, decided or cancelled by several hands at once was written more than once | SA, AE, KW, QA, BH, OM, EG, SY | The status of the request was read and written without holding its row | `ebe833cdd` | PASSED: m-races-refunds.js, one request, one credit; deciding by several hands not repeated in QA and OM after a fault of the test data |
@@ -209,17 +210,26 @@
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
+| RB-1 | P3 | The picture of a category floats as a square in its circle |  | style gave every picture the size of an icon | `HEAD` | PASSED |
+| RB-2 | P3 | The small pictures of a product are ovals |  | width and height from two rules, and a circle for the corner | `HEAD` | PASSED |
+| RB-3 | P2 | Every discount is called limited in time |  | the badge asked whether there is a discount, not whether it ends | `HEAD` | PASSED |
+| RB-4 | P2 | The language switch says Arabic to an Arabic reader |  | the stored English name was printed | `HEAD` | PASSED |
+| RB-5 | P2 | An empty basket shows a note, totals of zero and two buy buttons |  | the page drew the summary whatever the basket held | `HEAD` | PASSED |
+| RB-6 | P2 | An empty till of a Kuwaiti shop writes its zeros in riyals |  | an empty cart has no market and fell back to the platform's money | `HEAD` | PASSED |
+| RB-7 | P3 | A banner alone stands beside an empty place |  | the grid kept two columns for one tile | `HEAD` | PASSED |
+| RB-8 | P2 | Dates of orders and of the wallet are in English on an Arabic page |  | date() knows no language | `HEAD` | PASSED |
 
 ## حسب الجهاز
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
+| 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
 | 390 | 176 | 0 |
-| 1440 | 220 | 0 |
 | 390 dark | 88 | 0 |
-| desktop 1440 | 1101 | 10 |
-| desktop 1440 Arabic | 483 | 4 |
+| desk, tablet, phone | 66 | 0 |
+| desktop 1440 | 1187 | 13 |
+| desktop 1440 Arabic | 660 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 96 | 0 |
 | desktop 1440; seen at 390, 820 and 1440 | 8 | 0 |
@@ -233,7 +243,7 @@
 | the panel on a desktop 1440, the app by its API, the website | 195 | 0 |
 | the platform app by its API | 9 | 0 |
 | the platform app by its API, the website on a desktop 1440 | 112 | 0 |
-| the seller app by its API, the panel on a desktop 1440 | 535 | 16 |
+| the seller app by its API, the panel on a desktop 1440 | 1172 | 21 |
 | the theme builder on a desktop 1440, the app by its API | 21 | 0 |
 | widget tests on this computer, no phone | 1 | 0 |
 
@@ -241,7 +251,7 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 3549 | 30 |
+| chromium | 4515 | 41 |
 | firefox | 8 | 0 |
 | webkit | 8 | 0 |
 
@@ -356,18 +366,18 @@
 | المكوّن | حالة المكوّن | إعداداته | اختُبر منها | ناجح | فاشل |
 | --- | --- | --- | --- | --- | --- |
 | Announcement bar | ناجح (PASSED) | 3 | 3 | 3 | 0 |
-| App download | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
-| Banner mosaic | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
+| App download | ناجح (PASSED) | 8 | 8 | 8 | 0 |
+| Banner mosaic | ناجح (PASSED) | 9 | 9 | 9 | 0 |
 | Banner strip | ناجح (PASSED) | 14 | 14 | 14 | 0 |
 | Before after | ناجح (PASSED) | 4 | 4 | 4 | 0 |
-| Blog posts | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Branches | ناجح (PASSED) | 4 | 3 | 3 | 0 |
+| Blog posts | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Branches | ناجح (PASSED) | 4 | 4 | 4 | 0 |
 | Brand directory | ناجح (PASSED) | 8 | 8 | 8 | 0 |
-| Brand showcase | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
-| Brand slider | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Brand story | ناجح (PASSED) | 15 | 14 | 14 | 0 |
-| Bundle | ناجح (PASSED) | 8 | 6 | 6 | 0 |
-| Button group | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
+| Brand showcase | ناجح (PASSED) | 10 | 10 | 10 | 0 |
+| Brand slider | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Brand story | ناجح (PASSED) | 15 | 15 | 15 | 0 |
+| Bundle | ناجح (PASSED) | 8 | 8 | 8 | 0 |
+| Button group | ناجح (PASSED) | 3 | 3 | 3 | 0 |
 | Campaign takeover | ناجح (PASSED) | 18 | 18 | 18 | 0 |
 | Card: Apps | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
 | Card: Area | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
@@ -400,56 +410,56 @@
 | Card: Tab | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
 | Card: Text | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
 | Card: Usp | لم يُختبر (NOT TESTED) | 5 | 5 | 5 | 0 |
-| Category grid | ناجح (PASSED) | 8 | 5 | 5 | 0 |
-| Category showcase | ناجح (PASSED) | 11 | 10 | 10 | 0 |
+| Category grid | ناجح (PASSED) | 8 | 8 | 8 | 0 |
+| Category showcase | ناجح (PASSED) | 11 | 11 | 11 | 0 |
 | Clearance sale | ناجح (PASSED) | 6 | 6 | 6 | 0 |
-| Compare products | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
-| Container | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
-| Content columns | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
-| Content tabs | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
+| Compare products | ناجح (PASSED) | 9 | 9 | 9 | 0 |
+| Container | ناجح (PASSED) | 9 | 9 | 9 | 0 |
+| Content columns | ناجح (PASSED) | 9 | 9 | 9 | 0 |
+| Content tabs | ناجح (PASSED) | 2 | 2 | 2 | 0 |
 | Countdown | ناجح (PASSED) | 10 | 10 | 10 | 0 |
 | Coupon strip | ناجح (PASSED) | 5 | 5 | 5 | 0 |
-| Custom html | لم يُختبر (NOT TESTED) | 1 | 0 | 0 | 0 |
+| Custom html | ناجح (PASSED) | 1 | 1 | 1 | 0 |
 | Deal of the day | ناجح (PASSED) | 5 | 5 | 5 | 0 |
-| Divider | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Editorial collection | ناجح (PASSED) | 19 | 15 | 15 | 0 |
+| Divider | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Editorial collection | ناجح (PASSED) | 19 | 19 | 19 | 0 |
 | Faq | ناجح (PASSED) | 7 | 7 | 7 | 0 |
-| Featured deal | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
+| Featured deal | ناجح (PASSED) | 6 | 6 | 6 | 0 |
 | Featured product | ناجح (PASSED) | 7 | 7 | 7 | 0 |
 | Flash deal | ناجح (PASSED) | 8 | 8 | 8 | 0 |
 | Floating strip | ناجح (PASSED) | 10 | 10 | 10 | 0 |
-| Footer columns | لم يُختبر (NOT TESTED) | 1 | 0 | 0 | 0 |
-| Hero banner | ناجح (PASSED) | 8 | 7 | 7 | 0 |
+| Footer columns | ناجح (PASSED) | 1 | 1 | 1 | 0 |
+| Hero banner | ناجح (PASSED) | 8 | 8 | 8 | 0 |
 | Image gallery | ناجح (PASSED) | 10 | 10 | 10 | 0 |
-| Interest tiles | ناجح (PASSED) | 7 | 4 | 4 | 0 |
-| Main menu | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Newsletter | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
+| Interest tiles | ناجح (PASSED) | 7 | 7 | 7 | 0 |
+| Main menu | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Newsletter | ناجح (PASSED) | 3 | 3 | 3 | 0 |
 | Offer calendar | ناجح (PASSED) | 10 | 10 | 10 | 0 |
-| Page core | ناجح (PASSED) | 18 | 0 | 0 | 0 |
-| Price tiles | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
+| Page core | ناجح (PASSED) | 18 | 18 | 18 | 0 |
+| Price tiles | ناجح (PASSED) | 3 | 3 | 3 | 0 |
 | Product signs | ناجح (PASSED) | 0 | 0 | 0 | 0 |
-| Product slider | ناجح (PASSED) | 17 | 9 | 9 | 0 |
-| Product tabs | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Promotional banner | ناجح (PASSED) | 10 | 7 | 7 | 0 |
+| Product slider | ناجح (PASSED) | 17 | 17 | 17 | 0 |
+| Product tabs | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Promotional banner | ناجح (PASSED) | 10 | 10 | 10 | 0 |
 | Quote | ناجح (PASSED) | 8 | 8 | 8 | 0 |
-| Recently viewed | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Rich text | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Routine | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
-| Section heading | لم يُختبر (NOT TESTED) | 7 | 0 | 0 | 0 |
+| Recently viewed | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Rich text | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Routine | ناجح (PASSED) | 8 | 8 | 8 | 0 |
+| Section heading | ناجح (PASSED) | 7 | 7 | 7 | 0 |
 | Shipping cutoff | ناجح (PASSED) | 4 | 4 | 4 | 0 |
 | Shop the look | ناجح (PASSED) | 11 | 11 | 11 | 0 |
-| Social links | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Spacer | لم يُختبر (NOT TESTED) | 1 | 0 | 0 | 0 |
+| Social links | ناجح (PASSED) | 3 | 3 | 3 | 0 |
+| Spacer | ناجح (PASSED) | 1 | 1 | 1 | 0 |
 | Split banner | ناجح (PASSED) | 5 | 5 | 5 | 0 |
 | Stats bar | ناجح (PASSED) | 5 | 5 | 5 | 0 |
-| Store banner | ناجح (PASSED) | 11 | 10 | 10 | 0 |
-| Stories | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
+| Store banner | ناجح (PASSED) | 11 | 11 | 11 | 0 |
+| Stories | ناجح (PASSED) | 3 | 3 | 3 | 0 |
 | Testimonials | ناجح (PASSED) | 6 | 6 | 6 | 0 |
 | Ticker | ناجح (PASSED) | 5 | 5 | 5 | 0 |
-| Trending searches | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
+| Trending searches | ناجح (PASSED) | 6 | 6 | 6 | 0 |
 | Usp strip | ناجح (PASSED) | 2 | 2 | 2 | 0 |
-| Vendor showcase | لم يُختبر (NOT TESTED) | 10 | 0 | 0 | 0 |
-| Vendor slider | لم يُختبر (NOT TESTED) | 8 | 0 | 0 | 0 |
+| Vendor showcase | ناجح (PASSED) | 10 | 10 | 10 | 0 |
+| Vendor slider | ناجح (PASSED) | 8 | 8 | 8 | 0 |
 | Video banner | ناجح (PASSED) | 16 | 16 | 16 | 0 |
 
 ## فحوص CI

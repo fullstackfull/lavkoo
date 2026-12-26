@@ -95,8 +95,8 @@
                                         ?>
                                     <img width="18"
                                          src="{{theme_asset(path: 'public/assets/front-end/img/flags/'.strtolower($langFlagCode).'.png')}}"
-                                         alt="{{ $data['name'] }}">
-                                    {{$data['name']}}
+                                         alt="{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}">
+                                    {{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}
                                 @endif
                             @endforeach
                         </a>
@@ -115,8 +115,8 @@
                                             <img class="mr-2"
                                                  width="20"
                                                  src="{{theme_asset(path: 'public/assets/front-end/img/flags/'.strtolower($langFlagCode).'.png')}}"
-                                                 alt="{{$data['name']}}"/>
-                                            <span class="text-capitalize">{{$data['name']}}</span>
+                                                 alt="{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}"/>
+                                            <span class="text-capitalize">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</span>
                                         </a>
                                     </li>
                                 @endif

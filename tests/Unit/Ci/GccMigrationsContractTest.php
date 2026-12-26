@@ -62,10 +62,16 @@ class GccMigrationsContractTest extends TestCase
     private const CREATES_WITHOUT_A_GUARD = [];
 
     /** A column added without a `hasColumn`, and why re-running it is safe all the same. */
-    private const COLUMNS_ADDED_WITHOUT_A_GUARD = [];
+    private const COLUMNS_ADDED_WITHOUT_A_GUARD = [
+        '2027_03_27_100000_let_two_empty_fields_be_empty_again.php'
+            => 'adds no column: it lets two that exist be empty, and only where getColumns() says they may not be, so a second run does nothing',
+    ];
 
     /** A migration that drops, renames or changes on the way up, and why that is what the change needed. */
     private const NOT_EXPAND_ONLY = [
+        '2027_03_27_100000_let_two_empty_fields_be_empty_again.php'
+            => 'lets two columns be empty that refused it, so every write the code before it makes is still taken and no row changes; a column '
+            . 'beside them could not do it, because the existing writers write these',
         '2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php'
             => 'widens the SCALE of five decimal columns (14,2 -> 14,3) so a fils amount is not rounded away on the way in, which a new '
             . 'column beside them could not do: the existing writers write these. Widening a decimal is lossless (12.34 becomes 12.340) '

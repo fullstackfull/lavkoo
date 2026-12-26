@@ -6,6 +6,7 @@ use App\Enums\SessionKey;
 use App\Services\Pos\HowATillCountsASale;
 use App\Services\Pos\PosSaleTotal;
 use App\Services\Pos\SaleCountedAsTheCheckout;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
@@ -712,6 +713,11 @@ class CartService
         }
 
         $market = StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen);
+        // A till with nothing on it yet writes its zeros in the money the shop sells in, not in the platform's.
+        if (count($cartProductsOnScreen) === 0) {
+            $sellerMarkets = app(SellerMarketScope::class);
+            $market = $sellerMarkets->marketOfANewRow() ?? $sellerMarkets->marketsToChooseInThePanel()[0] ?? null;
+        }
         $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
         $countedSale = HowATillCountsASale::followsTheCheckout()
             ? $this->getSaleCountedAsTheCheckout(cartList: $cartItemValue, cartName: $cartName, products: collect($cartProductsOnScreen))

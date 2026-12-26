@@ -90,7 +90,7 @@ const theMarket = async (browser, market) => {
             const text = await page.locator('body').innerText();
             const slugs = await page.locator('a[href*="/product/"]').evaluateAll((links) => [...new Set(links.map((link) => link.href.split('/product/')[1].split('?')[0]))]);
             check(`${name}: every price is in the money of the market`, [['GET', address.split('?')[0]]], [rows(`select symbol from currencies where code = '${of.currency}'`)[0].symbol], marksOf(text));
-            check(`${name}: only goods of the market`, [['GET', address.split('?')[0]]], [], slugs.filter((slug) => !new RegExp(`-${market.toLowerCase()}\\d{5}$`).test(slug)));
+            check(`${name}: only goods of the market`, [['GET', address.split('?')[0]]], [], slugs.filter((slug) => rows(`select storefront_country from products where slug = '${slug.replace(/[^\w-]/g, '')}'`)[0]?.storefront_country !== market));
             check(`${name}: goods are shown`, [['GET', address.split('?')[0]]], true, slugs.length > 0, { actual: `${slugs.length} products` });
             check(`${name}: no raw word on the page`, [['GET', address.split('?')[0]]], [], strange(text));
             seen.push(text);

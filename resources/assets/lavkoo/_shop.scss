@@ -183,7 +183,7 @@ body.lk .lk-item__buy {
   .__btn-grp > .alert { flex: 1 0 100%; }
 }
 body.lk .lk-item__pictures .quickviewSlider2 { border-radius: var(--lk-r-glass) !important; }
-body.lk .lk-item__pictures .quickviewSliderThumb2 .swiper-slide { width: 84px !important; height: 84px !important; }
+body.lk:not([data-lk-gallery="dots"]) .lk-item__pictures .quickviewSliderThumb2 .swiper-slide { width: 84px !important; height: 84px !important; }
 @media (min-width: 992px) {
   body.lk .lk-item__top > .row { --bs-gutter-x: 0; margin-inline: -22px; > * { padding-inline: 22px; } }
   body.lk .lk-item__buy > .details { position: sticky; top: 100px; height: auto; }

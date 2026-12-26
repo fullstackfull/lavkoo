@@ -147,6 +147,7 @@
                                             $__brand = getWebConfig(name: 'product_brand') ? $product->brand : null;
                                             $__inStock = $product['product_type'] !== 'physical' || $product->current_stock > 0;
                                             $__off = $__signals->discountPercentage($product);
+                                            $__offEnds = $__off > 0 && $__signals->discountHasALastDay($product);
                                             $__authenticity = $__signals->authenticityBadge();
                                             $__viewers = $__signals->liveViewers($product);
                                             $__shortDescription = $__signals->shortDescription($product);
@@ -171,12 +172,12 @@
                                             </span>
                                         </div>
 
-                                        @if ($__authenticity || $__off > 0)
+                                        @if ($__authenticity || $__offEnds)
                                             <div class="pd-badges">
                                                 @if ($__authenticity)
                                                     <span class="pd-badge pd-badge--trust">{{ $__authenticity }}</span>
                                                 @endif
-                                                @if ($__off > 0)
+                                                @if ($__offEnds)
                                                     <span class="pd-badge pd-badge--deal">
                                                         <i class="fi fi-sr-bolt"></i>{{ translate('limited_time_discount_do_not_miss_it') }}
                                                     </span>

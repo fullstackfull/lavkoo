@@ -153,7 +153,7 @@
                                                     <div
                                                         class="d-flex align-items-center justify-content-between gap-1 flex-wrap mt-1">
                                                         <div class="text-secondary-50 fs-12 font-weight-normal">
-                                                            <bdi dir="ltr">{{date('d M, Y h:i A',strtotime($order['created_at'])) }}</bdi>
+                                                            <bdi>{{dateForItsReaders(date: $order['created_at'], format: 'd M, Y h:i A') }}</bdi>
                                                         </div>
                                                         <div class="web-text-primary fs-16 font-bold">
                                                             @php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))

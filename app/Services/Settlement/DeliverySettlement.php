@@ -42,6 +42,9 @@ use Illuminate\Support\Facades\Log;
  */
 final class DeliverySettlement
 {
+    /** The order is already delivered when its money is booked, so the settlement the database gives up for another one is made again. */
+    private const ATTEMPTS_AGAINST_ANOTHER_DELIVERY = 5;
+
     public function settle(object|array $order, string $receivedBy): void
     {
         $order = Order::find($order['id']);
@@ -58,10 +61,9 @@ final class DeliverySettlement
 
         $this->makeTheWalletRowsExist(order: $order);
 
-        $platform = new WalletDeltas();
-        $shop = new WalletDeltas();
-
-        DB::transaction(function () use ($order, $summary, $paid, $orderAmount, $commission, $shippingModel, $receivedBy, $platform, $shop): void {
+        DB::transaction(function () use ($order, $summary, $paid, $orderAmount, $commission, $shippingModel, $receivedBy): void {
+            $platform = new WalletDeltas();
+            $shop = new WalletDeltas();
             $expenses = [
                 ...$this->whatACouponMoves(order: $order, shop: $shop),
                 ...$this->whatASetMoves(order: $order, shop: $shop),
@@ -91,7 +93,7 @@ final class DeliverySettlement
             }
 
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'transactions', orderId: $order['id']);
-        });
+        }, attempts: self::ATTEMPTS_AGAINST_ANOTHER_DELIVERY);
     }
 
     /**

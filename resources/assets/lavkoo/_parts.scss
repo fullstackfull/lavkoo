@@ -309,3 +309,6 @@ body.lk .tb-announcement[style] a { color: inherit !important; }
   body.lk .ml-mosaic.ml-banners--tiles { grid-template-columns: repeat(var(--tb-cols-sm, 2), minmax(0, 1fr)) !important; &.is-wide { grid-template-columns: minmax(0, 1fr) !important; } }
   body.lk .ml-mosaic.ml-banners--tiles.is-many { display: flex; gap: 12px !important; overflow-x: auto; margin-inline: calc(var(--lk-gutter, 12px) * -1); padding-inline: var(--lk-gutter, 12px); scroll-snap-type: x mandatory; scroll-padding-inline: var(--lk-gutter, 12px); scrollbar-width: none; &::-webkit-scrollbar { display: none; } > .ml-tile { flex: 0 0 74%; scroll-snap-align: start; } }
 }
+
+// One banner alone takes the whole row, not one place of it beside an empty one.
+body.lk .ml-mosaic.ml-banners--tiles.is-alone { grid-template-columns: minmax(0, 1fr) !important; @media (min-width: 768px) { .ml-tile { aspect-ratio: 3 / 1 !important; } } }

@@ -17,7 +17,7 @@ const theMarket = async (browser, market) => {
     const owed = async () => {
         const { said } = await seller({ token, market }, 'GET', '/seller-center/payouts');
 
-        return { ...(said.balances ?? said.balances_by_currency?.find(({ currency_code: code }) => code === currency)), key: said.accounts?.find((each) => each.currency === currency)?.key };
+        return { withdrawable: said.withdrawable, ...(said.balances ?? said.balances_by_currency?.find(({ currency_code: code }) => code === currency)), key: said.accounts?.find((each) => each.currency === currency)?.key };
     };
     const page = await inThePanel(browser, email);
     page.who = email;

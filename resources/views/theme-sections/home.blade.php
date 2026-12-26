@@ -240,7 +240,7 @@
     .ml-cat-ring{ transition:transform .45s var(--ml-spring), box-shadow .35s var(--ml-ease), border-color .3s; }
     .ml-cat:hover .ml-cat-ring{ transform:translateY(-6px) scale(1.04); box-shadow:var(--ml-glow); border-color:transparent; }
     .ml-cat:hover .ml-cat-name{ color:var(--ml-primary); }
-    .ml-cat-ring img{ position:relative; z-index:1; width:60%; height:60%; object-fit:contain; }
+    .ml-cat-ring img{ position:relative; z-index:1; width:100%; height:100%; object-fit:cover; }
     .ml-cat-ring.is-letter{ background:var(--ml-grad); }
     .ml-cat-ring.is-letter span{ position:relative; z-index:1; font-family:var(--ml-serif); font-weight:800;
         font-size:2rem; color:var(--ml-on-grad); }
@@ -256,7 +256,7 @@
     .ml-cat-card:hover{ transform:translateY(-3px); box-shadow:var(--ml-shadow-lg); text-decoration:none; color:inherit; }
     .ml-cat-card__art{ flex:0 0 46px; width:46px; height:46px; border-radius:13px; overflow:hidden;
         display:flex; align-items:center; justify-content:center; background:var(--ml-sand); }
-    .ml-cat-card__art img{ width:70%; height:70%; object-fit:contain; }
+    .ml-cat-card__art img{ width:100%; height:100%; object-fit:cover; }
     .ml-cat-card__art.is-letter{ background:var(--ml-grad); }
     .ml-cat-card__art.is-letter span{ font-family:var(--ml-serif); font-weight:800; font-size:1.25rem; color:var(--ml-on-grad); }
     .ml-cat-card__name{ flex:1 1 auto; font-size:.86rem; font-weight:600; color:var(--ml-ink2); }

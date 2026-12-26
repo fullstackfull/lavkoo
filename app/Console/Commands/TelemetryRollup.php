@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Compresses raw telemetry into telemetry_daily and prunes the raw rows.
@@ -34,6 +35,12 @@ class TelemetryRollup extends Command
 
     public function handle(): int
     {
+        if (!Schema::hasTable('telemetry_requests') || !Schema::hasTable('telemetry_daily')) {
+            $this->info('The telemetry tables are not installed, so there is nothing to count.');
+
+            return self::SUCCESS;
+        }
+
         $date = $this->option('date') ? Carbon::parse($this->option('date')) : Carbon::today();
         $from = $date->copy()->startOfDay();
         $to = $date->copy()->endOfDay();

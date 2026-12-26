@@ -61,7 +61,7 @@
             @php($shopName=\App\Models\Shop::where('seller_id', $order['seller_id'])->first())
         @endif
         <div class="date fs-12 font-semibold text-secondary-50 text-body mt-2">
-            <bdi dir="ltr">{{ date('d M, Y h:i A', strtotime($order['created_at'])) }}</bdi>
+            <bdi>{{ dateForItsReaders(date: $order['created_at'], format: 'd M, Y h:i A') }}</bdi>
         </div>
     </div>
     <div class="d-flex align-items-center gap-2">

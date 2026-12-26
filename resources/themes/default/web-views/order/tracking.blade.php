@@ -43,7 +43,7 @@
                                     <h5 class="fs-12 mb-0">{{translate('verification_code')}}
                                         : {{ $orderDetails['verification_code'] }}</h5>
                                 @endif
-                                <p class="fs-12 mb-0"><bdi dir="ltr">{{date('D, d M, Y ',strtotime($orderDetails['created_at']))}}</bdi></p>
+                                <p class="fs-12 mb-0"><bdi>{{dateForItsReaders(date: $orderDetails['created_at'], format: 'D, d M, Y ')}}</bdi></p>
                             </div>
                         </div>
                         <div class="d-flex flex-column gap-2">

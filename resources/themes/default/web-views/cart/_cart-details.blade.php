@@ -11,7 +11,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
 ?>
 
 <div class="row g-3 mx-max-md-0 mb-3">
-    <section class="col-lg-8 px-max-md-0">
+    <section class="{{ count($cart) === 0 ? 'col-12' : 'col-lg-8' }} px-max-md-0">
         @if(count($cart)==0)
             @php($isPhysicalProductExist = false)
         @endif
@@ -740,6 +740,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
         @endif
 
 
+        @if ($cart->count() > 0)
         <div class="px-3 px-md-0 mt-3 mt-md-0">
             <form method="get">
                 <div class="mb-lg-3">
@@ -756,9 +757,12 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                 </div>
             </form>
         </div>
+        @endif
     </section>
 
-    @include('web-views.partials._order-summary')
+    @if ($cart->count() > 0)
+        @include('web-views.partials._order-summary')
+    @endif
 
     <span id="route-customer-set-shipping-method" data-url="{{ url('/customer/set-shipping-method') }}"></span>
     <span id="route-action-checkout-function" data-route="shop-cart"></span>

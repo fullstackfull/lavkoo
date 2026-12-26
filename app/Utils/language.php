@@ -1,6 +1,7 @@
 <?php
 
 use App\Utils\RequestArea;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -526,6 +527,27 @@ if (!function_exists('getLanguageCode')) {
             }
         }
         return "en";
+    }
+}
+
+if (!function_exists('languageNameForItsReaders')) {
+    /** The name a language has among those who read it. A name the shop chose itself is left as it is. */
+    function languageNameForItsReaders(string $code, string $name): string
+    {
+        $locale = getLanguageCode(country_code: $code);
+        if (!class_exists(Locale::class) || strcasecmp(trim($name), (string) Locale::getDisplayLanguage($locale, 'en')) !== 0) {
+            return $name;
+        }
+
+        return Str::ucfirst(Locale::getDisplayLanguage($locale, $locale));
+    }
+}
+
+if (!function_exists('dateForItsReaders')) {
+    /** A date with its month and its half of the day in the words of the language the page is read in. */
+    function dateForItsReaders(mixed $date, string $format): string
+    {
+        return empty($date) ? '' : Carbon::parse($date)->locale(getLanguageCode(country_code: getDefaultLanguage()))->translatedFormat($format);
     }
 }
 
