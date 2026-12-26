@@ -2301,4 +2301,5 @@ return [
 	'a_shipping_method_belongs_to_one_market_and_its_cost_is_typed_in_the_currency_of_that_market' => 'शिपिंग का हर तरीका एक ही बाज़ार का होता है, और उसका शुल्क उसी बाज़ार की मुद्रा में लिखा जाता है',
 	'switch_on_the_currency_of_this_market_before_giving_it_a_shipping_cost' => 'पहले इस बाज़ार की मुद्रा चालू करें, फिर इसका शिपिंग शुल्क दें',
 	'the_currency_itself_says_how_many_and_they_are_filled_in_when_it_is_saved' => 'यह संख्या मुद्रा से तय होती है और सहेजने पर अपने आप भर जाती है',
+	'address_type_others' => 'अन्य',
 ];
