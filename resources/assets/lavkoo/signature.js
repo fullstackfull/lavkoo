@@ -556,6 +556,47 @@
         });
     });
 
+    /* Arabic is typed with and without its small marks, and with one alef for another. */
+    const plain = (words) => words.normalize("NFKD").replace(/[\u0300-\u036f\u0640\u064b-\u0655\u0670]/g, "").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").toLowerCase().trim();
+    document.querySelectorAll("[data-lk-asked]").forEach((asked) => {
+        const by = asked.querySelector(".lk-asked__by"), field = by.querySelector("input"), subjects = [...by.querySelectorAll("button")];
+        const none = asked.querySelector(".lk-asked__none"), questions = [...asked.querySelectorAll("details")].map((one) => ({ one, says: plain(one.textContent) }));
+        const find = () => {
+            const chosen = subjects.find((button) => button.getAttribute("aria-pressed") === "true"), subject = chosen ? chosen.dataset.subject : "", wanted = field ? plain(field.value) : "";
+            questions.forEach(({ one, says }) => { one.hidden = (subject !== "" && one.dataset.subject !== subject) || !says.includes(wanted); });
+            none.textContent = questions.every(({ one }) => one.hidden) ? asked.dataset.none : "";
+        };
+        subjects.forEach((button) => button.addEventListener("click", () => {
+            subjects.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+            find();
+        }));
+        if (field) field.addEventListener("input", find);
+        by.hidden = false;
+    });
+
+    document.querySelectorAll("[data-lk-fold]").forEach((words) => {
+        const way = words.nextElementSibling, button = way.querySelector("button"), more = button.textContent;
+        const isOpen = () => button.getAttribute("aria-expanded") === "true";
+        const open = (isWanted) => {
+            words.classList.toggle("is-folded", !isWanted);
+            button.setAttribute("aria-expanded", String(isWanted));
+            button.textContent = isWanted ? button.dataset.less : more;
+        };
+        const measure = () => {
+            if (isOpen()) return;
+            words.classList.add("is-folded");
+            way.hidden = words.scrollHeight <= words.clientHeight + 4 && words.scrollWidth <= words.clientWidth + 4;
+            words.classList.toggle("is-folded", !way.hidden);
+        };
+        button.addEventListener("click", () => {
+            open(!isOpen());
+            if (!isOpen()) words.scrollIntoView({ block: "nearest" });
+        });
+        words.addEventListener("focusin", () => { if (!way.hidden) open(true); });
+        window.addEventListener("resize", measure);
+        measure();
+    });
+
     document.querySelectorAll("[data-lk-tabs]").forEach((group) => {
         const tabs = [...group.querySelectorAll('[role="tab"]')];
         const choose = (tab, focus) => {
@@ -586,6 +627,22 @@
         const arrived = () => frame.classList.remove("lk-waiting");
         image.addEventListener("load", arrived, { once: true });
         image.addEventListener("error", arrived, { once: true });
+    });
+
+    /* ---- the empty field to search in shows what may be asked, one phrase after the other, and stands still while somebody is in it -------------------------- */
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelectorAll("[data-lk-examples]").forEach((field) => {
+        const phrases = JSON.parse(field.dataset.lkExamples);
+        let at = 0;
+        if (phrases.length > 1) setInterval(() => {
+            if (still() || calm.matches || document.hidden || field.value || field.matches(":focus, :hover") || !field.offsetWidth) return;
+            at = (at + 1) % phrases.length;
+            field.classList.add("lk-changes");
+            setTimeout(() => {
+                field.placeholder = phrases[at];
+                field.classList.remove("lk-changes");
+            }, 220);
+        }, 3600);
     });
 
     /* ---- from a card to its page ------------------------------------------------------------------------------------------------------------------------------ */

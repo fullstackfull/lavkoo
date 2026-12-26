@@ -67,4 +67,7 @@
             </a>
         @endforeach
     </div>
+    @if (collect($cards)->contains(fn (array $card): bool => count(array_filter($card['images'] ?? [])) > 1))
+        @include('theme-sections.partials._pause', ['place' => 'is-under'])
+    @endif
 @endif

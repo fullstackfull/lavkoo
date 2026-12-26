@@ -17,6 +17,8 @@ return [
         'subtitle'     => ['type' => 'textarea', 'label' => 'subtitle', 'default' => ''],
         'link'         => ['type' => 'link',   'label' => 'link', 'default' => ''],
         'button_text'  => ['type' => 'text',   'label' => 'button_text', 'default' => ''],
+        'second_link'        => ['type' => 'link', 'label' => 'second_link', 'default' => ''],
+        'second_button_text' => ['type' => 'text', 'label' => 'second_button_text', 'default' => ''],
         'align'        => ['type' => 'select', 'label' => 'content_position', 'default' => 'start',
                            'options' => ['start', 'center', 'end']],
         'text_color'   => ['type' => 'color',  'label' => 'text_color', 'default' => '#ffffff'],

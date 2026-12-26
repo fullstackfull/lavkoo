@@ -440,7 +440,7 @@ class ThemeDelivery
 
         // One section whose shop data cannot be read goes without it; it never takes the page with it.
         $blocks = rescue(fn (): array => $this->blocksReadFromTheShop($row->type, $settings, $blocks), $blocks);
-        $fromTheShop = rescue(fn (): array => $this->readFromTheShop($row->type, $settings), []);
+        $fromTheShop = rescue(fn (): array => $this->readFromTheShop($row->type, $settings, $blocks), []);
 
         if ($row->type === 'stats_bar') {
             $stats = $this->resolver->storeStats();
@@ -466,7 +466,7 @@ class ThemeDelivery
         $storeCards = null;
         if ($row->type === 'store_banner') {
             $storeCards = array_map(
-                fn (array $card) => $this->actions->annotate($this->absolutize($card)),
+                fn (array $card) => $this->withActions($this->absolutize($card)),
                 $this->resolver->dashboardBanners(
                     (string) ($settings['banner_type'] ?? 'Main Banner'),
                     max(1, (int) ($settings['limit'] ?? 6)),
@@ -516,7 +516,7 @@ class ThemeDelivery
             'blocks'   => $blocks,
             'cards'    => $storeCards ?? $stripCards ?? ($bannerBacked
                 ? array_map(
-                    fn (array $card) => $this->actions->annotate($this->absolutize($card)),
+                    fn (array $card) => $this->withActions($this->absolutize($card)),
                     $this->resolver->blockCards($row->blocks->where('is_visible', true)->map(fn ($b) => [
                         'type' => $b->type,
                         'settings' => $this->blockAsRead($b, $viewer),
@@ -549,6 +549,7 @@ class ThemeDelivery
                 'title' => $block['settings']['question'] ?? '',
                 'body'  => $block['settings']['answer'] ?? '',
             ]], $blocks),
+            'offer_calendar' => array_map(static fn (array $block): array => [...$block, 'settings' => $block['settings'] + OfferCalendar::asSent(offer: $block['settings'])], $blocks),
             'testimonials' => $this->resolver->testimonials(limit: (int) ($settings['limit'] ?? 3), minRating: (int) ($settings['min_rating'] ?? 4))
                 ->map(static fn (Review $review): array => ['id' => $review->id, 'type' => 'review', 'settings' => [
                     'title'    => trim("{$review->customer?->f_name} {$review->customer?->l_name}") ?: translate('a_customer'),
@@ -564,9 +565,10 @@ class ThemeDelivery
      * What the website's own drawing of a section reads from the shop and an app has no other way to ask for.
      *
      * @param  array<string, mixed>  $settings
+     * @param  array<int, array{id: int, type: string, settings: array<string, mixed>}>  $blocks
      * @return array<string, mixed>
      */
-    private function readFromTheShop(string $type, array $settings): array
+    private function readFromTheShop(string $type, array $settings, array $blocks): array
     {
         return match ($type) {
             'social_links' => ['accounts' => $this->resolver->socialAccounts()
@@ -575,8 +577,9 @@ class ThemeDelivery
             'category_showcase' => $this->showcaseOf($settings),
             'vendor_showcase' => $this->shopOf($settings),
             'blog_posts' => ['posts' => $this->resolver->blogPosts(limit: (int) ($settings['limit'] ?? 3))->map($this->postAsRead(...))->values()->all()],
-            'trending_searches' => ['terms' => $this->resolver->trendingSearches(days: (int) ($settings['days'] ?? 30), limit: (int) ($settings['limit'] ?? 10))
-                ->map(static fn (object $term): array => ['term' => $term->term, 'searches' => (int) $term->searches])->values()->all()],
+            'trending_searches' => ['terms' => $this->resolver->searchTerms(settings: $settings, blocks: $blocks)
+                ->map(fn (object $term): array => array_filter(['term' => $term->term, 'searches' => $term->searches, 'action' => $term->link === null ? null : $this->actions->resolve($term->link)],
+                    static fn (mixed $said): bool => $said !== null))->all()],
             'coupon_strip' => ['coupons' => $this->resolver->coupons(limit: (int) ($settings['limit'] ?? 4))
                 ->map(static fn (Coupon $coupon): array => $coupon->only(['id', 'title', 'code', 'coupon_type', 'discount_type', 'discount', 'min_purchase', 'max_discount'])
                     + ['expire_date' => Carbon::parse($coupon->expire_date)->toDateString()])->values()->all()],
@@ -689,9 +692,16 @@ class ThemeDelivery
      */
     private function shape(array $settings, ViewerContext $viewer): array
     {
-        return $this->actions->annotate(
-            $this->actions->annotate($this->absolutize($this->forBreakpoint($settings, $viewer->device))), linkKey: 'second_link', actionKey: 'second_action',
-        );
+        return $this->withActions($this->absolutize($this->forBreakpoint($settings, $viewer->device)));
+    }
+
+    /**
+     * @param  array<string, mixed>  $written  settings or a card, with the link of its button and of its second one
+     * @return array<string, mixed>
+     */
+    private function withActions(array $written): array
+    {
+        return $this->actions->annotate($this->actions->annotate($written), linkKey: 'second_link', actionKey: 'second_action');
     }
 
     /**

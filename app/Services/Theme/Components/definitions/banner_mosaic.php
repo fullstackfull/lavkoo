@@ -20,6 +20,7 @@ return [
         // over a rectangle strip = a swipe section stacked above a grid/strip one.
         'display'     => ['type' => 'select', 'label' => 'display_mode', 'default' => 'grid',
                           'options' => ['grid', 'swipe']],
+        'words_place' => ['type' => 'select', 'label' => 'words_of_the_pictures', 'default' => 'over', 'options' => ['over', 'below'], 'hint' => 'under_the_picture_they_take_the_colour_of_the_page'],
         // How long each frame of a multi-image tile holds before crossfading.
         'rotate_ms'   => ['type' => 'number', 'label' => 'image_rotate_interval_ms', 'default' => 4000, 'min' => 1500, 'max' => 15000, 'step' => 500, 'hint' => 'for_cards_with_more_than_one_picture'],
         ...SharedFields::PICTURES_OF_A_SECTION,

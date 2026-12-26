@@ -1,6 +1,5 @@
-{{-- What customers actually typed into the search box. Not a hand-written list
-     of what the merchant hopes is popular — the shop's own measured demand,
-     already filtered of bots and staff by the analytics rollup. --}}
+{{-- What customers actually typed into the search box, already filtered of bots and staff by the
+     analytics rollup, or the phrases the merchant wrote: those have no number beside them. --}}
 
 @php $termStyle = $s['style'] ?? 'chips'; @endphp
 @if (!empty($s['title']) || !empty($s['eyebrow']))
@@ -15,10 +14,10 @@
     <ol class="ml-trend ml-reveal">
         @foreach ($searchTerms as $term)
             <li>
-                <a href="{{ route('products', ['search' => $term->term]) }}">
+                <a href="{{ $term->link ?? route('products', ['search' => $term->term]) }}">
                     <span class="ml-trend__rank">{{ $loop->iteration }}</span>
                     <span class="ml-trend__term">{{ $term->term }}</span>
-                    <span class="ml-trend__count">{{ number_format((int) $term->searches) }}</span>
+                    @if ($term->searches !== null)<span class="ml-trend__count">{{ number_format($term->searches) }}</span>@endif
                 </a>
             </li>
         @endforeach
@@ -26,7 +25,7 @@
 @else
     <div class="ml-cat-chips ml-reveal">
         @foreach ($searchTerms as $term)
-            <a class="ml-chip" href="{{ route('products', ['search' => $term->term]) }}">
+            <a class="ml-chip" href="{{ $term->link ?? route('products', ['search' => $term->term]) }}">
                 <span>{{ $term->term }}</span>
             </a>
         @endforeach

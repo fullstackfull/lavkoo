@@ -38,6 +38,9 @@ class SectionDataResolver
     /** How many products a bundle draws — shared with the app's hint so both show one set. */
     public const BUNDLE_LIMIT = 12;
 
+    /** Settings of a card that travel with it only where its merchant chose them, so that every other card is sent as it always was. */
+    private const ONLY_WHERE_ASKED_FOR = ['first_on_phone', 'second_link', 'second_button_text'];
+
     /**
      * One brand with its products — the brand half of category_showcase.
      *
@@ -97,6 +100,25 @@ class SectionDataResolver
                 ->limit($limit)
                 ->get());
         });
+    }
+
+    /**
+     * The terms of a section that shows searches: the phrases its merchant wrote, what customers searched for, or the first and then the second. A phrase that was
+     * written carries no number of searches, for nobody counted it.
+     *
+     * @param  array<int, array{settings: array<string, mixed>}>  $blocks
+     * @return Collection<int, object{term: string, searches: ?int, link: ?string}>
+     */
+    public function searchTerms(array $settings, array $blocks): Collection
+    {
+        $from = $settings['terms_from'] ?? 'customers';
+        $limit = $this->bounded((int) ($settings['limit'] ?? 10), 24);
+        $written = $from === 'customers' ? collect() : collect($this->blocksWithContent($blocks, required: ['text']))
+            ->map(static fn (array $block): object => (object) ['term' => trim($block['settings']['text']), 'searches' => null, 'link' => ($block['settings']['link'] ?? '') ?: null]);
+        $searched = $from === 'written' ? collect() : $this->trendingSearches(days: (int) ($settings['days'] ?? 30), limit: $limit)
+            ->map(static fn (object $term): object => (object) ['term' => $term->term, 'searches' => (int) $term->searches, 'link' => null]);
+
+        return $written->concat($searched)->unique(static fn (object $term): string => mb_strtolower($term->term))->take($limit)->values();
     }
 
     /**
@@ -560,6 +582,11 @@ class SectionDataResolver
         }));
     }
 
+    /**
+     * What a visitor sees of the cards of a section, each with the banner it is tied to.
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public function blockCards(array $blocks, bool $withTargets = false): array
     {
         $cards = [];
@@ -626,6 +653,7 @@ class SectionDataResolver
                 '_resource'    => $linked !== null
                     ? ['type' => $linked['resource_type'] ?? null, 'id' => $linked['resource_id'] ?? null]
                     : null,
+                ...array_filter(array_intersect_key($settings, array_flip(self::ONLY_WHERE_ASKED_FOR))),
             ];
         }
 

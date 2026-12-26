@@ -723,7 +723,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
         @endif
 
         @if( $cart->count() == 0)
-            <div class="card mb-4">
+            <div class="card mb-4 k-basket-is-empty">
                 <div class="card-body py-5">
                     <div class="py-md-4">
                         <div class="text-center">
@@ -732,6 +732,7 @@ $admin_shipping = \App\Models\ShippingType::where('seller_id', 0)->first();
                             <p>
                                 {{ translate('your_cart_is_empty,_and_it_looks_like_you_haven’t_added_anything_yet.') }}
                             </p>
+                            <a class="btn btn--primary mt-2" href="{{ route('products') }}">{{ translate('shop_now') }}</a>
                         </div>
                     </div>
                 </div>

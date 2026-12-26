@@ -13,6 +13,7 @@ return [
         'content' => ['type' => 'richtext', 'label' => 'content', 'default' => ''],
         'text_columns' => ['type' => 'select', 'label' => 'text_columns', 'default' => 'one', 'options' => ['one', 'two']],
         'text_size' => ['type' => 'select', 'label' => 'text_size', 'default' => 'normal', 'options' => ['small', 'normal', 'large']],
+        'fold_after' => ['type' => 'number', 'label' => 'fold_after', 'default' => 0, 'min' => 0, 'max' => 30, 'hint' => 'lines_that_are_seen_before_a_read_more_button_none_shows_all_of_it'],
         ...SharedFields::BUTTON,
     ],
 ];

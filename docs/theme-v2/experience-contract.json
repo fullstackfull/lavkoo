@@ -624,6 +624,10 @@
             "celebration": {
                 "type": "boolean",
                 "default": false
+            },
+            "pause_button": {
+                "type": "boolean",
+                "default": false
             }
         },
         "components": {
@@ -782,6 +786,20 @@
                     "pulse",
                     "none"
                 ]
+            }
+        },
+        "search": {
+            "examples": {
+                "type": "lines",
+                "default": "",
+                "most": 8,
+                "longest": 60
+            },
+            "examples_en": {
+                "type": "lines",
+                "default": "",
+                "most": 8,
+                "longest": 60
             }
         }
     },
@@ -980,6 +998,10 @@
                 "type": "boolean",
                 "default": true,
                 "responsive": true
+            },
+            "only_in_an_empty_basket": {
+                "type": "boolean",
+                "default": false
             },
             "markets": {
                 "type": "markets",
@@ -1574,8 +1596,23 @@
                             "tiles",
                             "chips",
                             "rail",
-                            "mosaic"
+                            "mosaic",
+                            "rows"
                         ]
+                    },
+                    "row_colors": {
+                        "type": "select",
+                        "default": "one_calm",
+                        "options": [
+                            "one_calm",
+                            "palette_in_turn"
+                        ]
+                    },
+                    "row_columns": {
+                        "type": "number",
+                        "default": 2,
+                        "min": 1,
+                        "max": 3
                     },
                     "limit": {
                         "type": "number",
@@ -2037,6 +2074,14 @@
                         "options": [
                             "grid",
                             "swipe"
+                        ]
+                    },
+                    "words_place": {
+                        "type": "select",
+                        "default": "over",
+                        "options": [
+                            "over",
+                            "below"
                         ]
                     },
                     "rotate_ms": {
@@ -2538,6 +2583,78 @@
                     "over_text": {
                         "type": "text",
                         "default": ""
+                    }
+                }
+            },
+            "offer_calendar": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [
+                    "calendar_offer"
+                ],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "show_over": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "sort_by": {
+                        "type": "select",
+                        "default": "date",
+                        "options": [
+                            "date",
+                            "as_written"
+                        ]
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 3,
+                        "min": 1,
+                        "max": 4,
+                        "responsive": true
+                    },
+                    "gap": {
+                        "type": "number",
+                        "default": 20,
+                        "min": 0,
+                        "max": 64,
+                        "step": 2,
+                        "responsive": true
+                    },
+                    "image_fit": {
+                        "type": "select",
+                        "default": "cover",
+                        "options": [
+                            "cover",
+                            "contain"
+                        ]
+                    },
+                    "focal_point": {
+                        "type": "focal",
+                        "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
                     }
                 }
             },
@@ -3393,6 +3510,57 @@
                     }
                 }
             },
+            "quote": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "words": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "name": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "role": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "band",
+                        "options": [
+                            "band",
+                            "plain"
+                        ]
+                    },
+                    "band_color": {
+                        "type": "color",
+                        "default": null
+                    },
+                    "size": {
+                        "type": "select",
+                        "default": "normal",
+                        "options": [
+                            "small",
+                            "normal",
+                            "large"
+                        ]
+                    }
+                }
+            },
             "faq": {
                 "version": 1,
                 "engine": 1,
@@ -3423,6 +3591,10 @@
                             "two_column",
                             "cards"
                         ]
+                    },
+                    "with_search": {
+                        "type": "boolean",
+                        "default": false
                     },
                     "button_text": {
                         "type": "text",
@@ -3653,6 +3825,12 @@
                             "large"
                         ]
                     },
+                    "fold_after": {
+                        "type": "number",
+                        "default": 0,
+                        "min": 0,
+                        "max": 30
+                    },
                     "link": {
                         "type": "link",
                         "default": ""
@@ -3795,7 +3973,9 @@
                 "pages": [
                     "home"
                 ],
-                "blocks": [],
+                "blocks": [
+                    "phrase"
+                ],
                 "settings": {
                     "eyebrow": {
                         "type": "text",
@@ -3804,6 +3984,15 @@
                     "title": {
                         "type": "text",
                         "default": ""
+                    },
+                    "terms_from": {
+                        "type": "select",
+                        "default": "customers",
+                        "options": [
+                            "customers",
+                            "written",
+                            "mixed"
+                        ]
                     },
                     "days": {
                         "type": "number",
@@ -3993,6 +4182,14 @@
                         "type": "image",
                         "default": ""
                     },
+                    "store_score": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "downloads": {
+                        "type": "text",
+                        "default": ""
+                    },
                     "qr": {
                         "type": "boolean",
                         "default": true
@@ -4145,7 +4342,8 @@
                         "options": [
                             "row",
                             "stack",
-                            "fill"
+                            "fill",
+                            "swipe"
                         ]
                     },
                     "size": {
@@ -4291,6 +4489,14 @@
                     "default": ""
                 },
                 "button_text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "second_link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "second_button_text": {
                     "type": "text",
                     "default": ""
                 },
@@ -4466,6 +4672,10 @@
                         "large",
                         "strip"
                     ]
+                },
+                "first_on_phone": {
+                    "type": "boolean",
+                    "default": false
                 },
                 "image_2": {
                     "type": "image",
@@ -4692,6 +4902,10 @@
                 }
             },
             "qa": {
+                "subject": {
+                    "type": "text",
+                    "default": ""
+                },
                 "question": {
                     "type": "text",
                     "default": ""
@@ -4759,6 +4973,57 @@
                     "default": ""
                 }
             },
+            "calendar_offer": {
+                "image": {
+                    "type": "image",
+                    "default": ""
+                },
+                "title": {
+                    "type": "text",
+                    "default": ""
+                },
+                "body": {
+                    "type": "textarea",
+                    "default": ""
+                },
+                "starts_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "ends_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "button_text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "background": {
+                    "type": "color",
+                    "default": null
+                },
+                "image_alt": {
+                    "type": "text",
+                    "default": ""
+                },
+                "image_fit": {
+                    "type": "select",
+                    "default": "section",
+                    "options": [
+                        "section",
+                        "cover",
+                        "contain"
+                    ]
+                },
+                "focal_point": {
+                    "type": "focal",
+                    "default": null
+                }
+            },
             "menu": {
                 "title": {
                     "type": "text",
@@ -4780,6 +5045,16 @@
                 }
             },
             "message": {
+                "text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                }
+            },
+            "phrase": {
                 "text": {
                     "type": "text",
                     "default": ""
@@ -5109,7 +5384,8 @@
                     "options": [
                         "primary",
                         "outline",
-                        "quiet"
+                        "quiet",
+                        "underlined"
                     ]
                 }
             },
@@ -5253,7 +5529,8 @@
             "gallery": true,
             "theme_reveal": true,
             "mobile_nav": true,
-            "celebration": false
+            "celebration": false,
+            "pause_button": false
         },
         "components": {
             "header": "capsule",
@@ -5271,6 +5548,10 @@
             "page_shades": "all",
             "option_prices": "none",
             "loading": "shimmer"
+        },
+        "search": {
+            "examples": "",
+            "examples_en": ""
         }
     }
 }

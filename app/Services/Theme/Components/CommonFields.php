@@ -10,7 +10,7 @@ use App\Services\Theme\PageSubject;
  * The settings every section has beside its own: how it stands on the page, how it arrives, and where it is shown.
  *
  * `theme`, or nothing at all for a number, is "as the theme says", which is where every section starts. A field marked `look` is drawn by the style sheet of a
- * look and is offered only where the version has one.
+ * look and is offered only where the version has one. One with `on_pages` is offered on those pages alone.
  */
 final class CommonFields
 {
@@ -57,6 +57,7 @@ final class CommonFields
             'motion_stagger'   => ['group' => self::MOTION, 'look' => true, 'type' => 'boolean', 'label' => 'motion_one_after_another', 'default' => true, 'depends_on' => $moving],
 
             'visible' => ['group' => self::VISIBILITY, 'type' => 'boolean', 'label' => 'visible', 'default' => true, 'responsive' => true],
+            'only_in_an_empty_basket' => ['group' => self::VISIBILITY, 'type' => 'boolean', 'label' => 'only_in_an_empty_basket', 'default' => false, 'on_pages' => ['shop-cart'], 'hint' => 'it_goes_as_soon_as_there_is_something_in_the_basket'],
             'markets' => ['group' => self::VISIBILITY, 'type' => 'markets', 'label' => 'show_in_markets', 'default' => null, 'options' => GatewayCapabilityRegistry::MARKETS, 'hint' => 'nothing_ticked_means_every_market_this_theme_reaches'],
             PageSubject::ONLY_BRANDS => ['group' => self::VISIBILITY, 'type' => 'resource', 'label' => 'only_on_these_brands', 'default' => null, 'resource' => 'brand', 'multiple' => true, 'on_pages' => PageSubject::OF_A_BRAND, 'hint' => 'nothing_chosen_means_every_brand_the_preview_opens_one_of_those_you_choose'],
             PageSubject::ONLY_DEPARTMENTS => ['group' => self::VISIBILITY, 'type' => 'resource', 'label' => 'only_in_these_departments', 'default' => null, 'resource' => 'category', 'multiple' => true, 'on_pages' => PageSubject::OF_A_DEPARTMENT, 'hint' => 'nothing_chosen_means_every_department_one_you_choose_counts_for_all_that_lies_in_it'],

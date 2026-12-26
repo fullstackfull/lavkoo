@@ -15,6 +15,8 @@ return [
         'title'     => ['type' => 'text',    'label' => 'title', 'default' => ''],
         'subtitle'  => ['type' => 'text',    'label' => 'subtitle', 'default' => ''],
         'image'     => ['type' => 'image',   'label' => 'phone_image', 'default' => ''],
+        'store_score' => ['type' => 'text', 'label' => 'store_score', 'default' => '', 'hint' => 'the_true_score_your_app_has_in_the_store_empty_shows_nothing'],
+        'downloads'   => ['type' => 'text', 'label' => 'downloads', 'default' => '', 'hint' => 'the_true_figure_the_store_shows_for_your_app_empty_shows_nothing'],
         'qr'        => ['type' => 'boolean', 'label' => 'show_a_qr_code', 'default' => true],
         'style'     => ['type' => 'select',  'label' => 'display_style', 'default' => 'split',
                         'options' => ['split', 'strip']],

@@ -72,6 +72,7 @@ class SectionReadiness
     /**
      * What a definition says its component cannot be drawn without (`needs`):
      *   settings          one of these settings of its own says something
+     *   every             each of these does
      *   blocks            a card with one of these filled in
      *   products          the setting that names its products, and at least one of them is on sale here
      *   picks             the setting of its cards that does
@@ -83,10 +84,17 @@ class SectionReadiness
         $isPicking = isset($needs['products']) || isset($needs['picks']);
 
         return (!isset($needs['settings']) || array_filter(array_intersect_key($settings, array_flip($needs['settings']))) !== [])
+            && $this->saysAll(keys: $needs['every'] ?? [], settings: $settings)
             && (!isset($needs['blocks']) || $this->cardsOf($type, $blocks) !== [])
             && (!$isPicking || count($resolved['picked'] ?? []) > 0)
             && (!isset($needs['until']) || ($settings['when_over'] ?? 'hide') !== 'hide' || !$this->isOver($settings[$needs['until']] ?? null))
             && ($type !== 'social_links' || count($resolved['accounts'] ?? []) > 0);
+    }
+
+    /** @param  list<string>  $keys */
+    private function saysAll(array $keys, array $settings): bool
+    {
+        return array_filter($keys, static fn (string $key): bool => trim((string) ($settings[$key] ?? '')) === '') === [];
     }
 
     /** The cards of a section that carry what its definition asks of them. */
@@ -235,9 +243,15 @@ class SectionReadiness
             // Both of these are drawn from what the shop has measured, so "nothing yet" is a real
             // and temporary state rather than a misconfiguration — and saying which it is matters:
             // one is fixed by waiting, the other by installing analytics.
-            'trending_searches' => $this->data->trendingSearches((int) ($settings['days'] ?? 30), (int) ($settings['limit'] ?? 10))->isNotEmpty()
-                ? $this->ready()
-                : $this->missing(self::NO_CONTENT, 'no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search'),
+            'trending_searches' => match (true) {
+                $this->data->searchTerms(settings: $settings, blocks: $blocks)->isNotEmpty() => $this->ready(),
+                ($settings['terms_from'] ?? 'customers') === 'written' => $this->missing(self::NEEDS_CHOICE, 'write_a_phrase_for_this_section_to_have_something_to_show'),
+                default => $this->missing(self::NO_CONTENT, 'no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search'),
+            },
+
+            'offer_calendar' => $this->cardsOf($type, $blocks) !== [] && OfferCalendar::shown(settings: $settings, offers: $this->cardsOf($type, $blocks)) === []
+                ? $this->missing(self::NOT_NOW, 'every_offer_written_here_is_over')
+                : $this->needsVerdict($type, $settings, $blocks),
 
             'recently_viewed' => $this->missing(self::NOT_NOW, 'this_shows_each_visitor_their_own_history_so_it_is_empty_until_they_have_one'),
 
@@ -270,6 +284,7 @@ class SectionReadiness
             isset($needs['until']) && !empty($settings[$needs['until']]) => $this->missing(self::NOT_NOW, 'the_moment_it_counts_down_to_has_passed'),
             isset($needs['products']) && empty($settings[$needs['products']]) => $this->missing(self::NEEDS_CHOICE, 'pick_the_products_this_section_should_show'),
             isset($needs['settings']) && !array_filter(array_intersect_key($settings, array_flip($needs['settings']))) => $this->missing(self::NEEDS_CHOICE, 'fill_in_what_this_section_should_say_or_show'),
+            !$this->saysAll(keys: $needs['every'] ?? [], settings: $settings) => $this->missing(self::NEEDS_CHOICE, 'fill_in_what_this_section_should_say_or_show'),
             default => $this->missing(self::NO_CONTENT, 'the_chosen_products_are_no_longer_available'),
         };
     }

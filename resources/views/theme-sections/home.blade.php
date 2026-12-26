@@ -1,5 +1,6 @@
 @use('App\Services\Theme\Components\ComponentLibrary')
 @use('App\Services\Theme\Experience\ExperienceStyles')
+@use('App\Services\Theme\OfferCalendar')
 {{-- Storefront renderer for the visual Theme Builder's home sections (Phase 1 theme system).
      Renders the published version's sections when a merchant has composed any; when sectionsFor()
      returns null (no published theme, or no home sections) this outputs nothing and the theme's own
@@ -620,6 +621,8 @@
     .ml-marquee{ position:relative; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
         mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
     .ml-marquee__track{ display:flex; align-items:center; gap:3rem; width:max-content; animation:mlMarquee 32s linear infinite; }
+    /* The basket is emptied without the page being loaded again, so the section waits on it. */
+    body:has(#cart-summary):not(:has(.k-basket-is-empty)) .tbs[data-only-in-an-empty-basket]{ display:none; }
     .ml-marquee:hover .ml-marquee__track{ animation-play-state:paused; }
     @keyframes mlMarquee{ from{ transform:translateX(0) } to{ transform:translateX(-50%) } }
     .ml-brand img{ height:52px; width:auto; max-width:150px; object-fit:contain; filter:grayscale(1); opacity:.65; transition:.3s var(--ml-ease); }
@@ -951,7 +954,7 @@
             $secondsLeft = $type === 'shipping_cutoff' ? $__resolver->shippingCutoff((string) ($s['cutoff'] ?? '16:00')) : null;
             $brandShowcase = $type === 'brand_showcase' ? $__resolver->brandShowcase($s) : null;
             $searchTerms = $type === 'trending_searches'
-                ? $__resolver->trendingSearches((int) ($s['days'] ?? 30), (int) ($s['limit'] ?? 10))
+                ? $__resolver->searchTerms(settings: $s, blocks: $__section['blocks'] ?? [])
                 : collect();
             $seenProducts = $type === 'recently_viewed' ? $__resolver->recentlyViewed((int) ($s['limit'] ?? 8)) : collect();
             $appStores = $type === 'app_download'
@@ -969,6 +972,7 @@
                 'product_tabs' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['label']),
                 'branches' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['title']),
                 'before_after' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['image', 'after']),
+                'offer_calendar' => OfferCalendar::shown(settings: $s, offers: $__ready->cardsOf($type, $__section['blocks'] ?? [])),
                 default => $__ready->cardsOf($type, $__section['blocks'] ?? []),
             };
             $brandsByLetter = $type === 'brand_directory' ? $__resolver->brandsByLetter((int) $s['limit']) : collect();
@@ -1022,6 +1026,7 @@
         @endphp
         <section id="{{ $sectionKey }}" class="tbs tbs-{{ $type }} tbs-align-{{ $align }} tbs-head-{{ $headStyle }}" style="{{ $wrapStyle }}"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
+                 @if (!empty($s['only_in_an_empty_basket'])) data-only-in-an-empty-basket @endif
                  @foreach (ExperienceStyles::sectionAttributes(settings: $s) as $lookAttribute => $lookValue) {{ $lookAttribute }}="{{ $lookValue }}" @endforeach
                  @if (!empty($__analyticsId))
                      data-analytics-view="section_viewed"
@@ -1071,6 +1076,15 @@
             revealables.forEach(function (el) { observer.observe(el); });
         }
 
+        // What goes on by itself in a section stands still once the visitor stopped it there.
+        function isHeld(part) { return Boolean(part.closest('.tbs.is-held')); }
+        root.querySelectorAll('[data-lk-pause]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var isStill = button.closest('.tbs').classList.toggle('is-held');
+                button.setAttribute('aria-label', isStill ? button.dataset.goOn : button.dataset.stop);
+            });
+        });
+
         // Hero sliders — self-contained so the section does not depend on the theme's slider library.
         root.querySelectorAll('[data-ml-slider]').forEach(function (slider) {
             var slides = Array.prototype.slice.call(slider.querySelectorAll('.ml-hero__slide'));
@@ -1087,7 +1101,7 @@
                 slides.forEach(function (slide, i) { slide.classList.toggle('is-active', i === current); });
                 dots.forEach(function (dot, i) { dot.classList.toggle('is-active', i === current); });
             }
-            function play() { if (autoplay) { stop(); timer = setInterval(function () { show(current + 1); }, Math.max(2000, interval)); } }
+            function play() { if (autoplay) { stop(); timer = setInterval(function () { if (!isHeld(slider)) show(current + 1); }, Math.max(2000, interval)); } }
             function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
             slider.querySelectorAll('[data-ml-slide]').forEach(function (button) {
@@ -1200,6 +1214,7 @@
                 return Math.abs(rail.scrollLeft) + rail.clientWidth >= rail.scrollWidth - 8;
             }
             function advance() {
+                if (isHeld(rail)) return;
                 if (atEnd()) {
                     rail.scrollTo({left: 0, behavior: 'smooth'});
                     return;
@@ -1454,7 +1469,7 @@
             if (frames.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             var at = 0;
             setInterval(function () {
-                if (document.hidden) return;
+                if (document.hidden || isHeld(tile)) return;
                 frames[at].classList.remove('is-on');
                 at = (at + 1) % frames.length;
                 frames[at].classList.add('is-on');

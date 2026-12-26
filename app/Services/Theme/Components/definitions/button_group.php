@@ -9,7 +9,7 @@ return [
     'needs' => ['blocks' => ['title']],
     'website_only' => ['width' => 'the_app_keeps_words_off_the_edge_of_a_phone_so_full_is_not_drawn_there'],
     'schema' => [
-        'arrangement' => ['type' => 'select', 'label' => 'arrangement', 'default' => 'row', 'options' => ['row', 'stack', 'fill']],
+        'arrangement' => ['type' => 'select', 'label' => 'arrangement', 'default' => 'row', 'options' => ['row', 'stack', 'fill', 'swipe']],
         'size' => ['type' => 'select', 'label' => 'size', 'default' => 'medium', 'options' => ['small', 'medium', 'large']],
         'gap' => SharedFields::GAP,
     ],

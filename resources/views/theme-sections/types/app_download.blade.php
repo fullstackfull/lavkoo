@@ -15,6 +15,12 @@
             @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
             <h3>{{ $s['title'] ?: translate('get_the_app') }}</h3>
             @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
+            @if (!empty($s['store_score']) || !empty($s['downloads']))
+                <ul class="ml-getapp__told">
+                    @if (!empty($s['store_score']))<li><strong><i class="fa fa-star" aria-hidden="true"></i> <bdi>{{ $s['store_score'] }}</bdi></strong> {{ translate('app_rating') }}</li>@endif
+                    @if (!empty($s['downloads']))<li><strong><bdi>{{ $s['downloads'] }}</bdi></strong> {{ translate('downloads') }}</li>@endif
+                </ul>
+            @endif
             <div class="ml-getapp__badges">
                 @if ($androidUrl)
                     <a class="ml-btn ml-btn-gold" href="{{ $androidUrl }}" rel="noopener">{{ translate('Google_Play') }}</a>

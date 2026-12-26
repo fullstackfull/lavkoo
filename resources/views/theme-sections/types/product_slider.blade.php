@@ -28,6 +28,9 @@
             @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
         </div>
         <div class="d-flex align-items-center gap-3">
+            @if ($railAutoplay)
+                @include('theme-sections.partials._pause', ['place' => 'is-beside'])
+            @endif
             @if ($isRail && ($s['arrows'] ?? true))
                 <div class="ml-rail-btns">
                     <button type="button" class="ml-rail-btn" data-ml-rail="{{ $railId }}" data-dir="-1" aria-label="{{ translate('previous') }}">&#8249;</button>
