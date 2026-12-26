@@ -76,8 +76,9 @@
             </span>
         @endif
 
-        <div class="ml-price">
-            <b>{{ webCurrencyConverter(amount: $__price) }}</b>
+        @php($__shownPrice = webCurrencyConverter(amount: $__price))
+        <div @class(['ml-price', 'is-long' => mb_strlen($__shownPrice) > 12])>
+            <b>{{ $__shownPrice }}</b>
             @if ($__saved > 0)
                 <del>{{ webCurrencyConverter(amount: $__unitPrice) }}</del>
             @endif
