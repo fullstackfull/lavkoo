@@ -4142,3 +4142,28 @@ are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md#the-referral-di
 **How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it.
 
 **Proof.** `AReferralDiscountGoesBackWithTheGoodsTest`, `ManyRandomOrdersAreAccountedForTest`, `TheShopGetsTheCommissionOfARefundBackTest`.
+
+## 2026-12-26 — The owner's answer on the customer's delivery code
+
+**What was asked, and answered.** The option "order verification" gives the customer a code to tell the rider at the door. Should a rider be refused to finish an order as delivered until that code was entered? It was asked in
+Arabic, with a recommendation to say yes, and with the note that a rider whose app is old and does not ask for the code has to update it. The owner: «نعم اشترط الرمز».
+
+**What is decided.** While the option is on, the riders' API neither moves an order to delivered nor marks it paid before the customer's code was entered. Nothing of the order, its money, its stock, its points or its messages
+changes, and the rider reads that the customer's code comes first. The move itself asks for the proof, in the statement that makes it, so a code replaced a moment before stops it.
+
+**The edges, taken to carry it out.**
+
+- A code is compared exactly. After five wrong ones the order waits fifteen minutes, whoever tries and whether or not the code was replaced.
+- An order without a code, sold by the till or placed before codes were given, is proven by nothing. The rider asks for a code from the app, the order is given one, and the customer is sent it.
+- A customer whose telephone cannot be written to finds the code on the page of the order, in the app and on the website; the shop and the staff read it in their panels. The code they have is then kept, not replaced.
+- A new code has to be entered anew. No other change of the order takes the proof away.
+- The photographs of a delivery are kept as before and are not the proof.
+
+**What does not change.** With the option off, nothing. The staff and the shops mark an order delivered in their panels and in the seller app as before: the question was about riders.
+
+**What stays open.** The riders' API still names the code among the fields of an order. The riders' app is not in these repositories. Before the field is taken out, that app has to be read for two things: whether it compares the
+code itself or sends it to be compared, and whether it needs the field to open an order at all.
+
+**How to reverse it.** Turn the option "order verification" off in the settings of orders.
+
+**Proof.** `ARiderFinishesAnOrderWithTheCustomersCodeTest`; that a rider reaches no order but their own, `ARiderReachesOnlyTheOrdersAssignedToThemTest`.

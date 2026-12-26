@@ -3,9 +3,11 @@
 namespace Tests\Feature\Security;
 
 use App\Http\Controllers\RestAPI\v2\delivery_man\DeliveryManController;
+use App\Models\BusinessSetting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route as Routes;
@@ -59,6 +61,8 @@ class ARiderReachesOnlyTheOrdersAssignedToThemTest extends TestCase
 
         DB::table('orders')->update(['order_status' => 'out_for_delivery', 'payment_status' => 'unpaid', 'verification_status' => 0, 'verification_code' => self::CODE]);
         DB::table('users')->update(['cm_firebase_token' => 'the-telephone-of-a-customer']);
+        BusinessSetting::query()->updateOrCreate(['type' => 'order_verification'], ['value' => 0]);
+        Cache::flush();
         $this->withToken(WholeShop::RIDER_TOKEN);
     }
 

@@ -12283,4 +12283,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'The_Great_Gatsby_PDF' => 'كتاب الأيام بصيغة PDF',
 	'no_wallet_bonus_was_given_in_this_period' => 'لم تُمنح أي مكافأة محفظة في هذه الفترة',
 	'shop_name_not_found' => 'لم نجد اسم المتجر',
+	'enter_the_customers_delivery_code_first' => 'أدخل رمز التسليم الذي لدى العميل أولاً',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'تعذّر إرسال الرمز. يجده العميل في صفحة الطلب.',
 ];

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
+use App\Services\Delivery\DeliveryCodeAnswer;
+use App\Services\Delivery\TheCustomersDeliveryCode;
 use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManWalletService;
 use App\Enums\PagedList;
@@ -59,6 +61,7 @@ class DeliveryManController extends Controller
         private readonly ReferralRewardService $referralRewards,
         private readonly WhichCourierStatusesTellTheBuyer $statusesThatTellTheBuyer,
         private readonly CancellationRefund $cancellationRefund,
+        private readonly TheCustomersDeliveryCode $customersCode,
     )
     {
 
@@ -83,9 +86,9 @@ class DeliveryManController extends Controller
      * The order a request names, when the rider who asks is the one it is assigned to. Any other order, and a number that is no order, is refused here
      * and in one sentence, before a handler reads or writes anything.
      */
-    private function orderAssignedTo(DeliveryMan $rider, mixed $orderId, array $relations = []): Order
+    private function orderAssignedTo(DeliveryMan|array $rider, mixed $orderId, array $relations = []): Order
     {
-        return $this->order->with($relations)->where(['id' => PlainRowId::in($orderId), 'delivery_man_id' => $rider->id])->first()
+        return $this->order->with($relations)->where(['id' => PlainRowId::in($orderId), 'delivery_man_id' => $rider['id']])->first()
             ?? throw new HttpResponseException(response()->json(['errors' => [['code' => 'order', 'message' => translate('order_not_found')]]], 404));
     }
 
@@ -197,6 +200,10 @@ class DeliveryManController extends Controller
             return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
         }
 
+        if ($request['status'] == 'delivered' && $this->customersCode->isMissingOn($order)) {
+            return response()->json(['success' => 0, 'message' => translate('enter_the_customers_delivery_code_first')], 200);
+        }
+
         // The same question the panels and the seller apps ask about the order's money (D1-11): this move writes `payment_status` paid
         // and credits this courier. Under the default reading this channel answers what it always answered -- nothing. A courier cannot
         // record a payment, so what `one_rule` costs HERE is a prepaid order the office left unpaid sticking until the office clears it,
@@ -223,9 +230,14 @@ class DeliveryManController extends Controller
             channel: WhenADeliveryNeedsItsMoneyFirst::DELIVERY_MAN_APP,
             andSet: ['cause' => $cause],
             courierId: (int) $deliveryMan['id'],
+            onlyWhile: $request['status'] == 'delivered' && $this->customersCode->isAskedFor() ? TheCustomersDeliveryCode::ENTERED : [],
         );
         if ($request['status'] == 'delivered' && !$move->claimed) {
             $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: 'delivered');
+            $order->refresh();
+            if ($order->order_status != 'delivered' && $this->customersCode->isMissingOn($order)) {
+                $blockedReason ??= translate('enter_the_customers_delivery_code_first');
+            }
 
             return response()->json(['success' => 0, 'message' => $blockedReason ?? 'order is already delivered.'], 200);
         }
@@ -494,15 +506,28 @@ class DeliveryManController extends Controller
         }
 
         $deliveryMan = $request['delivery_man'];
-        $order = $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id']);
-        $order->payment_status = $request['payment_status'];
-        $order->save();
+        $assigned = $this->orderAssignedTo(rider: $deliveryMan, orderId: $request['order_id']);
 
-        $order->update([
-            'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
-            'payment_status' => 'paid',
-            'edit_due_amount' => 0,
-        ]);
+        $order = DB::transaction(function () use ($assigned): ?Order {
+            $held = Order::query()->lockForUpdate()->findOrFail($assigned->id);
+            if ($this->customersCode->isMissingOn($held)) {
+                return null;
+            }
+
+            $held->update([
+                'order_amount' => $held['order_amount'] + $held['edit_due_amount'],
+                'payment_status' => 'paid',
+                'edit_due_amount' => 0,
+            ]);
+
+            return $held;
+        });
+
+        if ($order === null) {
+            $message = translate('enter_the_customers_delivery_code_first');
+
+            return response()->json(['message' => $message, 'errors' => [['code' => 'order', 'message' => $message]]], 403);
+        }
 
         if ($order?->latestEditHistory) {
             OrderEditHistory::where(['id' => $order?->latestEditHistory?->id])->update([
@@ -875,13 +900,11 @@ class DeliveryManController extends Controller
     {
         $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id']);
 
-        if ($order->verification_code == $request['verification_code']) {
-            $order->verification_status = 1;
-            $order->save();
-            return response()->json(['message' => translate('OTP_verified_successfully')], 200);
-        } else {
-            return response()->json(["message" => translate("invalid_otp")], 403);
-        }
+        return match ($this->customersCode->enter(order: $order, typed: $request['verification_code'])) {
+            DeliveryCodeAnswer::Right => response()->json(['message' => translate('OTP_verified_successfully')], 200),
+            DeliveryCodeAnswer::Wrong => response()->json(['message' => translate('invalid_otp')], 403),
+            DeliveryCodeAnswer::TooManyWrongCodes => response()->json(['message' => translate('Too_Many_Requests')], 429),
+        };
     }
 
     /**Order Delivery verification */
@@ -911,9 +934,12 @@ class DeliveryManController extends Controller
         $order = $this->orderAssignedTo(rider: $request['delivery_man'], orderId: $request['order_id'], relations: ['customer']);
 
         $fcm_token = $order->customer->cm_firebase_token ?? null;
-        $verification_code = random_int(100000, 999999);
-        $order->verification_code = $verification_code;
-        if ($order->save() && !$order->is_guest && $fcm_token) {
+        $canBeSent = !$order->is_guest && $fcm_token;
+        // A code the customer already has is not taken from them for one that nobody can be told.
+        if ($canBeSent || $this->customersCode->codeOf($order) === null) {
+            $verification_code = $this->customersCode->replace($order);
+        }
+        if ($canBeSent) {
             $data = [
                 'title' => translate('order_verification_code'),
                 'description' => translate('order_verification_code') . ' ' . $verification_code,
@@ -924,7 +950,7 @@ class DeliveryManController extends Controller
             Helpers::send_push_notif_to_device($fcm_token, $data);
             return response()->json(['message' => 'successfully send verification code'], 200);
         } else {
-            return response()->json(["message" => "verification code send failed"], 403);
+            return response()->json(['message' => translate('the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order')], 403);
         }
     }
 

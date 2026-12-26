@@ -39,7 +39,7 @@
                                     @endif
                                 </h6>
 
-                                @if ($order_verification_status && $orderDetails->order_type == "default_type")
+                                @if ($order_verification_status && ($orderDetails->order_type == "default_type" || $orderDetails->delivery_man_id))
                                     <h5 class="fs-12 mb-0">{{translate('verification_code')}}
                                         : {{ $orderDetails['verification_code'] }}</h5>
                                 @endif

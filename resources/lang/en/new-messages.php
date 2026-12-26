@@ -15013,4 +15013,6 @@ return [
 	'Blog_draft_cleared_successfully' => 'Blog draft cleared successfully',
 	'Category_deleted_successfully.' => 'Category deleted successfully.',
 	'This_blog_is_not_published_yet._Edit_option_is_disabled.' => 'This blog is not published yet. Edit option is disabled.',
+	'enter_the_customers_delivery_code_first' => 'Enter the customer\'s delivery code first',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'The code could not be sent. The customer finds it on the page of the order.',
 ];

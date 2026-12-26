@@ -59,6 +59,12 @@
                                             class="m-0 fs-12 title-semidark lh-1">{{ translate('Payment_Method') }} :</span>
                                         <h6 class="m-0 fs-12 text-dark fw-semibold lh-1">{{ translate(str_replace('_',' ',$order['payment_method'])) }}</h6>
                                     </div>
+                                    @if($order->delivery_man_id && $order->order_status != 'delivered' && getWebConfig(name: 'order_verification'))
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="m-0 fs-12 title-semidark lh-1">{{ translate('Order verification code') }} :</span>
+                                            <h6 class="m-0 fs-12 text-dark fw-semibold lh-1">{{ $order['verification_code'] }}</h6>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         @endif

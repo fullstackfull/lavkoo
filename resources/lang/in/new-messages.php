@@ -4082,4 +4082,6 @@ return [
 	'Pending_Commission' => 'लंबित कमीशन',
 	'Order_Pending' => 'लंबित ऑर्डर',
 	'Auction_Wallet' => 'नीलामी वॉलेट',
+	'enter_the_customers_delivery_code_first' => 'पहले ग्राहक का डिलीवरी कोड दर्ज करें',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'कोड नहीं भेजा जा सका। ग्राहक को यह ऑर्डर के पेज पर मिलेगा।',
 ];

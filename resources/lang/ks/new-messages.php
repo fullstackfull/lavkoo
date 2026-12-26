@@ -11325,4 +11325,6 @@ return [
 	'Are_you_sure_you_want_to_cancel_this_auction?_This_action_cannot_be_undone.' => 'Are you sure you want to cancel this auction  This action cannot be undone.',
 	'Do_you_want_to_remove_this_auction_from_your_saved_list?' => 'Do you want to remove this auction from your saved list ',
 	'Do_you_want_to_withdraw_your_bid_from_this_auction?' => 'Do you want to withdraw your bid from this auction ',
+	'enter_the_customers_delivery_code_first' => 'أدخل رمز التسليم الذي لدى العميل أولاً',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'تعذّر إرسال الرمز. يجده العميل في صفحة الطلب.',
 ];

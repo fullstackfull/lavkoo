@@ -91,7 +91,7 @@
                                             </span>
                                         @endif
                                     </div>
-                                    @if(getWebConfig('order_verification') && (($order['order_type'] ?? '') == "default_type"))
+                                    @if(getWebConfig('order_verification') && (($order['order_type'] ?? '') == "default_type" || !empty($order['delivery_man_id'])))
                                         <span class="d-flex justify-content-sm-end gap-10 fs-12">
                                             <b>
                                                 {{translate('order_verification_code')}} :  {{$order['verification_code'] ??  '' }}

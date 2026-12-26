@@ -61,14 +61,16 @@ final class RefundClaims
      * @param string|null $readAs the status the caller read before it asked whether the order may move. Given one, a move to a live status is
      *                            false as well when the order was closed after that reading, because the answer the caller got was about an
      *                            order that no longer stands there: a cancellation may have paid it back in between
+     * @param array<string, mixed> $onlyWhile what the row has to hold for the move to be made, asked in the statement that makes it
      */
-    public function claimOrderStatus(int|string $orderId, string $status, array $andSet = [], ?string $readAs = null): bool
+    public function claimOrderStatus(int|string $orderId, string $status, array $andSet = [], ?string $readAs = null, array $onlyWhile = []): bool
     {
         $wouldRevive = $readAs !== null && !in_array($status, OrderEligibility::CLOSED_STATUSES, true);
 
         return DB::table('orders')
             ->where('id', $orderId)
             ->where('order_status', '!=', $status)
+            ->where($onlyWhile)
             ->when($wouldRevive, static fn (Builder $orders): Builder => $orders->where(static fn (Builder $unmoved): Builder => $unmoved
                 ->where('order_status', $readAs)
                 ->orWhereNotIn('order_status', OrderEligibility::CLOSED_STATUSES)))

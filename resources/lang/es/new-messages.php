@@ -11389,4 +11389,6 @@ return [
 	'Pending_Commission' => 'Comisión pendiente',
 	'Order_Pending' => 'Pedidos pendientes',
 	'Auction_Wallet' => 'Monedero de subastas',
+	'enter_the_customers_delivery_code_first' => 'Introduce primero el código de entrega del cliente',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'No se pudo enviar el código. El cliente lo encuentra en la página del pedido.',
 ];
