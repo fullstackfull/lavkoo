@@ -92,11 +92,14 @@ final class PlatformWorld
             // Everybody who works in the world comes from one address, and the platform counts the sign-ins of an address.
             'auth_attempts_per_minute' => 300,
             'push_notification_key' => $this->pushAccount(),
+            // A market that counts in thousandths may not open while the platform shows less.
+            'decimal_point_settings' => 3,
         ];
 
         foreach ($settings as $type => $value) {
             DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => is_array($value) ? json_encode($value) : (string) $value] + $this->stamps());
         }
+        DB::table('shipping_types')->updateOrInsert(['seller_id' => 0], ['shipping_type' => 'order_wise'] + $this->stamps());
     }
 
     /** An account for the stand-in of the push service. Its key is made here and opens nothing. */

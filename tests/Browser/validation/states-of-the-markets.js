@@ -11,7 +11,8 @@ const shopper = require('./shopper');
 
 const STARTED_IN = 'SA';
 const PATHS = { SA: '/', AE: '/ae', KW: '/kw', QA: '/qa', BH: '/bh', OM: '/om', EG: '/eg', SY: '/sy' };
-const TAX = { AE: ['VAT', 5], KW: ['Test levy', 0], QA: ['Test levy', 0], BH: ['VAT', 10], OM: ['VAT', 5], EG: ['VAT', 14], SY: ['Test levy', 0] };
+// The tax of a market that was added is written in the panel; the ones the platform shipped with take theirs from a command.
+const TAX = { EG: ['VAT', 14], SY: ['Test levy', 0] };
 
 const rows = [];
 
@@ -43,7 +44,7 @@ const stopsOf = async (page, market, isDefault) => {
     const stops = [['browse_only', { sale: 'refused', shop: '200' }], ['maintenance', { sale: 'refused', shop: '503' }], ['redirect', { sale: 'refused', shop: '30' }]];
     for (const [mode, expected] of isDefault ? stops.slice(0, 1) : stops) {
         await look(market, `paused, ${mode}`, expected, await move(page, market, 'pause', { mode, message: 'A test of the shop. / تجربة للمتجر.' }));
-        if (market === 'KW') await shot(page, `state-${market}-${mode}`);
+        if (market === 'KW' || market === 'EG') await shot(page, `state-${market}-${mode}`);
     }
     await look(market, 'active again', { sale: 'sold', shop: '200' }, await move(page, market, 'resume'));
 };
@@ -61,6 +62,20 @@ const withoutAnApprovedTax = async (writer, approver, market) => {
     await look(market, 'active, tax approved', { sale: 'sold', shop: '200' }, approved);
 };
 
+/** One of its legal texts is taken out of force, and a new one is written, approved and published. */
+const withoutALegalText = async (writer, approver, market) => {
+    const address = `/admin/storefronts/${market}/legal-texts`;
+    await go(approver, address);
+    await look(market, 'active, a text revoked', { sale: 'refused', shop: '200' }, await send(approver, 'form[action$="/revoke"]', { reason: 'Test of the states' }));
+    const missing = (await approver.locator('[data-required][data-in-force="no"]').first().getAttribute('data-required')).split('.');
+    await go(writer, address);
+    await send(writer, 'form[action$="/legal-texts"]', { document_type: missing[0], locale: missing[1], template: 'Template' });
+    await send(writer, 'form[action$="/edit"]', { body: missing[1] === 'ar' ? 'نص تجريبي جديد لعالم اختبار، وليس وثيقة قانونية.' : 'A new test text of a test world. It is no legal document.' });
+    await go(approver, address);
+    await send(approver, 'form[action$="/approve"]');
+    await look(market, 'active, a new text', { sale: 'sold', shop: '200' }, await send(approver, 'form[action$="/publish"]'));
+};
+
 (async () => {
     const browser = await launch();
     const [markets, legal, approver] = [await signIn(browser, 'markets'), await signIn(browser, 'legal'), await signIn(browser, 'approver')];
@@ -76,7 +91,8 @@ const withoutAnApprovedTax = async (writer, approver, market) => {
                 await look(market, 'draft', { sale: 'refused', shop: '' });
                 await look(market, 'ready', { sale: 'refused', shop: '' }, await move(markets, market, 'ready'));
                 await look(market, 'active', { sale: 'sold', shop: '200' }, await move(markets, market, 'activate', { reference: `TEST-OPEN-${market}` }));
-                await withoutAnApprovedTax(legal, approver, market);
+                if (TAX[market]) await withoutAnApprovedTax(legal, approver, market);
+                await withoutALegalText(legal, approver, market);
             } else {
                 await look(market, 'active', { sale: 'sold', shop: '200' });
             }
