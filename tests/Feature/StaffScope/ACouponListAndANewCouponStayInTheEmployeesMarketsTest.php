@@ -11,8 +11,12 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Coupon;
+use App\Models\DiscountAgreement;
 use App\Exports\CouponListExport;
 use App\Rules\NewCouponCountryInStaffScope;
+use App\Services\DiscountShares\DecidedBy;
+use App\Services\DiscountShares\DiscountAgreements;
+use App\Services\DiscountShares\DiscountTerms;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\CouponCountry;
 use Illuminate\Database\Schema\Blueprint;
@@ -239,6 +243,26 @@ class ACouponListAndANewCouponStayInTheEmployeesMarketsTest extends TestCase
 
             return true;
         });
+    }
+
+    /** The answers of the shops name the coupons they were given to, and an old answer does not say its market. */
+    public function test_the_answers_of_the_shops_are_those_to_the_coupons_of_the_employees_market(): void
+    {
+        (require database_path('migrations/2027_03_25_100000_say_who_pays_for_a_discount.php'))->up();
+        DB::table('sellers')->insertOrIgnore(['id' => 5]);
+        DB::table('coupons')->update(['coupon_bearer' => 'seller', 'seller_id' => 5, 'discount_type' => 'percentage', 'discount' => 10, 'expire_date' => today()->addMonth()]);
+        app(DiscountAgreements::class)->decide(
+            terms: DiscountTerms::ofCoupon(Coupon::withoutGlobalScopes()->find(self::SAUDI)), sellerId: 5, decision: DiscountAgreement::ACCEPTED,
+            by: new DecidedBy(type: 'seller', id: 5, name: 'The owner', through: 'vendor_panel'),
+        );
+
+        $restricted = $this->staffHolding('KW')->get('/admin/coupon/agreements');
+        $this->assertSame([self::KUWAITI], $this->couponsOf($restricted));
+        $restricted->assertSee('[history:withheld]', false);
+
+        $master = $this->signInAsStaff(adminId: self::MASTER)->get('/admin/coupon/agreements');
+        $this->assertEqualsCanonicalizing([self::KUWAITI, self::SAUDI, self::NO_MARKET], $this->couponsOf($master));
+        $master->assertSee('[history:1]', false);
     }
 
     public function test_the_status_filter_cannot_widen_the_list_past_the_scope(): void
