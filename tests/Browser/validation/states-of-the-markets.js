@@ -67,7 +67,7 @@ const withoutALegalText = async (writer, approver, market) => {
     const address = `/admin/storefronts/${market}/legal-texts`;
     await go(approver, address);
     await look(market, 'active, a text revoked', { sale: 'refused', shop: '200' }, await send(approver, 'form[action$="/revoke"]', { reason: 'Test of the states' }));
-    const missing = (await approver.locator('[data-required][data-in-force="no"]').first().getAttribute('data-required')).split('.');
+    const missing = (await approver.locator('[data-required]:has(.k-badge)').first().getAttribute('data-required')).split('.');
     await go(writer, address);
     await send(writer, 'form[action$="/legal-texts"]', { document_type: missing[0], locale: missing[1], template: 'Template' });
     await send(writer, 'form[action$="/edit"]', { body: missing[1] === 'ar' ? 'نص تجريبي جديد لعالم اختبار، وليس وثيقة قانونية.' : 'A new test text of a test world. It is no legal document.' });
