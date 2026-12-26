@@ -87,7 +87,7 @@ final class PlatformWorld
     public function settings(): void
     {
         $settings = [
-            'mail_config' => ['status' => 1, 'name' => 'LAVKOO test world', 'host' => config('mail.mailers.smtp.host'), 'driver' => 'SMTP', 'port' => (string) config('mail.mailers.smtp.port'), 'username' => 'world', 'email_id' => 'shop@world.test', 'encryption' => null, 'password' => 'none'],
+            'mail_config' => ['status' => 1, 'name' => 'LAVKOO test world', 'host' => config('test_world.mail.host'), 'driver' => 'SMTP', 'port' => config('test_world.mail.port'), 'username' => 'world', 'email_id' => 'shop@world.test', 'encryption' => null, 'password' => 'none'],
             'digital_payment' => ['status' => 1], 'offline_payment' => ['status' => 1], 'cash_on_delivery' => ['status' => 1],
             'digital_product' => 1, 'loyalty_point_for_each_order' => 1, 'loyalty_point_each_order_status' => 1, 'sales_commission' => 10, 'new_product_approval' => 0, 'product_wise_shipping_cost_approval' => 0, 'seller_pos' => 1,
             'add_funds_to_wallet' => 1, 'minimum_add_fund_amount' => 1, 'maximum_add_fund_amount' => 100000, 'wallet_add_refund' => 1, 'guest_checkout' => 1, 'refund_day_limit' => 14, 'blog_feature_active_status' => 0, 'theme_builder_status' => 1,

@@ -8,9 +8,10 @@ other="${1:?the home of the world to copy}" snapshot="${2:-clean}"
 [ -z "$(mariadb -Ne "SELECT 1 FROM information_schema.tables WHERE table_schema = '$DATABASE' LIMIT 1")" ] || stop "the database '$DATABASE' has tables already."
 ! ss -ltnH "( sport >= :$PORT and sport <= :$((PORT + 9)) )" | grep -q . || stop "something listens between $PORT and $((PORT + 9)) already."
 
-mkdir -p "$HOME_OF_WORLD"/{etc,snap}
+mkdir -p "$HOME_OF_WORLD"/{etc,snap,storage}
 printf ': "${WORLD_DATABASE:=%s}" "${WORLD_PORTS:=%s}" "${WORLD_WORKERS:=%s}"\n' "$DATABASE" "$PORT" "${WORLD_WORKERS:-4}" > "$HOME_OF_WORLD/world.conf"
 cp "$other/etc/pay.key" "$HOME_OF_WORLD/etc/pay.key"
+cp "$other"/storage/oauth-{private,public}.key "$HOME_OF_WORLD/storage/"
 [ ! -f "$other/gcc-overrides.php" ] || cp "$other/gcc-overrides.php" "$HOME_OF_WORLD/gcc-overrides.php"
 cp -a "$other/snap/$snapshot.world" "$HOME_OF_WORLD/snap/$snapshot.world"
 word="$(openssl rand -hex 16)"
