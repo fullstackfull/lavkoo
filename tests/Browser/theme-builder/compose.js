@@ -70,6 +70,38 @@ async function set(key, value) {
     return at(key).press('Tab');
 }
 
+const drawn = () => page.frames().find((frame) => frame.parentFrame() === page.mainFrame());
+
+/* For whoever watches the recording: the part that was just made, and at the end the whole page on a phone and across a desktop. */
+async function lookAtTheNewest() {
+    await page.waitForTimeout(900);
+    await drawn()?.evaluate(() => [...document.querySelectorAll('[data-tb-section]')].pop()?.scrollIntoView({ block: 'center', behavior: 'smooth' })).catch(() => null);
+    await page.waitForTimeout(1900);
+}
+
+async function goDown(place, by, pause) {
+    await place.evaluate(async ([step, wait]) => {
+        document.documentElement.style.scrollBehavior = 'smooth';
+        scrollTo(0, 0);
+        for (let to = 0; to < document.documentElement.scrollHeight - innerHeight; to += step) {
+            scrollTo(0, to);
+            await new Promise((done) => setTimeout(done, wait));
+        }
+        scrollTo(0, document.documentElement.scrollHeight);
+    }, [by, pause]);
+    await page.waitForTimeout(1500);
+}
+
+async function lookAtThePage() {
+    const address = await page.locator('iframe').first().evaluate((frame) => frame.src);
+    await page.click('[data-device="mobile"]');
+    await page.waitForTimeout(2500);
+    await goDown(drawn(), 480, 750);
+    await page.goto(address, { waitUntil: 'load', timeout: 90000 });
+    await page.waitForTimeout(2500);
+    await goDown(page, 520, 1000);
+}
+
 /* Everything the form shows of what is wanted; a choice can bring out more, so it is gone over until nothing new appears. */
 async function fillIn(wanted) {
     const left = { ...wanted };
@@ -131,12 +163,14 @@ async function fillIn(wanted) {
             await page.locator('#tb-tabs').waitFor();
             await page.waitForTimeout(250);
         }
+        if (process.env.STUDIO_FILM) await lookAtTheNewest();
         console.log(`${Math.round((Date.now() - began) / 1000)} s  ${section.type}`);
     }
     await settled();
     const answer = { theme, zone, version: plan.version, seconds: Math.round((Date.now() - began) / 1000), notOffered, errors, ...shop('composed', plan.version, theme, zone, first - 1) };
     write(`composed-${theme}-${zone}${only && `-${only}`}.json`, answer);
     console.log(JSON.stringify(answer, null, 1));
+    if (process.env.STUDIO_FILM) await lookAtThePage();
     await opened.context.close();
     await opened.browser.close();
     process.exit(errors.length || notOffered.length || answer.differs.length || (!only && answer.sections !== answer.wanted) ? 1 : 0);
