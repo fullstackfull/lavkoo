@@ -18,8 +18,8 @@ const theMarket = async (browser, market) => {
     const tokenOf = async (email) => (await S.ask(market, 'POST', '/auth/login', { email_or_phone: email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
     const [token, other] = [await tokenOf(buyer.email), await tokenOf(stranger.email)];
     const app = (method, address, body, who = token, where = market) => S.ask(where, method, address, body, who);
-    const held = (kind, where) => Number(rows(`select balance from customer_market_${kind}_accounts where market = '${where}' and customer_id = ${buyer.id}`)[0]?.balance ?? 0);
-    const goodsOf = (where, many) => rows(`select id, slug, name from products where storefront_country = '${where}' and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 5 and variation in ('[]', '') order by id limit ${many}`);
+    const held = (kind, where) => Number(rows(`select ${kind === 'wallet' ? 'balance' : 'points'} as held from customer_market_${kind}_accounts where market = '${where}' and customer_id = ${buyer.id}`)[0]?.held ?? 0);
+    const goodsOf = (where, many) => rows(`select id, slug, name from products where storefront_country = '${where}' and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 5 and variation in ('[]', '') order by id limit ${many}`).map((product) => ({ ...product, id: Number(product.id) }));
     const [one, two] = goodsOf(market, 2);
     const [foreign] = goodsOf(next, 1);
 
@@ -39,8 +39,8 @@ const theMarket = async (browser, market) => {
     const written = await review(token, 4, 'An honest test review');
     const again = await review(token, 5, 'An honest test review, second thoughts');
     const kept = rows(`select id, rating, comment, customer_id from reviews where product_id = ${buyer.product_id} and order_id = ${buyer.order_id}`);
-    check('the app: a review comes from the one who bought, and there is one of it', [['POST', '/api/v1/products/reviews/submit']], [403, 200, 200, 1, 5, buyer.id], [refused.status, written.status, again.status, kept.length, kept[0]?.rating, kept[0]?.customer_id]);
-    const shown = (await app('GET', `/products/reviews/${buyer.product_id}`)).said;
+    check('the app: a review comes from the one who bought, and there is one of it', [['POST', '/api/v1/products/reviews/submit']], [403, 200, 200, 1, 5, buyer.id], [refused.status, written.status, again.status, kept.length, Number(kept[0]?.rating), kept[0]?.customer_id]);
+    const shown = (await app('GET', `/products/reviews/${buyer.slug}`)).said;
     check('the app: the review is read by the others', [['GET', '/api/v1/products/reviews/{slug}']], 1, (Array.isArray(shown) ? shown : shown.reviews ?? []).filter((line) => line.comment === kept[0]?.comment).length, { actual: JSON.stringify(shown).slice(0, 200) });
 
     // A ticket, which the desk of this market answers and the desk of the next one never sees.
@@ -75,7 +75,7 @@ const theMarket = async (browser, market) => {
     await shop.goto(`${BASE}/vendor/messages/index/customer`, { waitUntil: 'domcontentloaded' });
     check('the seller: the question of the customer is in the list', [['POST', '/api/v1/customer/chat/send-message/{type}'], ['GET', '/vendor/messages/index/{type}']], [200, true], [talked.status, (await shop.content()).includes(question)], { evidence: await shot(shop, `e2-account-${market}-chat`) });
     const reply = `Yes, twelve pieces ${Date.now()}`;
-    const answered = await S.askPanel(shop, `${BASE}/vendor/messages/message`, { user_id: buyer.id, message_text: reply });
+    const answered = await S.askPanel(shop, `${BASE}/vendor/messages/message`, { user_id: buyer.id, message: reply });
     const told = await app('GET', `/customer/chat/get-messages/seller/${seller.id}?limit=10&offset=1`);
     check('the app: the seller answered', [['POST', '/vendor/messages/message'], ['GET', '/api/v1/customer/chat/get-messages/{type}/{id}']], true, JSON.stringify(told.said).includes(reply), { note: JSON.stringify(answered).slice(0, 200) });
     check('the app: nobody else reads the talk', [['GET', '/api/v1/customer/chat/get-messages/{type}/{id}']], false, JSON.stringify((await app('GET', `/customer/chat/get-messages/seller/${seller.id}?limit=10&offset=1`, null, other)).said).includes(reply));

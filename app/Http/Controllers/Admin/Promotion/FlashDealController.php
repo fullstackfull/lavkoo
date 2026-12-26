@@ -197,7 +197,10 @@ class FlashDealController extends BaseController
 
     public function delete(Request $request): JsonResponse
     {
-        $this->flashDealProductRepo->delete(params: ['product_id' => $request['id']]);
+        $this->flashDealProductRepo->delete(params: [
+            'product_id' => $request['id'],
+            ...($request->filled('deal_id') ? ['flash_deal_id' => $request['deal_id']] : []),
+        ]);
         return response()->json(['message' => translate('product_removed_successfully')], 200);
     }
 
