@@ -4,6 +4,7 @@ namespace Tests\Feature\Pos;
 
 use App\Services\Pos\PosSaleTotal;
 use App\Enums\SessionKey;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -28,8 +29,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *    answer with the figures in it, so the cart is not one nobody could ring up.
  *
  * And minor units are not always cents. The currencies table carries no decimal places; the platform's one notion of a
- * currency's exponent is the `decimal_point_settings` business setting. Set to 3, as a Kuwait, Bahrain or Oman
- * installation would set it, the same sale is added up and floored in whole fils — 30.450, not 30.44 and not 30.449.
+ * currency's exponent is `StorefrontCurrency::decimalsWrittenIn()`, the definition of the currency. In the dinar of a
+ * Kuwait or Bahrain installation the same sale is added up and floored in whole fils — 30.450, not 30.44 and not 30.449.
  *
  * Driven through `admin/pos/order-place` and `vendor/pos/order-place` with the body the panel's own JavaScript posts,
  * the way PosTillTestCase describes. Nothing here builds the state it is supposed to detect: the carts are carts, the
@@ -119,7 +120,8 @@ class PosTillServerTotalTest extends PosTillTestCase
     }
 
     /**
-     * The decimal places the helper answers in are the setting's own, for every value the admin form allows.
+     * The decimal places the helper answers in are the setting's own, for every value the admin form allows, in a currency whose decimals
+     * nothing defines -- the only one the setting still speaks for (F-045).
      *
      * The first version of this lane clamped this helper to MAX_CURRENCY_DECIMAL_POINTS, so at a setting of 8 it
      * returned 1.234567 — six places — where the base branch returned eight (reviewer B, F4). That clamp is gone: it
@@ -132,6 +134,8 @@ class PosTillServerTotalTest extends PosTillTestCase
      */
     public function test_the_money_helper_answers_in_the_settings_own_decimal_places(): void
     {
+        $this->sellInACurrencyNothingDefines();
+
         foreach ([6 => 1.234567, 8 => 1.23456789, 12 => 1.23456789] as $decimalPoints => $expected) {
             DB::table('business_settings')->updateOrInsert(['type' => 'decimal_point_settings'], ['value' => json_encode($decimalPoints)]);
             Cache::flush();
@@ -150,6 +154,7 @@ class PosTillServerTotalTest extends PosTillTestCase
      */
     public function test_the_sale_is_added_up_at_no_more_than_the_platforms_maximum_decimal_places(): void
     {
+        $this->sellInACurrencyNothingDefines();
         DB::table('business_settings')->updateOrInsert(['type' => 'decimal_point_settings'], ['value' => json_encode(8)]);
         Cache::flush();
 
@@ -286,7 +291,7 @@ class PosTillServerTotalTest extends PosTillTestCase
         $this->assertSame(14700, $sale->lessCartDiscounts(couponDiscount: 0, extraDiscount: 14.0)->minorUnits(), 'ten per cent of the lines comes off the sale');
     }
 
-    /** The exponent comes from the store's setting, and the sale is floored at it rather than rounded. */
+    /** The exponent comes from the store's currency, and the sale is floored at it rather than rounded. */
     public function test_the_sale_is_floored_at_the_stores_own_decimal_places(): void
     {
         $this->assertSame(27284, PosSaleTotal::inDefaultCurrency()
@@ -1079,16 +1084,23 @@ class PosTillServerTotalTest extends PosTillTestCase
     }
 
     /**
-     * A Kuwait installation: three decimal places, and the default currency row to match.
-     *
-     * The exponent is the business setting, not anything the currency row says — which is the finding this test rests
-     * on. The row is set to KWD so the fixture reads as the installation it is standing in for.
+     * A Kuwait installation: the default currency is the dinar, and its three decimals are its own, whatever the operator typed (F-045).
      */
     private function givenThreeDecimalCurrency(): void
     {
         DB::table('currencies')->where('id', 1)->update(['name' => 'Kuwaiti Dinar', 'code' => 'KWD', 'symbol' => 'KWD']);
-        DB::table('business_settings')->updateOrInsert(['type' => 'decimal_point_settings'], ['value' => json_encode(3)]);
+        DB::table('business_settings')->updateOrInsert(['type' => 'decimal_point_settings'], ['value' => json_encode(2)]);
         Cache::flush();
+        session()->forget('system_default_currency_info');
+        app(StorefrontCurrency::class)->forgetTheCurrencies();
+    }
+
+    private function sellInACurrencyNothingDefines(): void
+    {
+        DB::table('currencies')->where('id', 1)->update(['name' => 'Lavkoo Unit', 'code' => 'LVK', 'symbol' => 'LVK']);
+        Cache::flush();
+        session()->forget('system_default_currency_info');
+        app(StorefrontCurrency::class)->forgetTheCurrencies();
     }
 
     private function taxMinorUnits(int $exponent = 2): ?int

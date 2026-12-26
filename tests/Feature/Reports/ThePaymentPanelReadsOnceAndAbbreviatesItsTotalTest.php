@@ -81,10 +81,10 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
                 'settings' => ['currency_symbol_position' => 'right'], 'stored' => 65.75, 'ring' => 'SR65.75', 'legend' => '(65.75SR)',
             ],
             'it has two decimals where the store has not said how many it prints' => [
-                'settings' => ['decimal_point_settings' => null], 'stored' => 65.75, 'ring' => 'SR65.75', 'legend' => '(SR66)',
+                'settings' => ['decimal_point_settings' => null], 'stored' => 65.75, 'ring' => 'SR65.75', 'legend' => '(SR65.75)',
             ],
-            'and two where the store prints three' => [
-                'settings' => ['system_default_currency' => '3', 'decimal_point_settings' => '3'], 'stored' => 20.185, 'ring' => 'KD20.19', 'legend' => '(KD20.185)',
+            'and three where the money is a dinar' => [
+                'settings' => ['system_default_currency' => '3', 'decimal_point_settings' => '3'], 'stored' => 20.185, 'ring' => 'KD20.185', 'legend' => '(KD20.185)',
             ],
             'a store that converts abbreviates the converted figure' => [
                 'settings' => ['currency_model' => 'multi_currency'], 'stored' => 2000.0, 'ring' => 'SR7.5K+', 'legend' => '(SR7,500.00)',

@@ -40,28 +40,29 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'vendor-views/pos/partials/_cart.blade.php:1',
         // THREE TIMES in minutes, not sums: how soon a one-time code may be asked for again, and the two block periods.
         'admin-views/system-setup/login-settings/otp-setup.blade.php:3',
-        // THE FOUR `discount` BOXES, and the ONE case in this family where leaving it is the better answer. A product's
-        // `discount` is MONEY when `discount_type` is `flat` and a PERCENTAGE when it is `percent`, chosen by a select beside
-        // it. Blade knows the stored type, so the first render could be made right -- but nothing updates the attribute when
-        // the select is TOGGLED, so a conditional render would be correct at load and wrong a click later, which is worse than
-        // one honest fixed value. Making the toggle update it means editing the panel's shared javascript, which is the same
-        // reason §3.7's chart was decided and not built. Left whole until that is decided.
-        'admin-views/product/add/_pricing-others.blade.php:1',
-        'admin-views/product/edit.blade.php:2',
-        'vendor-views/product/add/_pricing-others.blade.php:1',
-        'vendor-views/product/update/_pricing-others.blade.php:1',
-        // `edit.blade.php`'s second line here is `tax`, a PERCENTAGE outright and not money in any mode. It is counted in the
-        // two above because the file holds both.
+        // A product's `tax`, a PERCENTAGE in every mode. Its `discount` beside it is money or a percentage by a select, and takes the finer of the two steps:
+        // the smallest coin of the currency, which a percentage may use as well (F-045).
+        'admin-views/product/edit.blade.php:1',
     ];
 
     /** Every view moved onto the helper, so removing one is a failure here and not a silent regression. */
     private const ON_THE_HELPER = [
         'admin-views/business-settings/abandoned-cart.blade.php',
+        'admin-views/business-settings/order-settings/index.blade.php',
+        'admin-views/coupon/add-new.blade.php',
+        'admin-views/customer/customer-settings.blade.php',
         'admin-views/customer/partials/offcanvas/_add-fund-offcanvas.blade.php',
+        'admin-views/customer/wallet/wallet-bonus-edit.blade.php',
+        'admin-views/customer/wallet/wallet-bonus-setup.blade.php',
+        'admin-views/deal/clearance-sale/partials/_select-product.blade.php',
+        'admin-views/delivery-man/earning-statement/overview.blade.php',
         'admin-views/marketplace/commission-rules.blade.php',
         'admin-views/marketplace/payment-routing.blade.php',
         'admin-views/marketplace/purchase-order-create.blade.php',
         'admin-views/marketplace/shipping-zones.blade.php',
+        'admin-views/order/order-details.blade.php',
+        'admin-views/pos/order/order-details.blade.php',
+        'admin-views/pos/partials/_cart.blade.php',
         'admin-views/product/add/_pricing-others.blade.php',
         'admin-views/product/edit.blade.php',
         'admin-views/product/partials/_digital-variation-combination-update.blade.php',
@@ -73,15 +74,25 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/sales-channels/partials/_listing-actions.blade.php',
         'admin-views/sales-channels/partials/_rule-form.blade.php',
         'admin-views/shipping-method/index.blade.php',
+        'admin-views/shipping-method/update-view.blade.php',
         'admin-views/third-party/payment-method/myfatoorah.blade.php',
+        'admin-views/vendor/view/clearance_sale.blade.php',
+        'vendor-views/coupon/index.blade.php',
         'vendor-views/coupon/update-view.blade.php',
+        'vendor-views/delivery-man/wallet/index.blade.php',
         'vendor-views/marketplace/payouts.blade.php',
+        'vendor-views/order/order-details.blade.php',
+        'vendor-views/pos/partials/_cart.blade.php',
+        'vendor-views/pos/partials/modals/_add-discount.blade.php',
         'vendor-views/product/add/_pricing-others.blade.php',
         'vendor-views/product/partials/_edit-restock-combinations.blade.php',
         'vendor-views/product/partials/_edit-sku-combinations.blade.php',
         'vendor-views/product/partials/_sku-combinations.blade.php',
         'vendor-views/product/update/_pricing-others.blade.php',
+        'vendor-views/promotion/clearance-sale/partials/_discount-update-modal.blade.php',
+        'vendor-views/promotion/clearance-sale/partials/_select-product.blade.php',
         'vendor-views/shipping-method/index.blade.php',
+        'vendor-views/shop/other-setup.blade.php',
     ];
 
     public function test_no_money_box_carries_a_hard_two_decimal_step_beyond_the_views_that_say_why(): void

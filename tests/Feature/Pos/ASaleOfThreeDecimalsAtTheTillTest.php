@@ -56,17 +56,26 @@ class ASaleOfThreeDecimalsAtTheTillTest extends SellerAppTillTestCase
         }
     }
 
+    /** A money no register and no standard defines is written with the number the platform was given, and one that is too short would lose a coin. */
+    #[DataProvider('tills')]
+    public function test_a_till_refuses_a_money_nothing_defines_while_the_platform_writes_it_too_short(string $till): void
+    {
+        $this->putOnTheShelfOf($till, price: 10.2);
+        $this->sellTheShelfInTheOwnMoneyOf('KW');
+        config(['gcc.storefronts.countries.KW.currency' => 'LVK', self::NEEDS_THE_DECIMALS => true]);
+        DB::table('currencies')->where('code', 'KWD')->update(['code' => 'LVK']);
+        $this->setTheShopsSetting('decimal_point_settings', 1);
+
+        $this->assertRefusedAt($till, $this->sellAt($till, price: 10.2, shown: 30.6));
+    }
+
     #[DataProvider('everyTillOfEveryMarketOfThreeDecimals')]
-    public function test_a_till_sells_in_a_money_of_three_decimals_only_once_the_platform_shows_three(string $till, string $country): void
+    public function test_a_till_sells_in_a_money_of_three_decimals_whatever_number_the_platform_was_given(string $till, string $country): void
     {
         $this->putOnTheShelfOf($till, price: 10.234);
         $this->sellTheShelfInTheOwnMoneyOf($country);
         $this->theCustomerHoldsInTheWalletOf($country, customerId: self::CUSTOMER, amount: 1000);
         config([self::NEEDS_THE_DECIMALS => true]);
-
-        $this->assertRefusedAt($till, $this->sellAt($till, price: 10.234, shown: 30.702));
-
-        $this->setTheShopsSetting('decimal_point_settings', 3);
 
         foreach (['cash', 'wallet'] as $paidWith) {
             $this->sellAt($till, price: 10.234, shown: 30.702, paidWith: $paidWith)->assertOk();

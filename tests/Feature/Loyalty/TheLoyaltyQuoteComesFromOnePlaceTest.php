@@ -54,12 +54,12 @@ final class TheLoyaltyQuoteComesFromOnePlaceTest extends TestCase
     private const SAR_PER_USD = 3.75;
 
     /** What the screen has always quoted for 100 points, on either currency model. */
-    private const QUOTE_TODAY = '4SAR';
+    private const QUOTE_TODAY = '3.75SAR';
 
     /** What the platform's own display helper says the same points are worth on a single-currency store. */
-    private const HELPER_SAYS_SINGLE_CURRENCY = '1SAR';
+    private const HELPER_SAYS_SINGLE_CURRENCY = '1.00SAR';
 
-    private const NOTHING = '0SAR';
+    private const NOTHING = '0.00SAR';
 
     protected function setUp(): void
     {
@@ -195,10 +195,10 @@ final class TheLoyaltyQuoteComesFromOnePlaceTest extends TestCase
         $aRiyal = 1.0 / self::SAR_PER_USD;
 
         return [
-            'the apps formula, many currencies' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'multi_currency', '4SAR', 1.0],
-            'the apps formula, one currency' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'single_currency', '1SAR', 1.0],
-            'the websites formula, many currencies' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'multi_currency', '1SAR', $aRiyal],
-            'the websites formula, one currency' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'single_currency', self::NOTHING, $aRiyal],
+            'the apps formula, many currencies' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'multi_currency', '3.75SAR', 1.0],
+            'the apps formula, one currency' => [WhatAPointIsWorth::ONE_DOLLAR_PER_RATE, 'single_currency', '1.00SAR', 1.0],
+            'the websites formula, many currencies' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'multi_currency', '1.00SAR', $aRiyal],
+            'the websites formula, one currency' => [WhatAPointIsWorth::ONE_UNIT_IN_FORCE_PER_RATE, 'single_currency', '0.27SAR', $aRiyal],
         ];
     }
 
