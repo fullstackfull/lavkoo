@@ -5,6 +5,7 @@ namespace App\Services\SellerIntelligence;
 use App\Models\SellerInsight;
 use App\Services\Marketplace\AccountInTheGrant;
 use App\Services\Marketplace\InsightsInTheGrant;
+use App\Services\Marketplace\OperationsPolicy;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\SellerMoney;
@@ -46,6 +47,7 @@ class DailyBriefingService
         private readonly SellerMarketScope $markets,
         private readonly AccountInTheGrant $account,
         private readonly InsightsInTheGrant $insights,
+        private readonly OperationsPolicy $policy,
     ) {
     }
 
@@ -159,13 +161,13 @@ class DailyBriefingService
             // The deadline is worked out per row, so that part is bounded. The oldest first, which
             // is where the ones already past their deadline are.
             $orders = $queue->orderBy('created_at')->limit(self::SLA_SCAN_LIMIT)->get(['id', 'created_at']);
+            $hoursAtRisk = $this->policy->slaBands()['soon'] / 60;
 
             foreach ($orders as $order) {
                 $hoursLeft = $this->sla->hoursUntilDeadline(Carbon::parse($order->created_at));
 
-                // Inside six hours or already past: the same window the severity engine treats as
-                // urgent, so the briefing and the issue list cannot disagree about what is at risk.
-                if ($hoursLeft !== null && $hoursLeft <= 6) {
+                // Late already, or in the hours in which the countdown of a row is amber or red: what the tab this number leads to shows.
+                if ($hoursLeft !== null && $hoursLeft <= $hoursAtRisk) {
                     $atRisk++;
                 }
             }

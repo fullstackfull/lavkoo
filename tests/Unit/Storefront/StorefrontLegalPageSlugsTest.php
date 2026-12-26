@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Storefront;
 
+use App\Services\BusinessPageService;
 use Tests\TestCase;
 
 /**
@@ -28,11 +29,10 @@ class StorefrontLegalPageSlugsTest extends TestCase
 
     public function test_every_page_is_one_the_installation_creates_and_the_admin_keeps(): void
     {
-        $adminPages = (string) file_get_contents(app_path('Http/Controllers/Admin/Settings/PagesController.php'));
         $installedPages = (string) file_get_contents(app_path('Traits/UpdateClass.php'));
 
         foreach ($this->pageSlugs() as $slug) {
-            $this->assertStringContainsString("'{$slug}'", $adminPages, $slug);
+            $this->assertSame($slug, app(BusinessPageService::class)->getPageSlug(title: 'Another title', currentSlug: $slug));
             $this->assertStringContainsString("'{$slug}'", $installedPages, $slug);
         }
     }

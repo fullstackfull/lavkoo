@@ -3979,7 +3979,7 @@ return [
     "type_your_subtitle_text" => "Type your subtitle text",
     "return_policy" => "Return policy",
     "Update_Database" => "Update Database",
-    "AuthKey_KeyID.p8" => "AuthKey KeyID.p8",
+    "AuthKey_KeyID.p8" => "AuthKey_KeyID.p8",
     "save_Changes" => "Save Changes",
     "want_to_update_admin_info" => "Want to update admin info",
     "you_can_login_to_your_panel_by_using_this_email" => "You can login to your panel by using this email",

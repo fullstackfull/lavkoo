@@ -45,8 +45,8 @@ class PushNotificationSettingsController extends BaseController
      * This screen edits the PLATFORM's push wording, never a market's override of one (I1-03).
      *
      * A market's row shares `(user_type, key)` with the platform's and this table has no unique key, so without the narrowing the save
-     * below would rewrite every market's wording with what the form holds, and the housekeeping above would count an override as the row
-     * for its key -- or delete it. The filter is empty until the column exists, so every query here is unchanged on an installation that
+     * below would rewrite every market's wording with what the form holds, and the screen would count an override as the row for its key.
+     * The filter is empty until the column exists, so every query here is unchanged on an installation that
      * has not run the migration.
      *
      * @return array<string, mixed>
@@ -54,6 +54,20 @@ class PushNotificationSettingsController extends BaseController
     private function thePlatformsMessagesOf(string $userType): array
     {
         return array_merge(['user_type' => $userType], $this->marketText->thePlatformsOwnRow());
+    }
+
+    /**
+     * The platform's rows of the messages this screen offers today.
+     *
+     * A row of any other message -- of an add-on that is switched off, or of an earlier version -- holds what somebody wrote. It is neither shown nor
+     * written here, and until now opening the screen deleted it.
+     */
+    private function theOfferedMessagesOf(string $userType): Collection
+    {
+        return $this->notificationMessageRepo
+            ->getListWhere(orderBy: ['key' => 'asc'], filters: $this->thePlatformsMessagesOf(userType: $userType))
+            ->whereIn('key', $this->pushNotificationService->getMessageKeyData(userType: $userType))
+            ->values();
     }
 
     /**
@@ -91,22 +105,12 @@ class PushNotificationSettingsController extends BaseController
      */
     protected function getPushNotificationMessageData($userType): Collection
     {
-        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: $this->thePlatformsMessagesOf(userType: $userType));
-        $pushNotificationMessagesKeyArray = $this->pushNotificationService->getMessageKeyData(userType: $userType);
-        foreach ($pushNotificationMessagesKeyArray as $value) {
-            $checkKey = $pushNotificationMessages->where('key', $value)->first();
-            if ($checkKey === null) {
-                $this->notificationMessageRepo->add(
-                    data: $this->pushNotificationService->getAddData(userType: $userType, value: $value)
-                );
-            }
+        $offered = $this->theOfferedMessagesOf(userType: $userType);
+        foreach (array_diff($this->pushNotificationService->getMessageKeyData(userType: $userType), $offered->pluck('key')->all()) as $missing) {
+            $this->notificationMessageRepo->add(data: $this->pushNotificationService->getAddData(userType: $userType, value: $missing));
         }
-        foreach ($pushNotificationMessages as $value) {
-            if (!in_array($value['key'], $pushNotificationMessagesKeyArray)) {
-                $this->notificationMessageRepo->delete(params: ['id' => $value['id']]);
-            }
-        }
-        return $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: $this->thePlatformsMessagesOf(userType: $userType));
+
+        return $this->theOfferedMessagesOf(userType: $userType);
     }
 
 
@@ -115,7 +119,7 @@ class PushNotificationSettingsController extends BaseController
         $userType = (string) $request['type'];
         $asked = $request->input('market');
         $market = $this->marketWording->chosen($asked);
-        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(filters: $this->thePlatformsMessagesOf(userType: $userType));
+        $pushNotificationMessages = $this->theOfferedMessagesOf(userType: $userType);
 
         // A save that NAMES a market this employee may not write is refused rather than treated as a save of the platform's own wording
         // (I1-03). The two halves of this screen carry different fields -- the platform's by row id, a market's by message key -- so a

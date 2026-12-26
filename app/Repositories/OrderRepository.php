@@ -287,6 +287,9 @@ class OrderRepository implements OrderRepositoryInterface
                     $query->whereDate('created_at', '>=', $filters['from'])
                         ->whereDate('created_at', '<=', $filters['to']);
                 }
+            )->when(isset($filters['placed_until']), function ($query) use ($filters) {
+                    $query->where('created_at', '<=', $filters['placed_until']);
+                }
             )->when(isset($filters['delivery_man_id']), function ($query) use ($filters) {
                     $query->where('delivery_man_id', $filters['delivery_man_id']);
                 }

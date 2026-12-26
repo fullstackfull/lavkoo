@@ -109,6 +109,16 @@ class SlaService
     }
 
     /**
+     * The orders placed until this moment have at most so many minutes left, or are late already; with zero minutes they are the late ones.
+     */
+    public function placedUntilForMinutesLeft(int $minutes): ?\Illuminate\Support\Carbon
+    {
+        $windowHours = $this->processingWindowHours();
+
+        return $windowHours === null ? null : now()->subHours($windowHours)->addMinutes($minutes);
+    }
+
+    /**
      * Which policy lines a metrics array breaches — pure, no side effects.
      *
      * @return array<int, array{metric: string, threshold: float, actual: float}>

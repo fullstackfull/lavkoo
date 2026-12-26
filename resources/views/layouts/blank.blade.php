@@ -9,9 +9,7 @@
 
     <link rel="shortcut icon" href="{{ dynamicAsset(path: 'public/assets/installation/assets/img/favicon.svg') }}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/libs/fonts/inter/inter.css') }}">
 
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/installation/assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/installation/assets/css/style.css') }}">

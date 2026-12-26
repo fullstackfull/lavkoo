@@ -986,18 +986,16 @@ trait UpdateClass
                     $description = $decodeData['content'] ?? '';
                     $status = $decodeData['status'] ?? 0;
                 }
-                if (!$getPage) {
-                    $businessPage = BusinessPage::create([
-                        'title' => ucwords(str_replace('-', ' ', $value)),
-                        'slug' => Str::slug($value),
-                        'description' => $description,
-                        'status' => $status,
-                        'default_status' => 1,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                    self::getUpdateBusinessPageBanner(key: $key, businessPage: $businessPage);
-                }
+                $businessPage = BusinessPage::create([
+                    'title' => ucwords(str_replace('-', ' ', $value)),
+                    'slug' => Str::slug($value),
+                    'description' => $description,
+                    'status' => $status,
+                    'default_status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                self::getUpdateBusinessPageBanner(key: $key, businessPage: $businessPage);
             }
             BusinessSetting::where('type', $key)->delete();
 
