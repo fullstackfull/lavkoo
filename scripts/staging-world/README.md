@@ -36,9 +36,22 @@ php artisan world:reconcile                                # the money, the stoc
 scripts/staging-world/snapshot.sh clean
 ```
 
-`--size=full` is 20 shops, 2,000 products, 5,000 customers and 3,000 orders a market. The same `--seed` with the same `--as-of` makes the same world. `world:empty` takes out what was done and leaves the
-platform, its markets and their settings. `world:build` and `world:empty` refuse to run unless `LAVKOO_TEST_WORLD` names the database that is connected, that database is called
+`--size=full` is 20 shops, 2,000 products, 5,000 customers and 3,000 orders a market. The same `--seed` with the same `--as-of` makes the same world, to the last amount. `world:empty`
+takes out what was done and leaves the platform, its markets and their settings. `world:build` and `world:empty` refuse to run unless `LAVKOO_TEST_WORLD` names the database that is connected, that database is called
 `lavkoo_...`, and the environment is `staging`, `testing` or `local`.
+
+A full build takes minutes, and nobody can use the shop meanwhile: give it a `WORLD_HOME` and a `WORLD_DATABASE` of its own, and take its snapshot over.
+
+The scripts of `tests/Browser/validation` that ask one question of a world that stands. Each takes its orders for real, so reset the world afterwards:
+
+| Script | What it asks |
+|---|---|
+| `states-of-the-markets.js [--only-open]` | Every state of every market over HTTP: what is refused, what is sold. With `--only-open`, it opens them all and asks nothing |
+| `default-market.js` | The default moves to EG, KW and SY, and no row changes its owner (`world:owners` compares them) |
+| `what-is-charged.js [MARKETS]` | The figure of the basket, the payment page, the provider's request, the order, the invoice and the app, side by side for one order |
+
+`world:reconcile` names an amount finer than the coin of its currency on a line of its own, with how many there are and how far they are off. It is not a difference between
+two books, and it is not hidden.
 
 `world:build` never adds a market: Egypt and Syria come from the panel or not at all.
 

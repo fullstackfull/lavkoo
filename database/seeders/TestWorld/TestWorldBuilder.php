@@ -51,6 +51,9 @@ final class TestWorldBuilder
         if (!$platform->isBuilt()) {
             $platform->build();
             $tell('The platform is there, with ' . (new Pictures(Storage::disk('public')))->lay() . ' pictures.');
+        } else {
+            $platform->settings();
+            Artisan::call('cache:clear');
         }
 
         $hash = Hash::make($password);

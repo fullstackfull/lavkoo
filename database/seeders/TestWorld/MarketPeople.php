@@ -103,7 +103,7 @@ final class MarketPeople
             $customer = $this->stage->rows->idFor('users');
             $address = $this->stage->rows->add('shipping_addresses', [
                 'customer_id' => (string) $customer, 'is_guest' => 0, 'contact_person_name' => implode(' ', $name), 'email' => $mail, 'address_type' => $dice->oneOf(['home', 'office', 'others']), 'address' => $place['address'],
-                'city' => $inArabic ? $place['city_in_arabic'] : $place['city'], 'zip' => $place['zip'], 'phone' => $phone, 'country' => $market->name, 'is_billing' => 0, 'latitude' => '', 'longitude' => '',
+                'city' => $inArabic ? $place['city_in_arabic'] : $place['city'], 'zip' => $place['zip'], 'phone' => $phone, 'country' => $market->countryOfAnAddress(), 'is_billing' => 0, 'latitude' => '', 'longitude' => '',
             ] + MarketStage::at($since));
             $this->stage->customers[] = ['id' => $customer, 'address' => $address, 'name' => implode(' ', $name), 'phone' => $phone, 'mail' => $mail, 'place' => $place, 'since' => $since, 'row' => [
                 'id' => $customer, 'f_name' => $name[0], 'l_name' => $name[1], 'name' => implode(' ', $name), 'phone' => $phone, 'email' => $mail, 'password' => $this->stage->passwordHash, 'image' => null, 'country' => $market->name, 'country_code' => '+' . $market->diallingCode,

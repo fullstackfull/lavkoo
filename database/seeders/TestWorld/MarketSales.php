@@ -164,7 +164,7 @@ final class MarketSales
     {
         return [
             'customer_id' => $customer, 'is_guest' => (int) $isGuest, 'contact_person_name' => $of['name'], 'email' => $isGuest ? 'guest.' . $of['mail'] : $of['mail'], 'address_type' => 'home', 'address' => $of['place']['address'], 'city' => $of['place']['city'],
-            'zip' => $of['place']['zip'], 'phone' => $of['phone'], 'country' => $this->stage->market->name, 'is_billing' => 0, 'latitude' => '', 'longitude' => '',
+            'zip' => $of['place']['zip'], 'phone' => $of['phone'], 'country' => $this->stage->market->countryOfAnAddress(), 'is_billing' => 0, 'latitude' => '', 'longitude' => '',
         ];
     }
 

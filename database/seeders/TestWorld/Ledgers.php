@@ -103,7 +103,7 @@ final class Ledgers
             $isPaid = $place % 3 === 0;
             $at = $this->stage->now->subHours(6)->addMinutes($place);
             $request = $this->stage->rows->add('withdraw_requests', [
-                'seller_id' => $seller, 'admin_id' => $isPaid ? 1 : null, 'amount' => $this->stage->market->written($amount), 'withdrawal_method_id' => 1, 'withdrawal_method_fields' => json_encode(['account_name' => 'Invented account']),
+                'seller_id' => $seller, 'admin_id' => $isPaid ? 1 : null, 'amount' => $this->stage->market->written($amount), 'withdrawal_method_id' => 1, 'withdrawal_method_fields' => json_encode(['method_name' => PlatformWorld::PAYOUT_METHOD, 'account_name' => 'Invented account']),
                 'transaction_note' => $isPaid ? 'Paid by the test world' : '', 'currency_code' => $this->stage->market->currency, 'approved' => (int) $isPaid,
             ] + MarketStage::at($at));
 

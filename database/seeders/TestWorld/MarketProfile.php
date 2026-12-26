@@ -104,4 +104,10 @@ final readonly class MarketProfile
 
         return ['city' => $town, 'city_in_arabic' => $this->towns[$town], 'address' => "Invented building {$number}, Example Street, {$town}", 'zip' => str_pad((string) (10000 + $number % 89999), 5, '0', STR_PAD_LEFT)];
     }
+
+    /** The country as an address names it: the word the platform's own lists of countries use, which for Syria is not the one people say. */
+    public function countryOfAnAddress(): string
+    {
+        return array_column(COUNTRIES, 'name', 'code')[$this->code];
+    }
 }
