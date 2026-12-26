@@ -4119,7 +4119,26 @@ the shop ever gave one.
 
 **How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it, and the migration refuses to be rolled back over them.
 
-**What stays open.** The accountant's approval of the entries, with the rest of decision 5. And the referral discount, which is the platform's and still stays with the shop on a refund, by the decision of 2026-12-23: the
-question and a recommendation are at the end of [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md).
+**What stays open.** The accountant's approval of the entries, with the rest of decision 5.
 
 **Proof.** `tests/Unit/DiscountShares`, `tests/Feature/DiscountShares`.
+
+## 2026-12-26 — The owner's two answers on the "invite a friend" discount
+
+**What was asked, and answered.**
+
+1. The "invite a friend" discount is paid by the platform; when the customer returns the whole order it stays with the shop today (goods 100, 10 off, the shop is left 10 richer); should it go back to the platform like
+   the coupons, for new orders only? It was asked in Arabic, with a recommendation to say yes. The owner: «نعم».
+2. A shop that ships itself and collects the cash receives 90 of goods of 100 with an invitation discount of 10, and the platform does not make up the 10 today, while it does for a platform-paid coupon. «هل تدفع المنصة
+   خصم «دعوة صديق» للبائع الذي يوصل بنفسه ويستلم النقد، للطلبات الجديدة فقط؟» The owner: «نعم للطلبات الجديدة».
+
+**What is decided.** For orders placed from now on, the referral discount is treated as a coupon the platform pays: every shop is paid it, whoever took the money, and a refund takes it back, whole or in part. The figures
+are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md#the-referral-discount).
+
+**What it replaces.** For those orders, rule 2 of the refund decision of 2026-12-23, by which a discount the platform bears stays with the shop. An order without the discount on record keeps that rule.
+
+**What does not change.** Who pays a coupon or a set, the size of the discount at the sale, the commission, and every order placed before.
+
+**How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it.
+
+**Proof.** `AReferralDiscountGoesBackWithTheGoodsTest`, `ManyRandomOrdersAreAccountedForTest`, `TheShopGetsTheCommissionOfARefundBackTest`.

@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Models\Coupon;
 use App\Models\DiscountAgreement;
+use App\Models\User;
 use App\Services\DiscountShares\DecidedBy;
 use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\DiscountShares\DiscountTerms;
@@ -82,11 +83,15 @@ trait SharesADiscountWithAShop
      * One basket of these products, checked out.
      *
      * @param list<int> $productIds
+     * @param float $referral the per cent a referred customer has off
      * @return Collection<int, object> the orders it became, by seller, 0 for the platform's own
      */
-    protected function sellTogether(string $country, array $productIds, ?string $coupon = null, int $quantity = 1): Collection
+    protected function sellTogether(string $country, array $productIds, ?string $coupon = null, int $quantity = 1, float $referral = 0): Collection
     {
         $customer = $this->makeCustomer();
+        if ($referral > 0) {
+            $this->referTheCustomer($customer, $referral);
+        }
         foreach ($productIds as $id) {
             $this->asTheApp(customer: $customer, country: $country)->postJson('/api/v1/cart/add', ['id' => $id, 'quantity' => $quantity])
                 ->assertOk()->assertJsonPath('status', 1);
@@ -111,6 +116,19 @@ trait SharesADiscountWithAShop
         ] + ($shopShare === null ? [] : ['shop_share_percent' => $shopShare]));
 
         return Coupon::withoutGlobalScopes()->findOrFail($id);
+    }
+
+    /** The customer registered through somebody's link and has this per cent off their first order. */
+    protected function referTheCustomer(User $customer, float $percent): void
+    {
+        if (!Schema::hasColumn('referral_customers', 'customer_discount_amount')) {
+            Schema::dropIfExists('referral_customers');
+            (require database_path('migrations/2025_06_03_171327_create_referral_customers_table.php'))->up();
+        }
+        DB::table('referral_customers')->insert([
+            'user_id' => $customer->id, 'refer_by' => 1, 'is_used' => 0, 'customer_discount_amount' => $percent, 'customer_discount_amount_type' => 'percentage',
+            'customer_discount_validity' => 30, 'customer_discount_validity_type' => 'day', 'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 
     protected function theShopSays(string $decision, DiscountTerms $terms, int $sellerId = self::TILL_SELLER): DiscountAgreement

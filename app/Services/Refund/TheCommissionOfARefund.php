@@ -56,26 +56,44 @@ final class TheCommissionOfARefund
      * An order whose discounts are recorded holds its line at what the customer paid for it, and the platform's part beside it: that part goes back by itself
      * ({@see \App\Services\DiscountShares\DiscountSharesOfARefund}).
      *
-     * While the setting is off the ledger is told the refund itself, as it always was.
+     * A referral discount is not beside the line but in its price, and goes back with the line where the order has it on record.
+     *
+     * While the setting is off the ledger is told the refund itself, as it always was, and beside it the part of a recorded referral discount.
      *
      * @return array{refundedAmount: float, paidForByThePlatform: float}
      */
     public function onTheLedger(?Order $order, object $refund): array
     {
         if (!$this->isOnFor(order: $order)) {
-            return ['refundedAmount' => (float) $refund['amount'], 'paidForByThePlatform' => 0.0];
+            return [
+                'refundedAmount' => $refund['amount'] + $this->recordedReferralDiscountOf(order: $order, refund: $refund),
+                'paidForByThePlatform' => 0.0,
+            ];
         }
 
         $line = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund['order_details_id']);
         $held = $this->heldInTheBooks(orderDetailsId: $refund['order_details_id'], line: $line);
         $couponOfThePlatform = $order->coupon_discount_bearer === 'inhouse' && !$this->discountShares->areRecordedOf(orderId: $order->id) ? $line['coupon_discount'] : 0;
-        $byThePlatform = $this->money->kept(amount: $couponOfThePlatform + $line['referral_discount'], currency: $order->currency_code);
+        $referralLeftWithTheShop = $this->discountShares->isTheReferralRecordedOf(orderId: $order->id) ? 0 : $line['referral_discount'];
+        $byThePlatform = $this->money->kept(amount: $couponOfThePlatform + $referralLeftWithTheShop, currency: $order->currency_code);
 
         return [
             'refundedAmount' => $this->partReturned(refunded: (float) $refund['amount'], refundable: $line['total_refundable_amount'])
                 * ($held - $byThePlatform),
             'paidForByThePlatform' => $byThePlatform,
         ];
+    }
+
+    /** The part of the referral discount that belongs to what is returned, for an order placed with it on record. */
+    private function recordedReferralDiscountOf(?Order $order, object $refund): float
+    {
+        if ($order === null || !$this->discountShares->isTheReferralRecordedOf(orderId: $order->id)) {
+            return 0.0;
+        }
+
+        $line = OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $refund['order_details_id']);
+
+        return $line['referral_discount'] * $this->partReturned(refunded: (float) $refund['amount'], refundable: $line['total_refundable_amount']);
     }
 
     public function giveBack(?Order $order, RefundTransaction $refund): void
