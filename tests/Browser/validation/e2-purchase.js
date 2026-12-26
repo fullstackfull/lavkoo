@@ -35,7 +35,8 @@ const theMarket = async (browser, market) => {
     const optional = goods.find((product) => product.variation.length > 1 && product.variation.every(({ qty }) => qty > 20) && new Set(product.variation.map(({ price }) => price)).size > 1);
     // Half a coin goes up, as the shop rounds it; a figure of a computer is a hair under the half it stands for.
     const coins = (amount) => Number((Number(amount) + 1e-9).toFixed(of.decimals));
-    const price = (product, full = Number(product.unit_price)) => coins(full - (product.discount_type === 'flat' || product.discount_type === 'amount' ? Number(product.discount) : full * Number(product.discount) / 100));
+    const net = (product, full = Number(product.unit_price)) => (full - (product.discount_type === 'flat' || product.discount_type === 'amount' ? Number(product.discount) : full * Number(product.discount) / 100));
+    const price = (product, full) => coins(net(product, full));
     const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === 'en' ? '-en' : ''}${isDark ? '-dark' : ''}`);
     const enter = async () => {
         const page = await visitor(browser, { width, height: width < 600 ? 844 : 1000, context: { colorScheme: isDark ? 'dark' : 'light', isMobile: width < 600, hasTouch: width < 600 } });
@@ -128,7 +129,7 @@ const theMarket = async (browser, market) => {
         const page = await enter();
         const chosen = optional.variation[1];
         const { total } = await S.intoTheBasket(page, market, optional.slug, { option: 1, quantity: 2 });
-        check('guest: two of the second option cost twice its price', [['POST', '/cart/variant_price']], coins(2 * price(optional, chosen.price)), total);
+        check('guest: two of the second option cost twice its price', [['POST', '/cart/variant_price']], coins(2 * net(optional, chosen.price)), total);
         await evidence(page, 'product');
         await S.toTheAddress(page, market);
         check('guest: the address starts in the country of the shop', [['GET', '/checkout-details']], of.country, await page.locator('#country').inputValue());

@@ -588,6 +588,7 @@ class UserProfileController extends Controller
             'attachment' => json_encode($images),
             'created_at' => now(),
             'updated_at' => now(),
+            ...CustomerManager::marketOfANewTicket(),
         ];
         DB::table('support_tickets')->insert($ticket);
         return back();

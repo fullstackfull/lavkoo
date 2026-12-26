@@ -594,7 +594,7 @@ class ProductController extends Controller
         }
 
 
-        $reviewData = Review::where([
+        $reviewData = Review::withoutGlobalScope('active')->where([
             'delivery_man_id' => null,
             'customer_id' => $request->user()->id,
             'product_id' => $request['product_id'],
@@ -619,7 +619,7 @@ class ProductController extends Controller
             ];
 
 
-            $oldReview = Review::where(['order_id' => $request['order_id']])->get();
+            $oldReview = Review::withoutGlobalScope('active')->where(['order_id' => $request['order_id']])->get();
             if (count($oldReview) > 0) {
                 $review_id = $oldReview[0]['order_id'] . (count($oldReview) + 1);
             } else {

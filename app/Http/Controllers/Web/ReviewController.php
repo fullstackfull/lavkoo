@@ -78,8 +78,8 @@ class ReviewController extends Controller
         if ($request['review_id']) {
             $reviewId = $request['review_id'];
         } else {
-            $oldReview = $this->reviewRepo->getListWhere(orderBy: ['id' => 'desc'], filters: ['order_id' => $request['order_id']]);
-            $reviewId = $request['order_id'] . (count($oldReview) < 10 ? '0' . (count($oldReview) + 1) : (count($oldReview) + 1));
+            $written = Review::withoutGlobalScope('active')->where('order_id', $request['order_id'])->count();
+            $reviewId = $request['order_id'] . ($written < 10 ? '0' . ($written + 1) : ($written + 1));
         }
 
         $dataArray = [

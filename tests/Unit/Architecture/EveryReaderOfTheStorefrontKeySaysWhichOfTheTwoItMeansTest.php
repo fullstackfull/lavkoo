@@ -454,6 +454,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Traits/OrderEditManager.php' => 'what is still owed is paid under the settings of the shop the order was placed in',
         'app/Utils/CartManager.php' => 'a line is put in the cart of the shop it was chosen in',
         'app/Utils/currency.php' => 'a price is shown in the money of the shop the product is sold in',
+        'app/Utils/CustomerManager.php' => 'a support ticket is kept with the shop it is written in',
         'app/Utils/OrderManager.php' => 'an order is found by, and shipped the way of, the shop it was placed in',
         'app/Utils/ProductManager.php' => 'products are filtered by the shop that sells them',
         'database/seeders/GccStagingSeeder.php' => 'invents a catalogue for each shop of a rehearsal',
