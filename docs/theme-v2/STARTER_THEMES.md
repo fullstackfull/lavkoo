@@ -4,7 +4,7 @@ One engine, seven complete themes. Each is a set of real pages made of the compo
 
 | Theme | What it is made of |
 | --- | --- |
-| LAVKOO Beauty House | A whole beauty shop: a home page of twenty sections, fifteen pages (six departments, brands, brand of the month, collections, a season, gifts, offers, care guide, our story, help) and an arrangement of the nineteen pages the shop already has, with its own demonstration pictures ([register](READY_PICTURES.md)) |
+| LAVKOO Beauty House | A whole beauty shop: a home page of twenty sections, seventeen pages (six departments, brands, brand of the month, collections, a season, gifts, offers, guides to care, fragrance and brushes, our story, help) and an arrangement of the nineteen pages the shop already has, with its own demonstration pictures ([register](READY_PICTURES.md)) |
 | LAVKOO Signature Glass | Glass panes, category tiles, one shelf per beauty category, editorial banner. Pages: offers, care guide, gifts, help, our story |
 | LAVKOO Pure Ivory | Few, large things: split first screen, a statement, three products, chips |
 | LAVKOO Forest | Dark by default, full-width first screen, scent and care |
@@ -53,7 +53,7 @@ The parts of a shop page that take an order, a payment or a password (the basket
 | Quick category navigation | `category_grid`, as a rail |
 | Featured brands | `brand_slider`, `split_banner` to the directory |
 | Promotional banners | `promotional_banner`, twice |
-| Best sellers, trending, new arrivals | `product_slider`, `product_tabs` |
+| Best sellers, new arrivals, top rated, picked by the shop | `product_slider`, `product_tabs` |
 | Skin care, make-up, hair care, fragrances | `editorial_collection`, one each |
 | Premium beauty | `split_banner` |
 | Personal care, wellness | `promotional_banner` to the page of each |

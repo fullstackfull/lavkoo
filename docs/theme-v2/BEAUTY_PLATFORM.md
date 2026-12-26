@@ -7,7 +7,7 @@ The page of the whole transformation is [STATUS.md](STATUS.md).
 
 | Part | Where it is managed | Read more |
 |---|---|---|
-| A whole beauty shop: the home page of twenty sections, fifteen pages, sections around the pages the shop already has | Theme Studio, "Ready-made themes", LAVKOO Beauty House | [STARTER_THEMES.md](STARTER_THEMES.md) |
+| A whole beauty shop: the home page of twenty sections, seventeen pages, sections around the pages the shop already has | Theme Studio, "Ready-made themes", LAVKOO Beauty House | [STARTER_THEMES.md](STARTER_THEMES.md) |
 | Sections above and below a product list, a product, a basket, the account and the other pages of the shop | the list of pages in the studio; what the page itself does is one locked row | [THEME_STUDIO_PRO.md](THEME_STUDIO_PRO.md) |
 | New kinds of section: a campaign that fills the screen, a story with its products, a moving strip, a directory of brands, a comparison, a floating strip, and more | the library of the studio | [BUILDER_ACCEPTANCE.md](BUILDER_ACCEPTANCE.md) |
 | Three ways to show the search and three for the menu of departments | the look of the whole shop, "Search" and "Departments" | the picture below |
