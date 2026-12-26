@@ -9258,4 +9258,10 @@ return [
 	'subjects_of_the_questions' => 'Temas de las preguntas',
 	'search_in_the_questions' => 'Busca en las preguntas',
 	'no_question_was_found' => 'Ninguna pregunta tiene estas palabras',
+	'look_option_rows' => 'Filas: el nombre a un lado y la imagen al otro',
+	'colour_of_the_rows' => 'Color de las filas',
+	'look_option_one_calm' => 'Un color sereno del diseño',
+	'look_option_palette_in_turn' => 'Tonos suaves del diseño, por turnos',
+	'rows_beside_each_other' => 'Filas una al lado de otra',
+	'on_a_phone_one_stands_under_another' => 'En el móvil van una debajo de otra',
 ];

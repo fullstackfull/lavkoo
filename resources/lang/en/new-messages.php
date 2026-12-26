@@ -13227,4 +13227,10 @@ return [
 	'subjects_of_the_questions' => 'Subjects of the questions',
 	'search_in_the_questions' => 'Search the questions',
 	'no_question_was_found' => 'No question has these words',
+	'look_option_rows' => 'Rows, the name on one side and the picture on the other',
+	'colour_of_the_rows' => 'Colour of the rows',
+	'look_option_one_calm' => 'One calm colour of the look',
+	'look_option_palette_in_turn' => 'Calm tints of the look, in turn',
+	'rows_beside_each_other' => 'Rows beside each other',
+	'on_a_phone_one_stands_under_another' => 'On a phone one stands under another',
 ];

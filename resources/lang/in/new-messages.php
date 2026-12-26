@@ -1986,4 +1986,10 @@ return [
 	'subjects_of_the_questions' => 'सवालों के विषय',
 	'search_in_the_questions' => 'सवालों में खोजें',
 	'no_question_was_found' => 'इन शब्दों वाला कोई सवाल नहीं है',
+	'look_option_rows' => 'पंक्तियाँ: एक ओर नाम, दूसरी ओर तस्वीर',
+	'colour_of_the_rows' => 'पंक्तियों का रंग',
+	'look_option_one_calm' => 'थीम का एक शांत रंग',
+	'look_option_palette_in_turn' => 'थीम के हल्के रंग, बारी-बारी से',
+	'rows_beside_each_other' => 'साथ-साथ कितनी पंक्तियाँ',
+	'on_a_phone_one_stands_under_another' => 'फ़ोन पर एक के नीचे एक',
 ];

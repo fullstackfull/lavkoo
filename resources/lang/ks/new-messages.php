@@ -4265,4 +4265,10 @@ return [
 	'subjects_of_the_questions' => 'مواضيع الأسئلة',
 	'search_in_the_questions' => 'ابحث في الأسئلة',
 	'no_question_was_found' => 'لا يوجد سؤال بهذه الكلمات',
+	'look_option_rows' => 'صفوف: الاسم في جهة والصورة في الأخرى',
+	'colour_of_the_rows' => 'لون الصفوف',
+	'look_option_one_calm' => 'لون هادئ واحد من المظهر',
+	'look_option_palette_in_turn' => 'درجات هادئة من ألوان المظهر بالتناوب',
+	'rows_beside_each_other' => 'كم صفًا بجانب بعضها',
+	'on_a_phone_one_stands_under_another' => 'على الجوال تكون واحدًا تحت الآخر',
 ];

@@ -2147,4 +2147,10 @@ return [
 	'subjects_of_the_questions' => 'প্রশ্নের বিষয়গুলো',
 	'search_in_the_questions' => 'প্রশ্নে খুঁজুন',
 	'no_question_was_found' => 'এই কথায় কোনো প্রশ্ন নেই',
+	'look_option_rows' => 'সারি: এক পাশে নাম, অন্য পাশে ছবি',
+	'colour_of_the_rows' => 'সারির রং',
+	'look_option_one_calm' => 'থিমের একটি শান্ত রং',
+	'look_option_palette_in_turn' => 'থিমের হালকা রং, পালা করে',
+	'rows_beside_each_other' => 'পাশাপাশি কতগুলো সারি',
+	'on_a_phone_one_stands_under_another' => 'ফোনে একটির নিচে একটি',
 ];

@@ -249,6 +249,21 @@ body.lk .lk-compare {
 
 // ---- categories in a row and in a mosaic ----
 body.lk .lk-cats-row { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(150px, 17vw, 220px); gap: var(--tb-gap, 16px); overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; scrollbar-width: thin; > * { scroll-snap-align: start; } }
+body.lk .lk-cats-rows {
+  display: grid; grid-template-columns: repeat(var(--lk-rows, 2), minmax(0, 1fr)); gap: var(--tb-gap, 16px);
+  @media (max-width: 767.98px) { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  &.is-palette_in_turn > * {
+    &:nth-child(4n+1) { --lk-tone: color-mix(in srgb, var(--lk-accent) 26%, var(--lk-surface)); } &:nth-child(4n+2) { --lk-tone: color-mix(in srgb, var(--lk-primary) 11%, var(--lk-surface)); }
+    &:nth-child(4n+3) { --lk-tone: color-mix(in srgb, var(--lk-highlight) 30%, var(--lk-surface)); }
+  }
+}
+body.lk .lk-cat-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 124px; border-radius: var(--lk-r-card); background: var(--lk-tone, var(--lk-surface-alt)); color: var(--lk-text); text-decoration: none; overflow: hidden;
+  &:hover { color: var(--lk-text); .lk-cat-row__art img { transform: scale(1.05); } }
+  .lk-cat-row__name { padding: 18px clamp(18px, 2.4vw, 34px); font-size: clamp(1.15rem, 1rem + .5vw, 1.4rem); font-weight: 700; line-height: 1.4; }
+  .lk-cat-row__art { display: grid; place-items: center; align-self: stretch; width: clamp(120px, 11vw, 168px); overflow: hidden; img { width: 100%; height: 100%; max-height: 168px; object-fit: cover; transition: transform var(--lk-time) var(--lk-ease); } &.is-letter { color: var(--lk-primary); font-size: 2.6rem; font-weight: 700; opacity: .5; } }
+  @media (max-width: 767.98px) { min-height: 96px; .lk-cat-row__art { width: 112px; img { max-height: 112px; } } }
+}
 body.lk .lk-cats-mosaic {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 210px; grid-auto-flow: dense; gap: var(--tb-gap, 16px);
   > * { min-width: 0; } > :nth-child(6n+1) { grid-column: span 2; grid-row: span 2; } > :nth-child(6n+4) { grid-column: span 2; }

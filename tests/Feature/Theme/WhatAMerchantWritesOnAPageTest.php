@@ -160,6 +160,19 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $this->assertStringNotContainsString('data-subject', $searched);
     }
 
+    public function test_categories_stand_in_tinted_rows_and_the_other_styles_are_as_they_were(): void
+    {
+        $data = Mockery::mock(SectionDataResolver::class);
+        $data->shouldReceive('categories')->andReturn(collect([(object) ['id' => 4, 'name' => 'Perfumes', 'icon' => null]]));
+        $drawn = fn (array $settings): string => $this->drawn('category_grid', $settings, [], ['__resolver' => $data, '__placeholder' => '']);
+
+        $rows = $drawn(['style' => 'rows', 'row_colors' => 'palette_in_turn', 'row_columns' => 3]);
+        $this->assertStringContainsString('class="lk-cats-rows is-palette_in_turn ml-cats--rows" style="--lk-rows:3"', $rows);
+        $this->assertMatchesRegularExpression('#<a href="[^"]*category_id=4" class="lk-cat-row.*?lk-cat-row__name">Perfumes</span>\s*<span class="lk-cat-row__art is-letter" aria-hidden="true">P</span>#s', $rows);
+        $this->assertStringContainsString('is-one_calm', $drawn(['style' => 'rows']));
+        $this->assertStringContainsString('class="ml-grid ml-cats--circles" >', $drawn([]));
+    }
+
     /** @return  list<string> */
     private function all(string $pattern, string $drawn): array
     {

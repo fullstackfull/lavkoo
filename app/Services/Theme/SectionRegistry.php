@@ -349,12 +349,12 @@ class SectionRegistry
         // What the section shows, as opposed to how it shows it.
         'source' => [
             'source', 'source_id', 'product_ids', 'collection_id', 'category_id', 'category_ids',
-            'brand_id', 'shop_id', 'shop_ids', 'deal_id', 'banner_type', 'limit', 'days',
+            'brand_id', 'shop_id', 'shop_ids', 'deal_id', 'banner_type', 'terms_from', 'limit', 'days',
             'min_rating', 'discount', 'cutoff',
         ],
         // The arrangement, and the geometry of it.
         'layout' => [
-            'style', 'layout', 'display', 'columns', 'gap', 'ratio', 'height', 'arrows',
+            'style', 'layout', 'display', 'row_colors', 'row_columns', 'columns', 'gap', 'ratio', 'height', 'arrows',
             'pagination', 'autoplay', 'interval', 'view_all', 'sub_categories', 'banner', 'logo',
             'overlay', 'image_fit', 'focal_point', 'mirror', 'add_to_cart', 'rotate_ms', 'animate', 'ken_burns', 'parallax',
             'layout_lock', 'text_color', 'cover', 'countdown', 'dismissible', 'qr',
