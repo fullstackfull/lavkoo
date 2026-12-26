@@ -46,6 +46,8 @@ class WalletBalanceWritersTest extends TestCase
      */
     private const WALLET_WRITERS = [
         'app/Services/Customer/CustomerWalletWriter.php' => ['assignment'],
+        // The customers of a declared test world, each written once with the balance their own ledger rows add up to. It refuses any other database.
+        'database/seeders/TestWorld/Ledgers.php' => ['array key given a value'],
     ];
 
     /**
@@ -91,6 +93,8 @@ class WalletBalanceWritersTest extends TestCase
      */
     private const LOYALTY_WRITERS = [
         'app/Services/Customer/CustomerPointsWriter.php' => ['assignment'],
+        // The customers of a declared test world, each written once with the balance their own ledger rows add up to. It refuses any other database.
+        'database/seeders/TestWorld/Ledgers.php' => ['array key given a value'],
     ];
 
     /**

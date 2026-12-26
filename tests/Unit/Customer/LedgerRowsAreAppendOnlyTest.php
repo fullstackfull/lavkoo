@@ -86,6 +86,7 @@ class LedgerRowsAreAppendOnlyTest extends TestCase
         'app/Services/Theme/Studio/ThemeDraftHistory.php' => 'puts back the sections, blocks and settings of one theme draft when its editor takes a step back, in theme_versions, theme_sections and theme_blocks alone: each name is getTable() of ThemeVersion, ThemeSection or ThemeBlock, which this reader cannot resolve. Checked: the file names no other model that it writes, no table as a literal, and neither ledger appears in it anywhere',
         'database/migrations/2026_11_27_100000_add_order_currency_to_order_money_rows.php' => 'adds and backfills currency_code and currency_rate on the same four money-row tables, from its own private const TABLES. Checked: neither ledger is in that list or anywhere in the file, and it drops nothing of either',
         'database/migrations/2027_03_08_100000_add_order_currency_to_the_rest_of_the_order_money_rows.php' => 'adds currency_code, currency_rate and an index on order_id to the tables of its own private const TABLES (transactions, order_taxes, order_details_rewards, order_edit_histories). Checked: neither ledger is in that list or anywhere in the file, it writes no row, and what its down() drops is what its up() added',
+        'database/seeders/TestWorld/TestWorldBuilder.php' => 'empties a declared test world before it is filled again, both ledgers with it: it needs a database marked as a test world and refuses any other, which DeclaredTestWorld decides',
     ];
 
     /**

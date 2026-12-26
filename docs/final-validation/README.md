@@ -240,6 +240,7 @@
 | phone 390, desktop 1440 | 2 | 0 |
 | phone 390, tablet 820, desktop 1440 | 1 | 0 |
 | test world, one machine of 4 cores | 15 | 0 |
+| test world, one machine of 4 cores that ran other tests at the same time | 1 | 0 |
 | the app by its API, the desk on a desktop 1440 | 232 | 0 |
 | the app by its API, the website on a desktop 1440 | 216 | 0 |
 | the letters in the local post | 12 | 0 |

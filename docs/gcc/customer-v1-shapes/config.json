@@ -50,6 +50,9 @@
         "company_phone": "string",
         "company_reliability": "null",
         "country_code": "null",
+        "currency_decimals": {
+            "SAR": "int"
+        },
         "currency_list": {
             "[]": {
                 "code": "string",

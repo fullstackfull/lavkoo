@@ -155,7 +155,7 @@ class PanelCustomerViewTest extends PanelAddressTestCase
         $this->assertStringContainsString('130', $before['Wallet Balance']);
         $this->assertStringNotContainsString('Kuwait', implode(' ', $before));
         $after = $this->figuresOnThePage();
-        $this->assertMatchesRegularExpression('/^100\D+ Wallet Balance Kuwait: 30\.255\D+$/u', $after['Wallet Balance']);
+        $this->assertMatchesRegularExpression('/^100\.00\D+ Wallet Balance Kuwait: 30\.255\D+$/u', $after['Wallet Balance']);
         $this->assertMatchesRegularExpression('/^40 Loyalty point Kuwait: -40 A refund took back more points/', $after['Loyalty point']);
     }
 

@@ -114,6 +114,7 @@ class AnswerShapesTest extends ApiAddressTestCase
         Schema::create('notification_seens', static function (Blueprint $table): void {
             $table->id();
             $table->integer('notification_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->unsignedBigInteger('vendor_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
