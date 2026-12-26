@@ -101,7 +101,8 @@ final class GuestIdentifier
      * The second is the one the unguessable id is worth having for, and it is a setting because it changes what a caller holding an old
      * id is answered: with `gcc.identity.guest_id.must_be_issued` on, the guest has to EXIST, so a wrong guess is `Unauthorized` rather
      * than an empty cart to keep guessing from. One indexed lookup on a primary key. It ships off, like the unguessable minting it goes
-     * with, so this method's answer is today's answer for every id a shop ever handed out.
+     * with, so this method's answer is today's answer for every id a shop ever handed out. Until {@see PLACEHOLDER} is a guest of this shop the
+     * setting refuses nobody: older builds name that id with their calls for the catalogue, and the shop would close to them.
      *
      * It says nothing about WHO is asking: that is {@see belongsToTheCaller}, which every door asks instead.
      */
@@ -111,7 +112,7 @@ final class GuestIdentifier
             return false;
         }
 
-        return !$this->mustBeIssued() || $this->guestIssued((int) $guestId) !== null;
+        return !$this->mustBeIssued() || $this->guestIssued((int) $guestId) !== null || $this->guestIssued(self::PLACEHOLDER) === null;
     }
 
     /**

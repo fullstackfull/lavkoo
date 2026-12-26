@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\WhatsAppNotSentException;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\User;
@@ -175,7 +176,7 @@ if (!$mapping) {
             $customer = User::find($customerId);
 
             if (!$customer || empty($customer->phone)) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer or phone number not found.'
                 );
             }
@@ -186,7 +187,7 @@ if (!$mapping) {
                 ->get();
 
             if ($carts->isEmpty()) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer cart is empty.'
                 );
             }
@@ -194,7 +195,7 @@ if (!$mapping) {
             $carts = $this->withoutStoppedStorefronts($carts);
 
             if ($carts->isEmpty()) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer cart is in a storefront that may not sell.'
                 );
             }
@@ -202,7 +203,7 @@ if (!$mapping) {
             $carts = $this->markets->within($carts, $marketsInForce);
 
             if ($carts->isEmpty()) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer cart is not in the market this send is for.'
                 );
             }
@@ -224,7 +225,7 @@ if (!$mapping) {
             $carts = $shop === null ? $carts : $shops[$shop];
 
             if ($shop === null && !$this->holdsTheMoneyOfOneStorefront(carts: $carts)) {
-                throw new \RuntimeException(
+                throw new WhatsAppNotSentException(
                     'Customer carts are in two storefronts, each with its own money.'
                 );
             }
@@ -239,13 +240,17 @@ if (!$mapping) {
 
             $sent++;
 
+        } catch (WhatsAppNotSentException $refusal) {
+
+            $failed++;
+
+            $errors[] = 'Customer #' . $customerId . ': ' . $refusal->getMessage();
+
         } catch (\Throwable $e) {
 
             $failed++;
 
-            $errors[] =
-                'Customer #' . $customerId .
-                ': ' . $e->getMessage();
+            $errors[] = 'Customer #' . $customerId . ': ' . translate('something_went_wrong');
 
             \Illuminate\Support\Facades\Log::error(
                 'Cart marketing send failed',
@@ -290,7 +295,7 @@ private function sendTemplate(ChatwootService $chatwoot, NotificationTemplateMap
     $template = $chatwoot->getWhatsAppTemplate($mapping->template_name, $mapping->template_language);
 
     if (!$template) {
-        throw new \RuntimeException('WhatsApp template not found in Chatwoot.');
+        throw new WhatsAppNotSentException('WhatsApp template not found in Chatwoot.');
     }
 
     // The readable text of the message, which is what the conversation shows.
@@ -304,7 +309,7 @@ private function sendTemplate(ChatwootService $chatwoot, NotificationTemplateMap
     }
 
     if ($this->consentGate->enabled() && !MarketingUnsubscribeLink::hasAPlaceIn(variableMapping: $mapping->variable_mapping, templateText: $content)) {
-        throw new \RuntimeException(translate('this_whatsapp_template_has_no_unsubscribe_link'));
+        throw new WhatsAppNotSentException(translate('this_whatsapp_template_has_no_unsubscribe_link'));
     }
 
     $bodyParams = [];

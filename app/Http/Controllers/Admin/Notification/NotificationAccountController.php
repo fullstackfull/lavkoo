@@ -12,6 +12,7 @@ use App\Services\Notification\NotificationProfiles;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use PDOException;
 use RuntimeException;
 
 /**
@@ -61,6 +62,8 @@ class NotificationAccountController extends Controller
                 active: $request->isActive(),
                 label: $request->label(),
             );
+        } catch (PDOException $failure) {
+            throw $failure;
         } catch (RuntimeException $refusal) {
             ToastMagic::error($refusal->getMessage());
 

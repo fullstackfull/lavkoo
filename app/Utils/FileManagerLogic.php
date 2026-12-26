@@ -40,7 +40,9 @@ class FileManagerLogic
 
                 return sprintf("%.{$decimals}f", $contentLength / (1024 ** $factor)) . ' ' . $sizeUnits[$factor];
             } catch (Exception $exception) {
-                return 'Error: ' . $exception->getMessage();
+                report($exception);
+
+                return 'Unknown Size';
             }
         }
         return 'Invalid File';

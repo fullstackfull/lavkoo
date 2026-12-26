@@ -4239,4 +4239,7 @@ return [
 	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'You were signed out. Sign in again in another window and your changes are sent',
 	'products_of_a_name' => ':name পণ্য',
 	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'আপনার বাছাই করা দোকানগুলো এই বাজারে কিছু বিক্রি করে না, তাই এই অংশটি এখানে লুকানো থাকে।',
+	'enter_the_customers_delivery_code_first' => 'প্রথমে গ্রাহকের ডেলিভারি কোডটি লিখুন',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'কোডটি পাঠানো যায়নি। গ্রাহক এটি অর্ডারের পৃষ্ঠায় পাবেন।',
+	'connection_status_failed' => 'সংযোগ ব্যর্থ হয়েছে',
 ];

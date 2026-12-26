@@ -104,9 +104,11 @@ class CouponController extends BaseController
                 'message' => translate('coupon_added_successfully')
             ]);
         }catch (Exception $e){
+            report($e);
+
             return response()->json([
                 'status' => 0,
-                'message' => translate($e->getMessage())
+                'message' => translate('something_went_wrong')
             ]);
         }
     }
@@ -176,9 +178,11 @@ class CouponController extends BaseController
                'redirect_url' => route('admin.coupon.add')
            ]);
        }catch (Exception $e){
+           report($e);
+
            return response()->json([
                'status' => 0,
-               'message' => translate($e->getMessage()),
+               'message' => translate('something_went_wrong')
            ]);
        }
 

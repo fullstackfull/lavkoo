@@ -79,6 +79,7 @@ final class CancellationRefund
      * @param LedgerActor|null $by the staff member the ledger row names, or null for a caller the ledger has no word for
      * @param array<string, mixed> $andSet columns the move writes in the claim's own statement ({@see RefundClaims::claimOrderStatus()})
      * @param int|null $courierId the courier who is asking, for the audit line: neither the ledger nor the trail has a word for one
+     * @param array<string, mixed> $onlyWhile what the order's row has to hold for the claim to be made ({@see RefundClaims::claimOrderStatus()})
      *
      * @throws \App\Exceptions\AuditLineNotWrittenException when the line could not be written and the operator has asked to be refused
      */
@@ -89,10 +90,11 @@ final class CancellationRefund
         ?LedgerActor $by = null,
         array $andSet = [],
         ?int $courierId = null,
+        array $onlyWhile = [],
     ): CancellationRefundOutcome {
         return $this->sensitive->performMoneyAction(fn (): CancellationRefundOutcome => DB::transaction(
-            function () use ($order, $status, $channel, $by, $andSet, $courierId): CancellationRefundOutcome {
-                if (!$this->claim(order: $order, status: $status, andSet: $andSet)) {
+            function () use ($order, $status, $channel, $by, $andSet, $courierId, $onlyWhile): CancellationRefundOutcome {
+                if (!$this->claim(order: $order, status: $status, andSet: $andSet, onlyWhile: $onlyWhile)) {
                     return new CancellationRefundOutcome(claimed: false);
                 }
 
@@ -117,6 +119,7 @@ final class CancellationRefund
      * answered as such, so the caller writes it the way it always has.
      *
      * @param array<string, mixed> $andSet
+     * @param array<string, mixed> $onlyWhile
      *
      * @throws \App\Exceptions\AuditLineNotWrittenException
      */
@@ -127,12 +130,13 @@ final class CancellationRefund
         ?LedgerActor $by = null,
         array $andSet = [],
         ?int $courierId = null,
+        array $onlyWhile = [],
     ): CancellationRefundOutcome {
         $pays = $status === self::DELIVERED
             || ($status === self::CANCELED && WhenACancellationRefundsTheWallet::rule() !== WhenACancellationRefundsTheWallet::MANUAL_AS_TODAY);
 
         return $pays
-            ? $this->claimAndPay(order: $order, status: $status, channel: $channel, by: $by, andSet: $andSet, courierId: $courierId)
+            ? $this->claimAndPay(order: $order, status: $status, channel: $channel, by: $by, andSet: $andSet, courierId: $courierId, onlyWhile: $onlyWhile)
             : new CancellationRefundOutcome(claimed: false);
     }
 
@@ -144,17 +148,18 @@ final class CancellationRefund
      * moment with nothing paid back is moved all the same, as it would have been a moment later.
      *
      * @param array<string, mixed> $andSet
+     * @param array<string, mixed> $onlyWhile
      */
-    private function claim(Order $order, string $status, array $andSet): bool
+    private function claim(Order $order, string $status, array $andSet, array $onlyWhile): bool
     {
-        if ($this->claims->claimOrderStatus(orderId: $order['id'], status: $status, andSet: $andSet, readAs: $order['order_status'])) {
+        if ($this->claims->claimOrderStatus(orderId: $order['id'], status: $status, andSet: $andSet, readAs: $order['order_status'], onlyWhile: $onlyWhile)) {
             return true;
         }
 
         return !in_array($status, OrderEligibility::CLOSED_STATUSES, true)
             && $this->isClosedNow($order['id'])
             && $this->alreadyGivenBack->forTheOrderHeld($order['id']) === null
-            && $this->claims->claimOrderStatus(orderId: $order['id'], status: $status, andSet: $andSet);
+            && $this->claims->claimOrderStatus(orderId: $order['id'], status: $status, andSet: $andSet, onlyWhile: $onlyWhile);
     }
 
     /** Asked with the row taken, so that the answer still holds when the ledger is read and the move is made. */

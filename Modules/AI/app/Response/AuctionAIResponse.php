@@ -2,7 +2,7 @@
 
 namespace Modules\AI\app\Response;
 
-use InvalidArgumentException;
+use Modules\AI\app\Exceptions\ApiException;
 use Modules\AI\app\Services\Auction\AuctionResourceService;
 
 class AuctionAIResponse
@@ -33,7 +33,7 @@ class AuctionAIResponse
         $data = json_decode($result, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
+            throw new ApiException('Invalid JSON: ' . json_last_error_msg(), 500);
         }
 
         return $data;
@@ -44,12 +44,12 @@ class AuctionAIResponse
         $data = json_decode($result, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
+            throw new ApiException('Invalid JSON: ' . json_last_error_msg(), 500);
         }
 
         foreach (['product_type', 'category_name', 'brand_name', 'item_condition'] as $field) {
             if (!array_key_exists($field, $data)) {
-                throw new InvalidArgumentException("The \"{$field}\" field is required.");
+                throw new ApiException("The \"{$field}\" field is required.", 500);
             }
         }
 
@@ -57,7 +57,7 @@ class AuctionAIResponse
         $categoryId = $this->findResourceId((string) $data['category_name'], $resources['categories']);
 
         if (!$categoryId) {
-            throw new InvalidArgumentException('The "category_name" field is invalid.');
+            throw new ApiException('The "category_name" field is invalid.', 500);
         }
 
         $data['category_id'] = $categoryId;
@@ -99,12 +99,12 @@ class AuctionAIResponse
         $data = json_decode($result, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
+            throw new ApiException('Invalid JSON: ' . json_last_error_msg(), 500);
         }
 
         foreach (['shipping_fee', 'return_policy'] as $field) {
             if (!array_key_exists($field, $data)) {
-                throw new InvalidArgumentException("The \"{$field}\" field is required.");
+                throw new ApiException("The \"{$field}\" field is required.", 500);
             }
         }
 
@@ -116,18 +116,18 @@ class AuctionAIResponse
         $data = json_decode($result, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
+            throw new ApiException('Invalid JSON: ' . json_last_error_msg(), 500);
         }
 
         foreach (['entry_fee', 'starting_price', 'minimum_increment_amount', 'maximum_decrement_amount', 'tax_names', 'start_time', 'end_time'] as $field) {
             if (!array_key_exists($field, $data)) {
-                throw new InvalidArgumentException("The \"{$field}\" field is required.");
+                throw new ApiException("The \"{$field}\" field is required.", 500);
             }
         }
 
         foreach (['minimum_increment_amount', 'maximum_decrement_amount'] as $field) {
             if ((float) $data[$field] <= 0) {
-                throw new InvalidArgumentException("The \"{$field}\" field must be greater than 0.");
+                throw new ApiException("The \"{$field}\" field must be greater than 0.", 500);
             }
         }
 

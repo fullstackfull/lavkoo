@@ -4089,4 +4089,7 @@ return [
 	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'You were signed out. Sign in again in another window and your changes are sent',
 	'products_of_a_name' => ':name उत्पाद',
 	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'आपकी चुनी हुई दुकानें इस बाज़ार में कुछ नहीं बेचतीं, इसलिए यह भाग यहाँ छिपा रहता है।',
+	'enter_the_customers_delivery_code_first' => 'पहले ग्राहक का डिलीवरी कोड दर्ज करें',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'कोड नहीं भेजा जा सका। ग्राहक को यह ऑर्डर के पेज पर मिलेगा।',
+	'connection_status_failed' => 'कनेक्शन विफल रहा',
 ];

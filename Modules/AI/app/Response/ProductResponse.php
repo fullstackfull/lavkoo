@@ -2,9 +2,8 @@
 
 namespace Modules\AI\app\Response;
 
-use http\Exception\RuntimeException;
 use Illuminate\Http\JsonResponse;
-use InvalidArgumentException;
+use Modules\AI\app\Exceptions\ApiException;
 use Modules\AI\app\Exceptions\ValidationException;
 use Modules\AI\app\Services\ProductResourceService;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
@@ -25,17 +24,17 @@ class ProductResponse
         $resource = $this->productResource->productGeneralSetupData();
         $data = json_decode($result, true);
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
+            throw new ApiException('Invalid JSON: ' . json_last_error_msg(), 500);
         }
 
         if (empty($data['category_name']) || !is_string($data['category_name'])) {
-            throw new InvalidArgumentException('The "category_name" field is required and must be a non-empty string.');
+            throw new ApiException('The "category_name" field is required and must be a non-empty string.', 500);
         }
         if (empty($data['unit_name']) || !is_string($data['unit_name'])) {
-            throw new InvalidArgumentException('The "unit_name" field is required and must be a non-empty string.');
+            throw new ApiException('The "unit_name" field is required and must be a non-empty string.', 500);
         }
         if (empty($data['unit_name']) || !is_string($data['product_type'])) {
-            throw new InvalidArgumentException('The "product_type" field is required and must be a non-empty string.');
+            throw new ApiException('The "product_type" field is required and must be a non-empty string.', 500);
         }
 
         $processedData = $this->productGeneralSetConvertNamesToIds($data, $resource);
@@ -81,7 +80,7 @@ class ProductResponse
         }
         $data['vatTax'] = $taxVats;
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
+            throw new ApiException('Invalid JSON: ' . json_last_error_msg(), 500);
         }
         $fields = [
             'unit_price',
@@ -115,7 +114,7 @@ class ProductResponse
         $data = json_decode($result, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new InvalidArgumentException('Invalid JSON: ' . json_last_error_msg());
+            throw new ApiException('Invalid JSON: ' . json_last_error_msg(), 500);
         }
 
         $fields = [
@@ -142,7 +141,7 @@ class ProductResponse
         }
 
         if (!empty($errors)) {
-            throw new RuntimeException($this->formatAIGenerationValidationErrors($errors));
+            throw new ApiException($this->formatAIGenerationValidationErrors($errors), 500);
         }
 
         return $data;
@@ -231,7 +230,7 @@ class ProductResponse
         }
 
         if (!empty($errors)) {
-            throw new \RuntimeException($this->formatAIGenerationValidationErrors($errors));
+            throw new ApiException($this->formatAIGenerationValidationErrors($errors), 500);
         }
 
         return [

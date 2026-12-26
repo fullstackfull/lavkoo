@@ -21857,4 +21857,6 @@ return [
 	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'انتهت جلستك. سجّل الدخول من جديد في نافذة أخرى وستُرسل تعديلاتك',
 	'products_of_a_name' => 'منتجات :name',
 	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'المتاجر التي اخترتها لا تبيع شيئًا في هذا السوق، لذلك يبقى هذا القسم مخفيًا هنا.',
+	'enter_the_customers_delivery_code_first' => 'أدخل رمز التسليم الذي لدى العميل أولاً',
+	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'تعذّر إرسال الرمز. يجده العميل في صفحة الطلب.',
 ];

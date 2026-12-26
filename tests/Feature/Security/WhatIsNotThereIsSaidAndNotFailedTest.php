@@ -76,6 +76,8 @@ class WhatIsNotThereIsSaidAndNotFailedTest extends TestCase
             'a chat with a kind of person there is none of' => ['GET', 'chat/nobody', [], 404],
             'the products of a shop that is not there' => ['POST', 'vendor-shop/' . self::NOBODY, [], 404],
             'the best sellers of a shop that is not there' => ['GET', 'api/v1/seller/no-such-shop/seller-best-selling-products', ['limit' => 5, 'offset' => 1, 'guest_id' => WholeShop::GUEST_ID], 404],
+            'the featured products of a shop that is not there' => ['GET', 'api/v1/seller/no-such-shop/seller-featured-product', ['limit' => 5, 'offset' => 1, 'guest_id' => WholeShop::GUEST_ID], 404],
+            'the recommended products of a shop that is not there' => ['GET', 'api/v1/seller/no-such-shop/seller-recommended-products', ['limit' => 5, 'offset' => 1, 'guest_id' => WholeShop::GUEST_ID], 404],
             'following a shop that is not there' => ['POST', 'shop-follow', ['shop_id' => self::NOBODY], 404],
             'following no shop' => ['POST', 'shop-follow', [], 404],
             'a code for a line of no order' => ['POST', 'digital-product-download-otp-reset', ['order_details_id' => self::NOBODY], 404],
