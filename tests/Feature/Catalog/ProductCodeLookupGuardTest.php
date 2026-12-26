@@ -72,6 +72,18 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 1, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product: the `code` of a currency row, read through a diagnostics probe that names its table in an argument.',
         ],
+        'app/Repositories/MarketRepository.php' => [
+            'count' => 2, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the `code` of a market, which is the key of its shop in the register of markets.',
+        ],
+        'app/Services/Markets/MarketHistory.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the `code` of a market, left out while the register is asked who else names it.',
+        ],
+        'app/Services/Markets/MarketSetup.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product: the `code` of a market, found in the rows of the register.',
+        ],
         'app/Services/OrderEditService.php' => [
             'count' => 1, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product: the `code` of a colour, found in a collection of colours.',
