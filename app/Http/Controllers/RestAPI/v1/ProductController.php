@@ -951,7 +951,7 @@ class ProductController extends Controller
         // order, and a hand-picked rail rendered in database order is not the rail the merchant
         // arranged — so the picked order is restored after the fetch.
         $products = Product::active()
-            ->with(['brand:id,name,slug', 'clearanceSale' => function ($query) {
+            ->with(['brand:id,name,slug', 'rating', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])
             ->withCount(['reviews', 'wishList' => function ($query) use ($user) {
