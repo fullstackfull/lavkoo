@@ -37,6 +37,7 @@ On four cores the journey takes about a minute for each component and a pass bet
 
 | File | What it does |
 | --- | --- |
+| `sameness.js` | pictures of 22 pages of the shop (desktop, phone, phone in the dark) from two editions of the code on the same database, laid over each other: a change that was not meant shows itself. The same edition taken twice differs in 0 of 66 |
 | `schema.php` | writes down every component, its settings and its cards as the application itself describes them |
 | `effects.js` | draws a component with and without each value of each setting, and compares what a shopper sees |
 | `context.json` | what must be chosen first for a setting to have something to act on, where its own `depends_on` does not say it |
