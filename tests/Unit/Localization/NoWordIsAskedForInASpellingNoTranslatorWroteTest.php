@@ -82,7 +82,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * component library the studio reads, so the phone keeps no list of its own. {@see \Tests\Unit\Theme\EveryComponentIsCompleteTest} holds that each of
      * those words has a text in each language.
      *
-     * Two more were decided on 2026-12-26 (F-039): a ready-made section chosen on the phone names its parts and their fields from that same component
+     * Two more were decided on 2026-12-26 (F-039): the studio names the parts of a section, and the phone a field with the part it belongs to, from that same component
      * library. The same test holds each of those words.
      */
     private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1564;
