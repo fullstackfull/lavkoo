@@ -591,7 +591,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      APPS_BRANCH: claude/adoring-davinci-xtmecg
+      APPS_BRANCH: claude/system-validation
       FLUTTER_ARCHIVE: flutter_linux_3.47.0-stable.tar.xz
       FLUTTER_SUM: 26cd99d3d94b1367e6b50535a18aeef0282c10a535bbe3ec493534dcdab75296
     steps:
@@ -656,7 +656,7 @@ jobs:
           - app: seller
             repository: lavkooappseller
     env:
-      APPS_BRANCH: claude/adoring-davinci-xtmecg
+      APPS_BRANCH: claude/system-validation
       FLUTTER_ARCHIVE: flutter_linux_3.47.0-stable.tar.xz
       FLUTTER_SUM: 26cd99d3d94b1367e6b50535a18aeef0282c10a535bbe3ec493534dcdab75296
       PHONE_IMAGE: system-images;android-30;default;x86_64
