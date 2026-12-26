@@ -2070,7 +2070,7 @@ return [
 	'campaign_picture_over_the_departments' => 'विभागों के ऊपर अभियान का चित्र',
 	'look_option_as_a_list' => 'सूची',
 	'look_option_side_and_pictures' => 'किनारे विभाग, साथ में चित्र',
-	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'वेबसाइट के मेन्यू में आपके अपने लिंक और चित्र, और उसके विभाग कैसे खुलें',
+	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'वेबसाइट के मेन्यू में आपके अपने लिंक और चित्र, और उसके विभाग कैसे खुलें। एक ही काफ़ी है: दो हों तो पहले दिखने वाला मान्य है',
 	'menu_link' => 'मेन्यू में लिंक',
 	'where_the_link_stands' => 'कहाँ दिखे',
 	'look_option_in_the_bar' => 'मेन्यू की पट्टी में',

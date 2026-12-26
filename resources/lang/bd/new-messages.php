@@ -2231,7 +2231,7 @@ return [
 	'campaign_picture_over_the_departments' => 'বিভাগের ওপরে প্রচারের ছবি',
 	'look_option_as_a_list' => 'তালিকা',
 	'look_option_side_and_pictures' => 'পাশে বিভাগ, সঙ্গে ছবি',
-	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'ওয়েবসাইটের মেনুতে আপনার নিজের লিংক ও ছবি, আর বিভাগগুলো কীভাবে খুলবে',
+	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'ওয়েবসাইটের মেনুতে আপনার নিজের লিংক ও ছবি, আর বিভাগগুলো কীভাবে খুলবে। একটিই যথেষ্ট: দুটি থাকলে প্রথম দৃশ্যমানটি কাজ করে',
 	'menu_link' => 'মেনুতে লিংক',
 	'where_the_link_stands' => 'কোথায় থাকবে',
 	'look_option_in_the_bar' => 'মেনুর বারে',

@@ -9342,7 +9342,7 @@ return [
 	'campaign_picture_over_the_departments' => 'Imagen de campaña sobre los departamentos',
 	'look_option_as_a_list' => 'Una lista',
 	'look_option_side_and_pictures' => 'Departamentos al lado de fotos',
-	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'Enlaces y fotos propios en el menú de la web, y cómo se abren sus departamentos',
+	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'Enlaces y fotos propios en el menú de la web, y cómo se abren sus departamentos. Basta con uno: de dos, cuenta el primero que se muestra',
 	'menu_link' => 'Enlace en el menú',
 	'where_the_link_stands' => 'Dónde aparece',
 	'look_option_in_the_bar' => 'En la barra del menú',

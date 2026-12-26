@@ -13310,7 +13310,7 @@ return [
 	'campaign_picture_over_the_departments' => 'Campaign picture over the departments',
 	'look_option_as_a_list' => 'A list',
 	'look_option_side_and_pictures' => 'Departments beside pictures',
-	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'Links and pictures of your own in the menu of the website, and how its departments open',
+	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'Links and pictures of your own in the menu of the website, and how its departments open. One is enough: of two, the first that is shown counts',
 	'menu_link' => 'Link in the menu',
 	'where_the_link_stands' => 'Where it stands',
 	'look_option_in_the_bar' => 'In the bar of the menu',

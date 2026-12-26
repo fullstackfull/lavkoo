@@ -34,6 +34,8 @@ const onTheList = async (look) => {
     const list = await page.context().newPage();
     try { await list.goto(address.toString(), { waitUntil: 'load', timeout: 60000 }); return await look(list); } finally { await list.close(); }
 };
+/* Of two menus the first that is shown counts, so a copy adds nothing. */
+const WITH_A_COPY = { product_signs: 2, main_menu: 1 };
 const countThere = () => onTheList((list) => list.evaluate((at) => {
     const found = [...document.querySelectorAll(at)];
     // A product wears a sign on each of its cards, and the menu is there for a desk and for a phone.
@@ -198,7 +200,13 @@ async function live(section) {
         let count = 0;
         for (const kind of section.cards) {
             const row = page.locator(`#tb-inspector .tb-block[data-type="${kind}"] .tb-block__label`).first();
-            if (await row.count()) await row.click(); else await page.click(`#tb-inspector [data-adds="${kind}"]`);
+            if (await row.count()) await row.click();
+            else {
+                // What stands in an area is added in that area.
+                const inAnArea = page.locator('#tb-inspector .tb-area-adds').first();
+                if (await inAnArea.count() && !(await inAnArea.evaluate((one) => one.open))) await inAnArea.locator('summary').click();
+                await page.locator(`#tb-inspector [data-adds="${kind}"]`).first().click();
+            }
             await page.locator('#tb-inspector .tb-back').waitFor();
             await page.waitForTimeout(300);
             cards[kind] = {};
@@ -254,7 +262,7 @@ async function live(section) {
         await settled();
         copy = (await rows()).find((one) => !there.includes(one));
         await inPreview(copy);
-        if (elsewhere) need(await countThere() === 2, 'the copy is not on the list of products');
+        if (elsewhere) need(await countThere() === WITH_A_COPY[section.type], 'the list of products does not show what two of them should');
         return true;
     });
     if (!isThePage) await step('moved with the keyboard', async () => {
@@ -268,7 +276,7 @@ async function live(section) {
     if (!isThePage) await step('hidden and shown', async () => {
         const eye = page.locator(`#tb-structure .tb-item[data-id="${copy}"] [data-action="toggle"]`);
         await eye.click(); await settled(); await inPreview(copy, false); if (elsewhere) need(await countThere() === 1, 'a hidden one is still shown');
-        await eye.click(); await settled(); await inPreview(copy); if (elsewhere) need(await countThere() === 2, 'it does not come back');
+        await eye.click(); await settled(); await inPreview(copy); if (elsewhere) need(await countThere() === WITH_A_COPY[section.type], 'it does not come back');
         return true;
     });
     if (!isThePage) await step('deleted, undone, redone', async () => {

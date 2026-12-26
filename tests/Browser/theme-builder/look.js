@@ -36,6 +36,7 @@ function valuesOf(field) {
     if (field.type === 'number') return [field.min, field.max].filter((value) => value !== field.default);
     if (field.type === 'boolean') return [!field.default];
     if (field.type === 'color') return ['#A32638'];
+    if (field.type === 'lines') return ['Probe words 7'];
     return field.options.filter((option) => option !== field.default);
 }
 
@@ -60,17 +61,21 @@ async function controls(page) {
         const worn = await body.waitFor({ state: 'attached', timeout: 30000 }).then(() => look.web.components.hero, () => 'another one');
         found.presets[name] = look.web.preset === name && worn === look.web.components.hero ? 'yes' : `no: ${look.web.preset}, the preview wears ${worn}`;
     }
+    let above = 0;
     const goTo = async (part, surface) => {
-        const group = ['light', 'dark'].includes(part) ? 'colors' : part;
+        const group = ['light', 'dark'].includes(part) ? 'colors' : part === 'search' ? 'components' : part;
+        // The examples of the search stand under the components.
+        above = part === 'search' ? Object.keys(groups.components).filter((key) => surface === 'web' || !(webOnly.components || []).includes(key)).length : 0;
         await page.click(`#ts-groups [data-group="${group}"]`);
         await page.locator('#ts-inspector .ts-box .ts-seg button').nth(surface === 'app' ? 1 : 0).click();
         if (group === 'colors') await page.locator('#ts-inspector > .ts-seg button').nth(part === 'dark' ? 1 : 0).click();
     };
-    const lineOf = (order) => page.locator('#ts-inspector .ts-row').nth(order);
+    const lineOf = (order) => page.locator('#ts-inspector .ts-row').nth(above + order);
     const holds = (order, field) => lineOf(order).evaluate((line, kind) => {
         if (kind === 'boolean') return line.querySelector('input[type=checkbox]').checked;
         if (kind === 'color') return line.querySelector('input[type=text]').value.toUpperCase();
         if (kind === 'number') return Number(line.querySelector('input[type=range]').value);
+        if (kind === 'lines') return line.querySelector('textarea').value;
         const select = line.querySelector('select');
         return select ? select.value : [...line.querySelectorAll('.ts-seg button')].findIndex((button) => button.getAttribute('aria-pressed') === 'true');
     }, field.type);
@@ -87,6 +92,7 @@ async function controls(page) {
                 if (field.type === 'number') await line.locator('input[type=range]').evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', { bubbles: true })); }, now === field.max ? field.min : field.max);
                 else if (field.type === 'boolean') await line.locator('input[type=checkbox]').click({ force: true });
                 else if (field.type === 'color') { await line.locator('input[type=text]').fill(surface === 'app' ? '#1D4A6B' : '#A32638'); await line.locator('input[type=text]').press('Tab'); }
+                else if (field.type === 'lines') { await line.locator('textarea').fill(`Tried ${key}`); await line.locator('textarea').press('Tab'); }
                 else if (await line.locator('select').count()) await line.locator('select').selectOption(field.options.find((option) => option !== now));
                 else await line.locator('.ts-seg button').nth(now === 0 ? 1 : 0).click();
                 const { look } = await (await wait).json();

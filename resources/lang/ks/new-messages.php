@@ -4349,7 +4349,7 @@ return [
 	'campaign_picture_over_the_departments' => 'صورة حملة فوق الأقسام',
 	'look_option_as_a_list' => 'قائمة',
 	'look_option_side_and_pictures' => 'أقسام على الجانب وصور',
-	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها',
+	'links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open' => 'روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها. تكفي قائمة واحدة، وإن وُجدت اثنتان فالمعتمدة أول قائمة ظاهرة',
 	'menu_link' => 'رابط في القائمة',
 	'where_the_link_stands' => 'مكان الرابط',
 	'look_option_in_the_bar' => 'في شريط القائمة',
