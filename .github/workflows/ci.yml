@@ -1390,7 +1390,7 @@ jobs:
         include:
           - group: sales channels
             paths: >-
-              tests/Feature/SalesChannels tests/Unit/SalesChannels
+              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld
           - group: money and catalogue
             paths: >-
               tests/Feature/Money tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi

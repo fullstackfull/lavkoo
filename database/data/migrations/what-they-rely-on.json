@@ -2164,5 +2164,29 @@
         },
         "changes_structure": false,
         "may_add_nothing": null
+    },
+    "2027_03_28_100000_find_the_products_of_a_market": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "products": [
+                "request_status",
+                "status",
+                "storefront_country"
+            ]
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
+    },
+    "2027_03_29_100000_find_the_wallet_and_the_books_of_one_owner": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "deliveryman_wallets": [],
+            "order_transactions": [],
+            "seller_wallets": []
+        },
+        "changes_structure": true,
+        "may_add_nothing": null
     }
 }

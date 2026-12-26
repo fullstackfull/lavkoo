@@ -67,8 +67,8 @@ class WhatAPageSaysIsInTheWordsOfItsReadersTest extends TestCase
         });
         Schema::create('flash_deal_products', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('flash_deal_id');
-            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('flash_deal_id')->nullable();
+            $table->unsignedBigInteger('product_id')->nullable();
         });
         Schema::create('stock_clearance_setups', static function (Blueprint $table): void {
             $table->id();
@@ -81,9 +81,9 @@ class WhatAPageSaysIsInTheWordsOfItsReadersTest extends TestCase
         });
         Schema::create('stock_clearance_products', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->string('added_by')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->string('added_by')->default('admin');
             $table->boolean('is_active')->default(0);
         });
     }

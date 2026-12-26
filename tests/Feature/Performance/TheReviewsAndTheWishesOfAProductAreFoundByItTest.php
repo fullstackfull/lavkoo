@@ -78,7 +78,11 @@ class TheReviewsAndTheWishesOfAProductAreFoundByItTest extends TestCase
 
     private function wayTo(string $table): string
     {
-        return DB::select("EXPLAIN QUERY PLAN SELECT * FROM {$table} WHERE product_id = 1")[0]->detail;
+        if (DB::getDriverName() === 'sqlite') {
+            return DB::select("EXPLAIN QUERY PLAN SELECT * FROM {$table} WHERE product_id = 1")[0]->detail;
+        }
+
+        return DB::select("EXPLAIN SELECT * FROM {$table} WHERE product_id = 1")[0]->possible_keys === null ? 'SCAN' : 'SEARCH';
     }
 
     /** @return list<list<string>> */

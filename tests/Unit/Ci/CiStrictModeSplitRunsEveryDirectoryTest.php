@@ -114,6 +114,16 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
         'tests/Unit/Loyalty',
         'tests/Feature/Shipping',
         'tests/Unit/Theme',
+        'tests/Feature/AdminPanel',
+        'tests/Feature/DiscountShares',
+        'tests/Feature/Performance',
+        'tests/Feature/SellerCenter',
+        'tests/Feature/Settings',
+        'tests/Feature/TestWorld',
+        'tests/Unit/Address',
+        'tests/Unit/Ai',
+        'tests/Unit/DiscountShares',
+        'tests/Unit/TestWorld',
     ];
 
     public function test_the_job_declares_three_cells_and_each_names_the_part_it_runs(): void

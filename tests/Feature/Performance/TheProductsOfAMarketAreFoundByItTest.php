@@ -18,9 +18,9 @@ class TheProductsOfAMarketAreFoundByItTest extends TestCase
         Schema::dropIfExists('products');
         Schema::create('products', function (Blueprint $table): void {
             $table->id();
-            $table->char('storefront_country', 2)->nullable();
+            $table->char('storefront_country', 2)->default('SA');
             $table->integer('status')->default(1);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(0);
         });
     }
 
@@ -37,7 +37,8 @@ class TheProductsOfAMarketAreFoundByItTest extends TestCase
         $this->migration()->up();
 
         $this->assertCount(1, array_filter(Schema::getIndexes('products'), static fn (array $index): bool => $index['columns'][0] === 'storefront_country'));
-        $this->assertStringStartsWith('SEARCH', DB::select("explain query plan select * from products where storefront_country = 'KW' and status = 1")[0]->detail);
+        $plan = DB::select((DB::getDriverName() === 'sqlite' ? 'explain query plan ' : 'explain ') . "select * from products where storefront_country = 'KW' and status = 1")[0];
+        $this->assertStringContainsString('products_of_a_market_index', $plan->detail ?? $plan->possible_keys);
 
         $this->migration()->down();
         $this->assertFalse(Schema::hasIndex('products', 'products_of_a_market_index'));

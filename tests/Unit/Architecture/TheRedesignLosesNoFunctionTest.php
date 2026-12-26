@@ -40,6 +40,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/products/details.blade.php :: when $__authenticity || $__off > 0' => 'the badge of a discount that will not come back is shown for a discount that has a last day, and no longer for every discount',
         'resources/themes/default/web-views/order/tracking.blade.php :: when $order_verification_status && $orderDetails->order_type == "default_type"' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when $orderDetails->order_type == \'default_type\' && getWebConfig(name: \'order_verification\')' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
         'resources/views/admin-views/pos/order/order-details.blade.php :: when getWebConfig(\'order_verification\') && (($order[\'order_type\'] ?? \'\') == "default_type")' => self::THE_CODE_OF_EVERY_RIDERS_ORDER,
