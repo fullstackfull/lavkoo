@@ -37,6 +37,7 @@ use App\Utils\CategoryManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
 use App\Utils\ProductManager;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -953,7 +954,7 @@ class ProductController extends Controller
         // order, and a hand-picked rail rendered in database order is not the rail the merchant
         // arranged — so the picked order is restored after the fetch.
         $products = Product::active()
-            ->with(['brand:id,name,slug', 'category:id,name', 'clearanceSale' => function ($query) {
+            ->with(['brand:id,name,slug', 'category:id,name', 'rating', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])
             ->withCount(['reviews', 'wishList' => function ($query) use ($user) {
@@ -1015,13 +1016,10 @@ class ProductController extends Controller
             (int) ($request['limit'] ?? 10) ?: 10,
         );
 
-        // The same rating surface every sibling list carries, loaded in one query — a collection
-        // card must not render starless beside a best-sellers card that has its stars.
-        if ($products->isNotEmpty()) {
-            $products->load('rating');
-            $products->loadAvg('reviews', 'rating');
-            $products->loadCount('reviews');
-        }
+        // The same rating surface every sibling list carries — a collection card must not render
+        // starless beside a best-sellers card that has its stars. Pins and boosts come back in a
+        // plain collection, which cannot load anything.
+        EloquentCollection::make($products)->loadAvg('reviews', 'rating')->loadCount('reviews')->load('rating');
 
         // The whole composed list in one answer, never a page of one: pins are woven by
         // position, and slicing the weave would move them. total_size IS the total, and the

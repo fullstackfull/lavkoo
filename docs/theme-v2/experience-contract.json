@@ -2789,6 +2789,15 @@
                             "rail"
                         ]
                     },
+                    "arrangement": {
+                        "type": "select",
+                        "default": "wrap",
+                        "options": [
+                            "wrap",
+                            "rail",
+                            "two_rows"
+                        ]
+                    },
                     "columns": {
                         "type": "number",
                         "default": 3,
