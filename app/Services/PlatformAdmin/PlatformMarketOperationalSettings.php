@@ -20,8 +20,8 @@ use Illuminate\Support\Facades\Schema;
  * an operator and (once a storefront is wired to them) a customer SEE. They do not move money, do not open or close a market, do not publish legal
  * text, do not alter tax, and do not touch a commission. That is the whole reason this act belongs to level 2 rather than to the class above it.
  *
- * **Nothing on the storefront reads these values yet.** A Saudi shopper sees exactly what they saw before: the three keys are recorded and answered by
- * this API and by the admin panel, and wiring a market's shop front to them is a separate change behind a switch that ships off.
+ * **The storefront reads one of the three, behind a switch that ships off**: the support telephone, through
+ * {@see \App\Services\Storefront\MarketSupportTelephone}. The delivery window and the order note are recorded and answered by this API alone.
  *
  * **The log is append-only.** Every change writes a row and the newest row of a pair is the current value, so what a setting WAS is readable without
  * the audit trail having to carry a value the request brought -- the rule the trail has always followed, and the one `platform_market_notes` settled
@@ -108,6 +108,14 @@ final class PlatformMarketOperationalSettings
                 'changed_at' => $row === null ? null : PlatformAdminPresenter::timestamp(moment: Carbon::parse($row->changed_at)),
             ];
         }, array_keys(self::SETTINGS)));
+    }
+
+    /** What a setting of a market says today, or null where nobody wrote it or it was cleared. */
+    public function valueOf(string $market, string $setting): ?string
+    {
+        $value = trim((string) ($this->currentRowsOf(market: $market)[$setting]->value ?? ''));
+
+        return $value === '' ? null : $value;
     }
 
     /**

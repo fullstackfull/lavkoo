@@ -147,6 +147,7 @@ return [
         ],
     ],
     'app/Services/Marketplace/SellerMarketTotals.php' => ['STOREFRONT' => ['counts' => 1]],
+    'app/Services/Marketplace/UnitsPromisedToOrders.php' => ['STOREFRONT' => ['of' => 1]],
     'app/Services/Marketplace/VendorWithdrawalMethod.php' => ['COUNTRY' => ['paidFrom' => 1]],
     'app/Services/Marketplace/WarehouseMarkets.php' => ['STOREFRONT' => ['derivable' => 1, 'marketsOf' => 1, 'warehouseIdsHolding' => 2]],
     'app/Services/Markets/MarketConfirmations.php' => ['STOREFRONT' => ['isOffered' => 1]],

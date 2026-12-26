@@ -1,7 +1,7 @@
-@if (getWebConfig(name: 'company_phone'))
-    <a class="k-foot__contact-line" href="{{ 'tel:' . getWebConfig(name: 'company_phone') }}">
+@if ($supportTelephone = app(\App\Services\Storefront\MarketSupportTelephone::class)->shown())
+    <a class="k-foot__contact-line" href="{{ 'tel:' . $supportTelephone }}">
         <i class="fi fi-rr-phone-call"></i>
-        <span class="direction-ltr">{{ getWebConfig(name: 'company_phone') }}</span>
+        <span class="direction-ltr">{{ $supportTelephone }}</span>
     </a>
 @endif
 @if (($whatsapp = getWebConfig(name: 'whatsapp')) && ($whatsapp['status'] ?? 0) == 1 && !empty($whatsapp['phone']))

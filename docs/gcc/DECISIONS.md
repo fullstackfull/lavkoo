@@ -595,7 +595,8 @@ and not only from the code.
 4. **Nothing on the storefront reads these values yet, and that is deliberate.** A Saudi shopper sees exactly what they saw before this table existed.
    The row's "what it changes" column says "what an operator and a customer see in that market": the operator half is built, and the customer half is a
    separate change behind a switch that ships off. **That is the one part of L2-5 still open**, and it is recorded here rather than taken, because
-   wiring a market's shop front to a new record changes what a live storefront shows.
+   wiring a market's shop front to a new record changes what a live storefront shows. *(2026-12-26: the telephone is wired, behind
+   `gcc.storefronts.own_support_telephone`, off. The other two are still read by nobody.)*
 
 ---
 
