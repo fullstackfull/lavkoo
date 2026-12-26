@@ -91,7 +91,7 @@ class SMSModule
                     );
                 $response = 'success';
             } catch (Exception $exception) {
-                Log::warning('sms.refused', ['gateway' => 'twilio', 'status' => $exception->getCode()]);
+                Log::warning('sms.refused', ['gateway' => 'twilio', 'why' => class_basename($exception)]);
             }
         }
         return $response;
