@@ -26,7 +26,7 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
 
     /** What the line of each act holds before and after; `null` in the place of a stamp, which is asked for by what it is. */
     private const LINES = [
-        'own_products.draft' => [['state' => null], ['state' => 'hidden']],
+        'own_products.draft' => [['state' => null, 'code' => null], ['state' => 'hidden', 'code' => 'NIGHT1']],
         'own_products.words' => [['rewritten' => []], ['rewritten' => ['name']]],
         'own_products.picture' => [['gallery' => '1'], ['gallery' => '2']],
         'own_products.visibility' => [['state' => 'hidden'], ['state' => 'visible']],
@@ -36,7 +36,7 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
         'banners.words' => [['rewritten' => []], ['rewritten' => ['title']]],
         'banners.picture' => ['picture', 'picture'],
         'banners.visibility' => [['state' => 'hidden'], ['state' => 'shown']],
-        'coupon_drafts.write' => [['state' => null], ['state' => 'draft']],
+        'coupon_drafts.write' => [['state' => null, 'code' => null], ['state' => 'draft', 'code' => 'SPRING10']],
         'campaign_drafts.write' => [['state' => null], ['state' => 'draft']],
         'theme_draft.start' => ['draft_id', 'draft_id'],
         'theme_draft.step' => ['stamp', 'stamp'],
@@ -127,7 +127,13 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
     #[DataProvider('acts')]
     public function test_an_act_is_closed_to_an_operator_of_another_market(string $act): void
     {
-        $this->assertClosedTo(operator: $this->operator(countries: ['SA']), act: $act, code: 'market_not_allowed');
+        [$status, $code] = match (true) {
+            str_starts_with($act, 'own_products.') && $act !== 'own_products.draft' => [404, 'product_not_found'],
+            $act === 'order_steps.move' => [404, 'order_not_found'],
+            default => [403, 'market_not_allowed'],
+        };
+
+        $this->assertClosedTo(operator: $this->operator(countries: ['SA']), act: $act, code: $code, status: $status);
     }
 
     #[DataProvider('acts')]
@@ -220,21 +226,37 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
         }
         $coupon = ['stamp' => $this->stampOf(rows: 'coupons', id: self::COUPON), 'title' => 'Late summer', 'code' => 'LATE1'] + $this->couponOfTheForm();
         $this->send(token: $operator['token'], path: 'coupons/' . self::COUPON, body: $coupon)->assertOk();
-        $this->send(token: $operator['token'], path: 'own-products/' . self::OWN_PRODUCT . '/details', body: ['code' => 'ROSE77'])->assertOk();
 
         $trail = DB::table('platform_admin_audit_logs')->pluck('context')->implode(' ');
-        foreach (['Rose serum, new', 'Better words', 'Glow more', 'SPRING10', 'Eid offer', 'Before the feast', 'Late summer', 'LATE1', 'ROSE77'] as $word) {
+        foreach (['Rose serum, new', 'Better words', 'Glow more', 'Eid offer', 'Before the feast', 'Spring', 'Late summer'] as $word) {
             $this->assertStringNotContainsString($word, $trail);
         }
     }
 
+    /** A code is how a coupon and a product are told apart, and no person's word: what it was and what it is are both on the trail. */
+    public function test_the_code_of_a_coupon_and_of_a_product_is_in_the_trail_as_it_was_and_as_it_is(): void
+    {
+        $token = $this->operator()['token'];
+        foreach (['coupon_drafts.write', 'own_products.draft'] as $act) {
+            $this->perform(act: $act, token: $token)->assertOk();
+        }
+        $this->send(token: $token, path: 'coupons/' . self::COUPON, body: ['stamp' => $this->stampOf(rows: 'coupons', id: self::COUPON), 'code' => 'LATE1'] + $this->couponOfTheForm())->assertOk();
+        $this->send(token: $token, path: 'own-products/' . self::OWN_PRODUCT . '/details', body: ['code' => 'ROSE77'])->assertOk();
+
+        $codes = fn (string $act): array => array_map(fn (string $side): ?string => json_decode((string) $this->linesOf(act: $act)[0]->context, true)[$side]['code'] ?? null, ['before', 'after']);
+        $this->assertSame([null, 'SPRING10'], $codes('coupon_drafts.write'));
+        $this->assertSame([null, 'NIGHT1'], $codes('own_products.draft'));
+        $this->assertSame(['WINTER5', 'LATE1'], $codes('coupons.change'));
+        $this->assertSame(['ROSE700', 'ROSE77'], $codes('own_products.details'));
+    }
+
     /** @param array{admin: array<string, mixed>, token: string} $operator */
-    private function assertClosedTo(array $operator, string $act, string $code): void
+    private function assertClosedTo(array $operator, string $act, string $code, int $status = 403): void
     {
         $this->prepareFor(act: $act);
         $before = $this->subjects();
 
-        $this->perform(act: $act, token: $operator['token'])->assertForbidden()->assertJsonPath('errors.0.code', $code);
+        $this->perform(act: $act, token: $operator['token'])->assertStatus($status)->assertJsonPath('errors.0.code', $code);
 
         $this->assertSame($before, $this->subjects(), 'a refused act changes nothing');
         $lines = $this->linesOf(act: $act);

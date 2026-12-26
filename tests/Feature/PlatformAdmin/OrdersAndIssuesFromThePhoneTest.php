@@ -103,7 +103,7 @@ class OrdersAndIssuesFromThePhoneTest extends PlatformAdminTestCase
         $this->assertSame('pending', DB::table('orders')->where('id', self::ORDER)->value('order_status'));
     }
 
-    public function test_an_order_that_is_not_there_and_one_of_another_market_are_not_moved(): void
+    public function test_an_order_of_another_market_is_answered_like_one_that_does_not_exist(): void
     {
         DB::table('orders')->insert(['id' => 7001, 'customer_id' => 1, 'order_status' => 'pending', 'storefront_country' => 'SA', 'created_at' => now(), 'updated_at' => now()]);
 
@@ -111,8 +111,9 @@ class OrdersAndIssuesFromThePhoneTest extends PlatformAdminTestCase
             $ask = fn (int $id) => $how === 'read'
                 ? $this->read(token: $this->token, path: "orders/{$id}/step", query: [])
                 : $this->send(token: $this->token, path: "orders/{$id}/step", body: ['from' => 'pending', 'to' => 'confirmed'], market: null);
-            $ask(999)->assertNotFound()->assertJsonPath('errors.0.code', 'order_not_found');
-            $ask(7001)->assertForbidden()->assertJsonPath('errors.0.code', 'market_not_allowed');
+            foreach ([999, 7001] as $order) {
+                $ask($order)->assertNotFound()->assertJsonPath('errors.0.code', 'order_not_found');
+            }
         }
         $this->assertSame('pending', DB::table('orders')->where('id', 7001)->value('order_status'));
     }

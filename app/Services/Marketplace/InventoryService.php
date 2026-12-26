@@ -42,7 +42,7 @@ class InventoryService
      *
      * @param string|null $variant the variant whose own quantity moves with the total, for a product that is counted by variant; null leaves the variants as they are
      *
-     * @return array{ok: bool, reason?: string, balance_after?: int}
+     * @return array{ok: bool, reason?: string, balance_after?: int, is_written_down?: bool} `is_written_down` is false when the stock moved and its line in the ledger could not be kept
      */
     public function adjust(int|string $productId, int $delta, string $reason, ?string $note = null, int|string|null $by = null, string $byType = 'admin', ?string $variant = null): array
     {
@@ -77,7 +77,7 @@ class InventoryService
 
             DB::table('products')->where('id', $productId)->update(['current_stock' => $new, 'updated_at' => now()] + $variation);
 
-            $this->record(
+            $movement = $this->record(
                 productId: $productId,
                 type: StockMovement::TYPE_ADJUSTMENT,
                 qtyChange: $delta,
@@ -96,7 +96,7 @@ class InventoryService
                 after: ['current_stock' => $new, 'reason' => $reason],
             );
 
-            return ['ok' => true, 'balance_after' => $new];
+            return ['ok' => true, 'balance_after' => $new, 'is_written_down' => $movement !== null];
         });
     }
 

@@ -350,18 +350,15 @@ final class PlatformOwnProducts
     }
 
     /**
-     * @throws PlatformAdminApiException when there is no such product, it is a seller's, or it is of a market this operator does not see
+     * @throws PlatformAdminApiException when there is no such product, it is a seller's, or it is of a market this operator does not see: one answer, so that an id
+     *                                   says nothing of another market
      */
     public function seenBy(PlatformAdminPrincipal $principal, int $productId, bool $forWriting = false): Product
     {
         $product = Product::query()->where('added_by', self::OWN)->when($forWriting, static fn (Builder $query) => $query->lockForUpdate())->find($productId);
 
-        if ($product === null) {
+        if ($product === null || !$principal->canSee(market: $this->marketOf(product: $product))) {
             throw PlatformAdminApiException::notFound(what: 'product');
-        }
-
-        if (!$principal->canSee(market: $this->marketOf(product: $product))) {
-            throw PlatformAdminApiException::marketNotAllowed();
         }
 
         return $product;
