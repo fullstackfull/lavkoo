@@ -10,6 +10,7 @@ use App\Services\Theme\ThemeBannerLink;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsDailyManagementWorld;
@@ -161,6 +162,23 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
         $this->assertGreaterThan(0, $guide['width']);
         $this->assertNotSame([], $guide['formats']);
         $this->assertNull(collect($card['fields'])->firstWhere('key', 'title')['guide']);
+    }
+
+    public function test_the_pictures_a_slide_has_for_phones_and_for_the_app_are_changed_beside_its_own(): void
+    {
+        $slide = $this->hero->blocks()->firstOrFail();
+        $form = fn (): Collection => collect($this->read(token: $this->token, path: "theme-sections/{$this->hero->id}")->assertOk()->json('data.cards.0.fields'))
+            ->where('type', 'image')->pluck('guide.width', 'key');
+        $this->assertFalse($form()->has('image_mobile'), 'a slide shown with one picture everywhere has one field for it');
+
+        $slide->update(['settings' => ['image' => '/a.webp', 'image_mobile' => '/b.webp', 'image_app' => '/c.webp'] + $slide->settings]);
+        $this->assertLessThan($form()['image'], $form()['image_mobile']);
+        $this->assertTrue($form()->has('image_app'));
+
+        $stamp = $this->read(token: $this->token, path: 'theme-draft')->json('data.stamp');
+        $this->send(token: $this->token, path: "theme-sections/{$this->hero->id}/words", body: ['stamp' => $stamp, 'card' => $slide->id, 'fields' => ['image_mobile' => '/d.webp']])->assertOk();
+        $settings = $slide->refresh()->settings;
+        $this->assertSame(['/a.webp', '/d.webp', '/c.webp'], [$settings['image'], $settings['image_mobile'], $settings['image_app']]);
     }
 
     /** @param array<string, mixed> $pictures */
