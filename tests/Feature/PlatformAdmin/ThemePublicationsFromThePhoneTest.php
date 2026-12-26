@@ -5,6 +5,8 @@ namespace Tests\Feature\PlatformAdmin;
 use App\Models\ThemeVersion;
 use App\Services\PlatformAdmin\Management\PlatformThemePublications;
 use App\Services\Theme\StorefrontThemeResolver;
+use App\Services\Theme\Studio\ThemeDraftHistory;
+use App\Services\Theme\ThemeManager;
 use App\Services\Theme\ThemePermissionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -107,6 +109,24 @@ class ThemePublicationsFromThePhoneTest extends PlatformAdminTestCase
         $this->publish(token: $editor)->assertForbidden()->assertJsonPath('errors.0.code', 'panel_permission_missing');
         $this->assertNotContains($this->draft->id, $this->served());
         $this->keep(token: $editor)->assertOk();
+    }
+
+    public function test_the_theme_other_markets_are_served_as_well_is_published_only_by_an_operator_who_sees_them_all(): void
+    {
+        $shared = $this->giveTheme(name: 'Saudi look', country: 'SA', active: true);
+        $live = $this->givePublishedVersion(theme: $shared, revision: 1, spacerHeight: 10);
+        $draft = app(ThemeManager::class)->createDraftFrom(source: $live);
+        [$some, $everywhere] = [$this->operator(countries: ['SA', self::MANAGED_MARKET])['token'], $this->operator(countries: null)['token']];
+        $publish = fn (string $token): TestResponse => $this->send(token: $token, path: 'theme-publication', body: ['draft_id' => $draft->id, 'stamp' => app(ThemeDraftHistory::class)->stampOf(version: $draft), 'seen' => ['web' => $live->id, 'app' => $live->id]], market: 'SA');
+
+        $read = $this->read(token: $some, path: 'theme-publication', query: ['market' => 'SA'])->assertOk()->json('data');
+        $this->assertContains('AE', $read['markets'], 'a market without a theme of its own is served the default one');
+        $this->assertNotContains(self::MANAGED_MARKET, $read['markets'], 'and one that has its own is not');
+        $this->assertFalse($read['may_publish']);
+
+        $publish($some)->assertStatus(409)->assertJsonPath('errors.0.reason', PlatformThemePublications::SEEN_ELSEWHERE);
+        $this->assertSame(ThemeVersion::STATUS_PUBLISHED, $live->refresh()->status);
+        $publish($everywhere)->assertOk()->assertJsonPath('data.live.web.id', $draft->id)->assertJsonPath('data.may_publish', true);
     }
 
     public function test_a_kept_draft_stays_as_it_was_and_work_goes_on_in_a_copy(): void

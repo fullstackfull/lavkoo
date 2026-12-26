@@ -38,14 +38,15 @@ class ThemePublicationController extends ManagementController
         since: 'v1',
         group: 'platform_admin',
         summary: 'What publishing the draft of a market\'s theme would change',
-        description: 'For ONE market (`market`, required). The draft with its `stamp`, the version customers see now on the website and in the apps (`live`), and what the last check of the web editor says: `blocking` stops a publish, `warnings` do not. `surfaces` is empty while a publish is always for both.',
+        description: 'For ONE market (`market`, required). The draft with its `stamp`, the version customers see now on the website and in the apps (`live`), and what the last check of the web editor says: `blocking` stops a publish, `warnings` do not. `markets` are the open markets that see this theme, and `may_publish` is false where the operator does not see them all. `surfaces` is empty while a publish is always for both.',
         idempotent: true,
     )]
     public function show(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
+        $principal = $this->principal(request: $request);
 
-        return $this->answer(request: $request, market: $market, module: PlatformPanelHand::THEMES, read: fn (): array => $this->publications->read(market: $market));
+        return $this->answer(request: $request, market: $market, module: PlatformPanelHand::THEMES, read: fn (): array => $this->publications->read(principal: $principal, market: $market));
     }
 
     #[ApiDoc(
@@ -55,12 +56,13 @@ class ThemePublicationController extends ManagementController
         since: 'v1',
         group: 'platform_admin',
         summary: 'Publish the draft of a market\'s theme',
-        description: 'For ONE market (`market`, required). The body is `draft_id`, `stamp` and `seen` (`web` and `app`: the versions customers were seeing, null for none), with an optional `note` and, where the two are published apart, `surface`. A draft that changed is 409 `theme_draft_changed`, a published version that changed is 409 `theme_version_changed` with `current`, and a draft that does not pass the last check is refused with how many findings stop it. The operator\'s own role has to hold `theme_publish`.',
+        description: 'For ONE market (`market`, required). The body is `draft_id`, `stamp` and `seen` (`web` and `app`: the versions customers were seeing, null for none), with an optional `note` and, where the two are published apart, `surface`. A draft that changed is 409 `theme_draft_changed`, a published version that changed is 409 `theme_version_changed` with `current`, and a draft that does not pass the last check is refused with how many findings stop it. A theme that markets the operator does not see are served as well is refused (`theme_is_seen_in_markets_that_are_not_yours`). The operator\'s own role has to hold `theme_publish`.',
         idempotent: true,
     )]
     public function publish(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
+        $principal = $this->principal(request: $request);
         $draftId = PlatformAdminBody::id(request: $request, field: 'draft_id');
         $stamp = PlatformAdminBody::text(request: $request, field: 'stamp', limit: self::STAMP_LIMIT);
         $seen = array_map(
@@ -70,8 +72,8 @@ class ThemePublicationController extends ManagementController
         $surface = $request->filled('surface') ? PlatformAdminBody::oneOf(request: $request, field: 'surface', allowed: ThemeVersion::CHANNELS) : null;
         $note = $request->filled('note') ? PlatformAdminBody::text(request: $request, field: 'note', limit: self::NOTE_LIMIT) : null;
 
-        return $this->act(request: $request, market: $market, module: PlatformPanelHand::THEMES, act: function () use ($market, $draftId, $stamp, $seen, $surface, $note): PlatformAdminAct {
-            $done = $this->publications->publish(market: $market, draftId: $draftId, stamp: $stamp, seen: $seen, surface: $surface, note: $note);
+        return $this->act(request: $request, market: $market, module: PlatformPanelHand::THEMES, act: function () use ($principal, $market, $draftId, $stamp, $seen, $surface, $note): PlatformAdminAct {
+            $done = $this->publications->publish(principal: $principal, market: $market, draftId: $draftId, stamp: $stamp, seen: $seen, surface: $surface, note: $note);
 
             return new PlatformAdminAct(market: $market, answer: $done['answer'], before: $done['before'], after: $done['after'], detail: ['version_id' => $draftId]);
         }, isPublishing: true);

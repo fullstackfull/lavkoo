@@ -5,6 +5,8 @@ namespace App\Services\PlatformAdmin\Management;
 use App\Exceptions\PlatformAdminApiException;
 use App\Models\Theme;
 use App\Models\ThemeVersion;
+use App\Services\PlatformAdmin\PlatformAdminPrincipal;
+use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\Studio\ThemeDraftHistory;
@@ -18,6 +20,9 @@ use App\Services\Theme\ThemePermissionService;
  * A publish names the draft that was read, as it was read, and the versions customers were seeing then: a draft or a published version somebody changed
  * meanwhile is refused with what stands now. **An earlier version comes back as a new draft**, as in the panel, so that it is looked at before customers
  * get it; the draft that stood is kept among the versions.
+ *
+ * **A market without a theme of its own is served the default market's**, so a publish of that one changes them all: it says which markets see it, and it is
+ * published only by an operator who sees every one of them.
  */
 final class PlatformThemePublications
 {
@@ -26,6 +31,8 @@ final class PlatformThemePublications
     public const NOT_PUBLISHED_APART = 'website_and_apps_are_published_together';
 
     public const IS_THE_DRAFT = 'version_is_the_draft_already';
+
+    public const SEEN_ELSEWHERE = 'theme_is_seen_in_markets_that_are_not_yours';
 
     public function __construct(
         private readonly PlatformThemes $themes,
@@ -38,16 +45,19 @@ final class PlatformThemePublications
     }
 
     /** @return array<string, mixed> what a publish would change: the draft as it is, what customers see now, and what the last check says of it */
-    public function read(string $market): array
+    public function read(PlatformAdminPrincipal $principal, string $market): array
     {
         $theme = $this->themes->themeOf(market: $market);
         $draft = $this->themes->draftOf(theme: $theme);
+        $markets = $this->marketsServed(theme: $theme);
         $findings = $draft === null ? ['blocking' => [], 'warnings' => []] : $this->validator->inspect(version: $draft);
 
         return [
             'theme' => ['id' => (int) $theme->id, 'name' => (string) $theme->name],
             'draft' => $draft === null ? null : $this->themes->version(version: $draft) + ['stamp' => $this->history->stampOf(version: $draft)],
             'live' => array_map(fn (?ThemeVersion $version): ?array => $version === null ? null : $this->themes->version(version: $version), $this->liveOf(theme: $theme)),
+            'markets' => $markets,
+            'may_publish' => array_diff($markets, $principal->markets) === [],
             'surfaces' => $this->resolver->publishesEachSurfaceApart() ? ThemeVersion::CHANNELS : [],
             'blocking' => array_map(self::said(...), $findings['blocking']),
             'warnings' => array_map(self::said(...), $findings['warnings']),
@@ -60,10 +70,14 @@ final class PlatformThemePublications
      *
      * @return array{answer: array<string, mixed>, before: array<string, int|null>, after: array<string, int|null>}
      */
-    public function publish(string $market, int $draftId, string $stamp, array $seen, ?string $surface, ?string $note): array
+    public function publish(PlatformAdminPrincipal $principal, string $market, int $draftId, string $stamp, array $seen, ?string $surface, ?string $note): array
     {
         $theme = $this->held(market: $market);
         $this->refuseUnless(isAllowed: $this->permissions->canPublishTheme(theme: $theme), permission: ThemePermissionService::PUBLISH);
+
+        if (array_diff($this->marketsServed(theme: $theme), $principal->markets) !== []) {
+            throw PlatformAdminApiException::notPossible(reason: self::SEEN_ELSEWHERE);
+        }
 
         if ($surface !== null && !$this->resolver->publishesEachSurfaceApart()) {
             throw PlatformAdminApiException::notPossible(reason: self::NOT_PUBLISHED_APART);
@@ -76,7 +90,7 @@ final class PlatformThemePublications
             $this->publishTheDraft(market: $market, draftId: $draftId, stamp: $stamp, seen: $seen, live: $live, surface: $surface, note: $note);
         }
 
-        return ['answer' => $this->read(market: $market), 'before' => $live, 'after' => $this->idsOf(live: $this->liveOf(theme: $theme->refresh()))];
+        return ['answer' => $this->read(principal: $principal, market: $market), 'before' => $live, 'after' => $this->idsOf(live: $this->liveOf(theme: $theme->refresh()))];
     }
 
     /**
@@ -172,6 +186,18 @@ final class PlatformThemePublications
     private function held(string $market): Theme
     {
         return Theme::query()->lockForUpdate()->findOrFail($this->themes->themeOf(market: $market)->id);
+    }
+
+    /** @return list<string> the open markets whose customers are served this theme: its own, and for the default market's every one without a theme of its own */
+    private function marketsServed(Theme $theme): array
+    {
+        if (!$this->resolver->keepsThemesByStorefront()) {
+            return array_column(StorefrontResolver::fromConfig()->activeStorefronts(), 'country');
+        }
+
+        $served = array_filter($this->resolver->servedByStorefront(), static fn (array $storefront): bool => $storefront['theme']?->is($theme) ?? false);
+
+        return array_values(array_column($served, 'country'));
     }
 
     /** @return array<string, ThemeVersion|null> what each surface of the market serves of its own theme */

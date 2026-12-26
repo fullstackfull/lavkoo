@@ -1436,7 +1436,7 @@ the discount it was given. A coupon that names a seller or a customer is switche
 
 ### `GET /product-sets?market=KW&page=&per_page=`, `GET /product-sets/{id}?market=KW`
 
-Capability `product_sets`. The sets a section of a theme can be filled from: `{"id", "state", "name", "rules", "sort_by", "may_change", "stamp"}`, and in `meta` what a form needs (`fields`, `sorts`, `categories`, `brands`). One set adds `products`, the first ones it has in this market.
+Capability `product_sets`. The sets a section of a theme can be filled from: `{"id", "state", "name", "rules", "sort_by", "may_change", "stamp"}`, and in `meta` what a form needs (`fields`, `sorts`, `categories`, `brands`). One set adds `products`, the first ones its rules find in this market, whether or not it is switched on.
 
 ### `POST /product-sets?market=KW`, `POST /product-sets/{id}?market=KW`, `POST /product-sets/{id}/state?market=KW`
 
@@ -1445,8 +1445,9 @@ Capabilities `product_set_drafts`, `product_set_changes` and `product_set_switch
 
 ### `GET /theme-publication?market=KW`, `POST /theme-publication?market=KW`
 
-Capabilities `themes` and `theme_publication`, the act with the second factor of the weighty kind. The read: `theme`, `draft` with its `stamp`, `live` (`web` and `app`, the version each serves), `surfaces`, and what the last check of the web editor says, `blocking` and `warnings`.
+Capabilities `themes` and `theme_publication`, the act with the second factor of the weighty kind. The read: `theme`, `draft` with its `stamp`, `live` (`web` and `app`, the version each serves), `markets` (the open markets that see this theme), `may_publish`, `surfaces`, and what the last check of the web editor says, `blocking` and `warnings`.
 The act: `draft_id`, `stamp`, `seen` (`{"web", "app"}`, the ids that were live, null for none), `note`, and `surface` where the website and the apps are published apart (`website_and_apps_are_published_together`). A draft with something in `blocking` is not published (`theme_is_not_ready_to_publish`).
+A market without a theme of its own is served the default market's, so a publish of that one changes them all: an operator who does not see every market in `markets` is refused (`theme_is_seen_in_markets_that_are_not_yours`).
 The employee's role at the panel has to hold `theme_publish`, which having the themes does not give.
 
 ### `POST /theme-versions?market=KW`, `POST /theme-versions/{id}/restoration?market=KW`
