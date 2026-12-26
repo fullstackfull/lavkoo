@@ -18,19 +18,20 @@
     </div>
 @endif
 {{-- The "rtl" class is the live direction hook for header CSS — not dead code. --}}
+@php($supportTelephone = app(\App\Services\Storefront\MarketSupportTelephone::class)->shown())
 <header class="rtl __inline-10">
     <div class="topbar py-1 bg-light">
         <div class="container">
             <div class="d-flex align-items-center gap-1 justify-content-between w-100">
                 <div>
                     <div class="topbar-text dropdown d-md-none ms-auto">
-                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $web_config['phone'] }}">
-                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $web_config['phone'] }}
+                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $supportTelephone }}">
+                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $supportTelephone }}
                         </a>
                     </div>
                     <div class="d-none d-md-block mr-2 text-nowrap">
-                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $web_config['phone'] }}">
-                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $web_config['phone'] }}
+                        <a class="topbar-link fs-14 d-flex gap-2 fs-14 align-items-center lh-1 direction-ltr" href="tel:{{ $supportTelephone }}">
+                            <i class="fi fi-rr-phone-call text-primary"></i> {{ $supportTelephone }}
                         </a>
                     </div>
                 </div>

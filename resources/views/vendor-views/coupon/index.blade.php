@@ -18,6 +18,7 @@
                             <div class="card-body">
                                 <form action="{{ route('vendor.coupon.add') }}" method="post">
                                     @csrf
+                                    @include('vendor-views.partials._market-of-a-new-row')
                                     <div class="row">
                                         <div class="col-md-6 col-lg-4 form-group">
                                             <label for="name"
@@ -82,7 +83,7 @@
                                             <label for="name"
                                                    class="title-color font-weight-medium d-flex">{{ translate('discount_Amount') }}
                                                 <span id="discount_percent"> (%)</span></label>
-                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="discount"
                                                    value="{{ old('discount') }}" class="form-control"
                                                    id="discount"
                                                    placeholder="{{ translate('ex').': 5000'}}">
@@ -92,7 +93,7 @@
                                                    class="title-color font-weight-medium d-flex">{{ translate('minimum_purchase') }}
                                                 ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                             </label>
-                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="min_purchase"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="min_purchase"
                                                    value="{{ old('min_purchase') }}" class="form-control"
                                                    id="minimum purchase"
                                                    placeholder="{{ translate('ex') }}: 100">
@@ -102,7 +103,7 @@
                                                    class="title-color font-weight-medium d-flex">{{ translate('maximum_discount') }}
                                                 ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                             </label>
-                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="max_discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="max_discount"
                                                    value="{{ old('max_discount') }}"
                                                    class="form-control" id="maximum discount"
                                                    placeholder="{{ translate('ex').': 5000'}}">

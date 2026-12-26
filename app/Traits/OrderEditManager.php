@@ -31,6 +31,7 @@ use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Coupon\CouponOfAPlacedOrder;
 use App\Services\DiscountShares\OrderDiscountShares;
@@ -175,8 +176,10 @@ trait OrderEditManager
             return;
         }
         $lockedLines = $this->lockTheLinesThisEditGivesBack($order);
+        $moved = [];
         foreach (collect($order->details ?? []) as $detail) {
-            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, $this->unitsThisEditMayGiveBack($detail, $lockedLines), 'increment');
+            $units = $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, $this->unitsThisEditMayGiveBack($detail, $lockedLines), 'increment');
+            $moved[$detail['product_id']] = ($moved[$detail['product_id']] ?? 0) + $units;
         }
         // A line without a product is kept as it is, with its rewards: it is never written, and it counts in the total the rewards are shared over.
         $linesWithoutProduct = collect($order->details ?? [])->filter(fn ($detail) => empty($detail['product_id']));
@@ -245,7 +248,11 @@ trait OrderEditManager
         }
 
         foreach (OrderDetail::where('order_id', $order->id)->get() as $detail) {
-            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
+            $units = $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'decrement');
+            $moved[$detail['product_id']] = ($moved[$detail['product_id']] ?? 0) + $units;
+        }
+        foreach (array_filter($moved) as $productId => $units) {
+            app(InventoryService::class)->recordWhatAnEditMoved(productId: (int) $productId, orderId: $order->id, units: $units);
         }
         $this->syncOrderDetailsRewards(rewardsData: $rewardsData, totalPrice: $totalPrice);
         if (PointsRecordedOnTheLines::areInForce()) {
@@ -360,16 +367,17 @@ trait OrderEditManager
         );
     }
 
-    private function adjustProductStock(?int $productId, ?string $variant, int $qty, string $mode): void
+    /** @return int the units the shelf gained, below nothing for the ones it lost: it stops at nothing, so that is not always what was asked */
+    private function adjustProductStock(?int $productId, ?string $variant, int $qty, string $mode): int
     {
-        if (!$productId || !$qty) {return;}
+        if (!$productId || !$qty) {return 0;}
 
         // Lock the product row and change stock atomically. The old unlocked read-modify-write
         // (current_stock +/- qty from a stale Product::find) lost concurrent updates when two order
         // edits touched the same product, and the decrement branch could drive stock negative.
-        \Illuminate\Support\Facades\DB::transaction(function () use ($productId, $variant, $qty, $mode) {
+        return DB::transaction(function () use ($productId, $variant, $qty, $mode): int {
             $product = Product::where('id', $productId)->lockForUpdate()->first();
-            if (!$product) {return;}
+            if (!$product) {return 0;}
 
             // The options keep their own keys: see OrderManager::getStockUpdateOnOrderStatusChange.
             $variationData = [];
@@ -391,6 +399,8 @@ trait OrderEditManager
                     Product::where('id', $product['id'])->update(['current_stock' => 0]);
                 }
             }
+
+            return (int) Product::where('id', $product['id'])->value('current_stock') - (int) $product['current_stock'];
         });
     }
 

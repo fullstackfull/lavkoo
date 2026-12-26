@@ -3,7 +3,6 @@
 namespace App\Services\PlatformAdmin\Management;
 
 use App\Exceptions\PlatformAdminApiException;
-use App\Models\InventoryLocation;
 use App\Models\Product;
 use App\Models\ProductPriceChange;
 use App\Models\StockMovement;
@@ -13,14 +12,12 @@ use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Fulfillment\ProviderStockOwnership;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\PriceChangeRecorder;
+use App\Services\Marketplace\ShelfCountedByHand;
+use App\Services\Marketplace\UnitsPromisedToOrders;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
-use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
-use App\Services\SalesChannels\Inventory\LocationStockReader;
-use App\Services\SalesChannels\Inventory\ReservationService;
 use App\Services\StockClearanceProductService;
 use Closure;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * What one of the platform's own products costs and how many of it there are, read and changed from the phone (F-048).
@@ -42,11 +39,11 @@ final class PlatformProductFigures
 
     public const NOT_COUNTED = 'product_is_not_counted';
 
-    public const SET_BY_A_WAREHOUSE = 'stock_is_set_by_the_warehouse_sync';
+    public const SET_BY_A_WAREHOUSE = ShelfCountedByHand::SET_BY_A_WAREHOUSE;
 
     public const NOT_WRITTEN_DOWN = 'stock_change_could_not_be_written_down';
 
-    public const BELOW_WHAT_IS_HELD = 'stock_is_below_what_is_held';
+    public const BELOW_WHAT_IS_HELD = ShelfCountedByHand::BELOW_WHAT_IS_HELD;
 
     public const DISCOUNT_TYPES = ['percent', 'flat'];
 
@@ -58,9 +55,7 @@ final class PlatformProductFigures
         private readonly TheDiscountAProductFormPosts $discounts,
         private readonly InventoryService $inventory,
         private readonly ProviderStockOwnership $ownership,
-        private readonly ReservationService $reservations,
-        private readonly LocationStockReader $stockReader,
-        private readonly InventoryLocationMarket $locationMarket,
+        private readonly UnitsPromisedToOrders $promises,
         private readonly StockClearanceProductService $clearance,
     ) {
     }
@@ -133,7 +128,7 @@ final class PlatformProductFigures
                 throw PlatformAdminApiException::changedMeanwhile(what: 'product_stock', current: $this->described(product: $product));
             }
 
-            $least = self::leastStock(variant: $variant, variations: $variations, held: $this->heldOf(product: $product, forWriting: true));
+            $least = self::leastStock(variant: $variant, variations: $variations, held: $this->promises->of(product: $product, forWriting: true));
             if ($wanted < $least) {
                 throw PlatformAdminApiException::notPossible(reason: self::BELOW_WHAT_IS_HELD, extra: ['held' => $least]);
             }
@@ -167,7 +162,7 @@ final class PlatformProductFigures
     private function described(Product $product): array
     {
         $price = $this->priceOf(product: $product);
-        $held = $this->heldOf(product: $product);
+        $held = $this->promises->of(product: $product);
         $variations = $this->variationsOf(product: $product);
 
         return [
@@ -258,33 +253,6 @@ final class PlatformProductFigures
             $this->ownership->controllingProvider(productId: $product->id) !== null => self::SET_BY_A_WAREHOUSE,
             default => null,
         };
-    }
-
-    /**
-     * The units already promised out of the shelf this stock is, which the shop has not taken off it yet.
-     *
-     * @return array<string, int> by variant, '' for a product without any
-     */
-    private function heldOf(Product $product, bool $forWriting = false): array
-    {
-        if (!Schema::hasTable('inventory_reservations') || !Schema::hasTable('inventory_locations')) {
-            return [];
-        }
-
-        $held = [];
-        $shelves = InventoryLocation::query()->where('type', InventoryLocation::TYPE_OWN)->orderBy('id')->get()
-            ->filter(fn (InventoryLocation $shelf): bool => $this->locationMarket->holdsProductOf(location: $shelf, productsMarket: $this->products->marketOf(product: $product)));
-
-        foreach ($shelves as $shelf) {
-            $isTheShopsStock = $this->stockReader->readsPlatform(location: $shelf);
-            // On a shelf that is counted by hand, a figure typed now has the units an order already took off in it.
-            $promised = $this->reservations->heldOn(locationId: (int) $shelf->id, productId: (int) $product->id, snapshotAt: now(), untilApplied: $isTheShopsStock, forWriting: $forWriting);
-            foreach ($promised as $variant => $units) {
-                $held[(string) $variant] = ($held[(string) $variant] ?? 0) + $units;
-            }
-        }
-
-        return $held;
     }
 
     /**

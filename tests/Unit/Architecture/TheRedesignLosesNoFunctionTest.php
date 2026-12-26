@@ -32,6 +32,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_PANEL_NOTHING_OPENED = 'a side panel "share product" with nine invented products lay in the page of the messages; no button opened it and no address took what it chose';
 
+    private const THE_NUMBER_OF_THE_MARKET = 'MarketSupportTelephone reads the same setting and shows it, or the number written for the market being visited';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -146,6 +148,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
         'resources/views/vendor-views/chatting/index.blade.php :: .offcanvas-sidebar' => self::A_PANEL_NOTHING_OPENED,
         'resources/views/vendor-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
+        'resources/themes/default/layouts/front-end/app.blade.php :: setting company_phone' => self::THE_NUMBER_OF_THE_MARKET,
+        'resources/themes/default/layouts/front-end/app.blade.php :: when getWebConfig(name: \'company_phone\')' => self::THE_NUMBER_OF_THE_MARKET,
+        'resources/themes/default/web-views/maintenance-mode.blade.php :: setting company_phone' => self::THE_NUMBER_OF_THE_MARKET,
     ];
 
     /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */

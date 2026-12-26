@@ -77,6 +77,10 @@ final class PlatformThemeForm
     /** Whether what was stored is what was sent, so that a link or a choice the registry let go of is said and not lost in silence. */
     public static function wasKept(mixed $sent, mixed $stored): bool
     {
+        if (!is_scalar($sent ?? '') || !is_scalar($stored ?? '')) {
+            return $sent === $stored;
+        }
+
         return is_bool($stored) ? filter_var($sent, FILTER_VALIDATE_BOOLEAN) === $stored : trim((string) $stored) === trim((string) $sent);
     }
 

@@ -156,7 +156,7 @@ class SellerOrderBreakdownService
                     'reversed_amount' => $this->money->shown(amount: $lines->sum('reversed_amount'), currency: $currency),
                     // Named, so a seller can see which rule took what rather than one lump sum.
                     'rules' => $lines->map(fn ($line) => [
-                        'label' => $line->rule_label,
+                        'label' => $line->rule_label === null ? null : translateIfKnown($line->rule_label),
                         'scope' => $line->rule_scope_type,
                         'rate_type' => $line->rate_type,
                         'percentage' => $line->percentage === null ? null : (float) $line->percentage,

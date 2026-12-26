@@ -37,6 +37,7 @@
               method="POST" enctype="multipart/form-data" id="product_form" novalidate="novalidate">
             @csrf
 
+            @include('vendor-views.partials._market-of-a-new-row')
             @include('vendor-views.product.add._basic-setup')
             @include("vendor-views.product.add._general-setup")
             @include("vendor-views.product.add._pricing-others")

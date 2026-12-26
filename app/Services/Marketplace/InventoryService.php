@@ -248,6 +248,64 @@ class InventoryService
         );
     }
 
+    /** The units the edit of an order's lines moved, as one line for each product: what the old lines gave back less what the new ones take. */
+    public function recordWhatAnEditMoved(int $productId, int|string $orderId, int $units): void
+    {
+        $product = Product::find($productId);
+        if ($product === null || $units === 0 || ($product->product_type ?? 'physical') !== 'physical') {
+            return;
+        }
+
+        $this->record(
+            productId: $productId,
+            type: StockMovement::TYPE_RETURN,
+            qtyChange: $units,
+            balanceAfter: (int) $product->current_stock,
+            referenceType: 'order',
+            referenceId: $orderId,
+            note: 'order_edited',
+            sellerId: $this->sellerOfSale($product),
+        );
+    }
+
+    /** A stock somebody typed: the one a product is listed with, or a count over the one that stood. */
+    public function recordWhatAPersonCounted(Product $product, string $type, int $change, ?string $reason): void
+    {
+        [$person, $id] = $this->whoIsAtWork();
+
+        $this->record(
+            productId: $product->id,
+            type: $type,
+            qtyChange: $change,
+            balanceAfter: (int) $product->current_stock,
+            reason: $reason,
+            sellerId: $this->sellerOfSale($product),
+            createdBy: $id,
+            createdByType: $person,
+        );
+    }
+
+    /** @param list<int> $productIds the products of one sheet, which are written to the table without their model */
+    public function recordWhatAnImportBrought(array $productIds): void
+    {
+        foreach (Product::whereIn('id', $productIds)->where('product_type', 'physical')->where('current_stock', '>', 0)->get() as $product) {
+            $this->recordWhatAPersonCounted(product: $product, type: StockMovement::TYPE_RECEIPT, change: (int) $product->current_stock, reason: null);
+        }
+    }
+
+    /** @return array{0: string, 1: int|null} */
+    private function whoIsAtWork(): array
+    {
+        foreach (['admin', 'seller'] as $guard) {
+            if (auth($guard)->check()) {
+                return [$guard, (int) auth($guard)->id()];
+            }
+        }
+
+        // The seller app signs in by its token, which the request carries and no guard holds.
+        return request()->get('seller') instanceof Seller ? ['seller', (int) request()->get('seller')->id] : ['system', null];
+    }
+
     /**
      * Whose stock history a sale belongs in.
      *

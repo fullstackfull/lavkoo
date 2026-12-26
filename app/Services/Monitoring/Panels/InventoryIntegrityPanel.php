@@ -1188,7 +1188,7 @@ class InventoryIntegrityPanel implements Panel
             scope: 'ledger',
             population: $ledger,
             emptyNote: 'Every pair of consecutive movements examined follows on from the one before it.',
-            caveat: 'Editing the lines of an order (OrderEditManager::adjustProductStock) and every warehouse transfer change a product without writing a movement, and so did the restock of an order cancelled before 2026-12-26. A gap here is at least as likely to be one of those as a lost write.',
+            caveat: 'Until 2026-12-26 editing the lines of an order, a stock typed on a product form or a quantity screen, and the restock of a cancelled order changed a product without writing a movement. A gap here is at least as likely to be one of those as a lost write.',
         );
     }
 

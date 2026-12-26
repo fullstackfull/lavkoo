@@ -228,7 +228,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         ];
     }
 
-    /** The three figures that matter: current_stock, the variant's quantity, and the return movements as [qty_change, balance_after, note]. */
+    /** The three figures that matter: current_stock, the variant's quantity, and the product's movements as [qty_change, balance_after, note]. */
     protected function reading(?string $variant = null): array
     {
         $product = DB::table('products')->where('id', self::PRODUCT)->first();
@@ -237,7 +237,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         return [
             'current_stock' => (int) $product->current_stock,
             'variant_qty' => $variant === null ? null : (int) (collect($variations)->firstWhere('type', $variant)['qty'] ?? 0),
-            'movements' => StockMovement::orderBy('id')
+            'movements' => StockMovement::where('product_id', self::PRODUCT)->orderBy('id')
                 ->get()
                 ->map(static fn (StockMovement $m): array => [$m->type, (int) $m->qty_change, (int) $m->balance_after, $m->note])
                 ->all(),
@@ -822,7 +822,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $this->receiveThroughThePanel($rma);
 
         $this->assertSame(
-            ['current_stock' => 13, 'variant_qty' => null, 'movements' => []],
+            ['current_stock' => 13, 'variant_qty' => null, 'movements' => [[StockMovement::TYPE_RETURN, 3, 13, 'order_edited']]],
             $this->reading(),
             'ten on the shelf and three that left it: the receipt has nothing to add to the thirteen',
         );
@@ -1130,7 +1130,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $writer->addAndUpdateProductsInOrderDetails(Order::with('details')->findOrFail(self::ORDER), $this->editedLine(3, 'Red'), ['applied_tax_cart_list' => []]);
 
         $this->assertSame(
-            ['current_stock' => 50, 'variant_qty' => 20, 'movements' => [[StockMovement::TYPE_RETURN, 3, 53, null]]],
+            ['current_stock' => 50, 'variant_qty' => 20, 'movements' => [[StockMovement::TYPE_RETURN, 3, 53, null], [StockMovement::TYPE_RETURN, -3, 50, 'order_edited']]],
             $this->reading('Red'),
             'the edited line is live for three units, so three come off the shelf -- they are not given back first',
         );
@@ -1199,7 +1199,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $writer->addAndUpdateProductsInOrderDetails(Order::with('details')->findOrFail(self::ORDER), $this->editedLine(1, null, 71), ['applied_tax_cart_list' => []]);
 
         $this->assertSame(
-            ['current_stock' => 53, 'variant_qty' => 23, 'movements' => [[StockMovement::TYPE_RETURN, 1, 51, null]]],
+            ['current_stock' => 53, 'variant_qty' => 23, 'movements' => [[StockMovement::TYPE_RETURN, 1, 51, null], [StockMovement::TYPE_RETURN, 2, 53, 'order_edited']]],
             $this->reading('Red'),
             'two of the three units are still with the customer: dropping the line puts back those two and not the one already back',
         );
@@ -1214,7 +1214,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $writer->addAndUpdateProductsInOrderDetails(Order::with('details')->findOrFail(self::ORDER), $this->editedLine(1, 'Red'), ['applied_tax_cart_list' => []]);
 
         $this->assertSame(
-            ['current_stock' => 52, 'variant_qty' => 22, 'movements' => [[StockMovement::TYPE_RETURN, 1, 51, null]]],
+            ['current_stock' => 52, 'variant_qty' => 22, 'movements' => [[StockMovement::TYPE_RETURN, 1, 51, null], [StockMovement::TYPE_RETURN, 1, 52, 'order_edited']]],
             $this->reading('Red'),
             'the two units still off the shelf come back and the edited line of one goes off it again: 51 + 2 - 1',
         );
@@ -1234,7 +1234,7 @@ class RestockThroughTheRealRoutesTest extends AdminPagesTestCase
         $writer->addAndUpdateProductsInOrderDetails(Order::with('details')->findOrFail(self::ORDER), $this->editedLine(10, 'Red'), ['applied_tax_cart_list' => []]);
 
         $this->assertSame(
-            ['current_stock' => 0, 'variant_qty' => 0, 'movements' => []],
+            ['current_stock' => 0, 'variant_qty' => 0, 'movements' => [[StockMovement::TYPE_RETURN, -1, 0, 'order_edited']]],
             $this->reading('Red'),
             'four units on the shelf cannot pay for ten: both figures stop at zero',
         );

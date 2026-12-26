@@ -26,6 +26,7 @@ use App\Observers\AutomationClaimObserver;
 use App\Observers\MarketShadowWriteObserver;
 use App\Observers\ProductPriceObserver;
 use App\Observers\ProductSearchIndexObserver;
+use App\Observers\ProductStockObserver;
 use App\Observers\SellerWebhookEventObserver;
 use App\Observers\StorefrontLegalDocumentObserver;
 use Illuminate\Support\ServiceProvider;
@@ -51,11 +52,13 @@ class ObserverServiceProvider extends ServiceProvider
         // Records every price change, whoever made it. Same reasoning as the index observer and
         // more pressing: a price moved at seven call sites in one service alone, and none of them
         // wrote down what it had been.
+        // A stock typed on a form is written down there too: six forms set it and none of them kept a line of it.
         // And releases automation's claim on a listing the moment anybody else changes whether it
         // is visible, so a rule cannot put back something the seller took down on purpose.
         Product::observe([
             ProductSearchIndexObserver::class,
             ProductPriceObserver::class,
+            ProductStockObserver::class,
             SellerWebhookEventObserver::class,
             AutomationClaimObserver::class,
         ]);

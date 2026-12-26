@@ -16,6 +16,7 @@ use App\Http\Requests\Concerns\ReadsThePostedDiscount;
 use App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse;
 use App\Rules\StoredFileNames;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\SellerMarketScope;
 
 class ProductAddRequest extends Request
 {
@@ -99,6 +100,16 @@ class ProductAddRequest extends Request
         );
     }
     /** The country the add action saves the product in: the admin's choice while countries are tracked, the default of the table for everything else. */
+    /** A shop that sells in several markets names the one it writes the product for: without a name the table would choose, and may choose one it does not hold. */
+    private function refuseAProductOfNoMarket(Validator $validator): void
+    {
+        $refusal = $this->is('admin/*') ? null : app(SellerMarketScope::class)->whyItMayNotCreateInAMarket();
+
+        if ($refusal !== null) {
+            $validator->errors()->add(SellerMarketScope::REQUEST_FIELD, SellerMarketScope::refusalInWords($refusal));
+        }
+    }
+
     private function countryOfNewProduct(ProductCodeScope $codeScope): string
     {
         return $codeScope->countryOfNewProduct(addedBy: $this->is('admin/*') ? 'admin' : 'seller', requestedCountry: $this->input('storefront_country'));
@@ -128,6 +139,7 @@ class ProductAddRequest extends Request
     {
         return [
             function (Validator $validator) {
+                $this->refuseAProductOfNoMarket($validator);
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
 

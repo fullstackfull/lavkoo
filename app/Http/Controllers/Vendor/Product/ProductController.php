@@ -32,6 +32,9 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Services\DigitalProductFileService;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\InventoryService;
+use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
@@ -207,7 +210,7 @@ class ProductController extends BaseController
         $digitalProductSetting = getWebConfig(name: 'digital_product');
         $colors = $this->colorRepo->getList(orderBy: ['name' => 'desc'], dataLimit: 'all');
         $attributes = $this->attributeRepo->getListOfferedIn(
-            storefrontCountry: ProductCountry::countryOfForm(),
+            storefrontCountry: ProductCountry::countryOfForm(requestedCountry: app(SellerMarketScope::class)->marketOfANewRow()),
             orderBy: ['name' => 'desc'],
             dataLimit: 'all',
         );
@@ -843,7 +846,11 @@ class ProductController extends BaseController
                 ToastMagic::error(translate('product_not_found') . '!');
                 return back();
             }
-            $this->productRepo->updateByParams(params: ['id' => $request['product_id']] + $ownerScope, data: $dataArray);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $stockCount, variation: $dataArray['variation']);
+            if ($refusal !== null) {
+                ToastMagic::warning(ShelfCountedByHand::inWords($refusal));
+                return back();
+            }
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']] + $ownerScope);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
 
@@ -906,6 +913,11 @@ class ProductController extends BaseController
         $request->validate([
             'products_file' => 'required'
         ]);
+        $noMarket = app(SellerMarketScope::class)->whyItMayNotCreateInAMarket();
+        if ($noMarket !== null) {
+            ToastMagic::error(SellerMarketScope::refusalInWords($noMarket));
+            return back();
+        }
         $shopId = $this->shopRepo->getFirstWhere(params: ['seller_id' => auth('seller')->user()->id])['id'] ?? null;
         $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'seller', shopId: $shopId);
         if (!$dataArray['status']) {
@@ -913,7 +925,7 @@ class ProductController extends BaseController
             return back();
         }
 
-        $this->productRepo->addArray(data: $dataArray['products']);
+        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $this->productRepo->addArrayAndGetIds(data: $dataArray['products']));
         ToastMagic::success($dataArray['message']);
         return back();
     }

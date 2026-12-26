@@ -125,6 +125,8 @@ class ThemesFromThePhoneTest extends PlatformAdminTestCase
             'a link that runs a script' => [['link' => 'javascript:alert(1)'], 'link'],
             'a choice that is not one' => [['align' => 'diagonal'], 'align'],
             'a number past its limit' => [['overlay' => 900], 'overlay'],
+            'a list where a word belongs' => [['link' => ['en' => 'https://example.test/offer']], 'link'],
+            'a list where a choice belongs' => [['align' => ['left']], 'align'],
         ];
     }
 

@@ -69,7 +69,7 @@
                         </form>
                         @if ($preview)
                             <div class="mt-3 fs-12">
-                                <div>{{ translate('rule') }}: <strong>{{ $preview['result']['rule_label'] ?? translate('none') }}</strong> ({{ $preview['result']['rule_scope_type'] ?? translate('legacy') }})</div>
+                                <div>{{ translate('rule') }}: <strong>{{ isset($preview['result']['rule_label']) ? translateIfKnown($preview['result']['rule_label']) : translate('none') }}</strong> ({{ $preview['result']['rule_scope_type'] ?? translate('legacy') }})</div>
                                 <div>{{ translate('commission') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['commission_amount'] ?? 0) }}</strong></div>
                                 <div>{{ translate('seller_net') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['seller_net_amount'] ?? 0) }}</strong></div>
                             </div>

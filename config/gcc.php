@@ -509,6 +509,10 @@ return [
         // before the products migration has run, because there is then no column and so no second market's row to keep out.
         'off_is_one_market' => filter_var(env('GCC_STOREFRONTS_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether a market's shop front shows the support telephone an operator wrote for that market (`platform_market_settings`), in place of the one
+        // number of the platform's settings. A market nobody wrote one for goes on showing the platform's, whatever this says.
+        'own_support_telephone' => filter_var(env('GCC_STOREFRONTS_OWN_SUPPORT_TELEPHONE', false), FILTER_VALIDATE_BOOLEAN),
+
         // The market the platform STARTED in: every row that names no market is this one's. It is not the way to choose which market a visitor
         // is served first. That is `landing_country` below, moved from the panel (Storefronts > make this the default) to any market that may
         // sell, recorded and audited, with no deploy, and it moves no order, balance, invoice, customer, warehouse or setting with it.

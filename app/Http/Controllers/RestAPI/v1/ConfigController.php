@@ -14,6 +14,7 @@ use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Storefront\MarketSupportTelephone;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Marketing\MarketingConsentChoice;
@@ -161,7 +162,7 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             'seller_registration' => (string)getWebConfig(name: 'seller_registration') ?? 0,
             'pos_active' => (string)getWebConfig(name: 'seller_pos') ?? 0,
             'company_name' => getWebConfig(name: 'company_name') ?? '',
-            'company_phone' => getWebConfig(name: 'company_phone') ?? '',
+            'company_phone' => app(MarketSupportTelephone::class)->shown(),
             'company_email' => getWebConfig(name: 'company_email') ?? '',
             'company_logo' => $companyLogo,
             'company_cover_image' => $companyShopBanner,

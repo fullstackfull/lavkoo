@@ -45,7 +45,7 @@ class ShopController extends Controller
 
         $seller = $request->seller;
         $notificationData = Notification::whereBetween('created_at', [$seller->created_at, Carbon::now()])->where('sent_to', 'seller');
-        $notification = $notificationData->with('notificationSeenBy')
+        $notification = $notificationData->withWhatWasSeenBy('seller_id', $seller->id)
             ->select('id', 'title', 'description', 'image', 'created_at')
             ->latest()->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
@@ -58,7 +58,7 @@ class ShopController extends Controller
             'total_size' => $notification->total(),
             'limit' => (int)$request['limit'],
             'offset' => (int)$request['offset'],
-            'new_notification' => $notificationData->whereDoesntHave('notificationSeenBy')->count(),
+            'new_notification' => $notificationData->unseenBy('seller_id', $seller->id)->count(),
             'notification' => $notification->items()
         ];
     }
@@ -67,12 +67,10 @@ class ShopController extends Controller
     {
 
         $seller = $request->seller;
-        NotificationSeen::updateOrInsert(['seller_id' => $seller->id, 'notification_id' => $request->id], [
-            'created_at' => Carbon::now(),
-        ]);
+        NotificationSeen::record(audience: 'seller', column: 'seller_id', readerId: $seller->id, notificationId: $request['id']);
 
         $notificationCount = Notification::whereBetween('created_at', [$seller->created_at, Carbon::now()])
-            ->where('sent_to', 'seller')->whereDoesntHave('notificationSeenBy')->count();
+            ->where('sent_to', 'seller')->unseenBy('seller_id', $seller->id)->count();
 
         return [
             'notification_count' => $notificationCount,

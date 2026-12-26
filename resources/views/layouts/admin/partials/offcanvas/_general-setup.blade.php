@@ -111,7 +111,7 @@
                         {{ translate('currency_position_allows_you_to_choose_where_the_currency_symbol_appears_before_(left)_or_after_(right)_the_amount.') }}
                     </p>
                     <p class="fs-12">
-                        {{ translate('digits_after_decimal_point_means_how_many_numbers_will_be_shown_after_the_decimal_point_(for_example_10.00_or_10.000).') }}
+                        {{ translate('decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own') }}
                     </p>
                 </div>
             </div>

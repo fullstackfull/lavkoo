@@ -50,6 +50,8 @@ use App\Services\Catalog\ProductCodeScope;
 use App\Services\Seo\SlugRedirectSuggester;
 use App\Services\Catalog\ProductCopy;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\InventoryService;
+use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\Catalog\ProductCopyRefused;
 use App\Services\Catalog\ProductCopyToCountry;
@@ -967,7 +969,11 @@ class ProductController extends BaseController
                 ToastMagic::error(translate('product_not_found') . '!');
                 return back();
             }
-            $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: $dataArray);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $stockCount, variation: $dataArray['variation']);
+            if ($refusal !== null) {
+                ToastMagic::warning(ShelfCountedByHand::inWords($refusal));
+                return back();
+            }
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
 
@@ -995,6 +1001,7 @@ class ProductController extends BaseController
             return back();
         }
         $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
+        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
         $productTaxIds = array_combine($importedProductIds, $dataArray['productsTax']);
         $SystemTaxVat = SystemTaxSetup::where('is_active', 1)->where('is_default', 1)->first();
 

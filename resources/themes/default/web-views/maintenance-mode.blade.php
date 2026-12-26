@@ -63,8 +63,9 @@
                 @endif
 
                 @if($maintenanceMessages['business_number'] == 1)
+                    @php($supportTelephone = app(\App\Services\Storefront\MarketSupportTelephone::class)->shown())
                     <div>
-                        <a href="tel:{{ getWebConfig(name: 'company_phone')}}"><bdi dir="ltr">{{ getWebConfig(name: 'company_phone') }}</bdi></a>
+                        <a href="tel:{{ $supportTelephone }}"><bdi dir="ltr">{{ $supportTelephone }}</bdi></a>
                     </div>
                 @endif
 

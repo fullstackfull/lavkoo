@@ -127,6 +127,7 @@
                     <div class="text-center mb-20">
                         <h3 class="mb-0 fs-16">{{translate("Import_items_file")}} ?</h3>
                     </div>
+                    @include('vendor-views.partials._market-of-a-new-row')
                     <div class="form-group mb-20">
                         <div class="row justify-content-center">
                             <div class="w-500 uplad-xls-file">
