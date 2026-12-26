@@ -7,7 +7,8 @@ const t = require('./m-together');
 
 const DECIMALS = { KW: 3, BH: 3, OM: 3 };
 const placesOf = (market) => DECIMALS[market] || 2;
-const near = (one, other, market) => Math.abs(Number(one) - Number(other)) < 0.5 * 10 ** -placesOf(market);
+// An order keeps what a percentage gives and is paid in whole coins, so a half of one is the most the two differ by.
+const near = (one, other, market) => Math.abs(Number(one) - Number(other)) <= 0.5 * 10 ** -placesOf(market) + 1e-9;
 
 // Who has signed in is kept beside the pictures: a sign-in costs a second of the processor. A reset of the world takes the tokens with it, and then they are asked for again.
 const KEPT = path.join(SHOTS, '.m-customers.json');

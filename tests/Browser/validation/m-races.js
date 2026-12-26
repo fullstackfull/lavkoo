@@ -172,13 +172,14 @@ const prepare = () => {
     MARKETS.filter((market) => market !== 'SA').forEach((market) => [['loyalty_point_status', 1], ['loyalty_point_exchange_rate', 10], ['loyalty_point_minimum_point', 10]].forEach(([setting, value]) => t.artisan('gcc:storefront:money', market, setting, String(value))));
 };
 
-const run = async (all) => {
+const run = async (all, close = () => {}) => {
     prepare();
     const before = t.differences();
     const errorsBefore = deadlocksAnswered();
     for (const name of asked.length ? asked : Object.keys(all)) {
         for (const market of MARKETS) for (let round = 0; round < ROUNDS; round++) await all[name](market, round).catch((failed) => { faults++; console.log(`BROKE ${name} ${market} #${round}: ${failed.stack.slice(0, 300)}`); });
     }
+    close();
     const after = t.differences();
     console.log(`\n${rows.length} rounds, ${rows.reduce((sum, row) => sum + row.checks, 0)} checks, ${faults} wrong. Reconciliation: ${before} differences before, ${after} after. Deadlocks and lock waits the shop gave up on: ${deadlocksAnswered() - errorsBefore}`);
     fs.writeFileSync(path.join(t.HOME, 'shots', `m-races-${Date.now()}.json`), JSON.stringify({ rows, before, after }));

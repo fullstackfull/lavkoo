@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Address\AddressCountry;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Checkout\BundleOffers;
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Storefront\PaymentStorefront;
@@ -84,7 +85,7 @@ final class BnplPurchaseReader
             'requestObj' => $asTheHookAsks,
         ]));
 
-        $total = $this->inTheMoneyOf($asked->currency, collect($sellers)->sum('order_amount_with_tax'));
+        $total = $this->inTheMoneyOf($asked->currency, WhatTheCustomerPays::ofTheOrders($sellers));
         if ($sellers === [] || !$asked->isWhatWasRequested(amount: $total, currency: $asked->currency)) {
             return self::BASKET_CHANGED;
         }

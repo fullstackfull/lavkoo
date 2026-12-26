@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Referral\WhatAReferralRewardPays;
 use App\Services\Refund\TheCashiersDiscountOfALine;
 use App\Services\Platform\Policy;
@@ -75,6 +76,7 @@ use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\WalletOrderDebit;
 use App\Services\Customer\WalletPosting;
 use App\Services\Shipping\OrderCustomsQuote;
 use App\Services\Shipping\OrderShippingDecision;
@@ -1264,8 +1266,8 @@ class OrderManager
             'discount_type' => $cartData['discount_type'],
             'coupon_code' => $cartData['coupon_code'],
             'coupon_discount_bearer' => $cartData['coupon_bearer'],
-            'order_amount' => $cartData['order_amount_with_tax'] - $cartData['refer_and_earn_discount'],
-            'init_order_amount' => $cartData['order_amount_with_tax'] - $cartData['refer_and_earn_discount'],
+            'order_amount' => WhatTheCustomerPays::ofAnOrder($cartData),
+            'init_order_amount' => WhatTheCustomerPays::ofAnOrder($cartData),
             'total_tax_amount' => $cartData['total_tax_amount'],
             'tax_type' => $taxConfig['SystemTaxVatType'],
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
@@ -1939,13 +1941,8 @@ class OrderManager
 
         // A wallet checkout pays inside this transaction: the debit is written with the order, and a refused debit rolls the order
         // back. Debiting after the commit would leave a paid order behind whenever the debit is refused.
-        $walletPayment = isset($data['walletPayment'])
-            ? [
-                'customerId' => $data['walletPayment']['customerId'],
-                'amount' => (float) $data['walletPayment']['amount'],
-                'amountInUsd' => (bool) ($data['walletPayment']['amountInUsd'] ?? false),
-            ]
-            : null;
+        // The caller names the wallet and not the amount: a price or a coupon can change after it looked, and the wallet pays what the orders say.
+        $walletPayment = isset($data['walletPayment']) ? ['customerId' => $data['walletPayment']['customerId']] : null;
 
         // Which submit of the customer's checkout this is (D1-14), read from the request before the transaction opens because the key is
         // the client's header and the transaction is no place to read a request from. Null for every checkout of this platform today:
@@ -2013,6 +2010,7 @@ class OrderManager
                 // for its product: a checkout that asked for them the other way round deadlocked with it.
                 $linesStillInTheBasket = self::lockTheLinesOfTheBasket(vendorWiseCartList: $vendorWiseCartList);
                 $linesOrdered = [];
+                $owed = 0.0;
 
                 // The customer row is locked before any product row, and the wallet writer locks the same row again. Every wallet
                 // checkout therefore takes its locks in one order, customer then stock, and two of them cannot wait on each other.
@@ -2099,6 +2097,7 @@ class OrderManager
             $vendorWiseCart['stock_policy'] = $stockPolicy;
             $order_id = OrderManager::generateNewOrderID();
             $orderPlacedIds[] = $order_id;
+            $owed += WhatTheCustomerPays::ofAnOrder($vendorWiseCart);
 
             foreach ($vendorWiseCart['applied_tax_cart_list'] as $cartItem) {
                 $shippingTaxes = collect($cartItem['applied_shipping_cost_tax_ids'])
@@ -2262,9 +2261,9 @@ class OrderManager
                 // arithmetic rather than by this rule. A winner that took half the balance would have left the loser debited for an order
                 // that does not exist.
                 if ($walletPayment !== null && $orderPlacedIds !== []) {
-                    $walletDebit = CustomerManager::create_wallet_transaction($walletPayment['customerId'], $walletPayment['amount'], 'order_place', 'order payment', amountInUsd: $walletPayment['amountInUsd'], origin: LedgerOrigin::checkout(orderIds: $orderPlacedIds));
+                    $walletDebit = CustomerManager::create_wallet_transaction($walletPayment['customerId'], WalletOrderDebit::forOrderAmount($owed)->amountInUsd(), 'order_place', 'order payment', amountInUsd: true, origin: LedgerOrigin::checkout(orderIds: $orderPlacedIds));
                     if ($walletDebit === false) {
-                        throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $walletPayment['amount']);
+                        throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $owed);
                     }
                     app(WhatAPaymentCovered::class)->ofTheOrders(orderIds: $orderPlacedIds, paidBy: WhatAPaymentCovered::WALLET, paymentId: $walletDebit->getKey());
                 } elseif (($data['payment_status'] ?? null) === 'paid') {

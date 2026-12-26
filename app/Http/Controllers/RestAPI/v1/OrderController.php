@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Refund\RefundClaims;
@@ -565,7 +566,7 @@ class OrderController extends Controller
             'coupon_code' => $request['coupon_code'] ?? '',
             'requestObj' => $request,
         ]);
-        $paymentAmount = collect($vendorWiseCartList)->sum('order_amount_with_tax');
+        $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
         $user = Helpers::getCustomerInformation($request);
         if ($refusal = $this->addressRefusal(request: $request, user: $user)) {
@@ -632,7 +633,7 @@ class OrderController extends Controller
                     'order_note' => $request['order_note'],
                     'coupon_code' => $request['coupon_code'],
                     'requestObj' => $request,
-                    'walletPayment' => ['customerId' => $user->id, 'amount' => $walletDebit->amountInUsd(), 'amountInUsd' => true],
+                    'walletPayment' => ['customerId' => $user->id],
                 ]);
             } catch (WalletPaymentRefused) {
                 return $this->insufficientWalletBalance();

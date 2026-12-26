@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Identity\RegisteredCustomer;
@@ -554,7 +555,7 @@ class WebController extends Controller
 
         $vendorWiseCartListCollection = collect($vendorWiseCartList);
         $couponDiscount = $vendorWiseCartListCollection?->sum('coupon_discount') ?? 0;
-        $amount = $vendorWiseCartListCollection?->sum('order_amount_with_tax') ?? 0;
+        $amount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
         // Payment orchestration (Phase 3, Stage E): apply routing rules to the storefront gateway list
         // for this order's context (total + destination country). Backward-compatible — with no active
@@ -1022,7 +1023,7 @@ class WebController extends Controller
             'coupon_code' => session('coupon_code') ?? '',
             'requestObj' => $request,
         ]);
-        $paymentAmount = collect($vendorWiseCartList)->sum('order_amount_with_tax');
+        $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
 
         $user = Helpers::getCustomerInformation($request);
         // As in the API path: an emptied cart is sent back to the cart rather than charged 0.00. A free product in the cart is not this.
@@ -1086,7 +1087,7 @@ class WebController extends Controller
                     'address_id' => session('address_id'),
                     'billing_address_id' => session('billing_address_id'),
                     'requestObj' => $request,
-                    'walletPayment' => ['customerId' => $user->id, 'amount' => $walletDebit->amountInUsd(), 'amountInUsd' => true],
+                    'walletPayment' => ['customerId' => $user->id],
                 ]);
             } catch (WalletPaymentRefused) {
                 Toastr::warning(translate('Inefficient_balance_in_your_wallet_to_pay_for_this_order') . '!!');
