@@ -53,7 +53,7 @@ The parts of a shop page that take an order, a payment or a password (the basket
 | Quick category navigation | `category_grid`, as a rail |
 | Featured brands | `brand_slider`, `split_banner` to the directory |
 | Promotional banners | `promotional_banner`, twice |
-| Best sellers, new arrivals, top rated, picked by the shop | `product_slider`, `product_tabs` |
+| Best sellers, trending, new arrivals, top rated, picked by the shop | `product_slider`, `product_tabs` |
 | Skin care, make-up, hair care, fragrances | `editorial_collection`, one each |
 | Premium beauty | `split_banner` |
 | Personal care, wellness | `promotional_banner` to the page of each |

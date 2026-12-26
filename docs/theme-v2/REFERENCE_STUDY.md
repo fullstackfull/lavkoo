@@ -39,4 +39,33 @@ Both are on the website and in the customer app, and neither changes a page that
 
 ![Campaign cards in a row and shades on product cards, on the website and in the app](screenshots/campaign-cards-and-shades.webp)
 
+## What was built after reading them page by page
+
+Everything here is a setting of the studio that starts switched off or as the page was, so no page that is there changes until somebody chooses it. "App" says whether the customer app draws it too.
+
+| Idea | Where it is in the studio | App |
+|---|---|---|
+| Two to four areas side by side, each with a few simple things in it | the section `container` | yes |
+| The sentence of a named person, large, with a portrait | the section `quote` | yes |
+| Offers with the dates they start and end on | the section `offer_calendar` | yes |
+| Signs a merchant writes for the cards of products, brands or departments they pick | the section `product_signs` | yes |
+| Links and pictures of the merchant's own in the menu, a campaign over the departments, departments beside their pictures on a phone | the section `main_menu` | no, the app has a menu of its own |
+| Questions sorted by subject and searched | `faq` | yes |
+| Phrases to search for that the merchant writes, and examples in the empty search field | `trending_searches`, and the look | yes |
+| Categories in tinted rows | `category_grid`, style `rows` | yes |
+| Words under the pictures of a mosaic, and one picture first on a phone | `banner_mosaic` | yes |
+| A film in a story and in the banner of a film, chosen from the library | `stories`, `video_banner` | yes |
+| A second way out of a slide, and a button that stops what moves by itself | `hero_banner`, and the look | yes |
+| Ways back into the shop around an empty basket only | every section on the basket's page | yes |
+| Long texts that fold, buttons that are swiped or underlined | `rich_text`, `button_group` | yes |
+| The true score and downloads of the shop's app | `app_download` | yes |
+| A section kept for some brands or departments, or that shows those of its own page | every section on a list, a brand's or a product's page | yes |
+| Shelves of what is trending | the source of `product_slider` | yes |
+| Pictures swiped inside a card, a shade picked on it, "tell me when it is back" on a sold-out one | the look, under components | yes |
+| Shades and what each option costs on the page of a product, the pair offered at one total | the look, and the page of a product | the pair is on the website only |
+| The head of a list beside its campaign, a campaign among its products, how many stand in a row | the page of a list | the website only |
+
+"Trending" counts visits of all markets together and needs the hourly `analytics:rollup` to run; where there are too few visits the best sellers stand in.
+Points told for one product were left out: what is earned depends on the whole order, so the number on the page could not be exact.
+
 What was seen and left out on purpose: prices set against a "real value", and reviews brought over from the shop of another country. The first needs a figure LAVKOO does not hold, and the second would show words nobody wrote here.
