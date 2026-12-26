@@ -25,6 +25,8 @@ use Tests\TestCase;
  *
  * Two lines were written again on 2026-12-26 (F-045): the box of a withdrawal takes the smallest coin of the money, and the hand-over to the platform asks for
  * the default currency once more, because its decimals are read from the currency. No amount, row, answer, file or push moved.
+ *
+ * Seven headings of the two files were written again the same day, in plainer words. Every figure under them is still the one recorded then.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

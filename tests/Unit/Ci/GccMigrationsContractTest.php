@@ -95,6 +95,11 @@ class GccMigrationsContractTest extends TestCase
             . 'hasTable() and hasColumn() first and re-runs, and its down() is deliberately not a narrowing. The rule this entry is an '
             . 'exception to reads change() and cannot see which direction it goes, which is the right way round for a guard: a '
             . 'widening has to be argued, not assumed',
+        '2027_03_25_100000_let_four_amounts_reach_a_million.php'
+            => 'WIDENS four decimals that stopped at 999,999.99 (the tax inside an order and inside its line, the budget of a coupon and what one '
+            . 'use of it took off) to 40,20, which holds every digit they held on both sides of the point. A database without a strict mode '
+            . 'wrote 999,999.99 in the place of a larger amount and said nothing, and a million is an ordinary order in Syrian pounds. Its '
+            . 'down() is deliberately not a narrowing',
         '2027_01_07_100000_add_market_to_inventory_pools.php'
             => 'the third of this shape, and the owner chose it on 2026-11-26 over splitting the drop into a later migration '
             . '(docs/gcc/M-656-STOCK-POOL-UNIQUE-KEY-EXPAND-ONLY.md records both options and what was measured). It replaces the key '

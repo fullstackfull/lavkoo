@@ -430,6 +430,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             // at two different rates prints in two different currencies, so the two are two blocks and are not added together. It goes into the
             // GROUP BY of the screens' sums and comes back out on each block. Writes nothing.
             'app/Services/Reports/TotalsInCurrencyBlocks.php',
+            // CARRIES the rate `WalletRowMoney` answers for each sum of the bonuses on to the page, as half of the block's pseudo-order. Writes nothing.
+            'app/Services/Reports/WalletBonusReport.php',
             // A WRITER, on the orders row it creates and nowhere else. It is one of the four paths in this application that create an
             // `orders` row ({@see \Tests\Feature\Storefront\StorefrontOrderWritersTest}), and the only one that cannot call the snapshot
             // first: a channel order is INSERTED whole, so there is no row for the snapshot to stamp until it exists. It therefore records
@@ -459,6 +461,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             // A WRITER of INVENTED rows only: the six-market staging seeder sets the rate to one on the orders it makes up, and refuses to run
             // outside staging, testing and local as the first statement of run(). No order of a real shop passes through it.
             'database/seeders/GccStagingSeeder.php',
+            // A WRITER of INVENTED rows only: the sales of the test world, at the rate of one. Its command refuses every environment but the test ones.
+            'database/seeders/TestWorld/MarketSales.php',
         ], $naming, 'A file names the order rate that is not accounted for. If it WRITES orders.currency_rate the record stops meaning what it says; if it reads it, add it here with what it reads it for.');
         $this->assertSame([], array_intersect(self::SNAPSHOT_COLUMNS, (new Order())->getFillable()), 'none of the three may be filled from a request');
     }
