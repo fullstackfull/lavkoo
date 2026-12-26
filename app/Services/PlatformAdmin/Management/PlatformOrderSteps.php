@@ -88,17 +88,18 @@ final class PlatformOrderSteps
     {
         $order = Order::query()->when($forWriting, static fn ($query) => $query->lockForUpdate())->find($orderId);
 
-        if ($order === null) {
+        if ($order === null || !$this->isSeenBy(principal: $principal, order: $order)) {
             throw PlatformAdminApiException::notFound(what: 'order');
         }
 
+        return $order;
+    }
+
+    private function isSeenBy(PlatformAdminPrincipal $principal, Order $order): bool
+    {
         $market = $this->reading->of(order: $order)[OrderMarketReading::MARKET];
 
-        if (!in_array($market, $this->markets->codes(), true) || !$principal->canSee(market: $market)) {
-            throw PlatformAdminApiException::marketNotAllowed();
-        }
-
-        return $order;
+        return in_array($market, $this->markets->codes(), true) && $principal->canSee(market: $market);
     }
 
     /** @return array{id: int, market: string, status: string, next: list<string>} */

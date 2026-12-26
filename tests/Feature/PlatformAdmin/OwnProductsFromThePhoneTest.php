@@ -64,17 +64,16 @@ class OwnProductsFromThePhoneTest extends PlatformAdminTestCase
         $this->assertSame(['code' => 'ROSE700', 'category_id' => 5, 'unit' => 'pc', 'minimum_order_qty' => 1], $answer->json('data.details'));
     }
 
-    public function test_a_sellers_product_is_not_there_and_one_of_another_market_is_refused(): void
+    public function test_a_product_of_a_seller_or_of_another_market_is_answered_like_one_that_does_not_exist(): void
     {
         $this->product(id: 702, name: 'Of a seller', code: 'SELL702', addedBy: 'seller');
         $this->product(id: 703, name: 'Of Saudi Arabia', code: 'SAUD703', market: 'SA');
 
-        foreach (['own-products/702', 'own-products/999'] as $path) {
+        foreach (['own-products/702', 'own-products/703', 'own-products/999'] as $path) {
             $this->read(token: $this->token, path: $path, query: [])->assertNotFound()->assertJsonPath('errors.0.code', 'product_not_found');
         }
-        $this->read(token: $this->token, path: 'own-products/703', query: [])->assertForbidden()->assertJsonPath('errors.0.code', 'market_not_allowed');
         $this->send(token: $this->token, path: 'own-products/702/words', body: ['locale' => 'en', 'name' => 'Mine now'], market: null)->assertNotFound();
-        $this->send(token: $this->token, path: 'own-products/703/visibility', body: ['state' => 'visible'], market: null)->assertForbidden();
+        $this->send(token: $this->token, path: 'own-products/703/visibility', body: ['state' => 'visible'], market: null)->assertNotFound();
     }
 
     public function test_the_words_of_one_language_change_and_nothing_else_of_the_product_does(): void

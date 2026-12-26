@@ -64,7 +64,7 @@ class CouponDraftController extends ManagementController
             $new = PlatformFormCheck::of(request: $request, rules: $this->coupons->rulesOfANewOne());
             $coupon = $this->coupons->draft(market: $market, new: $new);
 
-            return new PlatformAdminAct(market: $market, answer: $coupon, before: ['state' => null], after: ['state' => $coupon['state']], detail: ['coupon_id' => $coupon['id']]);
+            return new PlatformAdminAct(market: $market, answer: $coupon, before: ['state' => null, 'code' => null], after: ['state' => $coupon['state'], 'code' => $coupon['code']], detail: ['coupon_id' => $coupon['id']]);
         });
     }
 }

@@ -1203,14 +1203,14 @@ Every route below carries what section 5a says of an act, in the same order, and
 | | |
 |---|---|
 | `platform_admin_act_limit` | On every route that WRITES: `GCC_PLATFORM_ADMIN_ACTS_PER_HOUR` (240 as it ships, at most 1000) acts of this section in an hour for one admin, whichever they are, and then `429 platform_admin_throttled` with `Retry-After`. It is asked last, so a request that was refused for another reason is not counted. |
-| The employee's own role | The admin's role in the PANEL has to hold that part of it in that market, as it does when they sit at the panel: `403 panel_permission_missing`, with `module`. What the phone may do is the narrower of the two answers, the capability and the role. |
+| The employee's own role | The admin's role in the PANEL has to hold that part of it in that market, as it does when they sit at the panel: `403 panel_permission_missing`, with `module`. What the phone may do is the narrower of the two answers, the capability and the role. Where the countries of an employee name roles of their own (`gcc.staff.country_roles`), a theme asks the role of the market it is of, and a row that several markets share -- an offer, a banner, a set, the theme other markets are served -- asks the role of every one of them. |
 | The panel's own service | Each act is done by the service, the action or the model the panel does it with. What the panel refuses is `409 not_possible` with its sentence in `reason`, and nothing is kept. |
 
-The line of each act says the market and what stood before and after, as in section 5a: ids and states, the NAMES of the fields that were rewritten, and never a word that was written.
+The line of each act says the market and what stood before and after, as in section 5a: ids, states and codes, the NAMES of the fields that were rewritten, and never a word that was written.
 
 | Act | Capability | `before` and `after` |
 |---|---|---|
-| `own_products.draft` | `product_drafts` | `state`: null, `hidden` |
+| `own_products.draft` | `product_drafts` | `state`: null, `hidden`; `code` |
 | `own_products.words` | `product_words` | `rewritten`: none, the fields |
 | `own_products.picture` | `product_pictures` | `main`: the file it was, the file it is; or `gallery`: how many there were and are |
 | `own_products.visibility` | `product_visibility` | `state` |
@@ -1219,7 +1219,7 @@ The line of each act says the market and what stood before and after, as in sect
 | `banners.draft`, `banners.visibility` | `banner_drafts`, `banner_visibility` | `state` |
 | `banners.words` | `banner_words` | `rewritten` |
 | `banners.picture` | `banner_pictures` | `picture`, `mobile_picture` or both: the file it was, the file it is |
-| `coupon_drafts.write` | `coupon_drafts` | `state`: null, `draft` |
+| `coupon_drafts.write` | `coupon_drafts` | `state`: null, `draft`; `code` |
 | `campaign_drafts.write` | `campaign_drafts` | `state`: null, `draft` |
 | `theme_draft.start` | `theme_drafts` | `draft_id` |
 | `theme_draft.step` | `theme_drafts` | `stamp` |
@@ -1241,7 +1241,7 @@ sold in, in the order it asks them (`App\Services\Storefront\StorefrontPreflight
 ### `GET /own-products?market=KW&state=&search=&page=&per_page=`, `GET /own-products/{id}`
 
 Capability `own_products`. The platform's OWN products of one market, newest first, 25 to a page and at most 50: `{"id", "name", "code", "state", "picture", "updated_at"}`. `state` is `visible` or
-`hidden`; `search` is part of a name or a whole code. A seller's product is not in it, and asked for by its id it is `404 product_not_found`. `meta` adds what a form needs: `locales`, the languages a
+`hidden`; `search` is part of a name or a whole code. A seller's product is not in it, and asked for by its id it is `404 product_not_found`, as is one of a market this operator does not see. `meta` adds what a form needs: `locales`, the languages a
 product can be written in, `categories`, and `guide`, what fits a picture of a product. One product adds `market`, `words` (`locale`, `name`, `description` for every language), `pictures`, `most_pictures`, `guide`, `has_price`, `details` (`code`, `category_id`, `unit`,
 `minimum_order_qty`) and `units`, the ones the platform sells in. **No price, stock, tax or cost is in either answer**: the price and the stock are read with a capability of their own (section 5c).
 
@@ -1264,7 +1264,7 @@ place those figures stand and the one the forms of the panel are read from. The 
 ### `GET /orders/{id}/step`, `POST /orders/{id}/step`
 
 Capability `order_steps`. `{"id", "market", "status", "next"}`: where the order stands and the steps ahead of it, out of `pending`, `confirmed`, `processing` and `out_for_delivery`. `next` is empty from the
-last of them on. The body of the act is `from`, the status the operator was looking at, and `to`. It is the panel's own action with every guard and every message it sends to the customer. An order that
+last of them on. An order of a market this operator does not see is `404 order_not_found`, like one that is not there. The body of the act is `from`, the status the operator was looking at, and `to`. It is the panel's own action with every guard and every message it sends to the customer. An order that
 somebody moved meanwhile is `409 not_possible` with `order_status_changed_meanwhile` and its `status`. **Delivered, cancelled, returned and failed are not here**: each of them settles money, points or stock.
 
 ### `POST /support-issues/{id}/status`
@@ -1378,13 +1378,13 @@ A stamp is an opaque text: it is sent back as it was read.
 
 | Act | Capability | `before` and `after` |
 |---|---|---|
-| `own_products.details` | `product_details` | the members that changed; a new `code` is named under `rewritten` |
-| `own_products.price` | `product_prices` | `price`, `discount`, `discount_type`, and the price of each variant that changed |
+| `own_products.details` | `product_details` | the members that changed |
+| `own_products.price` | `product_prices` | `price`, `discount`, `discount_type`, and in `variants` the price of each variant that changed, by its key |
 | `own_products.stock` | `product_stock` | `stock` |
 | `offers.draft`, `offers.switch` | `offer_drafts`, `offer_switch` | `state`; the offers that were switched off with it are in `stood_down` |
 | `offers.change` | `offer_changes` | `start_date`, `end_date`; the languages that were rewritten are in `rewritten` |
 | `offers.products` | `offer_products` | `products`: how many there were and are; which are in `added` and `removed` |
-| `coupons.change` | `coupon_changes` | the figures and days that changed; `title` and `code` are named under `rewritten` |
+| `coupons.change` | `coupon_changes` | the `code`, the figures and the days that changed; `title` is named under `rewritten` |
 | `coupons.switch` | `coupon_switch` | `state` |
 | `product_sets.draft`, `product_sets.switch` | `product_set_drafts`, `product_set_switch` | `state` |
 | `product_sets.change` | `product_set_changes` | `rules`, `sort_by`; `name` is named under `rewritten` |
@@ -1412,12 +1412,12 @@ that is priced by its files is priced on the web (`product_is_priced_by_its_file
 ### `POST /own-products/{id}/stock`
 
 Capability `product_stock`, second factor of the weighty kind. `stock`, `seen`, `reason` (one of `reasons`), `note`, and `variant` for a product that has them. It is one movement of the inventory ledger, by the service the panel's stock screen uses.
-**A stock below what is held for orders is refused** (`stock_is_below_what_is_held`, with `held`); so are a product that is not counted (`product_is_not_counted`) and one whose stock the warehouse sets (`stock_is_set_by_the_warehouse_sync`).
+**A stock below what is held for orders is refused** (`stock_is_below_what_is_held`, with `held`, the least there may be). Units held under a key no variant has any more count too: what the other variants have to spare covers them, and the variant that is being set covers the rest. **A change that cannot be written in the ledger is not made** (`stock_change_could_not_be_written_down`). A product that is not counted (`product_is_not_counted`) and one whose stock the warehouse sets (`stock_is_set_by_the_warehouse_sync`) are refused too.
 
 ### `GET /offers?market=KW&search=&page=&per_page=`, `GET /offers/{id}?market=KW`
 
 Capability `offers`. The flash deals and featured deals that run in the market: `{"id", "title", "kind", "state", "words", "start_date", "end_date", "picture", "products_count", "may_change", "stamp"}`. `may_change` is false for an offer that
-also runs in a market the operator does not see. `meta` holds `kinds`, `locales` and `guide`. One offer adds `products` and, with `search`, `found`: what customers can buy in the market and is not in the offer.
+also runs in a market the operator does not see. `meta` holds `kinds`, `locales` and `guide`. One offer adds `products`, those of this market (`products_count` counts those of the other markets it runs in too), and, with `search`, `found`: what customers can buy in the market and is not in the offer.
 
 ### `POST /offers?market=KW`, `POST /offers/{id}?market=KW`
 
@@ -1432,7 +1432,7 @@ in a market, so switching one on switches the other off and says which in `stood
 ### `GET /coupons?market=KW&state=&page=&per_page=`, `POST /coupons/{id}?market=KW`, `POST /coupons/{id}/state?market=KW`
 
 Capabilities `coupons`, `coupon_changes` and `coupon_switch`. The platform's coupons of the market, on and off, with their figures in its money, `may_change` and `stamp`. A change is `stamp` and every field of a new coupon; it does not switch one on, and an order that used the coupon keeps
-the discount it was given. A coupon that names a seller or a customer is switched here and changed on the web (`coupon_is_changed_on_the_web`). A coupon whose days are over is not switched on (`coupon_has_ended`).
+the discount it was given. A coupon that names a seller or a customer is switched here and changed on the web (`coupon_is_changed_on_the_web`). Switching changes `status` and nothing else: who pays for a coupon a shop is asked to share is decided where an order is placed, from what the shop agreed to. A coupon whose days are over is not switched on (`coupon_has_ended`).
 
 ### `GET /product-sets?market=KW&page=&per_page=`, `GET /product-sets/{id}?market=KW`
 
@@ -1447,8 +1447,8 @@ Capabilities `product_set_drafts`, `product_set_changes` and `product_set_switch
 
 Capabilities `themes` and `theme_publication`, the act with the second factor of the weighty kind. The read: `theme`, `draft` with its `stamp`, `live` (`web` and `app`, the version each serves), `markets` (the open markets that see this theme), `may_publish`, `surfaces`, and what the last check of the web editor says, `blocking` and `warnings`.
 The act: `draft_id`, `stamp`, `seen` (`{"web", "app"}`, the ids that were live, null for none), `note`, and `surface` where the website and the apps are published apart (`website_and_apps_are_published_together`). A draft with something in `blocking` is not published (`theme_is_not_ready_to_publish`).
-A market without a theme of its own is served the default market's, so a publish of that one changes them all: an operator who does not see every market in `markets` is refused (`theme_is_seen_in_markets_that_are_not_yours`).
-The employee's role at the panel has to hold `theme_publish`, which having the themes does not give.
+A market without a theme of its own is served the default market's, so a publish of that one changes them all: an operator who does not see every market in `markets` is refused (`theme_is_seen_in_markets_that_are_not_yours`). While the default market has no theme in use, `markets` holds every open market that is served none.
+The employee's role at the panel has to hold `theme_publish` in each market of `markets`, which having the themes does not give.
 
 ### `POST /theme-versions?market=KW`, `POST /theme-versions/{id}/restoration?market=KW`
 

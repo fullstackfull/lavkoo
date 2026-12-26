@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\PlatformAdmin;
 
+use App\Models\PlatformAdminGrant;
 use App\Services\PlatformAdmin\Management\PlatformProductFigures;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsDailyManagementWorld;
+use Tests\Support\BuildsPlatformStaffWorld;
 use Tests\Support\DoesDailyManagement;
 
 /**
@@ -17,6 +20,7 @@ use Tests\Support\DoesDailyManagement;
 class ProductFiguresFromThePhoneTest extends PlatformAdminTestCase
 {
     use BuildsDailyManagementWorld;
+    use BuildsPlatformStaffWorld;
     use DoesDailyManagement;
 
     private const PRICE = 'own-products/' . self::OWN_PRODUCT . '/price';
@@ -145,6 +149,51 @@ class ProductFiguresFromThePhoneTest extends PlatformAdminTestCase
         $this->setStock(['stock' => self::HELD])->assertOk();
     }
 
+    /** Units an order took of a variant that was renamed or taken away are still units somebody bought. */
+    public function test_units_held_under_a_key_no_variant_has_any_more_hold_the_stock_up_as_well(): void
+    {
+        $this->giveVariants();
+        $this->hold(product: self::OWN_PRODUCT, quantity: 5, variant: 'Medium');
+
+        $refused = ['errors.0.reason' => PlatformProductFigures::BELOW_WHAT_IS_HELD, 'errors.0.held' => 1];
+        $answer = $this->setStock(['variant' => 'Large', 'stock' => 0, 'seen' => 12])->assertStatus(409);
+        foreach ($refused as $path => $value) {
+            $answer->assertJsonPath($path, $value);
+        }
+        $this->setStock(['variant' => 'Large', 'stock' => 1, 'seen' => 12])->assertOk()->assertJsonPath('data.stock', 9)->assertJsonPath('data.held', 9);
+        $this->setStock(['variant' => 'Small', 'stock' => 7, 'seen' => 8])->assertStatus(409)->assertJsonPath('errors.0.held', 8);
+    }
+
+    public function test_units_held_under_an_old_variant_hold_up_the_stock_of_a_product_that_has_none_any_more(): void
+    {
+        $this->hold(product: self::OWN_PRODUCT, quantity: 5, variant: 'Medium');
+
+        $this->setStock(['stock' => self::HELD + 4])->assertStatus(409)->assertJsonPath('errors.0.held', self::HELD + 5);
+        $this->setStock(['stock' => self::HELD + 5])->assertOk();
+    }
+
+    public function test_a_stock_whose_movement_cannot_be_written_down_does_not_change(): void
+    {
+        Schema::drop('stock_movements');
+
+        $this->setStock()->assertStatus(409)->assertJsonPath('errors.0.reason', PlatformProductFigures::NOT_WRITTEN_DOWN);
+
+        $this->assertSame(self::STOCK, (int) DB::table('products')->where('id', self::OWN_PRODUCT)->value('current_stock'));
+    }
+
+    public function test_the_trail_names_the_price_of_every_variant_that_changed_however_many_there_are(): void
+    {
+        $variants = array_map(static fn (int $number): array => ['type' => "Shade-number-{$number}-of-the-collection", 'price' => 5, 'sku' => "S{$number}", 'qty' => 1], range(1, 40));
+        DB::table('products')->where('id', self::OWN_PRODUCT)->update(['variation' => json_encode($variants)]);
+        $prices = static fn (string $price): array => array_map(static fn (array $variant): array => ['key' => $variant['type'], 'price' => $price], $variants);
+
+        $this->setPrice(['variants' => $prices('6'), 'seen' => ['variants' => $prices('5')] + $this->priceThatStands()])->assertOk();
+
+        $line = json_decode((string) DB::table('platform_admin_audit_logs')->where('action', 'own_products.price')->value('context'), true);
+        $keys = array_column($variants, 'type');
+        $this->assertEquals([array_fill_keys($keys, '5.000'), array_fill_keys($keys, '6.000')], [$line['before']['variants'], $line['after']['variants']]);
+    }
+
     public function test_an_order_that_took_units_meanwhile_is_not_written_over(): void
     {
         DB::table('products')->where('id', self::OWN_PRODUCT)->update(['current_stock' => 18]);
@@ -174,12 +223,30 @@ class ProductFiguresFromThePhoneTest extends PlatformAdminTestCase
         DB::table('products')->where('id', self::OWN_PRODUCT)->update(['added_by' => 'seller', 'user_id' => 3]);
         $before = DB::table('products')->get()->toJson();
 
-        $answer = $what === 'figures'
-            ? $this->read(token: $this->token, path: 'own-products/' . self::OWN_PRODUCT . '/figures', query: [])
-            : $this->send(token: $this->token, path: 'own-products/' . self::OWN_PRODUCT . "/{$what}", body: $body + ['seen' => $this->priceThatStands()], market: null);
-
-        $answer->assertNotFound()->assertJsonPath('errors.0.code', 'product_not_found');
+        $this->askFor(token: $this->token, what: $what, body: $body)->assertNotFound()->assertJsonPath('errors.0.code', 'product_not_found');
         $this->assertSame($before, DB::table('products')->get()->toJson());
+    }
+
+    /** @param array<string, mixed> $body */
+    #[DataProvider('figures_of_others')]
+    public function test_a_product_of_a_market_the_grant_or_the_staff_scope_forbids_is_answered_like_one_that_is_not_there(string $what, array $body): void
+    {
+        $this->buildStaffCountryTable();
+        $this->switchStaffScopes(on: true);
+        $every = ['capabilities' => json_encode(PlatformAdminGrant::CAPABILITIES), 'level' => PlatformAdminGrant::LEVEL_DAILY_OPERATIONS];
+        $before = DB::table('products')->get()->toJson();
+
+        foreach (['the grant' => [['SA'], null], 'the staff scope' => [null, ['SA']]] as $narrowing => [$grant, $staff]) {
+            $token = $this->mintToken($this->employeeWithGrant(grantCountries: $grant, staffCountries: $staff, grantOverrides: $every));
+            foreach ([null, 'SA'] as $named) {
+                $answer = $this->askFor(token: $token, what: $what, body: $body, market: $named);
+                $this->assertSame([404, 'product_not_found'], [$answer->status(), $answer->json('errors.0.code')], $narrowing);
+            }
+        }
+
+        $this->assertSame($before, DB::table('products')->get()->toJson());
+        $unrestricted = $this->mintToken($this->employeeWithGrant(grantCountries: null, staffCountries: null, grantOverrides: $every));
+        $this->assertNotSame(404, $this->askFor(token: $unrestricted, what: $what, body: $body)->status(), 'the market is what hid the product');
     }
 
     public function test_the_filing_of_a_product_changes_only_what_was_sent(): void
@@ -191,6 +258,16 @@ class ProductFiguresFromThePhoneTest extends PlatformAdminTestCase
         $this->details(['category_id' => 404])->assertStatus(422);
         DB::table('products')->insert(['id' => 701, 'name' => 'Other', 'code' => 'TAKEN1', 'added_by' => 'admin', 'user_id' => 1, 'storefront_country' => self::MANAGED_MARKET]);
         $this->details(['code' => 'TAKEN1'])->assertStatus(422);
+    }
+
+    /** @param array<string, mixed> $body */
+    private function askFor(string $token, string $what, array $body, ?string $market = null): TestResponse
+    {
+        $path = 'own-products/' . self::OWN_PRODUCT . "/{$what}";
+
+        return $what === 'figures'
+            ? $this->read(token: $token, path: $path, query: $market === null ? [] : ['market' => $market])
+            : $this->send(token: $token, path: $path, body: $body + ['seen' => $this->priceThatStands()], market: $market);
     }
 
     /** @param array<string, mixed> $price */

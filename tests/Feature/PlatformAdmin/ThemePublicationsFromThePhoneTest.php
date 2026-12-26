@@ -129,6 +129,21 @@ class ThemePublicationsFromThePhoneTest extends PlatformAdminTestCase
         $publish($everywhere)->assertOk()->assertJsonPath('data.live.web.id', $draft->id)->assertJsonPath('data.may_publish', true);
     }
 
+    public function test_the_default_markets_theme_that_is_not_in_use_yet_is_for_every_market_that_is_served_none(): void
+    {
+        $waiting = $this->giveTheme(name: 'Saudi look', country: 'SA', active: false);
+        $live = $this->givePublishedVersion(theme: $waiting, revision: 1, spacerHeight: 10);
+        $draft = app(ThemeManager::class)->createDraftFrom(source: $live);
+        $ofOne = $this->operator(countries: ['SA'])['token'];
+
+        $read = $this->read(token: $ofOne, path: 'theme-publication', query: ['market' => 'SA'])->assertOk()->assertJsonPath('data.may_publish', false)->json('data');
+        $this->assertSame([true, true, false], [in_array('SA', $read['markets'], true), in_array('AE', $read['markets'], true), in_array(self::MANAGED_MARKET, $read['markets'], true)]);
+        $this->send(token: $ofOne, path: 'theme-publication', body: [
+            'draft_id' => $draft->id, 'stamp' => app(ThemeDraftHistory::class)->stampOf(version: $draft), 'seen' => ['web' => $live->id, 'app' => $live->id],
+        ], market: 'SA')->assertStatus(409)->assertJsonPath('errors.0.reason', PlatformThemePublications::SEEN_ELSEWHERE);
+        $this->assertSame(ThemeVersion::STATUS_DRAFT, $draft->refresh()->status);
+    }
+
     public function test_a_kept_draft_stays_as_it_was_and_work_goes_on_in_a_copy(): void
     {
         $asItWas = $this->stamp();

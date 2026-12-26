@@ -88,7 +88,7 @@ class OwnProductController extends ManagementController
             $new = PlatformFormCheck::of(request: $request, rules: $this->products->rulesOfANewOne(market: $market));
             $product = $this->products->draft(principal: $principal, market: $market, new: $new, picture: $request->file('picture'));
 
-            return new PlatformAdminAct(market: $market, answer: $product, before: ['state' => null], after: ['state' => $product['state']], detail: ['product_id' => $product['id']]);
+            return new PlatformAdminAct(market: $market, answer: $product, before: ['state' => null, 'code' => null], after: ['state' => $product['state'], 'code' => $product['code']], detail: ['product_id' => $product['id']]);
         });
     }
 
@@ -196,7 +196,7 @@ class OwnProductController extends ManagementController
             }
             $done = $this->products->file(principal: $principal, productId: $id, details: $details);
 
-            return PlatformAdminAct::ofChanges(market: $done['market'], answer: $done['product'], before: $done['before'], after: $done['after'], typed: ['code'], detail: ['product_id' => $id]);
+            return new PlatformAdminAct(market: $done['market'], answer: $done['product'], before: $done['before'], after: $done['after'], detail: ['product_id' => $id]);
         });
     }
 }
