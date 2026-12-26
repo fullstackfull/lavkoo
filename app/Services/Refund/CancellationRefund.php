@@ -113,8 +113,8 @@ final class CancellationRefund
      * The same for the four writers that claim only the moves that pay something: the two seller APIs' and the courier's.
      *
      * A delivery always does. A cancellation does under either of the two options and never under the shipped rule, where these four have
-     * given nothing back on any order, a counter sale included, and still leave it to a person. Any other move is not claimed here and is
-     * answered as such, so the caller writes it the way it always has.
+     * given nothing back on any order, a counter sale included, and still leave it to a person. Any other move is written the way the
+     * caller always has, except that one of an open order is refused when the order was closed in between.
      *
      * @param array<string, mixed> $andSet
      *
@@ -133,7 +133,28 @@ final class CancellationRefund
 
         return $pays
             ? $this->claimAndPay(order: $order, status: $status, channel: $channel, by: $by, andSet: $andSet, courierId: $courierId)
-            : new CancellationRefundOutcome(claimed: false);
+            : $this->moveUnlessClosedMeanwhile(order: $order, status: $status, andSet: $andSet);
+    }
+
+    /**
+     * A move of an open order that pays nothing. Its customer may cancel it between the caller's reading and this one, which gives the pieces
+     * back to the shelf and may give the money back too; written over that, the order would go out with neither.
+     *
+     * @param array<string, mixed> $andSet
+     */
+    private function moveUnlessClosedMeanwhile(Order $order, string $status, array $andSet): CancellationRefundOutcome
+    {
+        $keepsItOpen = !in_array($status, OrderEligibility::CLOSED_STATUSES, true) && !in_array($order['order_status'], OrderEligibility::CLOSED_STATUSES, true);
+        if (!$keepsItOpen) {
+            return new CancellationRefundOutcome(claimed: false);
+        }
+
+        $claimed = $this->claims->claimOrderStatus(orderId: $order['id'], status: $status, andSet: $andSet, readAs: $order['order_status']);
+
+        return new CancellationRefundOutcome(
+            claimed: $claimed,
+            closedMeanwhile: !$claimed && in_array(DB::table('orders')->where('id', $order['id'])->value('order_status'), OrderEligibility::CLOSED_STATUSES, true),
+        );
     }
 
     /**

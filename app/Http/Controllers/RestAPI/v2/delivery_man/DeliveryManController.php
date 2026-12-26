@@ -216,6 +216,9 @@ class DeliveryManController extends Controller
             andSet: ['cause' => $cause],
             courierId: (int) $deliveryMan['id'],
         );
+        if ($move->closedMeanwhile) {
+            return response()->json(['success' => 0, 'message' => translate('status_not_changeable_now')], 200);
+        }
         if ($request['status'] == 'delivered' && !$move->claimed) {
             $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: 'delivered');
 
