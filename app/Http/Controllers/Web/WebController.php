@@ -1694,7 +1694,7 @@ class WebController extends Controller
             }
 
             $response = SMSModule::sendCentralizedSMS($guestPhone, $token);
-            $smsStatus = $response == "not_found" ? 0 : 1;
+            $smsStatus = $response == 'success' ? 1 : 0;
 
             return response()->json([
                 'mail_status' => $mailStatus,
@@ -1779,7 +1779,7 @@ class WebController extends Controller
 
                 $response = SMSModule::sendCentralizedSMS($customer['phone'], $token);
 
-                $smsStatus = ($response == "not_found" || $smsConfigStatus == 0) ? 0 : 1;
+                $smsStatus = ($response != 'success' || $smsConfigStatus == 0) ? 0 : 1;
                 if ($mailStatus || $smsStatus) {
                     return response()->json([
                         'status' => $status,

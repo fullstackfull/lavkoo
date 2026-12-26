@@ -109,19 +109,19 @@ if ($zender && $zender->enabled) {
         $token
     );
 
-    if (!$sent) {
-        return response()->json([
-            'message' => translate('otp_sent_failed'),
-            'resend_time' => $otp_resend_time,
-        ], 200);
-    }
-
 } else {
 
-    SMSModule::sendCentralizedSMS(
+    $sent = SMSModule::sendCentralizedSMS(
         $customer->phone,
         $token
-    );
+    ) === 'success' || config('app.mode') == 'dev';
+}
+
+if (!$sent) {
+    return response()->json([
+        'message' => translate('otp_sent_failed'),
+        'resend_time' => $otp_resend_time,
+    ], 200);
 }
                     return response()->json([
                         'message' => translate('OTP_sent_successfully'),

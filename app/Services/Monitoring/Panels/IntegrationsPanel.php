@@ -153,7 +153,7 @@ class IntegrationsPanel implements Panel
             'category' => 'messaging',
             'detail' => 'Fourteen providers have an addon_settings row. app/Traits/SmsGateway.php implements all fourteen and app/Utils/SMSModule.php reimplements the first six — Twilio, Nexmo, 2Factor, MSG91, Releans, AlphanetSMS. Every one returns the literal string "error" or "not_found" on failure and persists nothing.',
             'client' => 'Twilio SDK (new Client), raw curl_exec for twelve providers, Guzzle for the 019_sms token fetch, and Http::get for global_sms alone',
-            'seam' => 'app/Traits/SmsGateway.php:99 (Twilio SDK), :418 (Guzzle), :487 (Http::get) and twelve curl_exec sites; app/Utils/SMSModule.php:62, :95, :128, :161, :198, :227 duplicates six of them',
+            'seam' => 'app/Traits/SmsGateway.php:99 (Twilio SDK), :418 (Guzzle), :487 (Http::get) and twelve curl_exec sites; app/Utils/SMSModule.php sends through six of them: five over Http:: and Twilio through its SDK',
             'recorder' => 'Two send() methods reach these providers and different callers reach different ones, so wrapping one leaves the other blind. Only global_sms goes through Laravel\'s HTTP client; the Twilio SDK, the Guzzle client and every curl_exec miss the middleware.',
             'service_keys' => ['sms', 'twilio', 'nexmo', 'vonage', 'msg91', 'releans', 'alphanet'],
             'settings' => ['table' => 'addon_settings', 'type' => 'sms_config'],

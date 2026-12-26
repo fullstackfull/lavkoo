@@ -14,6 +14,7 @@ use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Http\Middleware\ModulePermissionMiddleware;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Http\Middleware\SellerMiddleware;
+use App\Services\Http\OutsideServiceDidNotAnswer;
 use App\Services\Seo\AddressNotFound;
 use App\Services\Staff\AdminStepUp;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,8 @@ use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Foundation\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -234,5 +237,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // unless an operator has both switched `gcc.not_found.recorded` on and written a redirect for that address IN THAT MARKET.
         $exceptions->render(static fn (NotFoundHttpException $e, Request $request): ?RedirectResponse => app(AddressNotFound::class)
             ->answer(request: $request, statusCode: $e->getStatusCode()));
+
+        $exceptions->render(static fn (ConnectionException $e, Request $request): JsonResponse|RedirectResponse|null => app(OutsideServiceDidNotAnswer::class)
+            ->answer(request: $request));
     })
     ->create();
