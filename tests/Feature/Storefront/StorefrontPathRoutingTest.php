@@ -15,7 +15,9 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontUrl;
+use App\Traits\LeavesAMissingPage;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Http;
@@ -69,6 +71,22 @@ class StorefrontPathRoutingTest extends TestCase
 
         $this->instance(HomeController::class, $this->markerController());
         $this->instance(PageController::class, $this->markerController());
+    }
+
+    public function test_a_page_that_is_missing_in_the_chosen_market_leads_home_and_not_round_in_a_circle(): void
+    {
+        $missing = new class () {
+            use LeavesAMissingPage;
+
+            public function __invoke(): RedirectResponse
+            {
+                return $this->leaveTheMissingPage();
+            }
+        };
+        Route::middleware(['web', 'storefront'])->get('gone/{slug}', $missing(...));
+
+        $this->get('/kw/gone/cream', ['referer' => url('/gone/cream')])->assertRedirect(url('/kw'));
+        $this->get('/kw/gone/cream', ['referer' => url('/kw/contacts')])->assertRedirect(url('/kw/contacts'));
     }
 
     /** A stand-in for a page: it answers which market it was served in, and the addresses the application generates while serving it. */

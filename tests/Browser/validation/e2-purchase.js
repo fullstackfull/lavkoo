@@ -89,7 +89,7 @@ const theMarket = async (browser, market) => {
             await S.open(page, shop + address);
             const text = await page.locator('body').innerText();
             const slugs = await page.locator('a[href*="/product/"]').evaluateAll((links) => [...new Set(links.map((link) => link.href.split('/product/')[1].split('?')[0]))]);
-            check(`${name}: every price is in the money of the market`, [['GET', address.split('?')[0]]], [of.currency], marksOf(text));
+            check(`${name}: every price is in the money of the market`, [['GET', address.split('?')[0]]], [rows(`select symbol from currencies where code = '${of.currency}'`)[0].symbol], marksOf(text));
             check(`${name}: only goods of the market`, [['GET', address.split('?')[0]]], [], slugs.filter((slug) => !new RegExp(`-${market.toLowerCase()}\\d{5}$`).test(slug)));
             check(`${name}: goods are shown`, [['GET', address.split('?')[0]]], true, slugs.length > 0, { actual: `${slugs.length} products` });
             check(`${name}: no raw word on the page`, [['GET', address.split('?')[0]]], [], strange(text));
@@ -200,9 +200,9 @@ const theMarket = async (browser, market) => {
         await evidence(page, 'payment-coupon');
         const last = S.lastOrder();
         const before = fs.readdirSync(process.env.WORLD_PAYMENTS);
-        // A currency of three decimals goes only to a provider that somebody has verified for it, and nobody has one: cash is what is left.
+        // A currency of three decimals goes only to a provider that somebody has verified for it, and an added market only to one that is confirmed in the register: nobody has either.
         const way = await page.locator('input[type=radio]#paytabs').count() ? 'card' : 'cash';
-        check('the card is offered where the provider may count the money of the market', [['GET', '/checkout-payment']], of.decimals === 2 ? 'card' : 'cash', way);
+        check('the card is offered where the provider may count the money of the market', [['GET', '/checkout-payment']], ['SA', 'AE', 'QA'].includes(market) ? 'card' : 'cash', way);
         await S.payOnTheSite[way](page);
         await evidence(page, 'thanks-card');
         const orders = S.ordersAfter(market, last);

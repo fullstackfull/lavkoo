@@ -102,7 +102,7 @@ const intoTheBasket = async (site, market, slug, { option = null, quantity = 1 }
     const priced = () => site.waitForResponse((answer) => answer.url().includes('/cart/variant_price'));
     if (option !== null) await Promise.all([priced(), form.locator('label[for^="choice_"], .checkbox-alphanumeric label').nth(option).click()]);
     for (let more = 1; more < quantity; more++) await Promise.all([priced(), form.locator('.btn-number[data-type="plus"], .action-get-variant-price-plus, button[data-type="plus"]').first().click()]);
-    await site.waitForTimeout(400);
+    await site.waitForTimeout(1200);
     const total = amounts(await form.locator('.product-details-chosen-price-amount').first().innerText()).at(0);
     const [added] = await Promise.all([site.waitForResponse((answer) => answer.url().includes('/cart/add')), form.locator('.product-add-to-cart-button').click()]);
 

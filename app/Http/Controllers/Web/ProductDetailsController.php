@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Repositories\DealOfTheDayRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\ProductService;
+use App\Traits\LeavesAMissingPage;
 use App\Traits\ProductTrait;
 use App\Utils\ProductManager;
 use Brian2694\Toastr\Facades\Toastr;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Auth;
 
 class ProductDetailsController extends Controller
 {
+    use LeavesAMissingPage;
+
     use ProductTrait;
 
     public function __construct(
@@ -136,7 +139,7 @@ class ProductDetailsController extends Controller
         }
 
         Toastr::error(translate('not_found'));
-        return back();
+        return $this->leaveTheMissingPage();
     }
 
 }
