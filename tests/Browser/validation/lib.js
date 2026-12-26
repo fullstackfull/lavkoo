@@ -132,7 +132,7 @@ const judge = (area, always) => {
         console.log(`${isRight ? 'ok   ' : 'FAULT'} ${always.market || facts.market} ${scenario}${isRight ? `: ${found.slice(0, 160)}` : `\n        expected ${wanted.slice(0, 600)}\n        found    ${found.slice(0, 600)}${facts.note ? `\n        ${facts.note}` : ''}`}`);
         const features = find(about);
         if (!features.length) console.log(`      no feature is known by ${JSON.stringify(about)}`);
-        else written?.[isRight ? 'passed' : 'failed'](features, scenario, { role: 'customer', expected: wanted.slice(0, 400), actual: found.slice(0, 400), evidence: `tests/Browser/validation/${path.basename(process.argv[1])}`, ...facts });
+        else written?.[isRight ? 'passed' : 'failed'](features, scenario, { role: 'customer', expected: wanted.slice(0, 400), actual: found.slice(0, 400), ...facts, evidence: facts.evidence || `tests/Browser/validation/${path.basename(process.argv[1])}` });
 
         return isRight;
     };

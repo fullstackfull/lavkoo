@@ -100,6 +100,33 @@ class StoreStatsPerMarketTest extends TestCase
         $this->assertSame($saudi['categories'], $kuwait['categories']);
     }
 
+    /** The voices of customers beside it are of what this shop sells: a review of a Kuwaiti serum recommended it to a visitor who cannot buy it. */
+    public function test_the_reviews_a_shop_shows_are_of_the_products_of_its_market(): void
+    {
+        Schema::dropIfExists('reviews');
+        Schema::create('reviews', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+            $table->string('comment')->nullable();
+            $table->integer('rating')->default(0);
+            $table->integer('status')->default(1);
+            $table->timestamps();
+        });
+        foreach ([1, 2, 3] as $product) {
+            DB::table('reviews')->insert(['product_id' => $product, 'customer_id' => 1, 'comment' => "On product {$product}", 'rating' => 5]);
+        }
+        $voices = static fn (): array => app(SectionDataResolver::class)->testimonials(limit: 6)->pluck('product_id')->map(intval(...))->sort()->values()->all();
+
+        $this->assertSame([1, 2, 3], $voices(), 'one shop shows what it always did');
+        $this->switchStorefrontsOn();
+        $this->serveMarket('KW');
+        $this->assertSame([2], $voices());
+        $this->serveMarket('SA');
+        $this->assertSame([1], $voices());
+    }
+
     /** A panel, a queue or a console run belongs to no market and reads the platform's figures, as it always did. */
     public function test_a_run_that_belongs_to_no_market_counts_the_whole_platform(): void
     {
@@ -157,6 +184,7 @@ class StoreStatsPerMarketTest extends TestCase
         Schema::create('users', static function (Blueprint $table): void {
             $table->id();
             $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
             $table->timestamps();
         });
         for ($customer = 1; $customer <= 5; $customer++) {

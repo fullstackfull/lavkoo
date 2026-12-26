@@ -113,6 +113,7 @@ body.lk {
   .text-muted, .text-secondary, .text-secondary-50, .fs-12.text-muted, .opacity-50.text-dark { color: var(--lk-muted-text) !important; }
   .text-primary, .web-text-primary, .text-accent, .text-base, .text-base-2 { color: var(--lk-primary) !important; }
   :is(.btn--primary, .btn-primary, .bg-primary, .bg--primary, .web--bg-primary, .custom-file-label) :is(.text-white, span, i, h3, h4, p) { color: var(--lk-on-primary) !important; }
+  :is(.btn--primary, .btn-primary, .bg-primary, .bg--primary, .web--bg-primary) .btn-light { background-color: var(--lk-on-primary) !important; border-color: var(--lk-on-primary) !important; &, :is(span, i) { color: var(--lk-primary) !important; } }
   label, .table thead th { color: var(--lk-text) !important; }
   .navbar-tool-text small, .form-text, .pd-brand small, .text-black-50 { color: var(--lk-muted-text) !important; }
   .pd-stock { color: var(--lk-success) !important; }

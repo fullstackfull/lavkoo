@@ -67,5 +67,5 @@
 @endsection
 
 @push('script')
-    <script src="{{ asset('public/assets/front-end/js/categories.js') }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/front-end/js/categories.js') }}"></script>
 @endpush

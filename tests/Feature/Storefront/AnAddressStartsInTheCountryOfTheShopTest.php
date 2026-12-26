@@ -31,7 +31,10 @@ final class AnAddressStartsInTheCountryOfTheShopTest extends TestCase
         $this->assertCount(count(GlobalConstant::COUNTRIES), $arabic);
         $this->assertSame([], array_values(array_filter($arabic, static fn (array $country): bool => preg_match('/\p{Arabic}/u', $country['label']) !== 1)));
 
+        $this->assertSame(['الكويت', 'مصر', 'Atlantis', null], array_map(AddressCountry::readable(...), ['Kuwait', 'Egypt', 'Atlantis', null]));
+
         session(['local' => 'en']);
+        $this->assertSame('Kuwait', AddressCountry::readable(country: 'Kuwait'));
         $this->assertSame('Kuwait', collect(AddressCountry::inTheLanguageOfThePage(countries: GlobalConstant::COUNTRIES))->firstWhere('code', 'KW')['label']);
     }
 

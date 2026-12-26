@@ -103,7 +103,8 @@ trait EmailTemplateTrait
         $template = $market->of(templateName: $templateName, userType: $userType)
             ?? EmailTemplate::with('translationCurrentLanguage')
                 ->where(array_merge(['user_type' => $userType, 'template_name' => $templateName], $market->thePlatformsOwnRow()))
-                ->first();
+                ->first()
+            ?? $this->asShipped(userType: $userType, templateName: $templateName);
         if ($template) {
             if (count($template['translationCurrentLanguage'])) {
                 // Each field takes its OWN key's translation (I1-03). Two of them used to take each other's -- `footer_text` was given
@@ -190,6 +191,32 @@ trait EmailTemplateTrait
                 unlink($data['attachmentPath']);
             }
         }
+    }
+
+    /**
+     * A template as it is shipped, for an installation whose row of it is not written yet: the rows are written when somebody first opens the
+     * templates in the panel, and until then a customer who had forgotten their password was told that a letter was sent, and none was.
+     */
+    private function asShipped(string $userType, string $templateName): ?EmailTemplate
+    {
+        $templates = new EmailTemplateService;
+        if (!in_array($templateName, $templates->getEmailTemplateData(userType: $userType), true)) {
+            return null;
+        }
+
+        return new EmailTemplate([
+            ...$templates->getAddData(
+                userType: $userType,
+                templateName: $templateName,
+                hideField: $templates->getHiddenField(userType: $userType, templateName: $templateName),
+                title: $templates->getTitleData(userType: $userType, templateName: $templateName),
+                body: $templates->getBodyData(userType: $userType, templateName: $templateName),
+            ),
+            'status' => 1,
+            'button_content_status' => 1,
+            'product_information_status' => 1,
+            'order_information_status' => 1,
+        ]);
     }
 
     public function getEmailTemplateDataForUpdate($userType): void

@@ -160,13 +160,27 @@ final class AddressCountry
         $language = getLanguageCode(country_code: getDefaultLanguage());
         $listed = [];
         foreach ($countries as $country) {
-            $label = $language === 'en' ? $country['name'] : Locale::getDisplayRegion("-{$country['code']}", $language);
-            $listed[] = ['name' => $country['name'], 'code' => $country['code'], 'label' => in_array($label, ['', $country['code']], true) ? $country['name'] : $label];
+            $listed[] = ['name' => $country['name'], 'code' => $country['code'], 'label' => self::label(name: $country['name'], code: $country['code'], language: $language)];
         }
         $byName = new Collator($language);
         usort($listed, static fn (array $one, array $other): int => $byName->compare($one['label'], $other['label']));
 
         return $listed;
+    }
+
+    /** A country as it was stored, under its name in the language the page is read in; what no list knows stays as it was written. */
+    public static function readable(?string $country): ?string
+    {
+        $code = self::anyCountryIsoCode($country);
+
+        return $code === null ? $country : self::label(name: $country, code: $code, language: getLanguageCode(country_code: getDefaultLanguage()));
+    }
+
+    private static function label(string $name, string $code, string $language): string
+    {
+        $label = $language === 'en' ? $name : Locale::getDisplayRegion("-{$code}", $language);
+
+        return in_array($label, ['', $code], true) ? $name : $label;
     }
 
     /** The country a new address starts with: the one the shop of this request stands in. Without storefronts only the structured address, which is Saudi, starts with one. */

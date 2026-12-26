@@ -63,7 +63,7 @@ class FlashDealController extends BaseController
             withCount: ['products' => 'products'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value']);
+        $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value'] ?? '');
         return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority') + ['promotionMarkets' => $this->markets]);
     }
 

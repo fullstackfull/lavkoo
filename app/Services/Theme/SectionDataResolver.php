@@ -907,7 +907,7 @@ class SectionDataResolver
 
     /**
      * Real customer voices: approved product reviews with a comment, best rated first.
-     * Nothing invented — every card on the storefront is a review a customer actually left.
+     * Nothing invented — every card on the storefront is a review a customer actually left, and of something the shop of this market sells.
      */
     public function testimonials(int $limit, int $minRating = 4): Collection
     {
@@ -917,6 +917,7 @@ class SectionDataResolver
             ->where('rating', '>=', max(1, min(5, $minRating)))
             ->whereNotNull('comment')
             ->where('comment', '!=', '')
+            ->when(StorefrontCatalog::storefront() !== null, static fn ($reviews) => $reviews->whereHas('product', static fn ($product) => $product->inCurrentStorefront()))
             ->with(['customer:id,f_name,l_name', 'product:id,name,slug'])
             ->orderByDesc('rating')
             ->orderByDesc('id')

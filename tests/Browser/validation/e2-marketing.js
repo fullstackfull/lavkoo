@@ -44,7 +44,11 @@ const send = async (page, where, form, fields, files = {}) => {
                 if (tell) window.jQuery(field).trigger('change');
             }
         }
-    }, [form, fields, told]).then(() => page.waitForLoadState('networkidle'));
+    }, [form, fields, told]).then(() => page.waitForFunction(([which, values]) => Object.entries(values).every(([name, value]) => {
+        const list = document.querySelector(`${which} select[name="${name}"]:not([multiple])`);
+
+        return !list || !list.offsetParent || !value || [...list.options].some((option) => option.value === String(value));
+    }), [form, fields], { timeout: 15000 }).catch(() => null)).then(() => page.waitForTimeout(told ? 700 : 0));
 
     return page.evaluate(async (which) => {
         const target = document.querySelector(which);
@@ -67,7 +71,7 @@ const theMarket = async (browser, market) => {
     const people = rows(`select id, email from users where email like 'customer%.${small}@world.test' and is_active = 1 order by id`);
     const [token, elsewhere] = [await S.signIn(market), await S.signIn(next)];
     const app = (method, address, body, who = token, where = market) => S.ask(where, method, address, body, who);
-    const goods = rows(`select id, name, slug, unit_price from products where storefront_country = '${market}' and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 20 and variation in ('[]', '') order by unit_price desc limit 3`);
+    const goods = rows(`select id, name, slug, unit_price from products where storefront_country = '${market}' and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 3 and variation in ('[]', '') order by unit_price desc limit 3`);
     const has = (said, word) => JSON.stringify(said).includes(word);
 
     // The word to those who wait, first: it needs goods that are gone. The basket of the coupon lines is the next one.
@@ -152,7 +156,7 @@ const theMarket = async (browser, market) => {
     check('clearance: the desk of one market does not switch the sale of all', [['POST', '/admin/deal/clearance-sale/status-update']], true, [403, 404].includes(switched.status), { actual: JSON.stringify(switched).slice(0, 160) });
     const onSale = async (where, who) => ((said) => (said.products ?? []).map(({ id }) => id))((await app('GET', '/products/clearance-sale?limit=100&offset=1&guest_id=1', null, who, where)).said);
     const [setup] = rows("select is_active, duration_start_date <= now() and duration_end_date >= now() as inside, discount_type from stock_clearance_setups where setup_by = 'admin'");
-    const put = await S.askPanel(desk, `${BASE}/admin/deal/clearance-sale/add-clearance-product`, { 'productIds[]': goods[2].id, [`product_discount[${goods[2].id}]`]: 10, [`product_discount_type[${goods[2].id}]`]: 'percentage', [`discount_amount[${goods[2].id}]`]: 10, [`discount_type[${goods[2].id}]`]: 'percentage' });
+    const put = await S.askPanel(desk, `${BASE}/admin/deal/clearance-sale/add-clearance-product`, { 'productIds[]': goods[2].id, [`discount_amount[${goods[2].id}]`]: 10, [`discount_type[${goods[2].id}]`]: 'percentage' });
     const offered = rows(`select * from stock_clearance_products where product_id = ${goods[2].id}`)[0];
     check('clearance: goods put in the sale are on sale here and not in the next market', [['POST', '/admin/deal/clearance-sale/add-clearance-product'], ['GET', '/api/v1/products/clearance-sale']], [true, true, false], [Boolean(offered), (await onSale(market, token)).includes(Number(goods[2].id)), (await onSale(next, elsewhere)).includes(Number(goods[2].id))], { note: JSON.stringify([setup, put]).slice(0, 300) });
     await S.askPanel(desk, `${BASE}/admin/deal/clearance-sale/clearance-delete/${goods[2].id}`, { _method: 'DELETE' });
@@ -202,6 +206,22 @@ const theMarket = async (browser, market) => {
     await Promise.all([desk, theirs].map((page) => page.context().close()));
 
     return { market, checks: count(), faults: faults().length, address: Boolean(address) };
+};
+
+/** The sale of the house is one setting of all markets, so the owner opens it; answered is what puts it back as it was. */
+const openTheClearance = async (browser) => {
+    const owner = await atTheDesk(browser, 'owner');
+    const [before] = rows("select * from stock_clearance_setups where setup_by = 'admin'");
+    if (!before) {
+        const at = (more) => `${day(more).replace(/(\d+)-(\d+)-(\d+)/, '$2/$3/$1')} 12:00:00 AM`;
+        await S.askPanel(owner, `${BASE}/admin/deal/clearance-sale/update-config`, { setup_by: 'admin', clearance_sale_duration: `${at(-1)} - ${at(20)}`, discount_type: 'product_wise', discount_amount: 0, offer_active_time: 'always', offer_active_range: '12:00:00 AM - 11:59:59 PM', show_in_homepage: 1 });
+    }
+    await S.askPanel(owner, `${BASE}/admin/deal/clearance-sale/status-update`, { status: 1 });
+
+    return async () => {
+        await S.askPanel(owner, `${BASE}/admin/deal/clearance-sale/status-update`, { status: before?.is_active ?? 0 });
+        await owner.context().close();
+    };
 };
 
 /** The two letters that go to people who agreed, for all markets in one run, because the switches are of the whole platform. */
@@ -257,9 +277,11 @@ const has = (said, word) => JSON.stringify(said ?? '').includes(word);
     const browser = await launch();
     const results = [];
     const markets = MARKETS.length ? MARKETS : ALL;
+    const closeTheClearance = await openTheClearance(browser);
     if (!process.argv.includes('--letters')) for (const market of markets) {
         results.push(await theMarket(browser, market).catch((fault) => { console.log(market, fault.stack.slice(0, 900)); return { market, checks: 0, faults: 'stopped' }; }));
     }
+    await closeTheClearance();
     await theLetters(browser, markets).catch((fault) => { console.log(fault.stack.slice(0, 900)); results.push({ market: 'letters', faults: 'stopped' }); });
     await browser.close();
     console.table(results);

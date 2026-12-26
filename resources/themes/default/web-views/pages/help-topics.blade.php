@@ -25,7 +25,7 @@
             </div>
         @else
             <div class="d-flex flex-column justify-content-center align-items-center gap-3 pt-4">
-                <img src="{{ dynamicStorage(path: 'public/assets/front-end/img/empty-icons/empty-faqs.svg') }}"
+                <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/empty-icons/empty-faqs.svg') }}"
                      alt="" class="img-fluid" width="100">
                 <h5 class="text-muted fs-14 font-semi-bold text-center">{{ translate('there_is_no_FAQs') }}</h5>
             </div>

@@ -1,3 +1,4 @@
+@use('App\Services\Address\AddressCountry')
 @use('App\Services\Address\AddressSnapshot')
 @use('App\Services\Address\AddressSnapshotLines')
 @extends('layouts.front-end.app')
@@ -121,8 +122,8 @@
                                             </label>
                                             <select name="country" id="" class="form-control selectpicker"
                                                     data-live-search="true">
-                                                @foreach(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
-                                                    <option value="{{ $country['name'] }}"{{ $country['code'] === \App\Services\Address\AddressCountry::ofANewAddress(isStructured: (bool) $unified_address) ? ' selected' : '' }}>{{ $country['label'] }}</option>
+                                                @foreach(AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                                    <option value="{{ $country['name'] }}"{{ $country['code'] === AddressCountry::ofANewAddress(isStructured: (bool) $unified_address) ? ' selected' : '' }}>{{ $country['label'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -322,7 +323,7 @@
                                                         {{translate('country')}}
                                                     </span>
                                                     <span class="px-1">:</span>
-                                                    {{$shippingAddress['country']}}
+                                                    {{ AddressCountry::readable(country: $shippingAddress['country']) }}
                                                 </span>
                                             </div>
 
