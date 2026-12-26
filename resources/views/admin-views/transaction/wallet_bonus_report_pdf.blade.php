@@ -1,3 +1,4 @@
+@use('App\Services\Reports\WalletBonusReport')
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
       dir="{{ session('direction') ?? 'ltr' }}">
 <head>
@@ -58,7 +59,7 @@
                 <tr>
                     <td class="p-0 text-left">
                         <span class="bold black p-0 text-left">{{translate('duration')}}</span> :
-                        <span class="p-0 p-3 text-capitalize">{{ $filters['period'] === 'custom_date' ? $filters['from']?->format('Y-m-d') . ' - ' . $filters['to']?->format('Y-m-d') : translate($filters['period']) }}</span>
+                        <span class="p-0 p-3 text-capitalize">{{ $filters['period'] === 'custom_date' ? $filters['from']?->format('Y-m-d') . ' - ' . $filters['to']?->format('Y-m-d') : WalletBonusReport::periods()[$filters['period']] }}</span>
                     </td>
                     <td>&nbsp;</td>
                     <td>&nbsp;</td>

@@ -62,9 +62,18 @@ class InventoryController extends SellerCenterController
 
     public function exportMovements(Request $request): BinaryFileResponse
     {
-        $headings = array_map(static fn (string $key): string => translate($key), [
-            'timestamp', 'SKU', 'product', 'type', 'change', 'before', 'after', 'reference', 'note', 'by',
-        ]);
+        $headings = [
+            translate('timestamp'),
+            translate('SKU'),
+            translate('product'),
+            translate('type'),
+            translate('change'),
+            translate('before'),
+            translate('after'),
+            translate('reference'),
+            translate('note'),
+            translate('by'),
+        ];
         $movements = $this->inventory->allMovements($this->sellerId($request), $request)->with(['product' => static fn (Relation $products) => $products->withoutGlobalScope('translate')]);
 
         return Excel::download(new SellerCenterSheet(headings: $headings, rows: $this->rowsOfTheSheet($movements)), 'stock-movements.xlsx');

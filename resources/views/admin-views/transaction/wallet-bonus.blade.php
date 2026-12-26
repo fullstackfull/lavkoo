@@ -90,8 +90,8 @@
                             <label class="mb-2" for="date_type">{{ translate('select_Date') }}</label>
                             <div class="select-wrapper">
                                 <select class="form-select" name="date_type" id="date_type">
-                                    @foreach (WalletBonusReport::EVERY_PERIOD as $period)
-                                        <option value="{{ $period }}" @selected($filters['period'] === $period)>{{ translate($period) }}</option>
+                                    @foreach (WalletBonusReport::periods() as $period => $nameOfThePeriod)
+                                        <option value="{{ $period }}" @selected($filters['period'] === $period)>{{ $nameOfThePeriod }}</option>
                                     @endforeach
                                 </select>
                             </div>

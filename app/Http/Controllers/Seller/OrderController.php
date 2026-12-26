@@ -100,9 +100,21 @@ class OrderController extends SellerCenterController
     /** @return list<string> */
     private function headingsOfTheSheet(): array
     {
-        return array_map(static fn (string $key): string => translate($key), [
-            'order', 'placed', 'Customer_Name', 'city', 'items', 'currency', 'total', 'payment', 'payment_status', 'shipping', 'delivery_man', 'ship_by', 'status',
-        ]);
+        return [
+            translate('order'),
+            translate('placed'),
+            translate('Customer_Name'),
+            translate('city'),
+            translate('items'),
+            translate('currency'),
+            translate('total'),
+            translate('payment'),
+            translate('payment_status'),
+            translate('shipping'),
+            translate('delivery_man'),
+            translate('ship_by'),
+            translate('status'),
+        ];
     }
 
     /**

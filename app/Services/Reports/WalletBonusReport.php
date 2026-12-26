@@ -23,12 +23,24 @@ use Illuminate\Support\Collection;
  */
 final readonly class WalletBonusReport
 {
-    public const EVERY_PERIOD = ['this_year', 'this_month', 'this_week', 'today', 'custom_date'];
+    private const EVERY_PERIOD = ['this_year', 'this_month', 'this_week', 'today', 'custom_date'];
 
     private const TABLE = 'wallet_transactions';
 
     public function __construct(private StorefrontMarketRows $marketRows, private StaffCountryScope $staff)
     {
+    }
+
+    /** @return array<string, string> each period and what it is called */
+    public static function periods(): array
+    {
+        return [
+            'this_year' => translate('this_year'),
+            'this_month' => translate('this_month'),
+            'this_week' => translate('this_week'),
+            'today' => translate('today'),
+            'custom_date' => translate('custom_date'),
+        ];
     }
 
     /**

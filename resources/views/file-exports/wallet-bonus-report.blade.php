@@ -1,4 +1,5 @@
 @use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Reports\WalletBonusReport')
 <html>
 <table>
     <thead>
@@ -9,7 +10,7 @@
         <th>{{ translate('filter_Criteria') }}</th>
         <th></th>
         <th>
-            {{ translate('date_type') }} - {{ translate($filters['period']) }}
+            {{ translate('date_type') }} - {{ WalletBonusReport::periods()[$filters['period']] }}
             @if ($filters['period'] === 'custom_date')
                 <br>{{ translate('from') }} - {{ $filters['from']?->format('Y-m-d') ?? 'N/A' }}
                 <br>{{ translate('to') }} - {{ $filters['to']?->format('Y-m-d') ?? 'N/A' }}
