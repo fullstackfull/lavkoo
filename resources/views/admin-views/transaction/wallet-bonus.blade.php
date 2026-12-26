@@ -1,6 +1,9 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('order_Transactions'))
+@use('App\Services\Reports\WalletBonusReport')
+@use('App\Utils\Helpers')
+
+@section('title', translate('wallet_bonus'))
 
 @section('content')
     <div class="content container-fluid ">
@@ -42,204 +45,153 @@
         @include('admin-views.report.transaction-report-inline-menu')
         <!-- End Inlile Menu -->
 
-        <div class="card">
+        <div class="card k-report-filter">
             <div class="card-body">
-                <form action="#" id="form-data" method="GET">
-                    <div class="row gx-2">
-                        <div class="col-12">
-                            <h5 class="text-capitalize mb-2">{{translate('search_data')}}</h5>
-                        </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="form-group">
-                                <select name="all_stores" class="form-control">
-                                    <option value="0" selected>{{translate('all_stores')}}</option>
-                                    <option value="1">{{translate('stores_one')}}</option>
-                                    <option value="2">{{translate('stores_two')}}</option>
+                <form action="{{ route('admin.transaction.wallet-bonus') }}" id="form-data" method="GET">
+                    <h3 class="mb-3">{{ translate('filter_Data') }}</h3>
+                    @if ($filters['search'])
+                        <input type="hidden" name="search" value="{{ $filters['search'] }}">
+                    @endif
+                    <div class="row g-3 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <label class="mb-2" for="country">{{ translate('storefront') }}</label>
+                            <div class="select-wrapper">
+                                <select name="country" id="country" class="form-select">
+                                    <option value="all">{{ translate('all_stores') }}</option>
+                                    @foreach ($countries as $code => $country)
+                                        <option value="{{ $code }}" @selected($filters['country'] === $code)>{{ $country }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="form-group">
-                                <select name="all_customers" class="form-control">
-                                    <option value="0" selected>{{translate('All_Customers')}}</option>
-                                    <option value="1">{{translate('customer_one')}}</option>
-                                    <option value="2">{{translate('customer_two')}}</option>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="mb-2" for="customer_id">{{ translate('customer') }}</label>
+                            <div class="select-wrapper">
+                                <select name="customer_id" id="customer_id" class="form-select">
+                                    <option value="all">{{ translate('All_Customers') }}</option>
+                                    @foreach ($customers as $customer)
+                                        <option value="{{ $customer->id }}" @selected($filters['customer'] === $customer->id)>{{ $customer->f_name }} {{ $customer->l_name }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="form-group">
-                                <select name="custom_date" class="form-control">
-                                    <option value="0" selected>{{translate('custom_date')}}</option>
-                                    <option value="1">{{translate('this_month')}}</option>
-                                    <option value="2">{{translate('this_year')}}</option>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="mb-2" for="payment_method">{{ translate('payment_method') }}</label>
+                            <div class="select-wrapper">
+                                <select name="payment_method" id="payment_method" class="form-select">
+                                    <option value="all">{{ translate('all') }}</option>
+                                    @foreach ($paymentMethods as $method)
+                                        <option value="{{ $method }}" @selected($filters['payment_method'] === $method)>{{ translateIfKnown(str_replace('_', ' ', $method)) }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="form-group">
-                                <label for="start_date" class="title-color text-capitalize d-flex">{{translate('Start_Date')}}</label>
-                                <input type="date" name="start_date" id="start_date" class="form-control" required>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="mb-2" for="date_type">{{ translate('select_Date') }}</label>
+                            <div class="select-wrapper">
+                                <select class="form-select" name="date_type" id="date_type">
+                                    @foreach (WalletBonusReport::periods() as $period => $nameOfThePeriod)
+                                        <option value="{{ $period }}" @selected($filters['period'] === $period)>{{ $nameOfThePeriod }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
-                        <div class="col-sm-6 col-md-4">
-                            <div class="form-group">
-                                <label for="end_date" class="title-color text-capitalize d-flex">{{translate('End_Date')}}</label>
-                                <input type="date" name="end_date" id="end_date" class="form-control" required>
-                            </div>
+                        <div class="col-sm-6 col-md-3" id="from_div">
+                            <label class="mb-2" for="from_date">{{ translate('Start_Date') }}</label>
+                            <input type="date" name="from" value="{{ $filters['from']?->format('Y-m-d') }}" id="from_date" class="form-control">
                         </div>
-
-                        <div class="col-12">
-                            <div class="d-flex gap-3 justify-content-end">
-                                <button type="reset" class="btn btn-secondary px-5">{{translate('reset')}}</button>
-                                <button type="submit" class="btn btn--primary px-5">{{translate('filter')}}</button>
-                            </div>
+                        <div class="col-sm-6 col-md-3" id="to_div">
+                            <label class="mb-2" for="to_date">{{ translate('End_Date') }}</label>
+                            <input type="date" name="to" value="{{ $filters['to']?->format('Y-m-d') }}" id="to_date" class="form-control">
+                        </div>
+                        <div class="col-sm-6 col-md-3 d-flex gap-3">
+                            <a href="{{ route('admin.transaction.wallet-bonus') }}" class="btn btn-secondary flex-grow-1">{{ translate('reset') }}</a>
+                            <button type="submit" class="btn btn-primary flex-grow-1">{{ translate('filter') }}</button>
                         </div>
                     </div>
                 </form>
             </div>
         </div>
 
-        <h4 class="mt-4 text-capitalize d-flex">{{translate('total_transactions')}}</h4>
-        <div class="card mt-2">
-            <div class="px-3 py-4">
-                <div class="row align-items-center">
-                    <div class="col-lg-4">
-                        <!-- Search -->
-                        <form action="#" method="GET">
-                            <div class="input-group input-group-custom input-group-merge">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">
-                                        <i class="tio-search"></i>
-                                    </div>
-                                </div>
-                                <input type="search" name="search" class="form-control" placeholder="{{translate('search_product_name')}}" required>
-                                <button type="submit" class="btn btn--primary">{{translate('search')}}</button>
-                            </div>
-                        </form>
-                        <!-- End Search -->
-                    </div>
-                    <div class="col-lg-8 mt-3 mt-lg-0 d-flex flex-wrap gap-3 justify-content-lg-end">
-                        <div>
-                            <select name="expense_type" class="form-control">
-                                <option value="0" selected>{{translate('expense_type')}}</option>
-                                <option value="1">{{translate('fixed')}}</option>
-                                <option value="2">{{translate('recurring')}}</option>
-                            </select>
-                        </div>
-
-                        <a href="#" class="btn btn-outline--primary">
-                            <i class="tio-file-outlined"></i>
-                            <span class="text">{{translate('download_PDF')}}</span>
-                        </a>
-                        <div>
-                            <button type="button" class="btn btn-outline--primary" data-bs-toggle="dropdown">
-                                <i class="tio-download-to"></i>
-                                {{translate('export')}}
-                                <i class="tio-chevron-down"></i>
-                            </button>
-
-                            <ul class="dropdown-menu dropdown-menu-right">
-                                <li><a class="dropdown-item" href="#">{{translate('excel')}}</a></li>
-                            </ul>
+        @if ($bonuses->total() > 0)
+            <div class="d-flex flex-wrap gap-3 mt-3">
+                @foreach ($totals as $total)
+                    <div class="card card-body flex-grow-1">
+                        <h2 class="h1 mb-1 k-num">{{ orderMoney(order: $total, amount: $total['bonus']) }}</h2>
+                        <div class="text-dark">
+                            {{ translate('wallet_bonus') }}
+                            @if (count($totals) > 1)
+                                ({{ orderCurrencyCode(order: $total) }})
+                            @endif
                         </div>
                     </div>
-                </div>
+                @endforeach
             </div>
+        @endif
 
-            <div class="k-table-wrap">
-                <table class="k-table">
-                    <thead>
-                        <tr>
-                            <th>{{translate('SL')}}</th>
-                            <th>{{translate('transaction_ID')}}</th>
-                            <th>{{translate('transaction_date')}}</th>
-                            <th>{{translate('order_ID')}}</th>
-                            <th>{{translate('expense_amount')}}</th>
-                            <th>{{translate('expense_type')}}</th>
-                            <th class="text-center">{{translate('action')}}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>21423355</td>
-                            <td>15 May 2020 9:30 am</td>
-                            <td>100234</td>
-                            <td>$ 687.93</td>
-                            <td>{{ translate('Free_Delivery') }}</td>
-                            <td>
-                                <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
-                                        <i class="tio-download-to"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1</td>
-                            <td>21423355</td>
-                            <td>15 May 2020 9:30 am</td>
-                            <td>100234</td>
-                            <td>$ 687.93</td>
-                            <td>{{ translate('Free_Delivery') }}</td>
-                            <td>
-                                <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
-                                        <i class="tio-download-to"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1</td>
-                            <td>21423355</td>
-                            <td>15 May 2020 9:30 am</td>
-                            <td>100234</td>
-                            <td>$ 687.93</td>
-                            <td>{{ translate('Free_Delivery') }}</td>
-                            <td>
-                                <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
-                                        <i class="tio-download-to"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1</td>
-                            <td>21423355</td>
-                            <td>15 May 2020 9:30 am</td>
-                            <td>100234</td>
-                            <td>$ 687.93</td>
-                            <td>{{ translate('Free_Delivery') }}</td>
-                            <td>
-                                <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
-                                        <i class="tio-download-to"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1</td>
-                            <td>21423355</td>
-                            <td>15 May 2020 9:30 am</td>
-                            <td>100234</td>
-                            <td>$ 687.93</td>
-                            <td>{{ translate('Free_Delivery') }}</td>
-                            <td>
-                                <div class="d-flex gap-10 justify-content-center">
-                                    <a class="btn btn-outline-success square-btn btn-sm" target="_blank" title="{{ translate('transactions') }}" href="#">
-                                        <i class="tio-download-to"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <x-k.data-view class="mt-3" :title="translate('total_transactions')" :count="$bonuses->total()"
+                       searchName="search" :searchValue="$filters['search']"
+                       :searchPlaceholder="translate('search_by_Name_or_Email_or_Phone')">
 
+            <x-slot:actions>
+                <a class="k-btn k-btn--secondary" href="{{ route('admin.transaction.wallet-bonus-pdf', request()->except('page')) }}">
+                    <x-k.icon name="download" :size="15" /> <span class="text">{{ translate('download_PDF') }}</span>
+                </a>
+                <a class="k-btn k-btn--secondary" href="{{ route('admin.transaction.wallet-bonus-export-excel', request()->except('page')) }}">
+                    <x-k.icon name="download" :size="15" /> {{ translate('export') }}
+                </a>
+            </x-slot:actions>
+
+            <table class="k-table">
+                <thead>
+                <tr>
+                    <th>{{ translate('SL') }}</th>
+                    <th>{{ translate('transaction_ID') }}</th>
+                    <th>{{ translate('transaction_date') }}</th>
+                    <th>{{ translate('Customer_Name') }}</th>
+                    <th>{{ translate('payment_method') }}</th>
+                    <th class="k-table__num">{{ translate('add_fund') }}</th>
+                    <th class="k-table__num">{{ translate('bonus_amount') }}</th>
+                    <th class="text-center">{{ translate('action') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach ($bonuses as $place => $bonus)
+                    <tr>
+                        <td><span class="k-num">{{ $bonuses->firstItem() + $place }}</span></td>
+                        <td><span class="k-num">{{ $bonus->transaction_id }}</span></td>
+                        <td><span class="k-num">{{ $bonus->created_at?->format('Y/m/d ' . config('timeformat')) }}</span></td>
+                        <td>{{ $bonus->user ? $bonus->user->f_name . ' ' . $bonus->user->l_name : translate('not_found') }}</td>
+                        <td>{{ $bonus->payment_method ? translateIfKnown(str_replace('_', ' ', $bonus->payment_method)) : '—' }}</td>
+                        <td class="k-table__num"><span class="k-num">{{ walletMoney(movement: $bonus, amount: $bonus->credit) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ walletBalanceMoney(movement: $bonus, amount: $bonus->admin_bonus) }}</span></td>
+                        <td class="text-center">
+                            @if (Helpers::module_permission_check('people'))
+                                <a class="k-btn k-btn--secondary" title="{{ translate('transactions') }}" aria-label="{{ translate('transactions') }}"
+                                   href="{{ route('admin.customer.wallet.report', ['customer_id' => $bonus->user_id]) }}">
+                                    <x-k.icon name="eye" :size="15" />
+                                </a>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+
+            @if ($bonuses->isEmpty())
+                <x-k.empty icon="reports" :title="translate('no_wallet_bonus_was_given_in_this_period')" />
+            @endif
+
+            @if ($bonuses->total() > 0)
+                <x-slot:pager>
+                    <span class="k-pager__info">
+                        {{ translate('showing') }}
+                        <span class="k-num">{{ $bonuses->firstItem() }}–{{ $bonuses->lastItem() }}</span>
+                        {{ translate('of') }} <span class="k-num">{{ $bonuses->total() }}</span>
+                    </span>
+                    <div>{!! $bonuses->links() !!}</div>
+                </x-slot:pager>
+            @endif
+        </x-k.data-view>
     </div>
 @endsection

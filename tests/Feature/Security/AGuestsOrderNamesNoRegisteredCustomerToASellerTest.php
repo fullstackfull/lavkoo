@@ -197,7 +197,7 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
         'app/Http/Controllers/Vendor/ReviewController.php::index' => [2, self::A_REVIEW],
         'app/Http/Controllers/Vendor/TransactionReportController.php::order_transaction_table_data_filter' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/TransactionReportController.php::pdf_order_wise_transaction' => [1, self::THE_PAGE_ASKS_FIRST],
-        'app/Services/SellerCenter/Lists/OrderList.php::paginate' => [1, self::THE_PAGE_ASKS_FIRST],
+        'app/Services/SellerCenter/Lists/OrderList.php::ordersOf' => [1, self::THE_PAGE_ASKS_FIRST],
     ];
 
     /** A census, so that a customer who is brought along on a seller's surface later is declared here with the reason, or refused. */

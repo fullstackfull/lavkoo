@@ -79,6 +79,36 @@ class OrdersReconcileCommandTest extends TestCase
         }
     }
 
+    /** The money of a cash order came in with the goods and no gateway holds it, so a refund of it is a refund of the order itself. */
+    public function test_a_refund_of_an_order_no_gateway_took_is_held_against_the_order(): void
+    {
+        foreach ([self::CASH_DELIVERED, self::PAID_FROM_THE_WALLET] as $orderId) {
+            $this->aRefundThatNamesWhatWasPaid(orderId: $orderId, amount: self::costOf('KW'), currency: 'KWD');
+        }
+
+        $this->assertSame([], $this->unexplained($this->reconcile()[1]));
+    }
+
+    public function test_a_refund_of_an_order_no_gateway_took_in_another_money_or_of_more_than_it_cost_is_found(): void
+    {
+        foreach (['another money' => [self::costOf('KW'), 'SAR'], 'more than it cost' => [self::costOf('KW') + 0.003, 'KWD']] as $what => [$amount, $currency]) {
+            DB::beginTransaction();
+            $this->aRefundThatNamesWhatWasPaid(orderId: self::CASH_DELIVERED, amount: $amount, currency: $currency);
+            $found = $this->unexplained($this->reconcile()[1]);
+            DB::rollBack();
+
+            $this->assertSame([OrderDifference::RefundOtherWay->value => 1], $found, $what);
+        }
+    }
+
+    private function aRefundThatNamesWhatWasPaid(int $orderId, float $amount, string $currency): void
+    {
+        DB::table('refund_transactions')->insert([
+            'order_id' => $orderId, 'payment_method' => 'cash', 'currency_code' => 'KWD', 'storefront_country' => 'KW', 'amount' => self::costOf('KW'),
+            'original_payment_amount' => $amount, 'original_payment_currency' => $currency,
+        ]);
+    }
+
     /** One line lost of two is a total that does not add up, and so is every line lost. An order that costs nothing has nothing to add up. */
     public function test_an_order_that_costs_something_and_has_no_line_left_is_a_difference(): void
     {

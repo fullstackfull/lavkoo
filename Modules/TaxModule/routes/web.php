@@ -18,7 +18,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin']],
         Route::controller(TaxVatController::class)->group(function () {
             Route::get('list', 'index')->name('index');
             Route::post('add-vat-tax-data', 'store')->name('store');
-            Route::any('update-vat-tax-data', 'update')->name('update');
+            Route::post('update-vat-tax-data', 'update')->name('update');
             Route::post('update-vat-tax-status', 'updateStatus')->name('status');
             Route::get('export-vat-tax', 'export')->name('export');
         });

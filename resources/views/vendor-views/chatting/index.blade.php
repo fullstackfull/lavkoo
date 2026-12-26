@@ -289,7 +289,6 @@
         <span id="image-url" data-url="{{ dynamicAsset('storage/app/public/chatting') }}"></span>
     </div>
 
-    @include('vendor-views.chatting.partials._share-product-offcanvas')
 
     <span id="get-file-icon" data-default-icon="{{dynamicAsset("public/assets/back-end/img/default-icon.png")}}"
           data-word-icon="{{dynamicAsset("public/assets/back-end/img/default-icon.png")}}"></span>

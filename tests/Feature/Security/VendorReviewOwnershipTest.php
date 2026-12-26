@@ -45,7 +45,7 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
 
     public function test_a_seller_cannot_show_or_hide_another_sellers_review(): void
     {
-        $response = $this->signInAs(self::SELLER)->getJson('/vendor/reviews/update-status/' . self::OTHER_SELLERS_REVIEW . '/1');
+        $response = $this->signInAs(self::SELLER)->postJson('/vendor/reviews/update-status/' . self::OTHER_SELLERS_REVIEW . '/1');
 
         $response->assertNotFound()->assertJson(['status' => 0]);
         $this->assertSame(0, $this->statusOf(self::OTHER_SELLERS_REVIEW));
@@ -53,7 +53,7 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
 
     public function test_a_seller_cannot_show_or_hide_the_review_of_an_in_house_product_sharing_their_id(): void
     {
-        $response = $this->signInAs(self::SELLER)->getJson('/vendor/reviews/update-status/' . self::IN_HOUSE_REVIEW . '/1');
+        $response = $this->signInAs(self::SELLER)->postJson('/vendor/reviews/update-status/' . self::IN_HOUSE_REVIEW . '/1');
 
         $response->assertNotFound()->assertJson(['status' => 0]);
         $this->assertSame(0, $this->statusOf(self::IN_HOUSE_REVIEW));
@@ -63,10 +63,10 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
     {
         $this->signInAs(self::SELLER);
 
-        $this->getJson('/vendor/reviews/update-status/' . self::OWN_REVIEW . '/1')->assertOk()->assertJson(['status' => 1]);
+        $this->postJson('/vendor/reviews/update-status/' . self::OWN_REVIEW . '/1')->assertOk()->assertJson(['status' => 1]);
         $this->assertSame(1, $this->statusOf(self::OWN_REVIEW));
 
-        $this->getJson('/vendor/reviews/update-status/' . self::OWN_REVIEW . '/0')->assertOk()->assertJson(['status' => 1]);
+        $this->postJson('/vendor/reviews/update-status/' . self::OWN_REVIEW . '/0')->assertOk()->assertJson(['status' => 1]);
         $this->assertSame(0, $this->statusOf(self::OWN_REVIEW));
     }
 
@@ -83,7 +83,7 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
     {
         $this->signInAs(self::SELLER);
 
-        $this->getJson('/vendor/reviews/update-status/' . self::OWN_REVIEW . '/' . $status)->assertNotFound();
+        $this->postJson('/vendor/reviews/update-status/' . self::OWN_REVIEW . '/' . $status)->assertNotFound();
 
         $this->assertSame(0, $this->statusOf(self::OWN_REVIEW));
     }

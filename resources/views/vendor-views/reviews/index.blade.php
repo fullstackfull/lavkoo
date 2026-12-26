@@ -118,8 +118,9 @@
                             <td><span class="k-num">{{ date('d M Y', strtotime($review->created_at)) }}</span></td>
                             <td>
                                 <form action="{{ route('vendor.reviews.update-status', [$review['id'], $review->status ? 0 : 1]) }}"
-                                      method="get" id="reviews-status{{$review['id']}}-form"
+                                      method="post" id="reviews-status{{$review['id']}}-form"
                                       class="reviews_status_form">
+                                    @csrf
                                     <label class="switcher mx-auto">
                                         <input type="checkbox" class="switcher_input toggle-switch-message"
                                                id="reviews-status{{$review['id']}}"

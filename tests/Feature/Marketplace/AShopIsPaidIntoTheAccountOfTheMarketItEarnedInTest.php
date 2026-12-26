@@ -506,7 +506,7 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
         }
 
         return $act === 'delete'
-            ? $this->panel('GET', 'vendor/shop/payment-information/delete/' . $form['id'])
+            ? $this->panel('POST', 'vendor/shop/payment-information/delete/' . $form['id'])
             : $this->panel('POST', 'vendor/shop/payment-information/' . $act, $form);
     }
 

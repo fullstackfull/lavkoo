@@ -91,7 +91,7 @@ trait AddonHelper
         try {
             if (!File::exists($module_dir)) {
                 File::makeDirectory($module_dir);
-                File::chmod($module_dir, 0777);
+                File::chmod($module_dir, 0755);
             }
         } catch (Exception $e) {
 

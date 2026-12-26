@@ -63,7 +63,7 @@ class AddonService
                         ];
                     }
                     $zip->close();
-                    @File::chmod($extractPath . '/' . $getAddonFolder . '/Addon', 0777);
+                    @File::chmod($extractPath . '/' . $getAddonFolder . '/Addon', 0755);
                     $status = 'success';
                     $message = translate('upload_successfully');
 

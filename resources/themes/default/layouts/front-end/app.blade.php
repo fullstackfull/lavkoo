@@ -296,6 +296,7 @@
 <script src="{{ theme_asset(path: "public/assets/back-end/js/toastr.js" )}}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/theme.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/sweet_alert.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/change-by-post.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/custom.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/seller-filter.js') }}"></script>
 <script src="{{ theme_asset(path: 'public/assets/front-end/js/account-order-details.js') }}"></script>
@@ -400,7 +401,7 @@
             reverseButtons: true
         }).then((result) => {
             if (result.value) {
-                location.href = route;
+                changeByPost(route);
             }
         })
     }

@@ -667,7 +667,7 @@ class SellerApiOrderEditProductsTest extends TestCase
         ]);
         DB::table('business_settings')->insert(['type' => 'shipping_method', 'value' => 'inhouse_shipping']);
         Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
-        DB::table('orders')->where('id', self::OWN_ORDER)->update(['coupon_code' => 'TEN', 'shipping_cost' => 20]);
+        DB::table('orders')->where('id', self::OWN_ORDER)->update(['coupon_code' => 'TEN', 'discount_amount' => 40, 'shipping_cost' => 20]);
         $this->theOrderAlsoHoldsTwoUnitsWithoutAProductId();
         $order = Order::with('details')->findOrFail(self::OWN_ORDER);
 

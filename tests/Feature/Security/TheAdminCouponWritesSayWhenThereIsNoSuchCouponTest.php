@@ -108,7 +108,7 @@ class TheAdminCouponWritesSayWhenThereIsNoSuchCouponTest extends TestCase
     private function switchTo(int $couponId, int $status): TestResponse
     {
         return $this->from(route('admin.coupon.add'))
-            ->get(route('admin.coupon.status', [$couponId, $status]) . ($status === 1 ? '?status=1' : ''));
+            ->post(route('admin.coupon.status', [$couponId, $status]) . ($status === 1 ? '?status=1' : ''));
     }
 
     /** The request the bin button of the list sends. */
@@ -244,7 +244,7 @@ class TheAdminCouponWritesSayWhenThereIsNoSuchCouponTest extends TestCase
     public function test_the_switch_answers_a_machine_caller_that_there_is_no_such_coupon(): void
     {
         $this->withHeader('X-Requested-With', 'XMLHttpRequest')
-            ->get(route('admin.coupon.status', [self::MISSING_COUPON, 0]))
+            ->post(route('admin.coupon.status', [self::MISSING_COUPON, 0]))
             ->assertNotFound()->assertExactJson(['status' => 0, 'message' => translate('invalid_coupon')]);
     }
 
@@ -275,7 +275,7 @@ class TheAdminCouponWritesSayWhenThereIsNoSuchCouponTest extends TestCase
         $couponId = $this->couponId('PLATFORM');
         DB::table('coupons')->where('id', $couponId)->update(['status' => $status === 1 ? 0 : 1]);
 
-        $this->from(route('admin.coupon.add'))->get(route('admin.coupon.status', [$couponId, $status]))
+        $this->from(route('admin.coupon.add'))->post(route('admin.coupon.status', [$couponId, $status]))
             ->assertRedirect(route('admin.coupon.add'));
 
         $this->assertSame(expected: ['success'], actual: $this->toastTypes());

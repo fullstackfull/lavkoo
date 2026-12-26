@@ -136,10 +136,10 @@ class StorefrontAccountAddressTest extends StorefrontTestCase
         $mine = $this->makeLegacyAddress($customer->id);
         $theirs = $this->makeLegacyAddress($this->makeCustomer()->id);
 
-        $this->get(route('address-delete', ['id' => $theirs->id]))->assertRedirect();
+        $this->post(route('address-delete', ['id' => $theirs->id]))->assertRedirect();
         $this->assertNotNull($theirs->fresh(), 'another customer\'s address is still there');
 
-        $this->get(route('address-delete', ['id' => $mine->id]))->assertRedirect();
+        $this->post(route('address-delete', ['id' => $mine->id]))->assertRedirect();
         $this->assertNull(ShippingAddress::find($mine->id));
     }
 
@@ -230,7 +230,7 @@ class StorefrontAccountAddressTest extends StorefrontTestCase
         $this->post(route('address-store'), $this->oldForm())->assertRedirect(route('customer.auth.login'));
         $this->get(route('address-edit', ['id' => $address->id]))->assertRedirect(route('customer.auth.login'));
         $this->post(route('address-update'), $this->oldForm(['id' => $address->id, 'address' => 'Hijacked']))->assertRedirect(route('customer.auth.login'));
-        $this->get(route('address-delete', ['id' => $address->id]))->assertRedirect(route('customer.auth.login'));
+        $this->post(route('address-delete', ['id' => $address->id]))->assertRedirect(route('customer.auth.login'));
 
         $this->assertSame(1, ShippingAddress::count(), 'nothing was added, not even an address that belongs to nobody');
         $this->assertSame('King Fahd Rd 12', $address->fresh()->address);
@@ -243,7 +243,7 @@ class StorefrontAccountAddressTest extends StorefrontTestCase
 
         $this->get(route('address-edit', ['id' => $theirs->id]))->assertRedirect();
         $this->post(route('address-update'), $this->oldForm(['id' => $theirs->id, 'address' => 'Hijacked']))->assertRedirect(route('account-address'));
-        $this->get(route('address-delete', ['id' => $theirs->id]))->assertRedirect();
+        $this->post(route('address-delete', ['id' => $theirs->id]))->assertRedirect();
 
         $this->assertSame('King Fahd Rd 12', $theirs->fresh()->address);
     }
@@ -256,7 +256,7 @@ class StorefrontAccountAddressTest extends StorefrontTestCase
         $this->get(route('account-address'))->assertOk()->assertDontSee('A guest typed this');
         $this->get(route('address-edit', ['id' => $guestRow->id]))->assertRedirect();
         $this->post(route('address-update'), $this->oldForm(['id' => $guestRow->id, 'address' => 'Hijacked']))->assertRedirect(route('account-address'));
-        $this->get(route('address-delete', ['id' => $guestRow->id]));
+        $this->post(route('address-delete', ['id' => $guestRow->id]));
 
         $this->assertSame('A guest typed this', $guestRow->fresh()->address);
     }

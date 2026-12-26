@@ -118,7 +118,7 @@ $('.coupon_status_form').on('submit', function (event) {
     });
     $.ajax({
         url: $(this).attr('action'),
-        method: 'GET',
+        method: 'POST',
         data: $(this).serialize(),
         success: function (data) {
             toastMagic.success(data.message);

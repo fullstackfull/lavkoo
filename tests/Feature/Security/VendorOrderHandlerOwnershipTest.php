@@ -161,7 +161,7 @@ class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
     {
         $before = $this->orders();
 
-        $this->signInAs(self::SELLER)->getJson("/vendor/orders/add-delivery-man/{$orderId}/{$driverId}")->assertNotFound()->assertJson(['status' => false]);
+        $this->signInAs(self::SELLER)->postJson("/vendor/orders/add-delivery-man/{$orderId}/{$driverId}")->assertNotFound()->assertJson(['status' => false]);
 
         $this->assertSame($before, $this->orders());
         Event::assertNotDispatched(OrderStatusEvent::class);
@@ -172,7 +172,7 @@ class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
     {
         $before = $this->orders();
 
-        $this->signInAs(self::SELLER)->getJson("/vendor/orders/add-delivery-man/{$orderId}/{$driverId}")->assertNotFound()->assertJson(['status' => false]);
+        $this->signInAs(self::SELLER)->postJson("/vendor/orders/add-delivery-man/{$orderId}/{$driverId}")->assertNotFound()->assertJson(['status' => false]);
 
         $this->assertSame($before, $this->orders());
         Event::assertNotDispatched(OrderStatusEvent::class);
@@ -180,7 +180,7 @@ class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
 
     public function test_the_sellers_own_order_is_still_handed_to_one_of_the_shops_own_drivers_and_the_driver_is_told(): void
     {
-        $this->signInAs(self::SELLER)->getJson('/vendor/orders/add-delivery-man/' . self::OWN_ORDER . '/' . self::OWN_DRIVER)->assertOk()->assertJson(['status' => true]);
+        $this->signInAs(self::SELLER)->postJson('/vendor/orders/add-delivery-man/' . self::OWN_ORDER . '/' . self::OWN_DRIVER)->assertOk()->assertJson(['status' => true]);
 
         $order = DB::table('orders')->where('id', self::OWN_ORDER)->first();
         $this->assertSame([self::OWN_DRIVER, 'self_delivery'], [(int)$order->delivery_man_id, $order->delivery_type]);
@@ -189,14 +189,14 @@ class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
 
     public function test_an_own_order_the_store_ships_is_still_handed_to_an_in_house_driver(): void
     {
-        $this->signInAs(self::SELLER)->getJson('/vendor/orders/add-delivery-man/' . self::OWN_ORDER_SHIPPED_IN_HOUSE . '/' . self::IN_HOUSE_DRIVER)->assertOk()->assertJson(['status' => true]);
+        $this->signInAs(self::SELLER)->postJson('/vendor/orders/add-delivery-man/' . self::OWN_ORDER_SHIPPED_IN_HOUSE . '/' . self::IN_HOUSE_DRIVER)->assertOk()->assertJson(['status' => true]);
 
         $this->assertSame(self::IN_HOUSE_DRIVER, (int)DB::table('orders')->where('id', self::OWN_ORDER_SHIPPED_IN_HOUSE)->value('delivery_man_id'));
     }
 
     public function test_a_delivered_own_order_still_refuses_a_driver(): void
     {
-        $this->signInAs(self::SELLER)->getJson('/vendor/orders/add-delivery-man/' . self::OWN_DELIVERED_ORDER . '/' . self::OWN_DRIVER)->assertForbidden()->assertJson(['status' => false]);
+        $this->signInAs(self::SELLER)->postJson('/vendor/orders/add-delivery-man/' . self::OWN_DELIVERED_ORDER . '/' . self::OWN_DRIVER)->assertForbidden()->assertJson(['status' => false]);
 
         $this->assertNull(DB::table('orders')->where('id', self::OWN_DELIVERED_ORDER)->value('delivery_man_id'));
     }

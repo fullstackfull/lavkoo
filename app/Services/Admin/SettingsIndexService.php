@@ -111,7 +111,7 @@ class SettingsIndexService
                 ],
             ],
             [
-                'title'  => translate('System'),
+                'title'  => translate('system'),
                 'module' => 'system_settings',
                 'icon'   => 'settings',
                 'items'  => [

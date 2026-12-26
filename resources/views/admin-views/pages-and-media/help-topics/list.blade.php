@@ -122,7 +122,7 @@
 
                                                 <td>
                                                     <form action="{{ route('admin.helpTopic.status', ['id'=>$help['id']])}}"
-                                                        method="get" id="help-topic-status{{$help['id']}}-form"
+                                                        method="post" id="help-topic-status{{$help['id']}}-form"
                                                         class="helpTopic_status_form no-reload-form">
                                                         @csrf
                                                         <label class="switcher mx-auto" for="help-topic-status{{$help['id']}}">

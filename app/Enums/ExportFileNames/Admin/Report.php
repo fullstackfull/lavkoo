@@ -11,4 +11,5 @@ enum Report
     const ORDER_TRANSACTION_REPORT_LIST = 'Order-Transaction-Report-List.xlsx';
     const EXPENSE_TRANSACTION_REPORT_LIST = 'Expense-Transaction-Report-List.xlsx';
     const REFUND_TRANSACTION_REPORT_LIST = 'Refund-Transaction-Report-List.xlsx';
+    const WALLET_BONUS_REPORT = 'Wallet-Bonus-Report.xlsx';
 }

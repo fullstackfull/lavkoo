@@ -267,7 +267,7 @@ class ARestrictedEmployeeReachesOnlyTheirCountrysIntegrationSettingsTest extends
         $lists = [
             'mapping' => [[], static fn (string $owner): string => "account-of-{$owner}"],
             'outbox' => [[], static fn (string $owner): string => "ref-of-{$owner}"],
-            'reconciliation' => [['from' => '2026-11-01', 'to' => '2026-11-30'], static fn (string $owner): string => self::NUMBERS[$owner] . '.111111'],
+            'reconciliation' => [['from' => '2026-11-01', 'to' => '2026-11-30'], static fn (string $owner): string => self::NUMBERS[$owner] . '.11'],
         ];
         $shown = [];
         foreach ([self::KUWAITI_STAFF, self::SAUDI_STAFF, self::UNRESTRICTED_STAFF] as $adminId) {

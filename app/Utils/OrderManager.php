@@ -526,7 +526,7 @@ class OrderManager
         $couponVendorsApplicable = false;
         if ($coupon->coupon_type != 'first_order') {
             foreach ($cartList as $cartItem) {
-                if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id'])) {
                     $couponVendorsApplicable = true;
                 }
             }
@@ -540,7 +540,7 @@ class OrderManager
 
         if ($coupon->coupon_type == 'discount_on_purchase') {
             foreach ($cartList as $cartItem) {
-                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -576,7 +576,7 @@ class OrderManager
             $discount = $discountTheCouponGives;
         } elseif ($coupon->coupon_type == 'free_delivery') {
             foreach ($cartList as $cartItem) {
-                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -586,7 +586,7 @@ class OrderManager
                 if ($cartItem) {
                     // A delivery charge is of a PARCEL and not of a line, so a coupon limited to items frees the delivery of a group that
                     // holds one of them and not the delivery of a group that holds none. Halving a parcel is not an answer.
-                    if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
+                    if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
                         $discount += CartManager::get_shipping_cost(groupId: $cartItem['cart_group_id'], type: 'checked');
                     }
                 }
@@ -753,7 +753,7 @@ class OrderManager
             foreach ($cartListGroup as $cartListGroupKey => $cartList) {
                 if ($cartListGroupKey == $groupId) {
                     foreach ($cartList as $cartItem) {
-                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                        if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                             $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                         }
                     }
@@ -769,7 +769,7 @@ class OrderManager
                 if ($cartListGroupKey == $groupId) {
                     $cartItem = $cartList->first();
                     if ($cartItem) {
-                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
+                        if ($coupon->isForTheGoodsOf(sellerIs: $cartItem['seller_is'], sellerId: $cartItem['seller_id']) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
                             $discount += CartManager::get_shipping_cost(groupId: $groupId, type: 'checked');
                         }
                     }

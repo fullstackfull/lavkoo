@@ -27,5 +27,5 @@ interface DiscountAgreementRepositoryInterface
 
     public function historyOfAll(int $perPage): LengthAwarePaginator;
 
-    public function historyOf(int $sellerId, int $perPage): LengthAwarePaginator;
+    public function historyOf(int $sellerId, int $perPage, ?int $page = null): LengthAwarePaginator;
 }

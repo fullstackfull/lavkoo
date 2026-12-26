@@ -82,7 +82,7 @@
                                            {{ $pageListSingle['meta_title'] ? translate('edit_Content') : translate('add_Content') }}
                                         </a>
                                         <a class="btn btn-outline-danger icon-btn {{ getDemoModeFormButton(type: 'class') }}"
-                                           href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.robots-meta-content.delete-page', ['id' => $pageListSingle['id']]) : 'javascript:' }}">
+                                           data-by-post href="{{ config('app.mode') != 'demo' ? route('admin.seo-settings.robots-meta-content.delete-page', ['id' => $pageListSingle['id']]) : 'javascript:' }}">
                                             <i class="fi fi-rr-trash"></i>
                                         </a>
                                     </div>

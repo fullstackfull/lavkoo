@@ -198,7 +198,7 @@ class VendorPanelCouponOwnershipTest extends TestCase
         $this->get(route('vendor.coupon.update', ['id' => $couponId]))->assertNotFound();
         $this->post(route('vendor.coupon.update', ['id' => $couponId]), $this->editOf($code))->assertRedirect(route('vendor.coupon.index'));
         $this->assertSame(expected: ['error'], actual: $this->toastTypes());
-        $this->get(route('vendor.coupon.update-status', ['id' => $couponId, 'status' => 0]))
+        $this->post(route('vendor.coupon.update-status', ['id' => $couponId, 'status' => 0]))
             ->assertNotFound()->assertExactJson(['status' => 0, 'message' => translate('coupon_not_found')]);
 
         $this->assertSame(expected: $before, actual: $this->storedCoupons());
@@ -208,7 +208,7 @@ class VendorPanelCouponOwnershipTest extends TestCase
     {
         $before = $this->storedCoupons();
 
-        $this->get(route('vendor.coupon.update-status', ['id' => $this->couponId('OWNHOUSE'), 'status' => 0]))
+        $this->post(route('vendor.coupon.update-status', ['id' => $this->couponId('OWNHOUSE'), 'status' => 0]))
             ->assertNotFound()->assertExactJson(['status' => 0, 'message' => translate('coupon_not_found')]);
 
         $this->assertSame(expected: $before, actual: $this->storedCoupons());
@@ -237,7 +237,7 @@ class VendorPanelCouponOwnershipTest extends TestCase
         $this->assertSame(expected: ['success'], actual: $this->toastTypes());
         $this->assertSame(expected: [self::EDITED_TITLE, 7], actual: [DB::table('coupons')->where('code', 'MINE')->value('title'), (int) DB::table('coupons')->where('code', 'MINE')->value('limit')]);
 
-        $this->get(route('vendor.coupon.update-status', ['id' => $couponId, 'status' => 0]))->assertOk()->assertJsonPath('status', 1);
+        $this->post(route('vendor.coupon.update-status', ['id' => $couponId, 'status' => 0]))->assertOk()->assertJsonPath('status', 1);
         $this->assertSame(expected: 0, actual: (int) DB::table('coupons')->where('code', 'MINE')->value('status'));
     }
 

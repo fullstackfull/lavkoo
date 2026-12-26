@@ -399,7 +399,7 @@ class OrderController extends BaseController
             $filters['order_type'] = $orderTypes;
         }
 
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop'], dataLimit: 'all', servedBySeller: auth('seller')->id());
+        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all', servedBySeller: auth('seller')->id());
 
         /** order status count  */
         $status_array = [

@@ -1,3 +1,5 @@
+// The list of emojis is served beside this script (emojibase-data 18.0.0, MIT): the conversations ask no outside host for it.
+const emojiDataFolder = new URL("../../lavkoo/emojibase", document.currentScript.src).href;
 var ye = (n, u, f) => {
     if (!u.has(n)) throw TypeError("Cannot " + f);
 };
@@ -27,7 +29,7 @@ var v = (n, u, f) => (ye(n, u, "access private method"), f);
     ("use strict");
     const u = "14.0";
     function f(i, e, t) {
-        let o = `https://cdn.jsdelivr.net/npm/emojibase-data@${e}/${i}`;
+        let o = `${emojiDataFolder}/${i}`;
         return (
             typeof t == "function"
                 ? (o = t(i, e))
@@ -325,7 +327,7 @@ var v = (n, u, f) => (ye(n, u, "access private method"), f);
         }
     }
     function rt(i, e) {
-        const t = `https://cdn.jsdelivr.net/npm/emojibase-data@${i}/${e}`;
+        const t = `${emojiDataFolder}/${e}`;
         return {
             emojisUrl: `${t}/data.json`,
             messagesUrl: `${t}/messages.json`,

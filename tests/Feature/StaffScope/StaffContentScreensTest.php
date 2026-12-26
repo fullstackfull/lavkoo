@@ -310,7 +310,7 @@ class StaffContentScreensTest extends TestCase
 
         $this->get('/admin/seo-settings/translations?entity_type=product&entity_id=1')->assertNotFound();
         $this->post('/admin/seo-settings/translations/save', ['entity_type' => 'product', 'entity_id' => 1, 'language_code' => 'en', 'title' => 'x'])->assertNotFound();
-        $this->get('/admin/seo-settings/translations/delete?entity_type=product&entity_id=1&language_code=en')->assertNotFound();
+        $this->post('/admin/seo-settings/translations/delete?entity_type=product&entity_id=1&language_code=en')->assertNotFound();
 
         $this->assertSame('Saudi', DB::table('seo_meta_translations')->where('id', 1)->value('title'), 'the Saudi product\'s override is untouched');
 
@@ -356,10 +356,10 @@ class StaffContentScreensTest extends TestCase
         $this->asKuwaitThemeHand();
 
         $this->get('/admin/seo-settings/sitemap')->assertNotFound();
-        $this->get('/admin/seo-settings/sitemap-generate-download')->assertNotFound();
-        $this->get('/admin/seo-settings/sitemap-generate-upload')->assertNotFound();
+        $this->post('/admin/seo-settings/sitemap-generate-download')->assertNotFound();
+        $this->post('/admin/seo-settings/sitemap-generate-upload')->assertNotFound();
         $this->get('/admin/seo-settings/sitemap-download?file=sitemap.xml')->assertNotFound();
-        $this->get('/admin/seo-settings/sitemap-delete?file=sitemap.xml')->assertNotFound();
+        $this->post('/admin/seo-settings/sitemap-delete?file=sitemap.xml')->assertNotFound();
         $this->post('/admin/seo-settings/sitemap-manual-upload')->assertNotFound();
     }
 

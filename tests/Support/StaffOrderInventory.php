@@ -132,7 +132,7 @@ final class StaffOrderInventory
         ],
         TransactionReportController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
-            'reason' => 'The order transaction report lists and sums the money records of the orders of the employee\'s countries. The wallet bonus tab lists the bonuses of customers\' wallets, which carry no order and no country, and is not narrowed. Every action has a rule in StaffOrderRoutes.',
+            'reason' => 'The order transaction report lists and sums the money records of the orders of the employee\'s countries. The wallet bonus tab, its sheet and its paper read the customers\' ledger, each row by the country it records. Every action has a rule in StaffOrderRoutes.',
         ],
         ExpenseTransactionReportController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',

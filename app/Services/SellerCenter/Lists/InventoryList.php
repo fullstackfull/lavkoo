@@ -8,6 +8,7 @@ use App\Models\StockMovement;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\StockPolicy;
 use App\Services\SellerCenter\Status;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -203,6 +204,16 @@ class InventoryList
             productId: $request->query('product_id') ? (int) $request->query('product_id') : null,
             type: $request->query('type') ?: null,
             perPage: $this->pageSize($request),
+            sellerId: $sellerId,
+        );
+    }
+
+    /** @return Builder<StockMovement> every movement of the type and the product the screen shows, on all of its pages */
+    public function allMovements(int $sellerId, Request $request): Builder
+    {
+        return $this->inventory->recentMovements(
+            productId: $request->query('product_id') ? (int) $request->query('product_id') : null,
+            type: $request->query('type') ?: null,
             sellerId: $sellerId,
         );
     }

@@ -103,7 +103,7 @@ abstract class CustomerLedgerTestCase extends TestCase
     {
         $this->actingAs($customer, 'customer');
 
-        return $this->get(route('account-delete', $id ?? $customer->id));
+        return $this->post(route('account-delete', $id ?? $customer->id));
     }
 
     /**

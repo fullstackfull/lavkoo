@@ -246,7 +246,7 @@ function autoTranslationFunction() {
     });
     $.ajax({
         url: $("#get-auto-translate-all-route-and-text").data("route"),
-        method: "GET",
+        method: "POST",
         beforeSend: function () {
             $("#translating-modal").modal("show");
         },

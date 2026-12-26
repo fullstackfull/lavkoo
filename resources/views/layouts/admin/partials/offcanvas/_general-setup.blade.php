@@ -201,59 +201,5 @@
                 </div>
             </div>
         </div>
-
-        <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
-            <div class="d-flex gap-3 align-items-center justify-content-between">
-                <button class="btn-collapse d-flex gap-3 align-items-center bg-transparent border-0 p-0 collapsed" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#collapseNewSlider">
-                    <div class="btn-collapse-icon border bg-light icon-btn rounded-circle text-dark">
-                        <i class="fi fi-sr-angle-right"></i>
-                    </div>
-                    <span class="fw-bold">{{ translate('New_Slider') }}</span>
-                </button>
-            </div>
-
-            <div class="collapse mt-3" id="collapseNewSlider">
-                <div class="card card-body">
-                    <!-- Swiper -->
-                    <h4>{{ translate('Address') }}</h4>
-                    <p class="fs-12">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam odio tellus, laoreet
-                        pharetra auctor eget, fringilla nec lectus. Nullam in feugiat est. Nam in interdum ligula, non elementum
-                        purus.
-                        Aenean eu lectus diam. Cras elementum neque sed nibh consequat, nec gravida purus vehicula. Morbi Learn
-                        more </p>
-                    <div class="myOffcanvasSwiper_Wrapper position-relative mt-3">
-                        <!-- Swiper -->
-                        <div class="swiper myOffcanvasSwiper  mw-100">
-                            <div class="swiper-wrapper">
-                                <div class="swiper-slide">
-                                    <div class="border rounded-10 h-100 d-flex justify-content-center align-items-center">
-                                        <img class="w-100 rounded-10"
-                                            src="{{dynamicAsset(path: 'public/assets/new/back-end/img/guideline-slider-demo-1.webp')}}"
-                                            alt="">
-                                    </div>
-                                </div>
-                                <div class="swiper-slide">
-                                    <div class="border rounded-10 h-100 d-flex justify-content-center align-items-center">
-                                        <img class="w-100 rounded-10"
-                                            src="{{dynamicAsset(path: 'public/assets/new/back-end/img/guideline-slider-demo-2.webp')}}"
-                                            alt="">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="swiper-pagination-bullets d-flex justify-content-center mt-2"></div>
-                        </div>
-                        <div class="swiper-button-next bullet-next"></div>
-                        <div class="swiper-button-prev bullet-prev"></div>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
-                    <div class="swiper-button-prev swiper-button-prev-offcanvas position-static m-0"></div>
-                    <div class="swiper-pagination-fraction w-auto"></div>
-                    <div class="swiper-button-next swiper-button-next-offcanvas position-static m-0"></div>
-                </div>
-            </div>
-        </div>
-
     </div>
 </div>

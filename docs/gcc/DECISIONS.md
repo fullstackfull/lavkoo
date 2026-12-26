@@ -4115,6 +4115,7 @@ the shop ever gave one.
 
 **How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it, and the migration refuses to be rolled back over them.
 
-**What stays open.** The accountant's approval of the entries, with the rest of decision 5.
+**What stays open.** The accountant's approval of the entries, with the rest of decision 5. And the referral discount, which is the platform's and still stays with the shop on a refund, by the decision of 2026-12-23: the
+question and a recommendation are at the end of [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md).
 
 **Proof.** `tests/Unit/DiscountShares`, `tests/Feature/DiscountShares`.

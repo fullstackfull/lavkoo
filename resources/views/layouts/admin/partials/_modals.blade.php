@@ -10,12 +10,8 @@
             <div class="modal-body">
                 {{ translate('Select_Logout_below_if_you_are_ready_to_end_your_current_session') . '.' }}</div>
             <div class="modal-footer">
-                <form action="{{ route('admin.logout') }}" method="post">
-                    @csrf
-                    <button class="btn btn-danger" type="button"
-                        data-dismiss="modal">{{ translate('cancel') }}</button>
-                    <button class="btn btn--primary" type="submit">{{ translate('logout') }}</button>
-                </form>
+                <button class="btn btn-danger" type="button" data-dismiss="modal">{{ translate('cancel') }}</button>
+                <a class="btn btn--primary" href="{{ route('admin.logout') }}">{{ translate('logout') }}</a>
             </div>
         </div>
     </div>

@@ -65,7 +65,7 @@ class WebCustomerOrderOwnershipTest extends StorefrontTestCase
 
     public function test_the_guest_order_cannot_be_cancelled(): void
     {
-        $this->get(route('order-cancel', ['id' => self::GUEST_ORDER]))->assertRedirect();
+        $this->post(route('order-cancel', ['id' => self::GUEST_ORDER]))->assertRedirect();
 
         $this->assertSame('pending', DB::table('orders')->where('id', self::GUEST_ORDER)->value('order_status'));
         $this->assertSame(0, DB::table('order_status_histories')->count());
@@ -81,7 +81,7 @@ class WebCustomerOrderOwnershipTest extends StorefrontTestCase
 
     public function test_the_customer_still_cancels_its_own_order(): void
     {
-        $this->get(route('order-cancel', ['id' => self::OWN_ORDER]))->assertRedirect();
+        $this->post(route('order-cancel', ['id' => self::OWN_ORDER]))->assertRedirect();
 
         $this->assertSame('canceled', DB::table('orders')->where('id', self::OWN_ORDER)->value('order_status'));
     }
