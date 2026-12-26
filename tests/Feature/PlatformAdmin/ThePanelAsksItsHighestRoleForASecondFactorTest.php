@@ -42,6 +42,9 @@ class ThePanelAsksItsHighestRoleForASecondFactorTest extends MfaTestCase
     {
         parent::setUp();
 
+        // A code belongs to thirty seconds: a test that crossed into the next ones would meet another answer.
+        $this->travelTo(now()->startOfMinute()->addSeconds(10));
+
         $this->buildAuditLogTable();
         DB::table('audit_logs')->delete();
         Schema::table('admins', static fn (Blueprint $table) => $table->string('remember_token', 100)->nullable());
