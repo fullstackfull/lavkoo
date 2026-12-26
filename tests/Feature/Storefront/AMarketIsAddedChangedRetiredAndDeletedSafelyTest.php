@@ -184,7 +184,7 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
     public static function whatNamesAMarket(): array
     {
         return [
-            'an order' => [static fn () => self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country'), ['storefront_country' => 'EG']), 'orders.storefront_country'],
+            'an order' => [static fn () => self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country')->nullable(), ['storefront_country' => 'EG']), 'orders.storefront_country'],
             'a balance' => [static fn () => self::rowOf('customer_market_wallet_accounts', static fn (Blueprint $table) => $table->string('market'), ['market' => 'EG']), 'customer_market_wallet_accounts.market'],
             'a company' => [static fn () => self::rowOf('legal_entities', static fn (Blueprint $table) => $table->string('country'), ['country' => 'EG']), 'legal_entities.country'],
             'a list of markets' => [static fn () => self::rowOf('campaigns_of_a_table_nobody_knows', static fn (Blueprint $table) => $table->text('shown_in_countries'), ['shown_in_countries' => '["SA","EG"]']), 'campaigns_of_a_table_nobody_knows.shown_in_countries'],
@@ -207,7 +207,7 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
     public function test_the_history_of_a_market_is_its_own(): void
     {
         $this->addMarket($this->egypt());
-        self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country'), ['storefront_country' => 'KW']);
+        self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country')->nullable(), ['storefront_country' => 'KW']);
         DB::table('business_settings')->insert([['type' => 'storefront_lifecycle_kw', 'value' => '{}'], ['type' => 'the_vat_of_an_egg', 'value' => '{"a":"EGP"}'], ['type' => 'something_veg', 'value' => '1']]);
 
         $this->assertSame([], app(MarketHistory::class)->of('EG'));
@@ -248,7 +248,7 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
 
     private function somethingNames(string $code): void
     {
-        self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country'), ['storefront_country' => $code]);
+        self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country')->nullable(), ['storefront_country' => $code]);
     }
 
     /** @param array<string, string> $row */
