@@ -1,6 +1,6 @@
 // The surfaces every inner page builds itself from, in the theme's own colours.
 body.lk {
-  .cz-sidebar, #shop-sidebar, .wishlist-item, .restock-request-item, .__customer-sidebar, .others-store-card, .brand_div, .__inline-31, .__cart-total, .cart_total, .search-page-header, .sorting-item, .login-card, .my-wallet-card, .flash_deal_product, .checkout-steps-custom, .address-card, .order-card, .seller-card, .__shipping-address { border-color: var(--lk-border) !important; background-color: var(--lk-surface) !important; color: var(--lk-text); }
+  .cz-sidebar, #shop-sidebar, .category-header__sub, .brand-header__chip:not(.brand-header__chip--active), .wishlist-item, .restock-request-item, .__customer-sidebar, .others-store-card, .brand_div, .__inline-31, .__cart-total, .cart_total, .search-page-header, .sorting-item, .login-card, .my-wallet-card, .flash_deal_product, .checkout-steps-custom, .address-card, .order-card, .seller-card, .__shipping-address { border-color: var(--lk-border) !important; background-color: var(--lk-surface) !important; color: var(--lk-text); }
   .container.py-2.py-md-4.p-0, .__feature-product-banner { background-color: transparent !important; }
   .bg-primary-light, .my-wallet-card-content, .bg-ECF1F6, .bg-soft-primary, .bg-F1F7FF, .bg-soft-secondary { background-color: var(--lk-surface-alt) !important; }
   del, .category-single-product-price, .refer_and_earn_section .text-secondary-color, .__color-9B9B9B, .text-9B9B9B, .product-description-label { color: var(--lk-muted-text) !important; }
@@ -22,6 +22,8 @@ html[data-lk-mode="dark"] body.lk { .text-FF7D1E, .text-star { color: #E3BD8C !i
 // Listings
 body.lk .search-page-header { margin-bottom: 8px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; h1, h2, h3, h4, h5 { font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2rem); } }
 body.lk .sorting-item { min-height: 46px; border: var(--lk-hairline) !important; border-radius: 999px !important; box-shadow: none !important; padding-inline: 16px; label { margin: 0; color: var(--lk-muted-text); } select { background-color: transparent; color: var(--lk-text); font-weight: 500; } }
+body.lk .cz-sidebar-header { background: none; }
+body.lk #shop-sidebar :is(.close, .profile-aside-close-btn) { color: var(--lk-text); opacity: 1; }
 body.lk .cz-sidebar { border: var(--lk-hairline) !important; border-radius: var(--lk-r-card) !important; box-shadow: none !important; }
 body.lk .cz-sidebar :is(.widget-list-item, .menu--caret-accordion > div, .__inline-39) { border-color: var(--lk-border) !important; }
 body.lk .brand_div { display: flex; flex-direction: column; align-items: center; justify-content: center; border: var(--lk-hairline) !important; border-radius: var(--lk-r-card) !important; box-shadow: none !important; transition: transform var(--lk-swift) var(--lk-ease), box-shadow var(--lk-swift), border-color var(--lk-swift); @media (hover: hover) { &:hover { transform: translateY(-4px); border-color: var(--lk-accent) !important; box-shadow: var(--lk-shadow-2) !important; } } }
