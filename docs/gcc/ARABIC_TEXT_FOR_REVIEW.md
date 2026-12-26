@@ -10589,7 +10589,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 275 | 578 | Two menus: the first that is shown counts, and the editor says so; the acceptance run fills an area where it stands and finds the examples of the search |
+| 275 | 578 | Acceptance of the builder: 65 components, every step and every setting of them, with what each was tried in |
 
 ## PR 220
 
