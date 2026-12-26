@@ -35,7 +35,7 @@ class SMSModuleController extends BaseController
 
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
-        $firebaseOtpVerification = getWebConfig(name: 'firebase_otp_verification');
+        $firebaseOtpVerification = getWebConfig(name: 'firebase_otp_verification') ?? ['status' => 0, 'web_api_key' => ''];
         $companyPhone = getWebConfig(name: 'company_phone');
         $paymentPublishedStatus = config('get_payment_publish_status') ?? 0;
         $paymentGatewayPublishedStatus = isset($paymentPublishedStatus[0]['is_published']) ? $paymentPublishedStatus[0]['is_published'] : 0;

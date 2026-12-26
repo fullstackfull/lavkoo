@@ -26,6 +26,7 @@ use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\RefundClaims;
+use App\Services\Staff\PickerChoices;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\MarketOfASettingsRow;
@@ -102,6 +103,7 @@ class OrderController extends BaseController
     use OrderEditManager;
 
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly AuthorRepositoryInterface                       $authorRepo,
         private readonly OrderRepositoryInterface                        $orderRepo,
         private readonly CustomerRepositoryInterface                     $customerRepo,
@@ -229,9 +231,7 @@ class OrderController extends BaseController
         if (isset($customerId) && $customerId !== 'all' && !is_null($customerId)) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $customerId]);
         }
-        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all');
-        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: Order::class)->toArray();
-        array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
+        $customers = $this->pickerChoices->customers(request: $request, list: Order::class, chosen: $customerId, everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
         $vendorId = $request['seller_id'];
 
         if (request()->ajax() && !request()->hasHeader('X-PJAX')) {

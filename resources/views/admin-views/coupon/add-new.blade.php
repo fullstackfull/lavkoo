@@ -91,12 +91,10 @@
                                                    class="form-label d-flex">{{translate('customer')}} <span class="text-danger">*</span></label>
                                             <select
                                                 class="custom-select"
-                                                name="customer_id">
+                                                name="customer_id" data-choices="customers">
                                                 <option disabled selected>{{translate('select_customer')}}</option>
-                                                <option value="0">{{translate('All_Customer')}}</option>
                                                 @foreach($customers as $customer)
-                                                    <option
-                                                        value="{{ $customer->id }}">{{ $customer->f_name. ' '. $customer->l_name }}</option>
+                                                    <option value="{{ $customer['id'] }}">{{ $customer['text'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>

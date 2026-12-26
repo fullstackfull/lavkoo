@@ -381,7 +381,7 @@ class OrderRepository implements OrderRepositoryInterface
         }
 
         $currentPage = $offset ?? (LengthAwarePaginator::resolveCurrentPage() ?? 1);
-        $currentPageItems = $query->get()->slice(($currentPage - 1) * $dataLimit, $dataLimit);
+        $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
 
         return new LengthAwarePaginator(
             $currentPageItems->values(),

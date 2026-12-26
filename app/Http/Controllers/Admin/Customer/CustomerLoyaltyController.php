@@ -10,6 +10,7 @@ use App\Exports\CustomerTransactionsExport;
 use App\Http\Controllers\BaseController;
 use App\Services\Loyalty\CustomersWhosePointsAreBelowZero;
 use App\Models\LoyaltyPointTransaction;
+use App\Services\Staff\PickerChoices;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Traits\PaginatorTrait;
 use Carbon\Carbon;
@@ -23,6 +24,7 @@ class CustomerLoyaltyController extends BaseController
     use PaginatorTrait;
 
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly CustomerRepositoryInterface                    $customerRepo,
         private readonly LoyaltyPointTransactionRepositoryInterface     $loyaltyPointTransactionRepo,
         private readonly CustomersWhosePointsAreBelowZero               $customersWhosePointsAreBelowZero,
@@ -76,11 +78,7 @@ class CustomerLoyaltyController extends BaseController
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
         }
-        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')->filter(function ($customer) {
-                return $customer['id'] != 0;
-            })->values();
-        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: LoyaltyPointTransaction::class)->toArray();
-        array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
+        $customers = $this->pickerChoices->customers(request: $request, list: LoyaltyPointTransaction::class, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
         // The range the report was actually drawn for, so the picker echoes what was applied
         // rather than re-reading the raw query — which is where the array reached htmlspecialchars().
         $dateRange = $isReadableRange ? $range : '';

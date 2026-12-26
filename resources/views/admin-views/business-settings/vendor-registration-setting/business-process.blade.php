@@ -136,7 +136,7 @@
                                                     {{ translate('or drag and drop') }}
                                                 </h6>
                                             </div>
-                                            <img class="upload-file-img" loading="lazy" src="{{ getStorageImages(path:imagePathProcessing(imageData: $businessProcessStep[$index-1]->image, path: 'vendor-registration-setting'),type: 'backend-banner') ?? '' }}" data-default-src="{{ getStorageImages(path:imagePathProcessing(imageData: $businessProcessStep[$index-1]->image, path: 'vendor-registration-setting'),type: 'backend-banner') ?? '' }}" alt="">
+                                            <img class="upload-file-img" loading="lazy" src="{{ getStorageImages(path:imagePathProcessing(imageData: isset($businessProcessStep[$index-1]) ? $businessProcessStep[$index-1]?->image : null, path: 'vendor-registration-setting'),type: 'backend-banner') ?? '' }}" data-default-src="{{ getStorageImages(path:imagePathProcessing(imageData: isset($businessProcessStep[$index-1]) ? $businessProcessStep[$index-1]?->image : null, path: 'vendor-registration-setting'),type: 'backend-banner') ?? '' }}" alt="">
                                         </label>
 
                                         <div class="overlay">

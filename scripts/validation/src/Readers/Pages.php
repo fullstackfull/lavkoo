@@ -41,6 +41,8 @@ final class Pages
     /** The menu of the panel is read by {@see Menus}, and the first version of it is drawn nowhere. */
     private const NOT_READ = '#layouts/(admin|vendor)/partials/(v2/)?_(side-bar|rail)\.blade\.php$#';
 
+    private const NOT_MARKUP = '/<script\b[^>]*>.*?<\/script>|<style\b[^>]*>.*?<\/style>/s';
+
     private const ECHO = '\{\{.*?\}\}|\{!!.*?!!\}';
 
     private const FILE_WORDS = '/export|download|pdf|print|invoice|barcode\.generate|sample/i';
@@ -55,14 +57,7 @@ final class Pages
     /** @return list<array<string, mixed>> */
     public function features(): array
     {
-        $texts = [];
-        foreach (self::FOLDERS as $folder => $surface) {
-            foreach ($this->tree->files($folder, '.blade.php') as $file) {
-                if (!preg_match(self::NOT_READ, $file)) {
-                    $texts[$file] = (string) preg_replace(['/\{\{--.*?--\}\}/s', '/<!--(?!\[if).*?-->/s'], '', $this->tree->read($file));
-                }
-            }
-        }
+        $texts = $this->texts();
         $addresses = $this->addressesOfTheTemplates();
         $features = [];
         foreach ($texts as $file => $text) {
@@ -81,6 +76,56 @@ final class Pages
         }
 
         return $features;
+    }
+
+    /**
+     * Every template with the ids of its controls written on them, as `data-feature`: what a browser draws from it says which function of the
+     * inventory each control is. For the copy of the code a test world runs, never for the repository.
+     *
+     * @return array<string, string>
+     */
+    public function marked(): array
+    {
+        $marked = [];
+        foreach ($this->texts() as $file => $text) {
+            $written = [];
+            preg_match_all(self::NOT_MARKUP, $text, $leftOut, PREG_OFFSET_CAPTURE);
+            $removed = 0;
+            foreach ($leftOut[0] as [$part, $at]) {
+                $written[$at - $removed] = $part;
+                $removed += strlen($part);
+            }
+            $markup = (string) preg_replace(self::NOT_MARKUP, '', $text);
+            foreach ($this->controlsIn($markup) as $kind => $controls) {
+                foreach ($controls as $key => $control) {
+                    foreach ($control['at'] as $at) {
+                        $written[$at] = ' data-feature="' . Feature::id($kind, $file . ' :: ' . $key) . '"' . ($written[$at] ?? '');
+                    }
+                }
+            }
+            krsort($written);
+            foreach ($written as $at => $part) {
+                $markup = substr_replace($markup, $part, $at, 0);
+            }
+            $marked[$file] = $markup;
+        }
+
+        return $marked;
+    }
+
+    /** @return array<string, string> the templates without their comments */
+    private function texts(): array
+    {
+        $texts = [];
+        foreach (array_keys(self::FOLDERS) as $folder) {
+            foreach ($this->tree->files($folder, '.blade.php') as $file) {
+                if (!preg_match(self::NOT_READ, $file)) {
+                    $texts[$file] = (string) preg_replace(['/\{\{--.*?--\}\}/s', '/<!--(?!\[if).*?-->/s'], '', $this->tree->read($file));
+                }
+            }
+        }
+
+        return $texts;
     }
 
     private function surfaceOf(string $file): string
@@ -134,45 +179,9 @@ final class Pages
     /** @return list<array<string, mixed>> */
     private function controlsOf(string $file, string $text, string $surface): array
     {
-        $markup = (string) preg_replace('/<script\b[^>]*>.*?<\/script>|<style\b[^>]*>.*?<\/style>/s', '', $text);
-        $quoted = '"(?:' . self::ECHO . '|[^"])*+"|\'(?:' . self::ECHO . '|[^\'])*+\'';
-        preg_match_all('/<(\/?[a-z][\w.:-]*)((?:' . self::ECHO . '|' . $quoted . '|->|=>|[^>"\'])*+)>/is', $markup, $tags, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
-
-        $found = [];
-        $form = null;
-        foreach ($tags as $tag) {
-            $name = strtolower($tag[1][0]);
-            $is = $this->attributes($tag[2][0], $quoted);
-            $end = $tag[0][1] + strlen($tag[0][0]);
-            if ($name === '/form') {
-                $form = null;
-            } elseif ($name === 'form') {
-                $form = $this->formKey($is);
-                $kind = strtoupper($is['method'] ?? 'GET') === 'GET' ? 'filter' : 'form';
-                $found[$kind][$form] ??= ['name' => $this->formName($is), 'sends' => $form, 'fields' => []];
-                $form = [$kind, $form];
-            } elseif (in_array($name, ['input', 'select', 'textarea'], true) || str_starts_with($name, 'x-') && isset($is['name'])) {
-                if ($form !== null && ($is['name'] ?? '') !== '' && ($is['name'] ?? '') !== '_method') {
-                    $found[$form[0]][$form[1]]['fields'][$this->short($is['name'])] = true;
-                }
-            } elseif (in_array($is['data-bs-toggle'] ?? $is['data-toggle'] ?? '', ['tab', 'pill'], true)) {
-                $opens = $this->short($is['data-bs-target'] ?? $is['data-target'] ?? $is['href'] ?? $is['id'] ?? '');
-                $found['tab'][$opens] ??= ['name' => $this->labelAfter($markup, $end, $is) ?: $opens];
-            } elseif ($name === 'a' && preg_match(self::FILE_WORDS, ($is['href'] ?? '') . (isset($is['download']) ? 'download' : ''))) {
-                $target = $this->target($is['href'] ?? '');
-                $found['export'][$target] ??= ['name' => $this->labelAfter($markup, $end, $is) ?: $target];
-            } elseif (in_array($name, ['button', 'a'], true) || $name === 'input' && in_array($is['type'] ?? '', ['button', 'submit'], true)) {
-                $hook = $this->hookOf($name, $is);
-                if ($hook !== '') {
-                    $label = $this->labelAfter($markup, $end, $is);
-                    $found['button'][$hook . ($label === '' ? '' : ' "' . $label . '"')] ??= ['name' => $label ?: $hook];
-                }
-            }
-        }
-
         $features = [];
         $page = $this->titleOf($file, $text);
-        foreach ($found as $kind => $controls) {
+        foreach ($this->controlsIn((string) preg_replace(self::NOT_MARKUP, '', $text)) as $kind => $controls) {
             foreach ($controls as $key => $control) {
                 $features[] = Feature::of(
                     kind: $kind,
@@ -186,6 +195,53 @@ final class Pages
         }
 
         return $features;
+    }
+
+    /** @return array<string, array<string, array{name: string, at: list<int>, fields?: array<string, bool>}>> kind => key => the control, and where each of its tags is */
+    private function controlsIn(string $markup): array
+    {
+        $quoted = '"(?:' . self::ECHO . '|[^"])*+"|\'(?:' . self::ECHO . '|[^\'])*+\'';
+        preg_match_all('/<(\/?[a-z][\w.:-]*)((?:' . self::ECHO . '|' . $quoted . '|->|=>|[^>"\'])*+)>/is', $markup, $tags, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        $found = [];
+        $form = null;
+        foreach ($tags as $tag) {
+            $name = strtolower($tag[1][0]);
+            $is = $this->attributes($tag[2][0], $quoted);
+            $end = $tag[0][1] + strlen($tag[0][0]);
+            $behindTheName = $tag[1][1] + strlen($tag[1][0]);
+            if ($name === '/form') {
+                $form = null;
+            } elseif ($name === 'form') {
+                $form = $this->formKey($is);
+                $kind = strtoupper($is['method'] ?? 'GET') === 'GET' ? 'filter' : 'form';
+                $found[$kind][$form] ??= ['name' => $this->formName($is), 'sends' => $form, 'fields' => []];
+                $found[$kind][$form]['at'][] = $behindTheName;
+                $form = [$kind, $form];
+            } elseif (in_array($name, ['input', 'select', 'textarea'], true) || str_starts_with($name, 'x-') && isset($is['name'])) {
+                if ($form !== null && ($is['name'] ?? '') !== '' && ($is['name'] ?? '') !== '_method') {
+                    $found[$form[0]][$form[1]]['fields'][$this->short($is['name'])] = true;
+                }
+            } elseif (in_array($is['data-bs-toggle'] ?? $is['data-toggle'] ?? '', ['tab', 'pill'], true)) {
+                $opens = $this->short($is['data-bs-target'] ?? $is['data-target'] ?? $is['href'] ?? $is['id'] ?? '');
+                $found['tab'][$opens] ??= ['name' => $this->labelAfter($markup, $end, $is) ?: $opens];
+                $found['tab'][$opens]['at'][] = $behindTheName;
+            } elseif ($name === 'a' && preg_match(self::FILE_WORDS, ($is['href'] ?? '') . (isset($is['download']) ? 'download' : ''))) {
+                $target = $this->target($is['href'] ?? '');
+                $found['export'][$target] ??= ['name' => $this->labelAfter($markup, $end, $is) ?: $target];
+                $found['export'][$target]['at'][] = $behindTheName;
+            } elseif (in_array($name, ['button', 'a'], true) || $name === 'input' && in_array($is['type'] ?? '', ['button', 'submit'], true)) {
+                $hook = $this->hookOf($name, $is);
+                if ($hook !== '') {
+                    $label = $this->labelAfter($markup, $end, $is);
+                    $key = $hook . ($label === '' ? '' : ' "' . $label . '"');
+                    $found['button'][$key] ??= ['name' => $label ?: $hook];
+                    $found['button'][$key]['at'][] = $behindTheName;
+                }
+            }
+        }
+
+        return $found;
     }
 
     /** @return array<string, string> */

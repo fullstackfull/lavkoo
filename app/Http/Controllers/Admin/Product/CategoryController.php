@@ -66,6 +66,8 @@ class CategoryController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
+        $categories->loadCount('product');
+
         $categoriesWithTrans = $this->categoryRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,

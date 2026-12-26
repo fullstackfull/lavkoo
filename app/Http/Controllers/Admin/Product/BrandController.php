@@ -46,6 +46,7 @@ class BrandController extends BaseController
         $brands = $this->brandRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
+            filters: ['with_order_lines_count' => true],
             relations: ['storage','seo'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
@@ -133,7 +134,7 @@ class BrandController extends BaseController
 
     public function exportList(Request $request): BinaryFileResponse
     {
-        $brands = $this->brandRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: 'all');
+        $brands = $this->brandRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: ['with_order_lines_count' => true], dataLimit: 'all');
         $active = $this->brandRepo->getListWhere(filters: ['status' => 1], dataLimit: 'all')->count();
         $inactive = $this->brandRepo->getListWhere(filters: ['status' => 0], dataLimit: 'all')->count();
         return Excel::download(new BrandListExport(

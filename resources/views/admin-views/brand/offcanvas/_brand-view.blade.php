@@ -23,8 +23,8 @@
                     </span>
                     </label>
                     <button type="button" class="btn icon-btn btn-outline-danger bg-white border fs-18 delete-brand" style="--size: 40px;"  title="{{ translate('delete') }}"
-                            data-product-count="{{ count($brand?->brandAllProducts) }}"
-                            data-text="{{ translate('there_were_') . count($brand?->brandAllProducts) . translate('_products_under_this_brand') . '.' . translate('please_update_their_brand_from_the_below_list_before_deleting_this_one') . '.' }}"
+                            data-product-count="{{ $brand['brand_all_products_count'] }}"
+                            data-text="{{ translate('there_were_') . $brand['brand_all_products_count'] . translate('_products_under_this_brand') . '.' . translate('please_update_their_brand_from_the_below_list_before_deleting_this_one') . '.' }}"
                             id="{{ $brand['id'] }}">
                         <i class="fi fi-sr-trash"></i>
                     </button>

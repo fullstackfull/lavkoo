@@ -67,7 +67,7 @@
                                                        name="free_delivery_over_amount"
                                                        id="free_delivery_over_amount"
                                                        placeholder="{{ translate('ex') }}: 10"
-                                                       value="{{ usdToDefaultCurrency(amount: $freeDeliveryOverAmount['value'] ) }}">
+                                                       value="{{ usdToDefaultCurrency(amount: $freeDeliveryOverAmount['value'] ?? 0) }}">
                                             </div>
                                         </div>
                                     @endif

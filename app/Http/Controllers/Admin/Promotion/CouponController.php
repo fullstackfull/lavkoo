@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Promotion;
 
 use App\Contracts\Repositories\CouponRepositoryInterface;
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\PagedList;
 use App\Exports\CouponListExport;
@@ -17,6 +16,7 @@ use App\Services\CouponService;
 use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\DiscountShares\PlatformOffers;
 use App\Services\Storefront\CouponCountry;
+use App\Services\Staff\PickerChoices;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Contracts\View\View;
@@ -32,12 +32,11 @@ class CouponController extends BaseController
 {
     /**
      * @param CouponRepositoryInterface $couponRepo
-     * @param CustomerRepositoryInterface $customerRepo
      * @param VendorRepositoryInterface $vendorRepo
      */
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly CouponRepositoryInterface   $couponRepo,
-        private readonly CustomerRepositoryInterface $customerRepo,
         private readonly VendorRepositoryInterface   $vendorRepo,
     )
     {
@@ -63,7 +62,7 @@ class CouponController extends BaseController
             $filters['status'] = (int) $request['status'];
         }
         $coupons = $this->couponRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, dataLimit: PagedList::sizeOrTheShopsDefault());
-        $customers = $this->customerRepo->getListWhereNotIn([0]);
+        $customers = $this->pickerChoices->customers(request: request(), everybody: ['id' => 0, 'text' => translate('All_Customer')]);
         return view('admin-views.coupon.add-new', compact('coupons', 'customers'));
     }
 
@@ -116,7 +115,6 @@ class CouponController extends BaseController
     public function getUpdateView(string|int $id): View|RedirectResponse
     {
         $sellers = $this->vendorRepo->getListWhere(filters: ['status' => 'approved'], relations: ['shop'], dataLimit: 'all');
-        $customers = $this->customerRepo->getListWhereNotIn([0]);
 
         // Under the filter the rest of this screen reads: the list, the export, the quick view and the bulk switch have always asked `added_by` =
         // 'admin', and without it here the edit form opened a vendor's coupon by its number and filled the fields of a row the save then rewrote.
@@ -132,6 +130,8 @@ class CouponController extends BaseController
             ToastMagic::error(translate('the_currency_of_this_storefront_is_not_active_so_the_amounts_of_this_coupon_cannot_be_edited'));
             return redirect()->route('admin.coupon.add');
         }
+
+        $customers = $this->pickerChoices->customers(request: request(), chosen: $coupon['customer_id'], everybody: ['id' => 0, 'text' => translate('All_Customer')]);
 
         return view('admin-views.coupon.edit', compact('coupon', 'customers', 'sellers'));
     }

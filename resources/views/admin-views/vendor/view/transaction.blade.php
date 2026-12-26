@@ -98,7 +98,7 @@
                         <div class="col-sm-6 col-md-3">
                             <div class="">
                                 <label class="mb-2">{{translate('select_customer')}}</label>
-                                <select class="custom-select" name="customer_id">
+                                <select class="custom-select" name="customer_id" data-choices="customers">
                                     @foreach($customers as $customer)
                                         <option value="{{ $customer['id'] }}"
                                             {{ (request('customer_id', 'all') === (string) $customer['id']) ? 'selected' : '' }}>

@@ -35,7 +35,7 @@
                 <td style="height: 70px"></td>
                 <td> {{ $item['defaultName'] }}</td>
                 <td> {{ $item->brand_all_products_count }}</td>
-                <td> {{ $item['brandAllProducts']->sum('order_details_count') }}</td>
+                <td> {{ $item['order_lines_count'] }}</td>
                 <td> {{ translate($item->status == 1 ? 'active' : 'inactive') }}</td>
             </tr>
         @endforeach

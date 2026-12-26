@@ -20,9 +20,9 @@
                     </label>
                     <input type="hidden" id='customer-id' name="customer_id"
                            value="{{ requestString('customer_id') ?: 'all' }}">
-                    <select name="customer_id" class="custom-select">
+                    <select name="customer_id" class="custom-select" data-choices="customers" data-choices-without="all">
                         <option value="" disabled selected>{{ translate('Choose_customer_to_add_fund') }}</option>
-                        @foreach($sidebarCustomers as $customer)
+                        @foreach(array_filter($customers, static fn (array $customer): bool => $customer['id'] !== 'all') as $customer)
                             <option value="{{ $customer['id'] }}"
                                 {{ (request('customer_id', 'all') === (string) $customer['id']) ? 'selected' : '' }}>
                                 {{ $customer['text'] }}

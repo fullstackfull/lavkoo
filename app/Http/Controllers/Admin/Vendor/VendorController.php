@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin\Vendor;
 
 use App\Contracts\Repositories\AdminRepositoryInterface;
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
 use App\Contracts\Repositories\OrderEditHistoryRepositoryInterface;
 use App\Enums\GlobalConstant;
@@ -31,6 +30,7 @@ use App\Services\Staff\SensitiveAdminAction;
 use App\Traits\PaginatorTrait;
 use App\Services\Storefront\MarketOfASettingsRow;
 use App\Services\VendorService;
+use App\Services\Staff\PickerChoices;
 use App\Exports\VendorListExport;
 use Illuminate\Http\JsonResponse;
 use App\Traits\EmailTemplateTrait;
@@ -82,7 +82,7 @@ class VendorController extends BaseController
     use OrderEditManager;
 
     public function __construct(
-        private readonly CustomerRepositoryInterface              $customerRepo,
+        private readonly PickerChoices $pickerChoices,
         private readonly VendorRepositoryInterface                $vendorRepo,
         private readonly OrderRepositoryInterface                 $orderRepo,
         private readonly ProductRepositoryInterface               $productRepo,
@@ -422,7 +422,7 @@ class VendorController extends BaseController
         $allProductsList = $this->productRepo->getListWhere(
             filters: ['added_by' => 'in_house'],
             relations: $relations,
-            dataLimit: 'all'
+            dataLimit: 10
         );
         $isOrderEditable = $this->orderEditService->checkIsOrderEditable(order: $order, type: 'admin');
         Session::forget($this->orderEditService->getOrderEditSessionKey(orderId: $order['id']));
@@ -662,8 +662,7 @@ class VendorController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
-        $customers = $this->customerRepo->getCustomerNameList(request: $request, skipIds: [0], dataLimit: 'all')->toArray();
-        array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
+        $customers = $this->pickerChoices->customers(request: $request, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
 
         return view('admin-views.vendor.view.transaction', compact('seller', 'transactions', 'customers'));
     }

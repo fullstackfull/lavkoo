@@ -122,7 +122,7 @@
                             <div class="position-relative custom_dropdown_wrapper">
                                 <div class="form-control custom_dropdown_toggle d-flex gap-2 justify-content-between align-items-center min-h-40 h-auto overflow-wrap-anywhere">
                                     <span class="selected_text">
-                                        {{ $userId == 0 ? translate('Walk-In-Customer') : ($customers->firstWhere('id', $userId)->f_name ?? '') . ' ' . ($customers->firstWhere('id', $userId)->l_name ?? '') }}
+                                        {{ $userId == 0 ? translate('Walk-In-Customer') : (collect($customers)->firstWhere('id', $userId)['text'] ?? '') }}
                                     </span>
                                     <i class="fi fi-sr-angle-down fs-12"></i>
                                 </div>
@@ -143,14 +143,13 @@
                                                 + {{ translate('add_New_Customer') }}
                                             </a>
 
-                                            <div class="custom_dropdown_list">
+                                            <div class="custom_dropdown_list" data-choices="customers">
                                                 <div class="custom_dropdown_item action-customer-change fs-12 fw-medium" data-id="0">
                                                     {{ translate('Walk-In-Customer') }}
                                                 </div>
                                                 @foreach ($customers as $customer)
-                                                    <div class="custom_dropdown_item action-customer-change fs-12 fw-medium" data-id="{{ $customer->id }}">
-                                                        {{ $customer->f_name }} {{ $customer->l_name }}
-                                                        ({{ config('app.mode') != 'demo' ? $customer->phone : '+88017'.rand(111, 999).'XXXXX' }})
+                                                    <div class="custom_dropdown_item action-customer-change fs-12 fw-medium" data-id="{{ $customer['id'] }}">
+                                                        {{ $customer['text'] }}
                                                     </div>
                                                 @endforeach
                                             </div>

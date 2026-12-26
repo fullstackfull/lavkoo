@@ -21,6 +21,7 @@ use App\Models\WalletTransaction;
 use App\Services\AuditLogger;
 use App\Services\CustomerWalletService;
 use App\Services\Staff\SensitiveAdminAction;
+use App\Services\Staff\PickerChoices;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\MarketOfASettingsRow;
@@ -45,6 +46,7 @@ class CustomerWalletController extends BaseController
     private const BONUSES = 'add_fund_bonus_categories';
 
     public function __construct(
+        private readonly PickerChoices $pickerChoices,
         private readonly CustomerRepositoryInterface               $customerRepo,
         private readonly BusinessSettingRepositoryInterface        $businessSettingRepo,
         private readonly WalletTransactionRepositoryInterface      $walletTransactionRepo,
@@ -98,22 +100,14 @@ class CustomerWalletController extends BaseController
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
         }
-        $everyCustomer = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')
-            ->filter(function ($customer) {
-                return $customer['id'] != 0;
-            })
-            ->values();
-        $customers = $this->customerPickers->keepThoseOf(request: $request, customers: $everyCustomer, list: WalletTransaction::class)->toArray();
-
-        $sidebarCustomers = $customers;
-        array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
+        $customers = $this->pickerChoices->customers(request: $request, list: WalletTransaction::class, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
 
         // The range the report was actually drawn for, so the picker echoes what was applied
         // rather than re-reading the raw query — which is where the array reached htmlspecialchars().
         $dateRange = $isReadableRange ? $range : '';
         $creditMarkets = $this->creditMarkets->offeredTo(admin: auth('admin')->user());
 
-        return view('admin-views.customer.wallet.report', compact('data', 'transactions', 'customerStatus', 'customer','customers','sidebarCustomers','dateRange','creditMarkets'));
+        return view('admin-views.customer.wallet.report', compact('data', 'transactions', 'customerStatus', 'customer','customers','dateRange','creditMarkets'));
     }
 
     public function addFund(AddFundRequest $request, CustomerWalletService $customerWalletService): JsonResponse

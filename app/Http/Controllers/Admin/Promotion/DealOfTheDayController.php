@@ -73,7 +73,7 @@ class DealOfTheDayController extends BaseController
             orderBy: ['id'=>'desc'],
             scope: "active",
             relations: ['brand','category','seller.shop'],
-            dataLimit: 'all',
+            dataLimit: 20,
         );
         return view('admin-views.deal.day-update', compact('deal', 'products'));
     }

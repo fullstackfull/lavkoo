@@ -87,10 +87,10 @@
                                             id="resource-product">
                                             <label for="product_id" class="form-label">{{ translate('product') }} </label>
                                             <select class="custom-select"
-                                                    name="product_id" id="resource-product">
+                                                    name="product_id" id="resource-product" data-choices="products">
                                                 @foreach($products as $product)
                                                     <option
-                                                        value="{{ $product['id'] }}" {{ $banner['resource_id']==$product['id']?'selected':''}}>{{ $product['name'] }}</option>
+                                                        value="{{ $product['id'] }}" {{ $banner['resource_id']==$product['id']?'selected':''}}>{{ $product['text'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
