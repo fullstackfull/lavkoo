@@ -4119,7 +4119,7 @@ the shop ever gave one.
 
 **Proof.** `tests/Unit/DiscountShares`, `tests/Feature/DiscountShares`.
 
-## 2026-12-26 — The owner's two answers on the "invite a friend" discount
+## 2026-12-26 — The owner's three answers on the "invite a friend" discount
 
 **What was asked, and answered.**
 
@@ -4127,14 +4127,13 @@ the shop ever gave one.
    the coupons, for new orders only? It was asked in Arabic, with a recommendation to say yes. The owner: «نعم».
 2. A shop that ships itself and collects the cash receives 90 of goods of 100 with an invitation discount of 10, and the platform does not make up the 10 today, while it does for a platform-paid coupon. «هل تدفع المنصة
    خصم «دعوة صديق» للبائع الذي يوصل بنفسه ويستلم النقد، للطلبات الجديدة فقط؟» The owner: «نعم للطلبات الجديدة».
+3. A shop or the staff edit an order with an invitation discount: the discount disappears today and the customer pays the full price, and the shop that takes the cash itself could be paid the discount too. «هل يبقى خصم
+   «دعوة صديق» للزبون بعد تعديل طلبه؟», for new orders only, with a recommendation to say yes. The owner: «نعم يبقى الخصم».
 
 **What is decided.** For orders placed from now on, the referral discount is treated as a coupon the platform pays: every shop is paid it, whoever took the money, and a refund takes it back, whole or in part. The figures
-are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md#the-referral-discount).
+are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md#the-referral-discount). So an edit of a new order keeps the discount off what the customer pays, up to what is left to pay for the goods.
 
 **What it replaces.** For those orders, rule 2 of the refund decision of 2026-12-23, by which a discount the platform bears stays with the shop. An order without the discount on record keeps that rule.
-
-**Taken to carry it out, and not in the owner's words.** An edit of a new order keeps the discount off what the customer pays. It used to charge the customer the discount again while the order still named it, and a shop
-that takes the money itself would have been paid it twice.
 
 **What does not change.** Who pays a coupon or a set, the size of the discount at the sale, the commission, and every order placed before.
 
