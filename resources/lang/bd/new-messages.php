@@ -1058,4 +1058,5 @@ return [
 	'shipping_method_id' => 'নিশ্চিত শিপিং পদ্ধতি',
 	'languages_of_the_platform' => 'প্ল্যাটফর্মের ভাষাসমূহ',
 	'selling_in_this_market' => 'এই বাজারে বিক্রি',
+	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'এই দেশের কোম্পানি, কর ও পেমেন্টের উপায় এর প্রথম দোকানের সঙ্গে ভাগ করা এবং সেখান থেকেই পরিচালিত হয়',
 ];

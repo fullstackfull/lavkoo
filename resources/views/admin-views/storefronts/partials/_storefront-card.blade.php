@@ -3,7 +3,6 @@
     the lifecycle permission; the service refuses what may not be done, and the screen shows its words.
 --}}
 @use('App\Services\Markets\MarketRegister')
-@use('App\Services\Storefront\StorefrontCountry')
 @use('App\Services\Storefront\StorefrontLifecycle')
 @use('App\Services\Storefront\StorefrontPermissionService')
 @use('App\Services\Storefront\StorefrontPreflight')
@@ -19,7 +18,7 @@
         default => 'neutral',
     };
     // A market that was added from the panel is asked for more than the four every storefront is, and each is listed whether it is met or not.
-    $isAskedForMore = MarketRegister::added(StorefrontCountry::of($country));
+    $isAskedForMore = MarketRegister::added($country);
     $prerequisites = $isAskedForMore
         ? app(StorefrontPreflight::class)->prerequisites(country: $country)
         : [StorefrontPreflight::LEGAL_TEXTS, StorefrontPreflight::LEGAL_REVIEW, StorefrontPreflight::CURRENCY, StorefrontPreflight::TAX];

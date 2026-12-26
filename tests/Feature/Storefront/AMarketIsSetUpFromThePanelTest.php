@@ -16,6 +16,7 @@ use App\Services\Storefront\StorefrontTaxApproval;
 use App\Services\Storefront\StorefrontTaxWriter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsWhatANewMarketNeeds;
@@ -212,6 +213,33 @@ class AMarketIsSetUpFromThePanelTest extends AdminStorefrontScreenTestCase
         $this->get(route('admin.storefronts.markets.setup', 'JO'))->assertStatus(302);
         $this->post(route('admin.storefronts.markets.update', 'JO'), ['parts' => ['identity'], 'name' => 'Taken', 'path' => 'jo']);
         $this->assertSame('Jordan', Market::query()->where('code', 'JO')->value('name'));
+    }
+
+    public function test_a_second_shop_in_a_country_of_the_configuration_is_prepared_from_the_panel_and_changes_nothing_of_that_country(): void
+    {
+        $this->giveThePlatformATheme();
+        $code = $this->addFromThePanel(['country' => 'SA', 'name' => 'Saudi wholesale', 'path' => 'sa-wholesale', 'timezone' => 'Asia/Riyadh', 'default_language' => 'sa'])->code;
+        $step = fn (string $step): TestResponse => $this->get(route('admin.storefronts.markets.setup', [$code, $step]))->assertOk();
+
+        $step('company_and_tax')->assertDontSee(route('admin.storefronts.markets.company', $code) . '"', false)->assertDontSee(route('admin.storefronts.markets.tax', $code) . '"', false)
+            ->assertSee(route('admin.storefronts.markets.legal-review', $code) . '"', false);
+        $step('payment_and_shipping')->assertSee('data-confirmation="' . MarketConfirmations::SHIPPING . '"', false)->assertDontSee('data-confirmation="' . StorefrontPaymentMethods::CASH_ON_DELIVERY . '"', false);
+        $step('stock_prices_and_products')->assertSee(route('admin.storefronts.markets.warehouse', $code) . '"', false);
+
+        $this->post(route('admin.storefronts.markets.company', $code), ['legal_name' => 'Somebody else']);
+        $this->assertToastContains('SA was not added from the panel');
+        $this->post(route('admin.storefronts.markets.tax', $code), ['type' => StorefrontTaxWriter::PRODUCT_WISE, 'is_included' => '1']);
+        $this->post(route('admin.storefronts.markets.tax.approve', $code), ['decision' => StorefrontTaxApproval::DECISION_NO_TAX, 'confirmed_by' => 'Somebody else', 'reference' => 'None']);
+        $this->post(route('admin.storefronts.markets.confirm', [$code, StorefrontPaymentMethods::CASH_ON_DELIVERY]), $this->confirmation());
+        $this->post(route('admin.storefronts.markets.balances', $code));
+        $this->assertSame(0, LegalEntity::query()->count());
+        $this->assertSame(0, DB::table('business_settings')->where('type', 'like', '%\\_sa')->whereNot('type', 'like', 'storefront_lifecycle%')->count());
+
+        $this->prepareFromThePanel($code);
+        $this->assertSame([], $this->whatIsMissingIn($code), $this->toasts());
+        $this->take('ready', $code, ['reason' => self::REASON]);
+        $this->take('activate', $code, ['reason' => self::REASON, 'reference' => 'Minutes of the launch meeting']);
+        $this->assertSame(StorefrontLifecycle::ACTIVE, $this->stateOf($code), $this->toasts());
     }
 
     /** @return array<string, array{string, string}> each step of the setup that writes, and an admin who does not hold it */

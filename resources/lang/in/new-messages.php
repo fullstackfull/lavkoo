@@ -897,4 +897,5 @@ return [
 	'shipping_method_id' => 'पुष्ट शिपिंग विधि',
 	'languages_of_the_platform' => 'प्लेटफ़ॉर्म की भाषाएँ',
 	'selling_in_this_market' => 'इस बाज़ार में बिक्री',
+	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'इस देश की कंपनी, कर और भुगतान के तरीके इसकी पहली दुकान के साथ साझा हैं और वहीं से संभाले जाते हैं',
 ];

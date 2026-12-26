@@ -28,8 +28,8 @@ class MarketSetupController extends StorefrontAdminController
 {
     public function writeCompany(MarketCompanyRequest $request, SellingCompanyWriter $companies, string $country): RedirectResponse
     {
-        return $this->attemptForAnAddedMarket(
-            country: $country,
+        return $this->attemptForItsCountry(
+            storefront: $country,
             step: fn (string $sellsIn) => $companies->write(country: $sellsIn, values: $request->validated(), isActive: true, by: $request->person()),
             done: 'the_company_was_saved',
         );
@@ -37,8 +37,8 @@ class MarketSetupController extends StorefrontAdminController
 
     public function writeTax(MarketTaxRequest $request, StorefrontTaxWriter $taxes, string $country): RedirectResponse
     {
-        return $this->attemptForAnAddedMarket(
-            country: $country,
+        return $this->attemptForItsCountry(
+            storefront: $country,
             step: fn (string $sellsIn) => $taxes->write(country: $sellsIn, type: $request->validated('type'), rates: $request->rates(), isIncluded: $request->boolean('is_included'), by: $request->person()),
             done: 'the_tax_was_saved_and_waits_for_its_approval',
         );
@@ -46,8 +46,8 @@ class MarketSetupController extends StorefrontAdminController
 
     public function approveTax(MarketConfirmationRequest $request, StorefrontTaxApproval $approval, string $country): RedirectResponse
     {
-        return $this->attemptForAnAddedMarket(
-            country: $country,
+        return $this->attemptForItsCountry(
+            storefront: $country,
             step: fn (string $sellsIn) => $approval->approve(country: $sellsIn, decision: (string) $request->validated('decision'), approvedBy: $request->validated('confirmed_by'), reference: $request->validated('reference')),
             done: 'the_approval_of_the_tax_is_on_record',
         );
@@ -55,15 +55,14 @@ class MarketSetupController extends StorefrontAdminController
 
     public function recordLegalReview(MarketConfirmationRequest $request, StorefrontLegalReview $review, string $country): RedirectResponse
     {
-        return $this->attemptForAnAddedMarket(
-            country: $country,
-            step: fn () => $review->record(
+        return $this->attempt(
+            step: fn () => MarketRegister::added($country) ? $review->record(
                 country: $country,
                 reviewedBy: $request->validated('confirmed_by'),
                 reference: $request->validated('reference'),
                 reviewedOn: $request->validated('confirmed_on'),
                 textHashes: $request->textHashes(),
-            ),
+            ) : throw new InvalidArgumentException('This market was not added from the panel: the review of its texts is recorded where it always was.'),
             done: 'the_review_of_the_legal_texts_is_on_record',
         );
     }
@@ -109,15 +108,19 @@ class MarketSetupController extends StorefrontAdminController
         );
     }
 
-    /** @param Closure(string): mixed $step takes the country the market stands in: a company and a tax are of the country, for every shop in it */
-    private function attemptForAnAddedMarket(string $country, Closure $step, string $done): RedirectResponse
+    /**
+     * A company and its tax are of the country, for every shop in it, so a second shop that was added in a country of the configuration changes neither.
+     *
+     * @param Closure(string): mixed $step takes the country the market stands in
+     */
+    private function attemptForItsCountry(string $storefront, Closure $step, string $done): RedirectResponse
     {
-        $sellsIn = StorefrontCountry::of($country);
+        $sellsIn = StorefrontCountry::of($storefront);
 
         return $this->attempt(
-            step: static fn (): mixed => MarketRegister::added($country)
+            step: static fn (): mixed => MarketRegister::added($sellsIn)
                 ? $step($sellsIn)
-                : throw new InvalidArgumentException(strtoupper($country) . ' was not added from the panel: it is prepared the way it always was.'),
+                : throw new InvalidArgumentException("{$sellsIn} was not added from the panel: its company and its tax are prepared the way it always was."),
             done: $done,
         );
     }

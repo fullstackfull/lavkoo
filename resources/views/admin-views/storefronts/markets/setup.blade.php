@@ -11,7 +11,8 @@
     $current = $setup['steps'][$position];
     $isRetired = $setup['is_retired'];
     $mayDescribe = $setup['may_be_changed'] && !$isRetired;
-    $mayPrepare = $setup['is_asked_for_everything'] && !$isRetired;
+    $mayPrepare = !$setup['is_shipped'] && !$isRetired;
+    $mayPrepareItsCountry = $setup['country_is_prepared_here'] && !$isRetired;
 @endphp
 
 @section('title', $title)
@@ -29,8 +30,10 @@
 
         @if ($isRetired)
             <div class="alert alert-warning fs-12" role="note" data-retired>{{ translate('this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read') }}: {{ $setup['retired_by'] }}: {{ $setup['retired_reason'] }}</div>
-        @elseif (!$setup['is_asked_for_everything'])
+        @elseif ($setup['is_shipped'])
             <div class="alert alert-info fs-12" role="note">{{ translate('the_configuration_describes_this_market_so_its_country_currency_and_companies_are_prepared_the_way_they_always_were') }}</div>
+        @elseif (!$setup['country_is_prepared_here'])
+            <div class="alert alert-info fs-12" role="note">{{ translate('the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there') }}</div>
         @endif
 
         <div class="row g-3">

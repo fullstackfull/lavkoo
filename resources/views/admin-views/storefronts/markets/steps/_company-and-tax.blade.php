@@ -1,7 +1,7 @@
 @use('App\Services\Storefront\StorefrontTaxApproval')
 @use('App\Services\Storefront\StorefrontTaxWriter')
 <x-k.card :title="translate('the_company_that_sells_there')" class="mb-3">
-    @if (!$mayPrepare || !$mayWriteTheLegalSide)
+    @if (!$mayPrepareItsCountry || !$mayWriteTheLegalSide)
         <p class="mb-0" data-company="{{ $company ? 'yes' : 'no' }}">{{ $company?->legal_name ?? translate('no_company_is_registered_there') }}</p>
     @else
         <p class="fs-12 text-muted mb-3">{{ translate('it_is_the_company_of_the_whole_country_and_its_numbers_are_the_ones_its_invoices_carry') }}</p>
@@ -51,7 +51,7 @@
             {{ $tax['included'] ? translate('included_in_the_prices') : translate('added_to_the_prices') }}
         @endif
     </p>
-    @if ($mayPrepare && $mayWriteTheLegalSide)
+    @if ($mayPrepareItsCountry && $mayWriteTheLegalSide)
         <form method="POST" action="{{ route('admin.storefronts.markets.tax', $code) }}">@csrf
             <div class="row g-3">
                 <div class="col-md-6">
@@ -88,7 +88,7 @@
     @if ($tax_approval['approved_by'])
         <p class="fs-12 text-muted mt-3 mb-0" data-approved-tax>{{ translate('approval') }}: {{ $tax_approval['approved_by'] }}, {{ $tax_approval['reference'] }}@if ($tax_approval['status'] === StorefrontTaxApproval::STALE) · {{ translate('the_tax_changed_after_it_was_approved') }}@endif</p>
     @endif
-    @if ($mayPrepare && $mayApproveTheLegalSide)
+    @if ($mayPrepareItsCountry && $mayApproveTheLegalSide)
         <form class="border-top pt-3 mt-3" method="POST" action="{{ route('admin.storefronts.markets.tax.approve', $code) }}">@csrf
             <input type="hidden" name="decision" value="{{ $tax['own'] ? StorefrontTaxApproval::DECISION_SETUP : StorefrontTaxApproval::DECISION_NO_TAX }}">
             @include('admin-views.storefronts.markets.partials._confirmation-fields', ['prefix' => 'tax-approval', 'who' => translate('who_approved_the_tax'), 'withTheDay' => false])

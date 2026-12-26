@@ -9,17 +9,17 @@
     @empty
         <p>{{ translate('no_payment_gateway_is_switched_on_and_complete') }}</p>
     @endforelse
-    @if ($setup['is_asked_for_everything'])
+    @if ($setup['country_is_prepared_here'])
         @foreach ($ways_to_pay as $way)
-            @include('admin-views.storefronts.markets.partials._confirmation', ['kind' => $way['method'], 'confirmation' => $way['confirmation']])
+            @include('admin-views.storefronts.markets.partials._confirmation', ['kind' => $way['method'], 'confirmation' => $way['confirmation'], 'mayConfirm' => $mayPrepareItsCountry && $mayDescribe])
         @endforeach
     @endif
 </x-k.card>
 
 <x-k.card :title="translate('shipping')" class="mb-3">
     <p class="fs-12 text-muted mb-3">{{ translate('no_courier_is_taken_to_reach_a_country_until_it_confirmed_it') }}</p>
-    @if ($setup['is_asked_for_everything'])
-        @include('admin-views.storefronts.markets.partials._confirmation', ['kind' => MarketConfirmations::SHIPPING, 'confirmation' => $shipping])
+    @if (!$setup['is_shipped'])
+        @include('admin-views.storefronts.markets.partials._confirmation', ['kind' => MarketConfirmations::SHIPPING, 'confirmation' => $shipping, 'mayConfirm' => $mayPrepare && $mayDescribe])
     @else
         <ul class="mb-0">
             @foreach ($shipping_methods as $title)<li>{{ $title }}</li>@endforeach

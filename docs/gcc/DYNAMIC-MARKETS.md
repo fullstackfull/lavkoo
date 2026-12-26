@@ -88,8 +88,8 @@ Nothing here has been carried out. Each step is the owner's, on a copy of the da
 ## Where this departs from what was written before
 
 - **Company, tax and their approval can be recorded from the panel, for a market that was added only.** For the six they stay with the console, as I2-07 decided. A country added from
-  the panel "with no change of code and no deploy" could otherwise never be finished without a shell. The permissions are the existing ones of the legal side, the approval asks for the
-  password and for the second person where the policy of the shop does, and the audit line is the same.
+  the panel "with no change of code and no deploy" could otherwise never be finished without a shell. The permissions are the existing ones of the legal side, who writes them is not who
+  approves them, the approval asks for the password, and the audit line is the same. A second shop that is added inside one of the six changes neither of them for that country.
 - **The new market form is one page and not three**, because no draft can be kept before the currency, the time zone and the phone rule are known. The eight steps stand from then on.
 - **The review asks a new market for more than it asks the six** (warehouse, shipping, theme). Asking the six would have closed the Saudi shop on a missing row.
 - **The catalogue is asked in the market's own context** (`StorefrontCatalogueReadiness`). Before, a visitor of one shop who asked whether another one sells was answered from his own shop's

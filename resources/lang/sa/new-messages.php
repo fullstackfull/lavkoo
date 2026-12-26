@@ -7038,4 +7038,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'shipping_method_id' => 'طريقة الشحن المؤكدة',
 	'languages_of_the_platform' => 'لغات المنصة',
 	'selling_in_this_market' => 'البيع في هذا السوق',
+	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'تشترك شركة هذه الدولة وضريبتها ووسائل الدفع فيها مع متجرها الأول، وتُدار من هناك',
 ];

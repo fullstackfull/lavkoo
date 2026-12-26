@@ -12382,4 +12382,5 @@ return [
 	'shipping_method_id' => 'Confirmed shipping method',
 	'languages_of_the_platform' => 'Languages of the platform',
 	'selling_in_this_market' => 'Selling in this market',
+	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'The company, the tax and the ways to pay of this country are shared with its first shop and are managed there',
 ];

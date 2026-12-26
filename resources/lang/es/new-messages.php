@@ -8323,4 +8323,5 @@ return [
 	'shipping_method_id' => 'Método de envío confirmado',
 	'languages_of_the_platform' => 'Idiomas de la plataforma',
 	'selling_in_this_market' => 'Venta en este mercado',
+	'the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there' => 'La empresa, el impuesto y las formas de pago de este país se comparten con su primera tienda y se gestionan allí',
 ];

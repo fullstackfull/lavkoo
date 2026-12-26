@@ -15,7 +15,7 @@
             @if ($kind === MarketConfirmations::SHIPPING) · {{ $shipping_methods[$confirmation['shipping_method_id'] ?? 0] ?? '' }} @endif
         </p>
     @endif
-    @if ($mayPrepare && $mayDescribe)
+    @if ($mayConfirm)
         @if ($confirmation)
             <form method="POST" action="{{ route('admin.storefronts.markets.confirm.withdraw', [$code, $kind]) }}">@csrf
                 <x-k.step-up :id="'withdraw-' . $kind" action="store_switch" />

@@ -240,7 +240,7 @@ final class MarketSetup
             'market' => $said,
             'is_shipped' => $isShipped,
             'is_retired' => MarketRegister::isRetired($code),
-            'is_asked_for_everything' => MarketRegister::added(StorefrontCountry::of($code)),
+            'country_is_prepared_here' => MarketRegister::added(StorefrontCountry::of($code)),
             'retired_reason' => $row?->retired_reason,
             'retired_by' => $row?->retired_by,
             'state' => $this->lifecycle->statusOf($code)['state'],
