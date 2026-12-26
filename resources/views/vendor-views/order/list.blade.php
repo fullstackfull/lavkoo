@@ -112,7 +112,7 @@
                         </td>
                         <td>
                             <div class="k-num">{{date('d M Y',strtotime($order['created_at']))}}</div>
-                            <div class="k-text-subtle k-num">{{date('H:i A',strtotime($order['created_at']))}}</div>
+                            <div class="k-text-subtle k-num">{{date('h:i A',strtotime($order['created_at']))}}</div>
                         </td>
                         <td>
                             @if($order->is_guest)
