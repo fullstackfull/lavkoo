@@ -41,7 +41,7 @@
                 <div class="row g-4 align-items-center justify-content-between mb-4">
                     <div class="col-auto">
                         <div class="table-responsive w-auto overflow-y-hidden">
-                            @php($language = $language->value ?? null)
+                            @php($language = $language->value ?? '["en"]')
                             @php($default_lang = 'en')
                             @php($default_lang = json_decode($language)[0])
                             <div class="position-relative nav--tab-wrapper">
