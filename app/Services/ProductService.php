@@ -433,7 +433,7 @@ class ProductService
     {
         $colorsActive = ($request->has('colors_active') && $request->has('colors') && count($request['colors']) > 0) ? 1 : 0;
         $unitPrice = $request['unit_price'];
-        $productName = $request['name'][array_search('en', $request['lang'])];
+        $productName = $request['name'][array_search('en', $request['lang'] ?? [])];
         $options = $this->getOptions(request: $request);
         $combinations = $this->getCombinations(arrays: $options);
         $combinations = $this->generatePhysicalVariationCombination(request: $request, options: $options, combinations: $combinations, product: $product);
@@ -1027,7 +1027,7 @@ class ProductService
 
     public function getDigitalVariationCombinationView(object $request, ?object $product = null): array
     {
-        $productName = $request['name'][array_search('en', $request['lang'])];
+        $productName = $request['name'][array_search('en', $request['lang'] ?? [])];
         $unitPrice = $request['unit_price'];
         $options = $this->getDigitalVariationOptions(request: $request);
         $combinations = $this->getDigitalVariationCombinations(arrays: $options);
@@ -1041,7 +1041,7 @@ class ProductService
 
     public function generatePhysicalVariationCombination(object|array $request, object|array $options, object|array $combinations, object|array|null $product): array
     {
-        $productName = $request['name'][array_search('en', $request['lang'])];
+        $productName = $request['name'][array_search('en', $request['lang'] ?? [])];
         $unitPrice = $request['unit_price'];
 
         $generateCombination = [];
@@ -1104,7 +1104,7 @@ class ProductService
 
     public function generateDigitalVariationCombination(object|array $request, object|array $combinations, object|array|null $product): array
     {
-        $productName = $request['name'][array_search('en', $request['lang'])];
+        $productName = $request['name'][array_search('en', $request['lang'] ?? [])];
         $unitPrice = $request['unit_price'];
 
         $generateCombination = [];

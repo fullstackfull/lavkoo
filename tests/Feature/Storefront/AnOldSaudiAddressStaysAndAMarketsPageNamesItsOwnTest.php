@@ -258,6 +258,16 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
         );
     }
 
+    public function test_the_sitemap_names_an_article_by_the_address_it_is_read_at(): void
+    {
+        DB::table('blogs')->insert(['id' => 41, 'readable_id' => 41, 'title' => 'Skin in winter', 'description' => '', 'slug' => 'skin-in-winter', 'status' => 1, 'is_published' => 1, 'publish_date' => now()->subDay()]);
+
+        [$platform] = $this->sitemapsWrittenAt('/admin/seo-settings/sitemap');
+
+        $this->assertContains(self::HOST . '/blog/skin-in-winter', $this->locationsIn($platform));
+        $this->assertNotContains(self::HOST . '/blog/41', $this->locationsIn($platform));
+    }
+
     public function test_the_address_in_an_email_written_from_a_markets_page_is_that_markets_own(): void
     {
         Route::middleware(['web', 'storefront'])->get('/__address-in-an-email', static fn (): string => (new class () {

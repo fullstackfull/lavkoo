@@ -191,6 +191,7 @@ class AdminTaxReportController extends Controller
         $getTaxRates = $this->getTaxRates($request);
         $reportList = $this->getReportList(request: $request, startDate: $startDate, endDate: $endDate);
         $baseData = collect($reportList)->firstWhere('type', $request->source);
+        abort_if($baseData === null, 404);
         if ($request->source == 'admin_commission') {
             $taxRates = $getTaxRates['tax_on_order_commission'];
         } else if ($request->source == 'delivery_charge') {
@@ -248,6 +249,7 @@ class AdminTaxReportController extends Controller
         $getTaxRates = $this->getTaxRates($request);
         $reportList = $this->getReportList(request: $request, startDate: $startDate, endDate: $endDate);
         $baseData = collect($reportList)->firstWhere('type', $request->source);
+        abort_if($baseData === null, 404);
 
         if ($request->source == 'admin_commission') {
             $taxRates = $getTaxRates['tax_on_order_commission'];

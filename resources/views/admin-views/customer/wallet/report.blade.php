@@ -218,7 +218,7 @@
                                 {{ translate($transaction['transaction_type']) }}
                             </x-k.badge>
                         </td>
-                        <td>{{ $transaction['reference'] ? translate(str_replace('_', ' ', $transaction['reference'])) : "N/A" }}</td>
+                        <td>{{ $transaction['reference'] ? translateIfKnown(str_replace('_', ' ', $transaction['reference'])) : "N/A" }}</td>
                     </tr>
                 @endforeach
                 </tbody>

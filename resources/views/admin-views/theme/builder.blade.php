@@ -281,7 +281,7 @@
                                         <button type="button" class="tb-jump" data-tb-jump="{{ $finding['section_id'] }}">{{ translate($finding['label']) }}</button>
                                     @else
                                         {{ translate($finding['label']) }}
-                                        @if ($finding['page'] !== $page)<span class="tb-compat__where">({{ translate($finding['page']) }})</span>@endif
+                                        @if ($finding['page'] !== $page)<span class="tb-compat__where">({{ translateIfKnown($finding['page']) }})</span>@endif
                                     @endif
                                     — {{ translate($finding['reason_key']) }}. {{ translate($finding['fix_key']) }}.
                                 </li>

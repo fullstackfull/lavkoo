@@ -972,7 +972,7 @@ class ProductController extends BaseController
                 $colorName = [];
                 $colorsCollection = collect(json_decode($product->colors));
                 $colorsCollection->map(function ($color) use (&$colorName) {
-                    $colorName[] = $this->colorRepo->getFirstWhere(['code' => $color])->name;
+                    $colorName[] = $this->colorRepo->getFirstWhere(['code' => $color])?->name ?? $color;
                 });
                 $product['colorsName'] = $colorName;
             }

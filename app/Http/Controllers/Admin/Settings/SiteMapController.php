@@ -155,7 +155,7 @@ class SiteMapController extends BaseController
             $generator->getSitemap()->add($urlObject);
         }
 
-        $blogsUrl = Blog::active()->get();
+        $blogsUrl = Blog::active()->where('is_published', 1)->pluck('slug');
         foreach ($blogsUrl as $blogSingleUrl) {
             $urlObject = Url::create(route('frontend.blog.details', ['slug' => $blogSingleUrl]))
                 ->setLastModificationDate($currentTime)

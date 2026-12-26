@@ -96,6 +96,8 @@ class PagesController extends BaseController
     public function getUpdateView(Request $request): View
     {
         $businessPage = $this->businessPageRepo->getFirstWhere(params: ['slug' => $request['slug']], relations: ['banner']);
+        abort_if($businessPage === null, 404);
+
         return view('admin-views.pages-and-media.update', compact('businessPage'));
     }
 

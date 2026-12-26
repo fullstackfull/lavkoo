@@ -143,12 +143,12 @@
                                             <div class="d-flex flex-wrap gap-2 tb-apps">
                                                 @if (!empty($b['google_play']))
                                                     <a href="{{ $b['google_play'] }}" target="_blank" rel="noopener">
-                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/google-app.png') }}" alt="Google Play">
+                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play">
                                                     </a>
                                                 @endif
                                                 @if (!empty($b['app_store']))
                                                     <a href="{{ $b['app_store'] }}" target="_blank" rel="noopener">
-                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/app-app.png') }}" alt="App Store">
+                                                        <img src="{{ dynamicAsset(path: 'public/assets/front-end/png/apple_app.png') }}" alt="App Store">
                                                     </a>
                                                 @endif
                                             </div>
@@ -190,8 +190,8 @@
                                     @include('theme-sections.partials.app-figures')
                                 </div>
                                 <div class="d-flex flex-wrap gap-2 tb-apps {{ ($s['style'] ?? 'split') === 'strip' ? '' : 'flex-column' }}">
-                                    @if ($androidUrl)<a href="{{ $androidUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/google-app.png') }}" alt="Google Play"></a>@endif
-                                    @if ($iosUrl)<a href="{{ $iosUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/app-app.png') }}" alt="App Store"></a>@endif
+                                    @if ($androidUrl)<a href="{{ $androidUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play"></a>@endif
+                                    @if ($iosUrl)<a href="{{ $iosUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/png/apple_app.png') }}" alt="App Store"></a>@endif
                                 </div>
                                 @if ($s['qr'] ?? true)<div class="tb-getapp__qr" style="padding:8px;border-radius:10px;background:#fff;line-height:0">{!! app(\App\Services\Analytics\Support\QrCode::class)->svg(url('/'), 96) !!}</div>@endif
                             </div>

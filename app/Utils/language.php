@@ -72,6 +72,22 @@ if (!function_exists('translate')) {
     }
 }
 
+if (!function_exists('translateIfKnown')) {
+    /**
+     * What a record holds and somebody may have typed: the title of a notification, the reference of a wallet movement. It is translated when it
+     * is a word of the platform and shown as it is otherwise. translate() would write it into the language file, where every order number and
+     * every title became a row of the admin's translation screen.
+     */
+    function translateIfKnown(?string $text): string
+    {
+        $folder = base_path('resources/lang/' . getDefaultLanguage());
+        $key = str_replace(['"', ' '], ['', '_'], (string) $text);
+        $isKnown = array_key_exists($key, include("$folder/messages.php")) || array_key_exists($key, include("$folder/new-messages.php"));
+
+        return $isKnown ? (string) translate($key) : (string) $text;
+    }
+}
+
 if (!function_exists('addNewTranslationMessage')) {
     /**
      * Adds a message to a language file. Every request that renders a page with a key the file does not know does it at the same moment, so the

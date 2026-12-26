@@ -315,7 +315,7 @@
                                 <div
                                     class="card Chat __shadow h-100 d-flex flex-column justify-content-center rounded-left-0">
                                     <div class="text-center">
-                                        <img src="{{theme_asset(path: 'public/assets/front-end/img/empty-msg.png')}}"
+                                        <img src="{{theme_asset(path: 'public/assets/front-end/img/empt-msg.png')}}"
                                              alt="">
                                         <p class="text-body mt-4">
                                             {{translate('you_have_not_any_conversation_yet')}}

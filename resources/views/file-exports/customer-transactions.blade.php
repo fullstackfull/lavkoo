@@ -69,7 +69,7 @@
                         <td>{{$item->balance}}</td>
                     @endif
                     <td> {{translate($item->transaction_type)}}</td>
-                    <td>{{translate(str_replace('_',' ',$item->reference)) }}</td>
+                    <td>{{translateIfKnown(str_replace('_', ' ', $item->reference)) }}</td>
                     <td>{{date('d M, Y',strtotime($item->created_at))}}</td>
                 </tr>
             @endforeach

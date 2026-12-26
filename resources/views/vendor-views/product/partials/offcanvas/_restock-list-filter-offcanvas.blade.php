@@ -45,7 +45,7 @@
             </div>
 
             <div class="offcanvas-footer offcanvas-footer-sticky shadow-popup d-flex gap-3 bg-white px-3 px-sm-4 py-3">
-                <a class="btn btn-secondary w-100" href="#">
+                <a class="btn btn-secondary w-100" href="{{ url()->current() }}">
                     {{ translate('Clear_Filter') }}
                 </a>
                 <button type="submit" class="btn btn--primary w-100">

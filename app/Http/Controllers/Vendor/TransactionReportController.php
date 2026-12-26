@@ -224,7 +224,7 @@ class TransactionReportController extends Controller
             ->withSum('orderDetails', 'discount')
             ->withSum('orderDetails', 'qty')
             ->where(['order_id' => $request->order_id, 'seller_is' => 'seller', 'seller_id' => auth('seller')->id()])
-            ->first();
+            ->firstOrFail();
 
         // One order's document, so one order's money is in force for all of it -- the same scoping
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
@@ -843,7 +843,7 @@ class TransactionReportController extends Controller
 
         $transaction = Order::with(['orderTransaction', 'coupon'])
             ->where(['id' => $request->id, 'seller_is' => 'seller', 'seller_id' => auth('seller')->id()])
-            ->first();
+            ->firstOrFail();
 
         // One order's document, so one order's money is in force for all of it -- the same scoping
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF

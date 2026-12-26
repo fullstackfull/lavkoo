@@ -26,8 +26,8 @@
                                     {{ $template['status'] == 1 ? 'checked':'' }}
                                     data-modal-type="input-change-form"
                                     data-modal-form="#email-template-status-form"
-                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/mail-status-on.png') }}"
-                                    data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/mail-status-off.png') }}"
+                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/email-verification-on.png') }}"
+                                    data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/email-verification-off.png') }}"
                                     data-on-title="{{translate('want_to_Turn_ON_this_mail').'?'}}"
                                     data-off-title="{{translate('want_to_Turn_OFF_this_mail').'?'}}"
                                     data-on-message="<p>{{translate('if_enabled_users_will_receive_this_mail').'.'}}</p>"

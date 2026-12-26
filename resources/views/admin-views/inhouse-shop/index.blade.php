@@ -140,7 +140,7 @@
                         @if($shop->image == 'def.png')
                         <div class="position-relative z-1">
                             <img height="120" width="120" class="shadow-lg rounded mt-n10 object-fit-cover bg-white mt-n50"
-                                src="{{ dynamicAsset(path: 'public/assets/back-end/img/shop.png') }}"
+                                src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/shop.png') }}"
                                 alt="">
                         </div>
                         @else

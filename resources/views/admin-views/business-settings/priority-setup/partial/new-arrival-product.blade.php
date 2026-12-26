@@ -57,7 +57,7 @@
                                 <input type="number" class="form-control" name="new_arrival_product_list_priority[duration]"
                                        min="1"
                                        placeholder="{{ translate('ex') . ': 5' }}"
-                                       value="{{ isset($newArrivalProductListPriority?->duration) ? $newArrivalProductListPriority->duration : 1 }}"
+                                       value="{{ isset($newArrivalProductListPriority?->duration) ? $newArrivalProductListPriority?->duration : 1 }}"
                                        required>
                                 <div class="input-group-append select-wrapper">
                                     <select class="form-select shadow-none"

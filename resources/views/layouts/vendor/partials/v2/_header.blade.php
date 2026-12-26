@@ -127,7 +127,7 @@
                 @foreach ($v2VendorNotifList as $v2VendorNotifItem)
                     <button type="button" class="v2-dropdown-item notification-data-view w-100"
                             data-id="{{ $v2VendorNotifItem->id }}">
-                        <span class="v2-notif-title">{{ translate($v2VendorNotifItem->title) }}</span>
+                        <span class="v2-notif-title">{{ translateIfKnown($v2VendorNotifItem->title) }}</span>
                         <span class="v2-notif-time">{{ $v2VendorNotifItem->created_at->diffforHumans() }}</span>
                         @if ($v2VendorNotifItem->notification_seen_by == null)
                             <span class="v2-notif-new notification_data_new_badge{{ $v2VendorNotifItem->id }}">

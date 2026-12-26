@@ -139,7 +139,7 @@
                         @if($shop->image == 'def.png')
                             <div class="position-relative z-1 h-120 aspect-1 d-none d-lg-block">
                                 <img class="img-fluid shadow-lg rounded mt-n8 p-2"
-                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/shop.png') }}" alt="">
+                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/shop.png') }}" alt="">
                             </div>
                         @else
                             <div class="position-relative z-1 h-120 aspect-1 d-none d-lg-block overflow-hidden">
@@ -154,7 +154,7 @@
                                     @if($shop->image == 'def.png')
                                         <div class="position-relative z-1 w-80px aspect-1 mt-n5 d-block d-lg-none">
                                             <img class="img-fluid shadow-lg rounded bg-white p-1"
-                                                src=""{{ dynamicAsset(path: 'public/assets/back-end/img/shop.png') }}" alt="">
+                                                src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/shop.png') }}" alt="">
                                         </div>
                                     @else
                                         <div class="position-relative z-1 w-80px aspect-1 mt-n5 d-block d-lg-none">

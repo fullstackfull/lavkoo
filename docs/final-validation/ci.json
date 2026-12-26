@@ -1,0 +1,82 @@
+{
+  "read_at": "2026-12-26T13:07Z",
+  "checks": [
+    {
+      "conclusion": "success",
+      "name": "Changed Dart files are formatted",
+      "repository": "lavkooapp",
+      "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "No secret or personal data added",
+      "repository": "lavkooapp",
+      "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "analyze-whole-project",
+      "repository": "lavkooapp",
+      "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "name": "storefront-header",
+      "repository": "lavkooapp",
+      "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "name": "test-whole-suite (off)",
+      "repository": "lavkooapp",
+      "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "name": "test-whole-suite (on)",
+      "repository": "lavkooapp",
+      "sha": "02e28416fe12e79198e477fbe2bb476d43c174e5",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "No analyzer finding added",
+      "repository": "lavkooappseller",
+      "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "No secret or personal data added",
+      "repository": "lavkooappseller",
+      "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "The whole suite with storefronts on",
+      "repository": "lavkooappseller",
+      "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "analyze-and-test",
+      "repository": "lavkooappseller",
+      "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "build-android",
+      "repository": "lavkooappseller",
+      "sha": "3d2bc48839e55b267bb8e1300fac5f10427f8b5a",
+      "status": "completed"
+    }
+  ]
+}
