@@ -7,6 +7,9 @@ use App\Models\ThemeAsset;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Theme\Components\ComponentSamples;
+use App\Services\Theme\PublishValidator;
+use App\Services\Theme\Studio\DemoPictures;
 use App\Services\Theme\Studio\PictureSizes;
 use App\Services\Theme\Studio\ReadyPictures;
 use App\Services\Theme\Studio\ThemeMedia;
@@ -195,6 +198,39 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
         $this->assertNull(app(ThemeMedia::class)->crop(asset: $copied['asset'], part: ['left' => 0, 'top' => 0, 'width' => 500, 'height' => 500], adminId: 1)['error']);
         $this->assertFileExists(ReadyPictures::file(ReadyPictures::address(scene: 'skincare')));
         $this->assertSame('the_image_was_not_found', app(ThemeMedia::class)->adopt(theme: $this->theme, id: 'ready:nothing-desktop', inArabic: false, adminId: 1)['error']);
+    }
+
+    public function test_a_picture_that_came_with_the_shop_is_marked_wherever_a_copy_or_a_crop_of_it_goes_and_whatever_it_is_called(): void
+    {
+        $media = app(ThemeMedia::class);
+        $copy = $media->adopt(theme: $this->theme, id: 'ready:skincare-desktop', inArabic: false, adminId: 1)['asset'];
+        $media->describe(asset: $copy, words: 'Our own bottles');
+        $crop = app(ThemeMedia::class)->crop(asset: $copy, part: ['left' => 0, 'top' => 0, 'width' => 500, 'height' => 500], adminId: 1)['asset'];
+        $own = $this->upload(width: 1920, height: 720);
+        app(ThemeMedia::class)->describe(asset: $own, words: ReadyPictures::scenes()['skincare']['en']);
+
+        $marked = array_column(app(ThemeMedia::class)->library(theme: $this->theme)['items'], 'isDemo', 'id');
+
+        $this->assertSame([$copy->id => true, $crop->id => true, $own->id => false], [$copy->id => $marked[$copy->id], $crop->id => $marked[$crop->id], $own->id => $marked[$own->id]]);
+        $this->assertSame([true], array_values(array_unique(array_column(ReadyPictures::shelf(words: '', inArabic: false), 'isDemo'))));
+        $this->assertEqualsCanonicalizing([basename($copy->path), basename($crop->path)], app(DemoPictures::class)->copiesIn(themeId: $this->theme->id));
+    }
+
+    public function test_publishing_says_where_demonstration_pictures_are_still_shown_and_waits_for_nothing(): void
+    {
+        $said = fn (): array => array_values(array_filter(app(PublishValidator::class)->inspect($this->draft->fresh())['warnings'], static fn (array $finding): bool => $finding['reason_key'] === PublishValidator::SHOWS_DEMO_PICTURES));
+        $own = $this->upload(width: 1920, height: 720);
+        $slide = $this->slideOn($this->draft, ['image' => $own->url, 'title' => 'Ours']);
+        $this->assertSame([], $said());
+
+        $copy = app(ThemeMedia::class)->adopt(theme: $this->theme, id: 'ready:skincare-phone', inArabic: false, adminId: 1)['asset'];
+        $slide->update(['settings' => ['image' => ReadyPictures::address(scene: 'makeup'), 'image_mobile' => $copy->url, 'image_app' => ComponentSamples::picture('tall-sage'), 'title' => 'Demo']]);
+
+        $this->assertSame([['hero_banner', 'home', 3]], array_map(static fn (array $finding): array => [$finding['type'], $finding['page'], $finding['pictures']], $said()));
+        $this->assertTrue(app(PublishValidator::class)->passes($this->draft->fresh()));
+
+        $slide->update(['is_visible' => false]);
+        $this->assertSame([], $said());
     }
 
     public function test_the_library_is_searched_by_the_words_of_a_picture(): void

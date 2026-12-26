@@ -1008,8 +1008,13 @@
         hidden.disabled = !editable;
         hidden.addEventListener('input', function () { paint(); scheduleAutosave(); });
 
+        var demo = document.createElement('p');
+        demo.className = 'ts-demo ts-demo--field';
+        demo.textContent = words["demonstration_picture"] + ': ' + words["replace_it_with_your_own_before_you_open"];
+
         function paint() {
             preview.innerHTML = '';
+            demo.hidden = !hidden.value || !window.studioMedia || !window.studioMedia.isDemo(hidden.value);
             if (hidden.value) {
                 var image = document.createElement('img');
                 image.src = hidden.value;
@@ -1041,6 +1046,7 @@
         });
 
         side.appendChild(actions);
+        side.appendChild(demo);
         wrapper.appendChild(preview);
         wrapper.appendChild(side);
         paint();
@@ -1863,6 +1869,12 @@
             var phone = document.getElementById('tb-onphone-panel');
             if (phone) phone.hidden = true;
             panel.hidden = !panel.hidden;
+            var pictures = document.getElementById('ts-publish-demo');
+            if (panel.hidden || !pictures) return;
+            readAgain().then(function (fresh) {
+                var now = fresh.getElementById('ts-publish-demo');
+                pictures.replaceChildren.apply(pictures, now ? Array.from(now.childNodes) : []);
+            });
         });
     })();
 
@@ -1974,15 +1986,20 @@
             .then(notify).then(function (result) { if (result.ok) redrawRows(); });
     }
 
-    /** Reads the rows and the notices of the page again and leaves everything else of the editor where it is. */
-    function redrawRows(selectId) {
+    /** The page of the editor as the server draws it now, after everything that is still being saved. */
+    function readAgain() {
         return inTurn(function () {
             return fetch(location.href, {headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(function (response) { return response.text(); }).then(function (html) {
                 var fresh = new DOMParser().parseFromString(html, 'text/html');
                 stamp = fresh.querySelector('.tb-app').dataset.stamp || stamp;
                 return fresh;
             });
-        }).then(function (fresh) {
+        });
+    }
+
+    /** Reads the rows and the notices of the page again and leaves everything else of the editor where it is. */
+    function redrawRows(selectId) {
+        return readAgain().then(function (fresh) {
             ['tb-structure', 'ts-notices', 'tb-publish-panel', 'ts-rows-count'].forEach(function (id) {
                 var here = document.getElementById(id);
                 var there = fresh.getElementById(id);

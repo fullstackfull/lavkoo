@@ -22,7 +22,7 @@ final class ThemeMedia
 {
     public const PER_PAGE = 48;
 
-    public function __construct(private readonly ThemeAssetService $files)
+    public function __construct(private readonly ThemeAssetService $files, private readonly DemoPictures $demo)
     {
     }
 
@@ -40,14 +40,14 @@ final class ThemeMedia
         ];
     }
 
-    /** @return array{id: int, url: ?string, label: ?string, size: string, type: string, width: ?int, height: ?int, canCrop: bool, isFilm: bool, original?: array{id: int, url: ?string, label: ?string}} */
+    /** @return array{id: int, url: ?string, label: ?string, size: string, type: string, width: ?int, height: ?int, canCrop: bool, isFilm: bool, isDemo: bool, original?: array{id: int, url: ?string, label: ?string}} */
     public function described(ThemeAsset $asset): array
     {
         $size = PictureSizes::of('/' . $asset->path);
 
         return [
             'id' => $asset->id, 'url' => $asset->url, 'label' => $asset->label, 'size' => $asset->size_for_humans, 'type' => Str::upper(pathinfo($asset->path, PATHINFO_EXTENSION)),
-            'width' => $size['width'] ?? null, 'height' => $size['height'] ?? null, 'canCrop' => $size !== null, 'isFilm' => $asset->isFilm(),
+            'width' => $size['width'] ?? null, 'height' => $size['height'] ?? null, 'canCrop' => $size !== null, 'isFilm' => $asset->isFilm(), 'isDemo' => $this->demo->isCopy($asset),
         ] + ($asset->original === null ? [] : ['original' => ['id' => $asset->original->id, 'url' => $asset->original->url, 'label' => $asset->original->label]]);
     }
 

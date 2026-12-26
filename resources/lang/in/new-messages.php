@@ -1980,4 +1980,10 @@ return [
 	'this_film_is_still_shown_somewhere_so_it_was_kept' => 'यह वीडियो अब भी किसी सेक्शन, सहेजे सेक्शन या पुराने संस्करण में इस्तेमाल हो रहा है, इसलिए नहीं हटाया गया',
 	'search_films_by_description' => 'विवरण से वीडियो खोजें',
 	'film_guidance_for' => 'किस काम के लिए',
+	'demonstration_picture' => 'डेमो तस्वीर',
+	'replace_it_with_your_own_before_you_open' => 'खोलने से पहले इसकी जगह अपनी तस्वीर लगाएँ।',
+	'demonstration_pictures_are_still_shown_here' => 'यहाँ अब भी डेमो तस्वीरें दिख रही हैं',
+	'replace_them_with_pictures_of_your_own_before_you_open' => 'खोलने से पहले इनकी जगह अपनी तस्वीरें लगाएँ',
+	'demonstration_pictures_are_still_shown_in_these_places' => 'इन जगहों पर अब भी डेमो तस्वीरें दिख रही हैं।',
+	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'आप अभी प्रकाशित कर सकते हैं, पर पहले अपनी तस्वीरें लगाना बेहतर है।',
 ];

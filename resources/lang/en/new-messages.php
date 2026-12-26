@@ -13221,4 +13221,10 @@ return [
 	'this_film_is_still_shown_somewhere_so_it_was_kept' => 'This film is still used in a section, a saved section or an earlier version, so it was not deleted',
 	'search_films_by_description' => 'Search films by description',
 	'film_guidance_for' => 'What it is for',
+	'demonstration_picture' => 'Demo picture',
+	'replace_it_with_your_own_before_you_open' => 'replace it with your own before you open.',
+	'demonstration_pictures_are_still_shown_here' => 'Demo pictures are still shown here',
+	'replace_them_with_pictures_of_your_own_before_you_open' => 'Replace them with your own pictures before you open',
+	'demonstration_pictures_are_still_shown_in_these_places' => 'Demo pictures are still shown in these places.',
+	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'You can publish now, and it is better to put your own pictures first.',
 ];

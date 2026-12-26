@@ -25,13 +25,13 @@ final class ThemeStudioWords
     private const BUILDER = [
         'Mobile_App', 'Uploading', 'Website', 'about_this_component', 'add_item', 'allowed_values_are_between', 'are_you_sure', 'arrangement', 'back_to_section',
         'back_to_the_middle', 'bold', 'cancel', 'clear', 'clear_formatting', 'content', 'could_not_save_try_again', 'customer_app', 'delete', 'delete_image',
-        'delete_this_image_from_the_library', 'delete_this_section_and_everything_in_it', 'desktop', 'duplicate', 'ends_at', 'for_a_phone', 'for_dark_mode',
+        'delete_this_image_from_the_library', 'delete_this_section_and_everything_in_it', 'demonstration_picture', 'desktop', 'duplicate', 'ends_at', 'for_a_phone', 'for_dark_mode',
         'for_the_app', 'guests', 'heading', 'hidden', 'https_example_com_page', 'in_the_app', 'inherit', 'italic',
         'leave_empty_to_run_always_times_are_the_stores_clock_not_the_visitors', 'library', 'link', 'list', 'load_the_newer_draft', 'logged_in_customers',
         'manage_banners_in_banner_setup', 'minutes', 'mobile', 'no_connection_your_changes_are_kept_here_and_sent_when_it_is_back', 'no_images_uploaded_yet',
         'no_linked_banner_use_the_image_below', 'no_matches', 'nothing_here_yet_add_the_first_item', 'nothing_picked_showing_all', 'nothing_picked_yet',
         'nothing_ticked_means_every_surface_use_this_only_to_keep_a_section_out_of_one_app', 'nothing_ticked_means_everyone', 'other_versions_of_this_picture',
-        'play_the_motion_of_this_section', 'reaches_apps_that_say_they_can_draw_it', 'reaches_the_website_and_every_app', 'reset_to_default', 'save_mine_on_top_of_it',
+        'play_the_motion_of_this_section', 'reaches_apps_that_say_they_can_draw_it', 'reaches_the_website_and_every_app', 'replace_it_with_your_own_before_you_open', 'reset_to_default', 'save_mine_on_top_of_it',
         'saved', 'saving', 'schedule', 'search_to_pick', 'settings', 'show_hide', 'shows_in_every_place_you_tick_nothing_ticked_means_everywhere',
         'somebody_else_changed_this_draft_after_you_opened_it', 'starts_at', 'tablet', 'this_draft_was_changed_elsewhere', 'this_link_works_for_the_next',
         'this_section_does_not_move_by_itself', 'this_section_has_nothing_to_write', 'this_is_no_address_a_link_can_lead_to', 'this_version_is_published_and_read_only_duplicate_it_to_a_draft_to_edit',
@@ -41,7 +41,7 @@ final class ThemeStudioWords
 
     /** What workshop.js says. */
     private const MEDIA = [
-        'Uploading', 'could_not_save_try_again', 'crop_this_picture', 'delete_this_image_from_the_library', 'no_images_uploaded_yet', 'no_picture_matches_your_search',
+        'Uploading', 'could_not_save_try_again', 'crop_this_picture', 'delete_this_image_from_the_library', 'demonstration_picture', 'no_images_uploaded_yet', 'no_picture_matches_your_search',
         'part_of_the_picture', 'picture_cropped_the_first_one_is_still_here', 'picture_is_small', 'saved', 'shown_in_its_place_in', 'show_this_picture_where_the_draft_shows_the_other',
         'delete_this_film_from_the_library', 'no_film_matches_your_search', 'no_films_uploaded_yet', 'show_this_film_where_the_draft_shows_the_other', 'the_server_takes_smaller_files_than_this_film',
         'the_draft_does_not_show_that_picture', 'file_is_over_the_limit', 'uploaded',

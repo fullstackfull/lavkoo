@@ -10191,4 +10191,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'this_film_is_still_shown_somewhere_so_it_was_kept' => 'ما زال هذا الفيديو مستخدمًا في قسم أو قسم محفوظ أو نسخة سابقة، لذلك لم يُحذف',
 	'search_films_by_description' => 'ابحث في الفيديوهات بالوصف',
 	'film_guidance_for' => 'الغرض منه',
+	'demonstration_picture' => 'صورة تجريبية',
+	'replace_it_with_your_own_before_you_open' => 'ضع صورتك مكانها قبل افتتاح المتجر.',
+	'demonstration_pictures_are_still_shown_here' => 'صور تجريبية لا تزال ظاهرة هنا',
+	'replace_them_with_pictures_of_your_own_before_you_open' => 'ضع صورك مكانها قبل افتتاح المتجر',
+	'demonstration_pictures_are_still_shown_in_these_places' => 'لا تزال صور تجريبية ظاهرة في هذه الأماكن.',
+	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'يمكنك النشر الآن، والأفضل أن تضع صورك أولًا.',
 ];

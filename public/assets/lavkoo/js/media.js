@@ -75,6 +75,10 @@
     }
 
     /* ---- the shelf ------------------------------------------------------------------------------------------------------------------------------- */
+    /* The pictures that came with the themes: by the folder they are served from, and their copies among the pictures of this theme by the names those got. */
+    const demoFiles = new Set(data.demo.files);
+    const nameOf = (address) => address.split(/[?#]/)[0].split("/").pop();
+
     function draw(items, isMore) {
         if (!isMore) { grid.replaceChildren(); known = new Map(); }
         items.forEach((item) => {
@@ -92,6 +96,13 @@
             } else Object.assign(picture, { alt: named, loading: "lazy" });
             picture.src = item.url;
             cell.append(picture);
+            if (item.isDemo) {
+                demoFiles.add(nameOf(item.url));
+                const mark = document.createElement("span");
+                mark.className = "ts-demo";
+                mark.textContent = words.demonstration_picture;
+                cell.append(mark);
+            }
             grid.append(cell);
         });
     }
@@ -129,7 +140,7 @@
             find("ts-media-picture").src = item.url;
         }
         find("ts-media-picture").alt = item.label || "";
-        find("ts-media-facts").textContent = [item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(" · ");
+        find("ts-media-facts").textContent = [item.isDemo ? words.demonstration_picture : "", item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(" · ");
         find("ts-media-use").hidden = !handTo;
         if (find("ts-media-words")) find("ts-media-words").value = item.label || "";
         if (find("ts-media-crop")) {
@@ -357,6 +368,7 @@
     });
 
     window.studioMedia = {
+        isDemo: (address) => data.demo.folders.some((folder) => address.includes(folder)) || demoFiles.has(nameOf(address)),
         open(whom, showing, guide, asked) {
             handTo = whom;
             become(asked || "picture");

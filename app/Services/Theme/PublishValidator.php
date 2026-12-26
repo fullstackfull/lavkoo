@@ -7,6 +7,7 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Checkout\BundleOffers;
 use App\Services\Theme\Experience\ExperienceContrast;
+use App\Services\Theme\Studio\DemoPictures;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -36,6 +37,8 @@ class PublishValidator
     public const BLOCKING = 'blocking';
     public const WARNING  = 'warning';
 
+    public const SHOWS_DEMO_PICTURES = 'demonstration_pictures_are_still_shown_here';
+
     /** How long a verdict may lag the shop it describes. */
     private const CACHE_TTL = 300;
 
@@ -47,6 +50,7 @@ class PublishValidator
         private readonly ComponentCapabilityRegistry $capabilities,
         private readonly ThemeManager $themes,
         private readonly ExperienceContrast $contrast,
+        private readonly DemoPictures $demoPictures,
     ) {
     }
 
@@ -84,7 +88,7 @@ class PublishValidator
     private function run(ThemeVersion $version): array
     {
         $sections = ThemeSection::query()
-            ->with('blocks')
+            ->with(['blocks', 'experiencePage'])
             ->where('theme_version_id', $version->id)
             ->orderBy('page')
             ->orderBy('sort_order')
@@ -101,7 +105,7 @@ class PublishValidator
         // A hidden section is not a problem: hiding one IS the merchant's fix for a section they
         // are not ready to publish, and flagging it would make the fix look like a new fault.
 
-        $findings = [...$findings, ...$this->inspectPages($sections), ...$this->inspectLook($version)];
+        $findings = [...$findings, ...$this->inspectPages($sections), ...$this->inspectPictures($sections->where('is_visible', true)), ...$this->inspectLook($version)];
 
         return [
             'blocking' => array_values(array_filter($findings, static fn (array $f) => $f['severity'] === self::BLOCKING)),
@@ -215,6 +219,21 @@ class PublishValidator
         }
 
         return [];
+    }
+
+    /**
+     * The sections that still show pictures that came with the theme: honest to look at while a shop is being set up, and not what it should open with.
+     *
+     * @param  \Illuminate\Support\Collection<int, ThemeSection>  $sections
+     * @return array<int, array<string, mixed>>
+     */
+    private function inspectPictures($sections): array
+    {
+        $shown = $this->demoPictures->shownIn($sections);
+
+        return $sections->whereIn('id', array_keys($shown))->map(fn (ThemeSection $section): array => $this->finding(
+            $section, self::WARNING, self::SHOWS_DEMO_PICTURES, 'replace_them_with_pictures_of_your_own_before_you_open',
+        ) + ['pictures' => $shown[$section->id], 'page_title' => $section->experiencePage?->displayTitle()])->values()->all();
     }
 
     /**

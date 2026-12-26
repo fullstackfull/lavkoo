@@ -9252,4 +9252,10 @@ return [
 	'this_film_is_still_shown_somewhere_so_it_was_kept' => 'Este vídeo aún se usa en una sección, una sección guardada o una versión anterior, así que no se eliminó',
 	'search_films_by_description' => 'Buscar vídeos por descripción',
 	'film_guidance_for' => 'Para qué sirve',
+	'demonstration_picture' => 'Imagen de demostración',
+	'replace_it_with_your_own_before_you_open' => 'cámbiala por la tuya antes de abrir.',
+	'demonstration_pictures_are_still_shown_here' => 'Aquí siguen saliendo imágenes de demostración',
+	'replace_them_with_pictures_of_your_own_before_you_open' => 'Cámbialas por las tuyas antes de abrir',
+	'demonstration_pictures_are_still_shown_in_these_places' => 'Todavía hay imágenes de demostración en estos lugares.',
+	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'Puedes publicar ya, aunque es mejor poner antes tus propias imágenes.',
 ];

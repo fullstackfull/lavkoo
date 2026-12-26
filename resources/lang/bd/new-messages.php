@@ -2141,4 +2141,10 @@ return [
 	'this_film_is_still_shown_somewhere_so_it_was_kept' => 'এই ভিডিও এখনও কোনো সেকশন, রাখা সেকশন বা আগের সংস্করণে ব্যবহার হচ্ছে, তাই মোছা হয়নি',
 	'search_films_by_description' => 'বিবরণ দিয়ে ভিডিও খুঁজুন',
 	'film_guidance_for' => 'কী কাজে',
+	'demonstration_picture' => 'ডেমো ছবি',
+	'replace_it_with_your_own_before_you_open' => 'খোলার আগে এর জায়গায় নিজের ছবি দিন।',
+	'demonstration_pictures_are_still_shown_here' => 'এখানে এখনো ডেমো ছবি দেখা যাচ্ছে',
+	'replace_them_with_pictures_of_your_own_before_you_open' => 'খোলার আগে এগুলোর জায়গায় নিজের ছবি দিন',
+	'demonstration_pictures_are_still_shown_in_these_places' => 'এই জায়গাগুলোতে এখনো ডেমো ছবি আছে।',
+	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'এখনই প্রকাশ করা যায়, তবে আগে নিজের ছবি দেওয়া ভালো।',
 ];

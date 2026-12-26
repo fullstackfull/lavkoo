@@ -3,6 +3,7 @@
 @section('title', translate('Theme_Management'))
 
 @use('App\Services\Storefront\ProductCountry')
+@use('App\Services\Theme\PublishValidator')
 @use('App\Services\Theme\StorefrontThemeResolver')
 @use('App\Services\Theme\ThemeCopyToMarket')
 
@@ -121,11 +122,13 @@
                                                     </ul>
                                                 </div>
                                             @endif
-                                            @if($findings['warnings'])
+                                            @php [$demoPictures, $otherWarnings] = collect($findings['warnings'])->partition(static fn (array $finding): bool => $finding['reason_key'] === PublishValidator::SHOWS_DEMO_PICTURES); @endphp
+                                            @include('admin-views.theme.partials._demo-pictures', ['class' => 'alert alert-warning py-2 px-3 mt-2 mb-0 small', 'shown' => $demoPictures->all()])
+                                            @if($otherWarnings->isNotEmpty())
                                                 <div class="mt-2 small text-muted">
                                                     <strong>{{ translate('publishing_this_draft_as_it_is') }}:</strong>
                                                     <ul class="mb-0 ps-3">
-                                                        @foreach(collect($findings['warnings'])->groupBy(fn (array $finding) => $finding['label'] . '|' . $finding['reason_key']) as $alike)
+                                                        @foreach($otherWarnings->groupBy(fn (array $finding) => $finding['label'] . '|' . $finding['reason_key']) as $alike)
                                                             <li>@if($alike[0]['label'] !== 'home'){{ translate($alike[0]['label']) }} — @endif{{ translate($alike[0]['reason_key']) }}{{ count($alike) > 1 ? ' ×' . count($alike) : '' }}.</li>
                                                         @endforeach
                                                     </ul>
