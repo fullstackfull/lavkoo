@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\AI\app\Traits\AIModuleManager;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
 use function App\Utils\payment_gateways;
+use App\Models\LoginSetup;
 use App\Models\MetaAppIntegration;
 class ConfigController extends Controller
 {
@@ -79,7 +80,7 @@ class ConfigController extends Controller
         $companyFavIcon = getWebConfig(name: 'company_fav_icon');
         $companyShopBanner = getWebConfig(name: 'shop_banner');
 
-        $loginOptions = getLoginConfig(key: 'login_options');
+        $loginOptions = getLoginConfig(key: 'login_options') ?? LoginSetup::WAYS_UNTIL_SOMEBODY_CHOOSES;
         $socialMediaLoginOptions = loginConfigList(key: 'social_media_for_login');
 
         foreach ($socialMediaLoginOptions as $socialMediaLoginKey => $socialMediaLogin) {

@@ -19,6 +19,9 @@ class LoginSetup extends Model
 {
     use HasFactory;
 
+    /** What a customer signs in with while nobody has chosen, which is what the installer chooses: without it a shop shows a sign-in page with nothing on it. */
+    public const WAYS_UNTIL_SOMEBODY_CHOOSES = ['manual_login' => 1, 'otp_login' => 0, 'social_login' => 0];
+
     protected $table = 'login_setups';
 
     protected $fillable = [
