@@ -1,3 +1,13 @@
+@foreach ($account as $code => $held)
+    <x-k.ledger :title="translate('vendor_Wallet') . ' (' . $code . ')'"
+                :leadLabel="translate('withdrawable_now')"
+                :leadAmount="accountMoney($code, $held['withdrawable'])"
+                :rows="[
+                    ['label' => translate('pending_in_return_window'), 'amount' => accountMoney($code, $held['pending'])],
+                    ['label' => translate('available'), 'amount' => accountMoney($code, $held['available'])],
+                    ['label' => translate('reserved_for_payouts'), 'amount' => accountMoney($code, $held['reserved'])],
+                ]" />
+@endforeach
 <x-k.ledger :title="translate('vendor_Wallet')"
             :leadLabel="translate('withdrawable_balance')"
             :leadAmount="$walletMoney->written(amount: $dashboardData['totalEarning'])"

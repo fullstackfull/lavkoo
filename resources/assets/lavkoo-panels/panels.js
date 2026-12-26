@@ -34,9 +34,8 @@
         legend: { show: false },
     });
 
-    // A figure of a chart, with the decimals the page writes its currency with.
-    const amount = (value) => {
-        const decimals = Number(document.getElementById('get-currency-symbol')?.dataset.currencyDecimals ?? 2);
+    // A figure of a chart, with the decimals of its own currency, or those the page writes its currency with.
+    const amount = (value, decimals = Number(document.getElementById('get-currency-symbol')?.dataset.currencyDecimals ?? 2)) => {
         return Number(value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     };
 

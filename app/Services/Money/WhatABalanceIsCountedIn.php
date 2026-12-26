@@ -8,6 +8,8 @@ use App\Models\Scopes\StaffCountryOrderScope;
 use App\Models\WithdrawRequest;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Storefront\StorefrontCurrency;
+use Closure;
+use Illuminate\Contracts\Database\Query\Builder as ConditionsOfAQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -51,6 +53,22 @@ final class WhatABalanceIsCountedIn
         return collect($sellerIds)->mapWithKeys(fn (int|string $sellerId): array => [
             $sellerId => $this->moneyOf(sales: $sales->where('seller_id', $sellerId)),
         ])->all();
+    }
+
+    /**
+     * The condition a sale of `order_transactions` meets when it was made in this one currency. The store's own is every sale that records no other, as
+     * {@see currencyOf()} reads them.
+     *
+     * @return Closure(ConditionsOfAQuery): mixed
+     */
+    public function salesIn(MoneyOfABalance $money): Closure
+    {
+        $own = $this->ownCurrency();
+        $code = $money->currencyCode() ?? $own;
+
+        return static fn (ConditionsOfAQuery $sale): ConditionsOfAQuery => $code === $own
+            ? $sale->whereNull('currency_code')->orWhereIn('currency_code', ['', $own])->orWhereNull('currency_rate')->orWhere('currency_rate', '!=', 1)
+            : $sale->where(['currency_code' => $code, 'currency_rate' => 1]);
     }
 
     /** The wallets of all the shops added together, which is what the vendor earning report shows. */

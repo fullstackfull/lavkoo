@@ -126,6 +126,34 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->assertStringContainsString('The till shop ' . $balance, $platform);
     }
 
+    /** The one number that adds them is no money, so the seller is shown what the account holds in each, and what was earned in each is a chart of its own. */
+    public function test_a_shop_that_sold_in_two_countries_is_shown_what_it_holds_and_earned_in_each_currency(): void
+    {
+        $this->setSetting(type: 'currency_model', value: 'single_currency');
+        foreach (['KW' => [self::KUWAITI_PRODUCT, 30.005], 'SA' => [self::SAUDI_PRODUCT, 100.55]] as $country => [$product, $price]) {
+            app('auth')->forgetGuards();
+            $this->asAFreshVisitor();
+            $this->deliverTheOrder($this->sellThroughTheCheckout(country: $country, productId: $product, price: $price));
+        }
+        $account = app(VendorLedger::class)->account(self::TILL_SELLER);
+        $this->assertSame(['KWD', 'SAR'], array_keys($account));
+
+        $page = $this->actingAsTheShop()->get(route('vendor.dashboard.index'))->assertOk();
+        $dashboard = $this->textOf($page->getContent());
+        foreach ($account as $code => $held) {
+            $this->assertStringContainsString("Vendor Wallet ({$code}) " . accountMoney($code, $held['withdrawable']) . ' Withdrawable now', $dashboard);
+        }
+
+        $earnings = collect($page->viewData('earnings'))->keyBy(fn (array $earning): string => $earning['money']->currencyCode());
+        $this->assertSame(['KWD', 'SAR'], $earnings->keys()->sort()->values()->all());
+        $this->assertEqualsWithDelta(27.755, array_sum($earnings['KWD']['income']), 0.0005);
+        $this->assertEqualsWithDelta(2.25, array_sum($earnings['KWD']['commission']), 0.0005);
+        $this->assertSame(['KD', 3], [$earnings['KWD']['money']->sign(), $earnings['KWD']['money']->decimals()]);
+        $this->assertEqualsWithDelta(
+            (float) OrderTransaction::query()->where('currency_code', 'SAR')->sum('seller_amount'), array_sum($earnings['SAR']['income']), 0.0005,
+        );
+    }
+
     /** What these pages wrote before any balance was asked what it is in, for a shop that sells where the store does. */
     #[DataProvider('howTheStoreHoldsItsMoney')]
     public function test_a_shop_of_the_stores_own_market_reads_what_it_always_read(string $model): void
