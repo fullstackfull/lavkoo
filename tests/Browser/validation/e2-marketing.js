@@ -191,8 +191,8 @@ const theMarket = async (browser, market) => {
     }
 
     // Goods that are gone: one asks to be told, the shelf is filled, and the word goes out once.
-    const [gone] = rows(`select id, name, unit_price from products where storefront_country = '${market}' and status = 1 and added_by = 'admin' and current_stock = 0 and variation in ('[]', '') limit 1`);
-    const [stock] = gone ? [gone] : rows(`select id, name, unit_price from products where id = ${goods[2].id}`);
+    const [gone] = rows(`select id, name, unit_price, current_stock from products where storefront_country = '${market}' and status = 1 and added_by = 'admin' and current_stock = 0 and variation in ('[]', '') limit 1`);
+    const [stock] = gone ? [gone] : rows(`select id, name, unit_price, current_stock from products where id = ${goods[2].id}`);
     const shelf = await atTheDesk(browser, `staff3.${small}`);
     const fillTo = (number) => S.askPanel(shelf, `${BASE}/admin/products/update-quantity`, { product_id: stock.id, current_stock: number });
     await fillTo(0);
@@ -203,6 +203,8 @@ const theMarket = async (browser, market) => {
     await fillTo(30);
     const word = await until(async () => (await outside('push')).slice(0, 100).find((item) => has(item, `restock`) && has(item, String(stock.id))) ?? null, 6);
     check('restock: one waits, and is told when the shelf is filled', [['POST', '/api/v1/cart/product-restock-request'], ['POST', '/admin/products/update-quantity']], [200, 1, 0, '30', true], [asked.status, waited, waiting(), String(rows(`select current_stock from products where id = ${stock.id}`)[0].current_stock), Boolean(word)], { note: `${before} pushes before, ${(await outside('push')).length} after` });
+    // The books of the world count what was received less what was sold, and a figure typed in the panel is neither.
+    await fillTo(stock.current_stock);
     await shelf.context().close();
     await Promise.all([desk, theirs].map((page) => page.context().close()));
 
