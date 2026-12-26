@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Checkout\BundleOffers;
+use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\Theme\Components\ContainerAreas;
 use App\Services\Theme\Experience\ExperienceContrast;
 use App\Services\Theme\Studio\DemoPictures;
@@ -179,6 +180,12 @@ class PublishValidator
                 'the_discount_of_a_set_is_taken_off_the_shops_own_products_only');
         }
 
+        if ($section->type === 'bundle' && $this->asksShopsToPay($section->settings ?? [])) {
+            $findings[] = $this->finding($section, self::WARNING,
+                'the_platform_pays_until_each_shop_agrees_in_its_own_panel',
+                'see_the_answers_of_the_shops_under_offers_and_deals');
+        }
+
         if ($section->ends_at !== null && Carbon::now()->greaterThan($section->ends_at)) {
             $findings[] = $this->finding($section, self::WARNING,
                 'this_sections_schedule_has_already_ended_so_it_will_not_appear',
@@ -296,6 +303,13 @@ class PublishValidator
 
         return BundleOffers::percentOf($settings) > 0 && app(BundleOffers::class)->productsOf($settings)
             ->contains(static fn (Product $product): bool => !BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms));
+    }
+
+    /** @param array<string, mixed> $settings */
+    private function asksShopsToPay(array $settings): bool
+    {
+        return DiscountAgreements::areKept() && BundleOffers::percentOf($settings) > 0 && BundleOffers::termsOfASection(['settings' => $settings])?->asksTheShopToPay() === true
+            && app(BundleOffers::class)->productsOf($settings)->contains('added_by', 'seller');
     }
 
     /**

@@ -43,7 +43,7 @@
             <td> {{ $item['discount_type'] == 'percentage' ? CouponCountry::inMoneyOf(coupon: $item, callback: fn () => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['max_discount'] ?? 0))) : 'N/A'   }}    </td>
             <td> {{ translate($item['discount_type']) }} </td>
             <td> {{ $item['discount_type'] == 'percentage' ? ( $item['discount'] ."%" ):  CouponCountry::inMoneyOf(coupon: $item, callback: fn () => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['discount'] ?? 0)))  }}    </td>
-            <td> {{translate($item['coupon_bearer'] == 'inhouse' ? 'admin' : ($item['coupon_bearer'] == 'seller' ? 'vendor' : $item['coupon_bearer']))}}    </td>
+            <td> {{ \App\Services\CouponService::whoPaysInWords(coupon: $item) }}    </td>
             <td> {{date('d M, y',strtotime($item['start_date']))}}    </td>
             <td> {{date('d M, y',strtotime($item['expire_date']))}}    </td>
         </tr>

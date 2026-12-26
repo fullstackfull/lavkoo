@@ -4,8 +4,9 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\DiscountAgreementRepositoryInterface;
 use App\Models\DiscountAgreement;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class DiscountAgreementRepository implements DiscountAgreementRepositoryInterface
 {
@@ -28,7 +29,7 @@ class DiscountAgreementRepository implements DiscountAgreementRepositoryInterfac
         return $this->agreement->newQuery()->where(['seller_id' => $sellerId, 'source' => $source])->orderByDesc('id')->first();
     }
 
-    public function lastOnEachOfTheTerms(array $termsHashes, ?int $sellerId = null): Collection
+    public function lastOnEachOfTheTerms(array $termsHashes, ?int $sellerId = null): EloquentCollection
     {
         return $this->agreement->newQuery()
             ->whereIn('id', $this->agreement->newQuery()
@@ -38,6 +39,16 @@ class DiscountAgreementRepository implements DiscountAgreementRepositoryInterfac
                 ->selectRaw('MAX(id)'))
             ->orderBy('id')
             ->get();
+    }
+
+    public function shopsWithADecisionFrom(string $source): Collection
+    {
+        return $this->agreement->newQuery()->where('source', $source)->distinct()->pluck('seller_id');
+    }
+
+    public function historyOfAll(int $perPage): LengthAwarePaginator
+    {
+        return $this->agreement->newQuery()->with('seller.shop')->orderByDesc('id')->paginate($perPage);
     }
 
     public function historyOf(int $sellerId, int $perPage): LengthAwarePaginator

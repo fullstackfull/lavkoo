@@ -452,6 +452,15 @@ $shop = Shop::where(['seller_id' => auth('seller')->id()])->first();
                             </a>
                         </li>
 
+                        @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
+                            <li class="navbar-vertical-aside-has-menu {{ Request::is('vendor/platform-offers*') ? 'active' : '' }}">
+                                <a class="nav-link" href="{{ route('vendor.platform-offers.index') }}" title="{{ translate('offers_of_the_platform') }}">
+                                    <i class="tio-users-switch nav-icon"></i>
+                                    <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">{{ translate('offers_of_the_platform') }}</span>
+                                </a>
+                            </li>
+                        @endif
+
                         <li
                             class="navbar-vertical-aside-has-menu {{ Request::is('vendor/clearance-sale*') ? 'active' : '' }}">
                             <a class="nav-link" href="{{ route('vendor.clearance-sale.index') }}"

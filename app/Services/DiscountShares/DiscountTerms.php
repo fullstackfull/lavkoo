@@ -153,6 +153,12 @@ final readonly class DiscountTerms
         return $this->shopPercent > 0;
     }
 
+    /** What the shop pays when goods of a hundred are sold, for an offer that is a percentage. */
+    public function theShopsPartOfAHundred(): ?float
+    {
+        return $this->percentOff === null ? null : round($this->percentOff * $this->shopPercent / 100, 2);
+    }
+
     private static function percentOf(string $whoPays, float $shared): float
     {
         return match ($whoPays) {

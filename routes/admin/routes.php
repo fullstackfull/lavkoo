@@ -1082,6 +1082,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('add', 'add');
             Route::get('export', 'exportList')->name('export');
             Route::get('quick-view-details', 'quickView')->name('quick-view-details');
+            Route::get('agreements', 'agreements')->name('agreements');
             Route::get('update/{id}', 'getUpdateView')->name('update');
             Route::post('update/{id}', 'update');
             Route::get('status/{id}/{status}', 'updateStatus')->where('status', '0|1')->name('status');

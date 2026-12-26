@@ -58,9 +58,12 @@ class DiscountAgreements
         return $standing !== null && self::covers(standing: $standing, terms: $terms) ? $standing : null;
     }
 
+    /** Saying again what was said last changes nothing, and leaves on record who said it first. */
     public function decide(DiscountTerms $terms, int $sellerId, string $decision, DecidedBy $by): DiscountAgreement
     {
-        return $this->agreements->add([
+        $said = $this->agreements->lastOnTheTerms(sellerId: $sellerId, termsHash: $terms->hash());
+
+        return $said?->decision === $decision ? $said : $this->agreements->add([
             'seller_id' => $sellerId,
             'source' => $terms->source,
             'reference' => $terms->reference,
@@ -102,7 +105,7 @@ class DiscountAgreements
     /**
      * An amount off, and a free delivery, have no per cent to hold against what the shop allowed, so they are always asked for by themselves.
      */
-    private static function covers(DiscountAgreement $standing, DiscountTerms $terms): bool
+    public static function covers(DiscountAgreement $standing, DiscountTerms $terms): bool
     {
         return $terms->percentOff !== null
             && $terms->percentOff <= (float) $standing->terms['discount_percent_up_to']

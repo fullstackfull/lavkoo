@@ -15,7 +15,7 @@ return [
                           'resource' => 'product', 'multiple' => true,
                           'hint' => 'pick_at_least_two_products_they_are_added_to_the_cart_together'],
         'discount'    => ['type' => 'number', 'label' => 'bundle_discount_percent', 'default' => 0, 'min' => 0, 'max' => 90,
-                          'hint' => 'taken_off_the_shops_own_products_when_the_basket_holds_the_whole_set'],
+                          'hint' => 'taken_off_when_the_basket_holds_the_whole_set'],
         // A set from before the question was asked goes on taking its discount off the platform's own products alone; a new one is the platform's to pay for.
         'who_pays'    => ['type' => 'select', 'label' => 'who_pays_for_the_discount_on_products_of_sellers', 'default' => 'own_products', 'starts_as' => 'platform',
                           'options' => ['own_products', 'platform', 'shop', 'shared'], 'internal' => true,

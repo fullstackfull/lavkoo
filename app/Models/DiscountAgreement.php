@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One decision of a shop on the terms of a discount it is asked to bear. Rows are only added: the last one on the same terms is the answer.
@@ -41,4 +42,9 @@ class DiscountAgreement extends Model
         'shop_percent' => 'float',
         'decided_by_id' => 'integer',
     ];
+
+    public function seller(): BelongsTo
+    {
+        return $this->belongsTo(Seller::class);
+    }
 }
