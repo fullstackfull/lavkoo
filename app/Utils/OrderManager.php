@@ -857,32 +857,23 @@ class OrderManager
      * not which number it produces.
      */
     /**
-     * Whether the rows of this cart group are still in the cart (owner-decisions item 16).
+     * The lines this checkout is about to write into orders, held until its transaction ends: the ids of those that are still in the
+     * basket. Another checkout of the same basket has either not begun to write or has taken them, and nothing is in between. By their
+     * own ids, so that no line of anybody else is held with them, and without the model, whose scopes narrow what is seen to a market.
      *
-     * Asked INSIDE the placement transaction, per group, because the group's lines are what the order is built from and another checkout
-     * of the same cart deletes them when it places its own order. A group whose rows are gone is a group somebody else has already
-     * ordered, and this checkout places nothing for it.
-     *
-     * **Read with the query builder and NOT through the model**, which is the whole subtlety and was measured the hard way: the model
-     * carries the storefront's global scope, so `Cart::where(...)` answers "are there rows of THIS MARKET" while the question here is "are
-     * there rows AT ALL". Thirty-three checkout tests went red on that difference -- a checkout serving one market dropping a group whose
-     * rows the narrowing could not see, and answering 403 on a cart that was perfectly there. Whether another process has deleted the rows
-     * is not a question about markets.
-     *
-     * A missing table answers TRUE rather than false: a platform mid-migration must place orders exactly as it does now, and a guard that
-     * refused every checkout because a table was not there yet would be worse than the error it replaces.
-     *
-     * The id passed in is the group's OWN `cart_group_id` and not the key of the list it sits in. Measured the hard way too: the loop's
-     * key is the VENDOR's, so asking about it found no rows for any checkout and dropped every group -- 33 checkout tests, each answering
-     * 403 on a cart that was perfectly there. `getOrderAddData` reads the same field for the same reason.
+     * @return list<int>
      */
-    private static function theCartGroupIsStillThere(string|int $cartGroupId): bool
+    private static function lockTheLinesOfTheBasket(array $vendorWiseCartList): array
     {
-        if (!Schema::hasTable('carts')) {
-            return true;
-        }
+        $lines = DB::table('carts')->whereIn('id', self::idsOfTheLines($vendorWiseCartList))->orderBy('id')->lockForUpdate()->get(['id']);
 
-        return DB::table('carts')->where('cart_group_id', $cartGroupId)->exists();
+        return self::idsOfTheLines([['cart_list' => $lines]]);
+    }
+
+    /** @return list<int> */
+    private static function idsOfTheLines(array $vendorWiseCartList): array
+    {
+        return collect($vendorWiseCartList)->pluck('cart_list')->flatten(1)->pluck('id')->filter()->map(static fn (int|string $lineId): int => (int) $lineId)->values()->all();
     }
 
     public static function generateNewOrderID()
@@ -2014,6 +2005,15 @@ class OrderManager
                     return;
                 }
 
+                // The lines of the basket are taken with the order: locked here, and deleted before the commit. A second submit of the same
+                // basket waits on them and then finds them gone. They were deleted after the commit until 2026-12-26, behind the letters and
+                // the calls to a courier, and every submit that arrived in between read them again and placed the order again.
+                //
+                // Before the customer and the products, because the refresh of a basket's prices and delivery holds a line while it asks
+                // for its product: a checkout that asked for them the other way round deadlocked with it.
+                $linesStillInTheBasket = self::lockTheLinesOfTheBasket(vendorWiseCartList: $vendorWiseCartList);
+                $linesOrdered = [];
+
                 // The customer row is locked before any product row, and the wallet writer locks the same row again. Every wallet
                 // checkout therefore takes its locks in one order, customer then stock, and two of them cannot wait on each other.
                 if ($walletPayment !== null) {
@@ -2088,11 +2088,13 @@ class OrderManager
             //
             // Telling the customer WHY -- "this basket has already been ordered" -- is the better answer for the person, and it needs a
             // refusal shape every one of the seven placement paths understands. That is option B of item 16 and is the owner's.
-            if (!self::theCartGroupIsStillThere($vendorWiseCart['cart_group_id'] ?? $vendorWiseGroupId)) {
+            $linesOfTheGroup = self::idsOfTheLines([$vendorWiseCart]);
+            if (array_diff($linesOfTheGroup, $linesStillInTheBasket) !== []) {
                 $groupsThatWereGone++;
 
                 continue;
             }
+            array_push($linesOrdered, ...$linesOfTheGroup);
 
             $vendorWiseCart['stock_policy'] = $stockPolicy;
             $order_id = OrderManager::generateNewOrderID();
@@ -2273,6 +2275,8 @@ class OrderManager
                         reference: $data['transaction_ref'] ?? null,
                     );
                 }
+
+                DB::table('carts')->whereIn('id', $linesOrdered)->delete();
 
                 // Last, inside the same transaction: the key now names the orders it placed, so a repeat is answered with them. Written
                 // after the wallet debit, because a refused debit throws and this submit then wrote no order to name. A submit that
@@ -2666,7 +2670,8 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             }
         }
 
-        if (!$answeredFromAnEarlierSubmit) {
+        // What is left of a group that was ordered, the delivery chosen for it among it. A submit that placed nothing leaves the basket as it is.
+        if (!$answeredFromAnEarlierSubmit && $orderPlacedIds !== []) {
             CartManager::cartCleanByCartGroupIds(cartGroupIDs: collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
         }
 
