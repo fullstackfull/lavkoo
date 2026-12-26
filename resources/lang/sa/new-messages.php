@@ -10768,4 +10768,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'there_is_no_shared_theme_to_go_back_to' => 'لا يوجد ثيم مشترك يمكن العودة إليه',
 	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'انتهت جلستك. سجّل الدخول من جديد في نافذة أخرى وستُرسل تعديلاتك',
 	'products_of_a_name' => 'منتجات :name',
+	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'المتاجر التي اخترتها لا تبيع شيئًا في هذا السوق، لذلك يبقى هذا القسم مخفيًا هنا.',
 ];

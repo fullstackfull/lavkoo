@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\MeetOtherEditorsOfAThemeDraft;
 use App\Http\Middleware\RememberThemeDraft;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
+use App\Models\Shop;
 use App\Models\Theme;
 use App\Models\ThemeAsset;
 use App\Models\ThemeBlock;
@@ -22,6 +23,7 @@ use App\Services\Theme\Channel;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\Components\SettingVersions;
 use App\Services\Storefront\ProductCountry;
+use App\Services\Theme\ContentSource;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
 use App\Services\Theme\PageSubject;
@@ -40,6 +42,7 @@ use App\Services\Theme\ThemePreviewToken;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemeManager;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Uri;
@@ -423,11 +426,11 @@ class ThemeBuilderController extends BaseController
 
         return match ($type) {
             'vendor_showcase' => (int) ($settings['shop_id'] ?? 0) > 0
-                ? null
+                ? $this->noteOnShopsThatSellElsewhere($settings['shop_id'])
                 : translate('no_vendor_chosen_yet_pick_one_so_this_section_can_render'),
-            'vendor_slider' => $resolver->vendors(1)->isNotEmpty()
+            'vendor_slider' => $this->noteOnShopsThatSellElsewhere($settings['shop_ids'] ?? null) ?? ($resolver->vendors(1)->isNotEmpty()
                 ? null
-                : translate('no_active_shops_yet_so_this_section_stays_hidden'),
+                : translate('no_active_shops_yet_so_this_section_stays_hidden')),
             'category_showcase' => (int) ($settings['category_id'] ?? 0) > 0
                 ? null
                 : translate('no_category_chosen_yet_pick_one_so_this_section_can_render'),
@@ -451,6 +454,19 @@ class ThemeBuilderController extends BaseController
                 : translate('no_published_banners_of_this_type_yet_add_one_under_promotion_banners'),
             default => $this->whatItWaitsFor($type, $settings, $blocks),
         };
+    }
+
+    /** Every shop is offered to every market, so a section can be given shops that sell nothing in the one it is composed for. */
+    private function noteOnShopsThatSellElsewhere(string|array|int|null $picked): ?string
+    {
+        $shopIds = ContentSource::pickedIds(is_int($picked) ? (string) $picked : $picked);
+        $isSomethingSoldHere = $shopIds === [] || Shop::query()->whereIn('id', $shopIds)
+            ->where(fn (Builder $shop) => $shop
+                ->where('author_type', 'admin')
+                ->orWhereHas('products', fn (Builder $product) => $this->selection->narrowProducts($product->active())))
+            ->exists();
+
+        return $isSomethingSoldHere ? null : translate('the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here');
     }
 
     /** Why a component whose definition says what it needs would draw nothing yet. */

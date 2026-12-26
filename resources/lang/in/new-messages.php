@@ -2596,4 +2596,5 @@ return [
 	'there_is_no_shared_theme_to_go_back_to' => 'There is no shared theme to go back to',
 	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'You were signed out. Sign in again in another window and your changes are sent',
 	'products_of_a_name' => ':name उत्पाद',
+	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'आपकी चुनी हुई दुकानें इस बाज़ार में कुछ नहीं बेचतीं, इसलिए यह भाग यहाँ छिपा रहता है।',
 ];

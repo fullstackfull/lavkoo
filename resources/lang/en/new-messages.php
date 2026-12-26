@@ -13729,4 +13729,5 @@ return [
 	'there_is_no_shared_theme_to_go_back_to' => 'There is no shared theme to go back to',
 	'you_were_signed_out_sign_in_again_in_another_window_and_your_changes_are_sent' => 'You were signed out. Sign in again in another window and your changes are sent',
 	'products_of_a_name' => ':name products',
+	'the_shops_you_picked_sell_nothing_in_this_market_so_this_section_stays_hidden_here' => 'The shops you picked sell nothing in this market, so this section stays hidden here.',
 ];

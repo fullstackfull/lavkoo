@@ -335,6 +335,22 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertSame(['Everywhere brand', 'Mapped brand'], $this->pickerLabels(resource: 'brand', query: ['storefront' => 'AE']));
     }
 
+    public function test_a_section_given_only_shops_that_sell_elsewhere_says_why_it_stays_hidden(): void
+    {
+        $shopOf = static fn (int $seller): int => DB::table('shops')->insertGetId(['name' => "Shop {$seller}", 'seller_id' => $seller]);
+        DB::table('sellers')->insertOrIgnore([['id' => 71, 'status' => 'approved'], ['id' => 72, 'status' => 'approved']]);
+        DB::table('products')->where('id', 1)->update(['added_by' => 'seller', 'user_id' => 71]);
+        DB::table('products')->where('id', 3)->update(['added_by' => 'seller', 'user_id' => 72]);
+        [$saudiShop, $emiratiShop] = [$shopOf(71), $shopOf(72)];
+
+        $reason = $this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $emiratiShop]);
+        self::assertNotNull($reason);
+        self::assertNull($this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $saudiShop]));
+        self::assertNull($this->noteOf(type: 'vendor_showcase', settings: ['shop_id' => (string) $emiratiShop], query: ['storefront' => 'AE']));
+        self::assertSame($reason, $this->noteOf(type: 'vendor_slider', settings: ['shop_ids' => (string) $emiratiShop]));
+        self::assertNotSame($reason, $this->noteOf(type: 'vendor_slider', settings: ['shop_ids' => "{$saudiShop},{$emiratiShop}"]), 'one of the two sells here');
+    }
+
     // ---- F-V1: a mutation acts only on the theme of the storefront being edited -----------------------------------------------------
 
     public function test_a_builder_mutation_is_refused_on_another_markets_draft(): void
@@ -642,6 +658,20 @@ class AdminThemeStorefrontSelectorTest extends TestCase
             static fn (array $option): string => explode(' · ', (string) $option['label'])[0],
             $response->getData(true)['options'],
         );
+    }
+
+    /** What the inspector says beside a section that would draw nothing. */
+    private function noteOf(string $type, array $settings, array $query = []): ?string
+    {
+        $market = $query['storefront'] ?? 'SA';
+        $section = ThemeSection::query()->create([
+            'theme_version_id' => $this->draftOf($market === 'AE' ? $this->emirati : $this->saudi)->id,
+            'page' => 'home', 'region' => 'main', 'type' => $type, 'position' => 9, 'is_visible' => true, 'settings' => $settings,
+        ]);
+        $request = Request::create('/admin/theme/builder/section-schema', 'GET', ['type' => $type, 'section_id' => $section->id, 'storefront' => $market]);
+        app()->instance('request', $request);
+
+        return app(ThemeBuilderController::class)->sectionSchema($request)->getData(true)['dataNote'];
     }
 
     private function sectionCountOf(ThemeVersion $version): int
