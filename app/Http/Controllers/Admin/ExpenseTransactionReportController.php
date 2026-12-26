@@ -164,7 +164,7 @@ class ExpenseTransactionReportController extends Controller
         $company_email = getWebConfig(name: 'company_email');
         $company_name = getWebConfig(name: 'company_name');
 
-        $transaction = Order::with(['orderTransaction', 'coupon'])->where('id', $request['id'])->first();
+        $transaction = Order::with(['orderTransaction', 'coupon'])->where('id', $request['id'])->firstOrFail();
         // One order's document, so one order's money is in force for all of it -- the same scoping
         // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
         // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
