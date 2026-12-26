@@ -215,7 +215,7 @@ class PlatformAdminGrant extends Model
     /** Showing a banner or hiding it, through the panel's own switch. (F-036) */
     public const CAPABILITY_BANNER_VISIBILITY = 'banner_visibility';
 
-    /** Preparing a coupon that is switched off. Nothing in this API switches one on. (F-036) */
+    /** Preparing a coupon that is switched off. Switching one on is `coupon_switch`. (F-036) */
     public const CAPABILITY_COUPON_DRAFTS = 'coupon_drafts';
 
     /** Preparing a campaign as a draft. Nothing in this API schedules or starts one. (F-036) */
@@ -242,11 +242,68 @@ class PlatformAdminGrant extends Model
     /** Changing the colours, the glass and the motion of a draft, within the settings the server offers. (F-037) */
     public const CAPABILITY_THEME_LOOK = 'theme_look';
 
+    /** Changing how one of the platform's own products is filed: its code, its category, its unit and the least a customer may order. (F-048) */
+    public const CAPABILITY_PRODUCT_DETAILS = 'product_details';
+
+    /** Reading what one of the platform's own products costs and how many of it there are. Apart from `own_products`, which says neither. (F-048) */
+    public const CAPABILITY_PRODUCT_FIGURES = 'product_figures';
+
+    /** Setting the price and the discount of one of the platform's own products. An order that was placed keeps its price. (F-048) */
+    public const CAPABILITY_PRODUCT_PRICES = 'product_prices';
+
+    /** Setting the stock of one of the platform's own products, through the inventory ledger and never below what is held. (F-048) */
+    public const CAPABILITY_PRODUCT_STOCK = 'product_stock';
+
+    /** Reading the offers of one market. (F-048) */
+    public const CAPABILITY_OFFERS = 'offers';
+
+    /** Preparing an offer that is switched off. (F-048) */
+    public const CAPABILITY_OFFER_DRAFTS = 'offer_drafts';
+
+    /** Changing the words, the days and the picture of an offer that runs in no market but the operator's own. (F-048) */
+    public const CAPABILITY_OFFER_CHANGES = 'offer_changes';
+
+    /** Putting products in such an offer, and taking them out. (F-048) */
+    public const CAPABILITY_OFFER_PRODUCTS = 'offer_products';
+
+    /** Switching such an offer on or off. (F-048) */
+    public const CAPABILITY_OFFER_SWITCH = 'offer_switch';
+
+    /** Reading the platform's coupons of one market, with what each gives. (F-048) */
+    public const CAPABILITY_COUPONS = 'coupons';
+
+    /** Changing what a coupon gives, and when. (F-048) */
+    public const CAPABILITY_COUPON_CHANGES = 'coupon_changes';
+
+    /** Switching a coupon on or off. (F-048) */
+    public const CAPABILITY_COUPON_SWITCH = 'coupon_switch';
+
+    /** Reading the sets of products a section of a theme can be filled from. (F-048) */
+    public const CAPABILITY_PRODUCT_SETS = 'product_sets';
+
+    /** Preparing a set of products that is switched off. A set is of every market, so its writers see every market. (F-048) */
+    public const CAPABILITY_PRODUCT_SET_DRAFTS = 'product_set_drafts';
+
+    /** Changing the rules of a set of products. (F-048) */
+    public const CAPABILITY_PRODUCT_SET_CHANGES = 'product_set_changes';
+
+    /** Switching a set of products on or off. (F-048) */
+    public const CAPABILITY_PRODUCT_SET_SWITCH = 'product_set_switch';
+
+    /** Keeping a draft of a market's theme as a version under a name. (F-048) */
+    public const CAPABILITY_THEME_VERSIONS = 'theme_versions';
+
+    /** Publishing the draft of a market's theme: what its customers see changes with it. (F-048) */
+    public const CAPABILITY_THEME_PUBLICATION = 'theme_publication';
+
+    /** Bringing an earlier version of a market's theme back, as a new draft. (F-048) */
+    public const CAPABILITY_THEME_RESTORATION = 'theme_restoration';
+
     /** What still stands between a market and being sold in, read from the same checks that open one. A read, and it opens nothing (F-036). */
     public const CAPABILITY_MARKET_READINESS = 'market_readiness';
 
     /**
-     * The keys of the daily management the owner asked for on 2026-12-25 (F-036, F-037), one for each act, in the order of the routes that carry them.
+     * The keys of the daily management the owner asked for on 2026-12-25 (F-036, F-037) and on 2026-12-26 (F-048), one for each act.
      * They are of the class of daily operations like the six before them, and are held by no grant that does not name them.
      */
     public const CAPABILITIES_OF_DAILY_MANAGEMENT = [
@@ -271,6 +328,25 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_THEME_WORDS,
         self::CAPABILITY_THEME_ARRANGEMENT,
         self::CAPABILITY_THEME_LOOK,
+        self::CAPABILITY_PRODUCT_DETAILS,
+        self::CAPABILITY_PRODUCT_FIGURES,
+        self::CAPABILITY_PRODUCT_PRICES,
+        self::CAPABILITY_PRODUCT_STOCK,
+        self::CAPABILITY_OFFERS,
+        self::CAPABILITY_OFFER_DRAFTS,
+        self::CAPABILITY_OFFER_CHANGES,
+        self::CAPABILITY_OFFER_PRODUCTS,
+        self::CAPABILITY_OFFER_SWITCH,
+        self::CAPABILITY_COUPONS,
+        self::CAPABILITY_COUPON_CHANGES,
+        self::CAPABILITY_COUPON_SWITCH,
+        self::CAPABILITY_PRODUCT_SETS,
+        self::CAPABILITY_PRODUCT_SET_DRAFTS,
+        self::CAPABILITY_PRODUCT_SET_CHANGES,
+        self::CAPABILITY_PRODUCT_SET_SWITCH,
+        self::CAPABILITY_THEME_VERSIONS,
+        self::CAPABILITY_THEME_PUBLICATION,
+        self::CAPABILITY_THEME_RESTORATION,
     ];
 
     /**

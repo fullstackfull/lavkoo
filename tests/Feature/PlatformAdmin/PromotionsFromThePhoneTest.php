@@ -39,6 +39,7 @@ class PromotionsFromThePhoneTest extends PlatformAdminTestCase
 
         Storage::fake('public');
         $this->buildDailyManagementWorld();
+        DB::table('coupons')->where('id', self::COUPON)->delete();
         $this->token = $this->operator()['token'];
     }
 

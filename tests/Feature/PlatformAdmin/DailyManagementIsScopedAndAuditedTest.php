@@ -47,6 +47,21 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
         'theme_draft.order' => ['stamp', 'stamp'],
         'theme_section.visibility' => ['stamp', 'stamp'],
         'theme_look.write' => ['stamp', 'stamp'],
+        'own_products.details' => [['minimum_order_qty' => 1], ['minimum_order_qty' => 2]],
+        'own_products.price' => [['price' => '5.000', 'discount' => '0.000', 'discount_type' => 'flat'], ['price' => '4.250', 'discount' => '10.00', 'discount_type' => 'percent']],
+        'own_products.stock' => [['stock' => self::STOCK], ['stock' => 15]],
+        'offers.draft' => [['state' => null], ['state' => 'draft']],
+        'offers.change' => ['end_date', 'end_date'],
+        'offers.products' => [['products' => 1], ['products' => 0]],
+        'offers.switch' => [['state' => 'draft'], ['state' => 'active']],
+        'coupons.change' => ['discount', 'discount'],
+        'coupons.switch' => [['state' => 'draft'], ['state' => 'active']],
+        'product_sets.draft' => [['state' => null], ['state' => 'draft']],
+        'product_sets.change' => ['rules', 'rules'],
+        'product_sets.switch' => [['state' => 'draft'], ['state' => 'active']],
+        'theme_versions.keep' => ['draft_id', 'draft_id'],
+        'theme_publication.publish' => ['web', 'web'],
+        'theme_versions.restore' => ['draft_id', 'draft_id'],
     ];
 
     protected function setUp(): void
@@ -79,7 +94,7 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
     {
         $this->prepareFor(act: $act);
         $before = $this->subjects();
-        $operator = $this->operator(capabilities: [$capability]);
+        $operator = $this->operator(countries: self::marketsFor(act: $act), capabilities: [$capability]);
 
         $this->perform(act: $act, token: $operator['token'])->assertOk();
 
@@ -127,7 +142,7 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
     public function test_an_act_is_closed_until_the_second_factor_was_proved_minutes_ago(string $act): void
     {
         config(['gcc.platform_admin.mfa.required' => true]);
-        $operator = $this->operator(tokenOverrides: ['mfa_method' => 'totp']);
+        $operator = $this->operator(countries: self::marketsFor(act: $act), tokenOverrides: ['mfa_method' => 'totp']);
 
         $this->assertClosedTo(operator: $operator, act: $act, code: 'step_up_required');
 
@@ -135,11 +150,30 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
         $this->perform(act: $act, token: $operator['token'])->assertOk();
     }
 
+    /** Three minutes after the proof an ordinary act is still open, and one that changes a price, a stock or the theme customers see is not. */
+    #[DataProvider('acts')]
+    public function test_the_acts_that_weigh_most_ask_for_the_second_factor_again_sooner(string $act): void
+    {
+        config(['gcc.platform_admin.mfa.required' => true]);
+        $this->prepareFor(act: $act);
+        $operator = $this->operator(countries: self::marketsFor(act: $act), tokenOverrides: ['mfa_method' => 'totp', 'stepped_up_at' => now()->subMinutes(3)]);
+        $before = $this->subjects();
+
+        $answer = $this->perform(act: $act, token: $operator['token']);
+
+        if (in_array('platform_admin.' . $act, DailyManagementRoutes::WEIGHTY, true)) {
+            $answer->assertForbidden()->assertJsonPath('errors.0.code', 'step_up_required')->assertJsonPath('errors.0.within_minutes', 2);
+            $this->assertSame($before, $this->subjects());
+        } else {
+            $answer->assertOk();
+        }
+    }
+
     #[DataProvider('acts')]
     public function test_an_act_is_closed_to_everybody_while_the_api_is_switched_off(string $act): void
     {
         $this->prepareFor(act: $act);
-        $operator = $this->operator();
+        $operator = $this->operator(countries: self::marketsFor(act: $act));
         $before = $this->subjects();
         config(['gcc.platform_admin.enabled' => false]);
 
@@ -152,7 +186,7 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
     public function test_an_act_is_not_done_when_the_trail_cannot_take_its_line(string $act): void
     {
         $this->prepareFor(act: $act);
-        $operator = $this->operator();
+        $operator = $this->operator(countries: self::marketsFor(act: $act));
         $before = $this->subjects();
         DB::table('platform_admin_audit_tail')->delete();
 
@@ -181,12 +215,15 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
     public function test_no_word_an_operator_wrote_is_in_the_trail(): void
     {
         $operator = $this->operator();
-        foreach (['own_products.words', 'banners.words', 'theme_section.words', 'coupon_drafts.write'] as $act) {
+        foreach (['own_products.words', 'banners.words', 'theme_section.words', 'coupon_drafts.write', 'offers.draft', 'theme_versions.keep'] as $act) {
             $this->perform(act: $act, token: $operator['token'])->assertOk();
         }
+        $coupon = ['stamp' => $this->stampOf(rows: 'coupons', id: self::COUPON), 'title' => 'Late summer', 'code' => 'LATE1'] + $this->couponOfTheForm();
+        $this->send(token: $operator['token'], path: 'coupons/' . self::COUPON, body: $coupon)->assertOk();
+        $this->send(token: $operator['token'], path: 'own-products/' . self::OWN_PRODUCT . '/details', body: ['code' => 'ROSE77'])->assertOk();
 
         $trail = DB::table('platform_admin_audit_logs')->pluck('context')->implode(' ');
-        foreach (['Rose serum, new', 'Better words', 'Glow more', 'SPRING10'] as $word) {
+        foreach (['Rose serum, new', 'Better words', 'Glow more', 'SPRING10', 'Eid offer', 'Before the feast', 'Late summer', 'LATE1', 'ROSE77'] as $word) {
             $this->assertStringNotContainsString($word, $trail);
         }
     }

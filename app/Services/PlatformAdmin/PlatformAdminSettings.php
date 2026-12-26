@@ -54,6 +54,8 @@ final class PlatformAdminSettings
     /** A step-up older than this is not a step-up, whatever the configuration says. */
     private const MAX_STEP_UP_MINUTES = 15;
 
+    private const DEFAULT_WEIGHTY_STEP_UP_MINUTES = 2;
+
     private const DEFAULT_EXPORTS_PER_HOUR = 3;
 
     private const MAX_EXPORTS_PER_HOUR = 20;
@@ -168,6 +170,15 @@ final class PlatformAdminSettings
     public function stepUpMinutes(): int
     {
         return min($this->positiveInteger(key: 'step_up_minutes', default: self::DEFAULT_STEP_UP_MINUTES), self::MAX_STEP_UP_MINUTES);
+    }
+
+    /**
+     * How long that proof stays fresh for the acts that weigh most (F-048): what a product costs, how many of it there are, and the theme customers see.
+     * Never longer than for the other acts, whatever is configured, because an act that weighs more must not be easier to do.
+     */
+    public function weightyStepUpMinutes(): int
+    {
+        return min($this->positiveInteger(key: 'weighty_step_up_minutes', default: self::DEFAULT_WEIGHTY_STEP_UP_MINUTES), $this->stepUpMinutes());
     }
 
     /** How many exports one admin may ask for in an hour. At most 20: an export is a bounded read of a market, not a way to walk the platform. */

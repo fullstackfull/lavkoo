@@ -328,7 +328,7 @@ final class PlatformThemes
     }
 
     /** @return array<string, mixed> */
-    private function version(ThemeVersion $version): array
+    public function version(ThemeVersion $version): array
     {
         return [
             'id' => (int) $version->id,

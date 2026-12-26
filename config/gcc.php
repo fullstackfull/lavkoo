@@ -1170,6 +1170,8 @@ return [
         // How long a proof of the second factor stays fresh for an action that asks for one again (L-15), and how many exports one admin may ask for in
         // an hour. Each has a ceiling the configuration cannot pass: 15 minutes and 20 exports.
         'step_up_minutes' => (int) env('GCC_PLATFORM_ADMIN_STEP_UP_MINUTES', 5),
+        // The same for the acts that weigh most: a price, a stock, publishing a theme and bringing an earlier version back. Never longer than the one above.
+        'weighty_step_up_minutes' => (int) env('GCC_PLATFORM_ADMIN_WEIGHTY_STEP_UP_MINUTES', 2),
         'exports_per_hour' => (int) env('GCC_PLATFORM_ADMIN_EXPORTS_PER_HOUR', 3),
 
         // How many acts of daily management (products, order steps, banners, drafts, themes) one admin may make in an hour, at most 1000. The six acts of

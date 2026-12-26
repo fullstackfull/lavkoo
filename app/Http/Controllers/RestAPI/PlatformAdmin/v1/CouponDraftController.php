@@ -53,7 +53,7 @@ class CouponDraftController extends ManagementController
         since: 'v1',
         group: 'platform_admin',
         summary: 'Prepare a coupon that is switched off',
-        description: 'For ONE market (`market`, required): a discount for everybody that the platform bears. The body is `title`, `code`, `discount_type`, `discount`, `min_purchase`, `max_discount` with a percentage, `limit`, `start_date` and `expire_date`, by the panel\'s rules and in the market\'s money. It cannot be redeemed until somebody at the panel switches it on, and nothing in this API does.',
+        description: 'For ONE market (`market`, required): a discount for everybody that the platform bears. The body is `title`, `code`, `discount_type`, `discount`, `min_purchase`, `max_discount` with a percentage, `limit`, `start_date` and `expire_date`, by the panel\'s rules and in the market\'s money. It cannot be redeemed until it is switched on, which is an act of its own (`coupons/{id}/state`).',
         idempotent: false,
     )]
     public function store(Request $request): JsonResponse

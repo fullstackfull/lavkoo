@@ -7,7 +7,6 @@ use App\Models\ThemeSection;
 use App\Services\PlatformAdmin\Management\PlatformThemeDrafts;
 use App\Services\PlatformAdmin\Management\PlatformThemes;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -18,8 +17,8 @@ use Tests\Support\DoesDailyManagement;
 /**
  * The themes of the markets from the phone (F-037): read, previewed and changed as DRAFTS, through the services of the web editor.
  *
- * What customers are shown does not change by anything done here -- the published version and the shop's banners are compared byte for byte -- and there
- * is no route that publishes. The settings a phone is offered come from the registry, and what it sends is held to the same registry.
+ * What customers are shown does not change by anything done here -- the published version and the shop's banners are compared byte for byte. What does
+ * change it is asked in {@see ThemePublicationsFromThePhoneTest}. The settings a phone is offered come from the registry, and what it sends is held to the same registry.
  */
 class ThemesFromThePhoneTest extends PlatformAdminTestCase
 {
@@ -37,11 +36,17 @@ class ThemesFromThePhoneTest extends PlatformAdminTestCase
         $this->token = $this->operator()['token'];
     }
 
-    public function test_no_route_of_this_api_publishes_a_theme_or_brings_a_version_back(): void
+    /** The owner opened these two on 2026-12-26 (F-048). A third way to change what customers see is not one of them. */
+    public function test_one_route_publishes_a_theme_and_one_brings_a_version_back_and_both_ask_for_the_freshest_second_factor(): void
     {
-        $named = array_map(static fn (Route $route): string => $route->uri() . ' ' . $route->getName(), $this->platformRoutes());
+        $named = [];
+        foreach ($this->platformRoutes() as $route) {
+            if (preg_match('/publish|restor|rollback|activate/i', $route->uri() . ' ' . $route->getName()) === 1) {
+                $named[$route->getName()] = in_array('platform_admin_step_up:weighty', $route->gatherMiddleware(), true);
+            }
+        }
 
-        $this->assertSame([], preg_grep('/publish|restore|rollback|activate/i', $named));
+        $this->assertSame(['platform_admin.theme_publication.publish' => true, 'platform_admin.theme_versions.restore' => true], $named);
     }
 
     public function test_the_themes_are_listed_for_the_markets_of_the_grant_whichever_they_are(): void

@@ -1,0 +1,25 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "id": 95,
+            "state": "draft",
+            "name": "Gentle care",
+            "rules": [
+                {
+                    "field": "price",
+                    "operator": "greater_than",
+                    "value": 1
+                }
+            ],
+            "sort_by": "newest",
+            "may_change": false,
+            "stamp": "the-stamp-it-has-now",
+            "products": []
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}
