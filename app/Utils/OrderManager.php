@@ -897,7 +897,9 @@ class OrderManager
         // which number comes back. `value()` returns the column or null, which is the same `?? $baseID` case as before.
         $baseID = 100001;
         $orderDetailsId = DB::table('order_details')->orderByDesc('order_id')->lockForUpdate()->value('order_id') ?? $baseID;
-        if (DB::table('orders')->where('id', $orderDetailsId)->exists()) {
+        // Locked as the other two are: a plain read answers from the moment the transaction began, so an order made since then was "not there" and
+        // its own number was handed out again.
+        if (DB::table('orders')->where('id', $orderDetailsId)->lockForUpdate()->value('id') !== null) {
             $orderDetailsId = (int) DB::table('orders')->orderByDesc('id')->lockForUpdate()->value('id') + 1;
         }
         return $orderDetailsId;

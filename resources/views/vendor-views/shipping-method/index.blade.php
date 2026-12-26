@@ -93,6 +93,7 @@ use Illuminate\Support\Facades\Session;
                         <div class="card-body">
                             <form action="{{route('vendor.business-settings.shipping-method.index')}}" method="post">
                                 @csrf
+                                @include('vendor-views.partials._market-of-a-new-row')
                                 <div class="row">
                                     <div class="col-xl-4 col-md-6">
                                         <div class="form-group">

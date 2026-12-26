@@ -4170,3 +4170,23 @@ code itself or sends it to be compared, and whether it needs the field to open a
 **How to reverse it.** Turn the option "order verification" off in the settings of orders.
 
 **Proof.** `ARiderFinishesAnOrderWithTheCustomersCodeTest`; that a rider reaches no order but their own, `ARiderReachesOnlyTheOrdersAssignedToThemTest`.
+
+## 2026-12-26 — "Fix all of them": what the owner's answer changes
+
+**What was asked, and answered.** Twelve faults of the validation were still open, some of them about money or about who sees it. The owner: «اصلح الكل».
+
+**What is decided.**
+
+- The bank account, the wallet and the VAT of a shop are shown to its owner and to the members the owner gave the permission "finance". Nobody was given it automatically.
+- A discount in percent and a tax are rounded to the smallest coin of the money charged, once, where they are worked out. An order says one total everywhere.
+- The totals of a report are kept apart by currency. Currencies are never added together.
+- An order paid at a provider keeps the price the customer was shown when the payment began. The difference is still reported.
+- A way of sending that a shop writes in its panel belongs to a market the shop works in. A shop of several markets is asked which one, as it is for a coupon.
+- An account stops answering sign-ins after thirty tries in ten minutes, whichever addresses they come from.
+
+**What does not change.** Orders placed before keep their figures. A shop with an owner alone sees what it saw.
+
+**What was left as it is, on purpose.** `session.same_site` stays unset: browsers already treat it as "lax", and writing "lax" down would lose the customer's session when a card provider sends them back with a form. The books of the home market keep a mirror that is
+switched off (`GCC_MARKET_WALLETS_SHADOW`), so the test world shows four lines of difference after purchases in Saudi Arabia (DEF-M-10); the ledger itself is right. Bengali, Spanish and Hindi words of the staff screens are still missing (DEF-CRAWL-31).
+
+**Proof.** The rows of these defects in `docs/final-validation/defects.jsonl`.

@@ -1950,6 +1950,9 @@ function quantitiesChosen() {
     return $(".product-details-cart-qty").map((_, field) => $(field).val()).get().join();
 }
 
+// What was chosen when the first question still without an answer was asked: a question that replaces another one keeps it.
+let quantitiesBeforeTheAnswer = null;
+
 // The answer names the quantity it was asked for: a quantity chosen while it was on its way stands.
 function showTheQuantityOfTheAnswer(formSelector, response) {
     if (!response?.quantity_changed_since) {
@@ -1970,7 +1973,7 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
             currentPriceRequest.abort();
         }
 
-        const quantitiesAsked = quantitiesChosen();
+        quantitiesBeforeTheAnswer ??= quantitiesChosen();
         currentPriceRequest = $.ajax({
             type: "POST",
             url: $("#route-cart-variant-price").data("url"),
@@ -1984,7 +1987,8 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                 $(".btn-number").attr("disabled", true);
             },
             success: function (response) {
-                response.quantity_changed_since = quantitiesAsked !== quantitiesChosen();
+                response.quantity_changed_since = quantitiesBeforeTheAnswer !== quantitiesChosen();
+                quantitiesBeforeTheAnswer = null;
                 if (formSelector === ".add-to-cart-sticky-form" || checkFirstTimeVariant) {
                     checkFirstTimeVariant = false;
                 }
@@ -2002,6 +2006,10 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                     $(formSelector).find(".discounted-badge-element").addClass("d-none");
                 }
 
+                if (response.quantity_changed_since) {
+                    getVariantPrice(formSelector);
+                }
+
                 setTimeout(() => {
                     $(".btn-number").attr("disabled", false);
                 }, 1000)
@@ -2011,8 +2019,11 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                     $(".btn-number").attr("disabled", false);
                 }, 3000)
             },
-            error: function () {
+            error: function (request, reason) {
                 currentPriceRequest = null;
+                if (reason !== "abort") {
+                    quantitiesBeforeTheAnswer = null;
+                }
             },
         });
     }

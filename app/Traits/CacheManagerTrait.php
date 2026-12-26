@@ -161,9 +161,7 @@ trait CacheManagerTrait
     public function cacheMainCategoriesList()
     {
         return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_MAIN_CATEGORIES_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
-            return Category::with(['product' => function ($query) {
-                return $query->active()->withCount(['orderDetails']);
-            }])->withCount(['product' => function ($query) {
+            return Category::withCount(['product' => function ($query) {
                 $query->active();
             }])->with(['childes' => function ($query) {
                 $query->with(['childes' => function ($query) {
@@ -179,7 +177,7 @@ trait CacheManagerTrait
 
     public function cacheHomeCategoriesList()
     {
-        $homeCategories = rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_HOME_CATEGORIES_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_HOME_CATEGORIES_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
             $homeCategories = Category::whereHas('product', function ($query) {
                 return $query->active();
             })->with(['product' => function ($query) {
@@ -215,15 +213,13 @@ trait CacheManagerTrait
                     return $product;
                 });
             });
-            return $homeCategories;
-        });
 
-        $homeCategories->each(function ($data) {
-            $data['products'] = $data['products']?->take(10);
-            $data->setRelation('product', $data['product']?->take(10));
+            // Shortened before it is kept: the page shows ten of a category, and a copy of the whole catalogue was read on every visit.
+            return $homeCategories->each(function ($data) {
+                $data['products'] = $data['products']?->take(10);
+                $data->setRelation('product', $data['product']?->take(10));
+            });
         });
-
-        return $homeCategories;
     }
 
     public function cachePriorityWiseBrandList()
@@ -311,9 +307,9 @@ trait CacheManagerTrait
 
     public function cacheHomePageTopVendorsList()
     {
-        $inHouseProducts = $this->cacheInHouseAllProducts();
-        $productReviews = $this->cacheProductsReviews();
-        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () use ($inHouseProducts, $productReviews) {
+        return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () {
+            $inHouseProducts = $this->cacheInHouseAllProducts();
+            $productReviews = $this->cacheProductsReviews();
             $topVendorsList = Shop::active()->sellsInCurrentStorefront()
                 ->withCount(['products' => function ($query) {
                     $query->active();
@@ -324,11 +320,7 @@ trait CacheManagerTrait
                     }]);
                 }])
                 ->with('seller', function ($query) {
-                    $query->with('product', function ($query) {
-                        $query->active()->with('reviews', function ($query) {
-                            $query->active();
-                        });
-                    }, 'storage')->with('coupon')->withCount(['orders']);
+                    $query->with('coupon')->withCount(['orders']);
                 })
                 ->get()
                 ->each(function ($shop) use ($productReviews) {
@@ -346,6 +338,7 @@ trait CacheManagerTrait
                     $positiveReviewsCount = $productReviews->where('rating', '>=', 4)->count();
                     $shop->positive_review = ($shop->review_count !== 0) ? ($positiveReviewsCount * 100) / $shop->review_count : 0;
                     $shop->is_vacation_mode_now = checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
+                    $shop->unsetRelation('products');
                 });
 
             $inHouseCoupon = Coupon::where(['added_by' => 'admin', 'coupon_bearer' => 'inhouse', 'status' => 1])

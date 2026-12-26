@@ -15,6 +15,7 @@ use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Services\Theme\StorefrontBrand;
 use App\Utils\Helpers;
 use Carbon\Carbon;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
 
@@ -566,19 +567,40 @@ if (!function_exists('rememberInTheLanguageRead')) {
     /**
      * `Cache::remember()` for a list whose models carry their names in the language they were read in: one entry holds a list per language, so a
      * visitor is never handed the names of the one before him, and forgetting the key forgets every language.
+     *
+     * One visitor fills it and the others wait for that copy: at the moment a list of a large catalogue ran out, every page then open read it again.
      */
     function rememberInTheLanguageRead(string $key, DateTimeInterface|int $keptFor, Closure $read): mixed
     {
         $language = getDefaultLanguage();
-        $lists = Cache::get($key);
-        $lists = is_array($lists) ? $lists : [];
+        $kept = static function () use ($key): array {
+            $lists = Cache::get($key);
 
-        if (!isset($lists[$language])) {
-            $lists[$language] = $read();
-            Cache::put($key, $lists, $keptFor);
+            return is_array($lists) ? $lists : [];
+        };
+
+        if (isset(($lists = $kept())[$language])) {
+            return $lists[$language];
         }
 
-        return $lists[$language];
+        $turn = Cache::lock('filling|' . $key . '|' . $language, 60);
+        try {
+            $turn->block(15);
+        } catch (LockTimeoutException) {
+            return $read();
+        }
+
+        try {
+            $lists = $kept();
+            if (!isset($lists[$language])) {
+                $lists[$language] = $read();
+                Cache::put($key, $lists, $keptFor);
+            }
+
+            return $lists[$language];
+        } finally {
+            $turn->release();
+        }
     }
 }
 
