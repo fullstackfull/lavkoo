@@ -45,7 +45,12 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/product/edit.blade.php:1',
     ];
 
-    /** Every view moved onto the helper, so removing one is a failure here and not a silent regression. */
+    /**
+     * Every view moved onto the helper, so removing one is a failure here and not a silent regression.
+     *
+     * The box of the till and the refund box of a MyFatoorah payment are not here: each steps by the coin of its own cart or payment, which
+     * TheTillPricesItsCartInItsOwnMarketTest and CompanyAccountsOnTheAdminScreenTest hold.
+     */
     private const ON_THE_HELPER = [
         'admin-views/business-settings/abandoned-cart.blade.php',
         'admin-views/business-settings/order-settings/index.blade.php',
@@ -74,7 +79,6 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/sales-channels/partials/_rule-form.blade.php',
         'admin-views/shipping-method/index.blade.php',
         'admin-views/shipping-method/update-view.blade.php',
-        'admin-views/third-party/payment-method/myfatoorah.blade.php',
         'admin-views/vendor/view/clearance_sale.blade.php',
         'vendor-views/coupon/index.blade.php',
         'vendor-views/coupon/update-view.blade.php',

@@ -432,7 +432,7 @@
                                                 @csrf
                                                 <div class="col-md-2">
                                                     <label class="form-label">{{ translate('amount') }}</label>
-                                                    <input type="number" step="{{ min($smallestRefund, smallestUnitOfTheDefaultCurrency()) }}" min="{{ $smallestRefund }}" name="amount" class="form-control form-control-sm"
+                                                    <input type="number" step="{{ $smallestRefund }}" min="{{ $smallestRefund }}" name="amount" class="form-control form-control-sm"
                                                            value="{{ $attempt->captured_amount ?? $attempt->expected_amount }}" required>
                                                 </div>
                                                 <div class="col-md-6">
