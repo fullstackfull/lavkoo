@@ -5,9 +5,9 @@ They are called by letter; their names are in the directive of the owner.
 
 | Shop | What could be read |
 |---|---|
-| A, British | home on both widths, a department, a product page (a gift card) |
-| B, regional | home on both widths, a department, a product page. Its pictures come from other hosts that were not opened, so the arrangement was read and the pictures were not |
-| C, Saudi | home on both widths, as its server sends it. Its lists and product pages arrive as grey shapes and are filled by scripts that did not run here, so only their arrangement was read. An earlier edition of this page said that the shop answered with an error of its own: that was wrong, the network of the reader kept its files out |
+| A, British | home, lists with their filters, two product pages, brands and one brand, gifts, offers, blog, club, help, an empty basket |
+| B, regional | home, a department and a list, two product pages, brands and one brand, offers, branches, an empty basket. Its pictures come from other hosts that were not opened, so the arrangement was read and the pictures were not |
+| C, Saudi | home, lists, product pages, offers, a brand, branches, questions, blog, on both widths for most. Its index of brands draws only a line of links, and its map of branches stayed grey. An earlier edition of this page said that the shop answered with an error of its own: that was wrong, the network of the reader changed the address of four of its files |
 | D, Saudi | nothing: it refuses automatic readers (403), read twice, and that was respected |
 
 ## Arrangement they share, and where it is in the studio
@@ -38,7 +38,5 @@ They are called by letter; their names are in the directive of the owner.
 Both are on the website and in the customer app, and neither changes a page that is there: a grid stays a grid, a card without a colour stays as it was. The number does appear on the cards of products with more than one colour until somebody chooses otherwise.
 
 ![Campaign cards in a row and shades on product cards, on the website and in the app](screenshots/campaign-cards-and-shades.webp)
-
-One small thing is still theirs alone: on a phone shop C lays its round subjects in two rows that are swiped together. `interest_tiles` has one row.
 
 What was seen and left out on purpose: prices set against a "real value", and reviews brought over from the shop of another country. The first needs a figure LAVKOO does not hold, and the second would show words nobody wrote here.
