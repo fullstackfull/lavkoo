@@ -4073,3 +4073,26 @@ functions named, so they stay on the web. Taking a share of a discount from a sh
 **What stays open.** The legal and accounting approval of each country by a person of the trade, before that country sells.
 
 **Proof.** The rows F-045 to F-049 name the tests as their code lands, and `docs/final-validation/` holds what was run.
+
+## 2026-12-26 — How decision 2 is carried out: who pays for a discount
+
+**What is decided.** The rules are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md). The five that were not in the owner's words, and were taken to carry them out:
+
+- An agreement is to exact terms. A change of any of them is a new offer, asked again, and the platform pays until it is answered.
+- A shop may agree beforehand to percentage offers within bounds it sets itself, for a year at the most, and only the holder of the account may.
+- The commission is charged on what the customer paid for the goods, whoever bears the discount.
+- The discount of a set is divided line by line, each between the platform and the shop that sold it.
+- On a refund the platform's part goes back to the platform.
+
+**What it replaces.** The decision of 2026-12-23 that a discount borne by the platform stays with the shop on a refund, for orders that keep the record. Orders without it are settled as before.
+
+**Refused, and why.** An answer given by the platform's staff for a shop, and one given by an API key: neither is the shop's consent. Taking a coupon that already names the shop as its bearer for an agreement: nobody at
+the shop ever gave one.
+
+**What changes.** From the migration on, the platform pays for such a coupon until the shop agrees.
+
+**How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it, and the migration refuses to be rolled back over them.
+
+**What stays open.** The accountant's approval of the entries, with the rest of decision 5.
+
+**Proof.** `tests/Unit/DiscountShares`, `tests/Feature/DiscountShares`.
