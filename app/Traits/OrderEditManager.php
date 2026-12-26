@@ -30,6 +30,7 @@ use App\Services\Customer\HowAStoredFigureReachesTheWallet;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\RestockBudget;
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Marketplace\TheLedgerFollowsAnEdit;
 use App\Services\OrderEditService;
 use App\Services\Orders\BundleDiscountOfALine;
@@ -530,7 +531,10 @@ trait OrderEditManager
             'coupon_discount_bearer' => $couponSummary['coupon_bearer'],
             'tax_type' => $taxConfig['SystemTaxVatType'],
             'tax_model' => $taxConfig['is_included'] ? 'include' : 'exclude',
-            'admin_commission' => $this->commissionOfTheEditedOrder(order: $order, totalCartAmount: $couponSummary['total_cart_amount']),
+            'admin_commission' => $this->commissionOfTheEditedOrder(
+                order: $order,
+                totalCartAmount: $couponSummary['total_cart_amount'] - $this->couponOffTheGoodsOfARecordedOrder(order: $order, couponSummary: $couponSummary),
+            ),
 
             'edit_due_amount' => $orderDueAmount,
             'edit_return_amount' => $orderReturnAmount,
@@ -586,6 +590,19 @@ trait OrderEditManager
         );
 
         return (float) str_replace(',', '', (string) $commission);
+    }
+
+    /**
+     * An order whose discounts are recorded is charged its commission on what the customer paid for the goods, in the wallet and line by line, when it is edited
+     * as when it was placed. One that is not is charged as an edit always charged it.
+     *
+     * @param array<string, mixed> $couponSummary
+     */
+    private function couponOffTheGoodsOfARecordedOrder(object|array $order, array $couponSummary): float
+    {
+        return $couponSummary['coupon_type'] !== 'free_delivery' && app(OrderDiscountShares::class)->areRecordedOf(orderId: $order['id'])
+            ? (float) $couponSummary['discount']
+            : 0.0;
     }
 
     public function checkEditOrderMinimumOrderAmount(object|array $order = [], int|float|null $totalCartAmount = 0, object|array $data = []): array
@@ -741,6 +758,7 @@ trait OrderEditManager
             'tax' => $orderData['total_tax_amount'],
         ]);
 
+        app(OrderDiscountShares::class)->recordAnEdit(orderId: $order['id']);
         app(TheLedgerFollowsAnEdit::class)->record(orderId: $order['id'], editId: $edit->id);
     }
 

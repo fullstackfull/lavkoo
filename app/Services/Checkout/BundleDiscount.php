@@ -3,6 +3,7 @@
 namespace App\Services\Checkout;
 
 use App\Models\Cart;
+use App\Services\DiscountShares\DiscountTerms;
 use Illuminate\Support\Collection;
 
 /**
@@ -34,7 +35,8 @@ final class BundleDiscount
 
         $savings = $this->savingsOf(shopperId: (int) $anyLine->customer_id, isGuest: (bool) $anyLine->is_guest);
         foreach ($lines as $line) {
-            $line->bundleDiscount = $savings[$line->id] ?? 0.0;
+            $line->savingsOfItsSets = $savings[$line->id] ?? [];
+            $line->bundleDiscount = (float) array_sum(array_column($line->savingsOfItsSets, 'discount'));
             if ($line->bundleDiscount > 0) {
                 $line->discount += $line->bundleDiscount / $line->quantity;
             }
@@ -50,7 +52,7 @@ final class BundleDiscount
             ->sum(static fn (Cart $line): float => $line->bundleDiscount);
     }
 
-    /** @return array<int, float> what the sets take off each line, by the id of the line */
+    /** @return array<int, list<array{discount: float, terms: DiscountTerms|null}>> what each set takes off each line, by the id of the line */
     private function savingsOf(int $shopperId, bool $isGuest): array
     {
         $offers = $this->offers->onSaleTo(customerId: $isGuest ? null : $shopperId);
@@ -71,9 +73,9 @@ final class BundleDiscount
     }
 
     /**
-     * @param list<array{units: array<int, int>, percent: int}> $offers
+     * @param list<array{units: array<int, int>, percent: int, terms?: array<string, mixed>}> $offers
      * @param Collection<int, Cart> $lines
-     * @return array<int, float>
+     * @return array<int, list<array{discount: float, terms: DiscountTerms|null}>>
      */
     private function spread(array $offers, Collection $lines): array
     {
@@ -87,14 +89,18 @@ final class BundleDiscount
                 continue;
             }
 
+            $terms = BundleOffers::termsOf($offer);
             foreach ($offer['units'] as $productId => $unitsInASet) {
                 $unitsToTake = $sets * $unitsInASet;
                 foreach ($linesOfProduct->get($productId) as $line) {
                     $taken = min($unitsLeft[$line->id], $unitsToTake);
                     $unitsLeft[$line->id] -= $taken;
                     $unitsToTake -= $taken;
-                    if (BundleOffers::isGivenOnProductsOf(seller: $line->seller_is)) {
-                        $savings[$line->id] = ($savings[$line->id] ?? 0.0) + $taken * $this->priceOfAUnit($line) * $offer['percent'] / 100;
+                    $saved = BundleOffers::isGivenOnProductsOf(seller: $line->seller_is, terms: $terms)
+                        ? $taken * $this->priceOfAUnit($line) * $offer['percent'] / 100
+                        : 0.0;
+                    if ($saved > 0) {
+                        $savings[$line->id][] = ['discount' => $saved, 'terms' => $terms];
                     }
                 }
             }

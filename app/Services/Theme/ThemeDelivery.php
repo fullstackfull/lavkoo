@@ -422,6 +422,7 @@ class ThemeDelivery
 
         $settings = LocalisedSettings::collapse($settings, $viewer->locale, $this->registry->localeOverrideKeys($row->type));
         $settings = $this->versioned($settings, $this->registry->schemaFor($row->type), $viewer);
+        $settings = array_diff_key($settings, array_flip($this->registry->internalKeys($row->type)));
         $settings = $viewer->subject === null ? $settings : $viewer->subject->fill(type: $row->type, settings: $settings);
         if ($settings === null) {
             return null;

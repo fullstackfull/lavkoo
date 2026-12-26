@@ -3,9 +3,12 @@
 namespace App\Services\Checkout;
 
 use App\Models\Product;
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\StorefrontThemeRenderer;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -36,7 +39,7 @@ final class BundleOffers
 
     /**
      * @param int|null $customerId the registered customer whose basket it is, null for a guest
-     * @return list<array{units: array<int, int>, percent: int}> the largest discount first
+     * @return list<array{units: array<int, int>, percent: int, terms?: array<string, mixed>}> the largest discount first
      */
     public function onSaleTo(?int $customerId): array
     {
@@ -58,9 +61,9 @@ final class BundleOffers
      * The set a section describes, or null where it is no offer: no discount, or fewer than two products on sale.
      *
      * @param array<string, mixed> $settings
-     * @return array{units: array<int, int>, percent: int}|null
+     * @return array{units: array<int, int>, percent: int, terms?: array<string, mixed>}|null `terms` where the set says who pays for it on the shops' products
      */
-    public function offerOf(array $settings): ?array
+    public function offerOf(array $settings, ?DiscountTerms $terms = null): ?array
     {
         $percent = self::percentOf($settings);
         if ($percent === 0) {
@@ -72,7 +75,33 @@ final class BundleOffers
         return $products->count() < 2 ? null : [
             'units' => $products->mapWithKeys(static fn (Product $product): array => [(int) $product->id => self::unitsOf($product)])->all(),
             'percent' => $percent,
-        ];
+        ] + ($terms === null ? [] : ['terms' => $terms->toArray()]);
+    }
+
+    /**
+     * Who pays for the set a section describes, or null for one that takes its discount off the platform's own products alone: every set made before the question
+     * was asked, and every set while the answer cannot be recorded.
+     *
+     * @param array<string, mixed> $section
+     */
+    public static function termsOfASection(array $section): ?DiscountTerms
+    {
+        return OrderDiscountShares::areKept() ? DiscountTerms::ofSet(
+            settings: $section['settings'] ?? [],
+            starts: self::asADate($section['starts_at'] ?? null),
+            ends: self::asADate($section['ends_at'] ?? null),
+        ) : null;
+    }
+
+    /** @param array{terms?: array<string, mixed>} $offer */
+    public static function termsOf(array $offer): ?DiscountTerms
+    {
+        return isset($offer['terms']) ? DiscountTerms::readBack($offer['terms']) : null;
+    }
+
+    private static function asADate(mixed $moment): ?string
+    {
+        return $moment === null ? null : Carbon::parse($moment)->toDateTimeString();
     }
 
     /**
@@ -97,19 +126,19 @@ final class BundleOffers
     }
 
     /**
-     * Whether the discount of a set is taken off this seller's product. Only off the shop's own: a set is made by the shop, and the price of a
-     * seller's product is the seller's earning, which nobody asked the seller to give away.
+     * Whether the discount of a set is taken off this seller's product. Off the platform's own always. Off a seller's only where the set says who pays for that:
+     * the price of a seller's product is the seller's earning, which is not given away before it is settled who makes up for it.
      */
-    public static function isGivenOnProductsOf(?string $seller): bool
+    public static function isGivenOnProductsOf(?string $seller, ?DiscountTerms $terms = null): bool
     {
-        return $seller === self::THE_SHOP_ITSELF;
+        return $seller === self::THE_SHOP_ITSELF || $terms !== null;
     }
 
-    /** @return list<array{units: array<int, int>, percent: int}> */
+    /** @return list<array{units: array<int, int>, percent: int, terms?: array<string, mixed>}> */
     private function shownTo(?int $customerId): array
     {
         return collect($this->themes->publishedSectionsOfType(type: 'bundle', customerId: $customerId))
-            ->map(fn (array $section): ?array => $this->offerOf($section['settings'] ?? []))
+            ->map(fn (array $section): ?array => $this->offerOf(settings: $section['settings'] ?? [], terms: self::termsOfASection($section)))
             ->filter()
             ->sortByDesc('percent')
             ->values()
@@ -119,13 +148,13 @@ final class BundleOffers
     /**
      * What was kept with a payment, whose keys come back from JSON as text.
      *
-     * @return list<array{units: array<int, int>, percent: int}>
+     * @return list<array{units: array<int, int>, percent: int, terms?: array<string, mixed>}>
      */
     private static function readFromAPayment(array $kept): array
     {
         return array_map(static fn (array $offer): array => [
             'units' => collect($offer['units'])->mapWithKeys(static fn (mixed $units, mixed $productId): array => [(int) $productId => (int) $units])->all(),
             'percent' => (int) $offer['percent'],
-        ], array_values($kept));
+        ] + array_intersect_key($offer, ['terms' => true]), array_values($kept));
     }
 }

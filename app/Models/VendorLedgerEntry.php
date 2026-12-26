@@ -22,6 +22,9 @@ class VendorLedgerEntry extends Model
     public const TYPE_MANUAL_ADJUSTMENT = 'manual_adjustment';
     public const TYPE_PAYOUT = 'payout';
 
+    /** What the platform pays a shop of a discount it gave on the shop's goods, and what a refund takes back of it. */
+    public const TYPE_DISCOUNT_SHARE = 'discount_share';
+
     public const STATUS_PENDING = 'pending';
     public const STATUS_AVAILABLE = 'available';
     public const STATUS_RESERVED = 'reserved';

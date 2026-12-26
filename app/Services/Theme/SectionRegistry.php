@@ -440,6 +440,29 @@ class SectionRegistry
         return $hasLook ? $schema : array_filter($schema, static fn (array $field): bool => empty($field['look']));
     }
 
+    /** @return array<string, mixed> what a section put on a page now opens with, where that is not the default of the sections that stand there already */
+    public function startingSettings(string $type): array
+    {
+        return array_column(self::named($this->schemaFor($type), 'starts_as'), 'starts_as', 'key');
+    }
+
+    /** @return list<string> the settings that are the merchant's own business, which no app is sent */
+    public function internalKeys(string $type): array
+    {
+        return array_column(self::named($this->schemaFor($type), 'internal'), 'key');
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $schema
+     * @return list<array<string, mixed>> the fields that say something of this kind, each with its key
+     */
+    private static function named(array $schema, string $kind): array
+    {
+        $fields = array_filter($schema, static fn (array $field): bool => isset($field[$kind]));
+
+        return array_map(static fn (string $key, array $field): array => ['key' => $key] + $field, array_keys($fields), $fields);
+    }
+
     /**
      * Validate and normalize a settings payload against the type's schema: unknown keys are
      * dropped (so the builder can never write arbitrary data), missing keys get defaults, and

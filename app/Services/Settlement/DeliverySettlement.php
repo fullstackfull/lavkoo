@@ -9,6 +9,8 @@ use App\Models\OrderTransaction;
 use App\Models\SellerWallet;
 use App\Models\Shop;
 use App\Models\Transaction;
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Utils\OrderManager;
@@ -62,6 +64,7 @@ final class DeliverySettlement
         DB::transaction(function () use ($order, $summary, $paid, $orderAmount, $commission, $shippingModel, $receivedBy, $platform, $shop): void {
             $expenses = [
                 ...$this->whatACouponMoves(order: $order, shop: $shop),
+                ...$this->whatASetMoves(order: $order, shop: $shop),
                 ...$this->whatAReferralDiscountRecords(order: $order),
                 ...$this->whatFreeDeliveryMoves(order: $order, platform: $platform, shop: $shop),
             ];
@@ -123,8 +126,7 @@ final class DeliverySettlement
     /**
      * A coupon the platform bears is money it owes the shop; one the shop bears is money the shop owes it.
      *
-     * The four names are left null where the bearer is neither, which is what the statement this replaces stored for such an order: it
-     * read variables it had not set.
+     * One they share is both, each for its own part.
      *
      * @return list<array<string, mixed>>
      */
@@ -138,23 +140,43 @@ final class DeliverySettlement
             $this->chargeTheCouponToTheShopThatSold(order: $order);
         }
 
-        $paidBy = $payerId = $paidTo = null;
+        return $this->whatEachPartyPays(
+            order: $order, shop: $shop, paymentFor: 'coupon_discount', borne: app(WhoBoreTheDiscounts::class)->of($order)[DiscountTerms::COUPON],
+        );
+    }
 
-        if ($order->coupon_discount_bearer == 'inhouse') {
-            $shop->add('total_earning', $order->discount_amount);
+    /**
+     * What a set took off the shop's goods is off the price of its lines, so the shop has given all of it already: the platform's part is paid back to it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function whatASetMoves(Order $order, WalletDeltas $shop): array
+    {
+        return $order->seller_is !== 'seller' ? [] : $this->whatEachPartyPays(
+            order: $order, shop: $shop, paymentFor: 'set_discount', borne: app(WhoBoreTheDiscounts::class)->of($order)[DiscountTerms::SET],
+        );
+    }
 
-            [$paidBy, $payerId, $paidTo] = ['admin', PlatformWalletChain::PLATFORM_ADMIN_ID, 'seller'];
-        } elseif ($order->coupon_discount_bearer == 'seller') {
-            [$paidBy, $payerId, $paidTo] = ['seller', $order->seller_id, 'admin'];
+    /**
+     * @param array{platform: float, shop: float} $borne
+     * @return list<array<string, mixed>>
+     */
+    private function whatEachPartyPays(Order $order, WalletDeltas $shop, string $paymentFor, array $borne): array
+    {
+        $expenses = [];
+        if ($borne['platform'] > 0) {
+            $shop->add('total_earning', $borne['platform']);
+            $expenses[] = $this->anExpense(
+                order: $order, paymentFor: $paymentFor, paidBy: 'admin', payerId: PlatformWalletChain::PLATFORM_ADMIN_ID, paidTo: 'seller', amount: $borne['platform'],
+            );
+        }
+        if ($borne['shop'] > 0) {
+            $expenses[] = $this->anExpense(
+                order: $order, paymentFor: $paymentFor, paidBy: 'seller', payerId: $order->seller_id, paidTo: 'admin', amount: $borne['shop'],
+            );
         }
 
-        if ($paidBy === null) {
-            return [];
-        }
-
-        return [$this->anExpense(
-            order: $order, paymentFor: 'coupon_discount', paidBy: $paidBy, payerId: $payerId, paidTo: $paidTo, amount: $order->discount_amount,
-        )];
+        return $expenses;
     }
 
     /**

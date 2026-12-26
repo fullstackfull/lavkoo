@@ -292,8 +292,10 @@ class PublishValidator
      */
     private function discountsAProductOfASeller(array $settings): bool
     {
+        $terms = BundleOffers::termsOfASection(['settings' => $settings]);
+
         return BundleOffers::percentOf($settings) > 0 && app(BundleOffers::class)->productsOf($settings)
-            ->contains(static fn (Product $product): bool => !BundleOffers::isGivenOnProductsOf(seller: $product->added_by));
+            ->contains(static fn (Product $product): bool => !BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms));
     }
 
     /**

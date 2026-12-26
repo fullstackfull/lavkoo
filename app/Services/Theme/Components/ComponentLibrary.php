@@ -24,6 +24,7 @@ namespace App\Services\Theme\Components;
  *   app            ['version', 'engine'] the customer app needs to draw it, or the reason why it is not sent there; with 'as', the component
  *                  it is turned into on its way to a build that does not name it among what it draws
  *   website_only   settings, or one choice of them, that the app does not follow, with the reason the inspector gives
+ *                  A setting may say `starts_as`, what a new section opens with where that is not its default, and `internal`, that no app is sent it
  *   accessibility  what the person editing has to look after (ACCESSIBILITY)
  *   performance    how much it asks of a phone (PERFORMANCE)
  */

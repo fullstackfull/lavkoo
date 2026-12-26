@@ -1716,6 +1716,17 @@ return [
         ],
     ],
 
+    // Who pays for a discount: the platform, the shop, or both in parts fixed beforehand (docs/gcc/WHO-PAYS-FOR-A-DISCOUNT.md).
+    //
+    // On, once 2027_03_25_100000 has run: what each party bears of a coupon and of a set is written on the order when it is placed, a shop pays for nothing of the
+    // platform's it has not agreed to, and the settlement, the seller ledger, a refund and the reports keep to that record. Off, or before the migration, every
+    // order is placed and settled as it was before. An order that has the record keeps to it whatever this says.
+    'discounts' => [
+        'shares' => [
+            'enabled' => filter_var(env('GCC_DISCOUNT_SHARES', true), FILTER_VALIDATE_BOOLEAN),
+        ],
+    ],
+
     'coupons' => [
         'limits' => [
             // I1-14. OFF by default and the whole feature is dormant behind it: no ledger row is written, no cap and no budget is read,
