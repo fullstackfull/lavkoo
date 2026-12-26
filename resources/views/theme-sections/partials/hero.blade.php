@@ -32,12 +32,19 @@
                         @endif
                     </div>
                     <div class="ml-hero__scrim" style="background:linear-gradient(90deg,rgba(0,0,0,{{ $overlay }}) 0%,rgba(0,0,0,{{ $overlay / 3 }}) 55%,rgba(0,0,0,0) 100%)"></div>
-                    @if (!empty($slide['title']) || !empty($slide['subtitle']) || !empty($slide['link']))
+                    @if (!empty($slide['title']) || !empty($slide['subtitle']) || !empty($slide['link']) || !empty($slide['second_link']))
                         <div class="ml-hero__cap is-{{ $align }}" style="color:{{ $textColor }}">
                             @if (!empty($slide['eyebrow']))<span class="ml-eyebrow" style="color:inherit;opacity:.85">{{ $slide['eyebrow'] }}</span>@endif
                             @if (!empty($slide['title']))<h3>{{ $slide['title'] }}</h3>@endif
                             @if (!empty($slide['subtitle']))<p>{{ $slide['subtitle'] }}</p>@endif
-                            @if (!empty($slide['link']))
+                            @if (!empty($slide['second_link']))
+                                <div class="lk-hero-links">
+                                    @if (!empty($slide['link']))
+                                        <a href="{{ $slide['link'] }}" class="ml-btn ml-btn-light">{{ ($slide['button_text'] ?? null) ?: translate('shop_now') }}</a>
+                                    @endif
+                                    <a href="{{ $slide['second_link'] }}" class="lk-hero-second">{{ ($slide['second_button_text'] ?? null) ?: translate('read_more') }}</a>
+                                </div>
+                            @elseif (!empty($slide['link']))
                                 <a href="{{ $slide['link'] }}" class="ml-btn ml-btn-light">{{ ($slide['button_text'] ?? null) ?: translate('shop_now') }}</a>
                             @endif
                         </div>
@@ -54,6 +61,9 @@
             @endforeach
         </div>
 
+        @if ((count($slides) > 1 && ($settings['autoplay'] ?? true)) || collect($slides)->contains(fn (array $slide): bool => count(array_filter($slide['images'] ?? [])) > 1))
+            @include('theme-sections.partials._pause')
+        @endif
         @if (count($slides) > 1)
             <button type="button" class="ml-hero__nav is-prev" data-ml-slide="prev" aria-label="{{ translate('previous') }}">&#8249;</button>
             <button type="button" class="ml-hero__nav is-next" data-ml-slide="next" aria-label="{{ translate('next') }}">&#8250;</button>

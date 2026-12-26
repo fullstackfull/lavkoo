@@ -4275,4 +4275,7 @@ return [
 	'under_the_picture_they_take_the_colour_of_the_page' => 'تحت الصورة يأخذ الكلام لون نصوص الصفحة',
 	'first_on_a_phone_over_its_whole_width' => 'تظهر أولًا على الجوال وبكامل العرض',
 	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'على الشاشات العريضة تبقى في مكانها وبشكلها',
+	'look_pause_button' => 'زر لإيقاف البنرات والصفوف التي تتحرّك وحدها',
+	'stop_the_movement' => 'إيقاف الحركة',
+	'let_it_move_again' => 'متابعة الحركة',
 ];

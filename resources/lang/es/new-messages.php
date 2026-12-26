@@ -9268,4 +9268,7 @@ return [
 	'under_the_picture_they_take_the_colour_of_the_page' => 'Debajo de la imagen el texto toma el color de la página',
 	'first_on_a_phone_over_its_whole_width' => 'Primera en el móvil, a todo lo ancho',
 	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'En pantallas anchas conserva su lugar y su forma',
+	'look_pause_button' => 'Un botón para detener los banners y filas que se mueven solos',
+	'stop_the_movement' => 'Detener el movimiento',
+	'let_it_move_again' => 'Reanudar el movimiento',
 ];

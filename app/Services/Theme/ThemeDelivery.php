@@ -444,7 +444,7 @@ class ThemeDelivery
         $storeCards = null;
         if ($row->type === 'store_banner') {
             $storeCards = array_map(
-                fn (array $card) => $this->actions->annotate($this->absolutize($card)),
+                fn (array $card) => $this->withActions($this->absolutize($card)),
                 $this->resolver->dashboardBanners(
                     (string) ($settings['banner_type'] ?? 'Main Banner'),
                     max(1, (int) ($settings['limit'] ?? 6)),
@@ -494,7 +494,7 @@ class ThemeDelivery
             'blocks'   => $blocks,
             'cards'    => $storeCards ?? $stripCards ?? ($bannerBacked
                 ? array_map(
-                    fn (array $card) => $this->actions->annotate($this->absolutize($card)),
+                    fn (array $card) => $this->withActions($this->absolutize($card)),
                     $this->resolver->blockCards($row->blocks->where('is_visible', true)->map(fn ($b) => [
                         'type' => $b->type,
                         'settings' => $this->blockAsRead($b, $viewer),
@@ -670,9 +670,16 @@ class ThemeDelivery
      */
     private function shape(array $settings, ViewerContext $viewer): array
     {
-        return $this->actions->annotate(
-            $this->actions->annotate($this->absolutize($this->forBreakpoint($settings, $viewer->device))), linkKey: 'second_link', actionKey: 'second_action',
-        );
+        return $this->withActions($this->absolutize($this->forBreakpoint($settings, $viewer->device)));
+    }
+
+    /**
+     * @param  array<string, mixed>  $written  settings or a card, with the link of its button and of its second one
+     * @return array<string, mixed>
+     */
+    private function withActions(array $written): array
+    {
+        return $this->actions->annotate($this->actions->annotate($written), linkKey: 'second_link', actionKey: 'second_action');
     }
 
     /**

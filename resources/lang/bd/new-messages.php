@@ -2157,4 +2157,7 @@ return [
 	'under_the_picture_they_take_the_colour_of_the_page' => 'ছবির নিচে লেখা পাতার লেখার রং নেয়',
 	'first_on_a_phone_over_its_whole_width' => 'ফোনে সবার আগে, পুরো প্রস্থ জুড়ে',
 	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'চওড়া স্ক্রিনে জায়গা ও আকার একই থাকে',
+	'look_pause_button' => 'নিজে থেকে চলা ব্যানার ও সারি থামানোর বোতাম',
+	'stop_the_movement' => 'চলা থামান',
+	'let_it_move_again' => 'আবার চলতে দিন',
 ];

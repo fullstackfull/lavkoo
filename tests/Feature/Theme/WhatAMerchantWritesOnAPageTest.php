@@ -191,6 +191,43 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $this->assertMatchesRegularExpression('#<span class="lk-tile-picture">.*?</span>\s*<span class="ml-tile__body">\s*<h4>Winter#s', $below);
     }
 
+    public function test_a_slide_may_lead_to_a_second_place(): void
+    {
+        $cards = app(SectionDataResolver::class)->blockCards([$this->card('slide', ['title' => 'Winter', 'link' => '/products'])]);
+        $this->assertArrayNotHasKey('second_link', $cards[0], 'a slide with one button is sent as it always was');
+        $this->assertStringNotContainsString('lk-hero-links', $this->hero($cards));
+
+        $cards = app(SectionDataResolver::class)->blockCards([$this->card('slide', ['title' => 'Winter', 'link' => '/products', 'second_link' => '/brands', 'second_button_text' => 'Our <b>brands</b>'])]);
+        $drawn = $this->hero($cards);
+        $this->assertStringContainsString('<a href="/brands" class="lk-hero-second">Our &lt;b&gt;brands&lt;/b&gt;</a>', $drawn);
+        $this->assertStringContainsString('<a href="/products" class="ml-btn ml-btn-light">', $drawn);
+    }
+
+    public function test_what_goes_on_by_itself_has_a_button_to_stop_it_which_is_seen_where_the_look_asks_for_it(): void
+    {
+        $still = ['image' => '/a.png', 'title' => 'Winter', 'span' => 'small'];
+        $turning = ['images' => ['/a.png', '/b.png']] + $still;
+        $this->assertStringNotContainsString('data-lk-pause', $this->hero([$still]));
+        $this->assertStringNotContainsString('data-lk-pause', $this->hero([$still, $still], ['autoplay' => false]));
+        $this->assertStringContainsString('data-lk-pause', $this->hero([$still, $still]));
+        $this->assertStringContainsString('data-lk-pause', $this->hero([$turning]));
+        foreach (['banner-grid', 'banner-mosaic'] as $partial) {
+            $drawn = fn (array $card): string => view("theme-sections.partials.{$partial}", ['cards' => [$card], 'settings' => [], 'placeholder' => '/none.png'])->render();
+            $this->assertStringNotContainsString('data-lk-pause', $drawn($still));
+            $this->assertStringContainsString('data-lk-pause', $drawn($turning));
+        }
+
+        $moves = fn (array $chosen): string => ExperienceStyles::attributes(app(ExperienceResolver::class)->resolve(own: ['motion' => $chosen]))['data-lk-moves'];
+        $this->assertStringNotContainsString('pause_button', $moves([]));
+        $this->assertStringContainsString('pause_button', $moves(['pause_button' => true]));
+    }
+
+    /** @param  array<int, array<string, mixed>>  $cards */
+    private function hero(array $cards, array $settings = []): string
+    {
+        return view('theme-sections.partials.hero', ['slides' => $cards, 'settings' => $settings, 'placeholder' => '/none.png'])->render();
+    }
+
     /** @return  list<string> */
     private function all(string $pattern, string $drawn): array
     {

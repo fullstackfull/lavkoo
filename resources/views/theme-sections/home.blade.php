@@ -1072,6 +1072,15 @@
             revealables.forEach(function (el) { observer.observe(el); });
         }
 
+        // What goes on by itself in a section stands still once the visitor stopped it there.
+        function isHeld(part) { return Boolean(part.closest('.tbs.is-held')); }
+        root.querySelectorAll('[data-lk-pause]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var isStill = button.closest('.tbs').classList.toggle('is-held');
+                button.setAttribute('aria-label', isStill ? button.dataset.goOn : button.dataset.stop);
+            });
+        });
+
         // Hero sliders — self-contained so the section does not depend on the theme's slider library.
         root.querySelectorAll('[data-ml-slider]').forEach(function (slider) {
             var slides = Array.prototype.slice.call(slider.querySelectorAll('.ml-hero__slide'));
@@ -1088,7 +1097,7 @@
                 slides.forEach(function (slide, i) { slide.classList.toggle('is-active', i === current); });
                 dots.forEach(function (dot, i) { dot.classList.toggle('is-active', i === current); });
             }
-            function play() { if (autoplay) { stop(); timer = setInterval(function () { show(current + 1); }, Math.max(2000, interval)); } }
+            function play() { if (autoplay) { stop(); timer = setInterval(function () { if (!isHeld(slider)) show(current + 1); }, Math.max(2000, interval)); } }
             function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
             slider.querySelectorAll('[data-ml-slide]').forEach(function (button) {
@@ -1201,6 +1210,7 @@
                 return Math.abs(rail.scrollLeft) + rail.clientWidth >= rail.scrollWidth - 8;
             }
             function advance() {
+                if (isHeld(rail)) return;
                 if (atEnd()) {
                     rail.scrollTo({left: 0, behavior: 'smooth'});
                     return;
@@ -1453,7 +1463,7 @@
             if (frames.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             var at = 0;
             setInterval(function () {
-                if (document.hidden) return;
+                if (document.hidden || isHeld(tile)) return;
                 frames[at].classList.remove('is-on');
                 at = (at + 1) % frames.length;
                 frames[at].classList.add('is-on');

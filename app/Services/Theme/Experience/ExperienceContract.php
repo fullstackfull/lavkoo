@@ -131,6 +131,8 @@ final class ExperienceContract
                 'theme_reveal' => self::flag(true),
                 'mobile_nav' => self::flag(true),
                 'celebration' => self::flag(false),
+                // A button that stops the banners and rows that go on by themselves.
+                'pause_button' => self::flag(false),
             ],
             'components' => [
                 'header' => self::choice('capsule', ['capsule', 'bar', 'centered']),

@@ -1996,4 +1996,7 @@ return [
 	'under_the_picture_they_take_the_colour_of_the_page' => 'तस्वीर के नीचे शब्द पेज के रंग में दिखते हैं',
 	'first_on_a_phone_over_its_whole_width' => 'फ़ोन पर सबसे पहले, पूरी चौड़ाई में',
 	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'चौड़ी स्क्रीन पर इसकी जगह और आकार वही रहते हैं',
+	'look_pause_button' => 'अपने आप चलने वाले बैनर और कतारें रोकने का बटन',
+	'stop_the_movement' => 'चलना रोकें',
+	'let_it_move_again' => 'फिर से चलने दें',
 ];

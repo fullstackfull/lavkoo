@@ -13237,4 +13237,7 @@ return [
 	'under_the_picture_they_take_the_colour_of_the_page' => 'Under the picture the words take the text colour of the page',
 	'first_on_a_phone_over_its_whole_width' => 'First on a phone, over its whole width',
 	'on_wide_screens_it_keeps_its_place_and_its_shape' => 'On wide screens it keeps its place and its shape',
+	'look_pause_button' => 'A button that stops banners and rows which move by themselves',
+	'stop_the_movement' => 'Stop the movement',
+	'let_it_move_again' => 'Let it move again',
 ];

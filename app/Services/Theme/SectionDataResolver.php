@@ -39,7 +39,7 @@ class SectionDataResolver
     public const BUNDLE_LIMIT = 12;
 
     /** Settings of a card that travel with it only where its merchant chose them, so that every other card is sent as it always was. */
-    private const ONLY_WHERE_ASKED_FOR = ['first_on_phone'];
+    private const ONLY_WHERE_ASKED_FOR = ['first_on_phone', 'second_link', 'second_button_text'];
 
     /**
      * One brand with its products — the brand half of category_showcase.

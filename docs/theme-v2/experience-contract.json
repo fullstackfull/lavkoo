@@ -624,6 +624,10 @@
             "celebration": {
                 "type": "boolean",
                 "default": false
+            },
+            "pause_button": {
+                "type": "boolean",
+                "default": false
             }
         },
         "components": {
@@ -4239,6 +4243,14 @@
                     "type": "text",
                     "default": ""
                 },
+                "second_link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "second_button_text": {
+                    "type": "text",
+                    "default": ""
+                },
                 "align": {
                     "type": "select",
                     "default": "start",
@@ -5107,7 +5119,8 @@
             "gallery": true,
             "theme_reveal": true,
             "mobile_nav": true,
-            "celebration": false
+            "celebration": false,
+            "pause_button": false
         },
         "components": {
             "header": "capsule",
