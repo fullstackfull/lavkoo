@@ -13,6 +13,11 @@ const MARKETS = {
         name: 'Syria', arabic: 'سوريا', path: 'sy', currency: { name: 'Syrian Pound', symbol: 'SYP', code: 'SYP' }, timezone: 'Asia/Damascus', dialling: 963, digits: 9, beginnings: '9', postal: 5, tax: null,
         company: 'Invented Beauty Trading Syria', series: 'TSY', sending: [['Standard delivery', '60000'], ['Express delivery', '120000']],
     },
+    // Only when it is asked for: a market made from nothing and taken away again (e3-new-market.js).
+    JO: {
+        name: 'Jordan', arabic: 'الأردن', path: 'jo', currency: { name: 'Jordanian Dinar', symbol: 'JD', code: 'JOD' }, timezone: 'Asia/Amman', dialling: 962, digits: 9, beginnings: '7', postal: 5, tax: { name: 'VAT', rate: 16 }, isExtra: true,
+        company: 'Invented Beauty Trading Jordan', series: 'TJO', sending: [['Standard delivery', '3.500'], ['Express delivery', '6.750']],
+    },
 };
 const TEXTS = ['terms', 'privacy', 'refund', 'return', 'cancellation', 'shipping'];
 const today = new Date().toISOString().slice(0, 10);
@@ -113,7 +118,7 @@ const theShelfAndTheWallets = async (manager, code) => {
     const asked = process.argv.slice(2);
     const from = Number((asked.find((word) => word.startsWith('--from=')) || '--from=0').slice(7));
     const codes = asked.filter((word) => MARKETS[word]);
-    for (const code of codes.length ? codes : Object.keys(MARKETS)) {
+    for (const code of codes.length ? codes : Object.keys(MARKETS).filter((code) => !MARKETS[code].isExtra)) {
         const market = MARKETS[code];
         const steps = [
             () => theCurrency(people.owner, code, market.currency),
