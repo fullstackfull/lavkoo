@@ -27,7 +27,7 @@ final class TestWorldBuilder
     private const KEPT = [
         'migrations', 'business_settings', 'currencies', 'admin_roles', 'admins', 'categories', 'brands', 'attributes', 'colors', 'taxes', 'system_tax_setups', 'tax_additional_setups', 'legal_entities', 'storefront_legal_documents', 'storefront_legal_acceptances', 'markets', 'shipping_methods', 'shipping_types',
         'inventory_locations', 'addon_settings', 'oauth_clients', 'oauth_personal_access_clients', 'offline_payment_methods', 'withdrawal_methods', 'shops', 'translations', 'themes', 'theme_versions', 'theme_sections', 'theme_blocks', 'theme_assets', 'theme_saved_parts', 'theme_pages', 'audit_logs', 'platform_market_settings',
-        'payment_gateway_accounts', 'email_templates', 'business_pages', 'help_topics', 'social_medias', 'notification_messages', 'address_regions', 'address_cities', 'permissions', 'roles', 'storages', 'sensitive_action_approvals',
+        'payment_gateway_accounts', 'email_templates', 'business_pages', 'help_topics', 'social_medias', 'notification_messages', 'address_regions', 'address_cities', 'permissions', 'roles', 'login_setups', 'storages', 'sensitive_action_approvals',
     ];
 
     public function __construct(private readonly DeclaredTestWorld $world, private readonly MarketGround $ground, private readonly MarketThemes $themes, private readonly InvoiceNumberAllocator $invoices)

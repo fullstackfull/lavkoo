@@ -15,7 +15,8 @@ scripts/staging-world/status.sh
 ```
 
 It needs nginx, php-fpm 8.3, redis, MariaDB, python3, zstd, rsync and iptables, and root (for the wall below). The database needs a full schema first: the platform's migrations
-do not begin from an empty database (`CLAUDE.md`), and its first dump is not in the repository.
+do not begin from an empty database (`CLAUDE.md`), and its first dump is not in the repository. A structure whose column types were
+inferred from the code needs `inferred-columns.sql` as well.
 
 | Script | What it does |
 |---|---|

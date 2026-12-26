@@ -99,6 +99,9 @@ final class PlatformWorld
         foreach ($settings as $type => $value) {
             DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => is_array($value) ? json_encode($value) : (string) $value] + $this->stamps());
         }
+        foreach (['login_options' => ['manual_login' => 1, 'otp_login' => 0, 'social_login' => 0], 'social_media_for_login' => ['google' => 0, 'facebook' => 0, 'apple' => 0], 'email_verification' => 0, 'phone_verification' => 0] as $key => $value) {
+            DB::table('login_setups')->updateOrInsert(['key' => $key], ['value' => is_array($value) ? json_encode($value) : (string) $value] + $this->stamps());
+        }
         DB::table('shipping_types')->updateOrInsert(['seller_id' => 0], ['shipping_type' => 'order_wise'] + $this->stamps());
     }
 

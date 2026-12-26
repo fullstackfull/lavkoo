@@ -7,7 +7,7 @@ for program in nginx redis-server mariadb python3 rsync iptables setpriv zstd; d
 umask 022
 mkdir -p "$RUN" "$LOGS/nginx" "$HOME_OF_WORLD"/{cache,etc/php,outside/payments,redis,storage/app/public,storage/app/private,storage/logs,storage/framework/{cache/data,sessions,views}}
 
-mariadb "$DATABASE" -e 'select 1 from business_settings limit 1' >/dev/null 2>&1 || stop "the database '$DATABASE' has no tables of the platform. README.md, \"The database\"."
+mariadb "$DATABASE" -e 'select 1 from business_settings limit 1' >/dev/null 2>&1 || stop "the database '$DATABASE' has no tables of the platform. README.md."
 
 [ -f "$HOME_OF_WORLD/etc/pay.key" ] || openssl rand -hex 16 > "$HOME_OF_WORLD/etc/pay.key"
 
