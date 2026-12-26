@@ -10,6 +10,7 @@ return [
         'subtitle'    => ['type' => 'text', 'label' => 'subtitle', 'default' => ''],
         'style'       => ['type' => 'select', 'label' => 'display_style', 'default' => 'panel',
                           'options' => ['panel', 'two_column', 'cards']],
+        'with_search' => ['type' => 'boolean', 'label' => 'with_a_search_field', 'default' => false],
         'button_text' => ['type' => 'text', 'label' => 'button_text', 'default' => ''],
         'link'        => ['type' => 'link', 'label' => 'link', 'default' => ''],
     ],

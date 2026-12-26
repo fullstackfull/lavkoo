@@ -3412,6 +3412,10 @@
                             "cards"
                         ]
                     },
+                    "with_search": {
+                        "type": "boolean",
+                        "default": false
+                    },
                     "button_text": {
                         "type": "text",
                         "default": ""
@@ -4610,6 +4614,10 @@
                 }
             },
             "qa": {
+                "subject": {
+                    "type": "text",
+                    "default": ""
+                },
                 "question": {
                     "type": "text",
                     "default": ""

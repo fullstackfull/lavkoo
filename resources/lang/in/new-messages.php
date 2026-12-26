@@ -1980,4 +1980,10 @@ return [
 	'on_now' => 'अभी चल रहा है',
 	'coming_on' => 'शुरुआत',
 	'this_offer_is_over' => 'यह ऑफ़र खत्म हो गया',
+	'with_a_search_field' => 'खोज फ़ील्ड के साथ',
+	'subject_of_the_question' => 'सवाल का विषय',
+	'questions_of_one_subject_are_shown_together_when_it_is_pressed' => 'विषय दबाने पर केवल उसी के सवाल दिखते हैं। ज़रूरत न हो तो खाली छोड़ें',
+	'subjects_of_the_questions' => 'सवालों के विषय',
+	'search_in_the_questions' => 'सवालों में खोजें',
+	'no_question_was_found' => 'इन शब्दों वाला कोई सवाल नहीं है',
 ];

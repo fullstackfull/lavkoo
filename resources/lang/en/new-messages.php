@@ -13221,4 +13221,10 @@ return [
 	'on_now' => 'On now',
 	'coming_on' => 'Starts on',
 	'this_offer_is_over' => 'This offer is over',
+	'with_a_search_field' => 'With a search field',
+	'subject_of_the_question' => 'Subject of the question',
+	'questions_of_one_subject_are_shown_together_when_it_is_pressed' => 'Pressing a subject shows its questions alone. Leave it empty if you do not need it',
+	'subjects_of_the_questions' => 'Subjects of the questions',
+	'search_in_the_questions' => 'Search the questions',
+	'no_question_was_found' => 'No question has these words',
 ];

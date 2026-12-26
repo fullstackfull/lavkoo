@@ -2141,4 +2141,10 @@ return [
 	'on_now' => 'এখন চলছে',
 	'coming_on' => 'শুরু',
 	'this_offer_is_over' => 'এই অফার শেষ',
+	'with_a_search_field' => 'সার্চ ঘরসহ',
+	'subject_of_the_question' => 'প্রশ্নের বিষয়',
+	'questions_of_one_subject_are_shown_together_when_it_is_pressed' => 'কোনো বিষয়ে চাপ দিলে শুধু তার প্রশ্ন দেখা যায়। দরকার না হলে খালি রাখুন',
+	'subjects_of_the_questions' => 'প্রশ্নের বিষয়গুলো',
+	'search_in_the_questions' => 'প্রশ্নে খুঁজুন',
+	'no_question_was_found' => 'এই কথায় কোনো প্রশ্ন নেই',
 ];

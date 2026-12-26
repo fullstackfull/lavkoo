@@ -4259,4 +4259,10 @@ return [
 	'on_now' => 'متاح الآن',
 	'coming_on' => 'يبدأ في',
 	'this_offer_is_over' => 'انتهى العرض',
+	'with_a_search_field' => 'مع خانة بحث',
+	'subject_of_the_question' => 'موضوع السؤال',
+	'questions_of_one_subject_are_shown_together_when_it_is_pressed' => 'عند الضغط على الموضوع تظهر أسئلته وحدها. اتركه فارغًا إن لم تحتج إليه',
+	'subjects_of_the_questions' => 'مواضيع الأسئلة',
+	'search_in_the_questions' => 'ابحث في الأسئلة',
+	'no_question_was_found' => 'لا يوجد سؤال بهذه الكلمات',
 ];

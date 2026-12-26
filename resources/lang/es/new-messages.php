@@ -9252,4 +9252,10 @@ return [
 	'on_now' => 'Disponible ahora',
 	'coming_on' => 'Empieza el',
 	'this_offer_is_over' => 'Esta oferta terminó',
+	'with_a_search_field' => 'Con campo de búsqueda',
+	'subject_of_the_question' => 'Tema de la pregunta',
+	'questions_of_one_subject_are_shown_together_when_it_is_pressed' => 'Al pulsar un tema se muestran solo sus preguntas. Déjalo vacío si no lo necesitas',
+	'subjects_of_the_questions' => 'Temas de las preguntas',
+	'search_in_the_questions' => 'Busca en las preguntas',
+	'no_question_was_found' => 'Ninguna pregunta tiene estas palabras',
 ];

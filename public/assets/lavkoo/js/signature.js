@@ -347,6 +347,24 @@
         });
     });
 
+    /* Arabic is typed with and without its small marks, and with one alef for another. */
+    const plain = (words) => words.normalize("NFKD").replace(/[\u0300-\u036f\u0640\u064b-\u0655\u0670]/g, "").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647").toLowerCase().trim();
+    document.querySelectorAll("[data-lk-asked]").forEach((asked) => {
+        const by = asked.querySelector(".lk-asked__by"), field = by.querySelector("input"), subjects = [...by.querySelectorAll("button")];
+        const none = asked.querySelector(".lk-asked__none"), questions = [...asked.querySelectorAll("details")].map((one) => ({ one, says: plain(one.textContent) }));
+        const find = () => {
+            const chosen = subjects.find((button) => button.getAttribute("aria-pressed") === "true"), subject = chosen ? chosen.dataset.subject : "", wanted = field ? plain(field.value) : "";
+            questions.forEach(({ one, says }) => { one.hidden = (subject !== "" && one.dataset.subject !== subject) || !says.includes(wanted); });
+            none.textContent = questions.every(({ one }) => one.hidden) ? asked.dataset.none : "";
+        };
+        subjects.forEach((button) => button.addEventListener("click", () => {
+            subjects.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+            find();
+        }));
+        if (field) field.addEventListener("input", find);
+        by.hidden = false;
+    });
+
     document.querySelectorAll("[data-lk-tabs]").forEach((group) => {
         const tabs = [...group.querySelectorAll('[role="tab"]')];
         const choose = (tab, focus) => {

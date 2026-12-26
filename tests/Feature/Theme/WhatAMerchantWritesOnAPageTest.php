@@ -142,6 +142,32 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $this->assertSame(SectionReadiness::READY, $verdict(['show_over' => true])['state']);
     }
 
+    public function test_questions_are_sorted_by_their_subjects_and_searched_where_the_merchant_asked_for_it(): void
+    {
+        $asked = fn (array $settings, array $subjects): string => $this->drawn('faq', $settings, $cards = array_map(fn (string $subject): array => $this->card('qa', ['subject' => $subject, 'question' => "About {$subject}?"]), $subjects), ['blocks' => $cards, '__section' => ['blocks' => $cards]]);
+
+        foreach ([['', ''], ['Delivery', 'Delivery'], []] as $subjects) {
+            $this->assertStringNotContainsString('lk-asked', $asked([], $subjects), 'nothing to choose between');
+        }
+        $drawn = $asked([], ['Delivery', ' Perfumes ', 'Delivery', '']);
+        $this->assertSame(['', 'Delivery', 'Perfumes'], $this->all('/<button type="button" data-subject="([^"]*)"/', $drawn));
+        $this->assertSame(['Delivery', 'Perfumes', 'Delivery', ''], $this->all('/<details[^>]* data-subject="([^"]*)"/', $drawn));
+        $this->assertStringNotContainsString('type="search"', $drawn);
+
+        $searched = $asked(['with_search' => true], ['']);
+        $this->assertStringContainsString('type="search"', $searched);
+        $this->assertStringContainsString('<div class="lk-asked__by" hidden>', $searched, 'it is shown by the script that answers it');
+        $this->assertStringNotContainsString('data-subject', $searched);
+    }
+
+    /** @return  list<string> */
+    private function all(string $pattern, string $drawn): array
+    {
+        preg_match_all($pattern, $drawn, $found);
+
+        return $found[1];
+    }
+
     /** @return  array{type: string, settings: array<string, mixed>} */
     private function card(string $type, array $settings): array
     {
