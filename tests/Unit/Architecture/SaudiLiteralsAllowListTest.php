@@ -186,7 +186,7 @@ class SaudiLiteralsAllowListTest extends TestCase
         ],
         'app/Services/Address/AddressCountry.php' => [
             'sa' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'one of the spellings by which an address book entry is recognised as Saudi'],
-            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code isoCode() answers with once isSaudi() has recognised one of those spellings, before it looks through the five other markets'],
+            'SA' => ['count' => 2, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code isoCode() answers with once isSaudi() has recognised one of those spellings, before it looks through the five other markets, and the country a new structured address -- the Saudi one -- starts with on a platform without storefronts'],
         ],
         'app/Services/Payments/GatewayCapabilityRegistry.php' => [
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'E-07/E-08 (gateway capabilities per market)', 'why' => 'one row of MARKETS, beside AE, KW, QA, BH and OM: the six the registry answers a gateway question for'],
