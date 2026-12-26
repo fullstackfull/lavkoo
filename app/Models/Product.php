@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Models\Scopes\SellerMarketProductScope;
 use App\Models\Scopes\StaffCountryProductScope;
+use App\Services\Catalog\ProductAsOthersReadIt;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
 use App\Traits\StorageTrait;
@@ -71,7 +74,7 @@ use App\Services\DigitalFileAddressService;
  */
 class Product extends Model
 {
-    use StorageTrait, CacheManagerTrait;
+    use StorageTrait, CacheManagerTrait, KeepsFieldsForItsOwner;
 
     protected $fillable = [
         'user_id',
@@ -203,6 +206,16 @@ class Product extends Model
     public function getScanCodeAttribute(): ?string
     {
         return $this->barcode ?: $this->code;
+    }
+
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return ($this->attributes['added_by'] ?? null) === 'seller' && $reader->isTheShop(sellerId: $this->attributes['user_id'] ?? null);
+    }
+
+    protected function asOthersReadIt(array $attributes): array
+    {
+        return ProductAsOthersReadIt::product(product: $attributes);
     }
 
     public function providerMappings(): HasMany

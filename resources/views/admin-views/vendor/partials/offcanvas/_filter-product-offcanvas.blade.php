@@ -44,13 +44,13 @@
                 <div class="d-flex align-items-center gap-2">
                     <div class="form-group mb-0">
                         <label for="min_price" class="mb-1 fs-12">{{ translate('Min') }}</label>
-                        <input type="number" id="min_price" class="form-control text-center" name="min_price"
+                        <input type="number" step="any" id="min_price" class="form-control text-center" name="min_price"
                             placeholder="{{ session('currency_symbol') }}{{ '0' }}" value="0">
                     </div>
                     <div class="mt-4">-</div>
                     <div class="form-group mb-0">
                         <label for="max_price" class="mb-1 fs-12">{{ translate('Max') }}</label>
-                        <input type="number" id="max_price" class="form-control text-center"
+                        <input type="number" step="any" id="max_price" class="form-control text-center"
                             name="max_price" value="1000"
                             placeholder="{{ session('currency_symbol') }}1000">
                     </div>

@@ -4,6 +4,7 @@
 
 @section('content')
     @php
+        use App\Services\DiscountShares\DiscountAgreements;
         use App\Services\Storefront\CouponCountry;
 
         // A coupon's amounts are typed in the currency of its own storefront and never converted from another's, so the page is
@@ -68,8 +69,12 @@
                                                     <option disabled selected>{{translate('select_coupon_bearer')}}</option>
                                                     <option value="seller">{{translate('vendor')}}</option>
                                                     <option value="inhouse">{{translate('admin')}}</option>
+                                                    @if (DiscountAgreements::areKept())
+                                                        <option value="shared">{{ translate('shared_by_the_platform_and_the_vendor') }}</option>
+                                                    @endif
                                                 </select>
                                             </div>
+                                            @include('admin-views.coupon.partials._share-of-the-shop')
                                         </div>
                                         <div class="col-md-6 col-lg-4 coupon_by first_order">
                                             <label for="name"
@@ -118,7 +123,7 @@
                                                    class="form-label d-flex">{{translate('discount_Amount')}}<span class="text-danger">*</span>
                                                 <span id="discount_currency">(<span class="coupon-currency">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>)</span>
                                                 <span id="discount_percent"> (%)</span></label>
-                                            <input type="number" min="1" max="1000000" name="discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="discount"
                                                    value="{{ old('discount') }}" class="form-control"
                                                    id="discount"
                                                    placeholder="{{translate('ex')}} : 500">
@@ -130,7 +135,7 @@
                                                 <span class="text-danger">*</span>
                                                 (<span class="coupon-currency">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>)
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="min_purchase"  data-required-msg="{{ translate('Minimum_purchase_field_is_required') }}"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="min_purchase"  data-required-msg="{{ translate('Minimum_purchase_field_is_required') }}"
                                                    value="{{ old('min_purchase') }}" class="form-control"
                                                    id="minimum purchase"
                                                    placeholder="{{translate('ex')}} : 100" required>
@@ -141,7 +146,7 @@
                                                 {{translate('maximum_discount')}}
                                                 (<span class="coupon-currency">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>)
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="max_discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="max_discount"
                                                    value="{{ old('max_discount') }}"
                                                    class="form-control" id="maximum discount"
                                                    placeholder="{{translate('ex')}} : 5000">
@@ -187,6 +192,12 @@
                                 <a class="k-tab" href="{{ route('admin.coupon.add', ['status' => 0, 'searchValue' => request('searchValue')]) }}"
                                    aria-current="{{ request('status') === '0' ? 'true' : 'false' }}">{{ translate('Disabled') }}</a>
                             </x-slot:tabs>
+
+                            @if (DiscountAgreements::areKept())
+                                <x-slot:actions>
+                                    <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('admin.coupon.agreements') }}">{{ translate('agreements_of_the_shops') }}</a>
+                                </x-slot:actions>
+                            @endif
 
                             <x-slot:bulk>
                                 <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-status="1">
@@ -259,7 +270,7 @@
                                         </td>
                                         <td class="k-table__num"><span class="k-num">{{ $coupon['limit'] ?? '—' }}</span></td>
                                         <td class="k-table__num"><span class="k-num">{{ $coupon['order_count'] }}</span></td>
-                                        <td>{{ translate($coupon['coupon_bearer'] == 'inhouse' ? 'admin' : $coupon['coupon_bearer']) }}</td>
+                                        <td>{{ \App\Services\CouponService::whoPaysInWords(coupon: $coupon) }}</td>
                                         <td>
                                             <form
                                                 action="{{route('admin.coupon.status',[$coupon['id'],$coupon['status']?0:1])}}"

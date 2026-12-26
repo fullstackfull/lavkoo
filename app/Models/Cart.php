@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Scopes\StorefrontCartScope;
+use App\Services\DiscountShares\DiscountTerms;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -46,6 +47,9 @@ class Cart extends Model
 {
     /** What the sets of the basket take off this line, already inside `discount`. Worked out on every read and never stored: a set can end. */
     public float $bundleDiscount = 0.0;
+
+    /** @var list<array{discount: float, terms: DiscountTerms|null}> the same saving, set by set, with the terms that say who pays for it */
+    public array $savingsOfItsSets = [];
 
     protected $casts = [
         'id' => 'integer',

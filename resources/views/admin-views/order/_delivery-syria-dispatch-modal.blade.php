@@ -35,7 +35,7 @@
                                 <option value="">--{{ translate('select') }}--</option>
                                 @foreach($deliverySyriaRates as $rate)
                                     <option value="{{ $rate->code }}">
-                                        {{ $rate->governorate }} ({{ translate('per_kg') }}: {{ $rate->base_cost }})
+                                        {{ $rate->governorate }} ({{ translate('per_kg') }}: {{ amountWithoutCode(amount: $rate->base_cost, currencyCode: 'SYP') }})
                                     </option>
                                 @endforeach
                             </select>

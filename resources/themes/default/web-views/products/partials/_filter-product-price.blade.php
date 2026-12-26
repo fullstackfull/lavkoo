@@ -10,13 +10,13 @@
         <div class="d-flex align-items-end gap-2 mt-1">
             <div class="form-group mb-0">
                 <label for="min_price" class="mb-1 fs-12 fw-semibold">{{ translate('Min') }}</label>
-                <input type="number" id="min_price" name="min_price" class="form-control form-control--sm bg-black-09"
+                <input type="number" step="any" id="min_price" name="min_price" class="form-control form-control--sm bg-black-09"
                        placeholder="{{ $priceFilterSign }}{{ '0' }}">
             </div>
             <div class="mb-2">-</div>
             <div class="form-group mb-0">
                 <label for="max_price" class="mb-1 fs-12 fw-semibold">{{ translate('Max') }}</label>
-                <input type="number" id="max_price" name="max_price" class="form-control form-control--sm bg-black-09"
+                <input type="number" step="any" id="max_price" name="max_price" class="form-control form-control--sm bg-black-09"
                        placeholder="{{ $priceFilterSign }}{{ getProductMaxUnitPriceRange(type: 'web') }}">
             </div>
             <button class="btn btn--primary py-1 px-2 fs-13 action-search-products-by-price" aria-label="{{ translate('apply') }}">
@@ -73,9 +73,6 @@
 
                 minInput.val(minValue !== null ? minValue : minInput.attr('placeholder'));
                 maxInput.val(maxValue !== null ? maxValue : maxInput.attr('placeholder'));
-
-                let distance = maxValue - minValue;
-                $('#slider_distance').text("$" + distance.toLocaleString());
             }
 
             function clamp(value, min, max) {

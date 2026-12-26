@@ -93,7 +93,7 @@ final class DemoPictures
         if ($this->register === null) {
             $this->register = [];
             foreach (self::FOLDERS as $folder) {
-                foreach (glob(base_path(ltrim($folder, '/')) . '*.webp') ?: [] as $file) {
+                foreach (glob(public_path($folder) . '*.webp') ?: [] as $file) {
                     $this->register[(int) filesize($file)][] = $file;
                 }
             }

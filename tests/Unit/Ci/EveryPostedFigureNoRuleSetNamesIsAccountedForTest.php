@@ -194,6 +194,8 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var array<string, string>
      */
     private const ANSWERED = [
+        "app/Services/CouponService.php\tshareOfTheShop()\tshop_share_percent\tround()" =>
+            'CouponService::whoPaysRules asks for a number from 1 to 99, and CouponAddRequest and CouponUpdateRequest both spread it into their rules, which the census does not follow (WhoPaysForACouponTest and AShopAnswersTheOffersOfThePlatformTest post it).',
         "app/Http/Controllers/Admin/Promotion/ClearanceSaleController.php\tupdateDiscountAmount()\tdiscount_amount\t<=" =>
             'Its own `<= 0` guard lets a word past, but the figure then reaches StockClearanceProductService::checkConditions, whose one judge refuses anything !is_numeric before the typed converter sees it; the screens write only when that judge says status (AClearanceDiscountIsJudgedWhateverTheSetupTypeTest).',
         "app/Http/Controllers/RestAPI/v2/seller/SellerController.php\twithdraw_request()\tamount\t>" =>

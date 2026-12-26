@@ -210,7 +210,7 @@ class SettlementCommandTest extends TestCase
 
         $this->assertSame(['vendor', 'currency', 'entries', 'credits', 'debits', 'net'], $printed['header']);
         $this->assertSame(
-            [['7', 'KWD', '1', '12.345', '0.00', '12.345'], ['7', 'SAR', '2', '100.50', '10.00', '90.50'], ['8', 'SAR', '1', '30.00', '0.00', '30.00']],
+            [['7', 'KWD', '1', '12.345', '0.000', '12.345'], ['7', 'SAR', '2', '100.50', '10.00', '90.50'], ['8', 'SAR', '1', '30.00', '0.00', '30.00']],
             $printed['rows'],
         );
         $this->assertSame(['Dry run: 3 settlement(s) would be created. Nothing was written.'], $printed['lines']);

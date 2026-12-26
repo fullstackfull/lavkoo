@@ -116,6 +116,16 @@
                         &nbsp;
                     </td>
                 </tr>
+                @if($block['totals']['set_discount'] > 0)
+                <tr>
+                    <td class="text-center">3</td>
+                    <td>{{ translate('set_discount') }}</td>
+                    <td class="text-right p-3">
+                        {{ orderMoney(order: $block, amount: $block['totals']['set_discount']) }}
+                        &nbsp;
+                    </td>
+                </tr>
+                @endif
                 <tr>
                     <td class="text-center">4</td>
                     <td>{{translate('free_Shipping_Over_Order_Amount_Discount')}}</td>

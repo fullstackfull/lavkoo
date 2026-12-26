@@ -339,8 +339,9 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 
     Route::controller(ChattingController::class)->group(function () {
         Route::get('chat/{type}', 'index')->name('chat')->middleware('customer');
-        Route::get('message', 'getMessageByUser')->name('messages');
-        Route::post('message', 'addMessage');
+        // Without a customer the conversation was asked for by the shop alone, and everybody's messages to it were the answer.
+        Route::get('message', 'getMessageByUser')->name('messages')->middleware('customer');
+        Route::post('message', 'addMessage')->middleware('customer');
     });
 
     Route::controller(UserWalletController::class)->group(function () {

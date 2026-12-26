@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\MonitoringSettings;
 use App\Services\Monitoring\Support\Histogram;
@@ -23,6 +24,8 @@ use Illuminate\Support\Facades\DB;
  */
 class MonitoringRollup extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:rollup
                             {--prune : Also delete data past its retention window}
                             {--hours=3 : How many recent hours to (re)build}';
@@ -34,6 +37,9 @@ class MonitoringRollup extends Command
         if (!config('monitoring.enabled', true)) {
             $this->warn('Monitoring is disabled; nothing to roll up.');
 
+            return self::SUCCESS;
+        }
+        if ($this->hasNoMonitoringStore(table: 'monitoring_request_buckets')) {
             return self::SUCCESS;
         }
 

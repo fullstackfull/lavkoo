@@ -134,12 +134,12 @@ class SettlementCurrencyTest extends TestCase
     {
         return [
             'three decimals of a dinar' => [12.345, 'KWD', '12.345 KWD'],
-            'a whole amount keeps two decimals' => [100, 'KWD', '100.00 KWD'],
-            'one decimal becomes two' => [1.5, 'KWD', '1.50 KWD'],
-            'four decimals are all printed' => [10.1235, 'AED', '10.1235 AED'],
-            'thousands are separated' => [1234567.5, 'kwd', '1,234,567.50 KWD'],
-            'a zero in another currency' => [0, 'KWD', '0.00 KWD'],
-            'a negative net' => [-5.5, 'KWD', '-5.50 KWD'],
+            'a whole amount keeps the decimals of its currency' => [100, 'KWD', '100.000 KWD'],
+            'one decimal becomes three' => [1.5, 'KWD', '1.500 KWD'],
+            'a dirham has two, whatever the ledger holds' => [10.1235, 'AED', '10.12 AED'],
+            'thousands are separated' => [1234567.5, 'kwd', '1,234,567.500 KWD'],
+            'a zero in another currency' => [0, 'KWD', '0.000 KWD'],
+            'a negative net' => [-5.5, 'KWD', '-5.500 KWD'],
             'the text a database returns' => ['12.3450', 'KWD', '12.345 KWD'],
             'the platform currency as the platform prints it' => [10.1235, 'SAR', '10.12SAR-symbol'],
             'the platform currency in other letters' => [1234.5, ' sar ', '1,234.50SAR-symbol'],
@@ -174,15 +174,5 @@ class SettlementCurrencyTest extends TestCase
         $this->assertSame('6.505 KWD · 30.00SAR-symbol', $currency->formatEach(amounts: ['KWD' => 6.505, 'SAR' => 30.0]));
         $this->assertSame('0.00SAR-symbol', $currency->formatEach(amounts: [SettlementCurrency::NOT_TOLD_APART => 0.0]));
         $this->assertSame('35.50SAR-symbol', $this->currency(onePerSettlement: false)->formatEach(amounts: [SettlementCurrency::NOT_TOLD_APART => 35.5]));
-    }
-
-    public function test_an_amount_is_written_to_the_decimals_the_ledger_holds_and_never_fewer_than_two(): void
-    {
-        $currency = $this->currency(onePerSettlement: true);
-
-        $this->assertSame(
-            ['12.345', '100.00', '10.1235', '0.30', '1,234,567.50', '-5.50', '12.30', '0.0001'],
-            array_map(static fn (string|int|float $amount): string => $currency->amount(amount: $amount), [12.345, 100, 10.1235, 0.1 + 0.2, 1234567.5, -5.5, 12.30004, '0.0001']),
-        );
     }
 }

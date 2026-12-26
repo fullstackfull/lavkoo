@@ -32,21 +32,12 @@ if (!function_exists('checkSetupGuideCacheKey')) {
     {
         $checkSetupGuideCacheKeys = [];
         if ($panel == 'admin') {
-            $checkSetupGuideCacheKeys = getWebConfig(name: 'setup_guide_requirements_for_admin') ?? [
-                'general_setup' => 0,
-                'shipping_method' => 0,
-                'language_setup' => 0,
-                'currency_setup' => 0,
-                'customer_login' => 0,
-                'google_map_apis' => 0,
-                'notification_configuration' => 0,
-                'digital_payment_setup' => 0,
-                'offline_payment_setup' => 0,
-                'category_setup' => Category::all()->count() > 0 ? 1 : 0,
-                'brand_setup' => Brand::all()->count() > 0 ? 1 : 0,
-                'inhouse_shop_setup' => 0,
-                'add_new_product' => Product::all()->count() > 0 ? 1 : 0,
-            ];
+            $stepDoneByARow = ['category_setup' => Category::class, 'brand_setup' => Brand::class, 'add_new_product' => Product::class];
+            $checkSetupGuideCacheKeys = getWebConfig(name: 'setup_guide_requirements_for_admin');
+
+            if ($checkSetupGuideCacheKeys === null) {
+                return isset($stepDoneByARow[$key]) ? (int) $stepDoneByARow[$key]::query()->exists() : 0;
+            }
         } else if ($panel == 'vendor') {
             $auth = auth('seller')->check() ? auth('seller')->user() : null;
             if ($auth) {

@@ -44,6 +44,10 @@
                                             <input type="radio" id="a75" name="address_type" value="office"/>
                                             <label for="a75" class="component">{{translate('office')}}</label>
                                         </li>
+                                        <li>
+                                            <input type="radio" id="a100" name="address_type" value="others"/>
+                                            <label for="a100" class="component">{{ addressTypeName(type: 'others') }}</label>
+                                        </li>
                                     </ul>
                                 </div>
 

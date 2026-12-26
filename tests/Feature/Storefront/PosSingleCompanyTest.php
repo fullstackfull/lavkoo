@@ -364,6 +364,9 @@ class PosSingleCompanyTest extends ApiAddressTestCase
      * sale has no seller to look up, and that is the admin's one query fewer. The vendor's sale carries that read and also
      * `select id from orders order by id desc limit 1`, the order-id picker's read, which costs a statement once the orders table has
      * a row in it -- the admin's order, written a moment earlier in the same case. The sum of the three is 77 either way.
+     *
+     * **25/26/26 became 26/26/26 on 2026-12-26 (F-045):** a till counts in the decimals of the store's currency and no longer in the number the operator typed, so
+     * the first sale of a process asks once which currency that is. The two that follow it find the answer kept.
      */
     public function test_one_saudi_line_costs_each_till_the_queries_it_costs_today(): void
     {
@@ -380,7 +383,7 @@ class PosSingleCompanyTest extends ApiAddressTestCase
         $vendor = $this->countingQueries($queries, fn () => $this->sellAtTheVendorTill([$this->sessionLine(1, 'Paracetamol SA', 100)], 100));
         $sellerApp = $this->countingQueries($queries, fn () => $this->sellAtTheSellerAppTill([$this->payloadLine(1, 100)], 100));
 
-        $this->assertSame([25, 26, 26], [$admin, $vendor, $sellerApp], 'a till reads what this head reads, and the rule adds nothing to it');
+        $this->assertSame([26, 26, 26], [$admin, $vendor, $sellerApp], 'a till reads what this head reads, and the rule adds nothing to it');
     }
 
     // ---- the state the company backfill must pass through ------------------------------------------------

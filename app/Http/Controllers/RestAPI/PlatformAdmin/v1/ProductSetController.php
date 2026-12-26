@@ -40,7 +40,7 @@ class ProductSetController extends ManagementController
     public function index(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::THEMES);
 
         return $this->page(request: $request, market: $market, module: PlatformPanelHand::THEMES, rows: 'sets', read: fn (PlatformPagination $page): array => $this->sets->all(
             principal: $principal,
@@ -62,7 +62,7 @@ class ProductSetController extends ManagementController
     public function show(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::THEMES);
 
         return $this->answer(request: $request, market: $market, module: PlatformPanelHand::THEMES, read: fn (): array => $this->sets->read(principal: $principal, market: $market, setId: $id));
     }
@@ -80,7 +80,7 @@ class ProductSetController extends ManagementController
     public function store(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::THEMES);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::THEMES, act: function () use ($request, $market, $principal): PlatformAdminAct {
             $set = $this->sets->draft(principal: $principal, new: PlatformFormCheck::of(request: $request, rules: $this->sets->rulesOfTheForm()));
@@ -102,7 +102,7 @@ class ProductSetController extends ManagementController
     public function update(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::THEMES);
         $stamp = PlatformAdminBody::text(request: $request, field: 'stamp', limit: PlatformRowStamp::LIMIT);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::THEMES, act: function () use ($request, $market, $principal, $id, $stamp): PlatformAdminAct {
@@ -126,7 +126,7 @@ class ProductSetController extends ManagementController
     public function switch(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::THEMES);
         $stamp = PlatformAdminBody::text(request: $request, field: 'stamp', limit: PlatformRowStamp::LIMIT);
         $state = PlatformAdminBody::oneOf(request: $request, field: 'state', allowed: PlatformProductSets::STATES);
 

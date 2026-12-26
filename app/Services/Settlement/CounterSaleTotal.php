@@ -66,6 +66,6 @@ final readonly class CounterSaleTotal
     /** A till cuts its total and its tax to whole minor units, each on its own, where the lines hold them unrounded: that is one figure still. */
     private static function areTheSameMoney(float $one, float $other): bool
     {
-        return abs($one - $other) < max(0.01, (float) smallestUnitOfTheDefaultCurrency());
+        return abs($one - $other) < max(0.01, 10 ** -moneyDecimals());
     }
 }

@@ -88,7 +88,12 @@
                             <tr>
                                 <th class="bold black p-0 text-left">{{translate('expense_Type')}} </th>
                                 <td class="p-0 p-3">:
-                                    {{ $transaction->coupon_discount_bearer == 'inhouse'?(isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(str_replace('_', ' ', $transaction->coupon->coupon_type))) : ''):'' }}
+                                    @php($whoBore = app(\App\Services\DiscountShares\WhoBoreTheDiscounts::class))
+                                    @php($borne = $whoBore->asReported(order: $transaction))
+                                    {{ $transaction->coupon_discount_bearer == 'inhouse' || $borne['coupon']['platform'] > 0 ? (isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(str_replace('_', ' ', $transaction->coupon->coupon_type))) : ''):'' }}
+                                    @if($borne['set']['platform'] > 0)
+                                        {{ translate('set_discount') }}
+                                    @endif
                                     {{ $transaction->free_delivery_bearer == 'admin'?ucwords(str_replace('_', ' ', $transaction->extra_discount_type)):'' }}
                                     @if($transaction?->refer_and_earn_discount > 0)
                                         {{ translate('and') }} {{ translate('Referral_Discount') }}
@@ -120,7 +125,7 @@
                     <td class="">1</td>
                     <td>{{translate('expense_Amount')}}</td>
                     <td class="text-right">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction?->refer_and_earn_discount ?? 0) + ($transaction->coupon_discount_bearer == 'inhouse'?$transaction->discount_amount:0) + ($transaction->free_delivery_bearer=='admin'?$transaction->extra_discount:0)), currencyCode: getCurrencyCode()) }}
+                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction?->refer_and_earn_discount ?? 0) + $whoBore->borneBy(order: $transaction, party: 'platform') + ($transaction->free_delivery_bearer=='admin'?$transaction->extra_discount:0)), currencyCode: getCurrencyCode()) }}
                     </td>
                 </tr>
                 </tbody>

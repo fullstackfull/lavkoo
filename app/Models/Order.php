@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Models\Scopes\SellerMarketOrderScope;
 use App\Models\Scopes\StaffCountryOrderScope;
 use App\Traits\HidesCustomerBalances;
 use App\Services\Address\AddressSnapshot;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Traits\DemoMaskingTrait;
 use Carbon\Carbon;
 use DateTime;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -77,6 +80,10 @@ class Order extends Model
 {
     use HidesCustomerBalances;
     use DemoMaskingTrait;
+    use KeepsFieldsForItsOwner;
+
+    /** What the platform and the rider earn on the order. */
+    private const FOR_ITS_OWNER = ['admin_commission' => 0, 'deliveryman_charge' => 0];
 
     protected $fillable = [
         'id',
@@ -201,6 +208,18 @@ class Order extends Model
         'edit_due_amount' => 'float',
         'edit_return_amount' => 'float',
     ];
+
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return ($this->attributes['seller_is'] ?? null) === 'seller' && $reader->isTheShop(sellerId: $this->attributes['seller_id'] ?? null);
+    }
+
+    protected function asOthersReadIt(array $attributes): array
+    {
+        $isTheirs = app(ReaderOfTheAnswer::class)->isTheRider(riderId: $this->attributes['delivery_man_id'] ?? null);
+
+        return array_replace($attributes, array_intersect_key($isTheirs ? Arr::except(self::FOR_ITS_OWNER, 'deliveryman_charge') : self::FOR_ITS_OWNER, $attributes));
+    }
 
     /** A guest order stores the guest_id in customer_id, so a registered customer's id alone can match a guest's order. */
     public function scopeOwnedByCustomer(Builder $query, int|string|null $customerId): Builder

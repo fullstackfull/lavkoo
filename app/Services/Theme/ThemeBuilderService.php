@@ -61,7 +61,7 @@ class ThemeBuilderService
             'type'             => $type,
             'sort_order'       => $nextOrder + 1,
             'is_visible'       => true,
-            'settings'         => $this->sectionSettings(type: $type, settings: $settings),
+            'settings'         => $this->sectionSettings(type: $type, settings: $settings + $this->registry->startingSettings($type)),
             // The page row beside the slug: the slug is what renders, the id is what lets the page
             // be renamed or disabled later without touching a section. Column-guarded like every
             // other newer field here — the builder runs against databases this migration has not

@@ -30,7 +30,7 @@ class WalletDebitRefusedException extends RuntimeException
             'Wallet debit refused for customer %s (%s, amount %s).',
             $customerId ?? '?',
             $reason,
-            number_format($amount, 2, '.', '')
+            (string) $amount
         ));
     }
 }

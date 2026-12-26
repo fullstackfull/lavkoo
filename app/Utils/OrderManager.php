@@ -49,6 +49,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\DeliverySyria\DeliverySyriaClient;
 use App\Services\Wallet\WalletPaymentRefused;
 use App\Services\DeliverySyria\DeliverySyriaRateCalculator;
+use App\Services\DiscountShares\OrderDiscountShares;
 use App\Models\DeliverySyriaGovernorateRate;
 use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
@@ -86,6 +87,7 @@ use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
 use App\Services\Checkout\OneOrderPerCheckoutSubmit;
 use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Payments\OneOrderPerPayment;
 use App\Services\Payments\WhatAPaymentCovered;
 use App\Services\Pos\HowATillCountsASale;
@@ -1316,6 +1318,8 @@ class OrderManager
         $product,
         float $netLineAmount,
         ?LinesOfOneOrder $linesOfTheOrder = null,
+        float $owedForDiscounts = 0,
+        ?LinesOfOneOrder $duesOfTheOrder = null,
     ): void {
         try {
             if (!\Illuminate\Support\Facades\Schema::hasTable('order_item_commissions')) {
@@ -1440,6 +1444,24 @@ class OrderManager
                         legalEntityId: $legalEntityId,
                     );
                 }
+
+                // What the platform pays the shop of a coupon or a set, beside what the customer paid. Settled with the earning, so that the two are the shop's due.
+                [$due] = ($duesOfTheOrder ?? app(LinesOfOneOrder::class))->add(sale: $netLineAmount + $owedForDiscounts, commission: 0, currency: $currency);
+                $owed = round($due - (float) $calculated['commissionable_amount'], 4);
+                if ($owed != 0) {
+                    $ledger->record(
+                        sellerId: $sellerId,
+                        entryType: \App\Models\VendorLedgerEntry::TYPE_DISCOUNT_SHARE,
+                        credit: max(0, $owed),
+                        debit: max(0, -$owed),
+                        referenceType: 'order_details',
+                        referenceId: $orderDetailsId,
+                        description: 'Discount of the platform on order #' . $orderId,
+                        currency: $currency,
+                        availableAt: $availableAt,
+                        legalEntityId: $legalEntityId,
+                    );
+                }
             }
         } catch (\Throwable $exception) {
             Log::warning('Commission snapshot failed for order detail ' . $orderDetailsId . ': ' . $exception->getMessage());
@@ -1472,7 +1494,7 @@ class OrderManager
             $productModel = Product::where(['id' => $cartSingleItem['product_id']])->with(['digitalVariation', 'clearanceSale' => function ($query) {
                 return $query->active();
             }])->lockForUpdate()->first();
-            $product = $productModel->toArray();
+            $product = ReaderOfTheAnswer::writingARecord(write: fn (): array => $productModel->toArray());
             unset($product['is_shop_temporary_close']);
             unset($product['meta_image_full_url']);
             unset($product['reviews']);
@@ -1481,7 +1503,7 @@ class OrderManager
             unset($product['seo_info']);
 
             if (!isset($product['digital_variation'])) {
-                $allDigitalVariation = DigitalProductVariation::with(['storage'])->where(['product_id' => $cartSingleItem['product_id']])->get()->toArray() ?? [];
+                $allDigitalVariation = ReaderOfTheAnswer::writingARecord(write: fn (): array => DigitalProductVariation::with(['storage'])->where(['product_id' => $cartSingleItem['product_id']])->get()->toArray());
                 $product['digital_variation'] = $allDigitalVariation;
             }
 
@@ -1660,6 +1682,7 @@ class OrderManager
                 'product' => $product,
                 'order_details_id' => $orderDetailsId,
                 'net_amount' => $finalAmount,
+                'sets' => BundleDiscountOfALine::ofEachSet(cartLine: $cartSingleItem, discount: $bundleDiscount),
                 'applied_tax_amount' => $appliedTaxAmount,
                 'applied_tax_rate' => $appliedTaxRate,
             ];
@@ -1689,9 +1712,16 @@ class OrderManager
         // discount is re-summed from the group each time rather than added to. Silent while the coupon ledger is off.
         CouponRedemption::record($orderId);
 
+        // Who bears its discounts, settled on the terms of this moment and before a figure of the shop's money is worked out from them.
+        $discountShares = app(OrderDiscountShares::class);
+        $discountShares->recordAPlacement(orderId: $orderId, lines: $savedLines);
+
         $linesOfTheOrder = app(LinesOfOneOrder::class);
+        $duesOfTheOrder = app(LinesOfOneOrder::class);
 
         foreach ($savedLines as $savedLine) {
+            $inTheBooks = $discountShares->lineInTheBooks(orderDetailsId: $savedLine['order_details_id'], lineAmount: $savedLine['net_amount']);
+
             // Freeze the commission for this line, here, inside the order transaction.
             //
             // Until now the only figure kept was one aggregate `orders.admin_commission`, derived
@@ -1706,8 +1736,10 @@ class OrderManager
                 orderDetailsId: $savedLine['order_details_id'],
                 cartItem: $savedLine['cart_item'],
                 product: $savedLine['product'],
-                netLineAmount: $savedLine['net_amount'],
+                netLineAmount: $inTheBooks['sold'],
                 linesOfTheOrder: $linesOfTheOrder,
+                owedForDiscounts: $inTheBooks['owed'],
+                duesOfTheOrder: $duesOfTheOrder,
             );
 
             self::addOrderLineTaxDetails(orderId: $orderId, taxConfig: $taxConfig, vendorCart: $vendorCart, savedLine: $savedLine);

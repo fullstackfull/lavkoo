@@ -458,6 +458,14 @@
                                 <span class="text-truncate">{{ translate('coupon') }}</span>
                             </a>
                         </li>
+                        @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
+                            <li>
+                                <a class="nav-link {{ Request::is('admin/coupon/agreements') ? 'active' : '' }}"
+                                   href="{{ route('admin.coupon.agreements') }}" title="{{ translate('agreements_of_the_shops') }}">
+                                    <span class="text-truncate">{{ translate('agreements_of_the_shops') }}</span>
+                                </a>
+                            </li>
+                        @endif
                         <li>
                             <a class="nav-link {{ (Request::is('admin/deal/flash') || Request::is('admin/deal/flash-add') || (Request::is('admin/deal/update*'))) ? 'active' : '' }}"
                                href="{{ route('admin.deal.flash') }}" title="{{ translate('flash_Deals') }}">

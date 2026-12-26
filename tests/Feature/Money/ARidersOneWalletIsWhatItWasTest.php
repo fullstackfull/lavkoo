@@ -22,6 +22,9 @@ use Tests\TestCase;
  *
  * The seven screens were written again when the panels were laid out anew. Before that they were read beside the old ones: every word, amount, address
  * and field of each is on it as often as it was, and each amount stands beside its own name. Where the name stood under an amount, it leads it now.
+ *
+ * Two lines were written again on 2026-12-26 (F-045): the box of a withdrawal takes the smallest coin of the money, and the hand-over to the platform asks for
+ * the default currency once more, because its decimals are read from the currency. No amount, row, answer, file or push moved.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

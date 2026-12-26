@@ -3,6 +3,7 @@
 namespace App\Services\SellerIntelligence\Severity;
 
 use App\Models\OrderDetail;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -62,7 +63,7 @@ class SellerBaselineProvider
             ->selectRaw('SUM(price * qty) as revenue')
             ->value('revenue');
 
-        return round((float) ($total ?? 0), 2);
+        return round((float) ($total ?? 0), app(StorefrontCurrency::class)->finestDecimals());
     }
 
     private function productCount(int|string $sellerId): int

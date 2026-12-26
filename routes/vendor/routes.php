@@ -26,6 +26,7 @@ use App\Http\Controllers\Vendor\POS\POSOrderController;
 use App\Http\Controllers\Vendor\Product\ProductController;
 use App\Http\Controllers\Vendor\ProfileController;
 use App\Http\Controllers\Vendor\Promotion\ClearanceSaleController;
+use App\Http\Controllers\Vendor\Promotion\PlatformOfferController;
 use App\Http\Controllers\Vendor\RefundController;
 use App\Http\Controllers\Vendor\ReviewController;
 use App\Http\Controllers\Vendor\Shipping\CategoryShippingCostController;
@@ -250,6 +251,18 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::delete(Coupon::DELETE[URI] . '/{id}', 'delete')->name('delete');
                     Route::get(Coupon::QUICK_VIEW[URI], 'getQuickView')->name('quick-view');
                     Route::get(Coupon::EXPORT[URI], 'exportList')->name('export');
+                });
+            });
+
+            // The platform's discounts that ask the shop to pay a part. An answer holds in every market the shop sells in.
+            Route::group(['prefix' => 'platform-offers', 'as' => 'platform-offers.'], function () {
+                Route::controller(PlatformOfferController::class)->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::middleware('seller_shop_markets:panel')->group(function () {
+                        Route::post('answer', 'answer')->name('answer');
+                        Route::post('standing-agreement', 'agreeBeforehand')->name('agree-beforehand');
+                        Route::delete('standing-agreement', 'endTheAgreement')->name('end-the-agreement');
+                    });
                 });
             });
 

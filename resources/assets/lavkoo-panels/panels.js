@@ -34,7 +34,13 @@
         legend: { show: false },
     });
 
-    window.lavkooPanels = { token, chartColours, lineChart, donut };
+    // A figure of a chart, with the decimals the page writes its currency with.
+    const amount = (value) => {
+        const decimals = Number(document.getElementById('get-currency-symbol')?.dataset.currencyDecimals ?? 2);
+        return Number(value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    };
+
+    window.lavkooPanels = { token, chartColours, lineChart, donut, amount };
     window.Apex = {
         colors: chartColours(),
         chart: {

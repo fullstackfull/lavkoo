@@ -86,14 +86,14 @@ final class PlatformOffers
         return ['kinds' => self::KINDS, 'locales' => $this->products->locales(), 'guide' => $this->specifications->for(purpose: 'deal_banner')->toArray()];
     }
 
-    /** @return array<string, mixed> one offer with its products, and the products of the market that answer to a search */
+    /** @return array<string, mixed> one offer with its products of this market, and the others of the market that answer to a search */
     public function read(PlatformAdminPrincipal $principal, string $market, int $offerId, ?string $search): array
     {
         $offer = $this->inMarket(market: $market)->find($offerId) ?? throw PlatformAdminApiException::notFound(what: 'offer');
         $listed = $this->listedIn(offer: $offer);
 
         return $this->described(principal: $principal, offer: $offer) + [
-            'products' => $this->shown(products: Product::query()->whereIn('id', $listed)->orderByDesc('id')->get()),
+            'products' => $this->shown(products: $this->products->narrowed(products: Product::query(), market: $market)->whereIn('id', $listed)->orderByDesc('id')->get()),
             'found' => $search === null ? [] : $this->shown(products: $this->offeredIn(market: $market)->whereNotIn('id', $listed)
                 ->where(static fn (Builder $either) => $either->where('name', 'like', '%' . addcslashes($search, '%_\\') . '%')->orWhere('code', $search))
                 ->orderByDesc('id')->limit(self::MOST_FOUND)->get()),

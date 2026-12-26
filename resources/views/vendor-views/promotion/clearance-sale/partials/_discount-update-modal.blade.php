@@ -70,7 +70,7 @@
                             <div class="custom-group-btn border w-100 justify-content-between">
                                 <input type="hidden" id="dynamic-currency-symbol" value="{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}">
                                 <div class="flex-sm-grow-1">
-                                    <input type="number" class="form-control border-0" placeholder="Ex : 10" name="discount_amount">
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control border-0" placeholder="Ex : 10" name="discount_amount">
                                 </div>
                                 <div class="flex-shrink-0 min-w-80">
                                     <select name="discount_type" id="discount_type" class="custom-select ltr border-0">

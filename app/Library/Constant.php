@@ -1128,7 +1128,8 @@ const CACHE_HOME_CATEGORIES_LIST = 'cache_home_categories_list';
 const CACHE_HOME_CATEGORIES_API_LIST = 'cache_home_categories_api_list';
 const FIND_WHAT_YOU_NEED_CATEGORIES_LIST = 'find_what_you_need_categories_list';
 const CACHE_FOR_IN_HOUSE_ALL_PRODUCTS = 'cache_for_in_house_all_products';
-const CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST = 'cache_for_home_page_top_vendors_list';
+/** Its entry holds products as arrays. The name changed when they stopped carrying what the shop paid, so an entry written before is never read again. */
+const CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST = 'cache_for_home_page_top_vendors_list_without_costs';
 const CACHE_FOR_HOME_PAGE_MORE_VENDORS_LIST = 'cache_for_home_page_more_vendors_list';
 const CACHE_FLASH_DEAL_KEYS = 'cache_flash_deal_keys';
 const CACHE_FOR_CLEARANCE_SALE_PRODUCTS_COUNT = 'cache_for_clearance_sale_products_count';

@@ -25,6 +25,8 @@
             </div>
         </div>
 
+        @include('admin-views.deal.partials._who-pays-for-a-deal')
+
         <div class="row mt-20">
             <div class="col-md-12">
                 <x-k.data-view :title="translate('flash_deal_table')" :count="$flashDeals->total()"

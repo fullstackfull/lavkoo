@@ -50,6 +50,7 @@ final class StaffCouponRoutes
             'update' => 'route:id',
             'updateStatus' => 'route:id',
             'bulkStatus' => 'inputs:ids',
+            'agreements' => 'list',
             'getVendorList' => 'none',
             'delete' => 'route:id',
         ],

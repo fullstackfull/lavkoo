@@ -144,7 +144,7 @@ final class PlatformThemeStarts
     private function refuseUnlessItMayStart(string $market): void
     {
         $this->refuseUnlessApart();
-        $this->permissions->canEdit() || throw PlatformAdminApiException::panelPermissionMissing(module: PlatformPanelHand::THEMES);
+        $this->permissions->canEdit(countries: [$market]) || throw PlatformAdminApiException::panelPermissionMissing(module: PlatformPanelHand::THEMES);
 
         if ($this->resolver->themeOf(storefront: $market) !== null) {
             throw PlatformAdminApiException::notPossible(reason: self::HAS_ITS_OWN);

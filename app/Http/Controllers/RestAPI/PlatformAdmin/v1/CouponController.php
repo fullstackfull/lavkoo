@@ -69,7 +69,7 @@ class CouponController extends ManagementController
             $new = PlatformFormCheck::of(request: $request, rules: $this->coupons->rulesOfAChange(couponId: $id));
             $done = $this->coupons->change(market: $market, couponId: $id, stamp: $stamp, new: $new);
 
-            return PlatformAdminAct::ofChanges(market: $market, answer: $done['coupon'], before: $done['before'], after: $done['after'], typed: ['title', 'code'], detail: ['coupon_id' => $id]);
+            return PlatformAdminAct::ofChanges(market: $market, answer: $done['coupon'], before: $done['before'], after: $done['after'], typed: ['title'], detail: ['coupon_id' => $id]);
         });
     }
 

@@ -236,7 +236,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
 
         $this->sendTheTemplateTo([$both])->assertSessionHas('success');
 
-        $this->assertSame([['phone' => $both->phone, 'bodyParams' => ['1' => trim("{$both->f_name} {$both->l_name}"), '2' => '1', '3' => '100']]], $this->messages);
+        $this->assertSame([['phone' => $both->phone, 'bodyParams' => ['1' => trim("{$both->f_name} {$both->l_name}"), '2' => '1', '3' => '100.00']]], $this->messages);
     }
 
     public function test_every_customer_is_messaged_when_every_storefront_sells(): void
@@ -249,7 +249,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
 
         $this->assertSame([$saudi->phone, $emirati->phone, $both->phone], $this->messagedPhones());
         $this->assertFalse(app(StorefrontCurrency::class)->isEnabled(), 'every storefront reads the platform currency here, so the two carts of one customer are amounts of one money');
-        $this->assertSame(['2' => '2', '3' => '350'], Arr::only($this->messages[2]['bodyParams'], ['2', '3']));
+        $this->assertSame(['2' => '2', '3' => '350.00'], Arr::only($this->messages[2]['bodyParams'], ['2', '3']));
     }
 
     // ---- a cart group that holds the rows of two countries ----------------------------------------------------------------------
@@ -283,7 +283,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
         $this->sendTheTemplateTo([$both])->assertSessionHas('success');
 
         $this->assertSame(2, $offered['items_count']);
-        $this->assertSame(['2' => '2', '3' => '350'], Arr::only($this->messages[0]['bodyParams'], ['2', '3']));
+        $this->assertSame(['2' => '2', '3' => '350.00'], Arr::only($this->messages[0]['bodyParams'], ['2', '3']));
     }
 
     // ---- storefronts with their own money ---------------------------------------------------------------------------------------
@@ -304,8 +304,8 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
         $this->sendTheTemplateTo([$saudi, $emirati, $both])->assertSessionHas('error', "Sent: 2, Failed: 1. Customer #{$both->id}: Customer carts are in two storefronts, each with its own money.");
 
         $this->assertSame([$saudi->phone, $emirati->phone], $this->messagedPhones());
-        $this->assertSame(['2' => '1', '3' => '100'], Arr::only($this->messages[0]['bodyParams'], ['2', '3']));
-        $this->assertSame(['2' => '1', '3' => '250'], Arr::only($this->messages[1]['bodyParams'], ['2', '3']));
+        $this->assertSame(['2' => '1', '3' => '100.00'], Arr::only($this->messages[0]['bodyParams'], ['2', '3']));
+        $this->assertSame(['2' => '1', '3' => '250.00'], Arr::only($this->messages[1]['bodyParams'], ['2', '3']));
     }
 
     public function test_a_customer_whose_carts_span_two_storefronts_with_their_own_money_is_messaged_about_the_one_that_sells(): void
@@ -316,7 +316,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
 
         $this->sendTheTemplateTo([$both])->assertSessionHas('success');
 
-        $this->assertSame(['2' => '1', '3' => '100'], Arr::only($this->messages[0]['bodyParams'], ['2', '3']));
+        $this->assertSame(['2' => '1', '3' => '100.00'], Arr::only($this->messages[0]['bodyParams'], ['2', '3']));
     }
 
     // ---- storefronts off --------------------------------------------------------------------------------------------------------
@@ -333,6 +333,6 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
         $this->sendTheTemplateTo([$emirati, $both])->assertSessionHas('success');
 
         $this->assertSame([$emirati->phone, $both->phone], $this->messagedPhones());
-        $this->assertSame(['2' => '2', '3' => '350'], Arr::only($this->messages[1]['bodyParams'], ['2', '3']));
+        $this->assertSame(['2' => '2', '3' => '350.00'], Arr::only($this->messages[1]['bodyParams'], ['2', '3']));
     }
 }

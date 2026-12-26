@@ -1,0 +1,10 @@
+<?php
+
+// The keys of config/gcc.php that no variable of the environment sets, as the test world wants them. This file is laid over the shipped one in the world's own copy of the code
+// (deploy.sh), so nothing here is ever a default of the platform. It is copied to the folder of the world once and is changed there.
+return [
+    'storefronts' => [
+        // The balances of a customer are the market's own in every market but the one the platform started in. Each market still has to be proven (wallet:prove-market-accounts).
+        'market_accounts' => ['answers_for' => ['AE', 'KW', 'QA', 'BH', 'OM'], 'writes_for' => ['AE', 'KW', 'QA', 'BH', 'OM']],
+    ],
+];

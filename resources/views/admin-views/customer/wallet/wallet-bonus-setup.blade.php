@@ -88,7 +88,7 @@
                                                class="mb-2 text-capitalize d-flex">
                                                 {{translate('bonus_amount')}} (<span id="bonus-title-percent">{{translate('%')}}</span>)
                                         </label>
-                                        <input type="number" name="bonus_amount" min="0" class="form-control" value="0"
+                                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="bonus_amount" min="0" class="form-control" value="0"
                                                id="bonus_amount" placeholder="{{translate('ex').':'.'5'}}">
                                     </div>
                                 </div>
@@ -97,7 +97,7 @@
                                         <label for="min_add_money_amount"
                                                class="mb-2 text-capitalize d-flex">{{translate('minimum_add_amount')}}
                                             (<span class="settings-row-currency">{{ $currencySymbol }}</span>) <span class="text-danger">*</span> </label>
-                                        <input type="number" name="min_add_money_amount" min="0" class="form-control"
+                                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_add_money_amount" min="0" class="form-control"
                                                id="min_add_money_amount" value="0" placeholder="{{translate('ex').':'.'100'}}"
                                                data-required-msg="{{translate('min_add_money_amount_field_is_required')}}"
                                                required>
@@ -109,7 +109,7 @@
                                         <label for="max_bonus_amount"
                                                class="mb-2 text-capitalize d-flex">{{translate('maximum_bonus')}}
                                             (<span class="settings-row-currency">{{ $currencySymbol }}</span>) </label>
-                                        <input type="number" min="0" name="max_bonus_amount" value="0" class="form-control"
+                                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" name="max_bonus_amount" value="0" class="form-control"
                                                id="max_bonus_amount" placeholder="{{translate('ex').':'.'5000'}}">
                                     </div>
                                 </div>

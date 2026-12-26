@@ -64,8 +64,8 @@ final class PlatformThemeDrafts
     /** @return array{draft_id: int, stamp: string, steps: array{undo: int, redo: int}} a draft of what customers see now, as the web editor starts one */
     public function start(string $market): array
     {
-        $this->refuseUnless(isAllowed: $this->permissions->canEdit());
         $theme = $this->themes->themeOf(market: $market);
+        $this->refuseUnless(isAllowed: $this->permissions->canEditTheme(theme: $theme));
 
         if ($this->themes->draftOf(theme: $theme) !== null) {
             throw PlatformAdminApiException::notPossible(reason: self::EXISTS);
@@ -80,7 +80,7 @@ final class PlatformThemeDrafts
     public function travel(string $market, string $stamp, string $direction): array
     {
         $draft = $this->draftAsRead(market: $market, stamp: $stamp);
-        $this->refuseUnless(isAllowed: $this->permissions->canManageStyles());
+        $this->refuseUnless(isAllowed: $this->permissions->canManageStylesOfTheme(theme: $draft->theme));
         $moved = $direction === 'redo' ? $this->history->redo(version: $draft) : $this->history->undo(version: $draft);
 
         if ($moved === null) {
@@ -178,7 +178,7 @@ final class PlatformThemeDrafts
     public function repaint(string $market, string $stamp, array $changes): array
     {
         return $this->change(market: $market, stamp: $stamp, change: function (ThemeVersion $draft) use ($changes): void {
-            $this->refuseUnless(isAllowed: $this->permissions->canManageStyles());
+            $this->refuseUnless(isAllowed: $this->permissions->canManageStylesOfTheme(theme: $draft->theme));
             $this->refuseLookFields(changes: $changes);
 
             $before = $this->look->read(version: $draft);
@@ -198,8 +198,9 @@ final class PlatformThemeDrafts
      */
     public function keepPicture(PlatformAdminPrincipal $principal, string $market, UploadedFile $picture, ?string $label): array
     {
-        $this->refuseUnless(isAllowed: $this->permissions->canEdit());
-        $kept = $this->assets->upload(theme: $this->themes->themeOf(market: $market), file: $picture, label: $label, adminId: $principal->adminId());
+        $theme = $this->themes->themeOf(market: $market);
+        $this->refuseUnless(isAllowed: $this->permissions->canEditTheme(theme: $theme));
+        $kept = $this->assets->upload(theme: $theme, file: $picture, label: $label, adminId: $principal->adminId());
 
         if ($kept['asset'] === null) {
             throw PlatformAdminApiException::notPossible(reason: (string) ($kept['error'] ?? 'the_upload_failed'));
@@ -218,7 +219,7 @@ final class PlatformThemeDrafts
     private function change(string $market, string $stamp, Closure $change): array
     {
         $draft = $this->draftAsRead(market: $market, stamp: $stamp);
-        $this->refuseUnless(isAllowed: $this->permissions->canEdit() && $this->builder->isEditable(version: $draft));
+        $this->refuseUnless(isAllowed: $this->permissions->canEditTheme(theme: $draft->theme) && $this->builder->isEditable(version: $draft));
         $trail = $this->history->remember(version: $draft);
 
         try {

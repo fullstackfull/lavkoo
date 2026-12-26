@@ -69,25 +69,25 @@
                                         @if ($row->source_amount === null)
                                             <span class="text-muted">{{ translate('odoo_no_figure_published') }}</span>
                                         @else
-                                            {{ $row->source_amount }}
+                                            {{ amountWithoutCode(amount: $row->source_amount, currencyCode: $row->currency) }}
                                         @endif
                                     </td>
                                     <td class="text-end small">
                                         @if ($row->ledger_amount === null)
                                             <span class="text-muted">{{ translate('odoo_nothing_settled') }}</span>
                                         @else
-                                            {{ $row->ledger_amount }}
+                                            {{ amountWithoutCode(amount: $row->ledger_amount, currencyCode: $row->currency) }}
                                         @endif
                                     </td>
                                     <td class="text-end small">
                                         @if ($row->odoo_amount === null)
                                             <span class="text-muted">{{ translate('odoo_not_read') }}</span>
                                         @else
-                                            {{ $row->odoo_amount }}
+                                            {{ amountWithoutCode(amount: $row->odoo_amount, currencyCode: $row->currency) }}
                                         @endif
                                     </td>
-                                    <td class="text-end small">{{ $row->sourceDifference() ?? '—' }}</td>
-                                    <td class="text-end small">{{ $row->odooDifference() ?? '—' }}</td>
+                                    <td class="text-end small">{{ $row->sourceDifference() === null ? '—' : amountWithoutCode(amount: $row->sourceDifference(), currencyCode: $row->currency) }}</td>
+                                    <td class="text-end small">{{ $row->odooDifference() === null ? '—' : amountWithoutCode(amount: $row->odooDifference(), currencyCode: $row->currency) }}</td>
                                     <td class="small">{{ $row->entries_not_posted > 0 ? $row->entries_not_posted : '' }}</td>
                                 </tr>
                             @endforeach

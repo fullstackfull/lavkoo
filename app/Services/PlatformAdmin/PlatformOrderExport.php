@@ -75,7 +75,7 @@ final class PlatformOrderExport
                         (string) $order->storefront_country,
                         ($order->legal_entity_id ?? null) === null ? '' : (int) $order->legal_entity_id,
                         (string) ($order->currency_code ?? ''),
-                        PlatformAdminPresenter::amount(sum: $order->order_amount) ?? '',
+                        $order->order_amount === null ? '' : amountForAFile(amount: $order->order_amount, currencyCode: $order->currency_code ?? null),
                     ]);
                 }
                 flush();

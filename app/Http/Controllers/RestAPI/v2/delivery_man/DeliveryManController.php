@@ -469,7 +469,8 @@ class DeliveryManController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        $last_data = DeliveryHistory::where(['order_id' => $request['order_id']])->latest()->first();
+        $isTheirOrder = Order::where(['id' => $request['order_id'], 'delivery_man_id' => $request['delivery_man']['id']])->exists();
+        $last_data = $isTheirOrder ? DeliveryHistory::where(['order_id' => $request['order_id']])->latest()->first() : null;
         return response()->json($last_data, 200);
     }
 

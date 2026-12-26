@@ -13,6 +13,7 @@ use App\Services\Marketing\MarketingMarket;
 use App\Services\Marketing\MarketingStorefront;
 use App\Services\Notification\NotificationTypeRegistry;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontMarketingStop;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -211,7 +212,7 @@ class AbandonedCartService
                         'email' => $email,
                         'storefront' => $country === '' ? null : $country,
                         'market' => $market,
-                        'cart_value' => round($value, 2),
+                        'cart_value' => round($value, app(StorefrontCurrency::class)->finestDecimals()),
                         'item_count' => (int) $ownLines->sum('quantity'),
                         'last_activity' => $lastActivity,
                     ];

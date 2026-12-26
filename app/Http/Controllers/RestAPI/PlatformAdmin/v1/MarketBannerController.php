@@ -40,7 +40,7 @@ class MarketBannerController extends ManagementController
     public function index(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
 
         return $this->page(request: $request, market: $market, module: PlatformPanelHand::MARKETING, rows: 'banners', read: fn (PlatformPagination $page): array => $this->banners->ofMarket(
             principal: $principal,
@@ -63,7 +63,7 @@ class MarketBannerController extends ManagementController
     public function store(Request $request): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::MARKETING, act: function () use ($request, $market, $principal): PlatformAdminAct {
             $new = PlatformFormCheck::of(request: $request, rules: $this->banners->rulesOfANewOne());
@@ -86,7 +86,7 @@ class MarketBannerController extends ManagementController
     public function words(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::MARKETING, act: function () use ($request, $market, $principal, $id): PlatformAdminAct {
             $words = PlatformFormCheck::of(request: $request, rules: $this->banners->rulesOfTheWords());
@@ -114,7 +114,7 @@ class MarketBannerController extends ManagementController
     public function picture(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::MARKETING, act: function () use ($request, $market, $principal, $id): PlatformAdminAct {
             $rules = $this->banners->rulesOfThePictures();
@@ -144,7 +144,7 @@ class MarketBannerController extends ManagementController
     public function visibility(Request $request, int $id): JsonResponse
     {
         $market = $this->market(request: $request);
-        $principal = $this->principal(request: $request);
+        $principal = $this->principalHolding(request: $request, module: PlatformPanelHand::MARKETING);
         $state = PlatformAdminBody::oneOf(request: $request, field: 'state', allowed: ['shown', 'hidden']);
 
         return $this->act(request: $request, market: $market, module: PlatformPanelHand::MARKETING, act: function () use ($market, $principal, $id, $state): PlatformAdminAct {

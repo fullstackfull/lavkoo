@@ -106,10 +106,10 @@
                                     <td>{{ $rate->source }} &rarr; {{ $rate->destination }}</td>
                                     <td>{{ $rate->currency }}</td>
                                     <td>{{ $rate->min_weight }} &ndash; {{ $rate->max_weight ?? translate('and_above') }}</td>
-                                    <td>{{ $rate->min_order_value }} &ndash; {{ $rate->max_order_value ?? translate('and_above') }}</td>
-                                    <td>{{ $rate->base_cost }}</td>
-                                    <td>{{ $rate->per_kg_cost }}</td>
-                                    <td>{{ $rate->free_over ?? '—' }}</td>
+                                    <td>{{ amountWithoutCode(amount: $rate->min_order_value, currencyCode: $rate->currency) }} &ndash; {{ $rate->max_order_value === null ? translate('and_above') : amountWithoutCode(amount: $rate->max_order_value, currencyCode: $rate->currency) }}</td>
+                                    <td>{{ amountWithoutCode(amount: $rate->base_cost, currencyCode: $rate->currency) }}</td>
+                                    <td>{{ amountWithoutCode(amount: $rate->per_kg_cost, currencyCode: $rate->currency) }}</td>
+                                    <td>{{ $rate->free_over === null ? '—' : amountWithoutCode(amount: $rate->free_over, currencyCode: $rate->currency) }}</td>
                                     <td>
                                         <span class="badge {{ $rate->is_active ? 'badge-soft-success' : 'badge-soft-secondary' }}">
                                             {{ $rate->is_active ? translate('in_use') : translate('not_in_use') }}

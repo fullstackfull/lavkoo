@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\Ingest\BucketWriter;
 use App\Services\Monitoring\Ingest\MetricSink;
 use App\Services\Monitoring\Collectors\CollectorRegistry;
@@ -26,6 +27,8 @@ use Illuminate\Support\Facades\DB;
  */
 class MonitoringFlush extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:flush
                             {--no-gauges : Only drain the request buffer, do not sample gauges}';
 
@@ -36,6 +39,9 @@ class MonitoringFlush extends Command
         if (!config('monitoring.enabled', true)) {
             $this->warn('Monitoring is disabled (MONITORING_ENABLED=false); nothing to do.');
 
+            return self::SUCCESS;
+        }
+        if ($this->hasNoMonitoringStore(table: 'monitoring_request_buckets')) {
             return self::SUCCESS;
         }
 

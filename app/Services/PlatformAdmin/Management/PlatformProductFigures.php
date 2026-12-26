@@ -44,6 +44,8 @@ final class PlatformProductFigures
 
     public const SET_BY_A_WAREHOUSE = 'stock_is_set_by_the_warehouse_sync';
 
+    public const NOT_WRITTEN_DOWN = 'stock_change_could_not_be_written_down';
+
     public const BELOW_WHAT_IS_HELD = 'stock_is_below_what_is_held';
 
     public const DISCOUNT_TYPES = ['percent', 'flat'];
@@ -78,7 +80,7 @@ final class PlatformProductFigures
      * @param array{price: string, discount: string, discount_type: string, variants: array<string, string>} $seen
      * @param array{price: string, discount: string, discount_type: string, variants: array<string, string>} $wanted the variants it does not name keep their price
      *
-     * @return array{market: string, figures: array<string, mixed>, before: array<string, string>, after: array<string, string>}
+     * @return array{market: string, figures: array<string, mixed>, before: array<string, string|array<string, string>>, after: array<string, string|array<string, string>>}
      */
     public function price(PlatformAdminPrincipal $principal, int $productId, array $seen, array $wanted): array
     {
@@ -131,9 +133,9 @@ final class PlatformProductFigures
                 throw PlatformAdminApiException::changedMeanwhile(what: 'product_stock', current: $this->described(product: $product));
             }
 
-            $held = $this->heldOf(product: $product, forWriting: true)[(string) $variant] ?? 0;
-            if ($wanted < $held) {
-                throw PlatformAdminApiException::notPossible(reason: self::BELOW_WHAT_IS_HELD, extra: ['held' => $held]);
+            $least = self::leastStock(variant: $variant, variations: $variations, held: $this->heldOf(product: $product, forWriting: true));
+            if ($wanted < $least) {
+                throw PlatformAdminApiException::notPossible(reason: self::BELOW_WHAT_IS_HELD, extra: ['held' => $least]);
             }
 
             $done = $this->inventory->adjust(
@@ -145,7 +147,11 @@ final class PlatformProductFigures
                 byType: 'admin',
                 variant: $variant,
             );
-            $this->refuseUnless(reason: $done['ok'] ? null : $done['reason']);
+            $this->refuseUnless(reason: match (true) {
+                !$done['ok'] => $done['reason'],
+                !$done['is_written_down'] => self::NOT_WRITTEN_DOWN,
+                default => null,
+            });
             DB::afterCommit(static fn () => cacheRemoveByType(type: 'products'));
         }
 
@@ -281,6 +287,29 @@ final class PlatformProductFigures
         return $held;
     }
 
+    /**
+     * The least there may be of a variant, or of a product without any, for every unit that is promised to be there. Units promised under a key no variant
+     * has any more are of the product all the same: whatever the other variants have to spare covers them, and this one has to cover the rest.
+     *
+     * @param array<string, array<string, mixed>> $variations
+     * @param array<string, int> $held
+     */
+    private static function leastStock(?string $variant, array $variations, array $held): int
+    {
+        if ($variant === null) {
+            return array_sum($held);
+        }
+
+        $ofNoVariant = array_sum(array_diff_key($held, $variations));
+        $toSpare = array_sum(array_map(
+            static fn (array $other, string|int $key): int => max(0, (int) ($other['qty'] ?? 0) - ($held[$key] ?? 0)),
+            $others = array_diff_key($variations, [$variant => true]),
+            array_keys($others),
+        ));
+
+        return ($held[$variant] ?? 0) + max(0, $ofNoVariant - $toSpare);
+    }
+
     /** @return array<string, array<string, mixed>> each variant by its key */
     private function variationsOf(Product $product): array
     {
@@ -325,13 +354,13 @@ final class PlatformProductFigures
      * @param array{price: string, discount: string, discount_type: string, variants: array<string, string>} $price
      * @param array{variants: array<string, string>} $beside
      *
-     * @return array<string, string>
+     * @return array<string, string|array<string, string>>
      */
     private static function written(array $price, array $beside): array
     {
         $changed = array_filter($price['variants'], static fn (string $amount, string|int $key): bool => $amount !== ($beside['variants'][$key] ?? null), ARRAY_FILTER_USE_BOTH);
 
         return ['price' => $price['price'], 'discount' => $price['discount'], 'discount_type' => $price['discount_type']]
-            + ($changed === [] ? [] : ['variants' => mb_strimwidth(implode('; ', array_map(static fn (string|int $key, string $amount): string => "{$key}: {$amount}", array_keys($changed), $changed)), 0, 500, '…')]);
+            + ($changed === [] ? [] : ['variants' => $changed]);
     }
 }

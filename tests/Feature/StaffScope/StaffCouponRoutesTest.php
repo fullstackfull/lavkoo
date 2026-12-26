@@ -196,6 +196,7 @@ class StaffCouponRoutesTest extends TestCase
             'getAddListView' => 'list',
             'add' => 'new',
             'exportList' => 'list',
+            'agreements' => 'list',
         ], $unenforced, 'what the coupon scope does not cover by id changed: narrow it, or say where the new action is narrowed instead');
     }
 

@@ -524,7 +524,7 @@
                                             {{translate('delivery_man_incentive')}} ({{ orderCurrencySymbol(order: $order) }})
                                         </label>
                                         <div class="d-flex gap-2 align-items-center">
-                                            <input type="number"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                                    value="{{ orderAmount(order: $order, amount: $order->deliveryman_charge) }}"
                                                    name="deliveryman_charge" data-order-id="{{$order['id']}}"
                                                    class="form-control" placeholder="{{translate('ex').': 20'}}"

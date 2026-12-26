@@ -82,7 +82,7 @@
                                             <label for="name"
                                                    class="title-color font-weight-medium d-flex">{{ translate('discount_Amount') }}
                                                 <span id="discount_percent"> (%)</span></label>
-                                            <input type="number" min="1" max="1000000" name="discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="discount"
                                                    value="{{ old('discount') }}" class="form-control"
                                                    id="discount"
                                                    placeholder="{{ translate('ex').': 5000'}}">
@@ -92,7 +92,7 @@
                                                    class="title-color font-weight-medium d-flex">{{ translate('minimum_purchase') }}
                                                 ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="min_purchase"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="min_purchase"
                                                    value="{{ old('min_purchase') }}" class="form-control"
                                                    id="minimum purchase"
                                                    placeholder="{{ translate('ex') }}: 100">
@@ -102,7 +102,7 @@
                                                    class="title-color font-weight-medium d-flex">{{ translate('maximum_discount') }}
                                                 ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="max_discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="max_discount"
                                                    value="{{ old('max_discount') }}"
                                                    class="form-control" id="maximum discount"
                                                    placeholder="{{ translate('ex').': 5000'}}">
@@ -189,7 +189,7 @@
                                             <div class="k-text-subtle">{{translate('Same_User_Limit')}}: <strong class="k-num">{{ $coupon['limit'] }}</strong></div>
                                             <div class="k-text-subtle">{{translate('Total_Used')}}: <strong class="k-num">{{ $coupon['order_count'] }}</strong></div>
                                         </td>
-                                        <td>{{ translate($coupon['coupon_bearer'] == 'inhouse' ? 'admin':$coupon['coupon_bearer']) }}</td>
+                                        <td>{{ \App\Services\CouponService::whoPaysInWords(coupon: $coupon) }}</td>
                                         <td>
                                             @if($vendorOwnsCoupon)
                                                 <form
@@ -318,7 +318,7 @@
                                                 <span class="k-text-subtle">–</span>
                                                 <span class="k-num">{{ date('d M, y', strtotime($platformCoupon['expire_date'])) }}</span>
                                             </td>
-                                            <td>{{ $platformCoupon['coupon_bearer'] == 'inhouse' ? translate('admin') : translate('your_shop') }}</td>
+                                            <td>@if ($platformCoupon['coupon_bearer'] != 'inhouse' && \App\Services\DiscountShares\DiscountAgreements::areKept())<a href="{{ route('vendor.platform-offers.index') }}">{{ translate('what_your_shop_is_asked_to_pay') }}</a>@else{{ $platformCoupon['coupon_bearer'] == 'inhouse' ? translate('admin') : translate('your_shop') }}@endif</td>
                                         </tr>
                                     @endforeach
                                     </tbody>

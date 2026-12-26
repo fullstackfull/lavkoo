@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\OperationalCosts;
 
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Storefront\StorefrontCurrency;
 
 /**
  * How an amount, a percentage and a rule figure are shown on the cost screens. Money stays Money all the way here; it becomes text only at the very end,
@@ -17,7 +18,7 @@ final class CostFormat
         if ($amount === null || $amount === '') {
             return self::DASH;
         }
-        $text = Money::of($amount)->toDisplay();
+        $text = Money::of($amount)->toScale(blank($currency) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currency));
 
         return $currency === null || $currency === '' ? $text : $text . ' ' . $currency;
     }

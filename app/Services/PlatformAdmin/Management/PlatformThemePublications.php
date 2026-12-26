@@ -22,7 +22,7 @@ use App\Services\Theme\ThemePermissionService;
  * get it; the draft that stood is kept among the versions.
  *
  * **A market without a theme of its own is served the default market's**, so a publish of that one changes them all: it says which markets see it, and it is
- * published only by an operator who sees every one of them.
+ * published only by an operator who sees every one of them, and whose role publishes in each.
  */
 final class PlatformThemePublications
 {
@@ -75,9 +75,13 @@ final class PlatformThemePublications
         $theme = $this->held(market: $market);
         $this->refuseUnless(isAllowed: $this->permissions->canPublishTheme(theme: $theme), permission: ThemePermissionService::PUBLISH);
 
-        if (array_diff($this->marketsServed(theme: $theme), $principal->markets) !== []) {
+        $markets = $this->marketsServed(theme: $theme);
+
+        if (array_diff($markets, $principal->markets) !== []) {
             throw PlatformAdminApiException::notPossible(reason: self::SEEN_ELSEWHERE);
         }
+
+        $this->refuseUnless(isAllowed: $markets === [] || $this->permissions->canPublish(countries: $markets), permission: ThemePermissionService::PUBLISH);
 
         if ($surface !== null && !$this->resolver->publishesEachSurfaceApart()) {
             throw PlatformAdminApiException::notPossible(reason: self::NOT_PUBLISHED_APART);
@@ -188,14 +192,20 @@ final class PlatformThemePublications
         return Theme::query()->lockForUpdate()->findOrFail($this->themes->themeOf(market: $market)->id);
     }
 
-    /** @return list<string> the open markets whose customers are served this theme: its own, and for the default market's every one without a theme of its own */
+    /**
+     * The open markets whose customers are served this theme: its own, and for the default market's every one without a theme of its own. While the default
+     * market has no theme in use those are served none, and its theme is the one they will get.
+     *
+     * @return list<string>
+     */
     private function marketsServed(Theme $theme): array
     {
         if (!$this->resolver->keepsThemesByStorefront()) {
             return array_column(StorefrontResolver::fromConfig()->activeStorefronts(), 'country');
         }
 
-        $served = array_filter($this->resolver->servedByStorefront(), static fn (array $storefront): bool => $storefront['theme']?->is($theme) ?? false);
+        $isTheDefaults = $this->resolver->storefrontOf(theme: $theme) === StorefrontResolver::fromConfig()->defaultCountry();
+        $served = array_filter($this->resolver->servedByStorefront(), static fn (array $storefront): bool => $storefront['theme']?->is($theme) ?? $isTheDefaults);
 
         return array_values(array_column($served, 'country'));
     }

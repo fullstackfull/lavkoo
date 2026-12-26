@@ -43,6 +43,7 @@ class StaffScopeEffectiveMarketsTest extends PlatformAdminTestCase
         'platform_admin.alerts.entities' => 'the market is the alert\'s own: the id is looked for among the alerts of the effective markets, and another market\'s is not there',
         'platform_admin.devices.list' => 'the devices of this session, whose topics the server itself named from the effective markets',
         'platform_admin.own_products.one' => 'the market is the product\'s own: a product of a market the scope forbids is answered as one that is not there (F-036)',
+        'platform_admin.own_products.figures' => 'the market is the product\'s own, as it is for the product itself (F-048); ProductFiguresFromThePhoneTest asks it with a staff scope',
         'platform_admin.order_steps.view' => 'the market is the order\'s own: an order of a market the scope forbids is answered as one that is not there (F-036)',
         'platform_admin.themes.view' => 'the list IS the effective markets with the theme of each, already narrowed by the grant and the staff scope (F-037)',
     ];

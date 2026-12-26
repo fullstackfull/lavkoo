@@ -82,8 +82,8 @@
                     @forelse ($priceChanges as $change)
                         <tr><td class="fs-12">{{ $change->created_at?->format('Y-m-d H:i') }}</td><td>#{{ $change->product_id }}</td>
                             <td>{{ translate('price_field_' . $change->field) }}</td>
-                            <td>{{ $change->old_value !== null ? rtrim(rtrim(number_format((float) $change->old_value, 4, '.', ''), '0'), '.') : '—' }}</td>
-                            <td>{{ rtrim(rtrim(number_format((float) $change->new_value, 4, '.', ''), '0'), '.') }}</td><td>{{ $change->source }}</td></tr>
+                            <td>{{ $change->old_value !== null ? number_format((float) $change->old_value, $decimals) : '—' }}</td>
+                            <td>{{ number_format((float) $change->new_value, $decimals) }}</td><td>{{ $change->source }}</td></tr>
                     @empty
                         <tr><td colspan="6" class="text-center text-muted py-3">{{ translate('no_price_changes_yet') }}</td></tr>
                     @endforelse

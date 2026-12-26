@@ -220,7 +220,7 @@ $walletStatus = withinTheMarketOf(
                     <div class="d-flex gap-2 justify-content-between align-items-center pt-2">
                         <dt class="text-capitalize fw-normal">{{ translate('Paid_Amount') }} :</dt>
                         <dd>
-                            <input type="number"
+                            <input type="number" step="{{ smallestUnitAt(decimals: $cartCurrency['decimals']) }}"
                                    class="form-control px-2 py-3 bg-white text-end pos-paid-amount-element remove-spin"
                                    placeholder="{{ translate('ex') }}: 1000"
                                    value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"

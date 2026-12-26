@@ -9,6 +9,8 @@
                 {{ translate('deal_of_the_day') }}
             </h1>
         </div>
+        @include('admin-views.deal.partials._who-pays-for-a-deal')
+
         <div class="k-desk">
             <div class="k-desk__make">
                 <div class="row">

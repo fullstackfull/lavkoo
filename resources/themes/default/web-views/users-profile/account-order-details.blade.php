@@ -34,7 +34,7 @@
                         @if(($order['payment_method'] == 'cash_on_delivery' || $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery') && $order['bring_change_amount'] > 0)
                             <div class="__badge soft-primary py-2 px-xxl-4 px-3 fs-14 text-dark rounded mb-3">
                                 {{ translate('Please bring') }}
-                                <strong> {{ $order['bring_change_amount'] }} {{ $order['bring_change_amount_currency'] ?? '' }}</strong> {{ translate('in change when making the delivery') }}
+                                <strong> {{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}</strong> {{ translate('in change when making the delivery') }}
                             </div>
                         @endif
 

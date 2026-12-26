@@ -1077,7 +1077,7 @@ class SectionDataResolver
      * A bundle: the picked products plus what the set costs, before and after its discount.
      *
      * The rules are those of the basket ({@see BundleOffers}), so the price written here is the price charged: the units the button adds, and
-     * the discount on the shop's own products only.
+     * the discount on a seller's product only where the set says who pays for it.
      *
      * @return array{products: Collection, total: float, discounted: float, saved: float, percent: int}|null
      */
@@ -1092,7 +1092,8 @@ class SectionDataResolver
             product: $product, type: 'discounted_unit_price', result: 'value',
         );
         $total = (float) $products->sum($priceOf);
-        $saved = $products->filter(static fn (Product $product): bool => BundleOffers::isGivenOnProductsOf(seller: $product->added_by))->sum($priceOf)
+        $terms = BundleOffers::termsOfASection(['settings' => $settings]);
+        $saved = $products->filter(static fn (Product $product): bool => BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms))->sum($priceOf)
             * BundleOffers::percentOf($settings) / 100;
 
         return [

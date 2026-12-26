@@ -89,7 +89,7 @@
                         <div class="col-md-12">
                             <div class="__badge soft-primary py-2 fs-14 text-dark rounded">
                                 {{ translate('Please bring') }}
-                                <strong> {{ $orderDetails['bring_change_amount'] }} {{ $orderDetails['bring_change_amount_currency'] ?? '' }}</strong> {{ translate('in change when making the delivery') }}
+                                <strong> {{ amountWithCode(amount: $orderDetails['bring_change_amount'], currencyCode: $orderDetails['bring_change_amount_currency']) }}</strong> {{ translate('in change when making the delivery') }}
                             </div>
                         </div>
                         @endif

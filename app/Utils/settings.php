@@ -604,6 +604,7 @@ if (!function_exists('cacheRemoveByType')) {
             Cache::forget(CACHE_FOR_CURRENCY_TABLE);
             Cache::forget('active_currency_list');
             app(CurrenciesReadForAMarket::class)->forget();
+            app(StorefrontCurrency::class)->forgetTheCurrencies();
         } else if ($type == 'categories') {
             cacheForgetInEveryStorefront(key: CACHE_MAIN_CATEGORIES_LIST);
             Cache::forget(FIND_WHAT_YOU_NEED_CATEGORIES_LIST);

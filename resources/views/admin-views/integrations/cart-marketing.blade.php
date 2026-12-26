@@ -164,7 +164,7 @@
                                     </td>
 
                                     <td>
-                                        {{ number_format($customer['cart_total'], 2) }}
+                                        {{ amountWithCode(amount: $customer['cart_total'], currencyCode: $customer['currency_code']) }}
                                     </td>
 
                                     <td>

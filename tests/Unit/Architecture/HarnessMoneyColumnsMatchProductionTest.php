@@ -70,6 +70,12 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
     /** The shared fixtures. A test file's own inline table is out of scope, as the docblock says. */
     private const HARNESS_TREE = 'tests/Support';
 
+    /** Decimals that measure a place, or a part out of a hundred, and not money. */
+    private const NOT_AN_AMOUNT = [
+        'address_cities.latitude', 'address_cities.longitude',
+        'coupons.shop_share_percent', 'discount_agreements.shop_percent', 'order_discount_shares.shop_percent',
+    ];
+
     /** What a trait writes in a comment to say that a narrower declaration models an earlier state on purpose. */
     private const EARLIER_STATE_MARKER = 'pre-sweep';
 
@@ -138,6 +144,10 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             'count' => 4,
             'why' => 'one closure creates seventeen tables of the digital catalogue, so a column it adds belongs to all of them; `payout_amount` and `exchange_rate` are declared by no migration at all. It was five while that closure also built `digital_product_variations`, whose price it declared decimal(24,8) -- its create migration\'s precision, and not production\'s since the 2026-05-07 sweep widened every money column to decimal(40,20). That table has an owner now ({@see \Tests\Support\DigitalProductVariationsTable}), which is the only way a shared closure stops being able to get one table\'s precision wrong.',
         ],
+        'tests/Support/PublicAnswers/WholeShop.php' => [
+            'count' => 1,
+            'why' => 'it builds every table of the platform from `tests/Fixtures/whole-shop-structure.json`; each amount is declared decimal(40,20)',
+        ],
     ];
 
     /** @var ?array<string, array{current: array{0: int, 1: int}, states: array<string, string>}> */
@@ -201,6 +211,21 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             array_keys($columns['payment_requests.payment_amount']['states']),
             'payment_requests.payment_amount is the column whose harness copy was recorded as a platform defect; (21,12) IS one of its real states, which is why no list of good precisions can be typed by hand',
         );
+    }
+
+    /**
+     * The shape itself, and not only whether a fixture copies it: an amount of eighteen digits with twelve of them behind the point ends at 999,999.99, which an order in
+     * pounds passes, and without a strict mode the database writes 999,999.99 in place of the amount and says nothing.
+     */
+    public function test_no_amount_ends_below_ten_million(): void
+    {
+        $short = array_filter(
+            $this->production(),
+            static fn (array $column, string $name): bool => $column['current'][1] >= 2 && $column['current'][0] - $column['current'][1] < 7 && !in_array($name, self::NOT_AN_AMOUNT, true),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        $this->assertSame([], array_map(static fn (array $column): string => implode(',', $column['current']), $short));
     }
 
     public function test_no_money_column_the_harness_builds_is_narrower_than_the_column_production_has(): void

@@ -72,7 +72,7 @@
                                     @if ($preview['result']['free'])
                                         <span class="text-success">{{ translate('free') }}</span>
                                     @else
-                                        {{ number_format($preview['result']['cost'], 2) }}
+                                        {{ amountWithoutCode(amount: $preview['result']['cost']) }}
                                     @endif
                                 </div>
                             @else
@@ -102,9 +102,9 @@
                                             <span class="fs-10 text-muted">{{ translate('priority') }} {{ $z->priority }}</span>
                                         </td>
                                         <td class="fs-12">{{ !empty($z->countries) ? implode(', ', $z->countries) : translate('rest_of_world') }}</td>
-                                        <td class="text-end">{{ number_format((float) $z->base_cost, 2) }}</td>
-                                        <td class="text-end">{{ number_format((float) $z->per_kg_cost, 2) }}</td>
-                                        <td class="text-end">{{ $z->free_over !== null ? number_format((float) $z->free_over, 2) : '—' }}</td>
+                                        <td class="text-end">{{ amountWithoutCode(amount: $z->base_cost) }}</td>
+                                        <td class="text-end">{{ amountWithoutCode(amount: $z->per_kg_cost) }}</td>
+                                        <td class="text-end">{{ $z->free_over !== null ? amountWithoutCode(amount: $z->free_over) : '—' }}</td>
                                         <td><span class="k-badge k-badge--{{ $z->status === 'active' ? 'success' : 'secondary' }}">{{ translate($z->status) }}</span></td>
                                         <td class="text-end">
                                             <form action="{{ route('admin.marketplace.shipping-zones.destroy', $z->id) }}" method="post" onsubmit="return confirm('{{ translate('are_you_sure') }}')">

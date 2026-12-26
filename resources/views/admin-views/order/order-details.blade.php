@@ -124,7 +124,7 @@
                                         <span>
                                             {{ translate('Please_bring') }}
                                             <span class="fw-semibold">
-                                                {{ $order['bring_change_amount'] }} {{ $order['bring_change_amount_currency'] ?? '' }}
+                                                {{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}
                                             </span>
                                             {{ translate('in_change_for_the_customer_when_making_the_delivery') }}
                                         </span>
@@ -401,13 +401,13 @@
                                             <td class="text-start text-dark">
                                                 <span>{{ translate('coupon_Discount') }}</span>
                                                 <br>
-                                                {{(!in_array($order['coupon_code'], [0, NULL]) ? '('.translate('expense_bearer_').($order['coupon_discount_bearer']=='inhouse' ? 'admin' : ($order['coupon_discount_bearer'] == 'seller' ? 'vendor' : $order['coupon_discount_bearer'])).')': '' )}}
+                                                {{(!in_array($order['coupon_code'], [0, NULL]) ? '('.translate('expense_bearer_').($order['coupon_discount_bearer']=='inhouse' ? 'admin' : ($order['coupon_discount_bearer'] == 'seller' ? 'vendor' : ($order['coupon_discount_bearer'] == 'shared' ? translate('shared_by_the_platform_and_the_vendor') : $order['coupon_discount_bearer']))).')': '' )}}
                                             </td>
                                             <td class="text-end text-dark">
                                                     <span>-
                                                         {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['couponDiscount']) }}</span>
                                             </td>
-                                        </tr>
+                                        </tr> @include('partials.order._who-paid-for-the-discounts')
                                         @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
                                             <tr>
                                                 <td class="text-start text-dark">
@@ -1375,7 +1375,7 @@
                                             </span>
                                             </label>
                                             <div class="d-flex gap-2 align-items-center">
-                                                <input type="number"
+                                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                                        value="{{ orderAmount(order: $order, amount: $order->deliveryman_charge) }}"
                                                        name="deliveryman_charge" data-order-id="{{$order['id']}}"
                                                        class="form-control" placeholder="{{translate('ex').': 20'}}"

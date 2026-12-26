@@ -72,7 +72,7 @@ class CouponController extends Controller
             if ($productGroup->where('added_by', 'seller')->count() > 0) {
                 $sellerIds = $productGroup->pluck('user_id')->unique()->toArray();
                 $sellerIds = array_merge($sellerIds, [0]);
-                $vendorCoupon = $couponQuery->where('coupon_bearer', 'seller')->whereIn('seller_id', $sellerIds);
+                $vendorCoupon = $couponQuery->whereIn('coupon_bearer', ['seller', 'shared'])->whereIn('seller_id', $sellerIds);
             }
 
             if ($adminCoupon) {

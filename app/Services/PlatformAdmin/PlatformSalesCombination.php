@@ -59,7 +59,7 @@ final class PlatformSalesCombination
         return [
             'figure' => [
                 'currency' => $rule['currency'],
-                'gross' => PlatformAdminPresenter::amount(sum: $total),
+                'gross' => PlatformAdminPresenter::amount(sum: $total, currencyCode: (string) $rule['currency']),
                 'rate_source' => $rule['source'],
                 'rate_date' => $rule['as_of'],
                 'rates' => $applied,

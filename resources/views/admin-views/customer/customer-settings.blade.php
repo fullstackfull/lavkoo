@@ -369,7 +369,7 @@
                                                     </span>
                                                 </label>
                                                 <div class="input-group">
-                                                    <input type="number" name="discount_amount" id="discount_amount" min="0"
+                                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="discount_amount" id="discount_amount" min="0"
                                                         value="{{ $referralEarningDiscountData['discount_amount'] ?? '' }}"
                                                         class="form-control" placeholder="{{ translate('Ex: 10') }}">
                                                     <div class="input-group-append select-wrapper">

@@ -409,7 +409,7 @@
 
                                 <input type="number" min="0"
                                        value="{{ $product->discount_type == 'flat' ? usdToDefaultCurrency($product->discount) : $product->discount }}"
-                                       step="0.01"
+                                       step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('ex: 5') }}" name="discount" id="discount"
                                        class="form-control" required>
                             </div>
@@ -468,7 +468,7 @@
                                 </label>
 
                                 <input type="number" min="0" value="{{ usdToDefaultCurrency($product->shipping_cost) }}"
-                                       step="1"
+                                       step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                        placeholder="{{ translate('shipping_cost') }}"
                                        name="shipping_cost" class="form-control" required>
                             </div>

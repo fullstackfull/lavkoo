@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Services\Staff\StaffOrderRoutes;
 use App\Services\Staff\StaffProductRoutes;
 use App\Services\Staff\StaffCostRoutes;
+use App\Services\Staff\StaffCouponRoutes;
 use App\Services\Staff\StaffIntegrationRoutes;
 use App\Services\Staff\StaffMarketplaceRoutes;
 use App\Services\Staff\StaffPromotionRoutes;
@@ -158,7 +159,8 @@ class StaffProductRouteInventoryTest extends TestCase
         $slice1 = StaffProductRoutes::controllers();
         $slice2 = StaffOrderRoutes::orderScreenControllers();
         $slice3 = StaffOrderRoutes::readScreenControllers();
-        $slice4 = StaffPromotionRoutes::controllers();
+        // The coupons have a registry of their own, and came into this survey when a page of theirs began to name the products of a set.
+        $slice4 = [...StaffPromotionRoutes::controllers(), ...StaffCouponRoutes::controllers()];
         // The ledger payouts came into slice 5 with G-14's money switch, and a payout names NEITHER a product nor an order: it names a
         // seller. So this is the first registry controller that neither survey finds, and it is named here rather than being added to a
         // survey of product routes -- which would be a falsehood about what the screen reads. A controller taken off this list without

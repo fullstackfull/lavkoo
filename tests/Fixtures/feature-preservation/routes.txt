@@ -972,7 +972,7 @@ GET login/{loginUrl} | (none) | web, throttle:auth
 GET loyalty | loyalty | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
 GET maintenance-mode | maintenance-mode | web, storefront, storefront.session, logUserBrowsingNavigation
 GET marketing/unsubscribe/{token} | marketing.unsubscribe | web, storefront, storefront.session, logUserBrowsingNavigation, signed
-GET message | messages | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
+GET message | messages | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
 GET most-favorite-products | most-favorite-products | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, storefront.available
 GET oauth/authorize | passport.authorizations.authorize | web
 GET oauth/clients | passport.clients.index | web, auth:web
@@ -2154,7 +2154,7 @@ POST flash-deals/{id} | (none) | web, storefront, storefront.session, logUserBro
 POST g-recaptcha-response-store | g-recaptcha-response-store | web
 POST login | login | web, throttle:auth
 POST loyalty-exchange-currency | loyalty-exchange-currency | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
-POST message | (none) | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck
+POST message | (none) | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck, customer
 POST oauth/authorize | passport.authorizations.approve | web, auth:web
 POST oauth/clients | passport.clients.store | web, auth:web
 POST oauth/personal-access-tokens | passport.personal.tokens.store | web, auth:web

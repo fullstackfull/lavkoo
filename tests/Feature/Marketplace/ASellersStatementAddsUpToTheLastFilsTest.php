@@ -265,8 +265,8 @@ class ASellersStatementAddsUpToTheLastFilsTest extends TestCase
         [$header, $charge, $earning] = $this->file();
 
         $this->assertCount(10, $header, 'an account in one currency exports the ten columns it always did');
-        $this->assertSame(['12.22', '0', '12.22'], array_slice($earning, 4, 3));
-        $this->assertSame(['0', '0.917', '11.303'], array_slice($charge, 4, 3));
+        $this->assertSame(['12.220', '0.000', '12.220'], array_slice($earning, 4, 3));
+        $this->assertSame(['0.000', '0.917', '11.303'], array_slice($charge, 4, 3));
     }
 
     public function test_the_file_of_an_account_in_two_currencies_says_which_each_line_is_in(): void
@@ -277,9 +277,9 @@ class ASellersStatementAddsUpToTheLastFilsTest extends TestCase
         [$header, $chargeInDinars, $earningInDinars, $chargeInRiyals] = $this->file();
 
         $this->assertCount(11, $header);
-        $this->assertSame(['0', '0.917', '11.303', 'KWD'], [...array_slice($chargeInDinars, 4, 3), $chargeInDinars[10]]);
-        $this->assertSame(['12.22', '0', '12.22', 'KWD'], [...array_slice($earningInDinars, 4, 3), $earningInDinars[10]]);
-        $this->assertSame(['0', '7.54', '93.01', 'SAR'], [...array_slice($chargeInRiyals, 4, 3), $chargeInRiyals[10]]);
+        $this->assertSame(['0.000', '0.917', '11.303', 'KWD'], [...array_slice($chargeInDinars, 4, 3), $chargeInDinars[10]]);
+        $this->assertSame(['12.220', '0.000', '12.220', 'KWD'], [...array_slice($earningInDinars, 4, 3), $earningInDinars[10]]);
+        $this->assertSame(['0.00', '7.54', '93.01', 'SAR'], [...array_slice($chargeInRiyals, 4, 3), $chargeInRiyals[10]]);
     }
 
     /** One sale as the checkout leaves it: the record of its commission, and the earning and the charge as the ledger writes them. */

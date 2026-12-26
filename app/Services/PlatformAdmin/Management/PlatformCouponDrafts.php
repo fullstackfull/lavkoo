@@ -107,7 +107,7 @@ final class PlatformCouponDrafts
         $coupons = Coupon::query();
 
         return CouponCountry::isTracked() || $market === $this->markets->defaultCountry()
-            ? CouponCountry::narrow(query: $coupons, country: $market)
+            ? CouponCountry::belongingTo(query: $coupons, country: $market)
             : $coupons->whereRaw('1 = 0');
     }
 

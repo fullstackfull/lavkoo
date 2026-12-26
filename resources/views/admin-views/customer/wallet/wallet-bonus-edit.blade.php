@@ -85,7 +85,7 @@
                                        class="mb-2 text-capitalize d-flex">
                                     {{translate('bonus_amount')}}(<span id="bonus-title-percent">{{translate('%')}}<span class="text-danger">*</span> </span>)
                                 </label>
-                                <input type="number" name="bonus_amount" min="0" class="form-control" id="bonus-title-percent"
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="bonus_amount" min="0" class="form-control" id="bonus-title-percent"
                                        placeholder="{{translate('ex').':'.'5'}}"
                                        value="{{ $data->bonus_type == 'fixed' ? ($typed($data->bonus_amount) ?? 0) : $data->bonus_amount }}"
                                        data-required-msg="{{translate('bonus_amount_field_is_required')}}"
@@ -97,7 +97,7 @@
                                 <label for="min_add_money_amount"
                                        class="mb-2 text-capitalize d-flex">{{translate('minimum_add_amount')}}
                                     ({{ $markets->currencySymbolOf(market: $markets->of(row: $data)) }})<span class="text-danger">*</span> </label>
-                                <input type="number" name="min_add_money_amount" min="0" class="form-control"
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_add_money_amount" min="0" class="form-control"
                                        id="min_add_money_amount" placeholder="{{translate('ex').':'.'100'}}"
                                        value="{{ $typed($data->min_add_money_amount) ?? 0 }}"
                                        data-required-msg="{{translate('min_add_money_amount_field_is_required')}}"
@@ -109,7 +109,7 @@
                                 <label for="max_bonus_amount"
                                        class="mb-2 text-capitalize d-flex">{{translate('maximum_bonus')}}
                                     ({{ $markets->currencySymbolOf(market: $markets->of(row: $data)) }})</label>
-                                <input type="number" min="0" name="max_bonus_amount" class="form-control"
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" name="max_bonus_amount" class="form-control"
                                        id="max_bonus_amount" placeholder="{{translate('ex').':'.'5000'}}"
                                        value="{{ $typed($data->max_bonus_amount) ?? 0 }}">
                             </div>

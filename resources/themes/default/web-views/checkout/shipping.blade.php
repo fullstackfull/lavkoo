@@ -103,6 +103,7 @@
                                                                     <option value="permanent">{{ translate('permanent')}}</option>
                                                                     <option value="home">{{ addressTypeName(type: 'home')}}</option>
                                                                     <option value="office">{{ translate('office')}}</option>
+                                                                    <option value="others">{{ addressTypeName(type: 'others') }}</option>
                                                                 </select>
                                                             </div>
                                                         </div>
@@ -346,6 +347,7 @@
                                                                         <option value="permanent">{{ translate('permanent')}}</option>
                                                                         <option value="home">{{ addressTypeName(type: 'home')}}</option>
                                                                         <option value="office">{{ translate('office')}}</option>
+                                                                        <option value="others">{{ addressTypeName(type: 'others') }}</option>
                                                                     </select>
                                                                 </div>
                                                             </div>

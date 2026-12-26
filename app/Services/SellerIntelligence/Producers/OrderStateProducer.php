@@ -7,6 +7,7 @@ use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -47,7 +48,7 @@ class OrderStateProducer implements InsightProducer
                 continue;
             }
 
-            $value = round((float) $orders->sum('order_amount'), 2);
+            $value = round((float) $orders->sum('order_amount'), app(StorefrontCurrency::class)->finestDecimals());
 
             yield new InsightDraft(
                 sellerId: $sellerId,
