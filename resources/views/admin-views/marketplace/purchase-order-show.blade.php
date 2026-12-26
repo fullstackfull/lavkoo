@@ -58,8 +58,8 @@
                                 <td class="text-end">{{ $item->qty_ordered }}</td>
                                 <td class="text-end">{{ $item->qty_received }}</td>
                                 <td class="text-end">{{ $item->outstanding() }}</td>
-                                <td class="text-end">{{ number_format((float) $item->unit_cost, 2) }}</td>
-                                <td class="text-end">{{ number_format((float) $item->line_total, 2) }}</td>
+                                <td class="text-end">{{ amountWithoutCode(amount: $item->unit_cost, currencyCode: $order->currency) }}</td>
+                                <td class="text-end">{{ amountWithoutCode(amount: $item->line_total, currencyCode: $order->currency) }}</td>
                                 @if ($order->canReceive())
                                     <td>
                                         @if ($item->outstanding() > 0)
@@ -80,7 +80,7 @@
                         <tfoot>
                             <tr>
                                 <th colspan="5" class="text-end">{{ translate('total') }}</th>
-                                <th class="text-end">{{ number_format((float) $order->total, 2) }} {{ $order->currency }}</th>
+                                <th class="text-end">{{ amountWithCode(amount: $order->total, currencyCode: $order->currency) }}</th>
                                 @if ($order->canReceive())<th></th>@endif
                             </tr>
                         </tfoot>

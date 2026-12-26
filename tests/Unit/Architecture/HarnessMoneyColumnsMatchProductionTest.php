@@ -70,8 +70,11 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
     /** The shared fixtures. A test file's own inline table is out of scope, as the docblock says. */
     private const HARNESS_TREE = 'tests/Support';
 
-    /** Decimals that measure a place and not money. */
-    private const NOT_AN_AMOUNT = ['address_cities.latitude', 'address_cities.longitude'];
+    /** Decimals that measure a place, or a part out of a hundred, and not money. */
+    private const NOT_AN_AMOUNT = [
+        'address_cities.latitude', 'address_cities.longitude',
+        'coupons.shop_share_percent', 'discount_agreements.shop_percent', 'order_discount_shares.shop_percent',
+    ];
 
     /** What a trait writes in a comment to say that a narrower declaration models an earlier state on purpose. */
     private const EARLIER_STATE_MARKER = 'pre-sweep';

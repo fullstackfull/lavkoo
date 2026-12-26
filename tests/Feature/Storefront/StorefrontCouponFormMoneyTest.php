@@ -16,6 +16,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Seller;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -324,23 +325,11 @@ class StorefrontCouponFormMoneyTest extends TestCase
     }
 
     /**
-     * THE PLATFORM'S FALLBACK SETTING LOSES THE THIRD DECIMAL OF A THREE-DECIMAL CURRENCY, and a seller who opens a coupon and saves it
-     * unchanged is what spends it. Pinned, not repaired: which repair is wanted is money policy (the register's decimals family), and
-     * the cases above cover the dinar with the setting at 3, where nothing is lost.
-     *
-     * The form field is floored to `decimal_point_settings` (`usdToDefaultCurrencyForEditing`), so a dinar coupon of 50.505 is shown as
-     * 50.5 while the platform setting is 2 -- which is what the platform falls back to when the setting is absent. The field is not a
-     * read-out: it posts back what it shows, so the save writes 50.5 and five fils of the minimum purchase are gone from the row.
-     *
-     * WHICH REPAIR WAS CHOSEN, as this case asked to be told: **(ب), refuse the mismatch** -- Owner-register decision §3.18 of 2026-12-21.
-     * A market whose currency uses more decimals than the platform shows is not ready to sell, behind
-     * `gcc.storefronts.sale_gate.needs_the_decimals_its_currency_uses`, which ships OFF. So the loss this case measures is UNCHANGED and the
-     * figures below still stand: the decision stops such a market being opened, it does not teach the field a third decimal. What did
-     * change is the third assertion -- the vendor form's hard-coded `step=".01"` is now `smallestUnitOfTheDefaultCurrency()`, the same
-     * setting the value is filled from, so that raising the setting is not a lie. At the two decimals this case runs on it renders 0.01,
-     * which is the figure the form has always carried.
+     * A dinar coupon is opened and saved unchanged with all its fils, whatever number the operator typed under "digit after decimal point" -- two here,
+     * which is also what the platform falls back to. The field is not a read-out: it posts back what it shows, so a third decimal cut from it used to be
+     * gone from the row as well. The owner's decision 1 of 2026-12-26 (F-045) closed that: the field and its step follow the currency.
      */
-    public function test_a_three_decimal_coupon_loses_its_third_decimal_when_the_platform_shows_two(): void
+    public function test_a_three_decimal_coupon_keeps_its_third_decimal_whatever_the_operator_typed(): void
     {
         $this->usePlatform(currencyModel: 'single_currency', decimals: 2, currency: 'KWD');
         $this->actAsTheVendor();
@@ -349,22 +338,12 @@ class StorefrontCouponFormMoneyTest extends TestCase
         $shown = $this->fieldsOfTheVendorsEditForm($id);
         $this->postTheVendorsEditFormBack($id, $shown, 'amount');
 
-        $this->assertSame(
-            ['discount' => '5.5', 'max_discount' => '0', 'min_purchase' => '50.5'],
-            $shown,
-            'the dinar amounts 5.505 and 50.505 are shown with the third decimal cut, because the platform setting is 2. If this case '
-            . 'fails because the figures now come back whole, the loss has been repaired: say which repair was chosen here and in I-279',
-        );
-        $this->assertSame(
-            ['min_purchase' => 50.5, 'discount' => 5.5, 'max_discount' => 0.0],
-            $this->storedAmounts($id),
-            'and the loss is spent, not only displayed: posting the form back unchanged wrote the floored figures over the typed ones',
-        );
+        $this->assertSame(['discount' => '5.505', 'max_discount' => '0', 'min_purchase' => '50.505'], $shown);
+        $this->assertSame(['min_purchase' => 50.505, 'discount' => 5.505, 'max_discount' => 0.0], $this->storedAmounts($id));
         $this->assertStringContainsString(
-            'step="0.01"',
+            'step="0.001"',
             $this->get(route('vendor.coupon.update', ['id' => $id]))->assertOk()->getContent(),
-            'the step follows the decimals the field is filled with, which at this platform setting is two -- so the seller still cannot '
-            . 'type the third decimal back in, and that is now a consequence of the setting rather than of a hard-coded form',
+            'and the browser accepts the third decimal in the box',
         );
     }
 
@@ -635,6 +614,7 @@ class StorefrontCouponFormMoneyTest extends TestCase
         Cache::forget('active_currency_list');
         // A view is a request of its own, and the application of a test keeps between two of them what a request reads for itself.
         $this->app->forgetScopedInstances();
+        app(StorefrontCurrency::class)->forgetTheCurrencies();
         DB::enableQueryLog();
         DB::flushQueryLog();
 

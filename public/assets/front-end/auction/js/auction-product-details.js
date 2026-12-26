@@ -389,7 +389,7 @@ $(document).on("click", ".place-bid-increment-btn", function () {
     if (rawVal === '' || isNaN(current) || current < minBid) {
         newValue = minBid;
     } else {
-        newValue = parseFloat((current + increment).toFixed(2));
+        newValue = parseFloat((current + increment).toFixed($input.data("decimals") ?? 2));
     }
     $input.val(newValue).trigger("input");
 });
@@ -399,7 +399,7 @@ $(document).on("click", ".place-bid-decrement-btn", function () {
     const $input = $(".place-bid-amount-input");
     const current = parseFloat($input.val()) || 0;
     const minBid = parseFloat($input.attr("min")) || 0;
-    const newValue = parseFloat((current - decrement).toFixed(2));
+    const newValue = parseFloat((current - decrement).toFixed($input.data("decimals") ?? 2));
     if (newValue >= minBid) {
         $input.val(newValue).trigger("input");
     }

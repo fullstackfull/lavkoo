@@ -36,7 +36,7 @@ class AMarketingMessageNeedsTheConsentOfItsOwnShopTest extends TwoShopsTestCase
 
     /** What each shop calls itself, and the money and the product it writes about. */
     private const SHOPS = [
-        'SA' => ['name' => 'Lavkoo Saudi Arabia', 'price' => '100SAR', 'product' => 'Paracetamol SA'],
+        'SA' => ['name' => 'Lavkoo Saudi Arabia', 'price' => '100.00SAR', 'product' => 'Paracetamol SA'],
         'AE' => ['name' => 'Lavkoo United Arab Emirates', 'price' => '250.00AED', 'product' => 'Paracetamol AE'],
     ];
 

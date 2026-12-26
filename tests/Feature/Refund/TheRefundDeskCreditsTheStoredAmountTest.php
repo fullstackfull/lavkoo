@@ -57,7 +57,7 @@ class TheRefundDeskCreditsTheStoredAmountTest extends TestCase
     {
         return [
             'riyals, two decimals shown' => [3.75, '2', 100.50, 376.87 / 3.75],
-            'riyals, no decimals shown' => [3.75, '0', 100.50, 376.0 / 3.75],
+            'riyals, and no decimals typed by the operator' => [3.75, '0', 100.50, 376.87 / 3.75],
             'one currency, two decimals shown' => [null, '2', 33.3355, 33.33],
             'one currency, no decimals shown' => [null, '0', 100.50, 100.0],
             'one currency, and an amount its two decimals can hold' => [null, '2', 40.25, 40.25],

@@ -57,7 +57,7 @@
                         </label>
                         <div class="custom-group-btn border max-width-200px">
                             <div class="flex-sm-grow-1">
-                                <input type="number" class="form-control border-0" placeholder="Ex : 10" name="discount_amount[{{ $product->id }}]">
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control border-0" placeholder="Ex : 10" name="discount_amount[{{ $product->id }}]">
                             </div>
                             <div class="flex-shrink-0">
                                 <select name="discount_type[{{ $product->id }}]" id="" class="custom-select ltr border-0">

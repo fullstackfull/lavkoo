@@ -240,7 +240,7 @@
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
-                                    <input type="number" class="form-control" min="0"
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" min="0"
                                            name="free_delivery_over_amount_seller" id="free_delivery_over_amount_vendor"
                                            placeholder="{{ translate('ex') . ': ' . '10' }}"
                                            value="{{ usdToDefaultCurrency($freeDeliveryOverAmountSeller) ?? 0 }}">

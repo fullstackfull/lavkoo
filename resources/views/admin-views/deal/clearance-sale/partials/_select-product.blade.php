@@ -60,7 +60,7 @@
                                 class="form-label fw-medium fs-12">{{ translate('Discount Amount') }}
                             </label>
                             <div class="input-group">
-                                <input type="number" class="form-control" placeholder="Ex : 10" name="discount_amount[{{ $product->id }}]" required>
+                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" placeholder="Ex : 10" name="discount_amount[{{ $product->id }}]" required>
                                 <div class="input-group-append select-wrapper">
                                     <select name="discount_type[{{ $product->id }}]" id="" class="form-select shadow-none h-auto border-0">
                                         <option value="percentage">%</option>

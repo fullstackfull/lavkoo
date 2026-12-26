@@ -2,5 +2,5 @@
 @if ($amount === null)
     @include('admin-views.sales-channels.partials._missing', ['label' => translate('unknown_value')])
 @else
-    <span class="k-num">{{ number_format((float) $amount, 2) }}</span> {{ $currency }}
+    <span class="k-num">{{ amountWithoutCode(amount: $amount, currencyCode: $currency) }}</span> {{ $currency }}
 @endif

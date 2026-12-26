@@ -49,7 +49,7 @@ function getApexChart() {
             }
         ],
         labels: Object.values(label),
-        written: (value) => currencySymbol + value
+        written: (value) => currencySymbol + lavkooPanels.amount(value)
     });
     chart.render();
 }

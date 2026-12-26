@@ -10,6 +10,7 @@ use App\Services\Marketplace\StockPolicy;
 use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -68,7 +69,7 @@ class InventoryRiskProducer implements InsightProducer
             }
 
             // One window's sales at the current rate, which is what a stockout actually costs.
-            $revenueAtRisk = round($sold * (float) $product->unit_price, 2);
+            $revenueAtRisk = round($sold * (float) $product->unit_price, app(StorefrontCurrency::class)->finestDecimals());
 
             yield new InsightDraft(
                 sellerId: $sellerId,

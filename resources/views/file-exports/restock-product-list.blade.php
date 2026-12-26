@@ -45,7 +45,7 @@
                     <td> {{++$key}}	</td>
                     <td style="height: 200px"></td>
                     <td> {{$item?->product?->name}}</td>
-                    <td>{{$item?->product?->unit_price}}</td>
+                    <td>{{ $item?->product ? productMoney(product: $item->product, amount: $item->product->unit_price) : '' }}</td>
                     <td>{{ $item['variant'] ?? translate('no_variation') }}</td>
                     <td>{{ $item->updated_at->format('d F Y, h:i A')}}</td>
                     <td>{{ $item?->restockProductCustomers?->count() ?? 0}}</td>

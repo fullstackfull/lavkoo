@@ -230,6 +230,11 @@
     if (fromDateEl.value) toDateEl.min = fromDateEl.value;
     if (toDateEl.value)   fromDateEl.max = toDateEl.value;
 
+    var amountDecimals = {{ moneyDecimals(type: 'web') }};
+    var writtenAmount = function (value) {
+        return @json(getCurrencySymbol(currencyCode: getCurrencyCode())) + Number(value).toLocaleString('en-US', { minimumFractionDigits: amountDecimals, maximumFractionDigits: amountDecimals });
+    };
+
     var salesTrendEl = document.querySelector("#sales-trend-chart");
     var salesTrendData = @json($sales_trend['data']);
     if (salesTrendEl && salesTrendData.length > 0) {
@@ -256,12 +261,12 @@
             yaxis: {
                 labels: {
                     formatter: function (val) {
-                        return val >= 1000 ? '$' + (val / 1000).toFixed(0) + 'k' : '$' + val;
+                        return writtenAmount(val);
                     }
                 }
             },
             tooltip: {
-                y: { formatter: function (val) { return '$' + Number(val).toLocaleString(); } }
+                y: { formatter: function (val) { return writtenAmount(val); } }
             }
         });
         salesTrendChart.render();

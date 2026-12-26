@@ -799,7 +799,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                             <td colspan="2" class="note text-left mb-3">
                                                 <span>* {{ translate('please_ensure_the_deliveryman_has') }} </span>
                                                 <span
-                                                    class="fw-semibold">{{ $order['bring_change_amount'] }} {{ $order['bring_change_amount_currency'] ?? '' }}</span>
+                                                    class="fw-semibold">{{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}</span>
                                                 <span> {{ translate('in_change_ready_for_the_customer') }}</span>
                                             </td>
                                         </tr>

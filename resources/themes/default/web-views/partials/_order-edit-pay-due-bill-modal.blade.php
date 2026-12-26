@@ -25,7 +25,7 @@
                                name="order_due_payment_note"
                                class="form-control mb-3"
                                placeholder="{{ translate('note_optional') }}">
-                        <input type="number"
+                        <input type="number" step="any"
                                class="h-70 form-control text-center text-24 rounded-10 fs-25-important light-placeholder"
                                id="add-fund-amount-input"
                                value="{{ $order?->edit_due_amount ?? 0 }}"

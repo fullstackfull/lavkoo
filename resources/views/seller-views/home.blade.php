@@ -7,7 +7,7 @@
 
     /* One figure of the account in each currency it holds, side by side and never added, in the order of the codes printed under it (K-04.2). */
     $held = fn (string $figure, bool $isADebit = false) => collect($balances ?: [$currency => []])
-        ->map(fn (array $ofOneCurrency, $code) => amountInWholeUnits($isADebit ? abs($ofOneCurrency[$figure] ?? 0) : ($ofOneCurrency[$figure] ?? 0), $code))
+        ->map(fn (array $ofOneCurrency, $code) => amountWithoutCode($isADebit ? abs($ofOneCurrency[$figure] ?? 0) : ($ofOneCurrency[$figure] ?? 0), $code))
         ->implode(' · ');
     $periodUrl = fn (string $key) => request()->fullUrlWithQuery(['period' => $key]);
     $compareUrl = request()->fullUrlWithQuery(['compare' => $compare ? '0' : '1']);
@@ -72,7 +72,7 @@
                               :value="($kpi['value'] === null)
                                     ? '—'
                                     : (($kpi['rate'] ?? false) ? number_format($kpi['value'], 1) . '%'
-                                        : (($kpi['money'] ?? false) ? amountInWholeUnits($kpi['value'], $kpi['currency_code'] ?? null) : number_format($kpi['value'])))"
+                                        : (($kpi['money'] ?? false) ? amountWithoutCode($kpi['value'], $kpi['currency_code'] ?? null) : number_format($kpi['value'])))"
                               :unit="($kpi['money'] ?? false) && $kpi['value'] !== null ? ($kpi['currency_code'] ?? ($currency ?: 'SYP')) : null"
                               :delta="$kpi['delta']"
                               :improving="$kpi['improving']" />
@@ -183,7 +183,7 @@
                                             <td>{{ $product['name'] }}</td>
                                             <td class="sc-code sc-muted">{{ $product['sku'] }}</td>
                                             <td class="sc-cell--num">{{ number_format($product['units']) }}</td>
-                                            <td class="sc-cell--num sc-money">{{ amountInWholeUnits($product['revenue'], $topProducts['currency_code']) }}</td>
+                                            <td class="sc-cell--num sc-money">{{ amountWithoutCode($product['revenue'], $topProducts['currency_code']) }}</td>
                                             <td class="sc-cell--num" @if ($product['stock'] <= 0) style="color:var(--st-critical)" @endif>
                                                 {{ number_format($product['stock']) }}
                                             </td>

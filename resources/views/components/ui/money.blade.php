@@ -29,7 +29,7 @@
         } catch (\Throwable) {
             $symbol = '';
         }
-        $formatted = trim($symbol . ' ' . number_format($value, 2));
+        $formatted = trim($symbol . ' ' . amountWithoutCode(amount: $value));
     }
 @endphp
 

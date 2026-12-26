@@ -70,8 +70,8 @@
                         @if ($preview)
                             <div class="mt-3 fs-12">
                                 <div>{{ translate('rule') }}: <strong>{{ $preview['result']['rule_label'] ?? translate('none') }}</strong> ({{ $preview['result']['rule_scope_type'] ?? translate('legacy') }})</div>
-                                <div>{{ translate('commission') }}: <strong>{{ number_format($preview['result']['commission_amount'] ?? 0, 2) }}</strong></div>
-                                <div>{{ translate('seller_net') }}: <strong>{{ number_format($preview['result']['seller_net_amount'] ?? 0, 2) }}</strong></div>
+                                <div>{{ translate('commission') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['commission_amount'] ?? 0) }}</strong></div>
+                                <div>{{ translate('seller_net') }}: <strong>{{ amountWithoutCode(amount: $preview['result']['seller_net_amount'] ?? 0) }}</strong></div>
                             </div>
                         @endif
                     </div>
@@ -100,8 +100,8 @@
                                             <td>{{ $rule->label ?: '—' }}</td>
                                             <td>{{ translate($rule->scope_type) }}{{ $rule->scope_id ? ' #'.$rule->scope_id : '' }}</td>
                                             <td>
-                                                @if ($rule->rate_type === 'fixed') {{ number_format($rule->fixed_amount, 2) }}
-                                                @elseif ($rule->rate_type === 'percentage_plus_fixed') {{ $rule->percentage }}% + {{ number_format($rule->fixed_amount, 2) }}
+                                                @if ($rule->rate_type === 'fixed') {{ amountWithoutCode(amount: $rule->fixed_amount) }}
+                                                @elseif ($rule->rate_type === 'percentage_plus_fixed') {{ $rule->percentage }}% + {{ amountWithoutCode(amount: $rule->fixed_amount) }}
                                                 @else {{ $rule->percentage }}% @endif
                                             </td>
                                             <td>{{ $rule->priority }}</td>

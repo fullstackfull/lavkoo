@@ -96,11 +96,12 @@ class EveryMarketsMoneyAnswerIsTheContractTheAppReadsTest extends ApiAddressTest
 
     /** The answer is compared as text, so a key moved, renamed or added is a difference. */
     #[DataProvider('platforms')]
-    public function test_the_default_market_answers_what_it_always_has_until_the_switch_is_on(bool $storefronts, bool $currencies): void
+    public function test_the_default_market_names_its_decimals_and_changes_nothing_else_an_older_app_reads(bool $storefronts, bool $currencies): void
     {
         config(['gcc.storefronts.enabled' => $storefronts, 'gcc.storefronts.currency.enabled' => $currencies]);
-        $this->assertFalse((require config_path('gcc.php'))['storefronts']['currency']['app_writes_decimals'], 'the switch ships off');
+        $this->assertTrue((require config_path('gcc.php'))['storefronts']['currency']['app_writes_decimals'], 'the switch ships on');
 
+        config([self::SWITCH => false]);
         $before = $this->textFor('SA');
         config([self::SWITCH => true]);
         $after = $this->textFor('SA');

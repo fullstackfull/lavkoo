@@ -1192,7 +1192,7 @@ function updateProductCounts(data) {
         });
     }
     if (data.productSubtotal) {
-        $('.product-details-chosen-price-amount').text('$' + data.productSubtotal);
+        $('.product-details-chosen-price-amount').text(data.productSubtotal);
     }
 }
 

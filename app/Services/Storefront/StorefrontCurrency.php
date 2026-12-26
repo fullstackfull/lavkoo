@@ -117,6 +117,9 @@ final class StorefrontCurrency
     /** @var array<string, Currency|false> the currency row of a code, false when there is none: an order's record is read once per document, not once per figure */
     private array $currencyOfCode = [];
 
+    /** @var array<int, ?string> the code of a currency row, by its id: every amount on a page asks for the platform's own */
+    private array $codeOfCurrency = [];
+
     public function isEnabled(): bool
     {
         return (bool) config('gcc.storefronts.currency.enabled') && StorefrontResolver::fromConfig()->isEnabled();
@@ -144,7 +147,7 @@ final class StorefrontCurrency
         $served = $this->inForce();
 
         if ($served === null) {
-            return $setting === 'decimal_point_settings' ? $this->decimalsOfTheDefaultShop() : null;
+            return $setting === 'decimal_point_settings' ? $this->definedDecimalsOf($this->platformCurrencyCode()) : null;
         }
 
         $currency = $served['currency'];
@@ -161,22 +164,6 @@ final class StorefrontCurrency
         };
     }
 
-    /**
-     * The decimals of a page of the default shop, where the platform shows more than its currency has, or null where the platform's own setting stands. The platform is made to show
-     * three before Kuwait may open (decision §3.18), which wrote every price of the Saudi shop as 26.250 SAR. A panel, which reads and writes every market, still shows them all.
-     */
-    private function decimalsOfTheDefaultShop(): ?int
-    {
-        if (!(bool) config('gcc.storefronts.currency.enabled') || $this->market !== null || StorefrontCatalog::storefront() === null || getWebConfig('currency_model') !== self::SINGLE_CURRENCY_MODEL) {
-            return null;
-        }
-
-        $currencyCode = $this->platformCurrencyCode();
-        $decimals = $currencyCode === null ? null : $this->decimalsOf($currencyCode);
-
-        return $decimals !== null && $decimals < $this->platformDecimals() ? $decimals : null;
-    }
-
     /** Whether the storefront being served has a wallet to pay from: every one without a currency of its own, and those whose country keeps its own balances. */
     public function hasAWallet(): bool
     {
@@ -184,17 +171,12 @@ final class StorefrontCurrency
     }
 
     /**
-     * What a setting answers while an ORDER's own currency is in force: the single-currency model, so a stored amount is printed as it was
-     * stored, and the decimals of that currency only where ISO 4217 names them. For every other currency the operator's own
-     * decimal_point_settings stands, because that is the number of decimals every surface has always printed this order's amounts with, and
-     * forcing two would drop the third decimal off an amount that was charged with three: a riyal invoice of a shop set to three decimals
-     * would understate 10.555 as 10.55, since usdToDefaultCurrency() floors at whatever decimal count is in force.
-     *
-     * A storefront's own money (above) keeps answering decimalsOf(), so the behaviour already shipped for B-17 does not move.
+     * What a setting answers while an ORDER's own currency is in force: the single-currency model, so a stored amount is printed as it was stored, and the
+     * decimals that currency is written with. A stored figure finer than its currency is not touched by that: only its writing ends at the smallest coin.
      */
     private function orderSettingOf(string $setting, Currency $currency): string|int|null
     {
-        return $setting === 'currency_model' ? self::SINGLE_CURRENCY_MODEL : $this->configuredDecimalsOf($currency->code);
+        return $setting === 'currency_model' ? self::SINGLE_CURRENCY_MODEL : $this->definedDecimalsOf($currency->code);
     }
 
     /** What the three currency settings answer while one currency is in force: that currency, shown as it is stored, with its own decimals. */
@@ -203,7 +185,7 @@ final class StorefrontCurrency
         return match ($setting) {
             'system_default_currency' => (int) $currency->id,
             'currency_model' => self::SINGLE_CURRENCY_MODEL,
-            default => $this->decimalsOf($currency->code),
+            default => $this->decimalsWrittenIn($currency->code),
         };
     }
 
@@ -479,7 +461,7 @@ final class StorefrontCurrency
      * currency of the platform's list, so one number for the storefront would write a dinar with the decimals of the riyal. A storefront that trades in its own
      * currency is told its decimals by {@see apiMoney()} and nothing here.
      *
-     * Nothing at all while the switch is off, so the answer is byte for byte the one the app reads today.
+     * The switch ships on (F-045). Off, nothing is added, and the answer is byte for byte the one older builds of the app were made for.
      *
      * @return array{currency_decimals?: array<string, int>}
      */
@@ -491,13 +473,54 @@ final class StorefrontCurrency
 
         $decimals = [];
         foreach (Currency::query()->where('status', 1)->orderBy('id')->pluck('code') as $currencyCode) {
-            $decimals[strtoupper((string) $currencyCode)] = $this->decimalsOf((string) $currencyCode);
+            $decimals[strtoupper((string) $currencyCode)] = $this->decimalsWrittenIn((string) $currencyCode);
         }
 
         return $decimals === [] ? [] : ['currency_decimals' => $decimals];
     }
 
-    /** How many decimals the money of this request is shown with: the currency's own while a storefront trades in it, the platform's setting otherwise. */
+    /**
+     * How many decimals an amount of a currency is WRITTEN with, on every surface (owner's decision 1 of 2026-12-26, F-045): those its definition names, which is
+     * the configuration, the register of markets that is laid over it, and ISO 4217 for every other currency there is. The number an operator types under
+     * "digit after decimal point" is asked only for a currency nothing defines.
+     *
+     * It is about writing alone. {@see decimalsOf()} stays the smallest coin an amount is counted and charged in.
+     */
+    public function decimalsWrittenIn(?string $currencyCode): int
+    {
+        return $this->definedDecimalsOf($currencyCode) ?? $this->decimalsTheOperatorTyped();
+    }
+
+    private function definedDecimalsOf(?string $currencyCode): ?int
+    {
+        $code = strtoupper(trim((string) $currencyCode));
+
+        return $code === '' ? null : $this->configuredDecimalsOf($code) ?? WorldCurrency::decimalsOf($code);
+    }
+
+    private function decimalsTheOperatorTyped(): int
+    {
+        return $this->asThePlatform(static function (): int {
+            $typed = getWebConfig('decimal_point_settings');
+
+            return is_numeric($typed) ? (int) $typed : self::DEFAULT_DECIMALS;
+        });
+    }
+
+    /** Runs the callback on the platform's own rows, whatever market or order the request is in. */
+    private function asThePlatform(Closure $callback): mixed
+    {
+        $previous = $this->readsThePlatform;
+        $this->readsThePlatform = true;
+
+        try {
+            return $callback();
+        } finally {
+            $this->readsThePlatform = $previous;
+        }
+    }
+
+    /** How many decimals the money of this request is written with: those of the currency in force, or of the platform's own where none is. */
     public function decimalsInForce(): int
     {
         $decimals = getWebConfig('decimal_point_settings');
@@ -506,21 +529,25 @@ final class StorefrontCurrency
     }
 
     /**
-     * The decimals the PLATFORM shows, whatever market the request is served from.
-     *
-     * `decimalsInForce()` above cannot answer this: `getWebConfig('decimal_point_settings')` is one of the settings a market overrides, so
-     * inside a Kuwaiti request it already answers 3 and a gate built on it would always find itself satisfied. The shape is the one
-     * {@see StorefrontPaymentMethods::platformSetting()} uses for the same reason.
+     * How many decimals hold every amount of this request, for a box that is typed in and for a sum that does not say what it is in: those of the market the
+     * page works in, or of the finest money the platform sells in where it works in none.
      */
+    public function finestDecimals(): int
+    {
+        if (!$this->isEnabled() || $this->market !== null || $this->currencyCodeInForce() !== null) {
+            return $this->decimalsInForce();
+        }
+
+        return max($this->platformDecimals(), ...array_values(array_map(
+            fn (array $storefront): int => $this->decimalsWrittenIn((string) ($storefront['currency'] ?? '')),
+            StorefrontResolver::configuredStorefronts(),
+        )));
+    }
+
+    /** The decimals the PLATFORM's own currency is written with, whatever market the request is served from. */
     public function platformDecimals(): int
     {
-        $this->readsThePlatform = true;
-
-        try {
-            return $this->decimalsInForce();
-        } finally {
-            $this->readsThePlatform = false;
-        }
+        return $this->decimalsWrittenIn($this->platformCurrencyCode());
     }
 
     /**
@@ -531,41 +558,39 @@ final class StorefrontCurrency
      */
     public function platformCurrencyCode(): ?string
     {
-        $this->readsThePlatform = true;
+        $defaultCurrency = $this->asThePlatform(static fn (): int => (int) getWebConfig('system_default_currency'));
 
-        try {
-            $defaultCurrency = (int) getWebConfig('system_default_currency');
-        } finally {
-            $this->readsThePlatform = false;
+        if (array_key_exists($defaultCurrency, $this->codeOfCurrency)) {
+            return $this->codeOfCurrency[$defaultCurrency];
         }
 
         $this->currenciesTableExists ??= Schema::hasTable('currencies');
 
-        return $this->currenciesTableExists ? Currency::query()->find($defaultCurrency)?->code : null;
+        return $this->codeOfCurrency[$defaultCurrency] = $this->currenciesTableExists ? Currency::query()->find($defaultCurrency)?->code : null;
+    }
+
+    /** Drops the currency rows kept here: a worker outlives the change of a row. */
+    public function forgetTheCurrencies(): void
+    {
+        $this->currencyOfCode = [];
+        $this->codeOfCurrency = [];
     }
 
     /**
-     * Whether the platform shows as many decimals as a currency needs.
-     *
-     * The operator-facing surfaces -- both panels and the seller API -- see every country, so they read the PLATFORM's
-     * `decimal_point_settings` and not a market's own. Where that is 2 and the market trades in a three-decimal currency, a figure typed
-     * with three decimals is shown with two and the next save writes the shown figure back: `usdToDefaultCurrencyForEditing()` floors at the
-     * decimals in force, so a stored 50.505 fills the field as 50.50 and saving stores 50.5. The list shows a third figure again, because
-     * `number_format()` ROUNDS where the field floors -- 50.51 against 50.50 -- so one coupon reads as three amounts.
+     * Whether an amount of a currency is written with every coin it is counted in. Always, where the currency is defined; where nothing defines it the
+     * number the operator typed is what it is written with, and too few of them would hide what a figure holds and lose it on the next save.
      */
     public function showsEnoughDecimalsFor(string $currencyCode): bool
     {
-        return $this->platformDecimals() >= $this->decimalsOf($currencyCode);
+        return $this->decimalsWrittenIn($currencyCode) >= $this->decimalsOf($currencyCode);
     }
 
     /**
-     * Whether a storefront has the currency it trades in, and the platform shows that currency's decimals. Every storefront is ready while
+     * Whether a storefront has the currency it trades in, and the platform writes all its decimals. Every storefront is ready while
      * the switch is off, and so is the default one.
      *
-     * The decimals clause is Owner-register decision §3.18 of 2026-12-21, its second option: refuse the conflict rather than compute around
-     * it, so a market cannot be opened while a figure typed in its currency would silently lose its last decimal on the next edit. It is a
-     * SETTINGS gate and not arithmetic, which is the register's own reason for preferring it -- raising one number serves every surface,
-     * where teaching each surface the currency's decimals is a change to the thirty-one forms that carry a hard two-decimal step.
+     * The decimals clause is Owner-register decision §3.18 of 2026-12-21. The owner's decision 1 of 2026-12-26 answered the conflict it refused: every
+     * surface writes a currency by its definition, so it can only refuse a currency that nothing defines ({@see showsEnoughDecimalsFor()}).
      */
     public function isReady(string $country, string $currencyCode): bool
     {
@@ -726,7 +751,7 @@ final class StorefrontCurrency
             $row === null => 'missing: add the currency in the admin panel',
             !$row->status => 'inactive: switch the currency on in the admin panel',
             $this->refusesTooFewDecimals() && !$this->showsEnoughDecimalsFor($currencyCode) => 'decimals: raise decimal_point_settings to ' . $this->decimalsOf($currencyCode)
-                . ' (the platform shows ' . $this->platformDecimals() . ', and ' . strtoupper($currencyCode) . ' needs '
+                . ' (the platform shows ' . $this->decimalsWrittenIn($currencyCode) . ', and ' . strtoupper($currencyCode) . ' needs '
                 . $this->decimalsOf($currencyCode) . ')',
             default => 'ready',
         };

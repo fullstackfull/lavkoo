@@ -82,7 +82,7 @@
                                             <label for="name"
                                                    class="title-color font-weight-medium d-flex">{{ translate('discount_Amount') }}
                                                 <span id="discount_percent"> (%)</span></label>
-                                            <input type="number" min="1" max="1000000" name="discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="discount"
                                                    value="{{ old('discount') }}" class="form-control"
                                                    id="discount"
                                                    placeholder="{{ translate('ex').': 5000'}}">
@@ -92,7 +92,7 @@
                                                    class="title-color font-weight-medium d-flex">{{ translate('minimum_purchase') }}
                                                 ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="min_purchase"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="min_purchase"
                                                    value="{{ old('min_purchase') }}" class="form-control"
                                                    id="minimum purchase"
                                                    placeholder="{{ translate('ex') }}: 100">
@@ -102,7 +102,7 @@
                                                    class="title-color font-weight-medium d-flex">{{ translate('maximum_discount') }}
                                                 ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="max_discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="max_discount"
                                                    value="{{ old('max_discount') }}"
                                                    class="form-control" id="maximum discount"
                                                    placeholder="{{ translate('ex').': 5000'}}">

@@ -212,7 +212,7 @@
                             <tr>
                                 <td>{{ $rate->governorate }}</td>
                                 <td dir="ltr">{{ $rate->code }}</td>
-                                <td>{{ $rate->base_cost }}</td>
+                                <td>{{ amountWithoutCode(amount: $rate->base_cost, currencyCode: 'SYP') }}</td>
                                 <td>{{ $rate->synced_at }}</td>
                             </tr>
                         @empty

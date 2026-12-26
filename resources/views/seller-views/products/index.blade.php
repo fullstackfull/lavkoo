@@ -74,7 +74,7 @@
                     <x-sc.td class="sc-code sc-muted">{{ $product->code ?: '—' }}</x-sc.td>
                     <x-sc.td drop="md" class="sc-muted">{{ $product->brand->name ?? '—' }}</x-sc.td>
                     <x-sc.td drop="md" class="sc-muted">{{ $product->category->name ?? '—' }}</x-sc.td>
-                    <x-sc.td num><span class="sc-money">{{ number_format((float) $product->unit_price) }}</span></x-sc.td>
+                    <x-sc.td num><span class="sc-money">{{ productMoney(product: $product, amount: $product->unit_price) }}</span></x-sc.td>
                     <x-sc.td num :tone="$stock <= 0 ? 'critical' : null">{{ number_format($stock) }}</x-sc.td>
                     <x-sc.td drop="lg">
                         <div class="sc-row" style="gap:6px;flex-wrap:nowrap">
@@ -100,7 +100,7 @@
                 @foreach ($products as $product)
                     @php($issue = $issues[$product->id] ?? null)
                     <x-sc.entity-card :title="$product->getRawOriginal('name')" :href="url('vendor/products/update/' . $product->id)"
-                                      :figure="number_format((float) $product->unit_price)"
+                                      :figure="productMoney(product: $product, amount: $product->unit_price)"
                                       :meta="\App\Services\SellerCenter\Copy::line('sku_and_stock', ['sku' => $product->code ?: '—', 'stock' => (int) $product->current_stock])">
                         <div class="sc-row">
                             <x-sc.badge :status="$list->statusOf($product)" />
