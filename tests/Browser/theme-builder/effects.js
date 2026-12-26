@@ -85,7 +85,7 @@ function trialsOf(section) {
     }));
     if (arranged) {
         ARRANGEMENTS.filter((name) => section.own[name]).forEach((name) => section.own[name].options.forEach((option) => {
-            const ofSection = Object.fromEntries(Object.entries(section.own).filter(([key, field]) => key !== name && isShownIn(field, name, option)));
+            const ofSection = Object.fromEntries(Object.entries(section.own).filter(([key, field]) => section.offered.includes(key) && key !== name && isShownIn(field, name, option)));
             Object.entries(ofSection).forEach(([key, field]) => valuesOf(key, field).slice(0, 2).forEach((value) => {
                 ask(key, field, value, (settings) => ({ settings: { ...settings, [name]: option } }), null);
                 asked[asked.length - 1].key = `${key} @${name}=${option}`;
@@ -193,9 +193,16 @@ async function onEachPage(page, section) {
             for (const key of keys.filter((one) => section.own[one])) {
                 const field = section.own[key];
                 const control = page.locator(`#tb-inspector [data-key="${key}"]`).first();
-                const choose = async (value) => { if (field.type === 'select') await control.selectOption(String(value)); else if (field.type === 'boolean') await control.setChecked(value === '1' || value === true, { force: true }); else await control.fill(String(value)); await settled(); return drawn(); };
+                const choose = async (value) => { if (field.type === 'select') await control.selectOption(String(value)); else if (field.type === 'boolean') await control.setChecked(value === '1' || value === true, { force: true }); else if (field.type === 'color' && value === '') {
+                    // A colour is given back with the button beside it, which stands there when the form is drawn with one.
+                    for (const type of ['divider', section.type]) { await page.locator(`#tb-structure .tb-item[data-type="${type}"] .tb-item__label`).first().click(); await settled(); }
+                    await page.click(`#tb-tabs [data-tab="${tab}"]`);
+                    await page.click(`#tb-inspector [data-field="${key}"] .ts-back`);
+                } else await control.fill(String(value)); await settled(); return drawn(); };
                 const without = await drawn();
-                for (const value of valuesOf(key, field)) found.push({ key: `${key} @page=${zone}`, value, changes: await choose(value) === without ? [] : ['look'] });
+                // A page offers only the choices it has something for.
+                const there = field.type === 'select' ? await control.locator('option').evaluateAll((list) => list.map((one) => one.value)) : null;
+                for (const value of valuesOf(key, field).filter((one) => !there || there.includes(String(one)))) found.push({ key: `${key} @page=${zone}`, value, changes: await choose(value) === without ? [] : ['look'] });
                 if (await choose(field.default ?? '') !== without) broken.push(`${key} on ${zone} does not go back`);
                 offered.push(key);
             }

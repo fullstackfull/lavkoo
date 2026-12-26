@@ -43,6 +43,7 @@
     .tb-footer ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.55rem; }
     .tb-footer .tb-footer__contact li{ display:flex; gap:.5rem; align-items:baseline; }
     .tb-footer .tb-footer__social{ flex-direction:row; gap:.75rem; }
+    .tb-footer .ml-getapp__told{ flex-flow:row wrap; gap:.4rem 1.25rem; margin-top:.5rem; font-size:.85rem; }
     .tb-footer .tb-footer__social a{ display:inline-flex; align-items:center; justify-content:center;
         inline-size:38px; block-size:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); }
     .tb-footer .tb-footer__social a:hover{ background:#fff; color:#182b47; }
@@ -186,6 +187,7 @@
                                     @if (!empty($s['eyebrow']))<small>{{ $s['eyebrow'] }}</small>@endif
                                     <h5 class="mb-1">{{ $s['title'] ?: translate('get_the_app') }}</h5>
                                     @if (!empty($s['subtitle']))<div class="mobile-fs-12">{{ $s['subtitle'] }}</div>@endif
+                                    @include('theme-sections.partials.app-figures')
                                 </div>
                                 <div class="d-flex flex-wrap gap-2 tb-apps {{ ($s['style'] ?? 'split') === 'strip' ? '' : 'flex-column' }}">
                                     @if ($androidUrl)<a href="{{ $androidUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/img/media/google-app.png') }}" alt="Google Play"></a>@endif

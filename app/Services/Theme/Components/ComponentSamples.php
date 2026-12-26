@@ -145,7 +145,7 @@ final class ComponentSamples
                 'image' => in_array($key, ['image', 'after'], true) ? self::picture($this->pictureFor(type: $type, position: $key === 'after' ? $position + 1 : $position)) : null,
                 'link' => in_array($key, ['facebook', 'instagram', 'tiktok', 'youtube', 'x', 'google_play', 'app_store'], true) ? null : route('products'),
                 'resource' => $this->pick(resource: $field['resource'] ?? null, position: $position, isMultiple: !empty($field['multiple'])),
-                'datetime' => $key === 'starts_on' ? null : now()->addDays(3)->format('Y-m-d\TH:i'),
+                'datetime' => $key === 'starts_on' ? null : now()->addDays([3, 1, 2][$position % 3])->format('Y-m-d\TH:i'),
                 'focal' => $key === 'point' ? [30, 52, 70][$position % 3] . ',' . [40, 68, 55][$position % 3] : null,
                 default => null,
             };
@@ -162,6 +162,7 @@ final class ComponentSamples
     {
         return match (true) {
             $key === 'eyebrow' => translate('sample_eyebrow'),
+            $key === 'subject' => translate($position % 2 === 0 ? 'sample_eyebrow' : 'sample_title'),
             in_array($key, ['title', 'question', 'label', 'text', 'name', 'role'], true) => $isLong ? translate('sample_long_title') : [translate('sample_title'), translate('sample_title_two'), translate('sample_title_three')][$position % 3],
             in_array($key, ['subtitle', 'body', 'answer', 'content', 'description', 'words'], true) => translate($isLong ? 'sample_long_text' : 'sample_text'),
             $key === 'button_text' => translate('discover'),

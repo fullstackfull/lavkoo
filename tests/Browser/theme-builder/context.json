@@ -67,5 +67,22 @@
         "source": "collection"
       }
     }
+  },
+  "offer_calendar.show_over": {
+    "cards": {
+      "calendar_offer": {
+        "ends_on": "2026-01-01T10:00"
+      }
+    }
+  },
+  "trending_searches.phrase.text": {
+    "settings": {
+      "terms_from": "written"
+    }
+  },
+  "trending_searches.phrase.link": {
+    "settings": {
+      "terms_from": "written"
+    }
   }
 }
