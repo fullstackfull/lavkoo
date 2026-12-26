@@ -6,6 +6,7 @@ use App\Http\Middleware\APIGuestMiddleware;
 use App\Models\GuestUser;
 use App\Services\Identity\GuestIdentifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsGuestUsersTable;
 use Tests\TestCase;
@@ -145,9 +146,26 @@ class AGuestIdIsOneTheShopIssuedTest extends TestCase
     public function test_with_the_requirement_on_an_unguessable_id_is_still_read_as_the_identity_it_is(): void
     {
         config(['gcc.identity.guest_id.must_be_issued' => true, 'gcc.identity.guest_id.unguessable' => true]);
+        DB::table('guest_users')->insert(['id' => 1]);
         $guest = app(GuestIdentifier::class)->create(['ip_address' => '127.0.0.1', 'created_at' => now()]);
 
         $this->assertSame('passed', $this->gate(['guest_id' => (string) $guest->id]));
+        $this->assertSame(401, $this->gate(['guest_id' => (string) ($guest->id - 1)]));
+    }
+
+    /** Older builds name guest 1 with their calls for the catalogue. A shop that gave out random ids from its first day has no such guest until it makes one. */
+    public function test_the_requirement_refuses_nobody_until_the_guest_older_builds_name_exists(): void
+    {
+        config(['gcc.identity.guest_id.must_be_issued' => true, 'gcc.identity.guest_id.unguessable' => true]);
+        $guest = app(GuestIdentifier::class)->create(['ip_address' => '127.0.0.1', 'created_at' => now()]);
+
+        $this->assertSame('passed', $this->gate(['guest_id' => '1']));
+        $this->assertSame('passed', $this->gate(['guest_id' => (string) ($guest->id - 1)]));
+
+        DB::table('guest_users')->insert(['id' => 1]);
+        $this->app->instance('request', Request::create('/'));
+
+        $this->assertSame('passed', $this->gate(['guest_id' => '1']));
         $this->assertSame(401, $this->gate(['guest_id' => (string) ($guest->id - 1)]));
     }
 

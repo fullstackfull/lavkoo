@@ -1862,11 +1862,15 @@ knows its id.
 1. Deploy the server and run the migration. Nothing changes for anybody.
 2. Release the build of the customer app that keeps a secret. Only the customer app has guests, so the seller app needs no release for this.
 3. `GCC_UNGUESSABLE_GUEST_ID=true`, once nobody relies on a guest id being small: it protects the guests of every build.
-4. `GCC_GUEST_ID_MUST_BE_ISSUED=true`, once no older build still holds an id from a database that was restored.
-5. `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one`, possible while older builds are in use, because they never hold a secret.
-6. `GCC_GUEST_ID_PROOF=asked_of_every_guest`, when the older builds are retired: the guests they still hold lose their cart and addresses.
+4. See that guest number 1 exists: `guest_users` has a row whose `id` is 1. Older builds name that number where they mean nobody in particular,
+   with their calls for the catalogue among others. A shop that counted its guests from the start has the row; one that gave out random ids from
+   its first day has none and creates it, holding no secret and nothing of a customer. Until the row is there, step 5 changes nothing.
+5. `GCC_GUEST_ID_MUST_BE_ISSUED=true`, once no older build still holds an id from a database that was restored.
+6. `GCC_GUEST_ID_PROOF=asked_of_guests_who_hold_one`, possible while older builds are in use, because they never hold a secret.
+7. `GCC_GUEST_ID_PROOF=asked_of_every_guest`, when the older builds are retired: the guests they still hold lose their cart and addresses.
 
-After step 5 the rule holds for every guest the new build and the website made from then on; after step 6 it holds for all.
+After step 6 the rule holds for every guest the new build and the website made from then on; after step 7 it holds for all. Row number 1 is kept
+from then on: without it the setting of step 5 has no effect again, whatever its value says.
 
 ### Owner-register decision d:383, the marketplace half — what becomes of a marketplace order whose buyer ordered after our market had stopped
 

@@ -2443,6 +2443,9 @@ return [
             // id worth having: a wrong guess stops being something to keep guessing from. It is turned on together with `unguessable`,
             // and not before the installation knows that no app build still holds an id from a database that was restored or re-seeded --
             // those callers would be refused a cart they are given today.
+            //
+            // It has no effect until guest number 1 exists, which older builds name where they mean nobody in particular. A shop that
+            // issued random ids from its first day creates that row first (`docs/gcc/DECISIONS.md`, PERM-05, step 4).
             'must_be_issued' => filter_var(env('GCC_GUEST_ID_MUST_BE_ISSUED', false), FILTER_VALIDATE_BOOLEAN),
 
             // Whom the shop asks to PROVE that they are the guest they name (A2-07, `docs/address/README.md` decision 9). The two settings

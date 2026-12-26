@@ -159,6 +159,7 @@ class TheGuestAPaymentStartsForIsTheOneTheGateCheckedTest extends ApiAddressTest
     public function test_the_website_route_starts_no_payment_for_a_number_the_shop_never_issued_once_the_policy_is_on(): void
     {
         $this->createGuestUsersTable();
+        DB::table('guest_users')->insert(['id' => 1]);
         config(['gcc.identity.guest_id.must_be_issued' => true]);
         $this->aGuestsCart(self::A_STRANGER);
         $this->makeLegacyAddress(self::A_STRANGER, true);

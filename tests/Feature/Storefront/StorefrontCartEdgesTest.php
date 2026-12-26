@@ -167,6 +167,7 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
     {
         $customer = $this->customerAndAGuestWhoShopBothCountries();
         $this->createGuestUsersTable();
+        DB::table('guest_users')->insert(['id' => 1]);
         config(['gcc.identity.guest_id.must_be_issued' => true]);
 
         $this->asCustomer($customer)->withHeader('X-Storefront', 'AE')
