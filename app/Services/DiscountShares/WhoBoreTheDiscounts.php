@@ -117,7 +117,7 @@ class WhoBoreTheDiscounts
 
         $shares = [];
         $rows = OrderDiscountShare::query()->inForce()->whereIn('order_id', $orderIds)
-            ->groupBy('order_id', 'source')
+            ->groupBy('order_id', 'source')->orderBy('order_id')->orderBy('source')
             ->selectRaw('order_id, source, SUM(platform_amount) as platform, SUM(shop_amount) as shop')
             ->toBase()->get();
         foreach ($rows as $row) {
