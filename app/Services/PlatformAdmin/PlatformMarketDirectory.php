@@ -2,6 +2,7 @@
 
 namespace App\Services\PlatformAdmin;
 
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontLegalReadiness;
 
 /**
@@ -22,7 +23,7 @@ final class PlatformMarketDirectory
     }
 
     /**
-     * @return list<array{code: string, path: ?string, currency: ?string, active: bool, storefront_enabled: bool, legal_ready: bool, legal_entity: ?string, legal_entity_id: ?int, legal_entity_trade_name: ?string}>
+     * @return list<array{code: string, path: ?string, currency: ?string, active: bool, storefront_enabled: bool, legal_ready: bool, legal_entity: ?string, legal_entity_id: ?int, legal_entity_trade_name: ?string, name?: string, names?: array<string, string>}>
      */
     public function listFor(PlatformAdminPrincipal $principal): array
     {
@@ -43,6 +44,7 @@ final class PlatformMarketDirectory
                     'legal_entity' => $entity['name'] ?? null,
                     'legal_entity_id' => $entity['id'] ?? null,
                     'legal_entity_trade_name' => $entity['trade_name'] ?? null,
+                    ...MarketRegister::toldToTheApps(storefront: $code),
                 ];
             }
         }

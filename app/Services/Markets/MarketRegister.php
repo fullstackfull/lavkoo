@@ -4,6 +4,7 @@ namespace App\Services\Markets;
 
 use App\Contracts\Repositories\MarketRepositoryInterface;
 use App\Models\Market;
+use App\Services\Storefront\AppLanguageCode;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
@@ -101,6 +102,28 @@ final class MarketRegister
         $names = $entry['names'] ?? [];
 
         return ($names === [] ? null : $names[getDefaultLanguage()] ?? null) ?? (($entry[self::ADDED] ?? false) ? $entry['name'] : null);
+    }
+
+    /**
+     * What an app is told about the name of a storefront: the name of a market it was released before, and the names the register gives by the languages the
+     * apps know. An app keeps the list it was given, so every language is in it and none has to be asked for again. Nothing is told of a market the register
+     * says nothing about, whose name the apps have.
+     *
+     * @return array{name?: string, names?: array<string, string>}
+     */
+    public static function toldToTheApps(string $storefront): array
+    {
+        $entry = config(self::STOREFRONTS)[strtoupper(trim($storefront))] ?? [];
+        $names = [];
+
+        foreach ((array) ($entry['names'] ?? []) as $locale => $name) {
+            $names[AppLanguageCode::of((string) $locale)] ??= (string) $name;
+        }
+
+        return [
+            ...($entry[self::ADDED] ?? false) ? ['name' => (string) $entry['name']] : [],
+            ...$names === [] ? [] : ['names' => $names],
+        ];
     }
 
     /** @return list<string> every name the register gives this storefront, in whichever language */

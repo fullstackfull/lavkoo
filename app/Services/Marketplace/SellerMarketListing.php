@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Services\Markets\MarketRegister;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontResolver;
 
@@ -42,7 +43,7 @@ final class SellerMarketListing
     }
 
     /**
-     * @return array{enabled: bool, default_market: string, working_market: ?string, markets: list<array{country: string, currency: string, currency_decimals: int, active: bool, is_default: bool}>, may_create: bool, refusal: ?string, refusal_message: ?string}
+     * @return array{enabled: bool, default_market: string, working_market: ?string, markets: list<array{country: string, currency: string, currency_decimals: int, active: bool, is_default: bool, name?: string, names?: array<string, string>}>, may_create: bool, refusal: ?string, refusal_message: ?string}
      */
     public function payload(): array
     {
@@ -74,6 +75,7 @@ final class SellerMarketListing
                     // offered and said to be inactive rather than left out.
                     'active' => in_array($country, $reachable, true),
                     'is_default' => $country === $default,
+                    ...MarketRegister::toldToTheApps(storefront: $country),
                 ],
                 $this->offered(resolver: $resolver),
             ),

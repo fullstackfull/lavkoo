@@ -449,6 +449,8 @@ its own. A market the registry records no company for answers null for all three
 belongs to no company. `legal_entity_id` is the id a FIGURE of the past names its company by (`/reports` and `/overview` carry it on each `sales.by_currency`
 row), because an order sold by a company that has since been closed was still sold by it; here it is the company selling TODAY, which is the registry's active
 row for that country. `legal_entities.country` is UNIQUE -- one company per country is the approved rule -- so this member is one company and never a list.
+A market of the register of markets says how it is called, because no app was released with its name: `name`, and `names` by the language codes of the apps (`{"ar": "مصر"}`).
+Neither member is there for a market the register says nothing about.
 
 ### `GET /overview?market=all|SA|AE|KW|QA|BH|OM&from=YYYY-MM-DD&to=YYYY-MM-DD`
 

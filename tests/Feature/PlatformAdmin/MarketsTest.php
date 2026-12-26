@@ -68,6 +68,8 @@ class MarketsTest extends PlatformAdminTestCase
         $reported = fn (string $token): array => collect($this->getJson(self::URL, $this->bearer($token))->assertOk()->json('data.markets'))->keyBy('code')->all();
 
         $this->assertSame(['EG', 'eg', 'EGP', false], array_values(array_intersect_key($reported($owner)['EG'], array_flip(['code', 'path', 'currency', 'active']))));
+        $this->assertSame('Egypt', $reported($owner)['EG']['name']);
+        $this->assertArrayNotHasKey('name', $reported($owner)['KW'], 'the app has the names of the markets it was released with');
         $this->assertCount(7, $reported($owner));
         $this->assertSame(['KW'], array_keys($reported($ofKuwait)));
 

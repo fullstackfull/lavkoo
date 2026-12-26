@@ -99,7 +99,7 @@ class ASeventhMarketIsToldToBothAppsTest extends TestCase
         $this->isTheRecorded('seller-markets', $answer->json());
     }
 
-    /** The same market out of the register: both apps are told what they are told of one in the configuration, and nothing of it while it is closed. */
+    /** The same market out of the register: both apps are told what they are told of one in the configuration, its name besides, and nothing of it while it is closed. */
     public function test_a_market_that_was_added_from_the_panel_is_told_as_one_of_the_configuration_is(): void
     {
         $countries = config('gcc.storefronts.countries');
@@ -110,7 +110,7 @@ class ASeventhMarketIsToldToBothAppsTest extends TestCase
         DB::table('business_settings')->where('type', 'language')->update(['value' => $languages]);
         Cache::flush();
         LocalisedSettings::forget();
-        $this->addMarket([...$this->jordan(), 'default_language' => 'ar', 'languages' => null]);
+        $this->addMarket([...$this->jordan(), 'default_language' => 'ar', 'languages' => null, 'names' => ['ar' => 'الأردن']]);
         $this->switchMarketScopesOn();
         foreach (['SA', 'KW', 'JO'] as $market) {
             $this->grantMarket(sellerId: self::SELLER, market: $market);
@@ -123,9 +123,13 @@ class ASeventhMarketIsToldToBothAppsTest extends TestCase
         app(MarketsAnOperatorHasOpened::class)->forget();
         Cache::flush();
 
-        $whatItIs = static fn (array $answer): array => array_diff_key(collect($answer['storefronts'])->firstWhere('country', 'JO'), ['state' => 1, 'sellable' => 1]);
-        $this->assertSame($whatItIs($this->recorded('storefronts')), $whatItIs($this->getJson('/api/v1/storefronts')->assertOk()->json()));
-        $this->assertSame($this->recorded('seller-markets'), $this->sellerApi('GET', 'seller-center/markets')->assertOk()->json());
+        $itsName = ['name' => 'Jordan', 'names' => ['ar' => 'الأردن']];
+        $ofJordan = static fn (array $entries): array => collect($entries)->firstWhere('country', 'JO');
+        $whatItIs = static fn (array $answer): array => array_diff_key($ofJordan($answer['storefronts']), ['state' => 1, 'sellable' => 1]);
+        $this->assertSame([...$whatItIs($this->recorded('storefronts')), ...$itsName], $whatItIs($this->getJson('/api/v1/storefronts')->assertOk()->json()));
+        $recorded = $this->recorded('seller-markets');
+        $recorded['markets'] = array_map(static fn (array $market): array => $market['country'] === 'JO' ? [...$market, ...$itsName] : $market, $recorded['markets']);
+        $this->assertSame($recorded, $this->sellerApi('GET', 'seller-center/markets')->assertOk()->json());
         $this->assertSame($this->recorded('deep-link'), $this->getJson('/api/v1/deep-link/resolve?url=' . urlencode('https://shop.test/jo/products'))->assertOk()->json());
     }
 

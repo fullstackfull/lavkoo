@@ -105,7 +105,7 @@ Nothing here has been carried out. Each step is the owner's, on a copy of the da
 | Readiness, asked one thing at a time, for Egypt, Jordan and a second Egyptian shop | `AMarketThatWasAddedSellsOnlyWhenEverythingItNeedsIsThereTest` |
 | From an empty register to "active" by the forms of the panel, and every permission | `AMarketIsSetUpFromThePanelTest` |
 | A real checkout in each of the three, own price, stock, tax, theme, wallet and points, and an unchanged history | `AMarketThatWasAddedIsAShopOfItsOwnTest`, `ThemeCopyToMarketTest`, `ProductCopyToCountryTest` |
-| Both apps and the platform admin API are told the market | `ASeventhMarketIsToldToBothAppsTest`, `tests/Feature/PlatformAdmin/MarketsTest` |
+| Both apps and the platform admin API are told the market and its name | `ASeventhMarketIsToldToBothAppsTest`, `tests/Feature/PlatformAdmin/MarketsTest` |
 
 ## What is not proven, or not there
 
@@ -114,5 +114,4 @@ Nothing here has been carried out. Each step is the owner's, on a copy of the da
 - The sales channels, their couriers and the accounts of the fulfilment provider are described per country in `config/sales_channels.php`, `config/fulfillment.php` and
   `config/myfatoorah.php`, because each entry holds the address of a provider or the terms of a contract. A new country is "not offered" there until somebody who has the contract writes it.
 - The amount above which a refund needs a second person is written per currency. A currency nobody wrote one for needs the second person for **every** refund as soon as any refund does.
-- The apps show a market they have no translated name for by its code (`EG`). The answers of the server carry no name.
 - A market that was added keeps the balances of its customers under its own country from its first movement. A market of the file goes on using `wallet:prove-market-accounts`.
