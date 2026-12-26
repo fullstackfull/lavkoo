@@ -9276,7 +9276,6 @@ return [
 	'share_of_the_width' => 'Parte del ancho',
 	'an_area_of_two_is_twice_as_wide_as_an_area_of_one' => 'Una zona con 2 partes es el doble de ancha que una con 1.',
 	'space_inside' => 'Espacio interior',
-	'the_app_draws_every_area_as_one_card' => 'En la app cada zona es una tarjeta.',
 	'look_option_bottom' => 'Abajo',
 	'only_on_these_brands' => 'Solo en estas marcas',
 	'nothing_chosen_means_every_brand_the_preview_opens_one_of_those_you_choose' => 'Si no eliges ninguna, aparece en todas. Al elegir alguna, la vista previa abrirá una de ellas la próxima vez.',

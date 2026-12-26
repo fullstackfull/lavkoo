@@ -411,8 +411,11 @@ class ThemeBuilderService
     // a hero carousel.
     // -----------------------------------------------------------------------------------------
 
-    /** Append a block to a section. Returns null when the section is not editable or rejects the type. */
-    /** @param  ThemeBlock|null  $after  the block of the same section it is put behind; behind the last one where none is named */
+    /**
+     * Put a block into a section. Returns null when the section is not editable or rejects the type.
+     *
+     * @param  ThemeBlock|null  $after  the block of the same section it is put behind; behind the last one where none is named
+     */
     public function addBlock(ThemeSection $section, string $type, array $settings = [], ?ThemeBlock $after = null): ?ThemeBlock
     {
         if (!$this->isEditable($section->version) || !$this->registry->hasBlockType($section->type, $type)) {

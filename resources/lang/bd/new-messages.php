@@ -2165,7 +2165,6 @@ return [
 	'share_of_the_width' => 'প্রস্থের ভাগ',
 	'an_area_of_two_is_twice_as_wide_as_an_area_of_one' => '২ ভাগের অংশ ১ ভাগের অংশের চেয়ে দ্বিগুণ চওড়া।',
 	'space_inside' => 'ভেতরের ফাঁকা জায়গা',
-	'the_app_draws_every_area_as_one_card' => 'অ্যাপে প্রতিটি অংশ একটি কার্ড।',
 	'look_option_bottom' => 'নিচে',
 	'only_on_these_brands' => 'শুধু এই ব্র্যান্ডগুলোতে',
 	'nothing_chosen_means_every_brand_the_preview_opens_one_of_those_you_choose' => 'কিছু না বাছলে সব ব্র্যান্ডে দেখা যায়। বাছলে পরের বার প্রিভিউ সেগুলোর একটি খোলে।',

@@ -142,7 +142,7 @@ class ComponentCapabilityRegistry
             return false;
         }
 
-        return $viewer->canRender(ComponentLibrary::inTheApp($type));
+        return $viewer->canRender($type) || $viewer->canRender(ComponentLibrary::inTheApp($type));
     }
 
     /** Whether a client can stand sections around the screens it draws itself. */

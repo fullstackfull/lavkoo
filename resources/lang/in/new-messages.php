@@ -2004,7 +2004,6 @@ return [
 	'share_of_the_width' => 'चौड़ाई में हिस्सेदारी',
 	'an_area_of_two_is_twice_as_wide_as_an_area_of_one' => '2 हिस्सेदारी वाला हिस्सा 1 वाले से दोगुना चौड़ा होता है।',
 	'space_inside' => 'अंदर की जगह',
-	'the_app_draws_every_area_as_one_card' => 'ऐप में हर हिस्सा एक कार्ड होता है।',
 	'look_option_bottom' => 'नीचे',
 	'only_on_these_brands' => 'केवल इन ब्रांडों पर',
 	'nothing_chosen_means_every_brand_the_preview_opens_one_of_those_you_choose' => 'कुछ न चुनने पर यह हर ब्रांड पर दिखता है। चुनने के बाद अगली बार पूर्वावलोकन उन्हीं में से एक खोलता है।',

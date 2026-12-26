@@ -9,7 +9,6 @@ return [
     'preview' => 'split', 'label' => 'container', 'pages' => ['home'], 'blocks' => ['area', 'text', 'picture', 'usp', 'button'], 'block_labels' => ['text' => 'heading_and_words', 'usp' => 'line_of_a_list'], 'starts_with' => ['area', 'area'],
     'hint' => 'two_to_four_areas_side_by_side_each_with_words_pictures_buttons_and_a_short_list',
     'needs' => ['blocks' => ['title', 'content', 'image']],
-    'website_only' => ['style' => 'the_app_draws_every_area_as_one_card'],
     'schema' => [
         ...SharedFields::HEADING,
         'style' => ['type' => 'select', 'label' => 'display_style', 'default' => 'plain', 'options' => ['plain', 'card']],
