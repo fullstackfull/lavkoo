@@ -914,6 +914,7 @@ class SectionDataResolver
         return $this->safely(fn () => \App\Models\Review::query()
             ->where('status', 1)
             ->whereNull('delivery_man_id')
+            ->whereHas('product', fn ($product) => $product->inCurrentStorefront())
             ->where('rating', '>=', max(1, min(5, $minRating)))
             ->whereNotNull('comment')
             ->where('comment', '!=', '')
@@ -932,7 +933,7 @@ class SectionDataResolver
     public function dealOfTheDay(): ?array
     {
         try {
-            $deal = \App\Models\DealOfTheDay::where('status', 1)->latest('id')->first();
+            $deal = \App\Models\DealOfTheDay::running()->latest('id')->first();
             $product = $deal ? Product::active()->with('brand:id,name,slug')->find($deal->product_id) : null;
 
             return $product ? ['deal' => $deal, 'product' => $product] : null;

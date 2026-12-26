@@ -86,7 +86,7 @@ class DealOfTheDayController extends BaseController
 
     public function updateStatus(Request $request): JsonResponse
     {
-        $this->dealOfTheDayRepo->updateWhere(params:['status' => 1],data: ['status' => 0]);
+        $this->dealOfTheDayRepo->switchOffTheOthersOfItsMarket(id: (string) $request['id']);
         $this->dealOfTheDayRepo->update(id:$request['id'],data: ['status' => $request->get('status', 0)]);
         return response()->json([
             'success' => 1,
