@@ -39,7 +39,7 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
         $this->assertSame(StorefrontLifecycle::DRAFT, app(StorefrontLifecycle::class)->statusOf('EG')['state']);
         $this->assertFalse(StorefrontResolver::fromConfig()->servesStorefront('EG'));
         $line = DB::table('audit_logs')->where('action', 'storefront.market.added')->sole();
-        $this->assertStringContainsString('"currency":"EGP"', $line->after);
+        $this->assertSame('EGP', json_decode(json: $line->after, associative: true)['currency']);
         $this->assertStringContainsString(self::REGISTRAR, $line->context);
     }
 
