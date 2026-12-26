@@ -118,7 +118,7 @@
                                                    class="form-label d-flex">{{translate('discount_Amount')}}<span class="text-danger">*</span>
                                                 <span id="discount_currency">(<span class="coupon-currency">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>)</span>
                                                 <span id="discount_percent"> (%)</span></label>
-                                            <input type="number" min="1" max="1000000" name="discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="discount"
                                                    value="{{ old('discount') }}" class="form-control"
                                                    id="discount"
                                                    placeholder="{{translate('ex')}} : 500">
@@ -130,7 +130,7 @@
                                                 <span class="text-danger">*</span>
                                                 (<span class="coupon-currency">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>)
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="min_purchase"  data-required-msg="{{ translate('Minimum_purchase_field_is_required') }}"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="min_purchase"  data-required-msg="{{ translate('Minimum_purchase_field_is_required') }}"
                                                    value="{{ old('min_purchase') }}" class="form-control"
                                                    id="minimum purchase"
                                                    placeholder="{{translate('ex')}} : 100" required>
@@ -141,7 +141,7 @@
                                                 {{translate('maximum_discount')}}
                                                 (<span class="coupon-currency">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>)
                                             </label>
-                                            <input type="number" min="1" max="1000000" name="max_discount"
+                                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="1" max="1000000" name="max_discount"
                                                    value="{{ old('max_discount') }}"
                                                    class="form-control" id="maximum discount"
                                                    placeholder="{{translate('ex')}} : 5000">

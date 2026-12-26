@@ -112,7 +112,7 @@
                 }
                 if (s.commerce && !s.commerce.error) {
                     set('orders_today', num(s.commerce.orders_today));
-                    set('revenue_today', num(Math.round(s.commerce.revenue_today)));
+                    set('revenue_today', s.commerce.revenue_today);
                     set('pending_orders', num(s.commerce.pending_orders));
                 }
                 if (s.api && !s.api.error) {

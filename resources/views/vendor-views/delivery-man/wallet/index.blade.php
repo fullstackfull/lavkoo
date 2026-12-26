@@ -113,7 +113,7 @@
                         </div>
                     </div>
                     <div class="col-md-12 mb-3">
-                        <input type="number" class="form-control" name="amount" placeholder="Enter Amount to withdraw">
+                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" name="amount" placeholder="Enter Amount to withdraw">
                     </div>
                     <div class="col-md-12 mb-3">
                         <div class="mt-4 text-center">

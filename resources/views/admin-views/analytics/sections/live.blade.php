@@ -64,7 +64,7 @@
                     <td><strong>{{ translate($event->name) }}</strong></td>
                     <td class="ana-muted">
                         {{ $event->entity_type ? $event->entity_type . ' ' . $event->entity_id : '—' }}
-                        @if ($event->value)· {{ number_format((float) $event->value, 2) }}@endif
+                        @if ($event->value)· {{ amountWithoutCode(amount: $event->value, currencyCode: $event->currency) }}@endif
                     </td>
                     <td class="ana-muted">{{ $event->path }}</td>
                     <td class="ana-muted">{{ $event->channel }}</td>

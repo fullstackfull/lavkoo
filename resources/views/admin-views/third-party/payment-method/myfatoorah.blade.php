@@ -350,10 +350,10 @@
                                         <br><small class="text-muted">{{ $attempt->payment_id ?? '—' }}</small>
                                     </td>
                                     <td>
-                                        {{ $attempt->expected_amount }} {{ $attempt->expected_currency }}
+                                        {{ amountWithCode(amount: $attempt->expected_amount, currencyCode: $attempt->expected_currency) }}
                                         @if($attempt->captured_amount !== null && (float) $attempt->captured_amount !== (float) $attempt->expected_amount)
                                             <br><small class="text-danger">
-                                                {{ translate('captured') }}: {{ $attempt->captured_amount }} {{ $attempt->captured_currency }}
+                                                {{ translate('captured') }}: {{ amountWithCode(amount: $attempt->captured_amount, currencyCode: $attempt->captured_currency) }}
                                             </small>
                                         @endif
                                     </td>
@@ -464,7 +464,7 @@
                                                         @foreach($attempt->refunds as $refund)
                                                             <tr>
                                                                 <td><code>{{ $refund->myfatoorah_reference ?? Str::limit($refund->external_identifier, 14, '…') }}</code></td>
-                                                                <td>{{ $refund->amount }} {{ $refund->currency }}</td>
+                                                                <td>{{ amountWithCode(amount: $refund->amount, currencyCode: $refund->currency) }}</td>
                                                                 <td>
                                                                     <span class="badge {{ $refund->isExecuted() ? 'bg-success' : ($refund->status === 'failed' || $refund->status === 'rejected' ? 'bg-secondary' : 'bg-warning text-dark') }}">
                                                                         {{ translate($refund->status) }}

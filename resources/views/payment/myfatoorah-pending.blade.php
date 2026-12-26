@@ -67,7 +67,7 @@
             {{ translate('if_the_money_has_left_your_account_your_order_will_be_created_automatically') }}.
         </p>
 
-        <div class="amount">{{ $amount }} {{ $currency }}</div>
+        <div class="amount">{{ amountWithCode(amount: $amount, currencyCode: $currency) }}</div>
 
         <a class="btn" href="{{ $retryUrl }}">{{ translate('check_again') }}</a>
 

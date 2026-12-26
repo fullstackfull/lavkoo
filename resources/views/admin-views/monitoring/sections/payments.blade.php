@@ -46,13 +46,11 @@
         ? null
         : rtrim(rtrim(number_format((float) $value, $decimals, '.', ','), '0'), '.');
 
-    $amount = static fn ($value) => $value === null ? null : number_format((float) $value, 2, '.', ',');
-
     // A list of {currency, amount} pairs, summed per currency and never across them.
-    $money = static function (array $entries) use ($amount) {
+    $money = static function (array $entries) {
         $parts = [];
         foreach ($entries as $entry) {
-            $parts[] = $amount($entry['amount']) . ($entry['currency'] ? ' ' . $entry['currency'] : '');
+            $parts[] = amountWithCode(amount: $entry['amount'], currencyCode: $entry['currency']);
         }
 
         return $parts === [] ? null : implode(' · ', $parts);
@@ -509,14 +507,14 @@
                             </td>
                             <td><code>{{ $row['gateway'] ?? '—' }}</code></td>
                             <td class="k-table__num k-num">
-                                {{ $amount($row['amount']) ?? '—' }}
+                                {{ $row['amount'] === null ? '—' : amountWithoutCode(amount: $row['amount'], currencyCode: $row['currency']) }}
                                 @if ($row['currency']) <i>{{ $row['currency'] }}</i> @endif
                             </td>
                             <td class="k-table__num k-num">
                                 @if ($row['expected'] === null)
                                     <span class="mon-metric__state">—</span>
                                 @else
-                                    {{ $amount($row['expected']) }}
+                                    {{ amountWithoutCode(amount: $row['expected'], currencyCode: $row['currency']) }}
                                 @endif
                             </td>
                             <td class="k-num">{{ $row['occurred_at'] ?? '—' }}</td>

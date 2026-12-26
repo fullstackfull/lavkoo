@@ -95,7 +95,7 @@ function orderStatisticsApexChart() {
             },
         ],
         labels: Object.values(label),
-        written: (value) => currencySymbol + value,
+        written: (value) => currencySymbol + lavkooPanels.amount(value),
     }).render();
 }
 orderStatisticsApexChart();
@@ -261,7 +261,7 @@ function earningStatisticsApexChart() {
             },
         ],
         labels: Object.values(label),
-        written: (value) => currencySymbol + value,
+        written: (value) => currencySymbol + lavkooPanels.amount(value),
     }).render();
 }
 earningStatisticsApexChart();

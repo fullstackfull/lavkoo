@@ -219,9 +219,6 @@
 
                 minInput.val(minValue !== null ? minValue : minInput.attr('placeholder'));
                 maxInput.val(maxValue !== null ? maxValue : maxInput.attr('placeholder'));
-
-                let distance = maxValue - minValue;
-                $('#slider_distance').text("$" + distance.toLocaleString());
             }
 
             function clamp(value, min, max) {

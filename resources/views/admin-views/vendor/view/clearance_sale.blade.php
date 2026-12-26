@@ -390,7 +390,7 @@
                                     <span id="discount-symbol">(%)</span>
                                 </label>
                                 <div class="input-group">
-                                    <input type="number" name="discount_amount" class="form-control" placeholder="Ex : 10" placeholder="">
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="discount_amount" class="form-control" placeholder="Ex : 10" placeholder="">
                                     <div class="input-group-append">
                                         <select name="discount_type" id="discount_type" class="form-control js-select2-custom">
                                             <option value="percentage">%</option>

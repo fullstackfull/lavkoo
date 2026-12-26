@@ -70,7 +70,7 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                                             <span class="switcher_control"></span>
                                         </label>
                                     </div>
-                                    <input type="number" class="form-control" name="free_delivery_over_amount"
+                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" name="free_delivery_over_amount"
                                         id="free-delivery-over-amount" min="0"
                                         placeholder="{{ translate('ex') . ':' . translate('10') }}"
                                         value="{{ usdToDefaultCurrency($vendor['free_delivery_over_amount']) ?? 0 }}">

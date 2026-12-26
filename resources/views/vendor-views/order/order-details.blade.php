@@ -121,7 +121,7 @@
                                         <span>
                                             {{ translate('Please_bring') }}
                                             <span class="fw-semibold">
-                                                {{ $order['bring_change_amount'] }} {{ $order['bring_change_amount_currency'] ?? '' }}
+                                                {{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}
                                             </span>
                                             {{ translate('in_change_for_the_customer_when_making_the_delivery') }}
                                         </span>
@@ -1272,7 +1272,7 @@
                                                 </span>
                                                 </label>
                                                 <div class="d-flex gap-2 align-items-center">
-                                                    <input type="number"
+                                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                                            value="{{ orderAmount(order: $order, amount: $order->deliveryman_charge) }}"
                                                            name="deliveryman_charge" data-order-id="{{$order['id']}}"
                                                            class="form-control" placeholder="{{translate('ex').': 20'}}"

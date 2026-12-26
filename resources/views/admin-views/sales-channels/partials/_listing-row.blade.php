@@ -69,9 +69,9 @@
             <div class="mb-2">
                 <div class="fw-semibold">{{ translate($field === 'stock' ? 'stock' : 'price') }}
                     <x-k.badge :tone="$optedIn ? 'warning' : 'neutral'" :dot="false">{{ $optedIn ? translate('opted_in_to_publishing') : translate('not_published') }}</x-k.badge></div>
-                <div class="text-muted">{{ translate('we_last_sent') }}: {{ $sent === null ? '—' : ($field === 'stock' ? $sent : number_format((float) $sent, 2)) }}
+                <div class="text-muted">{{ translate('we_last_sent') }}: {{ $sent === null ? '—' : ($field === 'stock' ? $sent : amountWithoutCode(amount: $sent, currencyCode: $currency)) }}
                     @if ($listing->last_published_at && $sent !== null) ({{ $listing->last_published_at->diffForHumans() }})@endif</div>
-                <div class="text-muted">{{ translate('the_channel_shows') }}: {{ $shown === null ? translate('unknown_value') : ($field === 'stock' ? $shown : number_format((float) $shown, 2)) }}</div>
+                <div class="text-muted">{{ translate('the_channel_shows') }}: {{ $shown === null ? translate('unknown_value') : ($field === 'stock' ? $shown : amountWithoutCode(amount: $shown, currencyCode: $currency)) }}</div>
                 @if ($state)
                     <div><x-k.badge :tone="$stateTone">{{ $labels->publishState($state['state'] ?? null) }}</x-k.badge>
                         @if (isset($state['attempted']))<span class="text-muted">{{ translate('attempted') }}: {{ $state['attempted'] }}</span>@endif</div>

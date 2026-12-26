@@ -32,7 +32,7 @@
     };
 
     $count = static fn ($value) => $value === null ? null : number_format((float) $value);
-    $money = static fn ($value) => $value === null ? null : number_format((float) $value, 2, '.', ',');
+    $money = static fn ($value, ?string $currency = null) => $value === null ? null : amountWithoutCode(amount: $value, currencyCode: $currency);
 
     $elapsed = static function ($hours) {
         if ($hours === null) {
@@ -190,7 +190,7 @@
                         </td>
                         <td class="k-table__num k-num">
                             @if ($finding['amount_known'])
-                                {{ $money($finding['amount']) }}
+                                {{ $money($finding['amount'], $finding['currency'] ?? null) }}
                             @elseif (($finding['count'] ?? 0) > 0)
                                 <span class="mon-metric__state">{{ translate('not_knowable') }}</span>
                             @else
@@ -267,7 +267,7 @@
                                 @if ($row['amount'] === null)
                                     <span class="mon-metric__state">{{ translate('not_recorded') }}</span>
                                 @else
-                                    {{ $money($row['amount']) }}
+                                    {{ $money($row['amount'], $row['currency'] ?? null) }}
                                 @endif
                             </td>
                             <td class="k-table__num k-num">
