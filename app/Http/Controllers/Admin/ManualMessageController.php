@@ -23,7 +23,10 @@ class ManualMessageController extends Controller
         try {
             $eligibility = app(ManualWhatsAppMessageService::class)->checkEligibility(phone: $validated['phone']);
         } catch (RuntimeException $exception) {
-            return redirect()->route('admin.integrations.manual-message.index')->withInput()->with('error', $exception->getMessage());
+            report($exception);
+
+            return redirect()->route('admin.integrations.manual-message.index')->withInput()
+                ->with('error', translate('the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration'));
         }
 
         return redirect()->route('admin.integrations.manual-message.index')->withInput()->with('eligibility', $eligibility);

@@ -124,6 +124,8 @@ class ChattingController extends BaseController
         $customerId = auth('customer')->id();
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $customerId]);
         if ($request->has(key: 'delivery_man_id')) {
+            $getUser = $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['delivery_man_id']]);
+            abort_if(!$getUser, 404);
             $this->chattingRepo->add(
                 data: $this->chattingService->addChattingDataForWeb(
                     request: $request,
@@ -132,7 +134,6 @@ class ChattingController extends BaseController
                     deliveryManId: $request['delivery_man_id']
                 )
             );
-            $getUser = $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['delivery_man_id']]);
             $requestColumn = 'delivery_man_id';
             $requestId = $request['delivery_man_id'];
             $whereNotNull = ['user_id', 'delivery_man_id'];
@@ -156,6 +157,7 @@ class ChattingController extends BaseController
             $type = 'admin';
         } else {
             $vendorData = $this->vendorRepo->getFirstWhere(params: ['id' => $request['vendor_id']], relations: ['shop']);
+            abort_if(!$vendorData, 404);
 
             $this->chattingRepo->add(
                 data: $this->chattingService->addChattingDataForWeb(

@@ -11411,4 +11411,5 @@ return [
 	'legacy_seller_percentage' => 'Comisión de la tienda',
 	'stock_is_set_by_the_warehouse_sync' => 'La sincronización del almacén fija las existencias de este producto; una cifra escrita a mano no se guarda.',
 	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'No se envió nada: el envío desde esta pantalla aún no está disponible.',
+	'the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration' => 'No se pudo comprobar el número: revise los ajustes de la integración del chat.',
 ];

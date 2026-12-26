@@ -282,6 +282,7 @@ class LanguageService
             'status' => 0,
             'message' => translate("Cannot_translate_now"),
             'due_message' => count($newMessagesArray),
+            'translateCountSuccess' => 0,
         ];
 
         $translateCountSuccess = 0;

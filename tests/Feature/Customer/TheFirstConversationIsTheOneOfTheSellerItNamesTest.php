@@ -3,10 +3,14 @@
 namespace Tests\Feature\Customer;
 
 use App\Http\Controllers\Web\ChattingController;
+use App\Http\Requests\Web\ChattingRequest;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\BuildsSellerApiWorld;
 use Tests\TestCase;
 
@@ -97,6 +101,24 @@ class TheFirstConversationIsTheOneOfTheSellerItNamesTest extends TestCase
 
         $this->assertSame([self::SELLER], DB::table('chattings')->where('seen_by_customer', 1)->pluck('seller_id')->all());
         $this->assertSame([0, 1], collect($page['allChattingUsers'])->pluck('unseen_message_count')->values()->all());
+    }
+
+    #[TestWith(['vendor_id'])]
+    #[TestWith(['delivery_man_id'])]
+    public function test_a_message_to_nobody_is_refused_and_not_kept(string $to): void
+    {
+        foreach (['delivery_men', 'users'] as $people) {
+            if (!Schema::hasTable($people)) {
+                Schema::create($people, static fn (Blueprint $table) => $table->id());
+            }
+        }
+
+        try {
+            app(ChattingController::class)->addMessage(request: ChattingRequest::create('/message', 'POST', [$to => 9999, 'message' => 'Hello']));
+            $this->fail('the message was accepted');
+        } catch (NotFoundHttpException) {
+            $this->assertSame(0, DB::table('chattings')->count());
+        }
     }
 
     private function theMessages(): array
