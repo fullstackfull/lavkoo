@@ -1037,8 +1037,14 @@ if (!function_exists('smallestUnitOfTheDefaultCurrency')) {
      */
     function smallestUnitOfTheDefaultCurrency(): string
     {
-        $decimals = max(0, app(StorefrontCurrency::class)->finestDecimals());
+        return smallestUnitAt(decimals: app(StorefrontCurrency::class)->finestDecimals());
+    }
+}
 
-        return $decimals === 0 ? '1' : '0.' . str_repeat('0', $decimals - 1) . '1';
+if (!function_exists('smallestUnitAt')) {
+    /** The smallest amount that can be written with a number of decimals, as an HTML `step`. */
+    function smallestUnitAt(int $decimals): string
+    {
+        return $decimals <= 0 ? '1' : '0.' . str_repeat('0', $decimals - 1) . '1';
     }
 }

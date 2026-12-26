@@ -43,7 +43,7 @@ class PointsARefundAndAReferralAreOneFigureTest extends TestCase
 
     private const VENDOR_ORDER = 100;
 
-    /** @return array<string, array{array{string, float}|null, string}> what it sells in, null for one currency, and the decimals it shows */
+    /** @return array<string, array{array{string, float}|null, string}> what it sells in, null for one currency, and the decimals its operator typed */
     private static function stores(): array
     {
         return [
@@ -51,7 +51,7 @@ class PointsARefundAndAReferralAreOneFigureTest extends TestCase
             'dirhams' => [['AED', 3.6725], '2'],
             'dinars' => [['KWD', 0.307], '3'],
             'one currency' => [null, '2'],
-            'one currency, no decimals shown' => [null, '0'],
+            'one currency, where the operator typed no decimals' => [null, '0'],
         ];
     }
 
@@ -80,7 +80,7 @@ class PointsARefundAndAReferralAreOneFigureTest extends TestCase
         yield 'riyals' => ['riyals', 125.00 / 3.75, self::THE_FIGURE];
         yield 'dirhams' => ['dirhams', 122.42 / 3.6725, self::THE_FIGURE * 3.67 / 3.6725];
         yield 'one currency' => ['one currency', 33.33, self::THE_FIGURE];
-        yield 'one currency, no decimals shown' => ['one currency, no decimals shown', 33.0, self::THE_FIGURE];
+        yield 'one currency, where the operator typed no decimals' => ['one currency, where the operator typed no decimals', 33.33, self::THE_FIGURE];
     }
 
     /** Nothing is said about the wallet's setting here, so this is the reading a shop is given. */
@@ -130,7 +130,10 @@ class PointsARefundAndAReferralAreOneFigureTest extends TestCase
         WalletTables::forgetTheRateOfTheSession();
         if ($sellsIn !== null) {
             WalletTables::sellIn(code: $sellsIn[0], perDollar: $sellsIn[1]);
+
+            return;
         }
+        WalletTables::setSetting('system_default_currency', (string) WalletTables::addCurrency('USD', 1));
     }
 
     private function aRefundIsPaid(Closure $openTheStore): void
