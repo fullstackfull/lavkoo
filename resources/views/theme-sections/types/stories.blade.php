@@ -26,7 +26,7 @@
         @endforeach
     </div>
 
-    <div class="ml-story-viewer" hidden>
+    <div class="ml-story-viewer" popover="manual" hidden>
         <button type="button" class="ml-story-viewer__close" aria-label="{{ translate('close') }}">&times;</button>
         <div class="ml-story-viewer__stage">
             @foreach ($rawBlocks as $storyIndex => $storyBlock)

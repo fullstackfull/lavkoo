@@ -796,7 +796,8 @@
         border:3px solid #fff; background:#fff; }
     .ml-story-dot small{ display:block; margin-top:.4rem; font-size:.7rem; color:var(--ml-ink2);
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .ml-story-viewer{ position:fixed; inset:0; z-index:1080; background:rgba(12,6,26,.94);
+    /* Opened as a popover: a section in a frame of glass holds what is fixed in it to its own edges, and nothing else comes over the header. */
+    .ml-story-viewer{ position:fixed; inset:0; z-index:1080; width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; background:rgba(12,6,26,.94);
         display:grid; place-items:center; padding:2vh 1rem; }
     .ml-story-viewer[hidden]{ display:none; }
     .ml-story-viewer__close{ position:absolute; top:14px; inset-inline-end:18px; width:40px; height:40px;
@@ -1384,10 +1385,12 @@
                 var index = order.indexOf(String(key));
                 current = index < 0 ? 0 : index;
                 viewer.hidden = false;
+                if (viewer.showPopover) viewer.showPopover();
                 document.body.style.overflow = 'hidden';
                 paint();
             }
             function close() {
+                if (viewer.hidePopover) viewer.hidePopover();
                 viewer.hidden = true;
                 document.body.style.overflow = '';
                 slides.forEach(function (slide) {
