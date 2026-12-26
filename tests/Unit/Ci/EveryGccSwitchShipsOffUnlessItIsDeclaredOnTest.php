@@ -5,7 +5,7 @@ namespace Tests\Unit\Ci;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Every GCC switch with a boolean default ships OFF, and the three that do not are declared here with the reason (M3-14).
+ * Every GCC switch with a boolean default ships OFF, and the four that do not are declared here with the reason (M3-14).
  *
  * The whole programme rests on one property: the GCC code is in the tree and dormant. Nothing on any installation changes until a
  * switch is turned on deliberately, which is what lets implementation land on a branch before G0 without touching a Saudi customer.
@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * would end, in a file of over two thousand lines, under a sixty-line comment.
  *
  * So the config is read as source, every `env('GCC_…', true|false)` is found, and the default has to be `false` unless the switch is
- * named below. Three are:
+ * named below. Four are:
  *
  *   - `GCC_SALE_GATE_AT_THE_TILL`, whose comment records the sweep the default rests on and, more importantly, why ON changes nothing
  *     today: while storefronts are off `StorefrontSellingGate::maySell()` answers true for every market, so a Saudi till is unchanged
@@ -28,7 +28,10 @@ use PHPUnit\Framework\TestCase;
  *     an installation changes; a switch no installation can read does not touch it, and that is why this one is named rather than
  *     being an exception the rule has to grow a category for.
  *
- * Each of those three has to keep a reasoned comment above it. A switch allowed to default on because somebody wrote its name in a test
+ *   - `GCC_STOREFRONT_APP_WRITES_DECIMALS`, on by the owner's decision 1 of 2026-12-26 (F-045). It adds one field to an answer, which an older build of the
+ *     app ignores, and changes how a price is written, never what it is.
+ *
+ * Each of those four has to keep a reasoned comment above it. A switch allowed to default on because somebody wrote its name in a test
  * is not a decision; a switch allowed to default on because the reason is written next to it is.
  *
  * The count is a floor as well, because a guard over a file whose switches were deleted passes perfectly.
@@ -51,6 +54,7 @@ class EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest extends TestCase
         'GCC_PLATFORM_ADMIN_MFA_REQUIRED' => 'a second factor fails closed; a security default that shipped off would be inverted',
         'GCC_TEST_SILENT_COLUMN_READS_ARE_FAILURES' => 'read in a test set-up and nowhere else, so it is not installation behaviour; '
             . 'off is the gate off',
+        'GCC_STOREFRONT_APP_WRITES_DECIMALS' => 'the owner decided it on 2026-12-26 (F-045): the app writes 13.99 where the website does; an older build ignores the field',
     ];
 
     /** Boolean-default switches counted on 2026-11-30. A floor: a config whose switches were deleted passes any rule about them. */

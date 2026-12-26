@@ -1479,9 +1479,7 @@ red; answering the column with 0 for every type → 2 red.
 
 ### Owner-register decision §3.18 — a coupon typed with three decimals loses the third, wherever the platform shows two
 
-> Superseded on 2026-12-26 by the owner's decision 1 (F-045), written at the end of this file: every surface writes a currency by its definition.
-
-**The option taken: (ب), REFUSE THE CONFLICT — a market whose currency uses more decimals than the platform SHOWS is not ready to sell**,
+*(Superseded on 2026-12-26 by the owner's decision 1 (F-045), written at the end of this file: every surface writes a currency by its definition.)* **The option taken: (ب), REFUSE THE CONFLICT — a market whose currency uses more decimals than the platform SHOWS is not ready to sell**,
 and the readiness report names the number to raise. That is the register's own recommendation (`OWNER_DECISIONS_AR.md` §3 item 18,
 column توصيتي) and its own reason: **«بوابة إعداد أوضح من حساب»** — a settings gate is clearer than arithmetic.
 
@@ -3187,9 +3185,7 @@ needed somebody who did not write it. The links to analytics and to social chat 
 
 ### The app writes the riyal with two decimals, while a switch of the server is on (`b:75`, `j:109`)
 
-> The switch ships ON since 2026-12-26, by the owner's decision 1 (F-045), written at the end of this file.
-
-Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
+*(The switch ships ON since 2026-12-26, by the owner's decision 1 (F-045), written at the end of this file.)* Taken on 2026-12-23 under the owner's delegation of 2026-12-20.
 
 **What is decided.** The customer app writes a price with the decimals of the currency it prints. Five markets already name theirs. The default storefront shows the
 platform's money, so its answer lists the decimals of every active currency by code while `GCC_STOREFRONT_APP_WRITES_DECIMALS` is on.
