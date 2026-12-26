@@ -31,7 +31,17 @@ In a definition:
 - `without` takes away shared settings that cannot do anything for this component.
 - `website_only` names the settings the app cannot follow, each with its reason: `['discount' => 'reason_key']`. The editor writes it below the setting. The same key is read in the file of a card.
 - `responsive` gives a number or a choice its own value for a tablet, a phone and the app; `versions` does so for the dark palette, the app and one market.
+- `block_labels` calls a card something else inside this component, and `starts_with` names the cards a new one opens with.
+- `'as' => 'NAME'` beside the engine names the component of the app this one is turned into on its way there, until the app can draw it itself.
 - Settings are typed and bounded: there is no field for script, markup or style sheets. The one component that takes HTML keeps a short list of tags and drops everything else.
+
+## Areas side by side
+
+`container` holds two to four areas in a row, and each area a few simple things in the order somebody gives them: a heading with words, a picture, a line of a list, a button. An area has its share of the width, its colour, the space inside, its alignment and its vertical place.
+
+A section keeps one flat list of cards, and there is no second level. The card `area` opens an area, and the cards after it stand in it until the next one (`ContainerAreas`). So ordering, hiding, undo, copying, exchange files and the checks before publishing work on it as on every other section. In the editor an area moves, hides and is copied with everything in it, by dragging or with Alt and the arrows; deleting one moves what is in it to the area before. A section holds 24 cards at most, its areas counted.
+
+An app that cannot draw it is sent `content_columns` instead: every area is one card with its first picture, its first heading, its words and list lines under each other, its first button and its colour. What it leaves out: further pictures and buttons of an area, the width, the space inside and the alignment. An app that names `container` among what it can draw is sent it as it is.
 
 ## Adding a kind of motion
 

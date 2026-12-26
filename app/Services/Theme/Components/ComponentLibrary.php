@@ -19,7 +19,10 @@ namespace App\Services\Theme\Components;
  *   schema         its settings; the ones every section has come from SectionRegistry::commonSchema()
  *   needs          what has to be chosen or written before it draws anything (SectionReadiness)
  *   without        settings every section has and this one cannot show, so the inspector does not offer them
- *   app            ['version', 'engine'] the customer app needs to draw it, or the reason why it is not sent there
+ *   block_labels   what a card is called in it, where its own name says something else there
+ *   starts_with    the cards a new one opens with in the builder
+ *   app            ['version', 'engine'] the customer app needs to draw it, or the reason why it is not sent there; with 'as', the component of the app it
+ *                  is turned into on its way there
  *   website_only   settings, or one choice of them, that the app does not follow, with the reason the inspector gives
  *   accessibility  what the person editing has to look after (ACCESSIBILITY)
  *   performance    how much it asks of a phone (PERFORMANCE)
@@ -45,6 +48,12 @@ final class ComponentLibrary
         return self::$read['blocks'] ??= self::read(folder: __DIR__ . '/definitions/blocks');
     }
 
+    /** The component the customer app draws a section with: itself, or the one it is turned into. */
+    public static function inTheApp(string $type): string
+    {
+        return self::sections()[$type]['app']['as'] ?? $type;
+    }
+
     /** The view that draws a section on the website. */
     public static function viewOf(string $type): string
     {
@@ -68,7 +77,7 @@ final class ComponentLibrary
             $field,
             array_flip(['type', 'default', 'options', 'min', 'max', 'step', 'responsive', 'multiple', 'resource']),
         ), $schema);
-        $sections = array_filter(self::sections(), static fn (array $definition): bool => is_array($definition['app']));
+        $sections = array_filter(self::sections(), static fn (array $definition): bool => is_array($definition['app']) && !isset($definition['app']['as']));
 
         return [
             'every_section' => $fields(CommonFields::schema()),

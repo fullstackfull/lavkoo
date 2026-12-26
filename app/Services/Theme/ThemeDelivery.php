@@ -11,6 +11,8 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\Components\ContainerAreas;
 use App\Services\Theme\Components\SettingVersions;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\VendorSummaryService;
@@ -407,14 +409,16 @@ class ThemeDelivery
         $settings = LocalisedSettings::collapse($settings, $viewer->locale, $this->registry->localeOverrideKeys($row->type));
         $settings = $this->versioned($settings, $this->registry->schemaFor($row->type), $viewer);
 
-        $blocks = $row->blocks
-            ->where('is_visible', true)
-            ->map(fn ($block) => [
-                'id'       => $block->id,
-                'type'     => $block->type,
-                'settings' => $this->shape($this->blockAsRead($block, $viewer), $viewer),
-            ])
+        $type = $row->type;
+        $blocks = ContainerAreas::visibleBlocks(section: $row)
+            ->map(fn ($block) => ['id' => $block->id, 'type' => $block->type, 'settings' => $this->blockAsRead($block, $viewer)])
             ->values()->all();
+        if ($type === ContainerAreas::SECTION && $viewer->platform !== ViewerContext::PLATFORM_WEB && !in_array($type, $viewer->supportedComponents, true)) {
+            $type = ComponentLibrary::inTheApp($type);
+            $blocks = ContainerAreas::asColumns($blocks);
+            $settings = [...$this->registry->normalizeSettings($type, []), ...$settings, 'columns' => max(1, count($blocks)), 'columns_mobile' => $settings['on_a_phone'] === 'two' ? 2 : 1];
+        }
+        $blocks = array_map(fn (array $block): array => [...$block, 'settings' => $this->shape($block['settings'], $viewer)], $blocks);
 
         // One section whose shop data cannot be read goes without it; it never takes the page with it.
         $blocks = rescue(fn (): array => $this->blocksReadFromTheShop($row->type, $settings, $blocks), $blocks);
@@ -481,15 +485,15 @@ class ThemeDelivery
             // questions and a client that guesses wrong gets subtly broken state.
             'uuid'     => $row->uuid,
             'id'       => $row->id,
-            'type'     => $row->type,
+            'type'     => $type,
             // The layout the merchant chose, lifted out of the settings bag it is stored in.
             // Clients branch on it, and reading it from one key means they no longer have to know
             // that most types call it `style` and one calls it `layout`.
-            'variant'  => $this->variantOf($row->type, $settings),
+            'variant'  => $this->variantOf($type, $settings),
             // The contract generation this section is delivered under. A client that negotiated a
             // lower version for this type never receives it — but one that simply ignores the key
             // behaves exactly as it does today, which is what every installed build does.
-            'component_version' => $this->registry->types()[$row->type]['version'] ?? 1,
+            'component_version' => $this->registry->types()[$type]['version'] ?? 1,
             'settings' => [...$this->shape($settings, $viewer), ...$fromTheShop],
             'blocks'   => $blocks,
             'cards'    => $storeCards ?? $stripCards ?? ($bannerBacked
@@ -501,14 +505,14 @@ class ThemeDelivery
                     ])->values()->all()),
                 )
                 : null),
-            'source'   => $this->sources->for($row->type, $settings, $blocks, shelvesOfTheWebsite: $this->capabilities->drawsAroundItsOwnScreens($viewer)),
+            'source'   => $this->sources->for($type, $settings, $blocks, shelvesOfTheWebsite: $this->capabilities->drawsAroundItsOwnScreens($viewer)),
             // Which experiment variant this section is, when it is one. Optional and additive:
             // clients that ignore it render the variant they were given, which is the point.
             'experiment' => $experiment,
             // Where the heading's "view all" leads, decided from what the section shows rather
             // than from its type alone — so a rail scoped to one category opens that category on
             // the phone, exactly as it does on the web. `none` when the section leads nowhere.
-            'view_all' => $this->destinations->actionFor($row->type, $settings),
+            'view_all' => $this->destinations->actionFor($type, $settings),
         ];
     }
 

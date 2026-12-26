@@ -7,6 +7,7 @@ use App\Models\ThemeVersion;
 use App\Services\Commerce\SegmentResolver;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Theme\Components\ComponentSamples;
+use App\Services\Theme\Components\ContainerAreas;
 use App\Services\Theme\Components\SettingVersions;
 use App\Services\Theme\Experience\ExperienceContract;
 use Illuminate\Support\Facades\Cache;
@@ -576,8 +577,7 @@ class StorefrontThemeRenderer
             // Without this key the channel rule was inert on this path too.
             'channels'   => $section->channels ?? null,
             'settings' => $this->registry->normalizeSettings($section->type, $section->settings ?? []),
-            'blocks'   => $section->blocks
-                ->where('is_visible', true)
+            'blocks'   => ContainerAreas::visibleBlocks(section: $section)
                 ->map(fn ($block) => [
                     'id'       => $block->id,
                     'type'     => $block->type,

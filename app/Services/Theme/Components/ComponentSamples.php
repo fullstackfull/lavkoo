@@ -37,6 +37,8 @@ final class ComponentSamples
 
     private const CARDS = ['banner_mosaic' => 4, 'usp_strip' => 4, 'image_gallery' => 6, 'stories' => 5, 'faq' => 4, 'banner_strip' => 1, 'split_banner' => 1];
 
+    private const IN_A_CONTAINER = ['area', 'text', 'usp', 'usp', 'button', 'area', 'picture'];
+
     public function __construct(private readonly SectionRegistry $registry)
     {
     }
@@ -116,6 +118,7 @@ final class ComponentSamples
         if ($kinds === []) {
             return [];
         }
+        $kinds = $type === ContainerAreas::SECTION ? self::IN_A_CONTAINER : $kinds;
         $kinds = count($kinds) > 1 ? $kinds : array_fill(0, self::CARDS[$type] ?? 3, reset($kinds));
 
         return array_map(fn (string $kind, int $position): array => [

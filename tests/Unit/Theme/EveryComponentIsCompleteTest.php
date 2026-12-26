@@ -129,7 +129,7 @@ class EveryComponentIsCompleteTest extends TestCase
 
         $registry = app(SectionRegistry::class);
         foreach (ComponentLibrary::sections() as $type => $definition) {
-            $words = [...$words, $definition['label'], $definition['hint'], ...(is_string($definition['app']) ? [$definition['app']] : []), ...array_values($definition['website_only'] ?? []), ...self::wordsOf($registry->schemaFor($type))];
+            $words = [...$words, $definition['label'], $definition['hint'], ...array_values($definition['block_labels'] ?? []), ...(is_string($definition['app']) ? [$definition['app']] : []), ...array_values($definition['website_only'] ?? []), ...self::wordsOf($registry->schemaFor($type))];
         }
         foreach (ComponentLibrary::blocks() as $definition) {
             $words = [...$words, $definition['label'], ...array_values($definition['website_only'] ?? []), ...self::wordsOf($definition['schema'])];

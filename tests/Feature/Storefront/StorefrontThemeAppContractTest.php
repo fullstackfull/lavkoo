@@ -7,6 +7,7 @@ use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\DeveloperPortal\ApiManifest;
 use App\Services\Theme\ComponentCapabilityRegistry;
+use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\ViewerContext;
 use Illuminate\Testing\TestResponse;
@@ -38,6 +39,7 @@ class StorefrontThemeAppContractTest extends TestCase
 
     /** The section types that came with the second engine: a build that names no engine is one that shipped before them. */
     private const OF_THE_SECOND_ENGINE = [
+        'container',
         'video_banner', 'featured_product', 'countdown', 'shop_the_look', 'routine', 'brand_story', 'image_gallery', 'rich_text', 'content_columns', 'content_tabs',
         'social_links', 'section_heading', 'button_group', 'divider',
     ];
@@ -151,7 +153,7 @@ class StorefrontThemeAppContractTest extends TestCase
         ksort($withheld);
         $this->assertSame($withheld, $this->withheld($home));
 
-        $drawn = static fn (array $not): array => ['spacer', ...array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP), $not))];
+        $drawn = static fn (array $not): array => ['spacer', ...array_map(ComponentLibrary::inTheApp(...), array_values(array_diff($types, ['spacer'], array_keys(self::NEVER_SENT_TO_THE_APP), $not)))];
         $this->assertSame($drawn(self::OF_THE_THIRD_ENGINE), $this->deliveredTypes($this->home(headers: ['X-UI-Engine' => '2'])), 'a build of the second engine is sent what came with it');
         $this->assertSame($drawn([]), $this->deliveredTypes($this->home(headers: ['X-UI-Engine' => '3'])), 'and one of the third is sent them all');
     }

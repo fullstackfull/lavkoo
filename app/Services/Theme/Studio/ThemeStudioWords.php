@@ -23,7 +23,8 @@ final class ThemeStudioWords
 
     /** What builder.js says, by the key it is translated under. */
     private const BUILDER = [
-        'Mobile_App', 'Uploading', 'Website', 'about_this_component', 'add_item', 'allowed_values_are_between', 'are_you_sure', 'arrangement', 'back_to_section',
+        'what_stands_in_a_deleted_area_moves_to_the_area_before_it',
+        'Mobile_App', 'Uploading', 'Website', 'about_this_component', 'add_item', 'add_to_this_area', 'allowed_values_are_between', 'are_you_sure', 'arrangement', 'back_to_section',
         'back_to_the_middle', 'bold', 'cancel', 'clear', 'clear_formatting', 'content', 'could_not_save_try_again', 'customer_app', 'delete', 'delete_image',
         'delete_this_image_from_the_library', 'delete_this_section_and_everything_in_it', 'demonstration_picture', 'desktop', 'duplicate', 'ends_at', 'for_a_phone', 'for_dark_mode',
         'for_the_app', 'guests', 'heading', 'hidden', 'https_example_com_page', 'in_the_app', 'inherit', 'italic',

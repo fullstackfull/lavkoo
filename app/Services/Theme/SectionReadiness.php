@@ -3,6 +3,7 @@
 namespace App\Services\Theme;
 
 use App\Services\Theme\Components\ComponentLibrary;
+use App\Services\Theme\Components\ContainerAreas;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -91,6 +92,10 @@ class SectionReadiness
     /** The cards of a section that carry what its definition asks of them. */
     public function cardsOf(string $type, array $blocks): array
     {
+        if ($type === ContainerAreas::SECTION) {
+            return ContainerAreas::of($blocks) === [] ? [] : $blocks;
+        }
+
         $wanted = $this->needsOf($type)['blocks'] ?? [];
 
         return $wanted === [] ? $blocks : $this->data->blocksWithContent($blocks, either: $wanted);

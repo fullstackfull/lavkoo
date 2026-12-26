@@ -5,6 +5,7 @@ namespace App\Services\Theme\Studio;
 use App\Models\ThemeAsset;
 use App\Models\ThemeSection;
 use App\Services\Theme\Components\ComponentSamples;
+use App\Services\Theme\Components\ContainerAreas;
 use App\Services\Theme\ThemeAssetService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -68,7 +69,7 @@ final class DemoPictures
     private function picturesOf(ThemeSection $section): array
     {
         $found = [];
-        $settings = [$section->settings ?? [], ...$section->blocks->where('is_visible', true)->map(static fn ($block): array => $block->settings ?? [])->all()];
+        $settings = [$section->settings ?? [], ...ContainerAreas::visibleBlocks(section: $section)->map(static fn ($block): array => $block->settings ?? [])->all()];
         array_walk_recursive($settings, static function (mixed $value) use (&$found): void {
             if (is_string($value) && (self::cameWithATheme($value) || preg_match(self::OWN, $value) === 1)) {
                 $found[] = $value;

@@ -247,6 +247,9 @@ class ThemeBuilderController extends BaseController
         }
 
         $section = $this->builder->addSection($version, (string) $request['page'], (string) $request['type']);
+        foreach ($section === null ? [] : ComponentLibrary::sections()[$section->type]['starts_with'] ?? [] as $card) {
+            $this->builder->addBlock(section: $section, type: $card);
+        }
 
         return $section
             ? $this->ok(['section' => $this->builder->getPageStructure($version, (string) $request['page'])])
@@ -664,7 +667,7 @@ class ThemeBuilderController extends BaseController
         }
 
         $type = (string) ($request['type'] ?: $this->registry->defaultBlockType($section->type));
-        $block = $this->builder->addBlock($section, $type);
+        $block = $this->builder->addBlock(section: $section, type: $type, after: ThemeBlock::find($request->integer('after')));
 
         return $block
             ? $this->ok(['id' => $block->id, 'blocks' => $this->builder->getBlocks($section->fresh())])
@@ -1006,7 +1009,7 @@ class ThemeBuilderController extends BaseController
     {
         $labels = [];
         foreach ($this->registry->blockTypesFor($sectionType) as $blockType) {
-            $labels[$blockType] = translate($this->registry->blockTypes()[$blockType]['label'] ?? $blockType);
+            $labels[$blockType] = translate($this->registry->types()[$sectionType]['block_labels'][$blockType] ?? $this->registry->blockTypes()[$blockType]['label'] ?? $blockType);
         }
 
         return $labels;

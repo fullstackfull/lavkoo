@@ -51,7 +51,7 @@ class ComponentCapabilityRegistry
     {
         $app = ComponentLibrary::sections()[$type]['app'] ?? null;
 
-        return is_array($app) ? $app : null;
+        return is_array($app) ? array_diff_key($app, ['as' => true]) : null;
     }
 
     /** Why a type is withheld from the app, when it is; null for a type the app can draw. */
@@ -142,7 +142,7 @@ class ComponentCapabilityRegistry
             return false;
         }
 
-        return $viewer->canRender($type);
+        return $viewer->canRender(ComponentLibrary::inTheApp($type));
     }
 
     /** Whether a client can stand sections around the screens it draws itself. */

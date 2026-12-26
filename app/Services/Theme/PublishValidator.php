@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Checkout\BundleOffers;
+use App\Services\Theme\Components\ContainerAreas;
 use App\Services\Theme\Experience\ExperienceContrast;
 use App\Services\Theme\Studio\DemoPictures;
 use Illuminate\Support\Carbon;
@@ -139,7 +140,7 @@ class PublishValidator
         $verdict = $this->readiness->verdict(
             $section->type,
             $section->settings ?? [],
-            $section->blocks->where('is_visible', true)->map(fn ($block) => [
+            ContainerAreas::visibleBlocks(section: $section)->map(fn ($block) => [
                 'type' => $block->type,
                 'settings' => $block->settings ?? [],
             ])->values()->all(),

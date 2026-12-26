@@ -4760,6 +4760,44 @@
                         "quiet"
                     ]
                 }
+            },
+            "area": {
+                "share": {
+                    "type": "number",
+                    "default": 1,
+                    "min": 1,
+                    "max": 3
+                },
+                "background": {
+                    "type": "color",
+                    "default": null
+                },
+                "padding": {
+                    "type": "number",
+                    "default": 0,
+                    "min": 0,
+                    "max": 64,
+                    "step": 4
+                },
+                "alignment": {
+                    "type": "select",
+                    "default": "section",
+                    "options": [
+                        "section",
+                        "start",
+                        "center",
+                        "end"
+                    ]
+                },
+                "vertical": {
+                    "type": "select",
+                    "default": "top",
+                    "options": [
+                        "top",
+                        "middle",
+                        "bottom"
+                    ]
+                }
             }
         }
     },

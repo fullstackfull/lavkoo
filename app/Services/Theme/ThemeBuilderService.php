@@ -6,6 +6,8 @@ use App\Models\ThemeBlock;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
+use App\Services\Theme\Components\ContainerAreas;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -410,7 +412,8 @@ class ThemeBuilderService
     // -----------------------------------------------------------------------------------------
 
     /** Append a block to a section. Returns null when the section is not editable or rejects the type. */
-    public function addBlock(ThemeSection $section, string $type, array $settings = []): ?ThemeBlock
+    /** @param  ThemeBlock|null  $after  the block of the same section it is put behind; behind the last one where none is named */
+    public function addBlock(ThemeSection $section, string $type, array $settings = [], ?ThemeBlock $after = null): ?ThemeBlock
     {
         if (!$this->isEditable($section->version) || !$this->registry->hasBlockType($section->type, $type)) {
             return null;
@@ -420,15 +423,25 @@ class ThemeBuilderService
             return null;
         }
 
-        $nextOrder = (int) ThemeBlock::where('theme_section_id', $section->id)->max('sort_order');
+        if ($type === ContainerAreas::AREA && !ContainerAreas::hasRoomIn($section)) {
+            return null;
+        }
 
-        return ThemeBlock::create([
-            'theme_section_id' => $section->id,
-            'type'             => $type,
-            'sort_order'       => $nextOrder + 1,
-            'is_visible'       => true,
-            'settings'         => $this->blockSettings(type: $type, settings: $settings),
-        ]);
+        $last = $after !== null && $after->theme_section_id === $section->id
+            ? (int) $after->sort_order
+            : (int) ThemeBlock::where('theme_section_id', $section->id)->max('sort_order');
+
+        return DB::transaction(function () use ($section, $type, $settings, $last): ThemeBlock {
+            ThemeBlock::where('theme_section_id', $section->id)->where('sort_order', '>', $last)->increment('sort_order');
+
+            return ThemeBlock::create([
+                'theme_section_id' => $section->id,
+                'type'             => $type,
+                'sort_order'       => $last + 1,
+                'is_visible'       => true,
+                'settings'         => $this->blockSettings(type: $type, settings: $settings),
+            ]);
+        });
     }
 
     public function updateBlock(ThemeBlock $block, array $settings): bool
@@ -500,23 +513,36 @@ class ThemeBuilderService
             return null;
         }
 
-        if ($section->blocks()->count() >= SectionRegistry::MAX_BLOCKS_PER_SECTION) {
+        $copied = $this->blockWithWhatStandsInIt(block: $block, section: $section);
+        if ($section->blocks()->count() + $copied->count() > SectionRegistry::MAX_BLOCKS_PER_SECTION
+            || ($block->type === ContainerAreas::AREA && !ContainerAreas::hasRoomIn($section))) {
             return null;
         }
 
-        return DB::transaction(function () use ($block, $section) {
+        return DB::transaction(function () use ($copied, $section) {
+            $last = (int) $copied->last()->sort_order;
             ThemeBlock::where('theme_section_id', $section->id)
-                ->where('sort_order', '>', $block->sort_order)
-                ->increment('sort_order');
+                ->where('sort_order', '>', $last)
+                ->increment('sort_order', $copied->count());
 
-            return ThemeBlock::create([
+            return $copied->values()->map(static fn (ThemeBlock $one, int $position): ThemeBlock => ThemeBlock::create([
                 'theme_section_id' => $section->id,
-                'type'             => $block->type,
-                'sort_order'       => $block->sort_order + 1,
-                'is_visible'       => $block->is_visible,
-                'settings'         => $block->settings,
-            ]);
+                'type'             => $one->type,
+                'sort_order'       => $last + 1 + $position,
+                'is_visible'       => $one->is_visible,
+                'settings'         => $one->settings,
+            ]))->first();
         });
+    }
+
+    /** @return Collection<int, ThemeBlock> the block, and behind an area of a container the blocks in it */
+    private function blockWithWhatStandsInIt(ThemeBlock $block, ThemeSection $section): Collection
+    {
+        $behind = $block->type === ContainerAreas::AREA
+            ? $section->blocks()->where('sort_order', '>', $block->sort_order)->orderBy('sort_order')->get()->takeUntil(static fn (ThemeBlock $one): bool => $one->type === ContainerAreas::AREA)
+            : collect();
+
+        return collect([$block, ...$behind]);
     }
 
     public function deleteBlock(ThemeBlock $block): bool
@@ -567,6 +593,7 @@ class ThemeBuilderService
             'id'         => $block->id,
             'type'       => $block->type,
             'label'      => $label,
+            'title'      => $label === ($this->registry->blockTypes()[$block->type]['label'] ?? $block->type) ? '' : $label,
             'image'      => $image,
             'sort_order' => $block->sort_order,
             'is_visible' => $block->is_visible,
@@ -609,7 +636,7 @@ class ThemeBuilderService
                 'readiness'  => $this->readiness->verdict(
                     $s->type,
                     $this->registry->normalizeSettings($s->type, (array) ($s->settings ?? [])),
-                    $s->blocks->map(fn (ThemeBlock $b) => ['settings' => $this->registry->normalizeBlockSettings($b->type, (array) ($b->settings ?? []))])->all(),
+                    $s->blocks->map(fn (ThemeBlock $b) => ['type' => $b->type, 'settings' => $this->registry->normalizeBlockSettings($b->type, (array) ($b->settings ?? []))])->all(),
                 ),
                 'blocks'     => $s->blocks->map(fn (ThemeBlock $b) => $this->presentBlock($b))->all(),
             ])->all();
