@@ -11,7 +11,6 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
 
@@ -41,7 +40,6 @@ class SharedController extends Controller
         Helpers::language_load();
         session()->put('local', $languageCode);
         Session::put('direction', $selectedLanguage['direction'] ?? 'ltr');
-        Artisan::call('cache:clear');
         return response()->json(['message' => translate('language_change_successfully') . '.']);
     }
 

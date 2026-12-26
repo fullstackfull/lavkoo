@@ -1,6 +1,7 @@
 // What somebody does in Theme Studio besides filling in fields, and what goes wrong while they do it. Each act is looked for in the studio, in the database and, where customers would see it, on the website.
 //
 //   node tests/Browser/validation/e1-acts.js [name of a group ...]       groups: sections slow pictures versions people odd
+//   E1_ASSETS=/a/folder serves builder.js, studio.js and studio.css from there instead, which shows whether an act finds the fault it was written for
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -22,6 +23,7 @@ const home = '/qa';
     const page = await signIn(browser, 'owner', { width: 1600, height: 950 });
     page.setDefaultTimeout(40000);
     page.on('dialog', (dialog) => dialog.accept());
+    if (process.env.E1_ASSETS) await page.route(/\/assets\/lavkoo\/(js|css)\/(builder|studio)\.(js|css)/, (route) => { const file = path.join(process.env.E1_ASSETS, new URL(route.request().url()).pathname.split('/').pop()); return fs.existsSync(file) ? route.fulfill({ path: file }) : route.continue(); });
     const studio = new Studio(page);
     const step = async (name, work) => {
         const answer = await work().then((words) => (words === true || words === undefined ? 'yes' : words), async (fault) => { await page.screenshot({ path: path.join(SHOTS, `act-${name.replace(/\W+/g, '-').slice(0, 50)}.png`) }).catch(() => {}); return `NO: ${fault.message.split('\n')[0].slice(0, 260)}`; });
@@ -53,7 +55,8 @@ const home = '/qa';
             return need(settingsOf(heading).title === 'أول كلمات', `the database holds ${settingsOf(heading).title}`);
         });
         await step('undo takes a change back and redo gives it again', async () => {
-            await studio.fill({ title: 'كلمات ثانية' });
+            // What is changed within four seconds is one step back.
+            await page.waitForTimeout(4300); await studio.fill({ title: 'كلمات ثانية' });
             await page.click('#ts-undo'); await studio.saved();
             need(settingsOf(heading).title === 'أول كلمات', `after undo: ${settingsOf(heading).title}`);
             await page.click('#ts-redo'); await studio.saved();
@@ -88,7 +91,7 @@ const home = '/qa';
             return drawn('كلمات ثانية');
         });
         await step('a section is copied to the draft of another market and to no other', async () => {
-            const count = () => Object.fromEntries(sql("select ifnull(t.storefront_country,'SA'), count(*) from theme_sections s join theme_versions v on v.id=s.theme_version_id join themes t on t.id=v.theme_id where s.settings like '%كلمات ثانية%' or s.settings like '%\\\\\\\\u0643\\\\\\\\u0644\\\\\\\\u0645\\\\\\\\u0627\\\\\\\\u062a \\\\\\\\u062b%' group by 1").split('\n').filter(Boolean).map((line) => line.split('\t')));
+            const count = () => Object.fromEntries(sql("select ifnull(t.storefront_country,'SA'), count(*) from theme_sections s join theme_versions v on v.id=s.theme_version_id join themes t on t.id=v.theme_id where json_unquote(json_extract(s.settings, '$.title'))='كلمات ثانية' group by 1").split('\n').filter(Boolean).map((line) => line.split('\t')));
             const before = count();
             await studio.select(heading);
             await page.selectOption('#ts-market', 'BH'); await page.waitForTimeout(3000);
@@ -157,7 +160,7 @@ const home = '/qa';
             await page.click('#ts-media-use'); await studio.saved();
             used = await studio.holds('image');
             await page.waitForTimeout(2500);
-            const loaded = await page.frameLocator('#tb-frame').locator(`[data-tb-section="${hero}"] img`).first().evaluate((node) => node.decode().then(() => node.naturalWidth, () => 0));
+            const loaded = await page.frameLocator('#tb-frame').locator(`[data-tb-section="${hero}"] img`).first().evaluate((node) => { node.loading = 'eager'; return Promise.race([node.decode().then(() => node.naturalWidth, () => 0), new Promise((late) => setTimeout(() => late(0), 15000))]); });
             return need(loaded > 0, 'the preview does not show it') && used;
         });
         await step('a picture is cropped and the cropped one is used', async () => {
