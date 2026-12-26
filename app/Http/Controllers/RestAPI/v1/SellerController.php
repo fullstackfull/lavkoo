@@ -119,6 +119,7 @@ class SellerController extends Controller
             return $query->whereHas('orders');
         })
             ->approved()->with(['shop'])
+            ->where(fn ($seller) => $seller->whereDoesntHave('shop')->orWhereHas('shop', fn ($shop) => $shop->sellingInCurrentStorefront()))
             ->select('sellers.*')
             ->withCount(['orders', 'product' => function ($query) {
                 $query->active();

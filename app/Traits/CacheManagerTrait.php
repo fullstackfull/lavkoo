@@ -108,6 +108,7 @@ trait CacheManagerTrait
         $productReviews = $this->cacheProductsReviews();
         return Cache::remember(storefrontCacheKey(key: CACHE_SHOP_TABLE), CACHE_FOR_3_HOURS, function () use ($productReviews) {
             return Shop::active()
+                ->sellingInCurrentStorefront()
                 ->withCount(['products' => function ($query) {
                     $query->active();
                 }])
@@ -315,6 +316,7 @@ trait CacheManagerTrait
         $productReviews = $this->cacheProductsReviews();
         return rememberInTheLanguageRead(key: storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST), keptFor: CACHE_FOR_3_HOURS, read: function () use ($inHouseProducts, $productReviews) {
             $topVendorsList = Shop::active()
+                ->sellingInCurrentStorefront()
                 ->withCount(['products' => function ($query) {
                     $query->active();
                 }])
@@ -387,7 +389,7 @@ trait CacheManagerTrait
                 }, 'product' => function ($query) {
                     $query->active();
                 }])
-                ->whereHas('shop')
+                ->whereHas('shop', fn ($shop) => $shop->sellingInCurrentStorefront())
                 ->withCount(['product' => function ($query) {
                     $query->active();
                 }])

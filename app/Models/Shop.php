@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Services\Privacy\ReaderOfTheAnswer;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Model;
@@ -129,6 +130,19 @@ class Shop extends Model
         return $query->whereHas('seller', function ($query) {
             $query->where(['status' => 'approved']);
         });
+    }
+
+    /** The shops a storefront lists: all but those whose products are every one sold in other markets. A shop that has no product yet stays, as it always did. */
+    public function scopeSellingInCurrentStorefront($query)
+    {
+        if (StorefrontCatalog::storefront() === null || !StorefrontCatalog::tracksProductCountry()) {
+            return $query;
+        }
+
+        return $query->where(fn ($shop) => $shop
+            ->where('author_type', 'admin')
+            ->orWhereHas('products', fn ($product) => $product->inCurrentStorefront())
+            ->orWhereDoesntHave('products'));
     }
 
     public function getImageFullUrlAttribute(): string|null|array

@@ -345,6 +345,7 @@ class SectionDataResolver
                 ->where(fn ($query) => $query
                     ->where('author_type', 'admin')
                     ->orWhereHas('seller', fn ($seller) => $seller->where('status', 'approved')))
+                ->sellingInCurrentStorefront()
                 ->when($ids !== [], fn ($query) => $query->whereIn('id', $ids), fn ($query) => $query->orderByDesc($this->averageRatingOfAShop())->orderBy('id'))
                 ->with(['seller' => fn ($query) => $query->withCount('orders')
                     ->with(['product.reviews' => fn ($reviews) => $reviews->active()])])
