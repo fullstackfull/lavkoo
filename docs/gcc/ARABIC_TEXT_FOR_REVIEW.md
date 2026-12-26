@@ -1655,7 +1655,7 @@ The tool reads `resources/lang` and no other file. These texts stand in code, an
 
 ## Open pull requests
 
-Generated on 2026-12-25 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo> --no-fetch --head 265=<the head of claude/dynamic-markets>` against `main` at `d35f843a`. The number 265 stands for that branch until it has one of its own. Pull request 263
+Generated on 2026-12-25 by `docs/gcc/tools/list_arabic_strings.py <checkout of lavkoo> --no-fetch --head 271=<the head of claude/dynamic-markets>` against `main` at `d35f843a`. Pull request 271 is that branch. Pull request 263
 merged, so its lines stand in the merged part above and on this list no longer.
 
 **This heading overstates one thing: pull request 220 is CLOSED, not merged** (`state=closed`, `merged=false`, head `gcc/r15-bnpl-platform-core`). The tool reads
@@ -1667,7 +1667,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 265 | 473 | Declare the sixteen addresses of the register and its setup, and say one word in the Arabic of the Emirates |
+| 271 | 473 | Declare the sixteen addresses of the register and its setup, and say one word in the Arabic of the Emirates |
 
 ## PR 220
 
@@ -1746,7 +1746,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
 
-## PR 265
+## PR 271
 
 | File | Key | Text |
 |---|---|---|

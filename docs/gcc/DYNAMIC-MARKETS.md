@@ -62,6 +62,9 @@ platform, are offered in a new market only after they are confirmed there. A mar
 - **Delete**: only for a market that was added and that nothing names. Every text or JSON column of every table whose name speaks of a storefront, a market or a country is asked, and
   so are the settings and the audit trail. The refusal names the tables. A list of tables was not written down on purpose: one would forget the table of tomorrow.
 
+How it looks: [the register](./dynamic-markets/01-register.webp), [a new market](./dynamic-markets/02-new-market-filled.webp),
+[payment and shipping](./dynamic-markets/07-payment_and_shipping.webp) and [the review](./dynamic-markets/10-review.webp). The data is synthetic.
+
 ## The migration plan
 
 Nothing here has been carried out. Each step is the owner's, on a copy of the data first.
