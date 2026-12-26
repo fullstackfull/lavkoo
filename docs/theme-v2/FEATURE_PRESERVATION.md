@@ -699,7 +699,7 @@ theme to customers, and the ready-made themes in the App Builder. What is still 
 | Partials: robotsMetaContentData | `web-views/partials/_robotsMetaContentData` | part of another page | - | shows only | same address, same page | the guard |
 | Partials: search result | `web-views/partials/_search-result` | part of another page | - | shows only | same address, same page | the guard |
 | All Brands | `web-views/products/brands` | part of another page | - | 1 fields; 2 links | same address, same page | the guard |
-| All Categories | `web-views/products/categories` | `categories` | - | 1 fields; 2 links | same address, same page | the guard, ADatabaseErrorInsideAnAiHelperIsAJsonRefusalTest, AProductIsPricedInItsOwnMoneyOnEveryScreenTest and 38 more |
+| All Categories | `web-views/products/categories` | `categories` | - | 1 fields; 2 links | same address, same page | the guard, ADatabaseErrorInsideAnAiHelperIsAJsonRefusalTest, AListIsArrangedAsTheThemeAsksTest and 42 more |
 | Products: details | `web-views/products/details` | part of another page | - | sends `messages`; 10 fields; 10 links; 6 windows | same address, same page | the guard |
 | Flash Deal Products | `web-views/products/flash-deals` | part of another page | - | sends `POST {{ url()->current() }}`; 8 fields; 6 links | same address, same page | the guard |
 | Partials: filter product filter | `web-views/products/partials/_filter-product-filter` | part of another page | - | 1 fields | same address, same page | the guard |
@@ -730,7 +730,7 @@ theme to customers, and the ready-made themes in the App Builder. What is still 
 | My loyalty point | `web-views/users-profile/user-loyalty` | part of another page | - | sends `loyalty-exchange-currency`; 4 fields; 21 links; 1 windows | same address, same page | the guard, TheLoyaltyPageSaysWhyPointsAreBelowZeroTest |
 | My Wallet | `web-views/users-profile/user-wallet` | part of another page | - | sends `customer.add-fund-request`; 7 fields; 21 links; 1 windows | same address, same page | the guard |
 | Theme sections: footer | `theme-sections/footer` | part of another page | - | sends `subscription`; 1 fields; 1 links | same address, same page | the guard |
-| Theme sections: header | `theme-sections/header` | part of another page | - | shows only | same address, same page | the guard, AnAnnouncementIsHiddenOnTheScreenItWasHiddenOnTest, TheComponentsOfABeautyShopTest |
+| Theme sections: header | `theme-sections/header` | part of another page | - | shows only | same address, same page | the guard, ACardDoesWhatTheLookOfTheShopAsksTest, AnAnnouncementIsHiddenOnTheScreenItWasHiddenOnTest and 1 more |
 | Theme sections: home | `theme-sections/home` | part of another page | - | shows only | same address, same page | the guard, StorefrontCouponOnTheCustomersPagesTest, StorefrontThemeBannerCardsTest and 2 more |
 | Theme sections: page | `theme-sections/page` | `p/{slug}` | - | shows only | same address, same page | the guard |
 | Types: app download | `theme-sections/types/app_download` | part of another page | - | shows only | same address, same page | the guard |
