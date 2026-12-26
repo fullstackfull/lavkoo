@@ -48,6 +48,8 @@ class MovingTheFirstMarketMovesVisitorsAndNothingTheyOwnTest extends AdminStoref
      * @var array<string, string>
      */
     private const ABOUT_A_VISITOR = [
+        'app/Services/Markets/MarketRegisterWriter.php' => 'the storefront visitors are served first is not retired under them',
+        'app/Services/Markets/MarketSetup.php' => 'the register marks the storefront visitors are served first',
         'app/Services/Seo/StorefrontSitemap.php' => 'the platform file lists the bare addresses, and those are the first market\'s',
         'app/Services/Storefront/StorefrontAdminBoard.php' => 'the panel shows which market is served first',
         'app/Services/Storefront/StorefrontDefault.php' => 'the decision itself',

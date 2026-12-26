@@ -15,6 +15,7 @@ use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontTaxApproval;
 use App\Services\Storefront\StorefrontTaxWriter;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,6 +41,16 @@ class AMarketIsSetUpFromThePanelTest extends AdminStorefrontScreenTestCase
             'gcc.storefronts.lifecycle.enforced' => true,
             'gcc.storefronts.countries.KW.active' => false,
         ]);
+    }
+
+    /** Before the admins go: a real engine keeps the table of the employees while a scope names one. */
+    protected function tearDown(): void
+    {
+        if (Schema::hasTable('admin_country_scopes')) {
+            $this->rollBackStaffScopeMigration();
+        }
+
+        parent::tearDown();
     }
 
     /** @return array<string, mixed> */
@@ -368,7 +379,6 @@ class AMarketIsSetUpFromThePanelTest extends AdminStorefrontScreenTestCase
     private function restrictTo(int $admin, string $country): void
     {
         $this->runStaffScopeMigration();
-        $this->beforeApplicationDestroyed(fn () => $this->rollBackStaffScopeMigration());
         $this->switchCountryRolesOn();
         $this->giveCountryWithRole(adminId: $admin, country: $country, roleId: 11);
     }
