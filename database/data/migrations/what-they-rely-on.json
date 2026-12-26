@@ -2147,5 +2147,12 @@
         },
         "changes_structure": true,
         "may_add_nothing": null
+    },
+    "2027_03_26_100000_keep_one_page_of_each_platform_policy": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {},
+        "changes_structure": false,
+        "may_add_nothing": null
     }
 }
