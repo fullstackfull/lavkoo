@@ -191,7 +191,7 @@ class DashboardController extends BaseController
      */
     public function getEarningStatistics(Request $request): JsonResponse
     {
-        $dateType = $request['type'];
+        $dateType = $request->input('type', 'yearEarn');
         $dateTypeArray = $this->dashboardService->getDateTypeData(dateType: $dateType);
         $from = $dateTypeArray['from'];
         $to = $dateTypeArray['to'];

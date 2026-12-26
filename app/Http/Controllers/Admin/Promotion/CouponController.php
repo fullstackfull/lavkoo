@@ -248,6 +248,7 @@ class CouponController extends BaseController
     public function quickView(Request $request): JsonResponse
     {
         $coupon = $this->couponRepo->getFirstWhere(params: ['id' => $request['id'], 'added_by' => 'admin']);
+        abort_if($coupon === null, 404);
         $spend = CouponAllowance::spendOf($coupon);
 
         return response()->json([

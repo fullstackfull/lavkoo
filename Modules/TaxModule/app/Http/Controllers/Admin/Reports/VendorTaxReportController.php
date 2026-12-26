@@ -173,6 +173,7 @@ class VendorTaxReportController extends Controller
         $endDate = $endDate->endOfDay();
 
         $shop = $this->shopRepo->getFirstWhere(params: ['id' => $request['shop_id']]);
+        abort_if($shop === null, 404);
 
         $orderTransactions = OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
             ->where(['status' => 'disburse'])
@@ -238,6 +239,7 @@ class VendorTaxReportController extends Controller
         $endDate = $endDate->endOfDay();
 
         $shop = $this->shopRepo->getFirstWhere(params: ['id' => $request['shop_id']]);
+        abort_if($shop === null && $request['shop_id'] !== 'all', 404);
 
         $orderTransactions = OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
             ->where(['status' => 'disburse'])

@@ -36,6 +36,8 @@ class VendorRegistrationReasonController extends BaseController
     public function getUpdateView(Request $request):JsonResponse
     {
         $vendorRegistrationReason = $this->vendorRegistrationReasonRepo->getFirstWhere(params: ['id'=>$request['id']]);
+        abort_if($vendorRegistrationReason === null, 404);
+
         return response()->json(['view'=>view('admin-views.business-settings.vendor-registration-setting.partial.update-reason-modal', compact('vendorRegistrationReason'))->render()]);
     }
     public function update(VendorRegistrationReasonRequest $request): RedirectResponse
