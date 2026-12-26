@@ -10,6 +10,7 @@
     $entryColours = [
         'order_earning' => 'success', 'commission_charge' => 'warning', 'refund' => 'danger',
         'return_adjustment' => 'info', 'payout' => 'accent', 'penalty' => 'danger', 'bonus' => 'success',
+        'discount_share' => 'info',
     ];
 @endphp
 

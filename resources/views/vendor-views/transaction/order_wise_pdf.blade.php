@@ -220,7 +220,8 @@
             {{translate('admin_Discount')}}
         </td>
         <td class="text-right">
-            @php($admin_coupon_discount = ($transaction->order->coupon_discount_bearer == 'inhouse' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0)
+            @php($borne = app(\App\Services\DiscountShares\WhoBoreTheDiscounts::class)->of(order: $transaction->order))
+            @php($admin_coupon_discount = $borne['set']['platform'] + ($transaction->order->discount_type == 'coupon_discount' ? $borne['coupon']['platform'] : 0))
             @php($admin_referral_Discount = $transaction?->order?->refer_and_earn_discount ?? 0)
             @php($admin_shipping_discount = ($transaction->order->free_delivery_bearer=='admin' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0)
             {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $admin_coupon_discount+$admin_shipping_discount), currencyCode: getCurrencyCode()) }}
@@ -231,7 +232,7 @@
             {{ translate('vendor_Discount') }}
         </td>
         <td class="text-right">
-            @php($seller_coupon_discount = ($transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0)
+            @php($seller_coupon_discount = $borne['set']['shop'] + ($transaction->order->discount_type == 'coupon_discount' ? $borne['coupon']['shop'] : 0))
             @php($seller_shipping_discount = ($transaction->order->free_delivery_bearer=='seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0)
             {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_coupon_discount+$seller_shipping_discount+$till_discount), currencyCode: getCurrencyCode()) }}
         </td>
@@ -252,11 +253,11 @@
         $discountAmount = $orderDetailsSumPrice - $orderDetailsSumDiscount - $couponDiscount - ($referAndEarnDiscount);
         $deliveryManIncentive = $transaction->order->delivery_type == 'self_delivery' && $transaction->order->delivery_man_id ? $transaction->order->deliveryman_charge : 0;
 
-        $adminCouponDiscount = ($transaction->order->coupon_discount_bearer == 'inhouse' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
+        $adminCouponDiscount = $borne['set']['platform'] + ($transaction->order->discount_type == 'coupon_discount' ? $borne['coupon']['platform'] : 0);
         $adminShippingDiscount = ($transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
         $adminDiscount = $adminCouponDiscount + $adminShippingDiscount + $referAndEarnDiscount;
 
-        $sellerCouponDiscount = ($transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
+        $sellerCouponDiscount = $borne['set']['shop'] + ($transaction->order->discount_type == 'coupon_discount' ? $borne['coupon']['shop'] : 0);
         $sellerShippingDiscount = ($transaction->order->free_delivery_bearer == 'seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
         $vendorDiscount = $sellerCouponDiscount + $sellerShippingDiscount;
     ?>
@@ -279,7 +280,7 @@
                 }
 
                 if ($transaction['seller_is'] == 'seller') {
-                    $vendorNetIncome += $transaction->order->coupon_discount_bearer == 'inhouse' ? $adminCouponDiscount : 0;
+                    $vendorNetIncome += $adminCouponDiscount;
                 }
 
                 if ($transaction['seller_is'] == 'seller') {

@@ -88,7 +88,12 @@
                             <tr>
                                 <th class="bold black p-0 text-left">{{translate('expense_type')}} </th>
                                 <td class="p-0 p-3">:
-                                    {{ $transaction->coupon_discount_bearer == 'seller'?(isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(str_replace('_', ' ', $transaction->coupon->coupon_type))) : ''):'' }}
+                                    @php($whoBore = app(\App\Services\DiscountShares\WhoBoreTheDiscounts::class))
+                                    @php($borne = $whoBore->asReported(order: $transaction))
+                                    {{ $transaction->coupon_discount_bearer == 'seller' || $borne['coupon']['shop'] > 0 ? (isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(str_replace('_', ' ', $transaction->coupon->coupon_type))) : ''):'' }}
+                                    @if($borne['set']['shop'] > 0)
+                                        {{ translate('set_discount') }}
+                                    @endif
                                     {{ $transaction->free_delivery_bearer == 'seller'?ucwords(str_replace('_', ' ', $transaction->extra_discount_type)):'' }}
                                 </td>
                             </tr>
@@ -116,7 +121,7 @@
                     <td class="text-center">1</td>
                     <td>{{translate('expense_Amount')}}</td>
                     <td class="text-right">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction->coupon_discount_bearer == 'seller'?$transaction->discount_amount:0) + ($transaction->free_delivery_bearer=='seller'?$transaction->extra_discount:0)), currencyCode: getCurrencyCode()) }}
+                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $whoBore->borneBy(order: $transaction, party: 'shop') + ($transaction->free_delivery_bearer=='seller'?$transaction->extra_discount:0)), currencyCode: getCurrencyCode()) }}
                     </td>
                 </tr>
                 </tbody>

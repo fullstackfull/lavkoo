@@ -16,6 +16,8 @@ use App\Models\Shop;
 use App\Services\Admin\Reports\ExpenseReportService;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
@@ -550,6 +552,7 @@ class TransactionReportController extends Controller
             ->where(function ($query) {
                 $query->whereNotIn('free_delivery_bearer', ['admin'])
                     ->orWhereNot('coupon_discount_bearer', 'inhouse');
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->where(function ($query) {
                 $query->whereNotIn('coupon_code', ['0', 'NULL'])
@@ -560,6 +563,7 @@ class TransactionReportController extends Controller
                         ]);
                     })
                     ->orWhere('coupon_discount_bearer', 'seller');
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->whereHas('orderTransaction', function ($query) use ($search) {
                 $query->where(['status' => 'disburse']);
@@ -580,6 +584,7 @@ class TransactionReportController extends Controller
             ->where(function ($query) {
                 $query->whereNotIn('free_delivery_bearer', ['admin'])
                     ->orWhereNot('coupon_discount_bearer', 'inhouse');
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->where(function ($query) {
                 $query->whereNotIn('coupon_code', ['0', 'NULL'])
@@ -590,6 +595,7 @@ class TransactionReportController extends Controller
                         ]);
                     })
                     ->orWhere('coupon_discount_bearer', 'seller');
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->whereHas('orderTransaction', function ($query) use ($search) {
                 return $query->where(['status' => 'disburse'])
@@ -660,7 +666,7 @@ class TransactionReportController extends Controller
     public function expense_transaction_same_year($request, $start_date, $end_date, $from_year, $number, $default_inc)
     {
         $orders = self::expense_chart_common_query($request)
-            ->selectRaw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month")
+            ->selectRaw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
@@ -684,7 +690,7 @@ class TransactionReportController extends Controller
         $year_month = date('Y-m', strtotime($start_date));
         $month = substr(date("F", strtotime("$year_month")), 0, 3);
         $orders = self::expense_chart_common_query($request)
-            ->selectRaw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
+            ->selectRaw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
             ->orderByRaw('max(created_at) desc')->get();
 
@@ -716,7 +722,7 @@ class TransactionReportController extends Controller
 
         $orders = self::expense_chart_common_query($request)
             ->select(
-                DB::raw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
+                DB::raw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -743,7 +749,7 @@ class TransactionReportController extends Controller
 
         $orders = self::expense_chart_common_query($request)
             ->select(
-                DB::raw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
+                DB::raw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -766,7 +772,7 @@ class TransactionReportController extends Controller
     public function expense_transaction_different_year($request, $start_date, $end_date, $from_year, $to_year)
     {
         $orders = self::expense_chart_common_query($request)
-            ->selectRaw("sum((CASE WHEN coupon_discount_bearer='seller' THEN discount_amount ELSE 0 END) + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year")
+            ->selectRaw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year")
             ->groupBy(DB::raw('YEAR(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC')->get();
 
@@ -783,6 +789,11 @@ class TransactionReportController extends Controller
             'discount_amount' => $discount_amount,
         );
 
+    }
+
+    private function whatTheShopBore(): string
+    {
+        return WhoBoreTheDiscounts::borneBySql(DiscountTerms::SHOP);
     }
 
     public function expense_chart_common_query($request)
@@ -806,6 +817,7 @@ class TransactionReportController extends Controller
                             'free_delivery_bearer' => 'seller'
                         ]);
                     });
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->whereHas('orderTransaction', function ($query) {
                 $query->where(['status' => 'disburse']);
@@ -880,6 +892,7 @@ class TransactionReportController extends Controller
             ->where(function ($query) {
                 $query->whereNotIn('free_delivery_bearer', ['admin'])
                     ->orWhereNot('coupon_discount_bearer', 'inhouse');
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->where(function ($query) {
                 $query->whereNotIn('coupon_code', ['0', 'NULL'])
@@ -889,6 +902,7 @@ class TransactionReportController extends Controller
                             'free_delivery_bearer' => 'seller'
                         ]);
                     });
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->whereHas('orderTransaction', function ($query) use ($search) {
                 $query->where(['status' => 'disburse'])
@@ -941,6 +955,7 @@ class TransactionReportController extends Controller
             ->where(function ($query) {
                 $query->whereNotIn('free_delivery_bearer', ['admin'])
                     ->orWhereNot('coupon_discount_bearer', 'inhouse');
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->where(function ($query) {
                 $query->whereNotIn('coupon_code', ['0', 'NULL'])
@@ -950,6 +965,7 @@ class TransactionReportController extends Controller
                             'free_delivery_bearer' => 'seller'
                         ]);
                     });
+                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
             })
             ->whereHas('orderTransaction', function ($query) use ($search) {
                 $query->where(['status' => 'disburse'])

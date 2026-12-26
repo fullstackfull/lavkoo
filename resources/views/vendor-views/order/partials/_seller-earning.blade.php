@@ -46,6 +46,22 @@
                 @endforeach
             @endif
 
+            @foreach($sellerEarning['discounts'] ?? [] as $discount)
+                @php($nameOfTheDiscount = translate($discount['source'] === 'set' ? 'set_discount' : 'coupon_Discount'))
+                @if($discount['paid_by_the_platform'] > 0)
+                    <div class="d-flex justify-content-between text-success">
+                        <span>{{ $nameOfTheDiscount }}: {{ translate('paid_by_the_platform') }}</span>
+                        <span class="fw-semibold">{{ orderMoney(order: $order, amount: $discount['paid_by_the_platform']) }}</span>
+                    </div>
+                @endif
+                @if($discount['paid_by_the_shop'] > 0)
+                    <div class="d-flex justify-content-between text-danger">
+                        <span>{{ $nameOfTheDiscount }}: {{ translate('paid_by_your_shop') }}</span>
+                        <span class="fw-semibold">{{ orderMoney(order: $order, amount: $discount['paid_by_the_shop']) }}</span>
+                    </div>
+                @endif
+            @endforeach
+
             <hr class="my-1">
 
             @if(!is_null($sellerEarning['seller_receives']))

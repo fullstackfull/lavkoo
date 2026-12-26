@@ -408,6 +408,7 @@
                                                         {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['couponDiscount']) }}</span>
                                             </td>
                                         </tr>
+                                        @include('partials.order._who-paid-for-the-discounts')
                                         @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
                                             <tr>
                                                 <td class="text-start text-dark">

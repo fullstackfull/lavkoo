@@ -3,6 +3,8 @@
 namespace App\Services\Admin\Reports;
 
 
+use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\WhoBoreTheDiscounts;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 
@@ -20,6 +22,7 @@ class EarningReportsService
     ): array
     {
         $earnFromOrder = [];
+        app(WhoBoreTheDiscounts::class)->read($query ?? []);
 
         if ($dataType == 'today') {
             $dayName = [Carbon::today()->format('l')];
@@ -94,16 +97,12 @@ class EarningReportsService
         $amount -= $order['shipping_cost'];
         // $amount -= $order['admin_commission'];
 
-        if ($type == 'admin' && $order['seller_is'] == 'admin' && $order['coupon_discount_bearer'] == 'inhouse' && $order['discount_type'] == 'coupon_discount') {
-            $amount += $order['discount_amount'];
+        if ($type == $order['seller_is']) {
+            $amount += $this->getDiscountBorneBy($order, DiscountTerms::PLATFORM);
         }
 
-        if ($type == 'seller' && $order['seller_is'] == 'seller' && $order['coupon_discount_bearer'] == 'inhouse' && $order['discount_type'] == 'coupon_discount') {
-            $amount += $order['discount_amount'];
-        }
-
-        if ($type == 'seller' && $order['seller_is'] == 'seller' && $order['coupon_discount_bearer'] == 'seller' && $order['discount_type'] == 'coupon_discount') {
-            $amount += $order['discount_amount'];
+        if ($type == 'seller' && $order['seller_is'] == 'seller') {
+            $amount += $this->getDiscountBorneBy($order, DiscountTerms::SHOP);
         }
 
         if ($type == 'admin' && $order['seller_is'] == 'admin' && $order['free_delivery_bearer'] == 'admin' && $order['is_shipping_free']) {
@@ -375,6 +374,7 @@ class EarningReportsService
     ): array
     {
         $discountGiven = [];
+        app(WhoBoreTheDiscounts::class)->read($query ?? []);
 
         if ($dataType == 'today') {
             $dayName = [Carbon::today()->format('l')];
@@ -444,10 +444,7 @@ class EarningReportsService
     function getDiscountGivenFormOrderAmount($order, $type)
     {
         $amount = 0;
-        $couponDiscountBearer = $order['coupon_discount_bearer'] == 'inhouse' ? 'admin' : 'seller';
-        if ($type == $couponDiscountBearer && $order->discount_type === 'coupon_discount') {
-            $amount += $order->discount_amount;
-        }
+        $amount += $this->getDiscountBorneBy($order, $type == 'admin' ? DiscountTerms::PLATFORM : DiscountTerms::SHOP);
         if ((int)$order->is_shipping_free === 1 && $order->free_delivery_bearer === $type) {
             $amount += $order->extra_discount;
         }
@@ -457,6 +454,12 @@ class EarningReportsService
         return $amount;
     }
 
+    private function getDiscountBorneBy($order, string $party): float
+    {
+        $borne = app(WhoBoreTheDiscounts::class)->of($order);
+
+        return ($order['discount_type'] == 'coupon_discount' ? $borne[DiscountTerms::COUPON][$party] : 0) + $borne[DiscountTerms::SET][$party];
+    }
 
     public function getVatTAxFromOrderForEarningReport(
         object|array|null $query = [],
