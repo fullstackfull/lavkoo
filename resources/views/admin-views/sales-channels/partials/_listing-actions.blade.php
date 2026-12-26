@@ -1,4 +1,5 @@
 {{-- What can be decided about one listing. Expects $listing, $account, $locations, $priceSources, $shareModes, $bag, $errors. Saving settings publishes nothing. --}}
+@use('App\Services\Storefront\StorefrontCurrency')
 @php($manualPrice = $listing->snapshot['manual_price'] ?? null)
 <div class="d-flex flex-column gap-2">
     @if ($listing->status === 'suggested' && $listing->suggested_product_id)
@@ -44,7 +45,7 @@
                 </div>
                 <div>
                     <label class="form-label fs-12 mb-0" for="manual-price-{{ $listing->id }}">{{ translate('manual_price') }}</label>
-                    <input class="form-control form-control-sm" type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" id="manual-price-{{ $listing->id }}" name="manual_price" value="{{ $manualPrice === null ? '' : \Brick\Math\BigDecimal::of((string) $manualPrice)->toScale(app(\App\Services\Storefront\StorefrontCurrency::class)->decimalsWrittenIn($currency), \Brick\Math\RoundingMode::HALF_UP) }}">
+                    <input class="form-control form-control-sm" type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" id="manual-price-{{ $listing->id }}" name="manual_price" value="{{ $manualPrice === null ? '' : \Brick\Math\BigDecimal::of((string) $manualPrice)->toScale(app(StorefrontCurrency::class)->decimalsWrittenIn($currency), \Brick\Math\RoundingMode::HALF_UP) }}">
                     @if ($manualPrice === null)<span class="fs-12 text-muted">{{ translate('not_set') }}</span>@endif
                     @if ($errors->getBag($bag)->has('manual_price'))<div class="text-danger fs-12" role="alert">{{ $errors->getBag($bag)->first('manual_price') }}</div>@endif
                 </div>
