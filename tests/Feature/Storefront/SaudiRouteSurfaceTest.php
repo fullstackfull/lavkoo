@@ -170,6 +170,24 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/commerce/campaigns/{id}/coupons | admin.commerce.campaigns.coupons.update',
         // h:753, one account's list of its channel's own product types, read from the channel. A 404 while the taxonomy switch is off, as it ships.
         'POST admin/sales-channels/accounts/{account}/product-types | admin.sales-channels.accounts.product-types',
+        // F-042, the register of markets: read, added to, and a market changed, retired, taken back or, while nothing names it, deleted. It says it is off while the switch is.
+        'GET admin/storefronts/markets | admin.storefronts.markets.index',
+        'GET admin/storefronts/markets/new | admin.storefronts.markets.create',
+        'POST admin/storefronts/markets | admin.storefronts.markets.store',
+        'POST admin/storefronts/{country}/market | admin.storefronts.markets.update',
+        'POST admin/storefronts/{country}/market/delete | admin.storefronts.markets.delete',
+        'POST admin/storefronts/{country}/market/restore | admin.storefronts.markets.restore',
+        'POST admin/storefronts/{country}/market/retire | admin.storefronts.markets.retire',
+        // F-043, the setup of a market and the parts of it that had no screen. Each write is for a market that was added; the six keep the way they had.
+        'GET admin/storefronts/{country}/market/{step?} | admin.storefronts.markets.setup',
+        'POST admin/storefronts/{country}/market/balances | admin.storefronts.markets.balances',
+        'POST admin/storefronts/{country}/market/company | admin.storefronts.markets.company',
+        'POST admin/storefronts/{country}/market/confirmations/{kind} | admin.storefronts.markets.confirm',
+        'POST admin/storefronts/{country}/market/confirmations/{kind}/withdraw | admin.storefronts.markets.confirm.withdraw',
+        'POST admin/storefronts/{country}/market/legal-review | admin.storefronts.markets.legal-review',
+        'POST admin/storefronts/{country}/market/tax | admin.storefronts.markets.tax',
+        'POST admin/storefronts/{country}/market/tax/approve | admin.storefronts.markets.tax.approve',
+        'POST admin/storefronts/{country}/market/warehouse | admin.storefronts.markets.warehouse',
     ];
 
     /**

@@ -166,7 +166,6 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Wallet/ProvenMarketAccounts.php' => 'the proof is of the accounts of a country, read out of the shop a movement names',
         'app/Services/Wallet/Reconciliation/MarketAccountReconciler.php' => 'an account is compared with the rows of every shop of its country',
         'resources/views/admin-views/settings/partials/_policy-field.blade.php' => 'the field that asks each country for how long it keeps a record',
-        'resources/views/admin-views/storefronts/partials/_storefront-card.blade.php' => 'the card of a second shop shows everything the country it stands in is asked for',
     ];
 
     /** @var array<string, string> the readers that mean the SHOP itself, and why */

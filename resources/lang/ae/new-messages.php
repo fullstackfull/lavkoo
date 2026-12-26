@@ -10578,7 +10578,7 @@ return [
 	'not_checked' => 'Not checked',
 	'Not_Claimed' => 'Not Claimed',
 	'not_configured' => 'غير مُهيّأ',
-	'not_counted' => 'Not counted',
+	'not_counted' => 'غير محسوب',
 	'not_declared' => 'Not declared',
 	'Not_Eligible_to_Claim' => 'Not Eligible to Claim',
 	'not_enforced' => 'غير مُطبَّق',
