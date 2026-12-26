@@ -246,7 +246,7 @@ final class WholeShop
             'seller_id', 'vendor_id', 'shop_id' => $owner === self::OTHER_SHOP ? self::OTHER_SHOP_ID : self::SHOP_ID,
             'product_id' => $owner === self::OTHER_SHOP ? self::OTHER_PRODUCT : self::PRODUCT,
             'order_id' => $stranger ? self::STRANGERS_ORDER : self::CUSTOMERS_ORDER,
-            'order_details_id', 'order_detail_id' => $stranger ? 2 : 1,
+            'order_details_id', 'order_detail_id', 'refund_request_id', 'order_discount_share_id' => $stranger ? 2 : 1,
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
             'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id' => 1,
             default => null,

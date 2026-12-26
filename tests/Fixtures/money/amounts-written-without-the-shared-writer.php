@@ -137,6 +137,12 @@ return [
         ],
     ],
     'decimals' => [
+        'a part of the hash that names the terms of a discount, read by nobody' => [
+            'app/Services/DiscountShares/DiscountTerms.php' => [
+                'number_format($this->shopPercent, 2, \'.\', \'\')',
+                'number_format($value, 6, \'.\', \'\')',
+            ],
+        ],
         'a measurement of the platform: seconds, bytes, shares. The one amount in it is a key that finds a double payment' => [
             'app/Console/Commands/MonitoringEvaluate.php' => [
                 'number_format((float) $outcome[\'value\'], 2, \'.\', \'\')',
