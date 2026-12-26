@@ -24,8 +24,9 @@ reported as before. `GCC_DISCOUNT_SHARES=false` stops recording new orders. An o
 - **A coupon on several lines** has no line of its own. It is laid on the lines by what each comes to after its discount, tax included, which is also how a refund gives it back.
 - **Whole coins, by the largest remainder.** Halalas for the riyal, fils for the dinar. Every line gets the whole coins of its exact part, and the coins left over go to the largest remainders, the first line
   first when they are equal. The parts are the discount again, always.
-- **The shop's part is settled once for the discount and then laid on the lines**, so ten small lines cost the shop no more than one line of the same discount.
-- **Less than a coin.** A per cent of a price can leave a part of a coin. In a shared discount it stays with the platform.
+- **The shop's part is settled once for the discount**, as its per cent rounded to the nearest coin (25% of 15.90 is 3.98), **and then laid on the lines**, so ten small lines cost the shop no more than one line of
+  the same discount.
+- **A discount that ends in less than a coin**, as a per cent of a price can, leaves that part of a coin with the platform when it is shared.
 
 `order_discount_shares` keeps one row for each discount on each line: what was asked, what was applied, the agreement it rests on, the discount, the platform's part and the shop's part.
 
