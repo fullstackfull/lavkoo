@@ -11,6 +11,8 @@ use WeakMap;
 /**
  * What the platform and the shop bore of the coupon and of the sets of an order, for everything that settles or reports it.
  *
+ * A referral discount is recorded beside them and is not among them: it is the platform's on every order, and its amount is read off the order.
+ *
  * An order that has a record is answered from it. One that has none was placed before discounts were recorded, or at a till, and is answered as it always was: its
  * coupon is whole with whom the order names, and its sets are the platform's own. An order is a row of `orders` in any shape a report holds it in.
  */
@@ -63,13 +65,19 @@ class WhoBoreTheDiscounts
 
     public function isRecorded(object $order): bool
     {
-        return $this->recordOf($order) !== [];
+        return $this->recordedOf($order) !== [];
+    }
+
+    /** Whether the order was placed with its referral discount on record: the platform then makes it up to the shop wherever the money is, and a refund takes it back. */
+    public function isTheReferralRecorded(object $order): bool
+    {
+        return isset($this->recordOf($order)[DiscountTerms::REFERRAL]);
     }
 
     /** @return array<string, array{platform: float, shop: float}> by source, nothing for an order without a record */
     public function recordedOf(object $order): array
     {
-        return $this->recordOf($order);
+        return array_intersect_key($this->recordOf($order), array_flip(DiscountTerms::OFFERS));
     }
 
     /**
@@ -93,7 +101,7 @@ class WhoBoreTheDiscounts
 
         return !self::tableExists() ? $orders : $orders->orWhereIn(
             'id',
-            OrderDiscountShare::query()->inForce()->where($column, '>', 0)->select('order_id'),
+            OrderDiscountShare::query()->inForce()->whereIn('source', DiscountTerms::OFFERS)->where($column, '>', 0)->select('order_id'),
         );
     }
 
@@ -132,7 +140,9 @@ class WhoBoreTheDiscounts
             return $asNamed;
         }
 
-        $inForce = 'FROM order_discount_shares WHERE order_discount_shares.order_id = orders.id AND order_discount_shares.replaced_at IS NULL';
+        $offers = "'" . implode("', '", DiscountTerms::OFFERS) . "'";
+        $inForce = "FROM order_discount_shares WHERE order_discount_shares.order_id = orders.id AND order_discount_shares.replaced_at IS NULL"
+            . " AND order_discount_shares.source IN ({$offers})";
 
         return "(CASE WHEN EXISTS (SELECT 1 {$inForce}) THEN (SELECT SUM(order_discount_shares.{$column}) {$inForce}) ELSE {$asNamed} END)";
     }

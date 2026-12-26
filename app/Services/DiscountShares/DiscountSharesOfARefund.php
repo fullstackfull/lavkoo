@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Schema;
  * goes back to the platform with the goods, so a sale returned whole costs the platform none of the discount and the shop keeps none of it. What the shop bore
  * itself needs no money moved, because it never had it, and is written beside the other.
  *
+ * A referral discount goes back the same way for an order that has it on record. The ledger holds a line at its price before that discount, so there it is a part
+ * of what the refund itself takes off ({@see \App\Services\Refund\TheCommissionOfARefund}).
+ *
  * Whatever is returned in parts comes to the share and to no more: each part is settled in whole coins and the last one takes what is left.
  */
 class DiscountSharesOfARefund
@@ -87,7 +90,7 @@ class DiscountSharesOfARefund
     {
         $wasPaid = DB::table('transactions')
             ->where(['order_id' => $order->id, 'paid_by' => 'admin'])
-            ->whereIn('payment_for', ['coupon_discount', 'set_discount'])
+            ->whereIn('payment_for', ['coupon_discount', 'set_discount', 'referral_discount'])
             ->exists();
         if (!$wasPaid || $amount <= 0) {
             return;

@@ -15,7 +15,7 @@ use Tests\Support\SharesADiscountWithAShop;
 
 /**
  * Baskets of the platform's own goods and of two shops', at random prices, with a set and a coupon that anybody may pay for and any shop may have agreed to,
- * placed through the real checkout, delivered, and given back in part or whole. Every coin of every one of them has to be somewhere.
+ * some of them bought by a customer somebody referred, placed through the real checkout, delivered, and given back in part or whole. Every coin of every one of them has to be somewhere.
  */
 class ManyRandomOrdersAreAccountedForTest extends ApiAddressTestCase
 {
@@ -68,7 +68,7 @@ class ManyRandomOrdersAreAccountedForTest extends ApiAddressTestCase
                 }
             }
 
-            foreach ($this->sellTogether($country, $products, coupon: $coupon->code, quantity: mt_rand(1, 3)) as $seller => $order) {
+            foreach ($this->sellTogether($country, $products, coupon: $coupon->code, quantity: mt_rand(1, 3), referral: $basket % 3 === 0 ? 0 : 3.7 * $basket) as $seller => $order) {
                 $this->assertThePartiesBearTheDiscountsOf($order, $decimals);
                 $seen[] = $this->whoPaidFor($order);
                 if ($seller !== 0) {
@@ -100,6 +100,7 @@ class ManyRandomOrdersAreAccountedForTest extends ApiAddressTestCase
         }
 
         $this->assertEqualsWithDelta((float) $order->discount_amount, $shares->where('source', 'coupon')->sum('discount'), 1e-9, 'the coupon');
+        $this->assertEqualsWithDelta((float) $order->refer_and_earn_discount, $shares->where('source', 'referral')->sum('platform_amount'), 1e-9, 'the referral discount');
         $this->assertEqualsWithDelta(
             (float) DB::table('order_details')->where('order_id', $order->id)->sum('bundle_discount'), $shares->where('source', 'set')->sum('discount'), 1e-9, 'the set',
         );
@@ -121,7 +122,7 @@ class ManyRandomOrdersAreAccountedForTest extends ApiAddressTestCase
         $due = $goods + $shares->where('source', 'set')->sum('platform_amount') - $shares->where('source', 'coupon')->sum('shop_amount') - $commission;
         $this->assertEqualsWithDelta($due, $placed, $slack, 'the ledger holds what the shop is due');
         $this->assertEqualsWithDelta($due, $this->earned($seller) - $before[0], $slack, 'and so does the wallet');
-        foreach (['coupon' => 'coupon_discount', 'set' => 'set_discount'] as $source => $expense) {
+        foreach (['coupon' => 'coupon_discount', 'set' => 'set_discount', 'referral' => 'referral_discount'] as $source => $expense) {
             $paid = DB::table('transactions')->where(['order_id' => $order->id, 'payment_for' => $expense])->pluck('amount', 'paid_by');
             $this->assertEqualsWithDelta(
                 [$shares->where('source', $source)->sum('platform_amount'), $shares->where('source', $source)->sum('shop_amount')],

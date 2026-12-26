@@ -196,7 +196,7 @@ class TransactionReportService
         return [
             'admin' => $commission + $deliveryOfThePlatform - $paidToTheShop - $referral - ($shippedBy == 'inhouse_shipping' ? $forTheRider : 0),
             'vendor' => $transaction['order_amount'] - $commission - $deliveryOfThePlatform + $paidToTheShop
-                + ($this->didTheShopCollectTheMoney($transaction) ? 0 : $referral) - ($shippedBy == 'sellerwise_shipping' ? $forTheRider : 0),
+                + ($this->wasTheReferralLeftWithThePlatform($transaction) ? 0 : $referral) - ($shippedBy == 'sellerwise_shipping' ? $forTheRider : 0),
         ];
     }
 
@@ -216,11 +216,12 @@ class TransactionReportService
         return $paidByThePlatform ? -$order->extra_discount : 0;
     }
 
-    /** A shop that collects the money of its sale itself holds what the customer paid, and the delivery credits it with no referral discount. */
-    private function didTheShopCollectTheMoney($transaction): bool
+    /** A shop that collected the money of its sale itself was made up for no referral discount, unless the order was placed with it on record. */
+    private function wasTheReferralLeftWithThePlatform($transaction): bool
     {
         return $transaction->order->shipping_responsibility == 'sellerwise_shipping'
-            && in_array($transaction['payment_method'], ['cash_on_delivery', 'offline_payment']);
+            && in_array($transaction['payment_method'], ['cash_on_delivery', 'offline_payment'])
+            && !app(WhoBoreTheDiscounts::class)->isTheReferralRecorded($transaction->order);
     }
 
     private function getFirstItem($transactions): int
