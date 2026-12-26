@@ -7,6 +7,7 @@ use App\Models\ThemeSection;
 use App\Services\Theme\SectionRegistry;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\BuildsThemeWorld;
@@ -65,10 +66,19 @@ class ACardWithoutAPictureOrALinkIsStillFinishedTest extends TestCase
         $this->assertFileExists(public_path('assets/lavkoo/placeholders/none.svg'));
     }
 
-    private function homePageWith(string $type): string
+    /** A boxed card is painted with the paper of the shop, and white words on the dark panel would be white on white. */
+    #[TestWith(['boxed', 1])]
+    #[TestWith(['plain', 0])]
+    #[TestWith(['dark', 0])]
+    public function test_only_a_boxed_benefit_is_painted_as_a_card_of_paper(string $style, int $cards): void
+    {
+        $this->assertSame($cards, substr_count($this->homePageWith(type: 'usp_strip', settings: ['style' => $style]), 'class="ml-usp is-boxed"'));
+    }
+
+    private function homePageWith(string $type, array $settings = []): string
     {
         $version = $this->givePublishedVersion(theme: $this->giveTheme(name: 'Saudi', country: null, active: true), revision: 1, spacerHeight: 10);
-        $section = ThemeSection::query()->create(['theme_version_id' => $version->id, 'page' => 'home', 'type' => $type, 'sort_order' => 2, 'settings' => []]);
+        $section = ThemeSection::query()->create(['theme_version_id' => $version->id, 'page' => 'home', 'type' => $type, 'sort_order' => 2, 'settings' => $settings]);
         $card = app(SectionRegistry::class)->defaultBlockType(sectionType: $type);
         ThemeBlock::query()->create(['theme_section_id' => $section->id, 'type' => $card, 'sort_order' => 1, 'settings' => ['title' => self::WORDS]]);
         $this->serveRequestFromStorefront(country: 'SA');

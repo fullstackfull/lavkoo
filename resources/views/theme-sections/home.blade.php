@@ -662,11 +662,12 @@
     .ml-usp strong{ display:block; font-size:.85rem; color:var(--ml-ink2); }
     .ml-usp span{ display:block; font-size:.72rem; color:var(--ml-muted); }
     .ml-usp-dark{ background:var(--ml-ink); border-radius:15px; padding:clamp(1.2rem,3vw,2rem); }
-    .ml-usp-dark .ml-usp{ border:1px solid rgba(255,255,255,.1); border-radius:13px; padding:1.1rem 1.2rem;
-        background:rgba(255,255,255,.04); }
+    .ml-usp-dark :is(.ml-usp,.ml-stat){ border:1px solid color-mix(in srgb,var(--ml-paper) 14%,transparent);
+        background:color-mix(in srgb,var(--ml-paper) 5%,transparent); }
+    .ml-usp-dark .ml-usp{ border-radius:13px; padding:1.1rem 1.2rem; }
     .ml-usp-dark .ml-usp__icon{ background:var(--ml-grad); color:var(--ml-on-grad); border:0; }
-    .ml-usp-dark .ml-usp strong{ color:#fff; }
-    .ml-usp-dark .ml-usp span{ color:#aaa2bd; }
+    .ml-usp-dark :is(.ml-usp strong,.ml-stat b){ color:var(--ml-paper); }
+    .ml-usp-dark :is(.ml-usp strong + span,.ml-stat__label){ color:color-mix(in srgb,var(--ml-paper) 80%,var(--ml-ink)); }
 
     /* ---- testimonials ---------------------------------------------------------------------- */
     .ml-quotes{ display:grid; grid-template-columns:repeat(var(--tb-cols,3),minmax(0,1fr)); gap:13px; }
@@ -750,15 +751,12 @@
     /* ---- stats bar ---------------------------------------------------------------------------- */
     .ml-stat{ display:flex; flex-direction:column; align-items:center; gap:.45rem; text-align:center;
         padding:1.4rem 1rem; border-radius:15px; background:var(--ml-paper); border:1px solid var(--ml-line); }
-    .ml-usp-dark .ml-stat{ background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.1); }
     .ml-stat__icon{ width:44px; height:44px; border-radius:13px; display:grid; place-items:center;
         background:var(--ml-sand); color:var(--ml-primary); }
     .ml-usp-dark .ml-stat__icon{ background:var(--ml-grad); color:var(--ml-on-grad); }
     .ml-stat b{ font-family:var(--ml-serif); font-weight:800; font-size:clamp(1.4rem,3vw,2.1rem);
         color:var(--ml-ink2); line-height:1; }
-    .ml-usp-dark .ml-stat b{ color:#fff; }
     .ml-stat__label{ color:var(--ml-muted); font-size:.76rem; }
-    .ml-usp-dark .ml-stat__label{ color:#aaa2bd; }
 
     /* ---- bundle ------------------------------------------------------------------------------- */
     .ml-bundle{ border-radius:18px; background:var(--ml-paper); border:1px solid var(--ml-line);

@@ -3,7 +3,7 @@
 
 @php
     $uspStyle = $s['style'] ?? 'boxed';
-    $boxed = $uspStyle !== 'plain';
+    $boxed = !in_array($uspStyle, ['plain', 'dark'], true);
 @endphp
 @if (count($blocks))
     <div class="ml-grid {{ $uspStyle === 'dark' ? 'ml-usp-dark' : '' }}">
