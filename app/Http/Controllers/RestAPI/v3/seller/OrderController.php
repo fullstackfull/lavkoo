@@ -566,6 +566,9 @@ class OrderController extends Controller
             channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3,
             by: LedgerActor::Seller,
         );
+        if ($move->closedMeanwhile) {
+            return response()->json(['success' => 0, 'message' => translate('status_not_changeable_now')], 200);
+        }
         if ($request['order_status'] == 'delivered' && !$move->claimed) {
             $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: 'delivered');
 
@@ -892,6 +895,9 @@ class OrderController extends Controller
                     channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3,
                     by: LedgerActor::Seller,
                 );
+                if ($move->closedMeanwhile) {
+                    return response()->json(['success' => 0, 'message' => translate('status_not_changeable_now')], 200);
+                }
                 if ($request['order_status'] == 'delivered' && !$move->claimed) {
                     $blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order['id'], newStatus: 'delivered');
 

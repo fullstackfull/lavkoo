@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplOffer;
 use App\Services\Payments\CheckoutCurrency;
@@ -515,7 +516,7 @@ class PaymentController extends Controller
             'coupon_code' => $couponCode,
             'requestObj' => $request,
         ]);
-        $paymentAmount = collect($vendorWiseCartList)->sum('order_amount_with_tax');
+        $paymentAmount = WhatTheCustomerPays::ofTheOrders($vendorWiseCartList);
         // Taken before the amount is turned into the currency a gateway is asked for: a routing limit is typed in the shop's own (d:614).
         $totalInTheShopsCurrency = usdAmountInDefaultCurrency(amount: $paymentAmount);
 

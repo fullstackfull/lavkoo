@@ -178,7 +178,7 @@ class RefundController extends Controller
             // The request, the points, the line and its history are one decision, and `refunded` is claimed before any of them: once, and on
             // no order whose cancellation has already paid the customer back (e:331).
             $decide = function () use ($request, $refund, $order_details, $loyalty_point, $loyalty_point_status, $data): bool {
-                if ($request->refund_status == 'refunded' && !app(MarkingARefundRequestPaid::class)->claim(refundId: $refund->id, orderId: $refund->order_id)) {
+                if (!app(MarkingARefundRequestPaid::class)->mayDecide(status: $request->refund_status, refundId: $refund->id, orderId: $refund->order_id, byTheShop: true)) {
                     return false;
                 }
 

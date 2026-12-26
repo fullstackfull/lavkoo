@@ -38,7 +38,9 @@ class LoginController extends Controller
          * checking if existing delivery man has a country code or not
          */
 
-        $d_man = DeliveryMan::where(['phone' => $request->phone])->first();
+        // One number belongs to a courier in each of two countries; the country code tells which of them is signing in.
+        $couriers = DeliveryMan::where(['phone' => $request->phone])->orderBy('id')->get();
+        $d_man = $couriers->firstWhere('country_code', $request->country_code) ?? $couriers->first();
         if ($d_man && isset($d_man->country_code) && ($d_man->country_code != $request->country_code)) {
             $errors = [];
             array_push($errors, ['code' => 'auth-001', 'message' => 'Invalid credential or account suspended']);

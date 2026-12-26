@@ -2154,5 +2154,15 @@
         "relies_on": {},
         "changes_structure": false,
         "may_add_nothing": null
+    },
+    "2027_03_27_100000_let_two_empty_fields_be_empty_again": {
+        "creates": [],
+        "adds": [],
+        "relies_on": {
+            "orders": [],
+            "withdraw_requests": []
+        },
+        "changes_structure": false,
+        "may_add_nothing": null
     }
 }

@@ -139,7 +139,7 @@ class StorefrontMoneyCommand extends Command
                 $stored[$setting] = $amount;
             }
 
-            $amounts = array_intersect_key($stored, array_flip(StorefrontCurrency::STOREFRONT_AMOUNTS));
+            $amounts = array_intersect_key($stored, array_flip([...StorefrontCurrency::STOREFRONT_AMOUNTS, ...StorefrontCurrency::LOYALTY_SETTINGS]));
 
             if ($amounts === []) {
                 BusinessSetting::query()->where('type', $name)->delete();
