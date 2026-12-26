@@ -2160,4 +2160,6 @@ return [
 	'look_pause_button' => 'নিজে থেকে চলা ব্যানার ও সারি থামানোর বোতাম',
 	'stop_the_movement' => 'চলা থামান',
 	'let_it_move_again' => 'আবার চলতে দিন',
+	'only_in_an_empty_basket' => 'শুধু ঝুড়ি খালি থাকলে',
+	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'ঝুড়িতে কিছু এলেই এটি সরে যায়',
 ];

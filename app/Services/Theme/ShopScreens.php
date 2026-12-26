@@ -32,7 +32,7 @@ final class ShopScreens
     /** Nothing here leads away from paying, and nothing here is the merchant's own code. */
     private const WHILE_PAYING = ['usp_strip', 'section_heading', 'rich_text', 'faq', 'shipping_cutoff', 'divider', 'spacer'];
 
-    private const IN_THE_BASKET = [...self::WHILE_PAYING, 'announcement_bar', 'coupon_strip', 'product_slider', 'recently_viewed', 'bundle'];
+    private const IN_THE_BASKET = [...self::WHILE_PAYING, 'announcement_bar', 'coupon_strip', 'product_slider', 'recently_viewed', 'bundle', 'category_grid', 'interest_tiles', 'banner_strip'];
 
     private const NOT_BESIDE_AN_ACCOUNT = ['custom_html'];
 

@@ -13240,4 +13240,6 @@ return [
 	'look_pause_button' => 'A button that stops banners and rows which move by themselves',
 	'stop_the_movement' => 'Stop the movement',
 	'let_it_move_again' => 'Let it move again',
+	'only_in_an_empty_basket' => 'Only while the basket is empty',
+	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'It goes as soon as there is something in the basket',
 ];

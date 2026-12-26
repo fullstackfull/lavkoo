@@ -1999,4 +1999,6 @@ return [
 	'look_pause_button' => 'अपने आप चलने वाले बैनर और कतारें रोकने का बटन',
 	'stop_the_movement' => 'चलना रोकें',
 	'let_it_move_again' => 'फिर से चलने दें',
+	'only_in_an_empty_basket' => 'सिर्फ़ जब टोकरी खाली हो',
+	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'टोकरी में कुछ आते ही यह हट जाता है',
 ];

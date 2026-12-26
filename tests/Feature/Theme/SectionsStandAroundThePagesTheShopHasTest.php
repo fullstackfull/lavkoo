@@ -92,6 +92,31 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->assertSame(array_keys(app(SectionRegistry::class)->forPage('shop-checkout')), array_values(array_filter(array_keys(ComponentLibrary::sections()), static fn (string $type): bool => ShopScreens::takes(slug: 'shop-checkout', type: $type))));
     }
 
+    public function test_the_basket_takes_ways_back_into_the_shop_and_a_section_that_waits_for_it_to_be_empty(): void
+    {
+        foreach (['category_grid', 'interest_tiles', 'banner_strip'] as $type) {
+            $this->assertNotNull($this->builder->addSection(version: $this->draft, page: 'shop-cart', type: $type), $type);
+            $this->assertNull($this->builder->addSection(version: $this->draft, page: 'shop-checkout', type: $type), $type);
+        }
+
+        $registry = app(SectionRegistry::class);
+        $this->assertArrayHasKey('only_in_an_empty_basket', $registry->editableSchemaFor(type: 'spacer', page: 'shop-cart'));
+        foreach (['home', 'shop-products', 'footer'] as $page) {
+            $this->assertArrayNotHasKey('only_in_an_empty_basket', $registry->editableSchemaFor(type: 'spacer', page: $page), $page);
+        }
+        $this->assertArrayNotHasKey('only_in_an_empty_basket', $registry->normalizeSettings('spacer', ['only_in_an_empty_basket' => false]), 'what nobody chose is sent and stored as it always was');
+
+        $always = $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'spacer');
+        $waiting = $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'spacer');
+        $this->builder->updateSection($waiting, ['only_in_an_empty_basket' => true]);
+        app(ThemeManager::class)->publish($this->draft->fresh());
+        app(StorefrontThemeRenderer::class)->flush();
+        $drawn = $this->frameOf(route: 'shop-cart')['below'];
+        $this->assertSame(1, substr_count($drawn, ' data-only-in-an-empty-basket '));
+        $this->assertMatchesRegularExpression("#data-tb-section=\"{$waiting->id}\"\s+data-only-in-an-empty-basket#", $drawn);
+        $this->assertStringContainsString("tbs-{$always->id}", $drawn);
+    }
+
     public function test_a_copied_section_or_a_file_brings_only_what_the_page_takes(): void
     {
         $this->builder->addSection(version: $this->draft, page: 'home', type: 'hero_banner');

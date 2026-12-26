@@ -621,6 +621,8 @@
     .ml-marquee{ position:relative; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
         mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
     .ml-marquee__track{ display:flex; align-items:center; gap:3rem; width:max-content; animation:mlMarquee 32s linear infinite; }
+    /* The basket is emptied without the page being loaded again, so the section waits on it. */
+    body:has(#cart-summary):not(:has(.k-basket-is-empty)) .tbs[data-only-in-an-empty-basket]{ display:none; }
     .ml-marquee:hover .ml-marquee__track{ animation-play-state:paused; }
     @keyframes mlMarquee{ from{ transform:translateX(0) } to{ transform:translateX(-50%) } }
     .ml-brand img{ height:52px; width:auto; max-width:150px; object-fit:contain; filter:grayscale(1); opacity:.65; transition:.3s var(--ml-ease); }
@@ -1023,6 +1025,7 @@
         @endphp
         <section id="{{ $sectionKey }}" class="tbs tbs-{{ $type }} tbs-align-{{ $align }} tbs-head-{{ $headStyle }}" style="{{ $wrapStyle }}"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
+                 @if (!empty($s['only_in_an_empty_basket'])) data-only-in-an-empty-basket @endif
                  @foreach (ExperienceStyles::sectionAttributes(settings: $s) as $lookAttribute => $lookValue) {{ $lookAttribute }}="{{ $lookValue }}" @endforeach
                  @if (!empty($__analyticsId))
                      data-analytics-view="section_viewed"

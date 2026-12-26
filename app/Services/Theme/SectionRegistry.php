@@ -411,7 +411,7 @@ class SectionRegistry
         $common = match ($page) {
             'header' => array_intersect_key($common, array_flip(CommonFields::IN_THE_HEADER)),
             'footer' => array_intersect_key($common, array_flip(CommonFields::IN_THE_FOOTER)),
-            default => $common,
+            default => array_filter($common, static fn (array $field): bool => in_array($page, $field['on_pages'] ?? [$page], true)),
         };
 
         $arrangement = $this->fieldGroupsFor($type)['layout'] ?? [];
@@ -466,6 +466,10 @@ class SectionRegistry
 
             $this->keepVersions($clean, $settings, $key, $field);
             $this->keepLocaleOverrides($clean, $settings, $key, $field);
+
+            if (isset($field['on_pages']) && $clean[$key] === $field['default']) {
+                unset($clean[$key]);
+            }
         }
 
         return $clean;

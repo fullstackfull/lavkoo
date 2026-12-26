@@ -4278,4 +4278,6 @@ return [
 	'look_pause_button' => 'زر لإيقاف البنرات والصفوف التي تتحرّك وحدها',
 	'stop_the_movement' => 'إيقاف الحركة',
 	'let_it_move_again' => 'متابعة الحركة',
+	'only_in_an_empty_basket' => 'يظهر فقط حين تكون السلة فارغة',
+	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'يختفي بمجرد إضافة منتج إلى السلة',
 ];

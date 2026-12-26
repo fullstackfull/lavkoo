@@ -966,6 +966,10 @@
                 "default": true,
                 "responsive": true
             },
+            "only_in_an_empty_basket": {
+                "type": "boolean",
+                "default": false
+            },
             "markets": {
                 "type": "markets",
                 "default": null,

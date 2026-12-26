@@ -9271,4 +9271,6 @@ return [
 	'look_pause_button' => 'Un botón para detener los banners y filas que se mueven solos',
 	'stop_the_movement' => 'Detener el movimiento',
 	'let_it_move_again' => 'Reanudar el movimiento',
+	'only_in_an_empty_basket' => 'Solo cuando la cesta está vacía',
+	'it_goes_as_soon_as_there_is_something_in_the_basket' => 'Desaparece en cuanto hay algo en la cesta',
 ];
