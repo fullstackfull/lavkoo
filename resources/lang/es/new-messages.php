@@ -11383,4 +11383,9 @@ return [
 	'Verified' => 'Verificado',
 	'Withdrawn' => 'Retirado',
 	'Sales' => 'Ventas',
+	'auction_Wallet' => 'Monedero de subastas',
+	'Vat_Collected' => 'IVA cobrado',
+	'Total_Shipping' => 'Total de envíos',
+	'Pending_Commission' => 'Comisión pendiente',
+	'Order_Pending' => 'Pedidos pendientes',
 ];

@@ -54,20 +54,25 @@ final class GulfTexts
         return $unsaid;
     }
 
-    /** @param array<string, string> $texts */
+    /**
+     * A key written twice in one file is changed in both places: PHP reads the last.
+     *
+     * @param array<string, string> $texts
+     */
     public function write(string $language, array $texts): void
     {
+        $placed = [];
         foreach (['messages', 'new-messages'] as $file) {
             $path = "$this->languageFolder/$language/$file.php";
             $written = preg_replace_callback(
                 '/^(\s*)([\'"])((?:[^\\\\]|\\\\.)*?)\2(\s*=>\s*)([\'"])((?:[^\\\\]|\\\\.)*?)\5,[ \t]*$/ms',
-                static function (array $entry) use (&$texts): string {
+                static function (array $entry) use ($texts, &$placed): string {
                     $key = self::read($entry[3], quote: $entry[2]);
                     if (!isset($texts[$key])) {
                         return $entry[0];
                     }
                     $text = self::quoted($texts[$key], quote: $entry[5]);
-                    unset($texts[$key]);
+                    $placed[$key] = true;
 
                     return $entry[1] . $entry[2] . $entry[3] . $entry[2] . $entry[4] . $text . ',';
                 },
@@ -76,7 +81,7 @@ final class GulfTexts
             if ($file === 'new-messages') {
                 $end = max((int) strrpos($written, ']'), (int) strrpos($written, ')'));
                 $lines = '';
-                foreach ($texts as $key => $text) {
+                foreach (array_diff_key($texts, $placed) as $key => $text) {
                     $lines .= "\t" . self::quoted($key, quote: "'") . ' => ' . self::quoted($text, quote: "'") . ",\n";
                 }
                 $before = rtrim(substr($written, 0, $end));
