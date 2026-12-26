@@ -40,9 +40,11 @@ class InventoryService
     /**
      * Apply a reasoned manual adjustment to a product's stock.
      *
+     * @param string|null $variant the variant whose own quantity moves with the total, for a product that is counted by variant; null leaves the variants as they are
+     *
      * @return array{ok: bool, reason?: string, balance_after?: int}
      */
-    public function adjust(int|string $productId, int $delta, string $reason, ?string $note = null, int|string|null $by = null, string $byType = 'admin'): array
+    public function adjust(int|string $productId, int $delta, string $reason, ?string $note = null, int|string|null $by = null, string $byType = 'admin', ?string $variant = null): array
     {
         if (!Schema::hasTable('products')) {
             return ['ok' => false, 'reason' => 'products_unavailable'];
@@ -51,7 +53,7 @@ class InventoryService
             return ['ok' => false, 'reason' => 'adjustment_cannot_be_zero'];
         }
 
-        return DB::transaction(function () use ($productId, $delta, $reason, $note, $by, $byType) {
+        return DB::transaction(function () use ($productId, $delta, $reason, $note, $by, $byType, $variant) {
             $product = DB::table('products')->where('id', $productId)->lockForUpdate()->first();
             if (!$product) {
                 return ['ok' => false, 'reason' => 'product_not_found'];
@@ -68,7 +70,12 @@ class InventoryService
                 return ['ok' => false, 'reason' => 'adjustment_would_make_stock_negative'];
             }
 
-            DB::table('products')->where('id', $productId)->update(['current_stock' => $new, 'updated_at' => now()]);
+            $variation = $variant === null ? [] : $this->variationMovedBy(stored: $product->variation, variant: $variant, delta: $delta);
+            if (is_string($variation)) {
+                return ['ok' => false, 'reason' => $variation];
+            }
+
+            DB::table('products')->where('id', $productId)->update(['current_stock' => $new, 'updated_at' => now()] + $variation);
 
             $this->record(
                 productId: $productId,
@@ -91,6 +98,24 @@ class InventoryService
 
             return ['ok' => true, 'balance_after' => $new];
         });
+    }
+
+    /** @return array{variation: string}|string the quantities with one of them moved, or why it cannot be */
+    private function variationMovedBy(?string $stored, string $variant, int $delta): array|string
+    {
+        $variations = json_decode((string) $stored, true);
+        $place = is_array($variations) ? array_search($variant, array_map(static fn (mixed $entry): string => is_array($entry) ? (string) ($entry['type'] ?? '') : '', $variations), true) : false;
+        if ($place === false) {
+            return 'product_variant_not_found';
+        }
+
+        $quantity = (int) ($variations[$place]['qty'] ?? 0) + $delta;
+        if ($quantity < 0) {
+            return 'adjustment_would_make_stock_negative';
+        }
+        $variations[$place]['qty'] = $quantity;
+
+        return ['variation' => json_encode($variations)];
     }
 
     /**

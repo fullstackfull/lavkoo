@@ -65,6 +65,49 @@ final class PlatformAdminBody
     }
 
     /**
+     * An amount: zero or more, with no more decimals than what it is counted in has. More are refused rather than rounded, because the figure a person
+     * confirmed is the figure that is written.
+     *
+     * @return string the amount with exactly those decimals, which is how two of them are compared
+     *
+     * @throws PlatformAdminApiException
+     */
+    public static function amount(mixed $given, string $field, int $decimals): string
+    {
+        $written = is_int($given) || is_float($given) ? (string) $given : (is_string($given) ? trim($given) : '');
+        $fraction = $decimals > 0 ? "(\\.[0-9]{1,{$decimals}})?" : '';
+
+        return preg_match("/^[0-9]{1,12}{$fraction}$/", $written) === 1
+            ? number_format((float) $written, $decimals, '.', '')
+            : throw PlatformAdminApiException::invalidField(field: $field, expected: "an amount of zero or more with at most {$decimals} decimals");
+    }
+
+    /**
+     * A field that must be a count: a whole number of zero or more.
+     *
+     * @throws PlatformAdminApiException
+     */
+    public static function count(Request $request, string $field): int
+    {
+        $given = $request->input($field);
+
+        return (is_int($given) || is_string($given)) && preg_match('/^[0-9]{1,9}$/', trim((string) $given)) === 1
+            ? (int) $given
+            : throw PlatformAdminApiException::invalidField(field: $field, expected: 'a whole number of zero or more');
+    }
+
+    /**
+     * What a person saw of the row they are about to change, null where nothing stood. It has to be SENT: a request that leaves it out has not shown
+     * anybody what it replaces.
+     *
+     * @throws PlatformAdminApiException
+     */
+    public static function seenId(Request $request, string $field): ?int
+    {
+        return $request->exists($field) && $request->input($field) === null ? null : self::id(request: $request, field: $field);
+    }
+
+    /**
      * A field that must be one of a named set of words, compared exactly as the set spells them.
      *
      * @param list<string> $allowed
