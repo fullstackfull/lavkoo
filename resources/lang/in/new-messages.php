@@ -1948,4 +1948,13 @@ return [
 	'the_discount_of_a_set_is_taken_off_the_shops_own_products_only' => 'The discount of a set is taken off the shop’s own products only',
 	'the_app_does_not_write_the_price_of_the_set_its_basket_takes_the_discount_off' => 'The app does not write the price of the set. Its basket takes the discount off.',
 	'bundle_discount' => 'Bundle discount',
+	'quote' => 'एक कथन',
+	'a_sentence_you_write_yourself_with_the_name_of_who_said_it' => 'एक वाक्य जिसे आप खुद लिखते हैं, कहने वाले के नाम के साथ, जैसे संस्थापक या त्वचा विशेषज्ञ',
+	'what_was_said' => 'क्या कहा गया',
+	'only_what_the_person_really_said_customer_reviews_have_a_section_of_their_own' => 'केवल वही लिखें जो व्यक्ति ने सच में कहा। ग्राहकों की समीक्षाओं का अपना अलग अनुभाग है',
+	'who_said_it' => 'किसने कहा',
+	'who_they_are' => 'वे कौन हैं',
+	'their_work_or_their_part_in_the_shop' => 'उनका काम या दुकान में उनकी भूमिका, जैसे: त्वचा देखभाल विशेषज्ञ',
+	'portrait' => 'चेहरे की तस्वीर',
+	'look_option_band' => 'रंगीन पट्टी',
 ];

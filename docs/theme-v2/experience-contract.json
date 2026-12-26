@@ -3244,6 +3244,57 @@
                     }
                 }
             },
+            "quote": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [],
+                "settings": {
+                    "words": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "name": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "role": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "image": {
+                        "type": "image",
+                        "default": ""
+                    },
+                    "image_alt": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "style": {
+                        "type": "select",
+                        "default": "band",
+                        "options": [
+                            "band",
+                            "plain"
+                        ]
+                    },
+                    "band_color": {
+                        "type": "color",
+                        "default": null
+                    },
+                    "size": {
+                        "type": "select",
+                        "default": "normal",
+                        "options": [
+                            "small",
+                            "normal",
+                            "large"
+                        ]
+                    }
+                }
+            },
             "faq": {
                 "version": 1,
                 "engine": 1,

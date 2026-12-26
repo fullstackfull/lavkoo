@@ -71,6 +71,7 @@ class SectionReadiness
     /**
      * What a definition says its component cannot be drawn without (`needs`):
      *   settings          one of these settings of its own says something
+     *   every             each of these does
      *   blocks            a card with one of these filled in
      *   products          the setting that names its products, and at least one of them is on sale here
      *   picks             the setting of its cards that does
@@ -82,10 +83,17 @@ class SectionReadiness
         $isPicking = isset($needs['products']) || isset($needs['picks']);
 
         return (!isset($needs['settings']) || array_filter(array_intersect_key($settings, array_flip($needs['settings']))) !== [])
+            && $this->saysAll(keys: $needs['every'] ?? [], settings: $settings)
             && (!isset($needs['blocks']) || $this->cardsOf($type, $blocks) !== [])
             && (!$isPicking || count($resolved['picked'] ?? []) > 0)
             && (!isset($needs['until']) || ($settings['when_over'] ?? 'hide') !== 'hide' || !$this->isOver($settings[$needs['until']] ?? null))
             && ($type !== 'social_links' || count($resolved['accounts'] ?? []) > 0);
+    }
+
+    /** @param  list<string>  $keys */
+    private function saysAll(array $keys, array $settings): bool
+    {
+        return array_filter($keys, static fn (string $key): bool => trim((string) ($settings[$key] ?? '')) === '') === [];
     }
 
     /** The cards of a section that carry what its definition asks of them. */
@@ -261,6 +269,7 @@ class SectionReadiness
             isset($needs['until']) && !empty($settings[$needs['until']]) => $this->missing(self::NOT_NOW, 'the_moment_it_counts_down_to_has_passed'),
             isset($needs['products']) && empty($settings[$needs['products']]) => $this->missing(self::NEEDS_CHOICE, 'pick_the_products_this_section_should_show'),
             isset($needs['settings']) && !array_filter(array_intersect_key($settings, array_flip($needs['settings']))) => $this->missing(self::NEEDS_CHOICE, 'fill_in_what_this_section_should_say_or_show'),
+            !$this->saysAll(keys: $needs['every'] ?? [], settings: $settings) => $this->missing(self::NEEDS_CHOICE, 'fill_in_what_this_section_should_say_or_show'),
             default => $this->missing(self::NO_CONTENT, 'the_chosen_products_are_no_longer_available'),
         };
     }

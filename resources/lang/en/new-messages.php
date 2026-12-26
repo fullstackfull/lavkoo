@@ -13189,4 +13189,13 @@ return [
 	'the_discount_of_a_set_is_taken_off_the_shops_own_products_only' => 'The discount of a set is taken off the shop’s own products only',
 	'the_app_does_not_write_the_price_of_the_set_its_basket_takes_the_discount_off' => 'The app does not write the price of the set. Its basket takes the discount off.',
 	'bundle_discount' => 'Bundle discount',
+	'quote' => 'A quote',
+	'a_sentence_you_write_yourself_with_the_name_of_who_said_it' => 'A sentence you write yourself, with the name of who said it, such as your founder or your skin expert',
+	'what_was_said' => 'What was said',
+	'only_what_the_person_really_said_customer_reviews_have_a_section_of_their_own' => 'Write only what the person really said. Customer reviews have a section of their own',
+	'who_said_it' => 'Who said it',
+	'who_they_are' => 'Who they are',
+	'their_work_or_their_part_in_the_shop' => 'Their work or their part in the shop, such as: skin care expert',
+	'portrait' => 'Portrait',
+	'look_option_band' => 'Tinted band',
 ];

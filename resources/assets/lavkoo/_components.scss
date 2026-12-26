@@ -98,6 +98,24 @@ body.lk .ml-sections {
     > :first-child:not(.lk-column__media) { margin-top: 22px; } .lk-column__media { aspect-ratio: 3 / 2; margin: 0 -22px 18px; border-radius: 0; }
   }
   .lk-columns.is-line .lk-column { padding-top: 18px; border-top: 2px solid var(--lk-accent); }
+
+  /* ---- what somebody said ---- */
+  .lk-saying {
+    --lk-said: 1.55rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px clamp(24px, 4vw, 56px); max-height: none !important; margin: 0; color: var(--lk-text);
+    &.is-small { --lk-said: 1.2rem; } &.is-large { --lk-said: 2.15rem; }
+    blockquote { margin: 0; &::before { content: "\275D"; display: block; height: .72em; color: var(--lk-accent); font-size: 3rem; line-height: 1; } }
+    p { max-width: 34em; margin: 0; color: inherit; font-size: clamp(1.1rem, calc(var(--lk-said) * .62 + 1.1vw), var(--lk-said)); font-weight: 500; line-height: 1.6; white-space: pre-line; text-wrap: pretty; }
+    figcaption { display: flex; flex-direction: column; gap: 2px; b { font-size: calc(16.5px * var(--lk-scale, 1)); } span { color: var(--lk-muted-text); font-size: calc(14.5px * var(--lk-scale, 1)); } }
+    &.is-band { padding: clamp(28px, 5vw, 64px) clamp(22px, 6vw, 88px); border-radius: calc(var(--lk-r-glass) * 1.15); background: var(--lk-panel, var(--lk-surface-alt)); color: var(--lk-ink, var(--lk-text)); &[style] figcaption span { color: inherit; } &[style] blockquote::before { color: inherit; opacity: .55; } }
+  }
+  .lk-saying__portrait { width: 84px; height: 84px; border-radius: 50%; overflow: hidden; }
+  .tbs-align-center .lk-saying { justify-items: center; text-align: center; p { margin-inline: auto; } }
+  .tbs-align-end .lk-saying { justify-items: end; text-align: end; }
+  @media (min-width: 768px) {
+    .tbs:not(.tbs-align-center) .lk-saying.has-portrait { grid-template-columns: 168px minmax(0, 1fr); align-items: center; .lk-saying__portrait { grid-row: span 2; width: 168px; height: 168px; } figcaption { align-self: start; } blockquote { align-self: end; } }
+    .tbs.tbs-align-end:not(.tbs-align-center) .lk-saying.has-portrait { grid-template-columns: minmax(0, 1fr) 168px; .lk-saying__portrait { grid-area: 1 / 2 / span 2; } :is(blockquote, figcaption) { grid-column: 1; } }
+    .tbs-align-center .lk-saying__portrait { width: 104px; height: 104px; }
+  }
   .lk-tabs__bar { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 22px; border-bottom: 1px solid var(--lk-border); button { min-height: 48px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--lk-muted-text); font-size: calc(16px * var(--lk-scale, 1)); font-weight: 700; &[aria-selected="true"] { border-color: var(--lk-primary); color: var(--lk-text); } } }
   .lk-tabs.is-pills .lk-tabs__bar { gap: 8px; border: 0; button { padding: 0 20px; border: var(--lk-hairline); border-radius: 999px; &[aria-selected="true"] { background: var(--lk-primary); color: var(--lk-on-primary); } } }
   @media (min-width: 768px) { .lk-tabs.is-side { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 44px; .lk-tabs__bar { flex-direction: column; flex-wrap: nowrap; margin: 0; border: 0; border-inline-end: 1px solid var(--lk-border); button { text-align: start; border-bottom: 0; border-inline-end: 3px solid transparent; &[aria-selected="true"] { border-color: var(--lk-primary); } } } } }

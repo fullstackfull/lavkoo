@@ -9220,4 +9220,13 @@ return [
 	'the_discount_of_a_set_is_taken_off_the_shops_own_products_only' => 'The discount of a set is taken off the shop’s own products only',
 	'the_app_does_not_write_the_price_of_the_set_its_basket_takes_the_discount_off' => 'The app does not write the price of the set. Its basket takes the discount off.',
 	'bundle_discount' => 'Bundle discount',
+	'quote' => 'Una cita',
+	'a_sentence_you_write_yourself_with_the_name_of_who_said_it' => 'Una frase que escribes tú, con el nombre de quien la dijo, como la fundadora o tu experta en piel',
+	'what_was_said' => 'Lo que dijo',
+	'only_what_the_person_really_said_customer_reviews_have_a_section_of_their_own' => 'Escribe solo lo que la persona dijo de verdad. Las opiniones de clientes tienen su propia sección',
+	'who_said_it' => 'Quién lo dijo',
+	'who_they_are' => 'Quién es',
+	'their_work_or_their_part_in_the_shop' => 'Su trabajo o su papel en la tienda, por ejemplo: experta en el cuidado de la piel',
+	'portrait' => 'Retrato',
+	'look_option_band' => 'Banda de color',
 ];

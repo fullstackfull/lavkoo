@@ -4227,4 +4227,13 @@ return [
 	'the_discount_of_a_set_is_taken_off_the_shops_own_products_only' => 'خصم الباقة يُحسب على منتجات المتجر نفسه فقط',
 	'the_app_does_not_write_the_price_of_the_set_its_basket_takes_the_discount_off' => 'لا يكتب التطبيق سعر الباقة، لكن سلته تحسب الخصم.',
 	'bundle_discount' => 'خصم الباقة',
+	'quote' => 'كلمة من شخص',
+	'a_sentence_you_write_yourself_with_the_name_of_who_said_it' => 'جملة تكتبها بنفسك مع اسم من قالها، مثل كلمة المؤسِّسة أو خبيرة البشرة',
+	'what_was_said' => 'ماذا قال؟',
+	'only_what_the_person_really_said_customer_reviews_have_a_section_of_their_own' => 'اكتب ما قاله الشخص فعلًا. آراء العملاء لها قسم خاص بها',
+	'who_said_it' => 'من قالها؟',
+	'who_they_are' => 'صفته',
+	'their_work_or_their_part_in_the_shop' => 'عمله أو دوره في المتجر، مثل: خبيرة العناية بالبشرة',
+	'portrait' => 'الصورة الشخصية',
+	'look_option_band' => 'شريط ملوّن',
 ];
