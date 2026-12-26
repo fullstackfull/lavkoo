@@ -56,9 +56,17 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 2, 'sites' => [], 'routed' => false,
             'reason' => 'Not a product lookup by a code: a read-only diagnostic that asks whether a sampled row has a variation list at all, and never resolves a product from a SKU.',
         ],
+        'app/Services/PlatformAdmin/Management/PlatformOffers.php' => [
+            'count' => 1, 'sites' => ['C5'], 'routed' => false,
+            'reason' => 'The search that adds a product to an offer in the management app, which reads the products sold in one market only (offeredIn), so a code can name no other country\'s product.',
+        ],
         'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php' => [
             'count' => 1, 'sites' => ['C5'], 'routed' => true,
             'reason' => 'The search of the management app\'s product list, which reads one market\'s own products only (inMarket), so a code can name no other country\'s product.',
+        ],
+        'app/Services/TestWorld/WorldReconciliation.php' => [
+            'count' => 1, 'sites' => [], 'routed' => false,
+            'reason' => 'Not a product lookup by a code: the products of a test world WITH variants, whose units are added up against the shelf.',
         ],
         'app/Services/SellerAutomation/Triggers/SelectsSimpleProducts.php' => [
             'count' => 1, 'sites' => [], 'routed' => false,

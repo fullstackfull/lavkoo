@@ -83,6 +83,8 @@ class NothingReadsTheSharingKeyTest extends TestCase
         'database/data/migrations/what-they-rely-on.json' => [self::SHARING_KEY],
         'database/migrations/2026_12_05_120000_create_customer_market_balance_accounts.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         self::SHARING_KEY_MIGRATION => [PlatformWriteScanner::COLUMN_READ_OR_WRITTEN, self::SHARING_KEY],
+        // Writes the invented accounts of the test world, one of each market a customer bought in, and names no key.
+        'database/seeders/TestWorld/Ledgers.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         // These two put one account in place to read its balance or its points back from a page, and name no key.
         'tests/Feature/Address/PanelCustomerViewTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'tests/Feature/Loyalty/TheLoyaltyReportNamesTheCustomersBelowZeroTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
@@ -91,6 +93,8 @@ class NothingReadsTheSharingKeyTest extends TestCase
         // Reads the balance of the referrer's account in one market, and names no key: E-15's last criterion, the reward of an order
         // belongs to the market the order was sold in.
         'tests/Feature/Referral/ReferralRewardMarketTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
+        // Puts a market's own wallet in place to read its bonuses back from the report, and names no key.
+        'tests/Feature/Reports/TheReportOfWalletBonusesListsWhatWasGivenTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         // Only builds the two account tables, so that a market which keeps its own balances has somewhere to keep them, and names no key.
         'tests/Feature/Storefront/ACustomersSheetPrintsEachMovementInItsOwnMoneyTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'tests/Feature/Storefront/SixMarketsKeepCartsWalletsAndPointsApartTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
@@ -104,6 +108,8 @@ class NothingReadsTheSharingKeyTest extends TestCase
             PlatformWriteScanner::COLUMN_READ_OR_WRITTEN,
             self::SHARING_KEY,
         ],
+        // Every column of every table, as the migrations leave them.
+        'tests/Fixtures/whole-shop-structure.json' => [self::SHARING_KEY],
     ];
 
     /**
