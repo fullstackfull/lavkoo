@@ -161,6 +161,7 @@ class StaffContentScreensTest extends TestCase
             '/admin/theme/builder/preview/start' => ['version_id' => 33],
             '/admin/theme/builder/preview/link' => ['version_id' => 33],
             '/admin/theme/builder/media/upload' => ['version_id' => 33],
+            '/admin/theme/studio/media/adopt' => ['version_id' => 33, 'id' => 'anything'],
         ] as $url => $payload) {
             $this->post($url, $payload)->assertNotFound();
         }

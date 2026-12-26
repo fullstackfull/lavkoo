@@ -266,6 +266,8 @@ final class StaffPromotionRoutes
             'describeMedia' => ['theme_asset.input:id'],
             'cropMedia' => ['theme_asset.input:id'],
             'exchangeMedia' => ['theme_version.input:version_id', 'theme_asset.input:id'],
+            // The picture itself came with the shop and is no market's; the theme it is copied to is the version's.
+            'adoptMedia' => ['theme_version.input:version_id'],
         ],
         // The App Builder: the same engine entered as the app. Its page writes name a page by the id the form posts, so each is judged by
         // the market of the theme the page hangs off.
