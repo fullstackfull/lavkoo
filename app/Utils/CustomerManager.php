@@ -17,6 +17,7 @@ use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Loyalty\WhatPointsAreCountedFrom;
 use App\Services\Referral\ReferralDiscount;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Storefront\StorefrontMarketRows;
 
 class CustomerManager
 {
@@ -30,9 +31,15 @@ class CustomerManager
         $support->description = $data['description'];
         $support->attachment = $data['attachment'];
         $support->status = $data['status'];
-        $support->save();
+        $support->forceFill(self::marketOfANewTicket())->save();
 
         return $support;
+    }
+
+    /** @return array<string, string> the market a ticket is written in, as the column that keeps it; nothing while tickets carry none */
+    public static function marketOfANewTicket(): array
+    {
+        return array_filter([StorefrontMarketRows::COLUMN => app(StorefrontMarketRows::class)->stampFor(table: 'support_tickets')]);
     }
 
     /**create_wallet_transaction -> function on Customer trait -> createWalletTransaction*/

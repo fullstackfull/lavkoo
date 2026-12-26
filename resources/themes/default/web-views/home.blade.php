@@ -471,9 +471,6 @@ box-shadow: #f3bef8 0px 30px 60px -12px inset, #998f99 0px 18px 36px -18px inset
                         }
                     });
                 });
-                document.getElementById('modal-close-btn').addEventListener('click', function() {
-                    setTimeout(() => { orderModal.hide(); }, 600);
-                });
             });
         </script>
     @endif

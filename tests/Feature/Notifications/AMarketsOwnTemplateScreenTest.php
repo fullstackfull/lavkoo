@@ -125,6 +125,11 @@ class AMarketsOwnTemplateScreenTest extends TestCase
         self::assertStringNotContainsString('id="market-template"', $page->getContent(), 'a market was offered before there was anywhere to store one');
     }
 
+    public function test_an_address_with_a_template_that_does_not_exist_is_not_found(): void
+    {
+        $this->get(route('admin.system-setup.email-templates.view', [self::USER_TYPE, 'no-such-letter']))->assertNotFound();
+    }
+
     public function test_the_screen_offers_every_configured_market_to_an_unrestricted_employee(): void
     {
         self::assertSame(

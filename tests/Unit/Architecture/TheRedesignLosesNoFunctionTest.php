@@ -37,6 +37,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const GONE_ON_PURPOSE = [
         'resources/themes/default/web-views/pages/help-topics.blade.php :: opens #collapseTwo{{ $helps[$i][\'id\'] }}' => 'every question still opens its answer; the two columns are one list, so the target is written with $help',
+        'resources/themes/default/web-views/customer-views/auth/register.blade.php :: address {{ asset(' => 'the flags of the phone field are asked of dynamicAsset(), which finds them where the server keeps its public files',
+        'resources/themes/default/web-views/order/tracking-page.blade.php :: address {{ asset(' => 'the flags of the phone field are asked of dynamicAsset(), which finds them where the server keeps its public files',
         'resources/views/admin-views/banner/edit.blade.php :: #theme_ratio' => 'the ratio of the chosen banner type is written under its picture by <x-media-guide>, with its size, and follows the type as before',
         'resources/views/admin-views/banner/view.blade.php :: #theme_ratio' => 'the ratio of the chosen banner type is written under its picture by <x-media-guide>, with its size, and follows the type as before',
         'resources/views/admin-views/report/admin-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',

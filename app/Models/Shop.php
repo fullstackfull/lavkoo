@@ -132,17 +132,9 @@ class Shop extends Model
         });
     }
 
-    /** The shops a storefront lists: all but those whose products are every one sold in other markets. A shop that has no product yet stays, as it always did. */
-    public function scopeSellingInCurrentStorefront($query)
+    public function scopeSellsInCurrentStorefront($query): void
     {
-        if (StorefrontCatalog::storefront() === null || !StorefrontCatalog::tracksProductCountry()) {
-            return $query;
-        }
-
-        return $query->where(fn ($shop) => $shop
-            ->where('author_type', 'admin')
-            ->orWhereHas('products', fn ($product) => $product->inCurrentStorefront())
-            ->orWhereDoesntHave('products'));
+        StorefrontCatalog::restrictSellers(query: $query, column: $query->qualifyColumn('seller_id'));
     }
 
     public function getImageFullUrlAttribute(): string|null|array

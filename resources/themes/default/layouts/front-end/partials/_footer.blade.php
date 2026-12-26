@@ -1,3 +1,4 @@
+@use('App\Services\Payments\MethodsThisMarketCanCollectWith')
 @use('App\Services\Storefront\StorefrontPaymentMethods')
 {{-- Themed footer (Theme Builder "footer" page): when the published version composes footer
      sections they replace this built-in footer wholesale — same replace-not-stack contract as the
@@ -26,8 +27,7 @@
 
     $__gateways = collect();
     try {
-        $__gateways = \App\Models\Setting::where(['settings_type' => 'payment_config', 'is_active' => 1])
-            ->get()
+        $__gateways = app(MethodsThisMarketCanCollectWith::class)->keep(methods: \App\Models\Setting::where(['settings_type' => 'payment_config', 'is_active' => 1])->get())
             ->map(function ($gateway) {
                 $extra = json_decode($gateway->additional_data ?? '{}');
                 $image = $extra?->gateway_image ?? null;

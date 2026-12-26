@@ -9,7 +9,9 @@ use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Http\Requests\Admin\ProductIDRequest;
+use App\Models\DealOfTheDay;
 use App\Services\DealOfTheDayService;
+use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -28,7 +30,8 @@ class DealOfTheDayController extends BaseController
     public function __construct(
         private readonly ProductRepositoryInterface          $productRepo,
         private readonly TranslationRepositoryInterface      $translationRepo,
-        private readonly DealOfTheDayRepositoryInterface     $dealOfTheDayRepo
+        private readonly DealOfTheDayRepositoryInterface     $dealOfTheDayRepo,
+        private readonly InventoryLocationMarket             $productMarket,
     )
     {
         // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries
@@ -58,6 +61,7 @@ class DealOfTheDayController extends BaseController
         $dataArray = $dealOfTheDayService->getAddData(request:$request, product:$product);
         $deal = $this->dealOfTheDayRepo->add(data:$dataArray);
         $this->translationRepo->add(request:$request, model:'App\Models\DealOfTheDay', id:$deal->id);
+        $this->onlyLiveOneOfItsMarket(deal: $deal);
         ToastMagic::success(translate('deal_added_successfully'));
         return back();
     }
@@ -86,8 +90,11 @@ class DealOfTheDayController extends BaseController
 
     public function updateStatus(Request $request): JsonResponse
     {
-        $this->dealOfTheDayRepo->switchOffTheOthersOfItsMarket(id: (string) $request['id']);
         $this->dealOfTheDayRepo->update(id:$request['id'],data: ['status' => $request->get('status', 0)]);
+        $deal = $this->dealOfTheDayRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if ($deal?->status) {
+            $this->onlyLiveOneOfItsMarket(deal: $deal);
+        }
         return response()->json([
             'success' => 1,
             'message' => translate('Deal_of_the_day_status_updated'),
@@ -99,6 +106,17 @@ class DealOfTheDayController extends BaseController
     {
         $this->dealOfTheDayRepo->delete(params:['id'=>$request['id']]);
         return response()->json(['message'=>translate('Delete_successfully')], 200);
+    }
+
+    /** A shop shows one deal of the day, so the others of its market are switched off beside this one and those of other markets are left. */
+    private function onlyLiveOneOfItsMarket(DealOfTheDay $deal): void
+    {
+        $market = $this->productMarket->marketOfProduct(productId: $deal->product_id);
+
+        $this->dealOfTheDayRepo->getList(dataLimit: 'all')
+            ->filter(fn (DealOfTheDay $other): bool => $other->status && !$other->is($deal)
+                && $this->productMarket->marketOfProduct(productId: $other->product_id) === $market)
+            ->each(fn (DealOfTheDay $other): bool => $this->dealOfTheDayRepo->update(id: $other->id, data: ['status' => 0]));
     }
 
 }

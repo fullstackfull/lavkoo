@@ -2,7 +2,9 @@
 
 namespace App\Services\Storefront;
 
+use Closure;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Support\Facades\URL;
 
 /**
  * The rules that let one website answer six markets under `/sa`, `/ae`, `/kw`, `/qa`, `/bh` and `/om` (A1-05).
@@ -91,6 +93,36 @@ final class StorefrontPathPrefix
         }
 
         return '/' . $prefix . ($normalised === '/' ? '' : $normalised);
+    }
+
+    /** A page's address as it is sent to somebody, in the market in force: the app asks at an address that names no market. */
+    public function addressToSend(string $url): string
+    {
+        return $this->isEnabled() ? $this->urls->of(url: $url) : $url;
+    }
+
+    /**
+     * Runs the callback with every link it generates in the market in force, and puts back what was there before. It is for what is written
+     * outside a page of that market -- a message is written by a worker or for the app, and its links are pressed in the reader's own shop.
+     */
+    public function withLinksOfTheMarketInForce(Closure $callback): mixed
+    {
+        if (!$this->isEnabled()) {
+            return $callback();
+        }
+
+        $country = strtoupper((string) StorefrontContext::current()->storefront);
+        $urls = URL::getFacadeRoot();
+        $previous = $urls->pathFormatter();
+        $urls->formatPathUsing($this->urls->hasAnAddressOfItsOwn(country: $country)
+            ? fn (string $path): string => $this->pathWithin(path: $path, country: $country)
+            : static fn (string $path): string => $path);
+
+        try {
+            return $callback();
+        } finally {
+            $urls->formatPathUsing($previous);
+        }
     }
 
     private function alreadyWithin(string $path, string $prefix): bool

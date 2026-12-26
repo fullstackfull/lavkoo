@@ -88,6 +88,25 @@ final class StorefrontCatalog
     }
 
     /**
+     * For a query over sellers or their shops, whose id stands in the column: one that sells in other storefronts and nothing in this one is left out, for its page
+     * here is empty. A seller with no product at all belongs to no storefront yet and is shown as before.
+     */
+    public static function restrictSellers(Builder $query, string $column): Builder
+    {
+        if (!self::narrows()) {
+            return $query;
+        }
+
+        $sold = static fn (QueryBuilder $products): QueryBuilder => $products->selectRaw('1')->from(self::TABLE)
+            ->where(self::TABLE . '.added_by', 'seller')
+            ->whereColumn(self::TABLE . '.user_id', $column);
+
+        return $query->where(fn (Builder $sellers) => $sellers
+            ->whereExists(fn (QueryBuilder $products) => self::restrictJoinedProducts(query: $sold($products)))
+            ->orWhereNotExists($sold));
+    }
+
+    /**
      * A cart only holds, shows and changes the rows of the storefront it is used from, so a customer who shops two countries has two separate
      * carts. A row whose product no longer exists belongs to no country, so it stays reachable: it can be removed, and a checkout cleans it up.
      */

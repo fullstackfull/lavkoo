@@ -68,7 +68,7 @@ class AMarketListsTheShopsThatSellInItTest extends VendorPanelTestCase
     /** @return list<int> */
     private function sellersListed(): array
     {
-        return Shop::active()->sellingInCurrentStorefront()->pluck('seller_id')->map(intval(...))->all();
+        return Shop::active()->sellsInCurrentStorefront()->pluck('seller_id')->map(intval(...))->all();
     }
 
     private function serveMarket(string $country): void

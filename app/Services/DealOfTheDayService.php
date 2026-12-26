@@ -28,7 +28,6 @@ class DealOfTheDayService
             'discount' => $product['discount_type'] == 'amount' ? usdToDefaultCurrency(amount:$product['discount']) : $product['discount'],
             'discount_type' => $product['discount_type'],
             'product_id' => $request['product_id'],
-            'status' => $product['status'],
             'updated_at' => now(),
         ];
     }

@@ -4,7 +4,6 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\DealOfTheDayRepositoryInterface;
 use App\Models\DealOfTheDay;
-use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontVisibility;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -72,16 +71,6 @@ class DealOfTheDayRepository implements DealOfTheDayRepositoryInterface
     {
         $this->dealOfTheDay->where($params)->update($data);
         return true;
-    }
-
-    public function switchOffTheOthersOfItsMarket(string $id): void
-    {
-        $productIds = $this->dealOfTheDay->where('status', 1)->orWhere('id', $id)->pluck('product_id', 'id')->all();
-        $countries = StorefrontCatalog::countriesOfProducts(productIds: array_values($productIds));
-        $country = $countries[$productIds[$id] ?? null] ?? null;
-        $others = array_filter($productIds, static fn (int $productId): bool => ($countries[$productId] ?? null) === $country);
-
-        $this->dealOfTheDay->whereKey(array_keys($others))->whereKeyNot($id)->update(['status' => 0]);
     }
 
     public function delete(array $params): bool

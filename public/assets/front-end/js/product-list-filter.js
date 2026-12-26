@@ -18,7 +18,7 @@ let productListPageData = {
     product_check: productListPageBackup.data('product-check'),
     min_price: productListPageBackup.data('min-price'),
     max_price: productListPageBackup.data('max-price'),
-    sort_by: productListPageBackup.data('sort_by'),
+    sort_by: productListPageBackup.data('sort'),
     product_type: productListPageBackup.data('product-type'),
     vendor_id: productListPageBackup.data('vendor-id'),
     author_id: productListPageBackup.data('author-id'),

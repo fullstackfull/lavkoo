@@ -369,6 +369,7 @@ return [
     'app/Services/Wallet/WalletRowMoney.php' => ['STOREFRONT' => ['theMarketKeepsItsOwnBalance' => 1]],
     'app/Utils/currency.php' => ['STOREFRONT' => ['-' => 5]],
     'app/Traits/OrderEditManager.php' => ['STOREFRONT' => ['payEditOrderDueByCustomerWallet' => 1]],
+    'app/Utils/CustomerManager.php' => ['STOREFRONT' => ['marketOfANewTicket' => 1]],
     'app/Utils/OrderManager.php' => ['STOREFRONT' => ['generateOrder' => 2]],
     'app/Utils/ProductManager.php' => ['STOREFRONT' => ['getSortFilterWhereInArrays' => 1]],
     'database/seeders/GccStagingSeeder.php' => ['STOREFRONT' => ['storefrontOf' => 2]],

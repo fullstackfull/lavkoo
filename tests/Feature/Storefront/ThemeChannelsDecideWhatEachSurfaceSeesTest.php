@@ -123,6 +123,14 @@ class ThemeChannelsDecideWhatEachSurfaceSeesTest extends TestCase
         $this->get('/p/offers')->assertOk();
     }
 
+    public function test_a_theme_whose_pages_nobody_opened_the_builder_for_still_names_the_ones_every_shop_serves(): void
+    {
+        ExperiencePage::query()->delete();
+
+        $this->assertSame(['footer', 'header', 'home'], $this->slugsServedTo(Channel::WEB), 'a campaign had no page to name and could not be saved');
+        $this->assertSame(['footer', 'header', 'home'], $this->slugsServedTo(Channel::CUSTOMER_APP));
+    }
+
     // ---- helpers ----------------------------------------------------------------------------------------------------------
 
     /** @param array<int, string> $channels */

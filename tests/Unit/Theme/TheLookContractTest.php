@@ -253,4 +253,20 @@ class TheLookContractTest extends TestCase
             $this->assertFileEquals(resource_path('assets/lavkoo/' . basename($file)), public_path("assets/lavkoo/{$file}"), "run: scripts/build-look.sh ({$file})");
         }
     }
+
+    /** The look with graded buttons filled "Buy now" with the colour its words are written in, because the rule of the outlined buttons comes with `!important` and names it too. */
+    public function test_a_button_that_is_drawn_as_an_outline_is_not_filled_behind_its_words(): void
+    {
+        preg_match('/^body\.lk\[data-lk-button="gradient"\] :is\((.*?)\) \{ background/m', (string) file_get_contents(resource_path('assets/lavkoo/_parts.scss')), $graded);
+
+        $this->assertSame(['.btn--primary', '.btn-primary', '.ml-btn'], array_map(trim(...), explode(',', $graded[1])));
+    }
+
+    /** The closed menu of the departments lay unseen over the page, and a press on "Apply" of a coupon opened a department: an inner list that calls itself visible is so inside a hidden one. */
+    public function test_what_stands_inside_the_closed_menu_of_the_departments_is_closed_with_it(): void
+    {
+        preg_match('/body\.lk \.category-menu-wrap \.mega_menu \{[^}]*?visibility: (\w+)/', (string) file_get_contents(resource_path('assets/lavkoo/_shop.scss')), $list);
+
+        $this->assertSame('inherit', $list[1]);
+    }
 }

@@ -419,7 +419,7 @@
                                                         <div class="text-end small">
                                                             <div
                                                                 class="text-muted mb-1 text-nowrap text-capitalize font-semibold">
-                                                                <bdi dir="ltr">{{ date('d M, Y H:i A', strtotime($item['created_at'])) }}</bdi>
+                                                                <bdi dir="ltr">{{ date('d M, Y h:i A', strtotime($item['created_at'])) }}</bdi>
                                                             </div>
                                                             @if($item['debit'] != 0)
                                                                 <p class="text-danger fs-12">{{ translate('debit') }}</p>
@@ -464,7 +464,7 @@
                                                     </div>
                                                     <div class="text-end small">
                                                         <div
-                                                            class="text-muted mb-1 text-nowrap text-capitalize font-semibold"><bdi dir="ltr">{{date('d M, Y H:i A',strtotime($item['created_at']))}}</bdi></div>
+                                                            class="text-muted mb-1 text-nowrap text-capitalize font-semibold"><bdi dir="ltr">{{date('d M, Y h:i A',strtotime($item['created_at']))}}</bdi></div>
                                                         @if($item['debit'] != 0)
                                                             <p class="text-danger fs-12 m-0">{{ translate('debit') }}</p>
                                                         @else

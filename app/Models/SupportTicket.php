@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HidesCustomerBalances;
+use App\Models\Scopes\StaffCountryMarketRowScope;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,6 +54,11 @@ class SupportTicket extends Model
         'updated_at' => 'datetime',
         'attachment' => 'array'
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new StaffCountryMarketRowScope());
+    }
 
     public function conversations(): HasMany
     {

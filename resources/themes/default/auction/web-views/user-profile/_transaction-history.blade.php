@@ -165,7 +165,7 @@
                                 </div>
                                 <div class="text-end">
                                     <div class="text-muted mb-1 fs-12">
-                                        {{ $item->date?->format('d M, Y H:i A') ?? '—' }}
+                                        {{ $item->date?->format('d M, Y h:i A') ?? '—' }}
                                     </div>
                                     @if($item->type === 'debit')
                                         <p class="text-warning fs-14 m-0">{{ translate('Debit') }}</p>

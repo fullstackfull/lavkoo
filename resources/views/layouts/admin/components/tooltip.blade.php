@@ -221,7 +221,7 @@
                                         Supporting line text lorem ipsum
                                     </span>
                                     <img class='svg' width='22' height='22'
-                                    src='{{ asset('public/assets/new/back-end/img/svg/shield.svg') }}'>
+                                    src='{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/shield.svg') }}'>
                                 </div>">
                                 Tooltip with Icon
                             </button>
@@ -248,7 +248,7 @@
             Supporting line text lorem ipsum
         </span>
         <img class='svg' width='22' height='22'
-        src='{{ asset('public/assets/new/back-end/img/svg/shield.svg') }}'>
+        src='{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/shield.svg') }}'>
     </div>">
     Tooltip with Icon
 </button></code></pre>
@@ -276,7 +276,7 @@
                                         Supporting line text lorem ipsum text lorem ipsum Supporting line Supporting line
                                     </span>
                                     <img class='svg' width='22' height='22'
-                                    src='{{ asset('public/assets/new/back-end/img/svg/shield.svg') }}'>
+                                    src='{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/shield.svg') }}'>
                                 </div>">
                                 Tooltip with Icon multiline
                             </button>
@@ -303,7 +303,7 @@
             Supporting line text lorem ipsum text lorem ipsum Supporting line Supporting line
         </span>
         <img class='svg' width='22' height='22'
-        src='{{ asset('public/assets/new/back-end/img/svg/shield.svg') }}'>
+        src='{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/shield.svg') }}'>
     </div>">
     Tooltip with Icon
 </button></code></pre>

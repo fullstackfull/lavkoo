@@ -649,7 +649,7 @@
                                     <td class="px-0 py-2 text-nowrap">{{translate('country')}}</td>
                                     <td class="px-3 py-2">:</td>
                                     <td class="px-0 py-2">
-                                        <strong>{{$shippingAddress->country ?? null}}</strong>
+                                        <strong>{{ AddressCountry::readable(country: $shippingAddress->country ?? null) }}</strong>
                                     </td>
                                 </tr>
                                 @foreach(AddressSnapshotLines::location($shippingAddress) as $line)
@@ -738,7 +738,7 @@
                                     <td class="px-0 py-2 text-nowrap">{{translate('country')}}</td>
                                     <td class="px-3 py-2">:</td>
                                     <td class="px-0 py-2">
-                                        <strong>{{$billing->country ?? null}}</strong>
+                                        <strong>{{ AddressCountry::readable(country: $billing->country ?? null) }}</strong>
                                     </td>
                                 </tr>
                                 @foreach(AddressSnapshotLines::location($billing) as $line)

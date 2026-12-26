@@ -10,6 +10,7 @@ use App\Models\ProductTag;
 use App\Models\RestockProduct;
 use App\Models\Shop;
 use App\Models\Tag;
+use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\RatingFilter;
 use Exception;
@@ -2435,9 +2436,9 @@ class ProductManager
             if ($productSortBy == 'latest') {
                 $productListData = $productListData->sortByDesc('id');
             } elseif ($productSortBy == 'low-high') {
-                $productListData = $productListData->sortBy('unit_price');
+                $productListData = $productListData->sortBy(PriceAfterDiscount::of(...));
             } elseif ($productSortBy == 'high-low') {
-                $productListData = $productListData->sortByDesc('unit_price');
+                $productListData = $productListData->sortByDesc(PriceAfterDiscount::of(...));
             } elseif ($productSortBy == 'a-z') {
                 $productListData = $productListData->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($productSortBy == 'z-a') {

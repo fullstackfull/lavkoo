@@ -41,9 +41,16 @@ final class StorefrontUrl
         }
 
         $code = strtoupper(trim((string) ($country ?? StorefrontContext::current()->storefront)));
-        $hasAnAddressOfItsOwn = $code !== $resolver->landingStorefront() && in_array($code, $resolver->reachableCountries(), true);
 
-        return $this->under(url: $url, segment: $hasAnAddressOfItsOwn ? '/' . $this->pathOf(country: $code) : '');
+        return $this->under(url: $url, segment: $this->hasAnAddressOfItsOwn(country: $code) ? '/' . $this->pathOf(country: $code) : '');
+    }
+
+    /** Whether the pages of this market stand under its own path: one a visitor can reach, and not the one the bare addresses belong to. */
+    public function hasAnAddressOfItsOwn(string $country): bool
+    {
+        $resolver = StorefrontResolver::fromConfig();
+
+        return $country !== $resolver->landingStorefront() && in_array($country, $resolver->reachableCountries(), true);
     }
 
     /**

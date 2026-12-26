@@ -4,29 +4,16 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { BASE, PASSWORD, SHOTS, launch, visitor, shot } = require('./lib');
-const { ask, signIn, fill, words } = require('./shopper');
+const { BASE, SHOTS, launch, visitor, shot } = require('./lib');
+const { ask, signIn, fill, words, amounts, OF, shopOf, signInOnTheSite } = require('./shopper');
 
 const MARKETS = process.argv.slice(2).length ? process.argv.slice(2) : ['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'EG', 'SY'];
-const DECIMALS = { KW: 3, BH: 3, OM: 3 };
 // Where the stand-in for the provider keeps what it was asked: outside/payments of the test world.
 const PROVIDER = process.env.WORLD_PAYMENTS;
 
-// Every amount written on a page, as a number.
-const amounts = (said) => [...said.matchAll(/\d[\d,]*\.\d{2,3}/g)].map(([figure]) => Number(figure.replaceAll(',', '')));
 const onThePage = async (page) => amounts(await page.locator('body').innerText());
 const asked = () => fs.readdirSync(PROVIDER);
 const open = (page, address) => page.goto(address, { waitUntil: 'domcontentloaded' });
-
-const signInOnTheSite = async (browser, shop, market) => {
-    const site = await visitor(browser);
-    await open(site, `${shop}/customer/auth/login`);
-    await site.locator('input[name="user_identity"]:visible').first().fill(`customer1.${market.toLowerCase()}@world.test`);
-    await site.locator('input[name="password"]:visible').first().fill(PASSWORD);
-    await Promise.all([site.waitForURL((url) => !url.pathname.includes('login'), { waitUntil: 'domcontentloaded' }), site.locator('input[name="password"]:visible').first().press('Enter')]);
-
-    return site;
-};
 
 /** From the basket to the page a customer pays on, the way the buttons lead. */
 const toThePaymentPage = async (site, shop) => {
@@ -75,10 +62,9 @@ const ways = {
     const rows = [];
 
     for (const market of MARKETS) {
-        // The market that is the first one has no part of its own in the address.
-        const shop = market === 'SA' ? BASE : `${BASE}/${market.toLowerCase()}`;
+        const shop = shopOf(market);
         const token = await signIn(market);
-        const site = await signInOnTheSite(browser, shop, market);
+        const site = await signInOnTheSite(await visitor(browser), market);
         const lastOrder = async () => (await ask(market, 'GET', '/customer/order/list?limit=1&offset=1', null, token)).said.orders[0];
 
         for (const [way, pay] of Object.entries(ways)) {
@@ -92,7 +78,7 @@ const ways = {
 
             const request = asked().find((file) => !before.includes(file));
             const provider = request ? JSON.parse(fs.readFileSync(path.join(PROVIDER, request))) : null;
-            const inCoins = order.order_amount.toFixed(DECIMALS[market] || 2);
+            const inCoins = order.order_amount.toFixed(OF[market].decimals);
             const figure = Number(provider ? provider.cart_amount : inCoins);
 
             await open(site, `${shop}/account-order-details?id=${order.id}`);
