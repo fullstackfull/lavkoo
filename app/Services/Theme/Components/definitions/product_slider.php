@@ -1,5 +1,8 @@
 <?php
 
+use App\Services\Theme\Components\SharedFields;
+use App\Services\Theme\PageSubject;
+
 return [
     'order' => 40, 'category' => 'products', 'performance' => 'medium', 'accessibility' => ['needs_heading', 'moves_by_itself'],
     'app' => ['version' => 1, 'engine' => 1],
@@ -11,10 +14,11 @@ return [
         'subtitle'    => ['type' => 'text',   'label' => 'subtitle', 'default' => ''],
         'source'      => ['type' => 'source', 'label' => 'product_source', 'default' => 'featured',
                           'options' => ['featured', 'best_selling', 'new_arrival', 'top_rated', 'category', 'brand', 'manual', 'collection']],
+        'subject_from' => ['label' => 'which_department_or_brand', 'on_pages' => PageSubject::OF_EITHER, 'hint' => 'on_every_page_its_own_and_nothing_where_there_is_none', 'depends_on' => ['source' => ['category', 'brand']]] + SharedFields::BRAND_OF_THE_PAGE,
         // Which category / brand, picked by name. The picker follows the source above:
         // choose "category" and it lists categories, "brand" and it lists brands.
         'source_id'   => ['type' => 'resource', 'label' => 'choose_category_or_brand', 'default' => null,
-                          'resource_from' => 'source', 'depends_on' => ['source' => ['category', 'brand']]],
+                          'resource_from' => 'source', 'depends_on' => ['source' => ['category', 'brand'], 'subject_from' => ['chosen']]],
         // Source "manual" means: exactly these products, in this order.
         'product_ids' => ['type' => 'resource', 'label' => 'choose_products', 'default' => null,
                           'resource' => 'product', 'multiple' => true,

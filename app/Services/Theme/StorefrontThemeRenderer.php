@@ -101,14 +101,14 @@ class StorefrontThemeRenderer
                     app(ComponentSamples::class)->requested(request: request(), page: $page) ?? $this->buildSections($previewVersionId, $page),
                     $page,
                     forApp: $showsTheApp,
-                    viewer: $this->visitor(platform: $showsTheApp ? ViewerContext::PLATFORM_APP : ViewerContext::PLATFORM_WEB),
+                    viewer: $this->visitor(page: $page, platform: $showsTheApp ? ViewerContext::PLATFORM_APP : ViewerContext::PLATFORM_WEB),
                 );
             } catch (\Throwable) {
                 return null;
             }
         }
 
-        return $this->publishedSectionsFor(page: $page, channel: $channel, viewer: $this->visitor());
+        return $this->publishedSectionsFor(page: $page, channel: $channel, viewer: $this->visitor(page: $page));
     }
 
     /**
@@ -208,7 +208,7 @@ class StorefrontThemeRenderer
         // own per-locale text, and no override key can ride a patch past the collapse. Done here,
         // once per request, so no partial ever meets a `title_ar` key.
         $experiments = app(\App\Services\Commerce\ExperimentResolver::class);
-        $runnable = array_map(function (array $section) use ($viewer, $assignments, $experiments, $forApp) {
+        $runnable = array_values(array_filter(array_map(function (array $section) use ($viewer, $assignments, $experiments, $forApp): ?array {
             [$section['settings'], $section['experiment']] = $experiments
                 ->patch($section['uuid'] ?? null, $section['settings'] ?? [], $assignments);
 
@@ -225,6 +225,11 @@ class StorefrontThemeRenderer
                 market: static fn (): ?string => StorefrontContext::current()->storefront,
                 app: $forApp,
             );
+            $settings = $viewer->subject === null ? $section['settings'] : $viewer->subject->fill(type: (string) ($section['type'] ?? ''), settings: $section['settings']);
+            if ($settings === null) {
+                return null;
+            }
+            $section['settings'] = $settings;
             $section['blocks'] = array_map(function (array $block) use ($viewer, $forApp) {
                 $block['settings'] = LocalisedSettings::collapse(
                     $block['settings'] ?? [],
@@ -242,7 +247,7 @@ class StorefrontThemeRenderer
             }, $section['blocks'] ?? []);
 
             return $section;
-        }, $runnable);
+        }, $runnable)));
 
         // Campaign overlay (§33): live campaign overrides dress the page per request, on top of
         // the cached base — so a campaign opens and closes on time, and the base page is never
@@ -293,7 +298,7 @@ class StorefrontThemeRenderer
     }
 
     /** Whoever makes this request, as the sections are filtered for them. */
-    private function visitor(string $platform = ViewerContext::PLATFORM_WEB): ViewerContext
+    private function visitor(string $page, string $platform = ViewerContext::PLATFORM_WEB): ViewerContext
     {
         return new ViewerContext(
             platform: $platform,
@@ -306,6 +311,7 @@ class StorefrontThemeRenderer
             authenticated: $this->customerIsSignedIn(),
             locale: $this->visitorLanguage(),
             segments: $this->viewerSegments(),
+            subject: PageSubject::ofRequest(request: request(), page: $page),
         );
     }
 

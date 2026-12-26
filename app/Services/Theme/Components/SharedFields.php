@@ -2,6 +2,8 @@
 
 namespace App\Services\Theme\Components;
 
+use App\Services\Theme\PageSubject;
+
 /** Fields that mean the same thing in every component which has them. */
 final class SharedFields
 {
@@ -23,6 +25,11 @@ final class SharedFields
         'image_fit'   => ['type' => 'select', 'label' => 'image_fit', 'default' => 'section', 'options' => ['section', 'cover', 'contain']],
         'focal_point' => ['type' => 'focal', 'label' => 'focal_point', 'default' => null, 'hint' => 'drag_the_dot_onto_the_part_of_the_picture_that_must_stay_in_view', 'image_key' => 'image'],
     ];
+
+    /** The brand or the department a section shows: one the merchant names, or the one of the page it stands on. */
+    public const BRAND_OF_THE_PAGE = ['type' => 'select', 'label' => 'which_brand', 'default' => 'chosen', 'options' => ['chosen', PageSubject::THE_PAGE], 'on_pages' => PageSubject::OF_A_BRAND, 'hint' => 'on_every_brand_and_product_its_own_brand_and_nothing_where_there_is_none'];
+
+    public const DEPARTMENT_OF_THE_PAGE = ['type' => 'select', 'label' => 'which_department', 'default' => 'chosen', 'options' => ['chosen', PageSubject::THE_PAGE], 'on_pages' => PageSubject::OF_A_DEPARTMENT, 'hint' => 'on_every_department_and_product_its_own_department_and_nothing_where_there_is_none'];
 
     public const HEADING = [
         'eyebrow'  => ['type' => 'text', 'label' => 'eyebrow', 'default' => ''],

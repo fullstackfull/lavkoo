@@ -56,6 +56,8 @@ final class ViewerContext
         // already uses — §47 says use existing identifiers, not a third population). Null means
         // control, deterministically.
         public readonly ?string $experimentSubject = null,
+        // The brand and the department the asked page is about, where it is one of the shop's own that has any.
+        public readonly ?PageSubject $subject = null,
     ) {
     }
 
@@ -101,6 +103,7 @@ final class ViewerContext
             channel: $channel,
             segments: self::resolvedSegments(),
             experimentSubject: self::resolvedSubject($request),
+            subject: is_string($request->query('page')) ? PageSubject::ofRequest(request: $request, page: $request->query('page')) : null,
         );
     }
 

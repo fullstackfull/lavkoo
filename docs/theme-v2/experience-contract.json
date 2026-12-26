@@ -959,6 +959,18 @@
                     "BH",
                     "OM"
                 ]
+            },
+            "only_brands": {
+                "type": "resource",
+                "default": null,
+                "resource": "brand",
+                "multiple": true
+            },
+            "only_departments": {
+                "type": "resource",
+                "default": null,
+                "resource": "category",
+                "multiple": true
             }
         },
         "sections": {
@@ -1501,6 +1513,14 @@
                             "brand",
                             "manual",
                             "collection"
+                        ]
+                    },
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
                         ]
                     },
                     "source_id": {
@@ -2289,6 +2309,14 @@
                 ],
                 "blocks": [],
                 "settings": {
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
+                        ]
+                    },
                     "category_id": {
                         "type": "resource",
                         "default": null,
@@ -2830,6 +2858,14 @@
                 ],
                 "blocks": [],
                 "settings": {
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
+                        ]
+                    },
                     "brand_id": {
                         "type": "resource",
                         "default": null,
@@ -3419,6 +3455,14 @@
                 ],
                 "blocks": [],
                 "settings": {
+                    "subject_from": {
+                        "type": "select",
+                        "default": "chosen",
+                        "options": [
+                            "chosen",
+                            "page"
+                        ]
+                    },
                     "brand_id": {
                         "type": "resource",
                         "default": null,

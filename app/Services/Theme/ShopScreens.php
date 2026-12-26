@@ -8,6 +8,7 @@ use App\Models\ExperiencePage;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Services\Theme\Components\ComponentLibrary;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
@@ -124,16 +125,21 @@ final class ShopScreens
     }
 
     /**
-     * Where the editor shows it: the page itself with something real on it, or null for one that needs a customer or a basket first.
+     * Where the editor shows it: the page itself with something real on it, or null for one that needs a customer or a basket first. Where a section is kept for some
+     * brands or departments, one of those is opened, so that it is seen.
      *
      * @return array{0: string, 1: array<string, string>}|null
      */
-    public static function sampleOf(string $slug): ?array
+    public static function sampleOf(string $slug, ?int $brandId = null, ?int $departmentId = null): ?array
     {
         $sample = match ($slug) {
-            'shop-product' => Product::active()->latest('id')->value('slug'),
-            'shop-category' => Category::query()->where('position', 0)->orderBy('priority')->value('slug'),
-            'shop-brand' => Brand::query()->where('status', 1)->orderBy('id')->value('slug'),
+            'shop-product' => Product::active()
+                ->when($brandId, static fn (Builder $query) => $query->orderByRaw('brand_id = ? desc', [$brandId]))
+                ->when($departmentId, static fn (Builder $query) => $query->orderByRaw('(category_id = ? or sub_category_id = ? or sub_sub_category_id = ?) desc', array_fill(0, 3, $departmentId)))
+                ->latest('id')->value('slug'),
+            'shop-category' => Category::query()
+                ->when($departmentId, static fn (Builder $query) => $query->orderByRaw('id = ? desc', [$departmentId]), static fn (Builder $query) => $query->where('position', 0))->orderBy('priority')->value('slug'),
+            'shop-brand' => Brand::query()->where('status', 1)->when($brandId, static fn (Builder $query) => $query->orderByRaw('id = ? desc', [$brandId]))->orderBy('id')->value('slug'),
             'shop-vendor' => Shop::query()->where('author_type', 'admin')->value('slug'),
             default => null,
         };

@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Theme\Components\SharedFields;
+
 // The brand equivalent of category_showcase: one brand, its logo, its products.
 return [
     'order' => 310, 'category' => 'products', 'performance' => 'medium', 'accessibility' => ['needs_heading'],
@@ -7,8 +9,9 @@ return [
     'preview' => 'showcase', 'label' => 'brand_showcase', 'pages' => ['home'],
     'hint' => 'one_brand_with_its_logo_and_its_products',
     'schema' => [
+        'subject_from' => SharedFields::BRAND_OF_THE_PAGE,
         'brand_id'    => ['type' => 'resource', 'label' => 'choose_brand', 'default' => null,
-                          'resource' => 'brand'],
+                          'resource' => 'brand', 'depends_on' => ['subject_from' => ['chosen']]],
         'eyebrow'     => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'       => ['type' => 'text',   'label' => 'title_leave_empty_for_the_brand_name', 'default' => ''],
         'logo'        => ['type' => 'boolean','label' => 'show_the_brand_logo', 'default' => true],

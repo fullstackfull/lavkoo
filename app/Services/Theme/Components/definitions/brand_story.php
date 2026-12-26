@@ -10,7 +10,8 @@ return [
     'without' => ['motion_stagger'],
     'picture' => [['when' => ['style' => ['side']], 'as' => 'half'], 'band'],
     'schema' => [
-        'brand_id' => ['type' => 'resource', 'label' => 'choose_brand', 'default' => null, 'resource' => 'brand'],
+        'subject_from' => SharedFields::BRAND_OF_THE_PAGE,
+        'brand_id' => ['type' => 'resource', 'label' => 'choose_brand', 'default' => null, 'resource' => 'brand', 'depends_on' => ['subject_from' => ['chosen']]],
         'image' => SharedFields::PICTURE,
         'image_alt' => SharedFields::DESCRIPTION,
         ...SharedFields::HEADING,

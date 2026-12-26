@@ -24,6 +24,7 @@ use App\Services\Theme\Components\SettingVersions;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
+use App\Services\Theme\PageSubject;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\Starters\StarterContent;
@@ -412,6 +413,9 @@ class ThemeBuilderController extends BaseController
      */
     private function dataNote(string $type, array $settings, array $blocks = []): ?string
     {
+        if (($settings[PageSubject::FROM] ?? null) === PageSubject::THE_PAGE) {
+            return null;
+        }
         $resolver = app(\App\Services\Theme\SectionDataResolver::class);
 
         return match ($type) {

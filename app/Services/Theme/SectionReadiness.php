@@ -148,6 +148,10 @@ class SectionReadiness
      */
     private function decide(string $type, array $settings, array $blocks): array
     {
+        if (($settings[PageSubject::FROM] ?? null) === PageSubject::THE_PAGE) {
+            return $this->ready();
+        }
+
         return match ($type) {
             'flash_deal' => $this->data->flashDeal(isset($settings['deal_id']) ? (int) $settings['deal_id'] : null) !== null
                 ? $this->ready()

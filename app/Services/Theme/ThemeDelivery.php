@@ -294,6 +294,7 @@ class ThemeDelivery
 
             $sections[] = $this->present($row, $viewer, $assignments);
         }
+        $sections = array_values(array_filter($sections));
 
         // Campaign overlay (§33): live overrides join the delivered list through the same
         // present() pipeline as stored sections — same normalisation, same action typing, same
@@ -369,6 +370,7 @@ class ThemeDelivery
         if ($this->capabilities->drawsAroundItsOwnScreens($viewer)) {
             $payload['title'] = $this->titleOf(page: $page, version: $version);
             $payload['screens'] = $this->screensWithSections($version);
+            $payload['screens_by_subject'] = $this->screensByTheirSubject($version);
         }
 
         // The ETag is computed over what is actually being delivered, not over the stored version:
@@ -390,12 +392,24 @@ class ThemeDelivery
             ->distinct()->orderBy('page')->pluck('page')->all();
     }
 
+    /** @return list<string> those of them where the brand, the department or the product of the page decides what is sent, so that an app says which it shows */
+    private function screensByTheirSubject(ThemeVersion $version): array
+    {
+        return ThemeSection::query()
+            ->where('theme_version_id', $version->id)
+            ->whereIn('page', PageSubject::OF_EITHER)
+            ->where('is_visible', true)
+            ->orderBy('page')->get(['page', 'settings'])
+            ->filter(static fn (ThemeSection $row): bool => PageSubject::isAskedBy(settings: $row->settings ?? []))
+            ->pluck('page')->unique()->values()->all();
+    }
+
     /**
-     * One section as a client renders it.
+     * One section as a client renders it, or null where it shows the brand or the department of a page that has none.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed>|null
      */
-    private function present(ThemeSection $row, ViewerContext $viewer, array $assignments = []): array
+    private function present(ThemeSection $row, ViewerContext $viewer, array $assignments = []): ?array
     {
         // The experiment patch lands FIRST, then the language folds (Phase 3.5): a variant can
         // carry its own per-locale text and have it localise like anything else, and no override
@@ -406,6 +420,10 @@ class ThemeDelivery
 
         $settings = LocalisedSettings::collapse($settings, $viewer->locale, $this->registry->localeOverrideKeys($row->type));
         $settings = $this->versioned($settings, $this->registry->schemaFor($row->type), $viewer);
+        $settings = $viewer->subject === null ? $settings : $viewer->subject->fill(type: $row->type, settings: $settings);
+        if ($settings === null) {
+            return null;
+        }
 
         $blocks = $row->blocks
             ->where('is_visible', true)
@@ -859,6 +877,7 @@ class ThemeDelivery
             $viewer->uiEngineVersion,
             $viewer->uiSchemaVersion,
             implode(',', $components),
+            (string) $viewer->subject?->key(),
         ])), 0, 24);
     }
 

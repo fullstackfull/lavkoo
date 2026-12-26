@@ -4,6 +4,7 @@ namespace App\Services\Theme;
 
 use App\Models\ExperiencePage;
 use App\Models\Theme;
+use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontContext;
@@ -180,7 +181,7 @@ final class StorefrontThemeResolver
     {
         $address = $page === null || in_array($page, ExperiencePage::SYSTEM_SLUGS, true) ? ['home', []] : ['experience-page', ['slug' => $page]];
         $storefront = $version->theme ? $this->storefrontOf(theme: $version->theme) : $this->defaultStorefront();
-        $own = $page === null ? null : ShopScreens::sampleOf(slug: $page);
+        $own = $page === null ? null : ShopScreens::sampleOf(slug: $page, brandId: $this->firstNamedOn(version: $version, page: $page, rule: PageSubject::ONLY_BRANDS), departmentId: $this->firstNamedOn(version: $version, page: $page, rule: PageSubject::ONLY_DEPARTMENTS));
         $address = $own ?? $address;
 
         if (!$this->keepsThemesByStorefront() || $storefront === $this->requestStorefront()) {
@@ -194,6 +195,14 @@ final class StorefrontThemeResolver
         return app(StorefrontPathPrefix::class)->isEnabled()
             ? app(StorefrontUrl::class)->of(url: route(...$address), country: $storefront)
             : route($address[0], $address[1] + ['storefront' => $storefront]);
+    }
+
+    private function firstNamedOn(ThemeVersion $version, string $page, string $rule): ?int
+    {
+        return in_array($page, PageSubject::OF_EITHER, true)
+            ? ThemeSection::query()->where(['theme_version_id' => $version->id, 'page' => $page, 'is_visible' => true])->orderBy('sort_order')->pluck('settings')
+                ->flatMap(static fn (?array $settings): array => ContentSource::pickedIds($settings[$rule] ?? null))->first()
+            : null;
     }
 
     private function customersReach(string $storefront): bool

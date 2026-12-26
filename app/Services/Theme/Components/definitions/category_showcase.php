@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Theme\Components\SharedFields;
+
 // One chosen category, presented as its own storefront block: its page banner on top,
 // its sub-categories as entry chips, then its products — the "show me this category
 // with its banner" arrangement, composable anywhere on the home page.
@@ -9,8 +11,9 @@ return [
     'preview' => 'showcase', 'label' => 'category_showcase', 'pages' => ['home'],
     'hint' => 'one_category_with_its_banner_its_sub_categories_and_its_products',
     'schema' => [
+        'subject_from' => SharedFields::DEPARTMENT_OF_THE_PAGE,
         'category_id'  => ['type' => 'resource', 'label' => 'choose_category', 'default' => null,
-                           'resource' => 'category'],
+                           'resource' => 'category', 'depends_on' => ['subject_from' => ['chosen']]],
         'eyebrow'      => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'        => ['type' => 'text',   'label' => 'title_leave_empty_for_the_category_name', 'default' => ''],
         'banner'       => ['type' => 'boolean','label' => 'show_the_category_banner', 'default' => true],
