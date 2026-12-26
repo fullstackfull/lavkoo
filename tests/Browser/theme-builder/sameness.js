@@ -36,10 +36,12 @@ const settled = async (page) => {
 const take = async (name, version) => {
     const folder = path.join(HOME, name);
     fs.mkdirSync(folder, { recursive: true });
-    // One sign-in for all: the shop lets only so many in within a minute.
-    await (await signIn()).browser.close();
+    // One sign-in for all: the shop lets only so many in within a minute. It is of its own, because the shop shows whoever had a draft open the draft.
+    const first = await signIn({ session: 'sameness' });
+    if (version) await first.page.goto(`${BASE}/admin/theme/builder?version=${version}&page=home`, { waitUntil: 'load', timeout: 90000 });
+    await first.browser.close();
     await Promise.all(WAYS.map(async ({ name: way, dark, ...options }) => {
-        const { browser, context } = await signIn({ ...options, reducedMotion: 'reduce' });
+        const { browser, context } = await signIn({ session: 'sameness', ...options, reducedMotion: 'reduce' });
         for (const address of PAGES) {
             const page = await context.newPage();
             const answer = await page.goto(`${BASE}${address}${version ? `?studio_version=${version}` : ''}`, { waitUntil: 'load', timeout: 90000 });
