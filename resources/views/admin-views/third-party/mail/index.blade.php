@@ -36,6 +36,7 @@
         <div class="card mb-3">
             <div class="card-body">
                 @php($data_smtp=getWebConfig(name: 'mail_config'))
+                @php($data_smtp = is_array($data_smtp) ? $data_smtp + array_fill_keys(['status', 'name', 'host', 'driver', 'port', 'username', 'email_id', 'encryption', 'password'], '') : $data_smtp)
                 <form action="{{route('admin.third-party.mail.update')}}" method="post" id="smtp-mail-config-form" class="form-advance-validation  form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
                     @csrf
                     @if(isset($data_smtp))
@@ -242,6 +243,7 @@
                 <form action="{{route('admin.third-party.mail.update-sendgrid')}}" method="post" id="sendgrid-mail-config-form" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
                     @csrf
                     @php($data_sendgrid=getWebConfig(name: 'mail_config_sendgrid'))
+                    @php($data_sendgrid = is_array($data_sendgrid) ? $data_sendgrid + array_fill_keys(['status', 'name', 'host', 'driver', 'port', 'username', 'email_id', 'encryption', 'password'], '') : $data_sendgrid)
                     @if(isset($data_sendgrid))
 
                     <div class="view-details-container">
