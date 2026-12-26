@@ -4133,6 +4133,9 @@ are in [`WHO-PAYS-FOR-A-DISCOUNT.md`](WHO-PAYS-FOR-A-DISCOUNT.md#the-referral-di
 
 **What it replaces.** For those orders, rule 2 of the refund decision of 2026-12-23, by which a discount the platform bears stays with the shop. An order without the discount on record keeps that rule.
 
+**Taken to carry it out, and not in the owner's words.** An edit of a new order keeps the discount off what the customer pays. It used to charge the customer the discount again while the order still named it, and a shop
+that takes the money itself would have been paid it twice.
+
 **What does not change.** Who pays a coupon or a set, the size of the discount at the sale, the commission, and every order placed before.
 
 **How to reverse it.** `GCC_DISCOUNT_SHARES=false` stops recording new orders. Orders that have the record keep to it.
