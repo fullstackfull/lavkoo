@@ -34,7 +34,7 @@ class OwnProductController extends ManagementController
         since: 'v1',
         group: 'platform_admin',
         summary: 'One market\'s own products of the platform, newest first',
-        description: 'For ONE market (`market`, required). `search` looks in the name and matches a code whole, `state` is `visible` or `hidden`. A seller\'s product is not in it, and neither is a price, a stock or a tax: those are set in the panel. `meta.categories` and `meta.locales` are what the form of a new product is drawn from.',
+        description: 'For ONE market (`market`, required). `search` looks in the name and matches a code whole, `state` is `visible` or `hidden`. A seller\'s product is not in it, and neither is a price, a stock or a tax: what a product costs and how many there are is `own-products/{id}/figures`. `meta.categories` and `meta.locales` are what the form of a new product is drawn from.',
         idempotent: true,
     )]
     public function index(Request $request): JsonResponse
@@ -171,6 +171,32 @@ class OwnProductController extends ManagementController
             $done = $this->products->show(principal: $principal, productId: $id, isVisible: $state === 'visible');
 
             return new PlatformAdminAct(market: $done['market'], answer: $done['product'], before: ['state' => $done['from']], after: ['state' => $done['to']], detail: ['product_id' => $id]);
+        });
+    }
+
+    #[ApiDoc(
+        audience: ApiDoc::ADMIN,
+        visibility: ApiDoc::INTERNAL,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+        group: 'platform_admin',
+        summary: 'Change how one of the platform\'s own products is filed',
+        description: 'One or more of `code`, `category_id` (a main category), `unit` and `minimum_order_qty`, by the rules of the panel\'s own form. What is not sent stays as it is.',
+        idempotent: true,
+    )]
+    public function details(Request $request, int $id): JsonResponse
+    {
+        $principal = $this->principal(request: $request);
+        $market = $this->products->read(principal: $principal, productId: $id)['market'];
+
+        return $this->act(request: $request, market: $market, module: PlatformPanelHand::CATALOG, act: function () use ($request, $principal, $id): PlatformAdminAct {
+            $details = PlatformFormCheck::of(request: $request, rules: $this->products->rulesOfTheDetails(principal: $principal, productId: $id));
+            if ($details === []) {
+                throw PlatformAdminApiException::invalidField(field: 'code', expected: 'one or more of: code, category_id, unit, minimum_order_qty');
+            }
+            $done = $this->products->file(principal: $principal, productId: $id, details: $details);
+
+            return PlatformAdminAct::ofChanges(market: $done['market'], answer: $done['product'], before: $done['before'], after: $done['after'], typed: ['code'], detail: ['product_id' => $id]);
         });
     }
 }

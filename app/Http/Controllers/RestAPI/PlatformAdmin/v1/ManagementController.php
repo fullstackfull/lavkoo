@@ -81,9 +81,15 @@ abstract class ManagementController extends Controller
     }
 
     /** @param Closure(): PlatformAdminAct $act */
-    protected function act(Request $request, string $market, string $module, Closure $act): JsonResponse
+    protected function act(Request $request, string $market, string $module, Closure $act, bool $isPublishing = false): JsonResponse
     {
-        return $this->hand->carry(request: $request, market: $market, module: $module, work: fn (): JsonResponse => $this->acts->carryOut(request: $request, act: $act));
+        return $this->hand->carry(
+            request: $request,
+            market: $market,
+            module: $module,
+            work: fn (): JsonResponse => $this->acts->carryOut(request: $request, act: $act),
+            isPublishing: $isPublishing,
+        );
     }
 
     /** @return array<string, mixed> */
