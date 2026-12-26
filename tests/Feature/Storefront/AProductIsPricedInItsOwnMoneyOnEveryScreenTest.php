@@ -145,6 +145,8 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             return array_values(preg_grep('/from \W?currencies/', $this->statementsOf(fn (): array => $this->amountsOf($url))));
         };
 
+        // What the first request of all has to find out is not a cost of the list.
+        $readsOfTheMoney();
         $forTwo = $readsOfTheMoney();
         foreach (range(41, 48) as $product) {
             $this->stock(product: $product, market: $product % 2 === 0 ? 'KW' : 'SA');

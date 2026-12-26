@@ -15,6 +15,8 @@ use App\Http\Middleware\PreviewThemeInLanguage;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Http\Middleware\RedirectStoppedStorefront;
+use App\Http\Middleware\RefuseAForeignAskForAChange;
+use App\Http\Middleware\StartSessionThatStaysEnded;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
@@ -156,9 +158,12 @@ class ThePreviewMarkIsWhereTheWebGroupPutsItTest extends TestCase
             [
                 \App\Http\Middleware\EncryptCookies::class,
                 \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-                \Illuminate\Session\Middleware\StartSession::class,
+                // The framework's own, which writes no session back that was ended while the request ran.
+                StartSessionThatStaysEnded::class,
                 \Illuminate\View\Middleware\ShareErrorsFromSession::class,
                 \App\Http\Middleware\VerifyCsrfToken::class,
+                // It refuses a change another website asks for, before anything is drawn: there is no preview to mark.
+                RefuseAForeignAskForAChange::class,
                 \Illuminate\Routing\Middleware\SubstituteBindings::class,
                 Localization::class,
                 DetectMobile::class,

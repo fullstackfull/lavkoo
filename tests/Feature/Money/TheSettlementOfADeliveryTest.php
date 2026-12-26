@@ -625,7 +625,7 @@ class TheSettlementOfADeliveryTest extends OrderPipelineTestCase
 
         $refusals = 0;
         DB::listen(static function ($query) use (&$refusals): void {
-            if ($refusals === 0 && str_starts_with($query->sql, 'update "seller_wallets"')) {
+            if ($refusals === 0 && str_starts_with(str_replace('`', '"', $query->sql), 'update "seller_wallets"')) {
                 $refusals++;
                 throw new PDOException('Deadlock found when trying to get lock; try restarting transaction');
             }

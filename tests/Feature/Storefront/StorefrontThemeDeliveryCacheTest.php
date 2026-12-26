@@ -152,7 +152,7 @@ class StorefrontThemeDeliveryCacheTest extends TestCase
         $components = array_map('trim', explode(',', $client['X-UI-Components']));
         sort($components);
         $fingerprint = substr(hash('sha256', implode('|', [
-            $stamp, 'app', 'mobile', 'guest', 'customer_app', '', $client['lang'], $client['X-UI-Engine'], $client['X-UI-Schema'], implode(',', $components),
+            $stamp, 'app', 'mobile', 'guest', 'customer_app', '', $client['lang'], $client['X-UI-Engine'], $client['X-UI-Schema'], implode(',', $components), '',
         ])), 0, 24);
 
         return "theme_delivery_home_{$fingerprint}";

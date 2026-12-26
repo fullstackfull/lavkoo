@@ -25,7 +25,7 @@ final readonly class WalletBonusReport
 {
     private const EVERY_PERIOD = ['this_year', 'this_month', 'this_week', 'today', 'custom_date'];
 
-    private const TABLE = 'wallet_transactions';
+    private const WALLET_ROWS = 'wallet_transactions';
 
     public function __construct(private StorefrontMarketRows $marketRows, private StaffCountryScope $staff)
     {
@@ -114,7 +114,7 @@ final readonly class WalletBonusReport
             ->when($filters['search'], fn (Builder $query, string $typed): Builder => $this->whereFound(query: $query, typed: $typed));
 
         if ($filters['country'] !== null) {
-            $this->marketRows->narrow(query: $query, table: self::TABLE, country: $filters['country']);
+            $this->marketRows->narrow(query: $query, table: self::WALLET_ROWS, country: $filters['country']);
         }
 
         return $this->withinThePeriod(query: $query, filters: $filters);
