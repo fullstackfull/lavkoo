@@ -40,7 +40,7 @@ final class ExperienceContract
         'linear' => [0.0, 0.0, 1.0, 1.0],
     ];
 
-    private const COLOR_ROLES = [
+    public const COLOR_ROLES = [
         'primary', 'on_primary', 'accent', 'on_accent', 'background', 'surface', 'surface_alt', 'text', 'muted_text', 'border', 'highlight', 'success', 'warning', 'error',
         'glass_tint',
     ];

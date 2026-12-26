@@ -2106,4 +2106,6 @@ return [
 	'look_option_wrap' => 'সব একসঙ্গে দেখা যায়',
 	'look_option_two_rows' => 'একসঙ্গে সরানো দুই সারি',
 	'one_row_or_two_that_are_swiped_together_the_app_always_swipes' => 'এক সারি, অথবা একসঙ্গে সরানো দুই সারি। অ্যাপে গোলগুলো সবসময় সরানো যায়',
+	'look_group_light' => 'লাইট মোডের রং',
+	'look_group_dark' => 'ডার্ক মোডের রং',
 ];

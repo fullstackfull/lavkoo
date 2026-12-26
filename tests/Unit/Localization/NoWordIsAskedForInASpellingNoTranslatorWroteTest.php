@@ -77,8 +77,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * Seven more were decided on 2026-12-25 (F-033): the theme studio names every group, value and choice of a look from the one contract the
      * website and the apps are drawn from, so a value added there appears in the studio without a second list to keep.
      * {@see \Tests\Unit\Theme\EveryWordOfTheThemeStudioHasATextTest} holds that each of them has a text in each of the seven languages.
+     *
+     * Four more were decided on 2026-12-25 (F-037): the management app is sent a theme's sections, fields, notes and choices with their words, read from the
+     * component library the studio reads, so the phone keeps no list of its own. {@see \Tests\Unit\Theme\EveryComponentIsCompleteTest} holds that each of
+     * those words has a text in each language.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1558;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1562;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.

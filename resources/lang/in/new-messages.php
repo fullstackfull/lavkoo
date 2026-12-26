@@ -1945,4 +1945,6 @@ return [
 	'look_option_wrap' => 'सभी सामने',
 	'look_option_two_rows' => 'साथ खिसकने वाली दो पंक्तियाँ',
 	'one_row_or_two_that_are_swiped_together_the_app_always_swipes' => 'एक पंक्ति, या साथ खिसकने वाली दो। ऐप में गोले हमेशा खिसकाए जाते हैं',
+	'look_group_light' => 'लाइट मोड के रंग',
+	'look_group_dark' => 'डार्क मोड के रंग',
 ];

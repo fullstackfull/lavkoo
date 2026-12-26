@@ -3876,3 +3876,36 @@ an approval of a later pull request: they name these merges.
 **What stays open.** The reviews of a person of the trade (law, tax, a native reader), which decision 10 does not turn into an engineer's work.
 
 **Proof.** The runs 51609508166 (server), 51609769133 (customer app) and 51609802087 (seller app), each on the `main` of that day; `EachApprovalPrecedesTheWorkItEnablesTest`.
+
+## 2026-12-25 — GCC-20 level 2: daily management of the platform, and the drafts of its themes, from the phone
+
+Taken on 2026-12-25 under the owner's directive of that day («Mobile Admin Functions», «Mobile Theme Management», «Super Admin Security Boundaries»), which names the functions he wants in the administration
+inside the seller app, keeps level 3 shut, asks for a capability for every new operation and gives none of them to an account that exists.
+
+**What is decided.** Level 2 has a second part beside the six acts of 2026-12-20: the platform's own products (words, pictures, shown or hidden, and a new one as a hidden product), the steps of an order as far
+as "out for delivery", opening and closing a support issue, banners, coupons and campaigns as drafts, and the draft of a market's theme (its words, pictures and links, the order of its sections, which of them
+show, its colours and a few settings of the glass and the motion, undo and redo). The readiness of a market can be read. Eighteen new acts and fourteen new reads, behind nineteen new capabilities.
+
+| | Where it stands |
+|---|---|
+| A capability for each operation, given to nobody by itself | All nineteen are in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`; a grant that names none has what it had |
+| The class, a fresh second factor, the market, the line of the trail | The middleware and `PlatformAdminActs` of the first six, unchanged. The guard tests read the new routes from a declared list and hold each to the same rule |
+| A limit | 240 acts in an hour for one admin (`GCC_PLATFORM_ADMIN_ACTS_PER_HOUR`) |
+| The panel's own rules | Each act is done by the service of the panel, and only if the employee's role holds that part of the panel in that market |
+| The switch | Everything is behind `GCC_PLATFORM_ADMIN_ENABLED`, which is off. There is no migration |
+
+**Refused, and why.** Publishing a theme or bringing a version back: GCC-20 does not authorise it, and the directive says to stop at drafts and ask. A price or a stock count: money, and what is sold against. The end of
+an order (delivered, cancelled, returned, failed): each settles money, points or stock. Switching a coupon or a campaign on: it gives money away. Answering a customer, or showing what they wrote: personal data. A
+theme editor of its own for the phone: the fields, their limits and their words come from the registry of the web editor, and the check that nobody else changed the draft is the web editor's.
+
+**One thing the web editor does was held back here.** Saving a card of a draft keeps its picture as a banner of the shop, and rewrites the banner a card shares. Those rows are live. A request of the phone may change a
+draft alone (`ThemeBannerLink::DRAFT_ONLY`), so it makes no banner, and a card that shares one is given a row of its own. The web editor is as it was.
+
+**What changes.** Nothing while the switch is off, and nothing for a grant that names none of the new capabilities.
+
+**How to reverse it.** Take the capabilities off the grants, or revert the change. What was done with them stays what it is: a hidden product, a coupon that is off, a draft.
+
+**What stays open.** Six questions for the owner, in [GCC-20-DAILY-MANAGEMENT-AUDIT.md](GCC-20-DAILY-MANAGEMENT-AUDIT.md). The security review of GCC-20 covers these routes too.
+
+**Proof.** `DailyManagementIsScopedAndAuditedTest` (every act: allowed, without its capability, another market, level 1, a second factor proved too long ago, a seller's token, the switch off, the line of the trail, the
+limit), `OwnProductsFromThePhoneTest`, `OrdersAndIssuesFromThePhoneTest`, `PromotionsFromThePhoneTest`, `ThemesFromThePhoneTest`, `DailyManagementContractFixturesTest`.

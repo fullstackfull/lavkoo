@@ -189,6 +189,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform_admin_level' => \App\Http\Middleware\EnsurePlatformAdminLevel::class,
             // Asks a session that already holds a token to have proved the second factor again minutes ago, which only the export carries (L-15).
             'platform_admin_step_up' => \App\Http\Middleware\EnsurePlatformAdminStepUp::class,
+            'platform_admin_act_limit' => \App\Http\Middleware\LimitPlatformAdminActs::class,
+            'platform_admin_language' => \App\Http\Middleware\AnswerInTheOperatorsLanguage::class,
             // Adopted only by the routes that browse a storefront, never by the ones that serve what a customer already has (I2-14, I2-16).
             'storefront.available' => \App\Http\Middleware\EnsureStorefrontIsAvailable::class,
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,

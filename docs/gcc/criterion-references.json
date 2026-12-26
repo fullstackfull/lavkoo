@@ -231,6 +231,7 @@
             "k:451": "Those actions are scoped by MARKET as well as by owner (**EV",
             "k:467": "How long a sale may wait before the app gives up on it (An o",
             "k:468": "Who may remove a failed sale (An open decision of the financ",
+            "l:330": "Level 2 actions (assign a support issue, request a stock rev",
             "l:333": "Payment account, settlement destination, legal policy public",
             "l:51": "An admin without a confirmed factor cannot sign in while MFA",
             "m:1152": "No migration has run on a real database (handoff 2026-11-17 ",

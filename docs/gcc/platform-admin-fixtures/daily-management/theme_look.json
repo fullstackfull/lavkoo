@@ -1,0 +1,441 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "draft_id": 2,
+            "stamp": "the-stamp-it-has-now",
+            "steps": {
+                "undo": 0,
+                "redo": 0
+            },
+            "groups": [
+                {
+                    "key": "light",
+                    "label": "Light mode colours",
+                    "fields": [
+                        {
+                            "key": "primary",
+                            "label": "Primary",
+                            "type": "color",
+                            "value": "#053522",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "on_primary",
+                            "label": "Text on primary",
+                            "type": "color",
+                            "value": "#F7F4EA",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "accent",
+                            "label": "Accent",
+                            "type": "color",
+                            "value": "#C9A77E",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "on_accent",
+                            "label": "Text on accent",
+                            "type": "color",
+                            "value": "#0B2E22",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "background",
+                            "label": "Page background",
+                            "type": "color",
+                            "value": "#F7F4EA",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "surface",
+                            "label": "Card surface",
+                            "type": "color",
+                            "value": "#FFFDF7",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "surface_alt",
+                            "label": "Secondary surface",
+                            "type": "color",
+                            "value": "#ECE8DA",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "text",
+                            "label": "Text",
+                            "type": "color",
+                            "value": "#0B2E22",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "muted_text",
+                            "label": "Secondary text",
+                            "type": "color",
+                            "value": "#4D6358",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "border",
+                            "label": "Borders",
+                            "type": "color",
+                            "value": "#DDD7C5",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "highlight",
+                            "label": "Highlight",
+                            "type": "color",
+                            "value": "#D9A3AD",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "success",
+                            "label": "Success",
+                            "type": "color",
+                            "value": "#1E5B4C",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "warning",
+                            "label": "Warning",
+                            "type": "color",
+                            "value": "#8A5200",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "error",
+                            "label": "Error",
+                            "type": "color",
+                            "value": "#A8283A",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "glass_tint",
+                            "label": "Glass tint",
+                            "type": "color",
+                            "value": "#FFFDF7",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        }
+                    ]
+                },
+                {
+                    "key": "dark",
+                    "label": "Dark mode colours",
+                    "fields": [
+                        {
+                            "key": "primary",
+                            "label": "Primary",
+                            "type": "color",
+                            "value": "#F7F4EA",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "on_primary",
+                            "label": "Text on primary",
+                            "type": "color",
+                            "value": "#053522",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "accent",
+                            "label": "Accent",
+                            "type": "color",
+                            "value": "#C9A77E",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "on_accent",
+                            "label": "Text on accent",
+                            "type": "color",
+                            "value": "#0B2E22",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "background",
+                            "label": "Page background",
+                            "type": "color",
+                            "value": "#04231A",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "surface",
+                            "label": "Card surface",
+                            "type": "color",
+                            "value": "#0A3325",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "surface_alt",
+                            "label": "Secondary surface",
+                            "type": "color",
+                            "value": "#114032",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "text",
+                            "label": "Text",
+                            "type": "color",
+                            "value": "#F7F4EA",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "muted_text",
+                            "label": "Secondary text",
+                            "type": "color",
+                            "value": "#B9C7BC",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "border",
+                            "label": "Borders",
+                            "type": "color",
+                            "value": "#235141",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "highlight",
+                            "label": "Highlight",
+                            "type": "color",
+                            "value": "#D9A3AD",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "success",
+                            "label": "Success",
+                            "type": "color",
+                            "value": "#8FD0B4",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "warning",
+                            "label": "Warning",
+                            "type": "color",
+                            "value": "#F0C070",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "error",
+                            "label": "Error",
+                            "type": "color",
+                            "value": "#FFB3BC",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "glass_tint",
+                            "label": "Glass tint",
+                            "type": "color",
+                            "value": "#0B2E22",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        }
+                    ]
+                },
+                {
+                    "key": "glass",
+                    "label": "Glass",
+                    "fields": [
+                        {
+                            "key": "enabled",
+                            "label": "Use glass",
+                            "type": "boolean",
+                            "value": true,
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "opacity",
+                            "label": "Opacity",
+                            "type": "number",
+                            "value": 58,
+                            "options": [],
+                            "min": 20,
+                            "max": 100,
+                            "step": null
+                        },
+                        {
+                            "key": "blur",
+                            "label": "Blur",
+                            "type": "number",
+                            "value": 16,
+                            "options": [],
+                            "min": 0,
+                            "max": 30,
+                            "step": null
+                        },
+                        {
+                            "key": "tint_strength",
+                            "label": "Tint strength",
+                            "type": "number",
+                            "value": 60,
+                            "options": [],
+                            "min": 0,
+                            "max": 100,
+                            "step": null
+                        }
+                    ]
+                },
+                {
+                    "key": "motion",
+                    "label": "Motion",
+                    "fields": [
+                        {
+                            "key": "level",
+                            "label": "Motion level",
+                            "type": "select",
+                            "value": "elegant",
+                            "options": [
+                                {
+                                    "value": "off",
+                                    "label": "Off"
+                                },
+                                {
+                                    "value": "subtle",
+                                    "label": "Subtle"
+                                },
+                                {
+                                    "value": "elegant",
+                                    "label": "Elegant"
+                                },
+                                {
+                                    "value": "enhanced",
+                                    "label": "Enhanced"
+                                }
+                            ],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        },
+                        {
+                            "key": "speed",
+                            "label": "Speed",
+                            "type": "number",
+                            "value": 100,
+                            "options": [],
+                            "min": 50,
+                            "max": 150,
+                            "step": null
+                        },
+                        {
+                            "key": "reduced_motion",
+                            "label": "When less motion is asked for",
+                            "type": "select",
+                            "value": "fade",
+                            "options": [
+                                {
+                                    "value": "none",
+                                    "label": "None"
+                                },
+                                {
+                                    "value": "fade",
+                                    "label": "Fade"
+                                }
+                            ],
+                            "min": null,
+                            "max": null,
+                            "step": null
+                        }
+                    ]
+                }
+            ],
+            "contrast": [],
+            "glass_needs_opacity": []
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

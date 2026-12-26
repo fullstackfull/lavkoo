@@ -1,0 +1,324 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "draft_id": 2,
+            "stamp": "the-stamp-it-has-now",
+            "steps": {
+                "undo": 0,
+                "redo": 0
+            },
+            "id": 4,
+            "page": "home",
+            "label": "Hero banner",
+            "is_visible": true,
+            "fields": [
+                {
+                    "key": "hero_style",
+                    "type": "select",
+                    "label": "Display style",
+                    "hint": null,
+                    "value": "theme",
+                    "options": [
+                        {
+                            "value": "theme",
+                            "label": "As the theme"
+                        },
+                        {
+                            "value": "stage",
+                            "label": "Stage"
+                        },
+                        {
+                            "value": "editorial",
+                            "label": "Editorial"
+                        },
+                        {
+                            "value": "immersive",
+                            "label": "Immersive"
+                        },
+                        {
+                            "value": "split",
+                            "label": "Split"
+                        },
+                        {
+                            "value": "centered",
+                            "label": "Centred logo"
+                        }
+                    ],
+                    "min": null,
+                    "max": null,
+                    "step": null,
+                    "languages": []
+                },
+                {
+                    "key": "autoplay",
+                    "type": "boolean",
+                    "label": "Autoplay",
+                    "hint": null,
+                    "value": true,
+                    "options": [],
+                    "min": null,
+                    "max": null,
+                    "step": null,
+                    "languages": []
+                },
+                {
+                    "key": "interval",
+                    "type": "number",
+                    "label": "Interval ms",
+                    "hint": null,
+                    "value": 5000,
+                    "options": [],
+                    "min": 2000,
+                    "max": 15000,
+                    "step": 500,
+                    "languages": []
+                },
+                {
+                    "key": "height",
+                    "type": "number",
+                    "label": "Height",
+                    "hint": null,
+                    "value": 420,
+                    "options": [],
+                    "min": 120,
+                    "max": 900,
+                    "step": 10,
+                    "languages": []
+                },
+                {
+                    "key": "ken_burns",
+                    "type": "boolean",
+                    "label": "Slow zoom animation",
+                    "hint": null,
+                    "value": true,
+                    "options": [],
+                    "min": null,
+                    "max": null,
+                    "step": null,
+                    "languages": []
+                },
+                {
+                    "key": "image_fit",
+                    "type": "select",
+                    "label": "How the picture fills its place",
+                    "hint": null,
+                    "value": "cover",
+                    "options": [
+                        {
+                            "value": "cover",
+                            "label": "Fill the place"
+                        },
+                        {
+                            "value": "contain",
+                            "label": "Whole picture"
+                        }
+                    ],
+                    "min": null,
+                    "max": null,
+                    "step": null,
+                    "languages": []
+                }
+            ],
+            "only_on_the_web": 1,
+            "cards": [
+                {
+                    "id": 2,
+                    "label": "Glow",
+                    "picture": null,
+                    "is_visible": true,
+                    "is_drawn_from_a_banner": false,
+                    "fields": [
+                        {
+                            "key": "image",
+                            "type": "image",
+                            "label": "Image",
+                            "hint": null,
+                            "value": null,
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "image_2",
+                            "type": "image",
+                            "label": "Second image optional",
+                            "hint": null,
+                            "value": null,
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "image_3",
+                            "type": "image",
+                            "label": "Third image optional",
+                            "hint": null,
+                            "value": null,
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "eyebrow",
+                            "type": "text",
+                            "label": "Eyebrow",
+                            "hint": null,
+                            "value": "",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "title",
+                            "type": "text",
+                            "label": "Title",
+                            "hint": null,
+                            "value": "Glow",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "subtitle",
+                            "type": "textarea",
+                            "label": "Subtitle",
+                            "hint": null,
+                            "value": "",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "link",
+                            "type": "link",
+                            "label": "Link",
+                            "hint": null,
+                            "value": null,
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "button_text",
+                            "type": "text",
+                            "label": "Button text",
+                            "hint": null,
+                            "value": "",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "align",
+                            "type": "select",
+                            "label": "Content position",
+                            "hint": null,
+                            "value": "start",
+                            "options": [
+                                {
+                                    "value": "start",
+                                    "label": "Start"
+                                },
+                                {
+                                    "value": "center",
+                                    "label": "Centre"
+                                },
+                                {
+                                    "value": "end",
+                                    "label": "End"
+                                }
+                            ],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "text_color",
+                            "type": "color",
+                            "label": "Text color",
+                            "hint": null,
+                            "value": "#ffffff",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "overlay",
+                            "type": "number",
+                            "label": "Overlay opacity",
+                            "hint": null,
+                            "value": 35,
+                            "options": [],
+                            "min": 0,
+                            "max": 100,
+                            "step": 5,
+                            "languages": []
+                        },
+                        {
+                            "key": "image_alt",
+                            "type": "text",
+                            "label": "Image description",
+                            "hint": "What the picture shows, for those who cannot see it",
+                            "value": "",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        },
+                        {
+                            "key": "image_fit",
+                            "type": "select",
+                            "label": "How the picture fills its place",
+                            "hint": null,
+                            "value": "section",
+                            "options": [
+                                {
+                                    "value": "section",
+                                    "label": "As the section"
+                                },
+                                {
+                                    "value": "cover",
+                                    "label": "Fill the place"
+                                },
+                                {
+                                    "value": "contain",
+                                    "label": "Whole picture"
+                                }
+                            ],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": []
+                        }
+                    ],
+                    "only_on_the_web": 2
+                }
+            ]
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

@@ -46,6 +46,12 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         $this->emiratiAlert = collect(app(PlatformAlertService::class)->forMarkets(selected: ['AE']))->firstWhere('code', 'legal_not_ready')['id'];
     }
 
+    /** A row the route can be asked for: an alert is named by a word, everything else by the number of its row. */
+    private function rowOf(RoutingRoute $route): string
+    {
+        return isset($route->wheres['id']) ? '1' : $this->emiratiAlert;
+    }
+
     public function test_nothing_a_storefront_uses_to_pick_a_country_changes_what_any_market_returns(): void
     {
         $owner = $this->platformAdmin();
@@ -53,7 +59,7 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         $trail = $this->seedTrail([$owner]);
 
         foreach ($this->readRoutes() as $route) {
-            [, $uri] = $this->requestTo($route, id: $this->emiratiAlert);
+            [, $uri] = $this->requestTo($route, id: $this->rowOf($route));
 
             foreach (['', '?market=all', '?market=SA', '?market=KW', '?market=AE'] as $market) {
                 $this->forgetRequestsOfTheTest($trail);
@@ -103,7 +109,7 @@ class StorefrontIsolationTest extends PlatformAdminTestCase
         $trail = $this->seedTrail([$ownerAdmin, $viewerAdmin]);
         $queries = [];
         foreach ($this->readRoutes() as $route) {
-            [, $uri] = $this->requestTo($route, id: $this->emiratiAlert);
+            [, $uri] = $this->requestTo($route, id: $this->rowOf($route));
             array_push($queries, $uri, $uri . '?market=all', $uri . '?market=KW');
         }
         $ownersOwn = $viewersOwn = [];

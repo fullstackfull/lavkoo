@@ -20,6 +20,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use ReflectionClass;
+use Tests\Support\DailyManagementRoutes;
 use Tests\Support\PlatformWriteScanner;
 
 /**
@@ -163,14 +164,24 @@ class RoutesTest extends PlatformAdminTestCase
             // noticed and a route that LOSES one is noticed too.
             $expected = in_array($route->getName(), self::SIGN_IN_ROUTES, true) ? ['platform_admin'] : ['platform_admin', 'platform_admin_auth'];
 
-            if (in_array($route->getName(), self::DAILY_OPERATIONS_ROUTES, true)) {
+            $isManagement = isset(DailyManagementRoutes::ACTS[$route->getName()]);
+
+            if (in_array($route->getName(), self::DAILY_OPERATIONS_ROUTES, true) || $isManagement || isset(DailyManagementRoutes::READS[$route->getName()])) {
                 $expected[] = 'platform_admin_level:2';
             }
 
             // The export asks for a second factor proved minutes ago because it takes a market's rows OFF the platform; an act of daily operations asks
             // for one because it changes business data.
-            if (in_array($route->getName(), self::STEP_UP_ROUTES, true)) {
+            if (in_array($route->getName(), self::STEP_UP_ROUTES, true) || $isManagement) {
                 $expected[] = 'platform_admin_step_up';
+            }
+
+            if ($isManagement) {
+                $expected[] = 'platform_admin_act_limit';
+            }
+
+            if (isset(DailyManagementRoutes::THEME_READS[$route->getName()])) {
+                $expected[] = 'platform_admin_language';
             }
             $withoutCapability = array_values(array_filter($route->gatherMiddleware(), static fn ($middleware): bool => !(is_string($middleware) && str_starts_with($middleware, 'platform_admin_can:'))));
 
@@ -213,7 +224,8 @@ class RoutesTest extends PlatformAdminTestCase
             }
         }
 
-        $this->assertSame(self::WRITING_ROUTES, $writing);
+        // The acts of daily management (the owner's directive of 2026-12-25) are declared in one place for every guard, and all of them are a POST.
+        $this->assertSame(self::WRITING_ROUTES + array_fill_keys(array_keys(DailyManagementRoutes::ACTS), 'POST'), $writing);
     }
 
     public function test_every_route_that_reads_market_data_goes_through_the_market_selector(): void

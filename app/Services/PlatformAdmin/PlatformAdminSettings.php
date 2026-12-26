@@ -58,6 +58,10 @@ final class PlatformAdminSettings
 
     private const MAX_EXPORTS_PER_HOUR = 20;
 
+    private const DEFAULT_ACTS_PER_HOUR = 240;
+
+    private const MAX_ACTS_PER_HOUR = 1000;
+
     private const DEFAULT_ZERO_STOCK_WARNING_COUNT = 10;
 
     private const DEFAULT_ZERO_STOCK_CRITICAL_COUNT = 50;
@@ -170,6 +174,12 @@ final class PlatformAdminSettings
     public function exportsPerHour(): int
     {
         return min($this->positiveInteger(key: 'exports_per_hour', default: self::DEFAULT_EXPORTS_PER_HOUR), self::MAX_EXPORTS_PER_HOUR);
+    }
+
+    /** How many acts of daily management one admin may make in an hour. Arranging a page takes dozens of small ones, so the number is far above the exports'. */
+    public function actsPerHour(): int
+    {
+        return min($this->positiveInteger(key: 'acts_per_hour', default: self::DEFAULT_ACTS_PER_HOUR), self::MAX_ACTS_PER_HOUR);
     }
 
     /** The longest span of days any query of the API may read. */

@@ -10,7 +10,7 @@ use App\Services\PlatformAdmin\PlatformMarketOperationalSettings;
 use App\Services\PlatformAdmin\PlatformSellerTaskApprovals;
 use App\Services\PlatformAdmin\PlatformStockReviews;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Testing\TestResponse;
+use Tests\Support\RendersAnswersToFiles;
 use Tests\Support\SeedsPlatformMarketData;
 
 /**
@@ -63,6 +63,7 @@ use Tests\Support\SeedsPlatformMarketData;
  */
 class ContractFixturesTest extends PlatformAdminTestCase
 {
+    use RendersAnswersToFiles;
     use SeedsPlatformMarketData;
 
     private const DIRECTORY = __DIR__ . '/../../../docs/gcc/platform-admin-fixtures';
@@ -448,43 +449,6 @@ class ContractFixturesTest extends PlatformAdminTestCase
         $reads['orders_sa_pending_too_long'] = '/orders?market=' . self::SAUDI . '&condition=pending_too_long';
 
         return $reads;
-    }
-
-    /** Writes the answer when a rebuild is asked for, and otherwise says that the committed file is what the server answers. */
-    private function fixture(string $name, TestResponse $response): void
-    {
-        $path = self::DIRECTORY . '/' . $name . '.json';
-        $rendered = $this->render($response);
-
-        if (getenv(self::REBUILD) !== false) {
-            file_put_contents($path, $rendered);
-
-            return;
-        }
-
-        $this->assertFileExists($path, "{$name}: the API answers something no committed fixture holds. Rebuild with " . self::REBUILD . '=1 and read the diff.');
-        $this->assertSame(
-            file_get_contents($path),
-            $rendered,
-            "{$name}: what the API answers is not what the committed fixture says. Either the answer changed and the seller app's copy of this file has to change with it, or it changed by accident."
-        );
-    }
-
-    /**
-     * The status and the body of an answer as the text of the file: pretty printed, with a newline at the end.
-     *
-     * The answer goes in as the server sends it. Nothing is normalised, because nothing needs to be: the clock is frozen,
-     * the world is seeded, and the one thing that moved -- the random name of the admin the helper makes -- is pinned by
-     * giving the owner a name instead of masking the one it got.
-     */
-    private function render(TestResponse $response): string
-    {
-        $body = json_decode($response->getContent(), true);
-
-        return json_encode(
-            ['status' => $response->getStatusCode(), 'body' => $body],
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-        ) . "\n";
     }
 
     /** The company each of the six countries sells through, as `GET /markets` reads them: one per country, which `legal_entities.country` being UNIQUE is the rule for. */

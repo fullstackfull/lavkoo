@@ -4224,4 +4224,6 @@ return [
 	'look_option_wrap' => 'كلها ظاهرة',
 	'look_option_two_rows' => 'صفان يُسحبان معًا',
 	'one_row_or_two_that_are_swiped_together_the_app_always_swipes' => 'صف واحد أو صفان يُسحبان معًا. في التطبيق تُسحب الدوائر دائمًا',
+	'look_group_light' => 'ألوان الوضع الفاتح',
+	'look_group_dark' => 'ألوان الوضع الداكن',
 ];

@@ -4,6 +4,7 @@ namespace Tests\Feature\PlatformAdmin;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsDailyManagementWorld;
 
 /**
  * Level 1 only watches. After any number of reads, every table of the database is as it was, except the time a session was last used and the
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class ReadOnlyProofTest extends PlatformAdminTestCase
 {
+    use BuildsDailyManagementWorld;
+
     private const OWN_WRITES = ['platform_admin_tokens', 'platform_admin_audit_logs', 'platform_admin_audit_tail'];
 
     /** The reads that are of ONE market and refuse "every market at once": a report, and an export (L-14). */
@@ -26,6 +29,7 @@ class ReadOnlyProofTest extends PlatformAdminTestCase
 
     public function test_reads_change_only_the_last_use_of_a_session_and_the_audit_trail(): void
     {
+        $this->buildDailyManagementWorld();
         $raised = $this->idOfAnAlertRaisedIn(market: 'KW');
 
         foreach ([null, ['KW']] as $countries) {
@@ -36,7 +40,7 @@ class ReadOnlyProofTest extends PlatformAdminTestCase
             $before = $this->snapshot();
             $statements = $this->statementsRunBy(function () use ($tokens, $raised): void {
                 foreach ($this->readRoutes() as $route) {
-                    [$method, $uri] = $this->requestTo($route, id: $raised);
+                    [$method, $uri] = $this->requestTo($route, id: $this->rowBehind(route: (string) $route->getName(), otherwise: $raised));
                     $bare = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=KW' : $uri;
                     $token = $this->tokenReaching($route, $tokens);
 

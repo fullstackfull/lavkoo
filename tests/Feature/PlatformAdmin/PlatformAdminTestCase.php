@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsPlatformAdminWorld;
 use Tests\Support\CapturesLogRecords;
+use Tests\Support\DailyManagementRoutes;
 use Tests\Support\SignsInPlatformAdmins;
 use Tests\TestCase;
 
@@ -47,6 +48,7 @@ abstract class PlatformAdminTestCase extends TestCase
         'platform_market_notes',
         'platform_market_settings',
         'platform_seller_task_approvals',
+        ...DailyManagementRoutes::TABLES,
     ];
 
     protected const ONE_MARKET_ROUTES = [
@@ -64,6 +66,7 @@ abstract class PlatformAdminTestCase extends TestCase
         'platform_admin.sellers.view',
         'platform_admin.logistics.view',
         'platform_admin.configuration.view',
+        ...DailyManagementRoutes::OF_ONE_MARKET,
     ];
 
     protected function setUp(): void

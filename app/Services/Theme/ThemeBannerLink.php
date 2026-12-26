@@ -44,6 +44,14 @@ class ThemeBannerLink
     /** The banner_type auto-registered rows get. No built-in storefront slot renders this type. */
     public const THEME_BANNER_TYPE = 'Theme Banner';
 
+    /**
+     * The attribute of a request that may change a draft and nothing a customer is shown (F-037).
+     *
+     * A banner row is live wherever it is drawn, whatever becomes of the draft, so on such a request no row is minted, and an edit of a tile whose
+     * row a published version draws gives the draft a row of its own -- which is what already happens where the surfaces are published apart (f:71).
+     */
+    public const DRAFT_ONLY = 'theme_draft_only';
+
     public function __construct(private readonly BannerMarkets $bannerMarkets)
     {
     }
@@ -104,7 +112,7 @@ class ThemeBannerLink
                 $this->pushBlockEdits($settings, $previousSettings, $block);
                 return;
             }
-            if (empty($settings['image'])) {
+            if (empty($settings['image']) || $this->mayOnlyChangeTheDraft()) {
                 return;
             }
 
@@ -300,12 +308,12 @@ class ThemeBannerLink
     /**
      * Whether a version other than the one being edited draws this row, so that saving it would change that version too.
      *
-     * Asked only where the website and the apps are published apart (f:71): there an edit waits for the publish of its draft and reaches the
+     * Asked only where the website and the apps are published apart (f:71), and of a request that may change a draft alone: there an edit waits for the publish of its draft and reaches the
      * surface that publish names. With the setting off the row is saved at once, as it always was. An archived version is served to nobody.
      */
     private function anotherVersionDraws(Banner $banner, ThemeBlock $block): bool
     {
-        if (!app(StorefrontThemeResolver::class)->publishesEachSurfaceApart()) {
+        if (!$this->mayOnlyChangeTheDraft() && !app(StorefrontThemeResolver::class)->publishesEachSurfaceApart()) {
             return false;
         }
 
@@ -321,6 +329,11 @@ class ThemeBannerLink
                     ->select('id'))
                 ->select('id'))
             ->exists();
+    }
+
+    private function mayOnlyChangeTheDraft(): bool
+    {
+        return request()->attributes->get(self::DRAFT_ONLY) === true;
     }
 
     /** Saves the edited row as a new one, in the markets of the row it came from, and links the draft's block to it. The old row is left as it was. */

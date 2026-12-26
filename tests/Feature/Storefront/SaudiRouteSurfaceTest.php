@@ -142,6 +142,43 @@ class SaudiRouteSurfaceTest extends TestCase
         // L2-6, the platform's decision about a shop's DELEGATED tasks. It grants no permission.
         'GET api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.view',
         'POST api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.decide',
+        // F-036, 2026-12-25, what a market still lacks before it is sold in. It is only read.
+        'GET api/platform-admin/v1/market-readiness | platform_admin.market_readiness.view',
+        // F-036, the platform's own products: words, pictures, shown or hidden, and a new one hidden. No price and no stock.
+        'GET api/platform-admin/v1/own-products | platform_admin.own_products.view',
+        'GET api/platform-admin/v1/own-products/{id} | platform_admin.own_products.one',
+        'POST api/platform-admin/v1/own-products | platform_admin.own_products.draft',
+        'POST api/platform-admin/v1/own-products/{id}/pictures | platform_admin.own_products.picture',
+        'POST api/platform-admin/v1/own-products/{id}/visibility | platform_admin.own_products.visibility',
+        'POST api/platform-admin/v1/own-products/{id}/words | platform_admin.own_products.words',
+        // F-036, the steps of an order as far as out for delivery, and a support issue opened or closed.
+        'GET api/platform-admin/v1/orders/{id}/step | platform_admin.order_steps.view',
+        'POST api/platform-admin/v1/orders/{id}/step | platform_admin.order_steps.move',
+        'POST api/platform-admin/v1/support-issues/{id}/status | platform_admin.support_issues.status',
+        // F-036, banners, and coupons and campaigns as drafts that nobody can switch on from here.
+        'GET api/platform-admin/v1/banners | platform_admin.banners.view',
+        'GET api/platform-admin/v1/campaign-drafts | platform_admin.campaign_drafts.view',
+        'GET api/platform-admin/v1/coupon-drafts | platform_admin.coupon_drafts.view',
+        'POST api/platform-admin/v1/banners | platform_admin.banners.draft',
+        'POST api/platform-admin/v1/banners/{id}/visibility | platform_admin.banners.visibility',
+        'POST api/platform-admin/v1/banners/{id}/words | platform_admin.banners.words',
+        'POST api/platform-admin/v1/campaign-drafts | platform_admin.campaign_drafts.write',
+        'POST api/platform-admin/v1/coupon-drafts | platform_admin.coupon_drafts.write',
+        // F-037, the draft of a market's theme. Nothing here publishes one.
+        'GET api/platform-admin/v1/theme-draft | platform_admin.theme_draft.view',
+        'GET api/platform-admin/v1/theme-look | platform_admin.theme_look.view',
+        'GET api/platform-admin/v1/theme-pictures | platform_admin.theme_pictures.view',
+        'GET api/platform-admin/v1/theme-preview | platform_admin.theme_preview.view',
+        'GET api/platform-admin/v1/theme-sections/{id} | platform_admin.theme_section.view',
+        'GET api/platform-admin/v1/theme-versions | platform_admin.theme_versions.view',
+        'GET api/platform-admin/v1/themes | platform_admin.themes.view',
+        'POST api/platform-admin/v1/theme-draft | platform_admin.theme_draft.start',
+        'POST api/platform-admin/v1/theme-draft/order | platform_admin.theme_draft.order',
+        'POST api/platform-admin/v1/theme-draft/step | platform_admin.theme_draft.step',
+        'POST api/platform-admin/v1/theme-look | platform_admin.theme_look.write',
+        'POST api/platform-admin/v1/theme-pictures | platform_admin.theme_pictures.keep',
+        'POST api/platform-admin/v1/theme-sections/{id}/visibility | platform_admin.theme_section.visibility',
+        'POST api/platform-admin/v1/theme-sections/{id}/words | platform_admin.theme_section.words',
         // A2-10, the panel's till finds a customer by the full number they give. It answers nobody while a shop is not held to its own
         // customers (`GCC_SELLER_CUSTOMERS_SERVED_ONLY`), because the till's own list has everybody then.
         'GET vendor/pos/customer-by-number | vendor.pos.customer-by-number',

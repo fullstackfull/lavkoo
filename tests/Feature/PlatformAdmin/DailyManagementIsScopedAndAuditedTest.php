@@ -1,0 +1,215 @@
+<?php
+
+namespace Tests\Feature\PlatformAdmin;
+
+use App\Models\PlatformAdminGrant;
+use App\Services\PlatformAdmin\PlatformAdminAuditVerifier;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsDailyManagementWorld;
+use Tests\Support\DailyManagementRoutes;
+use Tests\Support\DoesDailyManagement;
+
+/**
+ * Every act of daily management (F-036) and of theme drafts (F-037), asked the same questions through its own route: who may do it, in which market,
+ * and what the trail says of it. What each of them DOES is asked in the class of its own part.
+ *
+ * The refusals are the point. An act is closed to a grant that holds every capability but its own, to a grant of level 1 that holds them all, to an
+ * operator of another market, to an employee whose own role in the panel does not hold that part of it, to a session whose second factor is old, and to
+ * everybody while the API is switched off; and none of those leaves a changed row behind.
+ */
+class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
+{
+    use BuildsDailyManagementWorld;
+    use DoesDailyManagement;
+
+    /** What the line of each act holds before and after; `null` in the place of a stamp, which is asked for by what it is. */
+    private const LINES = [
+        'own_products.draft' => [['state' => null], ['state' => 'hidden']],
+        'own_products.words' => [['rewritten' => []], ['rewritten' => ['name']]],
+        'own_products.picture' => [['gallery' => '1'], ['gallery' => '2']],
+        'own_products.visibility' => [['state' => 'hidden'], ['state' => 'visible']],
+        'order_steps.move' => [['status' => 'pending'], ['status' => 'confirmed']],
+        'support_issues.status' => [['status' => 'open'], ['status' => 'close']],
+        'banners.draft' => [['state' => null], ['state' => 'hidden']],
+        'banners.words' => [['rewritten' => []], ['rewritten' => ['title']]],
+        'banners.visibility' => [['state' => 'hidden'], ['state' => 'shown']],
+        'coupon_drafts.write' => [['state' => null], ['state' => 'draft']],
+        'campaign_drafts.write' => [['state' => null], ['state' => 'draft']],
+        'theme_draft.start' => ['draft_id', 'draft_id'],
+        'theme_draft.step' => ['stamp', 'stamp'],
+        'theme_section.words' => ['stamp', 'stamp'],
+        'theme_pictures.keep' => ['picture_id', 'picture_id'],
+        'theme_draft.order' => ['stamp', 'stamp'],
+        'theme_section.visibility' => ['stamp', 'stamp'],
+        'theme_look.write' => ['stamp', 'stamp'],
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+        $this->buildDailyManagementWorld();
+    }
+
+    /** @return array<string, array{0: string, 1: string}> the act, and the capability it is behind */
+    public static function acts(): array
+    {
+        $acts = [];
+        foreach (DailyManagementRoutes::ACTS as $route => $capability) {
+            $act = substr($route, strlen('platform_admin.'));
+            $acts[$act] = [$act, $capability];
+        }
+
+        return $acts;
+    }
+
+    public function test_every_act_has_its_line_declared_here(): void
+    {
+        $this->assertSame(array_keys(self::acts()), array_keys(self::LINES));
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_done_by_a_grant_that_holds_its_capability_alone_and_is_one_line_of_the_trail(string $act, string $capability): void
+    {
+        $this->prepareFor(act: $act);
+        $before = $this->subjects();
+        $operator = $this->operator(capabilities: [$capability]);
+
+        $this->perform(act: $act, token: $operator['token'])->assertOk();
+
+        $this->assertNotSame($before, $this->subjects(), 'something changed, or the refusals below prove nothing');
+        $lines = $this->linesOf(act: $act);
+        $this->assertCount(1, $lines);
+        $this->assertSame([self::MANAGED_MARKET, $operator['admin']['id']], [$lines[0]->market, (int) $lines[0]->admin_id]);
+        $context = json_decode((string) $lines[0]->context, true);
+        [$was, $is] = self::LINES[$act];
+        is_array($was) ? $this->assertSame([$was, $is], [$context['before'], $context['after']]) : $this->assertNotSame($context['before'][$was], $context['after'][$is]);
+        $this->assertTrue(app(PlatformAdminAuditVerifier::class)->verify()->intact);
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_closed_to_a_grant_that_holds_every_capability_but_its_own(string $act, string $capability): void
+    {
+        $this->assertClosedTo(
+            operator: $this->operator(capabilities: array_values(array_diff(PlatformAdminGrant::CAPABILITIES, [$capability]))),
+            act: $act,
+            code: 'capability_not_allowed',
+        );
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_closed_to_a_grant_of_level_one_that_holds_every_capability(string $act): void
+    {
+        $this->assertClosedTo(operator: $this->operator(level: PlatformAdminGrant::LEVEL_MONITOR), act: $act, code: 'level_not_allowed');
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_closed_to_an_operator_of_another_market(string $act): void
+    {
+        $this->assertClosedTo(operator: $this->operator(countries: ['SA']), act: $act, code: 'market_not_allowed');
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_closed_to_an_employee_whose_role_does_not_hold_that_part_of_the_panel(string $act): void
+    {
+        DB::table('admin_roles')->insert(['id' => 40, 'name' => 'Reports only', 'module_access' => json_encode(['report']), 'status' => 1]);
+
+        $this->assertClosedTo(operator: $this->operator(adminOverrides: ['admin_role_id' => 40]), act: $act, code: 'panel_permission_missing');
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_closed_until_the_second_factor_was_proved_minutes_ago(string $act): void
+    {
+        config(['gcc.platform_admin.mfa.required' => true]);
+        $operator = $this->operator(tokenOverrides: ['mfa_method' => 'totp']);
+
+        $this->assertClosedTo(operator: $operator, act: $act, code: 'step_up_required');
+
+        DB::table('platform_admin_tokens')->where('token_hash', hash('sha256', $operator['token']))->update(['stepped_up_at' => now()]);
+        $this->perform(act: $act, token: $operator['token'])->assertOk();
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_closed_to_everybody_while_the_api_is_switched_off(string $act): void
+    {
+        $this->prepareFor(act: $act);
+        $operator = $this->operator();
+        $before = $this->subjects();
+        config(['gcc.platform_admin.enabled' => false]);
+
+        $this->perform(act: $act, token: $operator['token'])->assertNotFound();
+
+        $this->assertSame($before, $this->subjects());
+    }
+
+    #[DataProvider('acts')]
+    public function test_an_act_is_not_done_when_the_trail_cannot_take_its_line(string $act): void
+    {
+        $this->prepareFor(act: $act);
+        $operator = $this->operator();
+        $before = $this->subjects();
+        DB::table('platform_admin_audit_tail')->delete();
+
+        $this->perform(act: $act, token: $operator['token'])->assertStatus(500);
+
+        $this->assertSame($before, $this->subjects());
+    }
+
+    public function test_the_acts_of_an_hour_are_counted_together_and_those_of_another_admin_are_not_in_them(): void
+    {
+        config(['gcc.platform_admin.acts_per_hour' => 2]);
+        $busy = $this->operator();
+        $other = $this->operator();
+
+        $this->perform(act: 'support_issues.status', token: $busy['token'])->assertOk();
+        $this->perform(act: 'banners.words', token: $busy['token'])->assertOk();
+        $refused = $this->perform(act: 'own_products.words', token: $busy['token'])->assertStatus(429);
+
+        $this->assertNotNull($refused->headers->get('Retry-After'));
+        $this->assertSame('Rose serum', DB::table('products')->where('id', self::OWN_PRODUCT)->value('name'));
+        $this->perform(act: 'own_products.words', token: $other['token'])->assertOk();
+        $this->read(token: $busy['token'], path: 'own-products')->assertOk();
+    }
+
+    /** The two members of the trail that would name what was written: a text in it would be a copy of the shop's words nobody can take back. */
+    public function test_no_word_an_operator_wrote_is_in_the_trail(): void
+    {
+        $operator = $this->operator();
+        foreach (['own_products.words', 'banners.words', 'theme_section.words', 'coupon_drafts.write'] as $act) {
+            $this->perform(act: $act, token: $operator['token'])->assertOk();
+        }
+
+        $trail = DB::table('platform_admin_audit_logs')->pluck('context')->implode(' ');
+        foreach (['Rose serum, new', 'Better words', 'Glow more', 'SPRING10'] as $word) {
+            $this->assertStringNotContainsString($word, $trail);
+        }
+    }
+
+    /** @param array{admin: array<string, mixed>, token: string} $operator */
+    private function assertClosedTo(array $operator, string $act, string $code): void
+    {
+        $this->prepareFor(act: $act);
+        $before = $this->subjects();
+
+        $this->perform(act: $act, token: $operator['token'])->assertForbidden()->assertJsonPath('errors.0.code', $code);
+
+        $this->assertSame($before, $this->subjects(), 'a refused act changes nothing');
+        $lines = $this->linesOf(act: $act);
+        $this->assertCount(1, $lines, 'a refusal is on the trail, once');
+        $this->assertArrayNotHasKey('after', json_decode((string) $lines[0]->context, true));
+    }
+
+    /** @return list<object> */
+    private function linesOf(string $act): array
+    {
+        return DB::table('platform_admin_audit_logs')->where('action', $act)->orderBy('id')->get()->all();
+    }
+
+    private function subjects(): string
+    {
+        return json_encode(array_map(static fn (string $table): array => DB::table($table)->orderBy('id')->get()->all(), [...DailyManagementRoutes::TABLES, 'support_tickets']), JSON_THROW_ON_ERROR);
+    }
+}

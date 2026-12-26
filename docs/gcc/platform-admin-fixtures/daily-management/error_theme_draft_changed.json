@@ -1,0 +1,12 @@
+{
+    "status": 409,
+    "body": {
+        "errors": [
+            {
+                "code": "theme_draft_changed",
+                "message": "Somebody else changed this draft after you opened it. Read it again.",
+                "stamp": "the-stamp-it-has-now"
+            }
+        ]
+    }
+}
