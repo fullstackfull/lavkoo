@@ -42,7 +42,7 @@
     > li:last-child { grid-column: 1 / -1; padding: 4px !important; background: none; > a { min-height: 46px; } }
   }
   body.lk .category-menu-wrap .mega_menu {
-    position: static; display: flex; flex-flow: row wrap; gap: 2px 14px; width: auto; height: auto; min-height: 0; margin-inline-start: 66px; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; visibility: visible; transform: none; overflow: visible;
+    position: static; display: flex; flex-flow: row wrap; gap: 2px 14px; width: auto; height: auto; min-height: 0; margin-inline-start: 66px; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; visibility: inherit; transform: none; overflow: visible;
     .mega_menu_inner { padding: 0; border: 0 !important; gap: 0; }
     h6 { margin: 0; font-size: calc(13.5px * var(--lk-scale, 1)); font-weight: 500; }
     a { display: inline-block; min-height: 26px; color: var(--lk-muted-text); line-height: 26px; &:hover { color: var(--lk-primary); text-decoration: underline; text-underline-offset: 4px; } }

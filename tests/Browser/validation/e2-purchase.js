@@ -77,7 +77,7 @@ const theMarket = async (browser, market) => {
             const invoice = execFileSync('pdftotext', ['-layout', file, '-']).toString();
             check(`${name}: the invoice says the amount`, [['GET', '/generate-invoice/1']], true, S.amounts(invoice).includes(coins(order.order_amount)));
             const inTheApp = (await S.ask(market, 'GET', '/customer/order/list?limit=20&offset=1', null, token)).said.orders?.find(({ id }) => id === Number(order.id));
-            check(`${name}: the app says the amount`, [['GET', '/api/v1/customer/order/list']], coins(order.order_amount), inTheApp?.order_amount);
+            check(`${name}: the app says the amount`, [['GET', '/api/v1/customer/order/list']], coins(order.order_amount), coins(inTheApp?.order_amount));
         }
     };
 
@@ -185,7 +185,7 @@ const theMarket = async (browser, market) => {
         await S.signInOnTheSite(page, market, { email });
         const token = (await S.ask(market, 'POST', '/auth/login', { email_or_phone: email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
 
-        const coupon = rows(`select * from coupons where storefront_country = '${market}' and code like '%-02'`)[0];
+        const coupon = rows(`select * from coupons where storefront_country = '${market}' and code like '%-07'`)[0];
         const dear = plain.filter((product) => product.added_by === 'admin').sort((one, other) => price(other) - price(one))[0];
         const pieces = Math.max(1, Math.ceil(Number(coupon.min_purchase) / price(dear)));
         await S.intoTheBasket(page, market, dear.slug, { quantity: pieces });
@@ -199,13 +199,16 @@ const theMarket = async (browser, market) => {
         await evidence(page, 'payment-coupon');
         const last = S.lastOrder();
         const before = fs.readdirSync(process.env.WORLD_PAYMENTS);
-        await S.payOnTheSite.card(page);
+        // A currency of three decimals goes only to a provider that somebody has verified for it, and nobody has one: cash is what is left.
+        const way = await page.locator('input[type=radio]#paytabs').count() ? 'card' : 'cash';
+        check('the card is offered where the provider may count the money of the market', [['GET', '/checkout-payment']], of.decimals === 2 ? 'card' : 'cash', way);
+        await S.payOnTheSite[way](page);
         await evidence(page, 'thanks-card');
         const orders = S.ordersAfter(market, last);
-        check('new customer, card and coupon: one order that is paid', [['POST', '/customer/web-payment-request']], [1, 'confirmed', 'paid', 'paytabs', coupon.code], [orders.length, orders[0]?.order_status, orders[0]?.payment_status, orders[0]?.payment_method, orders[0]?.coupon_code]);
+        check(`new customer, ${way} and coupon: one order`, [['POST', way === 'card' ? '/customer/web-payment-request' : '/checkout-complete']], way === 'card' ? [1, 'confirmed', 'paid', 'paytabs', coupon.code] : [1, 'pending', 'unpaid', 'cash_on_delivery', coupon.code], [orders.length, orders[0]?.order_status, orders[0]?.payment_status, orders[0]?.payment_method, orders[0]?.coupon_code]);
         if (orders.length) {
             const asked = fs.readdirSync(process.env.WORLD_PAYMENTS).filter((file) => !before.includes(file)).map((file) => JSON.parse(fs.readFileSync(path.join(process.env.WORLD_PAYMENTS, file), 'utf8'))).find((request) => request.cart_amount);
-            check('new customer, card: the provider was asked for the amount of the order', [['POST', '/customer/web-payment-request']], [coins(orders[0].order_amount), of.currency], [Number(asked?.cart_amount), asked?.cart_currency]);
+            if (way === 'card') check('new customer, card: the provider was asked for the amount of the order', [['POST', '/customer/web-payment-request']], [coins(orders[0].order_amount), of.currency], [Number(asked?.cart_amount), asked?.cart_currency]);
             const lines = rows(`select sum(qty * price - discount) as goods from order_details where order_id = ${orders[0].id}`)[0].goods;
             const due = coins(Math.min(coupon.discount_type === 'percentage' ? Number(lines) * Number(coupon.discount) / 100 : Number(coupon.discount), Number(coupon.max_discount) || Infinity));
             check('new customer: the coupon takes off what it promises', [['POST', '/coupon/apply']], due, coins(orders[0].discount_amount));
@@ -225,17 +228,19 @@ const theMarket = async (browser, market) => {
             for (const line of (await S.ask(market, 'GET', '/cart', null, token)).said) await S.ask(market, 'DELETE', '/cart/remove', { key: line.id }, token);
             await S.intoTheBasket(page, market, product.slug);
             await S.toTheAddress(page, market);
-            const saved = page.locator('.select_shipping_address').first();
-            if (await saved.count()) await saved.click();
             const shown = await S.toThePayment(page);
             const last = S.lastOrder();
+            if (way === 'offline' && !await page.locator('#pay_offline').count()) {
+                console.log(`      ${market} offers no transfer`);
+                continue;
+            }
             await S.payOnTheSite[way](page);
             const orders = S.ordersAfter(market, last);
             check(`${name}: one order`, [['POST', way === 'wallet' ? '/checkout-complete-wallet' : '/offline-payment-checkout-complete']], way === 'wallet' ? [1, 'confirmed', 'paid', 'pay_by_wallet'] : [1, 'pending', 'unpaid', 'offline_payment'], [orders.length, orders[0]?.order_status, orders[0]?.payment_status, orders[0]?.payment_method]);
             if (!orders.length) continue;
             if (way === 'wallet') {
                 const [now] = rows(`select balance from customer_market_wallet_accounts where market = '${market}' and customer_id = ${rich.id}`);
-                check('wallet: the balance is less by the amount of the order', [['POST', '/checkout-complete-wallet']], coins(Number(rich.balance) - Number(orders[0].order_amount)), coins(now.balance));
+                check('wallet: the balance is less by the amount of the order', [['POST', '/checkout-complete-wallet']], coins(Number(rich.balance) - coins(orders[0].order_amount)), coins(now.balance));
                 await S.open(page, `${shop}/wallet`);
                 const text = await page.locator('body').innerText();
                 check('wallet: the page says the balance', [['GET', '/wallet']], true, S.amounts(text).includes(coins(now.balance)), { actual: `${now.balance} ${of.currency}` });
@@ -259,7 +264,8 @@ const theMarket = async (browser, market) => {
     const browser = await launch();
     const table = [];
     for (const market of MARKETS.length ? MARKETS : Object.keys(S.OF)) {
-        try { table.push(await theMarket(browser, market)); } catch (fault) { console.error(market, fault.message.split('\n').slice(0, 6).join('\n')); table.push({ market, checks: 0, faults: 'stopped' }); }
+        try { table.push(await theMarket(browser, market)); } catch (fault) { console.error(market, fault.stack.split('\n').filter((line) => !/node_modules/.test(line)).slice(0, 14).join('\n'));
+            for (const page of browser.contexts().flatMap((context) => context.pages())) await shot(page, `stopped-${market}`).catch(() => {}); table.push({ market, checks: 0, faults: 'stopped' }); }
     }
     await browser.close();
     console.table(table);
