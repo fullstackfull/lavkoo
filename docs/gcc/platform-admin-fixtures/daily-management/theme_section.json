@@ -361,6 +361,32 @@
                             "guide": null
                         },
                         {
+                            "key": "second_link",
+                            "type": "link",
+                            "label": "Second link",
+                            "hint": null,
+                            "value": null,
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": [],
+                            "guide": null
+                        },
+                        {
+                            "key": "second_button_text",
+                            "type": "text",
+                            "label": "Second button text",
+                            "hint": null,
+                            "value": "",
+                            "options": [],
+                            "min": null,
+                            "max": null,
+                            "step": null,
+                            "languages": [],
+                            "guide": null
+                        },
+                        {
                             "key": "align",
                             "type": "select",
                             "label": "Content position",

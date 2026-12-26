@@ -24,10 +24,12 @@
                         "Gifts",
                         "Offers",
                         "Skin care guide",
+                        "Fragrance guide",
+                        "Make-up brush guide",
                         "Our story",
                         "Help"
                     ],
-                    "sections": 113,
+                    "sections": 120,
                     "left_out": [
                         "Skin care",
                         "Hair care",
