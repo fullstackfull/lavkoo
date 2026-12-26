@@ -104,7 +104,7 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         foreach (['home', 'shop-products', 'footer'] as $page) {
             $this->assertArrayNotHasKey('only_in_an_empty_basket', $registry->editableSchemaFor(type: 'spacer', page: $page), $page);
         }
-        $this->assertArrayNotHasKey('only_in_an_empty_basket', $registry->normalizeSettings('spacer', ['only_in_an_empty_basket' => false]), 'what nobody chose is sent and stored as it always was');
+        $this->assertFalse($registry->normalizeSettings('spacer', [])['only_in_an_empty_basket'], 'it is seen always until somebody asks otherwise');
 
         $always = $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'spacer');
         $waiting = $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'spacer');

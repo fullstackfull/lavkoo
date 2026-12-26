@@ -9,7 +9,7 @@ use App\Services\Theme\Experience\ExperienceContract;
  * The settings every section has beside its own: how it stands on the page, how it arrives, and where it is shown.
  *
  * `theme`, or nothing at all for a number, is "as the theme says", which is where every section starts. A field marked `look` is drawn by the style sheet of a
- * look and is offered only where the version has one. One with `on_pages` is offered on those pages alone and stored only where it was chosen.
+ * look and is offered only where the version has one. One with `on_pages` is offered on those pages alone.
  */
 final class CommonFields
 {

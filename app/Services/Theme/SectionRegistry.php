@@ -466,10 +466,6 @@ class SectionRegistry
 
             $this->keepVersions($clean, $settings, $key, $field);
             $this->keepLocaleOverrides($clean, $settings, $key, $field);
-
-            if (isset($field['on_pages']) && $clean[$key] === $field['default']) {
-                unset($clean[$key]);
-            }
         }
 
         return $clean;
