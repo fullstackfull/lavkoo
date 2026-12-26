@@ -16,8 +16,8 @@ class GrantModelTest extends TestCase
     /** Daily management and theme drafts (the owner's directive of 2026-12-25): a key to an act, spelled out here as the others are below. */
     private const DAILY_MANAGEMENT = [
         'own_products', 'product_drafts', 'product_words', 'product_pictures', 'product_visibility', 'order_steps', 'support_status',
-        'banners', 'banner_drafts', 'banner_words', 'banner_visibility', 'coupon_drafts', 'campaign_drafts',
-        'themes', 'theme_drafts', 'theme_words', 'theme_arrangement', 'theme_look',
+        'banners', 'banner_drafts', 'banner_words', 'banner_pictures', 'banner_visibility', 'coupon_drafts', 'campaign_drafts',
+        'themes', 'theme_drafts', 'theme_starts', 'theme_additions', 'theme_words', 'theme_arrangement', 'theme_look',
     ];
 
     use BuildsPlatformAdminWorld;
@@ -61,7 +61,7 @@ class GrantModelTest extends TestCase
         $this->assertSame($expected, PlatformAdminGrant::CAPABILITIES);
         // The number is in the assertion and not in the name of this test: a count in a name is checked by nothing, and one of them said
         // sixteen while the registry held fourteen.
-        $this->assertCount(40, PlatformAdminGrant::CAPABILITIES);
+        $this->assertCount(43, PlatformAdminGrant::CAPABILITIES);
         $this->assertSame(
             ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals', ...self::DAILY_MANAGEMENT],
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,

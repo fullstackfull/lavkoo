@@ -10,6 +10,7 @@ use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
 use App\Services\Theme\BuilderReadiness;
 use App\Services\Theme\PublishValidator;
+use App\Services\Theme\Starters\StarterContent;
 use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\StorefrontThemeResolver;
@@ -229,9 +230,8 @@ class ThemeManagementController extends BaseController
         if ($kinds === []) {
             return;
         }
-        $names = ['skin' => translate('skin_care'), 'hair' => translate('hair_care'), 'makeup' => translate('makeup'), 'fragrance' => translate('fragrance'), 'body' => translate('personal_care')];
 
-        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', array_intersect_key($names, array_flip($kinds))));
+        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', StarterContent::namesOf(kinds: $kinds)));
     }
 
     /** Which theme customers of its storefront see. A theme with nothing published has nothing to show them, so it cannot be chosen yet. */

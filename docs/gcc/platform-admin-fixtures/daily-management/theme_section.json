@@ -43,12 +43,21 @@
                         {
                             "value": "centered",
                             "label": "Centred logo"
+                        },
+                        {
+                            "value": "glass",
+                            "label": "Glass"
+                        },
+                        {
+                            "value": "fullscreen",
+                            "label": "Full screen"
                         }
                     ],
                     "min": null,
                     "max": null,
                     "step": null,
-                    "languages": []
+                    "languages": [],
+                    "guide": null
                 },
                 {
                     "key": "autoplay",
@@ -60,7 +69,8 @@
                     "min": null,
                     "max": null,
                     "step": null,
-                    "languages": []
+                    "languages": [],
+                    "guide": null
                 },
                 {
                     "key": "interval",
@@ -72,7 +82,8 @@
                     "min": 2000,
                     "max": 15000,
                     "step": 500,
-                    "languages": []
+                    "languages": [],
+                    "guide": null
                 },
                 {
                     "key": "height",
@@ -84,7 +95,8 @@
                     "min": 120,
                     "max": 900,
                     "step": 10,
-                    "languages": []
+                    "languages": [],
+                    "guide": null
                 },
                 {
                     "key": "ken_burns",
@@ -96,7 +108,8 @@
                     "min": null,
                     "max": null,
                     "step": null,
-                    "languages": []
+                    "languages": [],
+                    "guide": null
                 },
                 {
                     "key": "image_fit",
@@ -117,7 +130,34 @@
                     "min": null,
                     "max": null,
                     "step": null,
-                    "languages": []
+                    "languages": [],
+                    "guide": null
+                },
+                {
+                    "key": "mirror",
+                    "type": "select",
+                    "label": "Turn the picture round",
+                    "hint": "So that its empty side stays behind the words in the other reading direction",
+                    "value": "none",
+                    "options": [
+                        {
+                            "value": "none",
+                            "label": "None"
+                        },
+                        {
+                            "value": "in_left_to_right",
+                            "label": "In languages read from the left"
+                        },
+                        {
+                            "value": "in_right_to_left",
+                            "label": "In languages read from the right"
+                        }
+                    ],
+                    "min": null,
+                    "max": null,
+                    "step": null,
+                    "languages": [],
+                    "guide": null
                 }
             ],
             "only_on_the_web": 1,
@@ -139,7 +179,37 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": {
+                                "key": "theme_picture",
+                                "for": "picture_of_this_part_desktop",
+                                "kind": "picture",
+                                "width": 1920,
+                                "height": 592,
+                                "ratio": "3.24:1",
+                                "least_width": 1360,
+                                "least_height": 420,
+                                "largest_kb": 2048,
+                                "aim_kb": 180,
+                                "formats": [
+                                    "webp",
+                                    "jpg",
+                                    "jpeg",
+                                    "png",
+                                    "gif",
+                                    "svg"
+                                ],
+                                "preferred": "webp",
+                                "fit": "cover",
+                                "transparent": "welcome",
+                                "free_shape": false,
+                                "safe": [
+                                    28,
+                                    100
+                                ],
+                                "phone": null,
+                                "app": null
+                            }
                         },
                         {
                             "key": "image_2",
@@ -151,7 +221,37 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": {
+                                "key": "theme_picture",
+                                "for": "picture_of_this_part_desktop",
+                                "kind": "picture",
+                                "width": 1920,
+                                "height": 592,
+                                "ratio": "3.24:1",
+                                "least_width": 1360,
+                                "least_height": 420,
+                                "largest_kb": 2048,
+                                "aim_kb": 180,
+                                "formats": [
+                                    "webp",
+                                    "jpg",
+                                    "jpeg",
+                                    "png",
+                                    "gif",
+                                    "svg"
+                                ],
+                                "preferred": "webp",
+                                "fit": "cover",
+                                "transparent": "welcome",
+                                "free_shape": false,
+                                "safe": [
+                                    28,
+                                    100
+                                ],
+                                "phone": null,
+                                "app": null
+                            }
                         },
                         {
                             "key": "image_3",
@@ -163,7 +263,37 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": {
+                                "key": "theme_picture",
+                                "for": "picture_of_this_part_desktop",
+                                "kind": "picture",
+                                "width": 1920,
+                                "height": 592,
+                                "ratio": "3.24:1",
+                                "least_width": 1360,
+                                "least_height": 420,
+                                "largest_kb": 2048,
+                                "aim_kb": 180,
+                                "formats": [
+                                    "webp",
+                                    "jpg",
+                                    "jpeg",
+                                    "png",
+                                    "gif",
+                                    "svg"
+                                ],
+                                "preferred": "webp",
+                                "fit": "cover",
+                                "transparent": "welcome",
+                                "free_shape": false,
+                                "safe": [
+                                    28,
+                                    100
+                                ],
+                                "phone": null,
+                                "app": null
+                            }
                         },
                         {
                             "key": "eyebrow",
@@ -175,7 +305,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "title",
@@ -187,7 +318,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "subtitle",
@@ -199,7 +331,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "link",
@@ -211,7 +344,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "button_text",
@@ -223,7 +357,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "align",
@@ -248,7 +383,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "text_color",
@@ -260,7 +396,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "overlay",
@@ -272,7 +409,8 @@
                             "min": 0,
                             "max": 100,
                             "step": 5,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "image_alt",
@@ -284,7 +422,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         },
                         {
                             "key": "image_fit",
@@ -309,7 +448,8 @@
                             "min": null,
                             "max": null,
                             "step": null,
-                            "languages": []
+                            "languages": [],
+                            "guide": null
                         }
                     ],
                     "only_on_the_web": 2

@@ -49,7 +49,7 @@ class OwnProductController extends ManagementController
             search: $search === '' ? null : $search,
             offset: $page->offset(),
             limit: $page->perPage,
-        ), meta: ['categories' => $this->products->categories(), 'locales' => $this->products->locales()]);
+        ), meta: ['categories' => $this->products->categories(), 'locales' => $this->products->locales(), 'guide' => $this->products->guide()]);
     }
 
     #[ApiDoc(

@@ -11,6 +11,7 @@
                 "button_text": null,
                 "url": "https://example.test/offer",
                 "picture": "http://localhost/assets/back-end/img/placeholder/placeholder-4-1.png",
+                "mobile_picture": null,
                 "may_change": true
             }
         ],
@@ -27,7 +28,470 @@
                 "Footer Banner",
                 "Main Section Banner",
                 "Home Promo Banner"
-            ]
+            ],
+            "guides": {
+                "Main Banner": {
+                    "picture": {
+                        "key": "main_banner",
+                        "for": "slideshow_at_the_top_of_the_home_page",
+                        "kind": "picture",
+                        "width": 1920,
+                        "height": 800,
+                        "ratio": "12:5",
+                        "least_width": 1200,
+                        "least_height": 500,
+                        "largest_kb": 2048,
+                        "aim_kb": 300,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            70,
+                            80
+                        ],
+                        "phone": "main_banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "main_banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1080,
+                        "height": 980,
+                        "ratio": "1.1:1",
+                        "least_width": 720,
+                        "least_height": 653,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            80
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                },
+                "Popup Banner": {
+                    "picture": {
+                        "key": "popup_banner",
+                        "for": "window_that_opens_over_the_home_page_on_the_first_visit",
+                        "kind": "picture",
+                        "width": 1200,
+                        "height": 1200,
+                        "ratio": "1:1",
+                        "least_width": 800,
+                        "least_height": 800,
+                        "largest_kb": 2048,
+                        "aim_kb": 250,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "contain",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": null,
+                        "phone": "banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1100,
+                        "height": 500,
+                        "ratio": "11:5",
+                        "least_width": 720,
+                        "least_height": 327,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            76
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                },
+                "Footer Banner": {
+                    "picture": {
+                        "key": "footer_banner",
+                        "for": "banner_above_the_footer_of_the_home_page",
+                        "kind": "picture",
+                        "width": 1440,
+                        "height": 720,
+                        "ratio": "2:1",
+                        "least_width": 800,
+                        "least_height": 400,
+                        "largest_kb": 2048,
+                        "aim_kb": 250,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            80
+                        ],
+                        "phone": "banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1100,
+                        "height": 500,
+                        "ratio": "11:5",
+                        "least_width": 720,
+                        "least_height": 327,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            76
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                },
+                "Main Section Banner": {
+                    "picture": {
+                        "key": "section_banner",
+                        "for": "wide_strip_between_the_sections_of_a_page",
+                        "kind": "picture",
+                        "width": 1920,
+                        "height": 480,
+                        "ratio": "4:1",
+                        "least_width": 1200,
+                        "least_height": 300,
+                        "largest_kb": 2048,
+                        "aim_kb": 250,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            76,
+                            80
+                        ],
+                        "phone": "banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1100,
+                        "height": 500,
+                        "ratio": "11:5",
+                        "least_width": 720,
+                        "least_height": 327,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            76
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                },
+                "Category Banner": {
+                    "picture": {
+                        "key": "page_top_banner",
+                        "for": "banner_at_the_top_of_a_category_or_brand_page",
+                        "kind": "picture",
+                        "width": 1800,
+                        "height": 600,
+                        "ratio": "3:1",
+                        "least_width": 1200,
+                        "least_height": 400,
+                        "largest_kb": 2048,
+                        "aim_kb": 250,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            76,
+                            80
+                        ],
+                        "phone": "banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1100,
+                        "height": 500,
+                        "ratio": "11:5",
+                        "least_width": 720,
+                        "least_height": 327,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            76
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                },
+                "Category Section Banner": {
+                    "picture": {
+                        "key": "section_banner",
+                        "for": "wide_strip_between_the_sections_of_a_page",
+                        "kind": "picture",
+                        "width": 1920,
+                        "height": 480,
+                        "ratio": "4:1",
+                        "least_width": 1200,
+                        "least_height": 300,
+                        "largest_kb": 2048,
+                        "aim_kb": 250,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            76,
+                            80
+                        ],
+                        "phone": "banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1100,
+                        "height": 500,
+                        "ratio": "11:5",
+                        "least_width": 720,
+                        "least_height": 327,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            76
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                },
+                "Home Promo Banner": {
+                    "picture": {
+                        "key": "section_banner",
+                        "for": "wide_strip_between_the_sections_of_a_page",
+                        "kind": "picture",
+                        "width": 1920,
+                        "height": 480,
+                        "ratio": "4:1",
+                        "least_width": 1200,
+                        "least_height": 300,
+                        "largest_kb": 2048,
+                        "aim_kb": 250,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            76,
+                            80
+                        ],
+                        "phone": "banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1100,
+                        "height": 500,
+                        "ratio": "11:5",
+                        "least_width": 720,
+                        "least_height": 327,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            76
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                },
+                "Brand Banner": {
+                    "picture": {
+                        "key": "page_top_banner",
+                        "for": "banner_at_the_top_of_a_category_or_brand_page",
+                        "kind": "picture",
+                        "width": 1800,
+                        "height": 600,
+                        "ratio": "3:1",
+                        "least_width": 1200,
+                        "least_height": 400,
+                        "largest_kb": 2048,
+                        "aim_kb": 250,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            76,
+                            80
+                        ],
+                        "phone": "banner_phone",
+                        "app": null
+                    },
+                    "mobile_picture": {
+                        "key": "banner_phone",
+                        "for": "the_version_of_a_banner_shown_on_phones",
+                        "kind": "picture",
+                        "width": 1100,
+                        "height": 500,
+                        "ratio": "11:5",
+                        "least_width": 720,
+                        "least_height": 327,
+                        "largest_kb": 2048,
+                        "aim_kb": 200,
+                        "formats": [
+                            "webp",
+                            "jpg",
+                            "jpeg",
+                            "png"
+                        ],
+                        "preferred": "webp",
+                        "fit": "cover",
+                        "transparent": "no",
+                        "free_shape": false,
+                        "safe": [
+                            84,
+                            76
+                        ],
+                        "phone": null,
+                        "app": null
+                    }
+                }
+            }
         }
     }
 }

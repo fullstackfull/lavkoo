@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\PlatformAdmin\v1;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\PlatformAdmin\Management\PlatformPanelHand;
 use App\Services\PlatformAdmin\Management\PlatformThemes;
+use App\Services\PlatformAdmin\Management\PlatformThemeStarts;
 use App\Services\PlatformAdmin\MarketSelector;
 use App\Services\PlatformAdmin\PlatformAdminActs;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
@@ -20,6 +21,7 @@ class ThemeController extends ManagementController
         PlatformPanelHand $hand,
         PlatformAdminActs $acts,
         private readonly PlatformThemes $themes,
+        private readonly PlatformThemeStarts $starts,
     ) {
         parent::__construct(selector: $selector, hand: $hand, acts: $acts);
     }
@@ -144,5 +146,41 @@ class ThemeController extends ManagementController
         $versionId = $request->integer('version') ?: null;
 
         return $this->answer(request: $request, market: $market, module: PlatformPanelHand::THEMES, read: fn (): array => $this->themes->preview(market: $market, versionId: $versionId));
+    }
+
+    #[ApiDoc(
+        audience: ApiDoc::ADMIN,
+        visibility: ApiDoc::INTERNAL,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+        group: 'platform_admin',
+        summary: 'What a market without a theme of its own can start from',
+        description: 'For ONE market (`market`, required): the ready-made themes, each with its picture and its pages, and the themes customers of the operator\'s other markets see. `has_its_own` is true for a market that has a theme already, which starts a draft of that one instead.',
+        idempotent: true,
+    )]
+    public function starts(Request $request): JsonResponse
+    {
+        $market = $this->market(request: $request);
+        $others = $this->marketsHolding(request: $request, module: PlatformPanelHand::THEMES);
+
+        return $this->answer(request: $request, market: $market, module: PlatformPanelHand::THEMES, read: fn (): array => $this->starts->offeredTo(market: $market, otherMarkets: $others));
+    }
+
+    #[ApiDoc(
+        audience: ApiDoc::ADMIN,
+        visibility: ApiDoc::INTERNAL,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+        group: 'platform_admin',
+        summary: 'The ready-made sections that can be added to a page of a draft',
+        description: 'For ONE market (`market`, required) and one `page` of its draft (home without one). Each with its name, what it is for and the picture it comes with.',
+        idempotent: true,
+    )]
+    public function parts(Request $request): JsonResponse
+    {
+        $market = $this->market(request: $request);
+        $page = is_string($request->query('page')) ? $request->query('page') : PlatformThemes::HOME;
+
+        return $this->answer(request: $request, market: $market, module: PlatformPanelHand::THEMES, read: fn (): array => $this->themes->partsFor(market: $market, page: $page));
     }
 }

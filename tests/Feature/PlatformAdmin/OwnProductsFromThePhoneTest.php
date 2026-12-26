@@ -55,7 +55,7 @@ class OwnProductsFromThePhoneTest extends PlatformAdminTestCase
         $answer = $this->read(token: $this->token, path: 'own-products/' . self::OWN_PRODUCT, query: [])->assertOk();
 
         $this->assertSame(
-            ['id', 'name', 'code', 'state', 'picture', 'updated_at', 'market', 'words', 'pictures', 'most_pictures', 'has_price'],
+            ['id', 'name', 'code', 'state', 'picture', 'updated_at', 'market', 'words', 'pictures', 'most_pictures', 'guide', 'has_price'],
             array_keys($answer->json('data')),
         );
         $this->assertSame(['locale' => 'en', 'name' => 'Rose serum', 'description' => 'Made of roses'], $answer->json('data.words.0'));

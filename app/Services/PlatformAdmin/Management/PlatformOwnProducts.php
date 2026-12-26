@@ -9,6 +9,7 @@ use App\Exceptions\PlatformAdminApiException;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Media\MediaSpecifications;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
 use App\Services\PlatformAdmin\PlatformMarkets;
@@ -58,6 +59,7 @@ final class PlatformOwnProducts
         private readonly ProductService $productService,
         private readonly ProductCodeScope $codeScope,
         private readonly PlatformMarkets $markets,
+        private readonly MediaSpecifications $specifications,
     ) {
     }
 
@@ -87,6 +89,12 @@ final class PlatformOwnProducts
             ->map(static fn (Category $category): array => ['id' => (int) $category->id, 'name' => (string) $category->name])->all();
     }
 
+    /** @return array<string, mixed> what fits a picture of a product */
+    public function guide(): array
+    {
+        return $this->specifications->for(purpose: 'product')->toArray();
+    }
+
     /** @return array<string, mixed> one product with what may be edited of it from here */
     public function read(PlatformAdminPrincipal $principal, int $productId): array
     {
@@ -102,6 +110,7 @@ final class PlatformOwnProducts
             ], $this->locales()),
             'pictures' => array_map(static fn (mixed $picture): string => getStorageImages(path: $picture, type: 'backend-product'), $product->images_full_url),
             'most_pictures' => self::MOST_PICTURES,
+            'guide' => $this->guide(),
             'has_price' => (float) $product->unit_price > 0,
         ];
     }

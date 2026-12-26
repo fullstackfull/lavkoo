@@ -1,0 +1,155 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "has_its_own": true,
+            "starters": [
+                {
+                    "key": "beauty_house",
+                    "name": "LAVKOO Beauty House",
+                    "about": "A whole beauty shop: its home page, departments and campaigns, with every page of the shop arranged",
+                    "picture": "http://localhost/assets/lavkoo/starters/beauty_house.webp",
+                    "pages": [
+                        "Home",
+                        "Skin care",
+                        "Make-up",
+                        "Hair care",
+                        "Fragrance",
+                        "Personal care",
+                        "Wellness",
+                        "Brand directory",
+                        "Brand of the month",
+                        "Collections",
+                        "The season’s picks",
+                        "Gifts",
+                        "Offers",
+                        "Skin care guide",
+                        "Our story",
+                        "Help"
+                    ],
+                    "sections": 113,
+                    "left_out": [
+                        "Skin care",
+                        "Hair care",
+                        "Make-up",
+                        "Fragrance",
+                        "Personal care"
+                    ]
+                },
+                {
+                    "key": "signature_glass",
+                    "name": "LAVKOO Signature Glass",
+                    "about": "Clear, lit glass over warm ivory and deep green",
+                    "picture": "http://localhost/assets/lavkoo/starters/signature_glass.webp",
+                    "pages": [
+                        "Home",
+                        "Offers",
+                        "Skin care guide",
+                        "Gifts",
+                        "Our story",
+                        "Help"
+                    ],
+                    "sections": 33,
+                    "left_out": [
+                        "Skin care",
+                        "Hair care",
+                        "Make-up",
+                        "Fragrance",
+                        "Personal care"
+                    ]
+                },
+                {
+                    "key": "pure_ivory",
+                    "name": "LAVKOO Pure Ivory",
+                    "about": "Quiet ivory surfaces, wide margins and almost no glass",
+                    "picture": "http://localhost/assets/lavkoo/starters/pure_ivory.webp",
+                    "pages": [
+                        "Home",
+                        "Skin care guide",
+                        "Our story",
+                        "Help"
+                    ],
+                    "sections": 21,
+                    "left_out": [
+                        "Skin care"
+                    ]
+                },
+                {
+                    "key": "forest",
+                    "name": "LAVKOO Forest",
+                    "about": "Deep green scenes with ivory type",
+                    "picture": "http://localhost/assets/lavkoo/starters/forest.webp",
+                    "pages": [
+                        "Home",
+                        "Offers",
+                        "Gifts",
+                        "Our story",
+                        "Help"
+                    ],
+                    "sections": 27,
+                    "left_out": [
+                        "Skin care",
+                        "Fragrance"
+                    ]
+                },
+                {
+                    "key": "soft_beauty",
+                    "name": "LAVKOO Soft Beauty",
+                    "about": "Sage and dusty rose with rounder shapes",
+                    "picture": "http://localhost/assets/lavkoo/starters/soft_beauty.webp",
+                    "pages": [
+                        "Home",
+                        "Skin care guide",
+                        "Gifts",
+                        "Offers",
+                        "Our story",
+                        "Help"
+                    ],
+                    "sections": 32,
+                    "left_out": [
+                        "Skin care",
+                        "Fragrance"
+                    ]
+                },
+                {
+                    "key": "celebration",
+                    "name": "LAVKOO Celebration",
+                    "about": "Champagne light for Ramadan, Eid, national days and shopping seasons",
+                    "picture": "http://localhost/assets/lavkoo/starters/celebration.webp",
+                    "pages": [
+                        "Home",
+                        "Gifts",
+                        "Offers",
+                        "Our story",
+                        "Help"
+                    ],
+                    "sections": 29,
+                    "left_out": [
+                        "Fragrance"
+                    ]
+                },
+                {
+                    "key": "classic",
+                    "name": "LAVKOO Classic",
+                    "about": "The earlier storefront: white pages, squarer corners and no glass",
+                    "picture": "http://localhost/assets/lavkoo/starters/classic.webp",
+                    "pages": [
+                        "Home",
+                        "Offers",
+                        "Help"
+                    ],
+                    "sections": 22,
+                    "left_out": [
+                        "Skin care",
+                        "Hair care"
+                    ]
+                }
+            ],
+            "themes": []
+        },
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z"
+        }
+    }
+}

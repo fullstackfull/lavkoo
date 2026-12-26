@@ -20,6 +20,35 @@
                 "http://localhost/assets/back-end/img/placeholder/product.png"
             ],
             "most_pictures": 12,
+            "guide": {
+                "key": "product",
+                "for": "product_in_lists_and_on_its_own_page",
+                "kind": "picture",
+                "width": 1200,
+                "height": 1200,
+                "ratio": "1:1",
+                "least_width": 800,
+                "least_height": 800,
+                "largest_kb": 2048,
+                "aim_kb": 200,
+                "formats": [
+                    "webp",
+                    "jpg",
+                    "jpeg",
+                    "png",
+                    "gif"
+                ],
+                "preferred": "webp",
+                "fit": "contain",
+                "transparent": "no",
+                "free_shape": false,
+                "safe": [
+                    90,
+                    90
+                ],
+                "phone": null,
+                "app": null
+            },
             "has_price": true
         },
         "meta": {

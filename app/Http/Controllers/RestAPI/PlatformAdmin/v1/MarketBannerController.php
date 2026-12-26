@@ -34,7 +34,7 @@ class MarketBannerController extends ManagementController
         since: 'v1',
         group: 'platform_admin',
         summary: 'The banners customers of one market can be shown, newest first',
-        description: 'For ONE market (`market`, required). `may_change` is false for a banner that also runs in a market this operator does not see. A banner that belongs to a theme is not in it: it is changed in a draft of the theme.',
+        description: 'For ONE market (`market`, required). `may_change` is false for a banner that also runs in a market this operator does not see. A banner that belongs to a theme is not in it: it is changed in a draft of the theme. `meta.guides` says what fits the `picture` and the `mobile_picture` of a banner of each place.',
         idempotent: true,
     )]
     public function index(Request $request): JsonResponse
@@ -47,7 +47,7 @@ class MarketBannerController extends ManagementController
             market: $market,
             offset: $page->offset(),
             limit: $page->perPage,
-        ), meta: ['places' => $this->banners->placesOfANewOne()]);
+        ), meta: ['places' => $this->banners->placesOfANewOne(), 'guides' => $this->banners->guides()]);
     }
 
     #[ApiDoc(
@@ -98,6 +98,36 @@ class MarketBannerController extends ManagementController
             $done = $this->banners->rewrite(principal: $principal, market: $market, bannerId: $id, words: $words);
 
             return new PlatformAdminAct(market: $market, answer: $done['banner'], before: ['rewritten' => []], after: ['rewritten' => array_keys($words)], detail: ['banner_id' => $id]);
+        });
+    }
+
+    #[ApiDoc(
+        audience: ApiDoc::ADMIN,
+        visibility: ApiDoc::INTERNAL,
+        stability: ApiDoc::BETA,
+        since: 'v1',
+        group: 'platform_admin',
+        summary: 'Put a new picture on a banner',
+        description: 'For ONE market (`market`, required), as a form with a `picture`, a `mobile_picture` (the one phones and the apps show) or both. The one that is not sent stays. Refused for a banner that also runs where this operator sees nothing.',
+        idempotent: false,
+    )]
+    public function picture(Request $request, int $id): JsonResponse
+    {
+        $market = $this->market(request: $request);
+        $principal = $this->principal(request: $request);
+
+        return $this->act(request: $request, market: $market, module: PlatformPanelHand::MARKETING, act: function () use ($request, $market, $principal, $id): PlatformAdminAct {
+            $rules = $this->banners->rulesOfThePictures();
+            PlatformFormCheck::of(request: $request, rules: $rules);
+            $pictures = array_filter(array_intersect_key($request->allFiles(), $rules));
+
+            if ($pictures === []) {
+                throw PlatformAdminApiException::invalidField(field: 'picture', expected: 'a picture, for one of: ' . implode(', ', array_keys($rules)));
+            }
+
+            $done = $this->banners->picture(principal: $principal, market: $market, bannerId: $id, pictures: $pictures);
+
+            return new PlatformAdminAct(market: $market, answer: $done['banner'], before: $done['from'], after: $done['to'], detail: ['banner_id' => $id]);
         });
     }
 
