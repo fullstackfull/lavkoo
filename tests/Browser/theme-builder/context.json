@@ -84,5 +84,25 @@
     "settings": {
       "terms_from": "written"
     }
+  },
+  "page_core.tile_image_alt": {
+    "settings": {
+      "tile_image": "/public/assets/lavkoo/placeholders/square-fragrance.webp"
+    }
+  },
+  "page_core.tile_text": {
+    "settings": {
+      "tile_title": "Told first"
+    }
+  },
+  "page_core.tile_color": {
+    "settings": {
+      "tile_title": "Told first"
+    }
+  },
+  "page_core.tile_position": {
+    "settings": {
+      "tile_title": "Told first"
+    }
   }
 }

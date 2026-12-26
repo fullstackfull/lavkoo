@@ -122,7 +122,13 @@ async function controls(page) {
 }
 
 /* Movements that wait for something to happen: it is made to happen, and what the page then does is written down. */
+const inTheField = (page) => page.evaluate(() => document.querySelector('[name="name"].search-bar-input').placeholder);
 const PROBES = {
+    examples: inTheField,
+    examples_en: async (page) => {
+        const address = new URL(page.url()); address.searchParams.set('studio_language', 'en');
+        await page.goto(address.href, { waitUntil: 'load' }); return inTheField(page);
+    },
     header: async (page) => { await page.evaluate(() => scrollTo({ top: 700, behavior: 'instant' })); await page.waitForTimeout(400); return page.evaluate(() => document.documentElement.classList.contains('lk-gathered')); },
     mobile_nav: async (page) => { await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' })); await page.waitForTimeout(900); return page.evaluate(() => getComputedStyle(document.querySelector('.lk-dock')).opacity); },
     reveal: async (page) => page.evaluate(() => [...document.querySelectorAll('.ml-reveal')].filter((one) => !one.classList.contains('is-in')).map((one) => getComputedStyle(one).opacity).join()),
@@ -164,7 +170,7 @@ const PROBES = {
 };
 
 /* A name of the list below that is a movement, or the one part of the pages that is only seen while something is on its way. */
-const isTried = (part, key) => PROBES[key] && (part === 'motion' || ['loading', 'warning'].includes(key));
+const isTried = (part, key) => PROBES[key] && (part === 'motion' || ['loading', 'warning', 'examples', 'examples_en'].includes(key));
 
 async function effects({ browser, context, page }) {
     await open(page);

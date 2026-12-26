@@ -133,7 +133,7 @@ const watchMotion = () => {
 /* Where everything of the page stands and what it wears, for a setting that arranges the page itself. */
 const standing = () => [...document.body.querySelectorAll('*')].filter((node) => node.offsetParent).map((node) => {
     const { x, width, height } = node.getBoundingClientRect(); const worn = getComputedStyle(node);
-    return [node.tagName, Math.round(x), Math.round(width), Math.round(height), worn.textAlign, worn.backgroundColor, worn.borderTopWidth].join(' ');
+    return [node.tagName, Math.round(x), Math.round(width), Math.round(height), worn.textAlign, worn.backgroundColor, worn.borderTopWidth, node.alt || ''].join(' ');
 }).join('\n');
 
 /* The editor shows a stand-in for a page that needs a customer or a basket first, so the draft is read on the page itself, by a customer. */
@@ -190,7 +190,10 @@ async function onEachPage(page, section) {
         for (const tab of await page.$$eval('#tb-tabs [data-tab]', (list) => list.filter((one) => !one.hidden).map((one) => one.dataset.tab))) {
             await page.click(`#tb-tabs [data-tab="${tab}"]`);
             const keys = await page.$$eval('#tb-inspector [data-key]', (list) => [...new Set(list.filter((one) => one.offsetParent).map((one) => one.dataset.key))]);
-            for (const key of keys.filter((one) => section.own[one])) {
+            const asked = process.env.STUDIO_KEYS?.split(',');
+            for (const key of keys.filter((one) => section.own[one] && (!asked || asked.includes(one)))) {
+                const before = Object.entries(FIRST[`${section.type}.${key}`]?.settings || {});
+                for (const [name, value] of before) { await page.locator(`#tb-inspector [data-key="${name}"]`).first().fill(value); await settled(); }
                 const field = section.own[key];
                 const control = page.locator(`#tb-inspector [data-key="${key}"]`).first();
                 const choose = async (value) => { if (field.type === 'select') await control.selectOption(String(value)); else if (field.type === 'boolean') await control.setChecked(value === '1' || value === true, { force: true }); else if (field.type === 'color' && value === '') {
@@ -204,6 +207,7 @@ async function onEachPage(page, section) {
                 const there = field.type === 'select' ? await control.locator('option').evaluateAll((list) => list.map((one) => one.value)) : null;
                 for (const value of valuesOf(key, field).filter((one) => !there || there.includes(String(one)))) found.push({ key: `${key} @page=${zone}`, value, changes: await choose(value) === without ? [] : ['look'] });
                 if (await choose(field.default ?? '') !== without) broken.push(`${key} on ${zone} does not go back`);
+                for (const [name] of before) { await page.locator(`#tb-inspector [data-key="${name}"]`).first().fill(''); await settled(); }
                 offered.push(key);
             }
         }
