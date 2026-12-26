@@ -105,6 +105,7 @@ final class PlatformWorld
         foreach (['login_options' => ['manual_login' => 1, 'otp_login' => 0, 'social_login' => 0], 'social_media_for_login' => ['google' => 0, 'facebook' => 0, 'apple' => 0], 'email_verification' => 0, 'phone_verification' => 0] as $key => $value) {
             DB::table('login_setups')->updateOrInsert(['key' => $key], ['value' => is_array($value) ? json_encode($value) : (string) $value] + $this->stamps());
         }
+        $this->providers();
         DB::table('shipping_types')->updateOrInsert(['seller_id' => 0], ['shipping_type' => 'order_wise'] + $this->stamps());
     }
 
@@ -205,6 +206,16 @@ final class PlatformWorld
     /** The one online payment of the world is the stand-in that answers on this machine; its key is made by the world and read from the environment. */
     private function payments(): void
     {
+        $this->rows->add('offline_payment_methods', [
+            'method_name' => 'Test bank transfer', 'method_fields' => json_encode([['input_name' => 'bank_name', 'input_data' => 'Invented Bank']]),
+            'method_informations' => json_encode([['customer_input' => 'reference_number', 'customer_placeholder' => 'Reference number', 'is_required' => 1]]), 'status' => 1,
+        ] + $this->stamps());
+        $this->rows->add('withdrawal_methods', ['method_name' => self::PAYOUT_METHOD, 'method_fields' => json_encode([['input_type' => 'string', 'input_name' => 'account_name', 'placeholder' => 'Account name', 'is_required' => 1]]), 'is_default' => 1, 'is_active' => 1, 'vendor_status' => 1] + $this->stamps());
+    }
+
+    /** The card provider and the sender of texts of this world, whose addresses are its own. */
+    private function providers(): void
+    {
         $answersAt = (string) config('test_world.payments.address');
 
         if ($answersAt !== '') {
@@ -219,12 +230,6 @@ final class PlatformWorld
             'id' => (string) Str::uuid(), 'live_values' => $sms = json_encode(['gateway' => 'twilio', 'mode' => 'live', 'status' => 1, 'sid' => 'TEST', 'messaging_service_sid' => 'TEST', 'token' => 'TEST', 'from' => 'LAVKOO', 'otp_template' => 'Your test code is #OTP#']),
             'test_values' => $sms, 'mode' => 'live', 'is_active' => 1, 'additional_data' => null,
         ] + $this->stamps());
-
-        $this->rows->add('offline_payment_methods', [
-            'method_name' => 'Test bank transfer', 'method_fields' => json_encode([['input_name' => 'bank_name', 'input_data' => 'Invented Bank']]),
-            'method_informations' => json_encode([['customer_input' => 'reference_number', 'customer_placeholder' => 'Reference number', 'is_required' => 1]]), 'status' => 1,
-        ] + $this->stamps());
-        $this->rows->add('withdrawal_methods', ['method_name' => self::PAYOUT_METHOD, 'method_fields' => json_encode([['input_type' => 'string', 'input_name' => 'account_name', 'placeholder' => 'Account name', 'is_required' => 1]]), 'is_default' => 1, 'is_active' => 1, 'vendor_status' => 1] + $this->stamps());
     }
 
     private function hash(): string

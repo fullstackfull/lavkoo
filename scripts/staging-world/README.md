@@ -9,6 +9,7 @@ against the whole platform and then undone. Everything in it is made up: people,
 export WORLD_HOME=/some/empty/folder      # logs, storage, snapshots, settings
 export WORLD_DATABASE=lavkoo_world        # lavkoo_ and a word: anything else is refused
 export WORLD_TREE=/path/to/the/code
+export WORLD_PORTS=8420                    # the first of ten ports that are this world's alone
 
 scripts/staging-world/up.sh               # writes $WORLD_HOME/world.env the first time, with a password made up on the spot
 scripts/staging-world/status.sh
@@ -16,7 +17,7 @@ scripts/staging-world/status.sh
 
 It needs nginx, php-fpm 8.3, redis, MariaDB, python3, zstd, rsync and iptables, and root (for the wall below). The database needs a full schema first: the platform's migrations
 do not begin from an empty database (`CLAUDE.md`), and its first dump is not in the repository. A structure whose column types were
-inferred from the code needs `inferred-columns.sql` as well.
+inferred from the code needs a few of them corrected as well; that list is not in the repository either.
 
 | Script | What it does |
 |---|---|
@@ -24,6 +25,20 @@ inferred from the code needs `inferred-columns.sql` as well.
 | `deploy.sh` | Copies the code of `WORLD_TREE` into the world. The world never runs from a working tree. |
 | `snapshot.sh NAME`, `reset.sh NAME` | Keep the database and the files, and go back to them. `clean` is the name when none is given. |
 | `work.sh` | The two queue workers and the scheduler alone. |
+
+## Worlds side by side
+
+Each world has its own folder, database, ten ports, redis, workers, stand-ins, firewall chain and system group, so one can be broken while the others work.
+
+```bash
+WORLD_HOME=/worlds/e1 WORLD_DATABASE=lavkoo_e1 WORLD_PORTS=8440 WORLD_TREE=/some/tree scripts/staging-world/new.sh /home/of/a/world/that/stands
+WORLD_TREE=/another/tree /worlds/e1/w deploy   # puts another tree into it, migrates and restarts; from then on it is that tree the world runs
+/worlds/e1/w reset                             # back to `clean`, on that tree
+/worlds/e1/w status | down | up | snapshot NAME | artisan world:reconcile | js what-is-charged.js KW
+```
+
+It is a copy of the other's snapshot, so the two have the same accounts, the same password and the same rows. The ports in this file are those of 8420: take the world's own first port
+in its place. Four php processes serve a world (`WORLD_WORKERS`).
 
 ## Fill
 
