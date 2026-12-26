@@ -70,8 +70,8 @@ class EachOwnerStillReadsTheirOwnFieldsTest extends TestCase
         $row = (array) DB::table('coupons')->find($id);
 
         $this->actingAs((new Seller())->forceFill(['id' => WholeShop::SHOP_ID]), 'seller');
-        $this->assertReads(expected: $row, model: Coupon::class, id: $id, fields: ['budget', 'total_uses_limit'], at: '/vendor/coupon/index');
-        $this->assertReads(expected: [], model: Coupon::class, id: $id, fields: ['budget', 'total_uses_limit'], at: '/api/v1/coupon/list');
+        $this->assertReads(expected: $row, model: Coupon::class, id: $id, fields: ['budget', 'total_uses_limit', 'shop_share_percent'], at: '/vendor/coupon/index');
+        $this->assertReads(expected: [], model: Coupon::class, id: $id, fields: ['budget', 'total_uses_limit', 'shop_share_percent'], at: '/api/v1/coupon/list');
     }
 
     public function test_the_app_of_a_shop_reads_its_own_account_and_registration(): void
