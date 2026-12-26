@@ -9791,4 +9791,8 @@ return [
 	'sellerwise_shipping' => 'Envío por la tienda',
 	'cod' => 'Contra reembolso',
 	'guest' => 'Invitado',
+	'send_an_address_people_still_ask_for_to_the_page_that_took_its_place' => 'Envíe cada dirección que todavía se pide a la página que ocupó su lugar.',
+	'each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools' => 'Cada buscador le da este código al añadir su sitio a sus herramientas para webmasters.',
+	'choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with' => 'Elija qué pueden mostrar los buscadores de esta página y el título, el texto y la imagen con que se comparte.',
+	'the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own' => 'La dirección con la que los buscadores listan esta página. Déjela vacía para usar la propia.',
 ];

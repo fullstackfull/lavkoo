@@ -138,6 +138,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-pagination-fraction' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .swiper-slide' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: opens #collapseNewSlider' => self::A_SAMPLE_LEFT_IN_THE_HELP,
+        'resources/views/layouts/admin/app.blade.php :: form POST {{ route(\'admin.logout\') }}' => 'the address has always answered GET alone, so the form of this dialog could only be refused; its button is the link the other sign-out dialog uses',
         'resources/views/admin-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
         'resources/views/admin-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
         'resources/views/vendor-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,

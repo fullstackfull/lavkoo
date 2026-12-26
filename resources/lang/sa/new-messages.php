@@ -10698,4 +10698,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'partially_paid' => 'مدفوع جزئيًا',
 	'sellerwise_shipping' => 'الشحن من المتجر',
 	'guest' => 'زائر',
+	'send_an_address_people_still_ask_for_to_the_page_that_took_its_place' => 'وجّه كل عنوان ما زال الزوار يطلبونه إلى الصفحة التي حلّت محله.',
+	'each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools' => 'يعطيك كل محرك بحث هذا الرمز عند إضافة موقعك إلى أدوات مشرفي المواقع لديه.',
+	'choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with' => 'حدّد ما يجوز لمحركات البحث عرضه من هذه الصفحة، والعنوان والنص والصورة التي تظهر عند مشاركتها.',
+	'the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own' => 'العنوان الذي تعتمده محركات البحث لهذه الصفحة. اتركه فارغًا لاعتماد عنوان الصفحة نفسها.',
 ];

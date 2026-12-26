@@ -13659,4 +13659,8 @@ return [
 	'bulk_decrease' => 'Bulk: taken off',
 	'partially_paid' => 'Partly paid',
 	'sellerwise_shipping' => 'Shipping by the shop',
+	'send_an_address_people_still_ask_for_to_the_page_that_took_its_place' => 'Send an address people still ask for to the page that took its place.',
+	'each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools' => 'Each search engine gives you this code when you add your site to its webmaster tools.',
+	'choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with' => 'Choose what search engines may show of this page, and the title, text and picture it is shared with.',
+	'the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own' => 'The address search engines list this page under. Leave it empty to use the page\'s own.',
 ];

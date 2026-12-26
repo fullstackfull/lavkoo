@@ -2520,4 +2520,8 @@ return [
 	'sellerwise_shipping' => 'विक्रेता द्वारा शिपिंग',
 	'cod' => 'कैश ऑन डिलीवरी',
 	'guest' => 'अतिथि',
+	'send_an_address_people_still_ask_for_to_the_page_that_took_its_place' => 'जिस पते पर लोग अब भी आते हैं, उसे उसकी जगह लेने वाले पेज पर भेजें।',
+	'each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools' => 'हर सर्च इंजन अपने वेबमास्टर टूल में साइट जोड़ने पर आपको यह कोड देता है।',
+	'choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with' => 'चुनें कि सर्च इंजन इस पेज का क्या दिखा सकते हैं और साझा करने पर कौन सा शीर्षक, पाठ और तस्वीर दिखे।',
+	'the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own' => 'वह पता जिस पर सर्च इंजन यह पेज सूचीबद्ध करते हैं। पेज का अपना पता रखने के लिए ख़ाली छोड़ें।',
 ];

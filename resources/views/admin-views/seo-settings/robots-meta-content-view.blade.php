@@ -17,11 +17,7 @@
                     <h4 class="title m-0">{{translate('Robots_Meta_Content_&_OG_Meta_Content')}}</h4>
                     <p class="m-0">
                         {{ translate("optimize_your_Websites_performance_indexing_status_and_search_visibility") }}
-                        <a href="{{ 'https://6amtech.com/blog/robots-meta-content-and-og-content/' }}"
-                           target="_blank"
-                           class="text-primary text-decoration-underline fw-semibold">
-                            {{ translate('Learn_more') }}
-                        </a>
+                        {{ translate('choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with') }}
                     </p>
                 </div>
                 <div>
@@ -109,12 +105,7 @@
                                                class="form-control" name="canonicals_url" value="{{ $pageData['canonicals_url'] ?? '' }}">
                                         <div class="mt-2 fs-12">
                                             <div>
-                                                {{translate('Learn how to get it.')}}
-                                                <a href="{{ 'https://6amtech.com/blog/canonical-urls/' }}"
-                                                   target="_blank"
-                                                   class="text-primary text-decoration-underline fw-semibold">
-                                                    {{ translate('learn_more') }}
-                                                </a>
+                                                {{ translate('the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own') }}
                                             </div>
                                         </div>
                                     </div>
