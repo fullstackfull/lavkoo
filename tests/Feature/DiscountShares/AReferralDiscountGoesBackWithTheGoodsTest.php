@@ -316,6 +316,95 @@ class AReferralDiscountGoesBackWithTheGoodsTest extends ApiAddressTestCase
         $this->assertEveryReconciliationIsClean();
     }
 
+    /** @return iterable<string, array{array<int, float>, float}> what the order is saved with, and the shop's due of it */
+    public static function edits(): iterable
+    {
+        yield 'a line more' => [[self::SAUDI_PRODUCT => 100, self::SAUDI_PRODUCT + 100 => 40, 0 => 60], 185.0];
+        yield 'a line less' => [[self::SAUDI_PRODUCT => 100], 92.5];
+    }
+
+    /** The discount of an edited order stays the amount it was, and is laid on the lines the order has now. */
+    #[DataProvider('edits')]
+    public function test_an_edited_order_gives_it_back_by_the_lines_it_has_now(array $lines, float $due): void
+    {
+        config([TheLedgerFollowsAnEdit::SETTING => true]);
+        $order = $this->sellToAReferredCustomer('SA', self::SAUDI_PRODUCT, [100, 40]);
+        $this->assertSame(14.0, $this->sharesOf($order)['referral']['platform']);
+        if (isset($lines[0])) {
+            $lines[$this->anotherProductLike(self::SAUDI_PRODUCT, price: 60)] = $lines[0];
+            unset($lines[0]);
+        }
+
+        $this->saveTheOrderAs($order, $lines);
+
+        $this->assertSame(['referral' => ['discount' => 14.0, 'platform' => 14.0, 'shop' => 0.0]], $this->sharesOf($order));
+        $this->assertSame(2, DB::table('order_discount_shares')->where('order_id', $order->id)->whereNotNull('replaced_at')->count(), 'the first shares are kept');
+        $this->deliverTheOrder($order);
+        $edited = DB::table('orders')->where('id', $order->id)->sole();
+        $this->assertSame([array_sum($lines) - 14.0, 14.0], [(float) $edited->order_amount, (float) $edited->refer_and_earn_discount], 'the customer keeps the discount');
+        $this->assertTheShopHolds($due, 'the goods of the edited order less their commission');
+        $this->assertTheReportsAgreeWithTheWallet($order, $due);
+
+        foreach (DB::table('order_details')->where('order_id', $order->id)->pluck('id') as $line) {
+            $this->giveBackTheLine($order, $line);
+        }
+        $this->assertTheShopHolds(0.0, 'nothing is left');
+        $this->assertSame(14.0, $this->takenBackOf($order));
+        $this->assertEveryReconciliationIsClean();
+    }
+
+    /** An order paid beforehand and saved again as it was costs what it did: neither side owes the other the discount. */
+    public function test_an_edit_that_changes_nothing_asks_the_customer_for_nothing(): void
+    {
+        $order = $this->sellToAReferredCustomer('SA', self::SAUDI_PRODUCT, [100]);
+        $this->isPaidBeforehand($order, 'inhouse_shipping');
+        DB::table('orders')->where('id', $order->id)->update(['shipping_cost' => 0, 'order_amount' => 90]);
+
+        $this->saveTheOrderAs($order, [self::SAUDI_PRODUCT => 100]);
+
+        $edit = DB::table('order_edit_histories')->where('order_id', $order->id)->sole();
+        $this->assertSame([90.0, 0.0, 0.0], [(float) $edit->order_amount, (float) $edit->order_due_amount, (float) $edit->order_return_amount]);
+    }
+
+    public function test_an_edited_order_of_a_shop_that_takes_the_money_itself_is_paid_the_discount_once(): void
+    {
+        config([TheLedgerFollowsAnEdit::SETTING => true]);
+        $order = $this->sellToAReferredCustomer('SA', self::SAUDI_PRODUCT, [100, 40]);
+        $this->saveTheOrderAs($order, [self::SAUDI_PRODUCT => 100]);
+        DB::table('orders')->where('id', $order->id)->update(['shipping_responsibility' => 'sellerwise_shipping']);
+
+        $this->deliverTheOrder($order);
+        $this->assertSame([92.5, 92.5, 14.0], [$this->heldByAShopThatTookTheMoney(), $this->onTheLedger(), $this->earned()], '86 in cash, 14 from the platform, less 7.5');
+
+        $this->returnTheGoodsOf($order);
+        $this->assertSame([0.0, 0.0], [$this->heldByAShopThatTookTheMoney(), $this->onTheLedger()]);
+    }
+
+    /** What is left of the goods is all a discount can come off. */
+    public function test_an_edit_that_leaves_less_than_the_discount_leaves_that_much_of_it(): void
+    {
+        config([TheLedgerFollowsAnEdit::SETTING => true]);
+        $order = $this->sellToAReferredCustomer('SA', self::SAUDI_PRODUCT, [100, 5], percent: 50);
+
+        $this->saveTheOrderAs($order, [self::SAUDI_PRODUCT + 100 => 5]);
+
+        $edited = DB::table('orders')->where('id', $order->id)->sole();
+        $this->assertSame([0.0, 5.0], [(float) $edited->order_amount, (float) $edited->refer_and_earn_discount]);
+        $this->assertSame(['referral' => ['discount' => 5.0, 'platform' => 5.0, 'shop' => 0.0]], $this->sharesOf($order));
+    }
+
+    /** An edit of an older order is worth what it always was: the discount is off the customer's price no longer, and nothing about that is changed. */
+    public function test_an_edit_of_an_older_order_is_what_it_was(): void
+    {
+        $order = $this->sellBeforeTheDecision(fn (): object => $this->sellToAReferredCustomer('SA', self::SAUDI_PRODUCT, [100, 40]));
+
+        $this->saveTheOrderAs($order, [self::SAUDI_PRODUCT => 100]);
+
+        $edited = DB::table('orders')->where('id', $order->id)->sole();
+        $this->assertSame([100.0, 14.0], [(float) $edited->order_amount, (float) $edited->refer_and_earn_discount]);
+        $this->assertSame([], $this->sharesOf($order));
+    }
+
     /** Beside a coupon that the platform and the shop share, each discount goes back by its own shares. */
     #[DataProvider('storefronts')]
     public function test_a_coupon_in_the_same_order_goes_back_beside_it(string $country, int $product): void

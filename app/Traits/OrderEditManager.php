@@ -440,7 +440,8 @@ trait OrderEditManager
         $shippingCost = self::getEditOrderTotalShippingCost(order: $order, editedOrder: $editedOrder);
         $couponSummary = self::calculateTotalCouponAmount(order: $order, editedOrder: $editedOrder);
         $freeDeliveryOverAmount = self::checkFreeDeliveryOrderAmountArray(request: $request, order: $order, editedOrder: $editedOrder);
-        $orderAmount = $couponSummary['total_cart_amount'] - $couponSummary['discount'] + $shippingCost;
+        $referralDiscount = $this->recordedReferralDiscountOfTheEdit(order: $order, couponSummary: $couponSummary);
+        $orderAmount = $couponSummary['total_cart_amount'] - $couponSummary['discount'] + $shippingCost - ($referralDiscount ?? 0);
 
         $isShippingFree = 0;
         if ($freeDeliveryOverAmount['status'] && $freeDeliveryOverAmount['shipping_cost_saved'] > 0 && $couponSummary['coupon_type'] != 'free_delivery') {
@@ -453,7 +454,7 @@ trait OrderEditManager
             'order_amount' => $orderAmount,
             'is_shipping_free' => $isShippingFree || ($couponSummary['coupon_type'] == 'free_delivery' ?? false),
             'coupon_discount' => $couponSummary['discount'] ?? 0,
-            'refer_and_earn_discount' => $order['refer_and_earn_discount'] ?? 0,
+            'refer_and_earn_discount' => $referralDiscount ?? $order['refer_and_earn_discount'] ?? 0,
             'free_delivery_discount' => $isShippingFree || ($couponSummary['coupon_type'] == 'free_delivery') ? $shippingCost : 0,
         ];
 
@@ -500,6 +501,10 @@ trait OrderEditManager
             'edited_status' => 1,
             'updated_at' => Carbon::now(),
         ];
+
+        if ($referralDiscount !== null) {
+            $orderArray['refer_and_earn_discount'] = $referralDiscount;
+        }
 
         if ($order['payment_method'] == 'cash_on_delivery') {
             $orderDueAmount = 0;
@@ -555,6 +560,23 @@ trait OrderEditManager
         return $couponSummary['coupon_type'] !== 'free_delivery' && app(OrderDiscountShares::class)->areRecordedOf(orderId: $order['id'])
             ? (float) $couponSummary['discount']
             : 0.0;
+    }
+
+    /**
+     * An order with its referral discount on record keeps it through an edit, up to what is left to pay for the goods. The shop is paid that discount by the
+     * platform, so it has to be off what the customer pays. Null for any other order: an edit has always let the discount go there, and goes on doing so.
+     *
+     * @param array<string, mixed> $couponSummary
+     */
+    private function recordedReferralDiscountOfTheEdit(object|array $order, array $couponSummary): ?float
+    {
+        if (!app(OrderDiscountShares::class)->isTheReferralRecordedOf(orderId: $order['id'])) {
+            return null;
+        }
+
+        $goods = $couponSummary['total_cart_amount'] - $this->couponOffTheGoodsOfARecordedOrder(order: $order, couponSummary: $couponSummary);
+
+        return min((float) $order['refer_and_earn_discount'], max(0.0, $goods));
     }
 
     public function checkEditOrderMinimumOrderAmount(object|array $order = [], int|float|null $totalCartAmount = 0, object|array $data = []): array

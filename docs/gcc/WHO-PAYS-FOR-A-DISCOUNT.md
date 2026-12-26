@@ -134,6 +134,8 @@ Goods of 100.00, 10.00 off for the referral, commission 7.5%, the commission of 
 - Returned in part, the platform gets back the same per cent of each share as of the money returned, in whole coins, and the last refund takes exactly what is left.
 - The refund asks a shop for the discount only when the order was settled with it, so never for more than it was paid.
 - In the seller ledger a line has always stood at its price before this discount. The sale therefore needs no entry of its own, and on a refund the discount is a part of the entry of the refund.
+- **An edited order keeps the discount.** An edit used to leave it on the order and charge the customer without it: goods of 100.00 with 10.00 off, saved again unchanged, cost 100.00. A shop that takes the money itself would
+  then hold the 100.00 and be paid the 10.00 too. A new order costs the goods less the discount after an edit too, and no less than nothing. An older order is edited as before.
 
 ## Proof
 
