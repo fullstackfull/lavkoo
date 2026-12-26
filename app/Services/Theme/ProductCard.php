@@ -3,7 +3,7 @@
 namespace App\Services\Theme;
 
 use App\Models\Product;
-use Illuminate\Support\Carbon;
+use App\Services\Theme\Components\SharedFields;
 
 /**
  * What the look of the shop lets a product's card show beside its name and price. It reads the product as it stands and asks no other table.
@@ -120,9 +120,7 @@ final class ProductCard
 
     private static function runsNow(array $sign): bool
     {
-        return trim((string) $sign['text']) !== ''
-            && (empty($sign['starts_on']) || Carbon::parse($sign['starts_on'])->isPast())
-            && (empty($sign['ends_on']) || Carbon::parse($sign['ends_on'])->isFuture());
+        return trim((string) $sign['text']) !== '' && SharedFields::isInSeason($sign);
     }
 
     private static function names(?string $ids, int|string|null $id): bool

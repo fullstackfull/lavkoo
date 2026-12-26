@@ -3,6 +3,13 @@
     @if ($menu['image'])
         <{{ $menu['link'] ? 'a' : 'div' }} class="lk-phone-departments__campaign" @if ($menu['link']) href="{{ $menu['link'] }}" @endif>@include('theme-sections.partials.picture', ['card' => $menu])</{{ $menu['link'] ? 'a' : 'div' }}>
     @endif
+    @if ($links)
+        <div class="lk-menu-links">
+            @foreach ($links as $menuLink)
+                <a class="lk-menu-link is-{{ $menuLink['tone'] }}" href="{{ $menuLink['link'] }}"><span>{{ $menuLink['text'] }}</span></a>
+            @endforeach
+        </div>
+    @endif
     <div class="lk-phone-departments__side" role="tablist" aria-orientation="vertical" aria-label="{{ translate('categories') }}">
         @foreach ($departments as $department)
             <button type="button" role="tab" id="lk-department-{{ $department->id }}" aria-controls="lk-department-{{ $department->id }}-held" aria-selected="{{ $loop->first ? 'true' : 'false' }}" @if (!$loop->first) tabindex="-1" @endif>

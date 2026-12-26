@@ -15,7 +15,6 @@ return [
         'image_alt' => SharedFields::DESCRIPTION,
         'body' => ['type' => 'textarea', 'label' => 'sign_terms', 'default' => ''],
         ...SharedFields::BUTTON,
-        'starts_on' => ['type' => 'datetime', 'label' => 'starts_on', 'default' => null, 'hint' => 'in_the_time_of_the_shop'],
-        'ends_on' => ['type' => 'datetime', 'label' => 'ends_on', 'default' => null, 'hint' => 'in_the_time_of_the_shop'],
+        ...SharedFields::SEASON,
     ],
 ];

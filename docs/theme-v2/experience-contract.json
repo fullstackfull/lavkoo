@@ -4748,6 +4748,42 @@
                     "resource": "product"
                 }
             },
+            "menu_link": {
+                "text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "place": {
+                    "type": "select",
+                    "default": "in_the_bar",
+                    "options": [
+                        "in_the_bar",
+                        "over_the_departments"
+                    ]
+                },
+                "tone": {
+                    "type": "select",
+                    "default": "like_the_others",
+                    "options": [
+                        "like_the_others",
+                        "brand_colour",
+                        "accent",
+                        "highlight"
+                    ]
+                },
+                "starts_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "ends_on": {
+                    "type": "datetime",
+                    "default": null
+                }
+            },
             "picture": {
                 "image": {
                     "type": "image",
@@ -4820,6 +4856,29 @@
                 "focal_point": {
                     "type": "focal",
                     "default": null
+                }
+            },
+            "menu_tile": {
+                "category_id": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "category"
+                },
+                "image": {
+                    "type": "image",
+                    "default": ""
+                },
+                "image_alt": {
+                    "type": "text",
+                    "default": ""
+                },
+                "title": {
+                    "type": "text",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
                 }
             },
             "panel": {

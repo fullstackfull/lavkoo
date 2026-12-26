@@ -321,7 +321,7 @@
 
                     @inject('mainMenu', 'App\Services\Theme\MainMenu')
                     @if($mainMenu->picturedDepartments())
-                        @include('theme-sections.partials.phone-departments', ['menu' => $mainMenu->picturedDepartments(), 'departments' => $categories])
+                        @include('theme-sections.partials.phone-departments', ['menu' => $mainMenu->picturedDepartments(), 'links' => $mainMenu->linksOverTheDepartments(), 'departments' => $categories])
                     @else
                     <ul class="navbar-nav mega-nav1 pr-md-2 pl-md-2 d-block d-xl-none">
                         <li class="nav-item dropdown d-md-none">
@@ -333,6 +333,9 @@
                                 </span>
                             </a>
                             <ul class="dropdown-menu __dropdown-menu-2 text-align-direction">
+                                @foreach($mainMenu->linksOverTheDepartments() as $menuLink)
+                                    <li><a class="dropdown-item lk-menu-link is-{{ $menuLink['tone'] }}" href="{{ $menuLink['link'] }}"><span>{{ $menuLink['text'] }}</span></a></li>
+                                @endforeach
                                 @php($categoryIndex=0)
                                 @foreach($categories as $category)
                                     @php($categoryIndex++)
@@ -396,6 +399,12 @@
                         <li class="nav-item dropdown d-none d-md-block {{request()->is('/')?'active':''}}">
                             <a class="nav-link fw-semibold" href="{{route('home')}}">{{ translate('home')}}</a>
                         </li>
+
+                        @foreach($mainMenu->linksInTheBar() as $menuLink)
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold lk-menu-link is-{{ $menuLink['tone'] }}" href="{{ $menuLink['link'] }}"><span>{{ $menuLink['text'] }}</span></a>
+                            </li>
+                        @endforeach
 
                         @if(getWebConfig(name: 'product_brand'))
                             <li class="nav-item dropdown">
@@ -662,6 +671,13 @@
             <div class="container">
                 <div class="category-menu-wrap">
                     <ul class="category-menu">
+                        @if($mainMenu->linksOverTheDepartments())
+                            <li class="lk-menu-links">
+                                @foreach($mainMenu->linksOverTheDepartments() as $menuLink)
+                                    <a class="lk-menu-link is-{{ $menuLink['tone'] }}" href="{{ $menuLink['link'] }}"><span>{{ $menuLink['text'] }}</span></a>
+                                @endforeach
+                            </li>
+                        @endif
                         @foreach ($categories as $key=>$category)
                             <li>
                                 <a href="{{ route('category-products', ['slug' => $category['slug']]) }}">
@@ -689,6 +705,13 @@
                                                     @endforeach
                                                 @endif
                                             </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @if($mainMenu->picturesBy($category))
+                                    <div class="lk-menu-pictures">
+                                        @foreach($mainMenu->picturesBy($category) as $menuPicture)
+                                            <a href="{{ $menuPicture['link'] }}">@include('theme-sections.partials.picture', ['card' => ['image_alt' => $menuPicture['image_alt'], 'title' => ''] + $menuPicture])<span>{{ $menuPicture['title'] }}</span></a>
                                         @endforeach
                                     </div>
                                 @endif

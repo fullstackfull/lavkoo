@@ -54,9 +54,10 @@
 @media (min-width: 992px) {
   body.lk[data-lk-departments="pictures"] .category-menu-wrap .category-menu {
     display: flex; flex-flow: row wrap; justify-content: center; gap: 14px;
-    > li:not(:last-child) { flex: 1 1 145px; max-width: 230px; padding: 0 0 12px !important; overflow: hidden; border: var(--lk-hairline); text-align: center; }
-    > li:not(:last-child) > a { display: block; padding: 0; > span { flex-direction: column; gap: 10px !important; } img { width: 100%; height: auto; padding: 0; border-radius: 0 !important; object-fit: cover; } }
+    > li:not(:last-child, .lk-menu-links) { flex: 1 1 145px; max-width: 230px; padding: 0 0 12px !important; overflow: hidden; border: var(--lk-hairline); text-align: center; }
+    > li:not(:last-child, .lk-menu-links) > a { display: block; padding: 0; > span { flex-direction: column; gap: 10px !important; } img { width: 100%; height: auto; padding: 0; border-radius: 0 !important; object-fit: cover; } }
     > li:last-child { flex: 1 0 100%; }
+    > li:has(> .lk-menu-pictures) { flex-basis: 300px !important; max-width: 340px !important; > a img { aspect-ratio: 2 / 1; } } .lk-menu-pictures { padding-inline: 10px; }
     .mega_menu { justify-content: center; margin: 4px 10px 0; }
   }
   body.lk[data-lk-departments="columns"] .category-menu-wrap .category-menu {
@@ -66,6 +67,24 @@
     > li:last-child { column-span: all; > a { border: 0; } }
     .mega_menu { flex-direction: column; margin: 8px 0 0; }
   }
+}
+
+// Links and pictures of the merchant's own in the menu. A link in a colour of its own carries it as its ground, so that its letters stay legible
+body.lk .lk-menu-link:not(.is-like_the_others) {
+  color: var(--lk-on-primary) !important; span { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--lk-primary); color: var(--lk-on-primary); }
+  &.is-accent span { background: var(--lk-accent); color: var(--lk-on-accent); } &.is-highlight span { background: var(--lk-highlight); color: #0B2E22; }
+}
+.lk-menu-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; } }
+.lk-phone-departments > .lk-menu-links { grid-column: 1 / -1; padding-block: 8px; }
+.lk-menu-pictures { display: none; }
+@media (min-width: 992px) {
+  body.lk .category-menu-wrap .category-menu > li.lk-menu-links { display: flex !important; grid-column: 1 / -1; flex: 1 0 100%; max-width: none; column-span: all; padding: 0 12px 10px !important; border: 0; border-bottom: 1px solid var(--lk-border) !important; border-radius: 0; background: none; text-align: start; overflow: visible;
+    > a { display: inline-flex; min-height: 44px; padding: 0; border: 0; font-size: calc(15px * var(--lk-scale, 1)); &:hover { background: none; text-decoration: underline; text-underline-offset: 4px; } } }
+  body.lk .category-menu-wrap .category-menu > li:has(> .lk-menu-pictures) { grid-column: span 2; }
+  body.lk .lk-menu-pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+    a { display: block; color: var(--lk-text); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.5; text-align: center; &:hover { color: var(--lk-primary); text-decoration: underline; text-underline-offset: 4px; } }
+    picture { display: grid !important; } span { display: block; }
+    img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin: 0 0 6px; border-radius: calc(var(--lk-r-card) * .8); object-fit: cover; } }
 }
 
 // The menu of a phone with the departments down its side and what the chosen one holds in pictures beside them
