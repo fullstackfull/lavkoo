@@ -1028,7 +1028,7 @@ class ProductController extends Controller
         $validator->after(static function (ValidatorInstance $validator) use ($product, $request): void {
             $refusal = app(ShelfCountedByHand::class)->refusalOfTheForm(product: $product, form: $request);
             if ($refusal !== null) {
-                $validator->errors()->add('current_stock', translate($refusal));
+                $validator->errors()->add('current_stock', ShelfCountedByHand::inWords($refusal));
             }
         });
 
@@ -1420,7 +1420,7 @@ class ProductController extends Controller
         if ($product && $units !== null) {
             $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
             if ($refusal !== null) {
-                return response()->json(['message' => translate($refusal)], 403);
+                return response()->json(['message' => ShelfCountedByHand::inWords($refusal)], 403);
             }
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
@@ -1890,7 +1890,7 @@ class ProductController extends Controller
         if ($product && $units !== null) {
             $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
             if ($refusal !== null) {
-                return response()->json(['message' => translate($refusal)], 403);
+                return response()->json(['message' => ShelfCountedByHand::inWords($refusal)], 403);
             }
 
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);

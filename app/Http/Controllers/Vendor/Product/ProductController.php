@@ -848,7 +848,7 @@ class ProductController extends BaseController
             }
             $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $stockCount, variation: $dataArray['variation']);
             if ($refusal !== null) {
-                ToastMagic::warning(translate($refusal));
+                ToastMagic::warning(ShelfCountedByHand::inWords($refusal));
                 return back();
             }
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']] + $ownerScope);

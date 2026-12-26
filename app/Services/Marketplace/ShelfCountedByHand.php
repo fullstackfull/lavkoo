@@ -61,6 +61,15 @@ final class ShelfCountedByHand
         return $this->refusalOf(product: $product, units: $counts === [] ? (int) $form['current_stock'] : array_sum($counts), byVariant: $byVariant);
     }
 
+    /** What a refusal of this writer says to whoever counted. */
+    public static function inWords(string $refusal): string
+    {
+        return match ($refusal) {
+            self::BELOW_WHAT_IS_HELD => translate('stock_is_below_what_is_held'),
+            self::SET_BY_A_WAREHOUSE => translate('stock_is_set_by_the_warehouse_sync'),
+        };
+    }
+
     /** @param array<string, int|string> $byVariant */
     private function refusalOf(Product $product, int $units, array $byVariant, bool $forWriting = false): ?string
     {

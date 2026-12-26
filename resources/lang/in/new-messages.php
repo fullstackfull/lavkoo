@@ -4092,4 +4092,5 @@ return [
 	'fulfillment_shipped' => 'भेज दिया गया',
 	'order_edited' => 'ऑर्डर संपादित',
 	'legacy_seller_percentage' => 'दुकान की कमीशन दर',
+	'stock_is_set_by_the_warehouse_sync' => 'इस उत्पाद का स्टॉक गोदाम सिंक तय करता है; हाथ से लिखी संख्या सहेजी नहीं जाती।',
 ];

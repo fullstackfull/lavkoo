@@ -150,7 +150,7 @@ class ProductUpdateRequest extends FormRequest
 
                 $refusal = app(ShelfCountedByHand::class)->refusalOfTheForm(product: $product, form: $this);
                 if ($refusal !== null) {
-                    $validator->errors()->add('current_stock', translate($refusal));
+                    $validator->errors()->add('current_stock', ShelfCountedByHand::inWords($refusal));
                 }
 
                 if (!($this->has('colors_active') && $this->has('colors') && count($this['colors']) > 0) && !$this->file('images') && empty($productImages)) {

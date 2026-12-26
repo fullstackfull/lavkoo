@@ -11399,4 +11399,5 @@ return [
 	'fulfillment_shipped' => 'Enviado',
 	'order_edited' => 'Pedido modificado',
 	'legacy_seller_percentage' => 'Comisión de la tienda',
+	'stock_is_set_by_the_warehouse_sync' => 'La sincronización del almacén fija las existencias de este producto; una cifra escrita a mano no se guarda.',
 ];
