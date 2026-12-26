@@ -1,5 +1,25 @@
 // A customer of a market who buys the way the app does, over HTTP: what may be bought and what is refused is asked of the server and never of the panel.
-const { BASE, PASSWORD } = require('./lib');
+// The second half is the same customer on the website, in a browser.
+const { BASE, PASSWORD, rows } = require('./lib');
+
+// What a person of each market writes in a form.
+const OF = {
+    SA: { country: 'Saudi Arabia', currency: 'SAR', decimals: 2, phone: '55', digits: 9, city: 'Riyadh' },
+    AE: { country: 'United Arab Emirates', currency: 'AED', decimals: 2, phone: '50', digits: 9, city: 'Dubai' },
+    KW: { country: 'Kuwait', currency: 'KWD', decimals: 3, phone: '9', digits: 8, city: 'Salmiya' },
+    QA: { country: 'Qatar', currency: 'QAR', decimals: 2, phone: '66', digits: 8, city: 'Doha' },
+    BH: { country: 'Bahrain', currency: 'BHD', decimals: 3, phone: '39', digits: 8, city: 'Riffa' },
+    OM: { country: 'Oman', currency: 'OMR', decimals: 3, phone: '95', digits: 8, city: 'Muscat' },
+    EG: { country: 'Egypt', currency: 'EGP', decimals: 2, phone: '11', digits: 10, city: 'Cairo' },
+    SY: { country: 'Syrian Arab Republic', currency: 'SYP', decimals: 2, phone: '99', digits: 9, city: 'Damascus' },
+};
+const phoneOf = (market, number) => OF[market].phone + String(number).padStart(OF[market].digits - OF[market].phone.length, '0');
+
+// Every amount written on a page, as a number.
+const amounts = (said) => [...said.matchAll(/\d[\d,]*\.\d{2,3}/g)].map(([figure]) => Number(figure.replaceAll(',', '')));
+
+// The market that is the first one has no part of its own in the address.
+const shopOf = (market) => (market === 'SA' ? BASE : `${BASE}/${market.toLowerCase()}`);
 
 const ask = async (market, method, address, body, token) => {
     const answer = await fetch(`${BASE}/api/v1${address}`, {
@@ -54,4 +74,95 @@ const buy = async (market, token) => {
     return { orders: placed.said.order_ids || [], step: 'order', answer: words(placed) };
 };
 
-module.exports = { ask, signIn, fill, buy, words };
+const open = (page, address) => page.goto(address, { waitUntil: 'domcontentloaded' });
+const ready = (page) => page.waitForFunction(() => window.jQuery && document.readyState === 'complete');
+const after = (page, address, act) => Promise.all([page.waitForURL(address, { waitUntil: 'domcontentloaded' }), act()]);
+
+const signInOnTheSite = async (site, market, { email = `customer1.${market.toLowerCase()}@world.test`, password = PASSWORD } = {}) => {
+    await open(site, `${shopOf(market)}/customer/auth/login`);
+    await site.locator('input[name="user_identity"]:visible').first().fill(email);
+    await site.locator('input[name="password"]:visible').first().fill(password);
+    await after(site, (url) => !url.pathname.includes('login'), () => site.locator('input[name="password"]:visible').first().press('Enter'));
+
+    return site;
+};
+
+/** Opens a product, picks an option by its position, sets how many, and puts it in the basket. Answers the total the page showed for that choice. */
+const intoTheBasket = async (site, market, slug, { option = null, quantity = 1 } = {}) => {
+    await open(site, `${shopOf(market)}/product/${slug}`);
+    await ready(site);
+    const form = site.locator('.add-to-cart-details-form');
+    const priced = () => site.waitForResponse((answer) => answer.url().includes('/cart/variant_price'));
+    if (option !== null) await Promise.all([priced(), form.locator('label[for^="choice_"], .checkbox-alphanumeric label').nth(option).click()]);
+    for (let more = 1; more < quantity; more++) await Promise.all([priced(), form.locator('.btn-number[data-type="plus"], .action-get-variant-price-plus, button[data-type="plus"]').first().click()]);
+    await site.waitForTimeout(400);
+    const total = amounts(await form.innerText()).at(-1);
+    const [added] = await Promise.all([site.waitForResponse((answer) => answer.url().includes('/cart/add')), form.locator('.product-add-to-cart-button').click()]);
+
+    return { total, answer: await added.json() };
+};
+
+const NEXT = '.action-checkout-function:visible, .proceed_to_next_button:visible';
+
+/** From the basket, by the buttons, to the page of the address. */
+const toTheAddress = async (site, market, method = 1) => {
+    await open(site, `${shopOf(market)}/shop-cart`);
+    await ready(site);
+    const sending = site.locator('select.action-set-shipping-id:visible').first();
+    if (await sending.count()) {
+        await Promise.all([site.waitForNavigation({ waitUntil: 'domcontentloaded' }), sending.selectOption({ index: method })]);
+        await ready(site);
+    }
+    const basket = await site.locator('body').innerText();
+    await after(site, /checkout-details/, () => site.locator(NEXT).first().click());
+    await ready(site);
+
+    return basket;
+};
+
+/** Writes a new address the way a person does: the country the page offers is left as it is. */
+const writeAddress = async (site, market, { name, number, email }) => {
+    await site.fill('#name', name);
+    await site.fill('#phone', phoneOf(market, number));
+    if (email) await site.fill('#email', email);
+    await site.fill('#city', OF[market].city);
+    await site.fill('#address', 'Invented building 7, Example Street');
+};
+
+const toThePayment = async (site) => {
+    await after(site, /checkout-payment/, () => site.locator(NEXT).first().click());
+    await ready(site);
+    for (const box of await site.locator('.payment-input-checkbox').all()) await box.check({ force: true });
+
+    return site.locator('body').innerText();
+};
+
+const isBack = (url) => url.href.startsWith(BASE) && !/checkout-payment|payment\/paytabs/.test(url.pathname);
+const payOnTheSite = {
+    cash: async (site) => {
+        await site.locator('#cash_on_delivery').check({ force: true });
+        await after(site, isBack, () => site.locator(NEXT).first().click());
+    },
+    card: async (site) => {
+        await site.locator('input[type=radio]#paytabs').check({ force: true });
+        await after(site, isBack, () => site.locator(NEXT).first().click());
+    },
+    wallet: async (site) => {
+        await site.locator('[data-target="#wallet_submit_button"]').click();
+        await after(site, isBack, () => site.locator('#wallet_submit_button button[type=submit]:visible').click());
+    },
+    offline: async (site) => {
+        await site.locator('#pay_offline').check({ force: true });
+        await site.locator('.offline_payment_button').first().click();
+        const form = site.locator('#selectPaymentMethod form');
+        await form.locator('input[type=text]:visible').first().waitFor();
+        for (const field of await form.locator('input[type=text]:visible').all()) await field.fill('TEST-REFERENCE-1');
+        await after(site, isBack, () => form.locator('button[type=submit]:visible').click());
+    },
+};
+
+/** The newest orders of the market after this number, with the money of each as the database keeps it. */
+const ordersAfter = (market, number) => rows(`select * from orders where id > ${number} and storefront_country = '${market}' order by id`);
+const lastOrder = () => Number(rows('select coalesce(max(id), 0) as last from orders')[0].last);
+
+module.exports = { ask, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, toTheAddress, writeAddress, toThePayment, payOnTheSite, ordersAfter, lastOrder };

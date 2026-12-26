@@ -28,6 +28,7 @@ use App\Models\Shop;
 use App\Models\StockClearanceProduct;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\Wishlist;
+use App\Services\Catalogue\PriceAfterDiscount;
 use App\Services\ProductService;
 use App\Services\Retention\ReviewEligibilityService;
 use App\Services\Storefront\StorefrontContext;
@@ -282,10 +283,10 @@ class ProductController extends Controller
             })
             ->when($request->has('sort_by') && !empty($request->sort_by), function ($query) use ($request) {
                     return $query->when($request['sort_by'] == 'low-high', function ($query) {
-                        return $query->orderBy('unit_price', 'ASC');
+                        return PriceAfterDiscount::sort(products: $query, direction: 'asc');
                     })
                     ->when($request['sort_by'] == 'high-low', function ($query) {
-                        return $query->orderBy('unit_price', 'DESC');
+                        return PriceAfterDiscount::sort(products: $query, direction: 'desc');
                     })
                     ->when($request['sort_by'] == 'a-z', function ($query) {
                         return $query->orderBy('name', 'ASC');

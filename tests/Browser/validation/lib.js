@@ -1,5 +1,6 @@
 // What the scripts of this folder share: a person of the test world signed in to the panel, a form filled in the way that person would fill it, and what the panel answered.
 // The world is the one of scripts/staging-world. Its address and the one password of its accounts come from the environment, and nothing here works against another server.
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
@@ -102,4 +103,41 @@ const shot = async (page, name, isFull = true) => {
     await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: isFull });
 };
 
-module.exports = { BASE, PASSWORD, SHOTS, launch, visitor, signIn, go, isThere, send, said, shot };
+/** What the database of the world says, one object for each row. The name of the database stands in the settings of the world, beside its artisan. */
+const rows = (question) => {
+    const settings = fs.readFileSync(path.join(path.dirname(process.env.WORLD_ARTISAN), 'world.env'), 'utf8');
+    const [names, ...lines] = execFileSync('mysql', ['--default-character-set=utf8mb4', '--batch', settings.match(/^DB_DATABASE=(.+)$/m)[1], '-e', question], { maxBuffer: 256 * 1024 * 1024 }).toString().split('\n').filter(Boolean).map((line) => line.split('\t'));
+
+    return names ? lines.map((line) => Object.fromEntries(names.map((name, at) => [name, line[at] === 'NULL' ? null : line[at].replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\\\/g, '\\')]))) : [];
+};
+
+/** Runs a command of the world: the reconciliation, the clock of the shop. A command that says that something differs still answers what it said. */
+const artisan = (...words) => {
+    try { return execFileSync(process.env.WORLD_ARTISAN, words, { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }).toString(); } catch (fault) { return `${fault.stdout}${fault.stderr}`; }
+};
+
+/**
+ * Keeps what was expected beside what was found, says it, and writes it down with --record (docs/final-validation/RESULTS.md). `about` names the features: ['GET', address] or ['route', 'GET shop-cart'].
+ */
+const judge = (area, always) => {
+    const { Validation } = require('../../../scripts/validation/lib.js');
+    const written = process.argv.includes('--record') ? new Validation(area, { browser: 'chromium', device: 'desktop 1440', ...always }) : null;
+    const known = new Validation(area, always);
+    const all = [];
+    const find = (about) => about.map(([kind, key]) => (['GET', 'POST', 'DELETE', 'PUT'].includes(kind) ? known.address(kind, key) : known.feature(kind, key))).filter(Boolean);
+    const check = (scenario, about, expected, actual, facts = {}) => {
+        const [wanted, found] = [expected, actual].map((said) => (typeof said === 'string' ? said : JSON.stringify(said)));
+        const isRight = wanted === found;
+        all.push({ scenario, isRight, wanted, found });
+        console.log(`${isRight ? 'ok   ' : 'FAULT'} ${always.market || facts.market} ${scenario}${isRight ? `: ${found.slice(0, 160)}` : `\n        expected ${wanted.slice(0, 600)}\n        found    ${found.slice(0, 600)}`}`);
+        const features = find(about);
+        if (!features.length) console.log(`      no feature is known by ${JSON.stringify(about)}`);
+        else written?.[isRight ? 'passed' : 'failed'](features, scenario, { role: 'customer', expected: wanted.slice(0, 400), actual: found.slice(0, 400), evidence: `tests/Browser/validation/${path.basename(process.argv[1])}`, ...facts });
+
+        return isRight;
+    };
+
+    return { check, faults: () => all.filter(({ isRight }) => !isRight), count: () => all.length };
+};
+
+module.exports = { BASE, PASSWORD, SHOTS, launch, visitor, signIn, go, isThere, send, said, shot, rows, artisan, judge };
