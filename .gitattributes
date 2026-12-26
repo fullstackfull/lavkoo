@@ -4,5 +4,3 @@
 *.js linguist-vendored
 CHANGELOG.md export-ignore
 public/order_details.sql filter=lfs diff=lfs merge=lfs -text
-docs/final-validation/**/*.jsonl merge=union
-docs/final-validation/*.jsonl merge=union
