@@ -363,6 +363,15 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         return new self(errorCode: 'theme_draft_changed', message: 'Somebody else changed this draft after you opened it. Read it again.', status: 409, extra: ['stamp' => $stamp]);
     }
 
+    /**
+     * What a person was shown and confirmed is not what stands any more: a price, a stock or a published version somebody else changed meanwhile, or an
+     * order that took units. Nothing was written; `current` is what stands, in the shape it was read in.
+     */
+    public static function changedMeanwhile(string $what, mixed $current): self
+    {
+        return new self(errorCode: "{$what}_changed", message: 'This changed after you opened it. Look at what stands now and decide again.', status: 409, extra: ['current' => $current]);
+    }
+
     /** @param array<string, list<string>> $errors what the panel's own validation says, by field */
     public static function invalidBody(array $errors): self
     {

@@ -200,6 +200,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/Theme/Starters/StarterContent.php' => [
             'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae and ar; it chooses the words of a ready-made theme, never a market'],
         ],
+        'app/Services/Theme/OfferCalendar.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae and ks; it chooses how a date is written, never a market'],
+        ],
         'app/Services/ShippingAddressService.php' => [
             'SA' => ['count' => 3, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); h:105', 'why' => 'the market whose rules an address always had: its places are listed whatever the switch of the other five says, a region of another market is refused while that switch is off, and its refusal of a phone keeps its own words'],
         ],

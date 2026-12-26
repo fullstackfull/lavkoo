@@ -44,12 +44,13 @@ final class PlatformPanelHand
      * @template TResult
      *
      * @param Closure(): TResult $work
+     * @param bool $isPublishing the one kind of work that may change what a theme shows customers; every other is held to its draft
      *
      * @return TResult
      *
      * @throws PlatformAdminApiException when the employee's own role does not hold the module in this market
      */
-    public function carry(Request $request, string $market, string $module, Closure $work): mixed
+    public function carry(Request $request, string $market, string $module, Closure $work, bool $isPublishing = false): mixed
     {
         $admin = $this->employee(request: $request);
         $guard = $this->guards->guard('admin');
@@ -62,7 +63,7 @@ final class PlatformPanelHand
         $guard->setUser($admin);
         $this->scope->bind(request: $request, admin: $admin);
         $request->merge([ThemeStorefrontSelection::REQUEST_KEY => $market]);
-        $request->attributes->set(ThemeBannerLink::DRAFT_ONLY, true);
+        $request->attributes->set(ThemeBannerLink::DRAFT_ONLY, !$isPublishing);
 
         try {
             return $work();

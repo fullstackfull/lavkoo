@@ -17,8 +17,8 @@ use Illuminate\Validation\Rule;
 /**
  * Coupons prepared from the phone (F-036): one kind, a discount for everybody that the platform bears, stored SWITCHED OFF.
  *
- * Nothing here switches a coupon on, so what is made here gives no discount to anybody until somebody at the panel looked at its figures and switched
- * it on. The rules of the figures are the panel's ({@see CouponFigures}, {@see CouponService}), read in the money of the coupon's own market.
+ * Nothing here switches a coupon on, so what is made here gives no discount to anybody until somebody looked at its figures and switched it on: at the
+ * panel, or through {@see PlatformCoupons} with a capability of its own. The rules of the figures are the panel's ({@see CouponFigures}, {@see CouponService}), read in the money of the coupon's own market.
  */
 final class PlatformCouponDrafts
 {
@@ -41,7 +41,7 @@ final class PlatformCouponDrafts
     /** @return array{coupons: list<array<string, mixed>>, total: int} the platform's coupons of one market that are switched off, newest first */
     public function ofMarket(string $market, int $offset, int $limit): array
     {
-        $coupons = $this->inMarket(market: $market)->where('added_by', self::OWN)->where('status', 0);
+        $coupons = $this->ofThePlatformIn(market: $market)->where('status', 0);
 
         return [
             'total' => (clone $coupons)->count(),
@@ -94,6 +94,12 @@ final class PlatformCouponDrafts
         $coupon->forceFill(['status' => 0])->save();
 
         return self::described(coupon: $coupon->refresh());
+    }
+
+    /** The platform's own coupons of one market, whatever became of them. */
+    public function ofThePlatformIn(string $market): Builder
+    {
+        return $this->inMarket(market: $market)->where('added_by', self::OWN);
     }
 
     private function inMarket(string $market): Builder

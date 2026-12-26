@@ -202,7 +202,7 @@ return [
     'app/Services/Payments/PaymentBelongsToOrder.php' => ['STOREFRONT' => ['-' => 2, 'stamp' => 1]],
     'app/Services/Payments/PaymentMethodsOnTheRoute.php' => ['COUNTRY' => ['lineColumns' => 2]],
     'app/Services/PlatformAdmin/Management/PlatformCouponDrafts.php' => ['STOREFRONT' => ['draft' => 1]],
-    'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php' => ['STOREFRONT' => ['draft' => 1, 'inMarket' => 3, 'marketOf' => 1]],
+    'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php' => ['STOREFRONT' => ['draft' => 1, 'marketOf' => 1, 'narrowed' => 3]],
     'app/Services/PlatformAdmin/PlatformAlertAcknowledgements.php' => ['STOREFRONT' => ['latestFor' => 2, 'acknowledge' => 1, 'latestIdOf' => 1]],
     'app/Services/PlatformAdmin/PlatformAlertPushes.php' => ['STOREFRONT' => ['take' => 1, 'markOver' => 2, 'rowOf' => 1]],
     'app/Services/PlatformAdmin/PlatformHealthService.php' => ['STOREFRONT' => ['-' => 1]],

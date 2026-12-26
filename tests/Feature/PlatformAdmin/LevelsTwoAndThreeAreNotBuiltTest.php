@@ -7,6 +7,7 @@ use App\Models\PlatformAdminGrant;
 use App\Services\PlatformAdmin\PlatformAdminGrantService;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DailyManagementRoutes;
 
@@ -135,6 +136,12 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         );
     }
 
+    /** A refusal names the level the account holds, as `me` does: that is said to its own holder and opens nothing, so it is the one member left out. */
+    private function sayingWithoutTheLevelHeld(TestResponse $response, string $path): string
+    {
+        return preg_replace('/,"level_held":\d+/', '', $this->saying($response, path: $path));
+    }
+
     #[DataProvider('levelsNobodyImplemented')]
     public function test_a_grant_row_carrying_a_level_this_build_does_not_implement_answers_exactly_what_level_one_answers(int $level): void
     {
@@ -142,6 +149,8 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
         // stamps its answer with `generated_at`. Without this the comparison fails whenever the loop crosses a second -- which it did, on `reports`,
         // as soon as the walk grew by the three drill-down lists of L-13: 11:54:21 against 11:54:22, a failure that says nothing about the level.
         $this->freezeTime();
+        // With debug on, only the status and the message of a refusal are compared. Off, as customers meet it, the whole body is.
+        config(['app.debug' => false]);
 
         $atLevelOne = $this->mintToken($this->atLevel(level: PlatformAdminGrant::LEVEL_MONITOR));
         $outOfBand = $this->mintToken($this->atLevel(level: $level));
@@ -174,8 +183,8 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
             $bare = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=KW' : $uri;
 
             $this->assertSame(
-                $this->saying($this->json($method, $bare, [], $this->bearer($atLevelOne)), path: $bare),
-                $this->saying($this->json($method, $bare, [], $this->bearer($outOfBand)), path: $bare),
+                $this->sayingWithoutTheLevelHeld($this->json($method, $bare, [], $this->bearer($atLevelOne)), path: $bare),
+                $this->sayingWithoutTheLevelHeld($this->json($method, $bare, [], $this->bearer($outOfBand)), path: $bare),
                 "level {$level} changes what {$method} {$uri} answers, so a grant row written out of band is worth more than the console would give",
             );
             $read++;
@@ -300,7 +309,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
 
         foreach ($this->platformRoutes() as $route) {
             $writes = array_values(array_diff($route->methods(), ['HEAD'])) !== ['GET'];
-            $stepsUp = in_array('platform_admin_step_up', $route->gatherMiddleware(), true);
+            $stepsUp = in_array(DailyManagementRoutes::stepUpOf(route: (string) $route->getName()), $route->gatherMiddleware(), true);
 
             if ($writes && !in_array($route->getName(), self::SESSION_AND_DEVICE_WRITES, true) && !$stepsUp) {
                 $missing[] = $route->methods()[0] . ' ' . $route->uri();
@@ -343,7 +352,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
     {
         $carrying = array_values(array_filter(
             $this->platformRoutes(),
-            static fn (RoutingRoute $route): bool => in_array('platform_admin_step_up', $route->gatherMiddleware(), true),
+            static fn (RoutingRoute $route): bool => in_array(DailyManagementRoutes::stepUpOf(route: (string) $route->getName()), $route->gatherMiddleware(), true),
         ));
 
         $this->assertNotEmpty($carrying, 'if nothing carries the step-up the ratchet proves nothing: it would hold for a reason that is not the rule');

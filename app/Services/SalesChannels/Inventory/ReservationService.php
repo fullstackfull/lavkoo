@@ -139,6 +139,21 @@ class ReservationService
         return $reserved + (int) $committed;
     }
 
+    /**
+     * The same units again, for every variant of a product at once.
+     *
+     * @param bool $forWriting read as they are committed at this moment, for a writer that holds the product's row and is about to set the stock they are promised from
+     *
+     * @return array<string, int> by variant, '' for a product without any
+     */
+    public function heldOn(int $locationId, int $productId, ?CarbonInterface $snapshotAt, bool $untilApplied, bool $forWriting = false): array
+    {
+        return InventoryReservation::where('location_id', $locationId)->where('product_id', $productId)
+            ->where(fn ($query) => $query->where('state', InventoryReservation::RESERVED)->orWhere(fn ($committed) => $this->notYetInTheFigure($committed->where('state', InventoryReservation::COMMITTED), $snapshotAt, $untilApplied)))
+            ->when($forWriting, static fn ($query) => $query->sharedLock())->get(['variant_key', 'quantity'])->groupBy('variant_key')
+            ->map(static fn ($promises): int => (int) $promises->sum('quantity'))->all();
+    }
+
     /** @param \Illuminate\Database\Eloquent\Builder<InventoryReservation> $committed */
     private function notYetInTheFigure($committed, ?CarbonInterface $snapshotAt, bool $untilApplied): void
     {

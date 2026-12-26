@@ -1,0 +1,183 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": 95,
+                "state": "draft",
+                "name": "Gentle care",
+                "rules": [
+                    {
+                        "field": "price",
+                        "operator": "greater_than",
+                        "value": 1
+                    }
+                ],
+                "sort_by": "newest",
+                "may_change": false,
+                "stamp": "the-stamp-it-has-now"
+            }
+        ],
+        "meta": {
+            "market": "KW",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "page": 1,
+            "per_page": 25,
+            "total": 1,
+            "has_more": false,
+            "fields": [
+                {
+                    "key": "price",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                },
+                {
+                    "key": "stock",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                },
+                {
+                    "key": "discount",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                },
+                {
+                    "key": "category",
+                    "type": "set",
+                    "operators": [
+                        "in",
+                        "not_in"
+                    ]
+                },
+                {
+                    "key": "brand",
+                    "type": "set",
+                    "operators": [
+                        "in",
+                        "not_in"
+                    ]
+                },
+                {
+                    "key": "featured",
+                    "type": "boolean",
+                    "operators": [
+                        "equals"
+                    ]
+                },
+                {
+                    "key": "created_at",
+                    "type": "days",
+                    "operators": [
+                        "within_last_days"
+                    ]
+                },
+                {
+                    "key": "rating",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                },
+                {
+                    "key": "sales_30d",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                },
+                {
+                    "key": "views_30d",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                },
+                {
+                    "key": "carted_30d",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                },
+                {
+                    "key": "wishlist_count",
+                    "type": "numeric",
+                    "operators": [
+                        "equals",
+                        "not_equals",
+                        "greater_than",
+                        "greater_than_or_equal",
+                        "less_than",
+                        "less_than_or_equal",
+                        "between"
+                    ]
+                }
+            ],
+            "sorts": [
+                "sales_30d",
+                "views_30d",
+                "carted_30d",
+                "rating",
+                "wishlist_count",
+                "newest",
+                "price_low",
+                "price_high"
+            ],
+            "categories": [
+                {
+                    "id": 5,
+                    "name": "Serums"
+                }
+            ],
+            "brands": []
+        }
+    }
+}

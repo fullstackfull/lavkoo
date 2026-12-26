@@ -55,12 +55,13 @@ class OwnProductsFromThePhoneTest extends PlatformAdminTestCase
         $answer = $this->read(token: $this->token, path: 'own-products/' . self::OWN_PRODUCT, query: [])->assertOk();
 
         $this->assertSame(
-            ['id', 'name', 'code', 'state', 'picture', 'updated_at', 'market', 'words', 'pictures', 'most_pictures', 'guide', 'has_price'],
+            ['id', 'name', 'code', 'state', 'picture', 'updated_at', 'market', 'words', 'pictures', 'most_pictures', 'guide', 'has_price', 'details', 'units'],
             array_keys($answer->json('data')),
         );
         $this->assertSame(['locale' => 'en', 'name' => 'Rose serum', 'description' => 'Made of roses'], $answer->json('data.words.0'));
         $this->assertSame(['locale' => 'sa', 'name' => null, 'description' => null], $answer->json('data.words.1'));
         $this->assertCount(1, $answer->json('data.pictures'));
+        $this->assertSame(['code' => 'ROSE700', 'category_id' => 5, 'unit' => 'pc', 'minimum_order_qty' => 1], $answer->json('data.details'));
     }
 
     public function test_a_sellers_product_is_not_there_and_one_of_another_market_is_refused(): void

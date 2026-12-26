@@ -20,14 +20,16 @@ use App\Traits\FileManagerTrait;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * The platform's OWN products of one market, looked after from the phone (F-036): their words, their pictures, whether customers see them, and a new
  * one as a draft nobody sees.
  *
- * **Neither the price, the stock, the tax nor the discount is read into an answer or written here**, and a seller's product is not found at all: what
- * a product costs and how many there are is set in the panel, beside the figures it depends on. A product without a price can therefore not be shown to
- * customers from here either, which is what keeps a draft a draft until somebody priced it.
+ * **Neither the price, the stock, the tax nor the discount is read into an answer or written here**, and a seller's product is not found at all. What a
+ * product costs and how many there are is {@see PlatformProductFigures}, behind capabilities of its own. A product without a price cannot be shown to
+ * customers, which is what keeps a draft a draft until somebody priced it.
  */
 final class PlatformOwnProducts
 {
@@ -44,6 +46,8 @@ final class PlatformOwnProducts
     public const NO_PRICE = 'product_has_no_price';
 
     public const NOT_APPROVED = 'product_is_not_approved';
+
+    public const HAS_NO_UNIT = 'product_has_no_unit';
 
     public const TOO_MANY_PICTURES = 'product_has_all_its_pictures';
 
@@ -112,6 +116,8 @@ final class PlatformOwnProducts
             'most_pictures' => self::MOST_PICTURES,
             'guide' => $this->guide(),
             'has_price' => (float) $product->unit_price > 0,
+            'details' => $this->detailsOf(product: $product),
+            'units' => units(),
         ];
     }
 
@@ -139,6 +145,80 @@ final class PlatformOwnProducts
         cacheRemoveByType(type: 'products');
 
         return ['market' => $this->marketOf(product: $product), 'product' => $this->read(principal: $principal, productId: $productId), 'fields' => array_keys($words)];
+    }
+
+    /** @return array<string, mixed> what the filing of a product has to say, by the rules of the panel's own form */
+    public function rulesOfTheDetails(PlatformAdminPrincipal $principal, int $productId): array
+    {
+        $product = $this->seenBy(principal: $principal, productId: $productId);
+
+        return [
+            'code' => ['sometimes', 'required', 'regex:/^[a-zA-Z0-9]+$/', 'max:20', $this->codeScope->uniqueRuleForCode(country: $this->codeScope->countryOfProduct($product), ignoreProductId: $productId)],
+            'category_id' => ['sometimes', 'required', 'integer', Rule::exists('categories', 'id')->where('position', 0)],
+            'unit' => ['sometimes', 'required', 'string', Rule::in(units())],
+            'minimum_order_qty' => ['sometimes', 'required', 'integer', 'min:1', 'max:100000'],
+        ];
+    }
+
+    /**
+     * Files a product: its code, its main category, the unit it is sold in and the least a customer may order. What is not named stays as it is, and a new
+     * main category takes the place of the smaller ones under the old one, as the panel's form leaves it when nothing is chosen under a new one.
+     *
+     * @param array<string, mixed> $details the validated answer of {@see rulesOfTheDetails()}
+     *
+     * @return array{market: string, product: array<string, mixed>, before: array<string, int|string|null>, after: array<string, int|string|null>}
+     */
+    public function file(PlatformAdminPrincipal $principal, int $productId, array $details): array
+    {
+        $product = $this->seenBy(principal: $principal, productId: $productId, forWriting: true);
+
+        if (isset($details['unit']) && $product->product_type !== 'physical') {
+            throw PlatformAdminApiException::notPossible(reason: self::HAS_NO_UNIT);
+        }
+
+        $stands = $this->detailsOf(product: $product);
+        $changed = array_diff_assoc(self::figuresAsNumbers($details), $stands);
+
+        if ($changed !== []) {
+            $this->productRepo->update(id: (string) $productId, data: $changed + (isset($changed['category_id']) ? [
+                'category_ids' => json_encode($this->productService->getCategoriesArray(request: self::formWith(fields: ['category_id' => $changed['category_id']]))),
+                'sub_category_id' => null,
+                'sub_sub_category_id' => null,
+            ] : []));
+            DB::afterCommit(static fn () => cacheRemoveByType(type: 'products'));
+        }
+
+        return [
+            'market' => $this->marketOf(product: $product),
+            'product' => $this->read(principal: $principal, productId: $productId),
+            'before' => array_intersect_key($stands, $changed),
+            'after' => $changed,
+        ];
+    }
+
+    /** @return array{code: ?string, category_id: ?int, unit: ?string, minimum_order_qty: int} */
+    private function detailsOf(Product $product): array
+    {
+        return [
+            'code' => $product->code === null ? null : (string) $product->code,
+            'category_id' => $product->category_id === null ? null : (int) $product->category_id,
+            'unit' => $product->unit === null ? null : (string) $product->unit,
+            'minimum_order_qty' => (int) $product->minimum_order_qty,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $details
+     *
+     * @return array<string, int|string>
+     */
+    private static function figuresAsNumbers(array $details): array
+    {
+        foreach (array_intersect(['category_id', 'minimum_order_qty'], array_keys($details)) as $field) {
+            $details[$field] = (int) $details[$field];
+        }
+
+        return $details;
     }
 
     /**
@@ -272,7 +352,7 @@ final class PlatformOwnProducts
     /**
      * @throws PlatformAdminApiException when there is no such product, it is a seller's, or it is of a market this operator does not see
      */
-    private function seenBy(PlatformAdminPrincipal $principal, int $productId, bool $forWriting = false): Product
+    public function seenBy(PlatformAdminPrincipal $principal, int $productId, bool $forWriting = false): Product
     {
         $product = Product::query()->where('added_by', self::OWN)->when($forWriting, static fn (Builder $query) => $query->lockForUpdate())->find($productId);
 
@@ -289,16 +369,20 @@ final class PlatformOwnProducts
 
     private function inMarket(string $market): Builder
     {
-        $own = Product::query()->where('added_by', self::OWN);
+        return $this->narrowed(products: Product::query()->where('added_by', self::OWN), market: $market);
+    }
 
+    /** Products of one market, whoever sells them. */
+    public function narrowed(Builder $products, string $market): Builder
+    {
         return match (true) {
-            !ProductCountry::isTracked() => $market === $this->markets->defaultCountry() ? $own : $own->whereRaw('1 = 0'),
-            $market === $this->markets->defaultCountry() => $own->where(static fn (Builder $either) => $either->where(StorefrontCatalog::COLUMN, $market)->orWhereNull(StorefrontCatalog::COLUMN)),
-            default => $own->where(StorefrontCatalog::COLUMN, $market),
+            !ProductCountry::isTracked() => $market === $this->markets->defaultCountry() ? $products : $products->whereRaw('1 = 0'),
+            $market === $this->markets->defaultCountry() => $products->where(static fn (Builder $either) => $either->where(StorefrontCatalog::COLUMN, $market)->orWhereNull(StorefrontCatalog::COLUMN)),
+            default => $products->where(StorefrontCatalog::COLUMN, $market),
         };
     }
 
-    private function marketOf(Product $product): string
+    public function marketOf(Product $product): string
     {
         return strtoupper((string) ($product->getAttribute(StorefrontCatalog::COLUMN) ?: $this->markets->defaultCountry()));
     }

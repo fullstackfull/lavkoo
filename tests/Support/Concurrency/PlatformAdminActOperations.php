@@ -22,8 +22,9 @@ final class PlatformAdminActOperations
     /**
      * One act through its route, as the phone of an operator sends it.
      *
-     * @param array{path: string, body: array<string, mixed>, token: string, reads?: string, hold_microseconds?: int, after?: string} $args `reads` names the table
-     *                                                                                                      whose read holds this process, and `after` the point it waits for
+     * @param array{path: string, body: array<string, mixed>, token: string, reads?: string, reads_to_write?: bool, hold_microseconds?: int, after?: string} $args `reads` names the table
+     *                                                                                                      whose read holds this process, and `after` the point it waits for;
+     *                                                                                                      with `reads_to_write` only a read that takes the row counts
      *
      * @return array{status: int, body: mixed}
      */
@@ -32,7 +33,7 @@ final class PlatformAdminActOperations
         config(['gcc.platform_admin.enabled' => true, 'gcc.platform_admin.mfa.required' => false]);
 
         if (isset($args['reads'])) {
-            self::holdAfterTheFirstReadOf(table: (string) $args['reads'], microseconds: (int) ($args['hold_microseconds'] ?? 0));
+            self::holdAfterTheFirstReadOf(table: (string) $args['reads'], microseconds: (int) ($args['hold_microseconds'] ?? 0), toWrite: (bool) ($args['reads_to_write'] ?? false));
         }
 
         if (isset($args['after'])) {
@@ -67,11 +68,11 @@ final class PlatformAdminActOperations
         });
     }
 
-    private static function holdAfterTheFirstReadOf(string $table, int $microseconds): void
+    private static function holdAfterTheFirstReadOf(string $table, int $microseconds, bool $toWrite): void
     {
         $held = false;
-        DB::listen(static function (QueryExecuted $query) use (&$held, $table, $microseconds): void {
-            if ($held || !str_starts_with($query->sql, 'select') || !str_contains($query->sql, "from `{$table}`")) {
+        DB::listen(static function (QueryExecuted $query) use (&$held, $table, $microseconds, $toWrite): void {
+            if ($held || !str_starts_with($query->sql, 'select') || !str_contains($query->sql, "from `{$table}`") || ($toWrite && !str_contains($query->sql, 'for update'))) {
                 return;
             }
 

@@ -1,0 +1,17 @@
+{
+    "status": 409,
+    "body": {
+        "errors": [
+            {
+                "code": "theme_version_changed",
+                "message": "This changed after you opened it. Look at what stands now and decide again.",
+                "current": {
+                    "live": {
+                        "web": 1,
+                        "app": 1
+                    }
+                }
+            }
+        ]
+    }
+}

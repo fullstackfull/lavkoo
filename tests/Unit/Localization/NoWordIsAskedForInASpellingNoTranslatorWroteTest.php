@@ -81,8 +81,11 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * Four more were decided on 2026-12-25 (F-037): the management app is sent a theme's sections, fields, notes and choices with their words, read from the
      * component library the studio reads, so the phone keeps no list of its own. {@see \Tests\Unit\Theme\EveryComponentIsCompleteTest} holds that each of
      * those words has a text in each language.
+     *
+     * Two more were decided on 2026-12-26 (F-039): the studio names the parts of a section, and the phone a field with the part it belongs to, from that same component
+     * library. The same test holds each of those words.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1562;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1564;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.

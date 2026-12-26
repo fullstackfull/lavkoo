@@ -50,7 +50,7 @@ class ThemeController extends ManagementController
         since: 'v1',
         group: 'platform_admin',
         summary: 'The versions of one market\'s theme, newest first',
-        description: 'For ONE market (`market`, required). Nothing here publishes one or brings one back: that is done on the web.',
+        description: 'For ONE market (`market`, required). An earlier one is brought back with `theme-versions/{id}/restoration`.',
         idempotent: true,
     )]
     public function versions(Request $request): JsonResponse
