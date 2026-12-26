@@ -2,13 +2,13 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 682 من 9,007 وظيفة قابلة للاختبار الآن (7.6%)، ونجح منها 669، وفشل 13؛ والمجموع 9,308.**
+**اختُبرت 684 من 9,007 وظيفة قابلة للاختبار الآن (7.6%)، ونجح منها 671، وفشل 13؛ والمجموع 9,308.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 989 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 988 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
-- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`.
+- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`.
 
 ## ما الذي يُختبر
 
@@ -25,9 +25,9 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 776 | 43 | 2 | 0 | 542 | 189 | 0 | 0 | 0 |
-| لوحة الإدارة | 3433 | 22 | 4 | 774 | 2606 | 27 | 0 | 0 | 383 |
+| لوحة الإدارة | 3433 | 23 | 4 | 773 | 2606 | 27 | 0 | 0 | 383 |
 | لوحة البائع | 905 | 32 | 5 | 196 | 659 | 13 | 0 | 0 | 119 |
-| تطبيق العميل | 580 | 42 | 0 | 0 | 522 | 10 | 0 | 6 | 0 |
+| تطبيق العميل | 580 | 43 | 0 | 0 | 521 | 10 | 0 | 6 | 0 |
 | تطبيق البائع | 671 | 46 | 2 | 0 | 613 | 10 | 0 | 0 | 0 |
 | إدارة المنصة من الجوال | 320 | 28 | 0 | 0 | 292 | 0 | 0 | 0 | 0 |
 | استوديو الثيم | 1337 | 456 | 0 | 19 | 862 | 0 | 0 | 0 | 21 |
@@ -53,7 +53,7 @@
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 236 | 13 | 445 | 1583 | 44 | 0 | 0 | 523 |
+| عناوين الخادم | 2321 | 238 | 13 | 444 | 1582 | 44 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 0 | 0 | 187 | 171 | 10 | 0 | 0 | 0 |
 | شاشات اللوحات والموقع | 550 | 0 | 0 | 357 | 174 | 19 | 0 | 0 | 0 |
 | نماذج | 780 | 6 | 0 | 0 | 754 | 20 | 0 | 0 | 0 |
@@ -91,13 +91,13 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 9 | 9 | 0 |
-| P2 | 31 | 24 | 7 |
+| P1 | 10 | 9 | 1 |
+| P2 | 32 | 24 | 8 |
 | P3 | 14 | 12 | 2 |
 | UX | 25 | 23 | 2 |
-| Performance | 2 | 2 | 0 |
+| Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
-| Security | 6 | 3 | 3 |
+| Security | 8 | 3 | 5 |
 | Financial | 11 | 4 | 7 |
 
 ## قائمة العيوب
@@ -114,7 +114,7 @@
 | DEF-CRAWL-08 | Security | Some addresses change a record when they are only opened | SA, AE, KW, QA, BH, OM, EG, SY | Routes that answer GET and write | `9a0c48714` | PASSED |
 | DEF-CRAWL-09 | P3 | Four screens answer 500 when a row of the settings is missing | SA, AE, KW, QA, BH, OM, EG, SY | json_decode(null)[0] at admin-views/push-notification/index.blade.php:46; array_search() in ProductService.php:436 and :1030 when the form posted no lang; PrioritySetupController.php:34; admin-views/inhouse-shop/setup.blade.php:47 | `2d6c07648` | PASSED |
 | DEF-CRAWL-10 | P3 | The layout of the admin holds a form that posts to an address which only answers GET | SA, AE, KW, QA, BH, OM, EG, SY | layouts/admin/partials/_modals.blade.php:13; the form is pinned by tests/Fixtures/feature-preservation/pages.json, so removing it is for the owner of that list | `758e45d82` | PASSED |
-| DEF-CRAWL-11 | P2 | A stock review the platform asked a seller for can never be closed | SA, AE, KW, QA, BH, OM, EG, SY | platform_stock_reviews.closed_at has no writer (Services/PlatformAdmin/PlatformStockReviews.php:125 refuses while it is null) | لم يُصلح | NOT TESTED |
+| DEF-CRAWL-11 | P2 | A stock review the platform asked a seller for can never be closed | SA, AE, KW, QA, BH, OM, EG, SY | platform_stock_reviews.closed_at has no writer (Services/PlatformAdmin/PlatformStockReviews.php:125 refuses while it is null) | `8abae13c4` | PASSED: the review of the stock can be closed |
 | DEF-CRAWL-12 | Performance | Writing the sitemap walks the whole shop inside one request | SA, AE, KW, QA, BH, OM, EG, SY | SiteMapController.php:122 crawls every link of the site over HTTP in the request; the same call runs file:permission, which makes robots.txt and sitemap.xml writable by everyone (FilePermissionProcess.php:42) | `0f4496318` | PASSED |
 | DEF-CRAWL-13 | UX | Words no translator wrote are shown to an Arabic reader in English | SA, AE, KW, QA, BH, OM, EG, SY | translate() writes a missing key into resources/lang/sa/new-messages.php as English (app/Utils/language.php:30) | `b7e488fe7` | PASSED |
 | DEF-CRAWL-14 | P3 | The mail server screen answers 500 for a shop that never set one up | SA, AE, KW, QA, BH, OM, EG, SY | The eight fields were read without a default: admin-views/third-party/mail/index.blade.php:90 | `be7c87eb0` | PASSED |
@@ -135,7 +135,7 @@
 | DEF-CRAWL-29 | P2 | The order tabs "SLA risk" and "Late" show every order that is not shipped | SA, AE, KW, QA, BH, OM, EG, SY | OrderList filtered both by status only | `5539f1c58` | PASSED |
 | DEF-CRAWL-30 | UX | The vendor panel asks Google for a font the platform carries, and a sheet of samples shows the address of another company | SA, AE, KW, QA, BH, OM, EG, SY | resources/views/layouts/vendor/app.blade.php linked it beside the local copy; layouts/admin/components/inputs.blade.php | `005802b4b` | PASSED |
 | DEF-CRAWL-31 | UX | What is left of DEF-CRAWL-25: staff screens in Bengali, Spanish and Hindi, and Spanish texts that are still English | SA, AE, KW, QA, BH, OM, EG, SY | Never written; the reader sees English made from the key | لم يُصلح | NOT TESTED |
-| DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | لم يُصلح | NOT TESTED |
+| DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
 | DEF-E1-17 | P1 | Every market listed the shops of all markets, most of them with 0 products | SA, AE, KW, QA, BH, OM, EG, SY | WebController::getAllVendorsView(), SectionDataResolver::vendors(), CacheManagerTrait (three lists) and Api/v1/SellerController::getSellerList() asked only whether the seller is approved | `9c3fdef86` | PASSED |
@@ -146,7 +146,7 @@
 | DEF-E1-22 | UX | A long price broke before its last two digits, and product cards were 145 pixels wide on a tablet | SA, AE, KW, QA, BH, OM, EG, SY | The grid kept the columns of the desktop on a tablet, and body has word-break: break-word | `618a96e7c` | PASSED |
 | DEF-E1-23 | UX | A section of a category without products stood on the website as a heading over nothing | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::categoryShowcase() answered with an empty list of products, which the page took for something to show | `15535df66` | PASSED |
 | DEF-E1-24 | UX | The studio did not say why a section of chosen shops stays out of the page | SA, AE, KW, QA, BH, OM, EG, SY | The note of the inspector asked only whether the platform has a shop at all | `a5205dbbc` | PASSED |
-| DEF-E1-25 | UX | The word on the button "add to cart" may be unreadable on a phone in the dark look | EG | Not known | لم يُصلح | NOT TESTED |
+| DEF-E1-25 | UX | The word on the button "add to cart" may be unreadable on a phone in the dark look | EG | Not known | `9d7a4aa29` | NOT REPRODUCED: the word on the button measured 12.4 to 1 or more in Egypt on a phone in both looks; axe found nothing on the page. No code was changed for it |
 | DEF-E2-01 | UX | The words of Buy now are the colour of the button | AE | resources/assets/lavkoo/_parts.scss:9 gave the words the colour of the first shade | `a905839d4` | PASSED |
 | DEF-E2-02 | P3 | The flags of the sign-up page and of the tracking page do not come | SA, AE, KW, QA, BH, OM, EG, SY | asset('public/…') in customer-views/auth/register.blade.php:17 and order/tracking-page.blade.php:23 | `a905839d4` | PASSED |
 | DEF-E2-03 | P2 | Every shop starts a phone number with +966 | AE, KW, QA, BH, OM, EG, SY | layouts/front-end/app.blade.php:237 and checkout/shipping.blade.php:118 named the country of the platform, not of the shop | `a905839d4` | PASSED |
@@ -175,7 +175,7 @@
 | DEF-E2-26 | P2 | On a phone the filter and the menu of the account are white under white words | BH | public/assets/front-end/css/home.css:629 paints #shop-sidebar white with an id and !important | `8dc906626` | PASSED |
 | DEF-E2-27 | P2 | The head of the wallet is white under white words | QA | The card has the class of a button, and resources/assets/lavkoo/_parts.scss:10 empties every button of that look | `a9c061d42` | PASSED |
 | DEF-E2-28 | Security | The forgotten-password answer of the app carries an engineer's note with the telephone number | SA, AE, KW, QA, BH, OM, EG, SY | CustomerAPIAuthController.php passwordResetRequest() returned debug_info | `202a70402` | PASSED |
-| DEF-E2-29 | P2 | Two pieces asked for become one | SA, AE, KW, QA, BH, OM, EG, SY | public/assets/front-end/js/custom.js getVariantPrice() and updateProductDetailsTopSection(): the answer writes in_cart_quantity over the quantity chosen since. Aborting the request on the change was tried and did not cure it | لم يُصلح | FAILED |
+| DEF-E2-29 | P2 | Two pieces asked for become one | SA, AE, KW, QA, BH, OM, EG, SY | public/assets/front-end/js/custom.js getVariantPrice() and updateProductDetailsTopSection(): the answer writes in_cart_quantity over the quantity chosen since. Aborting the request on the change was tried and did not cure it | `9d7a4aa29` | PASSED: quantity-while-the-price-is-asked.js in Kuwait with every answer held back: two were chosen, two stand. The first repair (8abae13c4) did not pass it |
 | DEF-E3-01 | Financial | A stock typed by hand, an edited order and a transfer left no line in the ledger of the stock, and could take units promised to orders | SA, AE, KW, QA, BH, OM, EG, SY | The figure was written to the product without the ledger, and without asking what was held | `8553c19d9` | PASSED |
 | DEF-E3-02 | UX | A broadcast to the shops read by one shop was read for all, and two addresses of the seller app answered 500 without their number | SA, AE, KW, QA, BH, OM, EG, SY | It was asked whether anybody had opened the message; a missing number was not foreseen | `0b9788fc8` | PASSED |
 | DEF-E3-03 | UX | Every market shows the support telephone of the platform | SA, AE, KW, QA, BH, OM, EG, SY | The shop front never read it | `dc021974a` | PASSED |
@@ -186,13 +186,14 @@
 | DEF-E3-08 | P1 | The page a shop signs up on answered 500 where its words were never written, and so did the page they are written on | SA, AE, KW, QA, BH, OM, EG, SY | Five settings were read without asking whether they exist | `5c6e43261` | PASSED |
 | DEF-E3-09 | Financial | The till of the seller app: a sale the shop refused was queued as if there were no network, and its cart was emptied | SA, AE, KW, QA, BH, OM, EG, SY | Every answer that was not 200 was read as no network | `seller app aea09be` | PASSED |
 | DEF-E3-10 | UX | The seller app never showed the change an order asked for at its head, and three messages of it were English for everybody | SA, AE, KW, QA, BH, OM, EG, SY | The code of the currency was read as the amount | `seller app bd74db0` | PASSED |
-| DEF-E3-11 | Security | Everybody who works in a shop is given its bank account and its wallet by the seller app | SA, AE, KW, QA, BH, OM, EG, SY | SellerController::getSellerInfo answers the whole seller to every member | لم يُصلح | NOT TESTED |
-| DEF-E3-12 | Security | The VAT report of a shop is open to every member of it on the seller API | SA, AE, KW, QA, BH, OM, EG, SY | Modules/TaxModule/routes/api/v3/api.php asks for no permission | لم يُصلح | NOT TESTED |
-| DEF-E3-13 | Financial | A discount in percent, and a tax, are kept finer than the smallest coin, and one order is printed with two totals | SA, AE, KW, QA, BH, OM, EG, SY | Neither the coupon, nor the discount of the till, nor the tax is rounded to the decimals of the money before the order is written; the panels cut what is left over and the app and the shop round it | لم يُصلح | NOT TESTED |
-| DEF-E3-14 | Financial | The totals of the reports add the currencies together and print the sum as riyals | SA, AE, KW, QA, BH, OM, EG, SY | A decision written in DECISIONS.md 3.7, with a switch that is off | لم يُصلح | NOT TESTED |
+| DEF-E3-11 | Security | Everybody who works in a shop is given its bank account and its wallet by the seller app | SA, AE, KW, QA, BH, OM, EG, SY | SellerController::getSellerInfo answers the whole seller to every member | `8abae13c4` | PASSED: a member of the shop without the finance permission is given neither the bank account nor the wallet; the owner still is |
+| DEF-E3-12 | Security | The VAT report of a shop is open to every member of it on the seller API | SA, AE, KW, QA, BH, OM, EG, SY | Modules/TaxModule/routes/api/v3/api.php asks for no permission | `8abae13c4` | PASSED: the VAT addresses ask for the permission finance.view, held by the fixture of the seller routes |
+| DEF-E3-13 | Financial | A discount in percent, and a tax, are kept finer than the smallest coin, and one order is printed with two totals | SA, AE, KW, QA, BH, OM, EG, SY | Neither the coupon, nor the discount of the till, nor the tax is rounded to the decimals of the money before the order is written; the panels cut what is left over and the app and the shop round it | `8abae13c4` | PASSED: discount and tax are kept in whole coins of the money charged |
+| DEF-E3-14 | Financial | The totals of the reports add the currencies together and print the sum as riyals | SA, AE, KW, QA, BH, OM, EG, SY | A decision written in DECISIONS.md 3.7, with a switch that is off | `8abae13c4` | PASSED: the totals of the reports are kept apart by currency |
 | DEF-E3-15 | P1 | What a shop of several markets writes at its website, goods and coupons, was saved for Saudi Arabia and priced under a riyal sign | SA, AE, KW, QA, BH, OM, EG, SY | The forms carried no market, and SellerMarketScope::whyItMayNotCreateInAMarket() was asked by the seller API alone | `97badfa82` | PASSED |
 | DEF-E3-16 | P2 | A coupon of less than one whole unit could not be written in the panels, which is much in dinars | KW, BH, OM | min="1" on the three boxes of money of the two forms | `97badfa82` | PASSED |
-| DEF-E3-17 | P2 | A way of sending that a shop writes at its website names no market, so it is one of Saudi Arabia | AE, KW, QA, BH, OM, EG, SY | Vendor\Shipping\ShippingMethodController::add() calls addShippingMethodData() without a market, where the seller API passes SellerMarketScope::marketOfANewRow() | لم يُصلح | NOT TESTED |
+| DEF-E3-17 | P2 | A way of sending that a shop writes at its website names no market, so it is one of Saudi Arabia | AE, KW, QA, BH, OM, EG, SY | Vendor\Shipping\ShippingMethodController::add() calls addShippingMethodData() without a market, where the seller API passes SellerMarketScope::marketOfANewRow() | `9d7a4aa29` | PASSED: AShippingMethodOfThePanelNamesItsMarketTest, and a shop of Kuwait and Qatar in the browser: the method it wrote for Qatar carries QA |
+| DEF-F-01 | P1 | Two purchases in the same moment could be given one order number, and one of the customers read an error | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/OrderManager.php generateNewOrderID: the reading did not see an order written a moment before by another request | `9d7a4aa29` | PASSED: ANumberTakenMeanwhileIsNotHandedOutAgainTest on MariaDB, which fails without the repair |
 | DEF-M-01 | Financial | One basket sent several times at once became several orders | SA, AE, KW, QA, BH, OM, EG, SY | app/Utils/OrderManager.php generateOrder: the basket was emptied after its order was written | `a4b14caa5` | PASSED: m-races.js in the eight markets, one order each time, no deadlock given up on |
 | DEF-M-02 | Financial | A refund asked for, decided or cancelled by several hands at once was written more than once | SA, AE, KW, QA, BH, OM, EG, SY | The status of the request was read and written without holding its row | `ebe833cdd` | PASSED: m-races-refunds.js, one request, one credit; deciding by several hands not repeated in QA and OM after a fault of the test data |
 | DEF-M-03 | P2 | The command that gives a market its programme of points left out what it said it wrote | SA, AE, KW, QA, BH, OM, EG, SY | The loyalty settings of the command were not saved | `4a7cfc475` | PASSED: its PHPUnit test |
@@ -203,15 +204,19 @@
 | DEF-M-08 | P3 | The AI provider was waited for without a limit and an answer that cannot be read broke the page | SA, AE, KW, QA, BH, OM, EG, SY | Modules/AI/AIProviders/OpenAIProvider.php | `66cedd047` | PASSED: AnAnswerOfTheAiProviderThatCannotBeReadTest |
 | DEF-M-09 | Financial | An order cancelled by its customer while the shop confirmed it stood confirmed with its pieces back on the shelf | SA, AE, KW, QA, BH, OM, EG, SY | app/Services/Refund/CancellationRefund.php claimAMoveThatPays: moves that pay nothing were written without asking again | `d00276979` | PASSED: m-races-changes.js confirm, 16 rounds in SA, AE, KW, QA; four PHPUnit cases that fail without the repair |
 | DEF-M-10 | P3 | The books of the test world differ in 4 lines after a run with Saudi Arabia: its market accounts of wallet and points stay behind the ledger | SA | Read, not proved by a run: users.wallet_balance equals the ledger; the accounts of the home market are a mirror and gcc.storefronts.market_accounts.shadow_writes is off while the accounts are on | لم يُصلح | NOT TESTED |
-| DEF-M-11 | Financial | A price changed while the customer pays at the provider: the order is written at the new price and marked paid, and the difference is only reported | SA, AE, KW, QA, BH, OM, EG, SY | The order is built from today's prices when the payment is confirmed. A rule for the owner: keep the figures of the start of the payment? | لم يُصلح | NOT TESTED |
+| DEF-M-11 | Financial | A price changed while the customer pays at the provider: the order is written at the new price and marked paid, and the difference is only reported | SA, AE, KW, QA, BH, OM, EG, SY | The order is built from today's prices when the payment is confirmed. A rule for the owner: keep the figures of the start of the payment? | `8abae13c4` | PASSED: the order keeps the price the payment began with |
+| DEF-PERF-01 | Performance | The home page and the lists of products read whole catalogues, and every visitor filled an expired list again | SA, AE, KW, QA, BH, OM, EG, SY | app/Traits/CacheManagerTrait.php, app/Utils/settings.php, and no index of products began with the market | `9d7a4aa29` | PASSED: 3.4 requests a second became 10.5 with four visitors, the home page 1,506 ms became 477 ms (median) |
+| DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
+| DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
+| DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
 
 ## حسب الجهاز
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
 | 390 | 176 | 0 |
+| 1440 | 220 | 0 |
 | 390 dark | 88 | 0 |
 | desktop 1440 | 1101 | 10 |
 | desktop 1440 Arabic | 483 | 4 |
@@ -221,6 +226,7 @@
 | phone 390 Arabic | 12 | 0 |
 | phone 390, desktop 1440 | 2 | 0 |
 | phone 390, tablet 820, desktop 1440 | 1 | 0 |
+| test world, one machine of 4 cores | 15 | 0 |
 | the app by its API, the desk on a desktop 1440 | 232 | 0 |
 | the app by its API, the website on a desktop 1440 | 216 | 0 |
 | the letters in the local post | 12 | 0 |
