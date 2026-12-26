@@ -1,0 +1,36 @@
+user root;
+worker_processes 2;
+pid @HOME@/run/nginx.own.pid;
+error_log @HOME@/logs/nginx/error.log warn;
+events { worker_connections 1024; }
+http {
+  include /etc/nginx/mime.types;
+  types { font/woff2 woff2; image/avif avif; }
+  default_type application/octet-stream;
+  log_format world '$remote_addr [$time_iso8601] "$request" $status $body_bytes_sent $request_time "$http_referer" "$http_user_agent" "$http_x_storefront"';
+  access_log @HOME@/logs/nginx/access.log world;
+  client_max_body_size 25m;
+  client_body_temp_path @HOME@/run/nginx-body; proxy_temp_path @HOME@/run/nginx-proxy; fastcgi_temp_path @HOME@/run/nginx-fastcgi; uwsgi_temp_path @HOME@/run/nginx-uwsgi; scgi_temp_path @HOME@/run/nginx-scgi;
+  sendfile on; keepalive_timeout 30; gzip on; gzip_types text/css application/javascript application/json image/svg+xml;
+  server_tokens off;
+  server {
+    # Only this machine: that is the door of the world.
+    listen 127.0.0.1:@PORT@;
+    root @HOME@/release/public;
+    index index.php;
+    location ~ ^/(\.env|.*\.php\.tmp$|.*\.(p8|p12|pem|pfx|key)$) { deny all; }
+    # The ready pictures of the themes are addressed from the folder above this one (App\Services\Theme\Studio\ReadyPictures::FOLDER).
+    location ^~ /public/assets/ { alias @HOME@/release/public/assets/; expires 1h; }
+    location ~* \.(css|js|woff2?|ttf|png|jpe?g|webp|avif|gif|svg|ico|mp4)$ { expires 1h; try_files $uri /index.php?$query_string; }
+    location / { try_files $uri /index.php?$query_string; }
+    location = /index.php {
+      include /etc/nginx/fastcgi_params;
+      fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+      fastcgi_read_timeout 200s;
+      fastcgi_buffers 32 32k; fastcgi_buffer_size 64k;
+      fastcgi_pass unix:@HOME@/run/fpm.sock;
+    }
+    location = /world-fpm-status { include /etc/nginx/fastcgi_params; fastcgi_param SCRIPT_NAME /world-fpm-status; fastcgi_param SCRIPT_FILENAME /world-fpm-status; fastcgi_pass unix:@HOME@/run/fpm.sock; }
+    location ~ \.php$ { deny all; }
+  }
+}
