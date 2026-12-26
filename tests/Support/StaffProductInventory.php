@@ -158,10 +158,6 @@ final class StaffProductInventory
             'class' => self::SCOPED, 'slice' => 'slice 4',
             'reason' => 'Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit.',
         ],
-        SiteMapController::class => [
-            'class' => self::SCOPED, 'slice' => 'slice 4',
-            'reason' => 'The site map lists the active products of every country, and generating it rewrites every market\'s file. Settled in slice 4 by a REFUSAL, not a narrowing: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. Generating one file per storefront for the markets an employee holds is the storefront lane\'s to build.',
-        ],
         OrderController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
             'reason' => 'Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order (status, payment, address, courier, invoice, bulk change). Every action has a rule in StaffOrderRoutes.',
@@ -304,6 +300,7 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Commerce\CollectionController' => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market.'],
         'App\Http\Controllers\Admin\Order\RefundController' => ['class' => self::SCOPED, 'slice' => 'slice 2', 'reason' => 'A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Telemetry\AnalyticsController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes).'],
+        SiteMapController::class => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The site map lists the active products of every country, which `App\Services\Seo\PlatformSitemap` asks `StorefrontSitemap` for: two hops out, further than the scan reads. It is refused, not narrowed: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them.'],
     ];
 
     /**
