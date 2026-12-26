@@ -1333,7 +1333,7 @@ Capabilities `theme_drafts` and `theme_arrangement`. `step` takes `stamp` and `d
 ### `GET /theme-sections/{id}?market=KW`
 
 Capability `themes`. The form of a section and of each of its cards. **The fields come from the registry of the web editor**, so the app holds no list of components: `key`, `type` (`text`, `textarea`, `image`,
-`link`, `boolean`, `select`, `number`, `color`), `label`, `hint`, `value`, `options`, `min`, `max`, `step`, `languages` and, for a picture, its `guide` as the section is set now. `only_on_the_web` counts the fields that need the web editor and are not in the form.
+`link`, `boolean`, `select`, `number`, `color`), `label`, `hint`, `value`, `options`, `min`, `max`, `step`, `languages` and, for a picture, its `guide` as the section is set now. A picture that has a version for phones (`image_mobile`) or for the app (`image_app`) is followed by a field for each, because that one is what a phone goes on showing when only the first is changed. `only_on_the_web` counts the fields that need the web editor and are not in the form.
 
 ### `POST /theme-sections/{id}/words?market=KW`, `POST /theme-sections/{id}/visibility?market=KW`
 
