@@ -13227,4 +13227,11 @@ return [
 	'replace_them_with_pictures_of_your_own_before_you_open' => 'Replace them with your own pictures before you open',
 	'demonstration_pictures_are_still_shown_in_these_places' => 'Demo pictures are still shown in these places.',
 	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'You can publish now, and it is better to put your own pictures first.',
+	'crop_again' => 'Change the crop',
+	'free_shape' => 'Any shape',
+	'use_this_part' => 'Use this part',
+	'size_of_the_frame' => 'Size of the frame',
+	'size_after_the_crop' => 'Size after the crop: :size',
+	'move_the_frame_or_tap_what_matters_most_to_centre_it' => 'Move the frame, or tap what matters most to put it in the middle.',
+	'crop_happens_before_sending_and_the_file_on_your_device_stays_as_it_is' => 'A copy is cropped before it is sent. The file on your device does not change, and you can go back to it before you save.',
 ];

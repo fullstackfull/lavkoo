@@ -3,6 +3,9 @@
 (() => {
     if (window.mediaGuide) return;
 
+    const CROPS = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+    const LARGEST_SIDE = 4096;
+
     const words = () => JSON.parse(document.querySelector('[data-media-guide-words]')?.textContent || '{}');
     const say = (key, fill = {}) => Object.entries(fill).reduce((text, [name, value]) => text.replaceAll(`:${name}`, `\u2066${value}\u2069`), words()[key] || '');
     const specOf = (guide) => JSON.parse(guide.dataset.mediaSpec);
@@ -82,7 +85,163 @@
         return figure;
     }
 
-    async function judged(spec, file, address) {
+    /* ---- the crop: made of the file before it is sent, so the form, its checks and the server take it like any other. The file it was cut from is kept beside it. ---- */
+    const crops = new WeakMap();
+
+    function put(input, file) {
+        const holder = new DataTransfer();
+        holder.items.add(file);
+        input.files = holder.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function cropping(guide, input, file, extension) {
+        const cut = crops.get(input);
+        if (!input || input.disabled || guide.dataset.mediaCrop === undefined || !CROPS[extension] || input.files.length !== 1) return '';
+        const actions = make('div', 'media-guide__actions');
+        const button = (text, act) => {
+            const one = Object.assign(make('button', '', text), { type: 'button' });
+            one.addEventListener('click', act);
+            actions.append(one);
+        };
+        button(say(cut ? 'crop_again' : 'crop'), () => cropper(guide, input, cut?.original || file, cut?.part));
+        if (cut) button(say('go_back_to_the_original_picture'), () => { crops.delete(input); put(input, cut.original); });
+
+        return actions;
+    }
+
+    async function cropper(guide, input, file, kept) {
+        const spec = specOf(guide);
+        const extension = file.name.split('.').pop().toLowerCase();
+        const address = URL.createObjectURL(file);
+        const { element: picture, width, height } = await measure('picture', address);
+        const shaped = spec.free_shape ? null : spec.width / spec.height;
+        let ratio = kept ? kept.ratio : shaped;
+        let part;
+
+        const dialog = make('dialog', 'media-crop');
+        const room = make('div', 'media-crop__room');
+        const frame = make('div', 'media-crop__part');
+        frame.append(make('i'));
+        Object.assign(frame, { tabIndex: 0 });
+        Object.entries({ role: 'slider', 'aria-label': say('part_of_the_picture'), 'aria-valuemin': 0, 'aria-valuemax': 100 }).forEach(([name, value]) => frame.setAttribute(name, value));
+        const line = make('b');
+        const lineUp = () => {
+            line.hidden = !spec.safe || ratio !== shaped;
+            if (!line.hidden) line.style.inset = spec.safe.map((side) => `${(100 - side) / 2}%`).reverse().join(' ');
+        };
+        frame.append(line);
+        room.append(picture, frame);
+        const shapes = make('div', 'media-crop__shapes');
+        const grow = Object.assign(make('input'), { type: 'range', min: 10, max: 100 });
+        const growing = make('label', 'media-crop__size', say('size_of_the_frame'));
+        growing.append(grow);
+        const facts = Object.assign(make('p', 'media-crop__facts'), { role: 'status' });
+        const button = (text, className, act) => {
+            const one = Object.assign(make('button', className, text), { type: 'button' });
+            one.addEventListener('click', act);
+            return one;
+        };
+
+        /* The widest frame of the chosen shape the picture holds, in parts of its width and height. */
+        const most = () => (ratio ? { width: Math.min(1, (ratio * height) / width), height: Math.min(1, width / (ratio * height)) } : { width: 1, height: 1 });
+        function place(next) {
+            const limit = most();
+            const across = Math.min(limit.width, Math.max(limit.width / 10, next.width));
+            const down = ratio ? (across * width) / (ratio * height) : Math.min(1, Math.max(0.1, next.height));
+            part = { width: across, height: down, left: Math.min(1 - across, Math.max(0, next.left)), top: Math.min(1 - down, Math.max(0, next.top)), ratio };
+            ['left', 'top', 'width', 'height'].forEach((side) => { frame.style[side] = `${part[side] * 100}%`; });
+            const [wide, high] = [Math.round(part.width * width), Math.round(part.height * height)];
+            const isSmall = wide < spec.least_width || high < spec.least_height;
+            facts.textContent = isSmall ? say('picture_is_small', { size: size(wide, high), least: size(spec.least_width, spec.least_height) }) : say('size_after_the_crop', { size: size(wide, high) });
+            facts.classList.toggle('is-warn', isSmall);
+            grow.value = Math.round((part.width / limit.width) * 100);
+            const centre = Math.round((part.left + part.width / 2) * 100);
+            frame.setAttribute('aria-valuenow', centre);
+            frame.setAttribute('aria-valuetext', `${size(wide, high)}, ${centre}% × ${Math.round((part.top + part.height / 2) * 100)}%`);
+        }
+        const around = (x, y, across, down) => place({ width: across, height: down, left: x - across / 2, top: y - (ratio ? (across * width) / (ratio * height) : down) / 2 });
+        const middle = () => [part.left + part.width / 2, part.top + part.height / 2];
+        function shape(next) {
+            ratio = next;
+            [...shapes.children].forEach((one) => one.setAttribute('aria-pressed', String((one.dataset.shape === 'free') === !ratio)));
+            const limit = most();
+            around(...(part ? middle() : [0.5, 0.5]), part ? Math.min(limit.width, part.width) : limit.width, part?.height || limit.height);
+            lineUp();
+        }
+        if (shaped) {
+            shapes.append(button(`${say('recommended_shape')} ${spec.ratio}`, '', () => shape(shaped)), Object.assign(button(say('free_shape'), '', () => shape(null))));
+            shapes.lastChild.dataset.shape = 'free';
+        }
+        grow.addEventListener('input', () => around(...middle(), (most().width * grow.value) / 100, (most().height * grow.value) / 100));
+
+        const at = (event) => {
+            const box = room.getBoundingClientRect();
+            return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height];
+        };
+        room.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+            frame.focus();
+            const from = at(event);
+            const first = { ...part };
+            const corner = event.target.tagName === 'I';
+            const isHeld = frame.contains(event.target);
+            let isMoved = false;
+            const isTurned = getComputedStyle(room).direction === 'rtl';
+            room.setPointerCapture(event.pointerId);
+            const move = (now) => {
+                isMoved ||= Math.hypot(now.clientX - event.clientX, now.clientY - event.clientY) > 4;
+                if (!isHeld || !isMoved) return;
+                const [x, y] = at(now).map((value, index) => value - from[index]);
+                if (!corner) return place({ ...first, left: first.left + x, top: first.top + y });
+                const across = Math.min(first.width + (isTurned ? -x : x), isTurned ? first.left + first.width : 1 - first.left);
+                place({ width: across, height: first.height + y, left: isTurned ? first.left + first.width - across : first.left, top: first.top });
+            };
+            const end = (last) => {
+                if (last.type === 'pointerup' && !isMoved && !corner) around(...from, part.width, part.height);
+                ['pointerup', 'pointercancel'].forEach((name) => room.removeEventListener(name, end));
+                room.removeEventListener('pointermove', move);
+            };
+            room.addEventListener('pointermove', move);
+            ['pointerup', 'pointercancel'].forEach((name) => room.addEventListener(name, end));
+        });
+        frame.addEventListener('keydown', (event) => {
+            const step = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[event.key];
+            if (!step) return;
+            event.preventDefault();
+            if (event.shiftKey) around(...middle(), part.width + step[0] + (ratio ? -step[1] : 0), part.height + (ratio ? 0 : -step[1]));
+            else place({ ...part, left: part.left + step[0], top: part.top + step[1] });
+        });
+        // The form around it and a side panel that closes on Escape are not to hear what is done in here.
+        ['keydown', 'input', 'change', 'click'].forEach((name) => dialog.addEventListener(name, (event) => {
+            if (event.key === 'Enter' && event.target === grow) event.preventDefault();
+            event.stopPropagation();
+        }));
+
+        const save = button(say('use_this_part'), 'media-crop__save', async () => {
+            const [wide, high] = [part.width * width, part.height * height];
+            const scale = Math.min(1, LARGEST_SIDE / Math.max(wide, high));
+            const canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(wide * scale)), height: Math.max(1, Math.round(high * scale)) });
+            canvas.getContext('2d').drawImage(picture, part.left * width, part.top * height, wide, high, 0, 0, canvas.width, canvas.height);
+            const bytes = await new Promise((resolve) => canvas.toBlob(resolve, CROPS[extension], 0.92));
+            const made = new File([bytes], file.name.replace(/(\.[^.]+)$/, '-crop$1'), { type: CROPS[extension] });
+            crops.set(input, { original: file, cropped: made, part });
+            dialog.close();
+            put(input, made);
+        });
+        dialog.setAttribute('aria-label', say('crop'));
+        const actions = make('div', 'media-guide__actions');
+        actions.append(save, button(say('cancel'), '', () => dialog.close()));
+        dialog.append(make('p', 'media-crop__hint', say('move_the_frame_or_tap_what_matters_most_to_centre_it')), room, shapes, growing, facts, make('p', 'media-crop__hint', say('crop_happens_before_sending_and_the_file_on_your_device_stays_as_it_is')), actions);
+        dialog.addEventListener('close', () => { dialog.remove(); URL.revokeObjectURL(address); guide.querySelector('.media-guide__actions button')?.focus(); });
+        guide.append(dialog);
+        shape(ratio);
+        if (kept) place(kept);
+        dialog.showModal();
+        frame.focus();
+    }
+
+    async function judged(spec, file, address, actions) {
         const one = make('div', 'media-guide__one');
         const words = make('div');
         const list = make('ul');
@@ -97,6 +256,7 @@
         words.append(Object.assign(make('p', 'media-guide__name', [file.name, facts].filter(Boolean).join(' · ')), { dir: 'auto' }), list);
         (unread ? [['warn', say(kind === 'film' ? 'film_cannot_be_played_here' : 'file_is_not_a_picture_we_can_read')]] : remarks(spec, file, drawn, kind)).forEach(([weight, text]) => list.append(make('li', `is-${weight}`, text)));
         if (drawn) one.append(frame(spec, drawn, kind));
+        if (drawn && actions) words.append(actions);
         one.append(words);
 
         return one;
@@ -109,16 +269,21 @@
         if (turn === guide.mediaTurn) said.replaceChildren(...ones);
     }
 
-    function files(guide, chosen) {
+    function files(guide, chosen, input) {
         const spec = specOf(guide);
         (guide.mediaAddresses || []).forEach((address) => URL.revokeObjectURL(address));
         guide.mediaAddresses = chosen.map((file) => URL.createObjectURL(file));
-        return show(guide, chosen.slice(0, 6).map((file, index) => judged(spec, { name: file.name, bytes: file.size, extension: (file.name.split('.').pop() || '').toLowerCase() }, guide.mediaAddresses[index])));
+        return show(guide, chosen.slice(0, 6).map((file, index) => {
+            const extension = (file.name.split('.').pop() || '').toLowerCase();
+
+            return judged(spec, { name: file.name, bytes: file.size, extension }, guide.mediaAddresses[index], input ? cropping(guide, input, file, extension) : '');
+        }));
     }
 
     const chosenIn = (input) => {
         const guide = guideOf(input);
-        if (guide) files(guide, [...input.files]);
+        if (crops.has(input) && crops.get(input).cropped !== input.files[0]) crops.delete(input);
+        if (guide) files(guide, [...input.files], input);
     };
 
     const describe = (input) => {

@@ -1986,4 +1986,11 @@ return [
 	'replace_them_with_pictures_of_your_own_before_you_open' => 'खोलने से पहले इनकी जगह अपनी तस्वीरें लगाएँ',
 	'demonstration_pictures_are_still_shown_in_these_places' => 'इन जगहों पर अब भी डेमो तस्वीरें दिख रही हैं।',
 	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'आप अभी प्रकाशित कर सकते हैं, पर पहले अपनी तस्वीरें लगाना बेहतर है।',
+	'crop_again' => 'क्रॉप बदलें',
+	'free_shape' => 'कोई भी आकार',
+	'use_this_part' => 'यही हिस्सा इस्तेमाल करें',
+	'size_of_the_frame' => 'फ़्रेम का आकार',
+	'size_after_the_crop' => 'क्रॉप के बाद आकार: :size',
+	'move_the_frame_or_tap_what_matters_most_to_centre_it' => 'फ़्रेम को खिसकाएँ, या सबसे ज़रूरी हिस्से पर टैप करें ताकि वह बीच में आ जाए।',
+	'crop_happens_before_sending_and_the_file_on_your_device_stays_as_it_is' => 'भेजने से पहले तस्वीर की एक कॉपी क्रॉप होती है। आपके डिवाइस की फ़ाइल नहीं बदलती, और सेव करने से पहले आप उस पर लौट सकते हैं।',
 ];

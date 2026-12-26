@@ -4,7 +4,7 @@
     $filled = static fn (string $key, array $with): string => strtr(translate($key), array_combine(array_map(static fn (string $name): string => ':' . $name, array_keys($with)), array_values($with)));
     $versions = array_filter(['version_for_phones' => $guide->phone, 'version_for_the_app' => $guide->app]);
 @endphp
-<div {{ $attributes->class(['media-guide']) }} data-media-guide="{{ $guide->key }}" data-media-spec="{{ json_encode($guide->toArray()) }}" @if ($when) data-media-when="{{ implode('|', (array) $when) }}" @endif>
+<div {{ $attributes->class(['media-guide']) }} data-media-guide="{{ $guide->key }}" data-media-spec="{{ json_encode($guide->toArray()) }}" @if ($guide->crop) data-media-crop @endif @if ($when) data-media-when="{{ implode('|', (array) $when) }}" @endif>
     <p class="media-guide__line">
         @if ($guide->isDrawn())
             <strong><bdi dir="ltr">{{ $guide->size() }}</bdi></strong>

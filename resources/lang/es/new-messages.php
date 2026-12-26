@@ -9258,4 +9258,11 @@ return [
 	'replace_them_with_pictures_of_your_own_before_you_open' => 'Cámbialas por las tuyas antes de abrir',
 	'demonstration_pictures_are_still_shown_in_these_places' => 'Todavía hay imágenes de demostración en estos lugares.',
 	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'Puedes publicar ya, aunque es mejor poner antes tus propias imágenes.',
+	'crop_again' => 'Cambiar el recorte',
+	'free_shape' => 'Forma libre',
+	'use_this_part' => 'Usar esta parte',
+	'size_of_the_frame' => 'Tamaño del marco',
+	'size_after_the_crop' => 'Tamaño después del recorte: :size',
+	'move_the_frame_or_tap_what_matters_most_to_centre_it' => 'Mueve el marco, o toca lo más importante para dejarlo en el centro.',
+	'crop_happens_before_sending_and_the_file_on_your_device_stays_as_it_is' => 'Se recorta una copia antes de enviarla. El archivo de tu dispositivo no cambia y puedes volver a él antes de guardar.',
 ];

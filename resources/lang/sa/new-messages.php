@@ -10197,4 +10197,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'replace_them_with_pictures_of_your_own_before_you_open' => 'ضع صورك مكانها قبل افتتاح المتجر',
 	'demonstration_pictures_are_still_shown_in_these_places' => 'لا تزال صور تجريبية ظاهرة في هذه الأماكن.',
 	'you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first' => 'يمكنك النشر الآن، والأفضل أن تضع صورك أولًا.',
+	'crop_again' => 'تعديل القص',
+	'free_shape' => 'شكل حر',
+	'use_this_part' => 'استخدام هذا الجزء',
+	'size_of_the_frame' => 'حجم الإطار',
+	'size_after_the_crop' => 'المقاس بعد القص: :size',
+	'move_the_frame_or_tap_what_matters_most_to_centre_it' => 'حرّك الإطار، أو اضغط على أهم جزء في الصورة ليصبح في وسطه.',
+	'crop_happens_before_sending_and_the_file_on_your_device_stays_as_it_is' => 'تُقص نسخة من الصورة قبل إرسالها. الملف الأصلي على جهازك لا يتغير، ويمكنك العودة إليه قبل الحفظ.',
 ];

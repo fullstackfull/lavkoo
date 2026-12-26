@@ -49,7 +49,7 @@
                 <div id="ts-crop-tools" hidden>
                     <div class="tb-seg" role="group" aria-label="{{ translate('shape') }}">
                         <button type="button" data-shape="" id="ts-crop-fits" aria-pressed="false" hidden>{{ translate('recommended_shape') }} <bdi dir="ltr"></bdi></button>
-                        @foreach (['' => translate('free'), '1' => '1:1', '1.3333' => '4:3', '0.75' => '3:4', '0.8' => '4:5', '0.5625' => '9:16', '1.5' => '3:2', '1.7778' => '16:9', '2.3333' => '21:9', '3' => '3:1'] as $shape => $name)
+                        @foreach (['' => translate('free_shape'), '1' => '1:1', '1.3333' => '4:3', '0.75' => '3:4', '0.8' => '4:5', '0.5625' => '9:16', '1.5' => '3:2', '1.7778' => '16:9', '2.3333' => '21:9', '3' => '3:1'] as $shape => $name)
                             <button type="button" data-shape="{{ $shape }}" aria-pressed="{{ $shape === '' ? 'true' : 'false' }}">{{ $name }}</button>
                         @endforeach
                     </div>

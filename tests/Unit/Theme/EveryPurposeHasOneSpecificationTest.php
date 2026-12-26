@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Theme;
 
+use App\Services\BannerService;
 use App\Services\Media\MediaSpecification;
 use App\Services\Media\MediaSpecifications;
 use InvalidArgumentException;
@@ -60,6 +61,20 @@ class EveryPurposeHasOneSpecificationTest extends TestCase
         $this->assertSame('WEBP, JPG, PNG, GIF', $product->formatsWords());
         $this->assertSame('.webp,.jpg,.jpeg,.png,.gif', $product->accept());
         $this->assertSame('1200 × 1200', $product->size());
+    }
+
+    public function test_a_picture_of_the_catalogue_and_of_a_banner_is_cropped_beside_its_field_and_a_film_never_is(): void
+    {
+        $specifications = app(MediaSpecifications::class);
+        $banners = collect(array_keys(BannerService::PLACEMENT_TAGS))->flatMap(static fn (string $type): array => [$specifications->forBannerType($type)->key, $specifications->forBannerType($type)->phone])->filter();
+
+        foreach (['product', 'product_color', 'category', 'category_phone', 'brand_logo', 'brand_logo_phone', ...$banners->unique()] as $purpose) {
+            $this->assertTrue($specifications->for($purpose)->crop, $purpose);
+        }
+        $this->assertFalse($specifications->for('theme_film')->crop);
+        $this->assertArrayNotHasKey('crop', $specifications->for('product')->toArray(), 'the apps are told what fits, not what a panel can do');
+        $this->expectException(InvalidArgumentException::class);
+        MediaSpecification::fromEntry('film', ['kind' => 'film', 'crop' => true] + config('media-specifications.theme_film'), 100);
     }
 
     public function test_a_place_nobody_described_is_refused_by_name(): void
