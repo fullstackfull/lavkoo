@@ -32,6 +32,8 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Services\DigitalProductFileService;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\InventoryService;
+use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
@@ -843,7 +845,11 @@ class ProductController extends BaseController
                 ToastMagic::error(translate('product_not_found') . '!');
                 return back();
             }
-            $this->productRepo->updateByParams(params: ['id' => $request['product_id']] + $ownerScope, data: $dataArray);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $stockCount, variation: $dataArray['variation']);
+            if ($refusal !== null) {
+                ToastMagic::warning(translate($refusal));
+                return back();
+            }
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']] + $ownerScope);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
 
@@ -913,7 +919,7 @@ class ProductController extends BaseController
             return back();
         }
 
-        $this->productRepo->addArray(data: $dataArray['products']);
+        app(InventoryService::class)->recordWhatAnImportBrought(productIds: $this->productRepo->addArrayAndGetIds(data: $dataArray['products']));
         ToastMagic::success($dataArray['message']);
         return back();
     }

@@ -21850,4 +21850,5 @@ return [
 	'Are_you_sure_you_want_to_cancel_this_auction?_This_action_cannot_be_undone.' => 'Are you sure you want to cancel this auction  This action cannot be undone.',
 	'Do_you_want_to_remove_this_auction_from_your_saved_list?' => 'Do you want to remove this auction from your saved list ',
 	'Do_you_want_to_withdraw_your_bid_from_this_auction?' => 'Do you want to withdraw your bid from this auction ',
+	'stock_is_below_what_is_held' => 'هذا العدد أقل من الوحدات المحجوزة لطلبات سابقة. أدخل عدد الوحدات المحجوزة على الأقل، أو أنهِ تلك الطلبات أولاً.',
 ];

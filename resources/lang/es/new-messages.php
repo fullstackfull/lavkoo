@@ -11389,4 +11389,5 @@ return [
 	'Pending_Commission' => 'Comisión pendiente',
 	'Order_Pending' => 'Pedidos pendientes',
 	'Auction_Wallet' => 'Monedero de subastas',
+	'stock_is_below_what_is_held' => 'Son menos unidades de las ya prometidas a pedidos. Introduzca al menos las unidades prometidas o resuelva antes esos pedidos.',
 ];

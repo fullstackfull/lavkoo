@@ -15013,4 +15013,5 @@ return [
 	'Blog_draft_cleared_successfully' => 'Blog draft cleared successfully',
 	'Category_deleted_successfully.' => 'Category deleted successfully.',
 	'This_blog_is_not_published_yet._Edit_option_is_disabled.' => 'This blog is not published yet. Edit option is disabled.',
+	'stock_is_below_what_is_held' => 'This is fewer units than orders were already promised. Enter at least the promised units, or settle those orders first.',
 ];

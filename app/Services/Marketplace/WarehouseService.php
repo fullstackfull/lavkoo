@@ -2,6 +2,9 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\Product;
+use App\Models\StockMovement;
+use App\Models\Warehouse;
 use App\Models\WarehouseStock;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class WarehouseService
 {
-    public function __construct(private readonly ?AuditLogger $audit = null)
+    public function __construct(private readonly InventoryService $inventory, private readonly ?AuditLogger $audit = null)
     {
     }
 
@@ -136,9 +139,28 @@ class WarehouseService
                 subject: ['type' => 'product', 'id' => $productId],
                 after: ['from' => $fromWarehouseId, 'to' => $toWarehouseId, 'qty' => $qty],
             );
+            $this->writeDownATransfer(fromWarehouseId: $fromWarehouseId, toWarehouseId: $toWarehouseId, productId: $productId, units: $qty, by: $by);
 
             return ['ok' => true, 'from_quantity' => $from->quantity, 'to_quantity' => $to->quantity];
         });
+    }
+
+    /** A transfer changes no total, so its line of the ledger moves nothing and says how many units went from where to where. */
+    private function writeDownATransfer(int|string $fromWarehouseId, int|string $toWarehouseId, int|string $productId, int $units, int|string|null $by): void
+    {
+        $product = Product::find($productId);
+        $names = Warehouse::whereIn('id', [$fromWarehouseId, $toWarehouseId])->pluck('name', 'id');
+
+        $this->inventory->record(
+            productId: $productId,
+            type: StockMovement::TYPE_TRANSFER,
+            qtyChange: 0,
+            balanceAfter: (int) $product?->current_stock,
+            note: "$units: {$names[$fromWarehouseId]} > {$names[$toWarehouseId]}",
+            sellerId: $product?->added_by === 'seller' ? $product->user_id : null,
+            createdBy: $by,
+            createdByType: 'admin',
+        );
     }
 
     /**

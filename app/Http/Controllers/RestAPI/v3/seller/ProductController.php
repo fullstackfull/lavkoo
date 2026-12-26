@@ -36,6 +36,7 @@ use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ProductMoneyUnit;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\DigitalProductFileService;
@@ -1024,6 +1025,12 @@ class ProductController extends Controller
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
 
         $validator->after($this->brandClaimGuard($request, $seller));
+        $validator->after(static function (ValidatorInstance $validator) use ($product, $request): void {
+            $refusal = app(ShelfCountedByHand::class)->refusalOfTheForm(product: $product, form: $request);
+            if ($refusal !== null) {
+                $validator->errors()->add('current_stock', translate($refusal));
+            }
+        });
 
         $this->refuseWhatBothOfThisApisProductFormsRefuse(request: $request, validator: $validator);
 
@@ -1411,10 +1418,10 @@ class ProductController extends Controller
         // became a shelf of minus five units.
         $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($product && $units !== null) {
-            $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $units,
-                'variation' => $request['variation'],
-            ]);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
+            if ($refusal !== null) {
+                return response()->json(['message' => translate($refusal)], 403);
+            }
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
 
@@ -1873,10 +1880,10 @@ class ProductController extends Controller
         // reached an INTEGER column -- stored as it stands on SQLite, refused outright by MySQL in strict mode.
         $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($product && $units !== null) {
-            $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $units,
-                'variation' => $request['variation'],
-            ]);
+            $refusal = app(ShelfCountedByHand::class)->set(productId: $product['id'], units: $units, variation: $request['variation']);
+            if ($refusal !== null) {
+                return response()->json(['message' => translate($refusal)], 403);
+            }
 
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);

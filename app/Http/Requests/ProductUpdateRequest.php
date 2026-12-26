@@ -17,6 +17,7 @@ use App\Http\Requests\Concerns\RefusesWhatBothProductFormsRefuse;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Marketplace\ShelfCountedByHand;
 
 class ProductUpdateRequest extends FormRequest
 {
@@ -146,6 +147,11 @@ class ProductUpdateRequest extends FormRequest
 
                 $product = $this->productRepo->getFirstWhere(params: ['id' => $this->route('id')], relations: ['digitalVariation']);
                 $productImages = json_decode($product['images']);
+
+                $refusal = app(ShelfCountedByHand::class)->refusalOfTheForm(product: $product, form: $this);
+                if ($refusal !== null) {
+                    $validator->errors()->add('current_stock', translate($refusal));
+                }
 
                 if (!($this->has('colors_active') && $this->has('colors') && count($this['colors']) > 0) && !$this->file('images') && empty($productImages)) {
                     $validator->errors()->add(
