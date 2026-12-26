@@ -848,13 +848,12 @@ class SectionDataResolver
     public function categoryShowcase(array $settings): ?array
     {
         $entrance = $this->categoryEntrance($settings);
+        if ($entrance === null) {
+            return null;
+        }
+        $products = $this->productsFrom(ContentSource::scoped('category', $entrance['category']->id, $settings['limit'] ?? null));
 
-        return $entrance === null ? null : [
-            ...$entrance,
-            'products' => $this->productsFrom(
-                ContentSource::scoped('category', $entrance['category']->id, $settings['limit'] ?? null),
-            ),
-        ];
+        return $products->isEmpty() && $entrance['banner'] === null ? null : [...$entrance, 'products' => $products];
     }
 
     /**
