@@ -1,9 +1,9 @@
 // The surfaces every inner page builds itself from, in the theme's own colours.
 body.lk {
-  .cz-sidebar, .__customer-sidebar, .others-store-card, .brand_div, .__inline-31, .__cart-total, .cart_total, .search-page-header, .sorting-item, .login-card, .my-wallet-card, .flash_deal_product, .checkout-steps-custom, .address-card, .order-card, .seller-card, .__shipping-address { border-color: var(--lk-border) !important; background-color: var(--lk-surface) !important; color: var(--lk-text); }
+  .cz-sidebar, #shop-sidebar, .wishlist-item, .restock-request-item, .__customer-sidebar, .others-store-card, .brand_div, .__inline-31, .__cart-total, .cart_total, .search-page-header, .sorting-item, .login-card, .my-wallet-card, .flash_deal_product, .checkout-steps-custom, .address-card, .order-card, .seller-card, .__shipping-address { border-color: var(--lk-border) !important; background-color: var(--lk-surface) !important; color: var(--lk-text); }
   .container.py-2.py-md-4.p-0, .__feature-product-banner { background-color: transparent !important; }
   .bg-primary-light, .my-wallet-card-content, .bg-ECF1F6, .bg-soft-primary, .bg-F1F7FF, .bg-soft-secondary { background-color: var(--lk-surface-alt) !important; }
-  del, .category-single-product-price, .__color-9B9B9B, .text-9B9B9B, .product-description-label { color: var(--lk-muted-text) !important; }
+  del, .category-single-product-price, .refer_and_earn_section .text-secondary-color, .__color-9B9B9B, .text-9B9B9B, .product-description-label { color: var(--lk-muted-text) !important; }
   .text-FF7D1E, .text-star { color: #8A5A24 !important; }
   .page-link, .page-item.disabled .page-link { background-color: var(--lk-surface); color: var(--lk-text); }
   .page-item.active .page-link { background-color: var(--lk-primary); color: var(--lk-on-primary); }

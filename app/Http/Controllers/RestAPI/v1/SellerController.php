@@ -118,7 +118,7 @@ class SellerController extends Controller
         $sellers = $this->seller->when($type == 'top', function ($query) {
             return $query->whereHas('orders');
         })
-            ->approved()->with(['shop'])
+            ->approved()->sellsInCurrentStorefront()->with(['shop'])
             ->select('sellers.*')
             ->withCount(['orders', 'product' => function ($query) {
                 $query->active();

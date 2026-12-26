@@ -54,7 +54,7 @@ const campaign = async (browser, market, check) => {
     const desk = await signIn(browser, 'designer');
     const page = `${BASE}/admin/commerce/campaigns`;
     const opened = await desk.goto(page, { waitUntil: 'domcontentloaded' });
-    const send = (address, fields) => desk.evaluate(async ([where, what]) => {
+    const send = (address, fields, who = desk) => who.evaluate(async ([where, what]) => {
         const body = new URLSearchParams(what);
         body.set('_token', document.querySelector('input[name=_token], meta[name="csrf-token"], meta[name="_token"]').value ?? document.querySelector('meta[name="csrf-token"], meta[name="_token"]').content);
 
@@ -69,13 +69,19 @@ const campaign = async (browser, market, check) => {
     const site = await visitor(browser);
     const seen = async (where) => { await S.open(site, S.shopOf(where) || '/'); return (await site.content()).includes(title); };
     const draft = await seen(market);
+    const state = () => rows(`select status from experience_campaigns where id = ${made.id}`)[0].status;
     await send(`${page}/update`, [['id', made.id], ['status', 'active']]);
+    const asked = state();
+    const chief = await signIn(browser, 'owner');
+    await chief.goto(page, { waitUntil: 'domcontentloaded' });
+    await send(`${page}/update`, [['id', made.id], ['status', 'active']], chief);
+    check('the campaign: who draws it does not start it, the owner does', [['POST', '/admin/commerce/campaigns/update']], ['draft', 'active'], [asked, state()]);
     const live = [await seen(market), await seen(other)];
     check('the campaign: nobody sees the draft; live, it is on the home of this shop and of no other', [['POST', '/admin/commerce/campaigns/update'], ['GET', '/']], [false, true, false], [draft, ...live]);
     await S.open(site, S.shopOf(market) || '/');
     await shot(site, `e2-campaign-${market}`);
-    await send(`${page}/update`, [['id', made.id], ['starts_at', day(-2)], ['ends_at', day(-1)]]);
-    check('the campaign: once its time is over it is gone, with no press of a button', [['GET', '/']], ['active', false], [rows(`select status from experience_campaigns where id = ${made.id}`)[0].status, await seen(market)]);
+    await send(`${page}/update`, [['id', made.id], ['starts_at', day(-2)], ['ends_at', day(-1)]], chief);
+    check('the campaign: once its time is over it is gone, with no press of a button', [['GET', '/']], ['active', false], [state(), await seen(market)]);
     await send(`${page}/delete`, [['id', made.id]]);
     await desk.context().close();
     await site.context().close();

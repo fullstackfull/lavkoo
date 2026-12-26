@@ -315,7 +315,7 @@ class WebController extends Controller
         $categories   = CategoryManager::getCategoriesWithCountingAndPriorityWiseSorting();
         $activeBrands = BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting();
 
-        $shopQuery = Shop::active()
+        $shopQuery = Shop::active()->sellsInCurrentStorefront()
             ->applyNameFilter($request->shop_name)
             ->withCount(['products' => function ($query) {
                return $query->active();

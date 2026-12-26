@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Services\Privacy\ReaderOfTheAnswer;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -122,6 +123,11 @@ class Seller extends Authenticatable
     public function scopeApproved($query)
     {
         return $query->where(['status' => 'approved']);
+    }
+
+    public function scopeSellsInCurrentStorefront($query): void
+    {
+        StorefrontCatalog::restrictSellers(query: $query, column: $query->qualifyColumn('id'));
     }
 
     public function shop(): HasOne

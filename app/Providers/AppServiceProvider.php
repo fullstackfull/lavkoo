@@ -294,7 +294,7 @@ class AppServiceProvider extends ServiceProvider
 
                         $shops = Shop::whereHas('seller', function ($query) {
                             return $query->approved();
-                        })->take(9)->get();
+                        })->sellsInCurrentStorefront()->take(9)->get();
 
                         $paymentGatewayPublishedStatus = config('get_payment_publish_status') ?? 0;
 

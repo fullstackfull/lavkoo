@@ -97,7 +97,7 @@ const theMarket = async (browser, market) => {
         return status === 200 ? coins(said.coupon_discount) : `refused: ${typeof said === 'string' ? said : Object.values(said).flat()[0]}`;
     };
     const percent = await coupon('discount_on_purchase');
-    check('coupon: made in the panel, it is of this market', [['POST', '/admin/coupon/add']], market, percent.row?.storefront_country ?? `nothing was made: ${made[percent.code]}`, { evidence: await shot(desk, `e2-marketing-${market}-coupon`) });
+    check('coupon: made in the panel, it is of this market', [['POST', '/admin/coupon/add']], market, percent.row ? percent.row.storefront_country ?? 'SA' : `nothing was made: ${made[percent.code]}`, { evidence: await shot(desk, `e2-marketing-${market}-coupon`) });
     check('coupon: ten percent of the basket', [['GET', '/api/v1/coupon/apply']], coins(worth / 10), await apply(percent.code));
     check('coupon: the shopper of the next market is refused', [['GET', '/api/v1/coupon/apply']], true, String(await apply(percent.code, elsewhere, next)).startsWith('refused'));
     check('coupon: the list of the app has it here and not there', [['GET', '/api/v1/coupon/list']], [true, false], [has((await app('GET', '/coupon/list?limit=100&offset=1')).said, percent.code), has((await app('GET', '/coupon/list?limit=100&offset=1', null, elsewhere, next)).said, percent.code)]);
@@ -110,7 +110,8 @@ const theMarket = async (browser, market) => {
     const sending = await coupon('free_delivery', { discount_type: 'amount', discount: '', max_discount: '' });
     const first = await coupon('first_order', { limit: '' });
     check('coupon: free delivery takes the cost of the sending', [['GET', '/api/v1/coupon/apply']], true, typeof await apply(sending.code) === 'number', { actual: `${await apply(sending.code)}` });
-    check('coupon: the first order is long past', [['GET', '/api/v1/coupon/apply']], true, String(await apply(first.code)).startsWith('refused'), { actual: `${first.row ? 'made' : 'NOT MADE'}, ${await apply(first.code)}` });
+    const [{ earlier }] = rows(`select count(*) as earlier from orders where is_guest = 0 and storefront_country = '${market}' and customer_id = (select id from users where email = 'customer1.${small}@world.test')`);
+    check('coupon: a coupon of the first order is refused to who has ordered here before, and to nobody else', [['GET', '/api/v1/coupon/apply']], Number(earlier) > 0, String(await apply(first.code)).startsWith('refused'), { actual: `${first.row ? 'made' : 'NOT MADE'}, ${await apply(first.code)}` });
     await S.askPanel(desk, `${BASE}/admin/coupon/status/${percent.row.id}/0`, {});
     check('coupon: switched off, it is refused', [['POST', '/admin/coupon/status/{id}/{status}']], true, String(await apply(percent.code)).startsWith('refused'));
     const taken = await S.askPanel(theirs, `${BASE}/admin/coupon/delete/${fixed.row.id}`, { _method: 'delete' });

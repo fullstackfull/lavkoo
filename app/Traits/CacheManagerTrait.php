@@ -107,7 +107,7 @@ trait CacheManagerTrait
     {
         $productReviews = $this->cacheProductsReviews();
         return Cache::remember(storefrontCacheKey(key: CACHE_SHOP_TABLE), CACHE_FOR_3_HOURS, function () use ($productReviews) {
-            return Shop::active()
+            return Shop::active()->sellsInCurrentStorefront()
                 ->withCount(['products' => function ($query) {
                     $query->active();
                 }])
@@ -314,7 +314,7 @@ trait CacheManagerTrait
         $inHouseProducts = $this->cacheInHouseAllProducts();
         $productReviews = $this->cacheProductsReviews();
         return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_TOP_VENDORS_LIST), CACHE_FOR_3_HOURS, function () use ($inHouseProducts, $productReviews) {
-            $topVendorsList = Shop::active()
+            $topVendorsList = Shop::active()->sellsInCurrentStorefront()
                 ->withCount(['products' => function ($query) {
                     $query->active();
                 }])
@@ -379,7 +379,7 @@ trait CacheManagerTrait
     {
         return Cache::remember(storefrontCacheKey(key: CACHE_FOR_HOME_PAGE_MORE_VENDORS_LIST), CACHE_FOR_3_HOURS, function () {
             $productReviews = $this->cacheProductsReviews();
-            return Seller::approved()
+            return Seller::approved()->sellsInCurrentStorefront()
                 ->with(['shop' => function ($query) {
                     return $query->with(['seller' => function ($query) {
                         return $query->withCount(['orders']);

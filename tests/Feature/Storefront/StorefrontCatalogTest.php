@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\Product;
+use App\Models\Seller;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
@@ -142,6 +143,26 @@ class StorefrontCatalogTest extends TestCase
 
         $this->serveAsHttpRequest('/products');
         $this->assertSame([1], $this->visibleProductIds());
+    }
+
+    /** The list of the shops named, in every market, the sellers of all the others: each led to a page with no product on it. */
+    public function test_a_seller_who_sells_nothing_here_is_not_among_the_shops_of_this_storefront(): void
+    {
+        DB::table('sellers')->insert(array_map(static fn (int $id): array => ['id' => $id, 'status' => 'approved'], [11, 12, 13, 14]));
+        foreach ([[11, 'SA'], [12, 'AE'], [12, 'SA'], [13, 'AE']] as $at => [$seller, $country]) {
+            DB::table('products')->insert(['id' => 20 + $at, 'name' => 'Sold by a seller', 'added_by' => 'seller', 'user_id' => $seller, 'status' => 1, 'request_status' => 1, 'storefront_country' => $country]);
+        }
+        $listed = fn (): array => Seller::approved()->sellsInCurrentStorefront()->orderBy('id')->pluck('id')->all();
+
+        $this->serveRequestFrom('SA');
+        $this->assertSame([11, 12, 13, 14], $listed(), 'one shop for all: as it was');
+
+        $this->switchStorefrontsOn();
+        $this->serveRequestFrom('SA');
+        $this->assertSame([11, 12, 14], $listed(), 'who has no product yet is listed as before');
+
+        $this->serveRequestFrom('AE');
+        $this->assertSame([12, 13, 14], $listed());
     }
 
     public function test_an_unbound_request_for_a_panel_or_a_seller_api_still_sees_every_country(): void

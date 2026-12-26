@@ -59,7 +59,7 @@ const SHARE = 10;
                     if (added.status !== 200) return { answer: `the address: ${JSON.stringify(added.said).slice(0, 300)}` };
                 }
                 const quoted = await S.fill(market, token);
-                const off = (await S.ask(market, 'GET', '/cart/referral-discount-redeem', null, token)).said;
+                const off = (await S.ask(market, 'POST', '/cart/get-referral-discount-redeem', {}, token)).said;
                 const basket = (await S.ask(market, 'GET', '/cart', null, token)).said;
                 if (!quoted.address) return { answer: `${quoted.step}: ${quoted.answer}` };
                 const placed = await S.ask(market, 'GET', `/customer/order/place?address_id=${quoted.address.id}&billing_address_id=${quoted.address.id}`, null, token);
@@ -68,8 +68,8 @@ const SHARE = 10;
             };
             const first = await place();
             const order = first.id ? rows(`select * from orders where id = ${first.id}`)[0] : {};
-            const quoted = Number(Object.values(first.off ?? {}).find((figure) => !Number.isNaN(Number(figure))) ?? 0);
-            check(`the app: ${SHARE} of a hundred are off the first order, as was said`, [['GET', '/api/v1/cart/referral-discount-redeem'], ['GET', '/api/v1/customer/order/place']], [coins(first.goods * SHARE / 100), coins(first.goods * SHARE / 100)], [coins(quoted), coins(order.refer_and_earn_discount)], { note: `${first.answer} ${JSON.stringify(first.off ?? {})}` });
+            const quoted = Number(first.off?.amount ?? 0);
+            check(`the app: ${SHARE} of a hundred are off the first order, as was said`, [['POST', '/api/v1/cart/get-referral-discount-redeem'], ['GET', '/api/v1/customer/order/place']], [coins(first.goods * SHARE / 100), coins(first.goods * SHARE / 100)], [coins(quoted), coins(order.refer_and_earn_discount)], { note: `${first.answer} ${JSON.stringify(first.off ?? {})}` });
 
             if (!first.id) { all.push({ market, checks: count(), faults: faults().length }); continue; }
             const stood = purse();

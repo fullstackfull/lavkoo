@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Services\Privacy\ReaderOfTheAnswer;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Model;
@@ -129,6 +130,11 @@ class Shop extends Model
         return $query->whereHas('seller', function ($query) {
             $query->where(['status' => 'approved']);
         });
+    }
+
+    public function scopeSellsInCurrentStorefront($query): void
+    {
+        StorefrontCatalog::restrictSellers(query: $query, column: $query->qualifyColumn('seller_id'));
     }
 
     public function getImageFullUrlAttribute(): string|null|array
