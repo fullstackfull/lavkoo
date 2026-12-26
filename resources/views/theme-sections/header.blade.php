@@ -33,6 +33,10 @@
             @php $__ownWidths = theme_section_breakpoint_css(settings: $s, selector: '.lk-ticker-row[data-tb-section="' . (int) ($__section['id'] ?? 0) . '"]'); @endphp
             @if ($__ownWidths)<style>{!! $__ownWidths !!}</style>@endif
             <div class="lk-ticker-row" data-tb-section="{{ $__section['id'] ?? '' }}">@include('theme-sections.partials.ticker', ['messages' => $__section['blocks'] ?? []])</div>
+        @elseif (($__section['type'] ?? null) === 'product_signs')
+            @once
+                @include('theme-sections.partials.product-signs-sheet')
+            @endonce
         @endif
     @endforeach
 

@@ -176,6 +176,7 @@
                 @include('theme-sections.partials.shades', ['product' => $product])
             </div>
 
+            @include('theme-sections.partials.product-signs', ['product' => $product])
             <button type="button" class="ml-fav product-action-add-wishlist {{ $wanted ? 'is-on' : '' }}" data-product-id="{{ $product->id }}"
                     aria-label="{{ translate('add_to_wishlist') }}" title="{{ translate('add_to_wishlist') }}">
                 <i class="fa {{ $wanted ? 'fa-heart' : 'fa-heart-o' }} wishlist_icon_{{ $product->id }}"></i>

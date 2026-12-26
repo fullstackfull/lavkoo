@@ -251,6 +251,19 @@
         frame.addEventListener("pointerleave", () => show(frame, 0), { once: true });
     });
 
+    /* ---- the shop's own signs on a card open what they mean ----------------------------------------------------------------------------------------- */
+    document.addEventListener("click", (event) => {
+        const signs = event.target.closest("[data-lk-signs]");
+        const sheet = document.getElementById("lk-signs-sheet");
+        if (!sheet) return;
+        if (event.target === sheet) return sheet.close();
+        if (!signs) return;
+        event.preventDefault();
+        const meant = signs.dataset.lkSigns.split(" ");
+        sheet.querySelectorAll("[data-lk-sign]").forEach((sign) => { sign.hidden = !meant.includes(sign.dataset.lkSign); });
+        sheet.showModal();
+    });
+
     /* ---- a colour picked on a card: its own picture, and the quick view opens with it --------------------------------------------------------------------------- */
     document.addEventListener("click", (event) => {
         const shade = event.target.closest("[data-lk-shade]");

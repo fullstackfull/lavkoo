@@ -3,6 +3,7 @@
 namespace App\Services\Theme;
 
 use App\Models\Product;
+use Illuminate\Support\Carbon;
 
 /**
  * What the look of the shop lets a product's card show beside its name and price. It reads the product as it stands and asks no other table.
@@ -13,6 +14,10 @@ final class ProductCard
     public const SHADES_TO_PICK = 3;
 
     public const MOST_PICTURES = 5;
+
+    public const MOST_SIGNS = 2;
+
+    private const SIGNS = 'theme.product_signs';
 
     public function __construct(private readonly StorefrontThemeRenderer $renderer)
     {
@@ -73,6 +78,56 @@ final class ProductCard
         }
 
         return array_slice(array: $further, offset: 0, length: self::MOST_PICTURES - 1);
+    }
+
+    /**
+     * The signs a merchant wrote for this product, in their order. They inform and nothing else: no price and no basket reads them.
+     *
+     * @return list<array{id: int|string, text: string, tone: string}>
+     */
+    public function signsOn(Product $product): array
+    {
+        $signs = $this->signsOfTheShop();
+        if ($signs === []) {
+            return [];
+        }
+        $departments = array_column(json_decode($product->category_ids ?? '[]', associative: true) ?: [], 'id');
+        $isMeant = static fn (array $sign): bool => self::names(ids: $sign['product_ids'], id: $product->id)
+            || self::names(ids: $sign['brand_ids'], id: $product->brand_id)
+            || array_filter($departments, static fn (int|string $department): bool => self::names(ids: $sign['category_ids'], id: $department)) !== [];
+
+        return array_slice(array: array_values(array_filter($signs, $isMeant)), offset: 0, length: self::MOST_SIGNS);
+    }
+
+    /** @return list<array<string, mixed>> every sign that runs now, read once for all the cards of a page */
+    public function signsOfTheShop(): array
+    {
+        $request = request();
+        if (! $request->attributes->has(self::SIGNS)) {
+            $sections = array_filter(
+                $this->renderer->sectionsFor('header') ?? [],
+                static fn (array $section): bool => $section['type'] === 'product_signs' && ($section['settings']['visible'] ?? true) !== false,
+            );
+            $signs = [];
+            foreach (array_merge(...array_values(array_column($sections, 'blocks'))) as $position => $block) {
+                $signs[] = ['id' => $block['id'] ?? "sample-{$position}"] + $block['settings'];
+            }
+            $request->attributes->set(self::SIGNS, array_values(array_filter($signs, self::runsNow(...))));
+        }
+
+        return $request->attributes->get(self::SIGNS);
+    }
+
+    private static function runsNow(array $sign): bool
+    {
+        return trim((string) $sign['text']) !== ''
+            && (empty($sign['starts_on']) || Carbon::parse($sign['starts_on'])->isPast())
+            && (empty($sign['ends_on']) || Carbon::parse($sign['ends_on'])->isFuture());
+    }
+
+    private static function names(?string $ids, int|string|null $id): bool
+    {
+        return $id !== null && in_array(needle: (string) $id, haystack: explode(',', (string) $ids), strict: true);
     }
 
     /** @return array<string, string> the address of a picture by the code of its colour, without the sign before it */

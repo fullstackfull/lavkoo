@@ -140,7 +140,7 @@ final class ComponentSamples
                 'image' => in_array($key, ['image', 'after'], true) ? self::picture($this->pictureFor(type: $type, position: $key === 'after' ? $position + 1 : $position)) : null,
                 'link' => in_array($key, ['facebook', 'instagram', 'tiktok', 'youtube', 'x', 'google_play', 'app_store'], true) ? null : route('products'),
                 'resource' => $this->pick(resource: $field['resource'] ?? null, position: $position, isMultiple: !empty($field['multiple'])),
-                'datetime' => now()->addDays(3)->format('Y-m-d\TH:i'),
+                'datetime' => $key === 'starts_on' ? null : now()->addDays(3)->format('Y-m-d\TH:i'),
                 'focal' => $key === 'point' ? [30, 52, 70][$position % 3] . ',' . [40, 68, 55][$position % 3] : null,
                 default => null,
             };

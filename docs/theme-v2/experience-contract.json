@@ -1097,6 +1097,17 @@
                     }
                 }
             },
+            "product_signs": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "header"
+                ],
+                "blocks": [
+                    "product_sign"
+                ],
+                "settings": []
+            },
             "hero_banner": {
                 "version": 1,
                 "engine": 1,
@@ -4650,6 +4661,68 @@
                 "title": {
                     "type": "text",
                     "default": ""
+                }
+            },
+            "product_sign": {
+                "text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "tone": {
+                    "type": "select",
+                    "default": "brand_colour",
+                    "options": [
+                        "brand_colour",
+                        "accent",
+                        "highlight",
+                        "light"
+                    ]
+                },
+                "product_ids": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "product",
+                    "multiple": true
+                },
+                "brand_ids": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "brand",
+                    "multiple": true
+                },
+                "category_ids": {
+                    "type": "resource",
+                    "default": null,
+                    "resource": "category",
+                    "multiple": true
+                },
+                "image": {
+                    "type": "image",
+                    "default": ""
+                },
+                "image_alt": {
+                    "type": "text",
+                    "default": ""
+                },
+                "body": {
+                    "type": "textarea",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "button_text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "starts_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "ends_on": {
+                    "type": "datetime",
+                    "default": null
                 }
             },
             "step": {

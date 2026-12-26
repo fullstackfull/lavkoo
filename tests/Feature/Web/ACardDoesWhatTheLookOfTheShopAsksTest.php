@@ -6,6 +6,7 @@ use App\Models\Color;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\Theme\Experience\ExperienceContract;
+use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\StorefrontThemeRenderer;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
@@ -106,6 +107,33 @@ class ACardDoesWhatTheLookOfTheShopAsksTest extends TestCase
         $this->assertStringNotContainsString('lk-tell-me', implode('', $cards([], ['sold_out' => 'tell_me'])));
     }
 
+    public function test_a_card_wears_the_signs_the_merchant_wrote_for_it_and_no_more_than_two(): void
+    {
+        $product = $this->product(['brand_id' => 7, 'category_ids' => '[{"id":"3","position":1},{"id":"31","position":2}]']);
+        $now = static fn (int $days): string => now()->addDays($days)->format('Y-m-d\TH:i');
+        $signs = [
+            'for another product' => ['product_ids' => '11,2'],
+            'over' => ['product_ids' => '1', 'ends_on' => $now(-1)],
+            'not yet' => ['product_ids' => '1', 'starts_on' => $now(1)],
+            'for nothing' => [],
+            'for the department <b>' => ['category_ids' => '9,31', 'tone' => 'accent', 'starts_on' => $now(-1), 'ends_on' => $now(1), 'body' => "While it lasts\n<script>", 'link' => 'https://shop.test/gifts'],
+            'for the brand' => ['brand_ids' => '7'],
+            'a third one' => ['product_ids' => '1'],
+        ];
+
+        foreach ($this->cards(product: $product, look: [], signs: $signs) as $card) {
+            $this->assertMatchesRegularExpression('/<button type="button" class="lk-signs" data-lk-signs="5 6" aria-haspopup="dialog">\s*<span class="lk-sign is-accent">for the department &lt;b&gt;<\/span>\s*<span class="lk-sign is-brand_colour">for the brand</', $card);
+            $this->assertSame(2, substr_count($card, 'class="lk-sign '));
+        }
+
+        $header = view('theme-sections.header')->render();
+        $this->assertSame(1, substr_count($header, '<dialog'));
+        $this->assertMatchesRegularExpression('/<article data-lk-sign="5" hidden>.*While it lasts<br \/>\s*&lt;script&gt;.*href="https:\/\/shop\.test\/gifts"/s', $header);
+        $this->assertStringNotContainsString('data-lk-sign="2"', $header, 'what is over is not told');
+
+        $this->assertStringNotContainsString('lk-sign', implode('', $this->cards(product: $product, look: [])));
+    }
+
     private function product(array $settings): Product
     {
         $product = Product::query()->withoutGlobalScopes()->findOrFail(1);
@@ -115,10 +143,19 @@ class ACardDoesWhatTheLookOfTheShopAsksTest extends TestCase
     }
 
     /** @return array{list: string, section: string} */
-    private function cards(Product $product, array $look): array
+    private function cards(Product $product, array $look, array $signs = []): array
     {
+        request()->attributes->remove('theme.product_signs');
+        $registry = app(SectionRegistry::class);
+        $blocks = array_map(static fn (string $text, array $sign, int $position): array => [
+            'id' => $position + 1, 'type' => 'product_sign', 'settings' => $registry->normalizeBlockSettings('product_sign', ['text' => $text] + $sign),
+        ], array_keys($signs), $signs, array_keys(array_keys($signs)));
+        $header = $signs === [] ? null : [['id' => 1, 'type' => 'product_signs', 'settings' => ['visible' => true], 'blocks' => $blocks]];
         $experience = array_replace_recursive(ExperienceContract::defaults(), ['components' => $look]);
-        $this->partialMock(StorefrontThemeRenderer::class, static fn ($renderer) => $renderer->shouldReceive('look')->andReturn($experience));
+        $this->partialMock(StorefrontThemeRenderer::class, static function ($renderer) use ($experience, $header): void {
+            $renderer->shouldReceive('look')->andReturn($experience);
+            $renderer->shouldReceive('sectionsFor')->with('header')->andReturn($header);
+        });
 
         return [
             'list' => Blade::render('<x-k.product-card :product="$product" variant="filter" />', ['product' => $product]),

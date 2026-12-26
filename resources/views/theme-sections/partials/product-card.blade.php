@@ -30,6 +30,7 @@
         @if ($__off > 0)
             <span class="ml-off">-{{ $__off }}%</span>
         @endif
+        @include('theme-sections.partials.product-signs', ['product' => $product])
         @if ($__soldOut)
             <span class="ml-soldout">{{ translate('out_of_stock') }}</span>
         @endif
