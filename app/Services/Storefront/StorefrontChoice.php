@@ -97,13 +97,17 @@ final class StorefrontChoice
             return $named;
         }
 
-        foreach (GlobalConstant::COUNTRIES as $listed) {
-            if (($listed['code'] ?? null) === $standsIn) {
-                return translate($listed['name']) . ($standsIn === $code ? '' : ' (' . $code . ')');
-            }
-        }
+        $country = match ($standsIn) {
+            'SA' => translate('market_SA'),
+            'AE' => translate('market_AE'),
+            'KW' => translate('market_KW'),
+            'QA' => translate('market_QA'),
+            'BH' => translate('market_BH'),
+            'OM' => translate('market_OM'),
+            default => array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$standsIn] ?? null,
+        };
 
-        return $code;
+        return $country === null || $standsIn === $code ? ($country ?? $code) : "{$country} ({$code})";
     }
 
     private function isReachable(string $country): bool

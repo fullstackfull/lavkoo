@@ -207,7 +207,7 @@ class StorefrontWebChoiceTest extends TestCase
     {
         session()->put('local', 'sa');
 
-        $this->assertSame(['المملكة العربية السعودية', 'الإمارات العربية المتحدة', 'الكويت'], array_column(app(StorefrontChoice::class)->offered(), 'name'));
+        $this->assertSame(['السعودية', 'الإمارات', 'الكويت'], array_column(app(StorefrontChoice::class)->offered(), 'name'));
     }
 
     /** Two shops in one country are two choices, so the second carries its own key beside the country's name, and choosing it leads into it and not into the country's own shop. */

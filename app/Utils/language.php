@@ -157,7 +157,11 @@ if (!function_exists('addressTypeName')) {
     /** What an address calls itself. The word for somebody's home is not, in every language, the word for a store's first page, nor is "other" the word for other people. */
     function addressTypeName(?string $type): string
     {
-        return (string) translate(in_array(strtolower((string) $type), ['home', 'others'], true) ? 'address_type_' . strtolower($type) : $type);
+        return (string) match (strtolower((string) $type)) {
+            'home' => translate('address_type_home'),
+            'others' => translate('address_type_others'),
+            default => translate($type),
+        };
     }
 }
 
