@@ -4234,4 +4234,5 @@ return [
 	'Auction_Wallet' => 'নিলামের ওয়ালেট',
 	'enter_the_customers_delivery_code_first' => 'প্রথমে গ্রাহকের ডেলিভারি কোডটি লিখুন',
 	'the_code_could_not_be_sent_the_customer_finds_it_on_the_page_of_the_order' => 'কোডটি পাঠানো যায়নি। গ্রাহক এটি অর্ডারের পৃষ্ঠায় পাবেন।',
+	'connection_status_failed' => 'সংযোগ ব্যর্থ হয়েছে',
 ];

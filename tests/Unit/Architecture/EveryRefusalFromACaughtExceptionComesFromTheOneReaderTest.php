@@ -46,6 +46,8 @@ class EveryRefusalFromACaughtExceptionComesFromTheOneReaderTest extends TestCase
         'app/Services/Fulfillment/Readiness/Staging/OutboundAudit.php:56',
         // the one reader itself, which checks is_int() and the HTTP range before trusting it
         'Modules/AI/app/Traits/AnswersACaughtException.php:53',
+        // The reply of the mail host (535: the sign-in was refused), which chooses a sentence and is nobody's status.
+        'app/Services/MailService.php:71',
     ];
 
     private const WHERE_PHP_LIVES = ['app', 'routes', 'config', 'bootstrap', 'Modules'];

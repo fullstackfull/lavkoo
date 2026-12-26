@@ -68,10 +68,11 @@ class MailService
     /** What whoever tests the settings can act on, in the shop's own words. What the mail host answered is in the log. */
     private function whyItWasNotSent(Exception $failure): string
     {
-        return match (true) {
-            !$failure instanceof TransportException => translate('something_went_wrong'),
-            $failure->getCode() === self::SIGN_IN_REFUSED => translate('wrong_credential'),
-            $failure->getCode() === 0 => translate('connection_status_failed'),
+        $replyOfTheMailHost = $failure instanceof TransportException ? $failure->getCode() : null;
+
+        return match ($replyOfTheMailHost) {
+            self::SIGN_IN_REFUSED => translate('wrong_credential'),
+            0 => translate('connection_status_failed'),
             default => translate('something_went_wrong'),
         };
     }
