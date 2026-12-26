@@ -12,6 +12,7 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Http\Request;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\Loyalty\LoyaltyTables;
@@ -550,6 +552,36 @@ class StaffRealViewsTest extends TestCase
             $this->assertStringNotContainsString($toldToTheMasterAdminOnly, $restricted);
             $this->assertStringContainsString($toldToTheMasterAdminOnly, $master);
         }
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function screensOfASettingNobodySaved(): array
+    {
+        return [
+            'the in-house shop' => ['/admin/business-settings/inhouse-shop/setup'],
+            'the steps of the vendor registration' => ['/admin/pages-and-media/vendor-registration-settings/business-process'],
+            'the SMS module' => ['/admin/third-party/sms-module'],
+        ];
+    }
+
+    /** The screen is where the setting is saved first, so it opens while there is none. */
+    #[DataProvider('screensOfASettingNobodySaved')]
+    public function test_the_screen_of_a_setting_opens_before_it_was_ever_saved(string $screen): void
+    {
+        Schema::dropIfExists('addon_settings');
+        Schema::create('addon_settings', static function (Blueprint $table): void {
+            $table->string('id')->primary();
+            foreach (['key_name', 'live_values', 'test_values', 'settings_type', 'mode', 'additional_data'] as $column) {
+                $table->text($column)->nullable();
+            }
+            $table->boolean('is_active')->default(false);
+            $table->timestamps();
+        });
+        Schema::dropIfExists('zender_settings');
+        Schema::create('zender_settings', static fn (Blueprint $table) => $table->id());
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+
+        $this->get($screen)->assertOk();
     }
 
     private function thePeopleEmployee(): void

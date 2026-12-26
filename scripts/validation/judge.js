@@ -68,8 +68,9 @@ for (const name of factFiles) {
             count('to read');
             continue;
         }
-        if (fact.stopped || ['absent', 'disabled'].includes(fact.place)) {
-            count(fact.stopped ? 'not reached' : fact.place);
+        const isTooSoon = requests.some((request) => request.startsWith('429 '));
+        if (fact.stopped || isTooSoon || ['absent', 'disabled'].includes(fact.place)) {
+            count(fact.stopped || isTooSoon ? 'not reached' : fact.place);
             continue;
         }
         const seen = judged[fact.kind](fact);

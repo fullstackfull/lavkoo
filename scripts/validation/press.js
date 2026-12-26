@@ -76,7 +76,7 @@ const says = () => [...document.querySelectorAll('.toast, .toast-message, #toast
     .filter((element) => element.getClientRects().length > 0).map((element) => element.innerText.replace(/\s+/g, ' ').trim()).filter((words) => words.length > 2).slice(0, 4).join(' | ').slice(0, 300);
 
 /** Runs in the page: fills what a form asks for, and answers with the field whose value is looked for afterwards. */
-const fill = ({ id, word, hasPicture }) => {
+const fill = ({ id, word, password }) => {
     const form = document.querySelector('[data-pressed]');
     const isShown = (element) => element.getClientRects().length > 0;
     const set = (field, value) => {
@@ -109,7 +109,7 @@ const fill = ({ id, word, hasPicture }) => {
             }
         } else if (!field.value) {
             const later = new Date(Date.now() + 9 * 864e5).toISOString();
-            const value = { email: `${word.toLowerCase()}@world.test`, number: String(Math.max(Number(field.min) || 1, 1)), tel: '+966512345678', url: 'https://world.test/', date: later.slice(0, 10), 'datetime-local': later.slice(0, 16), time: '10:00', color: '#112233', password: 'World-Probe-1!' }[field.type]
+            const value = { email: `${word.toLowerCase()}@world.test`, number: String(Math.max(Number(field.min) || 1, 1)), tel: '+966512345678', url: 'https://world.test/', date: later.slice(0, 10), 'datetime-local': later.slice(0, 16), time: '10:00', color: '#112233', password }[field.type]
                 || (/e-?mail/.test(name) ? `${word.toLowerCase()}@world.test` : /phone|mobile/.test(name) ? '512345678' : /url|link/.test(name) ? 'https://world.test/' : /date/.test(name) ? later.slice(0, 10) : /amount|price|quantity|stock|number|percent|fee|cost|discount|limit|priority/.test(name) ? '5' : word);
             set(field, value);
             if (value === word && !probe) {
@@ -133,6 +133,14 @@ const fill = ({ id, word, hasPicture }) => {
             probe = { name: box.name, checked: box.checked };
         }
     }
+    if (!probe) {
+        const select = [...form.elements].find((field) => field.tagName === 'SELECT' && field.name && !field.multiple && !field.disabled && field.options.length > 1);
+        const option = select && [...select.options].find((one) => one.value && !one.selected && !one.disabled);
+        if (option) {
+            set(select, option.value);
+            probe = { name: select.name, value: option.value };
+        }
+    }
     return { probe, files };
 };
 
@@ -147,7 +155,7 @@ const isKept = ({ id, probe }) => {
     return !('checked' in probe) && probe.value.length > 5 && document.body.innerText.includes(probe.value) ? 'the page shows it' : '';
 };
 
-const rowsOf = () => [...document.querySelectorAll('table tbody tr')].filter((row) => row.children.length > 1 && row.getClientRects().length > 0).map((row) => row.innerText.replace(/\s+/g, ' ').trim());
+const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbody tr')].filter((row) => row.children.length > 1 && row.getClientRects().length > 0).map((row) => row.innerText.replace(/\s+/g, ' ').trim());
 
 (async () => {
     const browser = await chromium.launch();
@@ -284,7 +292,7 @@ const rowsOf = () => [...document.querySelectorAll('table tbody tr')].filter((ro
                 await settle(page);
             };
             if (field.search) {
-                const words = (before[0] || '').split(' ').filter((word) => /^[\p{L}]{4,}$/u.test(word)).slice(0, 4);
+                const words = [...new Set(before.slice(0, 2).flatMap((row) => row.split(/[\s,()|:]+/)).filter((word) => /^[\p{L}\d][\p{L}\d._-]{2,}$/u.test(word)))].slice(0, 7);
                 for (const word of words) {
                     await page.evaluate((text) => { document.querySelector('[data-search]').value = text; }, word);
                     await send();
@@ -334,8 +342,9 @@ const rowsOf = () => [...document.querySelectorAll('table tbody tr')].filter((ro
                 await page.evaluate(() => {
                     const form = document.querySelector('[data-pressed]');
                     form.noValidate = true;
-                    const submit = [...form.elements].find((one) => one.type === 'submit' && !one.disabled);
-                    form.requestSubmit(submit && submit.form === form ? submit : undefined);
+                    const buttons = [...form.querySelectorAll('button, input[type=submit]')].filter((one) => !one.disabled && one.type !== 'reset');
+                    const sends = buttons.find((one) => one.type === 'submit') || buttons.find((one) => /submit|save|update|store/i.test(one.className + one.id));
+                    sends ? sends.click() : form.requestSubmit();
                 });
                 await settle(page);
                 if (await page.locator('.swal2-confirm:visible').count().catch(() => 0) > 0) {
@@ -353,13 +362,21 @@ const rowsOf = () => [...document.querySelectorAll('table tbody tr')].filter((ro
                     return { ...fact, goneAfterRefusal: true };
                 }
             }
-            const { probe, files } = await page.evaluate(fill, { id, word });
+            const { probe, files } = await page.evaluate(fill, { id, word, password: options.password });
             for (const name of files) {
                 await page.locator(`[data-pressed] [name="${name}"]`).first().setInputFiles(path.join(options.out, 'probe.png')).catch(() => {});
             }
             fact.probe = probe;
             forget(seen);
             await send();
+            const others = await page.locator('[data-pressed] input[type=file]').count().catch(() => 0);
+            if (page.url() === place && others > 0 && (fact.refused || fact.probe)) {
+                for (let at = 0; at < others; at++) {
+                    await page.locator('[data-pressed] input[type=file]').nth(at).setInputFiles(path.join(options.out, 'probe.png')).catch(() => {});
+                }
+                forget(seen);
+                await send();
+            }
             Object.assign(fact, { said: await page.evaluate(says).catch(() => ''), requests: seen.requests.slice(0, 5), arrived: page.url() === place ? undefined : page.url().slice(base.length) });
             if (probe) {
                 fact.kept = page.url() === place ? '' : await page.evaluate(isKept, { id, probe }).catch(() => '');
@@ -372,11 +389,21 @@ const rowsOf = () => [...document.querySelectorAll('table tbody tr')].filter((ro
         },
     };
 
+    /** A page may have changed the language or the market of the session, and the next one would be read in it. */
+    const beginAnew = async () => {
+        await context.clearCookies();
+        await enter();
+    };
+    let isMoved = false;
     const mine = pages.filter((_, at) => at % parts === part - 1);
     for (const [at, address] of mine.entries()) {
         const page = await context.newPage();
         const seen = watch(page);
         const open = async () => {
+            if (isMoved) {
+                isMoved = false;
+                await beginAnew();
+            }
             forget(seen);
             await page.goto(base + address, { waitUntil: 'load', timeout: 60000 });
             if (/login/.test(new URL(page.url()).pathname) && !/login/.test(address)) {
@@ -414,6 +441,7 @@ const rowsOf = () => [...document.querySelectorAll('table tbody tr')].filter((ro
                     fact.stopped = error.message.split('\n')[0].slice(0, 250);
                 }
                 Object.assign(fact, { errors: seen.errors.slice(0, 3), requests: fact.requests || seen.requests.slice(0, 5), download: seen.download || undefined, dialogs: seen.dialogs.length ? seen.dialogs : undefined });
+                isMoved = /storefront|language|currenc|locale|direction/i.test(`${key} ${fact.requests.join(' ')}`);
                 fact.ms = Date.now() - began;
                 write(fact);
             }
