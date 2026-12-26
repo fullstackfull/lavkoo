@@ -92,7 +92,7 @@ async function controls(page) {
                 if (field.type === 'number') await line.locator('input[type=range]').evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', { bubbles: true })); }, now === field.max ? field.min : field.max);
                 else if (field.type === 'boolean') await line.locator('input[type=checkbox]').click({ force: true });
                 else if (field.type === 'color') { await line.locator('input[type=text]').fill(surface === 'app' ? '#1D4A6B' : '#A32638'); await line.locator('input[type=text]').press('Tab'); }
-                else if (field.type === 'lines') { await line.locator('textarea').fill(`Tried ${key}`); await line.locator('textarea').press('Tab'); }
+                else if (field.type === 'lines') { await line.locator('textarea').fill(`Tried ${surface} ${key}`); await line.locator('textarea').press('Tab'); }
                 else if (await line.locator('select').count()) await line.locator('select').selectOption(field.options.find((option) => option !== now));
                 else await line.locator('.ts-seg button').nth(now === 0 ? 1 : 0).click();
                 const { look } = await (await wait).json();

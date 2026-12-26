@@ -10589,7 +10589,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 275 | 578 | List the new Arabic for its reader |
+| 275 | 578 | Two menus: the first that is shown counts, and the editor says so; the acceptance run fills an area where it stands and finds the examples of the search |
 
 ## PR 220
 
@@ -10794,7 +10794,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `campaign_picture_over_the_departments` | صورة حملة فوق الأقسام |
 | `resources/lang/ae/new-messages.php` | `look_option_as_a_list` | قائمة |
 | `resources/lang/ae/new-messages.php` | `look_option_side_and_pictures` | أقسام على الجانب وصور |
-| `resources/lang/ae/new-messages.php` | `links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open` | روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها |
+| `resources/lang/ae/new-messages.php` | `links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open` | روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها. تكفي قائمة واحدة، وإن وُجدت اثنتان فالمعتمدة أول قائمة ظاهرة |
 | `resources/lang/ae/new-messages.php` | `menu_link` | رابط في القائمة |
 | `resources/lang/ae/new-messages.php` | `where_the_link_stands` | مكان الرابط |
 | `resources/lang/ae/new-messages.php` | `look_option_in_the_bar` | في شريط القائمة |
@@ -10987,7 +10987,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `campaign_picture_over_the_departments` | صورة حملة فوق الأقسام |
 | `resources/lang/ks/new-messages.php` | `look_option_as_a_list` | قائمة |
 | `resources/lang/ks/new-messages.php` | `look_option_side_and_pictures` | أقسام على الجانب وصور |
-| `resources/lang/ks/new-messages.php` | `links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open` | روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها |
+| `resources/lang/ks/new-messages.php` | `links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open` | روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها. تكفي قائمة واحدة، وإن وُجدت اثنتان فالمعتمدة أول قائمة ظاهرة |
 | `resources/lang/ks/new-messages.php` | `menu_link` | رابط في القائمة |
 | `resources/lang/ks/new-messages.php` | `where_the_link_stands` | مكان الرابط |
 | `resources/lang/ks/new-messages.php` | `look_option_in_the_bar` | في شريط القائمة |
@@ -11180,7 +11180,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `campaign_picture_over_the_departments` | صورة حملة فوق الأقسام |
 | `resources/lang/sa/new-messages.php` | `look_option_as_a_list` | قائمة |
 | `resources/lang/sa/new-messages.php` | `look_option_side_and_pictures` | أقسام على الجانب وصور |
-| `resources/lang/sa/new-messages.php` | `links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open` | روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها |
+| `resources/lang/sa/new-messages.php` | `links_and_pictures_of_your_own_in_the_menu_of_the_website_and_how_its_departments_open` | روابط وصور من عندك في قائمة الموقع، وكيف تفتح أقسامها. تكفي قائمة واحدة، وإن وُجدت اثنتان فالمعتمدة أول قائمة ظاهرة |
 | `resources/lang/sa/new-messages.php` | `menu_link` | رابط في القائمة |
 | `resources/lang/sa/new-messages.php` | `where_the_link_stands` | مكان الرابط |
 | `resources/lang/sa/new-messages.php` | `look_option_in_the_bar` | في شريط القائمة |
