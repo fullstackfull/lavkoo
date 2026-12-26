@@ -21869,4 +21869,5 @@ return [
 	'fulfillment_shipped' => 'تم الشحن',
 	'order_edited' => 'تم تعديل الطلب',
 	'legacy_seller_percentage' => 'نسبة عمولة المتجر',
+	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'لم يُرسل شيء: الإرسال من هذه الشاشة غير متاح بعد.',
 ];

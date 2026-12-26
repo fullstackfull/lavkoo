@@ -300,7 +300,11 @@ class LanguageService
             }
 
             $translatedLines = autoTranslatorBatchedMode(implode("\n", $cleanStrings), 'en', getLanguageCode($language));
-            $translatedArray = array_combine($cleanStrings, explode("\n", $translatedLines));
+            $translatedLines = explode("\n", $translatedLines);
+            if (count($translatedLines) !== count($cleanStrings)) {
+                return $response;
+            }
+            $translatedArray = array_combine($cleanStrings, $translatedLines);
 
             $translatedVersion = [];
             foreach ($translatedArray as $key => $value) {

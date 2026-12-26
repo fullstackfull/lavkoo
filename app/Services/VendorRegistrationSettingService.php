@@ -100,7 +100,7 @@ class VendorRegistrationSettingService
             $result['download_apple_app_status'] = $request['download_apple_app_status'] ?? 0;
         }
 
-        $result['image'] = $this->getImageDataProcess(request: $request, image: $data['image'], requestImageName: 'image');
+        $result['image'] = $this->getImageDataProcess(request: $request, image: $data['image'] ?? null, requestImageName: 'image');
 
         return $result;
     }

@@ -4103,4 +4103,5 @@ return [
 	'order_edited' => 'ऑर्डर संपादित',
 	'legacy_seller_percentage' => 'दुकान की कमीशन दर',
 	'stock_is_set_by_the_warehouse_sync' => 'इस उत्पाद का स्टॉक गोदाम सिंक तय करता है; हाथ से लिखी संख्या सहेजी नहीं जाती।',
+	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'कुछ भी नहीं भेजा गया: इस स्क्रीन से भेजना अभी उपलब्ध नहीं है।',
 ];

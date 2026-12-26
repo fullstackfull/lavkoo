@@ -324,28 +324,4 @@ public function debugAccountConversations(): array
         'json' => $response->json(),
     ];
 }
-
-public function debugEligibilitySuccess(
-    string $phone = '+16693334444',
-    int $conversationId = 999
-): array {
-    return [
-        'eligible' => true,
-        'reason' => 'DEBUG: Customer is inside the 24-hour messaging window.',
-        'phone' => $phone,
-        'contact' => [
-            'id' => 999,
-            'name' => 'Test Customer',
-            'phone_number' => $phone,
-        ],
-        'conversation' => [
-            'id' => $conversationId,
-            'inbox_id' => $this->inboxId,
-        ],
-        'conversation_id' => $conversationId,
-        'last_inbound_at' => now()->subMinutes(10),
-        'hours_ago' => 0.2,
-        'debug' => true,
-    ];
-}
 }

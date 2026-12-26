@@ -4253,4 +4253,5 @@ return [
 	'order_edited' => 'অর্ডার সম্পাদিত',
 	'legacy_seller_percentage' => 'দোকানের কমিশন হার',
 	'stock_is_set_by_the_warehouse_sync' => 'এই পণ্যের মজুদ গুদামের সিঙ্ক নির্ধারণ করে; হাতে লেখা সংখ্যা সংরক্ষণ করা হয় না।',
+	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'কিছুই পাঠানো হয়নি: এই পর্দা থেকে পাঠানো এখনও চালু হয়নি।',
 ];

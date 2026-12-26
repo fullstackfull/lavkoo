@@ -58,6 +58,11 @@ class DealOfTheDayController extends BaseController
     public function add(ProductIDRequest $request, DealOfTheDayService $dealOfTheDayService): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id'=>$request['product_id']]);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found'));
+
+            return back();
+        }
         $dataArray = $dealOfTheDayService->getAddData(request:$request, product:$product);
         $deal = $this->dealOfTheDayRepo->add(data:$dataArray);
         $this->translationRepo->add(request:$request, model:'App\Models\DealOfTheDay', id:$deal->id);
@@ -81,6 +86,11 @@ class DealOfTheDayController extends BaseController
     public function update(Request $request, $deal_id, DealOfTheDayService $dealOfTheDayService): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id'=>$request['product_id']]);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found'));
+
+            return back();
+        }
         $dataArray = $dealOfTheDayService->getUpdateData(request:$request, product: $product);
         $this->dealOfTheDayRepo->update(id:$deal_id, data:$dataArray);
         $this->translationRepo->update(request:$request, model:'App\Models\DealOfTheDay', id:$deal_id);

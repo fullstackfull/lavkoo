@@ -159,7 +159,7 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
 
 (async () => {
     const browser = await chromium.launch();
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true });
+    const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write', 'notifications'], viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true });
     await context.route((url) => !isOurs(url.href) && !/^(data|blob):/.test(url.href), (route) => route.abort());
     const enter = async () => {
         const page = await context.newPage();

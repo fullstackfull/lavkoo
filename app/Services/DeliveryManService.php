@@ -102,11 +102,9 @@ class DeliveryManService
     function deleteImages(object $deliveryMan): bool
     {
         $this->delete(filePath: 'delivery-man/' . $deliveryMan['image']);
-        if (count($deliveryMan['identity_image']) > 0) {
-            foreach ($deliveryMan['identity_image'] as $image) {
-                $imageName = is_string($image) ? $image : $image['image_name'];
-                $this->delete(filePath: 'delivery-man/' . $imageName);
-            }
+        foreach ($deliveryMan['identity_image'] ?? [] as $image) {
+            $imageName = is_string($image) ? $image : $image['image_name'];
+            $this->delete(filePath: 'delivery-man/' . $imageName);
         }
 
         return true;

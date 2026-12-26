@@ -612,6 +612,30 @@ class StaffRealViewsTest extends TestCase
         }
     }
 
+    public function test_a_form_that_names_nothing_is_told_so(): void
+    {
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        Schema::dropIfExists('integration_settings');
+        Schema::create('integration_settings', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('provider');
+            $table->boolean('enabled')->default(false);
+        });
+
+        foreach ([
+            '/admin/deal/day' => ['product_id' => 9999, 'title' => ['Deal'], 'lang' => ['en']],
+            '/admin/seo-settings/error-logs/index' => ['redirect_url' => '/'],
+            '/admin/integrations/manual-message/check' => ['phone' => '+96550000000'],
+            '/admin/integrations/manual-message/send' => ['phone' => '+96550000000', 'conversation_id' => 1, 'message' => 'Hello'],
+        ] as $form => $fields) {
+            $this->withSession(['_token' => 'of-the-form'])->post($form, ['_token' => 'of-the-form'] + $fields)->assertRedirect();
+            $this->assertNull(session('success'), $form);
+        }
+
+        $this->assertNotEmpty(session('error'));
+        Http::assertNothingSent();
+    }
+
     private function thePeopleEmployee(): void
     {
         DB::table('admin_roles')->insert(['id' => 60, 'name' => 'People', 'module_access' => json_encode(['people']), 'status' => 1]);

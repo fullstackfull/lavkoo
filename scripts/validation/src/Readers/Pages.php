@@ -120,7 +120,7 @@ final class Pages
         foreach (array_keys(self::FOLDERS) as $folder) {
             foreach ($this->tree->files($folder, '.blade.php') as $file) {
                 if (!preg_match(self::NOT_READ, $file)) {
-                    $texts[$file] = (string) preg_replace(['/\{\{--.*?--\}\}/s', '/<!--(?!\[if).*?-->/s'], '', $this->tree->read($file));
+                    $texts[$file] = (string) preg_replace(['/\{\{--.*?--\}\}/s', '/<!--(?!\[if)(?:(?!-->|@php).)*-->/s'], '', $this->tree->read($file));
                 }
             }
         }

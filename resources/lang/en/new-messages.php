@@ -15032,4 +15032,5 @@ return [
 	'fulfillment_shipped' => 'Shipped',
 	'order_edited' => 'Order edited',
 	'legacy_seller_percentage' => 'Shop commission rate',
+	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'Nothing was sent: sending from this screen is not available yet.',
 ];
