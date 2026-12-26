@@ -278,15 +278,12 @@ class ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest extends TestCase
             coupon: ['coupon_type' => 'discount_on_purchase'],
             deliverymanOfSeller: 0,
         );
-        $figures = ['vendor_net_income' => ['vendor_Net_Income', 455.0], 'admin_net_income' => ['admin_Net_Income', 45.0]];
 
-        foreach ($figures as $column => [$label, $expected]) {
-            $this->assertSame([$expected], $this->columnOfTheScreen($column, $this->transactions([$sale])), $column);
-        }
+        $this->assertSame([455.0], $this->columnOfTheScreen('vendor_net_income', $this->transactions([$sale])));
+        $this->assertSame([45.0], $this->columnOfTheScreen('admin_net_income', $this->transactions([$sale])));
         $adminPaper = $this->thePaperOf($sale, 'admin-views.transaction.order_wise_pdf');
-        foreach ($figures as [$label, $expected]) {
-            $this->assertSame($expected, $this->figureBeside(printedLabel: translate($label), printed: $adminPaper), $label);
-        }
+        $this->assertSame(455.0, $this->figureBeside(printedLabel: translate('vendor_Net_Income'), printed: $adminPaper));
+        $this->assertSame(45.0, $this->figureBeside(printedLabel: translate('admin_Net_Income'), printed: $adminPaper));
         $shopPaper = $this->thePaperOf($sale, 'vendor-views.transaction.order_wise_pdf');
         $this->assertSame(455.0, $this->figureBeside(printedLabel: translate('vendor_Net_Income'), printed: $shopPaper));
     }
