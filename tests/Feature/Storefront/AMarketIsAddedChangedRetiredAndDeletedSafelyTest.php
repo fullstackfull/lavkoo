@@ -8,6 +8,7 @@ use App\Services\Markets\MarketRegister;
 use App\Services\Markets\MarketRegisterWriter;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontResolver;
+use Closure;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -183,10 +184,10 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
     public static function whatNamesAMarket(): array
     {
         return [
-            'an order' => [static fn () => self::rowOf('orders', 'storefront_country', 'EG'), 'orders.storefront_country'],
-            'a balance' => [static fn () => self::rowOf('customer_market_wallet_accounts', 'market', 'EG'), 'customer_market_wallet_accounts.market'],
-            'a company' => [static fn () => self::rowOf('legal_entities', 'country', 'EG'), 'legal_entities.country'],
-            'a list of markets' => [static fn () => self::rowOf('campaigns_of_a_table_nobody_knows', 'shown_in_countries', '["SA","EG"]', 'text'), 'campaigns_of_a_table_nobody_knows.shown_in_countries'],
+            'an order' => [static fn () => self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country'), ['storefront_country' => 'EG']), 'orders.storefront_country'],
+            'a balance' => [static fn () => self::rowOf('customer_market_wallet_accounts', static fn (Blueprint $table) => $table->string('market'), ['market' => 'EG']), 'customer_market_wallet_accounts.market'],
+            'a company' => [static fn () => self::rowOf('legal_entities', static fn (Blueprint $table) => $table->string('country'), ['country' => 'EG']), 'legal_entities.country'],
+            'a list of markets' => [static fn () => self::rowOf('campaigns_of_a_table_nobody_knows', static fn (Blueprint $table) => $table->text('shown_in_countries'), ['shown_in_countries' => '["SA","EG"]']), 'campaigns_of_a_table_nobody_knows.shown_in_countries'],
             'a decision about it' => [static fn () => DB::table('business_settings')->insert(['type' => 'storefront_lifecycle_eg', 'value' => '{"state":"ready"}']), 'business_settings'],
             'a setting that names it' => [static fn () => DB::table('business_settings')->insert(['type' => 'storefront_of_the_day', 'value' => '{"country":"EG"}']), 'business_settings'],
             'a line of the trail about anything else' => [static fn () => DB::table('audit_logs')->insert(['action' => 'storefront.lifecycle.ready', 'subject_type' => 'storefront', 'subject_id' => 'EG', 'created_at' => now()]), 'audit_logs.subject_id'],
@@ -206,7 +207,7 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
     public function test_the_history_of_a_market_is_its_own(): void
     {
         $this->addMarket($this->egypt());
-        self::rowOf('orders', 'storefront_country', 'KW');
+        self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country'), ['storefront_country' => 'KW']);
         DB::table('business_settings')->insert([['type' => 'storefront_lifecycle_kw', 'value' => '{}'], ['type' => 'the_vat_of_an_egg', 'value' => '{"a":"EGP"}'], ['type' => 'something_veg', 'value' => '1']]);
 
         $this->assertSame([], app(MarketHistory::class)->of('EG'));
@@ -247,20 +248,21 @@ class AMarketIsAddedChangedRetiredAndDeletedSafelyTest extends TestCase
 
     private function somethingNames(string $code): void
     {
-        self::rowOf('orders', 'storefront_country', $code);
+        self::rowOf('orders', static fn (Blueprint $table) => $table->string('storefront_country'), ['storefront_country' => $code]);
     }
 
-    private static function rowOf(string $table, string $column, string $value, string $type = 'string'): void
+    /** @param array<string, string> $row */
+    private static function rowOf(string $table, Closure $columns, array $row): void
     {
         if (!Schema::hasTable($table)) {
-            Schema::create($table, static function (Blueprint $blueprint) use ($column, $type): void {
+            Schema::create($table, static function (Blueprint $blueprint) use ($columns): void {
                 $blueprint->id();
-                $blueprint->{$type}($column);
+                $columns($blueprint);
             });
             app()->terminating(static fn () => Schema::dropIfExists($table));
         }
 
-        DB::table($table)->insert([$column => $value]);
+        DB::table($table)->insert($row);
     }
 
     private function assertRefused(string $because, callable $act): void
