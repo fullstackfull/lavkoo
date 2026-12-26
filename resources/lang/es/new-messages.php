@@ -8309,7 +8309,6 @@ return [
 	'this_market_has_no_shipping_method_of_its_own_yet' => 'Este mercado aún no tiene su propio método de envío',
 	'this_market_has_no_warehouse_of_its_own' => 'Este mercado no tiene su propio almacén',
 	'this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read' => 'Este mercado está retirado: nadie puede visitarlo y todo lo ocurrido allí se puede consultar',
-	'three_for_a_currency_of_a_thousand_parts_such_as_the_dinar' => 'Tres para una moneda de mil partes, como el dinar',
 	'time_zone' => 'Zona horaria',
 	'trade_name' => 'Nombre comercial',
 	'two_small_letters_which_may_be_followed_by_a_dash_and_a_word' => 'Dos letras minúsculas, que pueden ir seguidas de un guion y una palabra',

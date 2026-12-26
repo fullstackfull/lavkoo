@@ -19073,7 +19073,6 @@ return [
 	'this_market_has_no_shipping_method_of_its_own_yet' => 'لا توجد طريقة شحن خاصة بهذا السوق بعد',
 	'this_market_has_no_warehouse_of_its_own' => 'لا يوجد مستودع خاص بهذا السوق',
 	'this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read' => 'هذا السوق خارج الخدمة، لا يصل إليه أحد، ويبقى كل ما جرى فيه متاحًا للاطلاع',
-	'three_for_a_currency_of_a_thousand_parts_such_as_the_dinar' => 'ثلاث للعملات المقسمة إلى ألف جزء مثل الدينار',
 	'time_zone' => 'المنطقة الزمنية',
 	'trade_name' => 'الاسم التجاري',
 	'two_small_letters_which_may_be_followed_by_a_dash_and_a_word' => 'حرفان إنجليزيان صغيران، ويمكن أن تتبعهما شرطة وكلمة',

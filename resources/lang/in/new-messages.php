@@ -883,7 +883,6 @@ return [
 	'this_market_has_no_shipping_method_of_its_own_yet' => 'इस बाज़ार की अपनी शिपिंग विधि अभी नहीं है',
 	'this_market_has_no_warehouse_of_its_own' => 'इस बाज़ार का अपना गोदाम नहीं है',
 	'this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read' => 'यह बाज़ार हटाया जा चुका है; कोई वहाँ नहीं पहुँच सकता और वहाँ जो हुआ वह पढ़ा जा सकता है',
-	'three_for_a_currency_of_a_thousand_parts_such_as_the_dinar' => 'हज़ार भागों वाली मुद्रा के लिए तीन, जैसे दीनार',
 	'time_zone' => 'समय क्षेत्र',
 	'trade_name' => 'व्यापार नाम',
 	'two_small_letters_which_may_be_followed_by_a_dash_and_a_word' => 'दो छोटे अक्षर, जिनके बाद डैश और शब्द हो सकता है',

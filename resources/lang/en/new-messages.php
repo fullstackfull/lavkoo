@@ -12368,7 +12368,6 @@ return [
 	'this_market_has_no_shipping_method_of_its_own_yet' => 'This market has no shipping method of its own yet',
 	'this_market_has_no_warehouse_of_its_own' => 'This market has no warehouse of its own',
 	'this_market_is_retired_nobody_can_reach_it_and_everything_that_happened_there_can_still_be_read' => 'This market is retired. Nobody can reach it, and everything that happened there can still be read',
-	'three_for_a_currency_of_a_thousand_parts_such_as_the_dinar' => 'Three for a currency of a thousand parts, such as the dinar',
 	'time_zone' => 'Time zone',
 	'trade_name' => 'Trade name',
 	'two_small_letters_which_may_be_followed_by_a_dash_and_a_word' => 'Two small letters, which may be followed by a dash and a word',
