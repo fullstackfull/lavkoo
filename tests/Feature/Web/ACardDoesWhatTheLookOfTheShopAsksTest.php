@@ -4,6 +4,7 @@ namespace Tests\Feature\Web;
 
 use App\Models\Color;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\StorefrontThemeRenderer;
 use Illuminate\Support\Facades\Blade;
@@ -81,6 +82,28 @@ class ACardDoesWhatTheLookOfTheShopAsksTest extends TestCase
         $this->assertStringNotContainsString('lk-pictures', implode('', $this->cards(product: $product, look: [])));
         $alone = $this->product(['images' => json_encode([['image_name' => 'front.jpg', 'storage' => 'public']])]);
         $this->assertStringNotContainsString('lk-pictures', implode('', $this->cards(product: $alone, look: ['card_pictures' => 'swipe'])));
+    }
+
+    public function test_a_card_of_what_is_gone_asks_to_be_told_when_the_look_lets_it(): void
+    {
+        $gone = ['product_type' => 'physical', 'current_stock' => 0];
+        $cards = fn (array $settings, array $look): array => $this->cards(product: $this->product($settings), look: $look);
+
+        foreach ($cards($gone, ['sold_out' => 'tell_me']) as $card) {
+            $this->assertMatchesRegularExpression('/<button type="button" class="ml-cart-btn lk-tell-me" data-restock-of="1" data-auth="0"/', $card, 'who is not signed in is asked to, as on the page of the product');
+            $this->assertStringContainsString(translate('out_of_stock'), $card, 'the sign on the photo stays');
+            $this->assertStringNotContainsString(' disabled>', $card);
+        }
+
+        $this->be((new User)->forceFill(['id' => 5]), 'customer');
+        $this->assertStringContainsString('data-auth="1"', $cards($gone, ['sold_out' => 'tell_me'])['section']);
+        $this->assertMatchesRegularExpression('/lk-tell-me action-product-quick-view" data-product-id="1"/', $cards($gone + ['colors' => '["#7A1F2B"]'], ['sold_out' => 'tell_me'])['list'], 'which one is waited for is said in the quick view');
+
+        foreach ($cards($gone, []) as $card) {
+            $this->assertStringNotContainsString('lk-tell-me', $card);
+            $this->assertMatchesRegularExpression('/class="ml-cart-btn" disabled>/', $card);
+        }
+        $this->assertStringNotContainsString('lk-tell-me', implode('', $cards([], ['sold_out' => 'tell_me'])));
     }
 
     private function product(array $settings): Product

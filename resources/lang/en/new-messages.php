@@ -13194,4 +13194,8 @@ return [
 	'look_card_pictures' => 'Pictures inside the product card',
 	'look_option_single' => 'One picture',
 	'look_hint_card_pictures' => 'In product lists the pictures are swiped inside the card. In a row that is swiped itself, the finger moves the row, and a mouse shows the second picture',
+	'look_sold_out' => 'The card of a product that is sold out',
+	'look_option_sign' => 'Only says it is sold out',
+	'look_option_tell_me' => 'A button: tell me when it is back',
+	'look_hint_sold_out' => 'The request reaches the restock requests of your panel. The customer signs in for it, as on the product page',
 ];

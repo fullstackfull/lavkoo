@@ -138,6 +138,7 @@ final class ExperienceContract
                 'hero' => self::choice('stage', ['stage', 'editorial', 'immersive']),
                 'product_card' => self::choice('signature', ['signature', 'minimal', 'framed']),
                 'card_pictures' => self::choice('single', ['single', 'swipe']),
+                'sold_out' => self::choice('sign', ['sign', 'tell_me']),
                 'shades' => self::choice('count', ['count', 'dots', 'pick', 'none']),
                 'category' => self::choice('tiles', ['tiles', 'circles', 'pills']),
                 'banner' => self::choice('soft', ['soft', 'edge']),

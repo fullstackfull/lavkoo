@@ -9225,4 +9225,8 @@ return [
 	'look_card_pictures' => 'Fotos dentro de la tarjeta del producto',
 	'look_option_single' => 'Una foto',
 	'look_hint_card_pictures' => 'En las listas, las fotos se deslizan dentro de la tarjeta. En una fila que se desliza, el dedo mueve la fila y el ratón muestra la segunda foto',
+	'look_sold_out' => 'Tarjeta de un producto agotado',
+	'look_option_sign' => 'Solo dice que está agotado',
+	'look_option_tell_me' => 'Un botón: avísame cuando vuelva',
+	'look_hint_sold_out' => 'La petición llega a las solicitudes de reposición de tu panel. El cliente inicia sesión, como en la página del producto',
 ];

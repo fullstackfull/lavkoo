@@ -11,7 +11,7 @@ final class ThemeStudioWords
     private const GROUPS = ['preset', 'colors', 'typography', 'layout', 'shape', 'glass', 'motion', 'components', 'appearance'];
 
     /** The choices of a look whose name alone does not say what comes of them. */
-    private const HINTS = ['card_pictures'];
+    private const HINTS = ['card_pictures', 'sold_out'];
 
     private const SENTENCES = [
         'saving' => 'saving', 'saved' => 'saved', 'failed' => 'could_not_save_try_again', 'reset' => 'reset_to_default', 'reset_group' => 'reset_this_group',

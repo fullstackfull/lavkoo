@@ -680,6 +680,14 @@
                     "swipe"
                 ]
             },
+            "sold_out": {
+                "type": "select",
+                "default": "sign",
+                "options": [
+                    "sign",
+                    "tell_me"
+                ]
+            },
             "shades": {
                 "type": "select",
                 "default": "count",
@@ -4879,6 +4887,7 @@
             "hero": "stage",
             "product_card": "signature",
             "card_pictures": "single",
+            "sold_out": "sign",
             "shades": "count",
             "category": "tiles",
             "banner": "soft",

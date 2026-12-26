@@ -74,7 +74,11 @@ body.lk .lk-pictures__line {
   position: absolute; z-index: 2; bottom: 6px; inset-inline: 50% auto; width: 56px; height: 3px; margin-inline-start: -28px; border-radius: 3px; background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1px rgb(0 0 0 / .08); overflow: hidden; pointer-events: none;
   &::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--lk-at, 0) * 100% / var(--lk-of)); width: calc(100% / var(--lk-of)); border-radius: 3px; background: rgb(0 0 0 / .72); }
 }
+body.lk :is(.inline_product:has(.out_fo_stock), .ml-card__media:has(.ml-soldout)) .lk-pictures__line { bottom: 40px; }
 @media (hover: none) { body.lk :is(.ml-rail, .owl-carousel, .swiper-container) .lk-pictures__line { display: none; } }
+
+// A card that can be asked about again keeps its button in full strength: what is gone is said by the sign on the photo
+body.lk[data-lk-sold-out="tell_me"] .ml-cart-btn.lk-tell-me { border-style: dashed; }
 
 // A few of them to pick from, above the button they go along with. The ring is small and what a finger meets is not
 body.lk .lk-pick { display: flex; align-items: center; margin-top: auto; margin-inline-start: -10px; + .ml-cart-btn { margin-top: 2px !important; } }
