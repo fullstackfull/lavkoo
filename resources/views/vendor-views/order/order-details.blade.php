@@ -1891,7 +1891,7 @@
 
                         <div class="col-md-12 modal_body_map mt-5 ps-0 pe-0">
                             <div class="mb-2">
-                                <img src="{{ dynamicAsset('assets/back-end/img/location-blue.png') }}" alt="">
+                                <img src="{{ dynamicAsset('public/assets/back-end/img/location-blue.png') }}" alt="">
                                 <span>{{ $shippingAddress ? $shippingAddress->address : ($billing ? $billing->address : '') }}</span>
                             </div>
                             <div class="location-map" id="location-map">

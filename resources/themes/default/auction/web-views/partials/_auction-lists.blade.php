@@ -590,7 +590,7 @@
                         <div class="d-flex gap-10px align-items-center">
                             <div class="rounded items-thumb overflow-hidden text-center bs-border position-relative">
                                 <a href="#" class="m-thumbnail d-block">
-                                    <img src="{{ dynamicAsset(path: 'public/assets/ont-end/auction/images/card-imgaes/ending-soon-card1.png') }}" alt="" class="w-100 h-100">
+                                    <img src="{{ dynamicAsset(path: 'public/assets/front-end/auction/images/card-imgaes/ending-soon-card1.png') }}" alt="" class="w-100 h-100">
                                 </a>
                                 <div class="d-flex justify-content-center w-100 align-items-center light-box py-5px px-1 lh-sm position-absolute bottom-0 start-0">
                                     <div class="flex-aligns gap-1">
@@ -674,7 +674,7 @@
                         <div class="d-flex gap-10px align-items-center">
                             <div class="rounded items-thumb overflow-hidden text-center bs-border position-relative">
                                 <a href="#" class="m-thumbnail d-block">
-                                    <img src="{{ dynamicAsset(path: 'public/assets/nt-end/auction/images/card-imgaes/ending-soon-card1.png') }}" alt="" class="w-100 h-100">
+                                    <img src="{{ dynamicAsset(path: 'public/assets/front-end/auction/images/card-imgaes/ending-soon-card1.png') }}" alt="" class="w-100 h-100">
                                 </a>
                                 <div class="d-flex justify-content-center w-100 align-items-center light-box py-5px px-1 lh-sm position-absolute bottom-0 start-0">
                                     <div class="flex-aligns gap-1">

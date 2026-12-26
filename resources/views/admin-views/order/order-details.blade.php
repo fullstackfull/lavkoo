@@ -1999,7 +1999,7 @@
                             @if(!empty((array) $shippingAddress))
                                 <div class="col-md-12 modal_body_map mt-5 ps-0 pe-0">
                                     <div class="mb-2">
-                                        <img src="{{ dynamicAsset('assets/new/back-end/img/location-blue.png') }}"
+                                        <img src="{{ dynamicAsset('public/assets/new/back-end/img/location-blue.png') }}"
                                              alt="">
                                         <span>{{ $shippingAddress ? $shippingAddress->address : ($billing ? $billing->address : '') }}</span>
                                     </div>

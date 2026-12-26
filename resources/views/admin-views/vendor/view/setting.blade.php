@@ -98,7 +98,7 @@
                                     {{ $seller['sales_commission_percentage'] != null ? 'checked':'' }}
                                     data-modal-type="input-change"
                                     data-modal-form="#update-setting-form-0"
-                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/general-icon.lpng') }}"
+                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/general-icon.png') }}"
                                     data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/general-icon.png') }}"
                                     data-on-title="{{translate('want_to_Turn_ON_Sales_Commission_For_This_Vendor')}}"
                                     data-off-title="{{translate('want_to_Turn_OFF_Sales_Commission_For_This_Vendor')}}"

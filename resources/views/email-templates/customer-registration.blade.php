@@ -161,7 +161,7 @@ $direction = Session::get('direction');
     <tbody>
     <tr>
         <td class="main-table-td">
-            <img class="mail-img-1" src='{{ dynamicAsset(path: 'public/assets/back-end/img/customer-registration.png') }}' id="logoViewer" alt="">
+            <img class="mail-img-1" src='{{ dynamicAsset(path: 'public/assets/back-end/img/email-template/customer-registration.png') }}' id="logoViewer" alt="">
             <h2 id="mail-title" class="mt-2 text-center">{{  $data['title'] }}</h2>
             <h3 class="mb-1" id="mail-body">{{ translate('hi').' '.$data['name'].',' }}</h3>
             <div class="mb-1">{{$data['message']}}</div>
