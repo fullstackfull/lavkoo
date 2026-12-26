@@ -69,17 +69,28 @@ final class PlatformProductSets
         ];
     }
 
-    /** @return array<string, mixed> a set with the first products it has in this market now, none while it is switched off */
+    /** @return array<string, mixed> a set with the first products its rules find in this market now, for one that is switched off as well */
     public function read(PlatformAdminPrincipal $principal, string $market, int $setId): array
     {
         $this->refuseUnlessReady();
         $set = ProductCollection::query()->find($setId) ?? throw PlatformAdminApiException::notFound(what: 'product_set');
-        $ofTheMarket = $this->products->narrowed(products: Product::query(), market: $market);
+        $found = $this->foundIn(market: $market, set: $set);
+        $products = $this->products->narrowed(products: Product::query(), market: $market)->whereIn('id', $found)->get()
+            ->sortBy(static fn (Product $product): int => (int) array_search($product->id, $found, true));
 
         return $this->described(principal: $principal, set: $set) + [
-            'products' => (clone $ofTheMarket)->whereIn('id', $this->resolver->resolve(collection: $set, limit: self::SHOWN_AS_AN_EXAMPLE)->pluck('id'))->get()
-                ->map(static fn (Product $product): array => ['id' => (int) $product->id, 'name' => (string) $product->getRawOriginal('name')])->values()->all(),
+            'products' => $products->map(static fn (Product $product): array => ['id' => (int) $product->id, 'name' => (string) $product->getRawOriginal('name')])->values()->all(),
         ];
+    }
+
+    /** @return list<int> the products a section of this market's theme would show of the set, were it switched on */
+    private function foundIn(string $market, ProductCollection $set): array
+    {
+        $asSwitchedOn = (clone $set)->forceFill(['status' => true]);
+        $find = fn (): array => $this->resolver->resolve(collection: $asSwitchedOn, limit: self::SHOWN_AS_AN_EXAMPLE)->pluck('id')->all();
+        $storefronts = StorefrontResolver::fromConfig();
+
+        return $storefronts->isEnabled() ? $storefronts->contextOfRecordedCountry(countryCode: $market)->serve(callback: $find) : $find();
     }
 
     /** @return array<string, mixed> */

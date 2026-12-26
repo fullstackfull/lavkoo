@@ -221,6 +221,7 @@ trait BuildsDailyManagementWorld
             $table->unsignedBigInteger('flash_deal_id');
             $table->unsignedBigInteger('product_id');
         });
+        $this->tableOf('product_metrics', ['product_id']);
         $this->tableOf('product_collections', ['name', 'slug', 'rules', 'sort_by', 'merchandising'], static function (Blueprint $table): void {
             $table->boolean('status')->default(true);
         });

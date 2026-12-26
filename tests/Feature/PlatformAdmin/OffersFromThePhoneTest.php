@@ -162,6 +162,17 @@ class OffersFromThePhoneTest extends PlatformAdminTestCase
         $this->send(token: $everywhere, path: 'product-sets', body: ['name' => 'Other', 'rules' => [['field' => 'password', 'operator' => 'in', 'value' => 1]]] + $new)->assertStatus(422)->assertJsonPath('errors.0.fields.rules', ['rule_1:unknown_field']);
     }
 
+    public function test_a_set_that_is_switched_off_shows_the_products_of_this_market_it_would_have(): void
+    {
+        $found = fn (): array => array_column($this->read(token: $this->token, path: 'product-sets/' . self::PRODUCT_SET)->assertOk()->json('data.products'), 'id');
+
+        $this->assertNotContains(self::OWN_PRODUCT, $found(), 'a hidden product is in no set');
+        DB::table('products')->where('id', self::OWN_PRODUCT)->update(['status' => 1]);
+        $this->assertContains(self::OWN_PRODUCT, $found());
+        DB::table('products')->where('id', self::OWN_PRODUCT)->update(['storefront_country' => 'SA']);
+        $this->assertNotContains(self::OWN_PRODUCT, $found());
+    }
+
     public function test_a_set_somebody_changed_meanwhile_is_not_written_over(): void
     {
         $everywhere = $this->operator(countries: null)['token'];
