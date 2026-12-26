@@ -9,10 +9,13 @@ use App\Models\ThemeVersion;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Starters\StarterDefinitions;
+use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\Studio\ThemeMedia;
+use App\Services\Theme\Studio\ThemeParts;
 use App\Services\Theme\ThemeAssetService;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemeManager;
@@ -38,6 +41,8 @@ final class PlatformThemeDrafts
 
     public const NOTHING_TO_TRAVEL = 'nothing_to_undo_or_redo';
 
+    public const DOES_NOT_FIT = 'section_does_not_fit_the_page';
+
     public const CONTRAST = 'colours_cannot_be_read_on_each_other';
 
     public function __construct(
@@ -51,6 +56,8 @@ final class PlatformThemeDrafts
         private readonly ThemeAssetService $assets,
         private readonly ThemeMedia $media,
         private readonly SectionRegistry $registry,
+        private readonly StarterThemeLibrary $starters,
+        private readonly ThemeParts $parts,
     ) {
     }
 
@@ -125,6 +132,28 @@ final class PlatformThemeDrafts
 
             $this->builder->reorderSections(version: $draft, page: $page, orderedIds: $sectionIds);
         });
+    }
+
+    /**
+     * Puts a ready-made section on a page of the draft: after the section that is named, or last.
+     *
+     * @return array<string, mixed> the draft as it is now, and the section that was added
+     */
+    public function add(string $market, string $stamp, string $page, string $part, ?int $afterId): array
+    {
+        isset(StarterDefinitions::parts()[$part]) || throw PlatformAdminApiException::notFound(what: 'theme_part');
+        $placed = [];
+        $done = $this->change(market: $market, stamp: $stamp, change: function (ThemeVersion $draft) use ($market, $page, $part, $afterId, &$placed): void {
+            $this->themes->isPageOf(draft: $draft, page: $page) || throw PlatformAdminApiException::invalidField(field: 'page', expected: 'a page of this theme');
+            $afterId === null || $this->themes->sectionOf(draft: $draft, sectionId: $afterId);
+            $placed = $this->parts->put(version: $draft, page: $page, sections: $this->starters->fromShelf(ready: $part) ?? [], market: $market, after: $afterId)['placed'];
+
+            if ($placed === []) {
+                throw PlatformAdminApiException::notPossible(reason: self::DOES_NOT_FIT);
+            }
+        });
+
+        return $done + ['section_id' => $placed[0]];
     }
 
     /** @return array<string, mixed> */

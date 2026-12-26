@@ -167,8 +167,8 @@ leaves them fewer markets than the grant gives (section 12).
 
 * **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`,
   and the six of level 2, `support_assignment`, `stock_reviews`, `alert_acknowledgement`, `market_notes`, `market_settings`, `seller_task_approvals` (section 5a),
-  then `market_readiness`, and the eighteen of daily management and theme drafts, `own_products`, `product_drafts`, `product_words`, `product_pictures`, `product_visibility`, `order_steps`, `support_status`, `banners`, `banner_drafts`, `banner_words`,
-  `banner_visibility`, `coupon_drafts`, `campaign_drafts`, `themes`, `theme_drafts`, `theme_words`, `theme_arrangement`, `theme_look` (section 5b).
+  then `market_readiness`, and the twenty-one of daily management and theme drafts, `own_products`, `product_drafts`, `product_words`, `product_pictures`, `product_visibility`, `order_steps`, `support_status`, `banners`, `banner_drafts`, `banner_words`,
+  `banner_pictures`, `banner_visibility`, `coupon_drafts`, `campaign_drafts`, `themes`, `theme_drafts`, `theme_starts`, `theme_additions`, `theme_words`, `theme_arrangement`, `theme_look` (section 5b).
   **A grant with none named has the first five and NONE of the others.** That rule is the one thing to read twice: naming none meant "all" when the list was fixed, and a growing list would hand an operator trusted with yesterday's API
   tomorrow's the moment a release shipped, so every capability added after the first grant was made is in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and has to be named. Health reads payment and integration failures; reports and exports reach
   money and take rows off the platform; the four lists name rows an operator may then go looking for. Each of those is a decision rather than an inheritance.
@@ -1213,17 +1213,20 @@ The line of each act says the market and what stood before and after, as in sect
 | `support_issues.status` | `support_status` | `status` |
 | `banners.draft`, `banners.visibility` | `banner_drafts`, `banner_visibility` | `state` |
 | `banners.words` | `banner_words` | `rewritten` |
+| `banners.picture` | `banner_pictures` | `picture`, `mobile_picture` or both: the file it was, the file it is |
 | `coupon_drafts.write` | `coupon_drafts` | `state`: null, `draft` |
 | `campaign_drafts.write` | `campaign_drafts` | `state`: null, `draft` |
 | `theme_draft.start` | `theme_drafts` | `draft_id` |
 | `theme_draft.step` | `theme_drafts` | `stamp` |
+| `theme_starts.begin` | `theme_starts` | `draft_id` |
+| `theme_parts.add` | `theme_additions` | `stamp` |
 | `theme_section.words` | `theme_words` | `stamp` |
 | `theme_pictures.keep` | `theme_words` | `picture_id` |
 | `theme_draft.order`, `theme_section.visibility` | `theme_arrangement` | `stamp` |
 | `theme_look.write` | `theme_look` | `stamp` |
 
 `own_products`, `banners` and `themes` only read: they open the lists, and `order_steps`, `coupon_drafts` and `campaign_drafts` open both the reading and the act, as the
-keys of section 5a do. `market_readiness` is a read of level 1. All nineteen are in `NOT_GIVEN_BY_DEFAULT`, so no grant that exists gained any of them.
+keys of section 5a do. `market_readiness` is a read of level 1. All twenty-two are in `NOT_GIVEN_BY_DEFAULT`, so no grant that exists gained any of them.
 
 ### `GET /market-readiness?market=KW`
 
@@ -1234,7 +1237,7 @@ sold in, in the order it asks them (`App\Services\Storefront\StorefrontPreflight
 
 Capability `own_products`. The platform's OWN products of one market, newest first, 25 to a page and at most 50: `{"id", "name", "code", "state", "picture", "updated_at"}`. `state` is `visible` or
 `hidden`; `search` is part of a name or a whole code. A seller's product is not in it, and asked for by its id it is `404 product_not_found`. `meta` adds what a form needs: `locales`, the languages a
-product can be written in, and `categories`. One product adds `market`, `words` (`locale`, `name`, `description` for every language), `pictures`, `most_pictures` and `has_price`.
+product can be written in, `categories`, and `guide`, what fits a picture of a product. One product adds `market`, `words` (`locale`, `name`, `description` for every language), `pictures`, `most_pictures`, `guide` and `has_price`.
 **No price, stock, tax or cost is in either answer.**
 
 ### `POST /own-products?market=KW`
@@ -1250,6 +1253,9 @@ Capabilities `product_words`, `product_pictures`, `product_visibility`. The mark
 * `pictures`: a form with `picture` and `place`. `main` takes the place of the main picture, `gallery` adds one at the end, up to `most_pictures`. No picture is removed from here, and the file that was replaced is kept.
 * `visibility`: `state`. A product that has no price (`product_has_no_price`) or is not approved (`product_is_not_approved`) is not shown.
 
+**A `guide` says what fits a picture before it is sent**: `width`, `height`, `ratio`, `least_width`, `least_height`, `largest_kb`, `aim_kb`, `formats` and the rest of an entry of `config/media-specifications.php`, the one
+place those figures stand and the one the forms of the panel are read from. The door still decides.
+
 ### `GET /orders/{id}/step`, `POST /orders/{id}/step`
 
 Capability `order_steps`. `{"id", "market", "status", "next"}`: where the order stands and the steps ahead of it, out of `pending`, `confirmed`, `processing` and `out_for_delivery`. `next` is empty from the
@@ -1262,7 +1268,8 @@ Capability `support_status`. `status` is `open` or `close`. The customer is writ
 
 ### `GET /banners?market=KW&page=&per_page=`, `POST /banners?market=KW`
 
-Capabilities `banners` and `banner_drafts`. The banners customers of the market can be shown, and in `meta` the `places` a new one can be for. `may_change` is false for a banner that also runs in a
+Capabilities `banners` and `banner_drafts`. The banners customers of the market can be shown, and in `meta` the `places` a new one can be for and the `guides`: for a banner of every place, what fits its `picture` and its
+`mobile_picture`. `mobile_picture` of a row is null when phones show the other one. `may_change` is false for a banner that also runs in a
 market this operator does not see. The pictures a theme minted for itself are not in the list. A new one is a form: `place`, `url` (http or https), `picture`, and `title`, `sub_title`, `button_text` and
 `mobile_picture` when wanted. It is hidden, and of this market alone.
 
@@ -1270,6 +1277,12 @@ market this operator does not see. The pictures a theme minted for itself are no
 
 Capabilities `banner_words` and `banner_visibility`. The words are `title`, `sub_title` and `button_text`, and only the ones that are named change. `state` is `shown` or `hidden`. A banner that also runs
 elsewhere is `409 not_possible` with `banner_also_runs_in_another_market`. A popup stands another popup down, so only an operator who sees every market shows one.
+
+### `POST /banners/{id}/picture?market=KW`
+
+Capability `banner_pictures`. A form with `picture`, `mobile_picture` (the one phones and the apps show) or both, held to the rules of a new banner's; the one that is not sent stays. A banner that is
+shown goes on being shown, with its new picture. A banner that also runs elsewhere is refused like its words. **The file that was replaced is deleted once the change and its line are kept, and only when no other
+banner, no theme and no campaign names it** (`App\Utils\BannerFileHolders`): a banner copied for another market or for a draft names the file of the one it was copied from.
 
 ### `GET /coupon-drafts?market=KW&page=&per_page=`, `POST /coupon-drafts?market=KW`
 
@@ -1300,6 +1313,19 @@ Capabilities `themes` and `theme_drafts`. One page of the draft: `draft_id`, `st
 **The stamp is the check of the web editor.** Every change of a draft is sent with the `stamp` it was read with. A draft that somebody changed meanwhile is `409 theme_draft_changed` with the `stamp` it
 has now, and nothing is written. Every change answers `{"draft_id", "stamp", "steps"}`, and is one step of the undo the web editor has.
 
+### `GET /theme-starts?market=QA`, `POST /theme-starts?market=QA`
+
+Capabilities `themes` and `theme_starts`. For a market that has no theme of its own, which `POST /theme-draft` answers with `404`. The read answers `has_its_own`, `starters` (the ready-made themes: `key`, `name`,
+`about`, `picture`, `pages`, `sections`, and in `left_out` the kinds of category the shop has nothing on sale for, whose sections it would leave out) and `themes`: what customers of the operator's OTHER markets see, and
+only of the markets in which their role holds the themes. The act takes `starter` or `from_market`, and answers `draft_id`, `stamp`, `steps`, `left_out` and `not_brought` (how many products, pictures and banners could
+not come along). It is the panel's library (`StarterThemeLibrary`) and the panel's copier (`ThemeCopyToMarket`). **The theme it makes is not in use, and customers of the market go on seeing what they saw**; a
+banner a copied theme draws is copied as a theme's banner, which has no place of its own on the site. A market that has a theme is `409` with `market_has_a_theme_of_its_own`.
+
+### `GET /theme-parts?market=KW&page=home`, `POST /theme-parts?market=KW`
+
+Capabilities `themes` and `theme_additions`. The ready-made sections of the web editor's library that can stand on that page: `key`, `name`, `about`, `picture` and `cards`. The act takes `stamp`, `page`, `part` and, when
+wanted, `after` (the section it comes after; last without it), and answers the draft's new `stamp` and `section_id`, whose words and pictures are then changed like any other section's. One step of undo takes it away.
+
 ### `POST /theme-draft/step?market=KW`, `POST /theme-draft/order?market=KW`
 
 Capabilities `theme_drafts` and `theme_arrangement`. `step` takes `stamp` and `direction` (`undo` or `redo`). `order` takes `stamp`, `page` and `sections`: every section of the page once, in the order it is to have.
@@ -1307,7 +1333,7 @@ Capabilities `theme_drafts` and `theme_arrangement`. `step` takes `stamp` and `d
 ### `GET /theme-sections/{id}?market=KW`
 
 Capability `themes`. The form of a section and of each of its cards. **The fields come from the registry of the web editor**, so the app holds no list of components: `key`, `type` (`text`, `textarea`, `image`,
-`link`, `boolean`, `select`, `number`, `color`), `label`, `hint`, `value`, `options`, `min`, `max`, `step` and `languages`. `only_on_the_web` counts the fields that need the web editor and are not in the form.
+`link`, `boolean`, `select`, `number`, `color`), `label`, `hint`, `value`, `options`, `min`, `max`, `step`, `languages` and, for a picture, its `guide` as the section is set now. `only_on_the_web` counts the fields that need the web editor and are not in the form.
 
 ### `POST /theme-sections/{id}/words?market=KW`, `POST /theme-sections/{id}/visibility?market=KW`
 

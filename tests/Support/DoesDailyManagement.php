@@ -68,11 +68,14 @@ trait DoesDailyManagement
             'support_issues.status' => ["support-issues/{$this->issue}/status", ['status' => 'close'], null],
             'banners.draft' => ['banners', ['place' => 'Main Banner', 'url' => 'https://example.test/new', 'title' => 'New', 'picture' => self::picture()], $market],
             'banners.words' => ['banners/' . self::BANNER . '/words', ['title' => 'Better words'], $market],
+            'banners.picture' => ['banners/' . self::BANNER . '/picture', ['picture' => self::picture()], $market],
             'banners.visibility' => ['banners/' . self::BANNER . '/visibility', ['state' => 'shown'], $market],
             'coupon_drafts.write' => ['coupon-drafts', $this->couponOfTheForm(), $market],
             'campaign_drafts.write' => ['campaign-drafts', ['name' => 'Spring', 'page' => 'home', 'starts_at' => now()->addDay()->toIso8601String(), 'ends_at' => now()->addWeek()->toIso8601String()], $market],
             'theme_draft.start' => ['theme-draft', [], $market],
             'theme_draft.step' => ['theme-draft/step', ['stamp' => $this->stamp(), 'direction' => 'undo'], $market],
+            'theme_starts.begin' => ['theme-starts', ['starter' => 'beauty_house'], $market],
+            'theme_parts.add' => ['theme-parts', ['stamp' => $this->stamp(), 'page' => 'home', 'part' => 'story'], $market],
             'theme_section.words' => ["theme-sections/{$this->hero->id}/words", ['stamp' => $this->stamp(), 'card' => $this->slide->id, 'fields' => ['title' => 'Glow more']], $market],
             'theme_pictures.keep' => ['theme-pictures', ['picture' => self::picture(), 'label' => 'Spring'], $market],
             'theme_draft.order' => ['theme-draft/order', ['stamp' => $this->stamp(), 'page' => 'home', 'sections' => array_reverse($this->sectionsOfTheDraft())], $market],
@@ -83,13 +86,17 @@ trait DoesDailyManagement
         return ['path' => $path, 'body' => $body, 'market' => $market];
     }
 
-    /** What has to stand before an act can be done, for the two that are not done on the world as it is built. */
+    /** What has to stand before an act can be done, for the three that are not done on the world as it is built. */
     protected function prepareFor(string $act): void
     {
         if ($act === 'theme_draft.start') {
             $this->hero->blocks()->delete();
             DB::table('theme_sections')->where('theme_version_id', $this->draft->id)->delete();
             $this->draft->delete();
+        }
+
+        if ($act === 'theme_starts.begin') {
+            $this->takeTheManagedThemeAway();
         }
 
         if ($act === 'theme_draft.step') {

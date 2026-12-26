@@ -209,6 +209,9 @@ class PlatformAdminGrant extends Model
     /** Rewriting the words of a banner that runs in no market but the operator's own. (F-036) */
     public const CAPABILITY_BANNER_WORDS = 'banner_words';
 
+    /** Putting a new picture on a banner that runs in no market but the operator's own. (F-036) */
+    public const CAPABILITY_BANNER_PICTURES = 'banner_pictures';
+
     /** Showing a banner or hiding it, through the panel's own switch. (F-036) */
     public const CAPABILITY_BANNER_VISIBILITY = 'banner_visibility';
 
@@ -223,6 +226,12 @@ class PlatformAdminGrant extends Model
 
     /** Starting a draft of a market's theme, and going one step back or forward in it. (F-037) */
     public const CAPABILITY_THEME_DRAFTS = 'theme_drafts';
+
+    /** Starting the first draft of a market that has no theme of its own, from a ready-made theme or from the theme of another market of the operator. (F-037) */
+    public const CAPABILITY_THEME_STARTS = 'theme_starts';
+
+    /** Adding a ready-made section to a page of a draft. (F-037) */
+    public const CAPABILITY_THEME_ADDITIONS = 'theme_additions';
 
     /** Changing the words, the pictures and the links of a section in a draft. (F-037) */
     public const CAPABILITY_THEME_WORDS = 'theme_words';
@@ -251,11 +260,14 @@ class PlatformAdminGrant extends Model
         self::CAPABILITY_BANNERS,
         self::CAPABILITY_BANNER_DRAFTS,
         self::CAPABILITY_BANNER_WORDS,
+        self::CAPABILITY_BANNER_PICTURES,
         self::CAPABILITY_BANNER_VISIBILITY,
         self::CAPABILITY_COUPON_DRAFTS,
         self::CAPABILITY_CAMPAIGN_DRAFTS,
         self::CAPABILITY_THEMES,
         self::CAPABILITY_THEME_DRAFTS,
+        self::CAPABILITY_THEME_STARTS,
+        self::CAPABILITY_THEME_ADDITIONS,
         self::CAPABILITY_THEME_WORDS,
         self::CAPABILITY_THEME_ARRANGEMENT,
         self::CAPABILITY_THEME_LOOK,

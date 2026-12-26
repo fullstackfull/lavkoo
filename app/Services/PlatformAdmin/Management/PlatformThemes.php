@@ -6,18 +6,23 @@ use App\Exceptions\PlatformAdminApiException;
 use App\Models\ExperiencePage;
 use App\Models\Theme;
 use App\Models\ThemeBlock;
+use App\Models\ThemeSavedPart;
 use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
+use App\Services\Media\MediaSpecification;
 use App\Services\PlatformAdmin\PlatformAdminPresenter;
 use App\Services\PlatformAdmin\PlatformMarkets;
 use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\Starters\StarterThemeLibrary;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\StorefrontThemeResolver;
+use App\Services\Theme\Studio\ComponentPicture;
 use App\Services\Theme\Studio\ThemeDraftHistory;
 use App\Services\Theme\Studio\ThemeLookEditor;
 use App\Services\Theme\Studio\ThemeMedia;
+use App\Services\Theme\Studio\ThemeParts;
 use App\Services\Theme\Studio\ThemeStudioWords;
 use App\Services\Theme\ThemeBuilderService;
 use App\Services\Theme\ThemeManager;
@@ -40,7 +45,7 @@ final class PlatformThemes
         'motion' => ['level', 'speed', 'reduced_motion'],
     ];
 
-    private const HOME = 'home';
+    public const HOME = 'home';
 
     public function __construct(
         private readonly StorefrontThemeResolver $themes,
@@ -53,6 +58,9 @@ final class PlatformThemes
         private readonly ExperiencePageService $pages,
         private readonly SectionRegistry $registry,
         private readonly PlatformMarkets $markets,
+        private readonly ComponentPicture $guides,
+        private readonly StarterThemeLibrary $starters,
+        private readonly ThemeParts $parts,
     ) {
     }
 
@@ -117,6 +125,8 @@ final class PlatformThemes
         $section = $this->sectionOf(draft: $this->editable(market: $market), sectionId: $sectionId);
         $labelled = $this->builder->getBlocks(section: $section);
 
+        $settings = $this->registry->normalizeSettings($section->type, $section->settings ?? []);
+        $look = $this->look->read(version: $section->version)['web']['layout'] ?? [];
         $namedByItsType = fn (array $card): bool => $card['label'] === $this->registry->blockLabel($card['type']);
 
         return $this->stamped(draft: $section->version) + [
@@ -126,7 +136,8 @@ final class PlatformThemes
             'is_visible' => (bool) $section->is_visible,
         ] + PlatformThemeForm::of(
             schema: $this->registry->ownSchemaFor($section->type),
-            settings: $this->registry->normalizeSettings($section->type, $section->settings ?? []),
+            settings: $settings,
+            guides: $this->guidesOf(type: $section->type, section: $settings, look: $look),
         ) + [
             'cards' => array_map(fn (array $card): array => [
                 'id' => (int) $card['id'],
@@ -134,11 +145,37 @@ final class PlatformThemes
                 'picture' => $card['image'],
                 'is_visible' => (bool) $card['is_visible'],
                 'is_drawn_from_a_banner' => !empty($card['settings']['banner_id']),
-            ] + PlatformThemeForm::of(
-                schema: $this->registry->blockSchemaFor($card['type']),
-                settings: $this->registry->normalizeBlockSettings($card['type'], $card['settings']),
-            ), $labelled),
+            ] + $this->formOfCard(card: $card, type: $section->type, section: $settings, look: $look), $labelled),
         ];
+    }
+
+    /**
+     * The ready-made sections of the studio's library that can stand on a page, each with the picture it comes with.
+     *
+     * @return list<array{key: string, name: string, about: string, picture: ?string, cards: int}>
+     */
+    public function partsFor(string $market, string $page): array
+    {
+        $draft = $this->editable(market: $market);
+        $this->isPageOf(draft: $draft, page: $page) || throw PlatformAdminApiException::invalidField(field: 'page', expected: 'a page of this theme');
+        $types = $this->registry->types();
+        $words = ThemeStudioWords::describing($types);
+        $shelf = array_filter(
+            $this->starters->shelf(locale: getDefaultLanguage()),
+            fn (array $ready): bool => $ready['kind'] === ThemeSavedPart::SECTION && $this->parts->fits(type: $ready['types'][0], page: $page),
+        );
+
+        return array_values(array_map(function (array $ready) use ($types, $words): array {
+            $cards = $this->starters->fromShelf(ready: $ready['ready'])[0]['blocks'] ?? [];
+
+            return [
+                'key' => $ready['ready'],
+                'name' => $ready['name'],
+                'about' => $words[$types[$ready['types'][0]]['hint']],
+                'picture' => collect($cards)->pluck('settings.image')->filter()->first(),
+                'cards' => count($cards),
+            ];
+        }, $shelf));
     }
 
     /** @return array<string, mixed> the settings of the look a phone may change, each with its value now, and what of them can be read by nobody */
@@ -245,6 +282,38 @@ final class PlatformThemes
     public function stamped(ThemeVersion $draft): array
     {
         return ['draft_id' => (int) $draft->id, 'stamp' => $this->history->stampOf(version: $draft), 'steps' => $this->history->depth(version: $draft)];
+    }
+
+    public function isPageOf(ThemeVersion $draft, string $page): bool
+    {
+        return in_array($page, array_column($this->pagesOf(themeId: (int) $draft->theme_id), 'slug'), true);
+    }
+
+    /**
+     * @param array<string, mixed> $card
+     * @param array<string, mixed> $section
+     * @param array<string, mixed> $look
+     *
+     * @return array{fields: list<array<string, mixed>>, only_on_the_web: int}
+     */
+    private function formOfCard(array $card, string $type, array $section, array $look): array
+    {
+        $settings = $this->registry->normalizeBlockSettings($card['type'], $card['settings']);
+
+        return PlatformThemeForm::of(
+            schema: $this->registry->blockSchemaFor($card['type']),
+            settings: $settings,
+            guides: $this->guidesOf(type: $type, section: $section, look: $look, blockType: $card['type'], block: $settings),
+        );
+    }
+
+    /** @return array<string, array<string, mixed>> what fits each picture of a form as its section is set now, as the web editor says it */
+    private function guidesOf(string $type, array $section, array $look, ?string $blockType = null, ?array $block = null): array
+    {
+        return array_map(
+            static fn (MediaSpecification $fits): array => $fits->toArray(),
+            $this->guides->ofForm(type: $type, section: $section, blockType: $blockType, block: $block, look: $look),
+        );
     }
 
     /** @return list<array{slug: string, title: string}> */

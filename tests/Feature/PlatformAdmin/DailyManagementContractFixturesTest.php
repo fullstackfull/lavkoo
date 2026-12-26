@@ -117,6 +117,8 @@ class DailyManagementContractFixturesTest extends PlatformAdminTestCase
             'theme_look' => ['theme-look', $market],
             'theme_pictures' => ['theme-pictures', $market],
             'theme_preview' => ['theme-preview', $market],
+            'theme_starts' => ['theme-starts', $market],
+            'theme_parts' => ['theme-parts', $market + ['page' => 'home']],
         ];
     }
 

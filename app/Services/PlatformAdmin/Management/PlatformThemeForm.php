@@ -19,15 +19,16 @@ final class PlatformThemeForm
     /**
      * @param array<string, array<string, mixed>> $schema
      * @param array<string, mixed> $settings
+     * @param array<string, array<string, mixed>> $guides what fits a picture, by the key of its field
      *
      * @return array{fields: list<array<string, mixed>>, only_on_the_web: int}
      */
-    public static function of(array $schema, array $settings): array
+    public static function of(array $schema, array $settings, array $guides = []): array
     {
         $offered = self::offered(schema: $schema);
 
         return [
-            'fields' => array_map(static fn (string $key): array => self::described(key: $key, field: $offered[$key], settings: $settings), array_keys($offered)),
+            'fields' => array_map(static fn (string $key): array => self::described(key: $key, field: $offered[$key], settings: $settings) + ['guide' => $guides[$key] ?? null], array_keys($offered)),
             'only_on_the_web' => count($schema) - count($offered),
         ];
     }

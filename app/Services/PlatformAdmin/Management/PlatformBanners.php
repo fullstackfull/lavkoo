@@ -6,23 +6,30 @@ use App\Contracts\Repositories\BannerRepositoryInterface;
 use App\Exceptions\PlatformAdminApiException;
 use App\Models\Banner;
 use App\Services\BannerService;
+use App\Services\Media\MediaSpecification;
+use App\Services\Media\MediaSpecifications;
 use App\Services\PlatformAdmin\PlatformAdminPrincipal;
 use App\Services\Storefront\BannerMarkets;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Services\Theme\ThemeBannerLink;
+use App\Traits\FileManagerTrait;
+use App\Utils\BannerFileHolders;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 /**
- * The banners of one market, from the phone (F-036): their words, a new one that is not shown, and the switch that shows or hides one.
+ * The banners of one market, from the phone (F-036): their words, their pictures, a new one that is not shown, and the switch that shows or hides one.
  *
  * A banner that also runs in a market this operator does not see is read and never written, because its row is one and its words are every market's.
  * A banner that belongs to a theme is not here at all: its words are changed in a draft of the theme, where nothing reaches a customer.
  */
 final class PlatformBanners
 {
+    use FileManagerTrait;
+
     public const FIELD_LIMITS = ['title' => 191, 'sub_title' => 191, 'button_text' => 191];
 
     public const ALSO_ELSEWHERE = 'banner_also_runs_in_another_market';
@@ -35,10 +42,16 @@ final class PlatformBanners
 
     private const LINK = 'custom';
 
+    private const DIRECTORY = 'banner/';
+
+    /** What each picture of a banner is called here, and the column that names its file. */
+    private const PICTURES = ['picture' => 'photo', 'mobile_picture' => 'mobile_photo'];
+
     public function __construct(
         private readonly BannerRepositoryInterface $bannerRepo,
         private readonly BannerService $bannerService,
         private readonly BannerMarkets $bannerMarkets,
+        private readonly MediaSpecifications $specifications,
     ) {
     }
 
@@ -63,6 +76,21 @@ final class PlatformBanners
         ));
     }
 
+    /** @return array<string, array<string, array<string, mixed>>> what fits the two pictures of a banner, by its place */
+    public function guides(): array
+    {
+        $places = array_diff(array_keys($this->bannerService->getBannerTypes()), [ThemeBannerLink::THEME_BANNER_TYPE]);
+
+        return array_combine($places, array_map(function (string $place): array {
+            $picture = $this->specifications->forBannerType(type: $place);
+
+            return array_map(static fn (MediaSpecification $fits): array => $fits->toArray(), [
+                'picture' => $picture,
+                'mobile_picture' => $this->specifications->for(purpose: $picture->phone ?? $picture->key),
+            ]);
+        }, $places));
+    }
+
     /** @return array<string, mixed> */
     public function rulesOfANewOne(): array
     {
@@ -72,6 +100,12 @@ final class PlatformBanners
             'picture' => PlatformOwnProducts::pictureRules(isRequired: true),
             'mobile_picture' => PlatformOwnProducts::pictureRules(isRequired: false),
         ] + $this->rulesOfTheWords();
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public function rulesOfThePictures(): array
+    {
+        return array_map(static fn (): array => PlatformOwnProducts::pictureRules(isRequired: false), self::PICTURES);
     }
 
     /** @return array<string, list<string>> */
@@ -119,6 +153,27 @@ final class PlatformBanners
     }
 
     /**
+     * Puts new pictures in the place of the ones a banner has; the one that is not sent stays. A file that was let go of is deleted once the change is
+     * kept, and only when nothing else names it.
+     *
+     * @param array<string, UploadedFile> $pictures by the names of {@see rulesOfThePictures()}
+     *
+     * @return array{market: string, banner: array<string, mixed>, from: array<string, string|null>, to: array<string, string|null>}
+     */
+    public function picture(PlatformAdminPrincipal $principal, string $market, int $bannerId, array $pictures): array
+    {
+        $banner = $this->mayBeChanged(principal: $principal, market: $market, bannerId: $bannerId);
+        $columns = array_intersect_key(self::PICTURES, $pictures);
+        $before = array_map(static fn (string $column): ?string => $banner->{$column} ?: null, $columns);
+        $after = array_map(fn (UploadedFile $picture): string => $this->upload(dir: self::DIRECTORY, format: 'webp', image: $picture), array_replace($columns, $pictures));
+
+        $this->bannerRepo->update(id: (string) $bannerId, data: array_combine($columns, $after));
+        DB::afterCommit(fn () => $this->letGoOf(fileNames: array_filter($before)));
+
+        return ['market' => $market, 'banner' => $this->described(principal: $principal, banner: $banner->refresh()), 'from' => $before, 'to' => $after];
+    }
+
+    /**
      * Shows or hides a banner through the one switch the panel has, which also stands down the popup that a new popup takes the place of.
      *
      * @return array{market: string, banner: array<string, mixed>, from: string, to: string}
@@ -155,6 +210,14 @@ final class PlatformBanners
         return $banner;
     }
 
+    /** @param array<string, string> $fileNames */
+    private function letGoOf(array $fileNames): void
+    {
+        foreach (array_unique($fileNames) as $fileName) {
+            BannerFileHolders::hold(fileName: $fileName) || $this->delete(filePath: self::DIRECTORY . $fileName);
+        }
+    }
+
     private function isAllTheirs(PlatformAdminPrincipal $principal, Banner $banner): bool
     {
         return $this->bannerMarkets->mayChange(promotion: $banner)
@@ -178,6 +241,7 @@ final class PlatformBanners
             'button_text' => $banner->button_text,
             'url' => $banner->url,
             'picture' => getStorageImages(path: $banner->photo_full_url, type: 'backend-banner'),
+            'mobile_picture' => $banner->mobile_photo ? getStorageImages(path: $banner->mobile_photo_full_url, type: 'backend-banner') : null,
             'may_change' => $this->isAllTheirs(principal: $principal, banner: $banner),
         ];
     }

@@ -103,6 +103,18 @@ trait BuildsDailyManagementWorld
         $this->slide = $this->hero->blocks()->firstOrFail();
     }
 
+    /** The market as it is before it has a theme of its own. */
+    protected function takeTheManagedThemeAway(): void
+    {
+        $versions = ThemeVersion::query()->where('theme_id', $this->theme->id)->pluck('id');
+        $sections = ThemeSection::query()->whereIn('theme_version_id', $versions)->pluck('id');
+        DB::table('theme_blocks')->whereIn('theme_section_id', $sections)->delete();
+        DB::table('theme_sections')->whereIn('id', $sections)->delete();
+        DB::table('theme_versions')->whereIn('id', $versions)->delete();
+        DB::table('experience_pages')->where('theme_id', $this->theme->id)->delete();
+        DB::table('themes')->where('id', $this->theme->id)->delete();
+    }
+
     /** The id each route of a row is asked about, or the one a walk uses for the rest. */
     protected function rowBehind(string $route, string $otherwise): string
     {
@@ -119,11 +131,12 @@ trait BuildsDailyManagementWorld
         $this->widen(table: 'products', columns: [
             'bought_together_ids', 'preview_file', 'preview_file_storage_type', 'digital_file_ready_storage_type', 'meta_description', 'meta_image', 'denied_note', 'refundable', 'free_shipping',
         ]);
+        $this->widen(table: 'reviews', columns: ['rating', 'comment']);
         $this->widen(table: 'categories', columns: ['priority', 'home_status', 'icon']);
         $this->widen(table: 'orders', columns: ['delivery_man_id', 'edit_due_amount', 'edit_return_amount', 'cause', 'third_party_delivery_tracking_id', 'storefront_country', 'currency_code', 'transaction_ref']);
         $this->widen(table: 'order_details', columns: ['is_stock_decreased', 'refund_started_at', 'digital_file_after_sell']);
 
-        foreach (['banners', 'coupons', 'experience_campaigns', 'product_seos', 'tags', 'product_tag', 'theme_assets', 'order_edit_histories', 'users', 'delivery_men', 'order_status_histories', 'order_transactions'] as $table) {
+        foreach (['banners', 'coupons', 'experience_campaigns', 'product_seos', 'tags', 'product_tag', 'theme_assets', 'order_edit_histories', 'users', 'delivery_men', 'order_status_histories', 'order_transactions', 'brands'] as $table) {
             Schema::dropIfExists($table);
         }
         $this->tableOf('banners', ['theme', 'photo', 'mobile_photo', 'url', 'title', 'sub_title', 'button_text', 'background_color', 'layout', 'priority', 'resource_type', 'resource_id', 'banner_type'], static function (Blueprint $table): void {
@@ -143,6 +156,7 @@ trait BuildsDailyManagementWorld
             'product_id', 'title', 'description', 'index', 'no_follow', 'no_image_index', 'no_archive', 'no_snippet', 'max_snippet', 'max_snippet_value', 'max_video_preview', 'max_video_preview_value',
             'max_image_preview', 'max_image_preview_value', 'image',
         ]);
+        $this->tableOf('brands', ['name', 'slug', 'image', 'status']);
         $this->tableOf('tags', ['tag', 'visit_count']);
         $this->tableOf('product_tag', ['product_id', 'tag_id']);
         $this->tableOf('theme_assets', ['theme_id', 'label', 'path', 'disk', 'mime_type', 'size_bytes', 'uploaded_by_type', 'uploaded_by_id']);

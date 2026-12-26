@@ -35,6 +35,8 @@ final class DailyManagementRoutes
         'platform_admin.theme_look.view' => 'themes',
         'platform_admin.theme_pictures.view' => 'themes',
         'platform_admin.theme_preview.view' => 'themes',
+        'platform_admin.theme_starts.view' => 'themes',
+        'platform_admin.theme_parts.view' => 'themes',
     ];
 
     /** @var array<string, string> what changes something, in the order of the route file */
@@ -47,11 +49,14 @@ final class DailyManagementRoutes
         'platform_admin.support_issues.status' => 'support_status',
         'platform_admin.banners.draft' => 'banner_drafts',
         'platform_admin.banners.words' => 'banner_words',
+        'platform_admin.banners.picture' => 'banner_pictures',
         'platform_admin.banners.visibility' => 'banner_visibility',
         'platform_admin.coupon_drafts.write' => 'coupon_drafts',
         'platform_admin.campaign_drafts.write' => 'campaign_drafts',
         'platform_admin.theme_draft.start' => 'theme_drafts',
         'platform_admin.theme_draft.step' => 'theme_drafts',
+        'platform_admin.theme_starts.begin' => 'theme_starts',
+        'platform_admin.theme_parts.add' => 'theme_additions',
         'platform_admin.theme_section.words' => 'theme_words',
         'platform_admin.theme_pictures.keep' => 'theme_words',
         'platform_admin.theme_draft.order' => 'theme_arrangement',
@@ -72,6 +77,8 @@ final class DailyManagementRoutes
         'platform_admin.theme_look.view',
         'platform_admin.theme_pictures.view',
         'platform_admin.theme_preview.view',
+        'platform_admin.theme_starts.view',
+        'platform_admin.theme_parts.view',
     ];
 
     /** What the acts change, so that "a refused request wrote nothing" covers it. */
