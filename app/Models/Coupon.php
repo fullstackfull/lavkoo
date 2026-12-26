@@ -94,6 +94,9 @@ class Coupon extends Model
         'storefront_country',
     ];
 
+    /** A new coupon is on: no form of one asks, and a draft is switched off by whoever makes it. */
+    protected $attributes = ['status' => 1];
+
     /** The country is the shop's own business: a coupon is serialised for the apps and the seller API exactly as it was. */
     protected $hidden = ['storefront_country'];
 
