@@ -4,7 +4,10 @@ namespace App\Traits;
 
 use App\Events\OrderEditDuePaymentEvent;
 use App\Events\OrderEditEvent;
+use App\Exceptions\GatewayNotConfirmedForMarketException;
 use App\Exceptions\PaymentNamesNoCurrencyException;
+use App\Exceptions\StorefrontPaymentMethodNotOfferedException;
+use App\Exceptions\StorefrontPaymentNotSupportedException;
 use App\Exceptions\WalletDebitRefusedException;
 use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
@@ -46,6 +49,7 @@ use App\Utils\Helpers;
 use App\Utils\OrderManager;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Modules\TaxModule\app\Models\OrderTax;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
@@ -1116,10 +1120,14 @@ trait OrderEditManager
                 'redirect_link' => null,
                 'refusal' => PaymentNamesNoCurrencyException::CODE,
             ];
-        } catch (\Exception $e) {
+        } catch (InvalidArgumentException|StorefrontPaymentMethodNotOfferedException|StorefrontPaymentNotSupportedException|GatewayNotConfirmedForMarketException $refusal) {
+            return ['status' => false, 'message' => $refusal->getMessage(), 'redirect_link' => null];
+        } catch (\Exception $exception) {
+            report($exception);
+
             return [
                 'status' => false,
-                'message' => $e->getMessage(),
+                'message' => translate('something_went_wrong'),
                 'redirect_link' => null,
             ];
         }

@@ -1118,10 +1118,11 @@ public function activate()
             ->post($apiUrl);
 
     } catch (\Throwable $e) {
+        report($e);
+
         return response()->json([
             'status' => false,
             'message' => 'Unable to connect to MTN.',
-            'error' => $e->getMessage(),
         ], 500);
     }
 
@@ -1232,10 +1233,11 @@ public function authTest()
             ->post($apiUrl);
 
     } catch (\Throwable $e) {
+        report($e);
+
         return response()->json([
             'status' => false,
             'message' => 'Connection to MTN failed.',
-            'error' => $e->getMessage(),
         ], 500);
     }
 

@@ -293,11 +293,11 @@ class SocialAuthController extends Controller
                 $data = json_decode(base64_decode($claims), true);
             }
         } catch (Exception $exception) {
-            $errors = [];
-            $errors[] = ['code' => 'auth-001', 'message' => 'Invalid Token'];
+            report($exception);
+
             return response()->json([
-                'errors' => $errors,
-                'message' => $exception->getMessage()
+                'errors' => [['code' => 'auth-001', 'message' => 'Invalid Token']],
+                'message' => 'Invalid Token',
             ], 401);
         }
 

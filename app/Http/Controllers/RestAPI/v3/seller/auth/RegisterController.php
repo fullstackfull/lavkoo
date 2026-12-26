@@ -93,9 +93,11 @@ class RegisterController extends Controller
 
         } catch (\Exception $e) {
             DB::rollback();
+            report($e);
+
             return response()->json([
                 'message' => 'Shop apply fail!',
-                'error' => $e->getMessage(),
+                'error' => translate('something_went_wrong'),
             ], 403);
         }
 

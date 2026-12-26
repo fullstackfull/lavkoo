@@ -4,6 +4,8 @@ namespace Tests\Feature\Notifications;
 
 use App\Http\Controllers\FirebaseController;
 use App\Http\Requests\Request;
+use Illuminate\Support\Facades\Exceptions;
+use RuntimeException;
 use Tests\Feature\Address\ApiAddressTestCase;
 
 /** A shop whose Firebase account was never typed in: a browser that offers its token is told no, and nothing falls over. */
@@ -14,6 +16,25 @@ class AShopWithoutAPushAccountStillAnswersItsBrowsersTest extends ApiAddressTest
         $this->assertEmpty(getWebConfig(name: 'push_notification_key'));
 
         $this->postJson('/system/subscribe-to-topic', ['token' => 'a-browser', 'topic' => 'sixvalley'])->assertUnauthorized();
+    }
+
+    public function test_what_the_push_service_said_is_kept_in_the_log_and_not_told(): void
+    {
+        Exceptions::fake();
+        app()->bind('firebase.messaging', static fn () => throw new RuntimeException('no key at /srv/shop/firebase.json'));
+
+        $answer = $this->postJson('/system/subscribe-to-topic', ['token' => 'a-browser', 'topic' => 'sixvalley'])->assertStatus(503);
+
+        $this->assertSame(['message'], array_keys($answer->json()));
+        $this->assertStringNotContainsString('firebase.json', $answer->getContent());
+        Exceptions::assertReported(RuntimeException::class);
+    }
+
+    public function test_a_shop_with_a_broken_key_still_keeps_the_token_of_its_browser(): void
+    {
+        app()->bind('firebase.messaging', static fn () => throw new RuntimeException('no key'));
+
+        $this->test_a_shop_may_keep_the_token_of_its_browser();
     }
 
     public function test_a_shop_may_keep_the_token_of_its_browser(): void

@@ -159,9 +159,11 @@ class RazorPayController extends Controller
                 'currency' => $razorpayOrder['currency']
             ]);
         } catch (\Exception $exception) {
+            report($exception);
+
             return response()->json([
                 'status' => false,
-                'message' => $exception->getMessage()
+                'message' => translate('something_went_wrong'),
             ]);
         }
     }

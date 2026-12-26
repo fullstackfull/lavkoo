@@ -109,10 +109,9 @@ class CalculateTaxService
             if ($storeData) {
                 DB::rollBack();
             }
-            return array_merge(self::emptyTaxResult(), [
-                'error' => $th->getMessage(),
-                'line' => $th->getLine(),
-            ]);
+            report($th);
+
+            return array_merge(self::emptyTaxResult(), ['error' => translate('something_went_wrong')]);
         }
     }
 
