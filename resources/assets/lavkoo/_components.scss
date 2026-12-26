@@ -99,6 +99,30 @@ body.lk .ml-sections {
   }
   .lk-columns.is-line .lk-column { padding-top: 18px; border-top: 2px solid var(--lk-accent); }
 
+  /* ---- offers with their dates ---- */
+  .lk-offers {
+    @include tb-columns(3); align-items: stretch; margin: 0; padding: 0; list-style: none;
+    @media (max-width: 767.98px) {
+      display: flex; margin-inline: calc(var(--lk-gutter, 12px) * -1); padding: 0 var(--lk-gutter, 12px) 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--lk-gutter, 12px); scrollbar-width: none;
+      .lk-offer { flex: 0 0 calc(86% / var(--tb-cols-sm, 1)); scroll-snap-align: start; }
+    }
+  }
+  .lk-offer {
+    display: flex; flex-direction: column; border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-panel, var(--lk-surface)); color: var(--lk-ink, var(--lk-text)); overflow: hidden;
+    &.has-colour { border-color: transparent; :is(h3, p, .ml-viewall) { color: inherit; } }
+    :is(h3, p) { margin: 0 0 8px; } p { color: var(--lk-muted-text); font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.8; }
+    .ml-viewall { align-self: flex-start; margin-top: auto; text-decoration: underline; text-underline-offset: 4px; }
+    &.is-over .lk-offer__media img { filter: grayscale(1); opacity: .6; }
+  }
+  .lk-offer__media { aspect-ratio: 3 / 2; overflow: hidden; }
+  .lk-offer__words { display: flex; flex: 1; flex-direction: column; padding: 20px 22px 22px; }
+  .lk-offer .lk-offer__when {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; font-size: calc(14.5px * var(--lk-scale, 1)); line-height: 1.4;
+    b { padding: 5px 14px; border-radius: 999px; background: var(--lk-ink, var(--lk-primary)); color: var(--lk-panel, var(--lk-on-primary)); font-weight: 700; }
+  }
+  .lk-offer:is(.is-coming, .is-over) .lk-offer__when span { padding: 4px 14px; border: 1px solid currentColor; border-radius: 999px; font-weight: 700; }
+  .lk-offer.is-coming .lk-offer__when span { color: var(--lk-ink, var(--lk-text)); }
+
   /* ---- what somebody said ---- */
   .lk-saying {
     --lk-said: 1.55rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px clamp(24px, 4vw, 56px); max-height: none !important; margin: 0; color: var(--lk-text);

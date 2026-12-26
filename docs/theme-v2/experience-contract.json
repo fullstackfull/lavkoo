@@ -2414,6 +2414,78 @@
                     }
                 }
             },
+            "offer_calendar": {
+                "version": 1,
+                "engine": 3,
+                "pages": [
+                    "home"
+                ],
+                "blocks": [
+                    "calendar_offer"
+                ],
+                "settings": {
+                    "eyebrow": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "title": {
+                        "type": "text",
+                        "default": ""
+                    },
+                    "subtitle": {
+                        "type": "textarea",
+                        "default": ""
+                    },
+                    "show_over": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "sort_by": {
+                        "type": "select",
+                        "default": "date",
+                        "options": [
+                            "date",
+                            "as_written"
+                        ]
+                    },
+                    "columns": {
+                        "type": "number",
+                        "default": 3,
+                        "min": 1,
+                        "max": 4,
+                        "responsive": true
+                    },
+                    "gap": {
+                        "type": "number",
+                        "default": 20,
+                        "min": 0,
+                        "max": 64,
+                        "step": 2,
+                        "responsive": true
+                    },
+                    "image_fit": {
+                        "type": "select",
+                        "default": "cover",
+                        "options": [
+                            "cover",
+                            "contain"
+                        ]
+                    },
+                    "focal_point": {
+                        "type": "focal",
+                        "default": null
+                    },
+                    "mirror": {
+                        "type": "select",
+                        "default": "none",
+                        "options": [
+                            "none",
+                            "in_left_to_right",
+                            "in_right_to_left"
+                        ]
+                    }
+                }
+            },
             "deal_of_the_day": {
                 "version": 1,
                 "engine": 1,
@@ -4602,6 +4674,57 @@
                 "image": {
                     "type": "image",
                     "default": ""
+                }
+            },
+            "calendar_offer": {
+                "image": {
+                    "type": "image",
+                    "default": ""
+                },
+                "title": {
+                    "type": "text",
+                    "default": ""
+                },
+                "body": {
+                    "type": "textarea",
+                    "default": ""
+                },
+                "starts_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "ends_on": {
+                    "type": "datetime",
+                    "default": null
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                },
+                "button_text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "background": {
+                    "type": "color",
+                    "default": null
+                },
+                "image_alt": {
+                    "type": "text",
+                    "default": ""
+                },
+                "image_fit": {
+                    "type": "select",
+                    "default": "section",
+                    "options": [
+                        "section",
+                        "cover",
+                        "contain"
+                    ]
+                },
+                "focal_point": {
+                    "type": "focal",
+                    "default": null
                 }
             },
             "menu": {

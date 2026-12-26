@@ -240,6 +240,10 @@ class SectionReadiness
                 default => $this->missing(self::NO_CONTENT, 'no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search'),
             },
 
+            'offer_calendar' => $this->cardsOf($type, $blocks) !== [] && OfferCalendar::shown(settings: $settings, offers: $this->cardsOf($type, $blocks)) === []
+                ? $this->missing(self::NOT_NOW, 'every_offer_written_here_is_over')
+                : $this->needsVerdict($type, $settings, $blocks),
+
             'recently_viewed' => $this->missing(self::NOT_NOW, 'this_shows_each_visitor_their_own_history_so_it_is_empty_until_they_have_one'),
 
             // Nothing to link to is not something the merchant can fix from the theme: the app's

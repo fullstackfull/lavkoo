@@ -1,5 +1,6 @@
 @use('App\Services\Theme\Components\ComponentLibrary')
 @use('App\Services\Theme\Experience\ExperienceStyles')
+@use('App\Services\Theme\OfferCalendar')
 {{-- Storefront renderer for the visual Theme Builder's home sections (Phase 1 theme system).
      Renders the published version's sections when a merchant has composed any; when sectionsFor()
      returns null (no published theme, or no home sections) this outputs nothing and the theme's own
@@ -968,6 +969,7 @@
                 'product_tabs' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['label']),
                 'branches' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['title']),
                 'before_after' => $__resolver->blocksWithContent($__section['blocks'] ?? [], required: ['image', 'after']),
+                'offer_calendar' => OfferCalendar::shown(settings: $s, offers: $__ready->cardsOf($type, $__section['blocks'] ?? [])),
                 default => $__ready->cardsOf($type, $__section['blocks'] ?? []),
             };
             $brandsByLetter = $type === 'brand_directory' ? $__resolver->brandsByLetter((int) $s['limit']) : collect();

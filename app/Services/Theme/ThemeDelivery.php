@@ -527,6 +527,7 @@ class ThemeDelivery
                 'title' => $block['settings']['question'] ?? '',
                 'body'  => $block['settings']['answer'] ?? '',
             ]], $blocks),
+            'offer_calendar' => array_map(static fn (array $block): array => [...$block, 'settings' => $block['settings'] + OfferCalendar::asSent(offer: $block['settings'])], $blocks),
             'testimonials' => $this->resolver->testimonials(limit: (int) ($settings['limit'] ?? 3), minRating: (int) ($settings['min_rating'] ?? 4))
                 ->map(static fn (Review $review): array => ['id' => $review->id, 'type' => 'review', 'settings' => [
                     'title'    => trim("{$review->customer?->f_name} {$review->customer?->l_name}") ?: translate('a_customer'),

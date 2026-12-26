@@ -6,9 +6,11 @@ use App\Services\Theme\Experience\ExperienceContract;
 use App\Services\Theme\Experience\ExperienceResolver;
 use App\Services\Theme\Experience\ExperienceStyles;
 use App\Services\Theme\Experience\SearchExamples;
+use App\Services\Theme\OfferCalendar;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use Illuminate\Support\Carbon;
 use Mockery;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
@@ -108,6 +110,36 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $this->assertSame(60, mb_strlen(ExperienceContract::clean(['search' => ['examples' => str_repeat('س', 90)]])['search']['examples']));
         $this->assertArrayNotHasKey('data-lk-examples', ExperienceStyles::attributes($written));
         $this->assertStringNotContainsString('Serum', ExperienceStyles::css($written));
+    }
+
+    public function test_the_calendar_says_by_itself_what_is_on_what_is_coming_and_what_is_over(): void
+    {
+        Carbon::setTestNow('2026-03-10 12:00:00');
+        session()->put('local', 'sa');
+        app()->setLocale('sa');
+        $offers = [
+            $this->card('calendar_offer', ['title' => 'Later', 'starts_on' => '2026-04-20 09:00']),
+            $this->card('calendar_offer', ['title' => 'Soon', 'starts_on' => '2027-03-11 09:00', 'ends_on' => '2027-03-12 09:00']),
+            $this->card('calendar_offer', ['title' => 'Gone', 'ends_on' => '2026-03-10 11:59', 'link' => '/gone']),
+            $this->card('calendar_offer', ['title' => 'Always']),
+            $this->card('calendar_offer', ['title' => 'Now', 'starts_on' => '2026-03-01 00:00', 'ends_on' => '2026-03-15 23:59', 'link' => '/now']),
+        ];
+        $order = fn (array $settings, array $cards): array => array_map(static fn (array $offer): string => "{$offer['settings']['title']} {$offer['state']}", OfferCalendar::shown(settings: $this->settings('offer_calendar', $settings), offers: $cards));
+
+        $this->assertSame(['Now now', 'Always now', 'Later coming', 'Soon coming'], $order([], $offers));
+        $this->assertSame(['Later coming', 'Soon coming', 'Gone over', 'Always now', 'Now now'], $order(['show_over' => true, 'sort_by' => 'as_written'], $offers));
+
+        $drawn = $this->drawn('offer_calendar', ['show_over' => true], OfferCalendar::shown(settings: ['show_over' => true], offers: $offers));
+        foreach (['يبدأ في 20 أبريل<', 'يبدأ في 11 مارس 2027', 'حتى 15 مارس<', 'انتهى العرض', 'href="/now"'] as $said) {
+            $this->assertStringContainsString($said, $drawn);
+        }
+        $this->assertStringNotContainsString('href="/gone"', $drawn, 'what is over leads nowhere');
+
+        $this->assertSame(['starts_at' => null, 'ends_at' => Carbon::parse('2026-03-10 11:59')->toIso8601String(), 'starts_said' => null, 'ends_said' => '10 مارس'], OfferCalendar::asSent(offer: $offers[2]['settings']));
+
+        $verdict = fn (array $settings): array => app(SectionReadiness::class)->verdict('offer_calendar', $this->settings('offer_calendar', $settings), [$offers[2]]);
+        $this->assertSame([SectionReadiness::NOT_NOW, 'every_offer_written_here_is_over'], [$verdict([])['state'], $verdict([])['reason_key']]);
+        $this->assertSame(SectionReadiness::READY, $verdict(['show_over' => true])['state']);
     }
 
     /** @return  array{type: string, settings: array<string, mixed>} */

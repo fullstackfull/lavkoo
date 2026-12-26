@@ -33,7 +33,7 @@ class StorefrontThemeAppContractTest extends TestCase
     /** The section types that came with the third engine. `page_core` is the place of a screen the app draws itself. */
     private const OF_THE_THIRD_ENGINE = [
         'ticker', 'campaign_takeover', 'floating_strip', 'editorial_collection', 'brand_directory', 'compare_products',
-        'page_core', 'recently_viewed', 'newsletter', 'blog_posts', 'trending_searches', 'vendor_showcase', 'quote',
+        'page_core', 'recently_viewed', 'newsletter', 'blog_posts', 'trending_searches', 'vendor_showcase', 'quote', 'offer_calendar',
     ];
 
     /** The section types that came with the second engine: a build that names no engine is one that shipped before them. */
