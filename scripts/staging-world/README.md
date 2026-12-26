@@ -64,7 +64,7 @@ Every account has the password `LAVKOO_TEST_WORLD_PASSWORD` of `$WORLD_HOME/worl
 | The owner | `owner@world.test` | `/login/admin` |
 | Head office: opens markets, writes legal texts, approves them, designs | `markets`, `markets2`, `legal`, `approver`, `designer` `@world.test` | `/login/employee` |
 | Staff of a market (every tenth one is disabled) | `staff1.kw@world.test` | `/login/employee` |
-| A seller (the last one of each market is suspended) | `seller1.kw@world.test` | `/login/vendor` |
+| A seller (the last one of each market is suspended) | `seller1.kw@world.test` | `/vendor/auth/login` |
 | A customer | `customer1.kw@world.test` | the shop, or `/api/v1/auth/login` |
 
 ## What stands in for the world outside

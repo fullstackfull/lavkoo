@@ -143,6 +143,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/SalesChannels/Dispatch/ChannelRecipient.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'the market whose number is refused under the reason code it has always had; every other market has the general one, and which country a recipient may be in is asked of ChannelOrderMarket'],
         ],
+        'app/Services/Storefront/StorefrontChoice.php' => [
+            'SA' => ['count' => 1, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of the markets by their names', 'why' => 'one of the six markets that have a name in every language, beside the other five'],
+        ],
         'app/Services/Storefront/StorefrontContext.php' => [
             'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'UNSCOPED_COUNTRY: the country a request belonging to no storefront is read as, which is what the whole platform was before storefronts existed. A storefront request never reads it'],
         ],

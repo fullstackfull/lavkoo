@@ -128,6 +128,8 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
 
     /** The files that name the column and write it nowhere, each with what it does with it instead. */
     private const READS_ONLY = [
+        'app/Services/TestWorld/WhoOwnsEveryRow.php' => 'counts the rows of each company, to show that none changed its owner',
+        'app/Services/TestWorld/WorldReconciliation.php' => 'compares the company of an order with the one of its market',
         'app/Services/Storefront/SellingCompanyWriter.php' => 'asks whether the company has sold since the day its invoice numbers would begin',
         'app/Http/Controllers/Admin/Accounting/OdooMappingController.php' => 'files a mapping under the company of its connection, through OdooSchema',
         'app/Http/Middleware/ScopeGatewaySettingsToStaffCountries.php' => 'asks which country the company of an account belongs to',

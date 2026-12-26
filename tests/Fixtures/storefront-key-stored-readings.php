@@ -344,6 +344,8 @@ return [
             'narrowToAssigned' => 1,
         ],
     ],
+    'app/Services/TestWorld/WhoOwnsEveryRow.php' => ['STOREFRONT' => ['ask' => 1]],
+    'app/Services/TestWorld/WorldReconciliation.php' => ['STOREFRONT' => ['owners' => 4]],
     'app/Services/Theme/StorefrontThemeResolver.php' => [
         'STOREFRONT' => [
             '-' => 1,
@@ -368,6 +370,12 @@ return [
     'app/Utils/OrderManager.php' => ['STOREFRONT' => ['generateOrder' => 2]],
     'app/Utils/ProductManager.php' => ['STOREFRONT' => ['getSortFilterWhereInArrays' => 1]],
     'database/seeders/GccStagingSeeder.php' => ['STOREFRONT' => ['storefrontOf' => 2]],
+    'database/seeders/TestWorld/Ledgers.php' => ['STOREFRONT' => ['customerLedgers' => 1]],
+    'database/seeders/TestWorld/MarketGoods.php' => ['STOREFRONT' => ['product' => 1]],
+    'database/seeders/TestWorld/MarketGround.php' => ['STOREFRONT' => ['shippedMarket' => 2, 'stage' => 2]],
+    'database/seeders/TestWorld/MarketPromotions.php' => ['STOREFRONT' => ['coupons' => 1, 'letters' => 2, 'onlyHere' => 1]],
+    'database/seeders/TestWorld/MarketSales.php' => ['STOREFRONT' => ['order' => 2, 'askedToTakeBack' => 1, 'paidTogether' => 1, 'paymentRequest' => 1, 'atTheTill' => 1]],
+    'database/seeders/TestWorld/TestWorldBuilder.php' => ['STOREFRONT' => ['market' => 1]],
     'resources/views/admin-views/coupon/partials/_storefront-country.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/customer/customer-view.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/customer/subscriber-list.blade.php' => ['STOREFRONT' => ['-' => 1]],
