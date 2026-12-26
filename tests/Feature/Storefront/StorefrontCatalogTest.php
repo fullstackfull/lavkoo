@@ -353,6 +353,10 @@ class StorefrontCatalogTest extends TestCase
      *
      * `TabbyProvider` reads no product. `unit_price` is the name of a field of the order Tabby is told about, filled from the lines of one stored
      * payment, and the market of the company's account chooses which of Tabby's two regional addresses is asked.
+     *
+     * `PlatformOwnProducts` is the phone's page for the platform's own products (F-036). It names the market column to find the products of ONE market
+     * and to write the market of a new draft, and the price in two places: the draft is written at ZERO, and a product whose price is zero cannot be
+     * shown to customers from there. It carries no price anywhere and converts none; `OwnProductsFromThePhoneTest` measures both.
      */
     public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
@@ -363,6 +367,7 @@ class StorefrontCatalogTest extends TestCase
             'app/Services/Catalog/ProductCopyToCountry.php',
             'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php',
             'app/Services/Payments/Bnpl/Providers/TabbyProvider.php',
+            'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php',
             'app/Services/ProductService.php',
             'app/Utils/OrderManager.php',
         ], $this->sourceFilesNamingAll(['unit_price', 'storefront_country']));
