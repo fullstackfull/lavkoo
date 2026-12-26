@@ -39,11 +39,10 @@ final class TestWorldBuilder
      * @param Closure(string): void $tell
      * @return array<string, int> the rows written, by table
      */
-    public function build(array $markets, WorldSize $size, int $seed, Closure $tell): array
+    public function build(array $markets, WorldSize $size, int $seed, CarbonImmutable $now, Closure $tell): array
     {
         $this->world->assertConnected();
         $this->beStrict();
-        $now = CarbonImmutable::now()->startOfMinute();
         $rows = new Rows();
         $rows->startAt(table: 'orders', first: self::FIRST_ORDER);
         $password = (string) config('test_world.password');

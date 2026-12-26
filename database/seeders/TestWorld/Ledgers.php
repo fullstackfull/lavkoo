@@ -32,10 +32,18 @@ final class Ledgers
     /** @var array<string, int> the figures of `admin_wallets` */
     private array $platform = ['commission_earned' => 0, 'inhouse_earning' => 0, 'delivery_charge_earned' => 0, 'pending_amount' => 0, 'total_tax_collected' => 0];
 
+    /** The day the platform's row of this market was opened. */
+    private ?CarbonImmutable $firstSale = null;
+
     private const EMPTY_SHOP = ['total_earning' => 0, 'commission_given' => 0, 'total_tax_collected' => 0, 'withdrawn' => 0, 'pending_withdraw' => 0, 'delivery_charge_earned' => 0, 'collected_cash' => 0];
 
     public function __construct(private readonly MarketStage $stage)
     {
+    }
+
+    public function aSaleWasRecordedOn(CarbonImmutable $day): void
+    {
+        $this->firstSale = $this->firstSale?->min($day) ?? $day;
     }
 
     public function wallet(int $customer, CarbonImmutable $at, int $credit, int $debit, string $type, string $reference, ?string $method = null, ?string $source = null, int|string|null $sourceId = null): void
@@ -190,7 +198,7 @@ final class Ledgers
 
         // The platform leaves its own currency unwritten on its wallet ({@see PlatformWalletChain}).
         $currency = $this->stage->market->currency === getCurrencyCode() ? null : $this->stage->market->currency;
-        DB::table('admin_wallets')->insert(['admin_id' => 1, 'legal_entity_id' => $this->stage->company, 'currency_code' => $currency, 'withdrawn' => 0] + array_map($this->stage->market->written(...), $this->platform) + MarketStage::at($this->stage->now));
+        DB::table('admin_wallets')->insert(['admin_id' => 1, 'legal_entity_id' => $this->stage->company, 'currency_code' => $currency, 'withdrawn' => 0] + array_map($this->stage->market->written(...), $this->platform) + MarketStage::at($this->firstSale ?? $this->stage->now, $this->stage->now));
     }
 
     /**

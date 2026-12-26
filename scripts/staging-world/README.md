@@ -35,7 +35,7 @@ php artisan world:reconcile                                # the money, the stoc
 scripts/staging-world/snapshot.sh clean
 ```
 
-`--size=full` is 20 shops, 2,000 products, 5,000 customers and 3,000 orders a market. The same `--seed` makes the same world. `world:empty` takes out what was done and leaves the
+`--size=full` is 20 shops, 2,000 products, 5,000 customers and 3,000 orders a market. The same `--seed` with the same `--as-of` makes the same world. `world:empty` takes out what was done and leaves the
 platform, its markets and their settings. `world:build` and `world:empty` refuse to run unless `LAVKOO_TEST_WORLD` names the database that is connected, that database is called
 `lavkoo_...`, and the environment is `staging`, `testing` or `local`.
 

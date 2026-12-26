@@ -335,6 +335,7 @@ final class MarketSales
                 'seller_amount' => $market->written($isPaidAtOnce ? $recorded - $commission : $amount - $sending - $commission - $tax), 'admin_commission' => $market->written($commission), 'received_by' => 'admin', 'status' => $isDelivered ? 'disburse' : 'hold', 'delivery_charge' => $market->written($sending),
                 'tax' => $market->written($tax), 'delivered_by' => 'admin', 'payment_method' => $method, 'currency_code' => $market->currency, 'currency_rate' => 1,
             ] + MarketStage::at($isPaidAtOnce ? $at : $changed, $changed));
+            $this->ledgers->aSaleWasRecordedOn(day: $isPaidAtOnce ? $at : $changed);
         }
         if ($isPaidAtOnce && !$isDelivered) {
             $this->ledgers->ofThePlatform(figure: 'pending_amount', amount: $amount);
