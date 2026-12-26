@@ -750,6 +750,20 @@
                     "none"
                 ]
             }
+        },
+        "search": {
+            "examples": {
+                "type": "lines",
+                "default": "",
+                "most": 8,
+                "longest": 60
+            },
+            "examples_en": {
+                "type": "lines",
+                "default": "",
+                "most": 8,
+                "longest": 60
+            }
         }
     },
     "components": {
@@ -3689,7 +3703,9 @@
                 "pages": [
                     "home"
                 ],
-                "blocks": [],
+                "blocks": [
+                    "phrase"
+                ],
                 "settings": {
                     "eyebrow": {
                         "type": "text",
@@ -3698,6 +3714,15 @@
                     "title": {
                         "type": "text",
                         "default": ""
+                    },
+                    "terms_from": {
+                        "type": "select",
+                        "default": "customers",
+                        "options": [
+                            "customers",
+                            "written",
+                            "mixed"
+                        ]
                     },
                     "days": {
                         "type": "number",
@@ -4609,6 +4634,16 @@
                     "default": ""
                 }
             },
+            "phrase": {
+                "text": {
+                    "type": "text",
+                    "default": ""
+                },
+                "link": {
+                    "type": "link",
+                    "default": ""
+                }
+            },
             "contact": {
                 "title": {
                     "type": "text",
@@ -4928,6 +4963,10 @@
             "mobile_nav": "floating",
             "gallery": "thumbnails",
             "loading": "shimmer"
+        },
+        "search": {
+            "examples": "",
+            "examples_en": ""
         }
     }
 }

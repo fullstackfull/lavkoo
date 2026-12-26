@@ -950,7 +950,7 @@
             $secondsLeft = $type === 'shipping_cutoff' ? $__resolver->shippingCutoff((string) ($s['cutoff'] ?? '16:00')) : null;
             $brandShowcase = $type === 'brand_showcase' ? $__resolver->brandShowcase($s) : null;
             $searchTerms = $type === 'trending_searches'
-                ? $__resolver->trendingSearches((int) ($s['days'] ?? 30), (int) ($s['limit'] ?? 10))
+                ? $__resolver->searchTerms(settings: $s, blocks: $__section['blocks'] ?? [])
                 : collect();
             $seenProducts = $type === 'recently_viewed' ? $__resolver->recentlyViewed((int) ($s['limit'] ?? 8)) : collect();
             $appStores = $type === 'app_download'

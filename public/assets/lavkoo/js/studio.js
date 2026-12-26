@@ -220,8 +220,9 @@
     function resetGroup(name) {
         const next = chosen();
         const place = surface === "app" ? (next.app || {}) : next;
-        (name === "colors" ? ["light", "dark"] : [name]).forEach((part) => delete place[part]);
+        parts[name].forEach((part) => delete place[part]);
         send(next);
+        if (parts[name].includes("search")) saved().then(studio.refreshPreview);
     }
 
     /* ---- undo and redo --------------------------------------------------------------------------------------------------------------------------- */
@@ -256,7 +257,7 @@
     const panel = find("ts-inspector");
     const rail = find("ts-groups");
     const parts = {
-        preset: [], colors: ["light", "dark"], typography: ["typography"], layout: ["layout"], shape: ["shape"], glass: ["glass"], motion: ["motion"], components: ["components"], appearance: ["appearance"],
+        preset: [], colors: ["light", "dark"], typography: ["typography"], layout: ["layout"], shape: ["shape"], glass: ["glass"], motion: ["motion"], components: ["components", "search"], appearance: ["appearance"],
     };
 
     const drawnBy = () => (surface === "app" ? look.app : look.web);
@@ -481,6 +482,17 @@
             holder.append(swatch, code);
             head.append(back);
             line.append(head, holder);
+        } else if (field.type === "lines") {
+            const text = make("textarea", "tb-input");
+            Object.assign(text, { id, value, rows: 4, dir: "auto", disabled: !editable });
+            text.addEventListener("change", () => {
+                const lines = text.value.split("\n").map((one) => one.replace(/\s+/g, " ").trim().slice(0, field.longest).trim()).filter(Boolean);
+                text.value = [...new Set(lines)].slice(0, field.most).join("\n");
+                change(text.value);
+                saved().then(studio.refreshPreview);
+            });
+            head.append(back);
+            line.append(head, text, make("p", "tb-hint", words.one_on_each_line));
         } else if (field.options.length <= 3) {
             head.append(back);
             const choice = segmented(field.options.map((option) => [option, wordFor(option)]), value, (option) => { if (editable) change(option); }, label.textContent);

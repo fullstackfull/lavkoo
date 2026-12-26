@@ -100,6 +100,25 @@ class SectionDataResolver
     }
 
     /**
+     * The terms of a section that shows searches: the phrases its merchant wrote, what customers searched for, or the first and then the second. A phrase that was
+     * written carries no number of searches, for nobody counted it.
+     *
+     * @param  array<int, array{settings: array<string, mixed>}>  $blocks
+     * @return Collection<int, object{term: string, searches: ?int, link: ?string}>
+     */
+    public function searchTerms(array $settings, array $blocks): Collection
+    {
+        $from = $settings['terms_from'] ?? 'customers';
+        $limit = $this->bounded((int) ($settings['limit'] ?? 10), 24);
+        $written = $from === 'customers' ? collect() : collect($this->blocksWithContent($blocks, required: ['text']))
+            ->map(static fn (array $block): object => (object) ['term' => trim($block['settings']['text']), 'searches' => null, 'link' => ($block['settings']['link'] ?? '') ?: null]);
+        $searched = $from === 'written' ? collect() : $this->trendingSearches(days: (int) ($settings['days'] ?? 30), limit: $limit)
+            ->map(static fn (object $term): object => (object) ['term' => $term->term, 'searches' => (int) $term->searches, 'link' => null]);
+
+        return $written->concat($searched)->unique(static fn (object $term): string => mb_strtolower($term->term))->take($limit)->values();
+    }
+
+    /**
      * The products THIS visitor looked at, and nobody else's.
      *
      * Scoped to the visitor's own id from their own first-party cookie: this section shows a person

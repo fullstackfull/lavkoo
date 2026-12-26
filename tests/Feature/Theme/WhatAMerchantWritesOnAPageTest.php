@@ -2,8 +2,14 @@
 
 namespace Tests\Feature\Theme;
 
+use App\Services\Theme\Experience\ExperienceContract;
+use App\Services\Theme\Experience\ExperienceResolver;
+use App\Services\Theme\Experience\ExperienceStyles;
+use App\Services\Theme\Experience\SearchExamples;
+use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use Mockery;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
 use Tests\Support\RestoresLanguageFiles;
@@ -59,6 +65,55 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $this->assertStringNotContainsString('lk-saying__portrait', $drawn);
         $this->assertStringContainsString('--lk-panel:#053522;--lk-ink:#FFFFFF', $this->drawn('quote', ['band_color' => '#053522', ...$whole]));
         $this->assertStringNotContainsString('--lk-panel', $this->drawn('quote', ['band_color' => '#053522', 'style' => 'plain', ...$whole]));
+    }
+
+    public function test_phrases_a_merchant_wrote_stand_before_what_customers_searched_for_and_carry_no_number(): void
+    {
+        $phrases = [$this->card('phrase', ['text' => 'Gifts', 'link' => '/gifts']), $this->card('phrase', ['text' => ' Serum ']), $this->card('phrase', ['text' => ''])];
+        $data = Mockery::mock(SectionDataResolver::class)->makePartial();
+        $data->shouldReceive('trendingSearches')->andReturn(collect([(object) ['term' => 'serum', 'searches' => '41'], (object) ['term' => 'kohl', 'searches' => '7']]));
+        $this->app->instance(SectionDataResolver::class, $data);
+        $found = fn (array $settings): array => $data->searchTerms(settings: $this->settings('trending_searches', $settings), blocks: $phrases)->map(static fn (object $term): array => (array) $term)->all();
+
+        $serum = ['term' => 'serum', 'searches' => 41, 'link' => null];
+        $kohl = ['term' => 'kohl', 'searches' => 7, 'link' => null];
+        $written = [['term' => 'Gifts', 'searches' => null, 'link' => '/gifts'], ['term' => 'Serum', 'searches' => null, 'link' => null]];
+        $this->assertSame([$serum, $kohl], $found([]), 'as before a merchant could write any');
+        $this->assertSame($written, $found(['terms_from' => 'written']));
+        $this->assertSame([...$written, $kohl], $found(['terms_from' => 'mixed']));
+        $this->assertCount(1, $found(['terms_from' => 'mixed', 'limit' => 1]));
+
+        $drawn = $this->drawn('trending_searches', ['terms_from' => 'mixed', 'style' => 'ranked'], $phrases, ['searchTerms' => $data->searchTerms(settings: $this->settings('trending_searches', ['terms_from' => 'mixed']), blocks: $phrases)]);
+        $this->assertStringContainsString('href="/gifts"', $drawn);
+        $this->assertStringContainsString('search=Serum', $drawn);
+        $this->assertSame(1, substr_count($drawn, 'ml-trend__count'));
+
+        $verdict = app(SectionReadiness::class)->verdict('trending_searches', $this->settings('trending_searches', ['terms_from' => 'written']), []);
+        $this->assertSame([SectionReadiness::NEEDS_CHOICE, 'write_a_phrase_for_this_section_to_have_something_to_show'], [$verdict['state'], $verdict['reason_key']]);
+    }
+
+    public function test_the_empty_search_field_shows_the_phrases_of_the_language_that_is_read(): void
+    {
+        $look = fn (array $own): array => (new ExperienceResolver())->resolve(own: ['search' => $own]);
+        $written = $look(['examples' => " سيروم \n\n عطر\nسيروم", 'examples_en' => 'Serum']);
+
+        $this->assertSame([], SearchExamples::of(experience: $look([]), locale: 'sa'));
+        $this->assertSame(['سيروم', 'عطر'], SearchExamples::of(experience: $written, locale: 'sa'));
+        $this->assertSame(['Serum'], SearchExamples::of(experience: $written, locale: 'en'));
+        $this->assertSame(['Serum'], SearchExamples::of(experience: $look(['examples' => 'Serum']), locale: 'en'));
+
+        $this->assertSame(['search.examples'], ExperienceContract::refused(['search' => ['examples' => '<b>Serum</b>']]));
+        $this->assertSame(['search.examples'], ExperienceContract::refused(['search' => ['examples' => implode("\n", range(1, 9))]]));
+        $this->assertSame([], ExperienceContract::clean(['search' => ['examples' => '<script>alert(1)</script>']]));
+        $this->assertSame(60, mb_strlen(ExperienceContract::clean(['search' => ['examples' => str_repeat('س', 90)]])['search']['examples']));
+        $this->assertArrayNotHasKey('data-lk-examples', ExperienceStyles::attributes($written));
+        $this->assertStringNotContainsString('Serum', ExperienceStyles::css($written));
+    }
+
+    /** @return  array{type: string, settings: array<string, mixed>} */
+    private function card(string $type, array $settings): array
+    {
+        return ['id' => 1, 'type' => $type, 'settings' => app(SectionRegistry::class)->normalizeBlockSettings($type, $settings)];
     }
 
     /** @return  array<string, mixed> */

@@ -8,7 +8,8 @@ use App\Services\Theme\Components\ComponentLibrary;
  * The vocabulary of a theme's look and movement, shared by the website, the customer app and Theme Studio.
  *
  * A theme version stores its choices under `settings.experience`, and only what differs from the defaults here. Every value has a type and a range here, so nothing
- * a theme carries can be anything but a number, a colour, a switch or one of a list of words: there is no field a script, a style sheet or markup fits in.
+ * a theme carries can be anything but a number, a colour, a switch, one of a list of words or a few short lines of plain text: there is no field a script, a
+ * style sheet or markup fits in.
  *
  * The names are a contract with every installed app. A name is never reused for another meaning, and a new one is added with a default that an older reader
  * may ignore. `docs/theme-v2/experience-contract.json` is this class written down, and both repositories test themselves against it.
@@ -147,6 +148,11 @@ final class ExperienceContract
                 'gallery' => self::choice('thumbnails', ['thumbnails', 'dots']),
                 'loading' => self::choice('shimmer', ['shimmer', 'pulse', 'none']),
             ],
+            // What the field to search in shows while it is empty, one after the other. Without them it says what it always said.
+            'search' => [
+                'examples' => self::lines(most: 8, longest: 60),
+                'examples_en' => self::lines(most: 8, longest: 60),
+            ],
         ];
     }
 
@@ -251,6 +257,7 @@ final class ExperienceContract
             'number' => self::acceptNumber(value: $value, field: $field, clamp: $clamp),
             'select' => in_array((string) $value, $field['options'], true) ? (string) $value : null,
             'color' => preg_match('/^#[0-9A-Fa-f]{6}$/D', (string) $value) === 1 ? strtoupper((string) $value) : null,
+            'lines' => is_string($value) ? self::acceptLines(value: $value, field: $field, clamp: $clamp) : null,
             default => null,
         };
     }
@@ -267,6 +274,17 @@ final class ExperienceContract
         return $clamp || $inside === $number ? $inside : null;
     }
 
+    private static function acceptLines(string $value, array $field, bool $clamp): ?string
+    {
+        if (!mb_check_encoding($value, 'UTF-8') || strip_tags($value) !== $value) {
+            return null;
+        }
+        $lines = array_values(array_unique(array_filter(array_map(static fn (string $line): string => trim((string) preg_replace('/[\p{C}\s]+/u', ' ', $line)), preg_split('/\R/u', $value)))));
+        $inside = array_map(static fn (string $line): string => trim(mb_substr($line, 0, $field['longest'])), array_slice($lines, 0, $field['most']));
+
+        return $clamp || $inside === $lines ? implode("\n", $inside) : null;
+    }
+
     /** @param array<int, string> $colors in the order of the roles */
     private static function palette(array $colors): array
     {
@@ -281,6 +299,12 @@ final class ExperienceContract
     private static function flag(bool $default): array
     {
         return ['type' => 'boolean', 'default' => $default];
+    }
+
+    /** Short lines of plain text, `most` of them and none longer than `longest`. */
+    private static function lines(int $most, int $longest): array
+    {
+        return ['type' => 'lines', 'default' => '', 'most' => $most, 'longest' => $longest];
     }
 
     private static function number(int $default, int $min, int $max, string $unit = ''): array

@@ -234,9 +234,11 @@ class SectionReadiness
             // Both of these are drawn from what the shop has measured, so "nothing yet" is a real
             // and temporary state rather than a misconfiguration — and saying which it is matters:
             // one is fixed by waiting, the other by installing analytics.
-            'trending_searches' => $this->data->trendingSearches((int) ($settings['days'] ?? 30), (int) ($settings['limit'] ?? 10))->isNotEmpty()
-                ? $this->ready()
-                : $this->missing(self::NO_CONTENT, 'no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search'),
+            'trending_searches' => match (true) {
+                $this->data->searchTerms(settings: $settings, blocks: $blocks)->isNotEmpty() => $this->ready(),
+                ($settings['terms_from'] ?? 'customers') === 'written' => $this->missing(self::NEEDS_CHOICE, 'write_a_phrase_for_this_section_to_have_something_to_show'),
+                default => $this->missing(self::NO_CONTENT, 'no_search_has_been_rolled_up_yet_this_fills_in_once_customers_search'),
+            },
 
             'recently_viewed' => $this->missing(self::NOT_NOW, 'this_shows_each_visitor_their_own_history_so_it_is_empty_until_they_have_one'),
 

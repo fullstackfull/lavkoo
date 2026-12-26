@@ -158,11 +158,13 @@
                 </a>
 
                 <div class="input-group-overlay mx-lg-4 search-form-mobile text-align-direction">
+                    @php($searchExamples = isset($__experience) ? \App\Services\Theme\Experience\SearchExamples::of(experience: $__experience, locale: getDefaultLanguage()) : [])
                     <form action="{{route('products')}}" type="submit" class="search_form">
                         <div class="d-flex align-items-center gap-2">
                             <input class="form-control appended-form-control search-bar-input" type="search"
                                    autocomplete="off" data-given-value=""
-                                   placeholder="{{ translate("search_for_items")}}..."
+                                   placeholder="{{ $searchExamples[0] ?? translate("search_for_items") . '...' }}"
+                                   @if ($searchExamples !== []) aria-label="{{ translate('search_for_items') }}" data-lk-examples="{{ json_encode($searchExamples, JSON_UNESCAPED_UNICODE) }}" @endif
                                    name="name" value="{{ request('name') }}">
 
                             <input type="hidden" name="global_search_input" value="1">

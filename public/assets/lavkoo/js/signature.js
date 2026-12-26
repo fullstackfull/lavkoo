@@ -379,6 +379,22 @@
         image.addEventListener("error", arrived, { once: true });
     });
 
+    /* ---- the empty field to search in shows what may be asked, one phrase after the other, and stands still while somebody is in it -------------------------- */
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelectorAll("[data-lk-examples]").forEach((field) => {
+        const phrases = JSON.parse(field.dataset.lkExamples);
+        let at = 0;
+        if (phrases.length > 1) setInterval(() => {
+            if (still() || calm.matches || document.hidden || field.value || field.matches(":focus, :hover") || !field.offsetWidth) return;
+            at = (at + 1) % phrases.length;
+            field.classList.add("lk-changes");
+            setTimeout(() => {
+                field.placeholder = phrases[at];
+                field.classList.remove("lk-changes");
+            }, 220);
+        }, 3600);
+    });
+
     /* ---- from a card to its page ------------------------------------------------------------------------------------------------------------------------------ */
     addEventListener("pageswap", (event) => {
         if (!event.viewTransition || !event.activation || !event.activation.entry) return;

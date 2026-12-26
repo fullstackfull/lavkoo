@@ -18,6 +18,7 @@ final class ThemeStudioWords
         'preset_replaces' => 'the_changes_you_made_to_the_look_will_be_replaced_you_can_undo_this', 'inherited' => 'this_market_inherits_its_look_from_the_global_brand',
         'palette' => 'palette', 'contrast_low' => 'some_text_is_hard_to_read_publishing_waits_for_this', 'contrast_good' => 'text_contrast_meets_wcag_aa',
         'needs' => 'needs_at_least', 'glass_clear' => 'text_over_photos_stays_readable_from_a_glass_opacity_of', 'play_motion' => 'play_the_motion',
+        'one_on_each_line' => 'one_on_each_line_up_to_eight',
         'motion_hint' => 'a_visitor_who_asks_their_device_for_less_motion_always_gets_less',
     ];
 
