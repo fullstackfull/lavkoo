@@ -16,6 +16,12 @@ final readonly class DiscountTerms
 
     public const SET = 'set';
 
+    /** What a customer is given for having been referred. Nobody is asked to pay for it: it is always the platform's, and so it has no terms. */
+    public const REFERRAL = 'referral';
+
+    /** The discounts somebody may be asked to pay for. */
+    public const OFFERS = [self::COUPON, self::SET];
+
     /** What a shop agrees to beforehand for every offer of the platform's within its bounds. */
     public const STANDING = 'standing';
 

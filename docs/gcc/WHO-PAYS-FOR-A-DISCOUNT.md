@@ -29,6 +29,7 @@ reported as before. `GCC_DISCOUNT_SHARES=false` stops recording new orders. An o
 - **A discount that ends in less than a coin**, as a per cent of a price can, leaves that part of a coin with the platform when it is shared.
 
 `order_discount_shares` keeps one row for each discount on each line: what was asked, what was applied, the agreement it rests on, the discount, the platform's part and the shop's part.
+Its `source` is `coupon`, `set` or `referral`.
 
 ## What it does to the money
 
@@ -38,6 +39,7 @@ reported as before. `GCC_DISCOUNT_SHARES=false` stops recording new orders. An o
 | The shop's due | what the customer paid for the goods, less the commission, plus the platform's part of the discounts |
 | Seller ledger | the platform's part is a credit of its own, `discount_share`, beside the sale and the commission, and matures with them |
 | Wallet and transactions | `coupon_discount` and `set_discount`, one row for each party that bore something |
+| Referral discount | in neither figure above: the shop is paid for its goods as if there were none, and the commission is charged on that. The platform's expense is `referral_discount` |
 | Refund, whole | the platform's part goes back to the platform with the goods; the shop keeps none of it |
 | Refund, in part | the same per cent of each share as of the money returned, in whole coins; the last refund takes exactly what is left. `order_discount_returns` keeps it, so a share is never taken back twice |
 | An edited order | divided again by the terms it was placed under, never by today's. The old rows stay and say when they stopped counting. The coupon stays with the order as it was sold: its dates, its switch, its shop and its customer are not asked again, a percentage is taken of what the order holds now, and an amount stays what it was |
@@ -85,7 +87,7 @@ Return the first line and the platform gets 1.813 back. Return the other two and
 | Flash deal, feature deal, deal of the day | the owner of the product | they take nothing off a price; they show products with the discount those already carry. The screens say so |
 | Clearance sale | whoever sells the goods | made by the shop for its own goods and by the platform for its own |
 | Bought together | nobody | it recommends and discounts nothing |
-| Referral discount | the platform | unchanged at the sale. What a refund does with it is a question for the owner, below |
+| Referral discount | the platform, always | unchanged at the sale. It goes back to the platform on a refund, and a shop that takes the money itself is paid it: see [below](#the-referral-discount) |
 | Free delivery over an amount | the bearer it already has | unchanged. A free-delivery **coupon** follows the rules above |
 | Sale at a till | as before | a till writes no record |
 
@@ -110,18 +112,28 @@ finds its own in its panel.
 
 For orders with the record, a refund takes the platform's part back from the shop. The rule of 2026-12-23, by which the shop kept it, stays for the orders without one.
 
-## A question for the owner: the referral discount
+## The referral discount
 
-The discount a customer gets for having been referred is the platform's, always. Two things about it still follow the rules of before, and both are money, so neither is changed here.
+The discount a customer gets for having been referred is the platform's, always. The owner decided two things about it on 2026-12-26, both for new orders only.
 
-1. **After a refund it stays with the shop.** Goods of 100.00, 10.00 off for the referral, delivered and then returned whole: the customer gets 90.00 back, and the shop, given its commission back, is left 10.00 richer for goods it has again.
-   That is rule 2 of the decision of 2026-12-23, which spoke of every discount the platform bears. Since 2026-12-26 a coupon and a set follow the other rule: the platform's part goes back to the platform with the goods.
-   `test_a_sale_with_a_discount_of_the_platforms_given_back_whole_ends_at_one_figure` holds the 10.00.
-2. **A shop that collects the money itself is not credited for it.** Where the shop ships with its own people and takes the cash, the settlement writes the expense "10.00, the platform to the shop" and puts nothing in
-   the shop's wallet. A coupon the platform pays is credited in the same sale. `test_a_shop_that_collected_the_money_is_shown_what_it_holds` holds the figures.
+1. **It goes back with the goods.** Asked, in Arabic: the "invite a friend" discount is paid by the platform; when the customer returns the whole order it stays with the shop today (goods 100, 10 off, the shop is left
+   10 richer); should it go back to the platform like the coupons, for new orders only? Answered: «نعم».
+2. **A shop that takes the money itself is paid it.** Asked: a shop that ships itself and collects the cash receives 90 of goods of 100, and the platform does not make up the 10, while it does for a coupon it pays;
+   «هل تدفع المنصة خصم «دعوة صديق» للبائع الذي يوصل بنفسه ويستلم النقد، للطلبات الجديدة فقط؟» Answered: «نعم للطلبات الجديدة».
 
-**Recommended:** treat the referral discount as a coupon the platform pays, in both. The shop is credited for it whoever collected the money, and on a refund the platform's part goes back with the goods, in the same per
-cent. It would be a third source beside `coupon` and `set` in `order_discount_shares`, for new orders only; orders without the record stay as they were settled.
+**New and old are told apart by the order, not by a date.** An order placed from now on has a row of source `referral` in `order_discount_shares` for each line. An order without one was placed before, and is settled,
+returned and reported as before, also when it is delivered or returned later. An edit never gives an older order the record.
+
+Goods of 100.00, 10.00 off for the referral, commission 7.5%, the commission of a refund given back, what the shop holds without the delivery charge:
+
+| | Older order: delivered | returned whole | New order: delivered | returned whole |
+|---|---|---|---|---|
+| The platform holds the money | 92.50 | 10.00 | 92.50 | 0.00 |
+| The shop ships and takes the money (cash, or paid outside the platform) | 82.50 | 0.00 | 92.50 | 0.00 |
+
+- Returned in part, the platform gets back the same per cent of each share as of the money returned, in whole coins, and the last refund takes exactly what is left.
+- The refund asks a shop for the discount only when the order was settled with it, so never for more than it was paid.
+- In the seller ledger a line has always stood at its price before this discount. The sale therefore needs no entry of its own, and on a refund the discount is a part of the entry of the refund.
 
 ## Proof
 

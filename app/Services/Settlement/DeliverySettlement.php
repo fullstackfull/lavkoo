@@ -65,7 +65,7 @@ final class DeliverySettlement
             $expenses = [
                 ...$this->whatACouponMoves(order: $order, shop: $shop),
                 ...$this->whatASetMoves(order: $order, shop: $shop),
-                ...$this->whatAReferralDiscountRecords(order: $order),
+                ...$this->whatAReferralDiscountMoves(order: $order, shop: $shop),
                 ...$this->whatFreeDeliveryMoves(order: $order, platform: $platform, shop: $shop),
             ];
 
@@ -204,12 +204,22 @@ final class DeliverySettlement
      * Only the panels' copy recorded it, so the same delivery through a seller app or the courier's app paid the shop the full amount
      * with no expense standing against the platform. Recorded on every screen now.
      *
+     * A shop is paid for its goods out of what the platform holds, with the discount still in what they are worth. A shop that shipped the order and took the
+     * customer's money itself has the discount less, and the platform makes it up, as it does a coupon of its own. An order without the discount on record was
+     * placed before that was decided, and is settled as it always was.
+     *
      * @return list<array<string, mixed>>
      */
-    private function whatAReferralDiscountRecords(Order $order): array
+    private function whatAReferralDiscountMoves(Order $order, WalletDeltas $shop): array
     {
         if ($order['refer_and_earn_discount'] <= 0) {
             return [];
+        }
+
+        $isTheMoneyWithTheShop = $order->seller_is === 'seller' && $order->shipping_responsibility === 'sellerwise_shipping'
+            && in_array($order->payment_method, ['cash_on_delivery', 'offline_payment'], true);
+        if ($isTheMoneyWithTheShop && app(WhoBoreTheDiscounts::class)->isTheReferralRecorded($order)) {
+            $shop->add('total_earning', $order['refer_and_earn_discount']);
         }
 
         return [$this->anExpense(

@@ -50,7 +50,7 @@ class OrderDiscountShares
         }
 
         $order = $this->orderOf(orderId: $orderId);
-        $rows = [...$this->ofTheSets(order: $order, lines: $lines), ...$this->ofTheCoupon(order: $order)];
+        $rows = [...$this->ofTheSets(order: $order, lines: $lines), ...$this->ofTheCoupon(order: $order), ...$this->ofTheReferral(order: $order)];
         $this->write(order: $order, rows: $rows);
         $this->sayWhoBearsTheCoupon(order: $order);
     }
@@ -85,6 +85,11 @@ class OrderDiscountShares
             )];
         }
 
+        // An order placed before its referral discount was recorded goes on without the record, and by the rule it was placed under.
+        if ($ever->contains('source', DiscountTerms::REFERRAL)) {
+            $rows = [...$rows, ...$this->ofTheReferral(order: $order)];
+        }
+
         OrderDiscountShare::query()->whereKey($before->modelKeys())->update(['replaced_at' => now()]);
         $this->write(order: $order, rows: $rows);
         $this->sayWhoBearsTheCoupon(order: $order);
@@ -103,6 +108,12 @@ class OrderDiscountShares
         return $this->inForceOf(orderId: $orderId)->isNotEmpty();
     }
 
+    /** Whether the order was placed with its referral discount on record, by which a refund takes it back. Without it the discount stays with the shop. */
+    public function isTheReferralRecordedOf(int|string $orderId): bool
+    {
+        return $this->inForceOf(orderId: $orderId)->contains('source', DiscountTerms::REFERRAL);
+    }
+
     /** @return Collection<int, OrderDiscountShare> */
     public function inForceOfTheLine(int|string $orderDetailsId): Collection
     {
@@ -116,6 +127,8 @@ class OrderDiscountShares
      *
      * `sold` is what the customer paid for the goods, which is what the commission is charged on: no discount raises it, whoever bears it. `owed` is what lies
      * between that and the shop's due: what the platform pays the shop of the discounts, less what the shop bears of a free delivery.
+     *
+     * A referral discount is in neither: the shop is paid for its goods as if there were none, and the commission is charged on that.
      *
      * @return array{sold: float, owed: float}
      */
@@ -207,6 +220,31 @@ class OrderDiscountShares
         return array_map(
             fn (int $lineId): array => ['taken_off' => $takenOff]
                 + $this->aRow(lineId: $lineId, source: DiscountTerms::COUPON, reference: $reference, discount: $parts[$lineId], payer: $payer),
+            array_keys(array_filter($parts, static fn (float $part): bool => $part > 0)),
+        );
+    }
+
+    /**
+     * Laid on the lines by what each comes to without its tax, which is how a refund gives it back.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function ofTheReferral(Order $order): array
+    {
+        if ((float) $order->refer_and_earn_discount <= 0) {
+            return [];
+        }
+
+        $parts = SplitOfADiscount::over(
+            amount: (float) $order->refer_and_earn_discount,
+            weights: $order->details->mapWithKeys(static fn (OrderDetail $line): array => [$line->id => max(0.0, $line->price * $line->qty - $line->discount)])->all(),
+            decimals: $this->decimalsOf($order),
+        );
+
+        return array_map(
+            fn (int $lineId): array => $this->aRow(
+                lineId: $lineId, source: DiscountTerms::REFERRAL, reference: null, discount: $parts[$lineId], payer: WhoPaysNow::thePlatform(),
+            ),
             array_keys(array_filter($parts, static fn (float $part): bool => $part > 0)),
         );
     }
