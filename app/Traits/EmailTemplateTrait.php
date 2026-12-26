@@ -14,6 +14,7 @@ use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\SendsWithinABudget;
 use App\Services\Notification\MessageLanguage;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontUrl;
 
 trait EmailTemplateTrait
@@ -166,7 +167,9 @@ trait EmailTemplateTrait
                         app(MailAccount::class)->forThisMessage(
                             callback: fn (): mixed => app(StorefrontCurrency::class)->withinOrderCurrency(
                                 order: $data['order'] ?? [],
-                                callback: fn (): mixed => Mail::to($sendMailTo)->send(new SendMail($data, $template, $socialMedia)),
+                                callback: fn (): mixed => app(StorefrontPathPrefix::class)->withLinksOfTheMarketInForce(
+                                    callback: fn (): mixed => Mail::to($sendMailTo)->send(new SendMail($data, $template, $socialMedia)),
+                                ),
                             ),
                         );
 

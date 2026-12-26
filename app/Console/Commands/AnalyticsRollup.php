@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Analytics\CampaignService;
 use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Support\AnalyticsPolicy;
 use Illuminate\Console\Command;
@@ -412,6 +413,10 @@ class AnalyticsRollup extends Command
      */
     private function refreshCampaignTotals(): void
     {
+        if (!app(CampaignService::class)->ready()) {
+            return;
+        }
+
         $totals = $this->realSessions(Carbon::createFromTimestamp(0), Carbon::now())
             ->whereNotNull('campaign_id')
             ->selectRaw('campaign_id, COUNT(*) sessions, SUM(orders) orders, COALESCE(SUM(revenue), 0) revenue')

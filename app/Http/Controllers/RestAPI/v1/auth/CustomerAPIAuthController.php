@@ -19,6 +19,7 @@ use App\Events\PasswordResetEvent;
 use App\Http\Controllers\Controller;
 use App\Services\CustomerPasswordResetService;
 use App\Services\ReferByEarnCustomerService;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Web\CustomerAuthService;
 use App\Traits\CustomerTrait;
 use App\Utils\Helpers;
@@ -945,7 +946,7 @@ class CustomerAPIAuthController extends Controller
                         $emailServices = getWebConfig(name: 'mail_config_sendgrid');
                     }
 
-                    $resetUrl = route('customer.auth.reset-password', ['identity' => base64_encode($customer['email']), 'token' => $token]);
+                    $resetUrl = app(StorefrontPathPrefix::class)->addressToSend(url: route('customer.auth.reset-password', ['identity' => base64_encode($customer['email']), 'token' => $token]));
                     $data = [
                         'userType' => 'customer',
                         'templateName' => 'forgot-password',

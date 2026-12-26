@@ -74,6 +74,13 @@ const buy = async (market, token) => {
     return { orders: placed.said.order_ids || [], step: 'order', answer: words(placed) };
 };
 
+/** What the buttons of a panel page send, sent from a page of the panel that is open. */
+const askPanel = (page, address, fields) => page.evaluate(async ([where, what]) => {
+    const answer = await fetch(where, { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="_token"], meta[name="csrf-token"]').content, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' }, body: new URLSearchParams(what) });
+    const text = await answer.text();
+    try { return { status: answer.status, said: JSON.parse(text) }; } catch { return { status: answer.status, said: text.slice(0, 200) }; }
+}, [address, fields]);
+
 const open = (page, address) => page.goto(address, { waitUntil: 'domcontentloaded' });
 const ready = (page) => page.waitForFunction(() => window.jQuery && document.readyState === 'complete');
 const after = (page, address, act) => Promise.all([page.waitForURL(address, { waitUntil: 'domcontentloaded' }), act()]);
@@ -96,7 +103,7 @@ const intoTheBasket = async (site, market, slug, { option = null, quantity = 1 }
     if (option !== null) await Promise.all([priced(), form.locator('label[for^="choice_"], .checkbox-alphanumeric label').nth(option).click()]);
     for (let more = 1; more < quantity; more++) await Promise.all([priced(), form.locator('.btn-number[data-type="plus"], .action-get-variant-price-plus, button[data-type="plus"]').first().click()]);
     await site.waitForTimeout(400);
-    const total = amounts(await form.innerText()).at(-1);
+    const total = amounts(await form.locator('.product-details-chosen-price-amount').first().innerText()).at(0);
     const [added] = await Promise.all([site.waitForResponse((answer) => answer.url().includes('/cart/add')), form.locator('.product-add-to-cart-button').click()]);
 
     return { total, answer: await added.json() };
@@ -165,4 +172,4 @@ const payOnTheSite = {
 const ordersAfter = (market, number) => rows(`select * from orders where id > ${number} and storefront_country = '${market}' order by id`);
 const lastOrder = () => Number(rows('select coalesce(max(id), 0) as last from orders')[0].last);
 
-module.exports = { ask, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, toTheAddress, writeAddress, toThePayment, payOnTheSite, ordersAfter, lastOrder };
+module.exports = { ask, askPanel, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, toTheAddress, writeAddress, toThePayment, payOnTheSite, ordersAfter, lastOrder };

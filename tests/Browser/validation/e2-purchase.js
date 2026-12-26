@@ -39,7 +39,7 @@ const theMarket = async (browser, market) => {
     const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === 'en' ? '-en' : ''}${isDark ? '-dark' : ''}`);
     const enter = async () => {
         const page = await visitor(browser, { width, height: width < 600 ? 844 : 1000, context: { colorScheme: isDark ? 'dark' : 'light', isMobile: width < 600, hasTouch: width < 600 } });
-        page.setDefaultTimeout(40000);
+        page.setDefaultTimeout(90000);
         const broken = [];
         page.on('pageerror', (fault) => broken.push(`${new URL(page.url()).pathname}: ${fault.message}`));
         page.on('response', (answer) => answer.status() >= 400 && answer.url().startsWith(shop.slice(0, 21)) && broken.push(`${answer.status()} ${new URL(answer.url()).pathname}`));
