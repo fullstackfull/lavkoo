@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
 use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Models\Scopes\StaffCountryCouponScope;
 use App\Services\Commerce\CampaignCoupons;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
@@ -35,9 +37,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Coupon extends Model
 {
     use HasStorefrontVisibility;
+    use KeepsFieldsForItsOwner;
     use RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::COUPON;
+
+    /** How much the shop is ready to spend on it. */
+    private const FOR_ITS_OWNER = ['budget' => null, 'total_uses_limit' => null];
 
     /**
      * What `min_purchase`, `discount` and `max_discount` may be set to. Each is a figure an operator types on a coupon form: a number,
@@ -108,6 +114,11 @@ class Coupon extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return ($this->attributes['added_by'] ?? null) === 'seller' && $reader->isTheShop(sellerId: $this->attributes['seller_id'] ?? null);
+    }
 
     public function scopeActive($query)
     {

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsFieldsForItsOwner;
+use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -40,7 +42,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;  // أضف هذا في الأعل�
  */
 class Seller extends Authenticatable
 {
-    use Notifiable, StorageTrait, DemoMaskingTrait, SoftDeletes;
+    use Notifiable, StorageTrait, DemoMaskingTrait, SoftDeletes, KeepsFieldsForItsOwner;
+
+    /** The person behind the shop. A customer reaches the shop through `shops.contact`, which the shop gives for that; a rider rings the person. */
+    private const FOR_ITS_OWNER = [...self::PHONE, 'email' => null, 'gst' => null, 'stock_limit' => null];
+
+    private const PHONE = ['phone' => null, 'country_code' => null];
 
     protected $fillable = [
         'f_name',
@@ -99,6 +106,18 @@ class Seller extends Authenticatable
         'cm_firebase_token_web',
         ...self::OWNER_ONLY_ATTRIBUTES,
     ];
+
+    protected function isReadByItsOwner(ReaderOfTheAnswer $reader): bool
+    {
+        return $reader->isTheShop(sellerId: $this->attributes['id'] ?? null);
+    }
+
+    protected function asOthersReadIt(array $attributes): array
+    {
+        $fields = app(ReaderOfTheAnswer::class)->isARider() ? array_diff_key(self::FOR_ITS_OWNER, self::PHONE) : self::FOR_ITS_OWNER;
+
+        return array_replace($attributes, array_intersect_key($fields, $attributes));
+    }
 
     public function scopeApproved($query)
     {
