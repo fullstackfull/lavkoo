@@ -161,6 +161,7 @@ final class Results
         if (!is_dir(dirname($path))) {
             mkdir(dirname($path), 0777, true);
         }
-        file_put_contents($path, json_encode($line, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n", FILE_APPEND | LOCK_EX);
+        $written = json_encode($line, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        file_put_contents($path, preg_replace('/\+(966|971|965|974|973|968|20|963)\d{7,10}(?!\d)/', '+$1…', $written) . "\n", FILE_APPEND | LOCK_EX);
     }
 }

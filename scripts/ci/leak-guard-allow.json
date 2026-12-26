@@ -215,6 +215,462 @@
             "path": "resources/views/vendor-views/auth/login.blade.php",
             "line": 12,
             "reason": "The word shown in an empty e-mail field of the way into a panel, moved from the page it stood on before (it is on main in the page of signing in of a seller); a later commit of the same pull request writes an example.com address instead. It is nobody's address."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 11,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 38,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 65,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 92,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 173,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 200,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 12,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 24,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 36,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 48,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 60,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 72,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 29,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 31,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 34,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 97,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 99,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 102,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 453,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 455,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 458,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 14,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 28,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 42,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 56,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 70,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 84,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 98,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-platform-phone.jsonl",
+            "line": 112,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 21,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 54,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 87,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 97,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 120,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 130,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 153,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 186,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 280,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 313,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 379,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 389,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 412,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 445,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 478,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 539,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 549,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 572,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 582,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 645,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-seller-app.jsonl",
+            "line": 646,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 8,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 21,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 34,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 47,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 60,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 73,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 86,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 99,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 112,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 139,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 142,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e3-shop-panel.jsonl",
+            "line": 143,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "credential-literal",
+            "path": "tests/Browser/validation/e3-platform-phone.js",
+            "line": 150,
+            "reason": "The password that is refused on purpose, in the test world that lives on one machine: 'not the password'."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "tests/Browser/validation/security-requests.js",
+            "line": 20,
+            "reason": "A telephone of the customer 'a b' the script makes up to try a request with, in the test world; the line holds zeros now."
+        },
+        {
+            "rule": "email-address",
+            "path": "docs/gcc/ARABIC_TEXT_FOR_REVIEW.md",
+            "line": 13402,
+            "reason": "The word shown in an empty e-mail field, an example written long ago; the reader's list quotes it so that a person reads its Arabic."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 157,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 159,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-purchase.jsonl",
+            "line": 162,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 119,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-account.jsonl",
+            "line": 146,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 11,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 22,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 33,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 44,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 55,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "gcc-mobile-number",
+            "path": "docs/final-validation/results/e2-doors.jsonl",
+            "line": 66,
+            "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
         }
     ]
 }
