@@ -21,6 +21,8 @@ The page of the whole transformation is [STATUS.md](STATUS.md).
 | [A home page built in the editor](recordings/beauty-home-built-in-the-editor.mp4) | an empty page becomes the whole home page with the mouse and the keyboard, section after section |
 | [Edited, published, restored](recordings/beauty-page-edited-published-restored.mp4) | the theme is chosen and published, then a draft: a section is added, a picture exchanged, colours, motion and order changed, a section copied, saved, looked at as the app, published, seen in the shop, and the version of before restored |
 
+What the reference shops do beside this: [REFERENCE_STUDY.md](REFERENCE_STUDY.md).
+
 Pictures: [the home page](screenshots/beauty-home-desktop.webp), [other pages](screenshots/beauty-pages-desktop.webp), [the shapes of search and departments](screenshots/beauty-search-and-departments.webp).
 
 ## The website and the customer app
