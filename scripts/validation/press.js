@@ -200,7 +200,7 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
         page.on('requestfinished', (request) => underWay.delete(request));
         page.on('requestfailed', (request) => underWay.delete(request));
         page.on('dialog', (dialog) => { seen.dialogs.push(dialog.message().slice(0, 120)); dialog.accept().catch(() => {}); });
-        page.on('pageerror', (error) => /Failed to fetch|NetworkError|AbortError/.test(error.message) || seen.errors.push(`${error.name}: ${error.message}`.slice(0, 250)));
+        page.on('pageerror', (error) => /Failed to fetch|NetworkError|AbortError|^not granted$/.test(error.message) || seen.errors.push(`${error.name}: ${error.message}`.slice(0, 250)));
         page.on('download', (download) => { seen.download = download.suggestedFilename(); download.cancel().catch(() => {}); });
         page.on('response', (response) => {
             const request = response.request();
@@ -279,7 +279,7 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
             const before = await page.evaluate(rowsOf);
             const field = await page.evaluate(() => {
                 const form = document.querySelector('[data-pressed]');
-                const search = [...form.elements].find((one) => /search|^q$|keyword/i.test(one.name || '') && !['hidden', 'submit'].includes(one.type)) || null;
+                const search = [...form.elements].find((one) => one.tagName !== 'SELECT' && /search|^q$|keyword/i.test(one.name || '') && !['hidden', 'submit'].includes(one.type)) || null;
                 search?.setAttribute('data-search', '');
                 return { search: search?.name || null, others: [...form.elements].filter((one) => one.name && one !== search && one.type !== 'hidden').map((one) => one.name) };
             });

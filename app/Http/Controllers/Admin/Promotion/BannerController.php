@@ -364,6 +364,9 @@ class BannerController extends BaseController
     public function delete(Request $request): JsonResponse
     {
         $banner = $this->bannerRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$banner) {
+            return response()->json(['message' => translate('no_banner_found')], 404);
+        }
         $this->deleteFile(filePath: '/banner/' . $banner['photo']);
         if (!empty($banner['mobile_photo'])) {
             $this->deleteFile(filePath: '/banner/' . $banner['mobile_photo']);
