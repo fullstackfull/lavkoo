@@ -998,7 +998,7 @@ function removeWishlist(productId, modalId) {
 function renderQuickViewFunction() {
     $(".action-product-quick-view").on("click", function () {
         let productId = $(this).data("product-id");
-        productQuickView(productId);
+        productQuickView(productId, this.dataset.shade);
     });
 }
 
@@ -1006,12 +1006,13 @@ $(window).on("load", function () {
     renderQuickViewFunction();
 });
 
-function productQuickView(product_id) {
+function productQuickView(product_id, color) {
     $.get({
         url: $("#route-quick-view").data("url"),
         dataType: "json",
         data: {
             product_id: product_id,
+            color: color,
         },
         beforeSend: function () {
             $("#loading").show();

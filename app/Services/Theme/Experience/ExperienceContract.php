@@ -137,7 +137,7 @@ final class ExperienceContract
                 'departments' => self::choice('shelf', ['shelf', 'pictures', 'columns']),
                 'hero' => self::choice('stage', ['stage', 'editorial', 'immersive']),
                 'product_card' => self::choice('signature', ['signature', 'minimal', 'framed']),
-                'shades' => self::choice('count', ['count', 'dots', 'none']),
+                'shades' => self::choice('count', ['count', 'dots', 'pick', 'none']),
                 'category' => self::choice('tiles', ['tiles', 'circles', 'pills']),
                 'banner' => self::choice('soft', ['soft', 'edge']),
                 'footer' => self::choice('brand', ['brand', 'light', 'compact']),

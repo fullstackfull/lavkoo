@@ -9220,4 +9220,6 @@ return [
 	'the_discount_of_a_set_is_taken_off_the_shops_own_products_only' => 'The discount of a set is taken off the shop’s own products only',
 	'the_app_does_not_write_the_price_of_the_set_its_basket_takes_the_discount_off' => 'The app does not write the price of the set. Its basket takes the discount off.',
 	'bundle_discount' => 'Bundle discount',
+	'look_option_pick' => 'Se eligen en la tarjeta',
+	'see_all_shades' => 'Ver todos los tonos',
 ];

@@ -63,6 +63,12 @@ body.lk .lk-shades__dots { display: none; align-items: center; height: 18px; i {
 body.lk[data-lk-shades="dots"] { .lk-shades__count { display: none; } .lk-shades__dots { display: inline-flex; } }
 body.lk[data-lk-shades="none"] .lk-shades { display: none; }
 
+// A few of them to pick from, above the button they go along with. The ring is small and what a finger meets is not
+body.lk .lk-pick { display: flex; align-items: center; margin-top: auto; margin-inline-start: -10px; + .ml-cart-btn { margin-top: 2px !important; } }
+body.lk .lk-pick button { flex: 0 1 44px; display: grid; place-items: center; min-width: 32px; height: 44px; padding: 0; border: 0; background: none; color: var(--lk-text); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 700; cursor: pointer; }
+body.lk .lk-pick__shade i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 1px var(--lk-border); transition: box-shadow var(--lk-press) var(--lk-ease); }
+body.lk .lk-pick__shade[aria-pressed="true"] i { box-shadow: 0 0 0 2.5px var(--lk-surface), 0 0 0 4.5px var(--lk-primary); &::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px; filter: drop-shadow(0 0 1px rgb(0 0 0 / .9)); transform: translateY(-1px) rotate(-45deg); } }
+
 body.lk .ml-card {
   @include card-surface; @include card-hover;
   .ml-card__media { @include image-panel; }

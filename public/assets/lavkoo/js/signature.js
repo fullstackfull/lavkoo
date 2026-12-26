@@ -223,6 +223,26 @@
         });
     }
 
+    /* ---- a colour picked on a card: its own picture, and the quick view opens with it --------------------------------------------------------------------------- */
+    document.addEventListener("click", (event) => {
+        const shade = event.target.closest("[data-lk-shade]");
+        if (!shade) return;
+        const card = shade.closest(".ml-card, .product-single-hover"), chosen = shade.getAttribute("aria-pressed") !== "true";
+        card.querySelectorAll("[data-lk-shade]").forEach((other) => other.setAttribute("aria-pressed", String(chosen && other === shade)));
+        card.querySelectorAll(".action-product-quick-view").forEach((button) => {
+            chosen ? button.dataset.shade = shade.dataset.lkShade : delete button.dataset.shade;
+        });
+        const picture = card.querySelector(".ml-card__thumb img, .inline_product a img");
+        picture.dataset.first = picture.dataset.first || picture.src;
+        const wanted = chosen && shade.dataset.picture || picture.dataset.first;
+        if (picture.src === wanted) return;
+        const loaded = new Image();
+        loaded.onload = () => {
+            if (shade.getAttribute("aria-pressed") === String(chosen)) picture.src = wanted;
+        };
+        loaded.src = wanted;
+    });
+
     /* ---- what comes into view ------------------------------------------------------------------------------------------------------------------------------ */
     if (can("reveal") && "IntersectionObserver" in window) {
         const seen = new IntersectionObserver((entries) => {

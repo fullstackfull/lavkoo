@@ -78,6 +78,8 @@
             @endif
         </div>
 
+        @include('theme-sections.partials.shade-picker', ['product' => $product])
+
         @if ($__addToCart)
             @include('theme-sections.partials.cart-button', ['product' => $product])
         @endif

@@ -10159,4 +10159,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_discount_of_a_set_is_taken_off_the_shops_own_products_only' => 'خصم الباقة يُحسب على منتجات المتجر نفسه فقط',
 	'the_app_does_not_write_the_price_of_the_set_its_basket_takes_the_discount_off' => 'لا يكتب التطبيق سعر الباقة، لكن سلته تحسب الخصم.',
 	'bundle_discount' => 'خصم الباقة',
+	'look_option_pick' => 'تُختار من البطاقة',
+	'see_all_shades' => 'كل الدرجات',
 ];

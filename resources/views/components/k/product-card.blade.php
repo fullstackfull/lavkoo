@@ -210,6 +210,7 @@
                     @include('components.k.product-card-rating', ['class' => $preset['ratingClass']])
                 @endunless
 
+                @include('theme-sections.partials.shade-picker', ['product' => $product])
                 @include('theme-sections.partials.cart-button', ['product' => $product])
             </div>
         </div>

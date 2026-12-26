@@ -631,6 +631,20 @@ class HiddenProductExposureTest extends TestCase
         $this->assertSame([3], $relatedProductIds);
     }
 
+    public function test_the_quick_view_opens_with_the_shade_that_was_picked(): void
+    {
+        DB::table('products')->where('id', 1)->update(['colors' => '["#7A1F2B","#C98B6B"]', 'choice_options' => '[]', 'variation' => '[]']);
+        $checked = function (?string $color): string {
+            preg_match('/name="color" value="([^"]+)"\s+checked/', $this->getJson('/quick-view?' . http_build_query(['product_id' => 1, 'color' => $color]))->assertOk()->json('view'), $found);
+
+            return $found[1];
+        };
+
+        $this->assertSame('#C98B6B', $checked('#C98B6B'));
+        $this->assertSame('#7A1F2B', $checked(null));
+        $this->assertSame('#7A1F2B', $checked('#000000'), 'a colour it does not come in is not taken');
+    }
+
     public function test_the_search_hint_names_the_words_that_match_nothing(): void
     {
         $this->indexEveryProduct();

@@ -2,6 +2,8 @@
     $overallRating = getOverallRating($product?->reviews);
     $rating = getRating($product->reviews);
     $productReviews = \App\Utils\ProductManager::get_product_review($product->id);
+    $shades = json_decode($product->colors ?? '[]') ?: [];
+    $chosenColor = in_array(request('color'), $shades, true) ? request('color') : ($shades[0] ?? null);
 @endphp
 
 
@@ -21,6 +23,7 @@
                             $imageSources = ($product->product_type === 'physical' && !empty($product->color_image) && count($product->color_images_full_url) > 0)
                                 ? $product->color_images_full_url
                                 : $product->images_full_url;
+                            $openingSlide = (int) array_search(ltrim((string) $chosenColor, '#'), array_column($imageSources, 'color'), true);
                         @endphp
 
                         @foreach ($imageSources as $key => $photo)
@@ -217,7 +220,7 @@
                                                 <input type="radio"
                                                        id="{{ $product->id }}-color-{{ str_replace('#','',$color) }}"
                                                        name="color" value="{{ $color }}"
-                                                       @if($key == 0) checked @endif>
+                                                       @checked($color === $chosenColor)>
                                                 <label style="background: {{ $color }};"
                                                        class="quick-view-preview-image-by-color shadow-border"
                                                        for="{{ $product->id }}-color-{{ str_replace('#','',$color) }}"
@@ -463,6 +466,7 @@
         });
 
         new Swiper(".quickviewSlider2", {
+            initialSlide: {{ $openingSlide }},
             slidesPerView: 1,
             spaceBetween: 10,
             loop: false,
