@@ -101,8 +101,9 @@ Return the first line and the platform gets 1.813 back. Return the other two and
 
 ## What changes for a coupon that exists
 
-A coupon of the platform that names the shop as its bearer is, from the day the migration runs, paid for by the platform until the shop agrees. That is the rule of the decision and it costs the platform money on
-day one: list these coupons on *Answers of the shops* first, and ask the shops before the migration or change the coupon.
+A coupon of the platform that names the shop as its bearer is, from the day the migration runs, paid for by the platform until the shop agrees. That is the rule of the decision, and it costs the platform money
+from day one. Before the migration, look in the coupon list for the platform's coupons that the vendor bears, and end those that should not go on. After it, *Answers of the shops* lists them, and each shop
+finds its own in its panel.
 
 For orders with the record, a refund takes the platform's part back from the shop. The rule of 2026-12-23, by which the shop kept it, stays for the orders without one.
 
