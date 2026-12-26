@@ -1662,12 +1662,12 @@ merged, so its lines stand in the merged part above and on this list no longer.
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-544 lines in 2 pull requests.
+545 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 265 | 472 | Prepare a second shop inside one of the six from the panel, and never the company of that country |
+| 265 | 473 | Declare the sixteen addresses of the register and its setup, and say one word in the Arabic of the Emirates |
 
 ## PR 220
 
@@ -1750,6 +1750,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `not_counted` | غير محسوب |
 | `resources/lang/ae/new-messages.php` | `a_country_that_has_a_shop_already_gets_a_second_one_with_the_currency_the_telephone_and_the_addresses_of_the_first` | الدولة التي لها متجر بالفعل يُنشأ لها متجر ثانٍ بعملة المتجر الأول وقاعدة هواتفه وعناوينه |
 | `resources/lang/ae/new-messages.php` | `a_market_is_added_here_as_a_draft_and_sells_only_when_everything_it_needs_is_on_record_and_a_person_activates_it` | يُضاف السوق هنا كمسودة، ولا يبيع إلا بعد تسجيل كل ما يحتاجه وتفعيله من شخص مخوّل |
 | `resources/lang/ae/new-messages.php` | `a_mobile_number_begins_with` | بدايات أرقام الجوال |

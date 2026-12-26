@@ -1229,7 +1229,7 @@ A wrong word here is a promise or a refusal the platform did not mean, so it is 
 | 1204 | لا يوجد قالب منشور | No theme is published | the panel of the platform | `no_theme_is_published` (sa, ae, ks) | | |
 | 1205 | إذا لم تختر شيئًا ظهرت كل لغات المنصة | None chosen means every language of the platform | a name put together in code | `none_chosen_means_every_language_of_the_platform` (sa, ae, ks) | | |
 | 1206 | غير مؤكد، ولذلك لا يُعرض | Not confirmed, so it is not offered | the panel of the platform | `not_confirmed_so_it_is_not_offered` (sa, ae, ks) | | |
-| 1207 | غير محسوب | Not counted | the panel of the platform | `not_counted` (sa, ks) | | |
+| 1207 | غير محسوب | Not counted | the panel of the platform | `not_counted` (sa, ae, ks) | | |
 | 1208 | من صفحة القوالب يمكن نسخ قالب سوق آخر لهذا السوق ثم نشره | On the page of the themes, a theme of another market can be copied for this one and then published | the panel of the platform | `on_the_page_of_the_themes_a_theme_of_another_market_can_be_copied_for_this_one_and_then_published` (sa, ae, ks) | | |
 | 1209 | نسبة واحدة على الطلب كله | One rate on the whole order | the panel of the platform | `one_rate_on_the_whole_order` (sa, ae, ks) | | |
 | 1210 | مسار صفحاته | Path of its pages | a name put together in code | `path_of_its_pages` (sa, ae, ks) | | |
