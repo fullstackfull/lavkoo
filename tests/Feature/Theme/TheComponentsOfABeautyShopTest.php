@@ -37,7 +37,9 @@ class TheComponentsOfABeautyShopTest extends TestCase
         $this->runStaffScopeMigration();
         $this->primeTaxSystemCache();
         $this->buildThemeWorld();
-        Schema::hasColumn('brands', 'slug') || Schema::table('brands', static fn (Blueprint $table) => $table->string('slug')->nullable());
+        foreach (['slug', 'image'] as $column) {
+            Schema::hasColumn('brands', $column) || Schema::table('brands', static fn (Blueprint $table) => $table->string($column)->nullable());
+        }
         DB::table('brands')->delete();
     }
 
