@@ -87,6 +87,16 @@ body.lk .ml-sections {
   .lk-column { :is(h3, p) { margin: 0 0 8px; } p { color: var(--lk-muted-text); font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.8; } }
   .lk-column__media { aspect-ratio: var(--lk-ratio); margin-bottom: 16px; border-radius: var(--lk-r-card); overflow: hidden; }
   .lk-columns.is-card .lk-column { padding: 0 22px 22px; border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); overflow: hidden; > :first-child:not(.lk-column__media) { margin-top: 22px; } .lk-column__media { aspect-ratio: 3 / 2; margin: 0 -22px 18px; border-radius: 0; } }
+  .lk-columns.is-rail {
+    display: flex; align-items: stretch; margin-inline: calc(var(--lk-rail-edge, 0px) * -1); padding-inline: var(--lk-rail-edge, 0px); padding-bottom: 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--lk-rail-edge, 0px); scrollbar-width: thin;
+    .lk-column { flex: 0 0 calc((100% - (var(--tb-cols, 3) - 1) * var(--tb-gap, var(--lk-gap))) / var(--tb-cols, 3)); scroll-snap-align: start; } .lk-column__media { aspect-ratio: 3 / 2; }
+    @media (max-width: 767.98px) { --lk-rail-edge: var(--lk-gutter, 12px); scrollbar-width: none; .lk-column { flex-basis: calc(86% / var(--tb-cols-sm, 1)); } }
+  }
+  .lk-columns .lk-column.has-colour {
+    display: flex; flex-direction: column; padding: 0 22px 22px; border: 0; border-radius: var(--lk-r-card); background: var(--lk-panel); color: var(--lk-ink); overflow: hidden;
+    :is(h3, p, .ml-viewall) { color: var(--lk-ink); } .ml-viewall { align-self: flex-start; margin-top: auto; text-decoration: underline; text-underline-offset: 4px; }
+    > :first-child:not(.lk-column__media) { margin-top: 22px; } .lk-column__media { aspect-ratio: 3 / 2; margin: 0 -22px 18px; border-radius: 0; }
+  }
   .lk-columns.is-line .lk-column { padding-top: 18px; border-top: 2px solid var(--lk-accent); }
   .lk-tabs__bar { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 22px; border-bottom: 1px solid var(--lk-border); button { min-height: 48px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--lk-muted-text); font-size: calc(16px * var(--lk-scale, 1)); font-weight: 700; &[aria-selected="true"] { border-color: var(--lk-primary); color: var(--lk-text); } } }
   .lk-tabs.is-pills .lk-tabs__bar { gap: 8px; border: 0; button { padding: 0 20px; border: var(--lk-hairline); border-radius: 999px; &[aria-selected="true"] { background: var(--lk-primary); color: var(--lk-on-primary); } } }

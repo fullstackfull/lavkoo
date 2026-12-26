@@ -53,6 +53,24 @@ class APlainListSellsLikeAShelfOfTheThemeTest extends TestCase
         $this->assertMatchesRegularExpression('/ml-cart-btn" disabled/', $gone);
     }
 
+    public function test_a_card_tells_how_many_shades_there_are_to_choose_from(): void
+    {
+        $shades = fn (string $colors, int $stock = 5): string => $this->card(product: $this->product(settings: ['product_type' => 'physical', 'current_stock' => $stock, 'colors' => $colors, 'choice_options' => '[]']));
+        $six = $shades('["#7A1F2B","#C98B6B","#E8C3B4","#A8283A","#53121B","#D9A3AD"]');
+
+        $this->assertStringContainsString('<span class="lk-shades__count">' . translate('shades') . ': 6</span>', $six);
+        $this->assertSame(4, substr_count($six, '<i style="background:#'));
+        $this->assertStringContainsString('<b><bdi dir="ltr">+2</bdi></b>', $six);
+
+        $this->assertStringNotContainsString('lk-shades', $shades('["#7A1F2B"]'), 'one colour is no choice');
+        $this->assertStringNotContainsString('lk-shades', $shades('[]'));
+        $this->assertStringNotContainsString('lk-shades', $shades('["#7A1F2B","#C98B6B"]', stock: 0), 'what is sold out offers none');
+
+        $written = $shades('["red;position:fixed;inset:0","#C98B6B"]');
+        $this->assertStringNotContainsString('position:fixed', $written, 'a colour of a seller is a colour and no style');
+        $this->assertStringContainsString(translate('shades') . ': 2', $written);
+    }
+
     public function test_the_card_beside_a_product_shows_the_price_its_badge_speaks_of(): void
     {
         $product = $this->product(settings: ['product_type' => 'digital', 'unit_price' => 100, 'discount' => 0, 'discount_type' => 'flat', 'colors' => '[]', 'choice_options' => '[]']);

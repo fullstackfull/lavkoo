@@ -42,6 +42,7 @@
             <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
                  alt="{{ $product->name }}" loading="lazy">
         </a>
+        @include('theme-sections.partials.shades', ['product' => $product])
     </div>
 
     <div class="ml-card__body">

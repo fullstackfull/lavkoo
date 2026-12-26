@@ -168,6 +168,8 @@
                 @if ($product->product_type == 'physical' && $product->current_stock <= 0)
                     <span class="out_fo_stock">{{ translate('out_of_stock') }}</span>
                 @endif
+
+                @include('theme-sections.partials.shades', ['product' => $product])
             </div>
 
             <button type="button" class="ml-fav product-action-add-wishlist {{ $wanted ? 'is-on' : '' }}" data-product-id="{{ $product->id }}"

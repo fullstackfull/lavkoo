@@ -54,6 +54,15 @@ body.lk .for-discount-value::before, body.lk .for-discount-value::after { displa
 body.lk[data-lk-badge="soft"] :is(.for-discount-value, .ml-off) { background: color-mix(in srgb, var(--lk-highlight) 34%, #fff) !important; }
 body.lk[data-lk-badge="corner"] :is(.for-discount-value, .ml-off) { top: 8px !important; inset-inline: 8px auto !important; border-radius: calc(var(--lk-r-card) - 8px) 4px calc(var(--lk-r-card) - 8px) 4px !important; background: var(--lk-accent) !important; }
 
+// How many colours there are, at the foot of the photo and across from the quick view
+body.lk .lk-shades {
+  position: absolute; z-index: 2; bottom: 14px; inset-inline-start: 14px; display: inline-flex; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--lk-surface) 94%, transparent);
+  color: var(--lk-text); font-size: calc(12px * var(--lk-scale, 1)); font-weight: 500; line-height: 1.5; pointer-events: none;
+}
+body.lk .lk-shades__dots { display: none; align-items: center; height: 18px; i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--lk-surface), 0 0 0 2.5px var(--lk-border); &:not(:first-child) { margin-inline-start: 4px; } } b { margin-inline-start: 8px; font-weight: 700; } }
+body.lk[data-lk-shades="dots"] { .lk-shades__count { display: none; } .lk-shades__dots { display: inline-flex; } }
+body.lk[data-lk-shades="none"] .lk-shades { display: none; }
+
 body.lk .ml-card {
   @include card-surface; @include card-hover;
   .ml-card__media { @include image-panel; }

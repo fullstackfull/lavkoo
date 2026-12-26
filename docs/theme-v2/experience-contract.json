@@ -672,6 +672,15 @@
                     "framed"
                 ]
             },
+            "shades": {
+                "type": "select",
+                "default": "count",
+                "options": [
+                    "count",
+                    "dots",
+                    "none"
+                ]
+            },
             "category": {
                 "type": "select",
                 "default": "tiles",
@@ -3559,6 +3568,14 @@
                             "line"
                         ]
                     },
+                    "arrangement": {
+                        "type": "select",
+                        "default": "grid",
+                        "options": [
+                            "grid",
+                            "rail"
+                        ]
+                    },
                     "columns": {
                         "type": "number",
                         "default": 3,
@@ -4684,6 +4701,10 @@
                     "type": "text",
                     "default": ""
                 },
+                "background": {
+                    "type": "color",
+                    "default": null
+                },
                 "image_alt": {
                     "type": "text",
                     "default": ""
@@ -4839,6 +4860,7 @@
             "header": "capsule",
             "hero": "stage",
             "product_card": "signature",
+            "shades": "count",
             "category": "tiles",
             "banner": "soft",
             "button": "solid",

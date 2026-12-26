@@ -2096,4 +2096,11 @@ return [
 	'look_option_shelf' => 'ছোট ছবি ও উপবিভাগ',
 	'look_option_pictures' => 'বড় ছবি',
 	'look_option_columns' => 'নামের কলাম',
+	'in_a_strip_the_number_of_columns_is_how_many_cards_are_seen_at_once' => 'সারিতে কলামের সংখ্যা বলে দেয় একসঙ্গে কয়টি কার্ড দেখা যাবে',
+	'columns_or_a_strip_of_cards_with_words_pictures_and_a_colour_each' => 'কলাম বা টেনে সরানো যায় এমন কার্ডের সারি, প্রতিটির নিজের লেখা, ছবি ও রং',
+	'the_words_stand_on_this_colour_and_choose_a_light_or_a_dark_ink_for_it' => 'লেখা এই রঙের উপর থাকে, আর পড়ার জন্য হালকা বা গাঢ় কালি বেছে নেওয়া হয়',
+	'swipe_to_see_more' => 'আরও দেখতে টানুন',
+	'shades' => 'শেড',
+	'look_shades' => 'পণ্যের কার্ডে শেড',
+	'look_option_count' => 'সংখ্যা',
 ];

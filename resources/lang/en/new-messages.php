@@ -13176,4 +13176,11 @@ return [
 	'look_option_shelf' => 'Small pictures with what is inside',
 	'look_option_pictures' => 'Large pictures',
 	'look_option_columns' => 'Columns of names',
+	'in_a_strip_the_number_of_columns_is_how_many_cards_are_seen_at_once' => 'In a row, the number of columns is how many cards are seen at once',
+	'columns_or_a_strip_of_cards_with_words_pictures_and_a_colour_each' => 'Columns, or a row of cards that is swiped, each with its words, its picture and its colour',
+	'the_words_stand_on_this_colour_and_choose_a_light_or_a_dark_ink_for_it' => 'The words stand on this colour, and a light or a dark ink is chosen so that they can be read',
+	'swipe_to_see_more' => 'Swipe to see more',
+	'shades' => 'Shades',
+	'look_shades' => 'Shades on the product card',
+	'look_option_count' => 'Number',
 ];

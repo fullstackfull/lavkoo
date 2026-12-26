@@ -9207,4 +9207,11 @@ return [
 	'look_option_shelf' => 'Imágenes pequeñas con su contenido',
 	'look_option_pictures' => 'Imágenes grandes',
 	'look_option_columns' => 'Columnas de nombres',
+	'in_a_strip_the_number_of_columns_is_how_many_cards_are_seen_at_once' => 'En una fila, el número de columnas indica cuántas tarjetas se ven a la vez',
+	'columns_or_a_strip_of_cards_with_words_pictures_and_a_colour_each' => 'Columnas o una fila de tarjetas que se desliza, cada una con su texto, su imagen y su color',
+	'the_words_stand_on_this_colour_and_choose_a_light_or_a_dark_ink_for_it' => 'El texto se apoya en este color y se elige una tinta clara u oscura para que se lea',
+	'swipe_to_see_more' => 'Desliza para ver más',
+	'shades' => 'Tonos',
+	'look_shades' => 'Tonos en la tarjeta del producto',
+	'look_option_count' => 'Número',
 ];

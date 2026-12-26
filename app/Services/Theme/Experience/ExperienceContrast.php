@@ -9,6 +9,10 @@ final class ExperienceContrast
 
     public const GRAPHICS = 3.0;
 
+    public const DARK_INK = '#14221B';
+
+    public const LIGHT_INK = '#FFFFFF';
+
     /** Written on, by what is written, and the least they may differ by. */
     private const PAIRS = [
         ['text', 'background', self::TEXT], ['text', 'surface', self::TEXT], ['text', 'surface_alt', self::TEXT], ['muted_text', 'background', self::TEXT],
@@ -74,6 +78,17 @@ final class ExperienceContrast
         }
 
         return 100;
+    }
+
+    /** The ink that is read on this colour, in either palette. A colour that is not written as #RGB or #RRGGBB is taken for a light one. */
+    public function inkOn(string $ground): string
+    {
+        if (preg_match('/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $ground) !== 1) {
+            return self::DARK_INK;
+        }
+        $hex = strlen($ground) === 4 ? '#' . $ground[1] . $ground[1] . $ground[2] . $ground[2] . $ground[3] . $ground[3] : $ground;
+
+        return $this->ratio(self::DARK_INK, $hex) >= $this->ratio(self::LIGHT_INK, $hex) ? self::DARK_INK : self::LIGHT_INK;
     }
 
     public function ratio(string $one, string $other): float

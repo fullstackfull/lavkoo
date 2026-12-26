@@ -1935,4 +1935,11 @@ return [
 	'look_option_shelf' => 'छोटी तस्वीरें और उप-विभाग',
 	'look_option_pictures' => 'बड़ी तस्वीरें',
 	'look_option_columns' => 'नामों के स्तंभ',
+	'in_a_strip_the_number_of_columns_is_how_many_cards_are_seen_at_once' => 'कतार में, कॉलम की संख्या बताती है कि एक साथ कितने कार्ड दिखते हैं',
+	'columns_or_a_strip_of_cards_with_words_pictures_and_a_colour_each' => 'कॉलम या खिसकाई जाने वाली कार्डों की कतार, हर कार्ड के अपने शब्द, चित्र और रंग के साथ',
+	'the_words_stand_on_this_colour_and_choose_a_light_or_a_dark_ink_for_it' => 'शब्द इसी रंग पर आते हैं, और पढ़ने के लिए हल्की या गहरी स्याही चुनी जाती है',
+	'swipe_to_see_more' => 'और देखने के लिए खिसकाएँ',
+	'shades' => 'शेड',
+	'look_shades' => 'उत्पाद कार्ड पर शेड',
+	'look_option_count' => 'संख्या',
 ];

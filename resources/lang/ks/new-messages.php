@@ -4214,4 +4214,11 @@ return [
 	'look_option_shelf' => 'صور صغيرة مع الفروع',
 	'look_option_pictures' => 'صور كبيرة',
 	'look_option_columns' => 'أعمدة بالأسماء فقط',
+	'in_a_strip_the_number_of_columns_is_how_many_cards_are_seen_at_once' => 'في الصف المتحرك يحدد عدد الأعمدة كم بطاقة تظهر معًا',
+	'columns_or_a_strip_of_cards_with_words_pictures_and_a_colour_each' => 'أعمدة أو صف بطاقات يُسحب، لكل بطاقة كلماتها وصورتها ولونها',
+	'the_words_stand_on_this_colour_and_choose_a_light_or_a_dark_ink_for_it' => 'تقف الكلمات على هذا اللون، ويُختار لها حبر فاتح أو داكن ليسهل قراءتها',
+	'swipe_to_see_more' => 'اسحب لرؤية المزيد',
+	'shades' => 'الدرجات',
+	'look_shades' => 'عدد الدرجات على بطاقة المنتج',
+	'look_option_count' => 'العدد',
 ];

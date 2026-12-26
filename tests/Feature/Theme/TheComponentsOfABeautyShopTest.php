@@ -91,6 +91,26 @@ class TheComponentsOfABeautyShopTest extends TestCase
         $this->assertStringContainsString('role="timer"', $this->drawn('campaign_takeover', ['title' => 'Season', 'ends_on' => now()->addDay()->format('Y-m-d H:i')]));
     }
 
+    public function test_a_card_of_a_campaign_has_a_colour_of_its_own_and_words_that_are_read_on_it(): void
+    {
+        $registry = app(SectionRegistry::class);
+        $cards = array_map(fn (array $own): array => ['type' => 'column', 'settings' => $registry->normalizeBlockSettings('column', ['title' => 'Season', ...$own])], [
+            ['background' => '#F3D9DC'], ['background' => '#053522'], ['background' => '#fff'], ['background' => 'pink'], ['background' => 'red;position:fixed'], [],
+        ]);
+
+        $row = $this->drawn('content_columns', ['title' => 'Campaigns', 'arrangement' => 'rail'], $cards);
+
+        preg_match_all('/--lk-panel:([^;]+);--lk-ink:([^"]+)"/', $row, $colours, PREG_SET_ORDER);
+        $this->assertSame([['#F3D9DC', '#14221B'], ['#053522', '#FFFFFF'], ['#fff', '#14221B'], ['pink', '#14221B']], array_map(static fn (array $found): array => [$found[1], $found[2]], $colours));
+        $this->assertSame(6, substr_count($row, 'class="lk-column '));
+        $this->assertStringNotContainsString('position:fixed', $row);
+        $this->assertMatchesRegularExpression('/data-ml-rail="(ml-cards-[^"]+)".+class="lk-columns lk-items is-plain is-rail[^>]+id="\1" tabindex="0"/s', $row, 'the arrows move this row, and the keyboard reaches it');
+
+        $still = $this->drawn('content_columns', ['title' => 'Campaigns'], $cards);
+        $this->assertStringContainsString('is-plain is-grid', $still);
+        $this->assertStringNotContainsString('data-ml-rail', $still);
+    }
+
     public function test_a_floating_offer_waits_and_can_be_closed(): void
     {
         $page = $this->drawn('floating_strip', ['text' => 'Gift wrapping', 'after_seconds' => 9, 'closed_for_days' => 3]);
@@ -134,12 +154,14 @@ class TheComponentsOfABeautyShopTest extends TestCase
         }
     }
 
-    private function drawn(string $type, array $settings): string
+    /** @param  array<int, array{type: string, settings: array<string, mixed>}>  $blocks */
+    private function drawn(string $type, array $settings, array $blocks = []): string
     {
         return view("theme-sections.types.{$type}", [
             's' => app(SectionRegistry::class)->normalizeSettings($type, $settings),
             '__ready' => app(SectionReadiness::class),
             '__section' => ['uuid' => 'one'],
+            'rawBlocks' => $blocks,
             'loop' => (object) ['index' => 0, 'first' => true],
         ])->render();
     }

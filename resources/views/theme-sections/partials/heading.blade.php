@@ -5,5 +5,11 @@
             @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
             @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
         </div>
+        @isset($rowId)
+            <div class="ml-rail-btns">
+                <button type="button" class="ml-rail-btn" data-ml-rail="{{ $rowId }}" data-dir="-1" aria-label="{{ translate('previous') }}">&#8249;</button>
+                <button type="button" class="ml-rail-btn" data-ml-rail="{{ $rowId }}" data-dir="1" aria-label="{{ translate('next') }}">&#8250;</button>
+            </div>
+        @endisset
     </div>
 @endif

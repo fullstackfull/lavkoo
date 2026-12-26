@@ -2,9 +2,9 @@
 
 <!-- Written by tests/Browser/theme-builder/report.js from the results of the runs. Do not edit by hand. -->
 
-Written on 2026-12-25 at 1bfbfabca from the last result of every run, on an isolated test shop with test products. How to repeat it: [tests/Browser/theme-builder/README.md](../../tests/Browser/theme-builder/README.md).
+Written on 2026-12-26 at 212fd7b0f from the last result of every run, on an isolated test shop with test products. How to repeat it: [tests/Browser/theme-builder/README.md](../../tests/Browser/theme-builder/README.md).
 
-60 components, 1743 settings offered over all of them, 25 kinds of cards with 144 settings. 60 components went through the editor by hand of a browser, 60 of them without a failed step.
+60 components, 1744 settings offered over all of them, 25 kinds of cards with 145 settings. 60 components went through the editor by hand of a browser, 60 of them without a failed step.
 
 ## The steps
 
@@ -40,13 +40,13 @@ Each value is drawn beside the same component without it, and what a shopper see
 
 | Pass | Components | Settings | Values | Settings without effect | Components with a script error |
 | --- | --- | --- | --- | --- | --- |
-| On a wide screen | 60 | 1457 | 2583 | 0 | 0 |
+| On a wide screen | 60 | 1459 | 2585 | 0 | 0 |
 | Own value for a tablet | 59 | 269 | 479 | 0 | 0 |
 | Own value for a phone | 59 | 285 | 495 | 0 | 0 |
 | Own value in the dark palette | 59 | 16 | 16 | 0 | 0 |
 | Own value for the app | 58 | 281 | 488 | 0 | 0 |
 | Motion | 59 | 476 | 1246 | 0 | 0 |
-| Again in each arrangement | 59 | 1142 | 1485 | 0 | 0 |
+| Again in each arrangement | 59 | 1148 | 1491 | 0 | 0 |
 | Standing in the footer | 3 | 31 | 44 | 0 | 0 |
 
 `shop_the_look.look_point.title`: the name of a card in the list of the editor. No shopper is meant to see it, and it is not counted as without effect.
@@ -84,8 +84,8 @@ Settings that work, with single values that changed nothing on the test shop. Ea
 - `product_tabs.tab.source` = `new_arrival` (on a wide screen)
 - `brand_showcase.brand_id` = `1` (on a wide screen)
 - `brand_showcase.limit` = `24` (on a wide screen)
-- `content_columns.column.image_fit` = `cover` (on a wide screen)
 - `trending_searches.limit` = `24` (on a wide screen)
+- `content_columns.column.image_fit` = `cover` (on a wide screen)
 - `interest_tiles.height_tablet` = `120` (own value for a tablet)
 - `routine.columns_mobile` = `1` (own value for a phone)
 - `testimonials.columns_mobile` = `1` (own value for a phone)
@@ -123,8 +123,8 @@ Settings that work, with single values that changed nothing on the test shop. Ea
 - `product_tabs.tab.source` = `new_arrival` (again in each arrangement: rail, grid)
 - `brand_showcase.brand_id` = `1` (again in each arrangement: rail, grid)
 - `brand_showcase.limit` = `24` (again in each arrangement: rail, grid)
-- `content_columns.column.image_fit` = `cover` (again in each arrangement: plain, card, line)
 - `trending_searches.limit` = `24` (again in each arrangement: chips, ranked)
+- `content_columns.column.image_fit` = `cover` (again in each arrangement: plain, card, line)
 
 ## The look all pages wear
 
@@ -133,11 +133,11 @@ Every control of the panel "Look and motion" was changed in the browser, sent, a
 | Controls | Changed and kept | Not |
 | --- | --- | --- |
 | Ready-made looks, worn by the preview | 6 of 6 |  |
-| For the website and the app | 101 of 101 |  |
-| For the app alone | 92 of 92 |  |
+| For the website and the app | 102 of 102 |  |
+| For the app alone | 93 of 93 |  |
 | Back to the ready-made look | 1 of 1 |  |
 
-Each value was then laid beside the same pages without it (home, a list, a product, signing in; a desk, a tablet, a phone): 101 settings, 153 values, 2 settings without effect.
+Each value was then laid beside the same pages without it (home, a list, a product, signing in; a desk, a tablet, a phone): 102 settings, 155 values, 2 settings without effect.
 
 - `light.error`
 - `dark.error`
@@ -257,7 +257,7 @@ Proven without a browser, by tests that run on every change:
 | `brand_showcase` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 30 of 33 | 33 of 33 |
 | `rich_text` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 25 of 28 | 28 of 28 |
 | `compare_products` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 30 of 33 | 33 of 33 |
-| `content_columns` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 29 of 32 | 40 of 40 |
+| `content_columns` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 29 of 33 | 42 of 42 |
 | `trending_searches` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 26 of 29 | 29 of 29 |
 | `content_tabs` | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | x | 23 of 26 | 28 of 28 |
 | `recently_viewed` | x | x | x |  | x | x | x | x | x | x | x | x | x | x | x | x | 27 of 30 | 30 of 30 |
