@@ -227,6 +227,12 @@ html[dir="rtl"] body.lk .ml-hero__cap:not(.is-center) :is(h3, p, span) { text-al
 
 /* ---- arrangements of single components that the first pages composed of them showed to be wrong ------------------------------------------------- */
 body.lk .ml-interests--circles { justify-content: safe center; gap: clamp(16px, 3vw, 40px); }
+body.lk .ml-interests--circles:is(.is-rail, .is-two_rows) {
+  display: grid; grid-auto-flow: column; grid-auto-columns: max-content; align-items: start; gap: 18px clamp(14px, 2vw, 28px); padding-bottom: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+  &.is-two_rows { grid-template-rows: repeat(2, auto); }
+  .ml-interest--circles.ml-tile { width: clamp(92px, 23vw, 140px); scroll-snap-align: start; }
+  @media (max-width: 767.98px) { margin-inline: calc(var(--lk-gutter, 12px) * -1); padding-inline: var(--lk-gutter, 12px); scroll-padding-inline: var(--lk-gutter, 12px); scrollbar-width: none; }
+}
 body.lk .tbs .ml-interest--circles.ml-tile {
   display: grid; justify-items: center; gap: 12px; width: clamp(104px, 28vw, 168px); aspect-ratio: auto; min-height: 0 !important; overflow: visible;
   border-radius: 0; background: none; box-shadow: none; color: var(--lk-text) !important; text-align: center;

@@ -8,6 +8,7 @@ use App\Services\Theme\Studio\ThemeStudioWords;
 use App\Services\Theme\ThemeCopyToMarket;
 use FilesystemIterator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use ReflectionClass;
 use Tests\TestCase;
 
@@ -42,6 +43,19 @@ class EveryWordOfTheThemeStudioHasATextTest extends TestCase
             $this->everyWord(),
             static fn (string $key): bool => !is_string($texts[$key] ?? null) || trim($texts[$key]) === '',
         )), "these are shown as bare keys to somebody who reads the studio in {$language}");
+    }
+
+    #[TestWith(['sa'])]
+    #[TestWith(['ae'])]
+    #[TestWith(['ks'])]
+    public function test_a_word_of_the_look_is_arabic_for_who_reads_arabic(string $language): void
+    {
+        $texts = (include base_path("resources/lang/{$language}/messages.php")) + (include base_path("resources/lang/{$language}/new-messages.php"));
+
+        $this->assertSame([], array_values(array_filter(
+            $this->everyWord(),
+            static fn (string $key): bool => str_starts_with($key, 'look_') && ($texts[$key] ?? null) === ucfirst(str_replace('_', ' ', $key)),
+        )), 'the server wrote these keys down by itself, and nobody gave them a text');
     }
 
     public function test_the_words_are_really_read_from_the_contract(): void

@@ -13183,4 +13183,7 @@ return [
 	'shades' => 'Shades',
 	'look_shades' => 'Shades on the product card',
 	'look_option_count' => 'Number',
+	'look_option_wrap' => 'All in sight',
+	'look_option_two_rows' => 'Two rows swiped together',
+	'one_row_or_two_that_are_swiped_together_the_app_always_swipes' => 'One row, or two that are swiped together. In the app the circles are always swiped',
 ];

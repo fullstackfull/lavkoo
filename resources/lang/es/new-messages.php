@@ -9214,4 +9214,7 @@ return [
 	'shades' => 'Tonos',
 	'look_shades' => 'Tonos en la tarjeta del producto',
 	'look_option_count' => 'Número',
+	'look_option_wrap' => 'Todos a la vista',
+	'look_option_two_rows' => 'Dos filas que se deslizan juntas',
+	'one_row_or_two_that_are_swiped_together_the_app_always_swipes' => 'Una fila, o dos que se deslizan juntas. En la aplicación los círculos siempre se deslizan',
 ];

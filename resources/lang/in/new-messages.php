@@ -1942,4 +1942,7 @@ return [
 	'shades' => 'शेड',
 	'look_shades' => 'उत्पाद कार्ड पर शेड',
 	'look_option_count' => 'संख्या',
+	'look_option_wrap' => 'सभी सामने',
+	'look_option_two_rows' => 'साथ खिसकने वाली दो पंक्तियाँ',
+	'one_row_or_two_that_are_swiped_together_the_app_always_swipes' => 'एक पंक्ति, या साथ खिसकने वाली दो। ऐप में गोले हमेशा खिसकाए जाते हैं',
 ];

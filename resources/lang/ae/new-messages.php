@@ -19809,4 +19809,7 @@ return [
 	'shades' => 'الدرجات',
 	'look_shades' => 'عدد الدرجات على بطاقة المنتج',
 	'look_option_count' => 'العدد',
+	'look_option_wrap' => 'كلها ظاهرة',
+	'look_option_two_rows' => 'صفان يُسحبان معًا',
+	'one_row_or_two_that_are_swiped_together_the_app_always_swipes' => 'صف واحد أو صفان يُسحبان معًا. في التطبيق تُسحب الدوائر دائمًا',
 ];
