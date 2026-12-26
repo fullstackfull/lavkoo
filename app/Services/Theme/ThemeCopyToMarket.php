@@ -236,7 +236,7 @@ class ThemeCopyToMarket
      */
     private function moveTheBanners(ThemeVersion $version, string $market, string $sourceMarket, ?array $only = null): array
     {
-        $mode = $this->bannerMode();
+        $mode = ThemeBannerLink::mayOnlyChangeTheDraft() ? self::BANNERS_DUPLICATE : $this->bannerMode();
         $report = ['mode' => $mode, 'duplicated' => [], 'shared' => [], 'missing' => []];
 
         if (!Schema::hasTable('banners')) {
@@ -296,12 +296,16 @@ class ThemeCopyToMarket
      * Without the transaction the `catch` below would report the banner as not copied while a row for it existed in `banners` --
      * assigned to no market, pointing at nothing, and invisible to the operator who was told the copy was fine. Rolled back, "not
      * copied" is true. The hook itself is the root cause and is not this service's to repair.
+     *
+     * On a request that may change a draft alone the copy is a Theme Banner whatever it was copied from: a main banner or a popup has a place of its own on
+     * the site, and a copy of one would be shown to the customers of the target market before anybody published its theme.
      */
     private function duplicateBanner(Banner $banner): ?Banner
     {
         try {
             return DB::transaction(static function () use ($banner): Banner {
                 $copy = $banner->replicate(['id', 'created_at', 'updated_at']);
+                $copy->banner_type = ThemeBannerLink::mayOnlyChangeTheDraft() ? ThemeBannerLink::THEME_BANNER_TYPE : $copy->banner_type;
                 $copy->save();
 
                 return $copy;

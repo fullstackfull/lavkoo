@@ -112,7 +112,7 @@ class ThemeBannerLink
                 $this->pushBlockEdits($settings, $previousSettings, $block);
                 return;
             }
-            if (empty($settings['image']) || $this->mayOnlyChangeTheDraft()) {
+            if (empty($settings['image']) || self::mayOnlyChangeTheDraft()) {
                 return;
             }
 
@@ -313,7 +313,7 @@ class ThemeBannerLink
      */
     private function anotherVersionDraws(Banner $banner, ThemeBlock $block): bool
     {
-        if (!$this->mayOnlyChangeTheDraft() && !app(StorefrontThemeResolver::class)->publishesEachSurfaceApart()) {
+        if (!self::mayOnlyChangeTheDraft() && !app(StorefrontThemeResolver::class)->publishesEachSurfaceApart()) {
             return false;
         }
 
@@ -331,7 +331,7 @@ class ThemeBannerLink
             ->exists();
     }
 
-    private function mayOnlyChangeTheDraft(): bool
+    public static function mayOnlyChangeTheDraft(): bool
     {
         return request()->attributes->get(self::DRAFT_ONLY) === true;
     }

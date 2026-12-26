@@ -132,7 +132,8 @@ final class ThemeParts
         return ['placed' => $placed, 'left_out' => array_values(array_unique(array_filter($others->pluck('type')->all(), is_string(...))))];
     }
 
-    private function fits(mixed $type, string $page): bool
+    /** Whether a section of this type can stand on a page. */
+    public function fits(mixed $type, string $page): bool
     {
         if (ShopScreens::has(slug: $page)) {
             return is_string($type) && ShopScreens::takes(slug: $page, type: $type);

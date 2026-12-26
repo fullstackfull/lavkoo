@@ -99,6 +99,17 @@ final class StarterContent
         return array_values(array_unique($missing));
     }
 
+    /**
+     * @param  array<int, string>  $kinds
+     * @return array<int, string> the names of these kinds of category, as they are said to whoever builds the theme
+     */
+    public static function namesOf(array $kinds): array
+    {
+        $names = ['skin' => translate('skin_care'), 'hair' => translate('hair_care'), 'makeup' => translate('makeup'), 'fragrance' => translate('fragrance'), 'body' => translate('personal_care')];
+
+        return array_values(array_intersect_key($names, array_flip($kinds)));
+    }
+
     /** @return array{0: string, 1: array<string, mixed>, 2: array<int, array<mixed>>} */
     private function part(string $name, array $wears): array
     {
