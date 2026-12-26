@@ -26,6 +26,9 @@ final class RefundClaims
     /** The state a refund request is in once it has been paid, and the one a delivery's reward is in once its points are credited. */
     private const REFUNDED = 'refunded';
 
+    /** Who decided a request, as `change_by` names an administrator. */
+    private const THE_PLATFORM = 'admin';
+
     /**
      * Claims the right to pay this refund by moving it to `refunded`. False when it is already there, whoever put it there.
      *
@@ -38,6 +41,36 @@ final class RefundClaims
             ->where('id', $refundId)
             ->where('status', '!=', self::REFUNDED)
             ->update(['status' => self::REFUNDED, 'updated_at' => now()]) === 1;
+    }
+
+    /**
+     * Holds a refund request while a word other than `refunded` is written on it. False when it was paid since it was read, and, for a shop,
+     * when the platform has decided it: a word written over a paid request opens it to be paid again.
+     */
+    public function holdForADecision(int|string $refundId, bool $byTheShop): bool
+    {
+        $request = DB::table('refund_requests')->where('id', $refundId)->lockForUpdate()->first(['status', 'change_by']);
+
+        return $request !== null && $request->status !== self::REFUNDED && !($byTheShop && $request->change_by === self::THE_PLATFORM);
+    }
+
+    /** Claims an order line for the one refund request it may have, by marking it asked for. False when a request was filed on it already. */
+    public function claimLineForARequest(int|string $orderDetailsId): bool
+    {
+        return DB::table('order_details')
+            ->where('id', $orderDetailsId)
+            ->where('refund_request', 0)
+            ->update(['refund_request' => 1, 'updated_at' => now()]) === 1;
+    }
+
+    /** Claims the cancellation a customer may make alone, of a cash order nobody has taken up. False when it left `pending` since it was read. */
+    public function claimCancellationByItsCustomer(int|string $orderId): bool
+    {
+        return DB::table('orders')
+            ->where('id', $orderId)
+            ->where('order_status', 'pending')
+            ->where('payment_method', 'cash_on_delivery')
+            ->update(['order_status' => 'canceled', 'updated_at' => now()]) === 1;
     }
 
     /**

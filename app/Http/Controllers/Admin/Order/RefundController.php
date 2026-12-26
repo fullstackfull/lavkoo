@@ -195,7 +195,7 @@ class RefundController extends BaseController
         $decide = fn (): bool => DB::transaction(function () use (
             $request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $markingPaid,
         ): bool {
-            if ($request['refund_status'] == 'refunded' && !$markingPaid->claim(refundId: $refund['id'], orderId: $refund['order_id'])) {
+            if (!$markingPaid->mayDecide(status: $request['refund_status'], refundId: $refund['id'], orderId: $refund['order_id'])) {
                 return false;
             }
 

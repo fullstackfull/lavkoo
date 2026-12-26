@@ -29,7 +29,7 @@ use Tests\TestCase;
  *
  * **The fix, two conditions of one line each.**
  *
- *   1. `OrderManager::theCartGroupIsStillThere()`, asked inside the transaction per cart group (option A): a group whose rows another
+ *   1. `OrderManager::lockTheLinesOfTheBasket()`, asked inside the transaction per cart group (option A): a group whose rows another
  *      checkout has taken is skipped instead of being ordered out of a stale copy. That is what stopped the loser of the real wallet
  *      races dying with `Undefined array key 0` out of `Helpers::sales_commission_before_order`, which is where this window was found.
  *   2. `$walletPayment !== null && $orderPlacedIds !== []` on the debit (option B's money half, and the owner's words are
@@ -50,7 +50,7 @@ use Tests\TestCase;
  * **The teeth, measured.** Take `&& $orderPlacedIds !== []` back out and three of the cases below go red with exactly the figures the
  * old assertions carried: `wallet_transactions => 1, debited => '10.010000', wallet_balance => '0.000000'` for the cleared cart,
  * `=> '89.990000'` for the balance that still covered it, and a zero-value `order_place` row for the shape the MariaDB race left. Take
- * `theCartGroupIsStillThere` out as well and the wallet races fail 2 runs in 6 on MariaDB 10.11.14 with `Undefined array key 0`.
+ * `lockTheLinesOfTheBasket` out as well and the wallet races fail 2 runs in 6 on MariaDB 10.11.14 with `Undefined array key 0`.
  *
  * What is NOT claimed here: that a refused checkout now tells the customer why. The message is
  * {@see \Tests\Feature\Checkout\WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest}, which covers the other half of item 16; in every

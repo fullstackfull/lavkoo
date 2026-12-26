@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\PagedList;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Refund\RefundClaims;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketing\MarketingConsentChoice;
@@ -883,14 +884,11 @@ class UserProfileController extends Controller
             Toastr::error(translate('order_not_found'));
             return back();
         }
-        if ($order['payment_method'] == 'cash_on_delivery' && $order['order_status'] == 'pending') {
+        if (app(RefundClaims::class)->claimCancellationByItsCustomer($order['id'])) {
             OrderManager::getStockUpdateOnOrderStatusChange($order, 'canceled');
             $orderStatusHistoryData = $this->orderStatusHistoryService->getOrderHistoryData(orderId: $id, userId: auth('customer')->id(), userType: 'customer', status: 'canceled');
             $this->orderStatusHistoryRepo->add($orderStatusHistoryData);
             OrderManager::removeOldStatusHistory(orderId: $id, orderStatus: 'canceled');
-            Order::where(['id' => $id])->update([
-                'order_status' => 'canceled'
-            ]);
             Toastr::success(translate('successfully_canceled'));
         } elseif ($order['payment_method'] == 'offline_payment') {
             Toastr::error(translate('The_order_status_cannot_be_updated_as_it_is_an_offline_payment'));
@@ -957,6 +955,11 @@ class UserProfileController extends Controller
             Toastr::warning(translate('you_have_not_sufficient_loyalty_point_to_refund_this_order') . '!!');
             return back();
         }
+        if ($orderDetails->refund_request != 0) {
+            Toastr::error(translate('already_applied_for_refund_request!!'));
+            return back();
+        }
+
         $refundRequest = new RefundRequest;
         $refundRequest->order_details_id = $request->order_details_id;
         $refundRequest->customer_id = auth('customer')->id();
@@ -979,10 +982,12 @@ class UserProfileController extends Controller
             }
             $refundRequest->images = $images;
         }
-        $refundRequest->save();
-
-        $orderDetails->refund_request = 1;
-        $orderDetails->save();
+        $isFiled = DB::transaction(fn (): bool => app(RefundClaims::class)->claimLineForARequest($orderDetails->id) && $refundRequest->save());
+        if (!$isFiled) {
+            Toastr::error(translate('already_applied_for_refund_request!!'));
+            return back();
+        }
+        $orderDetails->refresh();
 
         $order = Order::find($orderDetails->order_id);
         event(new RefundEvent(status: 'refund_request', order: $order, refund: $refundRequest, orderDetails: $orderDetails));

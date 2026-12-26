@@ -47,7 +47,7 @@ use Tests\Feature\Address\ApiAddressTestCase;
  * the guard and without it -- but for the reason given here.
  *
  * The guard's teeth are in {@see WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest}, whose shopper IS signed in: take
- * `theCartGroupIsStillThere` out and 5 of its 9 cases error with this file's own `Undefined array key 0`, deterministically, on SQLite,
+ * `lockTheLinesOfTheBasket` out and 5 of its 9 cases error with this file's own `Undefined array key 0`, deterministically, on SQLite,
  * with no timing in it. On the real races as well: `WalletCheckoutConcurrencyTest` and `WalletBalanceCurrencyConcurrencyTest` on MariaDB
  * 10.11.14 pass 6 of 6 runs with the guard and fail 2 of 6 without it, both failures being the same error.
  */
