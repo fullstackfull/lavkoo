@@ -291,6 +291,7 @@ class SellerLedgerStatementService
             'entry_type' => $entry->entry_type,
             'credit' => $this->money->shown(amount: $entry->credit, currency: $currencies[$entry->id]),
             'debit' => $this->money->shown(amount: $entry->debit, currency: $currencies[$entry->id]),
+            'currency' => $currencies[$entry->id],
             'status' => $entry->status,
             'description' => $entry->description === null ? null : LedgerEntryWords::of($entry->description),
             'created_at' => $entry->created_at,
