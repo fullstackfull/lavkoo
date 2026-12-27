@@ -138,6 +138,19 @@ class ASaleOfThreeDecimalsAtTheTillTest extends SellerAppTillTestCase
         return [isset($held[1]) ? (float) $held[1] : null, str_contains($screen, 'value="wallet"')];
     }
 
+    #[DataProvider('panels')]
+    public function test_the_window_of_a_product_writes_its_prices_in_the_money_of_its_own_market(string $till): void
+    {
+        $this->putOnTheShelfOf($till, price: 10.234);
+        $this->sellTheShelfInTheOwnMoneyOf('KW');
+
+        $window = $this->actingAtTill($till)->postJson("/{$till}/pos/get-variant-price", ['id' => self::PRODUCT, 'quantity' => 1])->assertOk();
+
+        $ofItsMarket = productMoney(product: DB::table('products')->first(), amount: 10.234);
+        $this->assertStringContainsString('10.234', $ofItsMarket);
+        $this->assertSame([$ofItsMarket, $ofItsMarket, $ofItsMarket], array_map($window->json(...), ['price', 'total_unit_price', 'discounted_unit_price']));
+    }
+
     /** The cashier types it in the money on the screen, which is the storefront's. */
     #[DataProvider('everyTillOfEveryMarketOfThreeDecimals')]
     public function test_an_amount_the_cashier_takes_off_keeps_its_third_decimal(string $till, string $country): void

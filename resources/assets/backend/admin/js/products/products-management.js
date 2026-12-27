@@ -242,7 +242,7 @@ $(document).ready(function() {
             }
         });
 
-        $('#submit-btn').text('Update');
+        $('#submit-btn').text(inTheirWords('Update'));
         $('#cancel-edit-btn').show();
         $('#reset-btn').hide();
         const row = document.querySelector('.product-attribute-management');
@@ -261,7 +261,7 @@ $(document).ready(function() {
         $('#attribute-form')[0].reset();
         $('#attribute-id').val('');
         $('.attribute-name-input').val('');
-        $('#submit-btn').text('Submit');
+        $('#submit-btn').text(inTheirWords('Submit'));
         $('#cancel-edit-btn').hide();
         $('#reset-btn').show();
     }

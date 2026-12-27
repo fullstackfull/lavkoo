@@ -67,7 +67,7 @@
                                 name="choice_attributes[]" id="product-choice-attributes" multiple="multiple">
                                 @foreach ($attributes as $key => $attribute)
                                     @if($product['attributes']!='null')
-                                        <option value="{{ $attribute['id'] }}" {{ in_array($attribute->id,json_decode($product['attributes'], true))? 'selected':'' }}>
+                                        <option value="{{ $attribute['id'] }}" {{ in_array($attribute->id,json_decode($product['attributes'] ?? '[]', true))? 'selected':'' }}>
                                             {{ $attribute['name']}}
                                         </option>
                                     @else
@@ -79,7 +79,7 @@
 
                         <div class="col-md-12">
                             <div class="row customer-choice-options-container my-0 gy-2" id="customer-choice-options-container">
-                                @include('vendor-views.product.partials._choices',['choice_no'=>json_decode($product['attributes']),'choice_options'=>json_decode($product['choice_options'],true)])
+                                @include('vendor-views.product.partials._choices',['choice_no'=>json_decode($product['attributes'] ?? '[]'),'choice_options'=>json_decode($product['choice_options'],true)])
                             </div>
                         </div>
                     </div>

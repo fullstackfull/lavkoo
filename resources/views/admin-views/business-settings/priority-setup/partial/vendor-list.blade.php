@@ -149,11 +149,11 @@
 
                             <div class="form-check d-flex gap-1">
                                 <input type="radio" class="form-check-input radio--input show"
-                                       name="vendor_list_priority[vacation_mode_sorting]" value="hide"
+                                       name="vendor_list_priority[vacation_mode_sorting]" value="default"
                                        data-parent-class="vendor-list"
-                                       id="vendor-list-vacation-mode-remove"
+                                       id="vendor-list-vacation-mode-default"
                                     {{ isset($vendorListPriority?->vacation_mode_sorting) ? ($vendorListPriority?->vacation_mode_sorting == 'default' ? 'checked' : '') :'checked'}}>
-                                <label class="form-check-label" for="vendor-list-vacation-mode-remove">
+                                <label class="form-check-label" for="vendor-list-vacation-mode-default">
                                     {{ translate('none') }}
                                 </label>
                             </div>

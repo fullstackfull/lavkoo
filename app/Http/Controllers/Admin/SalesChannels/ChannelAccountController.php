@@ -16,6 +16,7 @@ use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Accounting\Odoo\OdooBooksOfTheRequest;
 use App\Services\Accounting\Odoo\OdooConnections;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\SalesChannels\ChannelConnectorRegistry;
@@ -252,7 +253,7 @@ class ChannelAccountController extends Controller
     {
         $redirect = redirect($to)->withInput($request->except(AccountForm::SECRETS_KEY));
 
-        return $problem instanceof Validator ? $redirect->withErrors($problem) : $redirect->withErrors(['settings' => $problem]);
+        return $problem instanceof Validator ? $redirect->withErrors($problem) : $redirect->withErrors(['settings' => RefusalInWords::of($problem)]);
     }
 
     private function toAccount(SalesChannelAccount $account): RedirectResponse

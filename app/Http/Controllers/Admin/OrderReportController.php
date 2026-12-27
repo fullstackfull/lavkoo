@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
+use App\Services\Reports\ReportWindow;
 use App\Utils\Helpers;
 use App\Exports\OrderReportExport;
 use App\Http\Controllers\Controller;
@@ -37,7 +38,7 @@ class OrderReportController extends Controller
     public function order_list(Request $request): ViewResponse
     {
         $seller_id = $request->seller_id ?? 'all';
-        $date_type = $request->date_type ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $from = $request['from'];
         $to = $request['to'];
         $search = $request['search'];
@@ -129,14 +130,14 @@ class OrderReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         if ($date_type == 'this_year') {
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
             $current_end_year = date('Y-12-31');
-            $from_year = Carbon::parse($from)->format('Y');
+            $from_year = date('Y');
             return self::order_report_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') { //this month table
             $current_month_start = date('Y-m-01');
@@ -317,7 +318,7 @@ class OrderReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $seller_id = $request['seller_id'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $query_f = $query->when($seller_id != 'all', function ($query) use ($seller_id) {
             $query->when($seller_id == 'inhouse', function ($q) {
@@ -340,7 +341,7 @@ class OrderReportController extends Controller
             'vendor' => $vendor,
             'from' => $request['from'],
             'to' => $request['to'],
-            'dateType' => $request['date_type'] ?? 'this_year'
+            'dateType' => ReportWindow::typeAsked(request: $request)
         ];
         return Excel::download(new OrderReportExport($data), Report::ORDER_REPORT_LIST);
     }
@@ -351,12 +352,14 @@ class OrderReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $seller_id = $request['seller_id'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $orders_query = Order::with(['orderTransaction'])->withSum('details', 'tax')
             ->withSum('details', 'discount')
             ->when($search, function ($q) use ($search) {
-                $q->orWhere('id', 'like', "%{$search}%");
+                $q->where(function ($q) use ($search) {
+                    $q->orWhere('id', 'like', "%{$search}%");
+                });
             })
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
                 $query->when($seller_id == 'inhouse', function ($q) {
@@ -373,7 +376,7 @@ class OrderReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $seller_id = $request['seller_id'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $query_f = $query->when($seller_id != 'all', function ($query) use ($seller_id) {
             $query->when($seller_id == 'inhouse', function ($q) {
@@ -409,7 +412,7 @@ class OrderReportController extends Controller
 
     public function exportOrderReportInPDF(Request $request, OrderReportTotals $totals)
     {
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
 
         $orders = self::all_order_table_data_filter($request)->latest('created_at')->get();
         $seller = $request->has('seller_id') && $request['seller_id'] != 'inhouse' && $request['seller_id'] != 'all' ? (Seller::with('shop')->find($request['seller_id'])->f_name) : ($request['seller_id'] ?? 'all');
@@ -426,7 +429,7 @@ class OrderReportController extends Controller
             'company_email' => getWebConfig(name: 'company_email'),
             'company_phone' => getWebConfig(name: 'company_phone'),
             'company_web_logo' => getWebConfig(name: 'company_web_logo'),
-            'date_type' => $request['date_type'] ?? 'this_year',
+            'date_type' => ReportWindow::typeAsked(request: $request),
             // One summary per currency the period was sold in: the rows of this report each state their own
             // order's money, so a single total over orders in different currencies would print a sum nobody
             // was charged. A period whose orders record no currency is one block, exactly as before.

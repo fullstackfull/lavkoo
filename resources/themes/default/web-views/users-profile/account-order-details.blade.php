@@ -535,7 +535,7 @@
                                                                        data-toggle="tooltip"
                                                                        data-placement="top"
                                                                        data-bs-custom-class="custom-tooltip"
-                                                                       data-title="Download"
+                                                                       data-title="{{ translate('Download') }}"
                                                                        download>
                                                                         <i class="fi fi-rr-download fs-12"></i>
                                                                     </a>
@@ -544,7 +544,7 @@
                                                                        class="btn __badge h-30 py-1 px-2 rounded soft-primary"
                                                                        data-placement="top"
                                                                        data-bs-custom-class="custom-tooltip"
-                                                                       title="Admin hasn’t uploaded it yet"
+                                                                       title="{{ translate('admin_has_not_uploaded_it_yet') }}"
                                                                     >
                                                                         <i class="fi fi-rr-download fs-12"></i>
                                                                     </a>
@@ -812,7 +812,7 @@
                                                                     <span class="product-qty title-semidark">
                                                                        {{ translate('Due Amount Paid By') }}
                                                                     </span>
-                                                                    <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method)) }})</span>
+                                                                    <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method))) }})</span>
                                                                 </div>
                                                             </td>
                                                             <td class="pt-0">
@@ -890,7 +890,7 @@
                                                                             {{ translate('Returned_By') }}
                                                                         </strong>
                                                                     </span>
-                                                                    <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method)) }})</span>
+                                                                    <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method))) }})</span>
                                                                 </div>
                                                             </td>
                                                             <td class="pt-0">

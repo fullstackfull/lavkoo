@@ -16,7 +16,7 @@ $(document).on('click', '.general_setup_auto_fill', function () {
     const name = $('#' + lang + '_name').val();
 
     if (!name) {
-        toastMagic.error("Product name is required");
+        toastMagic.error(inTheirWords("Product name is required"));
         return;
     }
 
@@ -111,7 +111,7 @@ $(document).on('click', '.general_setup_auto_fill', function () {
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred.');
+                toastMagic.error(inTheirWords('An unexpected error occurred.'));
             }
         },
         complete: function () {

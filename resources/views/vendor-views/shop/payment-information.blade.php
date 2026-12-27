@@ -43,7 +43,7 @@
                                 @csrf
                                 <div class="input-group">
                                     <input type="search" name="search" value="{{ requestString('search') }}"
-                                        class="form-control" placeholder="Search By Method Name">
+                                        class="form-control" placeholder="{{ translate('Search_By_Method_Name') }}">
                                     <div class="input-group-append">
                                         <button type="submit" class="input-group-text bg-light">
                                             <i class="fi fi-rr-search"></i>
@@ -208,7 +208,7 @@
             <div class="offcanvas-content bg-white shadow d-flex flex-column">
                 <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
                     <h3 class="text-capitalize m-0">{{ translate('add_payment_info') }}</h3>
-                    <button type="button" class="close" data-dismiss="offcanvas" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>

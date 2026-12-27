@@ -22,9 +22,18 @@ trait BuildsStorefrontSeoWorld
     {
         $this->buildStorefrontMoneyWorld();
 
-        foreach (['products', 'brands', 'categories', 'sellers', 'translations', 'reviews'] as $table) {
+        foreach (['products', 'brands', 'categories', 'sellers', 'translations', 'reviews', 'stock_clearance_products'] as $table) {
             Schema::dropIfExists($table);
         }
+
+        Schema::create('stock_clearance_products', function (Blueprint $table): void {
+            $table->id();
+            $table->integer('product_id')->nullable();
+            $table->boolean('is_active')->default(false);
+            $table->string('discount_type')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->timestamps();
+        });
 
         Schema::create('products', function (Blueprint $table): void {
             $table->id();
@@ -103,7 +112,7 @@ trait BuildsStorefrontSeoWorld
 
     protected function dropStorefrontSeoWorld(): void
     {
-        foreach (['products', 'brands', 'categories', 'sellers', 'translations', 'reviews'] as $table) {
+        foreach (['products', 'brands', 'categories', 'sellers', 'translations', 'reviews', 'stock_clearance_products'] as $table) {
             Schema::dropIfExists($table);
         }
 

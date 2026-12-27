@@ -81,7 +81,9 @@ class BrandRepository implements BrandRepositoryInterface
     {
         $query = $this->brand
             ->withCount('brandAllProducts')->when($searchValue, function ($query) use ($searchValue) {
-                $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                $query->where(function ($query) use ($searchValue) {
+                    $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                });
             })
             ->when(isset($filters['name']), function ($query) use ($filters) {
                 return $query->where(['name' => $filters['name']]);

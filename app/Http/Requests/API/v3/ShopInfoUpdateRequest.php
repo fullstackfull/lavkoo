@@ -6,6 +6,7 @@ namespace App\Http\Requests\API\v3;
 use App\Enums\GlobalConstant;
 use App\Rules\DisallowedExtension;
 use App\Traits\ResponseHandler;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Validator;
 class ShopInfoUpdateRequest extends FormRequest
 {
     use ResponseHandler;
+
+    private const FEWEST_DIGITS_OF_A_PHONE = 6;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -58,6 +61,11 @@ class ShopInfoUpdateRequest extends FormRequest
                 maxSize: $maxFileSize,
                 isDisallowed: true
             ),
+            'contact' => ['nullable', 'string', 'max:25', static function (string $field, mixed $number, Closure $refuse): void {
+                if (preg_match_all('/\d/', (string) $number) < self::FEWEST_DIGITS_OF_A_PHONE) {
+                    $refuse(translate('this_phone_number_is_too_short'));
+                }
+            }],
             'tin_certificate' => 'nullable|mimes:pdf,doc,docx,jpg|max:' . $maxFileSize,
         ];
     }

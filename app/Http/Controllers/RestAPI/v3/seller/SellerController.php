@@ -113,7 +113,7 @@ class SellerController extends Controller
             $key = searchTerms($request['search']);
             $product_id = $this->markets->narrowQuery(Product::where('added_by', 'seller')->where('user_id', $seller->id)->where(function ($q) use ($key) {
                 foreach ($key as $value) {
-                    $q->where('name', 'like', "%{$value}%");
+                    $q->namedLike($value);
                 }
             }))->pluck('id')->toArray();
             $product_id = !empty($product_id) ? $product_id : [0];
@@ -128,7 +128,7 @@ class SellerController extends Controller
             $reviews = Review::whereHas('product', function ($query) use ($seller) {
                 $this->markets->narrowQuery($query->where('added_by', 'seller')->where('user_id', $seller->id));
             })
-                ->with(['product', 'reply'])
+                ->with(['product', 'customer', 'reply'])
                 ->when($product_id, function ($query) use ($product_id, $customer_id) {
                     return $query->where(function ($query) use ($product_id, $customer_id) {
                         $query->whereIn('product_id', $product_id)->orWhereIn('customer_id', $customer_id);
@@ -252,6 +252,7 @@ class SellerController extends Controller
         if (!$showsTheWholeShop) {
             $data->setRelation('wallet', null);
         }
+        $data->wallet?->setAttribute('currencies', $this->countedIn->theWalletOfTheShop(sellerId: $seller['id'])->currencyCodes());
 
         $data['free_delivery_features_status'] = getWebConfig(name: 'free_delivery_status');
         $data['free_delivery_responsibility'] = getWebConfig(name: 'free_delivery_responsibility');
@@ -476,6 +477,10 @@ class SellerController extends Controller
 
     public function withdraw_request(Request $request): JsonResponse
     {
+        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $request->seller['id'])) !== null) {
+            return response()->json(['message' => $closed], 403);
+        }
+
         $method = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $request->seller['id'], methodId: $request['withdraw_method_id']);
 
         if (!$method) {
@@ -503,10 +508,6 @@ class SellerController extends Controller
         if (!app(\App\Services\Marketplace\SellerVerificationService::class)->isPayoutEligible(sellerId: $seller['id'], country: $country)) {
             return response()->json(['message' => translate('kyc_verification_required')], 403);
         }
-        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $seller['id'])) !== null) {
-            return response()->json(['message' => $closed], 403);
-        }
-
         $isCreated = DB::transaction(function () use ($seller, $request, $data, $method) {
             $wallet = SellerWallet::where('seller_id', $seller['id'])->lockForUpdate()->first();
             $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
@@ -539,6 +540,10 @@ class SellerController extends Controller
 
     public function withdraw_request_update(Request $request): JsonResponse
     {
+        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $request->seller['id'])) !== null) {
+            return response()->json(['message' => $closed], 403);
+        }
+
         $method = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $request->seller['id'], methodId: $request['withdraw_method_id']);
         if (!$method) {
             return response()->json(['message' => translate('invalid_withdraw_request')], 403);
@@ -555,10 +560,6 @@ class SellerController extends Controller
         }
 
         $seller = $request->seller;
-
-        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $seller['id'])) !== null) {
-            return response()->json(['message' => $closed], 403);
-        }
 
         $withdrawRequest = WithdrawRequest::ofSeller(sellerId: $seller['id'])->find($request['withdraw_request_id']);
         if ($withdrawRequest && $withdrawRequest->approved == 0) {

@@ -10,7 +10,7 @@
                     <form action="{{ url()->current() }}" method="GET">
                         <div class="input-group input-group-custom input-group-merge">
                            <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="Search by Order ID" value="{{ requestString('searchValue') }}">
+                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="{{ translate('search_by_product_name') }}" value="{{ requestString('searchValue') }}">
                                 <div class="input-group-append search-submit">
                                     <button type="submit">
                                         <i class="fi fi-rr-search"></i>
@@ -104,7 +104,7 @@
                     <form action="{{ url()->current() }}" method="GET">
                         <div class="input-group">
                             <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="Search by Order ID" value="{{ requestString('searchValue') }}">
+                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="{{ translate('search_by_product_name') }}" value="{{ requestString('searchValue') }}">
                                 <div class="input-group-append search-submit">
                                     <button type="submit">
                                         <i class="fi fi-rr-search"></i>
@@ -270,6 +270,7 @@
                                      <form action="{{ route('admin.deal.clearance-sale.product-status-update') }}"
                                            method="post" id="clearance-sale-product-status{{ $clearanceProduct['id']}}-form" class="no-reload-form">
                                          @csrf
+                                         <input type="hidden" name="product_id" value="{{ $clearanceProduct['product_id'] }}">
                                          <label class="switcher" for="clearance-sale-product-status{{ $clearanceProduct['id']}}">
                                              <input
                                                  class="switcher_input custom-modal-plugin"
@@ -293,7 +294,7 @@
                                 </td>
                                 <td>
                                      <div class="d-flex justify-content-center">
-                                         <a title="Delete" class="btn btn-outline-danger icon-btn stock-clearance-delete-data" href="javascript:" data-id="clearance-product-{{ $clearanceProduct->id }}">
+                                         <a title="{{ translate('Delete') }}" class="btn btn-outline-danger icon-btn stock-clearance-delete-data" href="javascript:" data-id="clearance-product-{{ $clearanceProduct->id }}">
                                              <i class="fi fi-rr-trash"></i>
                                          </a>
                                      </div>

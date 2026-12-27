@@ -175,6 +175,21 @@ class TheVatReportKeepsEachCurrencyApartTest extends TestCase
         $this->assertSame(['1.646', '8.0505', '15.0434'], $this->taxOfEachOrder($answer));
     }
 
+    public function test_a_tax_of_the_same_name_is_answered_once_for_each_rate(): void
+    {
+        $this->sellInRiyals();
+        $this->sellInDinars();
+        DB::table('order_taxes')->where('order_id', 201)->where('tax_name', 'VAT')->update(['tax_rate' => 5]);
+        $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
+
+        $vat = array_filter($this->asTheVendorsApp()->assertOk()->json('type_wise_taxes_list')[0]['data'], fn (array $tax): bool => $tax['name'] === 'VAT');
+
+        $this->assertEqualsCanonicalizing([[5.0, ['KWD']], [15.0, ['SAR']]], array_map(
+            fn (array $tax): array => [(float) $tax['tax_rate'], array_values(array_unique(array_column(array_filter($tax['total_amount_by_currency'], fn (array $amount): bool => $amount['total_amount'] > 0), 'currency_code')))],
+            array_values($vat),
+        ));
+    }
+
     /** A tax only the Kuwaiti orders were charged is no riyals at all. It is a number still: the released build formats it without asking. */
     public function test_a_tax_that_no_riyal_order_was_charged_is_zero_and_not_nothing(): void
     {

@@ -99,6 +99,11 @@ class DeliveryMan extends Model
         return $reader->isTheRider(riderId: $this->attributes['id'] ?? null) || $reader->isTheShop(sellerId: $this->attributes['seller_id'] ?? null);
     }
 
+    public static function countryCodeWithItsPlus(?string $code): ?string
+    {
+        return blank($code) ? $code : '+' . ltrim(trim($code), '+');
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'delivery_man_id');

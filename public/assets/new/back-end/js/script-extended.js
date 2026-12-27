@@ -317,7 +317,7 @@ $(document).ready(function() {
                     .attr("src", fileURL)
                     .removeClass("d-none");
             } else {
-                alert("Please select a valid image file.");
+                alert(inTheirWords("Please select a valid image file."));
             }
         }
     });

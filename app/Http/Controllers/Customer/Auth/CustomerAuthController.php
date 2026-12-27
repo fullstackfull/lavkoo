@@ -32,6 +32,7 @@ use App\Models\LoginSetup;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\PasswordOfAProviderAccount;
 use Illuminate\Support\Arr;
 
 class CustomerAuthController extends Controller
@@ -235,7 +236,7 @@ class CustomerAuthController extends Controller
         }
 
         $loginMedia = $user['phone'] ? 'phone' : 'email';
-        if (auth('customer')->attempt([$loginMedia => $user[$loginMedia], 'password' => $request['password']], $remember)) {
+        if (auth('customer')->attemptWhen([$loginMedia => $user[$loginMedia], 'password' => $request['password']], PasswordOfAProviderAccount::isOneItsOwnerSet($request['password']), $remember)) {
             if (!$user['is_active']) {
                 auth()->guard('customer')->logout();
                 if ($request->ajax()) {
@@ -509,7 +510,7 @@ class CustomerAuthController extends Controller
                 } else {
                     session()->put('tempCustomerInfo', [
                         'phone' => $identity,
-                        'password' => bcrypt(random_int(11111111, 99999999)),
+                        'password' => PasswordOfAProviderAccount::nobodyKnows(),
                         'referral_code' => Helpers::generate_referer_code(),
                     ]);
                     $this->customerAuthService->rememberVerifiedPhone(phone: $identity);
@@ -650,7 +651,7 @@ class CustomerAuthController extends Controller
                 $token->save();
             } else {
                 $new_token = new PhoneOrEmailVerification();
-                $new_token->phone_or_email = $user['email'];
+                $new_token->phone_or_email = $user['phone'];
                 $new_token->token = $newTokenGenerate;
                 $new_token->created_at = now();
                 $new_token->updated_at = now();
@@ -752,7 +753,7 @@ class CustomerAuthController extends Controller
         } else {
             $user = $this->customerRepo->updateOrCreate(params: ['phone' => $responseData['phoneNumber']], data: [
                 'phone' => $responseData['phoneNumber'],
-                'password' => bcrypt(random_int(11111111, 99999999)),
+                'password' => PasswordOfAProviderAccount::nobodyKnows(),
                 'referral_code' => Helpers::generate_referer_code(),
             ]);
             return redirect()->route('customer.auth.login.update-info', ['identity' => base64_encode($responseData['phoneNumber'])]);

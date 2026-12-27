@@ -162,36 +162,38 @@ class ProductRepository implements ProductRepositoryInterface
                     return $query->where(['user_id' => $filters['seller_id']]);
                 });
         })->when($searchValue, function ($query) use ($filters, $searchValue) {
-            $product_ids = $this->translation->where('translationable_type', 'App\Models\Product')
-                ->where('key', 'name')
-                ->where('value', 'like', "%{$searchValue}%")
-                ->pluck('translationable_id')?->toArray() ?? [];
+            $query->where(function ($query) use ($filters, $searchValue) {
+                $product_ids = $this->translation->where('translationable_type', 'App\Models\Product')
+                    ->where('key', 'name')
+                    ->where('value', 'like', "%{$searchValue}%")
+                    ->pluck('translationable_id')?->toArray() ?? [];
 
-            $getProductIds = $this->product->where('name', 'like', "%{$searchValue}%")->get()?->pluck('id')?->toArray() ?? [];
-            $product_ids = array_merge($product_ids, $getProductIds);
-            return $query->where('name', 'like', "%{$searchValue}%")
-                ->orWhere(function ($query) use ($filters) {
-                    if (isset($filters['code'])) {
-                        $query->where('code', 'like', "%{$filters['code']}%")
-                            ->orWhere('barcode', 'like', "%{$filters['code']}%");
-                    }
-                })
-                ->when(isset($filters['added_by']) && !$this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters, $product_ids) {
-                    return $query->when(!empty($product_ids) && count($product_ids) > 0, function ($query) use ($product_ids) {
-                            return $query->whereIn('id', $product_ids);
-                        })
-                        ->where(['added_by' => 'seller'])
-                        ->when(isset($filters['seller_id']), function ($query) use ($filters) {
-                            return $query->where(['user_id' => $filters['seller_id']]);
-                        });
-                })
-                ->when(isset($filters['added_by']) && $this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters, $product_ids) {
-                    return $query->when(!empty($product_ids) && count($product_ids) > 0, function ($query) use ($product_ids) {
-                        return $query->where(function ($query) use ($product_ids) {
-                            return $query->orWhereIn('id', $product_ids);
-                        });
-                    })->where(['added_by' => 'admin']);
-                });
+                $getProductIds = $this->product->where('name', 'like', "%{$searchValue}%")->get()?->pluck('id')?->toArray() ?? [];
+                $product_ids = array_merge($product_ids, $getProductIds);
+                return $query->where('name', 'like', "%{$searchValue}%")
+                    ->orWhere(function ($query) use ($filters) {
+                        if (isset($filters['code'])) {
+                            $query->where('code', 'like', "%{$filters['code']}%")
+                                ->orWhere('barcode', 'like', "%{$filters['code']}%");
+                        }
+                    })
+                    ->when(isset($filters['added_by']) && !$this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters, $product_ids) {
+                        return $query->when(!empty($product_ids) && count($product_ids) > 0, function ($query) use ($product_ids) {
+                                return $query->whereIn('id', $product_ids);
+                            })
+                            ->where(['added_by' => 'seller'])
+                            ->when(isset($filters['seller_id']), function ($query) use ($filters) {
+                                return $query->where(['user_id' => $filters['seller_id']]);
+                            });
+                    })
+                    ->when(isset($filters['added_by']) && $this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters, $product_ids) {
+                        return $query->when(!empty($product_ids) && count($product_ids) > 0, function ($query) use ($product_ids) {
+                            return $query->where(function ($query) use ($product_ids) {
+                                return $query->orWhereIn('id', $product_ids);
+                            });
+                        })->where(['added_by' => 'admin']);
+                    });
+            });
         })->when(isset($filters['product_search_type']) && $filters['product_search_type'] == 'product_gallery', function ($query) use ($filters) {
             return $query->when(isset($filters['request_status']) && $filters['request_status'] != 'all', function ($query) use ($filters) {
                 return $query->where(['request_status' => $filters['request_status']]);

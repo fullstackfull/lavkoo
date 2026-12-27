@@ -142,7 +142,7 @@
                                             <input id="datatableSearch_" type="search" name="searchValue"
                                                    class="form-control"
                                                    placeholder="{{ translate('search_orders') }}"
-                                                   aria-label="Search orders"
+                                                   aria-label="{{ translate('search_orders') }}"
                                                    value="{{ requestString('searchValue') }}"
                                             >
                                             <div class="input-group-append search-submit">
@@ -295,7 +295,7 @@
          aria-labelledby="savedAddressOffcanvasLabel">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('saved_address') }}</h3>
-            <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             @if($customer->addresses->isEmpty())

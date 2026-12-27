@@ -101,7 +101,7 @@
                                                                     {{ translate('order_note') }}
                                                                 </h3>
                                                                 <button type="button" class="btn-close border-0"
-                                                                        data-dismiss="modal" aria-label="Close"><i
+                                                                        data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
                                                                         class="tio-clear"></i></button>
                                                             </div>
                                                             <div class="modal-body px-4 px-sm-5 pt-0">
@@ -228,7 +228,7 @@
                                                     </div>
                                                     @if(isset($productDetails->digital_product_type) && $productDetails->digital_product_type == 'ready_after_sell')
                                                         <button type="button" class="btn btn-sm btn--primary mt-2"
-                                                                title="File Upload" data-toggle="modal"
+                                                                title="{{ translate('File_Upload') }}" data-toggle="modal"
                                                                 data-target="#fileUploadModal-{{ $detail->id }}"
                                                         >
                                                             <i class="tio-file-outlined"></i> {{translate('file')}}
@@ -272,7 +272,7 @@
                                                     @csrf
                                                     <div class="modal-header border-0 px-2 pt-2 pb-0 d-flex justify-content-end">
                                                         <button type="button" class="btn btn-circle border-0 fs-12 text-body bg-section2 shadow-none"
-                                                                style="--size: 1.5rem;" data-dismiss="modal" aria-label="Close">
+                                                                style="--size: 1.5rem;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                                             <i class="fi fi-sr-cross-small fs-16 d-flex"></i>
                                                         </button>
                                                     </div>
@@ -494,7 +494,7 @@
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize d-flex flex-column">
                                                             <span>{{ translate('Due_Amount_Paid_By') }}</span>
-                                                            <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method)) }})</span>
+                                                            <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method))) }})</span>
                                                         </td>
                                                         <td class="text-end text-dark">
                                                             {{ orderMoney(order: $order, amount: $order?->latestEditHistory?->order_due_amount) }}
@@ -538,7 +538,7 @@
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize">
                                                             <strong>{{ translate('Returned_By') }}</strong>
-                                                            <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method)) }})</span>
+                                                            <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method))) }})</span>
                                                         </td>
                                                         <td class="text-end text-dark">
                                                             <strong>
@@ -701,7 +701,7 @@
                                 </h4>
                                 @if($order['order_status'] !== 'delivered')
                                     <button class="btn btn-outline-primary btn-sm square-btn"
-                                            title="Edit"
+                                            title="{{ translate('Edit') }}"
                                             data-toggle="modal"
                                             data-target="#billingAddressUpdateModal">
                                         <i class="tio-edit" style="font-size: 15px;"></i>
@@ -1324,7 +1324,7 @@
                 <div class="modal-content">
                     <div class="modal-header pb-4">
                         <h3 class="mb-0">{{translate('order_verification_images')}}</h3>
-                        <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="Close"><i
+                        <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
                                 class="tio-clear"></i></button>
                     </div>
                     <div class="modal-body px-4 px-sm-5 pt-0">
@@ -1360,7 +1360,7 @@
                 <div class="modal-content">
                     <div class="modal-header pb-4">
                         <h3 class="mb-0 text-center w-100">{{translate('shipping_address')}}</h3>
-                        <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="Close"><i
+                        <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
                                 class="tio-clear"></i></button>
                     </div>
                     <div class="modal-body px-4 px-sm-5 pt-0">
@@ -1491,7 +1491,7 @@
                     <div class="modal-content">
                         <div class="modal-header pb-4">
                             <h3 class="mb-0 text-center w-100">{{translate('billing_address')}}</h3>
-                            <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="Close"><i
+                            <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
                                     class="tio-clear"></i></button>
                         </div>
                         <div class="modal-body px-4 px-sm-5 pt-0">
@@ -1630,7 +1630,7 @@
             <div class="modal-content">
                 <div class="modal-header pb-0 pt-4">
                     <button type="button" class="close position-absolute right-3 top-3" data-dismiss="modal"
-                            aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            aria-label="{{ translate('Close') }}"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-header justify-content-center pt-0 pb-0">
                     <h3 class="modal-title"
@@ -1908,7 +1908,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">{{translate('update_third_party_delivery_info')}}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -1945,7 +1945,7 @@
             <div class="modal-content">
                 <div class="modal-header border-0 p-2 pb-0 d-flex justify-content-end">
                     <button type="button" class="btn btn-circle border-0 fs-12 text-body bg-section2 shadow-none"
-                            style="--size: 2rem;" data-dismiss="modal" aria-label="Close">
+                            style="--size: 2rem;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <i class="fi fi-sr-cross"></i>
                     </button>
                 </div>

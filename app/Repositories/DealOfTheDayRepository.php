@@ -47,7 +47,9 @@ class DealOfTheDayRepository implements DealOfTheDayRepositoryInterface
         $query = $this->dealOfTheDay
             ->with($relations)
             ->when($searchValue, function ($query) use($searchValue){
-                $query->orWhere('title', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->orWhere('title', 'like', "%$searchValue%");
+                });
             })
             ->when(isset($filters['product_id']), function ($query) use ($filters){
                 return $query->where(['product_id'=>$filters['product_id']]);

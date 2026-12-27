@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\VendorReportExport;
+use App\Services\Reports\ReportWindow;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
@@ -38,7 +39,7 @@ class VendorProductSaleReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $seller_id = $request['seller_id'] ?? 'all';
         $query_param = ['seller_id' => $seller_id, 'date_type' => $date_type, 'from' => $from, 'to' => $to, 'search' => $search];
 
@@ -162,14 +163,14 @@ class VendorProductSaleReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         if ($date_type == 'this_year') {
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
             $current_end_year = date('Y-12-31');
-            $from_year = Carbon::parse($from)->format('Y');
+            $from_year = date('Y');
             return self::seller_report_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') { //this month table
             $current_month_start = date('Y-m-01');
@@ -356,7 +357,7 @@ class VendorProductSaleReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
         $vendor = $request['seller_id'] ? $this->vendorRepo->getFirstWhere(params: ['id' => $request['seller_id']]) : 'all';
 
         // A sum of the order lines' tax was loaded here and nothing read it: the export's view (file-exports/vendor-report)

@@ -1037,12 +1037,12 @@ trait UpdateClass
                 $oldPath = $getBanner['storage'] . '/banner/' . $getBanner['image_name'];
                 $newPath = 'public/business-pages/' . $getBanner['image_name'];
 
-                if (!Storage::exists('public/business-pages')) {
-                    Storage::makeDirectory('public/business-pages', 0775, true);
+                if (!Storage::disk('local')->exists('public/business-pages')) {
+                    Storage::disk('local')->makeDirectory('public/business-pages', 0775, true);
                 }
 
-                if (Storage::exists($oldPath)) {
-                    Storage::move($oldPath, $newPath);
+                if (Storage::disk('local')->exists($oldPath)) {
+                    Storage::disk('local')->move($oldPath, $newPath);
                     Attachment::create([
                         'attachable_type' => 'App\Models\BusinessPage',
                         'attachable_id' => $businessPage->id,

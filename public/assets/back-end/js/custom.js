@@ -1464,7 +1464,7 @@ $(".form-submit").on("click", async function () {
                             }
                         }
                     } else {
-                        toastMagic.error("An unexpected error occurred.");
+                        toastMagic.error(inTheirWords("An unexpected error occurred."));
                     }
                 },
                 complete: function () {

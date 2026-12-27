@@ -1,5 +1,6 @@
 @php
     use App\Enums\DemoConstant;
+    use App\Services\Storefront\StorefrontCatalog;
     $verificationBy = getWebConfig('vendor_forgot_password_method') ?? 'phone';
 @endphp
 <x-k.entry :title="translate('forgot_password')" :heading="translate('reset_password')" :line="translate('your_orders_products_and_payouts_in_one_place')">
@@ -79,6 +80,7 @@
     </x-slot:scripts>
 
     <x-slot:after>
+        <span class="system-default-country-code" data-value="{{ StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInput.js') }}"></script>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/utils.js') }}"></script>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInout-validation.js') }}"></script>

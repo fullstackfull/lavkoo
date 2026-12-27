@@ -20,7 +20,7 @@
                             <button type="button"
                                     class="btn btn-close close p-1 border-0"
                                     data-dismiss="modal"
-                                    aria-label="Close">
+                                    aria-label="{{ translate('Close') }}">
                                 <i class="fi fi-rr-cross-small fs-14 d-flex"></i>
                             </button>
                         </div>

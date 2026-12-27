@@ -4,7 +4,7 @@
         <img width="80" class="mb-20"
              src="{{dynamicAsset(path: 'public/assets/new/back-end/img/modal/3rd-party-storage-image.png') }}"
              alt="">
-        <h2 class="mb-2">{{ translate('switch_to_bdt_as_the_default_currency').' ?' }}</h2>
+        <h2 class="mb-2">{{ translate('switch_the_default_currency_to') . ': ' . $defaultCurrency?->name . ' (' . $defaultCurrency?->code . ')' }}</h2>
         <p class="mb-20 px-4">
             {{ translate('when_you_change_the_default_currency_all_listed_exchange_rates_will_automatically_update.') }}
             {{ translate('to_ensure_the_accuracy_please_manually_review_and_adjust_the_fractional_values.') }}

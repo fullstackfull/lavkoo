@@ -105,7 +105,7 @@
                             <span class="k-num">{{orderMoney(order: $refund_transaction, amount: $refund_transaction->amount)}}</span>
                         </td>
                         <td>
-                            {{ $refund_transaction->transaction_type == 'Refund' ? translate('refunded') : str_replace('_',' ',$refund_transaction->transaction_type)}}
+                            {{ $refund_transaction->transaction_type == 'Refund' ? translate('refunded') : translateIfKnown(str_replace('_',' ',$refund_transaction->transaction_type))}}
                         </td>
                     </tr>
                 @endforeach

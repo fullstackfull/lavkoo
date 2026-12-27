@@ -59,9 +59,8 @@ class GenerateEntity extends Command
             $repositoryContent .= "use Illuminate\Pagination\LengthAwarePaginator;\n\n";
             $repositoryContent .= "class {$entity}Repository implements {$entity}RepositoryInterface\n";
             $repositoryContent .= "{\n";
-            $repositoryContent .= "    public function __construct({$entity} \$model)\n";
+            $repositoryContent .= "    public function __construct(private readonly {$entity} \$model)\n";
             $repositoryContent .= "    {\n";
-            $repositoryContent .= "        parent::__construct(\$model);\n";
             $repositoryContent .= "    }\n\n";
             $repositoryContent .= "    public function add(array \$data): string|object\n";
             $repositoryContent .= "    {\n";
@@ -71,11 +70,11 @@ class GenerateEntity extends Command
             $repositoryContent .= "    {\n";
             $repositoryContent .= "        // TODO: Implement getFirstWhere() method.\n";
             $repositoryContent .= "    }\n\n";
-            $repositoryContent .= "    public function getList(array \$orderBy = [], array \$relations = [], int|string \$dataLimit = DEFAULT_DATA_LIMIT, int \$offset = null): Collection|LengthAwarePaginator\n";
+            $repositoryContent .= "    public function getList(array \$orderBy = [], array \$relations = [], int|string \$dataLimit = DEFAULT_DATA_LIMIT, ?int \$offset = null): Collection|LengthAwarePaginator\n";
             $repositoryContent .= "    {\n";
             $repositoryContent .= "        // TODO: Implement getList() method.\n";
             $repositoryContent .= "    }\n\n";
-            $repositoryContent .= "    public function getListWhere(array \$orderBy = [], string \$searchValue = null, array \$filters = [], array \$relations = [], int|string \$dataLimit = DEFAULT_DATA_LIMIT, int \$offset = null): Collection|LengthAwarePaginator\n";
+            $repositoryContent .= "    public function getListWhere(array \$orderBy = [], ?string \$searchValue = null, array \$filters = [], array \$relations = [], int|string \$dataLimit = DEFAULT_DATA_LIMIT, ?int \$offset = null): Collection|LengthAwarePaginator\n";
             $repositoryContent .= "    {\n";
             $repositoryContent .= "        // TODO: Implement getListWhere() method.\n";
             $repositoryContent .= "    }\n\n";

@@ -3,7 +3,7 @@
         aria-labelledby="offcanvasProductGalleryFilterLabel" style="--bs-offcanvas-width: 500px;">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Filter') }}</h3>
-            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="Close">
+            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross"></i>
             </button>
         </div>

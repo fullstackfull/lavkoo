@@ -97,13 +97,13 @@ class SellerStatementController extends Controller
             foreach ($rows as $row) {
                 fputcsv($handle, [
                     $row['created_at'],
-                    $row['entry_type'],
+                    translate($row['entry_type']),
                     $row['description'],
                     $row['order_id'],
                     amountForAFile(amount: $row['credit'], currencyCode: $currencies[$row['id']]),
                     amountForAFile(amount: $row['debit'], currencyCode: $currencies[$row['id']]),
                     amountForAFile(amount: $row['balance_after'], currencyCode: $currencies[$row['id']]),
-                    $row['status'],
+                    translate($row['status']),
                     $row['payout_reference'],
                     $row['settlement_reference'],
                     ...($namesTheCurrency ? [$row['currency_code']] : []),

@@ -3,7 +3,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">{{ translate('ready_to_Leave') . '?' }}</h5>
-                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <button class="close" type="button" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">×</span>
                 </button>
             </div>
@@ -55,13 +55,13 @@
                 <div class="d-flex flex-column gap-2 w-100">
                     <div class="bg-info bg-opacity-10 rounded p-2 fs-12">
                         <span>
-                            Use UP/DOWN
+                            {{ translate('search_hint_move_with') }}
                             <span class="p-1 bg-white rounded lh-1"><i class="fi fi-rr-arrow-small-up"></i></span>
                             <span class="p-1 bg-white rounded lh-1"><i class="fi fi-rr-arrow-small-down"></i></span>
-                            to browse, ENTER
+                            {{ translate('search_hint_and_press') }}
                             <span class="p-1 bg-white rounded lh-1 fs-10"><i
                                     class="fi fi-rr-arrow-turn-down-left"></i></span>
-                            to select.
+                            {{ translate('search_hint_to_open') }}
                         </span>
                     </div>
                     <div class="d-flex gap-2 align-items-center position-relative">
@@ -70,7 +70,7 @@
                             <div class="d-flex align-items-center global-search-container">
                                 <input autocomplete="off" class="form-control flex-grow-1 rounded-10 search-input"
                                     id="advance-search-input-global" maxlength="255" name="search" type="search"
-                                    placeholder="{{ translate('Search_by_keyword') }}" aria-label="Search" autofocus>
+                                    placeholder="{{ translate('Search_by_keyword') }}" aria-label="{{ translate('Search') }}" autofocus>
                             </div>
                         </form>
                         <div class="position-absolute esc-button">

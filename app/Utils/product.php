@@ -4,6 +4,7 @@ use App\Models\FlashDeal;
 use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\Checkout\WholeCoins;
 use App\Utils\ProductManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -108,11 +109,11 @@ if (!function_exists('getPriceRangeWithDiscount')) {
         } else {
             if (isset($product['clearanceSale']) && $product['clearanceSale']) {
                 $discountAmount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productUnitPrice);
-                $productDiscountedPrice = webCurrencyConverter(amount: $productUnitPrice - $discountAmount);
+                $productDiscountedPrice = webCurrencyConverter(amount: $productUnitPrice - WholeCoins::of(amount: $discountAmount));
                 return '<del class="product-total-unit-price align-middle text-muted opacity-75 fs-20 fw-semibold lh-1">' . webCurrencyConverter(amount: $productUnitPrice) . '</del>' . '<span class="discounted-unit-price text-primary fs-30 fw-bold lh-1">' . $productDiscountedPrice . '</span>';
 
             } elseif ($product->discount > 0) {
-                $productDiscountedPrice = webCurrencyConverter(amount: $productUnitPrice - getProductDiscount(product: $product, price: $productUnitPrice));
+                $productDiscountedPrice = webCurrencyConverter(amount: $productUnitPrice - WholeCoins::of(amount: getProductDiscount(product: $product, price: $productUnitPrice)));
                 return '<del class="product-total-unit-price align-middle text-muted opacity-75 fs-20 fw-semibold lh-1">' . webCurrencyConverter(amount: $productUnitPrice) . '</del>' . '<span class="discounted-unit-price text-primary fs-30 fw-bold lh-1">' . $productDiscountedPrice . '</span>';
             } else {
                 return '<span class="discounted-unit-price text-primary fs-30 fw-bold lh-1">' . webCurrencyConverter(amount: $productUnitPrice) . '</span>';

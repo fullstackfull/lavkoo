@@ -43,7 +43,7 @@ $checkSetupGuideCheckedSteps = collect($checkSetupGuideRequirements['steps'])->f
                         </div>
                     </div>
 
-                    <button type="button" data-bs-dismiss="modal" aria-label="Close"
+                    <button type="button" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"
                             class="btn-close position-absolute start-100 rtl_end-100 d-none d-sm-block bg-white rounded-circle opacity-100 top-0 m-2 p-2">
                     </button>
                 </div>
@@ -81,7 +81,7 @@ $checkSetupGuideCheckedSteps = collect($checkSetupGuideRequirements['steps'])->f
 
                     @foreach($checkSetupGuideRequirements['steps'] as $checkSetupGuideStepKey => $checkSetupGuideStep)
                         @if(!$checkSetupGuideStep['checked'])
-                            <div data-bs-dismiss="modal" aria-label="Close">
+                            <div data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 <a class="btn btn-primary btn-sm position-absolute end-40 bottom-20"
                                     href="{{ $checkSetupGuideStep['route'] }}?offcanvasShow=offcanvasSetupGuide">
                                     {{ translate('Lets_Start') }}

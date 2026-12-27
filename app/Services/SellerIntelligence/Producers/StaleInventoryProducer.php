@@ -4,9 +4,10 @@ namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\SellerInsight;
 use App\Services\Marketplace\StockPolicy;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -54,7 +55,7 @@ class StaleInventoryProducer implements InsightProducer
         $products = DB::table('products')
             ->where(['added_by' => 'seller', 'user_id' => $sellerId, 'product_type' => 'physical'])
             ->limit(self::LIMIT * 5)
-            ->get(['id', 'name', 'status', 'current_stock', 'unit_price', 'purchase_price']);
+            ->get(['id', 'name', 'status', 'current_stock', 'unit_price', 'purchase_price', 'storefront_country']);
 
         if ($products->isEmpty()) {
             return [];
@@ -108,10 +109,8 @@ class StaleInventoryProducer implements InsightProducer
 
         // What the units cost, where the seller recorded a cost. Falls back to nothing rather than
         // to the selling price, which would overstate committed money as though it were revenue.
-        $tiedUp = round(array_sum(array_map(
-            fn (object $product) => (float) ($product->purchase_price ?: 0) * (int) $product->current_stock,
-            $products,
-        )), 2);
+        $cost = fn (object $product): float => (float) ($product->purchase_price ?: 0) * (int) $product->current_stock;
+        $tiedUp = round(array_sum(array_map($cost, $products)), 2);
 
         yield new InsightDraft(
             sellerId: $sellerId,
@@ -122,17 +121,18 @@ class StaleInventoryProducer implements InsightProducer
             // says nothing twice — and the capital clause is dropped rather than printed as a dash
             // when no cost was recorded, because "holding — in stock" is not a sentence.
             body: $tiedUp
-                ? Copy::choice('insight_body_stale_inventory_one', 'insight_body_stale_inventory', count($products), [
+                ? InsightSentence::choice('insight_body_stale_inventory_one', 'insight_body_stale_inventory', count($products), [
                     'days' => $staleDays,
-                    'value' => $tiedUp,
+                    'value' => app(InsightMoney::class)->sum(rows: $products, amountOf: $cost),
                 ])
-                : Copy::choice('insight_body_stale_inventory_one_no_cost', 'insight_body_stale_inventory_no_cost', count($products), [
+                : InsightSentence::choice('insight_body_stale_inventory_one_no_cost', 'insight_body_stale_inventory_no_cost', count($products), [
                     'days' => $staleDays,
                 ]),
             entityType: 'product_group',
             entityId: $kind,
             metric: count($products),
             impact: $tiedUp ?: null,
+            impactCurrency: app(InsightMoney::class)->currencyOf(rows: $products),
             actionKey: 'open_products',
             actionParams: [
                 'product_ids' => array_slice(array_map(fn (object $product) => $product->id, $products), 0, 50),

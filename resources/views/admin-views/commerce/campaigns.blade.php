@@ -218,6 +218,8 @@
     (function () {
         'use strict';
 
+        var WORDS = @json(\App\Services\Commerce\CommerceWords::all());
+
         var SLOTS = @json($slots);
         var TYPES = @json($types);
         var host = document.getElementById('cp-overrides');
@@ -272,7 +274,7 @@
                     } else {
                         input = document.createElement('input');
                         input.type = (key === 'limit' || key === 'height' || key === 'collection_id') ? 'number' : 'text';
-                        input.placeholder = key.replace(/_/g, ' ');
+                        input.placeholder = (WORDS[key] || key);
                         input.className = 'form-control form-control-sm';
                         if (settings[key] !== undefined && settings[key] !== null) input.value = settings[key];
                         if (key === 'image' || key === 'link') input.dir = 'ltr';
@@ -290,7 +292,7 @@
                 options.forEach(function (option) {
                     var choice = document.createElement('option');
                     choice.value = option;
-                    choice.textContent = option.replace(/_/g, ' ');
+                    choice.textContent = (WORDS[option] || option);
                     if (option === value) choice.selected = true;
                     node.appendChild(choice);
                 });

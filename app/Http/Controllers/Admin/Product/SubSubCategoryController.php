@@ -88,7 +88,8 @@ class SubSubCategoryController extends BaseController
 
     public function update(CategoryUpdateRequest $request, CategoryService $categoryService): JsonResponse
     {
-        $dataArray = $categoryService->getUpdateData(request: $request, data: (object)[]);
+        $category = $this->categoryRepo->getFirstWhere(params: ['id' => $request['id']]);
+        $dataArray = $categoryService->getUpdateData(request: $request, data: $category);
         $this->categoryRepo->update(id: $request['id'], data: $dataArray);
         $this->translationRepo->update(request: $request, model: 'App\Models\Category', id: $request['id']);
 

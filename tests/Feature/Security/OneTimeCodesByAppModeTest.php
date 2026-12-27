@@ -39,10 +39,6 @@ use Tests\Feature\Address\ApiAddressTestCase;
  *
  * No SMS gateway is configured, so the routes answer that the message could not be sent; the code is written to its table before a gateway
  * is asked, and it is read from there.
- *
- * A defect of main that this test goes round and does not pin: the website's resend (Customer\Auth\CustomerAuthController::resendOTPCode)
- * for a customer who has no stored code makes `new PhoneOrEmailVerification()` in a file that does not import the class, so the request ends
- * in a 500. The test stores a code first, as the verification step of the website does.
  */
 class OneTimeCodesByAppModeTest extends ApiAddressTestCase
 {
@@ -119,12 +115,8 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
      * @var array<string, array{count: int, what: string}>
      */
     private const RANDOM_DRAWS_THAT_ARE_NOT_ONE_TIME_CODES = [
-        'app/Http/Controllers/Customer/Auth/CustomerAuthController.php' => ['count' => 2, 'what' => 'the unusable password of an account made by a social login, hashed'],
-        'app/Http/Controllers/Customer/Auth/SocialAuthController.php' => ['count' => 1, 'what' => 'the same'],
         'app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php' => ['count' => 1, 'what' => "two digits of a gateway's own reference"],
         'app/Http/Controllers/Payment_Methods/PaytmController.php' => ['count' => 1, 'what' => 'a character of the same'],
-        'app/Http/Controllers/RestAPI/v1/auth/CustomerAPIAuthController.php' => ['count' => 2, 'what' => 'the unusable password of an account made by a social login, hashed'],
-        'app/Http/Controllers/RestAPI/v1/auth/SocialAuthController.php' => ['count' => 1, 'what' => 'the same'],
         'app/Services/Analytics/CampaignService.php' => ['count' => 1, 'what' => 'a character of a campaign code, which names a campaign and authorises nothing'],
         'app/Services/Identity/GuestIdentifier.php' => ['count' => 1, 'what' => "a guest's row id"],
         'app/Services/PlatformAdmin/RecoveryCodes.php' => ['count' => 1, 'what' => 'a character of a recovery code (its own class, its own tests: not a four or six-digit one-time code)'],
@@ -300,6 +292,14 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         $this->postJson('/vendor/auth/forgot-password/index', ['identity' => self::PHONE]);
 
         return $this->codeOf('password_resets', 'identity', userType: 'seller');
+    }
+
+    /** The code is looked for under the phone it was asked for with, so that is where a first one is kept. */
+    public function test_a_code_asked_for_again_on_the_website_is_kept_under_the_phone_when_there_was_none(): void
+    {
+        $this->post('/customer/auth/login/resend-otp-code', ['identity' => base64_encode(self::PHONE)]);
+
+        $this->assertSame([self::PHONE], DB::table('phone_or_email_verifications')->pluck('phone_or_email')->all());
     }
 
     public function test_a_vendor_who_gives_their_email_is_sent_the_code_on_their_phone(): void
@@ -520,7 +520,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
      * not a one-time code at all (RANDOM_DRAWS_THAT_ARE_NOT_ONE_TIME_CODES, each named). A draw that is none of them fails here, and
      * the message says which file to read.
      *
-     * This is the case that makes the claim total. The thirty-nine draws of the application are now accounted for one by one.
+     * This is the case that makes the claim total. The draws of the application are now accounted for one by one.
      */
     public function test_every_random_draw_of_the_application_is_a_mode_decider_a_code_issuer_or_a_declared_other_use(): void
     {

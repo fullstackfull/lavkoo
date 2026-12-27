@@ -4,7 +4,10 @@ namespace Tests\Feature\Catalog;
 
 use App\Http\Controllers\Admin\Product\ProductController as AdminProductController;
 use App\Http\Controllers\Vendor\Product\ProductController as VendorProductController;
+use App\Models\Product;
+use App\Models\RestockProduct;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Blog\app\Http\Controllers\Admin\BlogController;
 use Tests\Support\BuildsBlogSchema;
@@ -202,5 +205,29 @@ class ADateRangeFilterIsReadTheSameWayByEveryScreenThatOffersOneTest extends Tes
         );
 
         $this->assertSame('blog::admin-views.blog.index', $view->name());
+    }
+
+    public function test_the_two_days_of_the_filter_window_narrow_the_restock_list(): void
+    {
+        $product = Product::withoutGlobalScopes()->value('id');
+        Product::withoutGlobalScopes()->where('id', $product)->update(['added_by' => 'admin']);
+        foreach (['2026-01-10 09:00:00', '2026-01-20 23:30:00', '2026-02-05 09:00:00'] as $askedAt) {
+            DB::table('restock_products')->insert(['product_id' => $product, 'created_at' => $askedAt, 'updated_at' => $askedAt]);
+        }
+        $days = fn (array $asked): array => $this->admin()->getRequestRestockListView(Request::create('/admin/products/request-restock-list', 'GET', $asked))
+            ->getData()['restockProducts']->map(fn (RestockProduct $row): string => $row->created_at->toDateString())->sort()->values()->all();
+
+        $this->assertSame(['2026-01-10', '2026-01-20', '2026-02-05'], $days([]));
+        $this->assertSame(['2026-01-20'], $days(['from' => '2026-01-15', 'to' => '2026-01-20']), 'the last day is held whole');
+        $this->assertSame(['2026-01-20', '2026-02-05'], $days(['from' => '2026-01-15']), 'a window may be left open at its end');
+        $this->assertSame(['2026-01-10'], $days(['to' => '2026-01-15']), 'and at its beginning');
+    }
+
+    public function test_days_that_are_not_days_are_refused_in_the_window_too(): void
+    {
+        $response = $this->vendor()->getRequestRestockListView(Request::create('/vendor/products/request-restock-list', 'GET', ['from' => 'x', 'to' => '2026-01-20']));
+
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame([['type' => 'error', 'message' => translate('Invalid_date_range_format')]], $this->toasts());
     }
 }

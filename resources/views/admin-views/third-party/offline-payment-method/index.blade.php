@@ -70,7 +70,7 @@
                                             <td>
                                                 <div class="d-flex flex-column gap-1">
                                                     @foreach ($method->method_fields as $item)
-                                                        <div>{{ ucwords(str_replace('_',' ',$item['input_name'])) }} : {{ $item['input_data'] }}</div>
+                                                        <div>{{ ucwords(translateIfKnown(str_replace('_',' ',$item['input_name']))) }} : {{ $item['input_data'] }}</div>
                                                     @endforeach
                                                 </div>
                                             </td>
@@ -78,7 +78,7 @@
                                                 <div class="d-flex flex-column gap-1">
                                                     @foreach ($method->method_informations as $item)
                                                     <div>
-                                                        {{ ucwords(str_replace('_',' ',$item['customer_input'])) }}
+                                                        {{ ucwords(translateIfKnown(str_replace('_',' ',$item['customer_input']))) }}
                                                     </div>
                                                     @endforeach
                                                 </div>
@@ -111,7 +111,7 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex justify-content-center gap-2">
-                                                    <a class="btn btn-outline-info icon-btn" title="Edit" href="{{route('admin.third-party.offline-payment-method.update', ['id'=>$method->id])}}">
+                                                    <a class="btn btn-outline-info icon-btn" title="{{ translate('Edit') }}" href="{{route('admin.third-party.offline-payment-method.update', ['id'=>$method->id])}}">
                                                         <i class="fi fi-sr-pencil"></i>
                                                     </a>
 

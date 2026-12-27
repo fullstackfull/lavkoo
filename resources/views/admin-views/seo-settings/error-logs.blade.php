@@ -62,7 +62,7 @@
                                     <span class="fw-semibold text-dark">{{$errorLog['hit_counts']}}</span>
                                 </td>
                                 <td class="text-center">
-                                    <span>{{date('M y', $errorLog['update_at'])}} <small>{{date('h:i A',$errorLog['update_at'])}}</small></span>
+                                    <span>{{ $errorLog['updated_at']?->format('d M Y') }} <small>{{ $errorLog['updated_at']?->format('h:i A') }}</small></span>
                                 </td>
                                 <td>
                                     @if($errorLog['redirect_url'])
@@ -169,7 +169,7 @@
                 <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                     <button type="button"
                             class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="Close">
+                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body px-20 py-0 mb-30">

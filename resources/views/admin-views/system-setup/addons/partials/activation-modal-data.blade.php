@@ -1,6 +1,6 @@
 <div class="modal-header border-0 pb-0 d-flex justify-content-end">
     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-            data-bs-dismiss="modal" aria-label="Close">
+            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
     </button>
 </div>
 <div class="modal-body px-30 py-0 mb-30">
@@ -21,7 +21,7 @@
                 <label class="form-label" for="username">
                     {{ translate('codecanyon_username') }}
                     <span class="text-danger">*</span>
-                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your username" data-bs-title="Enter your username">
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_username') }}" data-bs-title="{{ translate('Enter_your_username') }}">
                         <i class="fi fi-sr-info"></i>
                     </span>
                 </label>
@@ -32,7 +32,7 @@
                 <label class="form-label" for="purchase_code">
                     {{ translate('purchase_code') }}
                     <span class="text-danger">*</span>
-                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your purchase code" data-bs-title="Enter your purchase code">
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_purchase_code') }}" data-bs-title="{{ translate('Enter_your_purchase_code') }}">
                         <i class="fi fi-sr-info"></i>
                     </span>
                 </label>

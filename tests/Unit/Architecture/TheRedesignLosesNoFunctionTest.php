@@ -53,7 +53,35 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LINES_OF_A_PAPER = 'the document hands the same facts and figures to components/paper, which writes them; the choice between them is made where they are handed over';
 
+    private const THE_NAME_ITS_LIBRARY_READS = 'the control opens as before; the attribute now has the name the library of this panel listens for, data-bs-*, where the old name opened nothing';
+
+    private const THE_KEY_PRESSES_WHAT_IS_SHOWN = 'the shortcut of the till presses the same button by name, and only the one a person could press at that moment';
+
+    private const A_LANGUAGE_OPENED_BY_ITS_SCRIPT = 'the two languages of the page are opened by action-for-lang-tab-offcanvas; a second handler for the same press opened nothing';
+
+    private const THE_ACCOUNT_OF_THE_REQUEST = 'VendorWithdrawMethodInfo::namedIn() asks the same question and also finds the account of a request that names its method';
+
+    private const SPEAKS_THE_LANGUAGE_ASKED_FOR = 'the same guards, and the answer is written in the language that was asked for';
+
     private const GONE_ON_PURPOSE = [
+        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/category-governance.blade.php :: data-target' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/category-governance.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/returns.blade.php :: data-target' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/returns.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/seller-verification.blade.php :: data-target' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/seller-verification.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/suppliers.blade.php :: data-target' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/marketplace/suppliers.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/product/add/index.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/product/update/index.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/vendor-views/product/view.blade.php :: opens javascript:' => self::A_LANGUAGE_OPENED_BY_ITS_SCRIPT,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $withdrawRequest[\'request_method_type\'] == \'vendor\' && $withdrawRequest[\'withdrawal_method_id\'] != null' => self::THE_ACCOUNT_OF_THE_REQUEST,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $withdrawRequest[\'request_method_type\'] == \'vendor\' && $withdrawRequest[\'withdrawal_method_id\'] != null && $vendorWithdrawMethod[\'id\'] == $…' => self::THE_ACCOUNT_OF_THE_REQUEST,
+        'resources/views/admin-views/analytics/sections/settings.blade.php :: when !config(\'analytics.privacy.store_country\')' => 'the same line reads the rule the operator saved, not a file the platform does not have',
         'resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
         'resources/views/admin-views/business-settings/email-template/customer-mail-template/account-block.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
         'resources/views/admin-views/business-settings/email-template/customer-mail-template/account-unblock.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
@@ -296,6 +324,27 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
     private const ROUTES_CHANGED_ON_PURPOSE = [
+        'GET api/platform-admin/v1/alerts | platform_admin.alerts.view | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/audit-logs | platform_admin.audit_logs.view | platform_admin, platform_admin_auth, platform_admin_can:audit' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/configuration | platform_admin.configuration.view | platform_admin, platform_admin_auth, platform_admin_can:configuration' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/devices | platform_admin.devices.list | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/health | platform_admin.health.view | platform_admin, platform_admin_auth, platform_admin_can:health' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/inventory | platform_admin.inventory.view | platform_admin, platform_admin_auth, platform_admin_can:inventory' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/logistics | platform_admin.logistics.view | platform_admin, platform_admin_auth, platform_admin_can:logistics' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/market-notes | platform_admin.market_notes.view | platform_admin, platform_admin_auth, platform_admin_can:market_notes, platform_admin_level:2' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/market-settings | platform_admin.market_settings.view | platform_admin, platform_admin_auth, platform_admin_can:market_settings, platform_admin_level:2' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/markets | platform_admin.markets.view | platform_admin, platform_admin_auth, platform_admin_can:markets' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/orders | platform_admin.orders.view | platform_admin, platform_admin_auth, platform_admin_can:orders' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/overview | platform_admin.overview.view | platform_admin, platform_admin_auth, platform_admin_can:overview' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/products | platform_admin.products.view | platform_admin, platform_admin_auth, platform_admin_can:products' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/reports | platform_admin.reports.view | platform_admin, platform_admin_auth, platform_admin_can:reports' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/returns | platform_admin.returns.view | platform_admin, platform_admin_auth, platform_admin_can:returns' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/seller-task-approvals | platform_admin.seller_task_approvals.view | platform_admin, platform_admin_auth, platform_admin_can:seller_task_approvals, platform_admin_level:2' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/sellers | platform_admin.sellers.view | platform_admin, platform_admin_auth, platform_admin_can:sellers' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/stock-reviews | platform_admin.stock_reviews.view | platform_admin, platform_admin_auth, platform_admin_can:stock_reviews, platform_admin_level:2' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/platform-admin/v1/support-issues | platform_admin.support_issues.view | platform_admin, platform_admin_auth, platform_admin_can:support_assignment, platform_admin_level:2' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
+        'GET api/v3/seller/get-vat-tax-report-list | (none) | api, seller_api_auth, seller_market, api_lang, seller_can:finance.view' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
         'GET api/v1/taxmodule | api.taxmodule | api, auth:sanctum' => self::THE_GUARD_OF_THE_API,
         'DELETE admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
         'DELETE admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,

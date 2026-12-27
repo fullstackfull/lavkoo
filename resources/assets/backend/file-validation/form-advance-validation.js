@@ -1,5 +1,18 @@
 "use strict";
 
+/** A refusal in the language of the page, which the layout writes in #text-validate-translate. `:value` stands for the limit. */
+function sayInTheLanguageOfThePage(key, english, value = '') {
+    const words = document.getElementById('text-validate-translate')?.dataset[key] || english;
+
+    return words.replace(':value', value);
+}
+
+function sayThatItIsRequired(label) {
+    const words = sayInTheLanguageOfThePage('required', 'This field is required');
+
+    return label ? `${label}: ${words}` : words;
+}
+
 /**
  * FormMagicValidation
  * Initialize JustValidate on a form with auto rules for inputs, file validation, and helper methods.
@@ -63,7 +76,10 @@ function FormMagicValidation(form) {
 
     // Helper: get field label for error messages
     const getFieldLabel = (input) => input.closest('.form-group')?.querySelector('label')?.textContent?.trim()
-        || input.placeholder || 'This field';
+        || input.placeholder || '';
+
+    // A field is asked for where its own markup says so; every other one may be left empty.
+    const isAsked = (input) => input.required || input.dataset.requiredMsg !== undefined;
 
     // Auto-add rules to inputs
     form.querySelectorAll('input, textarea, select').forEach(input => {
@@ -73,26 +89,26 @@ function FormMagicValidation(form) {
         if (!name) return;
         const rules = [];
         if (form.classList.contains('form-advance-inputs-validation')) {
-            if (input.required && input.type === 'file') rules.push({ rule: 'required', errorMessage: input.dataset.requiredMsg || `${getFieldLabel(input)} is required` });
-            if (input.type === 'email') rules.push({ rule: 'email', errorMessage: input.dataset.emailMsg || 'Please enter a valid email address' });
-            if (input.type === 'number' || input.inputMode === 'numeric') rules.push({ rule: 'number', errorMessage: input.dataset.numberMsg || 'Please enter a valid number' });
-            if (input.type === 'url') rules.push({ rule: 'customRegexp', value: /^https?:\/\/.+/, errorMessage: input.dataset.urlMsg || 'Please enter a valid URL' });
-            if (input.minLength) rules.push({ rule: 'minLength', value: parseInt(input.minLength), errorMessage: input.dataset.minlengthMsg || `Minimum ${input.minLength} characters` });
-            if (input.maxLength && parseInt(input.maxLength) > 0) rules.push({ rule: 'maxLength', value: parseInt(input.maxLength), errorMessage: input.dataset.maxlengthMsg || `Maximum ${input.maxLength} characters` });
-            if (input.min) rules.push({ rule: 'minNumber', value: parseFloat(input.min), errorMessage: input.dataset.minMsg || `Minimum value is ${input.min}` });
-            if (input.max) rules.push({ rule: 'maxNumber', value: parseFloat(input.max), errorMessage: input.dataset.maxMsg || `Maximum value is ${input.max}` });
-            if (input.pattern) rules.push({ rule: 'customRegexp', value: new RegExp(input.pattern), errorMessage: input.dataset.patternMsg || 'Invalid format' });
+            if (input.required && input.type === 'file') rules.push({ rule: 'required', errorMessage: input.dataset.requiredMsg || sayThatItIsRequired(getFieldLabel(input)) });
+            if (input.type === 'email') rules.push({ rule: 'email', errorMessage: input.dataset.emailMsg || sayInTheLanguageOfThePage('validEmail', 'Please enter a valid email address') });
+            if (input.type === 'number' || input.inputMode === 'numeric') rules.push({ rule: 'number', errorMessage: input.dataset.numberMsg || sayInTheLanguageOfThePage('validNumber', 'Please enter a valid number') });
+            if (input.type === 'url') rules.push({ rule: 'customRegexp', value: /^https?:\/\/.+/, errorMessage: input.dataset.urlMsg || sayInTheLanguageOfThePage('validUrl', 'Please enter a valid URL') });
+            if (input.minLength) rules.push({ rule: 'minLength', value: parseInt(input.minLength), errorMessage: input.dataset.minlengthMsg || sayInTheLanguageOfThePage('minLength', 'Minimum :value characters', input.minLength) });
+            if (input.maxLength && parseInt(input.maxLength) > 0) rules.push({ rule: 'maxLength', value: parseInt(input.maxLength), errorMessage: input.dataset.maxlengthMsg || sayInTheLanguageOfThePage('maxLength', 'Maximum :value characters', input.maxLength) });
+            if (input.min) rules.push({ rule: 'minNumber', value: parseFloat(input.min), errorMessage: input.dataset.minMsg || sayInTheLanguageOfThePage('minValue', 'Minimum value is :value', input.min) });
+            if (input.max) rules.push({ rule: 'maxNumber', value: parseFloat(input.max), errorMessage: input.dataset.maxMsg || sayInTheLanguageOfThePage('maxValue', 'Maximum value is :value', input.max) });
+            if (input.pattern) rules.push({ rule: 'customRegexp', value: new RegExp(input.pattern), errorMessage: input.dataset.patternMsg || sayInTheLanguageOfThePage('invalidFormat', 'Invalid format') });
 
             // Standard rules
             // if (input.required && !input.classList.contains('select2-hidden-accessible')) {
             //     rules.push({
             //         rule: 'required',
-            //         errorMessage: input.dataset.requiredMsg || `${getFieldLabel(input)} is required`
+            //         errorMessage: input.dataset.requiredMsg || sayThatItIsRequired(getFieldLabel(input))
             //     });
             // }
 
             // Select2 auto-detect
-            if (input.classList.contains('select2-hidden-accessible')) {
+            if (input.classList.contains('select2-hidden-accessible') && isAsked(input)) {
                 rules.push({
                     rule: 'function',
                     validator: (val, field) => {
@@ -110,7 +126,7 @@ function FormMagicValidation(form) {
 
                         return false; // fallback for anything else
                     },
-                    errorMessage: input.dataset.requiredMsg || `${getFieldLabel(input)} is required`
+                    errorMessage: input.dataset.requiredMsg || sayThatItIsRequired(getFieldLabel(input))
                 });
             }
 
@@ -124,21 +140,21 @@ function FormMagicValidation(form) {
             //             // Required: at least one filled
             //             return Array.from(inputs).some(i => i.value && i.value.trim() !== '');
             //         },
-            //         errorMessage: input.dataset.requiredMsg || `${getFieldLabel(input)} is required`
+            //         errorMessage: input.dataset.requiredMsg || sayThatItIsRequired(getFieldLabel(input))
             //     });
             //     validator.addField(`[name="${name}"]`, rules);
             // } else {
             //     validator.addField(`[name="${name}"]`, rules);
             // }
 
-            if (name.endsWith('[]')) {
+            if (name.endsWith('[]') && Array.from(form.querySelectorAll(`[name="${name}"]`)).some(isAsked)) {
                 rules.push({
                     rule: 'function',
                     validator: (val, field) => {
-                        const inputs = form.querySelectorAll(`input[name="${name}"]`);
+                        const inputs = form.querySelectorAll(`[name="${name}"]`);
                         return Array.from(inputs).some(i => i.value && i.value.trim() !== '');
                     },
-                    errorMessage: input.dataset.requiredMsg || `${getFieldLabel(input)} is required`
+                    errorMessage: input.dataset.requiredMsg || sayThatItIsRequired(getFieldLabel(input))
                 });
             }
         }
@@ -168,7 +184,7 @@ function FormMagicValidation(form) {
                     rules.push({
                             rule: 'minFilesCount',
                             value: 1,
-                            errorMessage: input.dataset.requiredMsg || `${getFieldLabel(input)} is required`,
+                            errorMessage: input.dataset.requiredMsg || sayThatItIsRequired(getFieldLabel(input)),
                         },
                         // {
                         // rule: 'files',
@@ -189,14 +205,14 @@ function FormMagicValidation(form) {
                     rules.push({
                         rule: 'minFilesCount',
                         value: parseInt(input.dataset.minFiles, 10),
-                        errorMessage: `Select at least ${input.dataset.minFiles} file(s)`
+                        errorMessage: sayInTheLanguageOfThePage('minFiles', 'Select at least :value files', input.dataset.minFiles)
                     });
                 }
                 if (input.dataset.maxFiles) {
                     rules.push({
                         rule: 'maxFilesCount',
                         value: parseInt(input.dataset.maxFiles, 10),
-                        errorMessage: `Select at most ${input.dataset.maxFiles} file(s)`
+                        errorMessage: sayInTheLanguageOfThePage('maxFiles', 'Select at most :value files', input.dataset.maxFiles)
                     });
                 }
 
@@ -238,7 +254,7 @@ function FormMagicValidation(form) {
                 if (!fieldState.isValid) {
                     const message = fieldState.errorMessage ||
                         (fieldState.errors?.[0]) ||
-                        `Field is invalid`;
+                        sayInTheLanguageOfThePage('invalidFormat', 'Invalid format');
 
                     list.push({
                         element: fieldState.elem,
@@ -373,7 +389,7 @@ document.querySelectorAll('.form-advance-validation input[type="file"]').forEach
         // 🧩 Required check
         if (required && (!files || files.length === 0)) {
             isValid = false;
-            showErrorToast(`${getFieldLabel(this)} is required`);
+            showErrorToast(sayThatItIsRequired(getFieldLabel(this)));
             removeInputConnectedElements(this);
             return;
         }
@@ -385,7 +401,7 @@ document.querySelectorAll('.form-advance-validation input[type="file"]').forEach
             // 🧩 Size check
             if (f.size > maxSizeMb * 1024 * 1024) {
                 isValid = false;
-                showErrorToast(`${f.name} exceeds ${maxSizeMb}MB`);
+                showErrorToast(`${f.name}: ${sayInTheLanguageOfThePage('fileSizeLarger', 'File size is larger')} (${maxSizeMb}MB)`);
                 removeInputConnectedElements(this);
                 break;
             }
@@ -400,7 +416,7 @@ document.querySelectorAll('.form-advance-validation input[type="file"]').forEach
                 )
             ) {
                 isValid = false;
-                showErrorToast(`${f.name} has an invalid file type`);
+                showErrorToast(`${f.name}: ${sayInTheLanguageOfThePage('fileTypeNotAllowed', 'Invalid file type')}`);
                 removeInputConnectedElements(this);
                 break;
             }
@@ -419,7 +435,7 @@ function getFieldLabel(input) {
         input.dataset.label ||
         input.name ||
         input.id ||
-        'This field'
+        ''
     ).replace(/[_\[\]]+/g, ' ').trim();
 }
 
@@ -482,7 +498,7 @@ function xhrResponseManager(xhr) {
             toastMagic.error(value);
         });
     } else {
-        toastMagic.error('An unexpected error occurred.');
+        toastMagic.error(inTheirWords('An unexpected error occurred.'));
     }
 }
 function ajaxResponseManager(response) {

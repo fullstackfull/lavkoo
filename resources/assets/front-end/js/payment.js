@@ -163,7 +163,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const methodId = this.value;
             const orderId = this.dataset.orderId;
             const orderEditDue = this.dataset.editDue;
-            console.log(methodId, orderId, orderEditDue);
             if (methodId) {
                 pay_offline_method_field(methodId, orderEditDue, false, orderId);
             }
@@ -194,7 +193,6 @@ document.addEventListener('DOMContentLoaded', function () {
             el.classList.remove('d-flex');
             el.classList.add('d-none');
         });
-        console.log(modalHeaderSection);
     }
 
     function showModalHeaderSection() {
@@ -352,7 +350,7 @@ function initOrderChoosePaymentMethodModal(modal) {
             }
             if (!isChecked) {
                 e.preventDefault();
-                toastr.error("Please Select Payment method");
+                toastr.error(inTheirWords("Please Select Payment method"));
                 return false;
             }
         });

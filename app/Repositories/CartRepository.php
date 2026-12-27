@@ -33,12 +33,14 @@ class CartRepository implements CartRepositoryInterface
     {
         $query = $this->cart->whereIn('seller_id', [auth('seller')->id(), '0'])
             ->when(!empty($searchValue), function ($query) use ($searchValue) {
-                $key = explode(' ', $searchValue);
-                foreach ($key as $value) {
-                    $query->where('title', 'like', "%{$value}%")
-                        ->orWhere('code', 'like', "%{$value}%")
-                        ->orWhere('discount_type', 'like', "%{$value}%");
-                }
+                $query->where(function ($query) use ($searchValue) {
+                    $key = explode(' ', $searchValue);
+                    foreach ($key as $value) {
+                        $query->where('title', 'like', "%{$value}%")
+                            ->orWhere('code', 'like', "%{$value}%")
+                            ->orWhere('discount_type', 'like', "%{$value}%");
+                    }
+                });
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 return $query->orderBy(array_key_first($orderBy),array_values($orderBy)[0]);

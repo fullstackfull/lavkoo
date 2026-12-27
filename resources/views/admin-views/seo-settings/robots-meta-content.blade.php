@@ -111,7 +111,7 @@
                     <div class="modal-header">
                         <h2 class="modal-title w-100 text-center">{{ translate('Add_Page') }}</h2>
                         <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="Close">
+                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                         </button>
                     </div>
                     <div class="modal-body">

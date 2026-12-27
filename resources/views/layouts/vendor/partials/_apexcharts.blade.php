@@ -1,6 +1,4 @@
-@php
-    use Carbon\Carbon;
-@endphp
+@use('App\Services\Reports\ReportWindow')
 <div class="card remove-card-shadow h-100">
     <div class="card-body p-3 p-sm-4">
         <div class="row g-2 d-flex align-items-center justify-content-between">
@@ -19,9 +17,9 @@
 </div>
 <span id="statistics-data" data-statistics-title="{{translate($statisticsTitle)}}"
       data-statistics-value="{{json_encode($statisticsValue)}}" data-label="{{json_encode($label)}}"></span>
-<input name="dateType" value="{{ requestString('date_type') }}" data-count="{{count($label)}}"
-       data-start="{{Carbon::parse(request('from'))->format('d')}}"
-       data-end="{{Carbon::parse(request('to'))->format('d')}}"
-       data-from="{{Carbon::parse(request('from'))->format('m')}}"
-       data-to="{{Carbon::parse(request('to'))->format('m')}}" hidden>
+<input name="dateType" value="{{ ReportWindow::typeAsked(request()) }}" data-count="{{count($label)}}"
+       data-start="{{(ReportWindow::dayOf(requestString('from')) ?? now())->format('d')}}"
+       data-end="{{(ReportWindow::dayOf(requestString('to')) ?? now())->format('d')}}"
+       data-from="{{(ReportWindow::dayOf(requestString('from')) ?? now())->format('m')}}"
+       data-to="{{(ReportWindow::dayOf(requestString('to')) ?? now())->format('m')}}" hidden>
 <input name="currency_symbol_show_status" id="get-currency-status" value="{{!(isset($getCurrency)&& !$getCurrency) }}" hidden>

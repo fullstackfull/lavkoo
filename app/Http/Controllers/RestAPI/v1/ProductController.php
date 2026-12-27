@@ -488,7 +488,7 @@ class ProductController extends Controller
     public function getProductReviewByOrder(Request $request, $productId, $orderId): JsonResponse
     {
         $user = $request->user();
-        $reviews = Review::with('reply')->where(['product_id' => $productId, 'customer_id' => $user->id])->whereNull('delivery_man_id')->get();
+        $reviews = Review::with('reply')->writtenBy(customerId: $user->id)->where('product_id', $productId)->whereNull('delivery_man_id')->get();
         $reviewData = null;
         foreach ($reviews as $review) {
             if ($review->order_id == $orderId) {
@@ -505,7 +505,7 @@ class ProductController extends Controller
     public function deleteReviewImage(Request $request): JsonResponse
     {
         // Ownership scope: a customer may only edit their OWN review's images (route is auth:api).
-        $review = Review::where('id', $request['id'])->where('customer_id', auth('api')->id())->first();
+        $review = Review::writtenBy(customerId: auth('api')->id())->where('id', $request['id'])->first();
         if (!$review) {
             return response()->json(['message' => translate('access_Denied')], 403);
         }
@@ -611,22 +611,16 @@ class ProductController extends Controller
             ]);
         } else {
             $reviewArray = [
+                'id' => Review::freeIdOf(orderId: $request['order_id']),
                 'customer_id' => $request->user()->id,
                 'order_id' => $request['order_id'],
                 'product_id' => $request['product_id'],
                 'comment' => $request['comment'],
                 'rating' => $request['rating'],
                 'attachment' => $image_array,
+                'status' => 1,
             ];
 
-
-            $oldReview = Review::withoutGlobalScope('active')->where(['order_id' => $request['order_id']])->get();
-            if (count($oldReview) > 0) {
-                $review_id = $oldReview[0]['order_id'] . (count($oldReview) + 1);
-            } else {
-                $review_id = $request['order_id'] . '1';
-            }
-            $reviewArray['id'] = $review_id;
             Review::create($reviewArray);
         }
 
@@ -649,7 +643,7 @@ class ProductController extends Controller
         // Review::find($request['id']) was unscoped, so any authenticated customer could rewrite
         // any review in the store — comment, rating and attachments — by sending its id. A missing
         // row also fataled the request on the first property assignment below.
-        $review = Review::where(['id' => $request['id'], 'customer_id' => $request->user()->id])->first();
+        $review = Review::writtenBy(customerId: $request->user()->id)->where('id', $request['id'])->first();
         if (!$review) {
             return response()->json(['message' => translate('you_can_only_edit_your_own_review')], 403);
         }
@@ -896,30 +890,23 @@ class ProductController extends Controller
 
     public function getDigitalProductsAuthorList(Request $request): JsonResponse
     {
-        $shop = Shop::where('slug', $request['slug'])->first();
-        $productIds = Product::active()
-            ->when($shop && $shop['author_type'] == 'admin', function ($query) {
-                return $query->where(['added_by' => 'admin']);
-            })
-            ->when($shop && $shop['author_type'] != 'admin', function ($query) use ($request, $shop) {
-                return $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]);
-            })->pluck('id')->toArray();
-        $authors = ProductManager::getProductAuthorList(productIds: $productIds);
-        return response()->json($authors->values());
+        return response()->json(ProductManager::getProductAuthorList(productIds: $this->productsOfTheShopAskedFor(request: $request))->values());
     }
 
     public function getDigitalPublishingHouseList(Request $request): JsonResponse
     {
+        return response()->json(ProductManager::getPublishingHouseList(productIds: $this->productsOfTheShopAskedFor(request: $request))->values());
+    }
+
+    /** @return list<int> what the named shop sells, or everything on sale where none is named */
+    private function productsOfTheShopAskedFor(Request $request): array
+    {
         $shop = Shop::where('slug', $request['slug'])->first();
-        $productIds = Product::active()
-            ->when($shop && $shop['author_type'] == 'admin', function ($query) {
-                return $query->where(['added_by' => 'admin']);
-            })
-            ->when($shop && $shop['author_type'] != 'admin', function ($query) use ($request, $shop) {
-                return $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]);
-            })->pluck('id')->toArray();
-        $publishingHouseList = ProductManager::getPublishingHouseList(productIds: $productIds);
-        return response()->json($publishingHouseList->values());
+
+        return Product::active()
+            ->when($shop && $shop['author_type'] == 'admin', fn ($query) => $query->where(['added_by' => 'admin']))
+            ->when($shop && $shop['author_type'] != 'admin', fn ($query) => $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]))
+            ->pluck('id')->toArray();
     }
 
     #[ApiDoc(
@@ -1051,7 +1038,7 @@ class ProductController extends Controller
             return $query->active();
         }])->withCount('reviews');
 
-        $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $basedQuery, dataLimit: (int)($request['limit'] ?? 10));
+        $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $basedQuery, dataLimit: (int)($request['limit'] ?? 10), offset: (int)($request['offset'] ?? 1));
 
         return response()->json([
             'total_size' => $products->total(),

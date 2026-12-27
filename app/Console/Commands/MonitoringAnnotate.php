@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\EventLog;
 use Illuminate\Console\Command;
 
@@ -22,6 +23,8 @@ use Illuminate\Console\Command;
  */
 class MonitoringAnnotate extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:annotate
                             {title : the one-line note, as it appears on the axis}
                             {--description= : the longer version, shown when the entry is opened}
@@ -33,6 +36,10 @@ class MonitoringAnnotate extends Command
 
     public function handle(EventLog $events): int
     {
+        if ($this->hasNoMonitoringStore(table: 'monitoring_events')) {
+            return self::FAILURE;
+        }
+
         $title = trim((string) $this->argument('title'));
 
         if ($title === '') {

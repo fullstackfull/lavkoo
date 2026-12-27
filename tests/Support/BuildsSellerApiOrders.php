@@ -31,6 +31,7 @@ trait BuildsSellerApiOrders
     protected function createSellerApiOrderTables(): void
     {
         $this->createSellerApiTable('orders', function (Blueprint $table) {
+            $table->char('storefront_country', 2)->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->nullable();

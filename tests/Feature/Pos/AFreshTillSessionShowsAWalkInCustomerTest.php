@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Pos;
 
+use App\Enums\SessionKey;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -78,6 +79,26 @@ final class AFreshTillSessionShowsAWalkInCustomerTest extends PosTillTestCase
 
         $this->assertSame('Walk-In Customer', $answer['currentCustomer'], 'a till whose session holds no cart key shows the walk-in customer its panel defaults to');
         $this->assertArrayHasKey('currentCustomerData', $answer);
+    }
+
+    /** The cart of a till is emptied, and a line is taken out of it, from a page that outlived its session: the counter is opened first. */
+    #[DataProvider('theCartButtonsOfATill')]
+    public function test_a_button_pressed_on_a_till_whose_session_has_ended_opens_a_counter(string $till, string $route): void
+    {
+        $this->actingAtTill($till)->post(route($route), ['key' => 0, 'quantity' => 1, 'discount' => 5, 'type' => 'amount'])->assertSuccessful();
+
+        $this->assertSame('walk-in-customer-1', session(SessionKey::CURRENT_USER));
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function theCartButtonsOfATill(): array
+    {
+        return [
+            'empty, admin' => [self::ADMIN_TILL, 'admin.pos.empty-cart'],
+            'empty, vendor' => [self::VENDOR_TILL, 'vendor.pos.cart-empty'],
+            'remove, admin' => [self::ADMIN_TILL, 'admin.pos.remove-cart'],
+            'remove, vendor' => [self::VENDOR_TILL, 'vendor.pos.cart-remove'],
+        ];
     }
 
     #[DataProvider('theCopiesAScreenReads')]

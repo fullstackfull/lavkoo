@@ -26,7 +26,7 @@
                                 <input type="hidden" name="vendor_id" value="{{ requestString('vendor_id') }}">
                                 <input type="search" name="searchValue" class="form-control"
                                         placeholder="{{translate('search_by_product_name')}}"
-                                        aria-label="Search orders" value="{{ requestString('searchValue') }}">
+                                        aria-label="{{ translate('search_orders') }}" value="{{ requestString('searchValue') }}">
                                 <button type="submit" class="btn btn--primary">{{translate('search')}}</button>
                             </div>
                         </form>

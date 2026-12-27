@@ -63,6 +63,11 @@ class OrderAddressUpdateService
 
     private const STRUCTURED_FIELDS = ['region_id', 'city_id', 'district', 'national_address'];
 
+    /** What a courier cannot do without: an edit may change it, and may not take it away. */
+    private const NEEDED_TO_DELIVER = ['contact_person_name', 'phone', 'address'];
+
+    private const FEWEST_DIGITS_OF_A_PHONE = 6;
+
     private const EDIT_ATTEMPTS = 3;
 
     public function __construct(
@@ -94,9 +99,12 @@ class OrderAddressUpdateService
             }
 
             $current = $addressType === 'shipping' ? $fresh->shippingAddressSnapshot() : $fresh->billingAddressSnapshot();
+            $fields = $channel === AddressChannel::Panel ? self::FIELDS : self::APP_FIELDS;
+            $changes = $this->changes(input: $input, fields: $fields);
+            $this->refuseWhatNobodyCanDeliverTo(current: $current ?? [], changes: $changes, inputNames: array_flip($fields));
             $revised = $this->addresses->revise(
                 snapshot: $current,
-                changes: $this->changes(input: $input, fields: $channel === AddressChannel::Panel ? self::FIELDS : self::APP_FIELDS) + ['updated_at' => now()],
+                changes: $changes + ['updated_at' => now()],
                 structuredInput: Arr::only($input, self::STRUCTURED_FIELDS),
                 channel: $channel,
             );
@@ -131,6 +139,26 @@ class OrderAddressUpdateService
         }
 
         return $changes;
+    }
+
+    /**
+     * @param array<string, mixed> $current
+     * @param array<string, string|null> $changes
+     * @param array<string, string> $inputNames the input name of each key
+     * @throws ValidationException
+     */
+    private function refuseWhatNobodyCanDeliverTo(array $current, array $changes, array $inputNames): void
+    {
+        foreach (self::NEEDED_TO_DELIVER as $key) {
+            if (array_key_exists($key, $changes) && $changes[$key] === null && trim((string) ($current[$key] ?? '')) !== '') {
+                throw ValidationException::withMessages([$inputNames[$key] => [translate('the_name_the_phone_and_the_address_cannot_be_left_empty')]]);
+            }
+        }
+
+        $phone = $changes['phone'] ?? null;
+        if ($phone !== null && $phone !== ($current['phone'] ?? null) && preg_match_all('/\d/u', $phone) < self::FEWEST_DIGITS_OF_A_PHONE) {
+            throw ValidationException::withMessages([$inputNames['phone'] => [translate('this_phone_number_is_too_short')]]);
+        }
     }
 
     /** @throws ValidationException */

@@ -39,7 +39,9 @@ class DigitalProductPublishingHouseRepository implements DigitalProductPublishin
     public function getListWhere(array $orderBy=[], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query = $this->digitalProductPublishingHouse->when($searchValue, function ($query) use($searchValue){
-                $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                $query->where(function ($query) use ($searchValue) {
+                    $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                });
             })
             ->when(isset($filters['publishing_house_id']), function ($query) use($filters) {
                 return $query->where(['publishing_house_id' => $filters['publishing_house_id']]);

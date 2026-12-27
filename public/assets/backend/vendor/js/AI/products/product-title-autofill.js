@@ -7,7 +7,7 @@ $(document).on('click', '.auto_fill_title', function () {
     const $editorContainer = $('#title-container-' + lang);
 
     if (!currentValue || currentValue.trim().length === 0) {
-        toastMagic.error("Product name is required");
+        toastMagic.error(inTheirWords("Product name is required"));
         return;
     }
 
@@ -48,7 +48,7 @@ $(document).on('click', '.auto_fill_title', function () {
             } else if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred.');
+                toastMagic.error(inTheirWords('An unexpected error occurred.'));
             }
         },
         complete: function () {

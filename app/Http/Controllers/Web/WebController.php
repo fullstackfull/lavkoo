@@ -225,7 +225,7 @@ class WebController extends Controller
         $categories = Category::with(['product' => function ($query) {
             return $query->active()->withCount(['orderDetails']);
         }])->when($request['search'], function ($query) use ($request) {
-            return $query->where('name', 'like', "%{$request['search']}%");
+            return $query->namedLike((string) $request['search']);
         })->withCount(['product' => function ($query) {
             $query->active();
         }])->with(['childes' => function ($query) {
@@ -243,6 +243,8 @@ class WebController extends Controller
     public function categories_by_category($id)
     {
         $category = Category::with(['childes.childes'])->where('id', $id)->first();
+        abort_if(boolean: is_null($category), code: 404);
+
         return response()->json([
             'view' => view('web-views.partials._category-list-ajax', compact('category'))->render(),
         ]);
@@ -262,7 +264,7 @@ class WebController extends Controller
             }])
                 ->withCount('brandProducts')
                 ->when($request->has('search'), function ($query) use ($request) {
-                    $query->where('name', 'LIKE', '%' . $request['search'] . '%');
+                    $query->namedLike((string) $request['search']);
                 });
 
             return view(VIEW_FILE_NAMES['all_brands'], [
@@ -335,7 +337,9 @@ class WebController extends Controller
                 $s->seller_id === $inhouseShop->seller_id && $s->author_type === $inhouseShop->author_type
             )->prepend($inhouseShop);
         }
-        $vendorsList = $this->shopService->applyOrdering($vendorsList, $request);
+        $vendorsList = $request->order_by
+            ? $this->shopService->applyOrdering($vendorsList, $request)
+            : ProductManager::getPriorityWiseVendorQuery(query: $vendorsList);
 
         return view(VIEW_FILE_NAMES['all_stores_page'], [
             'vendorsList' => $vendorsList->paginate(12)->appends($request->all()),
@@ -1369,10 +1373,10 @@ class WebController extends Controller
             ])
             ->whereHas('wishlistProduct', function ($q) use ($request) {
                 $q->when($request['search'], function ($query) use ($request) {
-                    $query->where('name', 'like', "%{$request['search']}%")
-                        ->orWhereHas('category', function ($qq) use ($request) {
-                            $qq->where('name', 'like', "%{$request['search']}%");
-                        });
+                    $query->where(function ($query) use ($request) {
+                        $query->namedLike((string) $request['search'])
+                            ->orWhereHas('category', fn ($category) => $category->namedLike((string) $request['search']));
+                    });
                 });
             })
             ->where('customer_id', auth('customer')->id())->paginate(15);
@@ -1734,7 +1738,7 @@ class WebController extends Controller
                 ]);
             }
 
-            $verificationData = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $orderDetailsData->id)->latest()->first();
+            $verificationData = DigitalProductOtpVerification::whereIn('identity', array_filter([$customer['email'], $customer['phone']]))->where('order_details_id', $orderDetailsData->id)->latest()->first();
 
             if (isset($verificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($verificationData->created_at)) {
                 $timeCount = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($verificationData->created_at);
@@ -1754,7 +1758,7 @@ class WebController extends Controller
                 DigitalProductOtpVerification::updateOrInsert(['identity' => $customer['email'], 'order_details_id' => $orderDetailsData->id], $verifyData);
                 DigitalProductOtpVerification::updateOrInsert(['identity' => $customer['phone'], 'order_details_id' => $orderDetailsData->id], $verifyData);
 
-                $resetData = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $orderDetailsData->id)->latest()->first();
+                $resetData = DigitalProductOtpVerification::whereIn('identity', array_filter([$customer['email'], $customer['phone']]))->where('order_details_id', $orderDetailsData->id)->latest()->first();
                 $otpResendTime = app(OneTimeCodeResendInterval::class)->seconds();
                 $tokenTime = Carbon::parse($resetData->created_at);
                 $convertTime = $tokenTime->addSeconds((int)$otpResendTime);

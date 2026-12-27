@@ -5,7 +5,7 @@
 
     <div class="offcanvas-header bg-body">
         <h3 class="mb-0">{{ translate('ReCAPTCHA') }}</h3>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
     </div>
 
     <div class="offcanvas-body">

@@ -34,8 +34,10 @@ class CartShippingRepository implements CartShippingRepositoryInterface
     {
        return $this->cartShipping->with($relations)
            ->when(isset($searchValue), function ($query) use ($searchValue) {
-               return $query->where('cart_group_id', 'like', "%$searchValue%")
-                   ->orWhere('shipping_method_id', 'like', "%$searchValue%");
+               $query->where(function ($query) use ($searchValue) {
+                   return $query->where('cart_group_id', 'like', "%$searchValue%")
+                       ->orWhere('shipping_method_id', 'like', "%$searchValue%");
+               });
            })
            ->where($filters)->get();
     }

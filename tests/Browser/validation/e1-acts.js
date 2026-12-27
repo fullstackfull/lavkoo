@@ -120,12 +120,15 @@ const home = '/qa';
             return need(!/is-error/.test(words), 'it says that the save failed');
         });
         await step('a list that comes late does not open over the next field', async () => {
-            await open(); await studio.add('product_slider'); await studio.fill({ source: 'category' });
+            await open(); const id = await studio.add('product_slider'); await studio.fill({ source: 'category' });
             await page.route('**/builder/resources**', async (route) => { await new Promise((go_) => setTimeout(go_, 1200)); await route.continue(); });
             const box = page.locator('#tb-inspector .tb-field[data-field="source_id"]');
             await box.locator('input[type=search]').click(); await page.locator('#tb-inspector-title, .tb-pane--inspector .tb-pane__head').first().click(); await page.evaluate(() => document.activeElement.blur());
             await page.waitForTimeout(2600); await page.unroute('**/builder/resources**');
-            return need(await box.locator('.tb-picker__results').isHidden(), 'the list stands open');
+            const isHidden = await box.locator('.tb-picker__results').isHidden();
+            // A shelf whose category was never chosen is a reason not to publish: it does not stay in the draft the later steps publish.
+            await studio.select(id); await page.click('#tb-delete'); await studio.settled();
+            return need(isHidden, 'the list stands open');
         });
         await step('nothing lies over the names of the pages', async () => {
             const over = [];

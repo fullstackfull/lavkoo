@@ -3,7 +3,7 @@
         <div class="modal-content">
             <div class="modal-header justify-content-end gap-3 border-0 p-2">
                 <button type="button" class="btn opacity-100 border-0 btn-circle bg-section2 shadow-none" style="--size: 20px;"
-                        data-dismiss="modal" aria-label="Close">
+                        data-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <i class="fi fi-rr-cross-small d-flex"></i>
                 </button>
             </div>
@@ -26,7 +26,7 @@
         <div class="modal-content">
             <div class="modal-header justify-content-end gap-3 border-0 p-2">
                 <button type="button" class="btn opacity-100 border-0 btn-circle bg-section2 shadow-none" style="--size: 20px;"
-                        data-dismiss="modal" aria-label="Close">
+                        data-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <i class="fi fi-rr-cross-small d-flex"></i>
                 </button>
             </div>

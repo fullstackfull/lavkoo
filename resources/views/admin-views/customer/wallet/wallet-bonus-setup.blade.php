@@ -28,7 +28,7 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"
                                     style="padding: 1rem; margin: -1rem;">
                             </button>
                         </div>
@@ -156,7 +156,7 @@
                                         <input id="datatableSearch_" type="search" name="search" class="form-control"
                                                placeholder="{{translate('search_by_bonus_title')}}"
                                                value="{{ requestString('search') }}"
-                                               aria-label="Search orders">
+                                               aria-label="{{ translate('search_orders') }}">
                                         <div class="input-group-append search-submit">
                                             <button type="submit">
                                                 <i class="fi fi-rr-search"></i>
@@ -215,7 +215,7 @@
                                                 <label class="switcher mx-auto"
                                                        for="bonus-setup-{{ $item->id }}"
                                                        @if($isExpired)
-                                                           data-toggle="tooltip"
+                                                           data-bs-toggle="tooltip"
                                                        data-placement="top"
                                                        title="{{ translate('end_date_time_is_expired_update_the_end_time') }}"
                                                        style="cursor: not-allowed; opacity: 0.6;"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Reports\ReportWindow;
 use App\Utils\Helpers;
 use App\Exports\ProductReportExport;
 use App\Http\Controllers\Controller;
@@ -29,7 +30,7 @@ class ProductReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $seller_id = $request['seller_id'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $query_param = ['search' => $search, 'seller_id' => $seller_id, 'date_type' => $date_type, 'from' => $from, 'to' => $to];
         $sellers = Seller::with('shop')->where(['status' => 'approved'])->get();
 
@@ -52,7 +53,9 @@ class ProductReportController extends Controller
                 });
             })
             ->when($search, function ($query) use ($search) {
-                $query->orWhere('name', 'like', "%{$search}%");
+                $query->where(function ($query) use ($search) {
+                    $query->orWhere('name', 'like', "%{$search}%");
+                });
             });
         $products = self::create_date_wise_common_filter($product_query, $date_type, $from, $to)
             ->latest('created_at')
@@ -145,14 +148,14 @@ class ProductReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         if ($date_type == 'this_year') { //this year table
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
             $current_end_year = date('Y-12-31');
-            $from_year = Carbon::parse($from)->format('Y');
+            $from_year = date('Y');
 
             return self::all_product_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') { //this month table
@@ -341,7 +344,7 @@ class ProductReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $seller_id = $request['seller_id'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $product_query = Product::with(['reviews', 'rating'])
             ->with(['orderDetails' => function ($query) {
@@ -361,7 +364,9 @@ class ProductReportController extends Controller
                 });
             })
             ->when($search, function ($query) use ($search) {
-                $query->orWhere('name', 'like', "%{$search}%");
+                $query->where(function ($query) use ($search) {
+                    $query->orWhere('name', 'like', "%{$search}%");
+                });
             });
         $products = self::create_date_wise_common_filter($product_query, $date_type, $from, $to)->latest('created_at')->get();
 
@@ -372,7 +377,7 @@ class ProductReportController extends Controller
             'seller' => $seller,
             'from' => $request['from'],
             'to' => $request['to'],
-            'date_type' => $request['date_type'] ?? 'this_year'
+            'date_type' => ReportWindow::typeAsked(request: $request)
         ];
 
         return Excel::download(new ProductReportExport($data) , 'Product-Report-List.xlsx');

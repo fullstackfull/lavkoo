@@ -73,10 +73,6 @@ class SellerController extends Controller
             $seller = $data['data'];
             $product_ids = Product::where(['user_id' => $seller['id'], 'added_by' => 'seller'])->pluck('id')->toArray();
             $reviews = Review::whereIn('product_id', $product_ids)->with(['product', 'customer'])->get();
-            $reviews->map(function ($data) {
-                $data['attachment'] = json_decode($data['attachment'], true);
-                return $data;
-            });
         } else {
             return response()->json([
                 'auth-001' => translate('Your existing session token does not authorize you any more')

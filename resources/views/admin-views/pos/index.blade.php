@@ -37,7 +37,7 @@
                                                 value="{{ $searchValue }}"
                                                 name="searchValue" class="form-control rounded search-bar-input"
                                                 placeholder="{{ translate('search_by_name_or_sku') }}"
-                                                aria-label="Search here">
+                                                aria-label="{{ translate('Search_here') }}">
                                         <div class="input-group-append search-submit">
                                             <a href="{{route('admin.pos.index')}}" class="search-cross d-none px-2 text-dark fs-10">
                                                 <i class="fi fi-rr-cross"></i>

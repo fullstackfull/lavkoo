@@ -1,0 +1,4 @@
+{
+    "(and :count more error)": "(وخطأ آخر)",
+    "(and :count more errors)": "{2} (وخطآن آخران)|[3,10] (و:count أخطاء أخرى)|[11,*] (و:count خطأً آخر)"
+}

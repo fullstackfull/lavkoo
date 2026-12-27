@@ -61,7 +61,7 @@ class ReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
 
         $inhouseEarningResult = $this->inhouseEarningPerCurrency(request: $request, type: 'admin', dateType: $dateType, from: $from, to: $to);
         $earningData = $inhouseEarningResult['statistics'];
@@ -241,7 +241,7 @@ class ReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
         $getEarningFormatedData = $this->inhouseEarningPerCurrency(request: $request, type: 'admin', dateType: $dateType, from: $from, to: $to);
         $data = [
             'from' => $from,
@@ -270,7 +270,7 @@ class ReportController extends Controller
             $defaultInc = 1;
             $currentStartYear = date('Y-01-01');
             $currentEndYear = date('Y-12-31');
-            $fromYear = Carbon::parse($from)->format('Y');
+            $fromYear = date('Y');
 
             return self::earningReportSameYear($type, $currentStartYear, $currentEndYear, $fromYear, $number, $defaultInc, $earningCurrency);
         } elseif ($dateType == 'custom_date' && !empty($from) && !empty($to)) {
@@ -440,7 +440,7 @@ class ReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         return $query->when(($date_type == 'this_year'), function ($query) {
             return $query->whereYear('created_at', date('Y'));
@@ -1129,7 +1129,7 @@ class ReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $total_seller_query = Seller::where(['status' => 'approved']);
         $total_seller = self::earning_common_query($request, $total_seller_query)->count();
@@ -1274,7 +1274,7 @@ class ReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
         $filterData = self::seller_earning_common_filter_table($dateType, $from, $to);
         $seller_earning_formatted_data = $this->getSellerEarningFormattedData($filterData);
 

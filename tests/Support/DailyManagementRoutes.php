@@ -37,7 +37,7 @@ final class DailyManagementRoutes
         'platform_admin.product_sets.one' => 'product_sets',
     ];
 
-    /** @var array<string, string> the reads that answer words, and so ask what language the operator reads (`platform_admin_language`) */
+    /** @var array<string, string> what a theme answers */
     public const THEME_READS = [
         'platform_admin.themes.view' => 'themes',
         'platform_admin.theme_versions.view' => 'themes',

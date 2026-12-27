@@ -14,7 +14,27 @@ if (!PASSWORD) throw new Error('WORLD_PASSWORD is the password of the accounts o
 fs.mkdirSync(SHOTS, { recursive: true });
 
 // The browser finds no other machine than this one.
-const launch = () => chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
+// Where `scripts/validation/mark.php` has marked the templates, every button pressed and every form sent since the last check is remembered.
+const pressed = new Set();
+const launch = async () => {
+    const browser = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (options) => {
+        const context = await newContext(options);
+        await context.exposeBinding('controlWasUsed', (_, id) => { pressed.add(id); });
+        await context.addInitScript(() => {
+            const say = (element) => element?.dataset?.feature && window.controlWasUsed(element.dataset.feature);
+            document.addEventListener('click', (event) => say(event.target.closest?.('[data-feature]:not(form)')), true);
+            document.addEventListener('submit', (event) => say(event.target), true);
+            const submit = HTMLFormElement.prototype.submit;
+            HTMLFormElement.prototype.submit = function () { say(this); return submit.call(this); };
+        });
+
+        return context;
+    };
+
+    return browser;
+};
 
 const visitor = async (browser, options = {}) => {
     const context = await browser.newContext({ viewport: { width: options.width || 1440, height: options.height || 1000 }, reducedMotion: 'reduce', ...options.context });
@@ -77,7 +97,8 @@ const send = async (page, form, fields = {}, button = 'button[type=submit]') => 
     if (!await box.count()) throw new Error(`${page.who} is not offered the form ${form} on ${page.url()}`);
 
     for (const [name, value] of Object.entries(fields)) {
-        const field = box.locator(`[name="${name}"]:not([type=hidden])`).first();
+        // The picker of a country takes the name off the field of a number and gives it to a hidden one.
+        const field = box.locator(name === 'phone' ? '[name="phone"]:not([type=hidden]), .phone-input-with-country-picker, input[type=tel]' : `[name="${name}"]:not([type=hidden])`).first();
         const kind = await field.evaluate((element) => element.type);
         if (kind === 'select-one') await field.selectOption(value);
         else if (kind === 'checkbox') await box.locator(`[name="${name}"][value="${value === true ? 1 : value}"]`).check({ force: true });
@@ -121,15 +142,21 @@ const artisan = (...words) => {
  */
 const judge = (area, always) => {
     const { Validation } = require('../../../scripts/validation/lib.js');
+    const controls = process.argv.includes('--record') ? new Validation('controls-on-journeys', { browser: 'chromium', device: 'desktop 1440', ...always }) : null;
     const written = process.argv.includes('--record') ? new Validation(area, { browser: 'chromium', device: 'desktop 1440', ...always }) : null;
     const known = new Validation(area, always);
     const all = [];
-    const find = (about) => about.map(([kind, key]) => (['GET', 'POST', 'DELETE', 'PUT'].includes(kind) ? known.address(kind, key) : known.feature(kind, key))).filter(Boolean);
+    const find = (about) => about.map(([kind, key]) => (kind === 'id' ? key : ['GET', 'POST', 'DELETE', 'PUT'].includes(kind) ? known.address(kind, key) : known.feature(kind, key))).filter(Boolean);
     const check = (scenario, about, expected, actual, facts = {}) => {
         const [wanted, found] = [expected, actual].map((said) => (typeof said === 'string' ? said : JSON.stringify(said)));
         const isRight = wanted === found;
         all.push({ scenario, isRight, wanted, found });
         console.log(`${isRight ? 'ok   ' : 'FAULT'} ${always.market || facts.market} ${scenario}${isRight ? `: ${found.slice(0, 160)}` : `\n        expected ${wanted.slice(0, 600)}\n        found    ${found.slice(0, 600)}${facts.note ? `\n        ${facts.note}` : ''}`}`);
+        const used = [...pressed].filter((id) => known.byId.has(id) && !known.byId.get(id).untestable);
+        pressed.clear();
+        if (isRight && used.length) {
+            controls?.passed(used, `used on the way to: ${scenario}`, { role: 'customer', ...facts, actual: found.slice(0, 400), evidence: `tests/Browser/validation/${path.basename(process.argv[1])}` });
+        }
         const features = find(about);
         if (!features.length) console.log(`      no feature is known by ${JSON.stringify(about)}`);
         else written?.[isRight ? 'passed' : 'failed'](features, scenario, { role: 'customer', expected: wanted.slice(0, 400), actual: found.slice(0, 400), ...facts, evidence: facts.evidence || `tests/Browser/validation/${path.basename(process.argv[1])}` });

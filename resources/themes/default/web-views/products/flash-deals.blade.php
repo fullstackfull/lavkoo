@@ -41,7 +41,7 @@
                     <aside class="col-lg-3 hidden-xs col-md-3 col-sm-4 SearchParameters __search-sidebar" id="SearchParameters">
                         <div class="cz-sidebar __inline-35 p-4 overflow-hidden mt-8" id="shop-sidebar">
                             <div class="cz-sidebar-header p-0">
-                                <button class="close ms-auto fs-18-mobile" type="button" data-dismiss="sidebar" aria-label="Close">
+                                <button class="close ms-auto fs-18-mobile" type="button" data-dismiss="sidebar" aria-label="{{ translate('Close') }}">
                                     <i class="tio-clear"></i>
                                 </button>
                             </div>

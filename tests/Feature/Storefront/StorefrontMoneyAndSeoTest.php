@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Http\Middleware\NoIndexUnlaunchedStorefront;
 use App\Models\Currency;
 use App\Models\Product;
+use App\Services\Checkout\WholeCoins;
 use App\Services\Seo\StorefrontSeo;
 use App\Services\Seo\StorefrontSitemap;
 use App\Services\Seo\StructuredDataBuilder;
@@ -125,6 +126,17 @@ class StorefrontMoneyAndSeoTest extends TestCase
     }
 
     /* ---------------------------------------------------------------------------------------------------------------- dormancy */
+
+    public function test_a_product_on_offer_is_published_and_printed_at_the_price_the_basket_asks(): void
+    {
+        $this->setBusinessSettings(['currency_model' => 'single_currency']);
+        DB::table('products')->where('id', 1)->update(['unit_price' => 38.05, 'discount' => 30, 'discount_type' => 'percent']);
+        $product = Product::query()->withoutGlobalScopes()->findOrFail(1);
+        $charged = 38.05 - WholeCoins::of(amount: 38.05 * 30 / 100);
+
+        $this->assertStringContainsString((string) round($charged, 2), getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string'));
+        $this->assertStringContainsString('"price":"' . round($charged, 2) . '"', $this->renderedSupplement());
+    }
 
     #[DataProvider('currencyModels')]
     public function test_with_the_markets_switched_off_every_number_tag_and_file_is_what_it_is_today(string $currencyModel): void

@@ -166,7 +166,7 @@
                                                             {{ translate('Download_Image') }}
                                                         </h5>
                                                     </a>
-                                                    <button type="button" class="btn btn-close p-1 border-0 fs-10" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    <button type="button" class="btn btn-close p-1 border-0 fs-10" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
                                                 </div>
                                                 <div class="image-wrapper">
                                                     <div class="position-relative">
@@ -258,7 +258,7 @@
                                                                                 {{ translate('Download_Image') }}
                                                                             </h5>
                                                                         </a>
-                                                                        <button type="button" class="btn btn-close p-1 border-0 fs-10" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                        <button type="button" class="btn btn-close p-1 border-0 fs-10" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
                                                                     </div>
                                                                     <div class="image-wrapper">
                                                                         <div class="position-relative">

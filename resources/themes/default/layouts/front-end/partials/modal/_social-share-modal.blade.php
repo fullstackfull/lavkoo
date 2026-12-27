@@ -4,7 +4,7 @@
             <div class="social-share-popup">
                 <header>
                     <span>{{ translate('Share_Modal') }}</span>
-                    <div class="close" data-dismiss="modal" aria-label="Close"><i class="tio-clear"></i></div>
+                    <div class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i class="tio-clear"></i></div>
                 </header>
                 <div class="content">
                     <p class="text-center">{{ translate('Share_this_link_via') }}</p>

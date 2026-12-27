@@ -36,12 +36,6 @@ use Tests\TestCase;
  * `is_array($value) ? $value : []` over the same accessor, so a missing row is a shorter list and a raw string is no list
  * at all. The global `getLanguageName()` helper in `app/Utils/language.php` already reads the setting that way, which is
  * what shows these four as the copies that were left behind rather than a decision.
- *
- * WHAT IS NOT ASSERTED HERE: `messages()` itself is driven on the two blog requests and not on the two category ones.
- * The category messages ask for `The_name_in_english_is_required`, which has no English text yet, so rendering it would
- * have this test invent a translation key -- and a key invented by a test is indistinguishable from one a feature added.
- * That gap predates this change and its wording is not this test's to choose, so the category pair is driven through
- * `getLanguageName()`, which is where the whole defect is, and no further.
  */
 class TheBlogValidatorsNameTheLanguageOfEveryRefusalTest extends TestCase
 {
@@ -51,12 +45,6 @@ class TheBlogValidatorsNameTheLanguageOfEveryRefusalTest extends TestCase
         BlogUpdateRequest::class,
         BlogCategoryAddRequest::class,
         BlogCategoryUpdateRequest::class,
-    ];
-
-    /** The two whose message keys have English text, so driving them invents nothing. */
-    private const RENDERABLE = [
-        BlogAddRequest::class,
-        BlogUpdateRequest::class,
     ];
 
     protected function setUp(): void
@@ -190,29 +178,47 @@ class TheBlogValidatorsNameTheLanguageOfEveryRefusalTest extends TestCase
 
     // ---- the path the defect is actually on ------------------------------------------------------------------------
 
-    #[DataProvider('everyRenderableRequest')]
+    #[DataProvider('everyRequest')]
     public function test_the_refusal_messages_are_built_when_the_row_is_not_there(string $class): void
     {
         $messages = $this->requestOf($class, ['lang' => ['en' => 1]])->messages();
 
         $this->assertArrayHasKey(
-            'title.en.required',
+            self::requiredIn($class),
             $messages,
             self::shortName($class) . ' built no message for a missing title on an install with no language row, which is'
             . ' the request an author who left the title empty makes',
         );
     }
 
-    #[DataProvider('everyRenderableRequest')]
+    #[DataProvider('everyRequest')]
     public function test_the_refusal_messages_are_built_when_the_row_is_not_json(string $class): void
     {
         $this->theLanguageRowHolds('english');
 
         $this->assertArrayHasKey(
-            'title.en.required',
+            self::requiredIn($class),
             $this->requestOf($class, ['lang' => ['en' => 1]])->messages(),
             self::shortName($class) . ' built no message for a missing title when the stored language row is not a list',
         );
+    }
+
+    #[DataProvider('everyRequest')]
+    public function test_a_refusal_is_written_in_the_language_of_the_reader(string $class): void
+    {
+        session()->put('local', 'sa');
+        $messages = $this->requestOf($class, ['lang' => ['en' => 1]])->messages();
+        $inTheListsLanguages = array_filter($messages, static fn (string $key): bool => str_contains($key, '.en.'), ARRAY_FILTER_USE_KEY);
+
+        $this->assertNotEmpty($inTheListsLanguages);
+        foreach ($inTheListsLanguages as $key => $message) {
+            $this->assertMatchesRegularExpression('/^\p{Arabic}[\p{Arabic} ]+ \(english\): \p{Arabic}/u', $message, self::shortName($class) . " $key");
+        }
+    }
+
+    private static function requiredIn(string $class): string
+    {
+        return str_contains($class, 'Category') ? 'name.en.required' : 'title.en.required';
     }
 
     public static function everyRequest(): array
@@ -220,14 +226,6 @@ class TheBlogValidatorsNameTheLanguageOfEveryRefusalTest extends TestCase
         return array_combine(
             array_map(static fn (string $class): string => self::shortName($class), self::REQUESTS),
             array_map(static fn (string $class): array => [$class], self::REQUESTS),
-        );
-    }
-
-    public static function everyRenderableRequest(): array
-    {
-        return array_combine(
-            array_map(static fn (string $class): string => self::shortName($class), self::RENDERABLE),
-            array_map(static fn (string $class): array => [$class], self::RENDERABLE),
         );
     }
 

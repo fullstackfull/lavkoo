@@ -218,7 +218,7 @@
                     <div class="modal-body rtl">
                         <div class="d-flex justify-content-end pb-2">
                             <button class="close close-quick-view-modal ps-2 pe-1 z-index-99" type="button"
-                                    data-dismiss="modal" aria-label="Close">
+                                    data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>

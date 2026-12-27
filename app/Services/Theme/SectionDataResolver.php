@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Services\BannerPlacementService;
 use App\Services\BannerService;
 use App\Services\Checkout\BundleOffers;
+use App\Services\Checkout\WholeCoins;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Order;
@@ -1077,7 +1078,8 @@ class SectionDataResolver
     /**
      * A bundle: the picked products plus what the set costs, before and after its discount.
      *
-     * The rules are those of the basket ({@see BundleOffers}), so the price written here is the price charged: the units the button adds, and
+     * The rules are those of the basket ({@see BundleOffers}), so the price written here is the price charged: the units the button adds, whole coins
+     * on every line, and
      * the discount on a seller's product only where the set says who pays for it.
      *
      * @return array{products: Collection, total: float, discounted: float, saved: float, percent: int}|null
@@ -1089,18 +1091,26 @@ class SectionDataResolver
             return null;
         }
 
-        $priceOf = static fn (Product $product): float => BundleOffers::unitsOf($product) * (float) getProductPriceByType(
-            product: $product, type: 'discounted_unit_price', result: 'value',
-        );
-        $total = (float) $products->sum($priceOf);
         $terms = BundleOffers::termsOfASection(['settings' => $settings]);
-        $saved = $products->filter(static fn (Product $product): bool => BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms))->sum($priceOf)
-            * BundleOffers::percentOf($settings) / 100;
+        $percent = BundleOffers::percentOf($settings);
+        $chargedFor = static function (Product $product, float $percent): float {
+            $units = BundleOffers::unitsOf($product);
+            $discount = $units * (float) getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+            $price = $units * (float) $product->unit_price;
+            $taken = WholeCoins::of(amount: ($price - $discount) * $percent / 100);
+
+            return $price - WholeCoins::of(amount: $discount + $taken);
+        };
+        $total = (float) $products->sum(static fn (Product $product): float => $chargedFor($product, 0));
+        $discounted = (float) $products->sum(static fn (Product $product): float => $chargedFor(
+            $product, BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms) ? $percent : 0,
+        ));
+        $saved = $total - $discounted;
 
         return [
             'products'   => $products,
             'total'      => $total,
-            'discounted' => $total - $saved,
+            'discounted' => $discounted,
             'saved'      => $saved,
             'percent'    => $total > 0 ? (int) floor(round($saved / $total * 100, 6)) : 0,
         ];

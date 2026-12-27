@@ -32,9 +32,9 @@
                      @if($message->created_at->diffInDays() > 6)
                          data-bs-title="{{ $message->created_at->format('M-d-Y h:i A') }}"
                  @elseif($message->created_at->isYesterday())
-                     data-bs-title="Yesterday {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('yesterday') }} {{ $message->created_at->format('h:i A') }}"
                  @elseif($message->created_at->isToday())
-                     data-bs-title="Today {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('today') }} {{ $message->created_at->format('h:i A') }}"
                  @else
                      data-bs-title="{{ $message->created_at->format('l h:i A') }}"
                 @endif
@@ -158,7 +158,7 @@
                                                                     <button type="button"
                                                                             class="btn btn-close p-1 border-0 fs-10"
                                                                             data-bs-dismiss="modal"
-                                                                            aria-label="Close">
+                                                                            aria-label="{{ translate('Close') }}">
                                                                     </button>
                                                                 </div>
                                                                 <div class="image-wrapper">
@@ -235,9 +235,9 @@
                      @if($message->created_at->diffInDays() > 6)
                          data-bs-title="{{ $message->created_at->format('M-d-Y h:i A') }}"
                  @elseif($message->created_at->isYesterday())
-                     data-bs-title="Yesterday {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('yesterday') }} {{ $message->created_at->format('h:i A') }}"
                  @elseif($message->created_at->isToday())
-                     data-bs-title="Today {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('today') }} {{ $message->created_at->format('h:i A') }}"
                  @else
                      data-bs-title="{{ $message->created_at->format('l h:i A') }}"
                 @endif
@@ -352,7 +352,7 @@
                                                                     <h5 class="text-white text-decoration-underline mb-0">
                                                                         Download {{ in_array($extension, GlobalConstant::VIDEO_EXTENSION) ? 'Video' : 'Image' }}</h5>
                                                                 </a>
-                                                                <button type="button" class="btn btn-close p-1 border-0 fs-10" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                <button type="button" class="btn btn-close p-1 border-0 fs-10" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
                                                             </div>
                                                             <div class="image-wrapper">
                                                                 <div class="position-relative">

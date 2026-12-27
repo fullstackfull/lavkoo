@@ -66,6 +66,7 @@
 <span id="message-yes-word" data-text="{{ translate('yes') }}"></span>
 <span id="message-no-word" data-text="{{ translate('no') }}"></span>
 <span id="message-cancel-word" data-text="{{ translate('cancel') }}"></span>
+<span id="message-ok-word" data-text="{{ translate('ok') }}"></span>
 <span id="message-are-you-sure" data-text="{{ translate('are_you_sure') }} ?"></span>
 <span id="message-invalid-date-range" data-text="{{ translate('invalid_date_range') }}"></span>
 <span id="message-status-change-successfully" data-text="{{ translate('status_change_successfully') }}"></span>

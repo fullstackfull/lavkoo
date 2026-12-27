@@ -201,7 +201,7 @@
                                         @if ($transaction->coupon->coupon_type == 'free_delivery')
                                             <div>{{ translate('Free_Delivery_Promotion') }}</div>
                                         @else
-                                            <div>{{ ucwords(str_replace('_', ' ', ($transaction->coupon->coupon_type))) }}</div>
+                                            <div>{{ ucwords(translateIfKnown(str_replace('_', ' ', ($transaction->coupon->coupon_type)))) }}</div>
                                         @endif
                                     @elseif(!is_null($transaction->coupon_code) && $transaction?->coupon_code != 0)
                                         <div>{{ translate('Coupon_Discount') }}</div>
@@ -211,7 +211,7 @@
                                     <div>{{ translate('set_discount') }}</div>
                                 @endif
                                 @if ($transaction->free_delivery_bearer == 'admin')
-                                    <div>{{ ucwords(str_replace('_', ' ', $transaction->extra_discount_type)) }}</div>
+                                    <div>{{ ucwords(translateIfKnown(str_replace('_', ' ', $transaction->extra_discount_type))) }}</div>
                                 @endif
                                 @if($transaction?->refer_and_earn_discount > 0)
                                     <div>{{ translate('Referral_Discount') }}</div>

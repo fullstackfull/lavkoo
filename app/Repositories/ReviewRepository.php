@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Models\Review;
+use App\Utils\DateRangeFilter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -38,10 +40,12 @@ class ReviewRepository implements ReviewRepositoryInterface
     {
         $query = $this->review->with($relations)
             ->when(!empty($searchValue), function ($query) use ($searchValue) {
-                return $query->whereHas('order', function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
-                })->orWhere(function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
+                $query->where(function ($query) use ($searchValue) {
+                    return $query->whereHas('order', function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    })->orWhere(function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    });
                 });
             })
             ->when(isset($filters['from']) && !empty($filters['from']) && isset($filters['to']) && !empty($filters['to']), function ($query) use ($filters) {
@@ -95,17 +99,15 @@ class ReviewRepository implements ReviewRepositoryInterface
                 // of those (GCC-14c, slice 5). A security narrowing a repository silently removes is a narrowing that is not there.
                 return $query->withoutGlobalScope('active');
             })
-            ->when(!empty($whereInFilters['product_id']) && $whereInFilters['product_id'] != 0, function ($query) use ($whereInFilters) {
-                return $query->whereIn('product_id', $whereInFilters['product_id']);
-            })->when(!empty($whereInFilters['customer_id']) && $whereInFilters['customer_id'] != 0, function ($query) use ($whereInFilters) {
-                return $query->whereIn('customer_id', $whereInFilters['customer_id']);
+            // The products and the customers a search found are further ways for a review to match it, beside its number, its words and the
+            // names; without a search they are what the list is limited to.
+            ->when(empty($searchValue), function ($query) use ($whereInFilters) {
+                return $query
+                    ->when(!empty($whereInFilters['product_id']), fn ($query) => $query->whereIn('product_id', $whereInFilters['product_id']))
+                    ->when(!empty($whereInFilters['customer_id']), fn ($query) => $query->whereIn('customer_id', $whereInFilters['customer_id']))
+                    ->when(isset($whereInFilters['product_id'], $whereInFilters['customer_id']) && empty($whereInFilters['product_id']) && empty($whereInFilters['customer_id']), fn ($query) => $query->where('id', null));
             })
-            ->when((isset($whereInFilters['product_id']) && empty($whereInFilters['product_id'])) && (isset($whereInFilters['customer_id']) && empty($whereInFilters['customer_id'])), function ($query) use ($whereInFilters) {
-                return $query->where('id', null);
-            })
-            ->when(isset($filters['from']) && isset($filters['to']), function ($query) use ($filters) {
-                return $query->whereBetween('created_at', [$filters['from'] . ' 00:00:00', $filters['to'] . ' 23:59:59']);
-            })
+            ->tap(fn (Builder $query) => DateRangeFilter::keepDays(query: $query, from: $filters['from'] ?? null, to: $filters['to'] ?? null))
             ->when(isset($filters['product_id']) && $filters['product_id'] != 0, function ($query) use ($filters) {
                 return $query->where('product_id', $filters['product_id']);
             })
@@ -129,19 +131,22 @@ class ReviewRepository implements ReviewRepositoryInterface
             ->when(!empty($nullFields), function ($query) use ($nullFields) {
                 return $query->whereNull($nullFields);
             })
-            ->when(!empty($searchValue), function ($query) use ($searchValue) {
-                return $query->whereHas('order', function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
-                })->orWhere(function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
-                })->orWhere(function ($query) use ($searchValue) {
-                    return $query->where('comment', 'like', "%{$searchValue}%");
-                })->orWhereHas('product', function ($query) use ($searchValue) {
-                    return $query->where('name', 'like', "%{$searchValue}%");
-                })->orWhereHas('customer', function ($query) use ($searchValue) {
-                  return  $query->where('f_name', 'like', "%{$searchValue}%")
-                        ->orWhere('l_name', 'like', "%{$searchValue}%")
-                        ->orWhereRaw("CONCAT(f_name, ' ', l_name) LIKE ?", ["%{$searchValue}%"]);
+            ->when(!empty($searchValue), function ($query) use ($searchValue, $whereInFilters) {
+                $query->where(function ($query) use ($searchValue, $whereInFilters) {
+                    return $query->whereHas('order', function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    })->orWhere(function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    })->orWhere(function ($query) use ($searchValue) {
+                        return $query->where('comment', 'like', "%{$searchValue}%");
+                    })->orWhereHas('product', function ($query) use ($searchValue) {
+                        return $query->where('name', 'like', "%{$searchValue}%");
+                    })->orWhereHas('customer', function ($query) use ($searchValue) {
+                      return  $query->where('f_name', 'like', "%{$searchValue}%")
+                            ->orWhere('l_name', 'like', "%{$searchValue}%")
+                            ->orWhereRaw("CONCAT(f_name, ' ', l_name) LIKE ?", ["%{$searchValue}%"]);
+                    })->orWhereIn('product_id', $whereInFilters['product_id'] ?? [])
+                        ->orWhereIn('customer_id', $whereInFilters['customer_id'] ?? []);
                 });
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {

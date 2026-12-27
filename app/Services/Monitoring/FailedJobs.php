@@ -98,6 +98,12 @@ class FailedJobs
         return is_object($job) && isset($job->payload) ? $job : null;
     }
 
+    /** What the configured store finds a row by: the `database` driver, which is the default, writes no uuid and looks a job up by its id. */
+    public static function keyOf(object $row): string
+    {
+        return (string) (config('queue.failed.driver') === 'database-uuids' ? $row->uuid ?? '' : $row->id ?? '');
+    }
+
     /** Whether this install can retry at all — some failed-job drivers only count. */
     public static function isSupported(): bool
     {

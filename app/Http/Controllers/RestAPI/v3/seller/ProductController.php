@@ -45,6 +45,7 @@ use App\Services\ProductBarcodeSheetService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
+use App\Traits\AnswersAProductToItsForm;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
@@ -61,6 +62,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator as ValidatorInstance;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
@@ -77,7 +79,7 @@ class ProductController extends Controller
         delete as deleteFile;
         update as updateFile;
     }
-    use CacheManagerTrait, ProductTrait, SellerOwnedRecords;
+    use AnswersAProductToItsForm, CacheManagerTrait, ProductTrait, SellerOwnedRecords;
     use VatTaxManagement;
 
     public function __construct(
@@ -269,7 +271,7 @@ class ProductController extends Controller
             ->when($request['search'], function ($query) use ($request) {
                 $key = searchTerms($request['search']);
                 foreach ($key as $value) {
-                    $query->where('name', 'like', "%{$value}%");
+                    $query->namedLike($value);
                 }
             })->when($request['search'] && $request['offer_type'] == 'clearance_sale', function ($query) {
                 $clearanceSaleProductIds = StockClearanceProduct::pluck('product_id')->toArray();
@@ -608,6 +610,7 @@ class ProductController extends Controller
         $seller = $request->seller;
         $codeScope = app(ProductCodeScope::class);
 
+        $digitalVariants = $this->digitalVariantsPosted(request: $request);
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'category_id' => 'required',
@@ -629,7 +632,7 @@ class ProductController extends Controller
             'images' => ['required', new StoredFileNames()],
             'thumbnail' => ['required', new StoredFileNames()],
             'color_image' => [new StoredFileNames()],
-            'digital_file_ready' => ['required_if:digital_product_type,==,ready_product', new StoredFileNames()],
+            'digital_file_ready' => [Rule::requiredIf($request['digital_product_type'] == 'ready_product' && $digitalVariants === []), new StoredFileNames()],
             'meta_image' => [new StoredFileNames()],
             'discount_type' => 'required|in:percent,flat',
             'lang' => 'required',
@@ -646,7 +649,7 @@ class ProductController extends Controller
             'unit.required_if' => translate('Unit is required!'),
             'category_id.required' => translate('category is required!'),
             'digital_product_type.required_if' => translate('digital_product_type_is_required!'),
-            'digital_file_ready.required_if' => translate('Ready_product_upload_is_required!'),
+            'digital_file_ready.required' => translate('Ready_product_upload_is_required!'),
             'shipping_cost.required_if' => translate('shipping_cost_is_required'),
             'images.required' => translate('product_images_is_required'),
             // `thumbnail` is this validator's field; `image` is the panel add form's, whose message array both seller API versions
@@ -663,6 +666,12 @@ class ProductController extends Controller
 
         $validator->after($this->brandClaimGuard($request, $seller));
         $validator->after($this->marketGuard());
+        $validator->after(function ($validator) use ($request, $digitalVariants) {
+            $withoutFile = array_filter($digitalVariants, fn (string $variant): bool => !$request->hasFile('digital_files_' . $variant));
+            if ($request['digital_product_type'] == 'ready_product' && $withoutFile !== []) {
+                $validator->errors()->add('digital_files', translate('Digital_files_are_required') . '!');
+            }
+        });
 
         $this->refuseWhatBothOfThisApisProductFormsRefuse(request: $request, validator: $validator);
 
@@ -917,6 +926,19 @@ class ProductController extends Controller
         return $digitalFiles;
     }
 
+    /** @return list<string> the names a digital product's variations carry in the form, of which each has a file of its own */
+    private function digitalVariantsPosted(object $request): array
+    {
+        $variants = [];
+        foreach (self::getDigitalVariationCombinations(arrays: self::getDigitalVariationOptions(request: $request)) as $combinationKey => $combination) {
+            foreach ($combination as $item) {
+                $variants[] = strtolower(str_replace('-', '_', $combinationKey . '-' . str_replace(' ', '', $item)));
+            }
+        }
+
+        return $variants;
+    }
+
     public function getDigitalVariationOptions(object $request): array
     {
         $options = [];
@@ -960,7 +982,9 @@ class ProductController extends Controller
             return $this->productNotFound();
         }
 
-        return response()->json(Helpers::product_data_formatting($this->withItsCurrency(product: $product)), 200);
+        $stored = $this->theNameAndTheDetailsAsStored(product: $product);
+
+        return response()->json(array_merge(Helpers::product_data_formatting($this->withItsCurrency(product: $product))->toArray(), $stored), 200);
     }
 
     public function updateProduct(Request $request, $id): JsonResponse
@@ -1626,6 +1650,7 @@ class ProductController extends Controller
                     }
                 });
             })
+            ->orderByDesc('delivered_orders_count')
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
         $data = array();
@@ -2017,21 +2042,15 @@ class ProductController extends Controller
         }
 
         if ($request['product_type'] == 'digital') {
-            $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
-            $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
-            foreach ($digitalFileCombinations as $combinationKey => $combination) {
-                foreach ($combination as $item) {
-                    $string = $combinationKey . '-' . str_replace(' ', '', $item);
-                    $uniqueKey = strtolower(str_replace('-', '_', $string));
-                    $fileItem = $request->file('digital_files_' . $uniqueKey);
+            foreach ($this->digitalVariantsPosted(request: $request) as $variant) {
+                $fileItem = $request->file('digital_files_' . $variant);
 
-                    if ($fileItem instanceof UploadedFile) {
-                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
-                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
-                        }
-                        if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
-                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
-                        }
+                if ($fileItem instanceof UploadedFile) {
+                    if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
+                        $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
+                    }
+                    if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
+                        $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
                     }
                 }
             }

@@ -317,6 +317,8 @@ class EachPersonOfAShopHasTheirOwnPhoneTest extends ShopPhonesTestCase
         $this->assertEqualsCanonicalizing([self::OWNERS_PHONE, 'kuwaiti'], $this->whatRang());
         $this->thePlatformNotices(type: 'LOW_STOCK', category: SellerInsight::CATEGORY_INVENTORY, entityType: 'product', entityId: self::PRODUCT);
         $this->assertEqualsCanonicalizing([self::OWNERS_PHONE, 'kuwaiti'], $this->whatRang());
+        $notice = collect($this->pushesSent())->last()['message']['data'];
+        $this->assertSame(['seller_operations', 'LOW_STOCK'], [$notice['type'], $notice['message_key']]);
 
         $this->sellOrderIn(country: 'SA', orderId: self::SA_ORDER, orderColumns: ['seller_id' => self::SHOP, 'seller_is' => 'seller']);
         $this->switchStorefrontsOn(withTheirOwnCurrency: false);

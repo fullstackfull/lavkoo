@@ -96,6 +96,9 @@ class DeliveryManService
             'identity_image' => $identityImage,
             'image' => $image,
         ];
+        if (blank($request['password'])) {
+            unset($commonArray['password']);
+        }
         return array_merge($commonArray, $imageArray);
     }
 

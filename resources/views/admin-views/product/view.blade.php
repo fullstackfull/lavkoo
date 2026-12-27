@@ -685,7 +685,7 @@
                                                             </a>
                                                             <button type="button"
                                                                 class="btn btn-close p-1 border-0 fs-10"
-                                                                data-bs-dismiss="modal" aria-label="Close">
+                                                                data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                                                             </button>
                                                         </div>
                                                         <div class="image-wrapper">
@@ -779,7 +779,7 @@
                                                         <span class="d-block h5 text-hover-primary mb-0">
                                                             {{ $review->customer['f_name'] . ' ' . $review->customer['l_name'] }}
                                                             <i class="fi fi-sr-shield-trust text-primary" data-bs-toggle="tooltip"
-                                                                data-bs-placement="top" data-bs-title="Verified Customer"></i>
+                                                                data-bs-placement="top" data-bs-title="{{ translate('verified_customer') }}"></i>
                                                         </span>
                                                         <span class="d-block text-body">
                                                             {{ $review->customer->email ?? '' }}
@@ -913,7 +913,7 @@
                                     <div class="modal-content">
                                         <div class="modal-header border-0 d-flex justify-content-end">
                                             <button type="button" class="btn btn-circle border-0 fs-12 text-body bg-section2 shadow-none"
-                                                    style="--size: 2rem;" data-bs-dismiss="modal" aria-label="Close">
+                                                    style="--size: 2rem;" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                                                 <i class="fi fi-sr-cross"></i>
                                             </button>
                                         </div>
@@ -1026,7 +1026,7 @@
                         {{ $translate[$defaultLanguage]['name'] ?? $product['name'] }}
                     </h3>
                 @endforeach
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
             </div>
 
             <div class="position-relative nav--tab-wrapper">
@@ -1084,7 +1084,7 @@
                         {{ translate('deined_note') }}
                     </h3>
                     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                        data-bs-dismiss="modal" aria-label="Close">
+                        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <form class="form-group" action="{{ route('admin.products.deny', ['id' => $product['id']]) }}"

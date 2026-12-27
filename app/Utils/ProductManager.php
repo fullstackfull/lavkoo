@@ -9,6 +9,7 @@ use App\Models\Color;
 use App\Models\DigitalProductVariation;
 use App\Models\ProductTag;
 use App\Models\RestockProduct;
+use App\Models\Seller;
 use App\Models\Shop;
 use App\Models\Tag;
 use App\Services\Catalogue\PriceAfterDiscount;
@@ -1394,7 +1395,7 @@ class ProductManager
             return $query;
         }
 
-        $query = $query->orderBy('order_details_count', 'desc');
+        $query = $query->orderBy('id', 'desc');
 
         if ($dataLimit != 'all') {
             return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
@@ -1774,6 +1775,7 @@ class ProductManager
     public static function getPriorityWiseVendorQuery($query)
     {
         $vendorsSortBy = getWebConfig(name: 'vendor_list_priority');
+        $nameOfTheShop = static fn (Seller|Shop $vendor): ?string => $vendor instanceof Seller ? $vendor->shop?->name : $vendor->name;
 
         if ($vendorsSortBy && ($vendorsSortBy['custom_sorting_status'] == 1)) {
 
@@ -1788,18 +1790,14 @@ class ProductManager
             } elseif ($vendorsSortBy['sort_by'] == 'first_created') {
                 $query = $query->sortBy('id');
             } elseif ($vendorsSortBy['sort_by'] == 'a_to_z') {
-                $query = $query->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortBy($nameOfTheShop, SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($vendorsSortBy['sort_by'] == 'z_to_a') {
-                $query = $query->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortByDesc($nameOfTheShop, SORT_NATURAL | SORT_FLAG_CASE);
             }
 
             if ($vendorsSortBy['vacation_mode_sorting'] == 'hide') {
                 $query = $query->filter(function ($shop) {
-                    if ($shop->seller_id == 0) {
-                        return $shop->vacation_status != 1;
-                    } else {
-                        return $shop->is_vacation_mode_now != 1;
-                    }
+                    return $shop->is_vacation_mode_now != 1;
                 });
             } elseif ($vendorsSortBy['vacation_mode_sorting'] == 'desc') {
                 $query = $query->sortBy('is_vacation_mode_now');
@@ -1906,12 +1904,13 @@ class ProductManager
         return $stockProduct->merge($outOfStock);
     }
 
-    public static function getPublishingHouseList($productIds = [], $vendorId = null, $type = null): mixed
+    /** @param array<int, int|string>|null $productIds the products whose names are asked for, or null for those of the whole platform; none asked for is none answered */
+    public static function getPublishingHouseList(?array $productIds = null, $vendorId = null, $type = null): mixed
     {
         $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
             ->withCount(['publishingHouseProducts' => function ($query) use ($productIds, $vendorId, $type) {
                 return $query->whereHas('product', function ($query) use ($productIds, $vendorId, $type) {
-                    return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds) {
+                    return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds) {
                         return $query->whereIn('id', $productIds);
                     })->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
                         return $query->where(['added_by' => 'admin']);
@@ -1928,9 +1927,9 @@ class ProductManager
                         });
                     });
                 });
-            }])->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+            }])->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
                 return $query->whereHas('publishingHouseProducts.product', function ($query) use ($productIds, $vendorId) {
-                    return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+                    return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
                         return $query->whereIn('id', $productIds);
                     })->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
                         return $query->where(['added_by' => 'admin']);
@@ -1956,7 +1955,7 @@ class ProductManager
         $productCount = Product::active()
             ->where(['product_type' => 'digital'])
             ->whereNotIn('id', $productIdsArray)
-            ->when(!empty($productIds), function ($query) use ($productIds) {
+            ->when($productIds !== null, function ($query) use ($productIds) {
                 return $query->whereIn('id', $productIds);
             })
             ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
@@ -1989,11 +1988,12 @@ class ProductManager
         return $publishingHouseList;
     }
 
-    public static function getProductAuthorList($productIds = [], $vendorId = null): mixed
+    /** @param array<int, int|string>|null $productIds the products whose names are asked for, or null for those of the whole platform; none asked for is none answered */
+    public static function getProductAuthorList(?array $productIds = null, $vendorId = null): mixed
     {
         $authorList = Author::withCount(['digitalProductAuthor' => function ($query) use ($productIds, $vendorId) {
             return $query->whereHas('product', function ($query) use ($productIds, $vendorId) {
-                return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+                return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
                     return $query->whereIn('id', $productIds);
                 })
                     ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
@@ -2009,9 +2009,9 @@ class ProductManager
                         return $query->whereHas('flashDealProducts.flashDeal');
                     });
             });
-        }])->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+        }])->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
             return $query->whereHas('digitalProductAuthor.product', function ($query) use ($productIds, $vendorId) {
-                return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds) {
+                return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds) {
                     return $query->whereIn('id', $productIds);
                 })
                     ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
@@ -2038,7 +2038,7 @@ class ProductManager
         $productCount = Product::active()
             ->where(['product_type' => 'digital'])
             ->whereNotIn('id', $productIdsArray)
-            ->when(!empty($productIds), function ($query) use ($productIds) {
+            ->when($productIds !== null, function ($query) use ($productIds) {
                 return $query->whereIn('id', $productIds);
             })
             ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {

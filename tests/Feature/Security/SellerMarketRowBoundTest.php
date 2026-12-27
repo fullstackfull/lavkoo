@@ -361,6 +361,14 @@ class SellerMarketRowBoundTest extends TestCase
         );
     }
 
+    /** The older list decoded the pictures a second time and answered 500 for a review that had one. */
+    public function test_the_older_review_list_holds_the_pictures_of_a_review(): void
+    {
+        DB::table('reviews')->where('id', self::REVIEW_INSIDE)->update(['attachment' => json_encode(['worn.webp'])]);
+
+        $this->assertSame(['worn.webp'], collect($this->legacySellerApi('get', 'shop-product-reviews')->assertStatus(200)->json())->firstWhere('id', self::REVIEW_INSIDE)['attachment']);
+    }
+
     public function test_approving_a_review_of_another_market_changes_nothing(): void
     {
         $this->grantSaudiAlone();
@@ -429,6 +437,17 @@ class SellerMarketRowBoundTest extends TestCase
             DB::table('stock_clearance_products')->count(),
             'a product of a market outside the grant is not put on clearance: a clearance row moves a price',
         );
+    }
+
+    public function test_a_shop_that_never_set_the_terms_of_its_sale_is_told_so_and_not_that_the_product_was_added(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('stock_clearance_products')->delete();
+        DB::table('stock_clearance_setups')->delete();
+
+        $this->sellerApi('post', 'clearance-sale/product-add', [
+            'products' => [['id' => self::PRODUCT_INSIDE, 'discount_amount' => 5, 'discount_type' => 'percentage']],
+        ])->assertOk()->assertJson(['status' => false, 'message' => translate('please_setup_the_configuration_first')]);
     }
 
     /**
@@ -603,6 +622,18 @@ class SellerMarketRowBoundTest extends TestCase
         $answer->assertStatus(200);
         $this->assertStringNotContainsString('99999', $answer->getContent(), "{$uri} must carry no figure of another market's product");
         $this->assertStringNotContainsString('"id":' . self::PRODUCT_OUTSIDE, $answer->getContent(), "{$uri} must name no product of another market");
+    }
+
+    public function test_a_restock_request_is_found_by_the_name_of_its_product_in_either_language(): void
+    {
+        $this->grantSaudiAlone();
+        $this->putTheOutsideProductInRangeOfEveryList();
+        $this->giveEachProductItsOwnBrandAndARestockRequest();
+        DB::table('products')->where('id', self::PRODUCT_INSIDE)->update(['name' => 'Hair oil']);
+        DB::table('translations')->insert(['product_id' => 0, 'translationable_type' => 'App\Models\Product', 'translationable_id' => self::PRODUCT_INSIDE, 'locale' => 'sa', 'key' => 'name', 'value' => 'زيت للشعر']);
+        $found = fn (string $searched): array => array_column((array) $this->sellerApi('post', 'products/restock-request-list?limit=50&offset=1', ['search' => $searched])->assertOk()->json('data'), 'product_id');
+
+        $this->assertSame([[self::PRODUCT_INSIDE], [self::PRODUCT_INSIDE], []], [$found('Hair'), $found('زيت'), $found('nothing of the kind')]);
     }
 
     /** A seller of both markets who chose one is shown that one on every list, as on the product list and at the till, and moves nothing of the other. */
@@ -1505,6 +1536,28 @@ class SellerMarketRowBoundTest extends TestCase
         );
     }
 
+    /** The panel keeps `+966` and a courier signs in with it, so a code sent as `966` made a courier who could not sign in. */
+    public function test_a_delivery_man_written_from_the_app_keeps_his_country_code_as_the_panel_does(): void
+    {
+        $this->grantSaudiAlone();
+        Schema::table('delivery_men', static function (Blueprint $table): void {
+            foreach (['phone', 'country_code', 'email', 'address', 'identity_number', 'identity_type', 'identity_image', 'image', 'password'] as $column) {
+                Schema::hasColumn('delivery_men', $column) || $table->string($column)->nullable();
+            }
+        });
+        $told = ['f_name' => 'Courier', 'l_name' => 'Ten', 'email' => 'ten@lavkoo.test', 'phone' => '500000010', 'country_code' => '966'];
+        $secret = ['password' => 'Secret!2345', 'confirm_password' => 'Secret!2345'];
+
+        $this->sellerApi('post', 'delivery-man/store', $told + $secret)->assertOk();
+        $this->assertSame('+966', DB::table('delivery_men')->where('email', 'ten@lavkoo.test')->value('country_code'));
+
+        $this->sellerApi('post', 'delivery-man/store', ['email' => 'eleven@lavkoo.test', 'country_code' => '+966'] + $told + $secret)->assertStatus(403);
+        $id = DB::table('delivery_men')->where('email', 'ten@lavkoo.test')->value('id');
+        $this->sellerApi('put', 'delivery-man/update/' . $id, ['l_name' => ''] + $told + $secret)->assertStatus(403);
+        $this->sellerApi('put', 'delivery-man/update/' . $id, ['l_name' => 'Changed'] + $told + $secret)->assertOk();
+        $this->assertSame(['Changed', '+966'], array_values((array) DB::table('delivery_men')->where('id', $id)->first(['l_name', 'country_code'])));
+    }
+
     /**
      * The sharpest of them. A refund request carries no market of its own, so before this every finder in the refund family
      * narrowed by seller alone: the same token that was answered 404 on `orders/103` **approved the refund on that order**,
@@ -1513,6 +1566,7 @@ class SellerMarketRowBoundTest extends TestCase
     public function test_a_refund_on_an_order_of_another_market_is_neither_decided_nor_read(): void
     {
         $this->grantSaudiAlone();
+        DB::table('orders')->where('id', 101)->update(['currency_code' => 'SAR', 'currency_rate' => 1]);
         $outsideLine = $this->insertRefundRequest(id: 11, orderId: 103, productId: self::PRODUCT_OUTSIDE, amount: 250);
         $this->insertRefundRequest(id: 12, orderId: 101, productId: self::PRODUCT_INSIDE, amount: 50);
 
@@ -1535,6 +1589,7 @@ class SellerMarketRowBoundTest extends TestCase
         $listed = $this->sellerApi('get', 'refund/list')->assertStatus(200);
         $this->assertSame([12], array_column((array) $listed->json(), 'id'), 'the list holds only the refunds of the granted markets');
         $this->assertStringNotContainsString('250', $listed->getContent(), 'and no amount of a refund in a market the token cannot read');
+        $this->assertSame('SAR', $listed->json('0.order.currency_code'), 'a shop of several markets is told the money of each refund');
 
         $single = $this->sellerApi('get', 'refund/single-item', ['id' => 11])->assertStatus(200);
         $this->assertNull($single->json('id'), 'the single item carries no refund of another market');

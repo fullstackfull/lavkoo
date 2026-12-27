@@ -248,11 +248,14 @@ class SellerAutomationRuleService
         // Prefixed so a failure reads `trigger_settings.threshold` rather than a bare `threshold`
         // the caller cannot place — two bags in one request would otherwise be indistinguishable.
         $prefixed = [];
+        $names = [];
         foreach ($rules as $key => $rule) {
             $prefixed["{$field}.{$key}"] = $rule;
+            // The refusal names the field by the label the form draws over it.
+            $names["{$field}.{$key}"] = translate('automation_field_' . strtok($key, '.'));
         }
 
-        $validated = Validator::make([$field => $given], $prefixed)->validate();
+        $validated = Validator::make([$field => $given], $prefixed, [], $names)->validate();
 
         // Anything the trigger or action did not ask for is dropped rather than stored. A settings
         // bag that quietly carries keys nothing reads is how a rule ends up appearing to be

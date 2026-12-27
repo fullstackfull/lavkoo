@@ -39,7 +39,9 @@ class AuthorRepository implements AuthorRepositoryInterface
     public function getListWhere(array $orderBy=[], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query = $this->author->when($searchValue, function ($query) use($searchValue){
-                $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                $query->where(function ($query) use ($searchValue) {
+                    $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                });
             })
             ->when(isset($filters['id']), function ($query) use($filters) {
                 return $query->where(['id' => $filters['id']]);

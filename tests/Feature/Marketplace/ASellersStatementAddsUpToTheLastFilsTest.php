@@ -6,6 +6,7 @@ use App\Models\VendorLedgerEntry;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\VendorLedger;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -80,6 +81,26 @@ class ASellersStatementAddsUpToTheLastFilsTest extends TestCase
         $this->assertSame($summary['range']['debits'], round(array_sum(array_column($entries, 'debit')), 6), 'and so are the debits');
         $this->assertSame($summary['range']['net'], round($summary['range']['credits'] - $summary['range']['debits'], 6), 'the net is what is between them');
         $this->assertSame($summary['buckets']['balance'], $entries[0]['balance_after'], 'and the last line leaves the balance of the account');
+    }
+
+    public function test_the_lines_and_the_file_are_written_in_the_language_of_the_reader(): void
+    {
+        $this->earn('SAR', ...self::A_SALE_IN_RIYALS);
+        DB::table('vendor_ledger_entries')->where('entry_type', 'commission_charge')->update(['description' => 'legacy_seller_percentage']);
+        DB::table('vendor_ledger_entries')->where('entry_type', 'order_earning')->update(['description' => 'Order #106000']);
+        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([['id' => 1, 'name' => 'Arabic', 'direction' => 'rtl', 'code' => 'sa', 'status' => 1, 'default' => true]])]);
+        Cache::flush();
+        $this->withHeader('lang', 'ar');
+
+        $entries = array_column($this->statement()['entries'], 'description', 'entry_type');
+        [, $charge, $earning] = $this->file();
+
+        foreach (['commission_charge' => [$charge, '/^[^a-z_]+$/i'], 'order_earning' => [$earning, '/^[^a-z_]+ #106000$/i']] as $kind => [$line, $inArabic]) {
+            $this->assertMatchesRegularExpression($inArabic, $entries[$kind]);
+            $this->assertSame($entries[$kind], $line[2], 'the file says what the screen says');
+            $this->assertMatchesRegularExpression('/^[^a-z_]+$/i', $line[1]);
+            $this->assertMatchesRegularExpression('/^[^a-z_]+$/i', $line[7]);
+        }
     }
 
     /** Every figure here is the base commit's: the fourth decimal stays in the books and two are shown. */

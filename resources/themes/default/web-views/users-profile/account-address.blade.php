@@ -243,7 +243,7 @@
                                                 </h6>
                                             </div>
                                             <div class="d-flex justify-content-between gap-2 align-items-center">
-                                                <a class="text-primary p-0 lh-1" title="Edit Address" id="edit"
+                                                <a class="text-primary p-0 lh-1" title="{{ translate('Edit_Address') }}" id="edit"
                                                    href="{{route('address-edit',$shippingAddress->id)}}">
                                                     <img
                                                         class="svg"

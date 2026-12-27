@@ -6,6 +6,11 @@ class CustomModalPlugin {
         this.onClose = options.onClose || null;
     }
 
+    /** The word of the panel's own language, which the page carries. */
+    static word(name) {
+        return document.getElementById(`message-${name}-word`)?.dataset.text || { cancel: "Cancel", ok: "OK" }[name];
+    }
+
     createModal(customButtons) {
         const modal = document.createElement("div");
         modal.className = "modal fade custom-modal-view";
@@ -36,8 +41,8 @@ class CustomModalPlugin {
                     </div>
                         <div class="d-flex justify-content-center gap-3 mt-3">
                             ${buttonHTML}
-                            <button type="button" class="btn btn-secondary max-w-120 flex-grow-1" id="${this.modalId}-cancel-button" data-bs-dismiss="modal">Cancel</button>
-                            <button type="button" class="btn btn-primary max-w-120 flex-grow-1" id="${this.modalId}-ok-button" data-bs-dismiss="modal">OK</button>
+                            <button type="button" class="btn btn-secondary max-w-120 flex-grow-1" id="${this.modalId}-cancel-button" data-bs-dismiss="modal">${CustomModalPlugin.word('cancel')}</button>
+                            <button type="button" class="btn btn-primary max-w-120 flex-grow-1" id="${this.modalId}-ok-button" data-bs-dismiss="modal">${CustomModalPlugin.word('ok')}</button>
                         </div>
                     </div>
                 </div>
@@ -152,7 +157,7 @@ document.querySelector("body").addEventListener("click", function(event) {
             image,
             title,
             message,
-            fields: modalType === "input-change-form" ? PanelConfirmation.fieldsOf(inputElementForm) : null,
+            fields: modalType === "input-change-form" ? PanelConfirmation.fieldsFor(inputElementForm) : null,
             confirmText,
             cancelText,
             onConfirm: () => {

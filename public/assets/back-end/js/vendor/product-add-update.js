@@ -469,7 +469,7 @@ function uploadColorImage(thisData = null) {
         let maxFileSizeLimitIAsByte = maxFileSizeLimit * 1024 * 1024;
 
         if (maxFileSizeLimitIAsByte && maxFileSizeLimitIAsByte < thisData.files[0]?.size) {
-            toastMagic.error(thisData.files[0]?.name + ` exceeds ${maxFileSizeLimit}MB`);
+            toastMagic.error(thisData.files[0]?.name + `: ${document.getElementById('text-validate-translate')?.dataset.fileSizeLarger ?? 'File size is larger'} (${maxFileSizeLimit}MB)`);
         } else {
             document.getElementById(thisData.dataset.imgpreview).setAttribute("src", window.URL.createObjectURL(thisData.files[0]));
             document.getElementById(thisData.dataset.imgpreview).classList.remove("d-none");
@@ -729,7 +729,7 @@ function ProductVariationFileUploadFunctionality() {
             let maxFileSizeLimitIAsByte = maxFileSizeLimit * 1024 * 1024;
 
             if (maxFileSizeLimitIAsByte && maxFileSizeLimitIAsByte < $(this)[0].files[0]?.size) {
-                toastMagic.error($(this)[0].files[0]?.name + ` exceeds ${maxFileSizeLimit}MB`);
+                toastMagic.error($(this)[0].files[0]?.name + `: ${document.getElementById('text-validate-translate')?.dataset.fileSizeLarger ?? 'File size is larger'} (${maxFileSizeLimit}MB)`);
             } else {
                 if (file) {
                     $(this)
@@ -987,3 +987,8 @@ $.fn.select2DynamicDisplay = function() {
     });
 };
 $(".multiple-select2").select2DynamicDisplay();
+
+$(document).on("click", ".recorded-option-value", function () {
+    $("#" + $(this).closest(".recorded-option-values").attr("data-target-input"))
+        .tagsinput("add", $(this).attr("data-value"));
+});

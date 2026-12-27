@@ -2,6 +2,7 @@
 
 namespace App\Services\Monitoring\Collectors;
 
+use App\Services\Monitoring\FailedJobs;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\Environment;
@@ -940,7 +941,7 @@ class QueueCollector implements Collector
                     // The identifier Laravel's own failed-job store addresses a row by. Without it
                     // this table can only be read: an operator can see that an order confirmation
                     // failed and has no way to send it again except from a shell.
-                    'uuid' => (string) ($row->uuid ?? ''),
+                    'uuid' => FailedJobs::keyOf(row: $row),
                     'job' => $this->jobName((string) ($row->payload ?? '')),
                     'queue' => (string) ($row->queue ?? ''),
                     'failed_at' => (string) ($row->failed_at ?? ''),

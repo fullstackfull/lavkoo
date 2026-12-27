@@ -173,10 +173,9 @@ class   EmailTemplatesController extends BaseController
         }
 
         $emailTemplate = $this->theTemplateBeingEdited(market: $market, templateName: $templateName, userType: $userType);
-        $templateName = str_replace('-', '_', $templateName);
         $this->emailTemplatesRepo->update(id: $emailTemplate['id'], data: ['status' => $request->get('status', 0)]);
         return response()->json([
-            'message' => $request->has('status') && $request['status'] ? translate($templateName . '_mail_is_on') : translate($templateName . '_mail_is_off'),
+            'message' => translate($request['status'] ? 'this_email_is_turned_on' : 'this_email_is_turned_off'),
             'success' => 200
         ]);
     }

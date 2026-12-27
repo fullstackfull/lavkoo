@@ -3,7 +3,7 @@
         aria-labelledby="offcanvasProductGalleryDetails{{ $product->id }}Label" style="--bs-offcanvas-width: 560px;">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Product_Details') }}</h3>
-            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="Close">
+            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross d-flex"></i>
             </button>
         </div>

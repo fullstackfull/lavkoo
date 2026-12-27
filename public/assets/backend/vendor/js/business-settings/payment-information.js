@@ -94,7 +94,7 @@ function xhrErrorFunctionality(xhr) {
             });
         });
     } else {
-        toastMagic.error("Something went wrong");
+        toastMagic.error($("#text-validate-translate").data("something-went-wrong"));
     }
 }
 

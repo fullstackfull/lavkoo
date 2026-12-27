@@ -9,7 +9,7 @@
                             {{ translate('search_product') }} & {{ translate('add_to_your_clearance_list') }}
                         </p>
                    </div>
-                    <button type="button" class="btn btn-circle border-0 fs-12 text-body bg-section2 shadow-none" style="--size: 2rem;"  data-bs-dismiss="modal" aria-label="Close">
+                    <button type="button" class="btn btn-circle border-0 fs-12 text-body bg-section2 shadow-none" style="--size: 2rem;"  data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <i class="fi fi-sr-cross"></i>
                     </button>
                 </div>

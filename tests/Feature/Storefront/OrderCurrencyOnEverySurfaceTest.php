@@ -1006,6 +1006,33 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         );
     }
 
+    public function test_the_table_of_a_couriers_earnings_shows_what_each_delivery_earned_and_whether_it_was_received(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 2.5);
+        $this->openTheAdminPanel();
+        $read = fn (array $asked): array => $this->getJson(route('admin.delivery-man.order-wise-earning-list-by-filter', ['id' => self::COURIER] + $asked))->assertOk()->json();
+
+        $received = $read(['order_status' => ['delivered'], 'payment_status' => ['paid']]);
+        $this->assertSame($received, $read(['order_status' => 'delivered', 'payment_status' => 'paid']), 'one word is a list of one');
+        $this->assertSame(1, $received['count']);
+        $this->assertStringContainsString(route('admin.orders.details', ['id' => $order->id]), $received['view']);
+        $this->assertSame(['2.500KD'], $this->moneyPrintedIn($received['view']));
+        $this->assertStringContainsString(translate('received'), $received['view']);
+        $this->assertStringNotContainsString(translate('not_received'), $received['view']);
+
+        $other = $read(['order_status' => ['pending']]);
+        $this->assertSame(0, $other['count']);
+        $this->assertStringContainsString(translate('no_data_to_show'), $other['view']);
+        $this->assertSame([], $this->moneyPrintedIn($other['view']));
+
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT), charge: 1.5);
+        DB::table('business_settings')->updateOrInsert(['type' => 'pagination_limit'], ['value' => '1']);
+        cache()->flush();
+        $pages = $read(['order_status' => ['delivered']]);
+        $this->assertSame([2, ['1.500KD']], [$pages['count'], $this->moneyPrintedIn($pages['view'])], 'the figure beside the title counts every page');
+    }
+
     /**
      * The same document for an order that recorded nothing, which is every order on this platform today: the delivery charge is the platform
      * conversion it has always been. Its own case and its own order rather than a fourth read inside the three-document one, because marking an

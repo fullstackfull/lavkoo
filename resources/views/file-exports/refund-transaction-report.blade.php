@@ -50,7 +50,7 @@
                 {{orderMoney(order: $transaction, amount: $transaction->amount)}}
             </td>
             <td>
-                {{ $transaction->transaction_type == 'Refund' ? translate('refunded') : str_replace('_',' ',$transaction->transaction_type)}}
+                {{ $transaction->transaction_type == 'Refund' ? translate('refunded') : translateIfKnown(str_replace('_',' ',$transaction->transaction_type))}}
             </td>
         </tr>
     @endforeach

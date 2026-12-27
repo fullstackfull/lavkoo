@@ -129,7 +129,7 @@ class ProviderSettingsForm
         $rules['lastmile_base_url'] = ['nullable', 'url', 'max:255', $this->providerHost($provider)];
         $rules['tracking_url_template'] = ['nullable', 'url', 'max:255', static function (string $attribute, mixed $value, Closure $fail): void {
             if (!str_starts_with((string) $value, 'https://') || !str_contains((string) $value, '{tracking}')) {
-                $fail('The tracking URL must be an https URL containing {tracking}.');
+                $fail(translate('the_tracking_link_starts_with_https_and_contains') . ' {tracking}');
             }
         }];
         $rules['webhook_ip_allowlist'] = ['nullable', 'string', 'max:500', $this->ipAllowListRule()];

@@ -10,7 +10,7 @@ $(document).on('click', '.auto_fill_description', function () {
     const quillEditor = Quill.find($editor[0]);
 
     if (name.length === 0) {
-        toastMagic.error("Product name is required to generate description");
+        toastMagic.error(inTheirWords("Product name is required to generate description"));
         return;
     }
 
@@ -58,7 +58,7 @@ $(document).on('click', '.auto_fill_description', function () {
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred.');
+                toastMagic.error(inTheirWords('An unexpected error occurred.'));
             }
         },
         complete: function () {

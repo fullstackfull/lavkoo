@@ -3,10 +3,10 @@
 namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\SellerInsight;
-use App\Services\SellerCenter\Copy;
 use App\Services\Marketplace\BrandRegistryService;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\Schema;
 
@@ -62,7 +62,7 @@ class BrandComplianceProducer implements InsightProducer
                 // While the marketplace is only reporting, this is a deadline; once it is refusing,
                 // the listings are already unsellable.
                 title: $enforcing ? 'insight_brand_listings_blocked' : 'insight_brand_not_claimed',
-                body: Copy::line('insight_body_brand', [
+                body: InsightSentence::line('insight_body_brand', [
                     'brand' => $exposure['brand_name'],
                     'count' => $exposure['products'],
                 ]),

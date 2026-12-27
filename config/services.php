@@ -52,4 +52,9 @@ return [
         'secret_key' => env('PAYMERA_SECRET_KEY'),
     ],
 
+    // Behind Cloudflare it is CF-IPCountry. Read only while the operator lets visits keep the country.
+    'visitor_country' => [
+        'header' => env('ANALYTICS_COUNTRY_HEADER'),
+    ],
+
 ];

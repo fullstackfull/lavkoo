@@ -42,7 +42,9 @@ class DeliveryManWalletRepository implements DeliveryManWalletRepositoryInterfac
         $query = $this->deliveryManWallet
             ->with($relations)
             ->when($searchValue, function ($query) use($searchValue){
-                $query->orWhere('id', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->orWhere('id', 'like', "%$searchValue%");
+                });
             })
             ->when(isset($filters['id']), function ($query) use ($filters){
                 return $query->where(['id'=>$filters['id']]);

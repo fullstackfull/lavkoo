@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PlatformAdmin;
 
+use App\Models\Category;
 use App\Services\PlatformAdmin\Management\PlatformOwnProducts;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,19 @@ class OwnProductsFromThePhoneTest extends PlatformAdminTestCase
         $this->assertNotContains(701, $this->idsOf(['search' => '%']), 'a percent sign is a character to look for and not a pattern');
         $page = $this->read(token: $this->token, path: 'own-products', query: ['market' => 'KW', 'per_page' => 2])->assertOk();
         $this->assertSame([3, true, ['en', 'sa'], [['id' => 5, 'name' => 'Serums']]], [$page->json('meta.total'), $page->json('meta.has_more'), $page->json('meta.locales'), $page->json('meta.categories')]);
+    }
+
+    public function test_the_names_of_the_categories_are_in_the_language_the_phone_asks_for(): void
+    {
+        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
+            ['id' => 1, 'name' => 'english', 'code' => 'en', 'direction' => 'ltr', 'status' => 1, 'default' => true],
+            ['id' => 2, 'name' => 'arabic', 'code' => 'sa', 'direction' => 'rtl', 'status' => 1, 'default' => false],
+        ])]);
+        DB::table('translations')->insert(['translationable_type' => Category::class, 'translationable_id' => 5, 'locale' => 'sa', 'key' => 'name', 'value' => 'سيروم']);
+        $namesIn = fn (string $language): array => array_column($this->getJson(self::PREFIX . '/own-products?market=KW', $this->bearer($this->token) + ['Accept-Language' => $language])
+            ->assertOk()->json('meta.categories'), 'name');
+
+        $this->assertSame([['Serums'], ['سيروم']], [$namesIn('en'), $namesIn('ar')]);
     }
 
     public function test_a_product_is_read_with_its_words_and_pictures_and_without_a_price_or_a_stock(): void

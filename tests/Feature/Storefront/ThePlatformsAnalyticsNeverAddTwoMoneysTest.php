@@ -135,6 +135,20 @@ class ThePlatformsAnalyticsNeverAddTwoMoneysTest extends TestCase
         $this->assertNull($revenue['change_pct']);
     }
 
+    /** As the clock runs it at night: an order that arrived after yesterday was counted is counted, and what is past its lifetime goes. */
+    public function test_the_nightly_run_counts_yesterday_again_and_forgets_the_events_that_are_too_old(): void
+    {
+        $this->aVisitThatBought(100, 'SAR', daysAgo: 1);
+        $this->rollUp(days: 1, date: '2026-12-19');
+        $this->aVisitThatBought(50, 'SAR', daysAgo: 1);
+        $this->aVisitThatBought(7, 'SAR', daysAgo: 500);
+
+        $this->artisan('analytics:rollup', ['--days' => 2, '--prune' => true])->assertSuccessful();
+
+        $this->assertSame(150.0, $this->reporting()->totals($this->week())['revenue']['value']);
+        $this->assertSame([2, 2], [DB::table('analytics_events')->count(), DB::table('analytics_sessions')->count()]);
+    }
+
     private function reporting(): AnalyticsReporting
     {
         return app(AnalyticsReporting::class);

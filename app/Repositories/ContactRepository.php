@@ -39,9 +39,11 @@ class ContactRepository implements ContactRepositoryInterface
     {
         $query = $this->contact->with($relations)
                 ->when($searchValue, function ($query) use($searchValue){
-                    $query->orWhere('name', 'like', "%$searchValue%")
-                        ->orWhere('email', 'like', "%$searchValue%")
-                        ->orWhere('mobile_number', 'like', "%$searchValue%");
+                    $query->where(function ($query) use ($searchValue) {
+                        $query->orWhere('name', 'like', "%$searchValue%")
+                            ->orWhere('email', 'like', "%$searchValue%")
+                            ->orWhere('mobile_number', 'like', "%$searchValue%");
+                    });
                 })
                 ->when(isset($filters['reply']) && $filters['reply'] == 'replied',function ($query){
                     return $query->whereNotNull('reply');

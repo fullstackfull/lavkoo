@@ -126,6 +126,7 @@
             })(window,document,'script','dataLayer','GTM-TTLMKMHQ');</script>
         <!-- End Google Tag Manager -->
     @endif
+    @include('layouts.partials._script-words')
 </head>
 
 <body class="k k-store toolbar-enabled {{ config('app.mode')=='demo'?'demo':'' }}{{ $__experience ? ' lk' : '' }}" id="demo"
@@ -234,7 +235,7 @@
 
 <span id="password-error-message" data-max-character="{{translate('at_least_8_characters').'.'}}" data-uppercase-character="{{translate('at_least_one_uppercase_letter_').'(A...Z)'.'.'}}" data-lowercase-character="{{translate('at_least_one_lowercase_letter_').'(a...z)'.'.'}}"
       data-number="{{translate('at_least_one_number').'(0...9)'.'.'}}" data-symbol="{{translate('at_least_one_symbol').'(!...%)'.'.'}}"></span>
-<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\StorefrontCatalog::country() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
+<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
 <span id="system-session-direction" data-value="{{ session()->get('direction') ?? 'ltr' }}"></span>
 
 <span id="is-request-customer-auth-sign-up" data-value="{{ Request::is('customer/auth/sign-up*') ? 1:0 }}"></span>
@@ -266,7 +267,9 @@
       data-required="{{ translate('this_field_is_required') }}"
       data-file-size-larger="{{ translate('file_size_is_larger') }}"
       data-max-limit-crossed="{{ translate('max_limit_crossed') }}"
-      data-something-went-wrong="{{ translate('something_went_wrong.') }}"
+      data-something-went-wrong="{{ translate('something_went_wrong') }}"
+      data-server-error="{{ translate('the_server_could_not_finish_this_please_try_again') }}"
+      data-network-error="{{ translate('no_connection_check_your_internet') }}"
       data-passwords-do-not-match="{{ translate('passwords_do_not_match') }}"
       data-valid-email="{{ translate('please_enter_a_valid_email') }}"
       data-password-validation="{{ translate('password_must_be_8+_chars_with_upper,_lower,_number_&_symbol') }}"

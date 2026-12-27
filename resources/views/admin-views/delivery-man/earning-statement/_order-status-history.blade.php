@@ -4,7 +4,7 @@
         <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">{{ $histories->count() }}</span>
     </h4>
     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-        data-bs-dismiss="modal" aria-label="Close">
+        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
     </button>
 </div>
 <div class="modal-body">

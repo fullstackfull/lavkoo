@@ -4,7 +4,7 @@
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Filter') }}</h3>
             <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;"
-                data-bs-dismiss="offcanvas" aria-label="Close">
+                data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross"></i>
             </button>
         </div>
@@ -17,22 +17,22 @@
                         </label>
                         <div class="select-wrapper">
                             <select name="" id="" class="form-select date-type-select">
-                                <option value="" selected>{{ translate('All_Time') }}</option>
-                                <option value="custom">{{ translate('Custom_date') }}</option>
+                                <option value="">{{ translate('All_Time') }}</option>
+                                <option value="custom" @selected(requestString('from') !== '' || requestString('to') !== '')>{{ translate('Custom_date') }}</option>
                             </select>
                         </div>
                     </div>
                     <div class="col-sm-6 custom-date-div d--none">
                         <div>
                             <label for="start-date-time" class="form-label fs-12 mb-2">{{ translate('Start_Date') }}</label>
-                            <input type="date" name="from" id="start-date-time" value="" class="form-control"
+                            <input type="date" name="from" id="start-date-time" value="{{ requestString('from') }}" class="form-control"
                                    title="{{translate('from_date')}}">
                         </div>
                     </div>
                     <div class="col-sm-6 custom-date-div d--none">
                         <div>
                             <label for="end-date-time" class="form-label fs-12 mb-2">{{ translate('End_Date') }}</label>
-                            <input type="date" name="to" id="end-date-time" value="" class="form-control"
+                            <input type="date" name="to" id="end-date-time" value="{{ requestString('to') }}" class="form-control"
                                    title="{{translate('to_date')}}">
                         </div>
                     </div>

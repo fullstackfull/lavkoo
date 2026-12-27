@@ -312,3 +312,8 @@ $(".product-title-default-language").on("change keyup keypress", function() {
     getUpdateDigitalVariationFunctionality();
     getUpdateSKUFunctionality();
 });
+
+$(document).on("click", ".recorded-option-value", function () {
+    $("#" + $(this).closest(".recorded-option-values").attr("data-target-input"))
+        .tagsinput("add", $(this).attr("data-value"));
+});

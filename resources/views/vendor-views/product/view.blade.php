@@ -735,7 +735,7 @@
                                                     <span class="d-block h5 text-hover-primary mb-0">
                                                         {{ $review->customer['f_name']." ".$review->customer['l_name']}}
                                                         <i class="tio-verified text--primary" data-toggle="tooltip"
-                                                           data-placement="top" title="Verified Customer"></i>
+                                                           data-placement="top" title="{{ translate('verified_customer') }}"></i>
                                                     </span>
                                                     <span class="d-block font-size-sm text-body">
                                                         {{ $review->customer->email ?? "" }}
@@ -1075,7 +1075,7 @@
                             {{ $translate[$defaultLanguage]['name'] ?? $product['name'] }}
                         </h3>
                     @endforeach
-                    <button type="button" class="close" data-dismiss="offcanvas" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -1088,7 +1088,7 @@
                                data-name-field="#product-name-heading-{{ $language }}"
                                data-target-tab="#{{ $language }}-offcanvas-form"
                                data-target-group=".language-wise-offcanvas-details"
-                               data-bs-toggle="pill" role="tab" id="{{ $language }}-link">
+                               role="tab" id="{{ $language }}-link">
                                 {{ ucwords(getLanguageName($language)) . ' (' . strtoupper($language) . ')' }}
                             </a>
                         </li>

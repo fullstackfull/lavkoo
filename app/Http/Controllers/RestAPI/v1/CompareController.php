@@ -44,7 +44,7 @@ class CompareController extends Controller
         if ($compareList) {
             $compareList->delete();
             $productCount = $this->product_compare->where(['product_id' => $request['product_id']])->count();
-            return response()->json(['total_product_add' => $productCount, 'message' => 'Product removed from the compare list'], 200);
+            return response()->json(['total_product_add' => $productCount, 'message' => translate('answer_product_removed_from_the_compare_list')], 200);
         } else {
             if (Product::inCurrentStorefront()->whereKey($request['product_id'])->doesntExist()) {
                 return response()->json(['message' => translate('product_not_found')], 404);
@@ -61,7 +61,7 @@ class CompareController extends Controller
             $compareList->save();
 
             $productCount = $this->product_compare->where(['product_id' => $request['product_id']])->count();
-            return response()->json(['total_product_add' => $productCount, 'message' => 'Successfully added'], 200);
+            return response()->json(['total_product_add' => $productCount, 'message' => translate('answer_successfully_added')], 200);
         }
     }
 
@@ -78,7 +78,7 @@ class CompareController extends Controller
         } else {
             $compareList = $this->product_compare->where(['user_id' => $request->user()->id, 'product_id' => $request['product_id']])->first();
             if ($compareList) {
-                return response()->json(['message' => 'Product already eadded'], 403);
+                return response()->json(['message' => translate('answer_product_already_added')], 403);
             }
 
             $this->product_compare->insert([
@@ -86,12 +86,12 @@ class CompareController extends Controller
                 'product_id' => $request['product_id']
             ]);
         }
-        return response()->json(['message' => 'Successfully added'], 200);
+        return response()->json(['message' => translate('answer_successfully_added')], 200);
     }
 
     public function clear_all(Request $request): JsonResponse
     {
         $this->product_compare->where('user_id', $request->user()->id)->delete();
-        return response()->json(['message' => 'Compare list removed'], 200);
+        return response()->json(['message' => translate('answer_compare_list_removed')], 200);
     }
 }

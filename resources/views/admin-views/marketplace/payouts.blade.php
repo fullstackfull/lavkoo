@@ -124,7 +124,7 @@
                             <form action="{{ route('admin.marketplace.payouts.reject', $payout->id) }}" method="post" class="modal-content">
                                 @csrf
                                 <div class="modal-header"><h5 class="modal-title">{{ translate('reject_payout') }} {{ $payout->reference }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button></div>
                                 <div class="modal-body">
                                     <p class="fs-12 text-muted">{{ translate('rejecting_releases_the_reserved_amount_back_to_the_sellers_available_balance') }}.</p>
                                     <textarea name="note" class="form-control" rows="3" placeholder="{{ translate('reason_(optional)') }}"></textarea>
@@ -143,7 +143,7 @@
                             <form action="{{ route('admin.marketplace.payouts.mark-failed', $payout->id) }}" method="post" class="modal-content">
                                 @csrf
                                 <div class="modal-header"><h5 class="modal-title">{{ translate('mark_payout_failed') }} {{ $payout->reference }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button></div>
                                 <div class="modal-body">
                                     <p class="fs-12 text-muted">{{ translate('a_failed_transfer_means_the_money_never_left_so_it_goes_back_to_the_sellers_available_balance') }}.</p>
                                     <textarea name="note" class="form-control" rows="3" placeholder="{{ translate('what_the_bank_said') }}"></textarea>
@@ -162,7 +162,7 @@
                             <form action="{{ route('admin.marketplace.payouts.mark-paid', $payout->id) }}" method="post" class="modal-content">
                                 @csrf
                                 <div class="modal-header"><h5 class="modal-title">{{ translate('mark_payout_paid') }} {{ $payout->reference }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button></div>
                                 <div class="modal-body">
                                     @foreach ($accountsPaidIntoInFull[$payout->id] ?? [] as $label => $value)
                                         <p class="mb-1">{{ $label }}: <strong class="user-select-all">{{ $value }}</strong></p>

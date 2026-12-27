@@ -49,7 +49,7 @@ use SplFileInfo;
  *
  *  - {@see STOREFRONT}: `->storefront` of the context, `StorefrontCatalog::storefront()`, the shop of a cart or a recorded row, and the resolver's lists
  *    of shops and what their entries say;
- *  - {@see COUNTRY}: `->country` of the context, `StorefrontCatalog::country()`, `StorefrontCurrency::countryInForce()`, every question put to
+ *  - {@see COUNTRY}: `->country` of the context, `StorefrontCatalog::country()`, `StorefrontCatalog::countryOfTheVisitor()`, `StorefrontCurrency::countryInForce()`, every question put to
  *    {@see StorefrontCountry}, and the resolver's `countryOf()` and `countriesServed()`;
  *  - {@see STORED}: the key as it is stored -- the `storefront_country` column of a row, however it is spelled, and the entries of
  *    `gcc.storefronts.countries` themselves. The name says nothing there: an order's names the shop it was sold in, a gateway account's the country it is
@@ -90,6 +90,7 @@ final class StorefrontKeyReaderScanner
         StorefrontContext::class . '->country' => self::COUNTRY,
         StorefrontCatalog::class . '::storefront' => self::STOREFRONT,
         StorefrontCatalog::class . '::country' => self::COUNTRY,
+        StorefrontCatalog::class . '::countryofthevisitor' => self::COUNTRY,
         StorefrontCatalog::class . '::countryofcartgroup' => self::STOREFRONT,
         StorefrontCatalog::class . '::countriesofcartgroups' => self::STOREFRONT,
         StorefrontCatalog::class . '::solemarketof' => self::STOREFRONT,

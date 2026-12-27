@@ -171,7 +171,7 @@ $(".image-uploader__zip").on("change", function (event) {
     if (file) {
 
         if (!allowedTypes.includes(file.type)) {
-            toastMagic.error("Only PDF, MP3 and MP4 files are allowed");
+            toastMagic.error(inTheirWords("Only PDF, MP3 and MP4 files are allowed"));
             $(this).val(null);
 
             target.text("Upload File").addClass("text-info");

@@ -81,7 +81,7 @@
                                         <td><span class="k-badge k-badge--{{ $statusMap[$r->status] ?? 'secondary' }}">{{ translate($r->status) }}</span></td>
                                         <td class="text-end">
                                             @if ($r->status === 'authorized')
-                                                <button class="btn btn-sm btn-outline-primary" type="button" data-toggle="collapse" data-target="#tr-{{ $r->id }}">{{ translate('mark_in_transit') }}</button>
+                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#tr-{{ $r->id }}">{{ translate('mark_in_transit') }}</button>
                                             @endif
                                             @if (in_array($r->status, ['authorized','in_transit']))
                                                 <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post" class="d-inline">

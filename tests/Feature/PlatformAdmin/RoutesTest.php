@@ -180,7 +180,7 @@ class RoutesTest extends PlatformAdminTestCase
                 $expected[] = 'platform_admin_act_limit';
             }
 
-            if (isset(DailyManagementRoutes::THEME_READS[$route->getName()])) {
+            if (in_array('GET', $route->methods(), true) && !in_array($route->getName(), CapabilitiesTest::READS_WITHOUT_NAMES, true)) {
                 $expected[] = 'platform_admin_language';
             }
             $withoutCapability = array_values(array_filter($route->gatherMiddleware(), static fn ($middleware): bool => !(is_string($middleware) && str_starts_with($middleware, 'platform_admin_can:'))));

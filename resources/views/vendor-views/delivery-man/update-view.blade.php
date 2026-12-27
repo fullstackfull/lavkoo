@@ -40,7 +40,7 @@
                             <div class="form-group">
                                 <label class="title-color mb-2" for="exampleFormControlInput1">{{ translate('phone') }} <span class="text-danger">*</span> </label>
                                 <div class="input-group">
-                                    <input type="tel" value="{{ '+' . $deliveryMan['country_code']. $deliveryMan['phone'] }}" name="phone" class="form-control"
+                                    <input type="tel" value="{{ $deliveryMan->countryCodeWithItsPlus($deliveryMan['country_code']) . $deliveryMan['phone'] }}" name="phone" class="form-control"
                                            placeholder="{{ translate('ex') }} : 017********"
                                            data-required-msg="{{ translate('phone_field_is_required') }}"
                                            required>
@@ -254,7 +254,7 @@
                                 <div class="input-group input-group-merge">
                                     <input type="password" class="js-toggle-password form-control"
                                            autocomplete="off"
-                                           name="password" required id="user_password" minlength="8"
+                                           name="password" id="user_password" minlength="8"
                                            placeholder="{{ translate('password_minimum_8_characters') }}"
                                            data-hs-toggle-password-options='{
                                                          "target": "#changePassTarget",
@@ -275,7 +275,7 @@
                                 <label class="title-color">{{translate('confirm_password')}}</label>
                                 <div class="input-group input-group-merge">
                                     <input type="password" class="js-toggle-password form-control password-check"
-                                           name="confirm_password" required id="confirm_password"
+                                           name="confirm_password" id="confirm_password"
                                            placeholder="{{ translate('confirm_password') }}"
                                            autocomplete="off"
                                            data-hs-toggle-password-options='{
@@ -299,7 +299,7 @@
                     <div class="d-flex gap-3 justify-content-end">
                         <button type="reset" id="reset" class="btn btn-secondary">{{translate('reset')}}</button>
                         <button type="button" class="btn btn--primary form-submit" data-form-id="update-delivery-man-form" data-redirect-route="{{route('vendor.delivery-man.list')}}"
-                                data-message="{{translate('want_to_add_this_delivery_man').'?'}}">{{translate('submit')}}</button>
+                                data-message="{{translate('want_to_update_this_delivery_man').'?'}}">{{translate('submit')}}</button>
                     </div>
                 </div>
             </div>

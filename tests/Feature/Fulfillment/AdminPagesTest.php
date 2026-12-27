@@ -310,7 +310,7 @@ class AdminPagesTest extends AdminPagesTestCase
         $this->post('/admin/fulfillment-providers/fulfillments/' . $shipment->id . '/label')->assertRedirect();
 
         Http::assertNothingSent();
-        $this->assertStringContainsString('disabled', implode(' ', $this->flashedToasts()), 'the person is told why there is no label');
+        $this->assertStringContainsString(translate('this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent'), implode(' ', $this->flashedToasts()), 'the person is told why there is no label');
     }
 
     public function test_an_action_name_the_page_does_not_offer_is_not_routed_to_the_action_handler(): void

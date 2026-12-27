@@ -102,10 +102,12 @@ class ChatController extends Controller
             $id_param = 'user_id';
             $users = User::where('id', '!=', 0)
                 ->when($request->search, function ($query) use ($terms) {
-                    foreach ($terms as $term) {
-                        $query->where('f_name', 'like', '%' . $term . '%')
-                            ->orWhere('l_name', 'like', '%' . $term . '%');
-                    }
+                    $query->where(function ($query) use ($terms) {
+                        foreach ($terms as $term) {
+                            $query->where('f_name', 'like', '%' . $term . '%')
+                                ->orWhere('l_name', 'like', '%' . $term . '%');
+                        }
+                    });
                 })->pluck('id')->toArray();
 
         } elseif ($type == 'delivery-man') {
@@ -113,10 +115,12 @@ class ChatController extends Controller
             $id_param = 'delivery_man_id';
             $users = DeliveryMan::where(['seller_id' => $seller['id']])
                 ->when($request->search, function ($query) use ($terms) {
-                    foreach ($terms as $term) {
-                        $query->where('f_name', 'like', '%' . $term . '%')
-                            ->orWhere('l_name', 'like', '%' . $term . '%');
-                    }
+                    $query->where(function ($query) use ($terms) {
+                        foreach ($terms as $term) {
+                            $query->where('f_name', 'like', '%' . $term . '%')
+                                ->orWhere('l_name', 'like', '%' . $term . '%');
+                        }
+                    });
                 })->pluck('id')->toArray();
         } else {
             return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);

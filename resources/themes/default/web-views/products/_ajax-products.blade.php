@@ -20,7 +20,7 @@
     @includeWhen(count($products) === $__placeOfTheTile, 'web-views.products.partials._campaign-tile', ['tile' => $__tile])
 
     <div class="col-12">
-        <nav class="d-flex justify-content-between pt-2" aria-label="Page navigation"
+        <nav class="d-flex justify-content-between pt-2" aria-label="{{ translate('Page_navigation') }}"
              id="paginator-ajax">
             {!! $products->links() !!}
         </nav>

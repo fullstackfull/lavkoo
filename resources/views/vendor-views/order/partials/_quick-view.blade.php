@@ -1,6 +1,6 @@
 <div class="modal-body">
    <div class="position-absolute top-0 inset-inline-end-0 p-3 z-2">
-        <button type="button" class="btn lh-1 border-0 btn-circle bg-section2 shadow-none" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="btn lh-1 border-0 btn-circle bg-section2 shadow-none" data-dismiss="modal" aria-label="{{ translate('Close') }}">
             <i class="fi fi-sr-cross d-flex"></i>
         </button>
     </div>

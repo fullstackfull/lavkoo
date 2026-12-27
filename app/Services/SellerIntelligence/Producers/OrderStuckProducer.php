@@ -5,10 +5,11 @@ namespace App\Services\SellerIntelligence\Producers;
 use App\Services\Marketplace\OperationsPolicy;
 use App\Models\SellerInsight;
 use Illuminate\Support\Carbon;
-use App\Services\SellerCenter\Copy;
 use App\Services\Marketplace\SlaService;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -58,7 +59,7 @@ class OrderStuckProducer implements InsightProducer
             ->where('created_at', '>=', now()->subDays(app(OperationsPolicy::class)->stuckStopAfterDays()))
             ->orderBy('created_at')
             ->limit(self::LIMIT)
-            ->get(['id', 'order_status', 'order_amount', 'created_at']);
+            ->get(['id', 'order_status', 'order_amount', 'created_at', 'storefront_country']);
 
         if ($orders->isEmpty()) {
             return [];
@@ -87,16 +88,17 @@ class OrderStuckProducer implements InsightProducer
                 title: 'insight_order_stuck',
                 // The sentence with the number and the cause, not just the reference: the card is
                 // read by somebody deciding what to do next (handoff 04 §25).
-                body: Copy::line('insight_body_order_stuck', [
+                body: InsightSentence::line('insight_body_order_stuck', [
                     'order' => '#' . $order->id,
-                    'status' => translate((string) $order->order_status),
+                    'status' => InsightSentence::words((string) $order->order_status),
                     // Days once it passes a day: "1042.8 hours" is a number nobody converts.
-                    'elapsed' => Copy::duration((int) round($stillHours * 60)),
+                    'elapsed' => InsightSentence::duration((int) round($stillHours * 60)),
                 ]),
                 entityType: 'order',
                 entityId: $order->id,
                 metric: $stillHours,
                 impact: (float) $order->order_amount,
+                impactCurrency: app(InsightMoney::class)->currencyOf(rows: [$order]),
                 actionKey: 'open_order',
                 actionParams: ['order_id' => $order->id, 'status' => $order->order_status, 'hours_in_status' => $stillHours],
                 category: SellerInsight::CATEGORY_ORDERS,

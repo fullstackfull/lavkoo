@@ -7,7 +7,7 @@
         <div>
             <h3 class="mb-1">{{ translate('Vendor_VAT_Report') }}</h3>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
     </div>
 
     <div class="offcanvas-body">

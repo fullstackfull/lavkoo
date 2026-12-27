@@ -493,6 +493,7 @@ class OrderController extends BaseController
         $params = ['id' => $id, 'seller_id' => $vendorId, 'seller_is' => 'seller'];
         $relations = ['details', 'customer', 'shipping', 'seller'];
         $order = $this->orderRepo->getFirstWhere(params: $params, relations: $relations);
+        abort_if(boolean: is_null($order), code: 404);
         $invoiceSettings = getWebConfig(name: 'invoice_settings');
         app(StorefrontCurrency::class)->withinOrderCurrency(order: $order, callback: function () use ($order, $vendor, $companyPhone, $companyEmail, $companyName, $companyWebLogo, $invoiceSettings): void {
             $mpdf_view = PdfView::make('vendor-views.order.invoice',

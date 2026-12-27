@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Address\AddressImportRequest;
 use App\Services\Address\AddressDataFiles;
 use App\Services\Address\AddressImporter;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -48,7 +49,7 @@ class AddressImportController extends Controller
                 aliasesPath: config('address.seed.aliases'),
             );
         } catch (InvalidArgumentException $exception) {
-            ToastMagic::error(translate('address_import_failed') . ': ' . e($exception->getMessage()));
+            ToastMagic::error(translate('address_import_failed') . ': ' . e(RefusalInWords::of($exception->getMessage())));
 
             return redirect()->route('admin.address-system.import.index');
         }

@@ -54,6 +54,6 @@ final class AnAddressStartsInTheCountryOfTheShopTest extends TestCase
     {
         $source = (string) file_get_contents(base_path("resources/themes/default/{$page}.blade.php"));
 
-        $this->assertStringContainsString("StorefrontCatalog::country() ?? getWebConfig(name: 'country_code')", $source);
+        $this->assertStringContainsString("StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code')", $source);
     }
 }

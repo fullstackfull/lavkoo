@@ -20,10 +20,10 @@
 
                     <x-slot:actions>
                         <a class="k-btn k-btn--secondary"
-                           href="{{route('vendor.products.restock-export', ['restock_date' => request('restock_date'),'brand_id' => request('brand_id'), 'category_id' => request('category_id'), 'sub_category_id' => request('sub_category_id'),  'searchValue' => request('searchValue')])}}">
+                           href="{{route('vendor.products.restock-export', ['restock_date' => request('restock_date'), 'from' => request('from'), 'to' => request('to'),'brand_id' => request('brand_id'), 'category_id' => request('category_id'), 'sub_category_id' => request('sub_category_id'),  'searchValue' => request('searchValue')])}}">
                             <x-k.icon name="download" :size="15" /> {{ translate('export') }}
                         </a>
-                        @php($restockFilterActive = !empty(request('restock_date')) || !empty(request('category_id')) || !empty(request('sub_category_id')) || !empty(request('brand_id')))
+                        @php($restockFilterActive = !empty(request('restock_date')) || !empty(request('from')) || !empty(request('to')) || !empty(request('category_id')) || !empty(request('sub_category_id')) || !empty(request('brand_id')))
                         <button type="button" class="k-btn {{ $restockFilterActive ? 'k-btn--primary' : 'k-btn--secondary' }}"
                                 data-toggle="offcanvas" data-target="#offcanvasRestockFilter">
                             <x-k.icon name="filter" :size="15" /> {{ translate('Filter') }}
@@ -126,7 +126,7 @@
                         @csrf
                         <div class="rest-part-content"></div>
                         <div class="d-flex justify-content-end gap-10 flex-wrap align-items-center">
-                            <button type="button" class="btn btn-danger px-4" data-dismiss="modal" aria-label="Close">
+                            <button type="button" class="btn btn-danger px-4" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 {{ translate('close') }}
                             </button>
                             <button class="btn btn--primary" class="btn btn--primary px-4" type="submit">
@@ -153,6 +153,7 @@
                     wrapper.find('.custom-date-div').slideDown(200);
                 } else {
                     wrapper.find('.custom-date-div').slideUp(200);
+                    wrapper.find('.custom-date-div input').val('');
                 }
             }
 

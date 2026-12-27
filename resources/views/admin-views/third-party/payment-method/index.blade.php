@@ -162,7 +162,7 @@
                                 @php($mode = $gateway->live_values['mode'] ?? '')
                                 <div class="card-body d-flex gap-3 justify-content-between align-items-center">
                                     <h4 class="text-capitalize mb-0 d-flex flex-wrap gap-2 align-items-center">
-                                        {{ str_replace('_',' ',$gateway->key_name) }}
+                                        {{ translateIfKnown(str_replace('_',' ',$gateway->key_name)) }}
                                         <span class="badge {{ $mode == 'test' ? 'text-bg-info badge-info' : 'text-bg-success badge-success'}}">
                                             {{ $mode ?? 'Test' }}
                                         </span>
@@ -270,7 +270,7 @@
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content shadow-lg">
                                         <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                                            <button type="button" class="btn-close border-0" data-bs-dismiss="modal" aria-label="Close">
+                                            <button type="button" class="btn-close border-0" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                                                 <i class="tio-clear"></i>
                                             </button>
                                         </div>

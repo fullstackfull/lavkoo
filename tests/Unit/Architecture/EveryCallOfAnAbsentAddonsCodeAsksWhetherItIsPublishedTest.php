@@ -59,8 +59,8 @@ class EveryCallOfAnAbsentAddonsCodeAsksWhetherItIsPublishedTest extends TestCase
      * and the add-on, which brings the class with it, is what calls them.
      */
     private const DECLARED_EXCEPTIONS = [
-        'app/Models/Brand.php:70',
-        'app/Models/Category.php:92',
+        'app/Models/Brand.php:71',
+        'app/Models/Category.php:93',
     ];
 
     private function repositoryRoot(): string

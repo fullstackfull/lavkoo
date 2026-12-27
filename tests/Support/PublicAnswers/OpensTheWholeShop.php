@@ -2,8 +2,10 @@
 
 namespace Tests\Support\PublicAnswers;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Laravel\Passport\Token;
 use Tests\Support\BootsTheStorefront;
 use Tests\Support\LoadsPassportKeys;
 use Tests\Support\RestoresLanguageFiles;
@@ -45,5 +47,17 @@ trait OpensTheWholeShop
     {
         $this->removePassportKeys();
         $this->restoreLanguageFiles();
+    }
+
+    /** The customer of the shop, on the site and in the app. */
+    protected function signIn(): User
+    {
+        $customer = User::find(WholeShop::CUSTOMER_ID);
+        $customer->withAccessToken((new Token())->forceFill(['id' => 'the-token-the-app-of-this-customer-holds']));
+        $this->actingAs($customer, 'customer');
+        $this->actingAs($customer, 'api');
+        app('auth')->shouldUse('web');
+
+        return $customer;
     }
 }

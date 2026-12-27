@@ -39,7 +39,9 @@ class PublishingHouseRepository implements PublishingHouseRepositoryInterface
     public function getListWhere(array $orderBy=[], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query = $this->publishingHouse->when($searchValue, function ($query) use($searchValue){
-                $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                $query->where(function ($query) use ($searchValue) {
+                    $query->Where('name', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                });
             })
             ->when(isset($filters['name']), function ($query) use($filters) {
                 return $query->where(['name' => $filters['name']]);

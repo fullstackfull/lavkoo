@@ -27,7 +27,7 @@ final class InsightDraft
         public readonly string $type,
         public readonly string $severity,
         public readonly string $title,
-        public readonly ?string $body = null,
+        public readonly InsightSentence|string|null $body = null,
         public readonly ?string $entityType = null,
         public readonly int|string|null $entityId = null,
         public readonly ?float $metric = null,
@@ -56,6 +56,9 @@ final class InsightDraft
 
         /** Whatever the issue needs to explain itself later: the figures behind the score. */
         public readonly ?array $metadata = null,
+
+        /** The currency of `impact`; none where the figure adds the money of several markets. */
+        public readonly ?string $impactCurrency = null,
     ) {
     }
 
@@ -76,6 +79,12 @@ final class InsightDraft
         ]);
     }
 
+    /** @return array<string, mixed>|null what the row keeps to explain itself: the figures, and what the sentence is made of */
+    public function kept(): ?array
+    {
+        return $this->body instanceof InsightSentence ? ($this->metadata ?? []) + ['sentence' => $this->body->toArray()] : $this->metadata;
+    }
+
     /** @return array<string, mixed> */
     public function attributes(): array
     {
@@ -85,7 +94,7 @@ final class InsightDraft
             'category' => $this->category,
             'severity' => $this->severity,
             'title' => $this->title,
-            'body' => $this->body,
+            'body' => $this->body === null ? null : (string) $this->body,
             'entity_type' => $this->entityType,
             'entity_id' => $this->entityId === null ? null : (string) $this->entityId,
             'metric' => $this->metric,
@@ -93,7 +102,7 @@ final class InsightDraft
             'affected_count' => max(1, $this->affectedCount),
             'action_key' => $this->actionKey,
             'action_params' => $this->actionParams,
-            'metadata' => $this->metadata,
+            'metadata' => $this->kept(),
             'expires_at' => $this->expiresAt,
             'due_at' => $this->dueAt,
         ];

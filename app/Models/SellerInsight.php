@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SellerIntelligence\InsightSentence;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -163,6 +164,26 @@ class SellerInsight extends Model
     public function isLive(): bool
     {
         return in_array($this->status, self::LIVE_STATUSES, true);
+    }
+
+    /** In the language of the person who reads it; a row older than its kept sentence says what was written. */
+    public function getBodyAttribute(?string $written): ?string
+    {
+        $kept = $this->metadata['sentence'] ?? null;
+
+        return $kept === null ? $written : (string) InsightSentence::from(kept: $kept);
+    }
+
+    /** The currency `impact` is in; none where the figure adds the money of several markets. */
+    public function impactCurrency(): ?string
+    {
+        return $this->metadata['impact_currency'] ?? null;
+    }
+
+    /** The figure as it may be shown: an amount added over several currencies is an amount of none of them. */
+    public function impactInOneCurrency(): ?float
+    {
+        return array_key_exists('impact_currency', $this->metadata ?? []) && $this->impactCurrency() === null ? null : $this->impact;
     }
 
     /** Critical standing cannot be hidden: a seller may decline to act, not to be told. */

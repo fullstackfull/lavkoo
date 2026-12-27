@@ -7,7 +7,7 @@
                         type="button"
                         class="close p-0 pt-2 z-index-99"
                         data-dismiss="modal"
-                        aria-label="Close"
+                        aria-label="{{ translate('Close') }}"
                     >
                         <i class="tio-clear"></i></button>
                 </div>

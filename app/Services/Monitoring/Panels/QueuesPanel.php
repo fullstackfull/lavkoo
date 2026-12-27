@@ -725,6 +725,7 @@ class QueuesPanel implements Panel
         foreach ($metric->value as $entry) {
             $entry = (array) $entry;
             $rows[] = [
+                'uuid' => (string) ($entry['uuid'] ?? ''),
                 'job' => (string) ($entry['job'] ?? ''),
                 'queue' => (string) ($entry['queue'] ?? ''),
                 'failed_at' => $this->failedAtForDisplay((string) ($entry['failed_at'] ?? '')),

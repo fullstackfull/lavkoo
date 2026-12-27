@@ -480,6 +480,15 @@ class ThemeStudioTest extends TestCase
         $this->assertSame(['spacer'], $drawn([StorefrontThemeRenderer::PREVIEW_SURFACE_KEY => 'customer_app']));
     }
 
+    /** The editor starts the preview of the draft it opens, so whoever ends one is taken to the list of the themes and not to the editor. */
+    public function test_a_preview_that_is_ended_stays_ended_on_the_page_that_opens_next(): void
+    {
+        $this->withSession([StorefrontThemeRenderer::PREVIEW_SESSION_KEY => $this->drafts['SA']->id])
+            ->get('/admin/theme/builder/preview/stop')->assertRedirect('/admin/theme');
+
+        $this->assertNull(session(StorefrontThemeRenderer::PREVIEW_SESSION_KEY));
+    }
+
     public function test_a_number_of_columns_chosen_for_the_app_is_the_one_its_preview_draws(): void
     {
         ThemeSection::query()->create(['theme_version_id' => $this->drafts['SA']->id, 'page' => 'home', 'type' => 'usp_strip', 'sort_order' => 5, 'settings' => ['columns' => 4, 'columns_app' => 1]]);

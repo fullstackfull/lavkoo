@@ -54,13 +54,15 @@ const PERCENT = 15;
         check('the set: who draws a shop does not publish it, the owner does', [['POST', '/admin/theme/version/publish']], [Number(stood.id), Number(draft)], [Number(held.id), Number(live.id)]);
 
         const sold = await fill(goods);
+        // The basket counts whole coins on every line, so its total may stand a coin a line away from the share of the sum.
+        const near = (asked, found) => (Math.abs(asked - found) <= goods.length * 10 ** -S.OF[market].decimals + 1e-9 ? asked : found);
         const expected = plain * PERCENT / 100;
-        check(`the set: ${PERCENT} of a hundred off both goods in the basket`, [['GET', '/api/v1/cart']], coins(plain - expected), coins(sold));
+        check(`the set: ${PERCENT} of a hundred off both goods in the basket`, [['GET', '/api/v1/cart']], coins(plain - expected), near(coins(plain - expected), coins(sold)), { note: `the basket asks ${coins(sold)}` });
         const site = await (await browser.newContext({ locale: 'ar', viewport: { width: 1440, height: 900 } })).newPage();
         const page = await S.open(site, S.shopOf(market) || '/').catch(() => null);
         await site.getByText('مجموعة العناية').first().scrollIntoViewIfNeeded().catch(() => null);
         const words = page && page.status() === 200 ? await site.locator('body').innerText() : '';
-        check('the set: the first page says what the set costs', [['GET', '/']], true, S.amounts(words).some((figure) => Math.abs(figure - coins(plain - expected)) < 0.02), { actual: page ? `${page.status()} ${coins(plain - expected)} is not among ${S.amounts(words).slice(0, 12)}` : 'the page did not open', evidence: await shot(site, `e2-bundle-${market}`) });
+        check('the set: the first page says what the set costs', [['GET', '/']], true, S.amounts(words).some((figure) => Math.abs(figure - coins(sold)) < 0.0005), { actual: page ? `${page.status()} ${coins(sold)} is not among ${S.amounts(words).slice(0, 12)}` : 'the page did not open', evidence: await shot(site, `e2-bundle-${market}`) });
         await site.context().close();
         const [address] = (await S.ask(market, 'GET', '/customer/address/list', null, token)).said;
         const placed = await S.ask(market, 'GET', `/customer/order/place?address_id=${address.id}&billing_address_id=${address.id}`, null, token);
@@ -68,11 +70,11 @@ const PERCENT = 15;
         if (id) {
             const [order] = rows(`select order_amount, shipping_cost, total_tax_amount from orders where id = ${id}`);
             const kept = rows(`select sum(bundle_discount) as off, sum(price * qty - discount) as goods from order_details where order_id = ${id}`)[0];
-            check('the set: the lines of the order keep what it took off, and the order asks for the rest', [['GET', '/api/v1/customer/order/place']], [coins(expected), coins(plain - expected)], [coins(kept.off), coins(order.order_amount - order.shipping_cost - order.total_tax_amount)], { note: `order ${id} of ${order.order_amount}, sending ${order.shipping_cost}, tax ${order.total_tax_amount}` });
+            check('the set: the lines of the order keep what it took off, and the order asks for the rest', [['GET', '/api/v1/customer/order/place']], [coins(expected), coins(sold)], [near(coins(expected), coins(kept.off)), coins(order.order_amount - order.shipping_cost - order.total_tax_amount)], { note: `order ${id} of ${order.order_amount}, sending ${order.shipping_cost}, tax ${order.total_tax_amount}` });
         } else check('the set: it is ordered', [['GET', '/api/v1/customer/order/place']], true, S.words(placed));
         const alone = await fill(goods.slice(0, 1));
         const [{ asked }] = rows(`select round((price - discount) * quantity, ${S.OF[market].decimals}) as asked from carts where customer_id = (select id from users where email = 'customer3.${market.toLowerCase()}@world.test') and is_guest = 0 order by id desc limit 1`);
-        check('the set: one of the two goods alone is at its full price', [['GET', '/api/v1/cart']], Number(asked), coins(alone));
+        check('the set: one of the two goods alone is at its full price', [['GET', '/api/v1/cart']], Number(asked), near(Number(asked), coins(alone)));
 
         const again = await draftOf(before.id);
         await send('version/publish', { version_id: again }, chief);

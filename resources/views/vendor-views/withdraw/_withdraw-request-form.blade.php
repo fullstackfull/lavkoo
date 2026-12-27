@@ -79,6 +79,7 @@
                         </h5>
                     </div>
                     <input type="hidden" name="request_method_type" value="vendor">
+                    <input type="hidden" name="withdraw_method" value="{{ $vendorWithdrawMethod['withdraw_method_id'] }}">
                     <table class="table-borderless text--black" role="presentation">
                         <tbody>
                             @foreach ($vendorWithdrawMethod['withdraw_method']?->method_fields ?? [] as $methodField)

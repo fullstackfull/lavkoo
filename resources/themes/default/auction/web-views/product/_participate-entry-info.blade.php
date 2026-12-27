@@ -185,7 +185,7 @@
                                                 @if($payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null)
                                                     {{ json_decode($payment_gateway->additional_data)->gateway_title }}
                                                 @else
-                                                    {{ str_replace('_', ' ', $payment_gateway->key_name) }}
+                                                    {{ translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)) }}
                                                 @endif
                                             </span>
                                         </label>

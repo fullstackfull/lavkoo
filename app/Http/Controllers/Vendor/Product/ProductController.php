@@ -153,7 +153,7 @@ class ProductController extends BaseController
             'sub_category_id' => $request['sub_category_id'],
         ];
 
-        $restockDate = $this->stringOr($request['restock_date']);
+        $restockDate = DateRangeFilter::askedIn(request: $request, field: 'restock_date');
         $startDate = '';
         $endDate = '';
         if (!empty($restockDate)) {
@@ -612,7 +612,7 @@ class ProductController extends BaseController
             'sub_category_id' => $request['sub_category_id'],
         ];
 
-        $restockDate = $this->stringOr($request['restock_date']);
+        $restockDate = DateRangeFilter::askedIn(request: $request, field: 'restock_date');
         $startDate = '';
         $endDate = '';
         $range = DateRangeFilter::fromMDY(value: $restockDate);

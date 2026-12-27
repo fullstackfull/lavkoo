@@ -118,7 +118,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content shadow-lg">
                 <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                    <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="Close"><i
+                    <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
                             class="tio-clear"></i></button>
                 </div>
                 <div class="modal-body px-4 px-sm-5 pt-0">
@@ -184,7 +184,7 @@
             const confirmPassword = $('#confirm_password').val();
 
             if (confirmPassword.length > 0 && password !== confirmPassword) {
-                $('.confirm-password-error').text('Password and confirm password does not match.');
+                $('.confirm-password-error').text($('#proceed-to-next-validation-message').data('password-not-match'));
             } else {
                 $('.confirm-password-error').text('');
             }

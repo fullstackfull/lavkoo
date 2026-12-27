@@ -24,7 +24,7 @@ Route::group(['prefix' => 'v3/seller'], function () {
      * The census that keeps the two halves in step is
      * tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest: it fails if this route leaves the gate again.
      */
-    Route::group(['middleware' => ['seller_api_auth', 'seller_market', 'api_lang']], function () {
+    Route::group(['middleware' => ['api_lang', 'seller_api_auth', 'seller_market']], function () {
         Route::get('get-vat-tax-report-list', [VendorTaxReportController::class, 'vendorWiseTaxes'])->middleware('seller_can:finance.view');
     });
 });

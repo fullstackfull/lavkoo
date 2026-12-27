@@ -14,7 +14,7 @@
                             </div>
                         </div>
                         <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                               placeholder="{{ translate('search') }}..." aria-label="Search by Order ID" value="{{ requestString('searchValue') }}">
+                               placeholder="{{ translate('search') }}..." aria-label="{{ translate('search_by_order_id') }}" value="{{ requestString('searchValue') }}">
                         <button type="submit" class="btn btn--primary input-group-text">
                             {{ translate('Search') }}
                         </button>
@@ -98,7 +98,7 @@
                             </div>
                         </div>
                         <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                               placeholder="{{ translate('search_by_product_name') }}" aria-label="Search by Order ID" value="{{ requestString('searchValue') }}">
+                               placeholder="{{ translate('search_by_product_name') }}" aria-label="{{ translate('search_by_product_name') }}" value="{{ requestString('searchValue') }}">
                         <button type="submit" class="btn btn--primary input-group-text">
                             {{ translate('Search') }}
                         </button>
@@ -277,7 +277,7 @@
                             </td>
                             <td>
                                 <div class="d-flex justify-content-center">
-                                    <a title="Delete" class="btn btn-outline-danger square-btn stock-clearance-delete-data" href="javascript:" data-id="clearance-product-{{ $clearanceProduct->id }}">
+                                    <a title="{{ translate('Delete') }}" class="btn btn-outline-danger square-btn stock-clearance-delete-data" href="javascript:" data-id="clearance-product-{{ $clearanceProduct->id }}">
                                         <i class="tio-delete"></i>
                                     </a>
                                 </div>

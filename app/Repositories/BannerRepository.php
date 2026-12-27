@@ -40,7 +40,9 @@ class BannerRepository implements BannerRepositoryInterface
     {
         $query = $this->banner->with($relations)
             ->when($searchValue, function ($query) use($searchValue){
-                return $query->orWhere('banner_type', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    return $query->orWhere('banner_type', 'like', "%$searchValue%");
+                });
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 return $query->orderBy(array_key_first($orderBy),array_values($orderBy)[0]);
@@ -67,7 +69,9 @@ class BannerRepository implements BannerRepositoryInterface
         $query = $this->banner
             ->with($relations)
             ->when($searchValue, function ($query) use($searchValue){
-                return $query->orWhere('banner_type', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    return $query->orWhere('banner_type', 'like', "%$searchValue%");
+                });
             })
             ->when(!empty($whereInFilters), function ($query) use ($whereInFilters) {
                 foreach ($whereInFilters as $key => $filterIndex){

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\CacheManagerTrait;
+use App\Traits\FoundUnderTheNameItIsReadBy;
 use App\Traits\HasStorefrontVisibility;
 use App\Traits\StorageTrait;
 use App\Utils\RequestArea;
@@ -23,7 +24,7 @@ use Modules\Auction\app\Models\AuctionProduct;
  */
 class Brand extends Model
 {
-    use StorageTrait, CacheManagerTrait, HasStorefrontVisibility;
+    use StorageTrait, CacheManagerTrait, FoundUnderTheNameItIsReadBy, HasStorefrontVisibility;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::BRAND;
 

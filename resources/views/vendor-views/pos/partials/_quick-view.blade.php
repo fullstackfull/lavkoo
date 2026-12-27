@@ -1,6 +1,6 @@
 <div class="modal-body">
     <button class="radius-50 border-0 font-weight-bold text-black-50 position-absolute right-3 top-3 z-index-99"
-        type="button" data-dismiss="modal" aria-label="Close">
+        type="button" data-dismiss="modal" aria-label="{{ translate('Close') }}">
         <span aria-hidden="true">&times;</span>
     </button>
     <div class="row gy-3">
@@ -160,8 +160,8 @@
                                                 {{ $currentStock }}
                                             </span>
                                     </div>
-                                    <div class="d-flex gap-2 align-items-center text-success rounded-pill bg-success-light px-2 py-1 stock-status-in-quick-view">
-                                        <i class="tio-checkmark-circle-outlined"></i>
+                                    <div class="d-flex gap-2 align-items-center {{ $currentStock > 0 ? 'text-success bg-success-light' : 'text-danger bg-danger-light' }} rounded-pill px-2 py-1 stock-status-in-quick-view">
+                                        <i class="{{ $currentStock > 0 ? 'tio-checkmark-circle-outlined' : 'tio-clear-circle-outlined' }}"></i>
                                         {{ $currentStock > 0 ? translate('In_Stock') : translate('Out_Of_Stock') }}
                                     </div>
                                 @endif

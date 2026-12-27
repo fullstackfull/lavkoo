@@ -5,9 +5,10 @@ namespace App\Services\SellerIntelligence\Producers;
 use App\Services\Marketplace\OperationsPolicy;
 use App\Models\ReturnShipment;
 use App\Models\SellerInsight;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -62,6 +63,7 @@ class ReturnsRiskProducer implements InsightProducer
                 'refund_requests.id',
                 'refund_requests.order_id',
                 'refund_requests.amount',
+                'orders.storefront_country',
                 'refund_requests.created_at',
             ]);
 
@@ -73,14 +75,15 @@ class ReturnsRiskProducer implements InsightProducer
                 type: self::TYPE,
                 severity: SellerInsight::SEVERITY_HIGH,
                 title: 'insight_refund_response_overdue',
-                body: Copy::line('insight_body_refund_overdue', [
+                body: InsightSentence::line('insight_body_refund_overdue', [
                     'order' => '#' . $request->order_id,
-                    'elapsed' => Copy::duration((int) round($waitingHours * 60)),
+                    'elapsed' => InsightSentence::duration((int) round($waitingHours * 60)),
                 ]),
                 entityType: 'refund_request',
                 entityId: $request->id,
                 metric: $waitingHours,
                 impact: (float) $request->amount,
+                impactCurrency: app(InsightMoney::class)->currencyOf(rows: [$request]),
                 actionKey: 'open_refund',
                 actionParams: ['refund_request_id' => $request->id, 'order_id' => $request->order_id],
                 category: SellerInsight::CATEGORY_RETURNS,
@@ -124,7 +127,7 @@ class ReturnsRiskProducer implements InsightProducer
             type: self::TYPE,
             severity: SellerInsight::SEVERITY_MEDIUM,
             title: 'insight_returns_awaiting_processing',
-            body: Copy::choice('insight_body_returns_waiting_one', 'insight_body_returns_waiting', $stuck->count(), [
+            body: InsightSentence::choice('insight_body_returns_waiting_one', 'insight_body_returns_waiting', $stuck->count(), [
                 'hours' => $processingHours,
             ]),
             entityType: 'return_group',

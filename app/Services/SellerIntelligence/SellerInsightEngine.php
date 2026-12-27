@@ -200,6 +200,7 @@ class SellerInsightEngine
             'first_detected_at' => $existing?->first_detected_at ?? now(),
             'last_detected_at' => now(),
             'detection_count' => ($existing?->detection_count ?? 0) + 1,
+            'escalation_level' => $existing?->escalation_level ?? 0,
         ];
 
         $scored = $this->scored($draft, $existing, $history['detection_count']);
@@ -221,8 +222,32 @@ class SellerInsightEngine
                 'status' => $this->statusFor($existing),
             ],
         );
+        $attributes = array_merge($attributes, $this->raisedBy(existing: $existing, attributes: $attributes));
 
         SellerInsight::updateOrCreate(['fingerprint' => $draft->fingerprint()], $attributes);
+    }
+
+    /**
+     * What {@see IssueEscalationService} raised stays raised while the issue stands: a sweep that measured it afresh every hour put the severity
+     * back within the hour. It may still be measured worse than it was raised to.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
+    private function raisedBy(?SellerInsight $existing, array $attributes): array
+    {
+        $escalations = $existing?->metadata['escalations'] ?? [];
+
+        if ($escalations === [] || !$existing->isLive()) {
+            return [];
+        }
+
+        $rank = SellerInsight::SEVERITY_ORDER;
+
+        return [
+            'severity' => $rank[$existing->severity] < $rank[$attributes['severity']] ? $existing->severity : $attributes['severity'],
+            'metadata' => array_merge($attributes['metadata'] ?? [], ['escalations' => $escalations]),
+        ];
     }
 
     /**
@@ -266,7 +291,7 @@ class SellerInsightEngine
             'impact_score' => $score,
             // The arithmetic that produced it, so "why is this critical" has an answer that is not
             // "because the system said so".
-            'metadata' => array_merge($draft->metadata ?? [], ['score_breakdown' => $this->severity->breakdown($signals)]),
+            'metadata' => array_merge($draft->kept() ?? [], ['impact_currency' => $draft->impactCurrency, 'score_breakdown' => $this->severity->breakdown($signals)]),
         ];
     }
 

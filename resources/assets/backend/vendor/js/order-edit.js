@@ -37,7 +37,7 @@ $(document).ready(function () {
                     },
                     error: function (xhr) {
                         $wrapper.find('.search-result-box').html(
-                            '<div class="text-danger text-center py-3">Something went wrong</div>'
+                            '<div class="text-danger text-center py-3">' + $("#text-validate-translate").data("something-went-wrong") + '</div>'
                         );
                     },
                     complete: function () {
@@ -461,7 +461,7 @@ $(document).on('submit', '.update-order-product-form', function (e) {
 
         error(xhr) {
             toastMagic.error(
-                xhr.responseJSON?.message || 'Something went wrong',
+                xhr.responseJSON?.message || $("#text-validate-translate").data("something-went-wrong"),
                 '',
                 true
             );

@@ -283,7 +283,7 @@
                                             </span>
                                         </h6>
                                         <h6 class="text-muted text-capitalize mb-0 fs-13 font-semibold">
-                                            {{str_replace('_', ' ',$item['transaction_type'])}}
+                                            {{translateIfKnown(str_replace('_', ' ',$item['transaction_type']))}}
                                         </h6>
                                     </div>
                                     <div class="text-end fs-13">
@@ -354,7 +354,7 @@
                     <h5 class="modal-title flex-grow-1 text-center" id="exampleModalLongTitle">
                         {{translate('Convert point to wallet money')}}
                     </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>

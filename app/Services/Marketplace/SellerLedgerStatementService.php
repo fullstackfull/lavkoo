@@ -241,7 +241,7 @@ class SellerLedgerStatementService
             'balance_after' => $this->money->shown(amount: $ownBalances[$entry->id] ?? $entry->balance_after, currency: $currencies[$entry->id]),
             'status' => $entry->status,
             'available_at' => $entry->available_at,
-            'description' => $entry->description,
+            'description' => $entry->description === null ? null : LedgerEntryWords::of($entry->description),
             'reference_type' => $entry->reference_type,
             'reference_id' => $entry->reference_id,
             // Backwards: the order that earned it.
@@ -291,8 +291,9 @@ class SellerLedgerStatementService
             'entry_type' => $entry->entry_type,
             'credit' => $this->money->shown(amount: $entry->credit, currency: $currencies[$entry->id]),
             'debit' => $this->money->shown(amount: $entry->debit, currency: $currencies[$entry->id]),
+            'currency' => $currencies[$entry->id],
             'status' => $entry->status,
-            'description' => $entry->description,
+            'description' => $entry->description === null ? null : LedgerEntryWords::of($entry->description),
             'created_at' => $entry->created_at,
         ])->values()->all();
     }

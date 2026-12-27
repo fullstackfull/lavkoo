@@ -3,7 +3,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasSocialMediaEdit-{{ $socialMediaLink['id'] }}" aria-labelledby="offcanvasSocialMediaEditLabel">
         <div class="offcanvas-header bg-body">
             <h2 class="mb-0">{{ translate('edit_social_media_link') }}</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="mb-3 mb-sm-20">
@@ -11,11 +11,11 @@
                     <div class="form-group">
                         <label for="name" class="form-label">
                             {{ translate('select_social_media') }}
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Select Social Media" data-bs-title="{{ translate('Select_social_media') }}">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('select_social_media') }}" data-bs-title="{{ translate('Select_social_media') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                         </label>
-                        <select class="custom-select" data-placeholder="Select social media" name="name" required>
+                        <select class="custom-select" data-placeholder="{{ translate('Select_social_media') }}" name="name" required>
                             <option></option>
                             <option value="instagram" {{ $socialMediaLink['name'] == 'instagram' ? 'selected' : '' }}>{{ translate('instagram') }}</option>
                             <option value="facebook" {{ $socialMediaLink['name'] == 'facebook' ? 'selected' : '' }}>{{ translate('facebook') }}</option>
@@ -28,7 +28,7 @@
                     <div class="form-group">
                         <label for="name" class="form-label">
                             {{ translate('social_media_link') }}
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter Social Media Link" data-bs-title="{{ translate('Enter_social_media_link') }}">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_Social_Media_Link') }}" data-bs-title="{{ translate('Enter_social_media_link') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>
@@ -57,7 +57,7 @@
             <div class="modal-content">
                 <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="Close">
+                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body px-20 py-0 mb-30">

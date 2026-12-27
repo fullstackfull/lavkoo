@@ -1,0 +1,295 @@
+{"id": "MN-42b6ee7673", "path": "/admin/seo-settings/error-logs/index", "status": 200, "entry": "404 سجلات", "title": "404 سجلات"}
+{"id": "MN-c6c593815e", "path": "/admin/pages-and-media/vendor-registration-settings/faq", "status": 200, "entry": "الأسئلة الشائعة", "title": "الأسئلة الشائعة"}
+{"id": "MN-e27704cc8d", "path": "/admin/seo-settings/redirects", "status": 200, "entry": "إعادة التوجيه", "title": "إعادة توجيه SEO"}
+{"id": "MN-f3359faa96", "path": "/admin/seo-settings/robot-txt", "status": 200, "entry": "ملف الروبوتات.txt", "title": "ملف الروبوتات.txt"}
+{"id": "MN-91cf36f49d", "path": "/admin/seo-settings/robots-meta-content", "status": 200, "entry": "محتوى التعريف للروبوتات", "title": "المحتوى التعريفي للروبوتات"}
+{"id": "MN-3c29be86d2", "path": "/admin/seo-settings/translations", "status": 200, "entry": "محتوى SEO", "title": "محتوى SEO"}
+{"id": "MN-255a2ac6f1", "path": "/admin/seo-settings/templates", "status": 200, "entry": "قوالب SEO", "title": "قوالب SEO"}
+{"id": "MN-61f7741592", "path": "/admin/seo-settings/health", "status": 200, "entry": "صحة تحسين محركات البحث", "title": "صحة تحسين محركات البحث"}
+{"id": "MN-6744661ab2", "path": "/admin/seo-settings/web-master-tool", "status": 200, "entry": "إعدادات تحسين محركات البحث", "title": "أدوات مشرفي المواقع"}
+{"id": "MN-28c8b98eb6", "path": "/admin/seo-settings/sitemap", "status": 200, "entry": "خريطة الموقع", "title": "خريطة الموقع"}
+{"id": "MN-4d57899a50", "path": "/admin/pages-and-media/vendor-registration-settings/download-app", "status": 200, "entry": "تحميل التطبيق", "title": "تنزيل التطبيق"}
+{"id": "MN-ec7248d5b5", "path": "/admin/pages-and-media/vendor-registration-settings/business-process", "status": 200, "entry": "عملية الأعمال", "title": "عملية الأعمال"}
+{"id": "MN-fe10825458", "path": "/admin/pages-and-media/vendor-registration-settings/with-us", "status": 200, "entry": "لماذا البيع معنا", "title": "معنا"}
+{"id": "MN-bc821b9276", "path": "/admin/pages-and-media/vendor-registration-settings/index", "status": 200, "entry": "تسجيل البائعين", "title": "الترويسة"}
+{"id": "MN-805bcc0ded", "path": "/admin/business-settings/delivery-man-settings", "status": 200, "entry": "رجال التوصيل", "title": "إعدادات المندوب"}
+{"id": "MN-90243da713", "path": "/admin/business-settings/customer-settings", "status": 200, "entry": "العميل", "title": "إعدادات العملاء"}
+{"id": "MN-5108b5815c", "path": "/admin/business-settings/web-config", "status": 200, "entry": "إعداد النشاط", "title": "الإعدادات العامة"}
+{"id": "MN-15b6e03802", "path": "/admin/business-settings/delivery-zone", "status": 200, "entry": "منطقة التسليم", "title": "منطقة التسليم"}
+{"id": "MN-3d3eaebc62", "path": "/admin/business-settings/order-settings/index", "status": 200, "entry": "الطلبات", "title": "إعدادات الطلب"}
+{"id": "MN-8d39e42f4d", "path": "/admin/business-settings/invoice-settings", "status": 200, "entry": "الفاتورة", "title": "إعدادات الفاتورة"}
+{"id": "MN-f0565fb382", "path": "/admin/business-settings/refund-setup", "status": 200, "entry": "استرداد", "title": "إعداد استرداد الأموال"}
+{"id": "MN-9758595966", "path": "/admin/business-settings/product-settings", "status": 200, "entry": "المنتجات", "title": "إعدادات المنتج"}
+{"id": "MN-ce876fdbed", "path": "/admin/business-settings/vendor-settings", "status": 200, "entry": "الباعة", "title": "البائعون"}
+{"id": "MN-52916de94e", "path": "/admin/business-settings/shipping-method/index", "status": 200, "entry": "طريقة الشحن", "title": "طريقة الشحن"}
+{"id": "MN-d810438f57", "path": "/admin/business-settings/abandoned-cart/index", "status": 200, "entry": "استرجاع السلات المتروكة", "title": "استرجاع السلات المتروكة"}
+{"id": "MN-c5552c934c", "path": "/admin/business-settings/website-setup", "status": 200, "entry": "إعداد الموقع", "title": "إعداد الموقع"}
+{"id": "MN-04afd4be6f", "path": "/admin/products/stock-limit-list/in_house", "status": 200, "entry": "مخزون محدود", "title": "منتجات الحد من المخزون"}
+{"id": "MN-7e25ff6f3b", "path": "/admin/products/bulk-import", "status": 200, "entry": "استيراد بالجملة", "title": "استيراد المنتجات بالجملة"}
+{"id": "MN-3a5fc1a6c7", "path": "/admin/products/request-restock-list", "status": 200, "entry": "طلبات إعادة التوفير", "title": "إعادة تخزين قائمة المنتجات"}
+{"id": "MN-6779b67b69", "path": "/admin/products/list/in-house", "status": 200, "entry": "قائمة المنتجات 4782", "title": "قائمة المنتجات"}
+{"id": "MN-f4b1a21354", "path": "/admin/brand/list", "status": 200, "entry": "إعداد العلامة التجارية", "title": "قائمة العلامات التجارية"}
+{"id": "MN-8ea3ec5b66", "path": "/admin/products/add", "status": 200, "entry": "إضافة منتج جديد", "title": "إضافة المنتج"}
+{"id": "MN-9ab5809e6c", "path": "/admin/category/view", "status": 200, "entry": "إعداد الأقسام", "title": "القسم"}
+{"id": "MN-cd03a24b2f", "path": "/admin/sub-category/view", "status": 200, "entry": "الأقسام الفرعية", "title": "القسم الفرعي"}
+{"id": "MN-8f63562a63", "path": "/admin/products/product-gallery", "status": 200, "entry": "معرض المنتجات", "title": "معرض المنتجات"}
+{"id": "MN-e074729bc1", "path": "/admin/attribute/view", "status": 200, "entry": "إعداد خصائص المنتجات", "title": "السمة"}
+{"id": "MN-24ff8f0ae9", "path": "/admin/category/view", "status": 200, "entry": "إعداد الأقسام", "title": "القسم"}
+{"id": "MN-9538994f84", "path": "/admin/products/list/vendor?request_status=2", "status": 200, "entry": "طلبات المنتجات الجديدة 3", "title": "قائمة المنتجات"}
+{"id": "MN-bffae2bde7", "path": "/admin/sub-sub-category/view", "status": 200, "entry": "الأقسام الفرعية الثانية", "title": "قسم المستوى الثالث"}
+{"id": "MN-406cdfdf6a", "path": "/admin/products/updated-product-list/vendor", "status": 200, "entry": "مسح التصفية", "title": "قائمة المنتجات المحدثة"}
+{"id": "MN-dd5bb271c5", "path": "/admin/deal/clearance-sale/vendor-offers", "status": 200, "entry": "إدارة عرض البائع", "title": "عروض البائعين"}
+{"id": "MN-491643398c", "path": "/admin/products/list/vendor?request_status=1", "status": 200, "entry": "طلبات المنتجات الجديدة 3", "title": "قائمة المنتجات"}
+{"id": "MN-18d14627e7", "path": "/admin/products/list/vendor?request_status=0", "status": 200, "entry": "طلبات المنتجات الجديدة 3", "title": "قائمة المنتجات"}
+{"id": "MN-db47926aaf", "path": "/admin/deal/clearance-sale", "status": 200, "entry": "تخفيضات التصفية", "title": "تخفيضات التصفية"}
+{"id": "MN-e5dfeb1a81", "path": "/admin/report/admin-earning", "status": 200, "entry": "الأرباح", "title": "أرباح المنصة"}
+{"id": "MN-f0e268dfa6", "path": "/admin/deal/clearance-sale/priority-setup", "status": 200, "entry": "إعداد الأولوية", "title": "إعداد الأولوية"}
+{"id": "MN-f4134eb705", "path": "/admin/pos", "status": 200, "entry": "نقاط البيع", "title": "نقاط البيع"}
+{"id": "MN-317ed7bde3", "path": "/admin/dashboard", "status": 200, "entry": "لوحة التحكم", "title": "لوحة التحكم"}
+{"id": "MN-f2f592bcbe", "path": "/admin/report/vendor-earning", "status": 200, "entry": "ربح البائع", "title": "كسب البائع"}
+{"id": "MN-aab3e15ad9", "path": "/admin/marketplace/approvals", "status": 200, "entry": "حوكمة البائعين", "title": "الموافقات"}
+{"id": "MN-b35da53ff1", "path": "/admin/business-settings/inhouse-shop/setup", "status": 200, "entry": "الآخرين", "title": "الآخرين"}
+{"id": "MN-134a1f1d81", "path": "/admin/business-settings/inhouse-shop", "status": 200, "entry": "متجر المنصة", "title": "إعدادات المتجر"}
+{"id": "MN-31e469c89c", "path": "/admin/system-setup/login-settings/customer-login-setup", "status": 200, "entry": "إعدادات تسجيل الدخول", "title": "إعدادات تسجيل الدخول"}
+{"id": "MN-919ef21c6b", "path": "/admin/system-setup/login-settings/otp-setup", "status": 200, "entry": "OTP ومحاولات تسجيل الدخول", "title": "إعداد OTP"}
+{"id": "MN-9c00276b96", "path": "/admin/system-setup/login-settings/login-url-setup", "status": 200, "entry": "عنوان URL لتسجيل الدخول", "title": "إعداد عنوان URL لتسجيل الدخول"}
+{"id": "MN-48556daf7c", "path": "/admin/business-settings/announcement", "status": 200, "entry": "إعلان", "title": "إعلان"}
+{"id": "MN-6ccf6574e8", "path": "/admin/push-notification/index", "status": 200, "entry": "إعداد الإشعارات", "title": "رسائل الإخطار"}
+{"id": "MN-e2be5cc7c6", "path": "/admin/notification/index", "status": 200, "entry": "إرسال إشعار", "title": "إضافة إشعار جديد"}
+{"id": "MN-4b0a6e9112", "path": "/admin/blog/add", "status": 200, "entry": "إضافة جديد", "title": "إنشاء مدونة جديدة"}
+{"id": "MN-d07b894725", "path": "/admin/blog/view", "status": 200, "entry": "إعداد المدونة", "title": "المدونة"}
+{"id": "MN-0d53efba54", "path": "/admin/blog/view", "status": 200, "entry": "إعداد المدونة", "title": "المدونة"}
+{"id": "MN-8bbb5a9ac4", "path": "/admin/banner/list", "status": 200, "entry": "إعداد البانرات", "title": "بانر"}
+{"id": "MN-840c24050c", "path": "/admin/deal/clearance-sale", "status": 200, "entry": "تخفيضات التصفية", "title": "تخفيضات التصفية"}
+{"id": "MN-f9e4987fba", "path": "/admin/coupon/add", "status": 200, "entry": "العروض والتخفيضات", "title": "إضافة كوبون"}
+{"id": "MN-6611e5ccdb", "path": "/admin/coupon/agreements", "status": 200, "entry": "موافقات المتاجر", "title": "موافقات المتاجر"}
+{"id": "MN-94265c1b1c", "path": "/admin/coupon/add", "status": 200, "entry": "العروض والتخفيضات", "title": "إضافة كوبون"}
+{"id": "MN-64f6600edd", "path": "/admin/deal/day", "status": 200, "entry": "عرض اليوم", "title": "عرض اليوم"}
+{"id": "MN-c660e2d65a", "path": "/admin/deal/feature", "status": 200, "entry": "عروض مميزة", "title": "عرض مميز"}
+{"id": "MN-300d58132c", "path": "/admin/deal/flash", "status": 200, "entry": "عروض خاطفة", "title": "عروض خاطفة"}
+{"id": "MN-c56e50a763", "path": "/admin/report/get-tax-report", "status": 200, "entry": "تقرير الضرائب الإدارية", "title": "تقرير الضرائب الإدارية"}
+{"id": "MN-2a0b07963e", "path": "/admin/vat-tax/list", "status": 200, "entry": "إعداد ضريبة القيمة المضافة", "title": "جميع قائمة ضريبة القيمة المضافة"}
+{"id": "MN-c75e7027d9", "path": "/admin/vat-tax/system-vat-tax", "status": 200, "entry": "إعداد ضريبة القيمة المضافة/الضريبة", "title": "إعداد ضريبة القيمة المضافة / حساب الضريبة"}
+{"id": "MN-e0ec0de790", "path": "/admin/report/get-tax-details", "status": 404, "entry": null, "title": "الصفحة غير موجودة"}
+{"id": "MN-f87ebceb96", "path": "/admin/report/vendor-tax-report", "status": 404, "entry": null, "title": "الصفحة غير موجودة"}
+{"id": "MN-aa1a499f50", "path": "/admin/report/vendor-wise-taxes", "status": 200, "entry": "تقرير ضريبة القيمة المضافة للمورد", "title": "تقرير ضريبة القيمة المضافة للمورد"}
+{"id": "MN-83452acdc1", "path": "/admin/orders/list/all", "status": 200, "entry": "الطلبات", "title": "قائمة الطلبات"}
+{"id": "MN-22161b3a2c", "path": "/admin/orders/list/all", "status": 200, "entry": "الطلبات", "title": "قائمة الطلبات"}
+{"id": "MN-9da045130d", "path": "/admin/orders/list/canceled", "status": 200, "entry": "تم الإلغاء 1882", "title": "قائمة الطلبات"}
+{"id": "MN-8deb15395b", "path": "/admin/orders/list/confirmed", "status": 200, "entry": "مؤكد 517", "title": "قائمة الطلبات"}
+{"id": "MN-ae83544372", "path": "/admin/orders/list/delivered", "status": 200, "entry": "تم التوصيل 18801", "title": "قائمة الطلبات"}
+{"id": "MN-5a3e6f2270", "path": "/admin/orders/list/failed", "status": 200, "entry": "تعذّر التوصيل 527", "title": "قائمة الطلبات"}
+{"id": "MN-40bacf4238", "path": "/admin/orders/list/out_for_delivery", "status": 200, "entry": "خرج للتوصيل 495", "title": "قائمة الطلبات"}
+{"id": "MN-3888f624af", "path": "/admin/orders/pay-later-promises", "status": 404, "entry": null, "title": "الصفحة غير موجودة"}
+{"id": "MN-6e4a5e3890", "path": "/admin/orders/list/processing", "status": 200, "entry": "قيد التغليف 497", "title": "قائمة الطلبات"}
+{"id": "MN-f8a4107326", "path": "/admin/refund-section/refund/list/pending", "status": 200, "entry": "طلبات الاسترداد", "title": "طلبات استرداد الأموال"}
+{"id": "MN-84cb6646f2", "path": "/admin/orders/list/pending", "status": 200, "entry": "عرض الكل", "title": "قائمة الطلبات"}
+{"id": "MN-423007ef84", "path": "/admin/refund-section/refund/list/pending", "status": 200, "entry": "طلبات الاسترداد", "title": "طلبات استرداد الأموال"}
+{"id": "MN-15c59ae10c", "path": "/admin/refund-section/refund/list/approved", "status": 200, "entry": "معتمد 428", "title": "طلبات استرداد الأموال"}
+{"id": "MN-7237c320d8", "path": "/admin/refund-section/refund/list/rejected", "status": 200, "entry": "مرفوض 411", "title": "طلبات استرداد الأموال"}
+{"id": "MN-79ac5577b8", "path": "/admin/helpTopic/index", "status": 200, "entry": "الأسئلة الشائعة", "title": "الأسئلة الشائعة"}
+{"id": "MN-f49333412e", "path": "/admin/refund-section/refund/list/refunded", "status": 200, "entry": "تم الاسترداد 1276", "title": "طلبات استرداد الأموال"}
+{"id": "MN-d1fcd83a50", "path": "/admin/pages-and-media/company-reliability", "status": 200, "entry": "التزاماتنا", "title": "التزاماتنا"}
+{"id": "MN-43f66d5849", "path": "/admin/sales-channels/logs", "status": 200, "entry": "سجلات واجهات القنوات", "title": "سجلات واجهات القنوات"}
+{"id": "MN-b3bc6f00c2", "path": "/admin/orders/list/returned", "status": 200, "entry": "مُرتجع 921", "title": "قائمة الطلبات"}
+{"id": "MN-ee240d2b00", "path": "/admin/sales-channels", "status": 200, "entry": "مركز القنوات", "title": "مركز القنوات"}
+{"id": "MN-fbac3bece9", "path": "/admin/pages-and-media/features-section", "status": 200, "entry": "قسم الميزات", "title": "قسم الميزات"}
+{"id": "MN-075ccb7c06", "path": "/admin/pages-and-media/list", "status": 200, "entry": "صفحات المتجر", "title": "إعداد الصفحة"}
+{"id": "MN-e414cf6248", "path": "/admin/operational-costs/reports", "status": 200, "entry": "تقارير التكاليف", "title": "تقارير التكاليف"}
+{"id": "MN-a77aec94ea", "path": "/admin/sales-channels/taxonomy", "status": 200, "entry": "تصنيفات القنوات", "title": "تصنيفات القنوات"}
+{"id": "MN-1168c5ea75", "path": "/admin/sales-channels/routing", "status": 200, "entry": "التوجيه الديناميكي", "title": "التوجيه الديناميكي"}
+{"id": "MN-76a0b56d02", "path": "/admin/operational-costs/contracts", "status": 200, "entry": "عقود التكاليف", "title": "عقود التكاليف"}
+{"id": "MN-d2999bbd38", "path": "/admin/operational-costs/product-costs", "status": 200, "entry": "تكاليف المنتجات", "title": "تكاليف المنتجات"}
+{"id": "MN-e3e2df8744", "path": "/admin/operational-costs", "status": 200, "entry": "نظرة عامة على التكاليف", "title": "التكاليف التشغيلية"}
+{"id": "MN-0bd715a1e4", "path": "/admin/operational-costs/profit", "status": 200, "entry": "الربحية", "title": "الربحية"}
+{"id": "MN-f51b322095", "path": "/admin/operational-costs/invoices", "status": 200, "entry": "الفواتير والمطابقة", "title": "الفواتير والمطابقة"}
+{"id": "MN-955f0aae92", "path": "/admin/sales-channels/inventory", "status": 200, "entry": "المخزون حسب الموقع", "title": "المخزون حسب الموقع"}
+{"id": "MN-f2ff2ae71e", "path": "/admin/sales-channels/products", "status": 200, "entry": "المنتجات والقنوات", "title": "المنتجات والقنوات"}
+{"id": "MN-1df7630d97", "path": "/admin/customer/list", "status": 200, "entry": "قائمة العملاء", "title": "قائمة العملاء"}
+{"id": "MN-5f9a31b91d", "path": "/admin/operational-costs/entries", "status": 200, "entry": "تكاليف الشحن والتخزين", "title": "قيود التكاليف"}
+{"id": "MN-54be06c6ec", "path": "/admin/sales-channels/orders", "status": 200, "entry": "الطلبات الموحدة", "title": "الطلبات الموحدة"}
+{"id": "MN-6ac7bf4c20", "path": "/admin/customer/loyalty/report", "status": 200, "entry": "نقاط الولاء", "title": "تقرير نقاط ولاء العملاء"}
+{"id": "MN-1860c70818", "path": "/admin/customer/wallet/report", "status": 200, "entry": "المحفظة", "title": "محفظة العملاء"}
+{"id": "MN-c320cde88a", "path": "/admin/delivery-man/emergency-contact", "status": 200, "entry": "جهات اتصال الطوارئ", "title": "الاتصال في حالات الطوارئ"}
+{"id": "MN-0b73d3140f", "path": "/admin/delivery-man/list", "status": 200, "entry": "مندوبو التوصيل", "title": "قائمة مندوب التوصيل"}
+{"id": "MN-2b6ca3bedf", "path": "/admin/storefronts", "status": 200, "entry": "المتاجر", "title": "المتاجر"}
+{"id": "MN-8212f6fbca", "path": "/admin/reviews/list", "status": 200, "entry": "تقييمات العملاء", "title": "قائمة المراجعة"}
+{"id": "MN-ea21433aa1", "path": "/admin/messages/index/customer", "status": 200, "entry": "الرسائل", "title": "صفحة الدردشة"}
+{"id": "MN-864040e322", "path": "/admin/customer/subscriber-list", "status": 200, "entry": "المشتركون", "title": "قائمة المشتركين"}
+{"id": "MN-2de417a7b1", "path": "/admin/employee/list", "status": 200, "entry": "الموظفون", "title": "قائمة الموظفين"}
+{"id": "MN-be1c05d502", "path": "/admin/customer/wallet/bonus-setup", "status": 200, "entry": "إعداد مكافأة المحفظة", "title": "إعداد مكافأة محفظة العملاء"}
+{"id": "MN-6c9cd40733", "path": "/admin/vendors/add", "status": 200, "entry": "إضافة بائع جديد", "title": "إضافة بائع جديد"}
+{"id": "MN-32aa85fdd9", "path": "/admin/delivery-man/add", "status": 200, "entry": "إضافة مندوب توصيل", "title": "إضافة مندوب جديد"}
+{"id": "MN-2a65e6cd23", "path": "/admin/vendors/withdraw-list", "status": 200, "entry": "طلبات السحب", "title": "طلب سحب"}
+{"id": "MN-479fc23713", "path": "/admin/delivery-man/withdraw-list", "status": 200, "entry": "طلبات السحب", "title": "طلب سحب"}
+{"id": "MN-e3b25a56cc", "path": "/admin/contact/list", "status": 200, "entry": "3", "title": "قائمة الاتصال"}
+{"id": "MN-047e7a1b44", "path": "/admin/stock/product-stock", "status": 200, "entry": "مخزون المنتج", "title": "مخزون المنتج"}
+{"id": "MN-fa94d4da7f", "path": "/admin/push-notification/index", "status": 200, "entry": "إعداد الإشعارات", "title": "رسائل الإخطار"}
+{"id": "MN-a1581a1498", "path": "/admin/support-ticket/view", "status": 200, "entry": "تذاكر الدعم", "title": "تذاكر الدعم"}
+{"id": "MN-104a1cce9d", "path": "/admin/push-notification/index", "status": 200, "entry": "إعداد الإشعارات", "title": "رسائل الإخطار"}
+{"id": "MN-e652761ad6", "path": "/admin/custom-role/add", "status": 200, "entry": "الأدوار والأذونات", "title": "إنشاء الدور"}
+{"id": "MN-fa1f6e8a31", "path": "/admin/report/inhouse-product-sale", "status": 200, "entry": "المبيعات والمعاملات", "title": "تقرير بيع المنتجات الداخلية"}
+{"id": "MN-799981a80e", "path": "/admin/vendors/list", "status": 200, "entry": "قائمة البائعين", "title": "قائمة البائعين"}
+{"id": "MN-30e489c361", "path": "/admin/transaction/order-transaction-list", "status": 200, "entry": "المعاملات", "title": "معاملات الطلب"}
+{"id": "MN-d0558804af", "path": "/admin/marketplace/audit-log", "status": 200, "entry": "سجل التدقيق", "title": "سجل التدقيق"}
+{"id": "MN-382ec394b0", "path": "/admin/marketplace/commission-rules", "status": 200, "entry": "قواعد العمولة", "title": "قواعد العمولة"}
+{"id": "MN-e7dee561a8", "path": "/admin/report/all-product", "status": 200, "entry": "تقرير المنتجات", "title": "تقرير المنتجات"}
+{"id": "MN-a5e56b30fb", "path": "/admin/stock/product-in-wishlist", "status": 200, "entry": "أتمنى المنتجات المدرجة", "title": "أتمنى المنتجات المدرجة"}
+{"id": "MN-7919bc9831", "path": "/admin/push-notification/index", "status": 200, "entry": "إعداد الإشعارات", "title": "رسائل الإخطار"}
+{"id": "MN-214bc8323b", "path": "/admin/marketplace/reconciliation", "status": 200, "entry": "التسوية المالية", "title": "التسوية"}
+{"id": "MN-a8185fc9fa", "path": "/admin/marketplace/payouts", "status": 200, "entry": "مدفوعات البائعين", "title": "مدفوعات البائعين"}
+{"id": "MN-93094d144b", "path": "/admin/marketplace/approvals", "status": 200, "entry": "حوكمة البائعين", "title": "الموافقات"}
+{"id": "MN-fd8d4c3de6", "path": "/admin/marketplace/brand-registry", "status": 200, "entry": "سجل العلامات التجارية", "title": "سجل العلامات التجارية"}
+{"id": "MN-f79a655e26", "path": "/admin/marketplace/product-moderation", "status": 200, "entry": "مراجعة المنتجات", "title": "مراجعة المنتجات"}
+{"id": "MN-3fc42e16b3", "path": "/admin/report/admin-earning", "status": 200, "entry": "الأرباح", "title": "أرباح المنصة"}
+{"id": "MN-e5361ec617", "path": "/admin/marketplace/seller-scorecard", "status": 200, "entry": "بطاقات أداء البائعين", "title": "بطاقات أداء البائعين"}
+{"id": "MN-f146032649", "path": "/admin/report/inhouse-product-sale", "status": 200, "entry": "المبيعات والمعاملات", "title": "تقرير بيع المنتجات الداخلية"}
+{"id": "MN-e45c376a62", "path": "/admin/marketplace/seller-verification", "status": 200, "entry": "توثيق البائعين", "title": "توثيق البائعين"}
+{"id": "MN-66ecbda5d2", "path": "/admin/marketplace/batches", "status": 200, "entry": "الدفعات والصلاحية", "title": "الدفعات والصلاحية"}
+{"id": "MN-759fd208df", "path": "/admin/report/vendor-report", "status": 200, "entry": "مبيعات البائعين", "title": "تقرير بيع منتج البائع"}
+{"id": "MN-cf0fd2d8e6", "path": "/admin/marketplace/inventory-adjustments", "status": 200, "entry": "تسويات المخزون", "title": "تسويات المخزون"}
+{"id": "MN-89c82120c5", "path": "/admin/marketplace/settlements", "status": 200, "entry": "مالية السوق", "title": "تسويات البائعين"}
+{"id": "MN-ebb26cf758", "path": "/admin/marketplace/returns", "status": 200, "entry": "المرتجعات", "title": "المرتجعات"}
+{"id": "MN-0d603adbd4", "path": "/admin/marketplace/exchange-rates", "status": 200, "entry": "أسعار الصرف", "title": "أسعار الصرف"}
+{"id": "MN-4fb59ee2cd", "path": "/admin/marketplace/suppliers", "status": 200, "entry": "سلسلة التوريد", "title": "الموردون"}
+{"id": "MN-0095651391", "path": "/admin/marketplace/payment-routing", "status": 200, "entry": "تنسيق بوابات الدفع", "title": "توجيه المدفوعات"}
+{"id": "MN-1730a36e96", "path": "/admin/marketplace/settlements", "status": 200, "entry": "مالية السوق", "title": "تسويات البائعين"}
+{"id": "MN-6836dec265", "path": "/admin/marketplace/approvals", "status": 200, "entry": "حوكمة البائعين", "title": "الموافقات"}
+{"id": "MN-1e3cdd28e4", "path": "/admin/report/order", "status": 200, "entry": "تقرير الطلبات", "title": "تقرير الطلبات"}
+{"id": "MN-185c25a591", "path": "/admin/marketplace/category-governance", "status": 200, "entry": "حوكمة الأقسام", "title": "حوكمة الأقسام"}
+{"id": "MN-429d6a4d51", "path": "/admin/analytics", "status": 200, "entry": "التحليلات", "title": "التحليلات — نظرة عامة"}
+{"id": "MN-a31898c5cf", "path": "/admin/marketplace/seller-operations", "status": 200, "entry": "عمليات البائعين", "title": "عمليات البائعين"}
+{"id": "MN-dcc92028e8", "path": "/admin/third-party/firebase-configuration/setup", "status": 200, "entry": "Firebase", "title": "مصادقة Firebase"}
+{"id": "MN-61555fc1e5", "path": "/admin/marketplace/sla", "status": 200, "entry": "مستوى خدمة البائعين", "title": "مستوى خدمة البائعين"}
+{"id": "MN-f402baa255", "path": "/admin/third-party/analytics-index", "status": 200, "entry": "أدوات التسويق", "title": "البرنامج النصي التحليلي"}
+{"id": "MN-78fec4e923", "path": "/admin/marketplace/suppliers", "status": 200, "entry": "سلسلة التوريد", "title": "الموردون"}
+{"id": "MN-ee9072e63c", "path": "/admin/third-party/payment-method", "status": 200, "entry": "طرق الدفع", "title": "الدفع الرقمي"}
+{"id": "MN-ca7ef9f8d4", "path": "/admin/marketplace/fulfillments", "status": 200, "entry": "التجهيز", "title": "التجهيز"}
+{"id": "MN-55d80f5a6d", "path": "/admin/business-settings/web-config", "status": 200, "entry": "إعداد النشاط", "title": "الإعدادات العامة"}
+{"id": "MN-79f740b25a", "path": "/admin/marketplace/purchase-orders", "status": 200, "entry": "أوامر الشراء", "title": "أوامر الشراء"}
+{"id": "MN-34608be30c", "path": "/admin/marketplace/shipping-zones", "status": 200, "entry": "مناطق الشحن", "title": "مناطق الشحن"}
+{"id": "MN-d618eb7e41", "path": "/admin/business-settings/priority-setup", "status": 200, "entry": "إعداد الأولويات", "title": "إعداد الأولويات"}
+{"id": "MN-9ebf99bc6e", "path": "/admin/marketplace/warehouses", "status": 200, "entry": "المستودعات", "title": "المستودعات"}
+{"id": "MN-d3c0b22fc6", "path": "/admin/address-system", "status": 200, "entry": "نظام العناوين", "title": "نظام العناوين"}
+{"id": "MN-adf848d63f", "path": "/admin/settings/policies", "status": 200, "entry": "قواعد التشغيل", "title": "قواعد التشغيل"}
+{"id": "MN-6de6c88293", "path": "/admin/pages-and-media/vendor-registration-settings/index", "status": 200, "entry": "تسجيل البائعين", "title": "الترويسة"}
+{"id": "MN-2e363335a5", "path": "/admin/system-setup/login-settings/customer-login-setup", "status": 200, "entry": "إعدادات تسجيل الدخول", "title": "إعدادات تسجيل الدخول"}
+{"id": "MN-66f9942c0e", "path": "/admin/system-setup/addon-activation", "status": 200, "entry": "تفعيل الإضافات", "title": "عملية تفعيل الملحق"}
+{"id": "MN-777b9d2132", "path": "/admin/theme", "status": 200, "entry": "تصميم المتجر", "title": "تصميم المتجر"}
+{"id": "MN-7b72bd5596", "path": "/admin/commerce/collections", "status": 200, "entry": "تجربة المتجر", "title": "المجموعات الديناميكية"}
+{"id": "MN-e7bb3ed815", "path": "/admin/report/all-product", "status": 200, "entry": "تقرير المنتجات", "title": "تقرير المنتجات"}
+{"id": "MN-f89976c1f9", "path": "/admin/developer", "status": 200, "entry": "بوابة المطورين", "title": "بوابة المطوّرين — نظرة عامة"}
+{"id": "MN-e7b63eb4b2", "path": "/admin/third-party/ai-setting", "status": 200, "entry": "إعداد الذكاء الاصطناعي", "title": "إعدادات الذكاء الاصطناعي"}
+{"id": "MN-12a53baa59", "path": "/admin/system-setup/app-deep-link", "status": 200, "entry": "إعداد الارتباط العميق للتطبيق", "title": "إعداد الرابط العميق للتطبيق"}
+{"id": "MN-ad3a701203", "path": "/admin/fulfillment-providers", "status": 200, "entry": "مزوّدو تنفيذ الطلبات", "title": "مزوّدو تنفيذ الطلبات"}
+{"id": "MN-3ed518c94f", "path": "/admin/third-party/firebase-configuration/authentication", "status": 200, "entry": "المصادقة", "title": "مصادقة Firebase"}
+{"id": "MN-4fa9d64e3a", "path": "/admin/third-party/social-login/view", "status": 200, "entry": "إعدادات أخرى", "title": "وسائل التواصل الاجتماعي"}
+{"id": "MN-21a92007af", "path": "/admin/third-party/map-api", "status": 200, "entry": "واجهات برمجة تطبيقات خرائط جوجل", "title": "خريطة جوجل أبيس"}
+{"id": "MN-4c820f79c6", "path": "/admin/third-party/payment-method/accounts", "status": 200, "entry": "حسابات الشركات لدى بوابات الدفع", "title": "حسابات الشركات لدى بوابات الدفع"}
+{"id": "MN-84f791b6e6", "path": "/admin/third-party/delivery-syria", "status": 200, "entry": "ديليفري سوريا", "title": "ديليفري سوريا"}
+{"id": "MN-001b362dbc", "path": "/admin/third-party/social-login/view", "status": 200, "entry": "إعدادات أخرى", "title": "وسائل التواصل الاجتماعي"}
+{"id": "MN-d6896cb1ad", "path": "/admin/third-party/payment-method", "status": 200, "entry": "طرق الدفع", "title": "الدفع الرقمي"}
+{"id": "MN-3f2736bdf4", "path": "/admin/third-party/offline-payment-method/index", "status": 200, "entry": "إعداد الدفع دون اتصال بالإنترنت", "title": "تحويل بنكي أو دفع يدوي"}
+{"id": "MN-eafd4c7599", "path": "/admin/business-settings/inhouse-shop", "status": 200, "entry": "متجر المنصة", "title": "إعدادات المتجر"}
+{"id": "MN-10c36f9192", "path": "/admin/seo-settings/web-master-tool", "status": 200, "entry": "إعدادات تحسين محركات البحث", "title": "أدوات مشرفي المواقع"}
+{"id": "MN-4ea0fc83e6", "path": "/admin/pages-and-media/list", "status": 200, "entry": "صفحات المتجر", "title": "إعداد الصفحة"}
+{"id": "MN-d1c8c51bb2", "path": "/admin/transaction/expense-transaction-list", "status": 200, "entry": "معاملات النفقات", "title": "معاملة النفقات"}
+{"id": "MN-39458919c6", "path": "/admin/pages-and-media/social-media", "status": 200, "entry": "روابط التواصل الاجتماعي", "title": "وسائل التواصل الاجتماعي"}
+{"id": "MN-a82099a171", "path": "/admin/report/transaction/refund-transaction-list", "status": 200, "entry": "معاملات استرداد الأموال", "title": "معاملات استرداد"}
+{"id": "MN-233f491c0d", "path": "/admin/system-setup/file-manager/index", "status": 200, "entry": "معرض الملفات", "title": "معرض"}
+{"id": "MN-4299e55849", "path": "/admin/system-setup/environment-setup", "status": 200, "entry": "إعداد النظام", "title": "إعدادات البيئة"}
+{"id": "MN-baa1bdc880", "path": "/admin/system-setup/addon", "status": 200, "entry": "إضافات النظام", "title": "إضافات النظام"}
+{"id": "MN-7ac1805ff2", "path": "/admin/app-builder", "status": 200, "entry": "مُنشئ التطبيق", "title": "استوديو الثيم"}
+{"id": "MN-3435de14f4", "path": "/admin/settings", "status": 200, "entry": "كل الإعدادات", "title": "الإعدادات"}
+{"id": "MN-61df99e6ac", "path": "/admin/monitoring", "status": 200, "entry": "المراقبة", "title": "المراقبة — نظرة عامة"}
+{"id": "MN-fc7f311141", "path": "/admin/system-setup/language", "status": 200, "entry": "إعداد اللغة", "title": "لغة"}
+{"id": "MN-d9365ebf4d", "path": "/admin/third-party/firebase-configuration/setup", "status": 200, "entry": "Firebase", "title": "مصادقة Firebase"}
+{"id": "MN-cfae33737b", "path": "/admin/third-party/sms-module", "status": 200, "entry": "إعدادات الرسائل النصية", "title": "إعدادات الرسائل النصية"}
+{"id": "MN-c5777480fc", "path": "/admin/third-party/mail", "status": 200, "entry": "إعدادات البريد", "title": "إعدادات البريد"}
+{"id": "MN-df813e2e02", "path": "/admin/third-party/storage-connection-settings/index", "status": 200, "entry": "اتصال التخزين", "title": "إعدادات اتصال التخزين"}
+{"id": "MN-909161c6c0", "path": "/admin/third-party/payment-method/accounts", "status": 200, "entry": "حسابات الشركات لدى بوابات الدفع", "title": "حسابات الشركات لدى بوابات الدفع"}
+{"id": "MN-a0a8d4a436", "path": "/admin/third-party/withdraw-method/list", "status": 200, "entry": "طرق السحب", "title": "قائمة طريقة السحب"}
+{"id": "MN-adb6e8225b", "path": "/admin/transaction/order-transaction-list", "status": 200, "entry": "المعاملات", "title": "معاملات الطلب"}
+{"id": "MN-a9d9bb2f15", "path": "/admin/transaction/wallet-bonus", "status": 200, "entry": "مكافأة المحفظة", "title": "مكافأة المحفظة"}
+{"id": "MN-0950233ee6", "path": "/vendor/shop/other-setup", "status": 200, "entry": "إعداد أخرى", "title": "إعداد أخرى"}
+{"id": "MN-dbf0e9c114", "path": "/vendor/shop/payment-information", "status": 200, "entry": "إعداد المدفوعات.", "title": "معلومات الدفع"}
+{"id": "MN-ea788862a8", "path": "/vendor/shop/index", "status": 200, "entry": "إعدادات المتجر", "title": "إعدادات المتجر"}
+{"id": "MN-e17aaabaa8", "path": "/vendor/pos", "status": 200, "entry": "نقاط البيع", "title": "نقاط البيع"}
+{"id": "MN-ce1d2e3821", "path": "/vendor/dashboard", "status": 200, "entry": "Quillaia shop 1 Saudi Arabia", "title": "لوحة التحكم"}
+{"id": "MN-0fd4cad595", "path": "/vendor/clearance-sale", "status": 200, "entry": "تخفيضات التصفية", "title": "تخفيضات التصفية"}
+{"id": "MN-de03441168", "path": "/vendor/coupon/index", "status": 200, "entry": "الكوبونات", "title": "إضافة كوبون"}
+{"id": "MN-836092127a", "path": "/vendor/platform-offers", "status": 200, "entry": "عروض المنصة", "title": "عروض المنصة"}
+{"id": "MN-fcbb327665", "path": "/vendor/report/get-vat-report", "status": 200, "entry": "تقرير ضريبة القيمة المضافة", "title": "تقرير ضريبة البائع"}
+{"id": "MN-00e7e182e4", "path": "/vendor/report/get-vat-report-export", "status": 200, "entry": null, "title": ""}
+{"id": "MN-8f5634bfef", "path": "/vendor/orders/list/all", "status": 200, "entry": "الطلبات", "title": "قائمة الطلبات"}
+{"id": "MN-3476f7f39a", "path": "/vendor/orders/list/canceled", "status": 200, "entry": "تم الإلغاء 31", "title": "قائمة الطلبات"}
+{"id": "MN-f5f31b6d54", "path": "/vendor/orders/list/confirmed", "status": 200, "entry": "مؤكد 14", "title": "قائمة الطلبات"}
+{"id": "MN-cc1d4576f3", "path": "/vendor/orders/list/delivered", "status": 200, "entry": "تم التوصيل 225", "title": "قائمة الطلبات"}
+{"id": "MN-0dd1fbc1bf", "path": "/vendor/orders/list/failed", "status": 200, "entry": "تعذّر التوصيل 8", "title": "قائمة الطلبات"}
+{"id": "MN-2e1ccbfeab", "path": "/vendor/orders/list/out_for_delivery", "status": 200, "entry": "خرج للتوصيل 4", "title": "قائمة الطلبات"}
+{"id": "MN-1d479e35b5", "path": "/vendor/orders/list/processing", "status": 200, "entry": "قيد التغليف 3", "title": "قائمة الطلبات"}
+{"id": "MN-7e8265b63a", "path": "/vendor/orders/list/pending", "status": 200, "entry": "عرض الكل", "title": "قائمة الطلبات"}
+{"id": "MN-730ca894ea", "path": "/vendor/refund/index/approved", "status": 200, "entry": "معتمد 2", "title": "قائمة استرداد"}
+{"id": "MN-ab4b00a8df", "path": "/vendor/refund/index/pending", "status": 200, "entry": "طلبات الاسترداد", "title": "قائمة استرداد"}
+{"id": "MN-d5fa4cf6d5", "path": "/vendor/refund/index/refunded", "status": 200, "entry": "تم الاسترداد 13", "title": "قائمة استرداد"}
+{"id": "MN-a4b8e6c0b8", "path": "/vendor/refund/index/rejected", "status": 200, "entry": "مرفوض 4", "title": "قائمة استرداد"}
+{"id": "MN-fcedcec7f0", "path": "/vendor/refund/index/pending", "status": 200, "entry": "طلبات الاسترداد", "title": "قائمة استرداد"}
+{"id": "MN-2ec8777269", "path": "/vendor/orders/list/returned", "status": 200, "entry": "مُرتجع 13", "title": "قائمة الطلبات"}
+{"id": "MN-dad48ec5d1", "path": "/vendor/orders/list/all", "status": 200, "entry": "الطلبات", "title": "قائمة الطلبات"}
+{"id": "MN-f40ed60854", "path": "/vendor/delivery-man/index", "status": 200, "entry": "إضافة جديد", "title": "إضافة مندوب جديد"}
+{"id": "MN-7e321f7a89", "path": "/vendor/delivery-man/list", "status": 200, "entry": "مندوبو التوصيل", "title": "قائمة مندوب التوصيل"}
+{"id": "MN-047809075e", "path": "/vendor/delivery-man/emergency-contact/index", "status": 200, "entry": "جهات اتصال الطوارئ", "title": "الاتصال في حالات الطوارئ"}
+{"id": "MN-9d574228d8", "path": "/vendor/delivery-man/withdraw/index", "status": 200, "entry": "طلبات السحب", "title": "طلب سحب"}
+{"id": "MN-00dc582590", "path": "/vendor/messages/index/customer", "status": 200, "entry": "العميل", "title": "قائمة محادثات العملاء"}
+{"id": "MN-3fdc5f774c", "path": "/vendor/report/all-product", "status": 200, "entry": "تقرير المنتجات", "title": "تقرير المنتجات"}
+{"id": "MN-3f1bc5dbdf", "path": "/vendor/report/stock-product-report", "status": 200, "entry": "مخزون المنتجات", "title": "تقرير المنتجات"}
+{"id": "MN-7139a56a0b", "path": "/vendor/products/stock-limit-list", "status": 200, "entry": "مخزون محدود", "title": "منتجات الحد من المخزون"}
+{"id": "MN-ff0f73c6eb", "path": "/vendor/products/request-restock-list", "status": 200, "entry": "طلبات إعادة التوفير", "title": "إعادة تخزين قائمة المنتجات"}
+{"id": "MN-eac72b3d13", "path": "/vendor/products/add", "status": 200, "entry": "إضافة منتج جديد", "title": "إضافة المنتج"}
+{"id": "MN-ad069e5692", "path": "/vendor/products/list/approved", "status": 200, "entry": "قائمة المنتجات المعتمدة", "title": "المنتجات المعتمدة"}
+{"id": "MN-21c447d6b0", "path": "/vendor/products/bulk-import", "status": 200, "entry": "استيراد بالجملة", "title": "استيراد المنتجات بالجملة"}
+{"id": "MN-7aa802e089", "path": "/vendor/products/list/denied", "status": 200, "entry": "طلبات المنتجات المرفوضة", "title": "قائمة المنتجات"}
+{"id": "MN-99f7c1c3e0", "path": "/vendor/products/list/new-request", "status": 200, "entry": "طلبات المنتجات الجديدة", "title": "المنتجات المعلقة"}
+{"id": "MN-2f1131c841", "path": "/vendor/reviews/index", "status": 200, "entry": "تقييمات المنتج", "title": "قائمة المراجعة"}
+{"id": "MN-a73a2271cd", "path": "/vendor/products/product-gallery", "status": 200, "entry": "معرض المنتجات", "title": "معرض المنتجات"}
+{"id": "MN-f311ff0969", "path": "/vendor/products/list/all", "status": 200, "entry": "قائمة المنتجات", "title": "قائمة المنتجات"}
+{"id": "MN-011980685a", "path": "/vendor/report/order-report", "status": 200, "entry": "تقرير الطلبات", "title": "تقرير الطلبات"}
+{"id": "MN-ab584da1e4", "path": "/vendor/report/all-product", "status": 200, "entry": "تقرير المنتجات", "title": "تقرير المنتجات"}
+{"id": "MN-f0eead3390", "path": "/vendor/transaction/order-list", "status": 200, "entry": "تقرير المعاملات", "title": "معاملات الطلب"}
+{"id": "MN-a7242df334", "path": "/vendor/products/add", "status": 200, "entry": "إضافة منتج جديد", "title": "إضافة المنتج"}
+{"id": "MN-a3eced0ae6", "path": "/vendor/products?status=draft", "status": 200, "entry": "المنتجات", "title": "المنتجات"}
+{"id": "MN-ea79c0d1ca", "path": "/vendor/products?issues=any", "status": 200, "entry": "المنتجات", "title": "المنتجات"}
+{"id": "MN-a00d3d7c8c", "path": "/vendor/products", "status": 200, "entry": "المنتجات", "title": "المنتجات"}
+{"id": "MN-55f2535aea", "path": "/vendor/business-settings/shipping-method/index", "status": 200, "entry": "طرق الشحن", "title": "إضافة الشحن"}
+{"id": "MN-ee351ad22e", "path": "/vendor/clearance-sale", "status": 200, "entry": "تخفيضات التصفية", "title": "تخفيضات التصفية"}
+{"id": "MN-db98b64690", "path": "/vendor/coupon/index", "status": 200, "entry": "الكوبونات", "title": "إضافة كوبون"}
+{"id": "MN-aed72d3096", "path": "/vendor/opportunities", "status": 200, "entry": "فرص التحسين", "title": "فرص التحسين"}
+{"id": "MN-e6cc79b5ba", "path": "/vendor/dashboard", "status": 200, "entry": "Quillaia shop 1 Saudi Arabia", "title": "لوحة التحكم"}
+{"id": "MN-87bf089ab1", "path": "/vendor/control-tower", "status": 200, "entry": "مركز التحكم", "title": "مركز التحكم"}
+{"id": "MN-95d6e1e99b", "path": "/vendor/overview", "status": 200, "entry": "لوحة البائع", "title": "لوحة البائع"}
+{"id": "MN-5414053333", "path": "/vendor/inventory?view=low_stock", "status": 200, "entry": "نظرة عامة", "title": "المخزون"}
+{"id": "MN-387b62c66d", "path": "/vendor/inventory/movements", "status": 200, "entry": "سجل الحركات", "title": "سجل الحركات"}
+{"id": "MN-3c0e5be372", "path": "/vendor/inventory", "status": 200, "entry": "نظرة عامة", "title": "المخزون"}
+{"id": "MN-aa8d9dbada", "path": "/vendor/inventory?view=stock", "status": 200, "entry": "نظرة عامة", "title": "المخزون"}
+{"id": "MN-b7f9482ce1", "path": "/vendor/automation/history", "status": 200, "entry": "سجل الأتمتة", "title": "سجل الأتمتة"}
+{"id": "MN-01bd5658c4", "path": "/vendor/automation", "status": 200, "entry": "قواعد الأتمتة", "title": "قواعد الأتمتة"}
+{"id": "MN-d5bfae5332", "path": "/vendor/issues", "status": 200, "entry": "مركز المشاكل", "title": "مركز المشاكل"}
+{"id": "MN-0fbab864c8", "path": "/vendor/opportunities", "status": 200, "entry": "فرص التحسين", "title": "فرص التحسين"}
+{"id": "MN-3ae3bea772", "path": "/vendor/orders", "status": 200, "entry": "كل الطلبات", "title": "كل الطلبات"}
+{"id": "MN-37dbb5bbb0", "path": "/vendor/orders?view=cancelled", "status": 200, "entry": "كل الطلبات", "title": "كل الطلبات"}
+{"id": "MN-e25d17f605", "path": "/vendor/orders?view=delivered", "status": 200, "entry": "كل الطلبات", "title": "كل الطلبات"}
+{"id": "MN-fdf768929c", "path": "/vendor/messages/index/customer", "status": 200, "entry": "العميل", "title": "قائمة محادثات العملاء"}
+{"id": "MN-e098fbcc91", "path": "/vendor/orders?view=ready_to_ship", "status": 200, "entry": "كل الطلبات", "title": "كل الطلبات"}
+{"id": "MN-b94425b96f", "path": "/vendor/orders?view=shipped", "status": 200, "entry": "كل الطلبات", "title": "كل الطلبات"}
+{"id": "MN-f0d631bdb8", "path": "/vendor/audit", "status": 200, "entry": "سجل التدقيق", "title": "سجل التدقيق"}
+{"id": "MN-2985c4d440", "path": "/vendor/profile/index", "status": 200, "entry": "بيانات البنك", "title": "عرض معلومات البنك"}
+{"id": "MN-488cfbee65", "path": "/vendor/business-settings/shipping-method/index", "status": 200, "entry": "طرق الشحن", "title": "إضافة الشحن"}
+{"id": "MN-e9ef8b695a", "path": "/vendor/shop/index", "status": 200, "entry": "إعدادات المتجر", "title": "إعدادات المتجر"}
+{"id": "MN-22fe33c8c0", "path": "/vendor/business-settings/withdraw/index", "status": 200, "entry": "طلبات السحب", "title": "طلب سحب"}
+{"id": "MN-ebd238bb42", "path": "/vendor/business-settings/payouts", "status": 200, "entry": "المدفوعات", "title": "المدفوعات"}
+{"id": "MN-29dfb4be32", "path": "/vendor/business-settings/seller-scorecard", "status": 200, "entry": "الأداء", "title": "الأداء"}
+{"id": "MN-e6a7e99b2c", "path": "/vendor/business-settings/seller-center", "status": 200, "entry": "مركز البائع", "title": "مركز البائع"}
+{"id": "MN-6d06141b21", "path": "/vendor/business-settings/staff", "status": 200, "entry": "الموظفون والأدوار", "title": "الموظفون والأدوار"}
+{"id": "MN-693b12030b", "path": "/vendor/business-settings/seller-verification", "status": 200, "entry": "التحقق", "title": "التحقق"}
+{"id": "MN-0ca36abad4", "path": "/vendor/transaction/expense-list", "status": 200, "entry": "معاملات النفقات", "title": "معاملات النفقات"}
+{"id": "MN-c45b001f7d", "path": "/vendor/transaction/order-list", "status": 200, "entry": "تقرير المعاملات", "title": "معاملات الطلب"}

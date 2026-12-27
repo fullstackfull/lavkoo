@@ -3,6 +3,8 @@
 namespace App\Utils;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 /**
  * The two days a panel's date filter names, read once for every screen that offers one.
@@ -27,6 +29,39 @@ final class DateRangeFilter
     private const FORMAT = 'm/d/Y';
 
     private const SEPARATOR = ' - ';
+
+    /** The first day of a range whose reader names only its last. */
+    private const LONG_AGO = '2000-01-01';
+
+    /**
+     * The range a list is asked for: written whole in one field, or as the two days of a filter window (`from` and `to`), of which one may be left open.
+     */
+    public static function askedIn(Request $request, string $field): string
+    {
+        $whole = RequestText::of($request->input($field));
+        $from = RequestText::of($request->input('from'));
+        $to = RequestText::of($request->input('to'));
+        if ($whole !== '' || ($from === '' && $to === '')) {
+            return $whole;
+        }
+
+        $days = [$from ?: self::LONG_AGO, $to ?: Carbon::today()->toDateString()];
+        foreach ($days as $day) {
+            if (!Carbon::hasFormat($day, 'Y-m-d')) {
+                return implode(self::SEPARATOR, $days);
+            }
+        }
+
+        return implode(self::SEPARATOR, array_map(fn (string $day): string => Carbon::createFromFormat('Y-m-d', $day)->format(self::FORMAT), $days));
+    }
+
+    /** Keeps the rows created on the days that were asked for, of which either may be left open. */
+    public static function keepDays(Builder $query, ?string $from, ?string $to): Builder
+    {
+        return $query
+            ->when(!empty($from), fn (Builder $query) => $query->where('created_at', '>=', trim($from) . ' 00:00:00'))
+            ->when(!empty($to), fn (Builder $query) => $query->where('created_at', '<=', trim($to) . ' 23:59:59'));
+    }
 
     /**
      * @return array{0: Carbon, 1: Carbon}|null The first day from its start and the last from its end, or null.

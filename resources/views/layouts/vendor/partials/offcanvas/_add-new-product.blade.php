@@ -6,7 +6,7 @@
     <div class="offcanvas-content bg-white shadow d-flex flex-column">
         <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
             <h3 class="text-capitalize m-0">{{ translate('Add_New_Product') }}</h3>
-            <button type="button" class="close" data-dismiss="offcanvas" aria-label="Close">
+            <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <span aria-hidden="true">&times;</span>
             </button>
         </div>
@@ -15,7 +15,7 @@
             <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
                 <div class="d-flex gap-3 align-items-center justify-content-between overflow-hidden">
                     <button class="btn-collapse d-flex gap-3 align-items-center bg-transparent border-0 p-0" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#collapse3rdPartyMail_01" aria-expanded="true">
+                            data-toggle="collapse" data-target="#collapse3rdPartyMail_01" aria-expanded="true">
                         <div class="btn-collapse-icon border bg-light icon-btn rounded-circle text-dark collapsed">
                             <i class="fi fi-sr-angle-right"></i>
                         </div>

@@ -171,7 +171,7 @@
                                             @if($orderTaxItemKey == 'basic')
                                                 <span class="fs-12 fw-semibold">{{ ucwords('Order Tax') }}:</span>
                                             @else
-                                                <span class="fs-12 fw-semibold">{{ ucwords(str_replace('_', ' ', $orderTaxItemKey)) }}:</span>
+                                                <span class="fs-12 fw-semibold">{{ ucwords(translateIfKnown(str_replace('_', ' ', $orderTaxItemKey))) }}:</span>
                                             @endif
                                             @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTax)
                                                 <div class="d-flex gap-2 fs-12 text-body">
@@ -227,7 +227,7 @@
         <div class="offcanvas-content bg-white shadow d-flex flex-column">
             <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
                 <h3 class="text-capitalize m-0">{{ translate('Details') }}</h3>
-                <button type="button" class="close" data-dismiss="offcanvas" aria-label="Close">
+                <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -264,7 +264,7 @@
                             @if($orderTaxItemKey == 'basic')
                                 <span class="fs-12 fw-semibold">{{ ucwords('Order Tax') }}:</span>
                             @else
-                                <span class="fs-12 fw-semibold">{{ ucwords(str_replace('_', ' ', $orderTaxItemKey)) }}:</span>
+                                <span class="fs-12 fw-semibold">{{ ucwords(translateIfKnown(str_replace('_', ' ', $orderTaxItemKey))) }}:</span>
                             @endif
                             @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTax)
                                 <div class="d-flex gap-2 justify-content-between align-items-center fs-12">

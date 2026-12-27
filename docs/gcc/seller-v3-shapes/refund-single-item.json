@@ -32,7 +32,6 @@
             "name": "string",
             "phone": "null",
             "referred_by": "null",
-            "social_id": "null",
             "street_address": "null",
             "temp_block_time": "null",
             "updated_at": "null",
@@ -48,6 +47,8 @@
             "[]": "empty"
         },
         "order": {
+            "currency_code": "string",
+            "currency_rate": "string",
             "id": "int",
             "payment_method": "string"
         },

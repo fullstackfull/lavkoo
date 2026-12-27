@@ -178,4 +178,14 @@ class ManagedShipmentMirrorTest extends DispatchTestCase
         $this->assertSame([1, 0], [$counts[ManagedShipmentMirror::LINKED], $counts[ManagedShipmentMirror::CANCELLED]]);
         $this->assertSame(1, array_sum($counts), 'the delivered order was not even looked at');
     }
+
+    public function test_the_scheduled_run_links_what_the_provider_accepted(): void
+    {
+        [$mapping, $fulfillment] = $this->routed();
+        $this->acceptedByTorod($fulfillment);
+
+        $this->artisan('channels:dispatch-sync')->expectsOutputToContain('Dispatch sync: linked 1')->assertSuccessful();
+
+        $this->assertSame('linked', $mapping->refresh()->shipment_link_state);
+    }
 }

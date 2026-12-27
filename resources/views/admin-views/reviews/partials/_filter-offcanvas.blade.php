@@ -4,7 +4,7 @@
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Filter') }}</h3>
             <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;"
-                    data-bs-dismiss="offcanvas" aria-label="Close">
+                    data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross"></i>
             </button>
         </div>
@@ -51,7 +51,7 @@
                         <button
                             class="form-control d-flex justify-content-between align-items-center gap-2 text-start dropdown-toggle text-truncate pe-10px select-product-button"
                             data-bs-toggle="dropdown" type="button">
-                            {{request('product_id') !=null ? $product['name']: translate('select_Product')}}
+                            {{$product['name'] ?? translate('select_Product')}}
                         </button>
                         <div class="dropdown-menu w-100 px-2">
                             <div class="input-group">

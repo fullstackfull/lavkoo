@@ -3,10 +3,9 @@
 namespace Tests\Feature\Security;
 
 use App\Http\Middleware\VerifyCsrfToken;
-use App\Models\User;
+use App\Models\Seller;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
-use Laravel\Passport\Token;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
@@ -82,6 +81,7 @@ class WhatIsNotThereIsSaidAndNotFailedTest extends TestCase
             'following no shop' => ['POST', 'shop-follow', [], 404],
             'a code for a line of no order' => ['POST', 'digital-product-download-otp-reset', ['order_details_id' => self::NOBODY], 404],
             'a currency the shop does not have' => ['POST', 'currency', ['currency_code' => 'XXX'], 404],
+            'the parts of a category that is not there' => ['GET', 'category-ajax/' . self::NOBODY, [], 404],
             'a wish list without its products' => ['POST', 'cart/add-all-to-cart', [], 422],
         ];
     }
@@ -137,17 +137,17 @@ class WhatIsNotThereIsSaidAndNotFailedTest extends TestCase
         $this->postJson('/shop-follow', ['shop_id' => WholeShop::SHOP_ID])->assertOk()->assertJson(['value' => 2, 'followers' => 0]);
     }
 
+    public function test_the_invoice_of_an_order_nobody_placed_is_not_there_for_the_platform_or_for_a_shop(): void
+    {
+        $this->withoutMiddleware();
+        DB::table('sellers')->insert(['id' => self::NOBODY, 'f_name' => 'A', 'l_name' => 'Shop', 'email' => 'shop@example.test', 'password' => 'x', 'status' => 'approved']);
+
+        $this->get('admin/orders/generate-invoice/' . self::NOBODY)->assertNotFound();
+        $this->actingAs(Seller::query()->findOrFail(self::NOBODY), 'seller')->get('vendor/orders/generate-invoice/' . self::NOBODY)->assertNotFound();
+    }
+
     private function withQuestion(string $method, string $address, array $question): string
     {
         return '/' . $address . ($method === 'GET' && $question !== [] ? '?' . http_build_query($question) : '');
-    }
-
-    private function signIn(): void
-    {
-        $customer = User::find(WholeShop::CUSTOMER_ID);
-        $customer->withAccessToken((new Token())->forceFill(['id' => 'the-token-the-app-of-this-customer-holds']));
-        $this->actingAs($customer, 'customer');
-        $this->actingAs($customer, 'api');
-        app('auth')->shouldUse('web');
     }
 }

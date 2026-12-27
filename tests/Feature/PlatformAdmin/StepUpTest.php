@@ -177,6 +177,23 @@ class StepUpTest extends MfaTestCase
         $this->assertSame($this->sortedByKey(['status' => 200, 'method' => 'totp', 'fresh_minutes' => 5]), $this->contextOf($lines[0]));
     }
 
+    public function test_a_proof_lasts_the_minutes_of_the_operator_and_a_weighty_action_has_minutes_of_its_own(): void
+    {
+        Route::middleware(['platform_admin', 'platform_admin_auth', 'platform_admin_step_up:weighty'])
+            ->get(self::PROBE . '-weighty', static fn (): array => ['data' => ['reached' => true]])
+            ->name('platform_admin.zz.probe.weighty');
+        $admin = $this->enrolledAdmin();
+        $token = $this->signInWithMfa($admin);
+        $this->postJson(self::STEP_UP, ['code' => $this->totpFor($admin['factor'], steps: 1)], $this->bearer($token))->assertOk();
+        $this->travel(6)->minutes();
+
+        foreach ([[4, 4, 403, 403], [10, 4, 200, 403], [10, 8, 200, 200]] as [$ordinary, $weighty, $answerToAnOrdinaryAction, $answerToAWeightyOne]) {
+            config(['gcc.platform_admin.step_up_minutes' => $ordinary, 'gcc.platform_admin.weighty_step_up_minutes' => $weighty]);
+            $this->getJson(self::PROBE, $this->bearer($token))->assertStatus($answerToAnOrdinaryAction);
+            $this->getJson(self::PROBE . '-weighty', $this->bearer($token))->assertStatus($answerToAWeightyOne);
+        }
+    }
+
     public function test_the_configured_minutes_are_capped_so_a_step_up_cannot_be_made_to_last(): void
     {
         config(['gcc.platform_admin.step_up_minutes' => 600]);

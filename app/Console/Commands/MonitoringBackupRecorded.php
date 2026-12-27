@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\EventLog;
 use App\Services\Monitoring\Support\Clock;
 use Illuminate\Console\Command;
@@ -28,6 +29,8 @@ use Illuminate\Support\Facades\DB;
  */
 class MonitoringBackupRecorded extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:backup-recorded
                             {--kind=database : database or files}
                             {--status=success : success or failed}
@@ -41,6 +44,10 @@ class MonitoringBackupRecorded extends Command
 
     public function handle(EventLog $events): int
     {
+        if ($this->hasNoMonitoringStore(table: 'monitoring_backups')) {
+            return self::FAILURE;
+        }
+
         $kind = in_array($this->option('kind'), ['database', 'files'], true) ? (string) $this->option('kind') : 'database';
         $status = $this->option('status') === 'failed' ? 'failed' : 'success';
         $duration = $this->option('duration') !== null ? max(0, (int) $this->option('duration')) : null;

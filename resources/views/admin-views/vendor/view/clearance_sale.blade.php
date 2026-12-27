@@ -176,7 +176,7 @@
                                     <form action="{{ url()->current() }}" method="GET">
                                         <div class="input-group">
                                             <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="Search by Order ID" value="{{ requestString('searchValue') }}">
+                                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="{{ translate('search_by_product_name') }}" value="{{ requestString('searchValue') }}">
                                             <div class="input-group-append search-submit">
                                                 <button type="submit">
                                                     <i class="fi fi-rr-search"></i>
@@ -367,7 +367,7 @@
         <div class="modal-dialog">
             <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
                 <div class="modal-header">
-                    <button type="button" class="close p-0 fz-22" data-bs-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close p-0 fz-22" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true"><i class="tio-clear"></i></span>
                     </button>
                 </div>

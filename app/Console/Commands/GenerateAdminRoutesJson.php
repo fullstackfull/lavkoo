@@ -16,7 +16,7 @@ class GenerateAdminRoutesJson extends Command
      *
      * @var string
      */
-    protected $signature = 'generate:admin-routes-json';
+    protected $signature = 'generate:admin-routes-json {--check : Write nothing and fail when the index and the pages of the panel differ}';
 
     /**
      * The console command description.
@@ -30,14 +30,48 @@ class GenerateAdminRoutesJson extends Command
     /**response
      * Execute the console command.
      *
-     * @return void
+     * @return int
      */
-    public function handle(): void
+    public function handle(): int
     {
         $adminRoutes = $this->getAdminRoutes();
         $items = $this->processRoutes($adminRoutes);
         $items = array_merge($this->additionalItemsWithoutKeywords(), $items);
+        $items = array_merge($items, $this->pagesOfTheAbsentAuctionAddon(foundUris: array_column($items, 'uri')));
+
+        if ($this->option('check')) {
+            return $this->sayWhereTheIndexDiffers(items: $items);
+        }
+
         $this->generateAndSaveJsonFiles($items);
+
+        return self::SUCCESS;
+    }
+
+    private function sayWhereTheIndexDiffers(array $items): int
+    {
+        $pages = collect($items)->filter(fn (array $item): bool => !empty($item['page_title']))->pluck('uri');
+        $indexed = collect(json_decode(File::get(public_path('json/admin/admin_formatted_routes.json')), true))->pluck('uri');
+        $pages->diff($indexed)->each(fn (string $uri) => $this->error("The search does not know {$uri}"));
+        $indexed->diff($pages)->each(fn (string $uri) => $this->error("The search leads to {$uri}, which is no page"));
+
+        return $pages->diff($indexed)->isEmpty() && $indexed->diff($pages)->isEmpty() ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** The routes of an add-on that is not in this checkout are not registered; what the index says of its pages stays, and the search hides them until it is published. */
+    private function pagesOfTheAbsentAuctionAddon(array $foundUris): array
+    {
+        [$path, $langPath] = [public_path('json/admin/admin_formatted_routes.json'), public_path('json/admin/lang/en.json')];
+        if (File::isDirectory(base_path('Modules/Auction')) || !File::exists($path) || !File::exists($langPath)) {
+            return [];
+        }
+
+        $words = array_column(json_decode(File::get($langPath), true) ?? [], 'keywords', 'key');
+
+        return collect(json_decode(File::get($path), true) ?? [])
+            ->filter(fn (array $page): bool => Str::contains($page['uri'], ['admin/auction/', 'auction-config']) && !in_array($page['uri'], $foundUris, true))
+            ->map(fn (array $page): array => $page + ['keywords' => implode(self::KEYWORDS_DELIMITER, array_keys($words[$page['key']] ?? []))])
+            ->all();
     }
 
 
@@ -207,7 +241,7 @@ class GenerateAdminRoutesJson extends Command
 
     private function extractViewPathFromControllerMethod($controllerWithMethod): array|string|null
     {
-        list($controllerClass, $method) = explode('@', $controllerWithMethod);
+        [$controllerClass, $method] = explode('@', $controllerWithMethod) + [1 => '__invoke'];
 
         if (!class_exists($controllerClass) || !method_exists($controllerClass, $method)) {
             return null;

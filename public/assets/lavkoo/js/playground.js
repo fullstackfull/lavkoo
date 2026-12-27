@@ -59,7 +59,7 @@
         box.textContent = "";
         Object.entries(data.components[chosen.type].schema).forEach(([key, field]) => {
             const row = make("div", "ts-play__field");
-            const id = `ts-play-${key}`;
+            const id = `ts-play-try-${key}`;
             const label = make("label", null, field.label);
             const value = key in chosen.tried ? chosen.tried[key] : field.default;
             row.dataset.key = key;

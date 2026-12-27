@@ -26,7 +26,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="form-label" for="">{{ translate('Question') }}<span class="text-danger">*</span>
-                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Add Question" data-bs-title="{{ translate('add_the_questions_that_are_commonly_asked_by_customers.') }}">
+                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Add_Question') }}" data-bs-title="{{ translate('add_the_questions_that_are_commonly_asked_by_customers.') }}">
                                                     <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>
@@ -38,7 +38,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="form-label" for="">{{ translate('Priority') }}
-                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Add Priority" data-bs-title="{{ translate('indicate_the_priority_order_in_which_this_faq_should_appear_on_the_customer_website/app_by_selecting_a_number.') }}">
+                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Add_Priority') }}" data-bs-title="{{ translate('indicate_the_priority_order_in_which_this_faq_should_appear_on_the_customer_website/app_by_selecting_a_number.') }}">
                                                     <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>
@@ -54,7 +54,7 @@
                                     <div class="col-12">
                                         <div class="form-group">
                                             <label class="form-label" for="">{{ translate('Answer') }}<span class="text-danger">*</span>
-                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Add Answer" data-bs-title="{{ translate('enter_the_relevant_answers_to_the_questions_that_are_commonly_asked_by_the_customers.') }}">
+                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Add_Answer') }}" data-bs-title="{{ translate('enter_the_relevant_answers_to_the_questions_that_are_commonly_asked_by_the_customers.') }}">
                                                     <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>
@@ -154,7 +154,7 @@
                                                             >
                                                                 <i class="fi fi-sr-pencil"></i>
                                                         </a>
-                                                        <a title="Delete" class="btn btn-outline-danger icon-btn"
+                                                        <a title="{{ translate('Delete') }}" class="btn btn-outline-danger icon-btn"
                                                         title="{{ translate('delete')}}"
                                                         data-id="{{$help['id']}}"
                                                         data-bs-toggle="modal"

@@ -155,11 +155,8 @@ class HubScenariosTest extends TestCase
         $this->assertNothingCreatedInTheStoreOrFulfilment();
         $this->assertCount(0, $this->writes(), 'Reading and following an order writes nothing to Trendyol.');
 
-        $notifier = app(ChannelShipmentNotifier::class);
-        $first = $notifier->notifyDue($account);
-        $second = $notifier->notifyDue($account);
-
-        $this->assertSame([1, 0], [$first['sent'], $second['sent']]);
+        $this->artisan('channels:publish', ['--only' => 'stock,price,shipments'])->expectsOutputToContain('"sent":1')->assertSuccessful();
+        $this->assertSame(0, app(ChannelShipmentNotifier::class)->notifyDue($account)['sent']);
         $this->assertCount(2, $this->writes(), 'Picking, then the tracking number: once.');
 
         $this->travel(10)->minutes();

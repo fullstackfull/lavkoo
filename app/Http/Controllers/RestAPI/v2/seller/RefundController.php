@@ -44,33 +44,22 @@ class RefundController extends Controller
                 'auth-001' => translate('Your existing session token does not authorize you any more')
             ], 401);
         }
-        try{
+        $refund_list = RefundRequest::with(['customer', 'product', 'orderDetails'])->whereHas('order', function ($query) use ($seller) {
+            $query->where('seller_is', 'seller')->where('seller_id', $seller['id']);
+        });
 
-            $refund_list = RefundRequest::with('customer','product','order_details')->whereHas('order', function ($query) use($data) {
-                $query->where('seller_is', 'seller')->where('seller_id',$data['data']['id']);
+        if ($request->has('search')) {
+            $key = searchTerms($request['search']);
+            $refund_list = $refund_list->where(function ($q) use ($key) {
+                foreach ($key as $value) {
+                    $q->orWhere('order_id', 'like', "%{$value}%");
+                }
             });
-
-            $search = $request->search;
-            if ($request->has('search')) {
-                $key = searchTerms($request['search']);
-                $refund_list = $refund_list->where(function ($q) use ($key) {
-                    foreach ($key as $value) {
-                        $q->orWhere('order_id', 'like', "%{$value}%");
-                    }
-                });
-                $query_param = ['search' => $request['search']];
-            }
-            $refund_list = $refund_list->latest()->get();
-            $refund_list = $refund_list->map(function($data){
-                $data['images'] = json_decode($data['images']);
-                return $data;
-            });
-            return response()->json($refund_list);
-
-        }catch (\Exception $e) {
-
         }
+
+        return response()->json($refund_list->latest()->get());
     }
+
     public function refund_details(Request $request) : JsonResponse
     {
         $data = Helpers::get_seller_by_token($request);
@@ -161,12 +150,12 @@ class RefundController extends Controller
         if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true))
         {
-            return response()->json(['message'=>'Customer has not sufficient loyalty point to take refund for this order'],302);
+            return response()->json(['message' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order')],302);
         }
 
         if($refund->change_by =='admin'){
 
-            return response()->json(['message'=>'refunded status can not be changed!! Admin already changed the status : '.$refund->status.'!!'],302);
+            return response()->json(['message'=>translate('refunded_status_can_not_be_changed') . '!! ' . translate('admin_already_changed_the_status') . ': ' . translate($refund->status)],302);
         }
         if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
             return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 302);
@@ -244,7 +233,7 @@ class RefundController extends Controller
             }
 
             if (!$decided) {
-                return response()->json(['message' => 'refunded status can not be changed!!'], 302);
+                return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!'], 302);
             }
 
             // Approving a refund on a physical product means goods are coming back. `ReturnLogisticsService` was written to open that
@@ -269,7 +258,7 @@ class RefundController extends Controller
             return response()->json(['message'=>'refund status updated successfully!'], 200);
 
         }else{
-            return response()->json(['message'=>'refunded status can not be changed!!'],302);
+            return response()->json(['message'=>translate('refunded_status_can_not_be_changed') . '!!'],302);
         }
 
     }

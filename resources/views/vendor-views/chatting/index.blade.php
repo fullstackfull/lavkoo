@@ -21,7 +21,7 @@
                         <form class="search-form mb-4 px-3 px-md-20 w-100" id="chat-search-form">
                             <div class="search-input-group w-100">
                                 <i class="tio-search search-icon" aria-hidden="true"></i>
-                                <input id="myInput" type="text" class="w-100" aria-label="Search customers..."
+                                <input id="myInput" type="text" class="w-100" aria-label="{{ translate('search_customers') }}"
                                        placeholder="{{ request('type') == 'customer' ? translate('search_customers') : translate('search_delivery_men')}}...">
                             </div>
                         </form>
@@ -230,7 +230,7 @@
                                             <textarea class="form-control pt-3 radius-left-button pl-105px"
                                                       id="msgInputValue" name="message" type="text"
                                                       placeholder="{{translate('Write_Something...')}}"
-                                                      aria-label="Search"></textarea>
+                                                      aria-label="{{ translate('Search') }}"></textarea>
                                             <div class="d-flex justify-content-between items-container">
                                                 <div class="overflow-x-auto pt-3 pb-2">
                                                     <div>

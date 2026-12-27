@@ -40,13 +40,13 @@
                     <td style="height: 70px"></td>
                     <td> {{ucwords($item->name)}}</td>
                     <td> {{$item->phone}}</td>
-                    <td> {{ucwords($item->email)}}</td>
+                    <td> {{ $item->email }}</td>
                     <td> {{ucwords($item?->role?->name)}}</td>
                     <td>
                         @if(!empty($item->role->module_access))
                             @foreach ( json_decode($item?->role->module_access) as $value)
                                 @isset($value)
-                                    {{ucwords(str_replace('_',' ',$value))}}
+                                    {{ucwords(translateIfKnown(str_replace('_',' ',$value)))}}
                                     <br>
                                 @endisset
                             @endforeach

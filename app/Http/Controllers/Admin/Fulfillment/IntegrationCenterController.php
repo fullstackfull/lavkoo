@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Enums\Fulfillment\CitySyncVerdict;
@@ -183,6 +184,19 @@ class IntegrationCenterController extends Controller
         return redirect()->to($page->url('admin.fulfillment-providers.show', [$code->slug()]))->with('webhook_secret_once', $secret);
     }
 
+    /** @param array<string, mixed> $result */
+    private function whatItBrought(array $result): string
+    {
+        $counts = array_filter($result['stats'] ?? ['total' => $result['count'] ?? 0], 'is_numeric');
+
+        return implode(' · ', array_map(static fn (string $name, int|float|string $count): string => translate('sync_count_' . $name) . ': ' . $count, array_keys($counts), $counts));
+    }
+
+    private function whyItDidNotRun(string $error): string
+    {
+        return str_starts_with($error, 'switched_off:') ? translate('this_sync_is_switched_off_in_the_settings_of_this_provider') : $error;
+    }
+
     public function sync(Request $request, string $provider, string $task): RedirectResponse
     {
         $code = $this->resolve($provider);
@@ -197,7 +211,7 @@ class IntegrationCenterController extends Controller
             return back();
         }
 
-        $detail = $ok ? json_encode($result['stats'] ?? $result['count'] ?? []) : (string) ($result['error'] ?? '');
+        $detail = $ok ? $this->whatItBrought($result) : $this->whyItDidNotRun((string) ($result['error'] ?? ''));
         $ok ? SafeToast::success(translate('sync_completed'), $detail) : SafeToast::warning(translate('sync_did_not_run'), $detail);
 
         return back();
@@ -216,7 +230,7 @@ class IntegrationCenterController extends Controller
 
             return response()->json($adapter->sample($capability));
         } catch (ProviderUnavailableException $exception) {
-            return response()->json(['ok' => false, 'error' => $exception->getMessage()], 409);
+            return response()->json(['ok' => false, 'error' => RefusalInWords::of($exception->getMessage())], 409);
         }
     }
 

@@ -13,11 +13,11 @@ $(document).on('click', '.seo_section_auto_fill', function () {
     const $container = $('.seo_wrapper').find('.outline-wrapper');
 
     if (!name) {
-        toastMagic.error("Product name is required");
+        toastMagic.error(inTheirWords("Product name is required"));
         return;
     }
     if (!plainDescription) {
-        toastMagic.error("Product description is required");
+        toastMagic.error(inTheirWords("Product description is required"));
         return;
     }
 
@@ -93,7 +93,7 @@ $(document).on('click', '.seo_section_auto_fill', function () {
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred.');
+                toastMagic.error(inTheirWords('An unexpected error occurred.'));
             }
         },
         complete: function () {

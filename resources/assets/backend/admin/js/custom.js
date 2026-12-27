@@ -364,7 +364,7 @@ $('.status-update-form').on('submit', function (e) {
             }
         },
         error: function (xhr) {
-            let message = "Something went wrong.";
+            let message = $("#text-validate-translate").data("something-went-wrong");
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 message = xhr.responseJSON.message;
                 toastMagic.error(message);
@@ -380,11 +380,11 @@ $('.status-update-form').on('submit', function (e) {
                 return;
             }
             if (xhr.status === 500) {
-                toastMagic.error("Server error. Please try again later.");
+                toastMagic.error($("#text-validate-translate").data("server-error"));
                 return;
             }
             if (xhr.status === 0) {
-                toastMagic.error("Network error. Check your internet connection.");
+                toastMagic.error($("#text-validate-translate").data("network-error"));
                 return;
             }
             toastMagic.error(message);

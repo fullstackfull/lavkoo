@@ -63,7 +63,7 @@
                                     <div class="minmax-xs-100px fs-14 title-semidark">{{ translate('Item_Condition') }}</div>
                                     <span>:</span>
                                     <div class="info-option2">
-                                        <h4 class="fs-14 m-0 title-clr fw-semibold text-capitalize">{{ str_replace('_', ' ', $auctionProduct['item_condition']) }}</h4>
+                                        <h4 class="fs-14 m-0 title-clr fw-semibold text-capitalize">{{ translateIfKnown(str_replace('_', ' ', $auctionProduct['item_condition'])) }}</h4>
                                     </div>
                                 </div>
                             @endif

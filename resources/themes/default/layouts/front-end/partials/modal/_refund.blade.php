@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h6 class="text-capitalize flex-grow-1 m-0 fw-semibold">{{translate('refund_request')}}</h6>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

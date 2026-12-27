@@ -50,7 +50,7 @@ $('.mark-as-default-currency').on('click', function () {
                     toastMagic.error(errors[key][0]);
                 });
             } else {
-                toastMagic.error(response?.responseJSON?.message || 'Something went wrong!');
+                toastMagic.error(response?.responseJSON?.message || $("#text-validate-translate").data("something-went-wrong"));
             }
         }
     });

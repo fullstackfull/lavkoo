@@ -28,7 +28,7 @@ class SalesChannelsStockEventsCommand extends Command
     protected $signature = 'channels:stock-events
         {account? : the sales channel account id (default: every account that offers an affected pool)}
         {--status : only say what is waiting, and work nothing}
-        {--limit=200 : the most events to work in one pass}
+        {--limit= : the most events to work in one pass (as many as SALES_CHANNELS_STOCK_OUTBOX_BATCH says when it is not given)}
         {--passes=1 : work this many batches in a row (each takes --limit events)}
         {--retry-dead : put the dead events back as waiting, once somebody has dealt with what stopped them}';
 
@@ -69,9 +69,10 @@ class SalesChannelsStockEventsCommand extends Command
             return self::FAILURE;
         }
 
+        $limit = $this->option('limit');
         $failed = 0;
         for ($pass = 0; $pass < max(1, (int) $this->option('passes')); $pass++) {
-            $worked = $drain->drain(max(1, (int) $this->option('limit')), $account);
+            $worked = $drain->drain($limit === null ? null : max(1, (int) $limit), $account);
             $failed += $worked['failed'];
             $this->line('worked: ' . json_encode($worked));
             if ($worked['claimed'] === 0) {

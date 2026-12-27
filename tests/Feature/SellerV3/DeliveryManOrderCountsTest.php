@@ -28,8 +28,8 @@ class DeliveryManOrderCountsTest extends TestCase
 
     private const ANDERS = 8;
     private const BAKER = 9;
-    private const DELIVERED_BY_ANDERS = 3;
-    private const DELIVERED_BY_BAKER = 1;
+    private const DELIVERED_BY_ANDERS = 1;
+    private const DELIVERED_BY_BAKER = 3;
 
     protected function setUp(): void
     {
@@ -47,7 +47,7 @@ class DeliveryManOrderCountsTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_the_top_delivery_man_list_counts_each_drivers_own_orders(): void
+    public function test_the_top_delivery_man_list_counts_each_drivers_own_orders_and_names_the_best_first(): void
     {
         $response = $this->sellerApi('GET', 'top-delivery-man?limit=10&offset=1');
 
@@ -56,6 +56,7 @@ class DeliveryManOrderCountsTest extends TestCase
             ['Anders' => self::DELIVERED_BY_ANDERS, 'Baker' => self::DELIVERED_BY_BAKER],
             $this->countsByLastName($response->json('delivery_man')),
         );
+        $this->assertSame(['Baker', 'Anders'], array_column($response->json('delivery_man'), 'l_name'));
     }
 
     public function test_the_delivery_man_list_counts_each_drivers_own_orders(): void

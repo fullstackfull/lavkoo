@@ -251,7 +251,7 @@
                                                       id="msgInputValue" name="message" type="text"
                                                       placeholder="{{translate('Write_Something...')}}"
                                                       data-required-msg="{{ translate('Write_Something...') }}"
-                                                      aria-label="Search" required></textarea>
+                                                      aria-label="{{ translate('Search') }}" required></textarea>
                                             <div class="d-flex justify-content-between items-container">
                                                 <div class="overflow-x-auto pt-3 pb-2">
                                                     <div>

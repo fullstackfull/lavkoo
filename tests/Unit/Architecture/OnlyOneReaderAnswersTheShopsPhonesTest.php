@@ -40,6 +40,7 @@ class OnlyOneReaderAnswersTheShopsPhonesTest extends TestCase
         'app/Http/Controllers/FirebaseController.php' => [2, 'the shop and the customer: a browser is registered'],
         'app/Services/VendorService.php' => [1, 'the shop: the owner signs out of the panel'],
         'app/Models/User.php' => [6, 'the customer'],
+        'app/User.php' => [2, 'the customer: never written into an answer'],
         'app/Traits/PushNotificationTrait.php' => [3, 'the customer and the promoter; for a shop it asks the reader'],
         'app/Listeners/SendReferralRegistrationNotificationListener.php' => [1, 'the customer'],
         'app/Services/CustomerAccountDeletionService.php' => [2, 'the customer'],

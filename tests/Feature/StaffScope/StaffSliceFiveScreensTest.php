@@ -406,6 +406,17 @@ class StaffSliceFiveScreensTest extends TestCase
 
     // ---- the three screens the slice settles by a refusal -----------------------------------------------------------------------------
 
+    /** The page was handed no request at all, so its status filter answered with every claim and forgot what was chosen. */
+    public function test_the_brand_claims_are_narrowed_to_the_status_that_was_chosen(): void
+    {
+        $this->asUnrestrictedHand();
+        $ids = fn (string $address): array => $this->get($address)->assertOk()->viewData('claims')->pluck('id')->all();
+
+        $this->assertSame([61], $ids('/admin/marketplace/brand-registry'));
+        $this->assertSame([61], $ids('/admin/marketplace/brand-registry?status=submitted'));
+        $this->assertSame([], $ids('/admin/marketplace/brand-registry?status=approved'));
+    }
+
     public function test_the_scorecard_the_settlements_and_the_brand_registry_are_unavailable_to_a_restricted_employee(): void
     {
         $screens = [

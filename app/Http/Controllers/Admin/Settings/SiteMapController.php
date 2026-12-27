@@ -158,7 +158,7 @@ class SiteMapController extends BaseController
         }
 
         $fileName = 'sitemap-' . Str::slug(Carbon::now()) . '.xml';
-        $sitemapFile->storeAs('public/sitemap', $fileName);
+        $sitemapFile->storeAs('public/sitemap', $fileName, 'local');
         foreach ([public_path('sitemap.xml'), base_path('sitemap.xml')] as $publishedPath) {
             File::put($publishedPath, $sitemapContent);
         }

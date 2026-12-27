@@ -91,7 +91,7 @@
                                             style="max-height: 200px;">
                                         <div class="d-flex justify-content-center gap-2 flex-wrap">
                                             <button type="button" class="btn btn-danger p-0 square-div z-2 fs-10 remove_image_btn" id="removeImageBtn"
-                                                data-toggle="tooltip" title="{{ translate('Remove_image') }}">
+                                                data-bs-toggle="tooltip" title="{{ translate('Remove_image') }}">
                                                 <i class="fi fi-rr-cross"></i>
                                             </button>
                                         </div>

@@ -36,6 +36,7 @@ use Illuminate\Http\JsonResponse;
 use GuzzleHttp\Client;
 use Illuminate\Support\Carbon;
 use App\Models\ZenderSetting;
+use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Services\ZenderOtpService;
 class CustomerAPIAuthController extends Controller
 {
@@ -152,7 +153,7 @@ class CustomerAPIAuthController extends Controller
                 'password' => $request['password'],
             ];
 
-            if (auth()->attempt($data)) {
+            if (auth()->attemptWhen($data, PasswordOfAProviderAccount::isOneItsOwnerSet($request['password']))) {
                 $temporaryToken = Str::random(40);
                 $phoneVerification = getLoginConfig(key: 'phone_verification') ?? 0;
                 $emailVerification = getLoginConfig(key: 'email_verification') ?? 0;
@@ -701,7 +702,7 @@ class CustomerAPIAuthController extends Controller
             'f_name' => $request['name'],
             'email' => $request['email'],
             'phone' => $request['phone'],
-            'password' => bcrypt(random_int(11111111, 99999999)),
+            'password' => PasswordOfAProviderAccount::nobodyKnows(),
             'temporary_token' => $temporaryToken,
             'app_language' => 'en',
             'is_phone_verified' => 1,
@@ -847,7 +848,7 @@ class CustomerAPIAuthController extends Controller
             'f_name' => $request['name'],
             'email' => $request['email'],
             'phone' => $request['phone'],
-            'password' => bcrypt(random_int(11111111, 99999999)),
+            'password' => PasswordOfAProviderAccount::nobodyKnows(),
             'temporary_token' => $temporaryToken,
             'app_language' => 'en',
             'email_verified_at' => now(),

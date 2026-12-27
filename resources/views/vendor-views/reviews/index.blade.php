@@ -183,7 +183,7 @@
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <button type="button" class="close text-BFBFBF" data-dismiss="modal" aria-label="Close">
+                                <button type="button" class="close text-BFBFBF" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                     <i class="tio-clear-circle"></i>
                                 </button>
                             </div>

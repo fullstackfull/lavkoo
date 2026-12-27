@@ -1,5 +1,5 @@
 <div class="d-flex justify-content-end position-relative z-1">
-    <button type="button" class="btn btn-circle bg-light fs-10 text-body m-2 position-absolute" style="--size: 1.5rem;" data-bs-dismiss="modal" aria-label="Close">
+    <button type="button" class="btn btn-circle bg-light fs-10 text-body m-2 position-absolute" style="--size: 1.5rem;" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
         <i class="fi fi-sr-cross"></i>
     </button>
 </div>

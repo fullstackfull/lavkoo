@@ -8,7 +8,7 @@
                     <h6 class="text-capitalize mb-1 fw-semibold">{{translate('refund_request')}}</h6>
                     <p class="m-0 fs-14 title-semidark">{{translate('Choose the item you’d like to refund.')}}</p>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

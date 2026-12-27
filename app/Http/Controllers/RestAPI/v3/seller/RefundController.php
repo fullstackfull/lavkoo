@@ -13,14 +13,17 @@ use App\Models\RefundStatus;
 use App\Models\User;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Reports\ReportWindow;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
+use App\Utils\RequestText;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
@@ -53,24 +56,16 @@ class RefundController extends Controller
         $startDate = null;
         $endDate = null;
         if (isset($request['date_type']) && $request['date_type'] == 'custom_date') {
-            if (isset($request['start_date']) && !is_null($request['start_date']) && isset($request['end_date']) && !is_null($request['end_date'])) {
-                $startFormatted = \Carbon\Carbon::parse($request['start_date'])->format('m/d/Y');
-                $endFormatted = \Carbon\Carbon::parse($request['end_date'])->format('m/d/Y');
-                $dateRange = $startFormatted . ' - ' . $endFormatted;
-            } else {
-                $dateRange = now()->subDays(6)->format('m/d/Y') . ' - ' . now()->format('m/d/Y');
-            }
-
-            list($startDate, $endDate) = explode(' - ', $dateRange);
-            $startDate = Carbon::createFromFormat('m/d/Y', trim($startDate));
-            $endDate = Carbon::createFromFormat('m/d/Y', trim($endDate));
-            $startDate = $startDate->startOfDay();
-            $endDate = $endDate->endOfDay();
+            $from = ReportWindow::dayOf(RequestText::of($request['start_date']));
+            $to = ReportWindow::dayOf(RequestText::of($request['end_date']));
+            $bothDaysAreNamed = $from !== null && $to !== null;
+            $startDate = ($bothDaysAreNamed ? $from : now()->subDays(6))->startOfDay();
+            $endDate = ($bothDaysAreNamed ? $to : now())->endOfDay();
         }
 
         $refund_list = $this->narrowToTheSellersGrantedOrders(RefundRequest::with('customer', 'product', 'orderDetails')
             ->with(['order' => function ($query) {
-                $query->select('id', 'payment_method');
+                $query->select($this->whatAnOrderTellsOfItsRefund());
             }]), $seller['id'])
             ->when($request['search'], function ($query) use ($request) {
                 $key = searchTerms($request['search']);
@@ -103,7 +98,7 @@ class RefundController extends Controller
         $seller = $request->seller;
         $refundList = $this->narrowToTheSellersGrantedOrders(RefundRequest::with('customer', 'product', 'orderDetails')
             ->with(['order' => function ($query) {
-                $query->select('id', 'payment_method');
+                $query->select($this->whatAnOrderTellsOfItsRefund());
             }]), $seller['id'])
             ->where('id', $request['id'])
             ->first();
@@ -192,12 +187,12 @@ class RefundController extends Controller
         // whichever of the two words carries it, and `refunded` is the word that actually moves them.
         if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true)) {
-            return response()->json(['message' => 'Customer has not sufficient loyalty point to take refund for this order'], 403);
+            return response()->json(['message' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order')], 403);
         }
 
         if ($refund->change_by == 'admin') {
 
-            return response()->json(['message' => 'refunded status can not be changed!! Admin already changed the status : ' . $refund->status . '!!'], 403);
+            return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!! ' . translate('admin_already_changed_the_status') . ': ' . translate($refund->status)], 403);
         }
         if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
             return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 403);
@@ -270,7 +265,7 @@ class RefundController extends Controller
             }
 
             if (!$decided) {
-                return response()->json(['message' => 'refunded status can not be changed!!'], 403);
+                return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!'], 403);
             }
 
             $order = Order::find($refund->order_id);
@@ -290,9 +285,15 @@ class RefundController extends Controller
             event(new RefundEvent(status: $request['refund_status'], order: $order, refund: $refund, orderDetails: $orderDetails));
             return response()->json(['message' => 'refund status updated successfully!'], 200);
         } else {
-            return response()->json(['message' => 'refunded status can not be changed!!'], 403);
+            return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!'], 403);
         }
 
+    }
+
+    /** @return list<string> the money of the sale with it: a list may hold the refunds of several markets */
+    private function whatAnOrderTellsOfItsRefund(): array
+    {
+        return ['id', 'payment_method', ...(Schema::hasColumns('orders', ['currency_code', 'currency_rate']) ? ['currency_code', 'currency_rate'] : [])];
     }
 
     /**

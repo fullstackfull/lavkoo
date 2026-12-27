@@ -43,7 +43,9 @@ class VendorRegistrationReasonRepository implements VendorRegistrationReasonInte
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(key($orderBy),current($orderBy));
             })->when($searchValue, function ($query) use($searchValue){
-                $query->Where('title', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                $query->where(function ($query) use ($searchValue) {
+                    $query->Where('title', 'like', "%$searchValue%")->orWhere('id', $searchValue);
+                });
             });
         $filters += ['searchValue' =>$searchValue];
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);

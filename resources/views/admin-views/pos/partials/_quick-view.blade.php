@@ -1,7 +1,7 @@
 <div class="modal-body p-30">
     <div class="position-absolute top-0 inset-inline-end-0 p-3 z-2">
         <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none" data-bs-dismiss="modal"
-                aria-label="Close">
+                aria-label="{{ translate('Close') }}">
         </button>
     </div>
     <div class="row gy-3">
@@ -169,8 +169,8 @@
                                             </span>
                                         </div>
                                     <div
-                                        class="d-flex gap-2 align-items-center text-success rounded-pill bg-success bg-opacity-10 px-2 py-1 stock-status-in-quick-view">
-                                        <i class="fi fi-rr-check-circle"></i>
+                                        class="d-flex gap-2 align-items-center {{ $currentStock > 0 ? 'text-success bg-success' : 'text-danger bg-danger' }} rounded-pill bg-opacity-10 px-2 py-1 stock-status-in-quick-view">
+                                        <i class="fi {{ $currentStock > 0 ? 'fi-rr-check-circle' : 'fi-rr-cross-circle' }}"></i>
                                         {{ $currentStock > 0 ? translate('In_Stock') : translate('Out_Of_Stock') }}
                                     </div>
                                 @endif

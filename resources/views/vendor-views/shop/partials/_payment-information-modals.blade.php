@@ -9,7 +9,7 @@
                     <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                         <button type="button"
                                 class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                                data-dismiss="modal" aria-label="Close">
+                                data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         </button>
                     </div>
                     <div class="modal-body px-20 py-0 mb-30">
@@ -50,7 +50,7 @@
                     <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                         <button type="button"
                                 class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                                data-dismiss="modal" aria-label="Close">
+                                data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         </button>
                     </div>
                     <div class="modal-body px-20 py-0 mb-30">
@@ -88,7 +88,7 @@
         <div class="offcanvas-content bg-white shadow d-flex flex-column">
             <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
                 <h3 class="text-capitalize m-0">{{ translate('edit_payment_info ') }}</h3>
-                <button type="button" class="close" data-dismiss="offcanvas" aria-label="Close">
+                <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

@@ -372,7 +372,7 @@ class ListingDraftService
             return [$payload, null];
         }
 
-        $limit = max(1, (int) config('sales_channels.listing.images_at_most', 8));
+        $limit = max(1, (int) config('sales_channels.listing.product_data.images_at_most', 8));
         $resolved = $this->images->forProduct((int) $draft->product_id, $limit);
         if ($resolved['refusal'] !== null) {
             // Only a refusal for a field the channel REQUIRES stops the draft. Where images are merely optional, the listing

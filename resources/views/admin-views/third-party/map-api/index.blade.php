@@ -70,7 +70,7 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{translate('map_api_key').'('.translate('client').')'}}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your site key" data-bs-title="Enter your site key">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_site_key') }}" data-bs-title="{{ translate('Enter_your_site_key') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -83,7 +83,7 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{translate('map_api_key')}} ({{translate('server')}})
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your secret key" data-bs-title="Enter your secret key">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_secret_key') }}" data-bs-title="{{ translate('Enter_your_secret_key') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -119,7 +119,7 @@
                 <div class="modal-header border-0 px-4 py-3 d-flex justify-content-between">
                     <h2 class="m-0">{{ translate('Map_View') }}</h2>
                     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                        data-bs-dismiss="modal" aria-label="Close">
+                        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body px-4 py-0 mb-4 overflow-y-scroll">

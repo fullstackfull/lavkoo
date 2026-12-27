@@ -60,7 +60,7 @@
                             @if($orderTaxItemKey == 'basic')
                                 @php($groupLabel = ucwords('Order Tax'))
                             @else
-                                @php($groupLabel = ucwords(str_replace('_', ' ', $orderTaxItemKey)))
+                                @php($groupLabel = ucwords(translateIfKnown(str_replace('_', ' ', $orderTaxItemKey))))
                             @endif
                             <br><br>
                             {{ $groupLabel . ' : ' }}

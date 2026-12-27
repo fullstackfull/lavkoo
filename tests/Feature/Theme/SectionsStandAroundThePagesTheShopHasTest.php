@@ -161,6 +161,31 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->assertNull($this->frameOf(route: 'home')['slug']);
     }
 
+    public function test_each_page_of_the_shop_draws_its_own_section_at_every_address_it_has(): void
+    {
+        $sections = [];
+        foreach (ShopScreens::slugs() as $slug) {
+            $sections[$slug] = $this->builder->addSection(version: $this->draft, page: $slug, type: 'spacer')->id;
+        }
+        app(ThemeManager::class)->publish($this->draft->fresh());
+        app(StorefrontThemeRenderer::class)->flush();
+
+        $drawn = [];
+        foreach ((new \ReflectionClassConstant(ShopScreens::class, 'SCREENS'))->getValue() as $slug => $screen) {
+            foreach ($screen['routes'] as $route) {
+                $frame = $this->frameOf(route: $route);
+                $drawn[$route] = [$frame['slug'], array_values(array_filter($sections, static fn (int $id): bool => str_contains($frame['above'] . $frame['below'], "tbs-{$id}\"") || str_contains($frame['above'] . $frame['below'], "tbs-{$id} ")))];
+                $expected[$route] = [str_starts_with($slug, ShopScreens::PREFIX) ? $slug : ShopScreens::PREFIX . $slug, [$sections[str_starts_with($slug, ShopScreens::PREFIX) ? $slug : ShopScreens::PREFIX . $slug]]];
+            }
+        }
+        foreach (self::listsOfProducts() as [$query, $slug]) {
+            $frame = $this->frameOf(route: 'products', query: $query);
+            $this->assertStringContainsString("tbs-{$sections[$slug]}", $frame['above'] . $frame['below'], $slug);
+        }
+
+        $this->assertSame($expected, $drawn);
+    }
+
     public function test_the_page_in_the_preview_names_its_row_so_that_a_click_on_it_opens_its_settings(): void
     {
         $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'spacer');

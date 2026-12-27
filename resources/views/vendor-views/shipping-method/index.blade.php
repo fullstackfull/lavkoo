@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Session;
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                        <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="Close"><i
+                        <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
                                 class="tio-clear"></i></button>
                     </div>
                     <div class="modal-body px-4 px-sm-5 pt-0 text-center">
@@ -242,7 +242,7 @@ use Illuminate\Support\Facades\Session;
                     <div class="input-group">
                         <input type="search" name="searchValue" class="form-control"
                                placeholder="{{ translate('Search_by_category_name') }}"
-                               value="{{ requestString('category_search') }}">
+                               value="{{ requestString('searchValue') }}">
                         <div class="input-group-append search-submit">
                             <button type="submit">
                                 <i class="fi fi-rr-search"></i>

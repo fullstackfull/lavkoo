@@ -15,6 +15,7 @@ use App\Models\Admin;
 use App\Packages\AdvanceSearch\AdvanceSearch;
 use DOMDocument;
 use DOMElement;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -273,6 +274,24 @@ class AdminAdvancedSearchPermissionsTest extends TestCase
         }
 
         $this->assertSame([], array_keys($unreachable), "Hits to pages the role cannot open:\n" . implode("\n", array_keys($unreachable)));
+    }
+
+    public function test_the_index_of_the_pages_holds_every_page_of_the_panel_and_no_other(): void
+    {
+        $this->artisan('generate:admin-routes-json', ['--check' => true])->assertSuccessful();
+    }
+
+    /** The index of a language is written once; the pages added since stand in the English one alone and are found by the words of the language. */
+    #[DataProvider('routes')]
+    public function test_a_page_no_menu_of_the_search_lists_is_found_in_the_language_of_the_platform_by_who_may_open_it(string $route): void
+    {
+        $page = 'admin/marketplace/warehouses';
+        DB::table('business_settings')->updateOrInsert(['type' => 'language'], ['value' => json_encode([['id' => 1, 'code' => 'sa', 'name' => 'arabic', 'status' => 1, 'default' => true, 'direction' => 'rtl']])]);
+        Cache::flush();
+
+        $this->assertContains($page, $this->search(employee: $this->employeeHolding(permissions: null), route: $route, keyword: 'المستودعات')['uris']);
+        $this->assertContains($page, $this->search(employee: $this->employeeHolding(permissions: ['marketplace']), route: $route, keyword: 'المستودعات')['uris']);
+        $this->assertNotContains($page, $this->search(employee: $this->employeeHolding(permissions: ['orders']), route: $route, keyword: 'المستودعات')['uris']);
     }
 
     #[DataProvider('routes')]

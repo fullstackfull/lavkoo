@@ -152,7 +152,7 @@
              aria-labelledby="offcanvasSectionPreview">
             <div class="offcanvas-header bg-body">
                 <h2 class="mb-0">{{ translate('Section_Preview') }}</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
             </div>
             <div class="offcanvas-body">
                 <img class="w-100 h-auto" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/demo-ss.jpg')}}" alt="">

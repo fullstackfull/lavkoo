@@ -46,7 +46,7 @@
                                             class="rounded bg-white form-inline d-flex justify-content-center md-form form-sm active-cyan-2 mt-2 chatting-search-border">
                                             <input class="form-control form-control-sm border-0 me-3 w--0"
                                                    id="myInput" type="text" placeholder="{{translate('search')}}"
-                                                   aria-label="Search">
+                                                   aria-label="{{ translate('Search') }}">
                                             <span class="px-2"><i class="fa fa-search __color-9B9B9B"
                                                                   aria-hidden="true"></i></span>
                                         </form>
@@ -277,7 +277,7 @@
                                                     <div class="d-flex align-items-center">
                                                         <button type="button"
                                                                 class="close close-element-onclick-by-data"
-                                                                aria-label="Close"
+                                                                aria-label="{{ translate('Close') }}"
                                                                 data-selector=".temporarily-closed-sticky-alert">
                                                             <i class="fa fa-times" aria-hidden="true"></i>
                                                         </button>
@@ -299,7 +299,7 @@
                                                     <div class="d-flex align-items-center">
                                                         <button type="button"
                                                                 class="close close-element-onclick-by-data"
-                                                                aria-label="Close"
+                                                                aria-label="{{ translate('Close') }}"
                                                                 data-selector=".temporarily-closed-sticky-alert">
                                                             <i class="fa fa-times" aria-hidden="true"></i>
                                                         </button>

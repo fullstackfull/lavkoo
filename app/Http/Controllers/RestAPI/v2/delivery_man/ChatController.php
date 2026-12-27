@@ -97,20 +97,24 @@ class ChatController extends Controller
             $id_param = 'user_id';
             $users = User::where('id', '!=', 0)
                 ->when($request->search, function ($query) use ($terms) {
-                    foreach ($terms as $term) {
-                        $query->where('f_name', 'like', '%' . $term . '%')
-                            ->orWhere('l_name', 'like', '%' . $term . '%');
-                    }
+                    $query->where(function ($query) use ($terms) {
+                        foreach ($terms as $term) {
+                            $query->where('f_name', 'like', '%' . $term . '%')
+                                ->orWhere('l_name', 'like', '%' . $term . '%');
+                        }
+                    });
                 })->pluck('id')->toArray();
 
         } elseif ($type == 'seller') {
             $id_param = 'seller_id';
             $with_param = 'sellerInfo.shops';
             $users = Seller::when($request->search, function ($query) use ($terms) {
-                foreach ($terms as $term) {
-                    $query->where('f_name', 'like', '%' . $term . '%')
-                        ->orWhere('l_name', 'like', '%' . $term . '%');
-                }
+                $query->where(function ($query) use ($terms) {
+                    foreach ($terms as $term) {
+                        $query->where('f_name', 'like', '%' . $term . '%')
+                            ->orWhere('l_name', 'like', '%' . $term . '%');
+                    }
+                });
             })->pluck('id')->toArray();
         } else {
             return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);

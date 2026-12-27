@@ -69,7 +69,7 @@
                     <aside class="col-lg-3 hidden-xs col-md-3 col-sm-4 SearchParameters __search-sidebar" id="SearchParameters">
                         <div class="cz-sidebar __inline-35 p-4 overflow-hidden" id="shop-sidebar">
                             <div class="cz-sidebar-header p-0">
-                                <button class="close ms-auto fs-18-mobile" type="button" data-dismiss="sidebar" aria-label="Close">
+                                <button class="close ms-auto fs-18-mobile" type="button" data-dismiss="sidebar" aria-label="{{ translate('Close') }}">
                                     <i class="tio-clear"></i>
                                 </button>
                             </div>
@@ -128,7 +128,7 @@
             <div class="modal-content">
                 <div class="modal-header bg-faded-info">
                     <h5 class="modal-title" id="exampleModalLongTitle">{{translate('Send_Message_to_vendor')}}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>

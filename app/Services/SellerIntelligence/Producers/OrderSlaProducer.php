@@ -5,9 +5,10 @@ namespace App\Services\SellerIntelligence\Producers;
 use App\Services\Marketplace\OperationsPolicy;
 use App\Models\Order;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Models\SellerInsight;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use App\Services\Marketplace\SlaService;
 use Illuminate\Support\Facades\Schema;
@@ -52,7 +53,7 @@ class OrderSlaProducer implements InsightProducer
             ->whereIn('order_status', SlaService::AWAITING_SELLER_STATUSES)
             ->orderBy('created_at')
             ->limit(200)
-            ->get(['id', 'order_status', 'order_amount', 'created_at']);
+            ->get(['id', 'order_status', 'order_amount', 'created_at', 'storefront_country']);
 
         foreach ($orders as $order) {
             // The deadline comes from the SLA policy, not from a copy of the arithmetic kept here.
@@ -75,14 +76,15 @@ class OrderSlaProducer implements InsightProducer
                 type: self::TYPE,
                 severity: $isLate ? 'critical' : 'high',
                 title: $isLate ? 'insight_order_late' : 'insight_order_due_soon',
-                body: Copy::line(
+                body: InsightSentence::line(
                     $isLate ? 'insight_body_order_late' : 'insight_body_order_due_soon',
-                    ['order' => '#' . $order->id, 'elapsed' => Copy::duration((int) round(abs($hoursLeft) * 60))],
+                    ['order' => '#' . $order->id, 'elapsed' => InsightSentence::duration((int) round(abs($hoursLeft) * 60))],
                 ),
                 entityType: 'order',
                 entityId: $order->id,
                 metric: round($hoursLeft, 2),
                 impact: (float) $order->order_amount,
+                impactCurrency: app(InsightMoney::class)->currencyOf(rows: [$order]),
                 actionKey: 'open_order',
                 actionParams: [
                     'order_id' => $order->id,

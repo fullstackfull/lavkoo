@@ -11,6 +11,7 @@ use App\Exports\WalletBonusReportExport;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Services\Reports\HowTheOrdersWerePaid;
+use App\Services\Reports\ReportWindow;
 use App\Services\Reports\WalletBonusReport;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
@@ -57,14 +58,12 @@ class TransactionReportController extends Controller
         $customer_id = $request['customer_id'] ?? 'all';
         $seller_id = $request['seller_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $payment_status = $request['payment_status'] ?? 'all';
 
         $transactions = self::order_transaction_table_data_filter($request);
 
-        $totalStores = $transactions->get()->unique(function ($item) {
-            return $item->seller_id . '_' . $item->seller_is;
-        })->count();
+        $totalStores = $transactions->clone()->toBase()->distinct()->get(['seller_id', 'seller_is'])->count();
 
         $query_param = ['search' => $search, 'status' => $status, 'customer_id' => $customer_id, 'date_type' => $date_type, 'from' => $from, 'to' => $to];
         $transactions = $transactions->latest('created_at')->latest('id')->paginate(Helpers::pagination_limit())->appends($query_param);
@@ -131,7 +130,7 @@ class TransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
         $vendor = $request['seller_id'] != 'all' ? $this->vendorRepo->getFirstWhere(params: ['id' => $request['seller_id']]) : 'all';
         $customer = isset($request['customer_id']) && $request['customer_id'] != 'all' ? $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]) : 'all';
         $transactions = self::order_transaction_table_data_filter($request)->latest('created_at')->get();
@@ -165,7 +164,7 @@ class TransactionReportController extends Controller
         $customer_id = $request['customer_id'] ?? 'all';
         $seller_id = $request['seller_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $duration = $this->formatDuration($date_type, $from, $to);
 
@@ -284,7 +283,7 @@ class TransactionReportController extends Controller
         $customer_id = $request['customer_id'] ?? 'all';
         $seller_id = $request['seller_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $query_data = $query->when($status != 'all', function ($query) use ($status) {
             return $query->whereHas('orderTransaction', function ($q) use ($status) {
@@ -314,7 +313,7 @@ class TransactionReportController extends Controller
         $customer_id = $request['customer_id'] ?? 'all';
         $seller_id = $request['seller_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $query_data = $query->where(['payment_status' => 'paid'])
             ->whereHas('orderTransaction', function ($query) use ($status) {
@@ -342,14 +341,14 @@ class TransactionReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         if ($date_type == 'this_year') { //this year table
             $number = 12;
             $default_inc = 1;
             $currentStartYear = date('Y-01-01');
             $currentEndYear = date('Y-12-31');
-            $from_year = Carbon::parse($from)->format('Y');
+            $from_year = date('Y');
 
             return self::order_transaction_same_year($request, $currentStartYear, $currentEndYear, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') { //this month table
@@ -534,7 +533,7 @@ class TransactionReportController extends Controller
         $customer_id = $request['customer_id'] ?? 'all';
         $seller_id = $request['seller_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $transaction_query = OrderTransaction::with(['seller.shop', 'customer', 'order.deliveryMan', 'order'])
             ->with(['orderDetails' => function ($query) {
@@ -548,8 +547,10 @@ class TransactionReportController extends Controller
             }])
             ->whereHas('order')
             ->when($search, function ($q) use ($search) {
-                $q->orWhere('order_id', 'like', "%{$search}%")
-                    ->orWhere('transaction_id', 'like', "%{$search}%");
+                $q->where(function ($q) use ($search) {
+                    $q->orWhere('order_id', 'like', "%{$search}%")
+                        ->orWhere('transaction_id', 'like', "%{$search}%");
+                });
             })
             ->when($status != 'all', function ($query) use ($status) {
                 $query->where(['status' => $status]);

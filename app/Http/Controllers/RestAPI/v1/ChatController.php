@@ -132,10 +132,12 @@ class ChatController extends Controller
             $with_param = 'deliveryMan';
             $id_param = 'delivery_man_id';
             $users = DeliveryMan::when($request->search, function ($query) use ($terms) {
-                foreach ($terms as $term) {
-                    $query->where('f_name', 'like', '%' . $term . '%')
-                        ->orWhere('l_name', 'like', '%' . $term . '%');
-                }
+                $query->where(function ($query) use ($terms) {
+                    foreach ($terms as $term) {
+                        $query->where('f_name', 'like', '%' . $term . '%')
+                            ->orWhere('l_name', 'like', '%' . $term . '%');
+                    }
+                });
             })->pluck('id')->toArray();
         } else {
             return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
@@ -309,7 +311,7 @@ class ChatController extends Controller
         $chatting = Chatting::where(['user_id' => $request->user()->id, $id_param => $request->id])->update(['seen_by_customer' => 1]);
 
         if ($chatting) {
-            return response()->json(['message' => 'Successfully seen'], 200);
+            return response()->json(['message' => translate('answer_successfully_seen')], 200);
         } else {
             return response()->json(['message' => 'Fail'], 403);
         }

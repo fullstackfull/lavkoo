@@ -32,7 +32,7 @@ final class ThemeMedia
         $assets = ThemeAsset::query()->where('theme_id', $theme->id)
             ->when($kind === ThemeAssetService::FILM, static fn (Builder $query) => $query->where('mime_type', 'like', 'video/%'), static fn (Builder $query) => $query->where(static fn (Builder $picture) => $picture->whereNull('mime_type')->orWhere('mime_type', 'not like', 'video/%')))
             ->when($search !== '', static fn (Builder $query) => $query->where('label', 'like', '%' . addcslashes($search, '%_\\') . '%'))
-            ->with($this->files->remembersOriginals() ? ['original'] : [])->latest('id')->forPage(max(1, $page), self::PER_PAGE + 1)->get();
+            ->with($this->files->remembersOriginals() ? ['original'] : [])->latest('id')->offset((max(1, $page) - 1) * self::PER_PAGE)->limit(self::PER_PAGE + 1)->get();
 
         return [
             'items' => $assets->take(self::PER_PAGE)->map($this->described(...))->filter(static fn (array $item): bool => !empty($item['url']))->values()->all(),

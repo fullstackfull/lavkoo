@@ -169,6 +169,7 @@ class AdvanceSearch
             return response()->json(['error' => 'Invalid JSON in routes.json'], 500);
         }
 
+        $data = $this->withThePagesTheLanguageDoesNotHold(pages: $data ?? []);
         $matchedRoutes = [];
 
         foreach ($data as $key => $route) {
@@ -214,6 +215,37 @@ class AdvanceSearch
         }
         return $finalMatchedRoutes;
     }
+
+    /**
+     * A page added after the index of a language was written stands only in the English one, which `generate:admin-routes-json` writes: it is
+     * searched by the words the language file holds for it, and by the English ones where it holds none.
+     */
+    private function withThePagesTheLanguageDoesNotHold(array $pages): array
+    {
+        $language = getDefaultLanguage();
+        $english = public_path('json/admin/lang/en.json');
+        if ($language === 'en' || !File::exists($english)) {
+            return $pages;
+        }
+
+        $missing = array_diff_key(array_column(json_decode(File::get($english), true) ?? [], null, 'key'), array_column($pages, null, 'key'));
+        $words = [];
+        foreach ($missing === [] ? [] : ['messages.php', 'new-messages.php'] as $file) {
+            $path = base_path('resources/lang/' . $language . '/' . $file);
+            $words = array_merge($words, File::exists($path) ? include($path) : []);
+        }
+
+        foreach ($missing as $page) {
+            $page['page_title_value'] = $words[$page['page_title']] ?? $page['page_title_value'];
+            foreach ($page['keywords'] as $key => $word) {
+                $page['keywords'][$key] = $words[$key] ?? $word;
+            }
+            $pages[] = $page;
+        }
+
+        return $pages;
+    }
+
     function formatTitle($input)
     {
         $withSpaces = str_replace('_', ' ', $input);

@@ -9,6 +9,7 @@ use App\Services\Catalog\ProductAsOthersReadIt;
 use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CacheManagerTrait;
+use App\Traits\FoundUnderTheNameItIsReadBy;
 use App\Traits\StorageTrait;
 use App\Utils\RequestArea;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,7 +75,7 @@ use App\Services\DigitalFileAddressService;
  */
 class Product extends Model
 {
-    use StorageTrait, CacheManagerTrait, KeepsFieldsForItsOwner;
+    use StorageTrait, CacheManagerTrait, FoundUnderTheNameItIsReadBy, KeepsFieldsForItsOwner;
 
     protected $fillable = [
         'user_id',

@@ -40,7 +40,7 @@ class DigitalProductDownloadController extends Controller
             dataLimit: 'all'
         );
 
-        if ($order && $order->customer && $order->customer['email'] == $request['email']) {
+        if ($request->filled('email') && $order?->customer && $order->customer['email'] === $request['email']) {
 
             $isDigitalProductReadyCount = 0;
             $isDigitalProductExist = 0;

@@ -128,6 +128,10 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             'count' => 1,
             'why' => 'one loop gives `orders` and `refund_transactions` the currency and the rate a row was sold in; the rate is declared decimal(24,8), as both migrations write it',
         ],
+        'tests/Support/SetsAnOperatingRule.php' => [
+            'count' => 1,
+            'why' => 'a small table is made from a list of names for a test that asks what a rule does; a column of money in it is decimal(24,4), and none of those tests adds money up',
+        ],
         'tests/Support/BuildsDispatchWorld.php' => [
             'count' => 1,
             'why' => 'one closure adds whichever of `orders` and `order_details` money columns the test schema is missing, so neither the table nor the column is written down',

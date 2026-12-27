@@ -169,6 +169,7 @@ class ReviewController extends BaseController
             $reviews = $this->reviewRepo->getListWhereIn(
                 globalScope: false,
                 orderBy: ['id' => 'desc'],
+                searchValue: requestString('searchValue') ?: null,
                 filters: ['product_user_id' => $vendorId],
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer'],
@@ -194,7 +195,7 @@ class ReviewController extends BaseController
             'data-from' => 'vendor',
             'vendor' => $vendor,
             'reviews' => $reviews,
-            'product_name' => $request->has('product_id') ? $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']])['name'] : "all_products",
+            'product_name' => $request->has('product_id') ? ($this->productRepo->getFirstWhere(params: ['id' => $request['product_id']])['name'] ?? translate('product_not_found')) : "all_products",
             'customer_name' => $this->customerOfTheFilter(request: $request, everybody: 'all_customers')
                 ?? ['f_name' => translate('no_customer_found'), 'l_name' => ''],
             'from' => $request['from'],

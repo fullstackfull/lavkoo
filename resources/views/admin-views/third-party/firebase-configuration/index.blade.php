@@ -49,7 +49,7 @@
                             <div class="col-12">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('service_account_content') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your site key" data-bs-title="Enter your site key">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_site_key') }}" data-bs-title="{{ translate('Enter_your_site_key') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -60,7 +60,7 @@
                             <div class="col-lg-8 col-md-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('Api_Key') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your Api Key" data-bs-title="Enter your Api Key">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_Api_Key') }}" data-bs-title="{{ translate('Enter_your_Api_Key') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -71,7 +71,7 @@
                             <div class="col-lg-4 col-md-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('Auth_Domain') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your Auth Domain" data-bs-title="Enter your Auth Domain">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_Auth_Domain') }}" data-bs-title="{{ translate('Enter_your_Auth_Domain') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -83,7 +83,7 @@
                             <div class="col-lg-4 col-md-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('Project_ID') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your Project ID" data-bs-title="Enter your Project ID">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_Project_ID') }}" data-bs-title="{{ translate('Enter_your_Project_ID') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -95,7 +95,7 @@
                             <div class="col-lg-4 col-md-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('Storage_Bucket') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your Storage Bucket" data-bs-title="Enter your Storage Bucket">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_Storage_Bucket') }}" data-bs-title="{{ translate('Enter_your_Storage_Bucket') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -107,7 +107,7 @@
                             <div class="col-lg-4 col-md-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('Messaging_Sender_ID') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your Messaging Sender ID" data-bs-title="Enter your Messaging Sender ID">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_Messaging_Sender_ID') }}" data-bs-title="{{ translate('Enter_your_Messaging_Sender_ID') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -119,7 +119,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('App_ID') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your App ID" data-bs-title="Enter your App ID">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_App_ID') }}" data-bs-title="{{ translate('Enter_your_App_ID') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -131,7 +131,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label class="form-label" for="">{{ translate('Measurement_ID') }}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter your Measurement ID" data-bs-title="Enter your Measurement ID">
+                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_Measurement_ID') }}" data-bs-title="{{ translate('Enter_your_Measurement_ID') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -162,7 +162,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                        <button type="button" class="btn-close border-0 shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close border-0 shadow-none" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
                     </div>
                     <div class="modal-body px-4 px-sm-5 pt-0">
                         <div class="swiper instruction-carousel pb-3">

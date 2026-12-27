@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
@@ -52,6 +53,18 @@ class AFormRefusesInTheLanguageOfThePageTest extends TestCase
         });
 
         $this->assertSame('حقل نوع الكوبون مطلوب.', $refusal);
+    }
+
+    #[TestWith(['sa', 2, 'حقل رمز الكوبون مطلوب. (وخطأ آخر)'])]
+    #[TestWith(['ae', 3, 'حقل رمز الكوبون مطلوب. (وخطآن آخران)'])]
+    #[TestWith(['ks', 5, 'حقل رمز الكوبون مطلوب. (و4 أخطاء أخرى)'])]
+    #[TestWith(['en', 3, 'The coupon code field is required. (and 2 more errors)'])]
+    public function test_the_one_sentence_an_app_shows_says_how_many_more_there_are_in_the_same_language(string $language, int $fields, string $sentence): void
+    {
+        app()->setLocale($language);
+        $rules = array_fill_keys(array_slice(['coupon_code', 'medium', 'claim_type', 'order_details_id', 'until'], 0, $fields), 'required');
+
+        $this->assertSame($sentence, (new ValidationException(Validator::make(data: [], rules: $rules)))->getMessage());
     }
 
     public function test_an_english_reader_is_still_refused_in_english(): void

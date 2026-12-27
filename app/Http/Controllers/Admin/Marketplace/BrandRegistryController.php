@@ -39,9 +39,10 @@ class BrandRegistryController extends BaseController
 
     public function index(Request|null $request = null, ?string $type = null): View
     {
+        $request ??= request();
         $claims = collect();
         $sellers = collect();
-        $statusFilter = $request?->input('status');
+        $statusFilter = $request->string('status')->toString() ?: null;
 
         if (Schema::hasTable('brand_claims')) {
             $claims = BrandClaim::with(['documents', 'brand'])

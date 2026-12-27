@@ -614,7 +614,7 @@
                                     @foreach ($attributes as $key => $attribute)
                                         @if($product['attributes']!='null')
                                             <option
-                                                value="{{ $attribute['id'] }}" {{ in_array($attribute->id,json_decode($product['attributes'], true))? 'selected':'' }}>
+                                                value="{{ $attribute['id'] }}" {{ in_array($attribute->id,json_decode($product['attributes'] ?? '[]', true))? 'selected':'' }}>
                                                 {{ $attribute['name']}}
                                             </option>
                                         @else
@@ -628,7 +628,7 @@
                         <div class="col-md-12 mt-2 mb-2">
                             <div class="row customer-choice-options-container my-0 gy-2" id="customer-choice-options-container">
                                 @include('admin-views.product.partials._choices', [
-                                    'choice_no' => json_decode($product['attributes']),
+                                    'choice_no' => json_decode($product['attributes'] ?? '[]'),
                                     'choice_options' => json_decode($product['choice_options'],true)
                                 ])
                             </div>
@@ -1220,7 +1220,7 @@
                                 <div class="upload-file position-relative">
                                     <div class="upload--icon-btns d-flex gap-2 position-absolute inset-inline-end-0 z-3 p-2" >
                                         <button type="button" class="btn text-white icon-btn" aria-label="{{ translate('selected_color') }}" style="background: #${color_value['color']}"><i class="fi fi-sr-check"></i></button>
-                                        <button class="btn btn-outline-danger icon-btn remove-color-image-for-product-gallery" aria-label="{{ translate(\'remove_image\') }}" data-color="` + color_value['color'] + `"><i class="fi fi-rr-trash"></i></button>
+                                        <button class="btn btn-outline-danger icon-btn remove-color-image-for-product-gallery" aria-label="{{ translate('Remove_image') }}" data-color="` + color_value['color'] + `"><i class="fi fi-rr-trash"></i></button>
                                     </div>
                                     <img class="w-100" height="auto"
                                         onerror="this.src='{{ dynamicAsset(path: 'public/assets/front-end/img/image-place-holder.png') }}'"

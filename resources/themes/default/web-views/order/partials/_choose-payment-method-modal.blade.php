@@ -62,18 +62,18 @@
         </div>
 
         <div class="bring_change_amount_section">
-            <div class="collapse show mb-10px" id="bring_change_amount" data-more="See More"
-                 data-less="See Less">
+            <div class="collapse show mb-10px" id="bring_change_amount" data-more="{{ translate('See_More') }}"
+                 data-less="{{ translate('See_Less') }}">
                 <div
                     class="bring_change_amount_details row justify-content-start align-items-center rounded-10 g-2 px-3 py-12 m-0">
                     <div class="col-12">
                         <label class="fs-12 fw-bold mb-1" for="">
-                            {{ translate('Change Amount') }} ($)
+                            {{ translate('Change_Amount') }} ({{ getCurrencySymbol(type: 'web') }})
                         </label>
                         <p class="text-muted fs-12 mb-2">{{ translate('insert_amount_of_you_need_deliveryman_to_bring') }}</p>
                         <input type="text" class="form-control only-integer-input-field"
                                name="bring_change_amount_input"
-                               id="bring_change_amount_input" placeholder="Amount">
+                               id="bring_change_amount_input" placeholder="{{ translate('Amount') }}">
                     </div>
                 </div>
             </div>
@@ -134,7 +134,7 @@
                                         @if ($payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null)
                                             {{ json_decode($payment_gateway->additional_data)->gateway_title }}
                                         @else
-                                            {{ str_replace('_', ' ', $payment_gateway->key_name) }}
+                                            {{ translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)) }}
                                         @endif
                                     </span>
                                 </div>

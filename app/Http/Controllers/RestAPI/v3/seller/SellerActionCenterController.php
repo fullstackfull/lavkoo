@@ -64,7 +64,8 @@ class SellerActionCenterController extends Controller
                 'entity_type' => $insight->entity_type,
                 'entity_id' => $insight->entity_id,
                 'metric' => $insight->metric,
-                'impact' => $insight->impact,
+                'impact' => $insight->impactInOneCurrency(),
+                'impact_currency' => $insight->impactCurrency(),
                 'action_key' => $insight->action_key,
                 'action_params' => $insight->action_params,
                 // Critical standing cannot be hidden; the client should not offer to.

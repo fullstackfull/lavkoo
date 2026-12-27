@@ -34,6 +34,15 @@ final class AHostWithoutAMonitoringStoreIsToldOnceTest extends TestCase
         }
     }
 
+    /** «Noted on the timeline» was said where no note was kept, and the others ended in an exception. */
+    public function test_what_a_person_types_is_not_said_to_be_kept_where_nothing_is(): void
+    {
+        foreach ([['monitoring:annotate', ['title' => 'A note']], ['monitoring:backup-recorded', []], ['monitoring:restore-tested', []], ['monitoring:deploy-recorded', []],
+            ['monitoring:synthetic', ['action' => 'add', 'name' => 'Home page', 'url' => 'https://shop.test/']]] as [$command, $typed]) {
+            $this->artisan($command, $typed)->expectsOutputToContain('Monitoring keeps nothing on this host')->doesntExpectOutputToContain('Noted')->assertFailed();
+        }
+    }
+
     public function test_a_connection_without_the_tables_is_said_by_the_name_of_the_table(): void
     {
         config(['monitoring.connection' => config('database.default')]);

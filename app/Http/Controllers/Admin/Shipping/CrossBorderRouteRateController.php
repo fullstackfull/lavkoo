@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Shipping;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeShippingToStaffCountries;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Shipping\CrossBorderRouteRateBook;
 use App\Services\Shipping\RouteRateNotRecorded;
 use App\Services\Staff\StaffCountryScope;
@@ -84,7 +85,7 @@ class CrossBorderRouteRateController extends Controller
                 adminId: (int) auth('admin')->id() ?: null,
             );
         } catch (RouteRateNotRecorded $refused) {
-            return back()->withInput()->withErrors(['source' => $refused->getMessage()]);
+            return back()->withInput()->withErrors(['source' => RefusalInWords::of($refused->getMessage())]);
         }
 
         return back()->with('success', translate('the_rate_for_that_route_has_been_saved'));
@@ -95,7 +96,7 @@ class CrossBorderRouteRateController extends Controller
         try {
             $active = $this->book->switch(id: $id, active: $request->boolean('is_active'), adminId: (int) auth('admin')->id() ?: null);
         } catch (RouteRateNotRecorded $refused) {
-            return back()->withErrors(['source' => $refused->getMessage()]);
+            return back()->withErrors(['source' => RefusalInWords::of($refused->getMessage())]);
         }
 
         return back()->with('success', $active
@@ -108,7 +109,7 @@ class CrossBorderRouteRateController extends Controller
         try {
             $this->book->remove(id: $id, adminId: (int) auth('admin')->id() ?: null);
         } catch (RouteRateNotRecorded $refused) {
-            return back()->withErrors(['source' => $refused->getMessage()]);
+            return back()->withErrors(['source' => RefusalInWords::of($refused->getMessage())]);
         }
 
         return back()->with('success', translate('that_rate_has_been_removed'));

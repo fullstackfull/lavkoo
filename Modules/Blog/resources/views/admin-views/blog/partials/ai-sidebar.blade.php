@@ -1,7 +1,7 @@
 <!-- AI floating button -->
 <div class="floating-ai-button">
     <button type="button" class="btn btn-lg rounded-circle shadow-lg" data-bs-toggle="modal" data-bs-target="#aiAssistantModalBlog"
-        data-action="main" title="AI Assistant">
+        data-action="main" title="{{ translate('AI_Assistant') }}">
         <span class="ai-btn-animation">
             <span class="gradientCirc"></span>
         </span>
@@ -114,7 +114,7 @@
                                             style="max-height: 200px;">
                                         <div class="d-flex justify-content-center gap-2 flex-wrap">
                                             <button type="button" class="btn btn-danger p-0 square-div z-2 fs-10 remove_image_btn" id="removeImageBtn"
-                                                data-toggle="tooltip" title="{{ translate('Remove_image') }}">
+                                                data-bs-toggle="tooltip" title="{{ translate('Remove_image') }}">
                                                 <i class="fi fi-rr-cross"></i>
                                             </button>
                                         </div>

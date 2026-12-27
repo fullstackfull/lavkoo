@@ -7,7 +7,7 @@
             <div class="modal-header border-0 d-flex gap-3 justify-content-between align-items-center">
                 <h3 class="modal-title">{{ translate('add_new_customer') }}</h3>
                 <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                                    data-bs-dismiss="modal" aria-label="Close">
+                                    data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                 </button>
             </div>
             <div class="modal-body px-20 pb-0 mb-30">

@@ -42,7 +42,7 @@ final class Requirements
             $features[] = $this->feature('classed ' . $id, $id . ': ' . $name, 'docs/gcc/FEATURE_CLASSES.md', 'platform');
         }
         foreach (self::TABLES as $file => [$prefix, $surface]) {
-            preg_match_all('/^\| (?!-|Function|Step|Pass|Part|Film|Page|Theme \||Asked for|Controls)([^|]{4,}?) \|/m', $this->tree->read($file), $rows);
+            preg_match_all('/^\| (?!-|Case \||Component \||Rule \||Without a mouse|Function|Step|Pass|Part|Film|Page|Theme \||Asked for|Controls)([^|]{4,}?) \|/m', $this->tree->read($file), $rows);
             foreach (array_unique($rows[1]) as $name) {
                 $features[] = $this->feature($prefix . ' ' . $name, ucfirst($prefix) . ': ' . $name, $file, $surface);
             }

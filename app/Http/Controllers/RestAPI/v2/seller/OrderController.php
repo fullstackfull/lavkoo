@@ -49,11 +49,6 @@ class OrderController extends Controller
         $order_ids = OrderDetail::where(['seller_id' => $seller['id']])->pluck('order_id')->toArray();
         $orders = Order::with(['customer', 'shipping'])->where(['seller_is' => 'seller'])->whereIn('id', $order_ids)->get();
         app(CustomersASellerMayServe::class)->leaveGuestsWithoutACustomer(orders: $orders, sellerId: (int) $seller['id']);
-        $orders->map(function ($data) {
-            $data['billing_address_data'] = json_decode($data['billing_address_data']);
-            return $data;
-        });
-
         return response()->json($orders, 200);
     }
 

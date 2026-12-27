@@ -65,6 +65,19 @@ class PanelVendorOrderAddressEditTest extends PanelAddressTestCase
         $this->assertContains('success', $this->toastTypes());
     }
 
+    public function test_a_name_a_phone_or_an_address_is_not_taken_away_and_a_phone_is_one_that_can_be_called(): void
+    {
+        $this->ownOrder($this->legacySnapshot());
+        $before = $this->storedCopy(self::ORDER_ID);
+
+        foreach ([['name' => ''], ['phone_number' => '  '], ['address' => ''], ['phone_number' => '05']] as $left) {
+            $this->submit($this->legacyForm($left))->assertRedirect();
+            $this->assertSame($before, $this->storedCopy(self::ORDER_ID), json_encode($left));
+        }
+
+        $this->assertContains('error', $this->toastTypes());
+    }
+
     public function test_in_strict_mode_a_saudi_order_moves_to_the_structured_address_and_keeps_its_zip(): void
     {
         $this->setAddressMode(AddressSchema::MODE_STRICT);

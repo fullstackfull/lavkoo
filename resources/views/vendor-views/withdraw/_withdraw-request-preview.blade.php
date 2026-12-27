@@ -6,7 +6,7 @@
         <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
             <h3 class="m-0">{{ translate('Withdraw_Information') }}</h3>
             <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;"
-                    data-dismiss="offcanvas" aria-label="Close">
+                    data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross"></i>
             </button>
         </div>
@@ -51,7 +51,7 @@
                         @foreach($withdrawalMethodFields as $fieldKey => $field)
                             <div class="d-flex gap-2">
                                 <div class="w-170 w-100px-mobile flex-shrink-0">
-                                    {{ ucwords(str_replace('_', ' ', $fieldKey)) }} :
+                                    {{ ucwords(translateIfKnown(str_replace('_', ' ', $fieldKey))) }} :
                                 </div>
                                 <span>{{ $field }}</span>
                             </div>

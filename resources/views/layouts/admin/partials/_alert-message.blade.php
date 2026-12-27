@@ -23,7 +23,7 @@
 
     <button type="button"
         class="btn p-0 m-0 border-0 fs-18 text-dark text-hover-primary shadow-none position-relative chatting-notification-close"
-        aria-label="Close">
+        aria-label="{{ translate('Close') }}">
     <i class="fi fi-rr-cross-small"></i>
 </button>
 
@@ -41,7 +41,7 @@
             </div>
             <button type="button"
                     class="btn p-0 m-0 border-0 fs-18 text-dark text-hover-primary shadow-none position-relative"
-                    data-dismiss="alert" aria-label="Close">
+                    data-dismiss="alert" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross-small"></i>
             </button>
         </div>
@@ -102,7 +102,7 @@
             <span class="warning-message"></span>
         </div>
         <button type="button" class="btn p-0 m-0 border-0 fs-18 text-dark text-hover-primary shadow-none position-relative"
-                data-bs-dismiss="alert" aria-label="Close">
+                data-bs-dismiss="alert" aria-label="{{ translate('Close') }}">
             <i class="fi fi-rr-cross-small"></i>
         </button>
     </div>

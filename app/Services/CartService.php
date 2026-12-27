@@ -96,7 +96,7 @@ class CartService
                 $cartDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cart['price'], from: 'panel');
                 $price = ($cart['price'] - $cartDiscount);
                 $inCartData = [
-                    'price' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $price * $requestQuantity)),
+                    'price' => productMoney(product: $product, amount: $price * $requestQuantity),
                     'discount' => usdToDefaultCurrency($cartDiscount),
                     'quantity' => (int)$cart['quantity'],
                     'variant' => $cart['variant'],
@@ -108,17 +108,17 @@ class CartService
         $discountType = getProductPriceByType(product: $product, type: 'discount_type', result: 'string');
         $allVariationsOutOfStock = $hasVariations ? empty(array_filter($variations, fn($v) => ($v['qty'] ?? 0) > 0)) : ($quantity < 1);
         return [
-            'price' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $price * $requestQuantity)),
+            'price' => productMoney(product: $product, amount: $price * $requestQuantity),
             'discount' => usdToDefaultCurrency($discount),
             'discount_amount' => $discount,
             'discount_type' => $discountType,
-            'discount_text' => $discountType == 'flat' ? translate('save') . ' ' . setCurrencySymbol(amount: usdToDefaultCurrency(amount: $discount), currencyCode: getCurrencyCode()) : getProductPriceByType(product: $product, type: 'discount', result: 'value') . '% ' . translate('off'),
+            'discount_text' => $discountType == 'flat' ? translate('save') . ' ' . productMoney(product: $product, amount: $discount) : getProductPriceByType(product: $product, type: 'discount', result: 'value') . '% ' . translate('off'),
             'quantity' => $product['product_type'] == 'physical' ? $quantity : 100,
             'inCartStatus' => $inCartStatus,
             'inCartData' => $inCartData,
             'requestQuantity' => $requestQuantity,
-            'total_unit_price' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $unitPrice)),
-            'discounted_unit_price' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $unitPrice - $discount)),
+            'total_unit_price' => productMoney(product: $product, amount: $unitPrice),
+            'discounted_unit_price' => productMoney(product: $product, amount: $unitPrice - $discount),
             'allVariationsOutOfStock' => $allVariationsOutOfStock
         ];
     }
@@ -581,9 +581,10 @@ class CartService
 
     public function customerOnHoldStatus($status): void
     {
-        $cart = session(session(SessionKey::CURRENT_USER));
+        $counter = session(SessionKey::CURRENT_USER);
+        $cart = $counter ? session($counter) : null;
         $cartKeeper = [];
-        if (session()->has(session(SessionKey::CURRENT_USER)) && count($cart) > 0) {
+        if (is_array($cart) && count($cart) > 0) {
             foreach ($cart as $key => $cartItem) {
                 if (is_array($cartItem)) {
                     $cartItem['customerOnHold'] = $status;
@@ -591,7 +592,9 @@ class CartService
                 $cartKeeper[$key] = $cartItem;
             }
         }
-        session()->put(session(SessionKey::CURRENT_USER), $cartKeeper);
+        if ($counter) {
+            session()->put($counter, $cartKeeper);
+        }
     }
 
     public function getCartTotalDiscountPrice($cartList, $products, $customerID): float|int

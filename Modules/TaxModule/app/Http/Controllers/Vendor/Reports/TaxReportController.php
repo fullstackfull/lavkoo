@@ -20,6 +20,7 @@ use Modules\TaxModule\app\Services\TaxReportMoney;
 use Modules\TaxModule\app\Services\TaxService;
 use Modules\TaxModule\app\Traits\AdminTaxReportManagement;
 use Modules\TaxModule\app\Traits\VatTaxConfiguration;
+use Modules\TaxModule\app\Models\OrderTax;
 
 class TaxReportController extends Controller
 {
@@ -60,9 +61,9 @@ class TaxReportController extends Controller
         foreach ($orderTransactions->pluck('orderTaxes')->flatten()->groupBy('tax_on')->sortKeys() as $type => $orderTaxItem) {
             $typeName = $type == 'basic' ? 'Order Tax' : ucwords(str_replace('_', ' ', $type));
 
-            foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTax) {
+            foreach ($orderTaxItem->groupBy(fn (OrderTax $tax): string => $tax->tax_name . '|' . (float) $tax->tax_rate) as $orderTax) {
                 $typeWiseTaxesList[$typeName][] = [
-                    'name' => ucwords($taxItemKey),
+                    'name' => ucwords($orderTax->first()->tax_name),
                     'tax_rate' => $orderTax->first()->tax_rate,
                     'total_amount' => $this->reportMoney->totalOfTaxes(orderTaxes: $orderTax, transactions: $orderTransactions),
                 ];

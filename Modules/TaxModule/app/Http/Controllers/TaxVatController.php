@@ -33,12 +33,14 @@ class TaxVatController extends Controller
     public function index(Request $request): Renderable
     {
         $vatTaxes = Tax::when($request->has('search'), function ($query) use ($request) {
-                $keys = explode(' ', $request['search']);
-                foreach ($keys as $key) {
-                    $query->orWhere('name', 'LIKE', '%' . $key . '%')
-                        ->orWhere('id', 'LIKE', '%' . $key . '%')
-                        ->orWhere('tax_rate', 'LIKE', '%' . $key . '%');
-                }
+                $query->where(function ($query) use ($request) {
+                    $keys = explode(' ', $request['search']);
+                    foreach ($keys as $key) {
+                        $query->orWhere('name', 'LIKE', '%' . $key . '%')
+                            ->orWhere('id', 'LIKE', '%' . $key . '%')
+                            ->orWhere('tax_rate', 'LIKE', '%' . $key . '%');
+                    }
+                });
             })
             ->when($this->getCountryType() == 'single', function ($query) {
                 return $query->where('is_default', true);
@@ -96,10 +98,12 @@ class TaxVatController extends Controller
     public function export(Request $request): BinaryFileResponse
     {
         $vatTaxes = Tax::when($request->has('search'), function ($query) use ($request) {
-                $keys = explode(' ', $request['search']);
-                foreach ($keys as $key) {
-                    $query->orWhere('name', 'LIKE', '%' . $key . '%')->orWhere('tax_rate', 'LIKE', '%' . $key . '%');
-                }
+                $query->where(function ($query) use ($request) {
+                    $keys = explode(' ', $request['search']);
+                    foreach ($keys as $key) {
+                        $query->orWhere('name', 'LIKE', '%' . $key . '%')->orWhere('tax_rate', 'LIKE', '%' . $key . '%');
+                    }
+                });
             })
             ->when($this->getCountryType() == 'single', function ($query) {
                 return $query->where('is_default', true);

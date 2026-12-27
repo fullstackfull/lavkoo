@@ -12,7 +12,7 @@ $(document).on('click', '.price_others_auto_fill', function () {
     const $container = $('.price_wrapper').find('.outline-wrapper');
     const $wrapper = $button.closest('.price_wrapper');
     if (!name) {
-        toastMagic.error("Product name is required");
+        toastMagic.error(inTheirWords("Product name is required"));
         return;
     }
     const existingData = {};
@@ -106,7 +106,7 @@ $(document).on('click', '.price_others_auto_fill', function () {
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred.');
+                toastMagic.error(inTheirWords('An unexpected error occurred.'));
             }
         },
         complete: function () {

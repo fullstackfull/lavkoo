@@ -31,8 +31,10 @@ class VendorRepository implements VendorRepositoryInterface
     {
         return $this->vendor->with($relations)
             ->when(isset($params['identity']), function ($query) use ($params) {
-                return $query->where(['email' => $params['identity']])
-                    ->orWhere(['phone' => $params['identity']]);
+                $query->where(function ($query) use ($params) {
+                    return $query->where(['email' => $params['identity']])
+                        ->orWhere(['phone' => $params['identity']]);
+                });
             })
             ->when(isset($params['email']), function ($query) use ($params) {
                 return $query->where(['email' => $params['email']]);

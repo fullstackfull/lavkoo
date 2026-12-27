@@ -670,7 +670,7 @@ $(".image-preview-before-upload").on("change", function() {
         .css("opacity", "0");
 });
 
-$(document).on("ready", function() {
+$(function () {
     if ($(".image-preview-before-upload").length) {
         $(".image-preview-before-upload").each(function() {
             if ($(this).data("image")) {
@@ -1060,7 +1060,7 @@ $(".form-submit").on("click", async function()  {
                         });
                     }
                     else {
-                        toastMagic.error("Something went wrong!");
+                        toastMagic.error(inTheirWords("Something went wrong!"));
                     }
                 },
                 complete: function() {

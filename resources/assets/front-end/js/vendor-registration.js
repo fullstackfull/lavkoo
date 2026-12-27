@@ -117,7 +117,7 @@ function submitRegistration() {
                             toastr.error(xhr.responseJSON.message);
                         }
                     } else {
-                        const errorMessage = xhr.responseJSON?.error || xhr.responseJSON?.message || 'Something went wrong!';
+                        const errorMessage = xhr.responseJSON?.error || xhr.responseJSON?.message || $("#text-validate-translate").data("something-went-wrong");
                         toastr.error(errorMessage);
                     }
                 }

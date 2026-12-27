@@ -10,6 +10,7 @@ use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -128,7 +129,7 @@ class PassportAuthController extends Controller
                 return response()->json(['errors' => $errors], 403);
             }
 
-            if (auth()->attempt($data)) {
+            if (auth()->attemptWhen($data, PasswordOfAProviderAccount::isOneItsOwnerSet($request['password']))) {
                 $temporaryToken = Str::random(40);
 
                 $emailVerification = getLoginConfig(key: 'email_verification') ?? 0;
@@ -199,7 +200,7 @@ class PassportAuthController extends Controller
         }
 
         $errors = [];
-        $errors[] = ['code' => 'auth-001', 'message' => 'Invalid credentials.'];
+        $errors[] = ['code' => 'auth-001', 'message' => translate('answer_invalid_credentials')];
         return response()->json(['errors' => $errors], 401);
     }
 

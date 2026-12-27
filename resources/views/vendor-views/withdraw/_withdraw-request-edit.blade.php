@@ -5,7 +5,7 @@
             <div class="modal-header border-0 pb-3 d-flex justify-content-end align-items-end">
                 <h5 class="fs-18 mb-0 flex-grow-1">{{ translate('Edit_Withdraw_Information') }}</h5>
                 <button type="button" class="btn btn-circle border-0 fs-10 text-body bg-section2"
-                        style="--size: 1.5rem;" data-dismiss="modal" aria-label="Close">
+                        style="--size: 1.5rem;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <i class="fi fi-sr-cross d-flex"></i>
                 </button>
             </div>

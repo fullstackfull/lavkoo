@@ -49,13 +49,13 @@
             </td>
             <td>
                 @if(isset($data['data-from']) && $data['data-from'] == 'vendor')
-                    {{ $transaction->coupon_discount_bearer == 'seller' || $borne['coupon']['shop'] > 0 ? (isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(str_replace('_', ' ', $transaction->coupon->coupon_type))) : ''):'' }}
+                    {{ $transaction->coupon_discount_bearer == 'seller' || $borne['coupon']['shop'] > 0 ? (isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(translateIfKnown(str_replace('_', ' ', $transaction->coupon->coupon_type)))) : ''):'' }}
                     @if($borne['set']['shop'] > 0)
                         {{ translate('set_discount') }}
                         <br>
                     @endif
                     @if($transaction->free_delivery_bearer == 'seller')
-                        {{ ucwords(str_replace('_', ' ', $transaction->extra_discount_type)) }}
+                        {{ ucwords(translateIfKnown(str_replace('_', ' ', $transaction->extra_discount_type))) }}
                         <br>
                     @endif
                 @else
@@ -64,7 +64,7 @@
                             @if ($transaction->coupon->coupon_type == 'free_delivery')
                                 {{ translate('Free_Delivery_Promotion') }}
                             @else
-                                {{ ucwords(str_replace('_', ' ', ($transaction->coupon->coupon_type))) }}
+                                {{ ucwords(translateIfKnown(str_replace('_', ' ', ($transaction->coupon->coupon_type)))) }}
                             @endif
                         @elseif(!is_null($transaction->coupon_code) && $transaction?->coupon_code != 0)
                             {{ translate('Coupon_Discount') }}
@@ -76,7 +76,7 @@
                             <br>
                     @endif
                     @if ($transaction->free_delivery_bearer == 'admin')
-                        {{ ucwords(str_replace('_', ' ', $transaction->extra_discount_type)) }}
+                        {{ ucwords(translateIfKnown(str_replace('_', ' ', $transaction->extra_discount_type))) }}
                             <br>
                     @endif
                     @if($transaction?->refer_and_earn_discount > 0)

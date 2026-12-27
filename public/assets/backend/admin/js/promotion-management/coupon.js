@@ -44,7 +44,7 @@ $(document).ready(function() {
 
                 }
                 else {
-                    toastMagic.error("Something went wrong!");
+                    toastMagic.error(xhr.responseJSON?.message || $("#text-validate-translate").data("something-went-wrong"));
                 }
             },
             complete: function() {

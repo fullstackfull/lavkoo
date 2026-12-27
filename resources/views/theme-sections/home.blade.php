@@ -219,6 +219,7 @@
     .ml-rail::-webkit-scrollbar{ display:none; }
     .ml-rail .ml-card{ min-width:224px; width:224px; flex:0 0 auto; scroll-snap-align:start; }
     .ml-rail-btns{ display:flex; gap:6px; }
+    .ml-rail-btns[hidden]{ display:none; }
     .ml-rail-btn{ width:34px; height:34px; border-radius:50%; background:var(--ml-paper); border:1px solid var(--ml-line);
         display:grid; place-items:center; color:var(--ml-ink2); cursor:pointer; transition:.2s; }
     .ml-rail-btn:hover{ background:var(--ml-grad); color:var(--ml-on-grad); border-color:transparent; }
@@ -1156,6 +1157,16 @@
                 var rail = document.getElementById(button.dataset.mlRail);
                 if (rail) railScroll(rail, parseInt(button.dataset.dir, 10));
             });
+        });
+
+        // Arrows stand only beside a rail that is longer than its place, and come and go with the width of the window.
+        root.querySelectorAll('.ml-rail-btns').forEach(function (arrows) {
+            var button = arrows.querySelector('[data-ml-rail]');
+            var rail = button && document.getElementById(button.dataset.mlRail);
+            if (!rail) return;
+            var settle = function () { arrows.hidden = rail.scrollWidth <= rail.clientWidth + 4; };
+            settle();
+            if ('ResizeObserver' in window) new ResizeObserver(settle).observe(rail);
         });
 
         // Pagination dots for a rail: one dot per scrolled "page", kept in sync while the

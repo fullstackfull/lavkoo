@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Shipping;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeShippingToStaffCountries;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Shipping\CrossBorderPairs;
 use App\Services\Shipping\CrossBorderPolicy;
 use App\Services\Shipping\PairNotRecorded;
@@ -68,7 +69,7 @@ class CrossBorderPairController extends Controller
                 adminId: (int) auth('admin')->id() ?: null,
             );
         } catch (PairNotRecorded $refused) {
-            return back()->withErrors(['source_country' => $refused->getMessage()]);
+            return back()->withErrors(['source_country' => RefusalInWords::of($refused->getMessage())]);
         }
 
         return back()->with('success', $open

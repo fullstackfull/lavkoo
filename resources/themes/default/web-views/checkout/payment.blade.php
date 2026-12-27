@@ -214,7 +214,7 @@
                                                                     @if ($payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null)
                                                                         {{ json_decode($payment_gateway->additional_data)->gateway_title }}
                                                                     @else
-                                                                        {{ str_replace('_', ' ', $payment_gateway->key_name) }}
+                                                                        {{ translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name)) }}
                                                                     @endif
                                                                 </span>
                                                             </label>
@@ -275,7 +275,7 @@
             <div class="modal-dialog modal-dialog-centered  modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
                     <div class="modal-header border-0 pb-0">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -316,7 +316,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="exampleModalLongTitle">{{ translate('wallet_payment') }}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>

@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')
+    @include('layouts.partials._script-words')
 </head>
 
 {{-- The light or dark the vendor chose is known before the first paint, and the page follows the shell. --}}
@@ -50,17 +51,24 @@
         data-required="{{ translate('this_field_is_required') }}"
         data-file-size-larger="{{ translate('file_size_is_larger') }}"
         data-max-limit-crossed="{{ translate('max_limit_crossed') }}"
-        data-something-went-wrong="{{ translate('something_went_wrong.') }}"
+        data-something-went-wrong="{{ translate('something_went_wrong') }}"
+        data-server-error="{{ translate('the_server_could_not_finish_this_please_try_again') }}"
+        data-network-error="{{ translate('no_connection_check_your_internet') }}"
         data-passwords-do-not-match="{{ translate('passwords_do_not_match') }}"
         data-valid-email="{{ translate('please_enter_a_valid_email') }}"
+        data-valid-number="{{ translate('please_enter_a_valid_number') }}"
+        data-valid-url="{{ translate('please_enter_a_valid_url') }}"
+        data-min-length="{{ translate('minimum_:value_characters') }}"
+        data-max-length="{{ translate('maximum_:value_characters') }}"
+        data-min-value="{{ translate('the_smallest_value_is_:value') }}"
+        data-max-value="{{ translate('the_largest_value_is_:value') }}"
+        data-min-files="{{ translate('choose_at_least_:value_files') }}"
+        data-max-files="{{ translate('choose_at_most_:value_files') }}"
+        data-invalid-format="{{ translate('this_field_is_not_written_correctly') }}"
         data-password-validation="{{ translate('password_must_be_8+_chars_with_upper,_lower,_number_&_symbol') }}"
         data-file-type-not-allowed="{{ translate('Invalid_file_type_selected') }}"
     ></span>
 
-    @include("layouts.vendor.partials._modals")
-    @include("layouts.vendor.partials._toggle-modal")
-    @include("layouts.vendor.partials._sign-out-modal")
-    @include("layouts.vendor.partials._alert-message")
 
     @include("layouts.vendor.partials._translator-for-js")
     @include("layouts.vendor.partials._translated-message-container")

@@ -26,11 +26,11 @@
                                         <div class="form-group">
                                             <label for="name" class="form-label text-capitalize">
                                                 {{ translate('select_social_media') }}
-                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Select Social Media" data-bs-title="{{ translate('select_Social_Media') }}">
+                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('select_social_media') }}" data-bs-title="{{ translate('select_Social_Media') }}">
                                                     <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>
-                                            <select class="custom-select" data-placeholder="Select social media" name="name" data-required-msg="{{ translate('social_media_field_is_required') }}" required>
+                                            <select class="custom-select" data-placeholder="{{ translate('Select_social_media') }}" name="name" data-required-msg="{{ translate('social_media_field_is_required') }}" required>
                                                 <option></option>
                                                 <option value="instagram">{{ translate('instagram') }}</option>
                                                 <option value="facebook">{{ translate('facebook') }}</option>
@@ -45,7 +45,7 @@
                                         <div class="form-group">
                                             <label for="name" class="form-label text-capitalize">
                                                {{ translate('social_media_link') }}
-                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter Social Media Link" data-bs-title="{{ translate('enter_Social_Media_Link') }}">
+                                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_Social_Media_Link') }}" data-bs-title="{{ translate('enter_Social_Media_Link') }}">
                                                     <i class="fi fi-sr-info"></i>
                                                 </span>
                                             </label>

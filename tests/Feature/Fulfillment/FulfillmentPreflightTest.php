@@ -3,7 +3,9 @@
 namespace Tests\Feature\Fulfillment;
 
 use App\Enums\Fulfillment\ProviderCode;
+use App\Jobs\Fulfillment\ReconcileProviderFulfillment;
 use App\Models\ProviderSyncState;
+use App\Services\Fulfillment\FulfillmentQueue;
 use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodPointAdapter;
 use App\Services\Fulfillment\Readiness\FulfillmentPreflight;
@@ -11,6 +13,7 @@ use App\Services\Fulfillment\Readiness\PreflightCheck;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -420,5 +423,20 @@ class FulfillmentPreflightTest extends FulfillmentTestCase
         }
 
         return $counts;
+    }
+
+    public function test_the_work_of_a_parcel_waits_on_the_queue_the_configuration_names(): void
+    {
+        Queue::fake();
+        config(['fulfillment.queue.connection' => 'database']);
+        $waitsOn = static function (string $queue): bool {
+            config(['fulfillment.queue.name' => $queue]);
+            app(FulfillmentQueue::class)->dispatchReconcile(fulfillmentId: 7);
+
+            return Queue::pushed(ReconcileProviderFulfillment::class, static fn (ReconcileProviderFulfillment $job, ?string $on): bool => $on === $queue)->count() === 1;
+        };
+
+        $this->assertTrue($waitsOn('fulfillment'));
+        $this->assertTrue($waitsOn('parcels'));
     }
 }

@@ -174,7 +174,7 @@
                             </td>
                         @else
                             <td class="text-capitalize">
-                                {{str_replace('_',' ',$order['payment_method'])}}
+                                {{translateIfKnown(str_replace('_',' ',$order['payment_method']))}}
                             </td>
                         @endif
                         <td>

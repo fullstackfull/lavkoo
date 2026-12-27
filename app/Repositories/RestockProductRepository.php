@@ -129,19 +129,19 @@ class RestockProductRepository implements RestockProductRepositoryInterface
                         ->where('value', 'like', "%{$searchValue}%")
                         ->pluck('translationable_id');
 
-                    return $query->where('name', 'like', "%{$searchValue}%")
-                        ->orWhere(function ($query) use ($searchValue) {
-                            $query->where('code', 'like', "%{$searchValue}%");
-                        })
-                        ->when(isset($filters['added_by']) && !$this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters, $productIds) {
-                            $query->whereIn('id', $productIds)
-                                ->where(['added_by' => 'seller'])
+                    return $query->where(function ($query) use ($searchValue, $productIds) {
+                        $query->where('name', 'like', "%{$searchValue}%")
+                            ->orWhere('code', 'like', "%{$searchValue}%")
+                            ->orWhereIn('id', $productIds);
+                    })
+                        ->when(isset($filters['added_by']) && !$this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters) {
+                            $query->where(['added_by' => 'seller'])
                                 ->when(isset($filters['seller_id']), function ($query) use ($filters) {
                                     return $query->where(['user_id' => $filters['seller_id']]);
                                 });
                         })
-                        ->when(isset($filters['added_by']) && $this->isAddedByInHouse($filters['added_by']), function ($query) use ($filters, $productIds) {
-                            $query->orWhereIn('id', $productIds)->where(['added_by' => 'admin']);
+                        ->when(isset($filters['added_by']) && $this->isAddedByInHouse($filters['added_by']), function ($query) {
+                            $query->where(['added_by' => 'admin']);
                         });
                 });
             })->when(!empty($whereBetween) && !empty($whereBetweenFilters), function ($query) use ($whereBetween, $whereBetweenFilters) {

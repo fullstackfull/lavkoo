@@ -126,7 +126,7 @@ final class Report
     /** @param array<string, mixed> $defect */
     public static function isClosed(array $defect): bool
     {
-        return !empty($defect['fix']) && ($defect['retest'] ?? '') === Results::PASSED;
+        return !empty($defect['fix']) && str_starts_with($defect['retest'] ?? '', Results::PASSED);
     }
 
     /** What a market is told of a feature nobody tried there: what the inventory or a result for the whole platform says, never a success. */
@@ -139,7 +139,7 @@ final class Report
 
     /**
      * A failure is never hidden by a success somewhere else. A page that merely opened, and an answer that came from a mock, are said beside
-     * the status and do not make it PASSED.
+     * the status and do not make it PASSED; a reason written by somebody who read or pressed it says more than that it opened.
      *
      * @param array<string, mixed> $feature
      * @param array<string, array<string, mixed>> $results the latest of each scenario
@@ -176,7 +176,7 @@ final class Report
     /** @param list<string> $verdicts */
     private function worst(array $verdicts): string
     {
-        foreach ([Results::FAILED, Results::PASSED, 'opened', Results::BLOCKED, Results::NOT_AUTHORIZED, Results::NOT_APPLICABLE] as $verdict) {
+        foreach ([Results::FAILED, Results::PASSED, Results::BLOCKED, Results::NOT_AUTHORIZED, Results::NOT_APPLICABLE, 'opened'] as $verdict) {
             if (in_array($verdict, $verdicts, true)) {
                 return $verdict;
             }

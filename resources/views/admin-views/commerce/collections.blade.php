@@ -55,8 +55,8 @@
                                             </td>
                                             <td>
                                                 @forelse ($collection->ruleRows() as $rule)
-                                                    <span class="badge badge-soft-secondary" dir="ltr">
-                                                        {{ $rule['field'] ?? '' }} {{ str_replace('_', ' ', $rule['operator'] ?? '') }}
+                                                    <span class="badge badge-soft-secondary" dir="auto">
+                                                        {{ \App\Services\Commerce\CommerceWords::of($rule['field'] ?? '') }} {{ \App\Services\Commerce\CommerceWords::of($rule['operator'] ?? '') }}
                                                         {{ is_array($rule['value'] ?? null) ? implode(',', $rule['value']) : ($rule['value'] ?? '') }}
                                                     </span>
                                                 @empty
@@ -240,6 +240,8 @@
     (function () {
         'use strict';
 
+        var WORDS = @json(\App\Services\Commerce\CommerceWords::all());
+
         var FIELDS = @json($fields);
         var rulesHost = document.getElementById('cx-rules');
         var rulesJson = document.getElementById('cx-rules-json');
@@ -255,7 +257,7 @@
             Object.keys(FIELDS).forEach(function (name) {
                 var option = document.createElement('option');
                 option.value = name;
-                option.textContent = name.replace(/_/g, ' ');
+                option.textContent = (WORDS[name] || name);
                 field.appendChild(option);
             });
 
@@ -273,7 +275,7 @@
                 (definition.operators || []).forEach(function (name) {
                     var option = document.createElement('option');
                     option.value = name;
-                    option.textContent = name.replace(/_/g, ' ');
+                    option.textContent = (WORDS[name] || name);
                     operator.appendChild(option);
                 });
                 value.placeholder = definition.type === 'set' ? '3,7,12'
@@ -422,7 +424,7 @@
             BOOST_KINDS.forEach(function (name) {
                 var option = document.createElement('option');
                 option.value = name;
-                option.textContent = name;
+                option.textContent = WORDS[name] || name;
                 kind.appendChild(option);
             });
 

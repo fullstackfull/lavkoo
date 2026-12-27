@@ -66,7 +66,7 @@
                     </div>
                     <div class="d-flex justify-content-end flex-grow-1">
                         <button type="button" class="btn bg-light text-muted fs-12 btn-circle p-0 lh-1 flex-shrink-0"
-                                style="--size: 32px;" data-dismiss="modal" aria-label="Close">
+                                style="--size: 32px;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                             <i class="fi fi-sr-cross d-flex"></i>
                         </button>
                     </div>
@@ -232,6 +232,15 @@
                                                     @if($order_details->variant)
                                                         <small>{{ translate('variation') }}
                                                             : {{ $order_details['variant'] }}</small>
+                                                    @endif
+                                                    @php($digitalProductType = $order_details?->product?->digital_product_type ?? ($productDetails->digital_product_type ?? null))
+                                                    @if ($orderDetails['payment_status'] == 'paid' && ($digitalProductType === 'ready_product' || ($digitalProductType === 'ready_after_sell' && $order_details->digital_file_after_sell)))
+                                                        <button type="button"
+                                                                class="btn __badge h-30 py-1 px-2 mt-1 rounded soft-primary action-digital-product-download-track-order"
+                                                                data-link="{{ route('digital-product-download', $order_details->id) }}">
+                                                            <i class="fi fi-rr-download fs-12" aria-hidden="true"></i>
+                                                            {{ translate('download') }}
+                                                        </button>
                                                     @endif
                                                 </div>
                                             </div>
@@ -654,7 +663,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-0">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>

@@ -4,10 +4,11 @@ namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\SellerInsight;
 use App\Services\Platform\Policy;
-use App\Services\SellerCenter\Copy;
 use App\Services\DeliverySyria\DeliverySyriaStatus;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,7 @@ class ShippingExceptionProducer implements InsightProducer
                 'delivery_syria_parcels.status_updated_at',
                 'delivery_syria_parcels.created_at',
                 'orders.order_amount',
+                'orders.storefront_country',
             ]);
 
         if ($silent->isEmpty()) {
@@ -88,14 +90,15 @@ class ShippingExceptionProducer implements InsightProducer
             type: self::TYPE,
             severity: SellerInsight::SEVERITY_HIGH,
             title: 'insight_shipments_not_moving',
-            body: Copy::choice('insight_body_shipments_silent_one', 'insight_body_shipments_silent', $silent->count(), [
-                'elapsed' => Copy::duration((int) round($longestSilenceHours * 60)),
-                'value' => $value,
+            body: InsightSentence::choice('insight_body_shipments_silent_one', 'insight_body_shipments_silent', $silent->count(), [
+                'elapsed' => InsightSentence::duration((int) round($longestSilenceHours * 60)),
+                'value' => app(InsightMoney::class)->sum(rows: $silent, amountOf: fn (object $order): float => (float) $order->order_amount),
             ]),
             entityType: 'shipment_group',
             entityId: 'not_moving',
             metric: $silent->count(),
             impact: $value,
+            impactCurrency: app(InsightMoney::class)->currencyOf(rows: $silent),
             actionKey: 'open_orders',
             actionParams: ['order_ids' => $silent->pluck('order_id')->take(50)->all()],
             category: SellerInsight::CATEGORY_SHIPPING,

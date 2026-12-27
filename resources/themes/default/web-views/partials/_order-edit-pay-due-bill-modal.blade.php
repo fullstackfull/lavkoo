@@ -8,7 +8,7 @@
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                        aria-label="{{ translate('Close') }}"></button>
             </div>
             <div class="modal-body px-5">
                 <form action="{{ route('customer.customer-order-edit-pay-amount') }}" method="post">
@@ -51,8 +51,8 @@
                                     @php(
                                         $payment_method_title = !empty($gateway->additional_data)
                                             ? (json_decode($gateway->additional_data)->gateway_title
-                                                ?? ucwords(str_replace('_',' ', $gateway->key_name)))
-                                            : ucwords(str_replace('_',' ', $gateway->key_name))
+                                                ?? ucwords(translateIfKnown(str_replace('_',' ', $gateway->key_name))))
+                                            : ucwords(translateIfKnown(str_replace('_',' ', $gateway->key_name)))
                                     )
 
                                     @php(

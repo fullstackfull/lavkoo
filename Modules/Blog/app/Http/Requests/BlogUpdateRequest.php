@@ -56,12 +56,12 @@ class BlogUpdateRequest extends FormRequest
         foreach ($this->localesToValidate() as $locale) {
             $languageName = $this->getLanguageName(code: $locale);
             if ($locale == 'en') {
-                $messages["title.$locale.required"] = translate("The_title_in_{$languageName}_is_required");
-                $messages["description.$locale.required"] = translate("The_description_in_{$languageName}_is_required");
+                $messages["title.$locale.required"] = $this->messageInLanguage(field: 'title', languageName: $languageName, problem: 'this_field_is_required');
+                $messages["description.$locale.required"] = $this->messageInLanguage(field: 'description', languageName: $languageName, problem: 'this_field_is_required');
             }
-            $messages["title.$locale.string"] = translate("The_title_in_{$languageName}_must_be_a_string");
-            $messages["title.$locale.max"] = translate("The_title_in_{$languageName}_may_not_be_greater_than_255_characters");
-            $messages["description.$locale.string"] = translate("The_description_in_{$languageName}_must_be_a_string");
+            $messages["title.$locale.string"] = $this->messageInLanguage(field: 'title', languageName: $languageName, problem: 'must_be_text');
+            $messages["title.$locale.max"] = $this->messageInLanguage(field: 'title', languageName: $languageName, problem: 'may_not_be_longer_than_255_characters');
+            $messages["description.$locale.string"] = $this->messageInLanguage(field: 'description', languageName: $languageName, problem: 'must_be_text');
         }
         return $messages;
     }
