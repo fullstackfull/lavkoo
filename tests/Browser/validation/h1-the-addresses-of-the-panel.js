@@ -2,82 +2,13 @@
 // signed in, and what the database holds afterwards (or what the answer carries) is what counts.
 //
 //   node tests/Browser/validation/h1-the-addresses-of-the-panel.js [--record] [--only=catalogue,market] [--steps=RT-…]
-const { BASE, PASSWORD, launch, signIn, go, rows, artisan, judge } = require('./lib');
+const { BASE, launch, signIn, go, rows, artisan } = require('./lib');
 const { picture } = require('./pictures');
 const fs = require('fs');
-const os = require('os');
+
 const path = require('path');
-const { execFileSync } = require('child_process');
-
-const words = (name) => process.argv.find((word) => word.startsWith(`--${name}=`))?.slice(name.length + 3).split(',');
-const [only, steps] = [words('only'), words('steps')];
-const { check, faults, count } = judge('h1-the-addresses-of-the-panel', { market: 'all', role: 'employee' });
-const one = (question) => { const [row] = rows(question); return row ? Object.values(row)[0] : null; };
-const aPicture = { name: 'tick.png', mimeType: 'image/png', buffer: picture(300) };
-/** Puts a row there for the address to work on, and answers its id. */
-const made = (table, values) => {
-    rows(`INSERT INTO ${table} (${Object.keys(values).join(',')}) VALUES (${Object.values(values).map((value) => (value === null ? 'NULL' : value === 'NOW()' ? value : `'${String(value).replace(/'/g, "''")}'`)).join(',')})`);
-
-    return one(`SELECT MAX(id) FROM ${table}`);
-};
-const there = (table, id) => Number(one(`SELECT COUNT(*) FROM ${table} WHERE id=${id}`));
+const { one, made, there, use, send, step, removes, wordsOf, escaped, sheet, draws, holds, now, aPicture, run } = require('./addresses')({ script: 'h1-the-addresses-of-the-panel', market: 'all', role: 'employee', home: '/admin/dashboard' });
 let page;
-let token;
-
-const send = async (method, address, fields = {}, { asked = false } = {}) => {
-    const form = new FormData();
-    for (const [name, value] of Object.entries({ _token: token, _method: method, step_up_password: PASSWORD, ...fields })) {
-        for (const item of Array.isArray(value) ? value : [value]) {
-            form.append(name, item?.buffer ? new File([item.buffer], item.name, { type: item.mimeType }) : String(item));
-        }
-    }
-    const reply = await page.request.fetch(`${BASE}${address}`, {
-        method: method === 'GET' ? 'GET' : 'POST', timeout: 60000, maxRedirects: 5, headers: { 'X-CSRF-TOKEN': token, Referer: `${BASE}/admin/dashboard`, ...(asked ? { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } : {}) },
-        ...(method === 'GET' ? {} : { multipart: form }),
-    });
-    const body = await reply.body();
-    const text = body.toString();
-
-    return { status: reply.status(), body, text, headers: reply.headers(), url: reply.url(), json: (() => { try { return JSON.parse(text); } catch { return null; } })() };
-};
-const step = async (id, scenario, expected, act) => {
-    if (steps && !id.split(',').some((one) => steps.includes(one))) return;
-    let found;
-    try { found = await act(); } catch (fault) { found = `stopped: ${String(fault.message).split('\n')[0]}`; }
-    check(scenario, id.split(',').map((one) => ['id', one]), expected, found);
-};
-/** One row made, one address asked, the row gone. */
-const removes = (id, scenario, table, values, method, address, fields = () => ({})) => step(id, scenario, { before: 1, after: 0 }, async () => {
-    const row = made(table, values);
-    const before = there(table, row);
-    await send(method, address.replace('{id}', row), fields(row));
-
-    return { before, after: there(table, row) };
-});
-/** The words of a downloaded sheet, or of a document. */
-const wordsOf = (body) => {
-    const file = path.join(os.tmpdir(), `sheet-${process.pid}-${Date.now()}`);
-    fs.writeFileSync(file, body);
-    try {
-        return body.subarray(0, 2).toString() === 'PK' ? execFileSync('unzip', ['-p', file, 'xl/*.xml'], { maxBuffer: 256 * 1024 * 1024 }).toString() : body.toString();
-    } finally { fs.unlinkSync(file); }
-};
-const escaped = (word) => String(word).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-/** A sheet is downloaded, and a word of the database stands in it. */
-const sheet = (ids, scenario, address, word) => step(ids, scenario, { status: 200, isASheet: true, holds: true }, async () => {
-    const { status, body } = await send('GET', address);
-
-    return { status, isASheet: body.subarray(0, 2).toString() === 'PK', holds: wordsOf(body).toLowerCase().includes(escaped(word()).toLowerCase()) };
-});
-/** A page of the panel draws what only it holds. */
-const draws = (id, scenario, address, word) => step(id, scenario, { status: 200, holds: true }, async () => {
-    const { status, text } = await send('GET', address);
-    const wanted = await word();
-
-    return { status, holds: text.includes(wanted) || text.includes(escaped(wanted)) };
-});
-const now = { created_at: 'NOW()', updated_at: 'NOW()' };
-
 const groups = {
     catalogue: async () => {
         await removes('RT-93b7db5107', 'an attribute is deleted', 'attributes', { name: 'Tick attribute', ...now }, 'POST', '/admin/attribute/delete', (id) => ({ id }));
@@ -668,15 +599,58 @@ const groups = {
             return (await send('POST', '/admin/fulfillment-providers/m5azn/products/import-all')).status === 200 && goods() === before;
         });
     },
+    screens: async () => {
+        const product = one("SELECT name FROM products WHERE id=13");
+        const account = one('SELECT name FROM sales_channel_accounts WHERE id=1');
+        await holds('SC-ba35ab90d8', 'the visitors of the period are on the page of analytics', '/admin/analytics', () => one('SELECT DATE_SUB(CURDATE(), INTERVAL 29 DAY)'));
+        await holds('SC-d3919c12a2', 'the guide of the banners names every place a banner has', '/admin/banner/placement-guide', () => '1920');
+        await holds('SC-9247ddeac8', 'the banners stand in the order the theme draws them', '/admin/banner/theme-layout', () => 'Body-care');
+        await holds('SC-dd31dd2f0a', 'the answer of a shop to an offer is in the list', '/admin/coupon/agreements', () => one('SELECT name FROM shops WHERE seller_id=(SELECT seller_id FROM discount_agreements LIMIT 1) LIMIT 1'));
+        await holds('SC-0f7dc2ad86', 'a coupon opened from the list shows its code', `/admin/coupon/quick-view-details?id=${one('SELECT MIN(id) FROM coupons')}`, () => one('SELECT code FROM coupons ORDER BY id LIMIT 1'));
+        await holds('SC-aec02683fa', 'the clearance sale of the platform is drawn with its form', '/admin/deal/clearance-sale', () => '/admin/deal/clearance-sale/');
+        await holds('SC-71b2d555f5', 'a product is looked for to put in the clearance sale', `/admin/deal/clearance-sale/search?searchValue=${encodeURIComponent(product)}`, () => product);
+        await holds('SC-3321f27978', 'the shops that have a clearance sale of their own are offered', '/admin/deal/clearance-sale/vendor-search', () => 'result');
+        await holds('SC-0beb1669dc', 'the products that were chosen are drawn before they are added', '/admin/deal/clearance-sale/multiple-product-details?productIds[]=13', () => product);
+        await holds('SC-cf556ac682', 'the steps of an order are shown from the statement of a rider', '/admin/delivery-man/ajax-order-status-history/100001', () => 'timeline');
+        await holds('SC-c70684d88d', 'the record of an employee names them', '/admin/employee/view/2', () => one('SELECT email FROM admins WHERE id=2'));
+        await holds('SC-597b861d4a', 'the carriers and what each is allowed to do are listed', '/admin/fulfillment-providers', () => 'FULFILLMENT_INTEGRATIONS_ENABLED');
+        await holds('SC-d5263cd30d', 'the check of the books counts the shops it read', '/admin/marketplace/reconciliation', () => '-20169.12');
+        await holds('SC-b7df8257b1', 'the work of the shops is counted', '/admin/marketplace/seller-operations', () => one('SELECT COUNT(*) FROM seller_insights WHERE resolved_at IS NULL'));
+        await holds('SC-67c6ce6dba', 'the open problems of the shops are listed by kind', '/admin/marketplace/seller-operations/issues', () => one('SELECT COUNT(*) FROM seller_insights WHERE resolved_at IS NULL'));
+        await holds('SC-28e4b60f62', 'the people who work for the shops are listed', '/admin/marketplace/seller-operations/team', () => one('SELECT email FROM seller_staff ORDER BY id DESC LIMIT 1'));
+        const job = made('seller_bulk_jobs', { seller_id: 1, type: 'price_update', status: 'completed', ...now });
+        await holds('SC-4b2831f033', 'the changes the shops made in bulk are listed', '/admin/marketplace/seller-operations/bulk-jobs', () => one('SELECT f_name FROM sellers WHERE id=1'));
+        rows(`DELETE FROM seller_bulk_jobs WHERE id=${job}`);
+        await holds('SC-8c4a0d8176', 'the card of a shop is drawn from its orders', '/admin/marketplace/seller-scorecard', () => one('SELECT f_name FROM sellers ORDER BY id DESC LIMIT 1'));
+        await holds('SC-ad6f76b8f4', 'the ledger of a shop lists its entries', '/admin/marketplace/ledger/1', () => one('SELECT id FROM vendor_ledger_entries WHERE seller_id=1 ORDER BY id DESC LIMIT 1'));
+        const layer = made('inventory_cost_layers', { inventory_location_id: 1, product_id: 13, variant_key: '', sku: 'TICK-LAYER', source_type: 'opening_balance', dedupe_key: 'tick-screen', received_at: 'NOW()', quantity_received: 4, quantity_remaining: 4, unit_cost: 12.5, currency: 'SAR', ...now });
+        await holds('SC-58f8f6423f', 'what a batch of a product cost is shown', `/admin/operational-costs/product-costs/${layer}`, () => product);
+        rows(`DELETE FROM inventory_cost_layers WHERE id=${layer}`);
+        await holds('SC-685fc85bc2', 'the profit of one order names the order', `/admin/operational-costs/profit/orders/order/${one("SELECT MAX(id) FROM orders WHERE order_status='delivered'")}`, () => one("SELECT MAX(id) FROM orders WHERE order_status='delivered'"));
+        await holds('SC-c31462a1ec', 'returns that wait for a decision are listed, or it is said that there are none', '/admin/operational-costs/returns', () => 'OPERATIONAL_COSTS_ENABLED');
+        await holds('SC-7f1e8dae7c', 'a product is looked for to add to an order', `/admin/orders/search-for-edit-order-product?order_id=123745&searchValue=${encodeURIComponent('Glowmere')}`, () => 'Glowmere');
+        await holds('SC-18a9b3d332', 'a product is looked for to put in a deal', `/admin/deal/search-product?searchValue=${encodeURIComponent(product)}`, () => product);
+        await holds('SC-a392789ed1', 'the chosen products are drawn before they are added to a deal', '/admin/products/multiple-product-details?productIds[]=13', () => product);
+        await holds('SC-3406258795', 'the stock of each kind of a product is asked for', '/admin/products/get-variations?id=13', () => one('SELECT current_stock FROM products WHERE id=13'));
+        await holds('SC-b4af379da6', 'a shop is looked for among those that were reviewed', `/admin/reviews/search-vendor?searchValue=${encodeURIComponent(one('SELECT name FROM shops WHERE seller_id=1 LIMIT 1'))}`, () => one('SELECT name FROM shops WHERE seller_id=1 LIMIT 1'));
+        await holds('SC-3df01a85f7', 'the accounts of the sales channels are listed', '/admin/sales-channels', () => account);
+        await holds('SC-89757867b9', 'a product is prepared for a channel', '/admin/sales-channels/listings/845', () => one('SELECT name FROM products WHERE id=845'));
+        await holds('SC-c8b4966279', 'products whose search text is wanting are named', '/admin/seo-settings/health', () => '/admin/products/');
+        for (const [id, address] of [['SC-3cdccb30d8', '/admin/storefronts'], ['SC-b641a79bf9', '/admin/storefronts/markets']]) {
+            await holds(id, `the eight markets are on ${address}`, address, () => 'Asia/Riyadh'.slice(0, address.endsWith('markets') ? 11 : 0) || '/admin/storefronts/EG/market');
+        }
+        await holds('SC-b5ae40e9da', 'the add-ons that can be activated are listed', '/admin/system-setup/addon-activation', () => '/admin/system-setup/addon-activation');
+        await holds('SC-d7c8066278', 'the version that runs is shown', '/admin/system-setup/software-update', () => '16.3');
+        await holds('SC-84cc2a84db', 'the first page counts the orders', '/admin/dashboard', () => one('SELECT COUNT(*) FROM products'));
+        await holds('SC-46bdfce8bb', 'the orders of the period are counted again when the period is chosen', '/admin/dashboard/order-statistics?type=thisYear', () => 'view');
+        await holds('SC-9fb2b12fb5', 'what was earned is drawn again when the period is chosen', '/admin/dashboard/earning-statistics?type=yearEarn', () => 'view');
+        await holds('SC-3f54fc0830', 'every part of the design of the panel is on one page', '/admin/design-system', () => 'k-btn');
+        await holds('SC-53fec0389b,SC-620f983090', 'the page of samples of the panel is drawn in its frame', '/admin/component', () => 'Dropdown');
+        await holds('SC-eed1dd624b', 'the search of the whole panel finds a page', '/admin/advanced-search?keyword=coupon', () => 'coupon');
+    },
 };
 
 (async () => {
-    const browser = await launch();
-    page = await signIn(browser, 'owner');
-    await go(page, '/admin/dashboard');
-    token = await page.locator('meta[name="_token"], meta[name="csrf-token"]').first().getAttribute('content');
-    for (const [name, run] of Object.entries(groups)) if (!only || only.includes(name)) { try { await run(); } catch (fault) { console.log(`STOPPED ${name}: ${fault.message.split('\n')[0]}`); } }
-    await browser.close();
-    console.log(`${count()} checks, ${faults().length} faults`);
-    process.exit(faults().length ? 1 : 0);
+    page = await use(await signIn(await launch(), 'owner'));
+    await run(groups);
 })();

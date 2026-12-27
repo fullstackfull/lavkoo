@@ -33,9 +33,9 @@
                      @if($message->created_at->diffInDays() > 6)
                          title="{{ $message->created_at->format('M-d-Y h:i A') }}"
                  @elseif($message->created_at->isYesterday())
-                     title="Yesterday {{ $message->created_at->format('h:i A') }}"
+                     title="{{ translate('yesterday') }} {{ $message->created_at->format('h:i A') }}"
                  @elseif($message->created_at->isToday())
-                     title="Today {{ $message->created_at->format('h:i A') }}"
+                     title="{{ translate('today') }} {{ $message->created_at->format('h:i A') }}"
                  @else
                      title="{{ $message->created_at->format('l h:i A') }}"
                 @endif
@@ -244,9 +244,9 @@
                      @if($message->created_at->diffInDays() > 6)
                          title="{{ $message->created_at->format('M-d-Y h:i A') }}"
                  @elseif($message->created_at->isYesterday())
-                     title="Yesterday {{ $message->created_at->format('h:i A') }}"
+                     title="{{ translate('yesterday') }} {{ $message->created_at->format('h:i A') }}"
                  @elseif($message->created_at->isToday())
-                     title="Today {{ $message->created_at->format('h:i A') }}"
+                     title="{{ translate('today') }} {{ $message->created_at->format('h:i A') }}"
                  @else
                      title="{{ $message->created_at->format('l h:i A') }}"
                 @endif

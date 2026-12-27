@@ -692,6 +692,7 @@ class OrderController extends BaseController
         $companyName = getWebConfig(name: 'company_name');
         $companyWebLogo = getWebConfig(name: 'company_web_logo');
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $id], relations: ['seller', 'shipping', 'details']);
+        abort_if(boolean: is_null($order), code: 404);
         $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $order['details']->first()->seller_id]);
         $invoiceSettings = getWebConfig(name: 'invoice_settings');
         if (is_null(getWebConfig(name: 'company_web_logo_png'))) {

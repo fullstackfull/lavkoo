@@ -3,6 +3,7 @@
 namespace Tests\Feature\Security;
 
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Seller;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -133,6 +134,15 @@ class WhatIsNotThereIsSaidAndNotFailedTest extends TestCase
 
         $this->postJson('/shop-follow', ['shop_id' => WholeShop::SHOP_ID])->assertOk()->assertJson(['value' => 1, 'followers' => 1]);
         $this->postJson('/shop-follow', ['shop_id' => WholeShop::SHOP_ID])->assertOk()->assertJson(['value' => 2, 'followers' => 0]);
+    }
+
+    public function test_the_invoice_of_an_order_nobody_placed_is_not_there_for_the_platform_or_for_a_shop(): void
+    {
+        $this->withoutMiddleware();
+        DB::table('sellers')->insert(['id' => self::NOBODY, 'f_name' => 'A', 'l_name' => 'Shop', 'email' => 'shop@example.test', 'password' => 'x', 'status' => 'approved']);
+
+        $this->get('admin/orders/generate-invoice/' . self::NOBODY)->assertNotFound();
+        $this->actingAs(Seller::query()->findOrFail(self::NOBODY), 'seller')->get('vendor/orders/generate-invoice/' . self::NOBODY)->assertNotFound();
     }
 
     private function withQuestion(string $method, string $address, array $question): string

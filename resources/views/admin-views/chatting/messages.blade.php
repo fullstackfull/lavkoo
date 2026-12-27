@@ -32,9 +32,9 @@
                      @if($message->created_at->diffInDays() > 6)
                          data-bs-title="{{ $message->created_at->format('M-d-Y h:i A') }}"
                  @elseif($message->created_at->isYesterday())
-                     data-bs-title="Yesterday {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('yesterday') }} {{ $message->created_at->format('h:i A') }}"
                  @elseif($message->created_at->isToday())
-                     data-bs-title="Today {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('today') }} {{ $message->created_at->format('h:i A') }}"
                  @else
                      data-bs-title="{{ $message->created_at->format('l h:i A') }}"
                 @endif
@@ -235,9 +235,9 @@
                      @if($message->created_at->diffInDays() > 6)
                          data-bs-title="{{ $message->created_at->format('M-d-Y h:i A') }}"
                  @elseif($message->created_at->isYesterday())
-                     data-bs-title="Yesterday {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('yesterday') }} {{ $message->created_at->format('h:i A') }}"
                  @elseif($message->created_at->isToday())
-                     data-bs-title="Today {{ $message->created_at->format('h:i A') }}"
+                     data-bs-title="{{ translate('today') }} {{ $message->created_at->format('h:i A') }}"
                  @else
                      data-bs-title="{{ $message->created_at->format('l h:i A') }}"
                 @endif

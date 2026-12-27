@@ -42,7 +42,7 @@
                         @foreach ($jobs as $job)
                             <tr>
                                 <td>{{ $shopName($job->seller_id) }}</td>
-                                <td class="k-text-muted">{{ $job->type }}</td>
+                                <td class="k-text-muted">{{ translate($job->type) }}</td>
                                 <td>
                                     <x-k.badge :tone="$tone[$job->status] ?? 'neutral'">
                                         {{ translate($job->status) }}

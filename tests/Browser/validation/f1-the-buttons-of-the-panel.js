@@ -1331,6 +1331,70 @@ const groups = {
             return kept ? [String(Number(kept.unit_price)), Number(kept.current_stock)] : await page.locator('.toast, .toast-container, .toastify').allInnerTexts();
         });
     },
+    links: async () => {
+        /** A link of a page that brings a file or leads to another page: its own address is asked for, and what comes is looked at. */
+        const follows = (id, address, kind, before = async () => {}) => step(id, `the link on ${address.split('?')[0]} brings what it names`, true, async () => {
+            await go(page, address);
+            await pause(700);
+            await before();
+            const target = await button(id).evaluateAll((links) => (links.find((link) => /^http/.test(link.href)) || links[0]).href);
+            const answer = await page.request.get(target);
+            const type = answer.headers()['content-type'] || '';
+
+            return answer.status() === 200 && kind.test(type) && (await answer.body()).length > 0 ? true : [target, answer.status(), type];
+        });
+        const chat = async (words) => { await page.locator('.get-ajax-message-view', { hasText: words }).first().evaluate((one) => one.click()); await pause(2500); };
+        const sent = (files) => rows(`INSERT INTO chattings (user_id,admin_id,message,attachment,sent_by_customer,seen_by_customer,seen_by_seller,seen_by_admin,status,created_at,updated_at) VALUES (1,0,'Tick files','${JSON.stringify(files.map((name) => ({ file_name: name, storage: 'public' })))}',1,1,1,0,1,NOW(),NOW())`);
+        sent(['world-notes.pdf']); sent(['world-picture.webp']); sent(['world-clip.mp4', 'world-picture.webp']);
+        const talk = '/admin/messages/index/customer';
+        await follows('EX-1111034dc3', '/admin/blog/view', /html/);
+        await follows('EX-b65ccbe1dc', '/admin/business-settings/web-config', /html/);
+        await follows('EX-4f596e5c2c', '/admin/pages-and-media/vendor-registration-settings/index', /html/);
+        await follows('EX-ef2a7e30c6', `/admin/operational-costs/entries/${one('SELECT id FROM operational_cost_entries WHERE invoice_item_id IS NOT NULL LIMIT 1')}`, /html/);
+        for (const id of ['EX-8de607c0e8', 'EX-8313d77f74']) await follows(id, '/admin/operational-costs', /html/);
+        await follows('EX-837bfa24c2', '/admin/operational-costs/invoices/create', /html/);
+        for (const id of ['EX-8a9ac8cee5', 'EX-378824b5a8', 'EX-e8783a0a66']) await follows(id, '/admin/operational-costs/invoices?status=approved', /html/);
+        for (const id of ['EX-eceec44a81', 'EX-6582085464']) await follows(id, '/admin/operational-costs/invoices/3', /html/);
+        for (const id of ['EX-9f7414b1dc', 'EX-9e65ece1f6']) await follows(id, '/admin/products/bulk-import', /sheet|octet|excel/);
+        await follows('EX-37d5121127', '/admin/transaction/wallet-bonus', /pdf/);
+        await follows('EX-27a33a6841', '/admin/system-setup/file-manager/index?storage=public', /./);
+        await follows('EX-54c1aabe2b', '/admin/system-setup/file-manager/index?storage=public', /./, async () => {
+            await Promise.all([page.waitForNavigation(), page.locator('a[href*="targetFolder"]', { hasText: 'chatting' }).first().evaluate((link) => link.click())]);
+        });
+        for (const id of ['EX-b1e6dd9621']) await follows(id, '/admin/report/get-tax-report?date_range_type=this_fiscal_year&calculate_tax_on=all_source&tax_rate[]=1', /sheet|octet|excel/);
+        await step('EX-efe7ad8eb2', 'the sheet of one source of the tax holds the choice made on its page', [200, true], async () => {
+            await go(page, '/admin/report/get-tax-report?date_range_type=this_fiscal_year&calculate_tax_on=all_source&tax_rate[]=1');
+            const details = await page.locator('a[href*="get-tax-details"]').first().evaluate((link) => link.href);
+            await go(page, details.replace(BASE, ''));
+            const target = await button('EX-efe7ad8eb2').first().evaluate((link) => link.href);
+            const answer = await page.request.get(target);
+
+            return [answer.status(), /sheet|octet|excel/.test(answer.headers()['content-type']) && target.includes('this_fiscal_year')];
+        });
+        for (const id of ['EX-1677c71dbc', 'EX-1208f6d058', 'EX-1d1b841637', 'EX-6e333d9bb1']) await follows(id, talk, /./, () => chat(one('SELECT f_name FROM users WHERE id=1')));
+    },
+    looks: async () => {
+        /** A filter of a page is chosen, sent, and the address and the page carry the choice. */
+        const chosen = (id, address, field, value) => step(id, `the filter on ${address.split('?')[0]} is applied`, [true, true], async () => {
+            await go(page, address);
+            await pause(700);
+            const box = button(id).first().locator(`[name="${field}"]`).first();
+            await box.evaluate((one, wanted) => { one.value = wanted ?? [...one.options].map((option) => option.value).filter(Boolean).pop(); one.dataset.asked = one.value; }, value);
+            const asked = await box.evaluate((one) => one.dataset.asked);
+            await Promise.all([page.waitForURL((url) => url.searchParams.get(field) === asked, { timeout: 20000 }), button(id).first().evaluate((form) => form.requestSubmit())]);
+            await page.waitForLoadState('load');
+
+            return [Boolean(asked), await button(id).first().locator(`[name="${field}"]`).first().evaluate((one) => one.value) === asked];
+        });
+        await chosen('FL-e29f63b7c8', '/admin/monitoring/errors', 'q', 'zzzz');
+        await chosen('FL-9dbab91871', '/admin/monitoring/incidents', 'severity');
+        await chosen('FL-99d6974e9f', '/admin/monitoring/integrations', 'service');
+        await chosen('FL-c19083e409', '/admin/monitoring/traces', 'captured');
+        await chosen('FL-f6d15bb39f', '/admin/developer/customer_app', 'search', 'cart');
+        await chosen('FL-4865b96865', '/admin/developer/debugger', 'request_id', 'tick-request');
+        rows("INSERT INTO stock_clearance_products (setup_id,product_id,added_by,user_id,discount_type,discount_amount,is_active,created_at,updated_at) SELECT id,845,'vendor',user_id,'percentage',5,1,NOW(),NOW() FROM stock_clearance_setups WHERE setup_by='vendor' LIMIT 1");
+        await chosen('FL-d2526da260', `/admin/vendors/view/${one("SELECT user_id FROM stock_clearance_setups WHERE setup_by='vendor' LIMIT 1")}/clearance_sale`, 'searchValue', 'zzzz');
+    },
 };
 
 (async () => {
