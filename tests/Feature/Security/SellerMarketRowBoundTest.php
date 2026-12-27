@@ -361,6 +361,14 @@ class SellerMarketRowBoundTest extends TestCase
         );
     }
 
+    /** The older list decoded the pictures a second time and answered 500 for a review that had one. */
+    public function test_the_older_review_list_holds_the_pictures_of_a_review(): void
+    {
+        DB::table('reviews')->where('id', self::REVIEW_INSIDE)->update(['attachment' => json_encode(['worn.webp'])]);
+
+        $this->assertSame(['worn.webp'], collect($this->legacySellerApi('get', 'shop-product-reviews')->assertStatus(200)->json())->firstWhere('id', self::REVIEW_INSIDE)['attachment']);
+    }
+
     public function test_approving_a_review_of_another_market_changes_nothing(): void
     {
         $this->grantSaudiAlone();

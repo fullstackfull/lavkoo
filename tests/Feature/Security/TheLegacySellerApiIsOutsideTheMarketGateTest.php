@@ -277,19 +277,15 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
     }
 
     /** Each of these lists decoded a column its model had decoded already, and answered 500 for a row that held something there. */
-    public function test_the_address_of_an_order_and_the_pictures_of_a_refund_and_of_a_review_are_in_its_lists(): void
+    public function test_the_address_of_an_order_and_the_pictures_of_a_refund_are_in_its_lists(): void
     {
-        $this->createTheReviewTables();
         $this->createTheRefundTables();
         Schema::table('orders', static fn (Blueprint $table) => $table->text('billing_address_data')->nullable());
-        $product = (int) DB::table('products')->where('user_id', self::SELLER)->value('id');
-        $this->insertRefundRequest(id: 9, orderId: 101, productId: $product, amount: 5);
+        $this->insertRefundRequest(id: 9, orderId: 101, productId: 0, amount: 5);
         DB::table('refund_requests')->where('id', 9)->update(['images' => json_encode(['broken.webp'])]);
-        DB::table('reviews')->insert(['id' => 4, 'product_id' => $product, 'customer_id' => 1, 'attachment' => json_encode(['worn.webp'])]);
         DB::table('orders')->where('id', 101)->update(['billing_address_data' => json_encode(['city' => 'Riyadh'])]);
 
         $this->assertSame(['broken.webp'], $this->legacySellerApi('get', 'refund/list')->json('0.images'));
-        $this->assertSame(['worn.webp'], $this->legacySellerApi('get', 'shop-product-reviews')->json('0.attachment'));
         $this->assertSame('Riyadh', collect($this->legacySellerApi('get', 'orders/list')->json())->firstWhere('id', 101)['billing_address_data']['city']);
     }
 

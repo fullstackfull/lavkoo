@@ -169,6 +169,7 @@ class ReviewController extends BaseController
             $reviews = $this->reviewRepo->getListWhereIn(
                 globalScope: false,
                 orderBy: ['id' => 'desc'],
+                searchValue: requestString('searchValue') ?: null,
                 filters: ['product_user_id' => $vendorId],
                 whereInFilters: $whereInFilters,
                 relations: ['product', 'customer'],
