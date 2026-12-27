@@ -7,6 +7,7 @@ use App\Exports\AdminEarningReportExport;
 use App\Exports\VendorEarningReportExport;
 use App\Services\Admin\Reports\EarningReportsService;
 use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
+use App\Services\Admin\Reports\SaleRow;
 use App\Services\Admin\Reports\WhatThePlatformEarnedInBlocks;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
@@ -178,7 +179,7 @@ class ReportController extends Controller
         $offlinePaymentQuery = Order::where(['order_status' => 'delivered'])->where(['payment_method' => 'offline_payment']);
         $offlinePayment = $this->inEarningCurrency(self::earning_common_query($request, $offlinePaymentQuery), $earningCurrency)->sum('init_order_amount');
 
-        $orderEditHistory = $this->inEarningCurrency(self::earning_common_query($request, Order::where(['order_status' => 'delivered'])->with(['orderEditHistory'])), $earningCurrency)->get();
+        $orderEditHistory = $this->inEarningCurrency(self::earning_common_query($request, Order::where(['order_status' => 'delivered'])->select('id')->with(['orderEditHistory'])), $earningCurrency)->get();
         $orderEditDigitalPayment = 0;
         $orderEditCashPayment = 0;
         $orderEditWalletPayment = 0;
@@ -297,10 +298,9 @@ class ReportController extends Controller
         $number = 1;
         $dayName = [Carbon::today()->format('l')];
 
-        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
-            ->selectRaw("*, DATE_FORMAT(created_at, '%W') as day")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%W') as day");
 
         $earnFromOrder = $this->earningReportsService->getEarnFromOrderForEarningReport(
             query: $earnFromOrders,
@@ -325,11 +325,9 @@ class ReportController extends Controller
             incrementNumber: 1,
         );
 
-        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
-            ->orderBy('created_at', 'desc')
-            ->selectRaw("*, DATE_FORMAT(created_at, '%W') as day")
-            ->get();
+            ->orderBy('created_at', 'desc'), period: "DATE_FORMAT(created_at, '%W') as day");
 
         $shippingEarn = $this->earningReportsService->getShippingEarnFromOrderForEarningReport(
             query: $shippingEarns,
@@ -381,10 +379,9 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
-            ->selectRaw("*, DATE_FORMAT(created_at, '%W') as day")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%W') as day");
 
         $discountGiven = $this->earningReportsService->getDiscountGivenFromOrderForEarningReport(
             query: $discountGivenQuery,
@@ -466,11 +463,10 @@ class ReportController extends Controller
 
     public function earningReportSameMonth($type, $start_date, $end_date, $number, $defaultInc, ?array $earningCurrency = null)
     {
-        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw("*, DATE_FORMAT(created_at, '%d') as day")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%d') as day");
 
         $earnFromOrder = $this->earningReportsService->getEarnFromOrderForEarningReport(
             query: $earnFromOrders,
@@ -499,12 +495,10 @@ class ReportController extends Controller
             defaultIncrement: (int)$defaultInc
         );
 
-        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->orderBy('created_at', 'desc')
-            ->selectRaw("*, DATE_FORMAT(created_at, '%d') as day")
-            ->get();
+            ->orderBy('created_at', 'desc'), period: "DATE_FORMAT(created_at, '%d') as day");
 
         $shippingEarn = $this->earningReportsService->getShippingEarnFromOrderForEarningReport(
             query: $shippingEarns,
@@ -557,11 +551,10 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw("*, DATE_FORMAT(created_at, '%d') as day")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%d') as day");
 
         $discountGiven = $this->earningReportsService->getDiscountGivenFromOrderForEarningReport(
             query: $discountGivenQuery,
@@ -629,10 +622,9 @@ class ReportController extends Controller
             $dayName[] = $date->format('l');
         }
 
-        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-            ->selectRaw("*, ((DAYOFWEEK(created_at) + 5) % 7) as day")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "((DAYOFWEEK(created_at) + 5) % 7) as day");
 
         $earnFromOrder = $this->earningReportsService->getEarnFromOrderForEarningReport(
             query: $earnFromOrders,
@@ -659,11 +651,9 @@ class ReportController extends Controller
             defaultIncrement: 0
         );
 
-        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-            ->orderBy('created_at', 'desc')
-            ->selectRaw("*, ((DAYOFWEEK(created_at) + 5) % 7) as day")
-            ->get();
+            ->orderBy('created_at', 'desc'), period: "((DAYOFWEEK(created_at) + 5) % 7) as day");
 
         $shippingEarn = $this->earningReportsService->getShippingEarnFromOrderForEarningReport(
             query: $shippingEarns,
@@ -716,10 +706,9 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-            ->selectRaw("*, ((DAYOFWEEK(created_at) + 5) % 7) as day")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "((DAYOFWEEK(created_at) + 5) % 7) as day");
 
         $discountGiven = $this->earningReportsService->getDiscountGivenFromOrderForEarningReport(
             query: $discountGivenQuery,
@@ -778,11 +767,10 @@ class ReportController extends Controller
 
     public function earningReportSameYear($type, $start_date, $end_date, $from_year, $number, $defaultInc, ?array $earningCurrency = null)
     {
-        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw("*, DATE_FORMAT(created_at, '%m') as month")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%m') as month");
 
         $earnFromOrder = $this->earningReportsService->getEarnFromOrderForEarningReport(
             query: $earnFromOrders,
@@ -811,12 +799,10 @@ class ReportController extends Controller
             defaultIncrement: $defaultInc
         );
 
-        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->orderBy('created_at', 'desc')
-            ->selectRaw("*, DATE_FORMAT(created_at, '%m') as month")
-            ->get();
+            ->orderBy('created_at', 'desc'), period: "DATE_FORMAT(created_at, '%m') as month");
 
         $shippingEarn = $this->earningReportsService->getShippingEarnFromOrderForEarningReport(
             query: $shippingEarns,
@@ -869,11 +855,10 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw("*, DATE_FORMAT(created_at, '%m') as month")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%m') as month");
 
         $discountGiven = $this->earningReportsService->getDiscountGivenFromOrderForEarningReport(
             query: $discountGivenQuery,
@@ -934,11 +919,10 @@ class ReportController extends Controller
 
     public function earningReportDifferentYear($type, $start_date, $end_date, $from_year, $to_year, ?array $earningCurrency = null)
     {
-        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw("*, DATE_FORMAT(created_at, '%Y') as year")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%Y') as year");
 
         $earnFromOrder = $this->earningReportsService->getEarnFromOrderForEarningReport(
             query: $earnFromOrders,
@@ -967,12 +951,10 @@ class ReportController extends Controller
             defaultIncrement: $from_year
         );
 
-        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->orderBy('created_at', 'desc')
-            ->selectRaw("*, DATE_FORMAT(created_at, '%Y') as year")
-            ->get();
+            ->orderBy('created_at', 'desc'), period: "DATE_FORMAT(created_at, '%Y') as year");
 
         $shippingEarn = $this->earningReportsService->getShippingEarnFromOrderForEarningReport(
             query: $shippingEarns,
@@ -1027,11 +1009,10 @@ class ReportController extends Controller
         }
 
         //discount_given
-        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = SaleRow::allOf(sales: $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->selectRaw("*, DATE_FORMAT(created_at, '%Y') as year")
-            ->latest('created_at')->get();
+            ->latest('created_at'), period: "DATE_FORMAT(created_at, '%Y') as year");
 
         $discountGiven = $this->earningReportsService->getDiscountGivenFromOrderForEarningReport(
             query: $discountGivenQuery,
@@ -1542,14 +1523,13 @@ class ReportController extends Controller
     public function seller_earning_query_table($start_date, $end_date)
     {
         $perCurrency = $this->earningReportSeparatesCurrencies();
-        $orders = Order::where(['order_status' => 'delivered', 'seller_is' => 'seller'])
+        $orders = SaleRow::allOf(sales: Order::where(['order_status' => 'delivered', 'seller_is' => 'seller'])
             ->whereBetween('created_at', [$start_date, $end_date])
             ->orderBy('created_at', 'desc')
             // A TOTAL order, for the reason the vendor report's grouped rows were given one: `created_at` is stored to the second, two
             // sales of one second are a tie, and the first group this loop meets decides the order of the whole table. Without the
             // tie-break the same two sales produce a different row order from one read to the next.
-            ->orderBy('id', 'desc')
-            ->get();
+            ->orderBy('id', 'desc'));
 
         $seller_earn_table = [];
         $commission_given_table = [];
@@ -1608,13 +1588,13 @@ class ReportController extends Controller
         }
 
         //shipping earn
-        $shipping_earns = Order::where([
+        $shipping_earns = SaleRow::allOf(sales: Order::where([
             'order_type' => 'default_type',
             'order_status' => 'delivered',
             'seller_is' => 'seller',
         ])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->latest('created_at')->get();
+            ->latest('created_at'));
 
         $shippingEarnTable = array();
         foreach ($shipping_earns as $order) {
@@ -1664,22 +1644,21 @@ class ReportController extends Controller
         }
 
         //discount_given
-        $discountsGivenOrders = Order::where('order_status', 'delivered')
+        $discountsGivenOrders = SaleRow::allOf(sales: Order::where('order_status', 'delivered')
             ->whereHas('seller', function ($query) {
                 return $query;
             })
             ->where(['seller_is' => 'seller'])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->latest('created_at')->get()
+            ->latest('created_at'))
             ->tap(fn (Collection $orders) => $this->whoBore->read($orders))
-            ->groupBy(fn (Order $order): string => $this->earningRowKey($order->seller_id, $order->currency_code, $order->currency_rate, $perCurrency));
+            ->groupBy(fn (SaleRow $order): string => $this->earningRowKey($order->seller_id, $order->currency_code, $order->currency_rate, $perCurrency));
 
         $discount_given_table = [];
         foreach ($discountsGivenOrders as $groupKey => $ordersGroup) {
             $sellerId = $ordersGroup->first()?->seller_id;
-            $sellerFirstName = $ordersGroup->first()?->seller?->f_name;
-            $sellerLastName = $ordersGroup->first()?->seller?->l_name;
-            $sellerName = ($sellerFirstName . ' ' . $sellerLastName) ?? '';
+            $seller = $sellers->get($sellerId);
+            $sellerName = $seller?->f_name . ' ' . $seller?->l_name;
 
             $discountAmount = 0;
             foreach ($ordersGroup as $order) {

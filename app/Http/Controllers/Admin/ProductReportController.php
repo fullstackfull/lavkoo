@@ -343,7 +343,7 @@ class ProductReportController extends Controller
         $seller_id = $request['seller_id'] ?? 'all';
         $date_type = $request['date_type'] ?? 'this_year';
 
-        $product_query = Product::with(['reviews'])
+        $product_query = Product::with(['reviews', 'rating'])
             ->with(['orderDetails' => function ($query) {
                 $query->select(
                     'product_id',

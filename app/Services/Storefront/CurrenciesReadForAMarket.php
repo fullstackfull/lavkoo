@@ -5,6 +5,8 @@ namespace App\Services\Storefront;
 use App\Models\Currency;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * The rows of `currencies` the money helpers read while a market's money is in force, each read once for a request.
@@ -22,6 +24,9 @@ final class CurrenciesReadForAMarket
     /** @var array<string, Currency|float|int|null> */
     private array $read = [];
 
+    /** @var Collection<int, Currency>|null */
+    private ?Collection $active = null;
+
     public function __construct(private readonly StorefrontCurrency $storefrontCurrency)
     {
     }
@@ -36,9 +41,20 @@ final class CurrenciesReadForAMarket
         return $this->once(row: "rate:{$currencyCode}", read: static fn (): float|int => exchangeRate(currencyCode: $currencyCode));
     }
 
+    /**
+     * The currencies that may be sold in, in or out of a market: every amount on a page asks for one of them, and the list is kept beside the other settings.
+     *
+     * @return Collection<int, Currency>
+     */
+    public function active(): Collection
+    {
+        return $this->active ??= Cache::remember('active_currency_list', 3600, static fn (): Collection => Currency::where('status', 1)->get());
+    }
+
     public function forget(): void
     {
         $this->read = [];
+        $this->active = null;
     }
 
     private function once(string $row, Closure $read): Currency|float|int|null
