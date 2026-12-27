@@ -174,7 +174,7 @@ const groups = {
         await step('BT-66f5264661', 'the list of what is left to set up is closed', [true, false], async () => {
             await go(page, '/admin/accounting/odoo/mapping');
             await pause(700);
-            if (!await seen('BT-66f5264661').isVisible().catch(() => false)) await page.locator('[data-v2-setup-open], [data-v2-setup-toggle]').first().click();
+            if (!await seen('BT-66f5264661').isVisible().catch(() => false)) await page.locator('[data-v2-setup-trigger]').first().click();
             await pause(400);
             const open = await button('BT-66f5264661').first().isVisible();
             await button('BT-66f5264661').first().click();
@@ -590,7 +590,7 @@ const groups = {
     orders: async () => {
         const order = one('SELECT id FROM orders WHERE edit_due_amount>0 ORDER BY id LIMIT 1');
         await step('BT-cd4830a8d3', 'a long note of a payment is read in full', true, async () => {
-            rows(`UPDATE order_edit_histories SET order_due_payment_info=JSON_SET(order_due_payment_info, '$.payment_note', REPEAT('a long note of the customer ', 20)) WHERE order_id=${order}`);
+            rows(`UPDATE order_edit_histories SET order_due_payment_method='offline_payment', order_due_payment_status='unpaid', order_due_payment_info=JSON_OBJECT('method_id', 1, 'method_name', 'Test bank transfer', 'payment_note', REPEAT('a long note of the customer ', 20)) WHERE order_id=${order}`);
             await go(page, `/admin/orders/details/${order}`);
             await pause(700);
             await seen('BT-cd4830a8d3').click();

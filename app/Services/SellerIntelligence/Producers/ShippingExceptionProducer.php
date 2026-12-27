@@ -7,6 +7,7 @@ use App\Services\Platform\Policy;
 use App\Services\SellerCenter\Copy;
 use App\Services\DeliverySyria\DeliverySyriaStatus;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use App\Services\Storefront\StorefrontCurrency;
@@ -72,6 +73,7 @@ class ShippingExceptionProducer implements InsightProducer
                 'delivery_syria_parcels.status_updated_at',
                 'delivery_syria_parcels.created_at',
                 'orders.order_amount',
+                'orders.storefront_country',
             ]);
 
         if ($silent->isEmpty()) {
@@ -90,7 +92,7 @@ class ShippingExceptionProducer implements InsightProducer
             title: 'insight_shipments_not_moving',
             body: Copy::choice('insight_body_shipments_silent_one', 'insight_body_shipments_silent', $silent->count(), [
                 'elapsed' => Copy::duration((int) round($longestSilenceHours * 60)),
-                'value' => $value,
+                'value' => app(InsightMoney::class)->sum(rows: $silent, amountOf: fn (object $order): float => (float) $order->order_amount),
             ]),
             entityType: 'shipment_group',
             entityId: 'not_moving',

@@ -70,6 +70,17 @@ class Review extends Model
     }
 
     /** What a customer wrote is theirs to read and to correct, whether it is shown in the shop or not. */
+    /** The number of the next review of an order: the order's own number and a counter, and the first counter no other review stands under. */
+    public static function freeIdOf(int|string $orderId): string
+    {
+        $counter = static::withoutGlobalScope('active')->where('order_id', $orderId)->count();
+        do {
+            $id = $orderId . str_pad((string) ++$counter, 2, '0', STR_PAD_LEFT);
+        } while (static::withoutGlobalScope('active')->whereKey($id)->exists());
+
+        return $id;
+    }
+
     public function scopeWrittenBy(Builder $query, int $customerId): Builder
     {
         return $query->withoutGlobalScope('active')->where('customer_id', $customerId);

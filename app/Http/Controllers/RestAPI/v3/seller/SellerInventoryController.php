@@ -394,11 +394,14 @@ class SellerInventoryController extends Controller
     /** @return array<int, array<string, mixed>> */
     private function batchRows($batches): array
     {
+        $products = Product::whereIn('id', $batches->pluck('product_id'))->get(['id', 'name'])->keyBy('id');
+
         return $batches->map(fn (ProductBatch $batch) => [
             'id' => $batch->id,
             'product_id' => $batch->product_id,
+            'product_name' => $products->get($batch->product_id)?->name,
             'batch_number' => $batch->batch_number,
-            'expiry_date' => $batch->expiry_date,
+            'expiry_date' => $batch->expiry_date?->toDateString(),
             'quantity' => (int) $batch->quantity,
             'status' => $batch->status,
         ])->values()->all();

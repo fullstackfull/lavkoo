@@ -24,7 +24,7 @@ final class AddressCountry
      * The other five GCC markets, each spelled as a code, in English and in Arabic. Saudi Arabia is NOT here: it stays in
      * SAUDI, which isSaudi() has always read, so adding this list cannot change any existing answer.
      */
-    private const SAUDI = ['sa', 'ksa', 'sau', 'saudi arabia', 'saudiarabia', 'saudi', 'saudia', 'kingdom of saudi arabia', 'السعوديه', 'المملكه العربيه السعوديه', 'السعودية', 'المملكة العربية السعودية'];
+    private const SAUDI = ['sa', 'ksa', 'sau', 'saudi arabia', 'saudiarabia', 'saudi', 'saudia', 'kingdom of saudi arabia', 'السعوديه', 'المملكه العربيه السعوديه', 'العربية السعودية', 'السعودية', 'المملكة العربية السعودية'];
 
     public static function isSaudi(?string $country): bool
     {

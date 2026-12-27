@@ -75,12 +75,7 @@ class ReviewController extends Controller
             }
         }
 
-        if ($request['review_id']) {
-            $reviewId = $request['review_id'];
-        } else {
-            $written = Review::withoutGlobalScope('active')->where('order_id', $request['order_id'])->count();
-            $reviewId = $request['order_id'] . ($written < 10 ? '0' . ($written + 1) : ($written + 1));
-        }
+        $reviewId = $request['review_id'] ?: Review::freeIdOf(orderId: $request['order_id']);
 
         $dataArray = [
             'id' => $reviewId,

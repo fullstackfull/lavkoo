@@ -34,7 +34,7 @@ class ForgotPasswordController extends Controller
         }
 
         $identity = (string)$request['identity'];
-        $verification_by = getWebConfig(name: 'vendor_forgot_password_method');
+        $verification_by = getWebConfig(name: 'vendor_forgot_password_method') ?? 'phone';
         DB::table('password_resets')->where('user_type','seller')->where('identity', $identity)->delete();
 
         if ($verification_by == 'email') {
@@ -103,7 +103,7 @@ class ForgotPasswordController extends Controller
         $seller = $this->vendorPasswordResetService->findSellerHoldingCode(
             identity: (string)$request['identity'],
             code: (string)$request['otp'],
-            method: getWebConfig(name: 'vendor_forgot_password_method'),
+            method: (getWebConfig(name: 'vendor_forgot_password_method') ?? 'phone'),
         );
 
         if (isset($seller)) {
@@ -133,7 +133,7 @@ class ForgotPasswordController extends Controller
         $seller = $this->vendorPasswordResetService->findSellerHoldingCode(
             identity: $identity,
             code: $proof,
-            method: getWebConfig(name: 'vendor_forgot_password_method'),
+            method: (getWebConfig(name: 'vendor_forgot_password_method') ?? 'phone'),
         );
 
         if (isset($seller)) {

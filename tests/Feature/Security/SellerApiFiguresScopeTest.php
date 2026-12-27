@@ -286,6 +286,16 @@ class SellerApiFiguresScopeTest extends TestCase
     /** The finance check only looks at lines older than its grace window, and at the ledger. */
     private function createTheFinanceCheckTables(): void
     {
+        $this->createSellerApiTable('currencies', function (Blueprint $table) {
+            foreach (['name', 'code', 'symbol'] as $column) {
+                $table->string($column)->nullable();
+            }
+            $table->decimal('exchange_rate', 16, 6)->default(1);
+            $table->boolean('status')->default(true);
+            $table->timestamps();
+        });
+        DB::table('currencies')->insert(['id' => 1, 'name' => 'Riyal', 'code' => 'SAR', 'symbol' => 'SAR', 'exchange_rate' => 1, 'status' => 1]);
+        DB::table('business_settings')->insert(['type' => 'system_default_currency', 'value' => '1']);
         $this->createSellerApiTable('vendor_ledger_entries', function (Blueprint $table) {
             $table->unsignedBigInteger('seller_id')->nullable();
             foreach (['seller_is', 'entry_type', 'reference_type', 'status', 'currency', 'description'] as $column) {

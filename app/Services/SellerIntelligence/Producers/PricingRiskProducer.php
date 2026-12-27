@@ -7,6 +7,7 @@ use App\Models\SellerInsight;
 use App\Services\Platform\Policy;
 use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,8 @@ class PricingRiskProducer implements InsightProducer
             ->orderByDesc('id')
             ->limit(self::LIMIT)
             ->get();
+        $markets = DB::table('products')->whereIn('id', $changes->pluck('product_id')->all())->pluck('storefront_country', 'id');
+        $money = app(InsightMoney::class);
 
         foreach ($changes as $change) {
             $ratio = abs($change->new_price - $change->previous_price) / $change->previous_price;
@@ -82,8 +85,8 @@ class PricingRiskProducer implements InsightProducer
                 // The number and the cause, in one sentence: what it was, what it is now, and who
                 // moved it — which is most of the answer to "was this deliberate".
                 body: Copy::line('insight_body_price_moved', [
-                    'from' => $change->previous_price,
-                    'to' => $change->new_price,
+                    'from' => $money->of(amount: (float) $change->previous_price, market: $markets[$change->product_id] ?? null),
+                    'to' => $money->of(amount: (float) $change->new_price, market: $markets[$change->product_id] ?? null),
                     'percent' => round($ratio * 100, 1),
                     'source' => translate((string) $change->source),
                 ]),
@@ -132,16 +135,15 @@ class PricingRiskProducer implements InsightProducer
             ->where('purchase_price', '>', 0)
             ->whereColumn('unit_price', '<', 'purchase_price')
             ->limit(self::LIMIT)
-            ->get(['id', 'name', 'unit_price', 'purchase_price', 'current_stock']);
+            ->get(['id', 'name', 'unit_price', 'purchase_price', 'current_stock', 'storefront_country']);
 
         if ($products->isEmpty()) {
             return;
         }
 
         // What selling the stock on hand at these prices would lose.
-        $exposure = round($products->sum(
-            fn (object $product) => ((float) $product->purchase_price - (float) $product->unit_price) * max(0, (int) $product->current_stock),
-        ), 2);
+        $loss = fn (object $product): float => ((float) $product->purchase_price - (float) $product->unit_price) * max(0, (int) $product->current_stock);
+        $exposure = round($products->sum($loss), 2);
 
         yield new InsightDraft(
             sellerId: $sellerId,
@@ -149,7 +151,7 @@ class PricingRiskProducer implements InsightProducer
             severity: SellerInsight::SEVERITY_HIGH,
             title: 'insight_price_below_cost',
             body: Copy::choice('insight_body_below_cost_one', 'insight_body_below_cost', $products->count(), [
-                'value' => $exposure,
+                'value' => app(InsightMoney::class)->sum(rows: $products, amountOf: $loss),
             ]),
             entityType: 'pricing_check',
             entityId: 'below_cost',

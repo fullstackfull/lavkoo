@@ -54,7 +54,6 @@ use App\Utils\OrderManager;
 use App\Utils\PlainFileName;
 use App\Utils\SMSModule;
 use Carbon\Carbon;
-use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -425,12 +424,12 @@ class OrderController extends Controller
 
         $productStockCheck = CartManager::product_stock_check($carts);
         if (!$productStockCheck) {
-            return response()->json(['message' => 'The following items in your cart are currently out of stock'], 403);
+            return response()->json(['message' => translate('answer_the_following_items_in_your_cart_are_currently_out_of_stock')], 403);
         }
 
         $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
         if ($verifyStatus['status'] == 0) {
-            return response()->json(['message' => 'Check minimum order amount requirement'], 403);
+            return response()->json(['message' => translate('answer_check_minimum_order_amount_requirement')], 403);
         }
 
         if ($refusal = $this->addressRefusal(request: $request, user: $user)) {
@@ -554,12 +553,12 @@ class OrderController extends Controller
 
         $product_stock = CartManager::product_stock_check($carts);
         if (!$product_stock) {
-            return response()->json(['message' => 'The following items in your cart are currently out of stock'], 403);
+            return response()->json(['message' => translate('answer_the_following_items_in_your_cart_are_currently_out_of_stock')], 403);
         }
 
         $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
         if ($verifyStatus['status'] == 0) {
-            return response()->json(['message' => 'Check minimum order amount requirement'], 403);
+            return response()->json(['message' => translate('answer_check_minimum_order_amount_requirement')], 403);
         }
 
         $vendorWiseCartList = OrderManager::processOrderGenerateData(data: [
@@ -654,7 +653,7 @@ class OrderController extends Controller
 
     private function insufficientWalletBalance(): JsonResponse
     {
-        return response()->json(['message' => 'inefficient balance in your wallet to pay for this order'], 403);
+        return response()->json(['message' => translate('answer_your_wallet_balance_does_not_cover_this_order')], 403);
     }
 
     public function refund_request(Request $request): JsonResponse
@@ -864,7 +863,7 @@ class OrderController extends Controller
                         ]);
                     }
                 } else {
-                    $customer_data = ['email' => $order_details_data->order->customer->email ?? '', 'phone' => $order_details_data->order->customer->phone ?? ''];
+                    $customer_data = ['name' => $order_details_data->order->customer->f_name ?? '', 'email' => $order_details_data->order->customer->email ?? '', 'phone' => $order_details_data->order->customer->phone ?? ''];
                     return self::digital_product_download_process($order_details_data, $customer_data);
                 }
             }
@@ -930,7 +929,7 @@ class OrderController extends Controller
                 if ($emailServices_smtp['status'] == 1) {
                     try {
                         $data = [
-                            'userName' => $customer['f_name'],
+                            'userName' => $customer['name'],
                             'userType' => 'customer',
                             'templateName' => 'digital-product-otp',
                             'subject' => translate('verification_code'),
@@ -1044,7 +1043,7 @@ class OrderController extends Controller
             return response()->json([
                 'status' => 0,
                 'time_count_in_second' => $time_count_in_second,
-                'message' => 'Please try again after ' . CarbonInterval::seconds($time_count_in_second)->cascade()->forHumans()
+                'message' => str_replace(':seconds', (string) (int) $time_count_in_second, translate('answer_try_again_in_seconds'))
             ]);
         } else {
             $guest_email = '';
@@ -1116,7 +1115,7 @@ class OrderController extends Controller
                 'sms_status' => $sms_status,
                 'status' => ($mail_status || $sms_status) ? 1 : 0,
                 'new_time' => $otp_interval_time,
-                'message' => 'OTP sent successfully',
+                'message' => translate('answer_otp_sent_successfully'),
             ]);
 
         }
@@ -1128,13 +1127,13 @@ class OrderController extends Controller
         $addToCartCount = $orderData['add_to_cart_count'];
 
         if ($orderData['order_product_count'] == $addToCartCount) {
-            return response()->json(['message' => 'Added to cart successfully'], 200);
+            return response()->json(['message' => translate('answer_added_to_cart_successfully')], 200);
         } elseif ($addToCartCount > 0) {
             $message = $orderData['failedAddToCartCount'] == 0 ? translate('added_to_cart_successfully!') : translate('Some_items_were_not_added_to_your_cart_because_they_are_currently_unavailable_for_purchase.!');
             return response()->json(['message' => $message], 200);
         }
 
-        return response()->json(['message' => 'All items were not added to cart as they are currently unavailable for purchase'], 403);
+        return response()->json(['message' => translate('answer_all_items_were_not_added_to_cart_as_they_are_currently_unavailable_for_purchase')], 403);
     }
 
     public function offline_payment_method_list(Request $request): JsonResponse
@@ -1168,7 +1167,7 @@ class OrderController extends Controller
 
         } else {
             if (!is_string($request['phone_number'])) {
-                return response()->json(['message' => 'Invalid Phone Number'], 403);
+                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
             }
 
             $user_id = User::where('phone', $request['phone_number'])->first();
@@ -1177,7 +1176,7 @@ class OrderController extends Controller
             } elseif ($user_id) {
                 $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user_id->id);
             } else {
-                return response()->json(['message' => 'Invalid Phone Number'], 403);
+                return response()->json(['message' => translate('answer_invalid_phone_number')], 403);
             }
         }
 
@@ -1204,7 +1203,7 @@ class OrderController extends Controller
             return response()->json($details, 200);
         }
 
-        return response()->json(['message' => 'Invalid Order Id or Phone Number'], 403);
+        return response()->json(['message' => translate('answer_invalid_order_id_or_phone_number')], 403);
     }
 
     /**

@@ -119,12 +119,8 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
      * @var array<string, array{count: int, what: string}>
      */
     private const RANDOM_DRAWS_THAT_ARE_NOT_ONE_TIME_CODES = [
-        'app/Http/Controllers/Customer/Auth/CustomerAuthController.php' => ['count' => 2, 'what' => 'the unusable password of an account made by a social login, hashed'],
-        'app/Http/Controllers/Customer/Auth/SocialAuthController.php' => ['count' => 1, 'what' => 'the same'],
         'app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php' => ['count' => 1, 'what' => "two digits of a gateway's own reference"],
         'app/Http/Controllers/Payment_Methods/PaytmController.php' => ['count' => 1, 'what' => 'a character of the same'],
-        'app/Http/Controllers/RestAPI/v1/auth/CustomerAPIAuthController.php' => ['count' => 2, 'what' => 'the unusable password of an account made by a social login, hashed'],
-        'app/Http/Controllers/RestAPI/v1/auth/SocialAuthController.php' => ['count' => 1, 'what' => 'the same'],
         'app/Services/Analytics/CampaignService.php' => ['count' => 1, 'what' => 'a character of a campaign code, which names a campaign and authorises nothing'],
         'app/Services/Identity/GuestIdentifier.php' => ['count' => 1, 'what' => "a guest's row id"],
         'app/Services/PlatformAdmin/RecoveryCodes.php' => ['count' => 1, 'what' => 'a character of a recovery code (its own class, its own tests: not a four or six-digit one-time code)'],
@@ -520,7 +516,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
      * not a one-time code at all (RANDOM_DRAWS_THAT_ARE_NOT_ONE_TIME_CODES, each named). A draw that is none of them fails here, and
      * the message says which file to read.
      *
-     * This is the case that makes the claim total. The thirty-nine draws of the application are now accounted for one by one.
+     * This is the case that makes the claim total. The draws of the application are now accounted for one by one.
      */
     public function test_every_random_draw_of_the_application_is_a_mode_decider_a_code_issuer_or_a_declared_other_use(): void
     {

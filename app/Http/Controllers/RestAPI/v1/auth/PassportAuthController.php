@@ -200,7 +200,7 @@ class PassportAuthController extends Controller
         }
 
         $errors = [];
-        $errors[] = ['code' => 'auth-001', 'message' => 'Invalid credentials.'];
+        $errors[] = ['code' => 'auth-001', 'message' => translate('answer_invalid_credentials')];
         return response()->json(['errors' => $errors], 401);
     }
 

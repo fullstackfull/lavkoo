@@ -59,19 +59,19 @@ class MyFatoorahStatusController extends Controller
             ->first();
 
         if ($attempt === null) {
-            return response()->json(['message' => 'No such payment.'], 404);
+            return response()->json(['message' => translate('answer_no_such_payment')], 404);
         }
 
         $paymentRequest = PaymentRequest::find($attempt->payment_request_id);
 
         if ($paymentRequest === null) {
-            return response()->json(['message' => 'No such payment.'], 404);
+            return response()->json(['message' => translate('answer_no_such_payment')], 404);
         }
 
         if (!$this->mayRead($paymentRequest)) {
             // Same 404 as "no such payment": confirming that a reference exists but belongs to someone
             // else would turn this into a way to probe for valid references.
-            return response()->json(['message' => 'No such payment.'], 404);
+            return response()->json(['message' => translate('answer_no_such_payment')], 404);
         }
 
         // Re-ask MyFatoorah while the attempt is still in flight. This is what lets the app recover a

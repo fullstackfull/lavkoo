@@ -611,22 +611,16 @@ class ProductController extends Controller
             ]);
         } else {
             $reviewArray = [
+                'id' => Review::freeIdOf(orderId: $request['order_id']),
                 'customer_id' => $request->user()->id,
                 'order_id' => $request['order_id'],
                 'product_id' => $request['product_id'],
                 'comment' => $request['comment'],
                 'rating' => $request['rating'],
                 'attachment' => $image_array,
+                'status' => 1,
             ];
 
-
-            $oldReview = Review::withoutGlobalScope('active')->where(['order_id' => $request['order_id']])->get();
-            if (count($oldReview) > 0) {
-                $review_id = $oldReview[0]['order_id'] . (count($oldReview) + 1);
-            } else {
-                $review_id = $request['order_id'] . '1';
-            }
-            $reviewArray['id'] = $review_id;
             Review::create($reviewArray);
         }
 

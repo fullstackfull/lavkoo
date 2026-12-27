@@ -1360,7 +1360,7 @@ class ProductManager
             } elseif ($newArrivalProductSortBy['sort_by'] == 'first_created') {
                 $query = $query->orderBy('id', 'asc');
             } elseif ($newArrivalProductSortBy['sort_by'] == 'most_order') {
-                $query = $query->orderBy('order_details_count', 'desc');
+                $query = $query->orderBy('id', 'desc');
             } elseif ($newArrivalProductSortBy['sort_by'] == 'reviews_count') {
                 $query = $query->orderBy('reviews_count', 'desc');
             } elseif ($newArrivalProductSortBy['sort_by'] == 'rating') {

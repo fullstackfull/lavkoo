@@ -235,6 +235,12 @@ return [
     'app/Services/Refund/CancellationRefund.php' => ['STOREFRONT' => ['record' => 1]],
     'app/Services/Refund/HowAReturnReachesTheWallet.php' => ['STOREFRONT' => ['posting' => 1]],
     'app/Services/Reports/WalletBonusReport.php' => ['STOREFRONT' => ['totalsPerCurrency' => 2]],
+    'app/Services/SellerIntelligence/InsightMoney.php' => ['STOREFRONT' => ['sum' => 1]],
+    'app/Services/SellerIntelligence/Producers/FinanceIntegrityProducer.php' => ['STOREFRONT' => ['produce' => 2]],
+    'app/Services/SellerIntelligence/Producers/OrderStateProducer.php' => ['STOREFRONT' => ['contradictions' => 2]],
+    'app/Services/SellerIntelligence/Producers/PricingRiskProducer.php' => ['STOREFRONT' => ['extremeChanges' => 1, 'belowCost' => 1]],
+    'app/Services/SellerIntelligence/Producers/ShippingExceptionProducer.php' => ['STOREFRONT' => ['produce' => 1]],
+    'app/Services/SellerIntelligence/Producers/StaleInventoryProducer.php' => ['STOREFRONT' => ['produce' => 1]],
     'app/Services/Returns/CrossBorderReturn.php' => ['COUNTRY' => ['marketOfOrder' => 1, 'marketOfProduct' => 1]],
     'app/Services/SalesChannels/ChannelAccountService.php' => [
         'STOREFRONT' => [

@@ -151,11 +151,11 @@ class CustomerController extends Controller
             return response()->json([
                 'errors' => [
                     'code' => 'failed',
-                    'message' => 'Something went wrong',
+                    'message' => translate('answer_something_went_wrong'),
                 ],
             ], 422);
         }
-        return response()->json(['message' => 'Support ticket created successfully.'], 200);
+        return response()->json(['message' => translate('answer_support_ticket_created_successfully')], 200);
     }
 
     public function account_delete(Request $request, $id): JsonResponse
@@ -163,7 +163,7 @@ class CustomerController extends Controller
         if ($request->user()->id == $id) {
             $user = User::find($id);
             if (Order::onItsWayForCustomer($user->id)->exists()) {
-                return response()->json(['message' => 'Due to ongoing orders, you are unable to delete your account.'], 403);
+                return response()->json(['message' => translate('answer_due_to_ongoing_orders_you_are_unable_to_delete_your_account')], 403);
             }
 
             if (getCheckAddonPublishedStatus(moduleName: 'Auction')) {
@@ -180,7 +180,7 @@ class CustomerController extends Controller
 
             $this->delete('/profile/' . $user['image']);
             $this->customerAccountDeletionService->closeAccount(customer: $user);
-            return response()->json(['message' => 'Your account deleted successfully'], 200);
+            return response()->json(['message' => translate('answer_your_account_deleted_successfully')], 200);
         } else {
             return response()->json(['message' => 'access_denied!!'], 403);
         }
@@ -217,7 +217,7 @@ class CustomerController extends Controller
         $support->admin_id = 0;
         $support->customer_message = $request['message'];
         $support->save();
-        return response()->json(['message' => 'Support ticket reply sent.'], 200);
+        return response()->json(['message' => translate('answer_support_ticket_reply_sent')], 200);
     }
 
     public function get_support_tickets(Request $request)
@@ -261,9 +261,9 @@ class CustomerController extends Controller
             $ticket->status = 'close';
             $ticket->updated_at = now();
             $ticket->save();
-            return response()->json(['message' => 'Successfully close the ticket'], 200);
+            return response()->json(['message' => translate('answer_successfully_close_the_ticket')], 200);
         }
-        return response()->json(['message' => 'Ticket not found'], 403);
+        return response()->json(['message' => translate('answer_ticket_not_found')], 403);
     }
 
     public function add_to_wishlist(Request $request):JsonResponse
@@ -283,10 +283,10 @@ class CustomerController extends Controller
             $wishlist->customer_id = $request->user()->id;
             $wishlist->product_id = $request->product_id;
             $wishlist->save();
-            return response()->json(['message' => 'successfully added!'], 200);
+            return response()->json(['message' => translate('answer_successfully_added')], 200);
         }
 
-        return response()->json(['message' => 'Already in your wishlist'], 409);
+        return response()->json(['message' => translate('answer_already_in_your_wishlist')], 409);
     }
 
     public function remove_from_wishlist(Request $request):JsonResponse
@@ -487,7 +487,7 @@ class CustomerController extends Controller
         $shipping_address = $this->ownAddresses(request: $request)->where('id', $request['address_id'])->first();
 
         if ($shipping_address && $shipping_address->delete()) {
-            return response()->json(['message' => 'successfully removed!'], 200);
+            return response()->json(['message' => translate('answer_successfully_removed')], 200);
         }
         return response()->json(['message' => translate('No such data found!')], 404);
     }
@@ -797,10 +797,10 @@ class CustomerController extends Controller
         $user = Helpers::getCustomerInformation($request);
 
         if ($user != 'offline') {
-            $user->app_language = $request->current_language;
+            $user->app_language = $request->current_language === 'sy' ? 'sa' : $request->current_language;
             $user->save();
         }
 
-        return response()->json(['message' => 'Successfully change'], 200);
+        return response()->json(['message' => translate('answer_changed_successfully')], 200);
     }
 }
