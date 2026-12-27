@@ -40,17 +40,7 @@ const REGISTER = [['POST', '/admin/storefronts/markets']];
     console.log(said.replace(/^/gm, '      ').slice(0, 6000));
     const isMade = await isThere(markets, `/admin/storefronts/${CODE}/market/identity`);
     check('the market is made in the panel, with its money, its tax, its company, its texts and its ways to send and pay', REGISTER, [true, 404], [isMade, await shop()], DESK);
-    const [ready, whyReady] = await move('ready');
-    check('it is marked ready, and is still closed', [['POST', '/admin/storefronts/{country}/ready']], ['ready', false], [ready, (await shop()) === 200], { ...DESK, note: whyReady });
-    const [active, whyActive] = await move('activate', { reference: 'TEST-OPEN-JO' });
-    check('it is opened, and its shop answers', [['POST', '/admin/storefronts/{country}/activate'], ['GET', '/']], ['active', 200], [active, await shop()], { ...DESK, note: whyActive });
-    const home = await browser.newPage();
-    await home.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-    const isOffered = (await home.content()).includes('/jo');
-    const config = await ask('GET', '/config');
-    check('the shop of another market and the apps offer it without a change of theirs', [['GET', '/api/v1/config'], ['GET', '/']], [true, true], [isOffered, JSON.stringify(config.said).includes('"JO"')], { role: 'visitor', note: JSON.stringify(config.said).slice(0, 200) });
-
-    // Goods and a price, from the phone.
+    // Goods and a price, from the phone: a market with nothing to sell is not declared ready.
     grant(1, '--confirm-owner', '--level=2', '--capabilities=markets,own_products,product_drafts,product_figures,product_prices,product_stock,product_visibility', '--owner-approval=docs/gcc/DECISIONS.md, 2026-12-26, a walk through the test world');
     const operates = await operator('owner@world.test', enrol(1));
     await operates.prove();
@@ -66,6 +56,17 @@ const REGISTER = [['POST', '/admin/storefronts/markets']];
     const shown = await act('POST', `/own-products/${id}/visibility`, { state: 'visible' });
     check('the phone of the platform knows it, and gives it goods in dinars of three decimals', [['GET', `${API}/markets`], ['POST', `${API}/own-products`], ['POST', `${API}/own-products/1/price`]], [true, 'JOD', 3, 200, 200, 200], [JSON.stringify(known).includes('"JO"'), figures?.currency, figures?.decimals, priced.status, stocked.status, shown.status],
         { ...DESK, note: JSON.stringify([made.said, figures, priced.said, stocked.said, shown.said]).slice(0, 900) });
+
+    const [ready, whyReady] = await move('ready');
+    check('it is marked ready, and is still closed', [['POST', '/admin/storefronts/{country}/ready']], ['ready', false], [ready, (await shop()) === 200], { ...DESK, note: whyReady });
+    const [active, whyActive] = await move('activate', { reference: 'TEST-OPEN-JO' });
+    check('it is opened, and its shop answers', [['POST', '/admin/storefronts/{country}/activate'], ['GET', '/']], ['active', 200], [active, await shop()], { ...DESK, note: whyActive });
+    const home = await browser.newPage();
+    await home.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    const isOffered = (await home.content()).includes('/jo');
+    const config = await ask('GET', '/config');
+    check('the shop of another market and the apps offer it without a change of theirs', [['GET', '/api/v1/config'], ['GET', '/']], [true, true], [isOffered, JSON.stringify(config.said).includes('"JO"')], { role: 'visitor', note: JSON.stringify(config.said).slice(0, 200) });
+
     const slug = one(`select slug from products where id = ${id ?? 0}`)?.slug;
     await home.goto(`${BASE}/jo/product/${slug}`, { waitUntil: 'domcontentloaded' });
     const words = await home.locator('body').innerText();

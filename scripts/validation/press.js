@@ -101,18 +101,23 @@ const fill = ({ id, word, password }) => {
     const set = (field, value) => {
         Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value').set.call(field, value);
         field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
         field.dispatchEvent(new Event('change', { bubbles: true }));
     };
     let probe = null;
     const files = [];
     for (const field of form.elements) {
+        // The picker of a country takes the name off the field of a number and writes the whole number into a hidden one.
+        if (field.type === 'tel' && !field.name && !field.value && !field.disabled) {
+            set(field, '512345678');
+        }
         if (!field.name || field.disabled || field.readOnly || ['hidden', 'submit', 'button', 'reset'].includes(field.type)) {
             continue;
         }
         const name = field.name.toLowerCase();
         if (field.type === 'file') {
             if (field.required) {
-                files.push(field.name);
+                files.push([field.name, field.accept]);
             }
         } else if (field.tagName === 'SELECT') {
             if (!field.value || (field.multiple && field.selectedOptions.length === 0)) {
@@ -123,12 +128,12 @@ const fill = ({ id, word, password }) => {
                 }
             }
         } else if (field.type === 'checkbox' || field.type === 'radio') {
-            if (field.required && !form.querySelector(`[name="${CSS.escape(field.name)}"]:checked`)) {
+            if ((field.required || field.name.endsWith('[]')) && !form.querySelector(`[name="${CSS.escape(field.name)}"]:checked`)) {
                 field.click();
             }
         } else if (!field.value) {
-            const later = new Date(Date.now() + 9 * 864e5).toISOString();
-            const value = { email: `${word.toLowerCase()}@world.test`, number: String(Math.max(Number(field.min) || 1, 1)), tel: ['+966', '512345678'].join(''), url: 'https://world.test/', date: later.slice(0, 10), 'datetime-local': later.slice(0, 16), time: '10:00', color: '#112233', password }[field.type]
+            const later = new Date(Date.now() + (/end|expire|until|_to$|^to$/.test(name) ? 19 : 9) * 864e5).toISOString();
+            const value = { email: `${word.toLowerCase()}@world.test`, number: String(Math.max(Number(field.min) || 1, 1)), tel: ['+966', '512345678'].join(''), url: 'https://world.test/', date: later.slice(0, 10), 'datetime-local': later.slice(0, 16), time: '10:00', color: '#112233', password: /^(new_|confirm_|re)?password(_confirmation)?$/.test(name) ? `${password}aA1!` : password }[field.type]
                 || (/e-?mail/.test(name) ? `${word.toLowerCase()}@world.test` : /phone|mobile/.test(name) ? '512345678' : /url|link/.test(name) ? 'https://world.test/' : /date/.test(name) ? later.slice(0, 10) : /amount|price|quantity|stock|number|percent|fee|cost|discount|limit|priority/.test(name) ? '5' : word);
             set(field, value);
             if (value === word && !probe) {
@@ -161,6 +166,14 @@ const fill = ({ id, word, password }) => {
         }
     }
     return { probe, files };
+};
+
+/** A file a field that accepts these kinds will take: the picture, unless it wants another kind. */
+const aFileOf = (kinds) => {
+    const held = { json: ['{}', 'application/json'], csv: ['name\nProbe\n', 'text/csv'], xml: ['<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', 'text/xml'], pdf: ['%PDF-1.4\n%%EOF', 'application/pdf'] };
+    const wanted = Object.keys(held).find((kind) => (kinds || '').includes(kind) && !/image|png|jpe?g/.test(kinds));
+
+    return wanted ? { name: `probe.${wanted}`, mimeType: held[wanted][1], buffer: Buffer.from(held[wanted][0]) } : path.join(options.out, 'probe.png');
 };
 
 const isKept = ({ id, probe }) => {
@@ -465,8 +478,13 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
                 await page.evaluate(reveal, id);
                 filled = await fillTheForm();
             }
-            const { probe, files } = filled;
+            const { probe } = filled;
+            const files = filled.files.filter(([name]) => !Object.keys(given[id] || {}).some((selector) => selector.startsWith('file:') && selector.includes(name)));
             for (const [selector, value] of Object.entries(given[id] || {})) {
+                if (selector.startsWith('file:')) {
+                    await page.locator(`[data-pressed] ${selector.slice(5)}`).first().setInputFiles(value);
+                    continue;
+                }
                 fact.given = await page.evaluate(({ selector: wanted, value: text }) => {
                     const field = document.querySelector('[data-pressed]').querySelector(wanted);
                     if (!field) {
@@ -485,8 +503,8 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
                     function fieldIsLeft(now) { return [].concat(text).includes(now) || text === true ? 'as given' : `holds ${now}`; }
                 }, { selector, value });
             }
-            for (const name of files) {
-                await page.locator(`[data-pressed] [name="${name}"]`).first().setInputFiles(path.join(options.out, 'probe.png')).catch(() => {});
+            for (const [name, kinds] of files) {
+                await page.locator(`[data-pressed] [name="${name}"]`).first().setInputFiles(aFileOf(kinds)).catch(() => {});
             }
             fact.probe = probe;
             forget(seen);
@@ -494,7 +512,8 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
             const others = await page.locator('[data-pressed] input[type=file]').count().catch(() => 0);
             if (page.url() === place && others > 0 && (fact.refused || fact.probe)) {
                 for (let at = 0; at < others; at++) {
-                    await page.locator('[data-pressed] input[type=file]').nth(at).setInputFiles(path.join(options.out, 'probe.png')).catch(() => {});
+                    const field = page.locator('[data-pressed] input[type=file]').nth(at);
+                    await field.setInputFiles(aFileOf(await field.getAttribute('accept'))).catch(() => {});
                 }
                 forget(seen);
                 await send();
