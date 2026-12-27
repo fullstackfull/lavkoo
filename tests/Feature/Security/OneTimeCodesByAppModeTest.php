@@ -39,10 +39,6 @@ use Tests\Feature\Address\ApiAddressTestCase;
  *
  * No SMS gateway is configured, so the routes answer that the message could not be sent; the code is written to its table before a gateway
  * is asked, and it is read from there.
- *
- * A defect of main that this test goes round and does not pin: the website's resend (Customer\Auth\CustomerAuthController::resendOTPCode)
- * for a customer who has no stored code makes `new PhoneOrEmailVerification()` in a file that does not import the class, so the request ends
- * in a 500. The test stores a code first, as the verification step of the website does.
  */
 class OneTimeCodesByAppModeTest extends ApiAddressTestCase
 {
@@ -296,6 +292,14 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         $this->postJson('/vendor/auth/forgot-password/index', ['identity' => self::PHONE]);
 
         return $this->codeOf('password_resets', 'identity', userType: 'seller');
+    }
+
+    /** The code is looked for under the phone it was asked for with, so that is where a first one is kept. */
+    public function test_a_code_asked_for_again_on_the_website_is_kept_under_the_phone_when_there_was_none(): void
+    {
+        $this->post('/customer/auth/login/resend-otp-code', ['identity' => base64_encode(self::PHONE)]);
+
+        $this->assertSame([self::PHONE], DB::table('phone_or_email_verifications')->pluck('phone_or_email')->all());
     }
 
     public function test_a_vendor_who_gives_their_email_is_sent_the_code_on_their_phone(): void

@@ -74,13 +74,21 @@ module.exports = ({ script, market, role, home }) => {
     /** A sheet is downloaded, and a word of the database stands in it. */
     const sheet = (ids, scenario, address, word) => step(ids, scenario, { status: 200, isASheet: true, holds: true }, async () => {
         const { status, body } = await send('GET', address);
+        const wanted = await known(word);
 
-        return { status, isASheet: body.subarray(0, 2).toString() === 'PK', holds: wordsOf(body).toLowerCase().includes(escaped(word()).toLowerCase()) };
+        return { status, isASheet: body.subarray(0, 2).toString() === 'PK', holds: wordsOf(body).toLowerCase().includes(escaped(wanted).toLowerCase()) };
     });
+    /** What the database holds for the page to show: nothing at all would be found on any page, so it is a fault of the question. */
+    const known = async (word) => {
+        const wanted = await word();
+        if (wanted === null || wanted === undefined || ['', 'NULL', 'undefined'].includes(String(wanted))) throw new Error('the database holds nothing to look for');
+
+        return String(wanted);
+    };
     /** A page of the panel draws what only it holds. */
     const draws = (id, scenario, address, word) => step(id, scenario, { status: 200, holds: true }, async () => {
         const { status, text } = await send('GET', address);
-        const wanted = await word();
+        const wanted = await known(word);
 
         return { status, holds: text.includes(wanted) || text.includes(escaped(wanted)) };
     });
@@ -89,9 +97,9 @@ module.exports = ({ script, market, role, home }) => {
     const holds = (id, scenario, address, word) => step(id, scenario, { status: 200, holds: true }, async () => {
         const { status, text, json } = await send('GET', address);
         const said = json ? JSON.stringify(json) : text;
-        const wanted = String(await word());
+        const wanted = await known(word);
 
-        return { status, holds: Boolean(wanted) && [wanted, escaped(wanted), JSON.stringify(wanted).slice(1, -1), JSON.stringify(escaped(wanted)).slice(1, -1)].some((one) => said.includes(one)) };
+        return { status, holds: [wanted, escaped(wanted), JSON.stringify(wanted).slice(1, -1), JSON.stringify(escaped(wanted)).slice(1, -1)].some((one) => said.includes(one)) };
     });
     const go = async (groups) => {
         for (const [name, run] of Object.entries(groups)) if (!only || only.includes(name)) { try { await run(); } catch (fault) { console.log(`STOPPED ${name}: ${fault.message.split('\n')[0]}`); process.exitCode = 1; } }

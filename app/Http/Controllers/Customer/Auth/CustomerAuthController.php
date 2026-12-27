@@ -651,7 +651,7 @@ class CustomerAuthController extends Controller
                 $token->save();
             } else {
                 $new_token = new PhoneOrEmailVerification();
-                $new_token->phone_or_email = $user['email'];
+                $new_token->phone_or_email = $user['phone'];
                 $new_token->token = $newTokenGenerate;
                 $new_token->created_at = now();
                 $new_token->updated_at = now();

@@ -81,6 +81,7 @@ class WhatIsNotThereIsSaidAndNotFailedTest extends TestCase
             'following no shop' => ['POST', 'shop-follow', [], 404],
             'a code for a line of no order' => ['POST', 'digital-product-download-otp-reset', ['order_details_id' => self::NOBODY], 404],
             'a currency the shop does not have' => ['POST', 'currency', ['currency_code' => 'XXX'], 404],
+            'the parts of a category that is not there' => ['GET', 'category-ajax/' . self::NOBODY, [], 404],
             'a wish list without its products' => ['POST', 'cart/add-all-to-cart', [], 422],
         ];
     }

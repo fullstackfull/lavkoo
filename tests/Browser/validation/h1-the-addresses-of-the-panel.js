@@ -604,7 +604,7 @@ const groups = {
         const account = one('SELECT name FROM sales_channel_accounts WHERE id=1');
         await holds('SC-ba35ab90d8', 'the visitors of the period are on the page of analytics', '/admin/analytics', () => one('SELECT DATE_SUB(CURDATE(), INTERVAL 29 DAY)'));
         await holds('SC-d3919c12a2', 'the guide of the banners names every place a banner has', '/admin/banner/placement-guide', () => '1920');
-        await holds('SC-9247ddeac8', 'the banners stand in the order the theme draws them', '/admin/banner/theme-layout', () => 'Body-care');
+        await holds('SC-9247ddeac8', 'the banners stand in the order the theme draws them', '/admin/banner/theme-layout', () => 'العناية بالجسم');
         await holds('SC-dd31dd2f0a', 'the answer of a shop to an offer is in the list', '/admin/coupon/agreements', () => one('SELECT name FROM shops WHERE seller_id=(SELECT seller_id FROM discount_agreements LIMIT 1) LIMIT 1'));
         await holds('SC-0f7dc2ad86', 'a coupon opened from the list shows its code', `/admin/coupon/quick-view-details?id=${one('SELECT MIN(id) FROM coupons')}`, () => one('SELECT code FROM coupons ORDER BY id LIMIT 1'));
         await holds('SC-aec02683fa', 'the clearance sale of the platform is drawn with its form', '/admin/deal/clearance-sale', () => '/admin/deal/clearance-sale/');

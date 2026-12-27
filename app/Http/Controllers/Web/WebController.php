@@ -243,6 +243,8 @@ class WebController extends Controller
     public function categories_by_category($id)
     {
         $category = Category::with(['childes.childes'])->where('id', $id)->first();
+        abort_if(boolean: is_null($category), code: 404);
+
         return response()->json([
             'view' => view('web-views.partials._category-list-ajax', compact('category'))->render(),
         ]);
