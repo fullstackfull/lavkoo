@@ -2,13 +2,13 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 1,871 من 8,837 وظيفة قابلة للاختبار الآن (21.2%)، ونجح منها 1,871، وفشل 0؛ والمجموع 9,309.**
+**اختُبرت 1,909 من 8,826 وظيفة قابلة للاختبار الآن (21.6%)، ونجح منها 1,909، وفشل 0؛ والمجموع 9,312.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 2,449 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 2,713 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
-- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`.
+- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `EX-a8cfe77898`.
 
 ## ما الذي يُختبر
 
@@ -24,15 +24,15 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 776 | 83 | 0 | 139 | 354 | 200 | 0 | 0 | 0 |
-| لوحة الإدارة | 3433 | 541 | 0 | 1474 | 1263 | 155 | 0 | 0 | 383 |
-| لوحة البائع | 905 | 117 | 0 | 414 | 329 | 45 | 0 | 0 | 119 |
-| تطبيق العميل | 580 | 56 | 0 | 162 | 346 | 10 | 0 | 6 | 0 |
-| تطبيق البائع | 671 | 79 | 0 | 125 | 457 | 10 | 0 | 0 | 0 |
-| إدارة المنصة من الجوال | 320 | 90 | 0 | 0 | 230 | 0 | 0 | 0 | 0 |
+| موقع العميل | 776 | 83 | 0 | 229 | 256 | 187 | 0 | 21 | 0 |
+| لوحة الإدارة | 3432 | 557 | 0 | 1520 | 1196 | 145 | 0 | 14 | 383 |
+| لوحة البائع | 905 | 139 | 0 | 437 | 284 | 45 | 0 | 0 | 119 |
+| تطبيق العميل | 580 | 56 | 0 | 168 | 340 | 10 | 0 | 6 | 0 |
+| تطبيق البائع | 671 | 79 | 0 | 140 | 442 | 10 | 0 | 0 | 0 |
+| إدارة المنصة من الجوال | 320 | 90 | 0 | 30 | 200 | 0 | 0 | 0 | 0 |
 | استوديو الثيم | 1337 | 833 | 0 | 83 | 421 | 0 | 0 | 0 | 21 |
 | واجهة المندوب | 40 | 36 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1247 | 36 | 0 | 52 | 1113 | 46 | 0 | 0 | 0 |
+| المنصة نفسها | 1251 | 36 | 0 | 106 | 1061 | 48 | 0 | 0 | 0 |
 
 ## حسب السوق
 
@@ -40,27 +40,27 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6868 | 729 | 0 | 1034 | 4779 | 320 | 0 | 6 |
-| الإمارات (AE) | 6866 | 318 | 0 | 290 | 5932 | 320 | 0 | 6 |
-| الكويت (KW) | 6866 | 328 | 0 | 291 | 5920 | 321 | 0 | 6 |
-| قطر (QA) | 6866 | 354 | 0 | 291 | 5895 | 320 | 0 | 6 |
-| البحرين (BH) | 6866 | 312 | 0 | 291 | 5936 | 321 | 0 | 6 |
-| عُمان (OM) | 6866 | 313 | 0 | 291 | 5935 | 321 | 0 | 6 |
-| مصر (EG) | 6866 | 300 | 0 | 291 | 5948 | 321 | 0 | 6 |
-| سوريا (SY) | 6866 | 271 | 0 | 299 | 5969 | 321 | 0 | 6 |
+| السعودية (SA) | 6870 | 740 | 0 | 1161 | 4634 | 307 | 0 | 28 |
+| الإمارات (AE) | 6868 | 318 | 0 | 290 | 5926 | 307 | 0 | 27 |
+| الكويت (KW) | 6868 | 339 | 0 | 291 | 5903 | 308 | 0 | 27 |
+| قطر (QA) | 6868 | 354 | 0 | 291 | 5889 | 307 | 0 | 27 |
+| البحرين (BH) | 6868 | 312 | 0 | 291 | 5930 | 308 | 0 | 27 |
+| عُمان (OM) | 6868 | 313 | 0 | 291 | 5929 | 308 | 0 | 27 |
+| مصر (EG) | 6868 | 311 | 0 | 291 | 5931 | 308 | 0 | 27 |
+| سوريا (SY) | 6868 | 271 | 0 | 299 | 5963 | 308 | 0 | 27 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 301 | 0 | 589 | 1387 | 44 | 0 | 0 | 523 |
+| عناوين الخادم | 2321 | 315 | 0 | 688 | 1274 | 44 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 0 | 0 | 185 | 165 | 18 | 0 | 0 | 0 |
-| شاشات اللوحات والموقع | 550 | 0 | 0 | 357 | 162 | 31 | 0 | 0 | 0 |
+| شاشات اللوحات والموقع | 552 | 13 | 0 | 470 | 24 | 10 | 0 | 35 | 0 |
 | نماذج | 780 | 232 | 0 | 345 | 150 | 53 | 0 | 0 | 0 |
 | مرشحات | 192 | 16 | 0 | 157 | 9 | 10 | 0 | 0 | 0 |
 | تبويبات | 101 | 58 | 0 | 3 | 0 | 40 | 0 | 0 | 0 |
 | أزرار | 1194 | 287 | 0 | 554 | 146 | 207 | 0 | 0 | 0 |
-| تصدير وطباعة | 131 | 40 | 0 | 73 | 13 | 5 | 0 | 0 | 0 |
+| تصدير وطباعة | 131 | 40 | 0 | 72 | 14 | 5 | 0 | 0 | 0 |
 | إعدادات | 201 | 0 | 0 | 0 | 189 | 12 | 0 | 0 | 0 |
 | سياسات | 91 | 0 | 0 | 0 | 91 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 0 | 0 | 0 | 294 | 1 | 0 | 0 | 0 |
@@ -71,13 +71,13 @@
 | صفحات الثيم | 19 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
 | مهام مجدولة | 51 | 0 | 0 | 44 | 7 | 0 | 0 | 0 | 0 |
 | مهام خلفية | 29 | 0 | 0 | 0 | 29 | 0 | 0 | 0 | 0 |
-| أوامر الخادم | 161 | 0 | 0 | 0 | 161 | 0 | 0 | 0 | 0 |
+| أوامر الخادم | 161 | 0 | 0 | 53 | 108 | 0 | 0 | 0 | 0 |
 | أحداث | 24 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 |
 | رسائل بريد | 34 | 18 | 0 | 0 | 16 | 0 | 0 | 0 | 0 |
 | إشعارات | 140 | 16 | 0 | 0 | 104 | 20 | 0 | 0 | 0 |
 | تكاملات خارجية | 97 | 0 | 0 | 0 | 74 | 23 | 0 | 0 | 0 |
-| وحدات وإضافات | 68 | 0 | 0 | 0 | 66 | 2 | 0 | 0 | 0 |
-| صلاحيات | 49 | 37 | 0 | 0 | 12 | 0 | 0 | 0 | 0 |
+| وحدات وإضافات | 69 | 0 | 0 | 0 | 67 | 2 | 0 | 0 | 0 |
+| صلاحيات | 49 | 48 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | قدرات مالك المنصة | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | مسارات تطبيق العميل | 78 | 0 | 0 | 0 | 72 | 0 | 0 | 6 | 0 |
 | شاشات التطبيقين | 268 | 6 | 0 | 0 | 262 | 0 | 0 | 0 | 0 |
@@ -91,9 +91,9 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 11 | 10 | 1 |
-| P2 | 53 | 45 | 8 |
-| P3 | 29 | 27 | 2 |
+| P1 | 12 | 11 | 1 |
+| P2 | 68 | 60 | 8 |
+| P3 | 38 | 36 | 2 |
 | UX | 25 | 23 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
@@ -162,6 +162,31 @@
 | DEF-CTL-25 | P2 | The Arabic of a verification code spoke of the public prosecutor's office | ALL | a machine's reading of three letters | `ade2528c7` | PASSED |
 | DEF-CTL-26 | P3 | The details of a refund that was never asked for ended in an error | ALL | the refund was not asked for before it was drawn; the answer is now that there is none | `f006f4ca6` | PASSED |
 | DEF-CTL-27 | P3 | Six tests of the wallet and of the staff's countries failed on main | ALL | they still described the window of a hand-made credit as it was before it changed; the code was right | `3d7e95d4f` | PASSED |
+| DEF-CTL-28 | P2 | A rider's reset code went to a number written with two pluses | ALL | the country code was put before a number that already carried it | `8792760a4` | PASSED |
+| DEF-CTL-29 | P2 | The payout form of a shop stopped with an error where the saved method lacks a newer field | ALL | the form read a field that old records do not have | `bf08edec7` | PASSED |
+| DEF-CTL-30 | P2 | The address of the tax module answered a signed-in customer with a server error | ALL | it named a guard that does not exist | `bf08edec7` | PASSED |
+| DEF-CTL-31 | P2 | A refusal was not shown at checkout and on four screens of the panel | ALL | the pages did not print the message they were sent back with | `3b11b777e` | PASSED |
+| DEF-CTL-32 | P2 | Letters were always English, a suspended shop was told another thing, and Arabic letters ran from left to right | ALL | the letter was written in the language of the server and not of its reader | `d86b8fbdc` | PASSED |
+| DEF-CTL-33 | P2 | The letter with the download of a counter sale was never sent, and Arabic names were cut in the middle of a letter | ALL | the letter expected what only an order placed on the website has; names were cut by bytes | `de7ec62a6` | PASSED |
+| DEF-CTL-34 | P3 | Two readiness reports said that sellers have no market | ALL | they counted every product of a seller, though a seller can be given a market since | `de7ec62a6` | PASSED |
+| DEF-CTL-35 | P3 | The monitoring command stopped with an error where it has no store of its own | ALL | the missing table was not foreseen | `de7ec62a6` | PASSED |
+| DEF-CTL-36 | P2 | A shop's employee was signed out of the app at the restock requests | ALL | the address looked for a shop owner by the token, found none for an employee and answered that the session is over | `de7ec62a6` | PASSED |
+| DEF-CTL-37 | P3 | Requests for a quantity, a status or a picture without a product ended in a server error | ALL | the search for the product did not accept an empty number | `de7ec62a6` | PASSED |
+| DEF-CTL-38 | P3 | Every request of the seller, rider and admin apps wrote an error to the log | ALL | the count of visitors asked the customers' guard about tokens that are not a customer's | `de7ec62a6` | PASSED |
+| DEF-CTL-39 | P3 | The paper of an order's expense ended in a server error where the order has no transaction | ALL | the transaction was not asked for before it was read | `de7ec62a6` | PASSED |
+| DEF-CTL-40 | P2 | Editing a draft that does not exist and every preview of a draft of the blog ended in a server error | ALL | the draft was read before it was looked for, and the preview is drawn as a page of the shop under an address of the panel, where the names of the shop's views were not loaded | `de7ec62a6` | PASSED |
+| DEF-CTL-41 | P2 | A shop that typed its e-mail to reset the password had the code sent to that text as if it were a telephone number | ALL | the message took what was typed and not the telephone of the shop | `de7ec62a6` | PASSED |
+| DEF-CTL-42 | P3 | The wallet and payout addresses of a rider who is gone ended in a server error | ALL | the rider was read before being looked for | `de7ec62a6` | PASSED |
+| DEF-CTL-43 | P3 | The lines of the settlement ledger were read as English codes | ALL | the codes had no words | `de7ec62a6` | PASSED |
+| DEF-CTL-44 | P3 | Script errors in browsers without notifications and on the blog inside the app | ALL | the script did not ask whether the browser has them | `de7ec62a6` | PASSED |
+| DEF-CTL-45 | P2 | Replacing a product of the comparison list ended in a server error, and could change the row of another customer | ALL | neither the product nor the owner of the row was asked for | `de7ec62a6` | PASSED |
+| DEF-CTL-46 | P1 | The table of the products' figures grew by every product each hour, and a collection could not be read any more | ALL | the writer needs a unique key that the table did not have; a migration keeps the newest row of each product and adds it | `126324a10` | PASSED |
+| DEF-CTL-47 | P2 | Every letter wore the look of the bought platform, and the logo at its head was not drawn by mail programs | ALL | each letter carried its own old markup, and the logo is an SVG | `126324a10` | PASSED |
+| DEF-CTL-48 | P2 | The letter of an order left the referral and the extra discount out of its total | ALL | the letter added its own sum | `126324a10` | PASSED |
+| DEF-CTL-49 | P2 | The statement of one order multiplied its sums: 475.50 was printed for goods of 265.75 | ALL | the sum of the prices was multiplied by the sum of the quantities | `e46dcd463` | PASSED |
+| DEF-CTL-50 | P2 | Printed reports and invoices wore the old look with a grey picture for a logo, Arabic in another typeface, and the refund report had the title of another | ALL | each paper carried its own markup and mPDF chose the typeface itself | `e46dcd463` | PASSED |
+| DEF-CTL-51 | P2 | The barcode sheet printed Arabic names with their letters apart | ALL | it was made by a library that does not join Arabic letters | `e46dcd463` | PASSED |
+| DEF-CTL-52 | P3 | The error, maintenance, unsubscribe and payment waiting pages, the blog inside the app and the drawings for a missing picture wore the old look | ALL | they stand outside the theme and kept their own colours | `e46dcd463` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -257,7 +282,9 @@
 | 1440 | 220 | 0 |
 | 390 dark | 88 | 0 |
 | Android 11 on an emulated phone, in CI | 4 | 0 |
+| HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
+| desktop | 183 | 0 |
 | desktop 1440 | 3073 | 13 |
 | desktop 1440 Arabic | 660 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
@@ -279,7 +306,9 @@
 | the platform administration API | 62 | 0 |
 | the platform app by its API | 9 | 0 |
 | the platform app by its API, the website on a desktop 1440 | 112 | 0 |
+| the seller API | 22 | 0 |
 | the seller app by its API, the panel on a desktop 1440 | 1172 | 21 |
+| the server | 53 | 0 |
 | the theme builder on a desktop 1440, the app by its API | 21 | 0 |
 | widget tests on this computer, no phone | 1 | 0 |
 
@@ -287,9 +316,9 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 6438 | 41 |
+| chromium | 6621 | 41 |
 | firefox | 8 | 0 |
-| none | 2185 | 0 |
+| none | 2372 | 0 |
 | webkit | 8 | 0 |
 
 ## التكاملات الخارجية

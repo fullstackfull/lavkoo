@@ -852,6 +852,7 @@
 {"id":"MD-2924614e7a","kind":"module","surface":"platform","name":"Module: Delivery Syria","key":"service DeliverySyria","source":"app/Services/DeliverySyria","market":"each"},
 {"id":"MD-9a4acde3da","kind":"module","surface":"platform","name":"Module: Developer Portal","key":"service DeveloperPortal","source":"app/Services/DeveloperPortal","market":"each"},
 {"id":"MD-61cfcce6e4","kind":"module","surface":"platform","name":"Module: Discount Shares","key":"service DiscountShares","source":"app/Services/DiscountShares","market":"each"},
+{"id":"MD-cae46fb9fa","kind":"module","surface":"platform","name":"Module: Documents","key":"service Documents","source":"app/Services/Documents","market":"each"},
 {"id":"MD-6779fe04d6","kind":"module","surface":"platform","name":"Module: File Manager","key":"service FileManager","source":"app/Services/FileManager","market":"each"},
 {"id":"MD-6c135d86b8","kind":"module","surface":"platform","name":"Module: Fulfillment","key":"service Fulfillment","source":"app/Services/Fulfillment","market":"each"},
 {"id":"MD-8e4b8f0f8f","kind":"module","surface":"platform","name":"Module: Http","key":"service Http","source":"app/Services/Http","market":"each"},
