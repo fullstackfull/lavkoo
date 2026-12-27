@@ -2,10 +2,10 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 7,061 من 8,631 وظيفة قابلة للاختبار الآن (81.8%)، ونجح منها 7,057، وفشل 4؛ والمجموع 9,311.**
+**اختُبرت 7,997 من 8,530 وظيفة قابلة للاختبار الآن (93.8%)، ونجح منها 7,992، وفشل 5؛ والمجموع 9,312.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 466 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 95 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
 - نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `BT-a90d55b18e`، `EX-850deb3f65`، `BT-0fe699177f`، `EX-a8cfe77898`، `TB-bbafb76eb5`، `EX-7f87c2847f`.
@@ -24,15 +24,15 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 780 | 372 | 0 | 84 | 116 | 187 | 0 | 21 | 0 |
-| لوحة الإدارة | 3432 | 2806 | 4 | 146 | 313 | 147 | 0 | 16 | 383 |
-| لوحة البائع | 904 | 708 | 0 | 71 | 35 | 45 | 0 | 45 | 119 |
-| تطبيق العميل | 580 | 500 | 0 | 18 | 3 | 21 | 0 | 38 | 0 |
-| تطبيق البائع | 671 | 346 | 0 | 59 | 246 | 20 | 0 | 0 | 0 |
-| إدارة المنصة من الجوال | 320 | 174 | 0 | 1 | 144 | 0 | 1 | 0 | 0 |
+| موقع العميل | 781 | 555 | 0 | 1 | 1 | 187 | 0 | 37 | 0 |
+| لوحة الإدارة | 3432 | 2980 | 5 | 40 | 194 | 189 | 0 | 24 | 383 |
+| لوحة البائع | 904 | 799 | 0 | 6 | 0 | 53 | 0 | 46 | 119 |
+| تطبيق العميل | 580 | 513 | 0 | 8 | 0 | 21 | 0 | 38 | 0 |
+| تطبيق البائع | 671 | 631 | 0 | 1 | 1 | 34 | 0 | 4 | 0 |
+| إدارة المنصة من الجوال | 320 | 273 | 0 | 1 | 43 | 2 | 1 | 0 | 0 |
 | استوديو الثيم | 1333 | 1235 | 0 | 38 | 60 | 0 | 0 | 0 | 21 |
-| واجهة المندوب | 40 | 39 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1251 | 877 | 0 | 49 | 186 | 117 | 11 | 11 | 0 |
+| واجهة المندوب | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| المنصة نفسها | 1251 | 966 | 0 | 0 | 139 | 118 | 11 | 17 | 0 |
 
 ## حسب السوق
 
@@ -40,27 +40,27 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6869 | 3674 | 0 | 277 | 2445 | 390 | 12 | 71 |
-| الإمارات (AE) | 6867 | 334 | 0 | 279 | 5860 | 356 | 0 | 38 |
-| الكويت (KW) | 6867 | 520 | 0 | 291 | 5654 | 364 | 0 | 38 |
-| قطر (QA) | 6867 | 354 | 0 | 291 | 5828 | 356 | 0 | 38 |
-| البحرين (BH) | 6867 | 312 | 0 | 291 | 5869 | 357 | 0 | 38 |
-| عُمان (OM) | 6867 | 314 | 0 | 290 | 5868 | 357 | 0 | 38 |
-| مصر (EG) | 6867 | 311 | 0 | 291 | 5870 | 357 | 0 | 38 |
-| سوريا (SY) | 6867 | 271 | 0 | 299 | 5902 | 357 | 0 | 38 |
+| السعودية (SA) | 6870 | 4322 | 0 | 145 | 1854 | 434 | 12 | 103 |
+| الإمارات (AE) | 6868 | 335 | 0 | 279 | 5811 | 383 | 0 | 60 |
+| الكويت (KW) | 6868 | 534 | 0 | 291 | 5592 | 391 | 0 | 60 |
+| قطر (QA) | 6868 | 354 | 0 | 291 | 5780 | 383 | 0 | 60 |
+| البحرين (BH) | 6868 | 312 | 0 | 291 | 5821 | 384 | 0 | 60 |
+| عُمان (OM) | 6868 | 314 | 0 | 290 | 5820 | 384 | 0 | 60 |
+| مصر (EG) | 6868 | 311 | 0 | 291 | 5822 | 384 | 0 | 60 |
+| سوريا (SY) | 6868 | 271 | 0 | 299 | 5854 | 384 | 0 | 60 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 2044 | 4 | 54 | 166 | 53 | 0 | 0 | 523 |
-| بنود القوائم | 368 | 291 | 0 | 4 | 11 | 18 | 0 | 44 | 0 |
-| شاشات اللوحات والموقع | 552 | 358 | 0 | 131 | 18 | 10 | 0 | 35 | 0 |
-| نماذج | 780 | 628 | 0 | 37 | 63 | 52 | 0 | 0 | 0 |
-| مرشحات | 192 | 161 | 0 | 19 | 2 | 10 | 0 | 0 | 0 |
-| تبويبات | 100 | 59 | 0 | 1 | 0 | 40 | 0 | 0 | 0 |
-| أزرار | 1198 | 863 | 0 | 78 | 45 | 209 | 0 | 3 | 0 |
-| تصدير وطباعة | 131 | 83 | 0 | 32 | 11 | 5 | 0 | 0 | 0 |
+| عناوين الخادم | 2321 | 2193 | 1 | 8 | 15 | 93 | 0 | 11 | 523 |
+| بنود القوائم | 368 | 303 | 0 | 0 | 0 | 18 | 0 | 47 | 0 |
+| شاشات اللوحات والموقع | 552 | 496 | 0 | 4 | 0 | 10 | 0 | 42 | 0 |
+| نماذج | 780 | 695 | 1 | 15 | 3 | 62 | 0 | 4 | 0 |
+| مرشحات | 192 | 176 | 0 | 6 | 0 | 10 | 0 | 0 | 0 |
+| تبويبات | 100 | 60 | 0 | 0 | 0 | 40 | 0 | 0 | 0 |
+| أزرار | 1199 | 931 | 0 | 50 | 6 | 209 | 0 | 3 | 0 |
+| تصدير وطباعة | 131 | 120 | 3 | 3 | 0 | 5 | 0 | 0 | 0 |
 | إعدادات | 201 | 65 | 0 | 0 | 124 | 12 | 0 | 0 | 0 |
 | سياسات | 91 | 21 | 0 | 0 | 70 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 155 | 0 | 0 | 139 | 1 | 0 | 0 | 0 |
@@ -69,20 +69,20 @@
 | إعدادات مظهر الثيم | 136 | 136 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ثيمات جاهزة | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | صفحات الثيم | 19 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| مهام مجدولة | 51 | 0 | 0 | 44 | 7 | 0 | 0 | 0 | 0 |
+| مهام مجدولة | 51 | 51 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | مهام خلفية | 29 | 28 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | أوامر الخادم | 161 | 161 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | أحداث | 24 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| رسائل بريد | 34 | 23 | 0 | 0 | 1 | 0 | 0 | 10 | 0 |
-| إشعارات | 140 | 106 | 0 | 0 | 14 | 20 | 0 | 0 | 0 |
+| رسائل بريد | 34 | 24 | 0 | 0 | 0 | 0 | 0 | 10 | 0 |
+| إشعارات | 140 | 114 | 0 | 0 | 0 | 20 | 0 | 6 | 0 |
 | تكاملات خارجية | 97 | 16 | 0 | 0 | 0 | 81 | 0 | 0 | 0 |
-| وحدات وإضافات | 69 | 61 | 0 | 0 | 6 | 2 | 0 | 0 | 0 |
-| صلاحيات | 49 | 48 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| وحدات وإضافات | 69 | 67 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
+| صلاحيات | 49 | 49 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | قدرات مالك المنصة | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | مسارات تطبيق العميل | 78 | 70 | 0 | 0 | 0 | 2 | 0 | 6 | 0 |
-| شاشات التطبيقين | 268 | 82 | 0 | 0 | 154 | 2 | 0 | 30 | 0 |
-| طلبات التطبيقين من الخادم | 437 | 173 | 0 | 66 | 189 | 7 | 0 | 2 | 0 |
-| متطلبات الخطة | 624 | 516 | 0 | 0 | 83 | 13 | 12 | 0 | 0 |
+| شاشات التطبيقين | 268 | 229 | 0 | 0 | 1 | 4 | 0 | 34 | 0 |
+| طلبات التطبيقين من الخادم | 437 | 405 | 0 | 9 | 0 | 21 | 0 | 2 | 0 |
+| متطلبات الخطة | 624 | 518 | 0 | 0 | 80 | 14 | 12 | 0 | 0 |
 
 ## العيوب حسب الفئة
 
@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 32 | 31 | 1 |
-| P2 | 124 | 116 | 8 |
-| P3 | 72 | 70 | 2 |
+| P2 | 169 | 161 | 8 |
+| P3 | 162 | 160 | 2 |
 | UX | 48 | 46 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
@@ -156,6 +156,116 @@
 | DEF-APPC-50 | P1 | A guest could not fetch a digital product that was paid for | SA | no field for the code, six boxes for four digits, no way from order tracking, and no guest number when asking for a second code | `lavkooapp c997741` | PASSED |
 | DEF-APPC-51 | UX | A telephone number of the shop ended with its + on an Arabic page, and the page of an old app was poor Arabic | SA, AE, KW, QA, BH, OM, EG, SY | a number without a direction | `lavkooapp 9ac406c` | PASSED |
 | DEF-APPC-52 | P1 | No address could be kept where the shop delivers to some postcodes only | SA | the shop asks for a postcode, and the page had no field for it | `lavkooapp 0dc1395` | PASSED |
+| DEF-APPS-1 | P2 | Splash stays for ever when the platform never set its maintenance mode | SA | A shop whose platform never set its maintenance opens | `lavkooappseller 2f2901c` | PASSED |
+| DEF-APPS-2 | P2 | Order whose product copy holds numbers as text shows an empty page | SA | An order opens whatever way its copy of the product was written, and loads once its page is drawn | `lavkooappseller 63a5682` | PASSED |
+| DEF-APPS-3 | P3 | Order details told its listeners while the page was being built | SA | An order opens whatever way its copy of the product was written, and loads once its page is drawn | `lavkooappseller 63a5682` | PASSED |
+| DEF-APPS-4 | P3 | Reset of the payment information form did nothing; a new account kept the last one's date and code | SA | Reset on the payout account form puts back what is kept, and a new account starts without the last one's date | `lavkooappseller 708a4f4` | PASSED |
+| DEF-APPS-5 | P3 | Amounts of an AED order, statement or refund written as SAR | SA, AE | An amount is written in the currency its order or its line of the account names | `lavkooappseller d30cb6e` | PASSED |
+| DEF-APPS-6 | P3 | Order setup broke when its rider is not in the shop's list | SA | An order whose rider is not in the shop's list can be set up | `lavkooappseller 0a148f3` | PASSED |
+| DEF-APPS-7 | P2 | Invoice download failed or never ended, and a failure was shown as success | SA | The invoice of an order is kept on any phone, its address opens without a place on the map, and the customer can be written to | `lavkooappseller acee46e` | PASSED |
+| DEF-APPS-8 | P2 | Editing an address with blank coordinates broke the page | SA | The invoice of an order is kept on any phone, its address opens without a place on the map, and the customer can be written to | `lavkooappseller acee46e` | PASSED |
+| DEF-APPS-9 | P3 | Writing to or calling a buyer broke when no app answers | SA | The invoice of an order is kept on any phone, its address opens without a place on the map, and the customer can be written to | `lavkooappseller acee46e` | PASSED |
+| DEF-APPS-10 | P2 | Refusals looked like success and raw keys were shown | SA | A refusal never looks like a success, and a missing quantity is said in words | `lavkooappseller 6a3fd39` | PASSED |
+| DEF-APPS-11 | P3 | Shop form wiped what was typed; dial code was not kept | SA | The shop form keeps what was typed and its dial code counts, a payout number and a rider keep theirs | `lavkooappseller 396067a` | PASSED |
+| DEF-APPS-12 | P3 | Dial code of a payout account sent as letters of a country | SA | The shop form keeps what was typed and its dial code counts, a payout number and a rider keep theirs | `lavkooappseller 396067a` | PASSED |
+| DEF-APPS-13 | P3 | New rider got the dial code of Bangladesh, without its plus | SA | The shop form keeps what was typed and its dial code counts, a payout number and a rider keep theirs | `lavkooappseller 396067a` | PASSED |
+| DEF-APPS-14 | P2 | Tax report blank; totals of a shop selling in two currencies shown as nought | SA, AE | The tax report opens whatever way its flags are kept, and each amount on it is in its own currency | `lavkooappseller 2faccb9` | PASSED |
+| DEF-APPS-15 | P3 | Choosing no category, or editing a product whose category was taken away, broke the form | SA | A product whose category was taken away opens to be edited, and choosing no category is allowed | `lavkooappseller bce2f18` | PASSED |
+| DEF-APPS-16 | P3 | Links nothing can open broke the page; Visit of a notice opened an address that does not exist | SA | A number, a mailbox or an address opens or says why not, the visit button opens the page of the shop, and an emergency contact changes where it is seen | `lavkooappseller 4b183a7` | PASSED |
+| DEF-APPS-17 | P3 | Emergency contact: the switch changed another contact while a search was on | SA | A number, a mailbox or an address opens or says why not, the visit button opens the page of the shop, and an emergency contact changes where it is seen | `lavkooappseller 4b183a7` | PASSED |
+| DEF-APPS-18 | P3 | A day under 10 broke the date picker on reopening; examples were written in English | SA | A message is seen over a sheet and the keyboard, the cash taken from a rider is listed at once, and examples and days are written in the app's language and one form | `lavkooappseller 55a7ca9` | PASSED |
+| DEF-APPS-19 | P2 | Messages about a sheet were drawn under that sheet, so a refusal was not seen | SA | A message is seen over a sheet and the keyboard, the cash taken from a rider is listed at once, and examples and days are written in the app's language and one form | `lavkooappseller 55a7ca9` | PASSED |
+| DEF-APPS-20 | P3 | Cash taken from a rider was missing from the list until the page was opened again | SA | A message is seen over a sheet and the keyboard, the cash taken from a rider is listed at once, and examples and days are written in the app's language and one form | `lavkooappseller 55a7ca9` | PASSED |
+| DEF-APPS-21 | P3 | A shorter list broke the layout by hiding the way to the setup steps while drawing | SA | The way to the setup steps hides and shows itself without breaking a page that is being laid out | `lavkooappseller 4a36bca` | PASSED |
+| DEF-APPS-22 | P3 | An order's address was written without a street or name, or with a phone of two digits | SA | An order's address is not written without a street, a name or a number that can be called | `lavkooappseller 0458b00` | PASSED |
+| DEF-APPS-23 | P3 | Questions of the app answered with Yes and No in English inside the Arabic app | SA | custom_confirmation_dialog_widget.dart had English default words | `lavkooappseller 391dc52` | PASSED |
+| DEF-APPS-24 | P2 | Leaving the calendar without a choice wiped the chosen day, or threw on the tax report and the clearance sale | SA | the answer of showDatePicker was used although null | `lavkooappseller 48601c3` | PASSED |
+| DEF-APPS-25 | P3 | A coupon could be given an end before its start | SA | add_new_coupon_screen.dart never compared the two days | `lavkooappseller 48601c3` | PASSED |
+| DEF-APPS-26 | P3 | For two seconds after a message the button at the foot of the page did not answer | SA | the empty room round the message took the touches; made wider by 55a7ca9 of the same day | `lavkooappseller 48601c3` | PASSED |
+| DEF-APPS-27 | P2 | A coupon opened and saved unchanged became an amount instead of a percentage, a discount instead of free delivery, for everybody instead of one customer, and its days moved back by one | SA | add_new_coupon_screen.dart initState loaded neither coupon type, discount type nor customer, and parsed the UTC day without the phone's hour | `lavkooappseller aba7175` | PASSED |
+| DEF-APPS-28 | P3 | Looking for a customer of a coupon and going back without a choice tied the coupon to the first one found | SA | coupon_controller.dart getCouponCustomerList chose the first of every answer | `lavkooappseller aba7175` | PASSED |
+| DEF-APPS-29 | P2 | A new message waited behind the one before, so the old reason was read for a new refusal | SA | custom_snackbar_widget.dart queued the messages | `lavkooappseller 6c3b22b` | PASSED |
+| DEF-APPS-30 | P3 | The message of a vacation was not shown when its page was opened again, so the next save wiped it | SA | vacation_mode_setup_screen.dart filled the note only on Reset | `lavkooappseller 5f024e9` | PASSED |
+| DEF-APPS-31 | P3 | The calendar broke for a vacation that began before today | SA | shop_controller.dart selectDateTime gave a first day later than the chosen one | `lavkooappseller 5f024e9` | PASSED |
+| DEF-APPS-32 | P3 | The shop form kept a two-digit phone number | SA | shop_update_screen.dart asked only that the number be there | `lavkooappseller 9af5a70` | PASSED |
+| DEF-APPS-33 | P3 | A payout account made the default was said to be deleted | SA | shop_controller.dart setDefaultPaymentMethod used the words of the deletion | `lavkooappseller 9af5a70` | PASSED |
+| DEF-APPS-34 | P2 | A refusal to switch, delete or make default a payout account was silent | SA | shop_controller.dart had no branch for a refusal | `lavkooappseller 9af5a70` | PASSED |
+| DEF-APPS-35 | P3 | A payout account and a coupon were deleted at one touch, without a question | SA | payment_info_screen.dart, coupon_card_widget.dart called the deletion straight from the menu | `lavkooappseller a8cccd4` | PASSED |
+| DEF-APPS-36 | P3 | An emergency contact was kept with a two-digit phone number | SA | add_emergency_contact_widget.dart asked only that the number be there | `lavkooappseller 3f58265` | PASSED |
+| DEF-APPS-37 | P2 | Money page of a two-currency shop showed 0.00 and 'does not add up' where the server refuses a total | SA | finance_control_models.dart read null as 0 and ignored totals_refused_because and the *_by_currency lists | `lavkooappseller 88d5e74` | PASSED |
+| DEF-APPS-38 | P2 | Security centre refused with 403 said 'nobody else yet' and offered to add a person | SA | security_controller.dart _read turned a refusal into an empty list | `lavkooappseller 7178974` | PASSED |
+| DEF-APPS-39 | P2 | A refused product save showed only 'Product add failed', the server's reason was covered (since 6c3b22b) | SA | add_product_controller.dart showed a general message right after the reason | `lavkooappseller 7178974` | PASSED |
+| DEF-APPS-40 | P3 | Dates written '26-ديسمبر-2026', '7 سبتمبر, 2026' and with the English word 'at'; chart months and days in English; 'system' and 'All Customer' in English | SA | DateConverter patterns; labels of the server shown as sent; missing word | `lavkooappseller 2ae695b` | PASSED |
+| DEF-APPS-41 | P3 | Dial code written 966+ in Arabic in the country picker, held sales and the rider's withdrawal | SA | a plus sign in a right-to-left line without isolation | `lavkooappseller 2ae695b` | PASSED |
+| DEF-APPS-42 | P3 | Restock calendar opened with five days chosen by itself, off the theme | SA | restock_calender_widget.dart initialSelectedRange defaulted to today -2..+2 | `lavkooappseller 2ae695b` | PASSED |
+| DEF-APPS-43 | P2 | Filtering reviews by state found nothing: every customer was asked as customer_id=all; a customer alone was refused as 'choose a field'; the search dropped the filter | SA | review_filter_bottom_sheet_widget.dart:45 sent 'all' (server compares ids), :34 looked at CustomerController while the choice is in CouponController; searchProductReviewList had its own address | `lavkooappseller 1cda9a6` | PASSED |
+| DEF-APPS-44 | P3 | A product with one 4-star review said 'good 80%'; many reviews could pass 100% | SA | product_details_review_widget.dart multiplied stars by count and divided by the number of kinds times five | `lavkooappseller 93fe27e` | PASSED |
+| DEF-APPS-45 | P2 | Editing a product whose size has a space ('75 ml') showed empty prices and 0 pieces for every variant; saving or adding one sent fields the server does not read, so the variant cost 0 | SA | variation_controller.dart generateVariantTypes/processVariantData named variants with the space ('75 ml'), the server names them without (75ml; dots as _ in the field) | `lavkooappseller c8063c8` | PASSED |
+| DEF-APPS-46 | P3 | Saving a product from the app replaced the shop's own code of every size by sku_<size> | SA | variation_controller.dart processVariantData made the code up instead of keeping variation.sku | `lavkooappseller 6e93f6f` | PASSED |
+| DEF-APPS-47 | P3 | RangeError thrown by the leaving product form after a save | SA | title_and_description_widget.dart:62 read index 0 of lists emptied by the save | `lavkooappseller 6e93f6f` | PASSED |
+| DEF-APPS-48 | P3 | Returns page threw setState during build on opening | SA | return_controller.dart getReturns/getReturn notified synchronously from initState | `lavkooappseller cd3d8c7` | PASSED |
+| DEF-APPS-49 | P2 | Home page: the block of the best riders threw a null error before its list was read or when reading failed | SA | top_delivery_man_view_widget.dart used the list with ! while isLoading was false | `lavkooappseller 6d804a9` | PASSED |
+| DEF-APPS-50 | P2 | Bank details refused were answered '403 Forbidden'; a refused profile, shop or message said nothing at all; uploads named no language, so the server answered in its own | SA | bank_info_service.dart:52 used statusCode+reasonPhrase; profile/shop/chat controllers had no else; dio_client.dart multipartHeaders had no language | `lavkooappseller 3db228a` | PASSED |
+| DEF-APPS-51 | P2 | A withdrawal from another country's balance was written in the shop's currency (AED 8,465.50 shown as SAR) | SA | transaction_model.dart dropped currency_code; transaction_widget.dart wrote every amount in the market's money | `lavkooappseller 3c250c8` | PASSED |
+| DEF-APPS-52 | P3 | Saving the bank details closed two pages: the seller landed on the menu, not on the saved details | SA | bank_info_service.dart popped and bank_editing_screen.dart:82 popped again | `lavkooappseller 59b1183` | PASSED |
+| DEF-APPS-53 | P3 | In Arabic, searching a product to add to the clearance offer or to an order offered nothing: the app filtered the server's answer again by the shown name | SA | clearance_search_suggestion_widget.dart:94 and edit_product_search_suggestion.dart:109 compared product.name with the typed words | `lavkooappseller a457259` | PASSED |
+| DEF-APPS-54 | P2 | A coupon code that is taken was answered 'something went wrong, try again' | SA | api_error_handler.dart read body['message'] as a sentence though the server also sends a list | `lavkooappseller 582e80d` | PASSED |
+| DEF-APPS-55 | P3 | Opening the shop's order settings put the free-delivery amount in the field of the smallest order and left its own empty: saving changed the shop's minimum order | SA | other_setup_screen.dart:61 wrote freeOverDeliveryAmount into _minimumOrderAmountController | `lavkooappseller 413a2bb` | PASSED |
+| DEF-APPS-56 | P2 | Adding a delivery man without choosing the kind of identity threw and left the button turning; a refused one threw too and gave no reason | SA | delivery_man_repository.dart:230 identityType!; delivery_service.dart:23 returned null for every answer but 200; controller returned success always | `lavkooappseller 8e79526` | PASSED |
+| DEF-APPS-57 | P2 | Collecting more cash than the rider holds threw and left the button turning; the same for a withdrawal, an emergency contact and its switch when refused | SA | delivery_service.dart:46,131 and emergency_service.dart:35,78 read apiResponse.response! of a refusal, which is null | `lavkooappseller c858421` | PASSED |
+| DEF-APPS-58 | P2 | Pressing minus at one piece (or plus at the last piece in stock) was refused at the till but silently removed the coupon and the extra discount | SA | cart_controller.dart setQuantity cleared them before asking whether the step was possible | `lavkooappseller 30d1894` | PASSED |
+| DEF-APPS-59 | P2 | A till sale kept for sending stood with the total before discounts and tax (52.25 instead of 60.09) and with the English 'Walk-In Customer' in Arabic; the write-off record would carry that amount | SA | cart_controller.dart:439 kept placeOrderBody.orderAmount | `lavkooappseller 9a036a4` | PASSED |
+| DEF-APPS-60 | P3 | The owner of a shop could not write off an overdue unsent sale: the app asked who may do so only when the profile changed after the till opened | SA | offline_sales_controller.dart _followedProfile listened from then on and never read what was there | `lavkooappseller ac5e146` | PASSED |
+| DEF-APPS-61 | P3 | Thirteen insight titles of the action centre stood as raw keys (insight_listing_hidden_with_stock) on the home page | SA | assets/language lacked the keys the server sends | `lavkooappseller c27980f` | PASSED |
+| DEF-APPS-62 | P3 | After registering, the Arabic sentence was glued from four words and meant nothing (طلب تطبيق متجرك لديه تم الإرسال بنجاح إلى الإدارة) | SA | four translated fragments joined in English word order | `lavkooappseller d6e2698` | PASSED |
+| DEF-APPS-63 | P3 | The action centre and the returns page called setState during build when opened | SA | their lists were asked for in initState with a notifying controller | `lavkooappseller d6e2698` | PASSED |
+| DEF-APPS-64 | P3 | On a phone shared by two shops the orders, customers' names and count of the first stood on the second's orders page and home page until pulled down | SA | the order list was only asked for while empty (home_page_screen.dart _loadData) and the controller outlives a sign-out | `lavkooappseller fe65341` | PASSED |
+| DEF-APPS-65 | P3 | What a rule did stood as column names and numbers (status: 1 → status: 0) under each product | SA | AutomationActivityTileWidget joined the raw before/after map | `lavkooappseller 6d3bc82` | PASSED |
+| DEF-APPS-66 | P3 | Stock batches wrote their day as the server's raw instant (تنتهي في 2026-12-21T21:00:00.000000Z), and an expired batch said it still expires | SA | inventory_view.dart printed expiry_date as received | `lavkooappseller 7f5f35e` | PASSED |
+| DEF-APPS-67 | P3 | The stock tab of a product listed the expired and expiring batches of the shop's other products as its own | SA | inventory_view.dart drew every batch the controller held | `lavkooappseller 8113834` | PASSED |
+| DEF-APPS-68 | P3 | The product form's language tabs and units stood in English in Arabic (English, Arabic, kg, pc) | SA | the server's settings carry one name only and the form printed it | `lavkooappseller 6f94474` | PASSED |
+| DEF-APPS-69 | P2 | A product the server refused could never be sent again: after the seller put it right, Submit uploaded the pictures a second time and nothing more happened until the page was left; the retry on editing sent each picture twice, colour pictures were forgotten, and an edit that was not in order was sent all the same | SA | add_product_seo_screen.dart counted uploads over all tries (counter was never set back) and _submit went on after a failed validation | `lavkooappseller aef8157` | PASSED |
+| DEF-APPS-70 | P3 | Editing a product of a shop whose default language is not the first of the list wrote the default language's name and description over those of the first language | SA | add_product_controller.dart getTitleAndDescriptionList took products.name for the first language always | `lavkooappseller 0c2ed44` | PASSED |
+| DEF-APPS-71 | P2 | The price of a digital product's file was labelled السعر ($) in every market | SA | assets/language price_s | `lavkooappseller 755b5b8` | PASSED |
+| DEF-APPS-72 | P2 | A digital product that is sent after the sale could not be sent from the order: the chooser offered only the kinds of files that are then refused; choosing a file, preview or variation of a digital product asked an iPhone for a chooser it does not open, and copied the whole file through memory | SA | order_product_list_item_widget.dart gave AppConstants.disallowedExtensions as allowedExtensions; digital_product_controller.dart FileType.custom without extensions | `lavkooappseller 755b5b8` | PASSED |
+| DEF-APPS-73 | P3 | The languages on a product's page were written in English | SA | product_details_widget.dart:581 wrote Language.name as served | `lavkooappseller ba9767d` | PASSED |
+| DEF-APPS-74 | P3 | The bill of the till wrote change of less than one unit as 0.00 (0.60 given back, SAR0.00 on the bill) | SA | invoice_screen.dart:187 clamped every change between -1 and 1 to 0 | `lavkooappseller d365a82` | PASSED |
+| DEF-APPS-75 | P3 | In the filter of the orders the customer chosen was the one of the next row: the last one threw, and the choice also replaced the customer at the till; a customer alone could not be filtered by | SA | customer_search_screen.dart read the list without its extra first row and wrote into the controllers of the till | `lavkooappseller d365a82` | PASSED |
+| DEF-APPS-76 | P3 | A held basket wrote the unit of sale in English (1 x pc) | SA | hold_order_product_list_popup.dart:41 printed the served unit | `lavkooappseller d365a82` | PASSED |
+| DEF-APPS-77 | P3 | The list of orders and the chat wrote and grouped times in UTC, hours away from the order's own page | SA | order_widget.dart, order_screen.dart _dayOf, chat_screen.dart, date_converter.dart parsed created_at without toLocal() | `lavkooappseller 7e1c21f` | PASSED |
+| DEF-APPS-78 | P3 | The page of an order kept its old state, timeline and lateness after the order was changed | SA | setUpOrder read the lines again and not the breakdown (order_details_controller.dart) | `lavkooappseller 7e1c21f` | PASSED |
+| DEF-APPS-79 | P3 | After an order was changed the list went back to every order while the old tab stayed lit; the returned and cancelled tabs asked for other words on the next page | SA | order_details_controller.dart asked for 'all'; order_controller.dart kept 'return' and 'cancelled' beside 'returned' and 'canceled' | `lavkooappseller 7e1c21f` | PASSED |
+| DEF-APPS-80 | P2 | A change of an order the server refused with 202 or success 0 was told as done, or without its reason | SA | setUpOrder looked at the status code alone | `lavkooappseller 7e1c21f` | PASSED |
+| DEF-APPS-81 | P3 | An amount without a market was written SAR29.90 beside SAR 29.90 | SA | price_converter.dart _withTheMarkOfThePlatform put no space after a mark of letters | `lavkooappseller 7e1c21f` | PASSED |
+| DEF-APPS-82 | P2 | After a refusal the list of refunds opened on the approved ones | SA | refund_controller.dart updateRefundStatus kept the tab numbers from before the tab of every refund | `lavkooappseller 4f3eb60` | PASSED |
+| DEF-APPS-83 | P2 | The page of a refund took the discount of all the pieces off the price of one (22.50 instead of 25.25), and read it as a percentage where the product has one | SA | refund_details_widget.dart _product used productTotalDiscount with the product's discount type of today | `lavkooappseller 4f3eb60` | PASSED |
+| DEF-APPS-84 | P3 | A face alone could not be sent in a talk, a text left unsent lit the button of the next talk, and the board of faces was in English | SA | send_message_widget.dart listened to the keyboard only | `lavkooappseller 4f3eb60` | PASSED |
+| DEF-APPS-85 | P3 | A picture or video of a talk could not be opened on a phone: its page threw while it was being made | SA | media_viewer_screen.dart:54 gave the downloader a method of the page and not a static one | `lavkooappseller 6a33720` | PASSED |
+| DEF-APPS-86 | P3 | Sending a form with files without a connection threw, so the button kept turning and nothing was told (chat, bank, registration, profile, rider, shop, product, digital file) | SA | eight repositories called request.send() without catching; order file upload told no refusal | `lavkooappseller 6a33720` | PASSED |
+| DEF-APPS-87 | P3 | The page of notices showed what was read when the app started: a new notice was not seen until the app was started again | SA | notification_screen.dart asked nothing when it opened | `lavkooappseller 6a33720` | PASSED |
+| DEF-APPS-88 | P2 | A tapped notice about a refund opened an empty page when it named the refund alone, and going back from the page of a notice went back twice | SA | refund_details_screen.dart asked for the line before it knew it; four pages pushed the dashboard while the navigator was already going back | `lavkooappseller 4625582` | PASSED |
+| DEF-APPS-89 | P2 | The tax report and the transactions taken out as a file did not say which currency a row was in, wrote moments in UTC and server words | SA | vat_report_screen.dart and transaction_screen.dart wrote the fields as they came; the Arabic word of 'status' was that of a refund | `lavkooappseller 4625582` | PASSED |
+| DEF-APPS-90 | P3 | Stock movements showed the key of a word (reason_…, order_edited) | SA | getTranslated returns the key itself for an unknown word, so the fallback never fired | `lavkooappseller 656f34e` | PASSED |
+| DEF-APPS-91 | P3 | Control tower printed an amount of another market's order in riyals | SA | IssueModel dropped the currency and the card used the shop's own | `lavkooappseller 656f34e` | PASSED |
+| DEF-APPS-92 | P2 | Without network or after a refusal, pages said there is nothing (statement balance 0.00, no returns, nothing needs attention) or waited for ever | SA | controllers dropped the failure after the passing message, the page only knew empty | `lavkooappseller 656f34e` | PASSED |
+| DEF-APPS-93 | P3 | Sending the file of a digital product closed the order page | SA | the controller popped the page on success | `lavkooappseller 389a47d` | PASSED |
+| DEF-APPS-94 | P3 | An author or publishing house chosen from the list, or typed and not confirmed, was silently not saved with the digital product | SA | choosing a suggestion only filled the field | `lavkooappseller 6d61180` | PASSED |
+| DEF-APPS-95 | P3 | After changing the market the wallet wrote the same mixed sum with the other market's mark (SAR 38,111.60 became AED 38,111.60); a balance kept back by the server was written as 0.00 | SA | the wallet was written in the money of the open market | `lavkooappseller 0312e90` | PASSED |
+| DEF-APPS-96 | P3 | The alerts and the explanations of the health page of the platform administration were in English for an Arabic reader | SA | the server's English sentences were shown as they came | `lavkooappseller 8da6554` | PASSED |
+| DEF-APPS-97 | P3 | Support issue status, priority and type, market setting names, shop task names with their explanations and the versions of a design stood as raw server words in the platform administration | SA | server keys and English sentences drawn as they came | `lavkooappseller d3bd44f` | PASSED |
+| DEF-APPS-98 | P3 | In the platform administration an alert could not be marked as seen, a market note written, a market setting saved or a shop task decided once five minutes had passed since the second factor: the page only said 'confirm it is you' and offered no way to do it | SA | only two of the six acts of these pages opened the step-up dialog after the server's step_up_required | `lavkooappseller 092dfc5` | PASSED |
+| DEF-APPS-99 | P3 | The back button of the phone on any part of the platform administration left it altogether for the seller's sign-in page, also after following an alert to its orders; the arrow of the bar threw away an unsaved form without asking | SA | the parts are tabs of one route and nothing kept the way that was gone | `lavkooappseller 626010f` | PASSED |
+| DEF-APPS-100 | P3 | Closing the question 'which product' of a stock review, or 'which employee' of a support issue, broke the whole page (its text fields were used after they were thrown away) | SA | controllers disposed while the dialog was still leaving the screen | `lavkooappseller 1d6a688` | PASSED |
+| DEF-APPS-101 | P3 | 26 kinds of act stood in the audit log by their code name, and the support page called every issue 'waiting', closed ones too | SA | auditAction did not know them; the label did not say what the total counts | `lavkooappseller 29c61de` | PASSED |
+| DEF-APPS-102 | P2 | After the second factor was proved again, restoring a version (and any act whose refusal is written above its row) was not sent; the operator saw nothing happen | SA | the flow held on to the context of a row that the refusal's rebuild had taken off the page | `lavkooappseller 719d975` | PASSED |
+| DEF-APPS-103 | P3 | 'Imported', 'Draft of #1' and 'Restored from #1' stood in English on the publication page and in the versions | SA | labels shown as stored | `lavkooappseller 719d975` | PASSED |
+| DEF-APPS-104 | P2 | After a key was issued at the security desk, a refusal about another part covered the success | SA | security_controller.dart: a refused list of permissions was told as a message over the page | `lavkooappseller c1a38a1` | PASSED |
+| DEF-APPS-105 | P3 | Another market's published design is named in English on the Arabic starts page | SA | platform_theme_starts_page.dart printed the server's label | `lavkooappseller c1a38a1` | PASSED |
+| DEF-APPS-106 | P2 | The tax report stayed blank when an order held an amount with decimals (commission, discount, delivery); a delivery cost of an order's method and the price of a kind with decimals would not be read either | SA | vat_report_model.dart Order, order_details_model.dart Shipping, business_model.dart, edt_product_model.dart read amounts as whole numbers | `lavkooappseller a27cf34` | PASSED |
+| DEF-APPS-107 | P2 | A shop that does not sell in Saudi Arabia opened in it and met a refusal on every page, never learning its own markets | SA | the questions for the markets carried the market header, for which the server refuses them; the refusal was read as no limit | `lavkooappseller c0af5a7` | PASSED |
+| DEF-APPS-108 | P2 | The tax report always asked for its first page and stayed blank when refused | SA | vat_controller.dart asked for offset 1 whatever was wanted | `lavkooappseller c0af5a7` | PASSED |
+| DEF-APPS-109 | P2 | Tax report wrote no_tax, a held basket '1 أصناف' | SA | missing word; a count put before a plural | `lavkooappseller f397f49` | PASSED |
+| DEF-APPS-110 | P3 | An empty list of restock requests said 'Product not found' | SA | wrong word key | `lavkooappseller 97f141a` | PASSED |
 | DEF-CRAWL-01 | P1 | Updating the database deleted the page a customer unsubscribes on | SA, AE, KW, QA, BH, OM, EG, SY | UpdateClass.php removed the whole of resources/views/web-views as a left-over of 14.1, and web-views/marketing/unsubscribed.blade.php (MarketingUnsubscribeController.php:49) lives there | `855225e18` | PASSED |
 | DEF-CRAWL-02 | P2 | Without a push account every browser that asks for notifications gets a 500 | SA, AE, KW, QA, BH, OM, EG, SY | FirebaseServiceProvider.php:21 gave null to withServiceAccount(), a TypeError | `98bb80e8f` | PASSED |
 | DEF-CRAWL-03 | P2 | One product whose colour was removed from the list closes the whole product gallery | SA, AE, KW, QA, BH, OM, EG, SY | name read on null: Admin/Product/ProductController.php:1245, Vendor/Product/ProductController.php:975, Web/CartController.php:447 | `3b0146644` | PASSED |
@@ -325,6 +435,31 @@
 | DEF-CTL-136 | P3 | The sentence under a warning stayed in the language of the moment it was found | all | the finished sentence was stored in place of what it is made of | `the row keeps the sentence's key and values and it is written when it is read` | PASSED |
 | DEF-CTL-137 | P2 | The number of new orders never went down for a shop that works from the phone | all | only the list of the web panel marked an order as seen | `an order opened on the phone is seen` | PASSED |
 | DEF-CTL-138 | P2 | The balance of a shop of two markets changed its currency with the market the phone worked in | SA, AE | the answer did not say which money it adds | `the answer carries the codes of the currencies in the balance, and the app writes it by them` | PASSED |
+| DEF-CTL-139 | P2 | A failed job could be neither run again nor thrown away from the monitoring page | all | the page never received the number of the job, and with the store this platform uses that number was looked for under a name nothing is written to | `the buttons carry the number the store finds a job by` | PASSED |
+| DEF-CTL-140 | P3 | The monitoring settings page showed the shipped lifetime of a record after another one was kept | all | the page listed the lifetimes among the settings a kept row does not change; the clean-up had been reading the kept row for a while | `the page shows the kept lifetime as the one in force` | PASSED |
+| DEF-CTL-141 | P2 | Switching a way to pay on or off asked for the password in its window and then left it behind | all | the field is drawn in the window, outside the form, and did not name the form it belongs to | `a field a window draws for a form is tied to that form, wherever such a window is used` | PASSED |
+| DEF-CTL-142 | P3 | The window that changes the default currency always named the Bangladeshi taka, and its buttons spoke English | all | the name of one currency was written into the sentence; the two buttons of the shared window were written into the script | `the window names the currency that was chosen, and its buttons take the words of the panel` | PASSED |
+| DEF-CTL-143 | P3 | Words the shops of Saudi Arabia and Kuwait read in English although their Arabic was already written for the Emirates | all | the Arabic of about seventy sentences, among them every reason an automation rule gives, was added to one Arabic file and not to the other two; the kind of a bulk job was printed as the code holds it | `the sentences are in the three Arabic files, and thirty words the panel met without a text were given one in the seven languages` | PASSED |
+| DEF-CTL-144 | P3 | The invoice of an order that does not exist answered with a server fault | all | the page went on to draw an order that was not found | `it answers that the page is not there` | PASSED |
+| DEF-CTL-145 | P3 | The parts of a category that is not there answered with an error of the server | all | the category was read without asking whether it is there | `it answers that the page is not there` | PASSED |
+| DEF-CTL-146 | P2 | A second code of the website was kept under another name than it is looked for | all | the code was written under the e-mail and read under the phone | `it is written under what the code was asked for` | PASSED |
+| DEF-CTL-147 | P3 | Names in the administration on the phone were not in the language the phone asks for | all | the language was put in force only for the design of the shop | `every read of the administration on the phone answers in the language asked for` | PASSED |
+| DEF-CTL-148 | P3 | A refused webhook address was told in English to an Arabic seller | all | the six reasons had no text in the language files | `each reason has a text in every language` | PASSED |
+| DEF-CTL-149 | P3 | Two passwords that differ were told in English on the page of who wants to sell | all | the sentence was written in the script | `the sentence comes from the language files` | PASSED |
+| DEF-CTL-150 | P2 | A guest who bought a file had no way to it on the page that follows the order | all | the window that asks for the code and its script were there, and no button opened them | `a file that is paid and ready has a button beside its line, which asks a guest for the code` | PASSED |
+| DEF-CTL-151 | P3 | Arrows were drawn beside a row that has nothing more to show | all | the arrows were drawn whatever the length of the row | `arrows stand only beside a row that is longer than its place` | PASSED |
+| DEF-CTL-152 | P3 | The page of a fault of the server named itself "Not Found", in English | all | its title was that of another page and had no text | `it is named by what it says` | PASSED |
+| DEF-CTL-153 | P3 | The field of the tax number asked for the name of a user | all | the hint of another field was copied | `it asks for the tax number` | PASSED |
+| DEF-CTL-154 | P2 | Pressing a value recorded for an option did nothing on the form of a product | SA | the buttons were drawn and no script answered them; and only the values recorded for every market were offered, never those of the market of the product | `the press adds the value to the option, and the values of the market of the product are offered with those of every market` | PASSED |
+| DEF-CTL-155 | P3 | Saving the settings of a payment gateway that is switched off said nothing | SA | the sentence of success was tied to the gateway being on | `it is said whenever what was asked was saved` | PASSED |
+| DEF-CTL-156 | P3 | A seller refused the tax report in another market was told so in English | SA | the language was put in force after the refusal | `the language comes first, as at the other addresses of the seller application` | PASSED |
+| DEF-CTL-157 | P3 | The page that asks an interface told its refusals in English on an Arabic panel | SA | six sentences had no text | `they are written in the seven languages` | PASSED |
+| DEF-CTL-160 | P2 | A warning of a shop that was raised because nobody answered it was lowered again within the hour, and was never raised a second step | SA, AE, KW, QA, BH, OM, EG, SY | SellerInsightEngine wrote the measured severity and metadata over a standing warning, and IssueEscalationService counted the second wait from updated_at | `What was raised stays raised while the warning stands and may only be measured worse; the moments it was raised are kept, and the next wait counts from the last of them; a new warning starts at step 0` | PASSED |
+| DEF-CTL-161 | P3 | Forty-four sentences were read in English in the Emirates, and forty in Kuwait, although their Arabic is written for Saudi Arabia | AE, KW | Their Arabic had been added to the Saudi file and not carried over; one new sentence had no Spanish | `The texts were carried over by the script the guard names and the Spanish sentence was written` | PASSED |
+| DEF-CTL-162 | P3 | A shop that sells nothing was given the authors and the publishing houses of the whole platform | SA | An empty list of products was read as no list at all, so nothing narrowed the names | `No list and an empty list are told apart where the names are read, which serves the apps and the page of the shop` | PASSED |
+| DEF-CTL-163 | P3 | The figure beside a rider's earnings counted one page of them, and a filter sent as one word was answered with a server error | SA | The answer counted the rows of the page it drew, and the status was handed to a query that takes a list | `It counts all of them, and one word is a list of one` | PASSED |
+| DEF-CTL-164 | P3 | A seller of the Emirates or Kuwait who joined or forgot the password was offered the dialling code of the market the platform started in | AE, KW | Those pages stand in no market, so the country the visitor had chosen was not read for them | `The page reads the country the visitor chose where it stands in no market itself` | PASSED |
+| DEF-CTL-165 | P3 | Twenty-odd cases of the wallet, the wishlist and the Saudi record of answers still expected sentences the server no longer says | SA | The answers were given texts of their own in every language and these tests were not run with that change | `The tests expect the sentence as it is said now; the status and every figure they assert are unchanged` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -415,7 +550,7 @@
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| - | 1879 | 0 |
+| - | 2089 | 0 |
 | 390 | 176 | 0 |
 | 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
@@ -424,16 +559,19 @@
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
 | desktop | 184 | 0 |
-| desktop 1440 | 8086 | 64 |
+| desktop 1440 | 8577 | 102 |
 | desktop 1440 Arabic | 735 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 113 | 0 |
 | desktop 1440, the apps by their API | 9 | 0 |
 | desktop 1440; seen at 390, 820 and 1440 | 8 | 0 |
-| phone 390 | 3 | 0 |
+| phone 360x640 ar dark | 6 | 0 |
+| phone 390 | 11 | 0 |
 | phone 390 Arabic | 12 | 0 |
 | phone 390, desktop 1440 | 2 | 0 |
 | phone 390, tablet 820, desktop 1440 | 1 | 0 |
+| phone 390x844 ar light | 398 | 0 |
+| phone 390x844 en light | 16 | 0 |
 | phone 392x850 | 363 | 0 |
 | test world, one machine of 4 cores | 15 | 0 |
 | test world, one machine of 4 cores that ran other tests at the same time | 1 | 0 |
@@ -460,11 +598,12 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 12025 | 95 |
+| chromium | 12524 | 133 |
 | customer app (flutter test, live binding, driven) | 363 | 0 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
-| none (PHP) | 1879 | 0 |
+| none (PHP) | 2089 | 0 |
+| seller app (flutter test, live binding) | 420 | 0 |
 | webkit | 8 | 0 |
 
 ## التكاملات الخارجية
