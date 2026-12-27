@@ -132,6 +132,7 @@ class StaleInventoryProducer implements InsightProducer
             entityId: $kind,
             metric: count($products),
             impact: $tiedUp ?: null,
+            impactCurrency: app(InsightMoney::class)->currencyOf(rows: $products),
             actionKey: 'open_products',
             actionParams: [
                 'product_ids' => array_slice(array_map(fn (object $product) => $product->id, $products), 0, 50),

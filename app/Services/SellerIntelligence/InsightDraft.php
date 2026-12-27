@@ -56,6 +56,9 @@ final class InsightDraft
 
         /** Whatever the issue needs to explain itself later: the figures behind the score. */
         public readonly ?array $metadata = null,
+
+        /** The currency of `impact`; none where the figure adds the money of several markets. */
+        public readonly ?string $impactCurrency = null,
     ) {
     }
 

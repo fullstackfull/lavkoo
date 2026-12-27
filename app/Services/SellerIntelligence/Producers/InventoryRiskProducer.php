@@ -5,6 +5,7 @@ namespace App\Services\SellerIntelligence\Producers;
 use App\Models\Product;
 use App\Services\Marketplace\InventoryService;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Models\SellerInsight;
 use App\Services\Marketplace\StockPolicy;
 use App\Services\SellerCenter\Copy;
@@ -50,7 +51,7 @@ class InventoryRiskProducer implements InsightProducer
         $products = Product::query()
             ->where(['added_by' => 'seller', 'user_id' => $sellerId, 'product_type' => 'physical'])
             ->where('current_stock', '<=', max($stockLimit, 0))
-            ->get(['id', 'name', 'current_stock', 'unit_price']);
+            ->get(['id', 'name', 'current_stock', 'unit_price', 'storefront_country']);
 
         foreach ($products as $product) {
             $sold = (float) ($sales[$product->id] ?? 0);
@@ -94,6 +95,7 @@ class InventoryRiskProducer implements InsightProducer
                 entityId: $product->id,
                 metric: $stock,
                 impact: $revenueAtRisk,
+                impactCurrency: app(InsightMoney::class)->currencyOf(rows: [$product]),
                 actionKey: 'open_product',
                 actionParams: ['product_id' => $product->id, 'days_of_supply' => $daysLeft === null ? null : round($daysLeft, 1)],
                 category: SellerInsight::CATEGORY_INVENTORY,

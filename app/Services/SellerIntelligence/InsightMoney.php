@@ -40,6 +40,22 @@ final class InsightMoney
         return implode(' + ', array_map(fn (array $one): string => $this->of(amount: $one['amount'], market: $one['market']), $byCurrency));
     }
 
+    /**
+     * The currency the figure beside a warning is in, and none where its rows trade in several: their sum is an amount of no money.
+     *
+     * @param  iterable<object>  $rows  each says its market in `storefront_country`; none means the platform's own money
+     */
+    public function currencyOf(iterable $rows): ?string
+    {
+        $codes = collect($rows)
+            ->map(fn (object $row): string => (string) ($row->storefront_country ?? ''))
+            ->unique()
+            ->map(fn (string $market): string => (string) $this->currency->within(country: $market, callback: fn (): string => (string) $this->currency->money()['currency']))
+            ->unique();
+
+        return $codes->count() === 1 ? $codes->first() : null;
+    }
+
     public function of(float $amount, ?string $market): string
     {
         return $this->currency->within(country: $market, callback: fn (): string => $this->currency->money(amount: $amount)['formatted']);

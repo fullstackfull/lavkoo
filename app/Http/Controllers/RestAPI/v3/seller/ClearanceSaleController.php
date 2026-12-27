@@ -165,8 +165,8 @@ class ClearanceSaleController extends Controller
         }
 
         return response()->json([
-            'status' => $condition['status'] ?? false,
-            'message' => $condition['message'] ?? translate('Configuration_not_valid')
+            'status' => $clearanceConfig && ($condition['status'] ?? false),
+            'message' => $clearanceConfig ? ($condition['message'] ?? translate('Configuration_not_valid')) : translate('please_setup_the_configuration_first'),
         ], 200);
     }
 

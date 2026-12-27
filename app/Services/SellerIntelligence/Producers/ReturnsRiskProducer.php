@@ -7,6 +7,7 @@ use App\Models\ReturnShipment;
 use App\Models\SellerInsight;
 use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
@@ -62,6 +63,7 @@ class ReturnsRiskProducer implements InsightProducer
                 'refund_requests.id',
                 'refund_requests.order_id',
                 'refund_requests.amount',
+                'orders.storefront_country',
                 'refund_requests.created_at',
             ]);
 
@@ -81,6 +83,7 @@ class ReturnsRiskProducer implements InsightProducer
                 entityId: $request->id,
                 metric: $waitingHours,
                 impact: (float) $request->amount,
+                impactCurrency: app(InsightMoney::class)->currencyOf(rows: [$request]),
                 actionKey: 'open_refund',
                 actionParams: ['refund_request_id' => $request->id, 'order_id' => $request->order_id],
                 category: SellerInsight::CATEGORY_RETURNS,

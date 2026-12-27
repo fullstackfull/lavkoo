@@ -165,6 +165,18 @@ class SellerInsight extends Model
         return in_array($this->status, self::LIVE_STATUSES, true);
     }
 
+    /** The currency `impact` is in; none where the figure adds the money of several markets. */
+    public function impactCurrency(): ?string
+    {
+        return $this->metadata['impact_currency'] ?? null;
+    }
+
+    /** The figure as it may be shown: an amount added over several currencies is an amount of none of them. */
+    public function impactInOneCurrency(): ?float
+    {
+        return array_key_exists('impact_currency', $this->metadata ?? []) && $this->impactCurrency() === null ? null : $this->impact;
+    }
+
     /** Critical standing cannot be hidden: a seller may decline to act, not to be told. */
     public function isDismissible(): bool
     {

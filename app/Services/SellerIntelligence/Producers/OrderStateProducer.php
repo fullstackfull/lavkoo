@@ -65,6 +65,7 @@ class OrderStateProducer implements InsightProducer
                 entityId: $kind,
                 metric: $orders->count(),
                 impact: $value,
+                impactCurrency: app(InsightMoney::class)->currencyOf(rows: $orders),
                 actionKey: 'open_orders',
                 actionParams: ['order_ids' => $orders->pluck('id')->take(50)->all(), 'state' => $kind],
                 category: SellerInsight::CATEGORY_ORDERS,

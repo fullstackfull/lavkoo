@@ -30,7 +30,6 @@ class ASearchStaysInsideItsListTest extends TestCase
         'app/Http/Controllers/Web/UserWalletController.php' => 4,
         'app/Repositories/CustomerRepository.php' => 2,
         'app/Repositories/ProductRepository.php' => 1,
-        'app/Repositories/RestockProductRepository.php' => 1,
         'app/Repositories/ReviewRepository.php' => 1,
         'app/Repositories/WithdrawRequestRepository.php' => 1,
     ];

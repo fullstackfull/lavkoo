@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use App\Services\SellerCenter\Copy;
 use App\Services\Marketplace\SlaService;
 use App\Services\SellerIntelligence\InsightDraft;
+use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +59,7 @@ class OrderStuckProducer implements InsightProducer
             ->where('created_at', '>=', now()->subDays(app(OperationsPolicy::class)->stuckStopAfterDays()))
             ->orderBy('created_at')
             ->limit(self::LIMIT)
-            ->get(['id', 'order_status', 'order_amount', 'created_at']);
+            ->get(['id', 'order_status', 'order_amount', 'created_at', 'storefront_country']);
 
         if ($orders->isEmpty()) {
             return [];
@@ -97,6 +98,7 @@ class OrderStuckProducer implements InsightProducer
                 entityId: $order->id,
                 metric: $stillHours,
                 impact: (float) $order->order_amount,
+                impactCurrency: app(InsightMoney::class)->currencyOf(rows: [$order]),
                 actionKey: 'open_order',
                 actionParams: ['order_id' => $order->id, 'status' => $order->order_status, 'hours_in_status' => $stillHours],
                 category: SellerInsight::CATEGORY_ORDERS,

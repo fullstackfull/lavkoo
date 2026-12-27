@@ -98,6 +98,7 @@ class ShippingExceptionProducer implements InsightProducer
             entityId: 'not_moving',
             metric: $silent->count(),
             impact: $value,
+            impactCurrency: app(InsightMoney::class)->currencyOf(rows: $silent),
             actionKey: 'open_orders',
             actionParams: ['order_ids' => $silent->pluck('order_id')->take(50)->all()],
             category: SellerInsight::CATEGORY_SHIPPING,

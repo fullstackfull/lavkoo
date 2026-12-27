@@ -439,6 +439,17 @@ class SellerMarketRowBoundTest extends TestCase
         );
     }
 
+    public function test_a_shop_that_never_set_the_terms_of_its_sale_is_told_so_and_not_that_the_product_was_added(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('stock_clearance_products')->delete();
+        DB::table('stock_clearance_setups')->delete();
+
+        $this->sellerApi('post', 'clearance-sale/product-add', [
+            'products' => [['id' => self::PRODUCT_INSIDE, 'discount_amount' => 5, 'discount_type' => 'percentage']],
+        ])->assertOk()->assertJson(['status' => false, 'message' => translate('please_setup_the_configuration_first')]);
+    }
+
     /**
      * @return array<string, array{0: string, 1: array<string, mixed>}>
      */
@@ -611,6 +622,18 @@ class SellerMarketRowBoundTest extends TestCase
         $answer->assertStatus(200);
         $this->assertStringNotContainsString('99999', $answer->getContent(), "{$uri} must carry no figure of another market's product");
         $this->assertStringNotContainsString('"id":' . self::PRODUCT_OUTSIDE, $answer->getContent(), "{$uri} must name no product of another market");
+    }
+
+    public function test_a_restock_request_is_found_by_the_name_of_its_product_in_either_language(): void
+    {
+        $this->grantSaudiAlone();
+        $this->putTheOutsideProductInRangeOfEveryList();
+        $this->giveEachProductItsOwnBrandAndARestockRequest();
+        DB::table('products')->where('id', self::PRODUCT_INSIDE)->update(['name' => 'Hair oil']);
+        DB::table('translations')->insert(['product_id' => 0, 'translationable_type' => 'App\Models\Product', 'translationable_id' => self::PRODUCT_INSIDE, 'locale' => 'sa', 'key' => 'name', 'value' => 'زيت للشعر']);
+        $found = fn (string $searched): array => array_column((array) $this->sellerApi('post', 'products/restock-request-list?limit=50&offset=1', ['search' => $searched])->assertOk()->json('data'), 'product_id');
+
+        $this->assertSame([[self::PRODUCT_INSIDE], [self::PRODUCT_INSIDE], []], [$found('Hair'), $found('زيت'), $found('nothing of the kind')]);
     }
 
     /** A seller of both markets who chose one is shown that one on every list, as on the product list and at the till, and moves nothing of the other. */

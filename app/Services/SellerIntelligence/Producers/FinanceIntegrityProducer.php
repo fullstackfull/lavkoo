@@ -96,6 +96,7 @@ class FinanceIntegrityProducer implements InsightProducer
             entityId: 'missing_earning',
             metric: $missing->count(),
             impact: $uncredited,
+            impactCurrency: app(InsightMoney::class)->currencyOf(rows: $missing),
             actionKey: 'open_statement',
             actionParams: ['order_ids' => $missing->pluck('order_id')->unique()->take(50)->values()->all()],
             category: SellerInsight::CATEGORY_FINANCE,

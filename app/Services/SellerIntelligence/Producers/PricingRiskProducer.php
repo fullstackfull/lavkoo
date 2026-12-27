@@ -157,6 +157,7 @@ class PricingRiskProducer implements InsightProducer
             entityId: 'below_cost',
             metric: $products->count(),
             impact: $exposure,
+            impactCurrency: app(InsightMoney::class)->currencyOf(rows: $products),
             actionKey: 'open_products',
             actionParams: ['product_ids' => $products->pluck('id')->take(50)->all()],
             category: SellerInsight::CATEGORY_PRICING,

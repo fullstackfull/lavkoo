@@ -77,8 +77,8 @@
                             'count' => number_format($issue->affected_count),
                             'entity' => translate($issue->entity_type ? $issue->entity_type . 's' : 'items'),
                         ]) }}
-                        @if ($issue->impact)
-                            {{ translate('estimated_exposure') }} <span class="sc-money">{{ number_format((float) $issue->impact) }}</span>.
+                        @if ($issue->impactInOneCurrency())
+                            {{ translate('estimated_exposure') }} <span class="sc-money">{{ accountMoney(currencyCode: $issue->impactCurrency(), amount: $issue->impactInOneCurrency()) }}</span>.
                         @endif
                         {{ translate('impact_is_scored_against_this_shops_own_business_not_an_absolute_figure') }}
                     </p>
