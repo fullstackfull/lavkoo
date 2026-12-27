@@ -213,11 +213,11 @@ return [
     'app/Services/PlatformAdmin/PlatformAlertPushes.php' => ['STOREFRONT' => ['take' => 1, 'markOver' => 2, 'rowOf' => 1]],
     'app/Services/PlatformAdmin/PlatformHealthService.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/PlatformAdmin/PlatformMarketConfiguration.php' => ['STOREFRONT' => ['campaignsOf' => 1, 'marketplaceOf' => 1]],
-    'app/Services/PlatformAdmin/PlatformMarketFigures.php' => ['STOREFRONT' => ['-' => 5]],
+    'app/Services/PlatformAdmin/PlatformMarketFigures.php' => ['STOREFRONT' => ['-' => 5, 'currencyAttribution' => 1]],
     'app/Services/PlatformAdmin/PlatformMarketNotes.php' => ['STOREFRONT' => ['ofMarket' => 2, 'write' => 1, 'shaped' => 1]],
     'app/Services/PlatformAdmin/PlatformMarketOperationalSettings.php' => ['STOREFRONT' => ['write' => 1, 'currentRowsOf' => 1]],
     'app/Services/PlatformAdmin/PlatformOrderExport.php' => ['STOREFRONT' => ['stream' => 1, 'query' => 2]],
-    'app/Services/PlatformAdmin/PlatformOverviewService.php' => ['STOREFRONT' => ['attribution' => 3, 'inventoryAttribution' => 2]],
+    'app/Services/PlatformAdmin/PlatformOverviewService.php' => ['STOREFRONT' => ['attribution' => 2, 'inventoryAttribution' => 2]],
     'app/Services/PlatformAdmin/PlatformPaymentOrigins.php' => ['STOREFRONT' => ['marketsOfOrders' => 3]],
     'app/Services/PlatformAdmin/PlatformSellerTaskApprovals.php' => [
         'STOREFRONT' => [

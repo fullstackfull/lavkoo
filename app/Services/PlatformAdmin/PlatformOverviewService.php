@@ -18,10 +18,6 @@ use Illuminate\Support\Carbon;
  */
 final class PlatformOverviewService
 {
-    private const NO_MARKET_REASON = 'no_single_market';
-
-    private const NO_CURRENCY_REASON = 'order_currency_not_recorded';
-
     private const NO_SETTLEMENTS_REASON = 'no_settlements_are_recorded_on_this_installation';
 
     private const SETTLEMENT_CURRENCY_REASON = 'settlement_currency_not_recorded';
@@ -63,7 +59,7 @@ final class PlatformOverviewService
                 figures: $figures,
                 alertCounts: $this->alerts->countsBySeverity(alerts: $this->alerts->forMarkets(selected: $selection->markets, stock: $figures['stock'], backlog: $figures['backlog'])),
             ),
-            'unattributed' => $selection->includesUnattributed ? $this->figuresOf(market: null, figures: $figures) + ['reason' => self::NO_MARKET_REASON] : null,
+            'unattributed' => $selection->includesUnattributed ? $this->figuresOf(market: null, figures: $figures) + ['reason' => PlatformMarketFigures::NO_MARKET_REASON] : null,
         ];
     }
 
@@ -75,17 +71,12 @@ final class PlatformOverviewService
      */
     private function marketsOf(MarketSelection $selection, array $figures, array $alertCounts): array
     {
-        $overview = [];
-
-        foreach ($this->markets->all() as $code => $market) {
-            if (in_array($code, $selection->markets, true)) {
-                $overview[] = ['market' => $code, 'storefront_currency' => $market['currency'], 'active' => $market['active']]
-                    + $this->figuresOf(market: $code, figures: $figures)
-                    + ['alerts' => $alertCounts[$code] ?? ['critical' => 0, 'warning' => 0, 'info' => 0]];
-            }
-        }
-
-        return $overview;
+        return array_map(
+            fn (array $market): array => $market
+                + $this->figuresOf(market: $market['market'], figures: $figures)
+                + ['alerts' => $alertCounts[$market['market']] ?? ['critical' => 0, 'warning' => 0, 'info' => 0]],
+            $this->markets->named(codes: $selection->markets),
+        );
     }
 
     /**
@@ -169,7 +160,7 @@ final class PlatformOverviewService
     private function salesOf(array $rows): array
     {
         if (!$this->figures->orderCurrencyRecorded()) {
-            return ['by_currency' => null, 'reason' => self::NO_CURRENCY_REASON];
+            return ['by_currency' => null, 'reason' => PlatformMarketFigures::NO_CURRENCY_REASON];
         }
 
         $priced = array_values(array_filter($rows, static fn (array $row): bool => $row['currency'] !== null));
@@ -186,7 +177,7 @@ final class PlatformOverviewService
                 'orders' => $row['orders'],
                 'gross' => $row['gross'],
             ], $priced),
-            'unpriced' => ['orders' => array_sum(array_column($unpriced, 'orders')), 'reason' => self::NO_CURRENCY_REASON],
+            'unpriced' => ['orders' => array_sum(array_column($unpriced, 'orders')), 'reason' => PlatformMarketFigures::NO_CURRENCY_REASON],
             'combined' => $combined['figure'],
             'reason' => $combined['reason'],
         ];
@@ -248,9 +239,7 @@ final class PlatformOverviewService
             'stock' => ['rule' => 'live_physical_products_by_market', 'via' => 'products.storefront_country'],
             'inventory' => $this->inventoryAttribution(),
             'products_country' => $this->figures->productsCountry(),
-            'currency' => $this->figures->orderCurrencyRecorded()
-                ? ['per_order' => true, 'rule' => 'order_market_company_and_currency', 'via' => 'orders.storefront_country, orders.legal_entity_id, orders.currency_code', 'priced_when' => 'currency_rate = 1']
-                : ['per_order' => false, 'reason' => self::NO_CURRENCY_REASON],
+            'currency' => $this->figures->currencyAttribution(),
         ];
     }
 

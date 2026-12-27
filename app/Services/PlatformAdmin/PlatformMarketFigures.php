@@ -72,6 +72,12 @@ final class PlatformMarketFigures
      */
     public const ORDER_COMPANY_ATTRIBUTION = ['rule' => 'order_legal_entity', 'via' => 'orders.legal_entity_id'];
 
+    /** Why a figure of no market is told apart from the figures of every market. */
+    public const NO_MARKET_REASON = 'no_single_market';
+
+    /** Why an order is counted and its amount is not, and why an installation tells no sale at all. */
+    public const NO_CURRENCY_REASON = 'order_currency_not_recorded';
+
     private const COUNTRY_COLUMN = 'storefront_country';
 
     private const ENTITY_COLUMN = 'legal_entity_id';
@@ -421,6 +427,14 @@ final class PlatformMarketFigures
     public function orderCurrencyRecorded(): bool
     {
         return $this->orderColumn(column: self::COUNTRY_COLUMN) && $this->orderColumn(column: 'currency_code') && $this->orderColumn(column: 'currency_rate');
+    }
+
+    /** @return array<string, mixed> how a sale is put in a market, under a company and in a currency, as every answer that reports sales names it */
+    public function currencyAttribution(): array
+    {
+        return $this->orderCurrencyRecorded()
+            ? ['per_order' => true, 'rule' => 'order_market_company_and_currency', 'via' => 'orders.storefront_country, orders.legal_entity_id, orders.currency_code', 'priced_when' => 'currency_rate = 1']
+            : ['per_order' => false, 'reason' => self::NO_CURRENCY_REASON];
     }
 
     /** Whether an order records the company that sold it, so that a sale can be put under one. */
