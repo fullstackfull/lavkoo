@@ -111,7 +111,7 @@ class AHandMadeCreditNamesTheCountryOfItsWalletTest extends TestCase
 
     private function theForm(): string
     {
-        return view('admin-views.customer.partials.offcanvas._add-fund-offcanvas', ['sidebarCustomers' => [], 'creditMarkets' => $this->offered()])->render();
+        return view('admin-views.customer.partials.offcanvas._add-fund-offcanvas', ['customers' => [], 'creditMarkets' => $this->offered()])->render();
     }
 
     public function test_while_there_is_one_balance_nobody_is_asked(): void

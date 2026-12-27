@@ -166,6 +166,7 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
     {
         $this->renderNoViews();
         $this->answerNoCustomers();
+        $this->buildStaffCustomersTable();
 
         $this->signInNarrowedTo(self::NARROWED_STAFF, ['KW']);
         $this->assertSame([self::KUWAITI], $this->idsOfTheReport('/admin/customer/wallet/report'), 'an employee without the key read a market that is not theirs');
@@ -182,6 +183,7 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
     {
         $this->renderNoViews();
         $this->answerNoCustomers();
+        $this->buildStaffCustomersTable();
 
         $this->signInNarrowedTo(self::NARROWED_STAFF, ['KW']);
         $this->assertSame([self::KUWAITI], $this->idsOfTheReport('/admin/customer/loyalty/report'));
@@ -225,6 +227,7 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
     {
         $this->renderNoViews();
         $this->answerNoCustomers();
+        $this->buildStaffCustomersTable();
         $this->signInNarrowedTo(self::FINANCE_STAFF, ['KW']);
         $this->get('/admin/customer/wallet/report')->assertOk();
 

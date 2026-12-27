@@ -1179,6 +1179,7 @@ class WebController extends Controller
     public function getQuickView(Request $request): JsonResponse
     {
         $product = ProductManager::get_product($request['product_id']);
+        abort_if($product === null, 404);
         $initialProductConfig = ProductManager::getInitialProductQuantity($product);
 
         $order_details = OrderDetail::where('product_id', $product->id)->get();
