@@ -110,6 +110,14 @@ class OneTimeCodeAttemptLimitTest extends CustomerAuthTestCase
         $this->assertNotNull($row->temp_block_time, 'a block with no moment is a block nothing can ever lift');
     }
 
+    public function test_a_smaller_maximum_blocks_the_number_sooner(): void
+    {
+        DB::table('business_settings')->where('type', 'maximum_otp_hit')->update(['value' => '1']);
+        clearWebConfigCacheKeys();
+
+        $this->assertSame(['token', 'otp_temp_blocked'], [$this->tryCode(self::PHONE, '000000')['code'], $this->tryCode(self::PHONE, '000000')['code']]);
+    }
+
     public function test_a_blocked_number_is_refused_even_when_the_right_code_is_given(): void
     {
         foreach (range(1, self::MAXIMUM_ATTEMPTS + 1) as $ignored) {

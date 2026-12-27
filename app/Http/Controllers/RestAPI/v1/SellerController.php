@@ -174,6 +174,7 @@ class SellerController extends Controller
         $inhouseSeller->positive_review = $inhouseReviewDataCount != 0 ? ($inhouseRattingStatusPositive * 100) / $inhouseReviewDataCount : 0;
         $inhouseSeller->orders_count = Order::where(['seller_is' => 'admin'])->count();
         $inhouseSeller->temporary_close = (int)$inhouseShop->temporary_close ?? 0;
+        $inhouseSeller->is_vacation_mode_now = checkVendorAbility(type: 'inhouse', status: 'vacation_status');
         $inhouseSeller->shop = $inhouseShop;
         $sellers->prepend($inhouseSeller);
 

@@ -316,6 +316,22 @@ class APaidPaymentNobodyReturnedFromIsSettledTest extends TestCase
         $this->assertSame(['is_paid' => 0, 'transaction_id' => null], $this->thePaymentRow($payment));
     }
 
+    public function test_the_window_and_the_number_of_payments_of_a_run_are_the_operators(): void
+    {
+        foreach (range(1, 3) as $ignored) {
+            $this->aPaymentNobodyReturnedFrom($this->aCustomer(), minutesAgo: 60 * 24 * 10);
+        }
+        $this->paymobSays(['pending' => true, 'success' => false]);
+        $considered = function (int $days, int $payments): int {
+            config(['gcc.payments.recovery_sweep.oldest_days' => $days, 'gcc.payments.recovery_sweep.batch' => $payments]);
+
+            return $this->theSweep()->sweep()['considered'];
+        };
+
+        $this->assertSame([0, 3], [$considered(7, 200), $considered(20, 200)], 'seven days and twenty');
+        $this->assertSame([2, 3], [$considered(20, 2), $considered(20, 3)], 'two payments a run and three');
+    }
+
     public function test_another_gateways_unpaid_payment_is_not_asked_about(): void
     {
         $payment = $this->aPaymentNobodyReturnedFrom($this->aCustomer());

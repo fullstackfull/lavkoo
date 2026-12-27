@@ -9,6 +9,7 @@ use App\Models\Color;
 use App\Models\DigitalProductVariation;
 use App\Models\ProductTag;
 use App\Models\RestockProduct;
+use App\Models\Seller;
 use App\Models\Shop;
 use App\Models\Tag;
 use App\Services\Catalogue\PriceAfterDiscount;
@@ -1774,6 +1775,7 @@ class ProductManager
     public static function getPriorityWiseVendorQuery($query)
     {
         $vendorsSortBy = getWebConfig(name: 'vendor_list_priority');
+        $nameOfTheShop = static fn (Seller|Shop $vendor): ?string => $vendor instanceof Seller ? $vendor->shop?->name : $vendor->name;
 
         if ($vendorsSortBy && ($vendorsSortBy['custom_sorting_status'] == 1)) {
 
@@ -1788,18 +1790,14 @@ class ProductManager
             } elseif ($vendorsSortBy['sort_by'] == 'first_created') {
                 $query = $query->sortBy('id');
             } elseif ($vendorsSortBy['sort_by'] == 'a_to_z') {
-                $query = $query->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortBy($nameOfTheShop, SORT_NATURAL | SORT_FLAG_CASE);
             } elseif ($vendorsSortBy['sort_by'] == 'z_to_a') {
-                $query = $query->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE);
+                $query = $query->sortByDesc($nameOfTheShop, SORT_NATURAL | SORT_FLAG_CASE);
             }
 
             if ($vendorsSortBy['vacation_mode_sorting'] == 'hide') {
                 $query = $query->filter(function ($shop) {
-                    if ($shop->seller_id == 0) {
-                        return $shop->vacation_status != 1;
-                    } else {
-                        return $shop->is_vacation_mode_now != 1;
-                    }
+                    return $shop->is_vacation_mode_now != 1;
                 });
             } elseif ($vendorsSortBy['vacation_mode_sorting'] == 'desc') {
                 $query = $query->sortBy('is_vacation_mode_now');

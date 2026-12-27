@@ -15438,4 +15438,5 @@ return [
 	'this_endpoint_does_not_answer_that_method' => 'This interface does not accept that method',
 	'this_endpoint_removes_data_so_the_console_never_sends_it' => 'This interface deletes data, so it is never sent from here',
 	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'The answer of this interface holds a secret, so it is never shown here',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'The rollup has not run recently, so the most recent days may be incomplete',
 ];

@@ -315,6 +315,7 @@ class AnalyticsController extends BaseController
             // deploy.
             'settings' => [
                 'values' => app(AnalyticsPolicy::class)->all(),
+                'country_header' => app(AnalyticsPolicy::class)->countryHeader(),
                 'fields' => \App\Services\Platform\PolicyRegistry::GROUPS['analytics']['policies'],
             ],
             default => [],

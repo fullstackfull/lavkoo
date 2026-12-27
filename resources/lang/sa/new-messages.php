@@ -12858,4 +12858,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'جواب هذه الواجهة يحتوي على بيانات سرية، لذلك لا يُعرض هنا',
 	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'هذه الواجهة تخص المال أو تسجيل الدخول أو الحذف، لذلك لا يمكن إرسالها من هنا',
 	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'هذه الواجهة تغيّر البيانات، والتغيير من هذه الصفحة مغلق',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة',
 ];

@@ -197,7 +197,7 @@ class VisitorContext
         // Country comes from a header a CDN resolved, never from a GPS reading and never from a
         // geo-IP lookup this application performs on the request path. With no such header the
         // answer is simply "not available", which is what the reports will say.
-        $header = (string) config('analytics.privacy.country_header', '');
+        $header = app(AnalyticsPolicy::class)->countryHeader();
         $value = $header !== '' ? (string) $request->headers->get($header) : '';
 
         return $this->country = preg_match('/^[A-Za-z]{2}$/', $value) === 1 ? strtoupper($value) : null;

@@ -71,6 +71,16 @@ class RegulatedMarketRulesTest extends TestCase
         }
     }
 
+    public function test_a_product_needs_clearance_when_its_category_is_one_the_operator_named(): void
+    {
+        foreach ([[8, 9], [7]] as $named) {
+            $this->globalRules(mode: 'strict', rules: ['category_ids' => $named]);
+            $said[] = $this->refusalFor($this->saudi);
+        }
+
+        $this->assertSame([null, RegulatedProductGate::NEEDS_CLEARANCE], $said);
+    }
+
     public function test_a_market_can_regulate_what_the_platform_does_not(): void
     {
         $this->globalRules(mode: 'off');

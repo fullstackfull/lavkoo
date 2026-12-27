@@ -11830,4 +11830,5 @@ return [
 	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'La respuesta de esta interfaz contiene un secreto, por eso nunca se muestra aquí',
 	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'Esta interfaz trata de dinero, inicio de sesión o eliminación, por eso nunca se envía desde aquí',
 	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'Esta interfaz modifica datos, y modificar datos desde esta página está desactivado',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'El resumen no se ha ejecutado recientemente, por lo que los últimos días pueden estar incompletos',
 ];

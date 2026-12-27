@@ -12,6 +12,7 @@ use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsCodeScopeCatalog;
@@ -332,6 +333,18 @@ class TheProductFormsAgreeOnWhatTheShelfIsTest extends TestCase
     // ---- harness -------------------------------------------------------------------------------------------------------------------
 
     /** The product this seller owns, so an edit request has something of its own to edit. */
+    public function test_a_new_product_of_a_seller_waits_to_be_approved_only_while_the_operator_wants_it(): void
+    {
+        foreach ([1, 0] as $value) {
+            DB::table('business_settings')->updateOrInsert(['type' => 'new_product_approval'], ['value' => $value]);
+            Cache::flush();
+            $request = Request::create('/vendor/products/add', 'POST', $this->panelFields([]));
+            $approved[] = app(ProductService::class)->getAddProductData(request: $request, addedBy: 'seller', shopId: 1)['request_status'];
+        }
+
+        $this->assertSame([0, 1], $approved);
+    }
+
     private function sellersOwnProduct(): int
     {
         return $this->insertCodedProduct(code: 'OWN100', country: 'SA', extra: ['user_id' => 5, 'added_by' => 'seller']);

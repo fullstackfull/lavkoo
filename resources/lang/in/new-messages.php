@@ -4523,4 +4523,5 @@ return [
 	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'इस इंटरफ़ेस के उत्तर में गोपनीय जानकारी है, इसलिए इसे यहाँ नहीं दिखाया जाता',
 	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'यह इंटरफ़ेस पैसे, साइन इन या हटाने से जुड़ा है, इसलिए इसे यहाँ से नहीं भेजा जाता',
 	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'यह इंटरफ़ेस डेटा बदलता है, और इस पृष्ठ से बदलाव बंद है',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'रोलअप हाल ही में नहीं चला है, इसलिए पिछले कुछ दिनों के आँकड़े अधूरे हो सकते हैं',
 ];
