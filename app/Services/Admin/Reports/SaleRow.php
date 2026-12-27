@@ -31,7 +31,7 @@ class SaleRow extends Fluent
     public static function allOf(Builder $sales, ?string $period = null): Collection
     {
         $columns = [...self::COUNTED, ...(Schema::hasColumns('orders', self::MONEY_OF_THE_SALE) ? self::MONEY_OF_THE_SALE : [])];
-        $numbers = array_filter((new Order())->getCasts(), static fn (string $type): bool => in_array($type, self::NUMBERS, strict: true));
+        $numbers = array_filter($sales->getModel()->getCasts(), static fn (string $type): bool => in_array($type, self::NUMBERS, strict: true));
         $numbers = array_intersect_key($numbers, array_flip($columns));
         $rows = $sales->select($columns)->when($period, static fn (Builder $query, string $expression): Builder => $query->selectRaw($expression))
             ->toBase()->get();

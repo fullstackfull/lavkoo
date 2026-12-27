@@ -12,6 +12,13 @@ class AProductThatIsNoLongerOnSaleHasNoQuickViewTest extends TestCase
 {
     use OpensTheWholeShop;
 
+    protected function tearDown(): void
+    {
+        $this->closeTheWholeShop();
+
+        parent::tearDown();
+    }
+
     public function test_it_is_not_found_and_a_product_on_sale_still_opens(): void
     {
         $this->openTheWholeShop();

@@ -155,7 +155,7 @@ class AMarketingMessageNeedsTheConsentOfItsOwnShopTest extends TwoShopsTestCase
             [$email] = $this->emailsTo($customer);
             $body = $this->bodyOf($email);
             $this->assertStringEndsWith(" - {$own['name']}", (string) $email->getSubject());
-            foreach (["<h2>{$own['name']}</h2>", $own['product'], $own['price']] as $itsOwn) {
+            foreach (["<div class=\"lk-mail-foot-name\">{$own['name']}</div>", $own['product'], $own['price']] as $itsOwn) {
                 $this->assertStringContainsString($itsOwn, $body);
             }
             $this->assertStringNotContainsString(self::SHOPS[self::OTHER_SHOP[$shop]]['product'], $body, 'the product of a shop nobody agreed to');
@@ -180,7 +180,7 @@ class AMarketingMessageNeedsTheConsentOfItsOwnShopTest extends TwoShopsTestCase
             [$email] = $this->emailsTo($customer);
             $body = $this->bodyOf($email);
             $this->assertSame("News of the month - {$own['name']}", $email->getSubject());
-            $this->assertStringContainsString("<h2>{$own['name']}</h2>", $body);
+            $this->assertStringContainsString("<div class=\"lk-mail-foot-name\">{$own['name']}</div>", $body);
             $this->assertStringContainsString(route('home', ['storefront' => $shop]), $body);
             $link = (string) $this->unsubscribeLinkIn($body);
             $this->assertTheLinkStops(link: $link, customer: $customer, shop: $shop, channel: MarketingConsent::CHANNEL_EMAIL);

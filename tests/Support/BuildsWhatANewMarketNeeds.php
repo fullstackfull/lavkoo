@@ -77,6 +77,7 @@ trait BuildsWhatANewMarketNeeds
     protected function forgetWhatThePlatformRemembers(): void
     {
         Cache::flush();
+        cacheRemoveByType(type: 'currencies');
         clearWebConfigCacheKeys();
         StorefrontCatalog::flush();
         app(LegalEntityRegistry::class)->flush();

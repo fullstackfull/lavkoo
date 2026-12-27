@@ -8,7 +8,7 @@
             <a href="{{ $shopUrl }}">{{ translate('shop_now') }}</a>
         </div>
     </div>
-    <x-letter.closing>
+    <x-letter.closing :shop="$companyName">
         <p>{{ translate('you_receive_this_newsletter_because_you_signed_up_for_it') }}</p>
         <p><a href="{{ $unsubscribeUrl }}">{{ translate('stop_offers_and_news_by_email') }}</a></p>
     </x-letter.closing>

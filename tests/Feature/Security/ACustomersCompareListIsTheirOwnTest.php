@@ -75,6 +75,14 @@ class ACustomersCompareListIsTheirOwnTest extends TestCase
         $this->assertSame(404, app(CompareController::class)->compare_product_store($this->askedWith([]))->status());
     }
 
+    public function test_a_product_that_is_gone_can_still_be_taken_off_the_list(): void
+    {
+        DB::table('products')->where('id', 1)->delete();
+
+        $this->assertSame(200, app(CompareController::class)->compare_product_store($this->askedWith(['product_id' => 1]))->status());
+        $this->assertFalse(DB::table('product_compares')->where('user_id', self::CUSTOMER)->exists());
+    }
+
     private function replace(array $input): JsonResponse
     {
         return app(CompareController::class)->compare_product_replace($this->askedWith($input));

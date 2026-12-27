@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Analytics;
+namespace Tests\Feature\Monitoring;
 
 use App\Services\Analytics\VisitorContext;
 use Illuminate\Http\Request;
