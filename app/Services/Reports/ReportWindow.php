@@ -93,13 +93,15 @@ final class ReportWindow
     /**
      * The period a report screen was asked for, by the same rule as `make()`: "custom" with a day missing or unreadable is this year, which
      * is what the screen then says in its own filter, rather than a report with no days to draw.
+     *
+     * @param Request|array<string, mixed> $request the chart of a report is also asked for with the bare filter
      */
-    public static function typeAsked(Request $request): string
+    public static function typeAsked(Request|array $request): string
     {
         return self::make(
-            type: RequestText::of($request['date_type']),
-            from: RequestText::of($request['from']),
-            to: RequestText::of($request['to']),
+            type: RequestText::of($request['date_type'] ?? null),
+            from: RequestText::of($request['from'] ?? null),
+            to: RequestText::of($request['to'] ?? null),
         )->type;
     }
 

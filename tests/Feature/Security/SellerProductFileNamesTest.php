@@ -6,6 +6,7 @@ use App\Http\Controllers\RestAPI\v2\seller\ProductController as ProductControlle
 use App\Http\Controllers\RestAPI\v3\seller\ProductController as ProductControllerV3;
 use App\Models\Seller;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -96,6 +97,30 @@ class SellerProductFileNamesTest extends TestCase
 
         $this->assertSame(403, $response->status());
         $this->assertStringContainsString($field, $response->getContent());
+    }
+
+    /** @return array<string, array{array<string, mixed>, list<string>, string|null}> what is posted, the files that come with it, and the field that is refused for a file */
+    public static function readyDigitalProducts(): array
+    {
+        $variants = ['extensions_type' => json_encode(['PDF']), 'extensions_options_PDF' => json_encode(['small', 'large'])];
+
+        return [
+            'one file for the whole product, not sent' => [[], [], 'digital_file_ready'],
+            'one file for each variation, both sent' => [$variants, ['digital_files_pdf_small', 'digital_files_pdf_large'], null],
+            'one file for each variation, one not sent' => [$variants, ['digital_files_pdf_small'], 'digital_files'],
+        ];
+    }
+
+    /** @param array<string, mixed> $posted @param list<string> $files */
+    #[DataProvider('readyDigitalProducts')]
+    public function test_the_seller_app_v3_asks_for_the_file_of_the_product_or_of_each_variation(array $posted, array $files, ?string $refused): void
+    {
+        $request = Request::create('/api/v3/seller/products/add', 'POST', $this->v3Fields($posted + ['code' => '1', 'product_type' => 'digital', 'digital_product_type' => 'ready_product']),
+            files: array_fill_keys($files, UploadedFile::fake()->create('guide.pdf', 1)));
+
+        $answer = json_decode(app(ProductControllerV3::class)->add_new($request)->getContent(), true);
+
+        $this->assertSame($refused === null ? [] : [$refused], array_values(array_intersect(array_column($answer['errors'], 'code'), ['digital_file_ready', 'digital_files'])));
     }
 
     #[DataProvider('fieldsThatCarryAName')]

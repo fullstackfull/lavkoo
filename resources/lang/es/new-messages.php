@@ -11753,4 +11753,13 @@ return [
 	'answer_try_again_in_seconds' => 'Vuelve a intentarlo en :seconds segundos',
 	'currency_in_use_stays' => 'Esta moneda está en uso: es la predeterminada, la de un mercado o hay pedidos registrados en ella. No se puede eliminar ni cambiar su código.',
 	'payout_method_is_no_longer_offered' => 'Este método de pago ya no se ofrece. Elija otro.',
+	'no_currency_found' => 'No se encontró ninguna moneda',
+	'no_error_logs_data_found' => 'No se encontraron registros de errores',
+	'no_help_topic_list' => 'Aún no hay temas de ayuda',
+	'no_language_found' => 'No se encontró ningún idioma',
+	'no_reason_list' => 'Aún no hay motivos',
+	'no_social_media_link_list' => 'Aún no hay enlaces de redes sociales',
+	'no_sub_category_found' => 'No se encontró ninguna subcategoría',
+	'no_sub_sub_category_found' => 'No se encontró ninguna subcategoría de segundo nivel',
+	'no_support_ticket_found' => 'No se encontró ningún tique de soporte',
 ];

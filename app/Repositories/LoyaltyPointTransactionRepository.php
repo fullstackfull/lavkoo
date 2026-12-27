@@ -6,6 +6,8 @@ use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Services\Customer\CustomerPointsWriter;
 use App\Models\LoyaltyPointTransaction;
 use App\Services\Storefront\LedgerOrigin;
+use App\Utils\DateRangeFilter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -82,9 +84,7 @@ class LoyaltyPointTransactionRepository implements LoyaltyPointTransactionReposi
         // The same single-row aggregate as the wallet report's, and the same error 1140 under ONLY_FULL_GROUP_BY: a sort of an
         // implicit group by a column the group does not name. Sorting one row changes nothing.
         $query = $this->loyaltyPointTransaction->selectRaw('sum(credit) as total_credit, sum(debit) as total_debit')
-            ->when(($filters['from'] && $filters['to']), function ($query) use ($filters) {
-                $query->whereBetween('created_at', [$filters['from'] . ' 00:00:00', $filters['to'] . ' 23:59:59']);
-            })
+            ->tap(fn (Builder $query) => DateRangeFilter::keepDays(query: $query, from: $filters['from'] ?? null, to: $filters['to'] ?? null))
             ->when($filters['transaction_type'], function ($query) use ($filters) {
                 $query->where('transaction_type', $filters['transaction_type']);
             })

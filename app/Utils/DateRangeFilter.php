@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
@@ -52,6 +53,14 @@ final class DateRangeFilter
         }
 
         return implode(self::SEPARATOR, array_map(fn (string $day): string => Carbon::createFromFormat('Y-m-d', $day)->format(self::FORMAT), $days));
+    }
+
+    /** Keeps the rows created on the days that were asked for, of which either may be left open. */
+    public static function keepDays(Builder $query, ?string $from, ?string $to): Builder
+    {
+        return $query
+            ->when(!empty($from), fn (Builder $query) => $query->where('created_at', '>=', trim($from) . ' 00:00:00'))
+            ->when(!empty($to), fn (Builder $query) => $query->where('created_at', '<=', trim($to) . ' 23:59:59'));
     }
 
     /**

@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Models\Review;
+use App\Utils\DateRangeFilter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -105,9 +107,7 @@ class ReviewRepository implements ReviewRepositoryInterface
                     ->when(!empty($whereInFilters['customer_id']), fn ($query) => $query->whereIn('customer_id', $whereInFilters['customer_id']))
                     ->when(isset($whereInFilters['product_id'], $whereInFilters['customer_id']) && empty($whereInFilters['product_id']) && empty($whereInFilters['customer_id']), fn ($query) => $query->where('id', null));
             })
-            ->when(isset($filters['from']) && isset($filters['to']), function ($query) use ($filters) {
-                return $query->whereBetween('created_at', [$filters['from'] . ' 00:00:00', $filters['to'] . ' 23:59:59']);
-            })
+            ->tap(fn (Builder $query) => DateRangeFilter::keepDays(query: $query, from: $filters['from'] ?? null, to: $filters['to'] ?? null))
             ->when(isset($filters['product_id']) && $filters['product_id'] != 0, function ($query) use ($filters) {
                 return $query->where('product_id', $filters['product_id']);
             })

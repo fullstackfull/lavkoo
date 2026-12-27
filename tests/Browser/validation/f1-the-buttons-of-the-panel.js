@@ -833,6 +833,196 @@ const groups = {
         await taken('EX-7723a74643', `/admin/refund-section/refund/details/${one('SELECT id FROM refund_requests ORDER BY id LIMIT 1')}`);
         rows(`UPDATE order_details SET digital_file_after_sell=NULL WHERE id=${line}`);
     },
+    filters: async () => {
+        const old = { date_type: 'custom_date', from: '2020-01-01', to: '2020-01-31' };
+        const listed = () => page.evaluate(() => [...document.querySelectorAll('table tbody tr')].filter((row) => !row.closest('.modal, .offcanvas')).length);
+        const ask = async (id, fields) => {
+            await button(id).first().evaluate((form, wanted) => {
+                Object.entries(wanted).forEach(([name, value]) => {
+                    [...form.elements].filter((field) => field.name === name).forEach((field) => {
+                        if (field.type === 'checkbox') field.checked = value; else field.value = value;
+                        field.disabled = false;
+                    });
+                });
+            }, fields);
+            await Promise.all([page.waitForNavigation(), button(id).first().evaluate((form) => {
+                const send = [...form.elements].find((field) => field.type === 'submit') || document.querySelector(`[type=submit][form="${form.id}"]`);
+                if (send) send.click(); else form.requestSubmit();
+            })]);
+            await pause(700);
+        };
+        const fewer = (id, address, fields) => step(id, `the filter on ${address.split('?')[0]} narrows what is listed`, true, async () => {
+            await go(page, address);
+            await pause(600);
+            const was = await listed();
+            await ask(id, fields);
+            const now = await listed();
+
+            return was > 0 && now < was ? true : [was, now];
+        });
+        const answers = (id, address, fields, words) => step(id, `the question asked on ${address.split('?')[0]} is answered`, true, async () => {
+            await go(page, address);
+            await pause(600);
+            const said = () => button(id).first().evaluate((form) => (form.closest('.card, .k-card')?.parentElement || form).innerText);
+            const was = await said();
+            await ask(id, fields);
+            const now = await said();
+
+            return !words.test(was) && words.test(now) ? true : [was.slice(-80), now.slice(-120)];
+        });
+        await fewer('FL-21e67ae790', '/admin/deal/clearance-sale', { searchValue: 'zzzz' });
+        await fewer('FL-d315237bf4', '/admin/delivery-man/rating/1', { searchValue: 'zzzz' });
+        await fewer('FL-0551728cf8', '/admin/marketplace/seller-verification', { status: 'expired' });
+        rows("INSERT INTO inventory_cost_layers (inventory_location_id,product_id,variant_key,sku,source_type,dedupe_key,received_at,quantity_received,quantity_remaining,unit_cost,currency,created_at) VALUES (1,2,'','TICK-1','manual','tick-1',NOW(),5,5,10,'SAR',NOW()),(1,2,'','TICK-2','manual','tick-2',NOW(),5,5,10,'SAR',NOW())");
+        await fewer('FL-ff60d38a1f', '/admin/operational-costs/product-costs', { q: 'TICK-2' });
+        rows("DELETE FROM inventory_cost_layers WHERE dedupe_key LIKE 'tick-%'");
+        await fewer('FL-9af0eaab1b', '/admin/operational-costs/profit', { from: old.from, to: old.to });
+        await fewer('FL-0742a95ff6', '/admin/report/all-product', old);
+        await fewer('FL-4e4b652757', '/admin/report/order', old);
+        await fewer('FL-6281ff441c', '/admin/report/vendor-earning', { date_type: 'today' });
+        await fewer('FL-a6cd3b5b07', '/admin/reviews/list', { to: old.to });
+        await fewer('FL-6ebd63433e', '/admin/transaction/expense-transaction-list', old);
+        await fewer('FL-0e160798f8', '/admin/transaction/order-transaction-list', old);
+        await fewer('FL-2459002f98', '/admin/customer/subscriber-list', { choose_first: '3' });
+        await answers('FL-6c86e4196b', '/admin/marketplace/commission-rules', { preview_amount: '100', preview_seller_id: '1' }, /صافي/);
+        await answers('FL-619fbd8075', '/admin/marketplace/shipping-zones', { country: 'SA', weight: '2', order_value: '100' }, /المنطقة:|لا /);
+        await answers('FL-1a439cff9e', '/admin/marketplace/payment-routing', { amount: '100', country: 'SA' }, /بالترتيب:/);
+        await step('FL-508a057c86', 'as many barcodes are drawn as were asked for', 9 / 4, async () => {
+            await go(page, '/admin/products/barcode/2');
+            const drawn = () => page.locator('.barcode_image, .barcodea4 .item, [class*=barcode] .item').count();
+            const was = await drawn();
+            await ask('FL-508a057c86', { limit: '9' });
+
+            return await drawn() / was;
+        });
+        rows("INSERT INTO categories (name,slug,icon,parent_id,position,created_at) VALUES ('Tick deep','tick-deep','',39,2,NOW()),('Other deep','other-deep','',39,2,NOW())");
+        await fewer('FL-2654f52eaf', '/admin/sub-sub-category/view', { searchValue: 'Tick' });
+        rows("DELETE FROM categories WHERE slug IN ('tick-deep','other-deep')");
+        await answers('FL-2495c85267', '/admin/support-ticket/view', { searchValue: 'zzzz' }, /لا يوجد|لا توجد|لم /);
+        rows("INSERT INTO restock_products (product_id,created_at,updated_at) VALUES (2,NOW(),NOW()),(2,'2021-05-05','2021-05-05')");
+        await fewer('FL-959b68bbad', '/admin/products/request-restock-list', { to: '2022-01-01' });
+        rows('DELETE FROM restock_products WHERE product_id=2');
+        rows("INSERT INTO provider_api_logs (provider,operation,correlation_id,method,url,success,created_at) VALUES ('m5azn','tick','tick','GET','https://tick.test',1,NOW()),('torod_point','tick','tick','GET','https://tick.test',0,NOW())");
+        await fewer('FL-c706ec4ba4', '/admin/fulfillment-providers/logs', { provider: 'm5azn', operation: 'tick' });
+        rows("DELETE FROM provider_api_logs WHERE operation='tick'");
+        await answers('FL-18262d1601', '/admin/analytics/journeys', { visitor: one('SELECT visitor_id FROM analytics_events GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1') }, /أول ظهور|الزيارات/);
+        await answers('FL-c0eb615eb7', '/admin/operational-costs/contracts/1', { on: '2020-01-01' }, /لم تكن/);
+        await answers('FL-913870f9f9', '/admin/shipping/destination-permissions', { product_id: '2' }, /Elvane/);
+        const holds = (id, address, field, value, opened) => step(id, `the choice made on ${address.split('?')[0]} is kept by the page it opens`, [value, true], async () => {
+            await go(page, address);
+            await pause(700);
+            await button(id).first().locator(`[name=${field}]`).evaluate((select, wanted) => { select.value = wanted; }, value);
+            await Promise.all([page.waitForNavigation(), button(id).first().evaluate((form) => { const send = form.querySelector('[type=submit]'); if (send) send.click(); else form.requestSubmit(); })]);
+            await pause(700);
+
+            return [new URL(page.url()).searchParams.get(field), await opened()];
+        });
+        await holds('FL-def2bbf5d5', '/admin/system-setup/email-templates/customer/registration-verification', 'market', 'KW', async () => await button('FL-def2bbf5d5').first().locator('[name=market]').inputValue() === 'KW');
+        await holds('FL-edc46cd6cb', '/admin/push-notification/index', 'market', 'KW', async () => await button('FL-edc46cd6cb').first().locator('[name=market]').inputValue() === 'KW');
+        await holds('FL-4f845a2b39', '/admin/seo-settings/translations', 'entity_type', 'brand', async () => await button('FL-4f845a2b39').first().locator('[name=entity_type]').inputValue() === 'brand');
+        await step('FL-2babd58cb6', 'the search of the chats keeps the customers who fit', true, async () => {
+            await go(page, '/admin/messages/index/customer');
+            await pause(700);
+            const shown = () => page.locator('.chat_list, .list_filter').locator('visible=true').count();
+            const was = await shown();
+            await page.fill('#myInput', 'zzzz');
+            await page.locator('#myInput').press('Enter');
+            await pause(700);
+            const now = await shown();
+
+            return was > 0 && now === 0 ? true : [was, now];
+        });
+        await step('FL-36bda70cb6', 'an answer to a customer is sent and stands in the chat', 1, async () => {
+            await go(page, '/admin/messages/index/customer');
+            await pause(700);
+            const form = button('FL-36bda70cb6').first();
+            await form.locator('[name=message]').fill('Tick answer');
+            await form.locator('button[type=submit], #msgSendBtn').first().click();
+            await pause(3000);
+            const many = Number(one("SELECT COUNT(*) FROM chattings WHERE message='Tick answer'"));
+            rows("DELETE FROM chattings WHERE message='Tick answer'");
+
+            return many;
+        });
+        await step('FL-21427f75d2', 'the four sheets of the costs are taken for the days that are asked for', [true, true, true, true], async () => {
+            await go(page, '/admin/operational-costs/reports');
+            await pause(700);
+            const taken = [];
+            for (const form of await button('FL-21427f75d2').all()) {
+                const file = page.waitForEvent('download', { timeout: 60000 });
+                await form.evaluate((sheet) => sheet.requestSubmit());
+                taken.push(require('fs').statSync(await (await file).path()).size > 100);
+            }
+
+            return taken;
+        });
+        const customer = one('SELECT id FROM users WHERE is_active=1 ORDER BY id LIMIT 1');
+        rows(`INSERT INTO wallet_transactions (user_id,transaction_id,credit,debit,admin_bonus,balance,transaction_type,created_at,updated_at) VALUES (${customer},'tick-1',10,0,2,12,'add_fund',NOW(),NOW()),(${customer},'tick-2',10,0,3,12,'add_fund','2021-02-02','2021-02-02')`);
+        await fewer('FL-88e3136002', '/admin/transaction/wallet-bonus?date_type=custom_date&from=2020-01-01&to=2030-01-01', { date_type: 'custom_date', from: '2021-01-01', to: '2021-12-31' });
+        rows("DELETE FROM wallet_transactions WHERE transaction_id LIKE 'tick-%'");
+        const goods = () => page.locator('.pos-product-item, .pos-item-wrap .action-select-product, .action-select-product').count();
+        await step('FL-e47e353d10', 'the search of the till keeps the products that fit', true, async () => {
+            await go(page, '/admin/pos');
+            await pause(700);
+            const was = await goods();
+            await ask('FL-e47e353d10', { searchValue: 'Glowmere Aloe mascara 13' });
+            const now = await goods();
+
+            return was > now && now > 0 ? true : [was, now];
+        });
+        await step('FL-75bee940d8', 'the till shows the kind of product that is asked for', true, async () => {
+            await go(page, '/admin/pos');
+            await pause(700);
+            const was = await goods();
+            await ask('FL-75bee940d8', { product_type: 'digital' });
+            const now = await goods();
+
+            return now > 0 && now !== was ? true : [was, now];
+        });
+        const lines = () => page.locator('#cart tbody tr, .pos-cart-table tbody tr, .cart--update').count();
+        await step('FL-e9477464ea', 'a product is put in the basket of the till from its quick view', true, async () => {
+            await go(page, '/admin/pos?searchValue=Glowmere+Aloe+mascara+13');
+            await pause(900);
+            await page.locator('.action-select-product, .pos-product-item').first().click();
+            await pause(2000);
+            await button('FL-e9477464ea').first().locator('.quick-view-modal-add-cart-button, .action-add-to-cart, button').locator('visible=true').last().click();
+            await pause(2500);
+
+            return await lines() > 0;
+        });
+        await step('FL-53077894ca', 'the basket of the till is emptied once that is confirmed', 0, async () => {
+            await go(page, '/admin/pos');
+            await pause(900);
+            await page.locator('[data-bs-target="#clearCartModal"]').first().click();
+            await pause(600);
+            await Promise.all([page.waitForNavigation(), button('FL-53077894ca').first().locator('[type=submit]').click()]);
+            await pause(900);
+
+            return lines();
+        });
+        await step('FL-e6c5c4713c', 'the search of the tax details keeps the order that fits', true, async () => {
+            await go(page, `/admin/report/get-tax-report?date_range_type=this_fiscal_year&calculate_tax_on=all_source&tax_rate[]=${one('SELECT id FROM taxes ORDER BY id LIMIT 1')}`);
+            await pause(700);
+            const [details, form] = await page.evaluate(() => [document.querySelector('a[href*="get-tax-details"]')?.href, document.querySelector('form')?.outerHTML.length]);
+            if (!details) return `no line of the report leads to its details (${form})`;
+            await go(page, details.replace(/^https?:\/\/[^/]+/, ''));
+            await pause(700);
+            const was = await listed();
+            await ask('FL-e6c5c4713c', { search: 'zzzz' });
+
+            return was > await listed() ? true : [was, await listed()];
+        });
+        await step('TB-de21e04eb8', 'the words of a message are written in each language', true, async () => {
+            await go(page, '/admin/push-notification/index');
+            await pause(700);
+            const shown = () => page.locator('.lang-form:visible').first().getAttribute('class');
+            const was = await shown();
+            await page.locator('[data-feature="TB-de21e04eb8"]:not(.active)').first().click();
+            await pause(500);
+
+            return await shown() !== was;
+        });
+    },
 };
 
 (async () => {

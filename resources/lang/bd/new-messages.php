@@ -4596,4 +4596,13 @@ return [
 	'answer_try_again_in_seconds' => ':seconds সেকেন্ড পরে আবার চেষ্টা করুন',
 	'currency_in_use_stays' => 'এই মুদ্রাটি ব্যবহৃত হচ্ছে: এটি ডিফল্ট, কোনো বাজারের মুদ্রা, অথবা এতে অর্ডার নথিভুক্ত আছে। এটি মুছে ফেলা বা এর কোড পরিবর্তন করা যাবে না।',
 	'payout_method_is_no_longer_offered' => 'এই অর্থপ্রদান পদ্ধতিটি আর দেওয়া হচ্ছে না। অন্য একটি বেছে নিন।',
+	'no_currency_found' => 'কোনো মুদ্রা পাওয়া যায়নি',
+	'no_error_logs_data_found' => 'কোনো ত্রুটি লগ পাওয়া যায়নি',
+	'no_help_topic_list' => 'কোনো সহায়তা বিষয় নেই',
+	'no_language_found' => 'কোনো ভাষা পাওয়া যায়নি',
+	'no_reason_list' => 'কোনো কারণ নেই',
+	'no_social_media_link_list' => 'কোনো সোশ্যাল মিডিয়া লিংক নেই',
+	'no_sub_category_found' => 'কোনো উপশ্রেণি পাওয়া যায়নি',
+	'no_sub_sub_category_found' => 'কোনো উপ-উপশ্রেণি পাওয়া যায়নি',
+	'no_support_ticket_found' => 'কোনো সাপোর্ট টিকিট পাওয়া যায়নি',
 ];

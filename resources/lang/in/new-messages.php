@@ -4446,4 +4446,13 @@ return [
 	'answer_try_again_in_seconds' => ':seconds सेकंड बाद फिर कोशिश करें',
 	'currency_in_use_stays' => 'यह मुद्रा उपयोग में है: यह डिफ़ॉल्ट है, किसी बाज़ार की मुद्रा है, या इसमें ऑर्डर दर्ज हैं। इसे हटाया या इसका कोड बदला नहीं जा सकता।',
 	'payout_method_is_no_longer_offered' => 'यह भुगतान तरीका अब उपलब्ध नहीं है। कोई दूसरा चुनें।',
+	'no_currency_found' => 'कोई मुद्रा नहीं मिली',
+	'no_error_logs_data_found' => 'कोई त्रुटि लॉग नहीं मिला',
+	'no_help_topic_list' => 'अभी कोई सहायता विषय नहीं है',
+	'no_language_found' => 'कोई भाषा नहीं मिली',
+	'no_reason_list' => 'अभी कोई कारण नहीं है',
+	'no_social_media_link_list' => 'अभी कोई सोशल मीडिया लिंक नहीं है',
+	'no_sub_category_found' => 'कोई उप-श्रेणी नहीं मिली',
+	'no_sub_sub_category_found' => 'कोई उप-उप-श्रेणी नहीं मिली',
+	'no_support_ticket_found' => 'कोई सहायता टिकट नहीं मिला',
 ];

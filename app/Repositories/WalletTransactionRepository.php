@@ -7,6 +7,8 @@ use App\Models\WalletTransaction;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\WalletPosting;
 use App\Services\Storefront\LedgerOrigin;
+use App\Utils\DateRangeFilter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -80,9 +82,7 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
         // screen was a 500 under strict mode. Sorting one row changes nothing, so the sort is gone and the two figures are
         // the two figures.
         $query = $this->walletTransaction->selectRaw('sum(credit) as total_credit, sum(debit) as total_debit')
-            ->when((!empty($filters['from']) && !empty($filters['to'])), function ($query) use ($filters) {
-                $query->whereBetween('created_at', [$filters['from'] . ' 00:00:00', $filters['to'] . ' 23:59:59']);
-            })
+            ->tap(fn (Builder $query) => DateRangeFilter::keepDays(query: $query, from: $filters['from'] ?? null, to: $filters['to'] ?? null))
             ->when(!empty($filters['transaction_type']) && $filters['transaction_type'] != 'all', function ($query) use ($filters) {
                 $query->where('transaction_type', $filters['transaction_type']);
             })

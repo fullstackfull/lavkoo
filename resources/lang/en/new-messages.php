@@ -15372,4 +15372,10 @@ return [
 	'answer_try_again_in_seconds' => 'Please try again in :seconds seconds',
 	'currency_in_use_stays' => 'This currency is in use: it is the default, the money of a market, or orders are recorded in it. It cannot be deleted and its code cannot change.',
 	'payout_method_is_no_longer_offered' => 'This payout method is no longer offered. Choose another one.',
+	'no_currency_found' => 'No currency found',
+	'no_error_logs_data_found' => 'No error logs found',
+	'no_help_topic_list' => 'No help topics yet',
+	'no_language_found' => 'No language found',
+	'no_reason_list' => 'No reasons yet',
+	'no_social_media_link_list' => 'No social media links yet',
 ];

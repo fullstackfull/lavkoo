@@ -26,6 +26,7 @@ use Modules\TaxModule\app\Services\TaxReportMoney;
 use Modules\TaxModule\app\Services\TaxService;
 use Modules\TaxModule\app\Traits\AdminTaxReportManagement;
 use Modules\TaxModule\app\Traits\VatTaxConfiguration;
+use Modules\TaxModule\app\Models\OrderTax;
 
 class VendorTaxReportController extends Controller
 {
@@ -98,10 +99,10 @@ class VendorTaxReportController extends Controller
             $taxItemArr = [
                 'name' => $typeName
             ];
-            foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTax) {
+            foreach ($orderTaxItem->groupBy(fn (OrderTax $tax): string => $tax->tax_name . '|' . (float) $tax->tax_rate) as $orderTax) {
                 $totalAmount = $this->reportMoney->totalOfTaxes(orderTaxes: $orderTax, transactions: $orderTransactions);
                 $taxItemArr['data'][] = [
-                    'name' => ucwords($taxItemKey),
+                    'name' => ucwords($orderTax->first()->tax_name),
                     'tax_rate' => $orderTax->first()->tax_rate,
                     'total_amount' => $this->oneNumberOf(figures: $totalAmount, currenciesDiffer: $currenciesDiffer),
                     ...$this->totalAmountKeptApart(totalAmount: $totalAmount),

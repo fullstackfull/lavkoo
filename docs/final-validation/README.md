@@ -2,10 +2,10 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 6,764 من 8,632 وظيفة قابلة للاختبار الآن (78.4%)، ونجح منها 6,762، وفشل 2؛ والمجموع 9,311.**
+**اختُبرت 6,807 من 8,632 وظيفة قابلة للاختبار الآن (78.9%)، ونجح منها 6,805، وفشل 2؛ والمجموع 9,311.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 593 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 553 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
 - نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `BT-a90d55b18e`، `EX-850deb3f65`، `BT-0fe699177f`، `EX-a8cfe77898`، `TB-bbafb76eb5`، `EX-7f87c2847f`.
@@ -25,7 +25,7 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 780 | 372 | 0 | 84 | 116 | 187 | 0 | 21 | 0 |
-| لوحة الإدارة | 3432 | 2519 | 1 | 273 | 477 | 146 | 0 | 16 | 383 |
+| لوحة الإدارة | 3432 | 2562 | 1 | 233 | 474 | 146 | 0 | 16 | 383 |
 | لوحة البائع | 904 | 700 | 1 | 71 | 42 | 45 | 0 | 45 | 119 |
 | تطبيق العميل | 580 | 500 | 0 | 18 | 3 | 21 | 0 | 38 | 0 |
 | تطبيق البائع | 671 | 346 | 0 | 59 | 246 | 20 | 0 | 0 | 0 |
@@ -40,7 +40,7 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6869 | 3658 | 1 | 282 | 2455 | 390 | 12 | 71 |
+| السعودية (SA) | 6869 | 3664 | 1 | 277 | 2454 | 390 | 12 | 71 |
 | الإمارات (AE) | 6867 | 334 | 0 | 279 | 5860 | 356 | 0 | 38 |
 | الكويت (KW) | 6867 | 520 | 0 | 291 | 5654 | 364 | 0 | 38 |
 | قطر (QA) | 6867 | 354 | 0 | 291 | 5828 | 356 | 0 | 38 |
@@ -53,12 +53,12 @@
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 1863 | 0 | 102 | 304 | 52 | 0 | 0 | 523 |
+| عناوين الخادم | 2321 | 1864 | 0 | 102 | 303 | 52 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 291 | 0 | 4 | 11 | 18 | 0 | 44 | 0 |
-| شاشات اللوحات والموقع | 552 | 350 | 0 | 139 | 18 | 10 | 0 | 35 | 0 |
+| شاشات اللوحات والموقع | 552 | 356 | 0 | 133 | 18 | 10 | 0 | 35 | 0 |
 | نماذج | 780 | 565 | 0 | 71 | 92 | 52 | 0 | 0 | 0 |
-| مرشحات | 192 | 126 | 0 | 52 | 4 | 10 | 0 | 0 | 0 |
-| تبويبات | 100 | 58 | 0 | 2 | 0 | 40 | 0 | 0 | 0 |
+| مرشحات | 192 | 161 | 0 | 19 | 2 | 10 | 0 | 0 | 0 |
+| تبويبات | 100 | 59 | 0 | 1 | 0 | 40 | 0 | 0 | 0 |
 | أزرار | 1198 | 860 | 2 | 79 | 45 | 209 | 0 | 3 | 0 |
 | تصدير وطباعة | 131 | 79 | 0 | 34 | 13 | 5 | 0 | 0 | 0 |
 | إعدادات | 201 | 65 | 0 | 0 | 124 | 12 | 0 | 0 | 0 |
@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 32 | 31 | 1 |
-| P2 | 113 | 105 | 8 |
-| P3 | 64 | 62 | 2 |
+| P2 | 116 | 108 | 8 |
+| P3 | 67 | 65 | 2 |
 | UX | 47 | 45 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
@@ -305,6 +305,12 @@
 | DEF-CTL-116 | P2 | The delivered file of a digital product could never be taken from a refund request | all | the page asked the file system whether a web address exists, which is never so | `the page uses the address the order line gives for its file, as the order page does` | PASSED |
 | DEF-CTL-117 | P3 | The notices and windows of the panel of a shop were drawn twice on every page | all | the layout included four parts that the body of the page includes already | `the layout leaves them to the body` | PASSED |
 | DEF-CTL-118 | P3 | The search of the categories of a delivery price lost the word that was typed | all | the box read a field of another name than the one it sends | `the box shows the word it sends` | PASSED |
+| DEF-CTL-119 | P2 | A filter with only one of its two days narrowed neither the reviews nor the totals of the wallet and points reports | all | three queries counted the days only when both were given | `one reading of the two days, either of which may be open` | PASSED |
+| DEF-CTL-120 | P2 | A digital product whose files come with its variations could not be added from the app of the shops | all | the rule asked for the one file of every ready product | `the file of the product is asked for where it has no variations, and the file of each variation where it has` | PASSED |
+| DEF-CTL-121 | P2 | The tax report named one rate for the taxes of the same name of two markets | SA, AE | the lines of the summary were grouped by the name of the tax alone | `a line for each name and rate` | PASSED |
+| DEF-CTL-122 | P3 | The best riders of a shop were not listed best first | all | the list counted the deliveries and never ordered by them | `ordered by what each delivered` | PASSED |
+| DEF-CTL-123 | P3 | Nine sentences of empty lists, and two refusals of a refund in the app, stood in English on an Arabic screen | all | the words were missing from, or English in, the Arabic files; the two refusals were not translated at all | `the words are there in the seven languages and both refusals are translated` | PASSED |
+| DEF-CTL-124 | P3 | The chart of three reports stopped when it was asked for with a bare filter | all | the reader of the period took a request alone | `it takes the bare filter as well` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -395,7 +401,7 @@
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| - | 1853 | 0 |
+| - | 1857 | 0 |
 | 390 | 176 | 0 |
 | 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
@@ -404,7 +410,7 @@
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
 | desktop | 184 | 0 |
-| desktop 1440 | 7597 | 29 |
+| desktop 1440 | 7683 | 29 |
 | desktop 1440 Arabic | 735 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 113 | 0 |
@@ -440,11 +446,11 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 11536 | 60 |
+| chromium | 11622 | 60 |
 | customer app (flutter test, live binding, driven) | 363 | 0 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
-| none (PHP) | 1853 | 0 |
+| none (PHP) | 1857 | 0 |
 | webkit | 8 | 0 |
 
 ## التكاملات الخارجية

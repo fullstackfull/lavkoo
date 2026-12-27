@@ -150,7 +150,7 @@ class RefundController extends Controller
         if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true))
         {
-            return response()->json(['message'=>'Customer has not sufficient loyalty point to take refund for this order'],302);
+            return response()->json(['message' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order')],302);
         }
 
         if($refund->change_by =='admin'){

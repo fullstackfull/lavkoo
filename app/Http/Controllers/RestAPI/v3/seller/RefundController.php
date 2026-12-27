@@ -187,12 +187,12 @@ class RefundController extends Controller
         // whichever of the two words carries it, and `refunded` is the word that actually moves them.
         if (WhenARefundWouldTakePointsBelowZero::refusesTheRefund(held: (float) app(MarketBalanceReader::class)->forTheOrder(kind: MarketBalanceKind::Loyalty, customer: $user, orderId: $refund->order_id), wanted: $loyalty_point)
             && in_array($request->refund_status, ['approved', 'refunded'], true)) {
-            return response()->json(['message' => 'Customer has not sufficient loyalty point to take refund for this order'], 403);
+            return response()->json(['message' => translate('customer_has_not_sufficient_loyalty_point_to_take_refund_for_this_order')], 403);
         }
 
         if ($refund->change_by == 'admin') {
 
-            return response()->json(['message' => 'refunded status can not be changed!! Admin already changed the status : ' . $refund->status . '!!'], 403);
+            return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!! ' . translate('admin_already_changed_the_status') . ': ' . translate($refund->status)], 403);
         }
         if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
             return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 403);
