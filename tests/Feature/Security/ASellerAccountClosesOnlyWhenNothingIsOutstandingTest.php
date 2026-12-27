@@ -79,6 +79,7 @@ class ASellerAccountClosesOnlyWhenNothingIsOutstandingTest extends TestCase
         return [
             'the seller app' => ['delete', '/api/v3/seller/account-delete'],
             'the older seller app' => ['get', '/api/v2/seller/account-delete'],
+            'the older seller app at the newer address' => ['get', '/api/v3/seller/account-delete'],
         ];
     }
 

@@ -285,24 +285,25 @@ class DeliveryManController extends Controller
 
     public function getOrderWiseEarningListByFilter(Request $request, $id): JsonResponse
     {
+        $currentFilters = array_map(
+            static fn (mixed $asked): array|string => in_array($asked, [null, 'all'], true) ? 'all' : (array) $asked,
+            ['order_status' => $request['order_status'], 'payment_status' => $request['payment_status']],
+        );
         $orders = $this->orderRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
-            filters: ['delivery_man_id' => $id,
+            filters: [
+                'delivery_man_id' => $id,
                 'whereHas_deliveryMan' => 0,
-                'whereIn_order_status' => $request['order_status'] ?? 'all',
-                'whereIn_payment_status' => $request['payment_status'] ?? 'all'
+                'whereIn_order_status' => $currentFilters['order_status'],
+                'whereIn_payment_status' => $currentFilters['payment_status'],
             ],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
-        $currentFilters = [
-            'order_status' => $request['order_status'] ?? 'all',
-            'payment_status' => $request['payment_status'] ?? 'all'
-        ];
 
         return response()->json([
             'view' => view('admin-views.delivery-man.earning-statement._table', compact('orders', 'currentFilters'))->render(),
-            'count' => count($orders),
+            'count' => $orders->total(),
         ]);
     }
 

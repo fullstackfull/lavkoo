@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 
 $root = dirname(__DIR__, 3);
-foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'CACHE_DRIVER' => 'array', 'SESSION_DRIVER' => 'array', 'APP_KEY' => 'base64:' . base64_encode(random_bytes(32))] as $name => $value) {
+foreach (['APP_ENV' => 'testing', 'APP_URL' => 'http://127.0.0.1', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'CACHE_DRIVER' => 'array', 'SESSION_DRIVER' => 'array', 'APP_KEY' => 'base64:' . base64_encode(random_bytes(32))] as $name => $value) {
     putenv("{$name}={$value}");
     $_ENV[$name] = $_SERVER[$name] = $value;
 }
@@ -42,6 +42,12 @@ echo Blade::render(<<<'BLADE'
     <button type="button" id="open-edit" data-k-drawer-open="edit">open</button>
     <x-k.drawer id="edit" title="Beside the page">What is edited</x-k.drawer>
     @include('partials.experience.mode-toggle')
+    <button type="button" id="v2-header-search">search</button>
+    @include('layouts.admin.partials._modals')
+    <script src="/public/assets/new/back-end/libs/jquery/jquery-3.7.1.min.js"></script>
+    <script src="/public/assets/backend/libs/bootstrap/bootstrap.bundle.min.js"></script>
+    @include('layouts.admin.partials.v2._advance-search-script')
+    @stack('script')
     </body>
     </html>
     BLADE);

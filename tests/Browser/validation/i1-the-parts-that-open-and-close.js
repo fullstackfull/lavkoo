@@ -1,5 +1,5 @@
 // The parts no screen of a running shop shows at every moment, each on its own with the scripts the panels and the shop load: a drawer is closed,
-// a selection is forgotten, the filter of a list opens one editor at a time, and the shop turns dark and is dark on the next visit.
+// a selection is forgotten, the filter of a list opens one editor at a time, the search of the panel asks for what is typed, and the shop turns dark and is dark on the next visit.
 //
 //   PLAYWRIGHT=$(npm root -g)/playwright node i1-the-parts-that-open-and-close.js        (no server is asked for anything)
 const { execFileSync } = require('child_process');
@@ -19,7 +19,17 @@ const check = (what, expected, actual) => {
 (async () => {
     const browser = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND'] });
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-    await context.route('**/*', (route) => (route.request().url() === address ? route.fulfill({ contentType: 'text/html', body: drawn }) : route.abort()));
+    const searched = [];
+    await context.route('**/*', (route) => {
+        const asked = new URL(route.request().url());
+        if (asked.href === address) return route.fulfill({ contentType: 'text/html', body: drawn });
+        if (/^\/public\/assets\/[\w/.-]+\.js$/.test(asked.pathname) && !asked.pathname.includes('..')) return route.fulfill({ path: path.join(root, asked.pathname) });
+        if (asked.pathname !== '/admin/v2/advanced-search') return route.abort();
+        const word = asked.searchParams.get('keyword') || '';
+        searched.push(`${route.request().method()} ${word}`);
+        const found = (word ? ['first', 'second'] : ['of-late']).map((name) => `<div class="search-item-wrapper"><a class="search-list-item" href="#${name}">${name} ${word}</a></div>`).join('');
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ htmlView: `<div class="search-list">${found}</div>` }) });
+    });
     const page = await context.newPage();
     const faults = [];
     page.on('pageerror', (fault) => faults.push(fault.message));
@@ -66,6 +76,19 @@ const check = (what, expected, actual) => {
     await page.locator('[data-lk-toggle="mode"]').evaluate((one) => one.click());
     await page.waitForTimeout(900);
     check('the shop turns dark, remembers it, and turns light again', [['light', 'false'], ['dark', 'true', 'dark'], ['light', 'false', 'light']], [light.slice(0, 2), dark, await mode()]);
+
+    await page.click('#v2-header-search');
+    await page.waitForSelector('#advanceSearchModal.show');
+    const ofLate = (await page.locator('#searchResults').innerText()).trim();
+    await page.waitForTimeout(400);
+    await page.locator('#advance-search-input-global').pressSequentially('orders', { delay: 20 });
+    await page.waitForFunction(() => document.querySelector('#searchResults').innerText.includes('orders'));
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    check('the search of the panel opens with what was looked for of late, asks once for what is typed, and Enter opens the one that is marked and sends no form', ['of-late', ['GET ', 'GET orders'], `${address}#second`], [ofLate, searched, page.url()]);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    check('Escape closes the search', false, await shown('#advanceSearchModal'));
 
     check('no script failed', [], faults);
     await browser.close();
