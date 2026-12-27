@@ -13,23 +13,33 @@
         {!! $body !!}
     </div>
     <div class="text-center">
-        <p><span class="text-primary">{{translate('note')}}:</span> {{ isset($data['walletTransaction']) ? ($data['walletTransaction']->transaction_type=='add_fund_by_admin' ? translate('reward_by_company_admin') : translate('loyalty_point_to_wallet')): translate('reward_by_company_admin') }}</p>
+        <p><span class="text-primary">{{translate('note')}}:</span> {{ match ($data['walletTransaction']->transaction_type ?? 'add_fund_by_admin') {
+                'add_fund_by_admin' => translate('add_fund_by_admin'),
+                'add_fund' => translate('add_fund'),
+                default => translate('loyalty_point_to_wallet'),
+            } }}</p>
     </div>
     <div class="email-table p-2 bg-color-white-smoke table-responsive">
-        <table class="table table-borderless align-middle">
+        <table class="table table-borderless align-middle mx-auto">
             <tbody>
             <tr>
-                <th class="text-nowrap">{{ translate('transaction_Id') }}</th>
-                <th>{{ translate('transaction_date') }}</th>
-                <th>{{ translate('credit') }}</th>
-                <th>{{ translate('debit') }}</th>
-                <th>{{ translate('balance') }}</th>
+                <th>{{ translate('transaction_Id') }}</th>
+                <td class="word-break">{{$data['walletTransaction']->transaction_id ?? 'ebdaa18c'}}</td>
             </tr>
             <tr>
-                <td>{{$data['walletTransaction']->transaction_id ?? 'ebdaa18c'}}</td>
-                <td class="word-break">{{date('d M,Y h:i:A',strtotime($data['walletTransaction']->created_at??now()))}}</td>
+                <th>{{ translate('transaction_date') }}</th>
+                <td class="word-break">{{date('Y-m-d H:i',strtotime($data['walletTransaction']->created_at??now()))}}</td>
+            </tr>
+            <tr>
+                <th>{{ translate('credit') }}</th>
                 <td>{{ isset($data['walletTransaction']) ? webOrderMoney(order: WalletRowMoney::of($data['walletTransaction']), amount: $data['walletTransaction']->credit) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 5000), currencyCode: getCurrencyCode())}}</td>
+            </tr>
+            <tr>
+                <th>{{ translate('debit') }}</th>
                 <td>{{ isset($data['walletTransaction']) ? webOrderMoney(order: WalletRowMoney::of($data['walletTransaction']), amount: $data['walletTransaction']->debit) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 700), currencyCode: getCurrencyCode())}}</td>
+            </tr>
+            <tr>
+                <th>{{ translate('balance') }}</th>
                 <td>{{ isset($data['walletTransaction']) ? webWalletBalanceMoney(movement: $data['walletTransaction'], amount: $data['walletTransaction']->balance) :setCurrencySymbol(amount: usdToDefaultCurrency(amount: 1000), currencyCode: getCurrencyCode())}}</td>
             </tr>
             </tbody>

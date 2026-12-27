@@ -1,4 +1,6 @@
 @php
+    use App\Services\Storefront\MarketLanguage;
+
     $companyName = getWebConfig(name: 'company_name');
     $companyLogo = getWebConfig(name: 'company_web_logo');
     $title = $template['title'] ?? null;
@@ -8,7 +10,7 @@
     $buttonName = $template['button_name'] ?? null;
 @endphp
 <!DOCTYPE html>
-<html>
+<html lang="{{ getLanguageCode(country_code: getDefaultLanguage()) }}" dir="{{ MarketLanguage::directionOfLocale(locale: getDefaultLanguage()) }}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">

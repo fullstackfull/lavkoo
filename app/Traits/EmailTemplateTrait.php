@@ -120,6 +120,7 @@ trait EmailTemplateTrait
                     }
                 }
             }
+            $this->useTheShippedWordsNobodyWroteOver(template: $template, userType: $userType, templateName: $templateName);
             $socialMedia = SocialMedia::where(['status' => 1])->get();
             $template['body'] = $this->textVariableFormat(
                 value: $template['body'],
@@ -194,6 +195,23 @@ trait EmailTemplateTrait
     }
 
     /**
+     * A stored template keeps the English it was filled with. Until the operator writes it over or adds the recipient's language to it, the
+     * recipient reads the same words in the language they chose.
+     */
+    private function useTheShippedWordsNobodyWroteOver(EmailTemplate $template, string $userType, string $templateName): void
+    {
+        if (!$template->exists || !(new EmailTemplateService)->isAsShipped(userType: $userType, templateName: $templateName, body: $template->getRawOriginal('body'))) {
+            return;
+        }
+
+        $shipped = $this->asShipped(userType: $userType, templateName: $templateName);
+        $written = $template->translationCurrentLanguage->pluck('key')->all();
+        foreach (array_diff(['title', 'body', 'footer_text', 'copyright_text'], $written) as $field) {
+            $template[$field] = $shipped?->{$field} ?? $template[$field];
+        }
+    }
+
+    /**
      * A template as it is shipped, for an installation whose row of it is not written yet: the rows are written when somebody first opens the
      * templates in the panel, and until then a customer who had forgotten their password was told that a letter was sent, and none was.
      */
@@ -219,7 +237,13 @@ trait EmailTemplateTrait
         ]);
     }
 
+    /** The rows hold the English of each template: the other languages of a template are its translations. */
     public function getEmailTemplateDataForUpdate($userType): void
+    {
+        app(MessageLanguage::class)->write(language: 'en', callback: fn () => $this->fillTheTemplatesOf(userType: $userType));
+    }
+
+    private function fillTheTemplatesOf(string $userType): void
     {
         // The PLATFORM's own rows: a market's template is not one of the installation's templates and must be neither counted as the
         // existing row for its name nor deleted by this housekeeping (I1-03).

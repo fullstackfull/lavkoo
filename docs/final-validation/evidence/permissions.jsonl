@@ -1,0 +1,37 @@
+{"p":"3rd_party_setup","mine":34,"others":45,"shut":[],"open":[]}
+{"p":"analytics_campaigns","inner":true,"implied":false,"gained":["GET analytics/campaigns"],"lost":[],"err":[]}
+{"p":"analytics_export","inner":true,"implied":false,"gained":["GET analytics/export/device"],"lost":[],"err":[]}
+{"p":"analytics_journeys","inner":true,"implied":false,"gained":["GET analytics/journeys"],"lost":[],"err":[]}
+{"p":"analytics_settings","inner":true,"implied":false,"gained":["GET analytics/settings"],"lost":[],"err":[]}
+{"p":"business_settings","mine":47,"others":45,"shut":[],"open":[]}
+{"p":"dashboard","mine":2,"others":46,"shut":[],"open":[]}
+{"p":"analytics_view","inner":true,"implied":true,"gained":["GET analytics/overview","GET analytics/live","GET analytics/audience","GET analytics/revenue"],"lost":[],"err":[]}
+{"p":"catalog","mine":23,"others":45,"shut":[],"open":[]}
+{"p":"developer_snapshot","inner":true,"implied":false,"gained":["POST developer/snapshot"],"lost":[],"err":[]}
+{"p":"developer_console","inner":true,"implied":false,"gained":["POST developer/try/none"],"lost":[],"err":[]}
+{"p":"developer_view","inner":true,"implied":true,"gained":["GET developer","GET developer/download/openapi"],"lost":[],"err":[]}
+{"p":"marketing","mine":26,"others":44,"shut":[],"open":[]}
+{"p":"marketplace","mine":27,"others":45,"shut":[],"open":[]}
+{"p":"monitoring_errors","inner":true,"implied":true,"gained":["GET monitoring/errors","GET monitoring/requests","GET monitoring/apis","GET monitoring/integrations"],"lost":[],"err":[]}
+{"p":"monitoring_infrastructure","inner":true,"implied":false,"gained":["GET monitoring/server","GET monitoring/database","GET monitoring/queues","GET monitoring/backups","GET monitoring/scheduler"],"lost":[],"err":[]}
+{"p":"monitoring_logs","inner":true,"implied":false,"gained":["GET monitoring/logs"],"lost":[],"err":[]}
+{"p":"monitoring_security","inner":true,"implied":false,"gained":["GET monitoring/security"],"lost":[],"err":[]}
+{"p":"monitoring_settings","inner":true,"implied":false,"gained":["GET monitoring/settings","GET monitoring/alerts"],"lost":[],"err":[]}
+{"p":"operational_costs","mine":15,"others":45,"shut":[],"open":[]}
+{"p":"monitoring_view","inner":true,"implied":true,"gained":["GET monitoring/overview","GET monitoring/orders","GET monitoring/payments","GET monitoring/inventory"],"lost":[],"err":[]}
+{"p":"orders","mine":4,"others":45,"shut":[],"open":[]}
+{"p":"pos","mine":9,"others":45,"shut":[],"open":[]}
+{"p":"sales_channels","mine":10,"others":45,"shut":[],"open":[]}
+{"p":"people","mine":22,"others":44,"shut":[],"open":[]}
+{"p":"storefront_default","mine":2,"others":46,"shut":[],"open":[]}
+{"p":"storefront_legal_write","mine":2,"others":46,"shut":[],"open":[]}
+{"p":"system_settings","mine":19,"others":45,"shut":[],"open":[]}
+{"p":"theme_publish","inner":true,"implied":false,"gained":["POST theme/version/publish"],"lost":[],"err":[]}
+{"p":"theme_styles","inner":true,"implied":true,"gained":["POST theme/studio/look"],"lost":[],"err":[]}
+{"p":"themes_and_addons","mine":28,"others":45,"shut":[],"open":[]}
+{"p":"reports","mine":21,"others":45,"shut":[],"open":[]}
+{"p":"storefront_legal_approve","mine":2,"others":46,"shut":[],"open":[]}
+{"p":"storefront_lifecycle","mine":3,"others":45,"shut":[],"open":[]}
+{"p":"theme_edit","inner":true,"implied":true,"gained":["GET theme/builder","POST theme/builder/section/reorder"],"lost":[],"err":[]}
+{"p":"theme_restore","inner":true,"implied":true,"gained":["POST theme/version/restore"],"lost":[],"err":[]}
+{"p":"theme_view","inner":true,"implied":true,"gained":["GET theme","GET theme/builder"],"lost":[],"err":[]}

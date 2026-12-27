@@ -26,7 +26,7 @@
                 <table class="email-table table table-borderless">
                     <tr>
                         <td >{{translate('Order').'#'.($data['order']->id ?? '312312')}}</td>
-                        <td >{{ ($data['order']?->customer['phone'] ?? '+091231231')}}</td>
+                        <td >{{ isset($data['order']) ? $data['order']->customer?->phone : '+091231231' }}</td>
                     </tr>
                     <tr>
                         <td>
@@ -39,7 +39,7 @@
                                             <img width="35" class="product-image aspect-1 border"
                                                 src="{{ getStorageImages(path: $detail?->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}"
                                                  alt="">
-                                            <div class="product-title">{{substr($product->name, 0, 50)}}</div>
+                                            <div class="product-title">{{mb_substr($product->name, 0, 50)}}</div>
                                         </div>
                                     @endif
                                 @endforeach

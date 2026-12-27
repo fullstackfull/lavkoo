@@ -3,11 +3,24 @@
 namespace App\Services;
 
 use App\Enums\EmailTemplateKey;
+use App\Services\Notification\MessageLanguage;
 use App\Traits\FileManagerTrait;
 
 class EmailTemplateService
 {
     use FileManagerTrait;
+
+    private const SAYS_WHERE_THE_SHOP_IS = [
+        EmailTemplateKey::REGISTRATION, EmailTemplateKey::REGISTRATION_APPROVED, EmailTemplateKey::REGISTRATION_DENIED,
+        EmailTemplateKey::ACCOUNT_ACTIVATION, EmailTemplateKey::ACCOUNT_SUSPENDED, EmailTemplateKey::ACCOUNT_UNBLOCK, EmailTemplateKey::ACCOUNT_BLOCK,
+    ];
+
+    /** The first twelve signs of the sha1 of each body a row was filled with before the words were kept in the language files. */
+    private const BODIES_SHIPPED_BEFORE = [
+        '428c7699731d', '3cdd71c0e3eb', '32658ad36dc4', '38888c1618e6', 'd4de07324558', '24825b329b51', '6d92ee8babb6',
+        '13603f5ca94c', '7c6f73e5df80', '442955f41285', 'b18fc1a966ee', 'e1948059f8f9', '9c944bdf51fa', 'cc47d25cc5bd',
+        'b43a85ad1a84', '0a8aeabaedc8', '79d3790e2fed',
+    ];
 
     public function getEmailTemplateData($userType): array
     {
@@ -68,7 +81,7 @@ class EmailTemplateService
             'title' => $title,
             'body' => $body,
             'hide_field' => $hideField,
-            'copyright_text' => translate('Copyright') . '{currentYear} {companyName}. ' . translate('all_right_reserved') . '.',
+            'copyright_text' => translate('Copyright') . ' {currentYear} {companyName}. ' . translate('all_right_reserved') . '.',
             'footer_text' => translate('please_contact_us_for_any_queries') . ',' . translate('_we_are_always_happy_to_help') . '.',
         ];
     }
@@ -110,54 +123,72 @@ class EmailTemplateService
 
     public function getTitleData(string $userType, $templateName): string
     {
-        $titleData = [
-            EmailTemplateKey::REGISTRATION => 'Registration Complete',
-            EmailTemplateKey::REGISTRATION_VERIFICATION => 'Registration Verification',
-            EmailTemplateKey::REGISTRATION_FROM_POS => 'Registration Complete',
-            EmailTemplateKey::REGISTRATION_APPROVED => 'Registration Approved',
-            EmailTemplateKey::REGISTRATION_DENIED => 'Registration Denied',
-            EmailTemplateKey::ACCOUNT_ACTIVATION => 'Account Activation',
-            EmailTemplateKey::ACCOUNT_SUSPENDED => 'Account Suspended',
-            EmailTemplateKey::ACCOUNT_UNBLOCK => 'Account Unblocked',
-            EmailTemplateKey::ACCOUNT_BLOCK => 'Account Blocked',
-            EmailTemplateKey::DIGITAL_PRODUCT_DOWNLOAD => 'Congratulations',
-            EmailTemplateKey::DIGITAL_PRODUCT_OTP => 'Digital Product Download OTP Verification',
-            EmailTemplateKey::ORDER_PLACE => 'Order' . ' # ' . '{orderId}' . ' Has Been Placed Successfully!',
-            EmailTemplateKey::FORGET_PASSWORD => 'Change Password Request',
-            EmailTemplateKey::ORDER_RECEIVED => 'New Order Received',
-            EmailTemplateKey::ADD_FUND_TO_WALLET => 'Transaction Successful',
-            EmailTemplateKey::RESET_PASSWORD_VERIFICATION => 'OTP Verification For Password Reset',
-        ];
-        return $titleData[$templateName];
+        return match ($templateName) {
+            EmailTemplateKey::REGISTRATION => translate('mail_title_registration'),
+            EmailTemplateKey::REGISTRATION_VERIFICATION => translate('mail_title_registration_verification'),
+            EmailTemplateKey::REGISTRATION_FROM_POS => translate('mail_title_registration_from_pos'),
+            EmailTemplateKey::REGISTRATION_APPROVED => translate('mail_title_registration_approved'),
+            EmailTemplateKey::REGISTRATION_DENIED => translate('mail_title_registration_denied'),
+            EmailTemplateKey::ACCOUNT_ACTIVATION => translate('mail_title_account_activation'),
+            EmailTemplateKey::ACCOUNT_SUSPENDED => translate('mail_title_account_suspended'),
+            EmailTemplateKey::ACCOUNT_UNBLOCK => translate('mail_title_account_unblock'),
+            EmailTemplateKey::ACCOUNT_BLOCK => translate('mail_title_account_block'),
+            EmailTemplateKey::DIGITAL_PRODUCT_DOWNLOAD => translate('mail_title_digital_product_download'),
+            EmailTemplateKey::DIGITAL_PRODUCT_OTP => translate('mail_title_digital_product_otp'),
+            EmailTemplateKey::ORDER_PLACE => translate('mail_title_order_place'),
+            EmailTemplateKey::FORGET_PASSWORD => translate('mail_title_forgot_password'),
+            EmailTemplateKey::ORDER_RECEIVED => translate('mail_title_order_received'),
+            EmailTemplateKey::ADD_FUND_TO_WALLET => translate('mail_title_add_fund_to_wallet'),
+            EmailTemplateKey::RESET_PASSWORD_VERIFICATION => translate('mail_title_reset_password_verification'),
+        };
     }
 
     public function getBodyData(string $userType, $templateName): string
     {
-        $userType = match ($userType) {
+        $words = match ($templateName) {
+            EmailTemplateKey::REGISTRATION => translate('mail_text_registration'),
+            EmailTemplateKey::REGISTRATION_VERIFICATION => translate('mail_text_registration_verification'),
+            EmailTemplateKey::REGISTRATION_FROM_POS => translate('mail_text_registration_from_pos'),
+            EmailTemplateKey::REGISTRATION_APPROVED => translate('mail_text_registration_approved'),
+            EmailTemplateKey::REGISTRATION_DENIED => translate('mail_text_registration_denied'),
+            EmailTemplateKey::ACCOUNT_ACTIVATION => translate('mail_text_account_activation'),
+            EmailTemplateKey::ACCOUNT_SUSPENDED => translate('mail_text_account_suspended'),
+            EmailTemplateKey::ACCOUNT_UNBLOCK => translate('mail_text_account_unblock'),
+            EmailTemplateKey::ACCOUNT_BLOCK => translate('mail_text_account_block'),
+            EmailTemplateKey::DIGITAL_PRODUCT_DOWNLOAD => translate('mail_text_digital_product_download'),
+            EmailTemplateKey::DIGITAL_PRODUCT_OTP => translate('mail_text_digital_product_otp'),
+            EmailTemplateKey::ORDER_PLACE => translate('mail_text_order_place'),
+            EmailTemplateKey::FORGET_PASSWORD => translate('mail_text_forgot_password'),
+            EmailTemplateKey::ORDER_RECEIVED => translate('mail_text_order_received'),
+            EmailTemplateKey::ADD_FUND_TO_WALLET => translate('mail_text_add_fund_to_wallet'),
+            EmailTemplateKey::RESET_PASSWORD_VERIFICATION => translate('mail_text_reset_password_verification'),
+        };
+
+        if ($templateName === EmailTemplateKey::ADD_FUND_TO_WALLET) {
+            return '<div style="text-align: center; ">' . $words . '</div><div style="text-align: center; "><br></div>';
+        }
+
+        if ($templateName === EmailTemplateKey::DIGITAL_PRODUCT_DOWNLOAD) {
+            return '<p>' . strtr($words, ['{emailId}' => '<b>{emailId}</b>']) . '<br></p>';
+        }
+
+        $recipient = match ($userType) {
             'admin' => '{adminName}',
             'customer' => '{userName}',
             'vendor' => '{vendorName}',
             'delivery-man' => '{deliveryManName}',
         };
+        $body = '<p><b>' . strtr(translate('mail_text_hello'), ['{name}' => $recipient]) . '</b></p><p>' . $words . '</p>';
 
-        $bodyData = [
-            EmailTemplateKey::REGISTRATION => '<div><b>Hi ' . $userType . ',</b></div><div><b><br></b></div><div>Congratulation! Your registration request has been send to admin successfully! Please wait until admin reviewal. </div><div><br></div><div>meanwhile click here to visit the {companyName} Shop Website</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>',
-            EmailTemplateKey::REGISTRATION_VERIFICATION => '<p><b>Hi ' . $userType . ',</b></p><p>Your verification code is</p>',
-            EmailTemplateKey::REGISTRATION_FROM_POS => '<p><b>Hi ' . $userType . ',</b></p><p>Thank you for joining {companyName} Shop.If you want to become a registered customer then reset your password below by using this email. Then you’ll be able to explore the website and app as a registered customer.</p>',
-            EmailTemplateKey::REGISTRATION_APPROVED => '<div><b>Hi ' . $userType . ',</b></div><div><b><br></b></div><div>Your registration request has been approved by admin. Now you can complete your store setting and start selling your product on {companyName} Shop. </div><div><br></div><div>Meanwhile, click here to visit the {companyName} shop website</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>',
-            EmailTemplateKey::REGISTRATION_DENIED => '<div><b>Hi ' . $userType . ',</b></div><div><b><br></b></div><div>Your registration request has been denied by admin. Please contact with admin or support center if you have any queries.</div><div><br></div><div>Meanwhile, click here to visit the {companyName} shop website</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>',
-            EmailTemplateKey::ACCOUNT_ACTIVATION => '<div><b>Hi ' . $userType . ',</b></div><div><b><br></b></div><div>Your account suspension has been revoked by admin. From now you can access your app and panel again Please contact us for any queries we’re always happy to help.</div><div><br></div><div>Meanwhile, click here to visit the {companyName} shop website</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>',
-            EmailTemplateKey::ACCOUNT_SUSPENDED => '<div><b>Hi ' . $userType . ',</b></div><div><b><br></b></div><div>Your account access has been suspended by admin.From now you can access your app and panel again Please contact us for any queries we’re always happy to help.</div><div><br></div><div>Meanwhile, click here to visit the {companyName} shop website</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>',
-            EmailTemplateKey::ACCOUNT_UNBLOCK => '<div><b>Hi ' . $userType . ',</b></div><div><b><br></b></div><div>Your account has been successfully unblocked. We appreciate your cooperation in resolving this issue. Thank you for your understanding and patience. </div><div><br></div><div>Meanwhile, click here to visit the {companyName} shop website</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>',
-            EmailTemplateKey::ACCOUNT_BLOCK => '<div><b>Hi ' . $userType . ',</b></div><div><b><br></b></div><div>Your account has been blocked due to suspicious activity by the admin .To resolve this issue please contact with admin or support center. We apologize for any inconvenience caused.</div><div><br></div><div>Meanwhile, click here to visit the {companyName}shop website</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>',
-            EmailTemplateKey::DIGITAL_PRODUCT_DOWNLOAD => '<p>Thank you for choosing {companyName} shop! Your digital product is ready for download. To download your product use your email <b>{emailId}</b> and order # {orderId} below.</b><br></p>',
-            EmailTemplateKey::DIGITAL_PRODUCT_OTP => '<p><b>Hi ' . $userType . ',</b></p><p>Your verification code is</p>',
-            EmailTemplateKey::ORDER_PLACE => '<p><b>Hi ' . $userType . ',</b></p><p>Your order from {vendorName} has been placed to know the current status of your order click track order</p>',
-            EmailTemplateKey::FORGET_PASSWORD => '<p><b>Hi ' . $userType . ',</b></p><p>Please click the link below to change your password.</p>',
-            EmailTemplateKey::ORDER_RECEIVED => '<p><b>Hi ' . $userType . ',</b></p><p>We have sent you this email to notify that you have a new order.You will be able to see your orders after login to your panel.</p>',
-            EmailTemplateKey::ADD_FUND_TO_WALLET => '<div style="text-align: center; ">Amount successfully credited to your wallet .</div><div style="text-align: center; "><br></div>',
-            EmailTemplateKey::RESET_PASSWORD_VERIFICATION => '<p><b>Hi ' . $userType . ',</b></p><p>Your verification code is</p>',
-        ];
-        return $bodyData[$templateName];
+        return in_array($templateName, self::SAYS_WHERE_THE_SHOP_IS, true)
+            ? $body . '<div>' . translate('mail_text_visit_the_shop') . '</div><div><font color="#0000ff"> <a href="{websiteUrl}" target="_blank">{websiteUrl}</a></font></div>'
+            : $body;
+    }
+
+    /** Whether a stored body is one the platform came with, which nobody has written over. */
+    public function isAsShipped(string $userType, string $templateName, ?string $body): bool
+    {
+        return in_array(substr(sha1((string) $body), 0, 12), self::BODIES_SHIPPED_BEFORE, true)
+            || $body === app(MessageLanguage::class)->write(language: 'en', callback: fn (): string => $this->getBodyData(userType: $userType, templateName: $templateName));
     }
 }

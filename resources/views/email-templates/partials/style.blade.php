@@ -351,6 +351,14 @@
         margin-right: auto;
 
     }
+    ul {
+        list-style: none;
+    }
+
+    .word-break {
+        word-break: break-word;
+    }
+
     .text-nowrap{
         white-space: nowrap;
     }

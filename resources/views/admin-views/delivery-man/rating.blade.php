@@ -207,15 +207,15 @@
                                     <div class="text-wrap">
                                         <x-k.badge tone="info"><span class="k-num">{{ $review->rating }}</span> <i class="fi fi-sr-star fs-10"></i></x-k.badge>
                                         <div class="content p-0 min-w-180 max-w-250 mt-1">
-                                            @if (strlen($review['comment']) > 200)
-                                                {{ substr($review['comment'], 0, 200) }}
+                                            @if (mb_strlen($review['comment']) > 200)
+                                                {{ mb_substr($review['comment'], 0, 200) }}
                                                 <span id="show-more-{{ $review->id }}" data-id="{{ $review->id }}"
                                                     class="toggle-more">
                                                     ...<a href="javascript:void(0)">{{ translate('show_more') }}</a>
                                                 </span>
                                                 <span id="show-more-content-{{ $review->id }}"
                                                     class="show-more-content">
-                                                    {{ substr($review['comment'], 200) }}
+                                                    {{ mb_substr($review['comment'], 200) }}
                                                     <span id="show-less-{{ $review->id }}"
                                                         data-id="{{ $review->id }}" class="toggle-less">
                                                         <a href="javascript:void(0)">{{ translate('show_less') }}</a>

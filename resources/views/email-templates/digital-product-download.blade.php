@@ -248,7 +248,7 @@ $direction = Session::get('direction');
                                                 <img class="product-image"
                                                      src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}"
                                                      style="" alt="">
-                                                <div class="product-title">{{substr($product->name, 0, 50)}}</div>
+                                                <div class="product-title">{{mb_substr($product->name, 0, 50)}}</div>
                                             </div>
                                         @endif
                                     @endforeach
