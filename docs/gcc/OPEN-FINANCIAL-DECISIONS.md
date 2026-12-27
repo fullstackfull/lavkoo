@@ -855,7 +855,42 @@ that changes nothing records nothing, because a line reading "paid to paid" is n
 by `tests/Feature/Security/AnOrderUnPaidByHandRecordsItselfTest` (11 cases). The reason the power stays is in that class's own docblock, so
 a reader who finds the asymmetry finds the reason with it.
 
+## 13. Whose tax a counter sale is charged when its goods stand in another market
+
+### What the platform does today
+
+A shop that works in several markets can sell at the counter goods that stand in any of them. All three tills — the administration's, the
+shop's panel and the seller app — take the tax from the platform's own setup, which is the home market's, whatever market the goods stand
+in. An order placed on the website is taxed by its own market. `DECISIONS.md` leaves this open and says the three tills move together.
+
+### The options
+
+- **13A** (recommended) — the tax of the market the goods stand in, in all three tills, for sales made from that day on.
+- **13B** — as today: the platform's own setup for every counter sale.
+
+### What is blocked until it is answered
+
+Counter sales of a shop outside the home market. Nothing is changed in the code until the answer comes, and no sale already made is changed
+by either answer.
+
+## 14. Which figure a request for money from the older seller app is measured by
+
+### What the platform does today
+
+The panel and the new seller app measure a shop's request for its money by the ledger. The older address, which released versions of the app
+still ask, measures it by the older total of the shop's wallet. Every request still waits for a person of the administration.
+
+### The options
+
+- **14A** (recommended) — the older address asks the ledger too, so one figure answers everywhere.
+- **14B** — the older address is closed and the app of that day has to be updated.
+- **14C** — as today, with the administration comparing the request with the ledger before paying.
+
+### What is blocked until it is answered
+
+Nothing else. Until then, compare a request with the ledger before it is paid.
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*, *"11A"*, *"12A"*. Each answer is written
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*, *"11A"*, *"12A"*, *"13A"*, *"14A"*. Each answer is written
 into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.
