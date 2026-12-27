@@ -5,6 +5,9 @@ namespace App\Services;
 use App\Packages\AdvanceSearch\AdvanceSearch;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Staff\StaffSearchHits;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route as RegisteredRoute;
+use Illuminate\Support\Facades\Route;
 
 /**
  * Drops from the header search what the signed-in employee's role does not hold. The search package filters only its menu hits by module;
@@ -93,8 +96,8 @@ class AdvancedSearchPermissionFilter
         $namesNoCountry = self::moduleOfType(type: $type) !== null && !StaffSearchHits::belongsToAMarket(type: $type);
 
         return $namesNoCountry
-            ? $this->access->everywhere(admin: auth('admin')->user(), permissions: [$module])
-            : $this->access->somewhere(admin: auth('admin')->user(), permissions: [$module]);
+            ? $this->access->everywhere(admin: auth('admin')->user(), permissions: explode(',', $module))
+            : $this->access->somewhere(admin: auth('admin')->user(), permissions: explode(',', $module));
     }
 
     /**
@@ -119,6 +122,11 @@ class AdvancedSearchPermissionFilter
             return $map[$uri];
         }
 
+        $askedByTheRoute = $this->moduleTheRouteAsksFor(uri: $uri);
+        if ($askedByTheRoute !== null) {
+            return $askedByTheRoute;
+        }
+
         // Longest-prefix fallback for dynamic URIs that share a path root
         // with a menu entry (e.g. admin/products/update/15 picks up the
         // module from admin/products/list/in-house's "catalog").
@@ -133,6 +141,16 @@ class AdvancedSearchPermissionFilter
         }
 
         return $bestModule;
+    }
+
+    /** The permission in front of the page itself, for a page the menu table does not list; null when the address is of no page or its page asks for none. */
+    private function moduleTheRouteAsksFor(string $uri): ?string
+    {
+        $path = '/' . strtok($uri, '?#');
+        $route = collect(Route::getRoutes()->get('GET'))->first(fn (RegisteredRoute $route): bool => $route->matches(request: Request::create(uri: $path)));
+        $module = collect($route?->gatherMiddleware())->first(fn (mixed $middleware): bool => is_string($middleware) && str_starts_with($middleware, 'module:'));
+
+        return $module === null ? null : substr($module, strlen('module:'));
     }
 
     /**

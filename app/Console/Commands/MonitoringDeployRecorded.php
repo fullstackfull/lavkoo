@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\EventLog;
 use App\Services\Monitoring\Support\Clock;
 use Illuminate\Console\Command;
@@ -27,6 +28,8 @@ use Illuminate\Support\Facades\DB;
  */
 class MonitoringDeployRecorded extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:deploy-recorded
                             {--release= : overrides the release read from version.json + .git}
                             {--sha= : overrides the commit sha}
@@ -42,6 +45,10 @@ class MonitoringDeployRecorded extends Command
 
     public function handle(EventLog $events): int
     {
+        if ($this->hasNoMonitoringStore(table: 'monitoring_deployments')) {
+            return self::FAILURE;
+        }
+
         $release = (string) ($this->option('release') ?: app_release_version());
         $sha = $this->option('sha') !== null ? (string) $this->option('sha') : app_commit_sha();
         $status = in_array($this->option('status'), ['success', 'failed', 'unknown'], true)

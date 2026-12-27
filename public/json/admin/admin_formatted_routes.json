@@ -126,229 +126,26 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "all_inhouse_Auction_Products",
-        "page_title_value": "all_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvYWxs",
-        "uri": "admin/auction/products/inhouse/list/all",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "upcoming_inhouse_Auction_Products",
-        "page_title_value": "upcoming_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvdXBjb21pbmc=",
-        "uri": "admin/auction/products/inhouse/list/upcoming",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "live_inhouse_Auction_Products",
-        "page_title_value": "live_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvbGl2ZQ==",
-        "uri": "admin/auction/products/inhouse/list/live",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "ready_to_claim_inhouse_Auction_Products",
-        "page_title_value": "ready_to_claim_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvcmVhZHlfdG9fY2xhaW0=",
-        "uri": "admin/auction/products/inhouse/list/ready_to_claim",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "purchase_complete_inhouse_Auction_Products",
-        "page_title_value": "purchase_complete_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvcHVyY2hhc2VfY29tcGxldGU=",
-        "uri": "admin/auction/products/inhouse/list/purchase_complete",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "ready_to_deliver_inhouse_Auction_Products",
-        "page_title_value": "ready_to_deliver_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvcmVhZHlfdG9fZGVsaXZlcg==",
-        "uri": "admin/auction/products/inhouse/list/ready_to_deliver",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "on_the_way_inhouse_Auction_Products",
-        "page_title_value": "on_the_way_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3Qvb25fdGhlX3dheQ==",
-        "uri": "admin/auction/products/inhouse/list/on_the_way",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "delivered_inhouse_Auction_Products",
-        "page_title_value": "delivered_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvZGVsaXZlcmVk",
-        "uri": "admin/auction/products/inhouse/list/delivered",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "unsold_inhouse_Auction_Products",
-        "page_title_value": "unsold_inhouse_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvdW5zb2xk",
-        "uri": "admin/auction/products/inhouse/list/unsold",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "new_vendor_Auction_Requests",
-        "page_title_value": "new_vendor_Auction_Requests",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcGVuZGluZw==",
-        "uri": "admin/auction/products/vendors/list/pending",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "all_vendor_Auction_Products",
-        "page_title_value": "all_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvYWxs",
-        "uri": "admin/auction/products/vendors/list/all",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "upcoming_vendor_Auction_Products",
-        "page_title_value": "upcoming_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvdXBjb21pbmc=",
-        "uri": "admin/auction/products/vendors/list/upcoming",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "live_vendor_Auction_Products",
-        "page_title_value": "live_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvbGl2ZQ==",
-        "uri": "admin/auction/products/vendors/list/live",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "ready_to_claim_vendor_Auction_Products",
-        "page_title_value": "ready_to_claim_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcmVhZHlfdG9fY2xhaW0=",
-        "uri": "admin/auction/products/vendors/list/ready_to_claim",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "purchase_complete_vendor_Auction_Products",
-        "page_title_value": "purchase_complete_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcHVyY2hhc2VfY29tcGxldGU=",
-        "uri": "admin/auction/products/vendors/list/purchase_complete",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "ready_to_deliver_vendor_Auction_Products",
-        "page_title_value": "ready_to_deliver_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcmVhZHlfdG9fZGVsaXZlcg==",
-        "uri": "admin/auction/products/vendors/list/ready_to_deliver",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "on_the_way_vendor_Auction_Products",
-        "page_title_value": "on_the_way_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3Qvb25fdGhlX3dheQ==",
-        "uri": "admin/auction/products/vendors/list/on_the_way",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "delivered_vendor_Auction_Products",
-        "page_title_value": "delivered_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvZGVsaXZlcmVk",
-        "uri": "admin/auction/products/vendors/list/delivered",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "unsold_vendor_Auction_Products",
-        "page_title_value": "unsold_vendor_Auction_Products",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvdW5zb2xk",
-        "uri": "admin/auction/products/vendors/list/unsold",
-        "uri_count": 6,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.index"
-    },
-    {
-        "page_title": "create_Auction_Product",
-        "page_title_value": "create_Auction_Product",
-        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9hZGQ=",
-        "uri": "admin/auction/products/add",
-        "uri_count": 4,
-        "method": "GET",
-        "view": "auction::admin-views.auction.products.add.index"
-    },
-    {
-        "page_title": "inhouse_Auction_Sales_Report",
-        "page_title_value": "inhouse_Auction_Sales_Report",
-        "key": "YWRtaW4vYXVjdGlvbi9pbmhvdXNlLWF1Y3Rpb24tc2FsZXM=",
-        "uri": "admin/auction/inhouse-auction-sales",
+        "page_title": "Manual_Message",
+        "page_title_value": "Manual_Message",
+        "key": "YWRtaW4vaW50ZWdyYXRpb25zL21hbnVhbC1tZXNzYWdl",
+        "uri": "admin/integrations/manual-message",
         "uri_count": 3,
         "method": "GET",
-        "view": "auction::admin-views.auction.sales-report.inhouse-auction-sales"
+        "view": "admin-views/integrations/manual-message",
+        "priority": 2,
+        "type": "page"
     },
     {
-        "page_title": "vendor_Auction_Sales_Report",
-        "page_title_value": "vendor_Auction_Sales_Report",
-        "key": "YWRtaW4vYXVjdGlvbi92ZW5kb3ItYXVjdGlvbi1zYWxlcw==",
-        "uri": "admin/auction/vendor-auction-sales",
-        "uri_count": 3,
+        "page_title": "Meta_App_Tracking",
+        "page_title_value": "Meta_App_Tracking",
+        "key": "YWRtaW4vbWV0YS1hcHA=",
+        "uri": "admin/meta-app",
+        "uri_count": 2,
         "method": "GET",
-        "view": "auction::admin-views.auction.sales-report.vendor-auction-sales"
-    },
-    {
-        "page_title": "auction_Vat_Tax_Report",
-        "page_title_value": "auction_Vat_Tax_Report",
-        "key": "YWRtaW4vYXVjdGlvbi9nZXQtdGF4LXJlcG9ydA==",
-        "uri": "admin/auction/get-tax-report",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "auction::admin-views.auction.sales-report.auction-tax-report"
-    },
-    {
-        "page_title": "digital_Payments",
-        "page_title_value": "digital_Payments",
-        "key": "YWRtaW4vYXVjdGlvbi9lbnRyeS1mZWUtcGF5bWVudHMvZGlnaXRhbA==",
-        "uri": "admin/auction/entry-fee-payments/digital",
-        "uri_count": 4,
-        "method": "GET",
-        "view": "auction::admin-views.auction.entry-fee-payments.list"
-    },
-    {
-        "page_title": "offline_Payments",
-        "page_title_value": "offline_Payments",
-        "key": "YWRtaW4vYXVjdGlvbi9lbnRyeS1mZWUtcGF5bWVudHMvb2ZmbGluZQ==",
-        "uri": "admin/auction/entry-fee-payments/offline",
-        "uri_count": 4,
-        "method": "GET",
-        "view": "auction::admin-views.auction.entry-fee-payments.list"
+        "view": "admin-views/third-party/meta-app/index",
+        "priority": 2,
+        "type": "page"
     },
     {
         "page_title": "dashboard",
@@ -358,6 +155,50 @@
         "uri_count": 2,
         "method": "GET",
         "view": "admin-views/system/dashboard",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Settings",
+        "page_title_value": "Settings",
+        "key": "YWRtaW4vc2V0dGluZ3M=",
+        "uri": "admin/settings",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/settings/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "audit_log",
+        "page_title_value": "audit_log",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvYXVkaXQtbG9n",
+        "uri": "admin/marketplace/audit-log",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/audit-log",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "authentication_security",
+        "page_title_value": "authentication_security",
+        "key": "YWRtaW4vc2V0dGluZ3MvYXV0aGVudGljYXRpb24=",
+        "uri": "admin/settings/authentication",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/settings/authentication",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "operating_rules",
+        "page_title_value": "operating_rules",
+        "key": "YWRtaW4vc2V0dGluZ3MvcG9saWNpZXM=",
+        "uri": "admin/settings/policies",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/settings/policies",
         "priority": 2,
         "type": "page"
     },
@@ -406,6 +247,17 @@
         "type": "page"
     },
     {
+        "page_title": "pay_later_payments_that_need_a_person",
+        "page_title_value": "pay_later_payments_that_need_a_person",
+        "key": "YWRtaW4vb3JkZXJzL3BheS1sYXRlci1wcm9taXNlcw==",
+        "uri": "admin/orders/pay-later-promises",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/order/pay-later-promises",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "Attribute",
         "page_title_value": "Attribute",
         "key": "YWRtaW4vYXR0cmlidXRlL3ZpZXc=",
@@ -450,17 +302,6 @@
         "type": "page"
     },
     {
-        "page_title": "category",
-        "page_title_value": "category",
-        "key": "YWRtaW4vY2F0ZWdvcnkvdXBkYXRl",
-        "uri": "admin/category/update",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "admin-views/category/category-edit",
-        "priority": 2,
-        "type": "page"
-    },
-    {
         "page_title": "sub_Category",
         "page_title_value": "sub_Category",
         "key": "YWRtaW4vc3ViLWNhdGVnb3J5L3ZpZXc=",
@@ -483,13 +324,24 @@
         "type": "page"
     },
     {
-        "page_title": "banner",
-        "page_title_value": "banner",
-        "key": "YWRtaW4vYmFubmVyL2xpc3Q=",
-        "uri": "admin/banner/list",
+        "page_title": "banner_placement_guide",
+        "page_title_value": "banner_placement_guide",
+        "key": "YWRtaW4vYmFubmVyL3BsYWNlbWVudC1ndWlkZQ==",
+        "uri": "admin/banner/placement-guide",
         "uri_count": 3,
         "method": "GET",
-        "view": "admin-views/banner/view",
+        "view": "admin-views/banner/placement-guide",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "theme_banners_as_displayed",
+        "page_title_value": "theme_banners_as_displayed",
+        "key": "YWRtaW4vYmFubmVyL3RoZW1lLWxheW91dA==",
+        "uri": "admin/banner/theme-layout",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/banner/theme-layout",
         "priority": 2,
         "type": "page"
     },
@@ -626,6 +478,303 @@
         "type": "page"
     },
     {
+        "page_title": "vendor_settlements",
+        "page_title_value": "vendor_settlements",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2V0dGxlbWVudHM=",
+        "uri": "admin/marketplace/settlements",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/settlements/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "seller_payouts",
+        "page_title_value": "seller_payouts",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcGF5b3V0cw==",
+        "uri": "admin/marketplace/payouts",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/payouts",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "product_moderation",
+        "page_title_value": "product_moderation",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcHJvZHVjdC1tb2RlcmF0aW9u",
+        "uri": "admin/marketplace/product-moderation",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/product-moderation",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "category_governance",
+        "page_title_value": "category_governance",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvY2F0ZWdvcnktZ292ZXJuYW5jZQ==",
+        "uri": "admin/marketplace/category-governance",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/category-governance",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "seller_verification",
+        "page_title_value": "seller_verification",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLXZlcmlmaWNhdGlvbg==",
+        "uri": "admin/marketplace/seller-verification",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-verification",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "brand_registry",
+        "page_title_value": "brand_registry",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvYnJhbmQtcmVnaXN0cnk=",
+        "uri": "admin/marketplace/brand-registry",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/brand-registry",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "seller_operations",
+        "page_title_value": "seller_operations",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLW9wZXJhdGlvbnM=",
+        "uri": "admin/marketplace/seller-operations",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-operations/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "open_seller_issues",
+        "page_title_value": "open_seller_issues",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLW9wZXJhdGlvbnMvaXNzdWVz",
+        "uri": "admin/marketplace/seller-operations/issues",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-operations/issues",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "seller_automation",
+        "page_title_value": "seller_automation",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLW9wZXJhdGlvbnMvYXV0b21hdGlvbg==",
+        "uri": "admin/marketplace/seller-operations/automation",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-operations/automation",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "keys_and_webhooks",
+        "page_title_value": "keys_and_webhooks",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLW9wZXJhdGlvbnMvaW50ZWdyYXRpb25z",
+        "uri": "admin/marketplace/seller-operations/integrations",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-operations/integrations",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "seller_staff",
+        "page_title_value": "seller_staff",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLW9wZXJhdGlvbnMvdGVhbQ==",
+        "uri": "admin/marketplace/seller-operations/team",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-operations/team",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "bulk_operations",
+        "page_title_value": "bulk_operations",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLW9wZXJhdGlvbnMvYnVsay1qb2Jz",
+        "uri": "admin/marketplace/seller-operations/bulk-jobs",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-operations/bulk-jobs",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "seller_scorecard",
+        "page_title_value": "seller_scorecard",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2VsbGVyLXNjb3JlY2FyZA==",
+        "uri": "admin/marketplace/seller-scorecard",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/seller-scorecard",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "suppliers",
+        "page_title_value": "suppliers",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc3VwcGxpZXJz",
+        "uri": "admin/marketplace/suppliers",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/suppliers",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "purchase_orders",
+        "page_title_value": "purchase_orders",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcHVyY2hhc2Utb3JkZXJz",
+        "uri": "admin/marketplace/purchase-orders",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/purchase-orders",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "new_purchase_order",
+        "page_title_value": "new_purchase_order",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcHVyY2hhc2Utb3JkZXJzL2NyZWF0ZQ==",
+        "uri": "admin/marketplace/purchase-orders/create",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/marketplace/purchase-order-create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "inventory_adjustments",
+        "page_title_value": "inventory_adjustments",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvaW52ZW50b3J5LWFkanVzdG1lbnRz",
+        "uri": "admin/marketplace/inventory-adjustments",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/inventory-adjustments",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "seller_sla",
+        "page_title_value": "seller_sla",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2xh",
+        "uri": "admin/marketplace/sla",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/sla",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "returns",
+        "page_title_value": "returns",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcmV0dXJucw==",
+        "uri": "admin/marketplace/returns",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/returns",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "reconciliation",
+        "page_title_value": "reconciliation",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcmVjb25jaWxpYXRpb24=",
+        "uri": "admin/marketplace/reconciliation",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/reconciliation",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "batches_and_expiry",
+        "page_title_value": "batches_and_expiry",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvYmF0Y2hlcw==",
+        "uri": "admin/marketplace/batches",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/batches",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "warehouses",
+        "page_title_value": "warehouses",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvd2FyZWhvdXNlcw==",
+        "uri": "admin/marketplace/warehouses",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/warehouses",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "fulfilment",
+        "page_title_value": "fulfilment",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvZnVsZmlsbG1lbnRz",
+        "uri": "admin/marketplace/fulfillments",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/fulfillments",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "shipping_zones",
+        "page_title_value": "shipping_zones",
+        "key": "YWRtaW4vbWFya2V0cGxhY2Uvc2hpcHBpbmctem9uZXM=",
+        "uri": "admin/marketplace/shipping-zones",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/shipping-zones",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "commission_rules",
+        "page_title_value": "commission_rules",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvY29tbWlzc2lvbi1ydWxlcw==",
+        "uri": "admin/marketplace/commission-rules",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/commission-rules",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "payment_routing",
+        "page_title_value": "payment_routing",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvcGF5bWVudC1yb3V0aW5n",
+        "uri": "admin/marketplace/payment-routing",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/payment-routing",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "exchange_rates",
+        "page_title_value": "exchange_rates",
+        "key": "YWRtaW4vbWFya2V0cGxhY2UvZXhjaGFuZ2UtcmF0ZXM=",
+        "uri": "admin/marketplace/exchange-rates",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/marketplace/exchange-rates",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "refund_transactions",
         "page_title_value": "refund_transactions",
         "key": "YWRtaW4vcmVwb3J0L3RyYW5zYWN0aW9uL3JlZnVuZC10cmFuc2FjdGlvbi1saXN0",
@@ -703,8 +852,8 @@
         "type": "page"
     },
     {
-        "page_title": "order_Transactions",
-        "page_title_value": "order_Transactions",
+        "page_title": "wallet_bonus",
+        "page_title_value": "wallet_bonus",
         "key": "YWRtaW4vdHJhbnNhY3Rpb24vd2FsbGV0LWJvbnVz",
         "uri": "admin/transaction/wallet-bonus",
         "uri_count": 3,
@@ -765,6 +914,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/coupon/add-new",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "agreements_of_the_shops",
+        "page_title_value": "agreements_of_the_shops",
+        "key": "YWRtaW4vY291cG9uL2FncmVlbWVudHM=",
+        "uri": "admin/coupon/agreements",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/coupon/agreements",
         "priority": 2,
         "type": "page"
     },
@@ -1110,6 +1270,28 @@
         "type": "page"
     },
     {
+        "page_title": "gateway_accounts_of_the_companies",
+        "page_title_value": "gateway_accounts_of_the_companies",
+        "key": "YWRtaW4vdGhpcmQtcGFydHkvcGF5bWVudC1tZXRob2QvYWNjb3VudHM=",
+        "uri": "admin/third-party/payment-method/accounts",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/third-party/payment-method/company-accounts",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "MyFatoorah_Saudi_Arabia",
+        "page_title_value": "MyFatoorah_Saudi_Arabia",
+        "key": "YWRtaW4vdGhpcmQtcGFydHkvcGF5bWVudC1tZXRob2QvbXlmYXRvb3JhaA==",
+        "uri": "admin/third-party/payment-method/myfatoorah",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/third-party/payment-method/myfatoorah",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "offline_Payment",
         "page_title_value": "offline_Payment",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvb2ZmbGluZS1wYXltZW50LW1ldGhvZC9pbmRleA==",
@@ -1209,17 +1391,6 @@
         "type": "page"
     },
     {
-        "page_title": "reCaptcha_Setup",
-        "page_title_value": "reCaptcha_Setup",
-        "key": "YWRtaW4vdGhpcmQtcGFydHkvcmVjYXB0Y2hh",
-        "uri": "admin/third-party/recaptcha",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "admin-views/third-party/recaptcha-index",
-        "priority": 2,
-        "type": "page"
-    },
-    {
         "page_title": "google_map_apis",
         "page_title_value": "google_map_apis",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvbWFwLWFwaQ==",
@@ -1227,6 +1398,17 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/third-party/map-api/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "delivery_syria",
+        "page_title_value": "delivery_syria",
+        "key": "YWRtaW4vdGhpcmQtcGFydHkvZGVsaXZlcnktc3lyaWE=",
+        "uri": "admin/third-party/delivery-syria",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/third-party/delivery-syria-index",
         "priority": 2,
         "type": "page"
     },
@@ -1341,6 +1523,17 @@
         "type": "page"
     },
     {
+        "page_title": "abandoned_cart_recovery",
+        "page_title_value": "abandoned_cart_recovery",
+        "key": "YWRtaW4vYnVzaW5lc3Mtc2V0dGluZ3MvYWJhbmRvbmVkLWNhcnQvaW5kZXg=",
+        "uri": "admin/business-settings/abandoned-cart/index",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/business-settings/abandoned-cart",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "Shipping_Method",
         "page_title_value": "Shipping_Method",
         "key": "YWRtaW4vYnVzaW5lc3Mtc2V0dGluZ3Mvc2hpcHBpbmctbWV0aG9kL2luZGV4",
@@ -1407,6 +1600,149 @@
         "type": "page"
     },
     {
+        "page_title": "Dynamic_Collections",
+        "page_title_value": "Dynamic_Collections",
+        "key": "YWRtaW4vY29tbWVyY2UvY29sbGVjdGlvbnM=",
+        "uri": "admin/commerce/collections",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/commerce/collections",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "campaigns",
+        "page_title_value": "campaigns",
+        "key": "YWRtaW4vY29tbWVyY2UvY2FtcGFpZ25z",
+        "uri": "admin/commerce/campaigns",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/commerce/campaigns",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Customer_Segments",
+        "page_title_value": "Customer_Segments",
+        "key": "YWRtaW4vY29tbWVyY2Uvc2VnbWVudHM=",
+        "uri": "admin/commerce/segments",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/commerce/segments",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Experiments",
+        "page_title_value": "Experiments",
+        "key": "YWRtaW4vY29tbWVyY2UvZXhwZXJpbWVudHM=",
+        "uri": "admin/commerce/experiments",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/commerce/experiments",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "App_Builder_Pages",
+        "page_title_value": "App_Builder_Pages",
+        "key": "YWRtaW4vYXBwLWJ1aWxkZXIvcGFnZXM=",
+        "uri": "admin/app-builder/pages",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/app-builder/pages",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "App_Builder_Sections",
+        "page_title_value": "App_Builder_Sections",
+        "key": "YWRtaW4vYXBwLWJ1aWxkZXIvc2VjdGlvbnM=",
+        "uri": "admin/app-builder/sections",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/app-builder/sections",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "App_Builder_Media",
+        "page_title_value": "App_Builder_Media",
+        "key": "YWRtaW4vYXBwLWJ1aWxkZXIvbWVkaWE=",
+        "uri": "admin/app-builder/media",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/app-builder/media",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "ready_made_themes",
+        "page_title_value": "ready_made_themes",
+        "key": "YWRtaW4vYXBwLWJ1aWxkZXIvdGVtcGxhdGVz",
+        "uri": "admin/app-builder/templates",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/app-builder/templates",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "experience_health",
+        "page_title_value": "experience_health",
+        "key": "YWRtaW4vYXBwLWJ1aWxkZXIvaGVhbHRo",
+        "uri": "admin/app-builder/health",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/app-builder/health",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Theme_Management",
+        "page_title_value": "Theme_Management",
+        "key": "YWRtaW4vdGhlbWU=",
+        "uri": "admin/theme",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/theme/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "logo_and_icon_of_the_store",
+        "page_title_value": "logo_and_icon_of_the_store",
+        "key": "YWRtaW4vdGhlbWUvc2V0dGluZ3M=",
+        "uri": "admin/theme/settings",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/theme/settings",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Theme_Builder",
+        "page_title_value": "Theme_Builder",
+        "key": "YWRtaW4vdGhlbWUvYnVpbGRlcg==",
+        "uri": "admin/theme/builder",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/theme/builder",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "component_playground",
+        "page_title_value": "component_playground",
+        "key": "YWRtaW4vdGhlbWUvYnVpbGRlci9jb21wb25lbnRz",
+        "uri": "admin/theme/builder/components",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/theme/components",
+        "priority": 2,
+        "type": "page"
+    },
+    {
         "page_title": "Webmaster_tools",
         "page_title_value": "Webmaster_tools",
         "key": "YWRtaW4vc2VvLXNldHRpbmdzL3dlYi1tYXN0ZXItdG9vbA==",
@@ -1447,6 +1783,50 @@
         "uri_count": 4,
         "method": "GET",
         "view": "admin-views/seo-settings/robots-meta-content-view",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "SEO_Content",
+        "page_title_value": "SEO_Content",
+        "key": "YWRtaW4vc2VvLXNldHRpbmdzL3RyYW5zbGF0aW9ucw==",
+        "uri": "admin/seo-settings/translations",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/seo-settings/translations",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "SEO_Templates",
+        "page_title_value": "SEO_Templates",
+        "key": "YWRtaW4vc2VvLXNldHRpbmdzL3RlbXBsYXRlcw==",
+        "uri": "admin/seo-settings/templates",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/seo-settings/templates",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "SEO_Redirects",
+        "page_title_value": "SEO_Redirects",
+        "key": "YWRtaW4vc2VvLXNldHRpbmdzL3JlZGlyZWN0cw==",
+        "uri": "admin/seo-settings/redirects",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/seo-settings/redirects",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "SEO_Health",
+        "page_title_value": "SEO_Health",
+        "key": "YWRtaW4vc2VvLXNldHRpbmdzL2hlYWx0aA==",
+        "uri": "admin/seo-settings/health",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/seo-settings/health",
         "priority": 2,
         "type": "page"
     },
@@ -1616,8 +1996,437 @@
         "type": "page"
     },
     {
-        "page_title": "AI_Configuration",
-        "page_title_value": "AI_Configuration",
+        "page_title": "Fulfillment_Providers",
+        "page_title_value": "Fulfillment_Providers",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJz",
+        "uri": "admin/fulfillment-providers",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/fulfillment/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "provider_fulfillments",
+        "page_title_value": "provider_fulfillments",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL2Z1bGZpbGxtZW50cw==",
+        "uri": "admin/fulfillment-providers/fulfillments",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/fulfillment/fulfillments",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "provider_api_logs",
+        "page_title_value": "provider_api_logs",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL2xvZ3M=",
+        "uri": "admin/fulfillment-providers/logs",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/fulfillment/logs",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "m5azn_products",
+        "page_title_value": "m5azn_products",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL201YXpuL3Byb2R1Y3Rz",
+        "uri": "admin/fulfillment-providers/m5azn/products",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/fulfillment/m5azn-products",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "torod_product_matching",
+        "page_title_value": "torod_product_matching",
+        "key": "YWRtaW4vZnVsZmlsbG1lbnQtcHJvdmlkZXJzL3Rvcm9kLXBvaW50L21hdGNoaW5n",
+        "uri": "admin/fulfillment-providers/torod-point/matching",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/fulfillment/torod-matching",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "shipping_permissions",
+        "page_title_value": "shipping_permissions",
+        "key": "YWRtaW4vc2hpcHBpbmcvZGVzdGluYXRpb24tcGVybWlzc2lvbnM=",
+        "uri": "admin/shipping/destination-permissions",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/shipping/destination-permissions",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "cross_border_selling",
+        "page_title_value": "cross_border_selling",
+        "key": "YWRtaW4vc2hpcHBpbmcvY3Jvc3MtYm9yZGVyLXBhaXJz",
+        "uri": "admin/shipping/cross-border-pairs",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/shipping/cross-border-pairs",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "cross_border_route_rates",
+        "page_title_value": "cross_border_route_rates",
+        "key": "YWRtaW4vc2hpcHBpbmcvcm91dGUtcmF0ZXM=",
+        "uri": "admin/shipping/route-rates",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/shipping/cross-border-route-rates",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "address_system",
+        "page_title_value": "address_system",
+        "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0=",
+        "uri": "admin/address-system",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/address/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "address_regions",
+        "page_title_value": "address_regions",
+        "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vcmVnaW9ucw==",
+        "uri": "admin/address-system/regions",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/address/regions",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "address_cities",
+        "page_title_value": "address_cities",
+        "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vY2l0aWVz",
+        "uri": "admin/address-system/cities",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/address/cities",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "address_legacy_title",
+        "page_title_value": "address_legacy_title",
+        "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vbGVnYWN5",
+        "uri": "admin/address-system/legacy",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/address/legacy",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "address_import_title",
+        "page_title_value": "address_import_title",
+        "key": "YWRtaW4vYWRkcmVzcy1zeXN0ZW0vaW1wb3J0",
+        "uri": "admin/address-system/import",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/address/import",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "storefronts",
+        "page_title_value": "storefronts",
+        "key": "YWRtaW4vc3RvcmVmcm9udHM=",
+        "uri": "admin/storefronts",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/storefronts/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "register_of_markets",
+        "page_title_value": "register_of_markets",
+        "key": "YWRtaW4vc3RvcmVmcm9udHMvbWFya2V0cw==",
+        "uri": "admin/storefronts/markets",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/storefronts/markets/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "add_a_market",
+        "page_title_value": "add_a_market",
+        "key": "YWRtaW4vc3RvcmVmcm9udHMvbWFya2V0cy9uZXc=",
+        "uri": "admin/storefronts/markets/new",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/storefronts/markets/create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "notification_accounts_per_market",
+        "page_title_value": "notification_accounts_per_market",
+        "key": "YWRtaW4vbm90aWZpY2F0aW9uLWFjY291bnRz",
+        "uri": "admin/notification-accounts",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/notification-accounts/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Channels_Hub",
+        "page_title_value": "Channels_Hub",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHM=",
+        "uri": "admin/sales-channels",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/sales-channels/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Needs_A_Person",
+        "page_title_value": "Needs_A_Person",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvYXR0ZW50aW9u",
+        "uri": "admin/sales-channels/attention",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/sales-channels/attention",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "add_channel_account",
+        "page_title_value": "add_channel_account",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvYWNjb3VudHMvY3JlYXRl",
+        "uri": "admin/sales-channels/accounts/create",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/sales-channels/account-create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Products__Channels",
+        "page_title_value": "Products__Channels",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvcHJvZHVjdHM=",
+        "uri": "admin/sales-channels/products",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/sales-channels/products",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Stock_by_Location",
+        "page_title_value": "Stock_by_Location",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvaW52ZW50b3J5",
+        "uri": "admin/sales-channels/inventory",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/sales-channels/inventory",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Unified_Orders",
+        "page_title_value": "Unified_Orders",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvb3JkZXJz",
+        "uri": "admin/sales-channels/orders",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/sales-channels/orders",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Channel_Taxonomy",
+        "page_title_value": "Channel_Taxonomy",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvdGF4b25vbXk=",
+        "uri": "admin/sales-channels/taxonomy",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/sales-channels/taxonomy",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Dynamic_Routing",
+        "page_title_value": "Dynamic_Routing",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvcm91dGluZw==",
+        "uri": "admin/sales-channels/routing",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/sales-channels/routing",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Channel_API_Logs",
+        "page_title_value": "Channel_API_Logs",
+        "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvbG9ncw==",
+        "uri": "admin/sales-channels/logs",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/sales-channels/logs",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "operational_costs_overview",
+        "page_title_value": "operational_costs_overview",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHM=",
+        "uri": "admin/operational-costs",
+        "uri_count": 2,
+        "method": "GET",
+        "view": "admin-views/operational-costs/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "cost_contracts",
+        "page_title_value": "cost_contracts",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvY29udHJhY3Rz",
+        "uri": "admin/operational-costs/contracts",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/operational-costs/contracts/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "product_costs",
+        "page_title_value": "product_costs",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvcHJvZHVjdC1jb3N0cw==",
+        "uri": "admin/operational-costs/product-costs",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/operational-costs/product-costs/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "cost_entries",
+        "page_title_value": "cost_entries",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvZW50cmllcw==",
+        "uri": "admin/operational-costs/entries",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/operational-costs/entries/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "invoices_and_reconciliation",
+        "page_title_value": "invoices_and_reconciliation",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvaW52b2ljZXM=",
+        "uri": "admin/operational-costs/invoices",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/operational-costs/invoices/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "add_an_invoice",
+        "page_title_value": "add_an_invoice",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvaW52b2ljZXMvY3JlYXRl",
+        "uri": "admin/operational-costs/invoices/create",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/operational-costs/invoices/create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "profitability",
+        "page_title_value": "profitability",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvcHJvZml0",
+        "uri": "admin/operational-costs/profit",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/operational-costs/profit/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "returns_awaiting_a_decision",
+        "page_title_value": "returns_awaiting_a_decision",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvcmV0dXJucw==",
+        "uri": "admin/operational-costs/returns",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/operational-costs/returns/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "cost_reports",
+        "page_title_value": "cost_reports",
+        "key": "YWRtaW4vb3BlcmF0aW9uYWwtY29zdHMvcmVwb3J0cw==",
+        "uri": "admin/operational-costs/reports",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/operational-costs/reports/index",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Odoo_Accounting",
+        "page_title_value": "Odoo_Accounting",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9v",
+        "uri": "admin/accounting/odoo",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/not-migrated",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Odoo_Accounting",
+        "page_title_value": "Odoo_Accounting",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL21hcHBpbmc=",
+        "uri": "admin/accounting/odoo/mapping",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/not-migrated",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Odoo_Accounting",
+        "page_title_value": "Odoo_Accounting",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL291dGJveA==",
+        "uri": "admin/accounting/odoo/outbox",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/not-migrated",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Odoo_Accounting",
+        "page_title_value": "Odoo_Accounting",
+        "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3JlY29uY2lsaWF0aW9u",
+        "uri": "admin/accounting/odoo/reconciliation",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "admin-views/accounting/odoo/not-migrated",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Ai Setting List",
+        "page_title_value": "Ai Setting List",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZw==",
         "uri": "admin/third-party/ai-setting",
         "uri_count": 3,
@@ -1627,8 +2436,8 @@
         "type": "page"
     },
     {
-        "page_title": "Setup_AI_Usage_Limit_For_Vendors",
-        "page_title_value": "Setup_AI_Usage_Limit_For_Vendors",
+        "page_title": "Ai Setting Vendors Usage Limits",
+        "page_title_value": "Ai Setting Vendors Usage Limits",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZy92ZW5kb3JzLXVzYWdlLWxpbWl0cw==",
         "uri": "admin/third-party/ai-setting/vendors-usage-limits",
         "uri_count": 4,
@@ -1638,8 +2447,8 @@
         "type": "page"
     },
     {
-        "page_title": "Setup_AI_Usage_Limit_For_Customers",
-        "page_title_value": "Setup_AI_Usage_Limit_For_Customers",
+        "page_title": "Ai Setting Customers Usage Limits",
+        "page_title_value": "Ai Setting Customers Usage Limits",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZy9jdXN0b21lcnMtdXNhZ2UtbGltaXRz",
         "uri": "admin/third-party/ai-setting/customers-usage-limits",
         "uri_count": 4,
@@ -1647,6 +2456,297 @@
         "view": "ai::admin-views/ai-setting/customers-usage-limits",
         "priority": 2,
         "type": "page"
+    },
+    {
+        "page_title": "Create_New_Blog",
+        "page_title_value": "Create_New_Blog",
+        "key": "YWRtaW4vYmxvZy9hZGQ=",
+        "uri": "admin/blog/add",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "blog::admin-views/blog/create",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "App_Download_Setup",
+        "page_title_value": "App_Download_Setup",
+        "key": "YWRtaW4vYmxvZy9hcHAtZG93bmxvYWQtc2V0dXA=",
+        "uri": "admin/blog/app-download-setup",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "blog::admin-views/blog/app-download-setup",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Vat Tax List",
+        "page_title_value": "Vat Tax List",
+        "key": "YWRtaW4vdmF0LXRheC9saXN0",
+        "uri": "admin/vat-tax/list",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "taxmodule::6valley/tax/tax_list",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Vat Tax SystemVatTax",
+        "page_title_value": "Vat Tax SystemVatTax",
+        "key": "YWRtaW4vdmF0LXRheC9zeXN0ZW0tdmF0LXRheA==",
+        "uri": "admin/vat-tax/system-vat-tax",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "taxmodule::6valley/tax/system_tax_setup",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Report Vendor Wise Taxes",
+        "page_title_value": "Report Vendor Wise Taxes",
+        "key": "YWRtaW4vcmVwb3J0L3ZlbmRvci13aXNlLXRheGVz",
+        "uri": "admin/report/vendor-wise-taxes",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "taxmodule::6valley/report/vendor-tax-report",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "Report VendorTax",
+        "page_title_value": "Report VendorTax",
+        "key": "YWRtaW4vcmVwb3J0L3ZlbmRvci10YXgtcmVwb3J0",
+        "uri": "admin/report/vendor-tax-report",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "taxmodule::6valley/report/vendor-tax-report-details",
+        "priority": 2,
+        "type": "page"
+    },
+    {
+        "page_title": "all_inhouse_Auction_Products",
+        "page_title_value": "all_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvYWxs",
+        "uri": "admin/auction/products/inhouse/list/all",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "upcoming_inhouse_Auction_Products",
+        "page_title_value": "upcoming_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvdXBjb21pbmc=",
+        "uri": "admin/auction/products/inhouse/list/upcoming",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "live_inhouse_Auction_Products",
+        "page_title_value": "live_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvbGl2ZQ==",
+        "uri": "admin/auction/products/inhouse/list/live",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "ready_to_claim_inhouse_Auction_Products",
+        "page_title_value": "ready_to_claim_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvcmVhZHlfdG9fY2xhaW0=",
+        "uri": "admin/auction/products/inhouse/list/ready_to_claim",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "purchase_complete_inhouse_Auction_Products",
+        "page_title_value": "purchase_complete_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvcHVyY2hhc2VfY29tcGxldGU=",
+        "uri": "admin/auction/products/inhouse/list/purchase_complete",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "ready_to_deliver_inhouse_Auction_Products",
+        "page_title_value": "ready_to_deliver_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvcmVhZHlfdG9fZGVsaXZlcg==",
+        "uri": "admin/auction/products/inhouse/list/ready_to_deliver",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "on_the_way_inhouse_Auction_Products",
+        "page_title_value": "on_the_way_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3Qvb25fdGhlX3dheQ==",
+        "uri": "admin/auction/products/inhouse/list/on_the_way",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "delivered_inhouse_Auction_Products",
+        "page_title_value": "delivered_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvZGVsaXZlcmVk",
+        "uri": "admin/auction/products/inhouse/list/delivered",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "unsold_inhouse_Auction_Products",
+        "page_title_value": "unsold_inhouse_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9pbmhvdXNlL2xpc3QvdW5zb2xk",
+        "uri": "admin/auction/products/inhouse/list/unsold",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "new_vendor_Auction_Requests",
+        "page_title_value": "new_vendor_Auction_Requests",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcGVuZGluZw==",
+        "uri": "admin/auction/products/vendors/list/pending",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "all_vendor_Auction_Products",
+        "page_title_value": "all_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvYWxs",
+        "uri": "admin/auction/products/vendors/list/all",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "upcoming_vendor_Auction_Products",
+        "page_title_value": "upcoming_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvdXBjb21pbmc=",
+        "uri": "admin/auction/products/vendors/list/upcoming",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "live_vendor_Auction_Products",
+        "page_title_value": "live_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvbGl2ZQ==",
+        "uri": "admin/auction/products/vendors/list/live",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "ready_to_claim_vendor_Auction_Products",
+        "page_title_value": "ready_to_claim_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcmVhZHlfdG9fY2xhaW0=",
+        "uri": "admin/auction/products/vendors/list/ready_to_claim",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "purchase_complete_vendor_Auction_Products",
+        "page_title_value": "purchase_complete_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcHVyY2hhc2VfY29tcGxldGU=",
+        "uri": "admin/auction/products/vendors/list/purchase_complete",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "ready_to_deliver_vendor_Auction_Products",
+        "page_title_value": "ready_to_deliver_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvcmVhZHlfdG9fZGVsaXZlcg==",
+        "uri": "admin/auction/products/vendors/list/ready_to_deliver",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "on_the_way_vendor_Auction_Products",
+        "page_title_value": "on_the_way_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3Qvb25fdGhlX3dheQ==",
+        "uri": "admin/auction/products/vendors/list/on_the_way",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "delivered_vendor_Auction_Products",
+        "page_title_value": "delivered_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvZGVsaXZlcmVk",
+        "uri": "admin/auction/products/vendors/list/delivered",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "unsold_vendor_Auction_Products",
+        "page_title_value": "unsold_vendor_Auction_Products",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy92ZW5kb3JzL2xpc3QvdW5zb2xk",
+        "uri": "admin/auction/products/vendors/list/unsold",
+        "uri_count": 6,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.index"
+    },
+    {
+        "page_title": "create_Auction_Product",
+        "page_title_value": "create_Auction_Product",
+        "key": "YWRtaW4vYXVjdGlvbi9wcm9kdWN0cy9hZGQ=",
+        "uri": "admin/auction/products/add",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "auction::admin-views.auction.products.add.index"
+    },
+    {
+        "page_title": "inhouse_Auction_Sales_Report",
+        "page_title_value": "inhouse_Auction_Sales_Report",
+        "key": "YWRtaW4vYXVjdGlvbi9pbmhvdXNlLWF1Y3Rpb24tc2FsZXM=",
+        "uri": "admin/auction/inhouse-auction-sales",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "auction::admin-views.auction.sales-report.inhouse-auction-sales"
+    },
+    {
+        "page_title": "vendor_Auction_Sales_Report",
+        "page_title_value": "vendor_Auction_Sales_Report",
+        "key": "YWRtaW4vYXVjdGlvbi92ZW5kb3ItYXVjdGlvbi1zYWxlcw==",
+        "uri": "admin/auction/vendor-auction-sales",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "auction::admin-views.auction.sales-report.vendor-auction-sales"
+    },
+    {
+        "page_title": "auction_Vat_Tax_Report",
+        "page_title_value": "auction_Vat_Tax_Report",
+        "key": "YWRtaW4vYXVjdGlvbi9nZXQtdGF4LXJlcG9ydA==",
+        "uri": "admin/auction/get-tax-report",
+        "uri_count": 3,
+        "method": "GET",
+        "view": "auction::admin-views.auction.sales-report.auction-tax-report"
+    },
+    {
+        "page_title": "digital_Payments",
+        "page_title_value": "digital_Payments",
+        "key": "YWRtaW4vYXVjdGlvbi9lbnRyeS1mZWUtcGF5bWVudHMvZGlnaXRhbA==",
+        "uri": "admin/auction/entry-fee-payments/digital",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "auction::admin-views.auction.entry-fee-payments.list"
+    },
+    {
+        "page_title": "offline_Payments",
+        "page_title_value": "offline_Payments",
+        "key": "YWRtaW4vYXVjdGlvbi9lbnRyeS1mZWUtcGF5bWVudHMvb2ZmbGluZQ==",
+        "uri": "admin/auction/entry-fee-payments/offline",
+        "uri_count": 4,
+        "method": "GET",
+        "view": "auction::admin-views.auction.entry-fee-payments.list"
     },
     {
         "page_title": "Auction, Configuration",
@@ -1733,72 +2833,6 @@
         "uri_count": 3,
         "method": "GET",
         "view": "auction::admin-views/auction/sales-report/auction-customer-vat-report-details",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "Create_New_Blog",
-        "page_title_value": "Create_New_Blog",
-        "key": "YWRtaW4vYmxvZy9hZGQ=",
-        "uri": "admin/blog/add",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "blog::admin-views/blog/create",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "App_Download_Setup",
-        "page_title_value": "App_Download_Setup",
-        "key": "YWRtaW4vYmxvZy9hcHAtZG93bmxvYWQtc2V0dXA=",
-        "uri": "admin/blog/app-download-setup",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "blog::admin-views/blog/app-download-setup",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "All_VAT_TAX_List",
-        "page_title_value": "All_VAT_TAX_List",
-        "key": "YWRtaW4vdmF0LXRheC9saXN0",
-        "uri": "admin/vat-tax/list",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "taxmodule::6valley/tax/tax_list",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "Setup_VatTax_Calculation",
-        "page_title_value": "Setup_VatTax_Calculation",
-        "key": "YWRtaW4vdmF0LXRheC9zeXN0ZW0tdmF0LXRheA==",
-        "uri": "admin/vat-tax/system-vat-tax",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "taxmodule::6valley/tax/system_tax_setup",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "Vendor_Vat_Report",
-        "page_title_value": "Vendor_Vat_Report",
-        "key": "YWRtaW4vcmVwb3J0L3ZlbmRvci13aXNlLXRheGVz",
-        "uri": "admin/report/vendor-wise-taxes",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "taxmodule::6valley/report/vendor-tax-report",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "Vendor_Vat_Report",
-        "page_title_value": "Vendor_Vat_Report",
-        "key": "YWRtaW4vcmVwb3J0L3ZlbmRvci10YXgtcmVwb3J0",
-        "uri": "admin/report/vendor-tax-report",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "taxmodule::6valley/report/vendor-tax-report-details",
         "priority": 2,
         "type": "page"
     }

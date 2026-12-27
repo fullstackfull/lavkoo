@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\Checks\SyntheticCheck;
 use App\Services\Monitoring\EventLog;
 use App\Services\Monitoring\Support\MonitoringSettings;
@@ -26,6 +27,8 @@ use Illuminate\Console\Command;
  */
 class MonitoringSynthetic extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:synthetic
                             {action=list : list, add or remove}
                             {name? : the journey name, for add and remove}
@@ -42,6 +45,10 @@ class MonitoringSynthetic extends Command
 
     public function handle(MonitoringSettings $settings, EventLog $events): int
     {
+        if ($this->hasNoMonitoringStore(table: 'monitoring_settings')) {
+            return self::FAILURE;
+        }
+
         $journeys = $this->stored($settings);
 
         return match ((string) $this->argument('action')) {

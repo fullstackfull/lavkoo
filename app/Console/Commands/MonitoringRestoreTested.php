@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\EventLog;
 use App\Services\Monitoring\Support\Clock;
 use Illuminate\Console\Command;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\DB;
  */
 class MonitoringRestoreTested extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:restore-tested
                             {--backup= : the backup row id (defaults to the newest successful one)}
                             {--result= : what happened, e.g. "restored to staging, 1.2M rows, 4m12s"}
@@ -28,6 +31,10 @@ class MonitoringRestoreTested extends Command
 
     public function handle(EventLog $events): int
     {
+        if ($this->hasNoMonitoringStore(table: 'monitoring_backups')) {
+            return self::FAILURE;
+        }
+
         $connection = DB::connection(config('monitoring.connection'));
 
         $backup = $this->option('backup') !== null
