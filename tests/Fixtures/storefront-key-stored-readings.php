@@ -78,6 +78,7 @@ return [
     'app/Repositories/OrderRepository.php' => ['STOREFRONT' => ['getListWhereIn' => 2]],
     'app/Repositories/ProductRepository.php' => ['STOREFRONT' => ['getListWithScope' => 2]],
     'app/Repositories/RobotsMetaContentRepository.php' => ['STOREFRONT' => ['stamped' => 2]],
+    'app/Repositories/SalesFiguresRepository.php' => ['STOREFRONT' => ['getPaidPerMarket' => 3, 'getStockStates' => 1]],
     'app/Rules/NewCouponCountryInStaffScope.php' => ['STOREFRONT' => ['validate' => 1]],
     'app/Rules/NewProductCountryInStaffScope.php' => ['STOREFRONT' => ['validate' => 1]],
     'app/Services/Accounting/Odoo/OdooConnections.php' => ['COUNTRY' => ['attributeTo' => 2]],

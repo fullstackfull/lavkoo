@@ -36,8 +36,8 @@ class WhatAPeriodSoldTest extends TestCase
         Schema::create('order_transactions', static function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->string('seller_is');
-            $table->string('status');
+            $table->string('seller_is')->nullable();
+            $table->string('status')->nullable();
             $table->decimal('seller_amount', 40, 20);
             $table->decimal('admin_commission', 40, 20);
             $table->string('currency_code', 8)->nullable();
@@ -286,7 +286,7 @@ class WhatAPeriodSoldTest extends TestCase
     {
         Schema::create('external_order_mappings', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('order_id')->nullable();
             $table->string('sales_channel');
         });
         $this->anOrder(on: '2027-03-10 09:00');

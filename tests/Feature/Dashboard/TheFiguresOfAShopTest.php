@@ -51,7 +51,7 @@ class TheFiguresOfAShopTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key')->nullable();
-            $table->text('value')->nullable();
+            $table->longText('value');
         });
         DB::table('currencies')->insert(array_map(static fn (string $code): array => ['name' => $code, 'symbol' => $code, 'code' => $code, 'exchange_rate' => '1', 'status' => 1], ['KWD', 'BHD']));
         $this->insertSellerProduct(id: 11, sellerId: self::SELLER, market: 'SA', stock: 90, unitPrice: 10);
