@@ -4,7 +4,8 @@ namespace App\Services\Dashboard;
 
 use App\Contracts\Repositories\SalesFiguresRepositoryInterface;
 use App\Services\Reports\TotalsInCurrencyBlocks;
-use App\Services\SellerCenter\Revenue;
+use Carbon\Carbon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -16,6 +17,9 @@ final class SalesFigures
 {
     /** The road of an order in the order it goes along it, and then the ways it leaves that road. */
     public const STAGES = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'returned', 'canceled', 'failed'];
+
+    /** Where an order stands that did not stay sold. */
+    public const STAGES_OF_WHAT_CAME_BACK = ['returned', 'canceled', 'failed'];
 
     public const FROM_THE_STOREFRONT = 'storefront';
 
@@ -29,21 +33,30 @@ final class SalesFigures
     }
 
     /**
-     * `sales` is what the paid orders come to, and `shares` how the money that was handed out for delivered orders was shared between the house, the
-     * vendors and the commission of the platform.
+     * What was sold, and in `shares` how the money that was handed out for delivered orders was shared between the house, the vendors and the commission of
+     * the platform.
      *
      * @return array{orders: array<string, mixed>, sales: list<array<string, mixed>>, shares: list<array<string, mixed>>}
      */
     public function of(DashboardPeriod $period): array
+    {
+        return [...$this->soldIn(period: $period), 'shares' => $this->sharesOf(period: $period)];
+    }
+
+    /**
+     * The orders that were placed, and in `sales` what the paid ones among them come to, with what the orders come to that did not stay sold, paid or not.
+     *
+     * @return array{orders: array<string, mixed>, sales: list<array<string, mixed>>}
+     */
+    public function soldIn(DashboardPeriod $period): array
     {
         $before = $period->before();
         $sold = $this->figures->getSalesPerMoment(period: $period);
         $soldBefore = $before === null ? collect() : $this->figures->getSalesPerMoment(period: $before);
 
         return [
-            'orders' => $this->ordersOf(sold: $sold, soldBefore: $soldBefore, period: $period, before: $before),
-            'sales' => $this->salesOf(sold: $sold, soldBefore: $soldBefore, period: $period, before: $before),
-            'shares' => $this->sharesOf(period: $period),
+            'orders' => self::ordersOf(sold: $sold, soldBefore: $soldBefore, period: $period),
+            'sales' => $this->salesOf(sold: $sold, soldBefore: $soldBefore, period: $period),
         ];
     }
 
@@ -53,6 +66,37 @@ final class SalesFigures
         $placed = $this->figures->getOrdersPerStage(period: $period);
 
         return array_combine(self::STAGES, array_map(static fn (string $stage): int => (int) $placed->get($stage, 0), self::STAGES));
+    }
+
+    /** @return list<array{key: string, label: string, orders: int}> the same, with the name of each stage */
+    public function namedStagesOf(DashboardPeriod $period): array
+    {
+        $labels = [
+            'pending' => translate('Pending'),
+            'confirmed' => translate('Confirmed'),
+            'processing' => translate('Packaging'),
+            'out_for_delivery' => translate('Out_For_Delivery'),
+            'delivered' => translate('Delivered'),
+            'returned' => translate('Returned'),
+            'canceled' => translate('Canceled'),
+            'failed' => translate('Failed_To_Delivery'),
+        ];
+        $orders = $this->stagesOf(period: $period);
+
+        return array_map(static fn (string $stage): array => ['key' => $stage, 'label' => $labels[$stage], 'orders' => $orders[$stage]], self::STAGES);
+    }
+
+    /** @return array{orders: list<list<int>>, days: list<string>, words: string} at what hour of which day people order, over a period that is long enough to show it */
+    public function habitOf(DashboardPeriod $period): array
+    {
+        $habit = $period->longEnoughForAHabit();
+        $sunday = Carbon::today()->startOfWeek(Carbon::SUNDAY);
+
+        return [
+            'orders' => $this->hoursOf(period: $habit),
+            'days' => array_map(static fn (int $day): string => dateForItsReaders($sunday->copy()->addDays($day), 'l'), range(0, 6)),
+            'words' => $habit->inWords(),
+        ];
     }
 
     /** @return list<list<int>> seven days from Sunday, each with its twenty-four hours */
@@ -81,39 +125,53 @@ final class SalesFigures
             ->all();
     }
 
-    private function ordersOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period, ?DashboardPeriod $before): array
+    private static function ordersOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period): array
     {
-        return [
-            'value' => (int) $sold->sum('placed'),
-            'paid' => (int) $sold->sum('paid'),
-            'before' => $before === null ? null : (int) $soldBefore->sum('placed'),
-            'change' => $before === null ? null : Revenue::change(current: (float) $sold->sum('placed'), previous: (float) $soldBefore->sum('placed')),
-            'series' => self::line(rows: $sold, column: 'placed', period: $period),
-            'series_before' => $before === null ? [] : self::line(rows: $soldBefore, column: 'placed', period: $before),
-        ];
+        $placed = $period->counted(rows: $sold, rowsBefore: $soldBefore, column: 'placed');
+
+        return ['value' => $placed['value'], 'paid' => (int) $sold->sum('paid'), ...$placed];
     }
 
-    private function salesOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period, ?DashboardPeriod $before): array
+    private function salesOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period): array
     {
         $groups = self::groupsOf(rows: $sold);
         $groupsBefore = self::groupsOf(rows: $soldBefore);
         $portions = [];
 
         foreach ($groups + $groupsBefore as $key => $countedIn) {
-            $rows = collect($groups[$key]['rows'] ?? []);
-            $rowsBefore = collect($groupsBefore[$key]['rows'] ?? []);
-            [$inHouse, $vendors] = $rows->partition(static fn (object $row): bool => $row->seller_is === 'admin');
-            $portions[] = ['counted_in' => $countedIn, 'figures' => [
-                'value' => (float) $rows->sum('paid_amount'),
-                'before' => $before === null ? null : (float) $rowsBefore->sum('paid_amount'),
-                'series' => self::line(rows: $rows, column: 'paid_amount', period: $period),
-                'series_before' => $before === null ? [] : self::line(rows: $rowsBefore, column: 'paid_amount', period: $before),
-                'in_house' => self::line(rows: $inHouse, column: 'paid_amount', period: $period),
-                'vendors' => self::line(rows: $vendors, column: 'paid_amount', period: $period),
-            ]];
+            $portions[] = [
+                'counted_in' => $countedIn,
+                ...self::portionOf(sold: collect($groups[$key]['rows'] ?? []), soldBefore: collect($groupsBefore[$key]['rows'] ?? []), period: $period),
+            ];
         }
 
-        return $this->money->blocks(portions: $portions, market: $period->market);
+        $nothing = self::portionOf(sold: collect(), soldBefore: collect(), period: $period);
+
+        return $period->shop === null
+            ? $this->money->blocks(portions: $portions, market: $period->market, whenNothing: self::withoutALine(portion: $nothing))
+            : $this->money->blocks(portions: $portions, market: $period->shop->marketToExpect(), whenNothing: $nothing);
+    }
+
+    /** @return array{figures: array<string, mixed>, counts: array<string, mixed>} */
+    private static function portionOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period): array
+    {
+        $portion = FiguresInMoney::portionOf(period: $period, rows: $sold, rowsBefore: $soldBefore, orders: 'paid', amount: 'paid_amount', back: 'back_amount');
+
+        return $period->shop === null ? [...$portion, 'figures' => [...$portion['figures'], ...self::soldBy(sold: $sold, period: $period)]] : $portion;
+    }
+
+    /** Where nothing was ordered, the panel is told a zero that has no line and is held against nothing. */
+    private static function withoutALine(array $portion): array
+    {
+        return [...$portion, 'figures' => ['value' => 0.0, 'before' => null, ...Arr::only($portion['figures'], ['back', 'back_before', 'back_series', 'back_series_before'])]];
+    }
+
+    /** What the house sold itself and what the vendors did: a question about the orders of everybody, which one shop has no answer to. */
+    private static function soldBy(Collection $sold, DashboardPeriod $period): array
+    {
+        [$inHouse, $vendors] = $sold->partition(static fn (object $row): bool => $row->seller_is === 'admin');
+
+        return ['in_house' => $period->line(rows: $inHouse, column: 'paid_amount'), 'vendors' => $period->line(rows: $vendors, column: 'paid_amount')];
     }
 
     private function sharesOf(DashboardPeriod $period): array
@@ -125,9 +183,9 @@ final class SalesFigures
             $portions[] = ['counted_in' => $countedIn, 'figures' => [
                 'value' => (float) ($inHouse->sum('seller_amount') + $vendors->sum('seller_amount') + $vendors->sum('admin_commission')),
                 'before' => null,
-                'in_house' => self::line(rows: $inHouse, column: 'seller_amount', period: $period),
-                'vendors' => self::line(rows: $vendors, column: 'seller_amount', period: $period),
-                'commission' => self::line(rows: $vendors, column: 'admin_commission', period: $period),
+                'in_house' => $period->line(rows: $inHouse, column: 'seller_amount'),
+                'vendors' => $period->line(rows: $vendors, column: 'seller_amount'),
+                'commission' => $period->line(rows: $vendors, column: 'admin_commission'),
             ]];
         }
 
@@ -138,25 +196,5 @@ final class SalesFigures
     private static function groupsOf(Collection $rows): array
     {
         return $rows->isEmpty() ? [] : TotalsInCurrencyBlocks::groupsOf(rows: $rows);
-    }
-
-    /**
-     * One figure for every bucket of a period: zero where nothing was sold, and null where the bucket has not come yet, so that a line stops at
-     * today instead of falling.
-     *
-     * @param iterable<object> $rows
-     * @return list<float|null>
-     */
-    private static function line(iterable $rows, string $column, DashboardPeriod $period): array
-    {
-        $places = $period->places();
-
-        foreach ($rows as $row) {
-            if (array_key_exists((string) $row->moment, $places)) {
-                $places[(string) $row->moment] += (float) $row->{$column};
-            }
-        }
-
-        return array_values($places);
     }
 }

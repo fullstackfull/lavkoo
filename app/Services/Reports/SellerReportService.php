@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Seller;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\Marketplace\ShopInTheGrant;
 use App\Services\Marketplace\VendorLedger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -310,8 +311,7 @@ class SellerReportService
     ): Builder {
         $sort = strtoupper($sort) === 'DESC' ? 'DESC' : 'ASC';
 
-        return $this->markets->narrowToTheWorkingMarket(Product::query()
-            ->where(['product_type' => 'physical', 'added_by' => 'seller', 'user_id' => $sellerId]))
+        return $this->shop($sellerId)->products(Product::query()->where('product_type', 'physical'))
             ->when($categoryId && $categoryId !== 'all',
                 fn (Builder $query) => $query->whereJsonContains('category_ids', ['id' => (string) $categoryId]))
             ->when($search, fn (Builder $query, string $term) => $query->where('name', 'like', "%{$term}%"))
@@ -575,9 +575,7 @@ class SellerReportService
      */
     private function scopedOrders(int|string $sellerId, ReportWindow $window, ?string $currency = null): Builder
     {
-        $orders = $this->markets->narrowOrdersToTheWorkingMarket(
-            $window->apply(Order::where(['seller_is' => 'seller', 'seller_id' => $sellerId]), 'orders.created_at')
-        );
+        $orders = $this->shop($sellerId)->orders($window->apply(Order::query(), 'orders.created_at'));
 
         return $currency === null ? $orders : $this->inCurrency($orders, $currency);
     }
@@ -596,8 +594,11 @@ class SellerReportService
 
     private function scopedProducts(int|string $sellerId, ReportWindow $window): Builder
     {
-        return $this->markets->narrowToTheWorkingMarket(
-            $window->apply(Product::where(['added_by' => 'seller', 'user_id' => $sellerId]), 'products.created_at')
-        );
+        return $this->shop($sellerId)->products($window->apply(Product::query(), 'products.created_at'));
+    }
+
+    private function shop(int|string $sellerId): ShopInTheGrant
+    {
+        return new ShopInTheGrant(markets: $this->markets, sellerId: (int) $sellerId);
     }
 }

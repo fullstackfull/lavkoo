@@ -128,6 +128,8 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET admin/orders/quick-view/{id} | admin.orders.quick-view',
         'GET admin/products/quick-view/{id} | admin.products.quick-view',
         'GET admin/refund-section/refund/quick-view/{id} | admin.refund-section.refund.quick-view',
+        // F-063, the same figures of one shop for its app, behind the gate of its order report. It is only read.
+        'GET api/v3/seller/seller-center/figures | (none)',
         // F-046, what a discount of the platform asks a shop to pay: the shop reads it and answers, the administration reads the answers.
         'GET admin/coupon/agreements | admin.coupon.agreements',
         'GET vendor/platform-offers | vendor.platform-offers.index',
