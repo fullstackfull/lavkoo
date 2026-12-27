@@ -804,6 +804,35 @@ const groups = {
             return [more - before, await many() - before];
         });
     },
+    taxes: async () => {
+        const narrowed = (id, address, act) => step(id, `the filter on ${address.split('?')[0]} narrows what is listed`, true, async () => {
+            await go(page, address);
+            await pause(700);
+            const many = () => page.locator('table tbody tr').count();
+            const was = await many();
+            await Promise.all([page.waitForNavigation(), act(button(id))]);
+            await pause(700);
+
+            return was > 0 && await many() < was ? true : [was, await many()];
+        });
+        const taken = (id, address) => step(id, `the file of ${address.split('?')[0]} is taken`, true, async () => {
+            await go(page, address);
+            await pause(700);
+            await button(id).first().waitFor({ state: 'attached' });
+            const file = page.waitForEvent('download', { timeout: 60000 });
+            await button(id).first().evaluate((element) => element.click());
+
+            return require('fs').statSync(await (await file).path()).size > 1000;
+        });
+        const nothing = async (form) => { await form.locator('[name=search]').first().fill('zzzz'); await form.locator('[name=search]').first().press('Enter'); };
+        await narrowed('FL-61c1885594', '/admin/report/vendor-wise-taxes', nothing);
+        await taken('EX-94c0ebe12f', '/admin/report/vendor-wise-taxes');
+        await narrowed('FL-74cb6823f8', '/admin/report/vendor-tax-report?shop_id=3', nothing);
+        const line = one('SELECT order_details_id FROM refund_requests ORDER BY id LIMIT 1');
+        rows(`UPDATE order_details SET digital_file_after_sell='tick.zip' WHERE id=${line}`);
+        await taken('EX-7723a74643', `/admin/refund-section/refund/details/${one('SELECT id FROM refund_requests ORDER BY id LIMIT 1')}`);
+        rows(`UPDATE order_details SET digital_file_after_sell=NULL WHERE id=${line}`);
+    },
 };
 
 (async () => {

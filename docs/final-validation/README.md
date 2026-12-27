@@ -2,13 +2,13 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 6,627 من 8,633 وظيفة قابلة للاختبار الآن (76.8%)، ونجح منها 6,626، وفشل 1؛ والمجموع 9,311.**
+**اختُبرت 6,764 من 8,632 وظيفة قابلة للاختبار الآن (78.4%)، ونجح منها 6,762، وفشل 2؛ والمجموع 9,311.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 685 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 593 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
-- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `BT-a90d55b18e`، `BT-0fe699177f`، `EX-a8cfe77898`، `TB-bbafb76eb5`.
+- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `BT-a90d55b18e`، `EX-850deb3f65`، `BT-0fe699177f`، `EX-a8cfe77898`، `TB-bbafb76eb5`، `EX-7f87c2847f`.
 
 ## ما الذي يُختبر
 
@@ -25,8 +25,8 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 780 | 372 | 0 | 84 | 116 | 187 | 0 | 21 | 0 |
-| لوحة الإدارة | 3432 | 2518 | 1 | 274 | 477 | 146 | 0 | 16 | 383 |
-| لوحة البائع | 904 | 565 | 0 | 162 | 88 | 45 | 0 | 44 | 119 |
+| لوحة الإدارة | 3432 | 2519 | 1 | 273 | 477 | 146 | 0 | 16 | 383 |
+| لوحة البائع | 904 | 700 | 1 | 71 | 42 | 45 | 0 | 45 | 119 |
 | تطبيق العميل | 580 | 500 | 0 | 18 | 3 | 21 | 0 | 38 | 0 |
 | تطبيق البائع | 671 | 346 | 0 | 59 | 246 | 20 | 0 | 0 | 0 |
 | إدارة المنصة من الجوال | 320 | 174 | 0 | 1 | 144 | 0 | 1 | 0 | 0 |
@@ -40,27 +40,27 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6869 | 3504 | 0 | 284 | 2609 | 390 | 12 | 70 |
-| الإمارات (AE) | 6867 | 334 | 0 | 279 | 5861 | 356 | 0 | 37 |
-| الكويت (KW) | 6867 | 520 | 0 | 291 | 5655 | 364 | 0 | 37 |
-| قطر (QA) | 6867 | 354 | 0 | 291 | 5829 | 356 | 0 | 37 |
-| البحرين (BH) | 6867 | 312 | 0 | 291 | 5870 | 357 | 0 | 37 |
-| عُمان (OM) | 6867 | 314 | 0 | 290 | 5869 | 357 | 0 | 37 |
-| مصر (EG) | 6867 | 311 | 0 | 291 | 5871 | 357 | 0 | 37 |
-| سوريا (SY) | 6867 | 271 | 0 | 299 | 5903 | 357 | 0 | 37 |
+| السعودية (SA) | 6869 | 3658 | 1 | 282 | 2455 | 390 | 12 | 71 |
+| الإمارات (AE) | 6867 | 334 | 0 | 279 | 5860 | 356 | 0 | 38 |
+| الكويت (KW) | 6867 | 520 | 0 | 291 | 5654 | 364 | 0 | 38 |
+| قطر (QA) | 6867 | 354 | 0 | 291 | 5828 | 356 | 0 | 38 |
+| البحرين (BH) | 6867 | 312 | 0 | 291 | 5869 | 357 | 0 | 38 |
+| عُمان (OM) | 6867 | 314 | 0 | 290 | 5868 | 357 | 0 | 38 |
+| مصر (EG) | 6867 | 311 | 0 | 291 | 5870 | 357 | 0 | 38 |
+| سوريا (SY) | 6867 | 271 | 0 | 299 | 5902 | 357 | 0 | 38 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 1856 | 0 | 103 | 310 | 52 | 0 | 0 | 523 |
+| عناوين الخادم | 2321 | 1863 | 0 | 102 | 304 | 52 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 291 | 0 | 4 | 11 | 18 | 0 | 44 | 0 |
-| شاشات اللوحات والموقع | 552 | 349 | 0 | 140 | 18 | 10 | 0 | 35 | 0 |
-| نماذج | 780 | 536 | 0 | 83 | 109 | 52 | 0 | 0 | 0 |
-| مرشحات | 192 | 109 | 0 | 67 | 6 | 10 | 0 | 0 | 0 |
+| شاشات اللوحات والموقع | 552 | 350 | 0 | 139 | 18 | 10 | 0 | 35 | 0 |
+| نماذج | 780 | 565 | 0 | 71 | 92 | 52 | 0 | 0 | 0 |
+| مرشحات | 192 | 126 | 0 | 52 | 4 | 10 | 0 | 0 | 0 |
 | تبويبات | 100 | 58 | 0 | 2 | 0 | 40 | 0 | 0 | 0 |
-| أزرار | 1198 | 787 | 1 | 133 | 66 | 209 | 0 | 2 | 0 |
-| تصدير وطباعة | 131 | 70 | 0 | 43 | 13 | 5 | 0 | 0 | 0 |
+| أزرار | 1198 | 860 | 2 | 79 | 45 | 209 | 0 | 3 | 0 |
+| تصدير وطباعة | 131 | 79 | 0 | 34 | 13 | 5 | 0 | 0 | 0 |
 | إعدادات | 201 | 65 | 0 | 0 | 124 | 12 | 0 | 0 | 0 |
 | سياسات | 91 | 21 | 0 | 0 | 70 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 155 | 0 | 0 | 139 | 1 | 0 | 0 | 0 |
@@ -91,10 +91,10 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 28 | 27 | 1 |
-| P2 | 110 | 102 | 8 |
-| P3 | 62 | 60 | 2 |
-| UX | 46 | 44 | 2 |
+| P1 | 32 | 31 | 1 |
+| P2 | 113 | 105 | 8 |
+| P3 | 64 | 62 | 2 |
+| UX | 47 | 45 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
 | Security | 13 | 8 | 5 |
@@ -289,12 +289,22 @@
 | DEF-CTL-100 | P2 | A shop owner cannot recover the password in the app while the way of doing it was never saved | SA | The app's answers had no default where the panel's page has one | `The telephone is the default everywhere` | PASSED |
 | DEF-CTL-101 | P3 | A rule of the automation is refused with the code name of its field | SA | The settings of a rule had no names in the refusal | `The refusal names the field as the form does` | PASSED |
 | DEF-CTL-102 | P3 | A stock batch says the day before its expiry, and not which product it is of | SA | The date left as an instant | `A date leaves as a date, with the name of the product` | PASSED |
+| DEF-CTL-103 | P1 | The currency of a market can be deleted, and its money is then written as riyals | EG, SY | Only the first seven rows of the table were protected, by their number | `The default currency, the currency of a market and one that orders are recorded in can be neither deleted nor given another code` | PASSED |
 | DEF-CTL-104 | P2 | The code of a digital product is never sent by e-mail to the app's customer | SA | The mail read a name that was never handed to it, and the fault was swallowed | `The name is handed over` | PASSED |
 | DEF-CTL-105 | P2 | A review written in the app may never be shown, and two orders could ask for one review number | SA | The status was not said, and the number was made of the order and a counter without looking whether it is free | `The review is written as shown and takes the first free number, in the app and on the site` | PASSED |
 | DEF-CTL-106 | P2 | The country as the released apps write it in Arabic is not known, and the region and the city are dropped | SA | That spelling was missing from the list | `It is Saudi Arabia` | PASSED |
 | DEF-CTL-107 | P3 | The language of an Arabic customer is kept under a name the shop does not read | SA | The app says it by another code | `It is kept under the shop's own` | PASSED |
 | DEF-CTL-108 | P3 | New arrivals are ordered as best sellers until the setting is saved | SA | The default order was that of the sales | `The newest come first` | PASSED |
 | DEF-CTL-109 | P3 | Twenty-six answers to the customer's app are English whatever the language | SA | The sentences were written in the code | `They are in the seven languages` | PASSED |
+| DEF-CTL-110 | P1 | A withdrawal asked for with the shop's saved account is refused | SA | The drawn form sent the number of the saved account where the server reads the number of the method | `The form sends the method of the account; an account whose method is gone says so instead of an error` | PASSED |
+| DEF-CTL-111 | P2 | A withdrawal asked for with a saved account cannot be corrected | SA | The correction looked for the account by the number of the method, so nothing was chosen and the browser held the form back | `The account is found by the method and the details the request carries` | PASSED |
+| DEF-CTL-112 | P1 | The product window of the till writes a price in the money of the store, not of the product's market | SA | The answer that fills the window wrote its amounts in the store's own currency | `The answer writes them in the money of the product's market` | PASSED |
+| DEF-CTL-113 | P1 | One press on plus in the basket of the till takes two | SA | The shared script and the script of the till both counted the press | `The basket of the till is counted by the script of the till alone` | PASSED |
+| DEF-CTL-114 | UX | The windows of the vendor panel hide the page behind them, and a product with no stock is shown with a green tick | SA | The backdrop was drawn solid, and the mark did not follow the stock | `The backdrop is half clear, and no stock is red with a cross` | PASSED |
+| DEF-CTL-115 | P2 | The filter by days of the restock requests narrowed nothing, in both panels | all | the window sends the two days as from and to, and both lists and both sheets read one field called restock_date | `DateRangeFilter::askedIn reads the two days or the one field; the window shows what was chosen, the sheet follows it, and "all time" empties the days` | PASSED |
+| DEF-CTL-116 | P2 | The delivered file of a digital product could never be taken from a refund request | all | the page asked the file system whether a web address exists, which is never so | `the page uses the address the order line gives for its file, as the order page does` | PASSED |
+| DEF-CTL-117 | P3 | The notices and windows of the panel of a shop were drawn twice on every page | all | the layout included four parts that the body of the page includes already | `the layout leaves them to the body` | PASSED |
+| DEF-CTL-118 | P3 | The search of the categories of a delivery price lost the word that was typed | all | the box read a field of another name than the one it sends | `the box shows the word it sends` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -385,7 +395,7 @@
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| - | 1847 | 0 |
+| - | 1853 | 0 |
 | 390 | 176 | 0 |
 | 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
@@ -394,7 +404,7 @@
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
 | desktop | 184 | 0 |
-| desktop 1440 | 7337 | 23 |
+| desktop 1440 | 7597 | 29 |
 | desktop 1440 Arabic | 735 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 113 | 0 |
@@ -430,11 +440,11 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 11276 | 54 |
+| chromium | 11536 | 60 |
 | customer app (flutter test, live binding, driven) | 363 | 0 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
-| none (PHP) | 1847 | 0 |
+| none (PHP) | 1853 | 0 |
 | webkit | 8 | 0 |
 
 ## التكاملات الخارجية

@@ -69,10 +69,6 @@
         data-file-type-not-allowed="{{ translate('Invalid_file_type_selected') }}"
     ></span>
 
-    @include("layouts.vendor.partials._modals")
-    @include("layouts.vendor.partials._toggle-modal")
-    @include("layouts.vendor.partials._sign-out-modal")
-    @include("layouts.vendor.partials._alert-message")
 
     @include("layouts.vendor.partials._translator-for-js")
     @include("layouts.vendor.partials._translated-message-container")

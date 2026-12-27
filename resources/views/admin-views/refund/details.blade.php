@@ -123,9 +123,9 @@
                                             </div>
                                         @endif
                                         @if($refund->orderDetails->digital_file_after_sell)
-                                            @php($downloadPath =dynamicStorage(path: 'storage/app/public/product/digital-product/'.$refund->orderDetails->digital_file_after_sell))
-                                            <a href="{{file_exists( $downloadPath) ?  $downloadPath : 'javascript:' }}"
-                                               class="btn btn-outline--primary btn-sm mt-3 {{file_exists( $downloadPath) ?  $downloadPath : 'download-path-not-found'}}"
+                                            @php($downloadPath = $refund->orderDetails->digital_file_after_sell_full_url['path'] ?? null)
+                                            <a href="{{ $downloadPath ?: 'javascript:' }}"
+                                               class="btn btn-outline--primary btn-sm mt-3 {{ $downloadPath ? '' : 'download-path-not-found' }}"
                                                title="{{ translate('download') }}">
                                                 {{ translate('download') }} <i class="tio-download"></i>
                                             </a>
