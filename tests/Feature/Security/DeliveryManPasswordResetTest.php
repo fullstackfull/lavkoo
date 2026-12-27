@@ -338,6 +338,31 @@ class DeliveryManPasswordResetTest extends TestCase
         $this->login(self::OWNER_PHONE, self::OLD_PASSWORD)->assertStatus(401);
     }
 
+    public function test_the_code_is_sent_to_the_number_with_one_plus_before_its_country(): void
+    {
+        if (!Schema::hasTable('addon_settings')) {
+            Schema::create('addon_settings', function (Blueprint $table) {
+                $table->id();
+                $table->string('key_name');
+                $table->string('settings_type');
+                $table->text('live_values')->nullable();
+                $table->text('test_values')->nullable();
+                $table->string('mode')->default('live');
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+        }
+        DB::table('addon_settings')->insert([
+            'key_name' => '2factor', 'settings_type' => 'sms_config', 'live_values' => json_encode(['status' => 1, 'api_key' => 'key', 'otp_template' => '']),
+        ]);
+        Http::fake(['2factor.in/*' => Http::response(['Status' => 'Success'])]);
+        $this->deliveryMan(self::OWNER_PHONE, self::OWNER_EMAIL, ['country_code' => '+965']);
+
+        $this->forgotPassword(self::OWNER_PHONE)->assertOk();
+
+        Http::assertSent(fn ($request): bool => str_contains(urldecode($request->url()), '/SMS/+965' . self::OWNER_PHONE . '/'));
+    }
+
     public function test_email_forgot_password_then_verify_otp_then_reset_changes_the_password(): void
     {
         $this->useResetMethod('email');

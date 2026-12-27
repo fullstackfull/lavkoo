@@ -113,7 +113,7 @@ class LoginController extends Controller
                     return response()->json(['message' => translate('email_failed')], 403);
                 }
             } elseif ($verificationBy == 'phone') {
-                $phoneNumber = $deliveryMan->country_code ? '+' . $deliveryMan->country_code . $deliveryMan->phone : $deliveryMan->phone;
+                $phoneNumber = $deliveryMan->country_code ? '+' . ltrim(string: $deliveryMan->country_code, characters: '+') . $deliveryMan->phone : $deliveryMan->phone;
                 SMSModule::sendCentralizedSMS($phoneNumber, $otp);
                 return response()->json(['message' => translate('OTP_sent_successfully') . ' ' . translate('Please_check_your_phone')], 200);
             }
