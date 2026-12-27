@@ -8,6 +8,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderTransaction;
 use App\Models\Product;
 use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Dashboard\SalesFigures;
 use App\Services\Marketplace\ShopInTheGrant;
 use App\Services\Reports\TotalsInCurrencyBlocks;
 use App\Services\SellerCenter\Revenue;
@@ -35,10 +36,12 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
 
     public function getSalesPerMoment(DashboardPeriod $period): Collection
     {
+        $cameBack = "orders.order_status IN ('" . implode("', '", SalesFigures::STAGES_OF_WHAT_CAME_BACK) . "')";
         $orders = $this->ordersOf(period: $period)
             ->selectRaw('DATE_FORMAT(orders.created_at, ?) as moment, orders.seller_is, COUNT(*) as placed', [$period->momentInSql()])
             ->selectRaw("SUM(CASE WHEN orders.payment_status = 'paid' THEN 1 ELSE 0 END) as paid")
             ->selectRaw("SUM(CASE WHEN orders.payment_status = 'paid' THEN orders.order_amount ELSE 0 END) as paid_amount")
+            ->selectRaw("SUM(CASE WHEN {$cameBack} THEN orders.order_amount ELSE 0 END) as back_amount")
             ->groupBy('moment', 'orders.seller_is');
 
         return $this->perCurrency(query: $orders)->toBase()->get();

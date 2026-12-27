@@ -8,6 +8,7 @@ use App\Services\Reports\ReportWindow;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\BuildsStaffReportWorld;
 use Tests\TestCase;
 
@@ -69,6 +70,29 @@ class TheFiguresOfTheDashboardStayInTheEmployeesCountriesTest extends TestCase
         $owner = $this->signInAsStaff(adminId: 1)->getJson('/admin/dashboard/goods')->assertOk()->json();
 
         $this->assertSame(['plenty' => 1, 'low' => 0, 'sold_out' => 1], $owner['stock']);
+    }
+
+    public function test_a_kind_of_product_is_shown_with_its_picture_and_what_is_left_over_has_none(): void
+    {
+        Storage::fake('public')->put('category/vitamins.png', 'a picture');
+        Schema::table('categories', static function (Blueprint $table): void {
+            $table->string('icon')->nullable();
+            $table->string('icon_storage_type')->nullable();
+        });
+        DB::table('categories')->insert(array_map(static fn (int $id): array => ['id' => $id, 'name' => 'Kind ' . $id, 'icon' => $id === 1 ? 'vitamins.png' : null], range(1, 6)));
+
+        foreach (range(1, 6) as $category) {
+            $this->insertStaffProduct(id: 10 + $category, country: 'SA', extra: ['category_id' => $category]);
+            $this->insertStaffOrder(id: 110 + $category, products: [10 + $category]);
+            DB::table('order_details')->where('order_id', 110 + $category)->update(['delivery_status' => 'delivered', 'qty' => 20 - $category]);
+        }
+
+        $goods = $this->signInAsStaff(adminId: 1)->getJson('/admin/dashboard/goods')->assertOk()->json();
+
+        $this->assertSame([1, 2, 3, 4, 5, null], array_column($goods['categories'], 'id'));
+        $this->assertStringEndsWith('category/vitamins.png', $goods['categories'][0]['image']);
+        $this->assertSame([null], array_unique(array_column(array_slice($goods['categories'], 1), 'image')));
+        $this->assertSame([11, 12], array_slice(array_column($goods['products'], 'id'), 0, 2));
     }
 
     public function test_what_was_earned_is_kept_apart_for_readers_who_see_other_countries(): void

@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\SellsInSeveralCurrencies;
 use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
@@ -123,6 +124,87 @@ class WhatAPeriodSoldTest extends TestCase
         $figures = $this->figuresOf($this->thisMonth());
 
         $this->assertSame([2, 1, 100.0], [$figures['orders']['value'], $figures['orders']['paid'], $figures['sales'][0]['value']]);
+    }
+
+    public function test_an_average_order_is_counted_over_the_paid_ones_and_there_is_none_where_none_was_paid(): void
+    {
+        $this->anOrder(on: '2027-03-10 09:00', amount: 100, market: 'SA', currency: 'SAR');
+        $this->anOrder(on: '2027-03-10 18:00', amount: 50, market: 'SA', currency: 'SAR', soldBy: 'admin');
+        $this->anOrder(on: '2027-03-11 09:00', amount: 25, market: null, currency: null);
+        $this->anOrder(on: '2027-03-11 09:00', amount: 900, market: 'SA', currency: 'SAR', paid: false);
+        $this->anOrder(on: '2027-02-03 09:00', amount: 40, market: 'SA', currency: 'SAR');
+        $this->anOrder(on: '2027-02-03 09:00', amount: 900, market: 'SA', currency: 'SAR', paid: false);
+        $this->anOrder(on: '2027-03-10 09:00', amount: 10, market: 'KW', currency: 'KWD', paid: false);
+
+        [$riyals, $dinars] = $this->figuresOf($this->thisMonth())['sales'];
+
+        $this->assertSame([3, 175.0, 58.33, 40.0], [$riyals['paid'], $riyals['value'], $riyals['average'], $riyals['average_before']]);
+        $this->assertStringContainsString('58.33', $riyals['average_text']);
+        $this->assertSame([2.0, 1.0, 0.0, null], [$riyals['paid_series'][9], $riyals['paid_series'][10], $riyals['paid_series'][11], $riyals['paid_series'][15]]);
+        $this->assertSame([15, 1.0], [count($riyals['paid_series_before']), $riyals['paid_series_before'][2]]);
+        $this->assertSame(['KWD', 0, 0.0, null, null, null], [$dinars['currency'], $dinars['paid'], $dinars['value'], $dinars['average'], $dinars['average_text'], $dinars['average_before']]);
+    }
+
+    public function test_what_did_not_stay_sold_is_told_in_its_own_money_on_the_day_it_was_ordered(): void
+    {
+        $this->anOrder(on: '2027-03-10 09:00', amount: 100, market: 'SA', currency: 'SAR');
+        $this->anOrder(on: '2027-03-10 12:00', amount: 30, market: 'SA', currency: 'SAR', status: 'returned');
+        $this->anOrder(on: '2027-03-11 09:00', amount: 5, market: 'SA', currency: 'SAR', paid: false, status: 'failed');
+        $this->anOrder(on: '2027-02-03 09:00', amount: 60, market: 'SA', currency: 'SAR', paid: false, status: 'canceled');
+        $this->anOrder(on: '2027-03-12 09:00', amount: 20, market: 'KW', currency: 'KWD');
+        $this->anOrder(on: '2027-03-12 09:00', amount: 2.5, market: 'KW', currency: 'KWD', paid: false, status: 'canceled');
+
+        [$riyals, $dinars] = $this->figuresOf($this->thisMonth())['sales'];
+
+        $this->assertSame([130.0, 35.0, 60.0], [$riyals['value'], $riyals['back'], $riyals['back_before']]);
+        $this->assertStringContainsString('35.00', $riyals['back_text']);
+        $this->assertSame([30.0, 5.0, 0.0, null], [$riyals['back_series'][9], $riyals['back_series'][10], $riyals['back_series'][11], $riyals['back_series'][15]]);
+        $this->assertSame([15, 60.0], [count($riyals['back_series_before']), $riyals['back_series_before'][2]]);
+        $this->assertSame(['KWD', 20.0, 2.5, 0.0], [$dinars['currency'], $dinars['value'], $dinars['back'], $dinars['back_before']]);
+        $this->assertSame([2.5], array_column($this->figuresOf($this->thisMonth(market: 'KW'))['sales'], 'back'));
+    }
+
+    public function test_a_currency_with_nothing_but_a_canceled_order_stands_with_a_sale_of_zero(): void
+    {
+        $this->anOrder(on: '2027-03-10 09:00', amount: 100, market: 'SA', currency: 'SAR');
+        $this->anOrder(on: '2027-03-12 09:00', amount: 12, market: 'KW', currency: 'KWD', paid: false, status: 'canceled');
+
+        $sales = $this->figuresOf($this->thisMonth())['sales'];
+
+        $this->assertSame(['SAR', 'KWD'], array_column($sales, 'currency'));
+        $this->assertSame([0.0, 0, 12.0], [$sales[1]['value'], $sales[1]['paid'], $sales[1]['back']]);
+    }
+
+    public function test_where_nothing_was_ordered_nothing_came_back_and_no_order_is_averaged(): void
+    {
+        $block = $this->figuresOf($this->thisMonth(market: 'OM'))['sales'][0];
+
+        $this->assertSame([0.0, 0, null, null, 0.0], [$block['value'], $block['paid'], $block['average'], $block['average_text'], $block['back']]);
+        $this->assertSame([31, 31, null], [count($block['paid_series']), count($block['back_series']), $block['back_series'][15]]);
+    }
+
+    #[DataProvider('periods')]
+    public function test_the_places_of_a_period_and_of_the_one_before_are_written_so_that_each_can_stand_alone(string $type, string $marks, ?string $marksBefore, ?string $pointedAtBefore): void
+    {
+        $period = $this->periodOf(type: $type);
+        $described = $period->described();
+        $sold = $this->figuresOf($period)['orders'];
+
+        $this->assertSame([$marks, $marksBefore, $pointedAtBefore], [$described['marks'][0], $described['before_marks'][0] ?? null, $described['before_long_labels'][0] ?? null]);
+        $this->assertCount(count($sold['series']), $described['marks']);
+        $this->assertCount(count($sold['series_before']), $described['before_marks'] ?? []);
+        $this->assertCount(count($sold['series_before']), $described['before_long_labels'] ?? []);
+    }
+
+    public static function periods(): array
+    {
+        return [
+            'a day' => [ReportWindow::TODAY, '00:00', '00:00', 'Sunday 00:00'],
+            'a week' => [ReportWindow::THIS_WEEK, 'Monday', 'Monday', 'Monday 8 March'],
+            'a month' => [ReportWindow::THIS_MONTH, '1 March', '1 February', 'Monday 1 February'],
+            'a year' => [ReportWindow::THIS_YEAR, 'January', 'January', 'January 2026'],
+            'everything there is, which began five years ago' => [DashboardPeriod::EVERYTHING, '2022', null, null],
+        ];
     }
 
     public function test_what_the_house_sold_and_what_the_vendors_sold_is_together_what_was_sold(): void
@@ -250,7 +332,14 @@ class WhatAPeriodSoldTest extends TestCase
 
     private function thisMonth(?string $market = null): DashboardPeriod
     {
-        return new DashboardPeriod(type: ReportWindow::THIS_MONTH, window: ReportWindow::make(type: ReportWindow::THIS_MONTH), market: $market);
+        return $this->periodOf(type: ReportWindow::THIS_MONTH, market: $market);
+    }
+
+    private function periodOf(string $type, ?string $market = null): DashboardPeriod
+    {
+        $window = $type === DashboardPeriod::EVERYTHING ? ReportWindow::since(first: Carbon::today()->subYears(5)) : ReportWindow::make(type: $type);
+
+        return new DashboardPeriod(type: $type, window: $window, market: $market);
     }
 
     private function figuresOf(DashboardPeriod $period): array

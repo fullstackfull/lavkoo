@@ -4,8 +4,8 @@ namespace App\Services\Dashboard;
 
 use App\Contracts\Repositories\SalesFiguresRepositoryInterface;
 use App\Services\Reports\TotalsInCurrencyBlocks;
-use App\Services\SellerCenter\Revenue;
 use Carbon\Carbon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,6 +17,9 @@ final class SalesFigures
 {
     /** The road of an order in the order it goes along it, and then the ways it leaves that road. */
     public const STAGES = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'returned', 'canceled', 'failed'];
+
+    /** Where an order stands that did not stay sold. */
+    public const STAGES_OF_WHAT_CAME_BACK = ['returned', 'canceled', 'failed'];
 
     public const FROM_THE_STOREFRONT = 'storefront';
 
@@ -40,7 +43,11 @@ final class SalesFigures
         return [...$this->soldIn(period: $period), 'shares' => $this->sharesOf(period: $period)];
     }
 
-    /** @return array{orders: array<string, mixed>, sales: list<array<string, mixed>>} the orders that were placed, and what the paid ones among them come to */
+    /**
+     * The orders that were placed, and in `sales` what the paid ones among them come to, with what the orders come to that did not stay sold, paid or not.
+     *
+     * @return array{orders: array<string, mixed>, sales: list<array<string, mixed>>}
+     */
     public function soldIn(DashboardPeriod $period): array
     {
         $before = $period->before();
@@ -48,8 +55,8 @@ final class SalesFigures
         $soldBefore = $before === null ? collect() : $this->figures->getSalesPerMoment(period: $before);
 
         return [
-            'orders' => $this->ordersOf(sold: $sold, soldBefore: $soldBefore, period: $period, before: $before),
-            'sales' => $this->salesOf(sold: $sold, soldBefore: $soldBefore, period: $period, before: $before),
+            'orders' => self::ordersOf(sold: $sold, soldBefore: $soldBefore, period: $period),
+            'sales' => $this->salesOf(sold: $sold, soldBefore: $soldBefore, period: $period),
         ];
     }
 
@@ -118,47 +125,45 @@ final class SalesFigures
             ->all();
     }
 
-    private function ordersOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period, ?DashboardPeriod $before): array
+    private static function ordersOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period): array
     {
-        return [
-            'value' => (int) $sold->sum('placed'),
-            'paid' => (int) $sold->sum('paid'),
-            'before' => $before === null ? null : (int) $soldBefore->sum('placed'),
-            'change' => $before === null ? null : Revenue::change(current: (float) $sold->sum('placed'), previous: (float) $soldBefore->sum('placed')),
-            'series' => $period->line(rows: $sold, column: 'placed'),
-            'series_before' => $before?->line(rows: $soldBefore, column: 'placed') ?? [],
-        ];
+        $placed = $period->counted(rows: $sold, rowsBefore: $soldBefore, column: 'placed');
+
+        return ['value' => $placed['value'], 'paid' => (int) $sold->sum('paid'), ...$placed];
     }
 
-    private function salesOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period, ?DashboardPeriod $before): array
+    private function salesOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period): array
     {
         $groups = self::groupsOf(rows: $sold);
         $groupsBefore = self::groupsOf(rows: $soldBefore);
         $portions = [];
 
         foreach ($groups + $groupsBefore as $key => $countedIn) {
-            $rows = collect($groups[$key]['rows'] ?? []);
-            $paid = self::paidIn(sold: $rows, soldBefore: collect($groupsBefore[$key]['rows'] ?? []), period: $period, before: $before);
-            $portions[] = ['counted_in' => $countedIn, 'figures' => $period->shop === null ? [...$paid, ...self::soldBy(sold: $rows, period: $period)] : $paid];
+            $portions[] = [
+                'counted_in' => $countedIn,
+                ...self::portionOf(sold: collect($groups[$key]['rows'] ?? []), soldBefore: collect($groupsBefore[$key]['rows'] ?? []), period: $period),
+            ];
         }
 
+        $nothing = self::portionOf(sold: collect(), soldBefore: collect(), period: $period);
+
         return $period->shop === null
-            ? $this->money->blocks(portions: $portions, market: $period->market)
-            : $this->money->blocks(
-                portions: $portions,
-                market: $period->shop->marketToExpect(),
-                whenNothing: self::paidIn(sold: collect(), soldBefore: collect(), period: $period, before: $before),
-            );
+            ? $this->money->blocks(portions: $portions, market: $period->market, whenNothing: self::withoutALine(portion: $nothing))
+            : $this->money->blocks(portions: $portions, market: $period->shop->marketToExpect(), whenNothing: $nothing);
     }
 
-    private static function paidIn(Collection $sold, Collection $soldBefore, DashboardPeriod $period, ?DashboardPeriod $before): array
+    /** @return array{figures: array<string, mixed>, counts: array<string, mixed>} */
+    private static function portionOf(Collection $sold, Collection $soldBefore, DashboardPeriod $period): array
     {
-        return [
-            'value' => (float) $sold->sum('paid_amount'),
-            'before' => $before === null ? null : (float) $soldBefore->sum('paid_amount'),
-            'series' => $period->line(rows: $sold, column: 'paid_amount'),
-            'series_before' => $before?->line(rows: $soldBefore, column: 'paid_amount') ?? [],
-        ];
+        $portion = FiguresInMoney::portionOf(period: $period, rows: $sold, rowsBefore: $soldBefore, orders: 'paid', amount: 'paid_amount', back: 'back_amount');
+
+        return $period->shop === null ? [...$portion, 'figures' => [...$portion['figures'], ...self::soldBy(sold: $sold, period: $period)]] : $portion;
+    }
+
+    /** Where nothing was ordered, the panel is told a zero that has no line and is held against nothing. */
+    private static function withoutALine(array $portion): array
+    {
+        return [...$portion, 'figures' => ['value' => 0.0, 'before' => null, ...Arr::only($portion['figures'], ['back', 'back_before', 'back_series', 'back_series_before'])]];
     }
 
     /** What the house sold itself and what the vendors did: a question about the orders of everybody, which one shop has no answer to. */

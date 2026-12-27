@@ -14,7 +14,11 @@ use Illuminate\Support\Collection;
  */
 interface SalesFiguresRepositoryInterface
 {
-    /** @return Collection<int, object{moment: string, seller_is: ?string, placed: int, paid: int, paid_amount: string, currency_code: ?string, currency_rate: ?string}> */
+    /**
+     * What was placed, what was paid, and in `back_amount` what the orders come to that were returned, canceled or could not be delivered.
+     *
+     * @return Collection<int, object{moment: string, seller_is: ?string, placed: int, paid: int, paid_amount: string, back_amount: string, currency_code: ?string, currency_rate: ?string}>
+     */
     public function getSalesPerMoment(DashboardPeriod $period): Collection;
 
     /** @return Collection<int, object{moment: string, seller_is: ?string, seller_amount: string, admin_commission: string, currency_code: ?string, currency_rate: ?string}> how the money that was handed out is shared */
