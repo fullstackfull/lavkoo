@@ -1,11 +1,13 @@
 @php
     use App\Services\Catalogue\AttributeOptionValues;
+    use App\Services\Storefront\StorefrontCatalog;
     use App\Services\Storefront\StorefrontContext;
 
-    $recordedValuesOf = static function ($attributeId): array {
-        $market = app()->bound(StorefrontContext::class)
+    $marketOfTheProduct = data_get($product ?? null, StorefrontCatalog::COLUMN);
+    $recordedValuesOf = static function ($attributeId) use ($marketOfTheProduct): array {
+        $market = $marketOfTheProduct ?? (app()->bound(StorefrontContext::class)
             ? app(StorefrontContext::class)->storefront
-            : null;
+            : null);
 
         return app(AttributeOptionValues::class)->valuesFor($attributeId, $market);
     };

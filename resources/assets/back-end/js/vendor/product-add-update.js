@@ -987,3 +987,8 @@ $.fn.select2DynamicDisplay = function() {
     });
 };
 $(".multiple-select2").select2DynamicDisplay();
+
+$(document).on("click", ".recorded-option-value", function () {
+    $("#" + $(this).closest(".recorded-option-values").attr("data-target-input"))
+        .tagsinput("add", $(this).attr("data-value"));
+});

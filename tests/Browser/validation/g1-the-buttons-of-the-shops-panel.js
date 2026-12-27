@@ -771,6 +771,16 @@ const groups = {
 
             return was > 0 && await people() === 0;
         });
+        await step('EX-309bfa1345', 'a film a customer sent is seen in the window of its message', true, async () => {
+            await go(page, '/vendor/messages/index/customer');
+            await pause(1500);
+            const film = page.locator('[data-feature="EX-309bfa1345"]:has(video)').first();
+            const target = await film.getAttribute('data-target');
+            await film.evaluate((one) => one.click());
+            await pause(900);
+
+            return await page.locator(`${target}.show`).count() === 1;
+        });
         await step('FL-0de7c5d471', 'a message to a customer is sent and kept', 'Tick message', async () => {
             await go(page, '/vendor/messages/index/customer');
             await pause(900);

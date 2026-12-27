@@ -229,7 +229,7 @@ class PaymentMethodController extends BaseController
             'additional_data' => json_encode(['gateway_title' => $request['gateway_title'], 'gateway_image' => $gatewayImage]),
         ]);
 
-        if ($status != 0) {
+        if ($status == ($request['status'] ?? 0)) {
             ToastMagic::success(translate('Updated_successfully'));
         }
         updateSetupGuideCacheKey(key: 'digital_payment_setup', panel: 'admin');

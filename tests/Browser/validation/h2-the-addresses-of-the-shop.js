@@ -3,8 +3,10 @@
 //
 //   node tests/Browser/validation/h2-the-addresses-of-the-shop.js [--record] [--only=automation,screens] [--steps=RT-…]
 const { BASE, PASSWORD, launch, visitor, rows, artisan } = require('./lib');
+const fs = require('fs');
+const path = require('path');
 const { inThePanel } = require('./panels');
-const { one, made, there, use, send, step, removes, sheet, holds, now, run } = require('./addresses')({
+const { one, made, there, use, send, step, removes, sheet, holds, now, aPicture, run } = require('./addresses')({
     script: 'h2-the-addresses-of-the-shop', market: 'SA', role: 'vendor', home: '/vendor/dashboard',
 });
 const SHOP = 1;
@@ -231,8 +233,17 @@ const groups = {
         await holds('SC-e628c2ad98', 'the labels of a product are drawn', `/vendor/products/barcode/${aProduct}?limit=4`, () => one(`SELECT code FROM products WHERE id=${aProduct}`));
         await holds('SC-3051b51a79', 'the stock of each kind of a product is asked for', `/vendor/products/get-variations?id=${aProduct}`, () => one(`SELECT current_stock FROM products WHERE id=${aProduct}`));
         await holds('SC-de20ce6842', 'the clearance sale of the shop is drawn with its form', '/vendor/clearance-sale', () => '/vendor/clearance-sale/');
-        const file = one(`SELECT id FROM seller_verification_documents WHERE seller_id=${SHOP} AND file_path IS NOT NULL LIMIT 1`);
-        if (file) await step('RT-fe7d094a09', 'a paper the shop handed in is read again by the shop', 200, async () => (await send('GET', `/vendor/business-settings/seller-verification/document/${file}`)).status);
+        await step('RT-fe7d094a09', 'a paper the shop handed in is read again by the shop', [200, true], async () => {
+            const file = path.join(path.dirname(process.env.WORLD_ARTISAN), 'storage/app/seller/kyc/tick-shop.png');
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, aPicture.buffer);
+            const row = made('seller_verification_documents', { seller_id: SHOP, document_type: 'commercial_registration', file_path: 'tick-shop.png', country: 'SA', status: 'pending', ...now });
+            const { status, body } = await send('GET', `/vendor/business-settings/seller-verification/document/${row}`);
+            rows(`DELETE FROM seller_verification_documents WHERE id=${row}`);
+            fs.rmSync(file);
+
+            return [status, body.equals(aPicture.buffer)];
+        });
     },
     staff: async () => {
         await step('RT-f97016e2c5,RT-1afb67da2c,SC-5ae259a8a3', 'someone who works for a shop signs in at their own door, meets what they may not open, and signs out', [true, 403, true], async () => {

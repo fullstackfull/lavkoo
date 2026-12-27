@@ -599,6 +599,41 @@ const groups = {
             return (await send('POST', '/admin/fulfillment-providers/m5azn/products/import-all')).status === 200 && goods() === before;
         });
     },
+    papers: async () => {
+        const kept = path.join(path.dirname(process.env.WORLD_ARTISAN), 'storage/app');
+        await holds('SC-a21824f764', 'a reason to register as a shop is opened with its own words', `/admin/pages-and-media/vendor-registration-reason/update?id=${one('SELECT MIN(id) FROM vendor_registration_reasons')}`, () => one('SELECT title FROM vendor_registration_reasons ORDER BY id LIMIT 1'));
+        const books = made('sales_channel_accounts', { channel: 'odoo', name: 'Tick books', seller_id: 0, environment: 'sandbox', market: 'SA', currency: 'SAR', enabled: 0, write_enabled: 0, dry_run: 1, settings: '{"company_id":1}', ...now });
+        const tied = made('odoo_account_mappings', { odoo_company_id: 1, fact_kind: 'cost_component', fact_code: 'cogs', odoo_account_id: 77, odoo_account_code: '510077', odoo_journal_id: 1, sales_channel: 'tick', currency: '', ...now });
+        await holds('SC-d55b96ceea', 'an account of Odoo tied to the cost of the goods is on the page that ties them', '/admin/accounting/odoo/mapping', () => '510077');
+        rows(`DELETE FROM odoo_account_mappings WHERE id=${tied}`);
+        rows(`DELETE FROM sales_channel_accounts WHERE id=${books}`);
+        await sheet('SC-49285a0126', 'the taxes of each shop are taken as a sheet', '/admin/report/vendor-wise-taxes-export?export_type=excel', () => one("SELECT s.name FROM shops s JOIN orders o ON o.seller_id=s.seller_id AND o.seller_is='seller' WHERE o.order_status='delivered' AND o.total_tax_amount>0 ORDER BY o.id DESC LIMIT 1"));
+        await step('EX-fe06dc3816', 'the word that brings a file bought at the till leads, from the mail, to the page of its files', [200, true], async () => {
+            const mail = artisan('tinker', `--execute=$o=App\\Models\\Order::withoutGlobalScopes()->with('customer')->find(124011); echo (new App\\Mail\\DigitalProductDownloadMail(['userName'=>'Tick','userType'=>'customer','templateName'=>'digital-product-download','order'=>$o,'subject'=>'Tick','title'=>'Tick','emailId'=>'tick@world.test']))->render();`).toString();
+            const link = mail.match(/href="([^"]*digital-product-download-pos[^"]*)"/)?.[1].replace(/&amp;/g, '&');
+            const reader = await (await launch()).newPage();
+            const reply = await reader.goto(BASE + new URL(link).pathname + new URL(link).search);
+            const text = await reader.content();
+            await reader.context().browser().close();
+
+            return [reply.status(), text.includes('124011')];
+        });
+        await step('EX-0632bd3b60', 'the tax paper of a shop is opened from its page', [true, 200, true], async () => {
+            const file = path.join(kept, 'public/shop/documents/tick.png');
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, aPicture.buffer);
+            const before = one('SELECT tin_certificate FROM shops WHERE seller_id=1');
+            rows("UPDATE shops SET tin_certificate='tick.png' WHERE seller_id=1");
+            artisan('cache:clear');
+            const link = (await send('GET', '/admin/vendors/view/1')).text.match(/href="([^"]*shop\/documents\/tick\.png)"/);
+            const answer = link ? await send('GET', new URL(link[1]).pathname) : {};
+            rows(`UPDATE shops SET tin_certificate=${before && before !== 'NULL' ? `'${before}'` : 'NULL'} WHERE seller_id=1`);
+            artisan('cache:clear');
+            fs.rmSync(file);
+
+            return [Boolean(link), answer.status, Boolean(answer.body?.equals(aPicture.buffer))];
+        });
+    },
     screens: async () => {
         const product = one("SELECT name FROM products WHERE id=13");
         const account = one('SELECT name FROM sales_channel_accounts WHERE id=1');

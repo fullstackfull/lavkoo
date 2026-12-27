@@ -11824,4 +11824,10 @@ return [
 	'webhook_url_credentials_in_url' => 'No ponga un usuario ni una contraseña en la dirección',
 	'webhook_url_host_did_not_resolve' => 'No se encontró ningún servidor en esta dirección',
 	'webhook_url_destination_is_private_or_reserved' => 'Esta dirección apunta a una red privada; use una que esté abierta en internet',
+	'the_api_console_is_switched_off_on_this_installation' => 'El envío de solicitudes desde esta página está desactivado en esta plataforma',
+	'this_endpoint_does_not_answer_that_method' => 'Esta interfaz no acepta ese método',
+	'this_endpoint_removes_data_so_the_console_never_sends_it' => 'Esta interfaz elimina datos, por eso nunca se envía desde aquí',
+	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'La respuesta de esta interfaz contiene un secreto, por eso nunca se muestra aquí',
+	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'Esta interfaz trata de dinero, inicio de sesión o eliminación, por eso nunca se envía desde aquí',
+	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'Esta interfaz modifica datos, y modificar datos desde esta página está desactivado',
 ];

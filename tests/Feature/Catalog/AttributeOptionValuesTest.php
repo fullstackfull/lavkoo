@@ -6,6 +6,7 @@ use App\Services\Catalogue\AttributeOptionValues;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -62,6 +63,24 @@ class AttributeOptionValuesTest extends TestCase
 
         $this->assertSame(['46' => '46', 'L' => 'L', 'XL' => 'Extra large'], $values->valuesFor(7, 'kw'), "Kuwait's own value did not come before the ones recorded for every market, or a label was lost");
         $this->assertSame(['L' => 'L', 'XL' => 'Extra large'], $values->valuesFor(7, 'QA'), 'a market with no values of its own was not offered the general ones');
+    }
+
+    #[TestWith(['admin-views'])]
+    #[TestWith(['vendor-views'])]
+    public function test_the_form_of_a_product_offers_the_values_of_the_market_the_product_is_sold_in(string $panel): void
+    {
+        config(['gcc.catalog.option_values.enabled' => true]);
+        $this->record(['attribute_id' => 7, 'market' => 'KW', 'value' => '46']);
+        $this->record(['attribute_id' => 7, 'market' => 'AE', 'value' => '47']);
+
+        $form = (string) $this->view("{$panel}.product.partials._choices", [
+            'choice_options' => [['name' => 'choice_7', 'title' => 'Size', 'options' => ['S']]],
+            'choice_no' => [7],
+            'product' => ['storefront_country' => 'KW'],
+        ]);
+
+        $this->assertStringContainsString('data-value="46"', $form);
+        $this->assertStringNotContainsString('data-value="47"', $form);
     }
 
     public function test_it_offers_an_empty_list_rather_than_inventing_a_value(): void

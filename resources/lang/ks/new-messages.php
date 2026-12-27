@@ -11783,4 +11783,10 @@ return [
 	'webhook_url_credentials_in_url' => 'لا تضع اسم مستخدم أو كلمة مرور داخل العنوان',
 	'webhook_url_host_did_not_resolve' => 'تعذّر العثور على خادم بهذا العنوان',
 	'webhook_url_destination_is_private_or_reserved' => 'هذا العنوان يشير إلى شبكة خاصة، استخدم عنوانًا متاحًا على الإنترنت',
+	'the_api_console_is_switched_off_on_this_installation' => 'إرسال الطلبات من هذه الصفحة مغلق على هذه المنصة',
+	'this_endpoint_does_not_answer_that_method' => 'هذه الواجهة لا تقبل هذه الطريقة',
+	'this_endpoint_removes_data_so_the_console_never_sends_it' => 'هذه الواجهة تحذف بيانات، لذلك لا يمكن إرسالها من هنا',
+	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'جواب هذه الواجهة يحتوي على بيانات سرية، لذلك لا يُعرض هنا',
+	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'هذه الواجهة تخص المال أو تسجيل الدخول أو الحذف، لذلك لا يمكن إرسالها من هنا',
+	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'هذه الواجهة تغيّر البيانات، والتغيير من هذه الصفحة مغلق',
 ];

@@ -4667,4 +4667,10 @@ return [
 	'webhook_url_credentials_in_url' => 'ঠিকানার মধ্যে ব্যবহারকারীর নাম বা পাসওয়ার্ড দেবেন না',
 	'webhook_url_host_did_not_resolve' => 'এই ঠিকানায় কোনো সার্ভার পাওয়া যায়নি',
 	'webhook_url_destination_is_private_or_reserved' => 'এই ঠিকানাটি একটি ব্যক্তিগত নেটওয়ার্কের দিকে নির্দেশ করে; ইন্টারনেটে খোলা একটি ঠিকানা ব্যবহার করুন',
+	'the_api_console_is_switched_off_on_this_installation' => 'এই প্ল্যাটফর্মে এই পৃষ্ঠা থেকে অনুরোধ পাঠানো বন্ধ আছে',
+	'this_endpoint_does_not_answer_that_method' => 'এই ইন্টারফেস এই পদ্ধতি গ্রহণ করে না',
+	'this_endpoint_removes_data_so_the_console_never_sends_it' => 'এই ইন্টারফেস তথ্য মুছে দেয়, তাই এটি এখান থেকে পাঠানো হয় না',
+	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'এই ইন্টারফেসের উত্তরে গোপন তথ্য থাকে, তাই এটি এখানে দেখানো হয় না',
+	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'এই ইন্টারফেস অর্থ, সাইন ইন বা মোছার সঙ্গে সম্পর্কিত, তাই এটি এখান থেকে পাঠানো হয় না',
+	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'এই ইন্টারফেস তথ্য পরিবর্তন করে, আর এই পৃষ্ঠা থেকে পরিবর্তন বন্ধ আছে',
 ];

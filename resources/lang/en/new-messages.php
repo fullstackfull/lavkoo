@@ -15434,4 +15434,8 @@ return [
 	'webhook_url_credentials_in_url' => 'Do not put a user name or a password in the address',
 	'webhook_url_host_did_not_resolve' => 'No server was found at this address',
 	'webhook_url_destination_is_private_or_reserved' => 'This address points to a private network; use one that is open on the internet',
+	'the_api_console_is_switched_off_on_this_installation' => 'Sending requests from this page is switched off on this platform',
+	'this_endpoint_does_not_answer_that_method' => 'This interface does not accept that method',
+	'this_endpoint_removes_data_so_the_console_never_sends_it' => 'This interface deletes data, so it is never sent from here',
+	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'The answer of this interface holds a secret, so it is never shown here',
 ];

@@ -1025,6 +1025,162 @@ const groups = {
     },
 
     /** Forms of the administration that need words of their own: each is filled as a person fills it, sent by its own button, and the row it writes is read. */
+    async rare() {
+        await step('TB-25580a08b5', 'the words of a product are read in another language in its page', [true, true], async () => {
+            await go(page, '/admin/products/view/in-house/2');
+            await pause(700);
+            const tab = page.locator('[data-feature="TB-25580a08b5"]:not(.active)').locator('visible=true').first();
+            const target = page.locator(await tab.getAttribute('data-target-tab'));
+            await tab.click();
+            await pause(600);
+
+            return [await target.isVisible(), await page.locator('.language-wise-details').locator('visible=true').count() === 1];
+        });
+        await step('BT-258753a9b0', 'the pencil on the picture of a brand opens the window that chooses a file', 'a file can be chosen', async () => {
+            await go(page, '/admin/brand/list');
+            await pause(700);
+            await page.locator('[href^="#brandEditOffcanvas-"]').first().evaluate((element) => element.click());
+            await pause(1500);
+            const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
+            await seen('BT-258753a9b0').evaluate((element) => element.click());
+
+            return chooser.then(() => 'a file can be chosen');
+        });
+        for (const [id, address, prefix, table] of [['BT-ccccd5b00c', '/admin/commerce/campaigns', 'cp', 'experience_campaigns'], ['BT-a8392fb674', '/admin/commerce/collections', 'cx', 'product_collections']]) {
+            await step(id, `${address}: a new one is made by its form`, 1, async () => {
+                await go(page, address);
+                await pause(600);
+                const name = `Tick ${Date.now()}`;
+                const form = page.locator(`form:has(#${prefix}-submit)`);
+                for (const box of await form.locator('input[required], input[type=text], input[name*=name]').locator('visible=true').all()) {
+                    const type = await box.getAttribute('type');
+                    if (type === 'datetime-local') await box.fill('2027-01-01T10:00'); else if (type === 'number') await box.fill('5'); else if (type !== 'checkbox' && type !== 'radio' && !await box.inputValue()) await box.fill(name.replace(/ /g, '-').toLowerCase());
+                }
+                await form.locator('[name=name]').first().fill(name);
+                await seen(id).click();
+                await pause(3500);
+                const made = Number(one(`SELECT COUNT(*) FROM ${table} WHERE name='${name}'`));
+                if (!made) console.log((await page.locator('.toast-message, .toast, .invalid-feedback, .alert').locator('visible=true').allInnerTexts()).join(' / ').slice(0, 300));
+                rows(`DELETE FROM ${table} WHERE name='${name}'`);
+
+                return made;
+            });
+        }
+        await step('BT-50a9ca4d49', 'the number of a product goes down by one in the window that adds it to an order', [2, 1], async () => {
+            const order = one("SELECT o.id FROM orders o JOIN order_details d ON d.order_id=o.id WHERE o.seller_is='admin' AND o.order_status='pending' AND o.payment_status='unpaid' AND o.payment_method='cash_on_delivery' AND o.order_type='default_type' AND o.storefront_country='SA' LIMIT 1");
+            await go(page, `/admin/orders/details/${order}`);
+            await pause(700);
+            await page.locator('[data-bs-target="#confirm-edit-order-modal"]').first().click();
+            await pause(700);
+            await page.click('#confirm-edit-order');
+            await pause(2500);
+            await page.locator('.offcanvas.show input[type=search], .offcanvas.show input[type=text], .offcanvas.show [name=searchValue]').locator('visible=true').first().pressSequentially('Glowmere', { delay: 60 });
+            await pause(2500);
+            await page.locator('.offcanvas.show [data-product-id], .offcanvas.show .search-result-product, .offcanvas.show .select-order-product, .offcanvas.show [class*=search-result] [data-id]').locator('visible=true').first().click();
+            await seen('BT-50a9ca4d49').waitFor({ timeout: 9000 });
+            const box = page.locator('.modal.show [name=quantity]').first();
+            await page.locator('.modal.show [data-type=plus]').first().click();
+            await pause(1200);
+            const up = Number(await box.inputValue());
+            await seen('BT-50a9ca4d49').click();
+            await pause(1200);
+
+            return [up, Number(await box.inputValue())];
+        });
+        await step('BT-b0061b1e03', 'an empty basket of the till cannot be put aside', [true, true], async () => {
+            await go(page, '/admin/pos');
+            await pause(1500);
+
+            return [await button('BT-b0061b1e03').first().isDisabled(), await button('BT-b0061b1e03').first().isVisible()];
+        });
+        await step('BT-820e69ccc4', 'a value recorded for the sizes is added to the sizes of a product by one press', true, async () => {
+            await go(page, '/admin/products/update/2');
+            await pause(1500);
+            const chip = button('BT-820e69ccc4').first();
+            const value = await chip.getAttribute('data-value');
+            const field = page.locator(`#${await chip.evaluate((one) => one.closest('[data-target-input]').dataset.targetInput)}`);
+            const before = await field.inputValue();
+            await chip.evaluate((one) => one.click());
+            await pause(800);
+
+            return !before.split(',').includes(value) && (await field.inputValue()).split(',').includes(value);
+        });
+        await step('BT-98e3403154', 'a file chosen for a kind of a digital product is let go', [true, 0], async () => {
+            await go(page, '/admin/products/update/16003');
+            await pause(1500);
+            await page.locator('#digital-product-type-input').evaluate((list) => { list.value = 'ready_product'; $(list).trigger('change'); });
+            await page.locator('#digital-product-type-select').evaluate((list) => { list.options[1].selected = true; $(list).trigger('change'); });
+            await pause(900);
+            await page.locator('[name^="extensions_options"]').first().evaluate((list) => $(list).tagsinput('add', 'pdf'));
+            await pause(3500);
+            const field = page.locator('.variation-upload-item input[type=file]').first();
+            await field.setInputFiles({ name: 'tick.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 tick') });
+            await pause(900);
+            const taken = await field.evaluate((one) => one.files.length === 1);
+            await button('BT-98e3403154').first().evaluate((one) => one.click());
+
+            return [taken, await field.evaluate((one) => one.files.length)];
+        });
+        await step('BT-eb47095254', 'a door of the interface that only reads is asked from its page and its answer is shown', ['200', true], async () => {
+            const open = (yes) => artisan('tinker', `--execute=app(App\\Services\\Platform\\Policy::class)->save(['developer_console_enabled' => ${yes}]);`);
+            open(true);
+            await go(page, '/admin/developer/customer_app');
+            await pause(700);
+            const doors = await page.locator('a[href*="/admin/developer/endpoint/"]').evaluateAll((all) => all.filter((one) => /v1\/config(\s|$)/.test(one.innerText)).map((one) => one.getAttribute('href')));
+            await go(page, new URL(doors[0], BASE).pathname);
+            await pause(500);
+            await seen('BT-eb47095254').click();
+            await page.waitForFunction(() => /\d/.test(document.querySelector('[data-console-status]').textContent), null, { timeout: 15000 });
+
+            open(false);
+
+            return [(await page.locator('[data-console-status]').textContent()).trim(), (await page.locator('[data-console-body]').textContent()).includes('{')];
+        });
+        await step('EX-a0e9ed2d12', 'a picture of a claim for money back is brought from its window', true, async () => {
+            await go(page, '/admin/refund-section/refund/details/2536');
+            await pause(600);
+            const address = await button('EX-a0e9ed2d12').first().evaluate((one) => one.href);
+
+            return /^image\//.test((await page.request.get(address)).headers()['content-type'] || '');
+        });
+        await step('EX-e6cf5d702a', 'a film sent in a conversation is seen in the window of its message', true, async () => {
+            await go(page, '/admin/messages/index/customer');
+            await pause(1500);
+            const film = page.locator('[data-feature="EX-e6cf5d702a"]:has(video)').first();
+            const target = await film.getAttribute('data-bs-target');
+            await film.evaluate((one) => one.click());
+            await pause(900);
+
+            return await page.locator(`${target}.show`).count() === 1;
+        });
+    },
+    async gateway() {
+        await step('FM-d20533b7e7', 'the name a gateway shows is changed in its window', 'Tick gateway', async () => {
+            const kept = () => rows("SELECT additional_data, live_values, is_active FROM addon_settings WHERE key_name='paytabs'")[0];
+            const before = kept();
+            rows(`UPDATE addon_settings SET live_values='{"gateway":"paytabs","mode":"test","status":0,"profile_id":"1","server_key":"1","base_url":"https://example.test"}' WHERE key_name='paytabs'`);
+            artisan('cache:clear');
+            await go(page, '/admin/third-party/payment-method');
+            await pause(800);
+            const form = page.locator('form[data-feature="FM-d20533b7e7"]:has([name=gateway][value=paytabs])').first();
+            const pane = await form.evaluate((one) => (one.closest('.offcanvas') || one.querySelector('.offcanvas')).id);
+            await page.locator(`[href="#${pane}"], [data-bs-target="#${pane}"]`).first().evaluate((one) => one.click());
+            await pause(900);
+            for (const field of await form.locator('input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])').all()) if (!await field.inputValue()) await field.fill('1');
+            await form.locator('[name=gateway_title]').fill('Tick gateway');
+            const secret = form.locator('[name=step_up_password]');
+            if (await secret.count()) await secret.first().fill(process.env.WORLD_PASSWORD);
+            await form.locator('[type=submit]').first().click();
+            await pause(3500);
+            const now = kept();
+            if (now.additional_data === before.additional_data) console.log((await page.locator('[class*=toast], .invalid-feedback').allInnerTexts()).join(' / ').slice(0, 300));
+            rows(`UPDATE addon_settings SET additional_data='${String(before.additional_data).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}' WHERE key_name='paytabs'`);
+            rows(`UPDATE addon_settings SET live_values='${before.live_values}', is_active=${before.is_active} WHERE key_name='paytabs'`);
+            artisan('cache:clear');
+
+            return JSON.parse(now.additional_data).gateway_title;
+        });
+    },
     async filled() {
         const day = (more) => new Date(Date.now() + more * 864e5).toISOString().slice(0, 10);
         const mark = `Tick ${Date.now() % 1e6}`;

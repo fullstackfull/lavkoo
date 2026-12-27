@@ -4517,4 +4517,10 @@ return [
 	'webhook_url_credentials_in_url' => 'पते में उपयोगकर्ता नाम या पासवर्ड न डालें',
 	'webhook_url_host_did_not_resolve' => 'इस पते पर कोई सर्वर नहीं मिला',
 	'webhook_url_destination_is_private_or_reserved' => 'यह पता एक निजी नेटवर्क की ओर जाता है; इंटरनेट पर खुला पता उपयोग करें',
+	'the_api_console_is_switched_off_on_this_installation' => 'इस प्लेटफ़ॉर्म पर इस पृष्ठ से अनुरोध भेजना बंद है',
+	'this_endpoint_does_not_answer_that_method' => 'यह इंटरफ़ेस यह विधि स्वीकार नहीं करता',
+	'this_endpoint_removes_data_so_the_console_never_sends_it' => 'यह इंटरफ़ेस डेटा हटाता है, इसलिए इसे यहाँ से नहीं भेजा जाता',
+	'this_endpoint_answers_with_a_secret_so_the_console_never_shows_it' => 'इस इंटरफ़ेस के उत्तर में गोपनीय जानकारी है, इसलिए इसे यहाँ नहीं दिखाया जाता',
+	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'यह इंटरफ़ेस पैसे, साइन इन या हटाने से जुड़ा है, इसलिए इसे यहाँ से नहीं भेजा जाता',
+	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'यह इंटरफ़ेस डेटा बदलता है, और इस पृष्ठ से बदलाव बंद है',
 ];
