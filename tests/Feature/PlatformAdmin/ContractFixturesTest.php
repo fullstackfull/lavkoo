@@ -9,6 +9,7 @@ use App\Services\PlatformAdmin\PlatformMarketNotes;
 use App\Services\PlatformAdmin\PlatformMarketOperationalSettings;
 use App\Services\PlatformAdmin\PlatformSellerTaskApprovals;
 use App\Services\PlatformAdmin\PlatformStockReviews;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\RendersAnswersToFiles;
 use Tests\Support\SeedsPlatformMarketData;
@@ -106,6 +107,9 @@ class ContractFixturesTest extends PlatformAdminTestCase
         'error_order_legal_entity_not_recorded' => 'order_legal_entity_not_recorded',
         'error_invalid_legal_entity' => 'invalid_legal_entity',
     ];
+
+    /** The one read that is rendered in a world of its own ({@see test_the_figures_of_markets_that_sold_answer_what_the_committed_fixture_says}). */
+    private const FIGURES_OF_SALES = 'figures_all_sold';
 
     private ?string $owner = null;
 
@@ -305,6 +309,30 @@ class ContractFixturesTest extends PlatformAdminTestCase
     }
 
     /**
+     * The figures once orders record what they are sold in. The other world has no such column, so there no sale is told, and a phone has to draw both.
+     *
+     * It is a test of its own for the reason above: the columns have to be there before the first request.
+     */
+    public function test_the_figures_of_markets_that_sold_answer_what_the_committed_fixture_says(): void
+    {
+        foreach (['2026_11_26_100000_add_storefront_snapshot_to_orders_table', '2026_11_27_100100_add_legal_entity_to_orders_table'] as $migration) {
+            (require database_path("migrations/{$migration}.php"))->up();
+        }
+        DB::table('currencies')->insert([
+            ['id' => 1, 'name' => 'Saudi riyal', 'code' => 'SAR', 'symbol' => 'SAR', 'exchange_rate' => 1, 'status' => 1],
+            ['id' => 2, 'name' => 'Kuwaiti dinar', 'code' => 'KWD', 'symbol' => 'KWD', 'exchange_rate' => 1, 'status' => 1],
+        ]);
+        DB::table('business_settings')->insert([['type' => 'currency_model', 'value' => 'single_currency'], ['type' => 'system_default_currency', 'value' => '1']]);
+        Cache::flush();
+
+        foreach ([1 => ['SA', 'SAR', '129.95'], 2 => ['SA', 'SAR', '310.00'], 3 => ['SA', 'SAR', '86.50'], 4 => ['KW', 'KWD', '12.750'], 5 => ['KW', 'KWD', '31.500'], 6 => ['KW', 'KWD', '9.250'], 16 => ['SA', 'KWD', '4.500']] as $order => [$market, $currency, $amount]) {
+            DB::table('orders')->where('id', $order)->update(['storefront_country' => $market, 'currency_code' => $currency, 'currency_rate' => 1, 'order_amount' => $amount, 'legal_entity_id' => $market === 'SA' ? 1 : 3]);
+        }
+
+        $this->fixture(self::FIGURES_OF_SALES, $this->getJson(self::PREFIX . '/figures?market=all&period=custom_date&from=2026-11-11&to=2026-11-17', $this->bearer($this->ownerToken())));
+    }
+
+    /**
      * Every file in the directory is one of these answers, so a rename leaves no orphan behind.
      *
      * Without this, renaming a read would leave the old file committed and passing: nothing would read it, and the next person to open the
@@ -318,7 +346,7 @@ class ContractFixturesTest extends PlatformAdminTestCase
         );
         sort($committed);
 
-        $rendered = array_merge(array_keys($this->reads()), array_keys(self::REFUSAL_CODES));
+        $rendered = array_merge(array_keys($this->reads()), array_keys(self::REFUSAL_CODES), [self::FIGURES_OF_SALES]);
         sort($rendered);
 
         $this->assertSame($rendered, $committed, 'the directory holds a file this test does not render, or is missing one it does');
@@ -447,6 +475,8 @@ class ContractFixturesTest extends PlatformAdminTestCase
 
         // Where the Saudi alert above leads: the same list under the alert's condition, over the days the condition counts and not the window.
         $reads['orders_sa_pending_too_long'] = '/orders?market=' . self::SAUDI . '&condition=pending_too_long';
+        $reads['figures_all'] = '/figures?market=all&period=this_week';
+        $reads['figures_sa'] = '/figures?market=' . self::SAUDI . '&period=this_week';
 
         return $reads;
     }

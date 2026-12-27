@@ -11,6 +11,7 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\CouponController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\CouponDraftController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\DeviceController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ExportController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\FiguresController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\HealthController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\InventoryController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\LogisticsController;
@@ -73,6 +74,7 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::delete('sessions/{id}', [SessionController::class, 'destroy'])->whereNumber('id')->middleware('platform_admin_can:sessions')->name('session.revoke');
         Route::get('markets', MarketController::class)->middleware(['platform_admin_can:markets', 'platform_admin_language'])->name('markets.view');
         Route::get('overview', OverviewController::class)->middleware(['platform_admin_can:overview', 'platform_admin_language'])->name('overview.view');
+        Route::get('figures', FiguresController::class)->middleware(['platform_admin_can:overview', 'platform_admin_language'])->name('figures.view');
         Route::get('alerts', AlertController::class)->middleware(['platform_admin_can:alerts', 'platform_admin_language'])->name('alerts.view');
         Route::get('alerts/{id}', AlertEntityController::class)->middleware(['platform_admin_can:alerts', 'platform_admin_language'])->name('alerts.entities');
         Route::get('audit-logs', AuditLogController::class)->middleware(['platform_admin_can:audit', 'platform_admin_language'])->name('audit_logs.view');

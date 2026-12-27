@@ -126,6 +126,8 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/dashboard/goal | admin.dashboard.goal',
         // F-063, the same figures of one shop for its app, behind the gate of its order report. It is only read.
         'GET api/v3/seller/seller-center/figures | (none)',
+        // F-064, the same of every market for the phone of the platform, behind the capability of its overview. It is only read.
+        'GET api/platform-admin/v1/figures | platform_admin.figures.view',
         // F-046, what a discount of the platform asks a shop to pay: the shop reads it and answers, the administration reads the answers.
         'GET admin/coupon/agreements | admin.coupon.agreements',
         'GET vendor/platform-offers | vendor.platform-offers.index',

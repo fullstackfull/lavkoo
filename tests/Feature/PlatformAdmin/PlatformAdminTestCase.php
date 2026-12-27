@@ -16,6 +16,7 @@ use Tests\Support\BuildsPlatformAdminWorld;
 use Tests\Support\CapturesLogRecords;
 use Tests\Support\DailyManagementRoutes;
 use Tests\Support\SignsInPlatformAdmins;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /**
@@ -28,6 +29,7 @@ abstract class PlatformAdminTestCase extends TestCase
     use BuildsPlatformAdminWorld;
     use CapturesLogRecords;
     use SignsInPlatformAdmins;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     protected const PREFIX = '/api/platform-admin/v1';
 
@@ -74,6 +76,7 @@ abstract class PlatformAdminTestCase extends TestCase
         parent::setUp();
 
         $this->buildPlatformAdminWorld();
+        $this->teachSqliteTheDateFunctionsOfMysql();
 
         config([
             'gcc.platform_admin.enabled' => true,
