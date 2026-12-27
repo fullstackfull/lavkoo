@@ -48,7 +48,7 @@
                                         <label class="mb-2"
                                                for="exampleFormControlInput1">{{ translate('phone') }} <span class="text-danger">*</span></label>
                                         <div class="input-group mb-3">
-                                            <input type="tel" value="{{ '+'.$deliveryMan['country_code']. $deliveryMan['phone'] }}" name="phone" class="form-control"
+                                            <input type="tel" value="{{ $deliveryMan->countryCodeWithItsPlus($deliveryMan['country_code']) . $deliveryMan['phone'] }}" name="phone" class="form-control"
                                                    placeholder="{{ translate('ex') }} : 017********"
                                                    data-required-msg="{{translate('phone_field_is_required')}}"
                                                    required>
@@ -248,8 +248,7 @@
                                     </label>
                                     <div class="input-group">
                                         <input type="password" class="js-toggle-password form-control password-check"
-                                            name="password" required id="user_password" minlength="8"
-                                               data-required-msg="{{translate('password_field_is_required')}}"
+                                            name="password" id="user_password" minlength="8"
                                             placeholder="{{ translate('password_minimum_8_characters') }}">
                                         <div id="changePassTarget" class="input-group-append changePassTarget">
                                             <a class="text-body-light" href="javascript:">
@@ -263,7 +262,7 @@
                                         class="mb-2 d-flex gap-1 align-items-center">{{ translate('confirm_password') }}</label>
                                     <div class="input-group">
                                         <input type="password" class="js-toggle-password form-control"
-                                            name="confirm_password" required id="confirm_password"
+                                            name="confirm_password" id="confirm_password"
                                             placeholder="{{ translate('confirm_password') }}">
                                         <div id="changeConfirmPassTarget" class="input-group-append changePassTarget">
                                             <a class="text-body-light" href="javascript:">

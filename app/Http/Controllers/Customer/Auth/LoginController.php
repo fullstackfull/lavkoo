@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer\Auth;
 use App\Services\Web\CustomerAuthService;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Utils\CartManager;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
@@ -86,7 +87,7 @@ class LoginController extends Controller
             }
         }
 
-        if (isset($user) && auth('customer')->attempt(['email' => $user['email'], 'password' => $request['password']], $remember)) {
+        if (isset($user) && auth('customer')->attemptWhen(['email' => $user['email'], 'password' => $request['password']], PasswordOfAProviderAccount::isOneItsOwnerSet($request['password']), $remember)) {
 
             if (!$user->is_active) {
                 auth()->guard('customer')->logout();

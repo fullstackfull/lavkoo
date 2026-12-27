@@ -16,6 +16,7 @@ use App\Services\Web\CustomerAuthService;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
+use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Utils\CartManager;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
@@ -100,7 +101,7 @@ class SocialAuthController extends Controller
                 'l_name' => $lastName,
                 'email' => $userSocialData->getEmail(),
                 'phone' => '',
-                'password' => bcrypt($userSocialData->id),
+                'password' => PasswordOfAProviderAccount::nobodyKnows(),
                 'is_active' => 1,
                 'login_medium' => $service,
                 'social_id' => $userSocialData->id,
@@ -303,7 +304,7 @@ class SocialAuthController extends Controller
             'social_id' => $socialLoginNewCustomer['social_id'],
             'is_email_verified' => 1,
             'is_phone_verified' => 0,
-            'password' => bcrypt(random_int(11111111, 99999999)),
+            'password' => PasswordOfAProviderAccount::nobodyKnows(),
             'temporary_token' => Str::random(40),
             'app_language' => 'en',
             'email_verified_at' => now(),

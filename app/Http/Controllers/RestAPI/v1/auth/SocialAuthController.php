@@ -12,6 +12,7 @@ use App\Services\Marketing\MarketingConsentChoice;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Services\Identity\CustomerPhone;
+use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Services\Identity\RegistrationProof;
 use App\Services\SocialLoginConfirmationService;
 use App\Utils\CartManager;
@@ -105,7 +106,7 @@ class SocialAuthController extends Controller
                     'f_name' => $fast_name,
                     'email' => $data['email'],
                     'phone' => '',
-                    'password' => bcrypt($data['email']),
+                    'password' => PasswordOfAProviderAccount::nobodyKnows(),
                     'is_active' => 1,
                     'login_medium' => $request['medium'],
                     'social_id' => $data['sub'],
@@ -124,7 +125,7 @@ class SocialAuthController extends Controller
                     'temporary_token' => $user->temporary_token]);
             }
 
-            $token = self::login_process_passport($user, $user['email'], $data['email']);
+            $token = self::login_process_passport($user);
             if ($token != null) {
 
                 CartManager::cartListSessionToDatabase($request);
@@ -149,7 +150,7 @@ class SocialAuthController extends Controller
                     'l_name' => $last_name,
                     'email' => $email,
                     'phone' => '',
-                    'password' => bcrypt($data['id']),
+                    'password' => PasswordOfAProviderAccount::nobodyKnows(),
                     'is_active' => 1,
                     'login_medium' => $request['medium'],
                     'social_id' => $data['id'],
@@ -168,7 +169,7 @@ class SocialAuthController extends Controller
                     'temporary_token' => $user->temporary_token]);
             }
 
-            $token = self::login_process_passport($user, $user['email'], $data['id']);
+            $token = self::login_process_passport($user);
             if ($token != null) {
 
                 CartManager::cartListSessionToDatabase($request);
@@ -180,7 +181,7 @@ class SocialAuthController extends Controller
         return response()->json(['error' => translate('email_does_not_match')]);
     }
 
-    public static function login_process_passport($user, $email, $password):?string
+    public static function login_process_passport($user):?string
     {
         $token = null;
         if (isset($user)) {
@@ -425,7 +426,7 @@ class SocialAuthController extends Controller
             'l_name' => '',
             'email' => $request['email'],
             'phone' => $request['phone'],
-            'password' => bcrypt(random_int(11111111, 99999999)),
+            'password' => PasswordOfAProviderAccount::nobodyKnows(),
             'temporary_token' => $temporaryToken,
             'email_verified_at' => now(),
             'referral_code' => Helpers::generate_referer_code(),

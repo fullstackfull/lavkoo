@@ -10,6 +10,7 @@ use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -128,7 +129,7 @@ class PassportAuthController extends Controller
                 return response()->json(['errors' => $errors], 403);
             }
 
-            if (auth()->attempt($data)) {
+            if (auth()->attemptWhen($data, PasswordOfAProviderAccount::isOneItsOwnerSet($request['password']))) {
                 $temporaryToken = Str::random(40);
 
                 $emailVerification = getLoginConfig(key: 'email_verification') ?? 0;

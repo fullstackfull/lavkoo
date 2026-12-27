@@ -4,6 +4,7 @@ use App\Models\FlashDeal;
 use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\Checkout\WholeCoins;
 use App\Utils\ProductManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;

@@ -10,6 +10,7 @@ use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use Carbon\CarbonImmutable;
 use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooConnections;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\ChannelConnectionTester;
 use App\Services\SalesChannels\Listings\ChannelProductTypes;
@@ -319,7 +320,7 @@ class ChannelAccountOperationsController extends Controller
     /** A failure of the database is an exception of the same family, and is not a refusal: its text holds the statement and is not for the screen. */
     private function wordsOf(InvalidArgumentException|RuntimeException $refusal): string
     {
-        return $refusal instanceof PDOException ? throw $refusal : $refusal->getMessage();
+        return $refusal instanceof PDOException ? throw $refusal : RefusalInWords::of($refusal->getMessage());
     }
 
     private function settle(SalesChannelAccount $account): void

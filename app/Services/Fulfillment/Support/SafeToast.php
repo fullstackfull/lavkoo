@@ -41,6 +41,8 @@ final class SafeToast
             return $message;
         }
 
-        return $message === '' ? e($detail) : $message . ': ' . e($detail);
+        $said = e(RefusalInWords::of($detail));
+
+        return $message === '' ? $said : $message . ': ' . $said;
     }
 }

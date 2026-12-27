@@ -9,6 +9,10 @@
  * screen, a value was still there when the page was opened again and the same form was refused without what it requires. A button that was pressed and
  * answered without an error is written as opened: a message that says it worked is not a look at what changed. An error of the server or of a script
  * is printed for a person to read and is never written as a result here. Without --record nothing is written.
+ *
+ * On a release that says what each request wrote (`world/ShowsWhatItDid.php`) a form or a button passed too when its own request wrote the rows it is for:
+ * the value typed is among them, or the row is changed or taken away. `--read=<file>` adds what was seen of the controls whose facts were read one
+ * by one: { "<id>": "<what it did>" }.
  */
 const fs = require('fs');
 const path = require('path');
@@ -32,6 +36,26 @@ const rowsOfTheFile = (file, fact) => {
     return /csv|plain/.test(fact.type) ? fs.readFileSync(file, 'utf8').trim().split('\n').length : -1;
 };
 
+const read = options.read ? JSON.parse(fs.readFileSync(options.read, 'utf8')) : {};
+/** Rows that are written whatever is pressed. */
+const BESIDE_THE_POINT = /^(insert into|update|delete from) (guest_users|notification_seens|v2_sidebar_pins|sessions|personal_access_tokens|admin_audit\w*|platform_admin_audit\w*|audit_\w+|activity_\w+|telemetry_\w*|marketing_events?|storefront_events?)\b/;
+const writtenBy = (fact) => (fact.wrote || []).filter((written) => !written.startsWith('GET ')).flatMap((written) => {
+    const list = written.slice(written.indexOf(': ') + 2);
+    try {
+        return JSON.parse(list);
+    } catch {
+        return (list.match(/"((?:[^"\\]|\\.)*)"/g) || [list.slice(1)]).map((statement) => statement.replace(/^"|"$/g, ''));
+    }
+}).filter((statement) => !BESIDE_THE_POINT.test(statement));
+const inShort = (statement) => statement.replace(/, \w+\.updated_at = [^,]*?(?= where|,)/, '').slice(0, 150);
+const hasWrittenWhatWasTyped = (fact) => {
+    const statements = writtenBy(fact);
+    const { value } = fact.probe || {};
+    const own = statements.find((statement) => value === undefined || statement.includes(String(value))) || statements.find((statement) => /^(delete|update)/.test(statement) && !value);
+
+    return own && `its request wrote: ${inShort(own)}`;
+};
+
 const judged = {
     tab: (fact) => fact.works && `${fact.target} is shown and no other part beside it`,
     button(fact) {
@@ -39,21 +63,26 @@ const judged = {
             return `${fact.target} opened or shut`;
         }
         const reached = fact.arrived && !fact.asked && fact.requests.find((request) => request.startsWith('200 GET ') && request.slice(8).split('?')[0] === fact.arrived.split(/[?#]/)[0]);
+        const [own] = writtenBy(fact);
+        if (own) {
+            return `its request wrote: ${inShort(own)}`;
+        }
         return reached && !fact.requests.some((request) => / (POST|PUT|PATCH|DELETE) /.test(request)) && `the page ${fact.arrived.split('?')[0]} was reached`;
     },
-    filter: (fact) => fact.search && fact.found > 0 && fact.found === fact.withTheWord && fact.ofNothing === 0
+    filter: (fact) => fact.kept && fact.probe && fact.readFor?.includes(String(fact.probe.value)) ? `the rows were read for ${fact.probe.name} = ${fact.probe.value}, and ${fact.kept}` : fact.search && fact.found > 0 && fact.found === fact.withTheWord && fact.ofNothing === 0
         && `«${fact.word}» found ${fact.found} rows and each holds it; a word nobody has found none`,
     export(fact) {
         const file = path.join(folder, 'files', fact.id);
         const rows = fact.status === 200 && fs.existsSync(file) ? rowsOfTheFile(file, fact) : -1;
         return rows > 1 && fact.rowsOnThePage > 0 && rows > Math.min(fact.rowsOnThePage, 10) && `the file opens with ${rows} written rows; the screen shows ${fact.rowsOnThePage}`;
     },
-    form: (fact) => fact.kept && (fact.required.length === 0 || fact.refused?.said || fact.refused?.requests.length === 0)
+    form: (fact) => hasWrittenWhatWasTyped(fact) || fact.kept && (fact.required.length === 0 || fact.refused?.said || fact.refused?.requests.length === 0)
         && `${fact.probe.name} was changed and ${fact.kept} when the page was opened again${fact.required.length ? `; without ${fact.required.slice(0, 3).join(', ')} it was refused` : ''}`,
 };
 
 const counts = {};
 const suspects = [];
+const [accepted, unread] = [[], []];
 for (const name of factFiles) {
     const role = name.split('-')[0];
     const validation = new Validation(`controls-${role}`, { market: 'all', role: { admin: 'owner', vendor: 'seller', website: 'customer' }[role], browser: 'chromium', device: 'desktop 1440', sha: options.sha });
@@ -73,8 +102,9 @@ for (const name of factFiles) {
             count(fact.stopped || isTooSoon ? 'not reached' : fact.place);
             continue;
         }
-        const seen = judged[fact.kind](fact);
+        const seen = read[fact.id] || judged[fact.kind](fact);
         count(seen ? 'passed' : 'pressed only');
+        (seen ? accepted : unread).push({ fact, seen });
         if ('record' in options) {
             const facts = { evidence: options.evidence || `evidence/controls/${name}`, actual: seen || 'pressed; it answered without an error of the server or of a script' };
             seen ? validation.passed(fact.id, `${fact.kind} on ${fact.page}`, facts) : validation.opened(fact.id, `${fact.kind} on ${fact.page}`, facts);
@@ -82,5 +112,7 @@ for (const name of factFiles) {
     }
 }
 fs.writeFileSync(path.join(folder, 'suspects.json'), JSON.stringify(suspects, null, 1));
+fs.writeFileSync(path.join(folder, 'accepted.txt'), accepted.map(({ fact, seen }) => `${fact.id} ${fact.page} | ${seen}`).join('\n'));
+fs.writeFileSync(path.join(folder, 'unread.jsonl'), unread.map(({ fact }) => JSON.stringify(fact)).join('\n'));
 console.table(counts);
 console.log(`${suspects.length} to read in ${path.join(folder, 'suspects.json')}`);
