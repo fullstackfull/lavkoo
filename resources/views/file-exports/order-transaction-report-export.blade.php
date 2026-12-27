@@ -99,7 +99,7 @@
                 <td>{{ orderMoney(order: $transaction, amount: $transaction['admin_net_income']) }}</td>
             @endif
             <td>{{ orderMoney(order: $transaction, amount: $transaction['vendor_net_income']) }}</td>
-            <td>{{ ucwords(str_replace('_',' ', $transaction['payment_method'])) }}</td>
+            <td>{{ ucwords(translateIfKnown(str_replace('_',' ', $transaction['payment_method']))) }}</td>
             <td>
                 {{ translate(str_replace('_',' ', $transaction['payment_status'])) }}
             </td>

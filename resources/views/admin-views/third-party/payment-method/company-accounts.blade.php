@@ -37,7 +37,7 @@
                                 <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
                                     <div>
                                         <h3 class="mb-1 text-capitalize">
-                                            {{ $account['market'] }} - {{ str_replace('_', ' ', $account['gateway']) }}
+                                            {{ $account['market'] }} - {{ translateIfKnown(str_replace('_', ' ', $account['gateway'])) }}
                                             ({{ $account['environment'] === 'live' ? translate('live') : translate('test') }})
                                         </h3>
                                         <p class="fs-12 mb-0">{{ translate('company') }}: {{ $account['company'] ?? translate('not_registered') }}</p>
@@ -131,7 +131,7 @@
                                 <label class="form-label" for="new-gateway-account-gateway">{{ translate('gateway') }}</label>
                                 <select class="form-control text-capitalize" id="new-gateway-account-gateway" name="gateway" required>
                                     @foreach ($gateways as $gateway)
-                                        <option value="{{ $gateway }}" @selected(old('gateway') === $gateway)>{{ str_replace('_', ' ', $gateway) }}</option>
+                                        <option value="{{ $gateway }}" @selected(old('gateway') === $gateway)>{{ translateIfKnown(str_replace('_', ' ', $gateway)) }}</option>
                                     @endforeach
                                 </select>
                             </div>

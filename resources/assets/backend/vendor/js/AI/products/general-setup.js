@@ -119,7 +119,7 @@ $(document).on('click', '.general_setup_auto_fill', function () {
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred.');
+                toastMagic.error(inTheirWords('An unexpected error occurred.'));
             }
         },
         complete: function () {

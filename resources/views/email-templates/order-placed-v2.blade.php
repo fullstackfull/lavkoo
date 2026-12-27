@@ -19,7 +19,7 @@
             <h3>{{ translate('vendor_details') }}</h3>
             <div>{{ $shop?->name ?? translate('Inhouse_Products') }}</div>
             <h3>{{ translate('payment_details') }}</h3>
-            <div>{{ str_replace('_', ' ', $order->payment_method) }}</div>
+            <div>{{ translateIfKnown(str_replace('_', ' ', $order->payment_method)) }}</div>
             <div>{{ $order->payment_status === 'paid' ? translate('paid') : translate('unpaid') }}</div>
             <div class="lk-mail-quiet"><span dir="ltr">{{ date('Y-m-d H:i', strtotime($order['created_at'])) }}</span></div>
             @include('admin-views.business-settings.email-template.partials-design.order-figures', ['data' => ['order' => $order], 'template' => ['order_information_status' => 1]])

@@ -46,7 +46,7 @@
                         @if(!empty($item->role->module_access))
                             @foreach ( json_decode($item?->role->module_access) as $value)
                                 @isset($value)
-                                    {{ucwords(str_replace('_',' ',$value))}}
+                                    {{ucwords(translateIfKnown(str_replace('_',' ',$value)))}}
                                     <br>
                                 @endisset
                             @endforeach

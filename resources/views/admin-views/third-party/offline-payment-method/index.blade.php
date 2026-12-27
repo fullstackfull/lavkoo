@@ -70,7 +70,7 @@
                                             <td>
                                                 <div class="d-flex flex-column gap-1">
                                                     @foreach ($method->method_fields as $item)
-                                                        <div>{{ ucwords(str_replace('_',' ',$item['input_name'])) }} : {{ $item['input_data'] }}</div>
+                                                        <div>{{ ucwords(translateIfKnown(str_replace('_',' ',$item['input_name']))) }} : {{ $item['input_data'] }}</div>
                                                     @endforeach
                                                 </div>
                                             </td>
@@ -78,7 +78,7 @@
                                                 <div class="d-flex flex-column gap-1">
                                                     @foreach ($method->method_informations as $item)
                                                     <div>
-                                                        {{ ucwords(str_replace('_',' ',$item['customer_input'])) }}
+                                                        {{ ucwords(translateIfKnown(str_replace('_',' ',$item['customer_input']))) }}
                                                     </div>
                                                     @endforeach
                                                 </div>

@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Services\Localization;
+
+/** The sentences the scripts of the panels and the shop say by themselves, in the language of the page: scripts ask with inTheirWords('…'). */
+final class ScriptWords
+{
+    private const KEYS = [
+        'Invalid date range!' => 'script_word_invalid_date_range',
+        'An unexpected error occurred.' => 'script_word_unexpected_error',
+        'An unexpected error occurred' => 'script_word_unexpected_error',
+        'An unexpected error' => 'script_word_unexpected_error',
+        'An unknown error occurred.' => 'script_word_unexpected_error',
+        'An unexpected error occurred. Please try again.' => 'script_word_unexpected_error_try_again',
+        'An error occurred. Please try again.' => 'script_word_unexpected_error_try_again',
+        'Something_went_wrong' => 'script_word_unexpected_error_try_again',
+        'Something went wrong!' => 'script_word_unexpected_error_try_again',
+        'Product name is required' => 'script_word_product_name_required',
+        'Product name is required to generate description' => 'script_word_product_name_required',
+        'Product description is required' => 'script_word_product_description_required',
+        'Generating' => 'script_word_generating',
+        'Upload & Analyze Image' => 'script_word_upload_and_analyze_image',
+        'Please select an image first' => 'script_word_select_an_image_first',
+        'An unexpected error occurred during image analysis.' => 'script_word_image_analysis_failed',
+        'Please enter some keywords.' => 'script_word_enter_keywords',
+        'Please enter a keyword or prompt first' => 'script_word_enter_keywords',
+        'Generate Product Title' => 'script_word_generate_product_title',
+        'Generating product title' => 'script_word_generating',
+        'Failed to generate titles. Please try again.' => 'script_word_titles_not_generated',
+        'Failed to generate product titles.' => 'script_word_titles_not_generated',
+        'Failed to generate shipping charge and return policy.' => 'script_word_unexpected_error_try_again',
+        'Failed to generate SEO information.' => 'script_word_unexpected_error_try_again',
+        'Blog title is required' => 'script_word_blog_title_required',
+        'Blog title is required to generate description' => 'script_word_blog_title_required',
+        'Blog description is required' => 'script_word_blog_description_required',
+        'Generate Blog Title' => 'script_word_generate_blog_title',
+        'Use' => 'script_word_use',
+        'Update' => 'script_word_update',
+        'Submit' => 'script_word_submit',
+        'Please select a valid image file.' => 'script_word_select_a_valid_image',
+        'Only PDF, MP3 and MP4 files are allowed' => 'script_word_only_these_preview_files',
+        'Please Select Payment method' => 'script_word_select_a_payment_method',
+        'Sending...' => 'script_word_sending',
+        'Send Test OTP' => 'script_word_send_test_code',
+        'Order ID copied successfully!' => 'script_word_order_number_copied',
+        'Unable to copy. Clipboard requires HTTPS or localhost.' => 'script_word_not_copied',
+        'File size is too large. Please select a smaller file.' => 'script_word_file_too_large',
+        'Failed to delete the category.' => 'script_word_category_not_deleted',
+    ];
+
+    /** @return array<string, string> the sentence written in the script, and what the page says */
+    public static function all(): array
+    {
+        return array_map(static fn (string $key): string => translate($key), self::KEYS);
+    }
+}

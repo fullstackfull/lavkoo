@@ -192,7 +192,7 @@
                         },
                         error: function (xhr) {
                             $('#deleteModal').modal('hide');
-                            toastMagic.error('Failed to delete the category.');
+                            toastMagic.error(inTheirWords('Failed to delete the category.'));
                         }
                     });
                 }

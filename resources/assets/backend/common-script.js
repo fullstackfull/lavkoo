@@ -517,7 +517,7 @@ $(document).ready(function () {
             },
             error: function (xhr) {
                 $checkbox.prop('checked', !newStatus);
-                toastMagic.error("Something_went_wrong");
+                toastMagic.error(inTheirWords("Something_went_wrong"));
             }
         });
     });

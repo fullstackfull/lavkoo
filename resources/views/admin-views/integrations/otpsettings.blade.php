@@ -576,7 +576,7 @@ if (testForm) {
         }
 
         testButton.disabled = true;
-        testButton.innerText = 'Sending...';
+        testButton.innerText = inTheirWords('Sending...');
 
         testAlert.innerHTML = '';
 
@@ -640,7 +640,7 @@ if (testForm) {
         } finally {
 
             testButton.disabled = false;
-            testButton.innerText = 'Send Test OTP';
+            testButton.innerText = inTheirWords('Send Test OTP');
 
         }
 

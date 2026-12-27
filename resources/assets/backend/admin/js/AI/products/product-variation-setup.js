@@ -17,11 +17,11 @@ $(document).on('click', '.variation_setup_auto_fill', function () {
     const $wrapper = $('.variation_wrapper');
 
     if (!name) {
-        toastMagic.error("Product name is required");
+        toastMagic.error(inTheirWords("Product name is required"));
         return;
     }
     if (!plainDescription) {
-        toastMagic.error("Product description is required");
+        toastMagic.error(inTheirWords("Product description is required"));
         return;
     }
 

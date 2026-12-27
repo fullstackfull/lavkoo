@@ -35,7 +35,7 @@
                     ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $image)
                     : null;
 
-                return ['title' => $extra?->gateway_title ?: ucwords(str_replace('_', ' ', $gateway->key_name)), 'image' => $path];
+                return ['title' => $extra?->gateway_title ?: ucwords(translateIfKnown(str_replace('_', ' ', $gateway->key_name))), 'image' => $path];
             });
     } catch (\Throwable $gatewayError) {
         report($gatewayError);

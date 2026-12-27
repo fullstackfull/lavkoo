@@ -140,7 +140,7 @@
                 @foreach ($v2AuctionSellerNotifs as $v2AuctNotif)
                     @php
                         $v2AuctNotifLabel = ($vendorAuctionNotifTitles ?? [])[$v2AuctNotif->type]
-                            ?? ucwords(str_replace('_', ' ', (string) $v2AuctNotif->type));
+                            ?? ucwords(translateIfKnown(str_replace('_', ' ', (string) $v2AuctNotif->type)));
                         $v2AuctNotifProductUrl = $v2AuctNotif->auctionProduct
                             ? route('vendor.auction.products.view', ['id' => $v2AuctNotif->auction_product_id])
                             : '';

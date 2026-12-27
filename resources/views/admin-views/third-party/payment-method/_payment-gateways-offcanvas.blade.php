@@ -14,7 +14,7 @@
 
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0 text-capitalize">
-                {{ translate('Setup') }} - {{ str_replace('_',' ',$gateway->key_name) }}
+                {{ translate('Setup') }} - {{ translateIfKnown(str_replace('_',' ',$gateway->key_name)) }}
             </h3>
 
             <button type="button"
@@ -35,7 +35,7 @@
             <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
 
                 <h4 class="text-capitalize">
-                    {{ str_replace('_',' ', $gateway->key_name) }}
+                    {{ translateIfKnown(str_replace('_',' ', $gateway->key_name)) }}
                 </h4>
 
                 <p class="fs-12">
@@ -324,7 +324,7 @@
                                         for="gateway-key-{{ $gateway->key_name }}-{{ $gatewayKey }}"
                                         class="form-label">
 
-                                        {{ ucwords(str_replace('_',' ', $gatewayKey)) }}
+                                        {{ ucwords(translateIfKnown(str_replace('_',' ', $gatewayKey))) }}
 
                                         <span class="text-danger">*</span>
                                     </label>
@@ -335,7 +335,7 @@
                                         name="{{ $gatewayKey }}"
                                         data-required-msg="{{ translate($gatewayKey).translate('_key_field_is_required') }}"
                                         id="gateway-key-{{ $gateway->key_name }}-{{ $gatewayKey }}"
-                                        placeholder="{{ ucwords(str_replace('_',' ', $gatewayKey)) }} *"
+                                        placeholder="{{ ucwords(translateIfKnown(str_replace('_',' ', $gatewayKey))) }} *"
                                         value="{{ showDemoModeInputValue(value: app(\App\Services\Settings\MaskedCredentials::class)->shown(key: $gatewayKey, value: $value)) }}"
                                         required>
 

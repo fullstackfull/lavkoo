@@ -192,7 +192,7 @@
                         <td>{{$transaction['received_by']}}</td>
                         <td>{{$transaction['delivered_by']}}</td>
                         <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['delivery_charge'])}}</span></td>
-                        <td>{{str_replace('_',' ',$transaction['payment_method'])}}</td>
+                        <td>{{translateIfKnown(str_replace('_',' ',$transaction['payment_method']))}}</td>
                         <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['tax'])}}</span></td>
                         <td>
                             <x-k.badge :tone="$transaction['status'] == 'disburse' ? 'success' : 'warning'">
@@ -240,7 +240,7 @@
                 if (from_date > to_date) {
                     $('#from_date').val('');
                     $('#to_date').val('');
-                    toastMagic.error('Invalid date range!');
+                    toastMagic.error(inTheirWords('Invalid date range!'));
                 }
             }
 

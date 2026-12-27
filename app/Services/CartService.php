@@ -581,9 +581,10 @@ class CartService
 
     public function customerOnHoldStatus($status): void
     {
-        $cart = session(session(SessionKey::CURRENT_USER));
+        $counter = session(SessionKey::CURRENT_USER);
+        $cart = $counter ? session($counter) : null;
         $cartKeeper = [];
-        if (session()->has(session(SessionKey::CURRENT_USER)) && count($cart) > 0) {
+        if (is_array($cart) && count($cart) > 0) {
             foreach ($cart as $key => $cartItem) {
                 if (is_array($cartItem)) {
                     $cartItem['customerOnHold'] = $status;
@@ -591,7 +592,9 @@ class CartService
                 $cartKeeper[$key] = $cartItem;
             }
         }
-        session()->put(session(SessionKey::CURRENT_USER), $cartKeeper);
+        if ($counter) {
+            session()->put($counter, $cartKeeper);
+        }
     }
 
     public function getCartTotalDiscountPrice($cartList, $products, $customerID): float|int

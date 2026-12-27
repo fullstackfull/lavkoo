@@ -227,7 +227,7 @@
                         <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['vendor_discount']) }}</span></td>
                         <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['admin_commission']) }}</span></td>
                         <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['vendor_net_income']) }}</span></td>
-                        <td>{{ ucwords(str_replace('_',' ', $transaction['payment_method'])) }}</td>
+                        <td>{{ ucwords(translateIfKnown(str_replace('_',' ', $transaction['payment_method']))) }}</td>
                         <td>
                             <x-k.badge :tone="$transaction['payment_status'] == 'disburse' ? 'success' : 'warning'">
                                 {{ translate(str_replace('_',' ', $transaction['payment_status'])) }}

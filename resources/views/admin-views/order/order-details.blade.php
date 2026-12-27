@@ -497,7 +497,7 @@
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize d-flex flex-column">
                                                             <span>{{ translate('Due_Amount_Paid_By') }}</span>
-                                                            <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method)) }})</span>
+                                                            <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method))) }})</span>
                                                         </td>
                                                         <td class="text-end text-dark">
                                                             {{ orderMoney(order: $order, amount: $order?->latestEditHistory?->order_due_amount) }}
@@ -541,7 +541,7 @@
                                                     <tr>
                                                         <td class="text-start text-dark text-capitalize">
                                                             <strong>{{ translate('Returned_By') }}</strong>
-                                                            <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method)) }})</span>
+                                                            <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method))) }})</span>
                                                         </td>
                                                         <td class="text-end text-dark">
                                                             <strong>

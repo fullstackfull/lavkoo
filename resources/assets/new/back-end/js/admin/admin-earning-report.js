@@ -13,7 +13,7 @@ $('#from_date,#to_date').change(function () {
         if (fr > to) {
             $('#from_date').val('');
             $('#to_date').val('');
-            toastMagic.error('Invalid date range!');
+            toastMagic.error(inTheirWords('Invalid date range!'));
         }
     }
 

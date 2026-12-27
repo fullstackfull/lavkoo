@@ -352,7 +352,7 @@ function initOrderChoosePaymentMethodModal(modal) {
             }
             if (!isChecked) {
                 e.preventDefault();
-                toastr.error("Please Select Payment method");
+                toastr.error(inTheirWords("Please Select Payment method"));
                 return false;
             }
         });

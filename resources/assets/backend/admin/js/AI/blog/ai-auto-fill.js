@@ -42,10 +42,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (action === 'upload') {
                 document.querySelector('.ai_backBtn').style.display = "block";
-                modalTitle.textContent = 'Upload & Analyze Image';
+                modalTitle.textContent = inTheirWords('Upload & Analyze Image');
                 uploadContent.style.display = 'block';
             } else if (action === 'title') {
-                modalTitle.textContent = 'Generate Blog Title';
+                modalTitle.textContent = inTheirWords('Generate Blog Title');
                 titleContent.style.display = 'block';
                 document.querySelector('.ai_backBtn').style.display = "block";
             }
@@ -92,7 +92,7 @@ $(document).off('click', '.blog_title_auto_fill').on('click', '.blog_title_auto_
     const $editorContainer = $('#title-container-' + lang);
 
     if (name.length === 0) {
-        toastMagic.error("Blog title is required");
+        toastMagic.error(inTheirWords("Blog title is required"));
         return;
     }
 
@@ -129,7 +129,7 @@ $(document).off('click', '.blog_title_auto_fill').on('click', '.blog_title_auto_
             } else if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred.');
+                toastMagic.error(inTheirWords('An unexpected error occurred.'));
             }
 
             $nameInput.val($existingTitle);
@@ -163,7 +163,7 @@ $(document).on('click', '.blog_description_auto_fill', function () {
     const $imageRemoveButton = $("#removeImageBtn");
     const $chooseImageBtn = $("#chooseImageBtn");
     if (name.length === 0) {
-        toastMagic.error("Blog title is required to generate description");
+        toastMagic.error(inTheirWords("Blog title is required to generate description"));
         return;
     }
 
@@ -214,7 +214,7 @@ $(document).on('click', '.blog_description_auto_fill', function () {
             } else if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred');
+                toastMagic.error(inTheirWords('An unexpected error occurred'));
             }
         },
         complete: function () {
@@ -283,11 +283,11 @@ $(document).on('click', '.blog_seo_section_auto_fill', function () {
     const $container = $('.seo_wrapper').find('.outline-wrapper');
 
     if (!name) {
-        toastMagic.error("Blog title is required");
+        toastMagic.error(inTheirWords("Blog title is required"));
         return;
     }
     if (!plainDescription) {
-        toastMagic.error("Blog description is required");
+        toastMagic.error(inTheirWords("Blog description is required"));
         return;
     }
 
@@ -360,7 +360,7 @@ $(document).on('click', '.blog_seo_section_auto_fill', function () {
             } else if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error');
+                toastMagic.error(inTheirWords('An unexpected error'));
             }
         },
         complete: function () {
@@ -397,12 +397,12 @@ $('#generateBlogTitleBtn').on('click', function () {
     const route = $button.data('route');
 
     if (!keywords) {
-        toastMagic.error('Please enter some keywords.');
+        toastMagic.error(inTheirWords('Please enter some keywords.'));
         return;
     }
 
     $button.prop('disabled', true);
-    $button.find('.btn-text').text('Generating');
+    $button.find('.btn-text').text(inTheirWords('Generating'));
     $button.find('.ai-btn-animation').removeClass('d-none');
     $button.find('i').addClass('d-none');
     const $titlesList = $('#titlesList');
@@ -458,7 +458,7 @@ $('#generateBlogTitleBtn').on('click', function () {
         },
         error: function (xhr, status, error) {
             console.warn(error);
-            toastMagic.error('Failed to generate titles. Please try again.');
+            toastMagic.error(inTheirWords('Failed to generate titles. Please try again.'));
             $titlesList.empty();
         },
         complete: function () {
@@ -530,7 +530,7 @@ $(document).on('click', '#analyzeBlogImageBtn', function () {
 
 
     if (!imageInput || !imageInput.files[0]) {
-        toastMagic.error('Please select an image first');
+        toastMagic.error(inTheirWords('Please select an image first'));
         return;
     }
     const $blogTitleInput = $('input[name="title[en]"]');
@@ -545,7 +545,7 @@ $(document).on('click', '#analyzeBlogImageBtn', function () {
     $container.find('.bg-animate').addClass('active');
 
     $button.prop('disabled', true);
-    $button.find('.btn-text').text('Generating');
+    $button.find('.btn-text').text(inTheirWords('Generating'));
     $button.find('.ai-btn-animation').removeClass('d-none');
     $button.find('i').addClass('d-none');
 
@@ -600,7 +600,7 @@ $(document).on('click', '#analyzeBlogImageBtn', function () {
             } else if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred during image analysis.');
+                toastMagic.error(inTheirWords('An unexpected error occurred during image analysis.'));
             }
 
             $imageRemoveButton.prop('disabled', false);

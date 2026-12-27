@@ -70,7 +70,7 @@
                                     @else
                                         @foreach ($maintenanceSystemSetup as $maintenanceSystemKey => $system)
                                             @if ($system)
-                                                <li>{{ ucwords(str_replace('_', ' ', $maintenanceSystemKey)) }}</li>
+                                                <li>{{ ucwords(translateIfKnown(str_replace('_', ' ', $maintenanceSystemKey))) }}</li>
                                             @endif
                                         @endforeach
                                     @endif

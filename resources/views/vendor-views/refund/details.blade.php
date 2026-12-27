@@ -93,7 +93,7 @@
                                 </span>
                             </li>
                             <li class="align-items-center">
-                                <span class="left">{{translate('payment_method')}} </span> <span>:</span> <span class="right fw-medium">{{str_replace('_',' ',$order->payment_method)}}</span>
+                                <span class="left">{{translate('payment_method')}} </span> <span>:</span> <span class="right fw-medium">{{translateIfKnown(str_replace('_',' ',$order->payment_method))}}</span>
                             </li>
                         </ul>
                         <div class="mt-2 text-center">

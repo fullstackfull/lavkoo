@@ -173,7 +173,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                         <td class="px-2 pt-1 pb-1">{{ translate('Method') }}</td>
                                         <td class="pt-1 pb-1">:</td>
                                         <td class="px-2 pt-1 pb-1"><span
-                                                class="text-dark">{{str_replace('_',' ',$order?->latestEditHistory?->order_due_payment_method)}}</span>
+                                                class="text-dark">{{translateIfKnown(str_replace('_',' ',$order?->latestEditHistory?->order_due_payment_method))}}</span>
                                         </td>
                                     </tr>
                                     <tr>
@@ -465,7 +465,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                                                     <h5 class="m-0">
                                                                         {{ translate('Due_Amount_Paid_By') }}
                                                                         <span>
-                                                                        ({{ ucwords(str_replace('_',' ',$order?->latestEditHistory?->order_due_payment_method)) }})
+                                                                        ({{ ucwords(translateIfKnown(str_replace('_',' ',$order?->latestEditHistory?->order_due_payment_method))) }})
                                                                     </span>
                                                                     </h5>
                                                                 </td>
@@ -527,7 +527,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                                                                     <h5 class="m-0">
                                                                         {{ translate('Returned_By') }}
                                                                         <span>
-                                                                            ({{ ucwords(str_replace('_',' ',$order?->latestEditHistory?->order_return_payment_method)) }})
+                                                                            ({{ ucwords(translateIfKnown(str_replace('_',' ',$order?->latestEditHistory?->order_return_payment_method))) }})
                                                                         </span>
                                                                     </h5>
                                                                 </td>

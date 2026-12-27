@@ -237,10 +237,10 @@
                                     <div class="d-flex justify-content-between align-items-center gap-3">
                                         <div>
                                             <h3 class="mb-1 text-capitalize">
-                                                {{ str_replace('_', ' ', $smsConfig['key_name'])}}
+                                                {{ translateIfKnown(str_replace('_', ' ', $smsConfig['key_name']))}}
                                             </h3>
                                             <p class="mb-0 fs-12 text-capitalize">
-                                                {{ translate('setup') }} {{ str_replace('_', ' ', $smsConfig['key_name'])}} {{ translate('_as_sms_gateway') }}
+                                                {{ translate('setup') }} {{ translateIfKnown(str_replace('_', ' ', $smsConfig['key_name']))}} {{ translate('_as_sms_gateway') }}
                                             </p>
                                         </div>
                                         <div class="d-flex gap-2">
@@ -279,12 +279,12 @@
                                                 @if(!in_array($keyName, $skip))
                                                     <div class="form-group">
                                                         <label for=""
-                                                               class="form-label">{{ucwords(str_replace('_',' ',$keyName))}}
+                                                               class="form-label">{{ucwords(translateIfKnown(str_replace('_',' ',$keyName)))}}
                                                             <span class="text-danger">*</span>
                                                         </label>
                                                         <input type="text" class="form-control"
                                                                name="{{$keyName}}"
-                                                               placeholder="{{ucwords(str_replace('_',' ',$keyName))}}"
+                                                               placeholder="{{ucwords(translateIfKnown(str_replace('_',' ',$keyName)))}}"
                                                                value="{{ showDemoModeInputValue(value: app(\App\Services\Settings\MaskedCredentials::class)->shown(key: $keyName, value: $value)) }}"  data-required-msg="{{ translate($keyName).translate('_field_is_required')}}" required>
                                                     </div>
                                                 @endif

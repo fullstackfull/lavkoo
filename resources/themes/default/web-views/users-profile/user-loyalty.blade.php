@@ -283,7 +283,7 @@
                                             </span>
                                         </h6>
                                         <h6 class="text-muted text-capitalize mb-0 fs-13 font-semibold">
-                                            {{str_replace('_', ' ',$item['transaction_type'])}}
+                                            {{translateIfKnown(str_replace('_', ' ',$item['transaction_type']))}}
                                         </h6>
                                     </div>
                                     <div class="text-end fs-13">

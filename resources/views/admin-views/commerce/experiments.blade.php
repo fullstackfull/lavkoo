@@ -179,6 +179,8 @@
     (function () {
         'use strict';
 
+        var WORDS = @json(\App\Services\Commerce\CommerceWords::all());
+
         var host = document.getElementById('xp-variants');
         var json = document.getElementById('xp-variants-json');
         var form = document.getElementById('xp-form');
@@ -221,7 +223,7 @@
                 var input = document.createElement('input');
                 input.type = (key === 'columns' || key === 'limit') ? 'number' : 'text';
                 input.className = 'form-control form-control-sm mb-1';
-                input.placeholder = key.replace(/_/g, ' ');
+                input.placeholder = (WORDS[key] || key);
                 input.dataset.patchKey = key;
                 if (key === 'image') input.dir = 'ltr';
                 input.addEventListener('input', collect);

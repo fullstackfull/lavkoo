@@ -14,6 +14,7 @@
     {!! ToastMagic::styles() !!}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/entry.css') }}">
     <script>(function(){try{var chosen=localStorage.getItem('{{ $themeKey }}')||'';document.documentElement.setAttribute('data-k-theme',chosen.indexOf('dark')===-1?'light':'dark');}catch(e){}})();</script>
+    @include('layouts.partials._script-words')
 </head>
 <body class="k-entry">
 <main id="content" class="k-entry__frame">

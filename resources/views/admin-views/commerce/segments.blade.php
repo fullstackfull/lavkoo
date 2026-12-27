@@ -50,8 +50,8 @@
                                             </td>
                                             <td>
                                                 @foreach ($segment->ruleRows() as $rule)
-                                                    <span class="badge badge-soft-secondary" dir="ltr">
-                                                        {{ $rule['field'] ?? '' }} {{ str_replace('_', ' ', $rule['operator'] ?? '') }}
+                                                    <span class="badge badge-soft-secondary" dir="auto">
+                                                        {{ \App\Services\Commerce\CommerceWords::of($rule['field'] ?? '') }} {{ \App\Services\Commerce\CommerceWords::of($rule['operator'] ?? '') }}
                                                         {{ is_array($rule['value'] ?? null) ? implode('–', $rule['value']) : ($rule['value'] ?? '') }}
                                                     </span>
                                                 @endforeach
@@ -157,6 +157,8 @@
     (function () {
         'use strict';
 
+        var WORDS = @json(\App\Services\Commerce\CommerceWords::all());
+
         var FIELDS = @json(array_values($fields));
         var OPERATORS = @json($operators);
         var host = document.getElementById('sg-rules');
@@ -201,7 +203,7 @@
             options.forEach(function (option) {
                 var choice = document.createElement('option');
                 choice.value = option;
-                choice.textContent = option.replace(/_/g, ' ');
+                choice.textContent = (WORDS[option] || option);
                 if (option === chosen) choice.selected = true;
                 node.appendChild(choice);
             });

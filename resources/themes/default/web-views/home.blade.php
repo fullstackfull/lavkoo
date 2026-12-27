@@ -463,10 +463,10 @@ box-shadow: #f3bef8 0px 30px 60px -12px inset, #998f99 0px 18px 36px -18px inset
                         const orderText = orderTextEl?.textContent.trim();
                         if (orderText) {
                             navigator.clipboard.writeText(orderText).then(() => {
-                                toastr.success('Order ID copied successfully!');
+                                toastr.success(inTheirWords('Order ID copied successfully!'));
                             }).catch(err => {
                                 console.warn('Clipboard error:', err);
-                                toastr.warning('Unable to copy. Clipboard requires HTTPS or localhost.');
+                                toastr.warning(inTheirWords('Unable to copy. Clipboard requires HTTPS or localhost.'));
                             });
                         }
                     });

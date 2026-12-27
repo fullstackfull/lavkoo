@@ -76,7 +76,7 @@
                 error: function (xhr) {
                     toggleButtons(false);
                     if (xhr.status === 413 || (xhr.responseJSON && xhr.responseJSON.message && xhr.responseJSON.message.includes('file'))) {
-                        toastMagic.error('File size is too large. Please select a smaller file.',);
+                        toastMagic.error(inTheirWords('File size is too large. Please select a smaller file.'),);
                     } else if (xhr.responseJSON && xhr.responseJSON.errors) {
                         let index = 0;
                         Object.values(xhr.responseJSON.errors).forEach((errorArray) => {
@@ -88,7 +88,7 @@
                             });
                         });
                     } else {
-                        toastMagic.error('An error occurred. Please try again.',);
+                        toastMagic.error(inTheirWords('An error occurred. Please try again.'),);
                     }
                 },
                 complete: function () {

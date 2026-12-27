@@ -203,7 +203,7 @@
                                                                                 fill="white"/>
                                                                         </svg>
                                                                     </div>
-                                                                    @php( $payment_method_title = !empty($gateway->additional_data) ? (json_decode($gateway->additional_data)->gateway_title ?? ucwords(str_replace('_',' ', $gateway->key_name))) : ucwords(str_replace('_',' ', $gateway->key_name)) )
+                                                                    @php( $payment_method_title = !empty($gateway->additional_data) ? (json_decode($gateway->additional_data)->gateway_title ?? ucwords(translateIfKnown(str_replace('_',' ', $gateway->key_name)))) : ucwords(translateIfKnown(str_replace('_',' ', $gateway->key_name))) )
                                                                     @php( $payment_method_img = !empty($gateway->additional_data) ? json_decode($gateway->additional_data)->gateway_image : '' )
                                                                     <div
                                                                         class="form-check-label d-flex align-items-center">

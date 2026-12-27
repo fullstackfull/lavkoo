@@ -65,10 +65,10 @@ $('.submit-login-form').on('click',function (){
                     } else if (xhr.responseJSON.error) {
                         toastMagic.error(xhr.responseJSON.error);
                     } else {
-                        toastMagic.error('An unexpected error occurred. Please try again.');
+                        toastMagic.error(inTheirWords('An unexpected error occurred. Please try again.'));
                     }
                 } else {
-                    toastMagic.error('An unknown error occurred.');
+                    toastMagic.error(inTheirWords('An unknown error occurred.'));
                 }
 
                 setTimeout(() => {

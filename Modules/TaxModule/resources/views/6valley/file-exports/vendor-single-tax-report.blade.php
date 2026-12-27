@@ -93,7 +93,7 @@
                                 @if($orderTaxItemKey == 'basic')
                                     <span class="fs-12 fw-semibold">{{ ucwords('Order Tax') }} : </span>
                                 @else
-                                    <span class="fs-12 fw-semibold">{{ ucwords(str_replace('_', ' ', $orderTaxItemKey)) }} : </span>
+                                    <span class="fs-12 fw-semibold">{{ ucwords(translateIfKnown(str_replace('_', ' ', $orderTaxItemKey))) }} : </span>
                                 @endif
                                 @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTaxItem)
                                     <br />

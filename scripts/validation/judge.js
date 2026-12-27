@@ -62,6 +62,13 @@ const judged = {
         if (fact.works) {
             return `${fact.target} opened or shut`;
         }
+        const ownWork = (fact.did || []).find((done) => /^(asked for a file|printed|copied|opened |the chosen picture|.+ was put back)/.test(done));
+        if (ownWork) {
+            return ownWork;
+        }
+        if (fact.target && (fact.opened || []).includes(fact.target)) {
+            return `${fact.target} opened`;
+        }
         const reached = fact.arrived && !fact.asked && fact.requests.find((request) => request.startsWith('200 GET ') && request.slice(8).split('?')[0] === fact.arrived.split(/[?#]/)[0]);
         const [own] = writtenBy(fact);
         if (own) {
@@ -69,10 +76,23 @@ const judged = {
         }
         return reached && !fact.requests.some((request) => / (POST|PUT|PATCH|DELETE) /.test(request)) && `the page ${fact.arrived.split('?')[0]} was reached`;
     },
-    filter: (fact) => fact.kept && fact.probe && fact.readFor?.includes(String(fact.probe.value)) ? `the rows were read for ${fact.probe.name} = ${fact.probe.value}, and ${fact.kept}` : fact.search && fact.found > 0 && fact.found === fact.withTheWord && fact.ofNothing === 0
-        && `«${fact.word}» found ${fact.found} rows and each holds it; a word nobody has found none`,
+    filter(fact) {
+        const { name, value } = fact.chosen || {};
+        const terms = [].concat(fact.readFor || []).flatMap((read) => read.replace(/^[^:]*: /, '').replace(/ \(counted\)$/, '').split(', '));
+        if (fact.kept && value && terms.some((term) => [String(value), `%${value}%`].includes(term))) {
+            return `the rows were read for ${name} = ${value}, which stays chosen; ${fact.before} rows before, ${fact.after} after`;
+        }
+        if (fact.kept && value && fact.before !== fact.after) {
+            return `${name} = ${value} stays chosen and the page shows ${fact.after} rows where it showed ${fact.before}`;
+        }
+        return fact.found > 0 && fact.found === fact.withTheWord && fact.ofNothing === 0 && `«${fact.word}» found ${fact.found} rows and each holds it; a word nobody has found none`;
+    },
     export(fact) {
         const file = path.join(folder, 'files', fact.id);
+        const known = (fact.address || '').match(/\d{4,}/)?.[0];
+        if (fact.type?.includes('pdf') && known && fs.existsSync(file) && execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' }).includes(known)) {
+            return `the file opens as a PDF and names ${known}, the one it was asked for`;
+        }
         const rows = fact.status === 200 && fs.existsSync(file) ? rowsOfTheFile(file, fact) : -1;
         return rows > 1 && fact.rowsOnThePage > 0 && rows > Math.min(fact.rowsOnThePage, 10) && `the file opens with ${rows} written rows; the screen shows ${fact.rowsOnThePage}`;
     },

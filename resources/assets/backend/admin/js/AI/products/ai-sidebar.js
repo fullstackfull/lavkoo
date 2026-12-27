@@ -31,10 +31,10 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (action === 'upload') {
-                modalTitle.textContent = 'Upload & Analyze Image';
+                modalTitle.textContent = inTheirWords('Upload & Analyze Image');
                 uploadContent.style.display = 'block';
             } else if (action === 'title') {
-                modalTitle.textContent = 'Generate Product Title';
+                modalTitle.textContent = inTheirWords('Generate Product Title');
                 titleContent.style.display = 'block';
             }
         });
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const route = $button.data('route');
 
         if (!keywords) {
-            toastMagic.error('Please enter some keywords.');
+            toastMagic.error(inTheirWords('Please enter some keywords.'));
             return;
         }
 
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             error: function (xhr, status, error) {
                 console.warn(error);
-                toastMagic.error('Failed to generate titles. Please try again.');
+                toastMagic.error(inTheirWords('Failed to generate titles. Please try again.'));
                 $titlesList.empty();
             },
             complete: function () {
@@ -163,7 +163,7 @@ $(document).on('click', '#analyzeImageBtn', function () {
     // $chooseImageBtn.prop('disabled', true);
 
     if (!imageInput || !imageInput.files[0]) {
-        toastMagic.error('Please select an image first');
+        toastMagic.error(inTheirWords('Please select an image first'));
         return;
     } else {
         $chooseImageBtn.addClass('disabled');
@@ -180,7 +180,7 @@ $(document).on('click', '#analyzeImageBtn', function () {
     $container.find('.bg-animate').addClass('active');
 
     $button.prop('disabled', true);
-    $button.find('.btn-text').text('Generating');
+    $button.find('.btn-text').text(inTheirWords('Generating'));
     $button.find('.ai-btn-animation').removeClass('d-none');
     $button.find('i').addClass('d-none');
 
@@ -249,7 +249,7 @@ $(document).on('click', '#analyzeImageBtn', function () {
             } else if (xhr.responseJSON && xhr.responseJSON.message) {
                 toastMagic.error(xhr.responseJSON.message);
             } else {
-                toastMagic.error('An unexpected error occurred during image analysis.');
+                toastMagic.error(inTheirWords('An unexpected error occurred during image analysis.'));
             }
 
             $imageRemoveButton.prop('disabled', false);

@@ -131,7 +131,7 @@
                                         if ($gwExtra?->gateway_image && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $gwExtra->gateway_image))) {
                                             $gwImgPath = dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $gwExtra->gateway_image);
                                         }
-                                        $gwLabel = $gwExtra?->gateway_title ?: str_replace('_', ' ', $gateway->key_name);
+                                        $gwLabel = $gwExtra?->gateway_title ?: translateIfKnown(str_replace('_', ' ', $gateway->key_name));
                                     @endphp
                                     <div class="d-flex align-items-center gap-2 justify-content-between w-100">
                                         <label class="d-flex align-items-center gap-1 fs-13 title-clr"

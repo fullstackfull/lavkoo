@@ -812,7 +812,7 @@
                                                                     <span class="product-qty title-semidark">
                                                                        {{ translate('Due Amount Paid By') }}
                                                                     </span>
-                                                                    <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method)) }})</span>
+                                                                    <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_due_payment_method))) }})</span>
                                                                 </div>
                                                             </td>
                                                             <td class="pt-0">
@@ -890,7 +890,7 @@
                                                                             {{ translate('Returned_By') }}
                                                                         </strong>
                                                                     </span>
-                                                                    <span>({{ ucwords(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method)) }})</span>
+                                                                    <span>({{ ucwords(translateIfKnown(str_replace('_', ' ', $order?->latestEditHistory?->order_return_payment_method))) }})</span>
                                                                 </div>
                                                             </td>
                                                             <td class="pt-0">

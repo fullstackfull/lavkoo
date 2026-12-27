@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')
+    @include('layouts.partials._script-words')
 </head>
 
 {{-- Resolve the stored colour-scheme choice before first paint, so a dark-mode admin

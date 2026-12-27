@@ -495,7 +495,7 @@ function xhrResponseManager(xhr) {
             toastMagic.error(value);
         });
     } else {
-        toastMagic.error('An unexpected error occurred.');
+        toastMagic.error(inTheirWords('An unexpected error occurred.'));
     }
 }
 function ajaxResponseManager(response) {

@@ -47,7 +47,7 @@
                     @foreach($withdrawalMethodFields as $fieldKey => $field)
                     <div class="d-flex gap-2">
                         <div class="w-170 w-100px-mobile flex-shrink-0">
-                            {{ ucwords(str_replace('_', ' ', $fieldKey)) }} :
+                            {{ ucwords(translateIfKnown(str_replace('_', ' ', $fieldKey))) }} :
                         </div>
                         :
                         <span>{{ $field }}</span>

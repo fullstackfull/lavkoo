@@ -98,7 +98,7 @@
                                                         @endif
                                                         @if($auctionProduct?->item_condition)
                                                             <span class="fs-12 title-semidark">
-                                                                {{ translate('Condition') }}: <span class="text-dark">{{ str_replace('_',' ',$auctionProduct?->item_condition) }}</span>
+                                                                {{ translate('Condition') }}: <span class="text-dark">{{ translateIfKnown(str_replace('_',' ',$auctionProduct?->item_condition)) }}</span>
                                                             </span>
                                                         @endif
                                                     </div>
@@ -549,7 +549,7 @@
                                 if ($additionalData?->gateway_image && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image))) {
                                     $gatewayImgPath = dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $additionalData->gateway_image);
                                 }
-                                $gatewayLabel = ($additionalData?->gateway_title) ? $additionalData->gateway_title : str_replace('_', ' ', $payment_gateway->key_name);
+                                $gatewayLabel = ($additionalData?->gateway_title) ? $additionalData->gateway_title : translateIfKnown(str_replace('_', ' ', $payment_gateway->key_name));
                             ?>
                             <div class="d-flex align-items-center gap-2 justify-content-between w-100">
                                 <label class="d-flex align-items-center gap-1 fs-13 title-clr"

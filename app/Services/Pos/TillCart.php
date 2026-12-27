@@ -63,7 +63,7 @@ final class TillCart
     public function addLine(Request $request, LedgerActor $panel): JsonResponse
     {
         $variations = [];
-        $cartId = session(SessionKey::CURRENT_USER);
+        $cartId = $this->cartService->ensureCartSession();
         $product = $this->productOnTheShelf(id: $request['id'], panel: $panel, relations: $this->theLinesRelations());
         if (!$product) {
             return response()->json(['message' => translate('product_not_found')], 404);
@@ -223,7 +223,7 @@ final class TillCart
      */
     public function applyExtraDiscount(Request $request, LedgerActor $panel): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
+        $cartId = $this->cartService->ensureCartSession();
         $isPercentage = $request['type'] === 'percent';
 
         $refusal = $this->whatIsWrongWithAPostedExtraDiscount(figure: $request['discount'], isPercentage: $isPercentage);
@@ -360,7 +360,7 @@ final class TillCart
      */
     public function applyCoupon(Request $request, LedgerActor $panel): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
+        $cartId = $this->cartService->ensureCartSession();
         $userId = $this->cartService->getUserId();
         $filters = [
             'code' => $request['coupon_code'],
@@ -475,7 +475,7 @@ final class TillCart
      */
     public function emptyCounter(LedgerActor $panel): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
+        $cartId = $this->cartService->ensureCartSession();
         session()->forget($cartId);
         $this->cartService->getNewCartSession(cartId: $cartId);
         $cartItems = $this->counter(cartId: $cartId, panel: $panel);
@@ -514,7 +514,7 @@ final class TillCart
      */
     public function updateLineQuantity(Request $request, LedgerActor $panel): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
+        $cartId = $this->cartService->ensureCartSession();
 
         if (!self::isAQuantityATillMaySell($request['quantity'])) {
             return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: ['upQty' => 'zeroNegative']);
@@ -555,7 +555,7 @@ final class TillCart
             return $this->productNotFound();
         }
 
-        $cartItems = $this->counter(cartId: session(SessionKey::CURRENT_USER), panel: $panel);
+        $cartItems = $this->counter(cartId: $this->cartService->ensureCartSession(), panel: $panel);
         $colorName = $this->colorRepo->getFirstWhere(['code' => $request['color']])->name ?? null;
         $data = $this->cartService->getVariantData(request: $request, product: $product, colorName: $colorName);
         $data['productSubtotal'] = cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal'] ?? 0);
@@ -615,7 +615,7 @@ final class TillCart
      */
     public function removeLine(Request $request, LedgerActor $panel): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
+        $cartId = $this->cartService->ensureCartSession();
         $cart = session()->has($cartId) ? session($cartId) : [];
 
         $whatIsLeft = collect(is_array($cart) ? $cart : [])

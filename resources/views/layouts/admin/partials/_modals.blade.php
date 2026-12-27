@@ -55,13 +55,13 @@
                 <div class="d-flex flex-column gap-2 w-100">
                     <div class="bg-info bg-opacity-10 rounded p-2 fs-12">
                         <span>
-                            Use UP/DOWN
+                            {{ translate('search_hint_move_with') }}
                             <span class="p-1 bg-white rounded lh-1"><i class="fi fi-rr-arrow-small-up"></i></span>
                             <span class="p-1 bg-white rounded lh-1"><i class="fi fi-rr-arrow-small-down"></i></span>
-                            to browse, ENTER
+                            {{ translate('search_hint_and_press') }}
                             <span class="p-1 bg-white rounded lh-1 fs-10"><i
                                     class="fi fi-rr-arrow-turn-down-left"></i></span>
-                            to select.
+                            {{ translate('search_hint_to_open') }}
                         </span>
                     </div>
                     <div class="d-flex gap-2 align-items-center position-relative">

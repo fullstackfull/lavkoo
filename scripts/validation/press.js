@@ -278,6 +278,25 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
             }, target);
         },
         async button(page, id, seen) {
+            const task = await page.evaluate(() => {
+                const button = document.querySelector('[data-pressed]');
+                const called = `${button.type} ${button.className} ${button.id} ${button.textContent}`;
+                const form = button.form || button.closest('form') || document.getElementById(button.getAttribute('form') || '');
+                const typed = form && /reset|clear|إعادة/i.test(called) && [...form.elements].find((one) => ['text', 'textarea', 'number', 'email', 'search'].includes(one.type) && !one.readOnly && !one.disabled && one.getClientRects().length > 0);
+                typed?.setAttribute('data-typed', typed.value);
+                const upload = /remove[-_]btn/.test(called) && (button.closest('.upload-file, .custom-upload-input-file-area, .image-upload, .upload-file-new') || button.parentElement?.parentElement)?.querySelector('input[type=file]');
+                upload && upload.setAttribute('data-upload', '');
+                return { typed: Boolean(typed), upload: Boolean(upload) };
+            });
+            if (task.typed) {
+                await page.locator('[data-typed]').first().fill('7').catch(() => {});
+            }
+            if (task.upload) {
+                await page.locator('[data-upload]').first().setInputFiles(path.join(options.out, 'probe.png')).catch(() => {});
+                await page.waitForTimeout(400);
+            }
+            let hasAskedForAFile = false;
+            page.once('filechooser', () => { hasAskedForAFile = true; });
             const before = await page.evaluate(facts);
             const [stateBefore, heldBefore] = [await page.evaluate(stateOf), await page.evaluate(heldByTheBrowser)];
             const [linesBefore, openBefore] = [await page.evaluate(linesOf), await page.evaluate(openNow)];
@@ -305,6 +324,13 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
             const [stateAfter, heldAfter] = [await page.evaluate(stateOf).catch(() => []), await page.evaluate(heldByTheBrowser).catch(() => heldBefore)];
             fact.turned = stateAfter.length === stateBefore.length ? stateAfter.flatMap((state, at) => (state === stateBefore[at] ? [] : [whatIsNew(stateBefore[at], state)])).slice(0, 5) : [`${stateBefore.length} elements → ${stateAfter.length}`];
             fact.did = heldAfter.did.concat(heldAfter.focus !== heldBefore.focus && !heldAfter.focus.startsWith('button') ? [`the hand is on ${heldAfter.focus}`] : [], Math.abs(heldAfter.scroll - heldBefore.scroll) > 40 ? [`scrolled from ${heldBefore.scroll} to ${heldAfter.scroll}`] : []);
+            fact.did.push(...await page.evaluate(() => {
+                const [typed, upload] = [document.querySelector('[data-typed]'), document.querySelector('[data-upload]')];
+                return [
+                    typed && typed.value === typed.dataset.typed && `${typed.name || typed.id} was put back to «${typed.value}»`,
+                    upload && upload.files.length === 0 && 'the chosen picture was taken off',
+                ].filter(Boolean);
+            }).catch(() => []), ...(hasAskedForAFile ? ['asked for a file'] : []));
             if (target) {
                 const isOpen = await page.evaluate((selector) => { try { return document.querySelector(selector)?.getClientRects().length > 0; } catch { return false; } }, target).catch(() => false);
                 Object.assign(fact, { target, works: Boolean(isOpen) !== Boolean(wasOpen) });
