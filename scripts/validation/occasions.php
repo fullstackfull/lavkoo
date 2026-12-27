@@ -135,8 +135,8 @@ foreach (['trendyol', 'noon', 'amazon'] as $channel) {
     $put('external_order_mappings', ['account_id' => $account, 'sales_channel' => $channel, 'external_order_id' => "W-{$channel}-1", 'external_status' => 'created', 'status' => 'needs_review', 'review_reason' => 'unmapped_product', 'shipment_link_state' => 'unlinked', 'currency' => 'SAR', 'items_total' => 50, 'order_total' => 50, 'purchased_at' => now(), 'snapshot' => '[]']);
 }
 foreach (['held', 'failed'] as $at => $status) {
-    $provider = $put('provider_fulfillments', ['reference' => "PF-W-{$at}", 'order_id' => $order->id, 'provider' => 'torod', 'generation' => $at + 1, 'idempotency_key' => "w-pf-{$at}", 'status' => $status, 'hold_reason' => 'city_unmapped', 'payment_mode' => 'prepaid', 'currency' => 'SAR', 'items_total' => 50, 'total_amount' => 50]);
-    $put('provider_fulfillment_items', ['provider_fulfillment_id' => $provider, 'order_id' => $order->id, 'order_detail_id' => (int) $line?->id, 'product_id' => (int) $line?->product_id, 'provider' => 'torod', 'name' => 'A line', 'quantity' => 1, 'unit_price' => 50]);
+    $provider = $put('provider_fulfillments', ['reference' => "PF-W-{$at}", 'order_id' => $order->id, 'provider' => 'torod_point', 'generation' => $at + 1, 'idempotency_key' => "w-pf-{$at}", 'status' => $status, 'hold_reason' => 'city_unmapped', 'payment_mode' => 'prepaid', 'currency' => 'SAR', 'items_total' => 50, 'total_amount' => 50]);
+    $put('provider_fulfillment_items', ['provider_fulfillment_id' => $provider, 'order_id' => $order->id, 'order_detail_id' => (int) $line?->id, 'product_id' => (int) $line?->product_id, 'provider' => 'torod_point', 'name' => 'A line', 'quantity' => 1, 'unit_price' => 50]);
 }
 $put('fulfillment_routing_rules', ['name' => 'Riyadh first', 'priority' => 1, 'is_active' => 1, 'action' => 'hold']);
 $put('seller_api_keys', ['seller_id' => $seller, 'name' => 'World key', 'prefix' => 'wrldkey', 'token_hash' => hash('sha256', uniqid()), 'scopes' => '[]']);
