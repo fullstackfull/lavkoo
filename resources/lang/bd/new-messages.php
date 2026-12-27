@@ -4661,4 +4661,10 @@ return [
 	'skin-care-guide' => 'ত্বকের যত্নের নির্দেশিকা',
 	'care-guide' => 'যত্ন নির্দেশিকা',
 	'well-being' => 'সুস্থতা',
+	'webhook_url_empty_url' => 'ওয়েবহুকের ঠিকানা লিখুন',
+	'webhook_url_malformed_url' => 'এই ঠিকানাটি সঠিকভাবে লেখা হয়নি',
+	'webhook_url_scheme_not_allowed' => 'ঠিকানাটি https দিয়ে শুরু হতে হবে',
+	'webhook_url_credentials_in_url' => 'ঠিকানার মধ্যে ব্যবহারকারীর নাম বা পাসওয়ার্ড দেবেন না',
+	'webhook_url_host_did_not_resolve' => 'এই ঠিকানায় কোনো সার্ভার পাওয়া যায়নি',
+	'webhook_url_destination_is_private_or_reserved' => 'এই ঠিকানাটি একটি ব্যক্তিগত নেটওয়ার্কের দিকে নির্দেশ করে; ইন্টারনেটে খোলা একটি ঠিকানা ব্যবহার করুন',
 ];

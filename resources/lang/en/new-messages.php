@@ -15428,4 +15428,10 @@ return [
 	'skin-care-guide' => 'Skin care guide',
 	'care-guide' => 'Care guide',
 	'well-being' => 'Well-being',
+	'webhook_url_empty_url' => 'Write the address of the webhook',
+	'webhook_url_malformed_url' => 'This address is not written correctly',
+	'webhook_url_scheme_not_allowed' => 'The address must begin with https',
+	'webhook_url_credentials_in_url' => 'Do not put a user name or a password in the address',
+	'webhook_url_host_did_not_resolve' => 'No server was found at this address',
+	'webhook_url_destination_is_private_or_reserved' => 'This address points to a private network; use one that is open on the internet',
 ];

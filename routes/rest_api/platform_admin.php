@@ -71,24 +71,24 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::get('sessions', [SessionController::class, 'index'])->middleware('platform_admin_can:sessions')->name('sessions.list');
         Route::delete('sessions', [SessionController::class, 'endOthers'])->middleware('platform_admin_can:sessions')->name('sessions.end_others');
         Route::delete('sessions/{id}', [SessionController::class, 'destroy'])->whereNumber('id')->middleware('platform_admin_can:sessions')->name('session.revoke');
-        Route::get('markets', MarketController::class)->middleware('platform_admin_can:markets')->name('markets.view');
-        Route::get('overview', OverviewController::class)->middleware('platform_admin_can:overview')->name('overview.view');
-        Route::get('alerts', AlertController::class)->middleware('platform_admin_can:alerts')->name('alerts.view');
-        Route::get('alerts/{id}', AlertEntityController::class)->middleware('platform_admin_can:alerts')->name('alerts.entities');
-        Route::get('audit-logs', AuditLogController::class)->middleware('platform_admin_can:audit')->name('audit_logs.view');
-        Route::get('health', HealthController::class)->middleware('platform_admin_can:health')->name('health.view');
-        Route::get('devices', [DeviceController::class, 'index'])->middleware('platform_admin_can:alerts')->name('devices.list');
+        Route::get('markets', MarketController::class)->middleware(['platform_admin_can:markets', 'platform_admin_language'])->name('markets.view');
+        Route::get('overview', OverviewController::class)->middleware(['platform_admin_can:overview', 'platform_admin_language'])->name('overview.view');
+        Route::get('alerts', AlertController::class)->middleware(['platform_admin_can:alerts', 'platform_admin_language'])->name('alerts.view');
+        Route::get('alerts/{id}', AlertEntityController::class)->middleware(['platform_admin_can:alerts', 'platform_admin_language'])->name('alerts.entities');
+        Route::get('audit-logs', AuditLogController::class)->middleware(['platform_admin_can:audit', 'platform_admin_language'])->name('audit_logs.view');
+        Route::get('health', HealthController::class)->middleware(['platform_admin_can:health', 'platform_admin_language'])->name('health.view');
+        Route::get('devices', [DeviceController::class, 'index'])->middleware(['platform_admin_can:alerts', 'platform_admin_language'])->name('devices.list');
         Route::post('devices', [DeviceController::class, 'store'])->middleware('platform_admin_can:alerts')->name('devices.register');
         Route::delete('devices/{id}', [DeviceController::class, 'destroy'])->whereNumber('id')->middleware('platform_admin_can:alerts')->name('device.forget');
-        Route::get('orders', OrderController::class)->middleware('platform_admin_can:orders')->name('orders.view');
-        Route::get('returns', ReturnController::class)->middleware('platform_admin_can:returns')->name('returns.view');
-        Route::get('products', ProductController::class)->middleware('platform_admin_can:products')->name('products.view');
-        Route::get('inventory', InventoryController::class)->middleware('platform_admin_can:inventory')->name('inventory.view');
-        Route::get('sellers', VendorController::class)->middleware('platform_admin_can:sellers')->name('sellers.view');
-        Route::get('logistics', LogisticsController::class)->middleware('platform_admin_can:logistics')->name('logistics.view');
-        Route::get('configuration', ConfigurationController::class)->middleware('platform_admin_can:configuration')->name('configuration.view');
-        Route::get('market-readiness', MarketReadinessController::class)->middleware('platform_admin_can:market_readiness')->name('market_readiness.view');
-        Route::get('reports', ReportController::class)->middleware('platform_admin_can:reports')->name('reports.view');
+        Route::get('orders', OrderController::class)->middleware(['platform_admin_can:orders', 'platform_admin_language'])->name('orders.view');
+        Route::get('returns', ReturnController::class)->middleware(['platform_admin_can:returns', 'platform_admin_language'])->name('returns.view');
+        Route::get('products', ProductController::class)->middleware(['platform_admin_can:products', 'platform_admin_language'])->name('products.view');
+        Route::get('inventory', InventoryController::class)->middleware(['platform_admin_can:inventory', 'platform_admin_language'])->name('inventory.view');
+        Route::get('sellers', VendorController::class)->middleware(['platform_admin_can:sellers', 'platform_admin_language'])->name('sellers.view');
+        Route::get('logistics', LogisticsController::class)->middleware(['platform_admin_can:logistics', 'platform_admin_language'])->name('logistics.view');
+        Route::get('configuration', ConfigurationController::class)->middleware(['platform_admin_can:configuration', 'platform_admin_language'])->name('configuration.view');
+        Route::get('market-readiness', MarketReadinessController::class)->middleware(['platform_admin_can:market_readiness', 'platform_admin_language'])->name('market_readiness.view');
+        Route::get('reports', ReportController::class)->middleware(['platform_admin_can:reports', 'platform_admin_language'])->name('reports.view');
         Route::get('exports/orders', [ExportController::class, 'orders'])->middleware(['platform_admin_can:export', 'platform_admin_step_up'])->name('exports.orders');
 
         /*
@@ -107,16 +107,16 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         | None of them grants a permission, changes who may do what, moves money, publishes legal text or alters whether a market may sell. Those are
         | level 3, every one of its seven rows is unauthorised, and no route below reaches one.
         */
-        Route::get('support-issues', [SupportIssueController::class, 'index'])->middleware(['platform_admin_can:support_assignment', 'platform_admin_level:2'])->name('support_issues.view');
+        Route::get('support-issues', [SupportIssueController::class, 'index'])->middleware(['platform_admin_can:support_assignment', 'platform_admin_level:2', 'platform_admin_language'])->name('support_issues.view');
         Route::post('support-issues/{id}/assignee', [SupportIssueController::class, 'assign'])->whereNumber('id')->middleware(['platform_admin_can:support_assignment', 'platform_admin_level:2', 'platform_admin_step_up'])->name('support_issues.assign');
-        Route::get('stock-reviews', [StockReviewController::class, 'index'])->middleware(['platform_admin_can:stock_reviews', 'platform_admin_level:2'])->name('stock_reviews.view');
+        Route::get('stock-reviews', [StockReviewController::class, 'index'])->middleware(['platform_admin_can:stock_reviews', 'platform_admin_level:2', 'platform_admin_language'])->name('stock_reviews.view');
         Route::post('stock-reviews', [StockReviewController::class, 'ask'])->middleware(['platform_admin_can:stock_reviews', 'platform_admin_level:2', 'platform_admin_step_up'])->name('stock_reviews.ask');
         Route::post('alerts/{id}/acknowledgement', AlertAcknowledgementController::class)->middleware(['platform_admin_can:alert_acknowledgement', 'platform_admin_level:2', 'platform_admin_step_up'])->name('alerts.acknowledge');
-        Route::get('market-notes', [MarketNoteController::class, 'index'])->middleware(['platform_admin_can:market_notes', 'platform_admin_level:2'])->name('market_notes.view');
+        Route::get('market-notes', [MarketNoteController::class, 'index'])->middleware(['platform_admin_can:market_notes', 'platform_admin_level:2', 'platform_admin_language'])->name('market_notes.view');
         Route::post('market-notes', [MarketNoteController::class, 'write'])->middleware(['platform_admin_can:market_notes', 'platform_admin_level:2', 'platform_admin_step_up'])->name('market_notes.write');
-        Route::get('market-settings', [MarketSettingController::class, 'index'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2'])->name('market_settings.view');
+        Route::get('market-settings', [MarketSettingController::class, 'index'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2', 'platform_admin_language'])->name('market_settings.view');
         Route::post('market-settings', [MarketSettingController::class, 'write'])->middleware(['platform_admin_can:market_settings', 'platform_admin_level:2', 'platform_admin_step_up'])->name('market_settings.write');
-        Route::get('seller-task-approvals', [SellerTaskApprovalController::class, 'index'])->middleware(['platform_admin_can:seller_task_approvals', 'platform_admin_level:2'])->name('seller_task_approvals.view');
+        Route::get('seller-task-approvals', [SellerTaskApprovalController::class, 'index'])->middleware(['platform_admin_can:seller_task_approvals', 'platform_admin_level:2', 'platform_admin_language'])->name('seller_task_approvals.view');
         Route::post('seller-task-approvals', [SellerTaskApprovalController::class, 'decide'])->middleware(['platform_admin_can:seller_task_approvals', 'platform_admin_level:2', 'platform_admin_step_up'])->name('seller_task_approvals.decide');
 
         /*
@@ -126,23 +126,23 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         | (`platform_admin_act_limit`). Each act has a capability of its own, and what the employee's own role does not hold in the panel is refused here
         | too. **None of the routes of this block publishes a theme, switches a coupon on, starts a campaign, sets a price or a stock, or settles an order.**
         */
-        Route::get('own-products', [OwnProductController::class, 'index'])->middleware(['platform_admin_can:own_products', 'platform_admin_level:2'])->name('own_products.view');
-        Route::get('own-products/{id}', [OwnProductController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:own_products', 'platform_admin_level:2'])->name('own_products.one');
+        Route::get('own-products', [OwnProductController::class, 'index'])->middleware(['platform_admin_can:own_products', 'platform_admin_level:2', 'platform_admin_language'])->name('own_products.view');
+        Route::get('own-products/{id}', [OwnProductController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:own_products', 'platform_admin_level:2', 'platform_admin_language'])->name('own_products.one');
         Route::post('own-products', [OwnProductController::class, 'store'])->middleware(['platform_admin_can:product_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.draft');
         Route::post('own-products/{id}/words', [OwnProductController::class, 'words'])->whereNumber('id')->middleware(['platform_admin_can:product_words', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.words');
         Route::post('own-products/{id}/pictures', [OwnProductController::class, 'picture'])->whereNumber('id')->middleware(['platform_admin_can:product_pictures', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.picture');
         Route::post('own-products/{id}/visibility', [OwnProductController::class, 'visibility'])->whereNumber('id')->middleware(['platform_admin_can:product_visibility', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.visibility');
-        Route::get('orders/{id}/step', [OrderStepController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:order_steps', 'platform_admin_level:2'])->name('order_steps.view');
+        Route::get('orders/{id}/step', [OrderStepController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:order_steps', 'platform_admin_level:2', 'platform_admin_language'])->name('order_steps.view');
         Route::post('orders/{id}/step', [OrderStepController::class, 'move'])->whereNumber('id')->middleware(['platform_admin_can:order_steps', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('order_steps.move');
         Route::post('support-issues/{id}/status', [SupportIssueController::class, 'setStatus'])->whereNumber('id')->middleware(['platform_admin_can:support_status', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('support_issues.status');
-        Route::get('banners', [MarketBannerController::class, 'index'])->middleware(['platform_admin_can:banners', 'platform_admin_level:2'])->name('banners.view');
+        Route::get('banners', [MarketBannerController::class, 'index'])->middleware(['platform_admin_can:banners', 'platform_admin_level:2', 'platform_admin_language'])->name('banners.view');
         Route::post('banners', [MarketBannerController::class, 'store'])->middleware(['platform_admin_can:banner_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('banners.draft');
         Route::post('banners/{id}/words', [MarketBannerController::class, 'words'])->whereNumber('id')->middleware(['platform_admin_can:banner_words', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('banners.words');
         Route::post('banners/{id}/picture', [MarketBannerController::class, 'picture'])->whereNumber('id')->middleware(['platform_admin_can:banner_pictures', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('banners.picture');
         Route::post('banners/{id}/visibility', [MarketBannerController::class, 'visibility'])->whereNumber('id')->middleware(['platform_admin_can:banner_visibility', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('banners.visibility');
-        Route::get('coupon-drafts', [CouponDraftController::class, 'index'])->middleware(['platform_admin_can:coupon_drafts', 'platform_admin_level:2'])->name('coupon_drafts.view');
+        Route::get('coupon-drafts', [CouponDraftController::class, 'index'])->middleware(['platform_admin_can:coupon_drafts', 'platform_admin_level:2', 'platform_admin_language'])->name('coupon_drafts.view');
         Route::post('coupon-drafts', [CouponDraftController::class, 'store'])->middleware(['platform_admin_can:coupon_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('coupon_drafts.write');
-        Route::get('campaign-drafts', [CampaignDraftController::class, 'index'])->middleware(['platform_admin_can:campaign_drafts', 'platform_admin_level:2'])->name('campaign_drafts.view');
+        Route::get('campaign-drafts', [CampaignDraftController::class, 'index'])->middleware(['platform_admin_can:campaign_drafts', 'platform_admin_level:2', 'platform_admin_language'])->name('campaign_drafts.view');
         Route::post('campaign-drafts', [CampaignDraftController::class, 'store'])->middleware(['platform_admin_can:campaign_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('campaign_drafts.write');
         Route::get('themes', [ThemeController::class, 'index'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('themes.view');
         Route::get('theme-versions', [ThemeController::class, 'versions'])->middleware(['platform_admin_can:themes', 'platform_admin_level:2', 'platform_admin_language'])->name('theme_versions.view');
@@ -171,20 +171,20 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         | permission or a key, opens a market or writes to a customer.
         */
         Route::post('own-products/{id}/details', [OwnProductController::class, 'details'])->whereNumber('id')->middleware(['platform_admin_can:product_details', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('own_products.details');
-        Route::get('own-products/{id}/figures', [OwnProductFiguresController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:product_figures', 'platform_admin_level:2'])->name('own_products.figures');
+        Route::get('own-products/{id}/figures', [OwnProductFiguresController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:product_figures', 'platform_admin_level:2', 'platform_admin_language'])->name('own_products.figures');
         Route::post('own-products/{id}/price', [OwnProductFiguresController::class, 'price'])->whereNumber('id')->middleware(['platform_admin_can:product_prices', 'platform_admin_level:2', 'platform_admin_step_up:weighty', 'platform_admin_act_limit'])->name('own_products.price');
         Route::post('own-products/{id}/stock', [OwnProductFiguresController::class, 'stock'])->whereNumber('id')->middleware(['platform_admin_can:product_stock', 'platform_admin_level:2', 'platform_admin_step_up:weighty', 'platform_admin_act_limit'])->name('own_products.stock');
-        Route::get('offers', [OfferController::class, 'index'])->middleware(['platform_admin_can:offers', 'platform_admin_level:2'])->name('offers.view');
-        Route::get('offers/{id}', [OfferController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:offers', 'platform_admin_level:2'])->name('offers.one');
+        Route::get('offers', [OfferController::class, 'index'])->middleware(['platform_admin_can:offers', 'platform_admin_level:2', 'platform_admin_language'])->name('offers.view');
+        Route::get('offers/{id}', [OfferController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:offers', 'platform_admin_level:2', 'platform_admin_language'])->name('offers.one');
         Route::post('offers', [OfferController::class, 'store'])->middleware(['platform_admin_can:offer_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('offers.draft');
         Route::post('offers/{id}', [OfferController::class, 'update'])->whereNumber('id')->middleware(['platform_admin_can:offer_changes', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('offers.change');
         Route::post('offers/{id}/products', [OfferController::class, 'products'])->whereNumber('id')->middleware(['platform_admin_can:offer_products', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('offers.products');
         Route::post('offers/{id}/state', [OfferController::class, 'switch'])->whereNumber('id')->middleware(['platform_admin_can:offer_switch', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('offers.switch');
-        Route::get('coupons', [CouponController::class, 'index'])->middleware(['platform_admin_can:coupons', 'platform_admin_level:2'])->name('coupons.view');
+        Route::get('coupons', [CouponController::class, 'index'])->middleware(['platform_admin_can:coupons', 'platform_admin_level:2', 'platform_admin_language'])->name('coupons.view');
         Route::post('coupons/{id}', [CouponController::class, 'update'])->whereNumber('id')->middleware(['platform_admin_can:coupon_changes', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('coupons.change');
         Route::post('coupons/{id}/state', [CouponController::class, 'switch'])->whereNumber('id')->middleware(['platform_admin_can:coupon_switch', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('coupons.switch');
-        Route::get('product-sets', [ProductSetController::class, 'index'])->middleware(['platform_admin_can:product_sets', 'platform_admin_level:2'])->name('product_sets.view');
-        Route::get('product-sets/{id}', [ProductSetController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:product_sets', 'platform_admin_level:2'])->name('product_sets.one');
+        Route::get('product-sets', [ProductSetController::class, 'index'])->middleware(['platform_admin_can:product_sets', 'platform_admin_level:2', 'platform_admin_language'])->name('product_sets.view');
+        Route::get('product-sets/{id}', [ProductSetController::class, 'show'])->whereNumber('id')->middleware(['platform_admin_can:product_sets', 'platform_admin_level:2', 'platform_admin_language'])->name('product_sets.one');
         Route::post('product-sets', [ProductSetController::class, 'store'])->middleware(['platform_admin_can:product_set_drafts', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('product_sets.draft');
         Route::post('product-sets/{id}', [ProductSetController::class, 'update'])->whereNumber('id')->middleware(['platform_admin_can:product_set_changes', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('product_sets.change');
         Route::post('product-sets/{id}/state', [ProductSetController::class, 'switch'])->whereNumber('id')->middleware(['platform_admin_can:product_set_switch', 'platform_admin_level:2', 'platform_admin_step_up', 'platform_admin_act_limit'])->name('product_sets.switch');

@@ -184,7 +184,7 @@
             const confirmPassword = $('#confirm_password').val();
 
             if (confirmPassword.length > 0 && password !== confirmPassword) {
-                $('.confirm-password-error').text('Password and confirm password does not match.');
+                $('.confirm-password-error').text($('#proceed-to-next-validation-message').data('password-not-match'));
             } else {
                 $('.confirm-password-error').text('');
             }

@@ -12846,4 +12846,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'skin-care-guide' => 'دليل العناية بالبشرة',
 	'care-guide' => 'دليل العناية',
 	'well-being' => 'الصحة والعافية',
+	'webhook_url_empty_url' => 'اكتب عنوان الويب هوك',
+	'webhook_url_malformed_url' => 'هذا العنوان غير مكتوب بشكل صحيح',
+	'webhook_url_scheme_not_allowed' => 'يجب أن يبدأ العنوان بـ https',
+	'webhook_url_credentials_in_url' => 'لا تضع اسم مستخدم أو كلمة مرور داخل العنوان',
+	'webhook_url_host_did_not_resolve' => 'تعذّر العثور على خادم بهذا العنوان',
+	'webhook_url_destination_is_private_or_reserved' => 'هذا العنوان يشير إلى شبكة خاصة، استخدم عنوانًا متاحًا على الإنترنت',
 ];

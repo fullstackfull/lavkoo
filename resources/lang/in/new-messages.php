@@ -4511,4 +4511,10 @@ return [
 	'skin-care-guide' => 'त्वचा देखभाल गाइड',
 	'care-guide' => 'देखभाल गाइड',
 	'well-being' => 'स्वास्थ्य',
+	'webhook_url_empty_url' => 'वेबहुक का पता लिखें',
+	'webhook_url_malformed_url' => 'यह पता सही ढंग से नहीं लिखा गया है',
+	'webhook_url_scheme_not_allowed' => 'पता https से शुरू होना चाहिए',
+	'webhook_url_credentials_in_url' => 'पते में उपयोगकर्ता नाम या पासवर्ड न डालें',
+	'webhook_url_host_did_not_resolve' => 'इस पते पर कोई सर्वर नहीं मिला',
+	'webhook_url_destination_is_private_or_reserved' => 'यह पता एक निजी नेटवर्क की ओर जाता है; इंटरनेट पर खुला पता उपयोग करें',
 ];

@@ -11818,4 +11818,10 @@ return [
 	'skin-care-guide' => 'Guía de cuidado de la piel',
 	'care-guide' => 'Guía de cuidado',
 	'well-being' => 'Bienestar',
+	'webhook_url_empty_url' => 'Escriba la dirección del webhook',
+	'webhook_url_malformed_url' => 'Esta dirección no está bien escrita',
+	'webhook_url_scheme_not_allowed' => 'La dirección debe empezar por https',
+	'webhook_url_credentials_in_url' => 'No ponga un usuario ni una contraseña en la dirección',
+	'webhook_url_host_did_not_resolve' => 'No se encontró ningún servidor en esta dirección',
+	'webhook_url_destination_is_private_or_reserved' => 'Esta dirección apunta a una red privada; use una que esté abierta en internet',
 ];
