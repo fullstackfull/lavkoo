@@ -2,6 +2,8 @@
 
 namespace App\Services\Reports;
 
+use App\Utils\RequestText;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
@@ -88,10 +90,23 @@ final class ReportWindow
         };
     }
 
+    /**
+     * The period a report screen was asked for, by the same rule as `make()`: "custom" with a day missing or unreadable is this year, which
+     * is what the screen then says in its own filter, rather than a report with no days to draw.
+     */
+    public static function typeAsked(Request $request): string
+    {
+        return self::make(
+            type: RequestText::of($request['date_type']),
+            from: RequestText::of($request['from']),
+            to: RequestText::of($request['to']),
+        )->type;
+    }
+
     private static function custom(?string $from, ?string $to): self
     {
-        $start = self::parse($from);
-        $end = self::parse($to);
+        $start = self::dayOf($from);
+        $end = self::dayOf($to);
 
         if ($start === null || $end === null) {
             return self::make(self::THIS_YEAR);
@@ -128,7 +143,7 @@ final class ReportWindow
         );
     }
 
-    private static function parse(?string $value): ?Carbon
+    public static function dayOf(?string $value): ?Carbon
     {
         if ($value === null || trim($value) === '') {
             return null;
@@ -206,7 +221,7 @@ final class ReportWindow
         $series = $this->emptySeries();
 
         foreach ($rows as $row) {
-            $moment = self::parse((string) data_get($row, $dateKey));
+            $moment = self::dayOf((string) data_get($row, $dateKey));
             if ($moment === null) {
                 continue;
             }

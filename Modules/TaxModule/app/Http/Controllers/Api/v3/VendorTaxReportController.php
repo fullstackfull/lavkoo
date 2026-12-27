@@ -8,6 +8,7 @@ use App\Models\OrderTransaction;
 use App\Models\Shop;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Utils\RequestText;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\Request;
@@ -47,14 +48,7 @@ class VendorTaxReportController extends Controller
 
     public static function apiTaxReportDateRange($request): string
     {
-        if (isset($request['start_date']) && !is_null($request['start_date']) && isset($request['end_date']) && !is_null($request['end_date'])) {
-            $startFormatted = \Carbon\Carbon::parse($request['start_date'])->format('m/d/Y');
-            $endFormatted = \Carbon\Carbon::parse($request['end_date'])->format('m/d/Y');
-            $dateRange = $startFormatted . ' - ' . $endFormatted;
-        } else {
-            $dateRange = now()->subDays(6)->format('m/d/Y') . ' - ' . now()->format('m/d/Y');
-        }
-        return $dateRange;
+        return self::getTaxReportDateRange(dates: RequestText::of($request['start_date']) . ' - ' . RequestText::of($request['end_date']));
     }
 
     public function vendorWiseTaxes(Request $request)
@@ -287,7 +281,7 @@ class VendorTaxReportController extends Controller
 
     public function vendorTaxExport(Request $request)
     {
-        $dateRange = $request->dates ?? now()->subDays(6)->format('m/d/Y') . ' - ' . now()->format('m/d/Y');
+        $dateRange = $this->getTaxReportDateRange(dates: $request->dates);
         list($startDate, $endDate) = explode(' - ', $dateRange);
         $startDate = Carbon::createFromFormat('m/d/Y', trim($startDate));
         $endDate = Carbon::createFromFormat('m/d/Y', trim($endDate));

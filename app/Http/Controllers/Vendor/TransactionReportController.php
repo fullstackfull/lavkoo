@@ -8,6 +8,7 @@ use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\ExpenseTransactionReportExport;
 use App\Exports\OrderTransactionReportExport;
 use App\Http\Controllers\Controller;
+use App\Services\Reports\ReportWindow;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\Order;
 use App\Models\OrderTransaction;
@@ -50,7 +51,7 @@ class TransactionReportController extends Controller
         $to = $request['to'];
         $customer_id = $request['customer_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $query_param = ['search' => $search, 'status' => $status, 'customer_id' => $customer_id, 'date_type' => $date_type, 'from' => $from, 'to' => $to];
 
         $customers = $this->customerRepo->getListWhereNotIn(ids: [0], servedBySeller: auth('seller')->id());
@@ -109,7 +110,7 @@ class TransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
         $vendorId = auth('seller')->id();
         $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $vendorId]);
         $customer = isset($request['customer_id']) && $request['customer_id'] != 'all' ? $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']], servedBySeller: $vendorId) : 'all';
@@ -148,7 +149,7 @@ class TransactionReportController extends Controller
         $to = $request['to'];
         $customer_id = $request['customer_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $duration = str_replace('_', ' ', $date_type);
         if ($date_type == 'custom_date') {
@@ -198,7 +199,7 @@ class TransactionReportController extends Controller
      */
     private function calculateOrderStats(Request $request): array
     {
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $from = $request['from'];
         $to = $request['to'];
         $theVendorsOwn = ['seller_id' => auth('seller')->id(), 'seller_is' => 'seller'];
@@ -245,7 +246,7 @@ class TransactionReportController extends Controller
         $to = $request['to'];
         $customer_id = $request['customer_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $query_data = $query->where(['payment_status' => 'paid'])
             ->whereHas('orderTransaction', function ($query) use ($status) {
@@ -270,7 +271,7 @@ class TransactionReportController extends Controller
         $to = $request['to'];
         $customer_id = $request['customer_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $transaction_query = OrderTransaction::with(['seller.shop', 'customer', 'order.deliveryMan'])
             ->with(['orderDetails' => function ($query) {
@@ -302,14 +303,14 @@ class TransactionReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         if ($date_type == 'this_year') {
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
             $current_end_year = date('Y-12-31');
-            $from_year = Carbon::parse($from)->format('Y');
+            $from_year = date('Y');
             return self::order_transaction_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') {
             $current_month_start = date('Y-m-01');
@@ -498,7 +499,7 @@ class TransactionReportController extends Controller
         $to = $request['to'];
         $customer_id = $request['customer_id'] ?? 'all';
         $status = $request['status'] ?? 'all';
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $query_data = $query->when($status != 'all', function ($query) use ($status) {
             return $query->whereHas('orderTransaction', function ($q) use ($status) {
@@ -538,7 +539,7 @@ class TransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $query_param = ['search' => $search, 'date_type' => $date_type, 'from' => $from, 'to' => $to];
 
         $expense_transaction_chart = self::expense_transaction_chart_filter($request);
@@ -627,14 +628,14 @@ class TransactionReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         if ($date_type == 'this_year') {
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
             $current_end_year = date('Y-12-31');
-            $from_year = Carbon::parse($from)->format('Y');
+            $from_year = date('Y');
             return self::expense_transaction_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') {
             $current_month_start = date('Y-m-01');
@@ -804,7 +805,7 @@ class TransactionReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $order_query = Order::where([
             'order_type' => 'default_type',
@@ -882,7 +883,7 @@ class TransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
         $duration = $date_type == 'custom_date' ? 'From ' . $from . ' To ' . $to : str_replace('_', ' ', $date_type);
 
         $expenseTransactionQuery = Order::with(['orderTransaction', 'coupon'])
@@ -947,7 +948,7 @@ class TransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
         $vendorId = auth('seller')->id();
         $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $vendorId]);
         $expense_transaction_query = Order::with(['orderTransaction', 'coupon'])

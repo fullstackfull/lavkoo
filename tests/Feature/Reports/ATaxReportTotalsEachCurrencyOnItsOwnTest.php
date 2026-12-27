@@ -6,6 +6,7 @@ use App\Services\Admin\Reports\HowATotalOverManyCurrenciesIsPrinted;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Modules\TaxModule\app\Traits\AdminTaxReportManagement;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsTaxReportWorld;
 use Tests\TestCase;
@@ -81,6 +82,19 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
 
         $this->runASingleCurrencyPlatform();
         $this->assertSame(self::RIYALS_OF_A_PLATFORM_OF_ONE_CURRENCY, $this->totalsOnTheScreens());
+    }
+
+    public function test_a_tax_report_without_two_days_is_of_its_last_seven(): void
+    {
+        $reader = new class () {
+            use AdminTaxReportManagement;
+        };
+        $lastSeven = now()->subDays(6)->format('m/d/Y') . ' - ' . now()->format('m/d/Y');
+
+        foreach ([null, '', '2026-01-05', 'soon - later', ['a'], 'soon - 01/05/2026'] as $dates) {
+            $this->assertSame($lastSeven, $reader::getTaxReportDateRange(dates: $dates));
+        }
+        $this->assertSame('01/05/2026 - 02/06/2026', $reader::getTaxReportDateRange(dates: '01/05/2026 - 02/06/2026'));
     }
 
     /** Dinars beside them change nothing until the setting is on. The sum is a figure in no currency, which is why there is a setting. */

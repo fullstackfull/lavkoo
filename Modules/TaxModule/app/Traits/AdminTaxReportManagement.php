@@ -3,6 +3,8 @@
 namespace Modules\TaxModule\app\Traits;
 
 
+use App\Services\Reports\ReportWindow;
+use App\Utils\RequestText;
 use Modules\TaxModule\app\Models\Tax;
 
 
@@ -41,11 +43,9 @@ trait AdminTaxReportManagement
         if ($type == 'this_fiscal_year') {
             $dateRange = now()->startOfYear()->format('m/d/Y') . ' - ' . now()->format('m/d/Y');
         } else {
-            if ($dates) {
-                [$start, $end] = explode(' - ', $dates);
-                $startFormatted = \Carbon\Carbon::parse($start)->format('m/d/Y');
-                $endFormatted = \Carbon\Carbon::parse($end)->format('m/d/Y');
-                $dateRange = $startFormatted . ' - ' . $endFormatted;
+            $days = array_values(array_filter(array_map(ReportWindow::dayOf(...), explode(' - ', RequestText::of($dates)))));
+            if (count($days) === 2) {
+                $dateRange = $days[0]->format('m/d/Y') . ' - ' . $days[1]->format('m/d/Y');
             } else {
                 $dateRange = now()->subDays(6)->format('m/d/Y') . ' - ' . now()->format('m/d/Y');
             }

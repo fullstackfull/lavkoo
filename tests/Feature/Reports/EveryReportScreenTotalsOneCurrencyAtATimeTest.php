@@ -107,6 +107,27 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         }
     }
 
+    /** "Custom date" chosen and the days left empty, or written as no day at all: the report is of this year, and its filter says so. */
+    public function test_a_custom_period_without_two_days_is_this_year(): void
+    {
+        $this->aMarketSells(from: 100, money: self::RIYALS, unit: 30.0);
+
+        foreach (['admin', 'vendor'] as $panel) {
+            $this->openThePanel(of: $panel);
+
+            foreach ($this->screensOf(panel: $panel) as $screen => $url) {
+                $asked = fn (string $period): string => preg_replace('/(date_type|from|to)(=|%5B)[^"\'\s<]*/', '', $this->servedAt(url: "{$url}?date_type={$period}"));
+                $thisYear = $asked('this_year');
+
+                foreach (['', '&from=&to=', '&from=2026-01-05', '&from=yesterdayish&to=soon'] as $days) {
+                    $served = $asked("custom_date{$days}");
+                    $this->assertSame($this->printedAboveTheTable($thisYear), $this->printedAboveTheTable($served), "{$screen}{$days}");
+                    $this->assertMatchesRegularExpression('/value="this_year"\s+selected/', $served, "{$screen}{$days}");
+                }
+            }
+        }
+    }
+
     public function test_while_the_decision_is_off_a_period_in_two_currencies_prints_the_one_sum_it_always_printed(): void
     {
         config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);

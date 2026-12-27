@@ -7,6 +7,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\ExpenseTransactionReportExport;
 use App\Exports\OrderTransactionReportExport;
+use App\Services\Reports\ReportWindow;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Storefront\StorefrontCurrency;
@@ -112,7 +113,7 @@ class ExpenseTransactionReportController extends Controller
         $baseQuery = self::getBaseQueryForExpenseTransactionQuery($request);
         return self::getFormatDateWiseQueryFilter(
             query: $baseQuery,
-            dateType: ($request['date_type'] ?? 'this_year'),
+            dateType: (ReportWindow::typeAsked(request: $request)),
             from: $request['from'],
             to: $request['to']
         );
@@ -144,7 +145,7 @@ class ExpenseTransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
 
         $baseQuery = self::getBaseQueryForExpenseTransactionQuery(request: $request);
         $baseQuery = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $dateType, from: $from, to: $to);
@@ -188,7 +189,7 @@ class ExpenseTransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $dateType = $request['date_type'] ?? 'this_year';
+        $dateType = ReportWindow::typeAsked(request: $request);
 
         $baseQuery = self::getBaseQueryForExpenseTransactionQuery(request: $request);
         $transactions = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $dateType, from: $from, to: $to)->get();
@@ -212,7 +213,7 @@ class ExpenseTransactionReportController extends Controller
         $search = $request['search'];
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         $duration = str_replace('_', ' ', $date_type);
         if ($date_type == 'custom_date') {
@@ -248,14 +249,14 @@ class ExpenseTransactionReportController extends Controller
     {
         $from = $request['from'];
         $to = $request['to'];
-        $date_type = $request['date_type'] ?? 'this_year';
+        $date_type = ReportWindow::typeAsked(request: $request);
 
         if ($date_type == 'this_year') { //this year table
             $number = 12;
             $default_inc = 1;
             $currentStartYear = date('Y-01-01');
             $currentEndYear = date('Y-12-31');
-            $from_year = Carbon::parse($from)->format('Y');
+            $from_year = date('Y');
             return self::expense_transaction_same_year($request, $currentStartYear, $currentEndYear, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') { //this month table
             $current_month_start = date('Y-m-01');

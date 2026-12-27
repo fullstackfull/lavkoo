@@ -61,7 +61,7 @@
                             <button class="form-control text-start selected-product-name text-truncate select-product-button dropdown--toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" type="button">
                                     <div class="d-flex justify-content-between align-items-center gap-2">
-                                        {{ request('product_id') != null ? $product['name'] : translate('select_Product') }}
+                                        {{ $product['name'] ?? translate('select_Product') }}
                                     </div>
                             </button>
 

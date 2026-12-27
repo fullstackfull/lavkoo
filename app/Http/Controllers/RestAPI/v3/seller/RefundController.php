@@ -13,9 +13,11 @@ use App\Models\RefundStatus;
 use App\Models\User;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Reports\ReportWindow;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
+use App\Utils\RequestText;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -54,19 +56,11 @@ class RefundController extends Controller
         $startDate = null;
         $endDate = null;
         if (isset($request['date_type']) && $request['date_type'] == 'custom_date') {
-            if (isset($request['start_date']) && !is_null($request['start_date']) && isset($request['end_date']) && !is_null($request['end_date'])) {
-                $startFormatted = \Carbon\Carbon::parse($request['start_date'])->format('m/d/Y');
-                $endFormatted = \Carbon\Carbon::parse($request['end_date'])->format('m/d/Y');
-                $dateRange = $startFormatted . ' - ' . $endFormatted;
-            } else {
-                $dateRange = now()->subDays(6)->format('m/d/Y') . ' - ' . now()->format('m/d/Y');
-            }
-
-            list($startDate, $endDate) = explode(' - ', $dateRange);
-            $startDate = Carbon::createFromFormat('m/d/Y', trim($startDate));
-            $endDate = Carbon::createFromFormat('m/d/Y', trim($endDate));
-            $startDate = $startDate->startOfDay();
-            $endDate = $endDate->endOfDay();
+            $from = ReportWindow::dayOf(RequestText::of($request['start_date']));
+            $to = ReportWindow::dayOf(RequestText::of($request['end_date']));
+            $bothDaysAreNamed = $from !== null && $to !== null;
+            $startDate = ($bothDaysAreNamed ? $from : now()->subDays(6))->startOfDay();
+            $endDate = ($bothDaysAreNamed ? $to : now())->endOfDay();
         }
 
         $refund_list = $this->narrowToTheSellersGrantedOrders(RefundRequest::with('customer', 'product', 'orderDetails')
