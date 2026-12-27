@@ -3,6 +3,7 @@
 namespace App\View\Composers;
 
 use App\Models\Product;
+use App\Services\Checkout\WholeCoins;
 use App\Services\Seo\SeoMetaResolver;
 use App\Services\Seo\SeoTagRenderer;
 use App\Services\Seo\StorefrontSeo;
@@ -98,7 +99,7 @@ class ProductSeoSupplementComposer
     private function schemaDataFor(Product $product): array
     {
         $reviews = $product->relationLoaded('reviews') ? $product->reviews : collect();
-        $offer = $this->storefront->offer(amount: $product->unit_price);
+        $offer = $this->storefront->offer(amount: $this->priceCharged(product: $product));
 
         return [
             'name'        => (string) $product->name,
@@ -122,6 +123,14 @@ class ProductSeoSupplementComposer
             'rating'       => $product->reviews_avg_rating ?? null,
             'review_count' => (int) ($product->reviews_count ?? $reviews->count()),
         ];
+    }
+
+    /** What the basket asks for one unit, so a crawler reads the price a shopper pays and not the one crossed out beside it. */
+    private function priceCharged(Product $product): float|string
+    {
+        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+
+        return $discount > 0 ? $product->unit_price - WholeCoins::of(amount: $discount) : $product->unit_price;
     }
 
     /** @return array<int, string> */

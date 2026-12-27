@@ -1505,6 +1505,28 @@ class SellerMarketRowBoundTest extends TestCase
         );
     }
 
+    /** The panel keeps `+966` and a courier signs in with it, so a code sent as `966` made a courier who could not sign in. */
+    public function test_a_delivery_man_written_from_the_app_keeps_his_country_code_as_the_panel_does(): void
+    {
+        $this->grantSaudiAlone();
+        Schema::table('delivery_men', static function (Blueprint $table): void {
+            foreach (['phone', 'country_code', 'email', 'address', 'identity_number', 'identity_type', 'identity_image', 'image', 'password'] as $column) {
+                Schema::hasColumn('delivery_men', $column) || $table->string($column)->nullable();
+            }
+        });
+        $told = ['f_name' => 'Courier', 'l_name' => 'Ten', 'email' => 'ten@lavkoo.test', 'phone' => '500000010', 'country_code' => '966'];
+        $secret = ['password' => 'Secret!2345', 'confirm_password' => 'Secret!2345'];
+
+        $this->sellerApi('post', 'delivery-man/store', $told + $secret)->assertOk();
+        $this->assertSame('+966', DB::table('delivery_men')->where('email', 'ten@lavkoo.test')->value('country_code'));
+
+        $this->sellerApi('post', 'delivery-man/store', ['email' => 'eleven@lavkoo.test', 'country_code' => '+966'] + $told + $secret)->assertStatus(403);
+        $id = DB::table('delivery_men')->where('email', 'ten@lavkoo.test')->value('id');
+        $this->sellerApi('put', 'delivery-man/update/' . $id, ['l_name' => ''] + $told + $secret)->assertStatus(403);
+        $this->sellerApi('put', 'delivery-man/update/' . $id, ['l_name' => 'Changed'] + $told + $secret)->assertOk();
+        $this->assertSame(['Changed', '+966'], array_values((array) DB::table('delivery_men')->where('id', $id)->first(['l_name', 'country_code'])));
+    }
+
     /**
      * The sharpest of them. A refund request carries no market of its own, so before this every finder in the refund family
      * narrowed by seller alone: the same token that was answered 404 on `orders/103` **approved the refund on that order**,
@@ -1513,6 +1535,7 @@ class SellerMarketRowBoundTest extends TestCase
     public function test_a_refund_on_an_order_of_another_market_is_neither_decided_nor_read(): void
     {
         $this->grantSaudiAlone();
+        DB::table('orders')->where('id', 101)->update(['currency_code' => 'SAR', 'currency_rate' => 1]);
         $outsideLine = $this->insertRefundRequest(id: 11, orderId: 103, productId: self::PRODUCT_OUTSIDE, amount: 250);
         $this->insertRefundRequest(id: 12, orderId: 101, productId: self::PRODUCT_INSIDE, amount: 50);
 
@@ -1535,6 +1558,7 @@ class SellerMarketRowBoundTest extends TestCase
         $listed = $this->sellerApi('get', 'refund/list')->assertStatus(200);
         $this->assertSame([12], array_column((array) $listed->json(), 'id'), 'the list holds only the refunds of the granted markets');
         $this->assertStringNotContainsString('250', $listed->getContent(), 'and no amount of a refund in a market the token cannot read');
+        $this->assertSame('SAR', $listed->json('0.order.currency_code'), 'a shop of several markets is told the money of each refund');
 
         $single = $this->sellerApi('get', 'refund/single-item', ['id' => 11])->assertStatus(200);
         $this->assertNull($single->json('id'), 'the single item carries no refund of another market');

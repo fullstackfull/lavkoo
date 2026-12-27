@@ -176,7 +176,7 @@
                                         name="image"
                                         value="{{ $image }}"
                                         class="btn btn-outline-danger btn-sm w-100"
-                                        onclick="return confirm('Delete this image?')"
+                                        onclick="return confirm({{ json_encode(translate('do_you_want_to_delete_this_image')) }})"
                                     >
                                         {{ translate('delete_image') }}
                                     </button>
@@ -362,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     type="text"
                     name="texts[]"
                     class="form-control"
-                    placeholder="Enter promotional text"
+                    placeholder="{{ translate('Enter_promotional_text') }}"
                     maxlength="500"
                 >
 
@@ -370,7 +370,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     type="button"
                     class="btn btn-outline-danger remove-carousel-text"
                 >
-                    Remove
+                    {{ translate('Remove') }}
                 </button>
             `;
 

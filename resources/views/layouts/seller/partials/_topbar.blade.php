@@ -77,7 +77,7 @@
                 <a class="sc-menu__item" href="{{ $scSettingsUrl }}"><x-sc.icon name="translate" :size="14" />{{ translate('language_and_numerals') }}</a>
                 <a class="sc-menu__item" href="{{ $scSettingsUrl }}?section=notifications"><x-sc.icon name="bell" :size="14" />{{ translate('notification_preferences') }}</a>
             @endif
-            <button type="button" class="sc-menu__item" data-sc-shortcuts><x-sc.icon name="keyboard" :size="14" />{{ translate('keyboard_shortcuts') }}</button>
+            <a class="sc-menu__item" href="{{ route('seller.help') }}#keyboard-shortcuts"><x-sc.icon name="keyboard" :size="14" />{{ translate('keyboard_shortcuts') }}</a>
             <div class="sc-menu__sep"></div>
             <a class="sc-menu__item sc-menu__item--danger" href="{{ route('vendor.auth.logout') }}"><x-sc.icon name="sign-out" :size="14" />{{ translate('sign_out') }}</a>
         </div>

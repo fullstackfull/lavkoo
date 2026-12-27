@@ -123,7 +123,7 @@ class AppCarouselController extends Controller
                         ->route('admin.app-carousel.index')
                         ->with(
                             'error',
-                            'Unable to create carousel upload directory.'
+                            translate('the_folder_of_the_carousel_images_could_not_be_made')
                         );
                 }
             }
@@ -186,7 +186,7 @@ class AppCarouselController extends Controller
             ->route('admin.app-carousel.index')
             ->with(
                 'success',
-                'App carousel settings updated successfully.'
+                translate('app_carousel_settings_updated_successfully')
             );
     }
 
@@ -212,7 +212,7 @@ class AppCarouselController extends Controller
                 ->route('admin.app-carousel.index')
                 ->with(
                     'error',
-                    'Carousel settings not found.'
+                    translate('carousel_settings_not_found')
                 );
         }
 
@@ -310,7 +310,7 @@ class AppCarouselController extends Controller
             ->route('admin.app-carousel.index')
             ->with(
                 'success',
-                'Carousel image deleted successfully.'
+                translate('carousel_image_deleted_successfully')
             );
     }
 }

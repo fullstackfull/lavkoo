@@ -161,7 +161,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
     public function testConnection(): ConnectionTestResult
     {
         if (!$this->connections->canCall($this->code())) {
-            return new ConnectionTestResult(false, 'Integrations are switched off or this provider is disabled; nothing was sent.');
+            return new ConnectionTestResult(false, translate('this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent'));
         }
 
         $this->sync->attempted($this->code()->value, ProviderSyncRecorder::CONNECTION);
@@ -582,7 +582,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
     private function ensureCallable(): void
     {
         if (!$this->connections->canCall($this->code())) {
-            throw new ProviderUnavailableException('M5AZN is disabled or integrations are switched off; nothing was sent.');
+            throw new ProviderUnavailableException(translate('this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent'));
         }
     }
 

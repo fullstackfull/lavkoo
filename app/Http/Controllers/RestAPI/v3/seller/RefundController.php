@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
@@ -70,7 +71,7 @@ class RefundController extends Controller
 
         $refund_list = $this->narrowToTheSellersGrantedOrders(RefundRequest::with('customer', 'product', 'orderDetails')
             ->with(['order' => function ($query) {
-                $query->select('id', 'payment_method');
+                $query->select($this->whatAnOrderTellsOfItsRefund());
             }]), $seller['id'])
             ->when($request['search'], function ($query) use ($request) {
                 $key = searchTerms($request['search']);
@@ -103,7 +104,7 @@ class RefundController extends Controller
         $seller = $request->seller;
         $refundList = $this->narrowToTheSellersGrantedOrders(RefundRequest::with('customer', 'product', 'orderDetails')
             ->with(['order' => function ($query) {
-                $query->select('id', 'payment_method');
+                $query->select($this->whatAnOrderTellsOfItsRefund());
             }]), $seller['id'])
             ->where('id', $request['id'])
             ->first();
@@ -293,6 +294,12 @@ class RefundController extends Controller
             return response()->json(['message' => 'refunded status can not be changed!!'], 403);
         }
 
+    }
+
+    /** @return list<string> the money of the sale with it: a list may hold the refunds of several markets */
+    private function whatAnOrderTellsOfItsRefund(): array
+    {
+        return ['id', 'payment_method', ...(Schema::hasColumns('orders', ['currency_code', 'currency_rate']) ? ['currency_code', 'currency_rate'] : [])];
     }
 
     /**

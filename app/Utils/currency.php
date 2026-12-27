@@ -2,6 +2,7 @@
 
 use App\Services\Payments\PaymentSettlementScope;
 use App\Models\Currency;
+use App\Services\Checkout\WholeCoins;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Storefront\CurrenciesReadForAMarket;
 use App\Services\Storefront\ProductCountry;
@@ -929,7 +930,7 @@ if (!function_exists('getProductPriceByType')) {
             if ($from == 'panel') {
                 return $result == 'value' ? $amount : productMoney(product: $product, amount: $amount);
             }
-            return $result == 'value' ? $amount : webCurrencyConverter(amount: $amount);
+            return $result == 'value' ? $amount : webCurrencyConverter(amount: $unitPrice - WholeCoins::of(amount: $unitPrice - $amount));
         }
 
         if ($type == 'discounted_amount') {

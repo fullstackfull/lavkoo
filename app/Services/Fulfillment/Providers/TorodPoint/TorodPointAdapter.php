@@ -216,7 +216,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
     public function testConnection(): ConnectionTestResult
     {
         if (!$this->connections->canCall($this->code())) {
-            return new ConnectionTestResult(false, 'Integrations are switched off or this provider is disabled; nothing was sent.');
+            return new ConnectionTestResult(false, translate('this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent'));
         }
         if (!$this->readiness()->configured) {
             return new ConnectionTestResult(false, 'Credentials or company id are missing.');
@@ -1141,7 +1141,7 @@ class TorodPointAdapter implements ProviderAdapter, ReconcilesSubmissions, Handl
     private function ensureCallable(): void
     {
         if (!$this->connections->canCall($this->code())) {
-            throw new ProviderUnavailableException('Torod Point is disabled or integrations are switched off; nothing was sent.');
+            throw new ProviderUnavailableException(translate('this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent'));
         }
     }
 

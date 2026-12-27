@@ -53,10 +53,10 @@ class BlogCategoryUpdateRequest extends FormRequest
         foreach ($this->localesToValidate() as $locale) {
             $languageName = $this->getLanguageName(code: $locale);
             if ($locale == 'en') {
-                $messages["name.$locale.required"] = translate("The_name_in_{$languageName}_is_required");
+                $messages["name.$locale.required"] = $this->messageInLanguage(field: 'name', languageName: $languageName, problem: 'this_field_is_required');
             }
-            $messages["name.$locale.string"] = translate("The_name_in_{$languageName}_must_be_a_string");
-            $messages["name.$locale.max"] = translate("The_name_in_{$languageName}_may_not_be_greater_than_255_characters");
+            $messages["name.$locale.string"] = $this->messageInLanguage(field: 'name', languageName: $languageName, problem: 'must_be_text');
+            $messages["name.$locale.max"] = $this->messageInLanguage(field: 'name', languageName: $languageName, problem: 'may_not_be_longer_than_255_characters');
         }
 
         return $messages;

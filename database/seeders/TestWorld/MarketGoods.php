@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\TestWorld;
 
+use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -112,7 +113,7 @@ final class MarketGoods
         $this->stage->inArabic(type: self::PRODUCT, id: $id, words: ['name' => $arabicName, 'description' => "<p>{$arabicName}. منتج تجريبي باسم مبتكر، ولا يوعد عنه بشيء.</p>"]);
         $product = new ProductOnSale(
             row: $row, price: $price, discount: $isAPercentage ? $market->percentOf($price, $discount) : $discount, choices: $choices, stock: $received, seller: $isOfThePlatform ? -1 : $place, isOnSale: $isOnSale && $received > 0, choiceTitle: $title,
-            copyForAnOrder: json_encode($row + ['current_stock' => $received, 'variation' => $this->variation($choices)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            copyForAnOrder: json_encode(self::asTheShopReads($row) + ['current_stock' => $received, 'variation' => $this->variation($choices)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         );
 
         if ($received > 0) {
@@ -123,6 +124,18 @@ final class MarketGoods
         }
 
         return $product;
+    }
+
+    /** An order keeps the product as the shop read it: a number as a number, not the text it was stored as. @param array<string, mixed> $row @return array<string, mixed> */
+    private static function asTheShopReads(array $row): array
+    {
+        foreach ((new Product())->getCasts() as $column => $kind) {
+            if (isset($row[$column]) && in_array($kind, ['integer', 'float'], true)) {
+                $row[$column] = $kind === 'float' ? (float) $row[$column] : (int) $row[$column];
+            }
+        }
+
+        return $row;
     }
 
     /** @param array<string, mixed> $shelf

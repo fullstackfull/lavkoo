@@ -144,6 +144,19 @@ class BundleDiscountTest extends ApiAddressTestCase
         $this->assertEqualsWithDelta(99.0, $this->priceOfTheProductsInTheBasketOf($customer), 0.000001);
     }
 
+    /** 33.333 % off 29.99 and a tenth off both leave parts of a coin on each line: the basket drops them line by line, and so does the price on the set. */
+    public function test_the_price_on_the_set_is_the_price_charged_to_the_last_coin(): void
+    {
+        DB::table('products')->where('id', self::IN_HOUSE_PRODUCT)->update(['unit_price' => 29.99, 'discount' => 33.333, 'discount_type' => 'percent']);
+        DB::table('products')->where('id', self::SMALL_IN_HOUSE_PRODUCT)->update(['unit_price' => 17.35, 'discount' => 33.333, 'discount_type' => 'percent']);
+        $this->sellASet(productIds: self::THE_SET, percent: 15);
+        $customer = $this->makeCustomer();
+        $this->cartRow(customerId: $customer->id, productId: self::IN_HOUSE_PRODUCT, price: 29.99);
+        $this->cartRow(customerId: $customer->id, productId: self::SMALL_IN_HOUSE_PRODUCT, price: 17.35);
+
+        $this->assertEqualsWithDelta($this->priceOfTheProductsInTheBasketOf($customer), $this->priceShownOnTheSet(), 0.000001);
+    }
+
     /** Nobody asked the seller to earn less, so a seller's product completes a set and keeps its own price -- and the set is shown at that price. */
     public function test_a_product_of_a_seller_completes_the_set_and_keeps_its_price(): void
     {

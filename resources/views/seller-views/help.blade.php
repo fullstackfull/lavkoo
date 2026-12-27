@@ -7,7 +7,7 @@
     <div class="sc-scroll">
         <div class="sc-page">
             <div class="sc-grid-two">
-                <x-sc.card :title="translate('keyboard_shortcuts')">
+                <x-sc.card id="keyboard-shortcuts" :title="translate('keyboard_shortcuts')">
                     <div class="sc-stack--tight">
                         @foreach ([
                             '⌘K / Ctrl+K' => translate('open_search'),

@@ -183,6 +183,11 @@ class IntegrationCenterController extends Controller
         return redirect()->to($page->url('admin.fulfillment-providers.show', [$code->slug()]))->with('webhook_secret_once', $secret);
     }
 
+    private function whyItDidNotRun(string $error): string
+    {
+        return str_starts_with($error, 'switched_off:') ? translate('this_sync_is_switched_off_in_the_settings_of_this_provider') : $error;
+    }
+
     public function sync(Request $request, string $provider, string $task): RedirectResponse
     {
         $code = $this->resolve($provider);
@@ -197,7 +202,7 @@ class IntegrationCenterController extends Controller
             return back();
         }
 
-        $detail = $ok ? json_encode($result['stats'] ?? $result['count'] ?? []) : (string) ($result['error'] ?? '');
+        $detail = $ok ? json_encode($result['stats'] ?? $result['count'] ?? []) : $this->whyItDidNotRun((string) ($result['error'] ?? ''));
         $ok ? SafeToast::success(translate('sync_completed'), $detail) : SafeToast::warning(translate('sync_did_not_run'), $detail);
 
         return back();

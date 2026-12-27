@@ -131,30 +131,24 @@ class DeliveryManController extends Controller
     {
         $seller = $request->seller;
 
+        $request->merge(['country_code' => DeliveryMan::countryCodeWithItsPlus($request['country_code'])]);
         $validator = Validator::make($request->all(), [
             'f_name' => 'required',
             'l_name' => 'required',
             'email' => 'required|email|unique:delivery_men,email,' . $id,
             'phone' => 'required',
             'country_code' => 'required',
+            ...($request->password ? ['password' => 'same:confirm_password|' . app(PasswordPolicy::class)->ruleString()] : []),
         ], [
             'f_name.required' => translate('first_name_is_required'),
             'l_name.required' => translate('last_name_is_required')
         ]);
-
-        if ($request->password) {
-            $validator = Validator::make($request->all(), [
-                'password' => 'same:confirm_password|' . app(PasswordPolicy::class)->ruleString(),
-            ]);
-        }
         $delivery_man = DeliveryMan::where(['id' => $id, 'seller_id' => $seller->id])->first();
-        if (isset($delivery_man) && $request['email'] != $delivery_man['email']) {
-            $validator = Validator::make($request->all(), [
-                'email' => 'required|unique:delivery_men',
-            ]);
-        }
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+        if (!$delivery_man) {
+            return response()->json(['message' => translate('Invalid delivery-man!')], 403);
         }
         $phone_combo_exists = DeliveryMan::where(['phone' => $request->phone, 'country_code' => $request->country_code])->first();
 
