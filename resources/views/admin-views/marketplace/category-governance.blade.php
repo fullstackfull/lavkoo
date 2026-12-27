@@ -20,7 +20,7 @@
                 @php($gov = $governance[$category->id] ?? null)
                 <div class="card mb-2">
                     <div class="card-header d-flex align-items-center justify-content-between" role="button"
-                         data-toggle="collapse" data-target="#cat-{{ $category->id }}">
+                         data-bs-toggle="collapse" data-bs-target="#cat-{{ $category->id }}">
                         <span class="fw-medium">{{ $category->name }}</span>
                         <span class="d-flex gap-1 flex-wrap">
                             @if ($gov?->return_window_days !== null && $gov?->return_window_days !== null)

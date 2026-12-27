@@ -107,7 +107,7 @@
                                                 </form>
                                             @endif
                                             @if ($doc->status !== 'rejected')
-                                                <button class="btn btn-sm btn-outline-danger" type="button" data-toggle="collapse" data-target="#reject-{{ $doc->id }}">{{ translate('reject') }}</button>
+                                                <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#reject-{{ $doc->id }}">{{ translate('reject') }}</button>
                                             @endif
                                             <div class="collapse mt-1" id="reject-{{ $doc->id }}">
                                                 <form action="{{ route('admin.marketplace.seller-verification.reject') }}" method="post">

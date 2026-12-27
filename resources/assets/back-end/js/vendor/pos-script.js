@@ -5,37 +5,43 @@ let getYesWord = $("#message-yes-word").data("text");
 let getNoWord = $("#message-no-word").data("text");
 let messageAreYouSure = $("#message-are-you-sure").data("text");
 
-document.addEventListener("keydown", function (event) {
+/** What a shortcut presses: the first of these that a person could press now, whatever else of the same name waits in a closed dialog. */
+function pressWhatIsShown(selector) {
+    $(selector).filter(":visible:enabled").get(0)?.click();
+}
+
+// Heard before anything else on the page: an open question of SweetAlert keeps the keys to itself.
+window.addEventListener("keydown", function (event) {
     if (event.altKey && event.code === "KeyO") {
         $("#submit_order").click();
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyZ") {
-        $("#payment_close").click();
+        pressWhatIsShown(".swal2-cancel");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyS") {
-        $("#order_complete").click();
+        pressWhatIsShown(".swal2-confirm");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyC") {
-        emptyCart();
+        pressWhatIsShown("[data-bs-target='#clearCartModal'], [data-target='#clearCartModal']");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyA") {
-        $("#add_new_customer").click();
+        document.getElementById("add_new_customer")?.click();
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyN") {
-        $("#submit_new_customer").click();
+        pressWhatIsShown("[id=submit_new_customer]");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyK") {
-        $("#short-cut").click();
+        $("#short-cut-keys").modal("show");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyP") {
-        $("#print_invoice").click();
+        pressWhatIsShown("[id=print_invoice]");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyQ") {
@@ -54,18 +60,18 @@ document.addEventListener("keydown", function (event) {
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyB") {
-        $("#invoice_close").click();
+        pressWhatIsShown("#print-invoice [data-bs-dismiss], #print-invoice [data-dismiss], #print-invoice .btn-circle, #invoice_close");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyX") {
-        $(".action-clear-cart").click();
+        pressWhatIsShown("[data-bs-target='#clearCartModal'], [data-target='#clearCartModal']");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyR") {
-        $(".action-new-order").click();
+        askForANewOrder();
         event.preventDefault();
     }
-});
+}, true);
 
 $(".search-bar-input").on("keyup", function () {
     $(".pos-search-card").removeClass("d-none").show();
@@ -280,6 +286,24 @@ function renderQuickViewSearchFunctionality() {
     });
 }
 
+function askForANewOrder() {
+    Swal.fire({
+        title: messageAreYouSure,
+        text: $("#message-you-want-to-create-new-order").data("text"),
+        icon: "warning",
+        showCancelButton: true,
+        cancelButtonColor: "#dd3333",
+        confirmButtonColor: "#161853",
+        cancelButtonText: getNoWord,
+        confirmButtonText: getYesWord,
+        reverseButtons: true,
+    }).then((result) => {
+        if (result.value) {
+            document.location.href = $("#route-vendor-pos-new-cart-id").data("url");
+        }
+    });
+}
+
 function basicFunctionalityForCartSummary() {
     $(".action-empty-alert-show").on("click", () => {
         toastMagic.warning($("#message-cart-is-empty").data("text"));
@@ -291,25 +315,7 @@ function basicFunctionalityForCartSummary() {
         );
     });
 
-    $(".action-new-order").on("click", () => {
-        $(".action-new-order").on("click", () => {
-            Swal.fire({
-                title: messageAreYouSure,
-                text: $("#message-you-want-to-create-new-order").data("text"),
-                icon: "warning",
-                showCancelButton: true,
-                cancelButtonColor: "#dd3333",
-                confirmButtonColor: "#161853",
-                cancelButtonText: getNoWord,
-                confirmButtonText: getYesWord,
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.value) {
-                    document.location.href = $("#route-vendor-pos-new-cart-id").data("url");
-                }
-            });
-        });
-    });
+    $(".action-new-order").off("click").on("click", askForANewOrder);
 
     $(".action-cart-change").on("click", function () {
         let value = $(this).data("cart");

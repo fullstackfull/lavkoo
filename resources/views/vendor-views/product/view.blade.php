@@ -1088,7 +1088,7 @@
                                data-name-field="#product-name-heading-{{ $language }}"
                                data-target-tab="#{{ $language }}-offcanvas-form"
                                data-target-group=".language-wise-offcanvas-details"
-                               data-bs-toggle="pill" role="tab" id="{{ $language }}-link">
+                               role="tab" id="{{ $language }}-link">
                                 {{ ucwords(getLanguageName($language)) . ' (' . strtoupper($language) . ')' }}
                             </a>
                         </li>

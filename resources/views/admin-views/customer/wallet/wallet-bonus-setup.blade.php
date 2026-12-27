@@ -215,7 +215,7 @@
                                                 <label class="switcher mx-auto"
                                                        for="bonus-setup-{{ $item->id }}"
                                                        @if($isExpired)
-                                                           data-toggle="tooltip"
+                                                           data-bs-toggle="tooltip"
                                                        data-placement="top"
                                                        title="{{ translate('end_date_time_is_expired_update_the_end_time') }}"
                                                        style="cursor: not-allowed; opacity: 0.6;"

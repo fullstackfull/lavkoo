@@ -63,7 +63,7 @@
     <script src="{{ dynamicAsset(path: 'public/assets/back-end/plugins/summernote/summernote.min.js') }}"></script>
     <script>
         'use strict';
-        $(document).on('ready', function () {
+        $(function () {
             $('.summernote').summernote({
                 'height': 150,
                 toolbar: [

@@ -528,7 +528,7 @@
             lockResourceForBannerType();
         });
 
-        $(document).on('ready', function () {
+        $(function () {
             lockResourceForBannerType();
         });
     </script>

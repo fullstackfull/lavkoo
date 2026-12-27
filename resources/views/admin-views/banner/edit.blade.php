@@ -295,7 +295,7 @@
         elementBannerTypeSelect.on('change', function () {
             lockResourceForBannerType();
         });
-        $(document).on('ready', function () {
+        $(function () {
             lockResourceForBannerType();
         });
         window.bannerGridTypes = {!! json_encode(\App\Services\BannerService::GRID_TYPES) !!};

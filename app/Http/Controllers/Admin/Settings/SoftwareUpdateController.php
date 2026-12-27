@@ -71,7 +71,7 @@ class SoftwareUpdateController extends Controller
 
         $file = $request->file('update_file');
         $fileName = 'update.' . $file->getClientOriginalExtension();
-        $file->storeAs('uploads', $fileName);
+        $file->storeAs('uploads', $fileName, 'local');
 
         $status = true;
         $message = translate('software_updated_successfully');

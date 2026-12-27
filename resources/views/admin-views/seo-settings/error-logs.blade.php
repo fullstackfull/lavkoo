@@ -62,7 +62,7 @@
                                     <span class="fw-semibold text-dark">{{$errorLog['hit_counts']}}</span>
                                 </td>
                                 <td class="text-center">
-                                    <span>{{date('M y', $errorLog['update_at'])}} <small>{{date('h:i A',$errorLog['update_at'])}}</small></span>
+                                    <span>{{ $errorLog['updated_at']?->format('d M Y') }} <small>{{ $errorLog['updated_at']?->format('h:i A') }}</small></span>
                                 </td>
                                 <td>
                                     @if($errorLog['redirect_url'])

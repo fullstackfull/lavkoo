@@ -262,6 +262,20 @@ class SitemapFilesTest extends TestCase
         $this->assertSame(self::SITEMAP, file_get_contents(base_path('sitemap.xml')));
     }
 
+    /** The panel's storage choice moves the default disk while the shop boots; the list of sitemaps reads one folder whatever was chosen. */
+    public function test_an_uploaded_sitemap_is_on_the_list_whichever_disk_the_shop_keeps_its_pictures_on(): void
+    {
+        foreach (['public', 's3'] as $chosenDisk) {
+            config(['filesystems.default' => $chosenDisk]);
+            $this->controller()->getUpload($this->upload(self::SITEMAP));
+
+            $listed = array_column($this->controller()->getAllSitemapFiles(directory: $this->directory), 'name');
+            $added = array_values(array_diff($listed, $this->storedBefore));
+            $this->assertCount(1, $added, $chosenDisk);
+            File::delete($this->directory . '/' . $added[0]);
+        }
+    }
+
     public function test_a_sitemap_that_the_client_names_something_else_is_refused(): void
     {
         $this->controller()->getUpload($this->upload(self::SITEMAP, clientName: 'sitemap.html'));

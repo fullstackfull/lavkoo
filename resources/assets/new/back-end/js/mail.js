@@ -1,7 +1,7 @@
 'use strict';
 
 function ValidateEmail(inputText) {
-    let mailFormat = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+    let mailFormat = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
     return inputText.match(mailFormat);
 }
 

@@ -15,7 +15,7 @@
             <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
                 <div class="d-flex gap-3 align-items-center justify-content-between overflow-hidden">
                     <button class="btn-collapse d-flex gap-3 align-items-center bg-transparent border-0 p-0" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#collapse3rdPartyMail_01" aria-expanded="true">
+                            data-toggle="collapse" data-target="#collapse3rdPartyMail_01" aria-expanded="true">
                         <div class="btn-collapse-icon border bg-light icon-btn rounded-circle text-dark collapsed">
                             <i class="fi fi-sr-angle-right"></i>
                         </div>

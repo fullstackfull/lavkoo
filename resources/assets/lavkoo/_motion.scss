@@ -45,5 +45,7 @@ html.lk-turning::view-transition-new(root) { animation: lk-open calc(var(--lk-ti
   body.lk[data-lk-reduced="none"] *, body.lk[data-lk-reduced="none"] *::before { transition-duration: .01ms !important; }
   body.lk[data-lk-reduced="fade"] * { transition-property: opacity, color, background-color, border-color !important; transition-duration: 120ms !important; transition-delay: 0s !important; }
 }
+// SweetAlert keeps its sheet over the page until a movement ends; with .01ms and no movement none ever does, and the page could not be pressed.
+@media (prefers-reduced-motion: reduce) { body .swal2-container.swal2-container, body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; } }
 @media (forced-colors: active) { body.lk .lk-pane, .lk-dock__pane { background: Canvas; } }
 @media print { .lk-dock, body.lk .navbar-sticky { display: none !important; } }

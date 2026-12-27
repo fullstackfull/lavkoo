@@ -216,6 +216,8 @@ body.v2-active .action-btn-wrapper.fixed { padding: 8px; border-radius: 999px; b
   body.v2-active :is(.form-control, .form-select, .custom-select) { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { body.v2-active, body.v2-active *, body.v2-active *::before, body.v2-active *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+// SweetAlert keeps its sheet over the page until a movement ends; with .01ms and no movement none ever does, and the page could not be pressed.
+@media (prefers-reduced-motion: reduce) { body .swal2-container.swal2-container, body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; } }
 @media print { .app-v2 > :is(.v2-rail, .v2-ctxpanel, .v2-header) { display: none !important; } body.v2-active { background: #fff; } }
 
 // Small dark pictures before a title are drawn in the ink of the text when the page is dark.

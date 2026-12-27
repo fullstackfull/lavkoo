@@ -35,7 +35,7 @@ class AddonService
 
         $file = $request->file('file_upload');
         $filename = $file->getClientOriginalName();
-        $tempPath = $file->storeAs('temp', $filename);
+        $tempPath = $file->storeAs('temp', $filename, 'local');
 
         $zip = new ZipArchive();
         if ($zip->open(storage_path('app/' . $tempPath)) === TRUE) {
