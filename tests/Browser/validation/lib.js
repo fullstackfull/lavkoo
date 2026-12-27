@@ -98,7 +98,7 @@ const send = async (page, form, fields = {}, button = 'button[type=submit]') => 
 
     for (const [name, value] of Object.entries(fields)) {
         // The picker of a country takes the name off the field of a number and gives it to a hidden one.
-        const field = box.locator(name === 'phone' ? '[name="phone"]:not([type=hidden]), .phone-input-with-country-picker' : `[name="${name}"]:not([type=hidden])`).first();
+        const field = box.locator(name === 'phone' ? '[name="phone"]:not([type=hidden]), .phone-input-with-country-picker, input[type=tel]' : `[name="${name}"]:not([type=hidden])`).first();
         const kind = await field.evaluate((element) => element.type);
         if (kind === 'select-one') await field.selectOption(value);
         else if (kind === 'checkbox') await box.locator(`[name="${name}"][value="${value === true ? 1 : value}"]`).check({ force: true });

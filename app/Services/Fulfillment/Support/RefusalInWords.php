@@ -8,7 +8,8 @@ namespace App\Services\Fulfillment\Support;
  */
 final class RefusalInWords
 {
-    private const FILLED_IN = ':value';
+    /** What the service filled in, in the order it wrote it: the translation names each by the same mark. */
+    private const FILLED_IN = '/:(?:value|\d)/';
 
     /** @var array<string, string> what the service wrote, and the key of its translation */
     private const KNOWN = [
@@ -48,6 +49,57 @@ final class RefusalInWords
         'The file holds no item code.' => 'the_file_holds_no_item_code',
         'The statement is empty.' => 'the_statement_is_empty',
         'The header row lacks: :value.' => 'the_header_row_lacks',
+        ':1 is not a retired market.' => 'refusal_market_not_retired',
+        ':1 is a market the configuration describes: it is retired and never deleted.' => 'refusal_market_of_configuration_never_deleted',
+        ':1 is not a market of the register.' => 'refusal_market_not_in_register',
+        ':1 is named by :2: it is retired and not deleted, so that what names it can still be read.' => 'refusal_market_named_by_records',
+        ':1 is described by the configuration, and its :2 cannot be changed here.' => 'refusal_market_of_configuration_unchanged',
+        'The code of a market is never changed: every record that belongs to it carries it.' => 'refusal_market_code_never_changes',
+        ':1 is named by records already, so its :2 cannot be changed any more: what was sold there would change its currency, its address or its customers.' => 'refusal_market_has_records',
+        ':1 is not a market of this platform.' => 'refusal_market_unknown',
+        ':1 is the market the platform started in: every record that names no market is its own, so it is never retired.' => 'refusal_market_first_never_retired',
+        ':1 is the storefront visitors are served first: make another one the default before retiring it.' => 'refusal_market_is_default',
+        ':1 is opened by the configuration of this installation: close it there first.' => 'refusal_market_opened_by_configuration',
+        ':1 is selling: pause it before retiring it.' => 'refusal_market_is_selling',
+        'The register of markets is switched off (GCC_DYNAMIC_MARKETS), so nothing would read what is written.' => 'refusal_market_register_off',
+        'The markets table is not there yet: run the migrations first.' => 'refusal_market_table_missing',
+        ':1 is a market the configuration describes: change it, there is nothing to add.' => 'refusal_market_already_described',
+        ':1 is in the register already, retired: take it back instead of adding it again.' => 'refusal_market_already_retired',
+        ':1 is in the register already.' => 'refusal_market_already_there',
+        ':1 is retired: a second shop stands beside a market that is in use.' => 'refusal_market_retired_no_second_shop',
+        ':1 is retired: take it back before changing it.' => 'refusal_market_retired_no_change',
+        'Text :1 was written by admin :2, and a text is approved by someone other than its author.' => 'refusal_text_own_author',
+        'Text :1 is still the template it was copied from: it is edited before it is approved.' => 'refusal_text_still_template',
+        'Text :1 has not been read by an independent reviewer as it stands (hash :2): record the review that names it with gcc:storefront:legal-review. The text in force stays in force until then.' => 'refusal_text_not_reviewed',
+        'Text :1 is :2: only a draft is approved.' => 'refusal_text_only_draft_approved',
+        'Text :1 is :2: only an approved text is published.' => 'refusal_text_only_approved_published',
+        'Text :1 is :2: only a draft or an approved text is discarded; a published text is revoked.' => 'refusal_text_not_discarded',
+        'Text :1 is :2 and is never edited in place: a published text gets a new version (draftNewVersionOf), a discarded one stays as it is.' => 'refusal_text_not_edited',
+        'Text :1 is not published (:2): only a published text has a new version; a draft is edited.' => 'refusal_text_no_new_version',
+        'Text :1 changed after it was read: the words it holds now are not the ones whose hash was given. Read it again before taking this step.' => 'refusal_text_changed_since_read',
+        'Text :1 is not a published text that is still standing (:2).' => 'refusal_text_not_standing',
+        'Text :1 (:2, version :3) of this type and locale is not published yet: it is published or discarded before another is started.' => 'refusal_text_another_open',
+        'Another text of this type and locale is already scheduled for :1: a text takes effect on that day or later, or the scheduled one is revoked first.' => 'refusal_text_already_scheduled',
+        'A text does not take effect in the past: name a day that is now or later.' => 'refusal_text_not_in_the_past',
+        'There is no legal text :1.' => 'refusal_text_unknown',
+        ':1 is not a configured storefront.' => 'refusal_storefront_unknown',
+        ':1 is not a storefront of this platform.' => 'refusal_storefront_unknown',
+        'Default storefront country [:1] is not active.' => 'refusal_storefront_default_not_active',
+        'Default storefront country [:1] is a second shop in a country, which cannot be the default.' => 'refusal_storefront_second_not_default',
+        'a market always sells inside its own country, so there is no pair to open or close' => 'refusal_pair_same_country',
+        'a market ships inside its own country by its own rules, so there is no route to price' => 'refusal_route_same_country',
+        'only staff of the market the goods leave may price what it ships' => 'refusal_route_other_market',
+        'only staff of the source market may change what it sells into' => 'refusal_pair_other_market',
+        'the top of a band must be above its bottom, and :1 is not' => 'refusal_route_band_upside_down',
+        'there is no such rate in the markets you ship from' => 'refusal_route_rate_unknown',
+        'this platform has no storefront for :1' => 'refusal_storefront_none_for',
+        'this platform has no storefront in :1' => 'refusal_storefront_none_for',
+        'A resolution needs a note: it is kept in the audit trail.' => 'refusal_resolution_needs_a_note',
+        'Only an actual cost can be approved: an estimate or a missing cost has nothing to approve.' => 'refusal_only_an_actual_cost_is_approved',
+        'Only an actual cost can be reconciled with an invoice.' => 'refusal_only_an_actual_cost_is_reconciled',
+        'That company is not an active company of the registry.' => 'refusal_company_not_active',
+        ':1 already posts through the connection \':2\'. One company keeps one set of books.' => 'refusal_company_already_connected',
+        '[:1] is not a way to pay that a storefront can switch off.' => 'refusal_payment_method_not_switchable',
     ];
 
     public static function of(string $refusal): string
@@ -57,9 +109,12 @@ final class RefusalInWords
         }
 
         foreach (self::KNOWN as $written => $key) {
-            [$before, $after] = explode(self::FILLED_IN, $written) + [1 => null];
-            if ($after !== null && str_starts_with($refusal, $before) && str_ends_with($refusal, $after)) {
-                return str_replace(self::FILLED_IN, substr($refusal, strlen($before), strlen($refusal) - strlen($before) - strlen($after)), translate($key));
+            if (!preg_match_all(self::FILLED_IN, $written, $marks)) {
+                continue;
+            }
+            $asWritten = implode('(.+?)', array_map(static fn (string $part): string => preg_quote($part, '~'), preg_split(self::FILLED_IN, $written)));
+            if (preg_match("~^{$asWritten}$~su", $refusal, $found)) {
+                return strtr(translate($key), array_combine($marks[0], array_slice($found, 1)));
             }
         }
 
