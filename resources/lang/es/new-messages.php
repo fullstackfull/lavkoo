@@ -11751,4 +11751,6 @@ return [
 	'answer_successfully_seen' => 'Visto',
 	'answer_invalid_credentials' => 'Los datos de acceso no son correctos.',
 	'answer_try_again_in_seconds' => 'Vuelve a intentarlo en :seconds segundos',
+	'currency_in_use_stays' => 'Esta moneda está en uso: es la predeterminada, la de un mercado o hay pedidos registrados en ella. No se puede eliminar ni cambiar su código.',
+	'payout_method_is_no_longer_offered' => 'Este método de pago ya no se ofrece. Elija otro.',
 ];

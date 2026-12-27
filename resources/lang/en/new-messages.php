@@ -15370,4 +15370,6 @@ return [
 	'answer_successfully_seen' => 'Successfully seen',
 	'answer_invalid_credentials' => 'Invalid credentials.',
 	'answer_try_again_in_seconds' => 'Please try again in :seconds seconds',
+	'currency_in_use_stays' => 'This currency is in use: it is the default, the money of a market, or orders are recorded in it. It cannot be deleted and its code cannot change.',
+	'payout_method_is_no_longer_offered' => 'This payout method is no longer offered. Choose another one.',
 ];

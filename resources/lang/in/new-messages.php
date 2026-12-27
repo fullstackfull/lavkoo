@@ -4444,4 +4444,6 @@ return [
 	'answer_successfully_seen' => 'देख लिया गया',
 	'answer_invalid_credentials' => 'लॉगिन जानकारी सही नहीं है।',
 	'answer_try_again_in_seconds' => ':seconds सेकंड बाद फिर कोशिश करें',
+	'currency_in_use_stays' => 'यह मुद्रा उपयोग में है: यह डिफ़ॉल्ट है, किसी बाज़ार की मुद्रा है, या इसमें ऑर्डर दर्ज हैं। इसे हटाया या इसका कोड बदला नहीं जा सकता।',
+	'payout_method_is_no_longer_offered' => 'यह भुगतान तरीका अब उपलब्ध नहीं है। कोई दूसरा चुनें।',
 ];

@@ -4594,4 +4594,6 @@ return [
 	'answer_successfully_seen' => 'দেখা হয়েছে',
 	'answer_invalid_credentials' => 'লগইনের তথ্য সঠিক নয়।',
 	'answer_try_again_in_seconds' => ':seconds সেকেন্ড পরে আবার চেষ্টা করুন',
+	'currency_in_use_stays' => 'এই মুদ্রাটি ব্যবহৃত হচ্ছে: এটি ডিফল্ট, কোনো বাজারের মুদ্রা, অথবা এতে অর্ডার নথিভুক্ত আছে। এটি মুছে ফেলা বা এর কোড পরিবর্তন করা যাবে না।',
+	'payout_method_is_no_longer_offered' => 'এই অর্থপ্রদান পদ্ধতিটি আর দেওয়া হচ্ছে না। অন্য একটি বেছে নিন।',
 ];

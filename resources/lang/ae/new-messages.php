@@ -22208,4 +22208,6 @@ return [
 	'answer_successfully_seen' => 'تمت القراءة',
 	'answer_invalid_credentials' => 'بيانات الدخول غير صحيحة.',
 	'answer_try_again_in_seconds' => 'حاول مرة أخرى بعد :seconds ثانية',
+	'currency_in_use_stays' => 'هذه العملة مستخدمة: هي العملة الافتراضية، أو عملة سوق، أو سُجّلت بها طلبات. لا يمكن حذفها ولا تغيير رمزها.',
+	'payout_method_is_no_longer_offered' => 'لم تعد طريقة الصرف هذه متاحة. اختر طريقة أخرى.',
 ];

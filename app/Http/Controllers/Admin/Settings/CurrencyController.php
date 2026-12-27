@@ -10,6 +10,7 @@ use App\Contracts\Repositories\SettingRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\CurrencyAddRequest;
+use App\Services\Markets\CurrencyInUse;
 use App\Services\SettingService;
 use App\Traits\CalculatorTrait;
 use App\Traits\PaymentGatewayTrait;
@@ -29,6 +30,7 @@ class CurrencyController extends BaseController
         private readonly BusinessSettingRepositoryInterface $businessSettingRepo,
         private readonly SettingRepositoryInterface         $settingRepo,
         private readonly SettingService                     $settingService,
+        private readonly CurrencyInUse                      $currencyInUse,
     )
     {
     }
@@ -133,6 +135,11 @@ class CurrencyController extends BaseController
             return back();
         }
         $currency = $this->currencyRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (strcasecmp(trim((string) $request['code']), (string) $currency['code']) !== 0 && $this->currencyInUse->names(currency: $currency)) {
+            ToastMagic::warning(translate('currency_in_use_stays'));
+
+            return back();
+        }
         if ($currency['code'] == 'BDT' && $request['code'] != 'BDT') {
             $config = $this->settingRepo->getFirstWhere(params: ['key_name' => 'ssl_commerz']);
             if ($config['is_active']) {
@@ -174,7 +181,10 @@ class CurrencyController extends BaseController
 
     public function delete(Request $request): RedirectResponse
     {
-        if (!in_array($request['id'], [1, 2, 3, 4, 5, 6, 7])) {
+        $currency = $this->currencyRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if ($currency && $this->currencyInUse->names(currency: $currency)) {
+            ToastMagic::warning(translate('currency_in_use_stays'));
+        } elseif (!in_array($request['id'], [1, 2, 3, 4, 5, 6, 7])) {
             $this->currencyRepo->delete(params: ['id' => $request['id']]);
             ToastMagic::success(translate('currency_delete_successfully'));
         } else {

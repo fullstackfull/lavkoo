@@ -1,3 +1,4 @@
+@php($accountOfTheRequest = \App\Models\VendorWithdrawMethodInfo::namedIn(accounts: $vendorWithdrawMethods, request: $withdrawRequest))
 <div class="offcanvas-body p-3 overflow-auto flex-grow-1">
     <div class="bg-light p-3 rounded mb-3">
 
@@ -41,9 +42,7 @@
                     <optgroup label="My Methods">
                         @foreach ($vendorWithdrawMethods as $vendorWithdrawMethod)
                             <option value="{{ $vendorWithdrawMethod['id'] }}" data-type="custom"
-                                @if($withdrawRequest['request_method_type'] == 'vendor' && $withdrawRequest['withdrawal_method_id'] != null)
-                                    {{ $vendorWithdrawMethod['id'] == $withdrawRequest['withdrawal_method_id'] ? 'selected' : '' }}
-                                @endif
+                                @selected($vendorWithdrawMethod['id'] === $accountOfTheRequest?->id)
                             >
                                 {{ $vendorWithdrawMethod['method_name'] }}
                             </option>
@@ -87,7 +86,7 @@
 
         <div class="" id="withdraw-request-method-filed-{{ $withdrawRequest['id'] }}">
             @foreach ($vendorWithdrawMethods as $vendorWithdrawMethod)
-                @if($withdrawRequest['request_method_type'] == 'vendor' && $withdrawRequest['withdrawal_method_id'] != null && $vendorWithdrawMethod['id'] == $withdrawRequest['withdrawal_method_id'])
+                @if($vendorWithdrawMethod['id'] === $accountOfTheRequest?->id)
                     <?php
                         $methodInfo = is_array($vendorWithdrawMethod->method_info) ? $vendorWithdrawMethod->method_info : json_decode($vendorWithdrawMethod->method_info, true);
                     ?>
@@ -101,6 +100,8 @@
                                     <h5 class="m-0">{{ $vendorWithdrawMethod['withdraw_method']['method_name'] }}
                                     </h5>
                                 </div>
+                                <input type="hidden" name="request_method_type" value="vendor">
+                                <input type="hidden" name="withdraw_method" value="{{ $vendorWithdrawMethod['withdraw_method_id'] }}">
 
                                 <table class="table-borderless text--black" role="presentation">
                                     <tbody>
