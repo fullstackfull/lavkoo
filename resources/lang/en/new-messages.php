@@ -15362,7 +15362,7 @@ return [
 	'answer_the_following_items_in_your_cart_are_currently_out_of_stock' => 'The following items in your cart are currently out of stock',
 	'answer_invalid_phone_number' => 'Invalid Phone Number',
 	'answer_check_minimum_order_amount_requirement' => 'Check minimum order amount requirement',
-	'answer_your_wallet_balance_does_not_cover_this_order' => 'Your wallet balance does not cover this order',
+	'answer_your_wallet_balance_does_not_cover_this_order' => 'inefficient balance in your wallet to pay for this order',
 	'answer_otp_sent_successfully' => 'Otp sent successfully.',
 	'answer_invalid_order_id_or_phone_number' => 'Invalid Order Id or Phone Number',
 	'answer_all_items_were_not_added_to_cart_as_they_are_currently_unavailable_for_purchase' => 'All items were not added to cart as they are currently unavailable for purchase',

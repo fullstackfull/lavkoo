@@ -1481,6 +1481,24 @@
             "path": "tests/Browser/validation/h3-the-addresses-of-the-shopfront.js",
             "line": 167,
             "reason": "A telephone made up for the test world, or the example a form shows; it belongs to nobody the platform knows."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/gcc/ARABIC_TEXT_FOR_REVIEW.md",
+            "line": 29547,
+            "reason": "The reader's list repeats the example of a number that a refusal shows, nobody's own."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/gcc/ARABIC_TEXT_FOR_REVIEW.md",
+            "line": 30835,
+            "reason": "The reader's list repeats the example of a number that a refusal shows, nobody's own."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/gcc/ARABIC_TEXT_FOR_REVIEW.md",
+            "line": 32373,
+            "reason": "The reader's list repeats the example of a number that a refusal shows, nobody's own."
         }
     ]
 }
