@@ -2,12 +2,18 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Events\DigitalProductOtpVerificationEvent;
+use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Product;
 use App\Models\Review;
 use App\Services\Address\AddressCountry;
 use App\Services\SellerIntelligence\InsightMoney;
+use App\Utils\ProductManager;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
 use Tests\TestCase;
@@ -60,6 +66,47 @@ class WhatTheInstalledAppsAskIsAnsweredTest extends TestCase
 
         $this->postJson('/api/v1/products/filter', ['category' => [1], 'brand' => [], 'limit' => 10, 'offset' => 1, 'search' => ''], self::HEADER)->assertOk();
         $this->postJson('/api/v1/products/filter', ['category' => '[1]', 'brand' => '[]', 'limit' => 10, 'offset' => 1, 'search' => ''], self::HEADER)->assertOk();
+    }
+
+    public function test_the_code_of_a_digital_product_is_sent_to_the_mail_of_its_buyer(): void
+    {
+        Event::fake([DigitalProductOtpVerificationEvent::class]);
+        DB::table('business_settings')->updateOrInsert(['type' => 'mail_config'], ['value' => json_encode(['status' => 1])]);
+        DB::table('digital_product_otp_verifications')->delete();
+        $this->forgetTheSettings();
+
+        app(OrderController::class)->digital_product_download_process((object) ['id' => 9], ['name' => 'Sara', 'email' => 'sara@example.test', 'phone' => '']);
+
+        Event::assertDispatched(DigitalProductOtpVerificationEvent::class, static fn (object $event): bool => $event->email === 'sara@example.test' && $event->data['userName'] === 'Sara');
+    }
+
+    public function test_the_newest_products_come_first_before_anybody_chose_an_order(): void
+    {
+        DB::table('business_settings')->where('type', 'new_arrival_product_list_priority')->delete();
+        $this->forgetTheSettings();
+
+        $ids = ProductManager::getPriorityWiseNewArrivalProductsQuery(query: Product::withoutGlobalScopes())->pluck('id')->all();
+        $newestFirst = $ids;
+        rsort($newestFirst);
+
+        $this->assertGreaterThan(1, count($ids));
+        $this->assertSame($newestFirst, $ids);
+    }
+
+    public function test_the_answer_of_the_comparison_is_in_the_customers_language(): void
+    {
+        $this->signIn();
+        session(['local' => 'sa']);
+        app()->setLocale('sa');
+
+        $this->assertSame('أُزيل المنتج من المقارنة', translate('answer_product_removed_from_the_compare_list'));
+        $this->assertStringNotContainsString("'message' => 'Product removed", (string) file_get_contents(app_path('Http/Controllers/RestAPI/v1/CompareController.php')));
+    }
+
+    private function forgetTheSettings(): void
+    {
+        Cache::flush();
+        clearWebConfigCacheKeys();
     }
 
     public function test_arabic_is_kept_under_the_name_the_shop_reads_it_by(): void

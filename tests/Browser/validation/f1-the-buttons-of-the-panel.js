@@ -13,8 +13,10 @@ const button = (id) => page.locator(`[data-feature="${id}"]`);
 const seen = (id) => button(id).locator('visible=true').first();
 const pause = (time) => page.waitForTimeout(time);
 const isShown = (selector) => page.locator(selector).first().isVisible();
+const onlySteps = (process.argv.find((word) => word.startsWith('--steps=')) || '').slice(8).split(',').filter(Boolean);
 const step = async (id, scenario, expected, act) => {
-    try { check(scenario, [['id', id]], expected, await act(), { market: 'platform' }); } catch (fault) { check(scenario, [['id', id]], expected, `stopped: ${`${String(fault.message).split('\n')[0]} ${String(fault.message).match(/(waiting for .*|<.* intercepts pointer events)/g)?.pop() || ''}`.slice(0, 380)}`, { market: 'platform' }); }
+    if (onlySteps.length && !onlySteps.includes(id)) return;
+    try { check(scenario, [['id', id]], expected, await act(), { market: 'all' }); } catch (fault) { check(scenario, [['id', id]], expected, `stopped: ${`${String(fault.message).split('\n')[0]} ${String(fault.message).match(/(waiting for .*|<.* intercepts pointer events)/g)?.pop() || ''}`.slice(0, 380)}`, { market: 'all' }); }
 };
 /** The pencil on a picture opens the window that chooses a file. */
 const pencil = (id, address, before = async () => {}) => step(id, `the pencil on the picture of ${address} opens the window that chooses a file`, 'a file can be chosen', async () => {
@@ -169,12 +171,12 @@ const groups = {
             const url = shop.url();
             if (shop !== page) await shop.close();
 
-            return !url.includes('/admin');
+            return url.includes('/admin') ? url : true;
         });
         await step('BT-66f5264661', 'the list of what is left to set up is closed', [true, false], async () => {
             await go(page, '/admin/accounting/odoo/mapping');
             await pause(700);
-            if (!await seen('BT-66f5264661').isVisible().catch(() => false)) await page.locator('[data-v2-setup-trigger]').first().click();
+            if (!await seen('BT-66f5264661').isVisible().catch(() => false)) await page.locator('[data-v2-setup-trigger]:visible').first().click();
             await pause(400);
             const open = await button('BT-66f5264661').first().isVisible();
             await button('BT-66f5264661').first().click();

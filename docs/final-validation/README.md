@@ -2,13 +2,13 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 1,910 من 8,826 وظيفة قابلة للاختبار الآن (21.6%)، ونجح منها 1,910، وفشل 0؛ والمجموع 9,312.**
+**اختُبرت 6,588 من 8,634 وظيفة قابلة للاختبار الآن (76.3%)، ونجح منها 6,586، وفشل 2؛ والمجموع 9,311.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 2,713 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 709 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
-- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `EX-a8cfe77898`.
+- نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `BT-a90d55b18e`، `BT-0fe699177f`، `EX-a8cfe77898`، `TB-bbafb76eb5`.
 
 ## ما الذي يُختبر
 
@@ -24,15 +24,15 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 776 | 83 | 0 | 229 | 256 | 187 | 0 | 21 | 0 |
-| لوحة الإدارة | 3432 | 558 | 0 | 1520 | 1195 | 145 | 0 | 14 | 383 |
-| لوحة البائع | 905 | 139 | 0 | 437 | 284 | 45 | 0 | 0 | 119 |
-| تطبيق العميل | 580 | 56 | 0 | 168 | 340 | 10 | 0 | 6 | 0 |
-| تطبيق البائع | 671 | 79 | 0 | 140 | 442 | 10 | 0 | 0 | 0 |
-| إدارة المنصة من الجوال | 320 | 90 | 0 | 30 | 200 | 0 | 0 | 0 | 0 |
-| استوديو الثيم | 1337 | 833 | 0 | 83 | 421 | 0 | 0 | 0 | 21 |
-| واجهة المندوب | 40 | 36 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1251 | 36 | 0 | 106 | 1061 | 48 | 0 | 0 | 0 |
+| موقع العميل | 780 | 371 | 0 | 85 | 116 | 187 | 0 | 21 | 0 |
+| لوحة الإدارة | 3432 | 2479 | 2 | 297 | 493 | 145 | 0 | 16 | 383 |
+| لوحة البائع | 904 | 565 | 0 | 162 | 88 | 45 | 0 | 44 | 119 |
+| تطبيق العميل | 580 | 500 | 0 | 18 | 3 | 21 | 0 | 38 | 0 |
+| تطبيق البائع | 671 | 346 | 0 | 59 | 246 | 20 | 0 | 0 | 0 |
+| إدارة المنصة من الجوال | 320 | 174 | 0 | 1 | 144 | 0 | 1 | 0 | 0 |
+| استوديو الثيم | 1333 | 1235 | 0 | 38 | 60 | 0 | 0 | 0 | 21 |
+| واجهة المندوب | 40 | 39 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| المنصة نفسها | 1251 | 877 | 0 | 49 | 186 | 117 | 11 | 11 | 0 |
 
 ## حسب السوق
 
@@ -40,49 +40,49 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6870 | 741 | 0 | 1161 | 4633 | 307 | 0 | 28 |
-| الإمارات (AE) | 6868 | 318 | 0 | 290 | 5926 | 307 | 0 | 27 |
-| الكويت (KW) | 6868 | 339 | 0 | 291 | 5903 | 308 | 0 | 27 |
-| قطر (QA) | 6868 | 354 | 0 | 291 | 5889 | 307 | 0 | 27 |
-| البحرين (BH) | 6868 | 312 | 0 | 291 | 5930 | 308 | 0 | 27 |
-| عُمان (OM) | 6868 | 313 | 0 | 291 | 5929 | 308 | 0 | 27 |
-| مصر (EG) | 6868 | 311 | 0 | 291 | 5931 | 308 | 0 | 27 |
-| سوريا (SY) | 6868 | 271 | 0 | 299 | 5963 | 308 | 0 | 27 |
+| السعودية (SA) | 6869 | 3485 | 0 | 294 | 2618 | 390 | 12 | 70 |
+| الإمارات (AE) | 6867 | 334 | 0 | 279 | 5861 | 356 | 0 | 37 |
+| الكويت (KW) | 6867 | 520 | 0 | 291 | 5655 | 364 | 0 | 37 |
+| قطر (QA) | 6867 | 354 | 0 | 291 | 5829 | 356 | 0 | 37 |
+| البحرين (BH) | 6867 | 312 | 0 | 291 | 5870 | 357 | 0 | 37 |
+| عُمان (OM) | 6867 | 314 | 0 | 290 | 5869 | 357 | 0 | 37 |
+| مصر (EG) | 6867 | 311 | 0 | 291 | 5871 | 357 | 0 | 37 |
+| سوريا (SY) | 6867 | 271 | 0 | 299 | 5903 | 357 | 0 | 37 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 315 | 0 | 688 | 1274 | 44 | 0 | 0 | 523 |
-| بنود القوائم | 368 | 0 | 0 | 185 | 165 | 18 | 0 | 0 | 0 |
-| شاشات اللوحات والموقع | 552 | 13 | 0 | 470 | 24 | 10 | 0 | 35 | 0 |
-| نماذج | 780 | 233 | 0 | 345 | 149 | 53 | 0 | 0 | 0 |
-| مرشحات | 192 | 16 | 0 | 157 | 9 | 10 | 0 | 0 | 0 |
-| تبويبات | 101 | 58 | 0 | 3 | 0 | 40 | 0 | 0 | 0 |
-| أزرار | 1194 | 287 | 0 | 554 | 146 | 207 | 0 | 0 | 0 |
-| تصدير وطباعة | 131 | 40 | 0 | 72 | 14 | 5 | 0 | 0 | 0 |
-| إعدادات | 201 | 0 | 0 | 0 | 189 | 12 | 0 | 0 | 0 |
-| سياسات | 91 | 0 | 0 | 0 | 91 | 0 | 0 | 0 | 0 |
-| مفاتيح تشغيل | 295 | 0 | 0 | 0 | 294 | 1 | 0 | 0 | 0 |
-| مكونات الثيم | 96 | 65 | 0 | 0 | 31 | 0 | 0 | 0 | 0 |
-| إعدادات مكونات الثيم | 695 | 566 | 0 | 0 | 129 | 0 | 0 | 0 | 0 |
-| إعدادات مظهر الثيم | 136 | 134 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
-| ثيمات جاهزة | 13 | 8 | 0 | 0 | 5 | 0 | 0 | 0 | 0 |
-| صفحات الثيم | 19 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 |
+| عناوين الخادم | 2321 | 1837 | 0 | 107 | 325 | 52 | 0 | 0 | 523 |
+| بنود القوائم | 368 | 291 | 0 | 4 | 11 | 18 | 0 | 44 | 0 |
+| شاشات اللوحات والموقع | 552 | 334 | 0 | 155 | 18 | 10 | 0 | 35 | 0 |
+| نماذج | 780 | 536 | 0 | 83 | 109 | 52 | 0 | 0 | 0 |
+| مرشحات | 192 | 109 | 0 | 67 | 6 | 10 | 0 | 0 | 0 |
+| تبويبات | 100 | 58 | 0 | 2 | 0 | 40 | 0 | 0 | 0 |
+| أزرار | 1198 | 781 | 2 | 138 | 67 | 208 | 0 | 2 | 0 |
+| تصدير وطباعة | 131 | 70 | 0 | 43 | 13 | 5 | 0 | 0 | 0 |
+| إعدادات | 201 | 65 | 0 | 0 | 124 | 12 | 0 | 0 | 0 |
+| سياسات | 91 | 21 | 0 | 0 | 70 | 0 | 0 | 0 | 0 |
+| مفاتيح تشغيل | 295 | 155 | 0 | 0 | 139 | 1 | 0 | 0 | 0 |
+| مكونات الثيم | 96 | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| إعدادات مكونات الثيم | 695 | 695 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| إعدادات مظهر الثيم | 136 | 136 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ثيمات جاهزة | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| صفحات الثيم | 19 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | مهام مجدولة | 51 | 0 | 0 | 44 | 7 | 0 | 0 | 0 | 0 |
-| مهام خلفية | 29 | 0 | 0 | 0 | 29 | 0 | 0 | 0 | 0 |
-| أوامر الخادم | 161 | 0 | 0 | 53 | 108 | 0 | 0 | 0 | 0 |
-| أحداث | 24 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 |
-| رسائل بريد | 34 | 18 | 0 | 0 | 16 | 0 | 0 | 0 | 0 |
-| إشعارات | 140 | 16 | 0 | 0 | 104 | 20 | 0 | 0 | 0 |
-| تكاملات خارجية | 97 | 0 | 0 | 0 | 74 | 23 | 0 | 0 | 0 |
-| وحدات وإضافات | 69 | 0 | 0 | 0 | 67 | 2 | 0 | 0 | 0 |
+| مهام خلفية | 29 | 28 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| أوامر الخادم | 161 | 161 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| أحداث | 24 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| رسائل بريد | 34 | 23 | 0 | 0 | 1 | 0 | 0 | 10 | 0 |
+| إشعارات | 140 | 106 | 0 | 0 | 14 | 20 | 0 | 0 | 0 |
+| تكاملات خارجية | 97 | 16 | 0 | 0 | 0 | 81 | 0 | 0 | 0 |
+| وحدات وإضافات | 69 | 61 | 0 | 0 | 6 | 2 | 0 | 0 | 0 |
 | صلاحيات | 49 | 48 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | قدرات مالك المنصة | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| مسارات تطبيق العميل | 78 | 0 | 0 | 0 | 72 | 0 | 0 | 6 | 0 |
-| شاشات التطبيقين | 268 | 6 | 0 | 0 | 262 | 0 | 0 | 0 | 0 |
-| طلبات التطبيقين من الخادم | 437 | 25 | 0 | 142 | 270 | 0 | 0 | 0 | 0 |
-| متطلبات الخطة | 628 | 0 | 0 | 0 | 628 | 0 | 0 | 0 | 0 |
+| مسارات تطبيق العميل | 78 | 70 | 0 | 0 | 0 | 2 | 0 | 6 | 0 |
+| شاشات التطبيقين | 268 | 82 | 0 | 0 | 154 | 2 | 0 | 30 | 0 |
+| طلبات التطبيقين من الخادم | 437 | 173 | 0 | 66 | 189 | 7 | 0 | 2 | 0 |
+| متطلبات الخطة | 624 | 516 | 0 | 0 | 83 | 13 | 12 | 0 | 0 |
 
 ## العيوب حسب الفئة
 
@@ -91,19 +91,71 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 12 | 11 | 1 |
-| P2 | 69 | 61 | 8 |
-| P3 | 40 | 38 | 2 |
-| UX | 25 | 23 | 2 |
+| P1 | 28 | 27 | 1 |
+| P2 | 110 | 102 | 8 |
+| P3 | 62 | 60 | 2 |
+| UX | 46 | 44 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
-| Security | 8 | 3 | 5 |
+| Security | 13 | 8 | 5 |
 | Financial | 12 | 5 | 7 |
 
 ## قائمة العيوب
 
 | الرقم | الفئة | العيب | الأسواق | السبب | الإصلاح | إعادة الاختبار |
 | --- | --- | --- | --- | --- | --- | --- |
+| DEF-APPC-1 | P3 | The + of a telephone number stood at its wrong end in Arabic | SA, AE, KW, QA, BH, OM, EG, SY | the number was written without a direction of its own | `lavkooapp d01b9ba` | PASSED |
+| DEF-APPC-2 | UX | The arrow of a settings row stood in the middle of the row | SA, AE, KW, QA, BH, OM, EG, SY | LavkooRow gave the value all the room | `lavkooapp d01b9ba` | PASSED |
+| DEF-APPC-3 | UX | Counts did not agree with their Arabic nouns | SA, AE, KW, QA, BH, OM, EG, SY | one sentence for every number | `lavkooapp d01b9ba` | PASSED |
+| DEF-APPC-4 | UX | The sentence of a wallet bonus was broken and wrote 10.0% | SA | words joined around a raw number | `lavkooapp d01b9ba` | PASSED |
+| DEF-APPC-5 | UX | The empty restock list spoke of something else | SA, AE, KW, QA, BH, OM, EG, SY | a wrong key of the language files | `lavkooapp d01b9ba` | PASSED |
+| DEF-APPC-6 | P2 | Back did nothing, or threw, on a page the app was opened on | SA, AE, KW, QA, BH, OM, EG, SY | maybePop and pop with nothing behind the page | `lavkooapp d2692aa` | PASSED |
+| DEF-APPC-7 | P3 | The new address page told its listeners while it was being built | SA, AE, KW, QA, BH, OM, EG, SY | a notifyListeners in initState | `lavkooapp d01b9ba` | PASSED |
+| DEF-APPC-8 | UX | The name field of a registration by code opened the wrong keyboard | SA, AE, KW, QA, BH, OM, EG, SY | input type of a number | `lavkooapp d01b9ba` | PASSED |
+| DEF-APPC-9 | P2 | A list went on with the latest products from its second page, under the name 'latest' | SA, AE, KW, QA, BH, OM, EG, SY | getAllProductModelByType asked for latest products after page one | `lavkooapp 1197bec` | PASSED |
+| DEF-APPC-10 | P1 | An order whose copy of the prices is text did not open | SA | toDouble() on a text in the order models | `lavkooapp a972830` | PASSED |
+| DEF-APPC-11 | P2 | A link to terms the shop has not written threw | SA, AE, KW, QA, BH, OM, EG, SY | the page was taken without asking whether it is there | `lavkooapp 454af72` | PASSED |
+| DEF-APPC-12 | P2 | Pressing the chosen way of paying again un-chose it | SA, AE, KW, QA, BH, OM, EG, SY | setOfflineChecked toggled | `lavkooapp 454af72` | PASSED |
+| DEF-APPC-13 | P2 | The checkout no longer asked for the change of a note | SA, AE, KW, QA, BH, OM, EG, SY | the field was lost with the redesign of the sheet | `lavkooapp 454af72` | PASSED |
+| DEF-APPC-14 | UX | The sentence of an accepted coupon was broken in Arabic | SA | words joined in the English order | `lavkooapp 6f7a88d` | PASSED |
+| DEF-APPC-15 | UX | Three sheets of the checkout had no margins | SA, AE, KW, QA, BH, OM, EG, SY | paddings lost with the redesign | `lavkooapp 6f7a88d` | PASSED |
+| DEF-APPC-16 | P2 | An address was kept with a telephone number of two digits | SA, AE, KW, QA, BH, OM, EG, SY | the form asked only for something written | `lavkooapp 5c96de7` | PASSED |
+| DEF-APPC-17 | P3 | The new address page opened with an error under an untouched field | SA, AE, KW, QA, BH, OM, EG, SY | two blanks were written into it | `lavkooapp 5c96de7` | PASSED |
+| DEF-APPC-18 | P1 | At the checkout the wallet showed 0.00 to a customer who came straight from signing in, and could show the one before | AE | the checkout did not ask for the wallet, and signing out kept the balance | `lavkooapp fcccfc1` | PASSED |
+| DEF-APPC-19 | UX | Arabic was listed as 'Arabic' | SA, AE, KW, QA, BH, OM, EG, SY | the name in the list of languages | `lavkooapp 7e19e46` | PASSED |
+| DEF-APPC-20 | P2 | A product that is no longer sold kept its page waiting for ever | SA, AE, KW, QA, BH, OM, EG, SY | an empty answer was read as a product | `lavkooapp 5c528bd` | PASSED |
+| DEF-APPC-21 | UX | The explanation of the points was poor Arabic, and 'become a merchant' was fixed to one address | SA, AE, KW, QA, BH, OM, EG, SY | words, and a written-out address | `lavkooapp 39ba644` | PASSED |
+| DEF-APPC-22 | P3 | Two countdowns went on after what kept them was gone | SA, AE, KW, QA, BH, OM, EG, SY | timers not cancelled in dispose | `lavkooapp 452c6b7` | PASSED |
+| DEF-APPC-23 | UX | A single banner of a row was half as wide as the page | SA, AE, KW, QA, BH, OM, EG, SY | a row of one was laid out as a row of two | `lavkooapp b510de6` | PASSED |
+| DEF-APPC-24 | UX | Forgotten password and sign-in by code took a number of two digits and showed a sentence meant for the shop's staff | SA, AE, KW, QA, BH, OM, EG, SY | no check before the request, and the raw answer was shown | `lavkooapp 6e8937e` | PASSED |
+| DEF-APPC-25 | UX | The page about the shop was written in Arabic inside the code, and a hint asked for 7 characters where 8 are needed | SA, AE, KW, QA, BH, OM, EG, SY | words outside the language files | `lavkooapp 989b459` | PASSED |
+| DEF-APPC-26 | P1 | An address that was being changed was replaced by the place of the phone, and its country by Afghanistan | SA | the page asked for the place of the phone also while editing; an unknown name fell to the first of the list | `lavkooapp ee4acc0, 97b0252` | PASSED |
+| DEF-APPC-27 | UX | The account name read 'Sami Tajribi null' | SA | a missing last name was joined | `lavkooapp 2af125d` | PASSED |
+| DEF-APPC-28 | P2 | The fields of the profile were printed to the log of a debug build | SA, AE, KW, QA, BH, OM, EG, SY | a print left in the request | `lavkooapp 2af125d` | PASSED |
+| DEF-APPC-29 | UX | The icon of an enquiry stood in a dark box | SA, AE, KW, QA, BH, OM, EG, SY | a colour of the old theme | `lavkooapp 9c372f9` | PASSED |
+| DEF-APPC-30 | UX | AM, PM and 'at' stood in Arabic times | SA, AE, KW, QA, BH, OM, EG, SY | a format without the language | `lavkooapp 0564ebb` | PASSED |
+| DEF-APPC-31 | UX | The review of a courier spoke of a product, and points were written 10.0 | SA | shared words; a raw number | `lavkooapp 5bd7b8a` | PASSED |
+| DEF-APPC-32 | P1 | The state of a refund could not be opened | SA | the button was shown only for a state that had no refund | `lavkooapp c84b834` | PASSED |
+| DEF-APPC-33 | P2 | A refusal whose `errors` is an object threw instead of being shown | SA, AE, KW, QA, BH, OM, EG, SY | the reader expected a list | `lavkooapp 7c641b4` | PASSED |
+| DEF-APPC-34 | UX | An order carried two rows named order date | SA, AE, KW, QA, BH, OM, EG, SY | a wrong key | `lavkooapp 697b190` | PASSED |
+| DEF-APPC-35 | P2 | The search of the comparison lagged one letter behind and could choose the wrong product | SA | the names of one answer were used with the products of another | `lavkooapp b28dcef` | PASSED |
+| DEF-APPC-36 | P2 | The comparison was empty although a product was in it | SA | the page waited for a second product | `lavkooapp 6a29b42` | PASSED |
+| DEF-APPC-37 | P2 | Sorting or filtering a second search used the words of the other field | SA | two pages shared one controller of text | `lavkooapp 17cea12` | PASSED |
+| DEF-APPC-38 | UX | Controls of one page had several sizes | SA, AE, KW, QA, BH, OM, EG, SY | sizes written by hand | `lavkooapp ddc0835` | PASSED |
+| DEF-APPC-39 | P1 | The reference of a transfer for a due payment was never sent, and the fields asked for were not checked | SA | the form sent only the method | `lavkooapp 958dd07` | PASSED |
+| DEF-APPC-40 | P1 | Signing in sent a code by mail while the shop waited for the telephone | SA | the app chose the way by itself | `lavkooapp e731a9a` | PASSED |
+| DEF-APPC-41 | UX | Pictures in bright blue outside the brand | SA, AE, KW, QA, BH, OM, EG, SY | pictures of the first template | `lavkooapp 4e69757` | PASSED |
+| DEF-APPC-42 | P2 | The order a guest followed never finished loading | SA | the page waited for an answer only a customer gets | `lavkooapp e2ce3cb` | PASSED |
+| DEF-APPC-43 | P1 | 'Delete account' opened another page, and the data of the customer stayed in memory after it | SA | a wrong route; nothing was cleared | `lavkooapp 83e6169` | PASSED |
+| DEF-APPC-44 | P2 | Without a network pages waited for ever, showed English technical sentences, 'no address found' or a wallet of 0.00 | SA | a failed answer was read as an empty one | `lavkooapp 52f31cd` | PASSED |
+| DEF-APPC-45 | P2 | The coupons of a shop broke the page without a network | SA | a missing answer was read | `lavkooapp 52f31cd` | PASSED |
+| DEF-APPC-46 | UX | At 320 points the quantity of the cart and the skeleton of the wallet did not fit, and the questions had no title | SA, AE, KW, QA, BH, OM, EG, SY | fixed widths | `lavkooapp 52f31cd` | PASSED |
+| DEF-APPC-47 | P2 | The language of an Arabic customer was kept as 'sy', and the expected return of a market was shown in world time | SA, AE | an old name of the language; no change of zone | `lavkooapp 8c59b28` | PASSED |
+| DEF-APPC-48 | P1 | The region, city and National Address of an address were lost without a word | SA | the country was sent as 'العربية السعودية', which the shop does not know | `lavkooapp 2677fd3` | PASSED |
+| DEF-APPC-49 | P1 | An order of digital products only could not be placed | SA | no place for the billing address the shop asks for, and a null read where it is on | `lavkooapp c997741` | PASSED |
+| DEF-APPC-50 | P1 | A guest could not fetch a digital product that was paid for | SA | no field for the code, six boxes for four digits, no way from order tracking, and no guest number when asking for a second code | `lavkooapp c997741` | PASSED |
+| DEF-APPC-51 | UX | A telephone number of the shop ended with its + on an Arabic page, and the page of an old app was poor Arabic | SA, AE, KW, QA, BH, OM, EG, SY | a number without a direction | `lavkooapp 9ac406c` | PASSED |
+| DEF-APPC-52 | P1 | No address could be kept where the shop delivers to some postcodes only | SA | the shop asks for a postcode, and the page had no field for it | `lavkooapp 0dc1395` | PASSED |
 | DEF-CRAWL-01 | P1 | Updating the database deleted the page a customer unsubscribes on | SA, AE, KW, QA, BH, OM, EG, SY | UpdateClass.php removed the whole of resources/views/web-views as a left-over of 14.1, and web-views/marketing/unsubscribed.blade.php (MarketingUnsubscribeController.php:49) lives there | `855225e18` | PASSED |
 | DEF-CRAWL-02 | P2 | Without a push account every browser that asks for notifications gets a 500 | SA, AE, KW, QA, BH, OM, EG, SY | FirebaseServiceProvider.php:21 gave null to withServiceAccount(), a TypeError | `98bb80e8f` | PASSED |
 | DEF-CRAWL-03 | P2 | One product whose colour was removed from the list closes the whole product gallery | SA, AE, KW, QA, BH, OM, EG, SY | name read on null: Admin/Product/ProductController.php:1245, Vendor/Product/ProductController.php:975, Web/CartController.php:447 | `3b0146644` | PASSED |
@@ -190,6 +242,59 @@
 | DEF-CTL-53 | P3 | The till's receipt showed its logo at the size of an icon, in pale ink, with the date and the telephone numbers turned round on an Arabic page and one address printed twice | ALL | the receipt kept the template's icon and gave no direction to its numbers | `7341305b7` | PASSED |
 | DEF-CTL-54 | P2 | The reminder of a cart and the newsletter of one country's shop named the platform and not that shop | ALL | the foot shared by every letter read the platform's name and was not given the shop's | `8d2ec7d2c` | PASSED |
 | DEF-CTL-55 | P3 | The app could put a product of another country's shop on a comparison list, and could not take off one that is gone | ALL | the new question whether the product exists did not ask in which shop, and was asked before a removal too | `8d2ec7d2c` | PASSED |
+| DEF-CTL-56 | P2 | Pages of the panels said some of their words in English to an Arabic reader: pictures of the app, the blog, form checks, provider pages, staff and commerce screens, sentences of scripts, refusals | ALL | the texts were written in the page, in a script or in an exception and had no entry in the languages | `b3e4f62c5, 3529599f2, 0dae05004, 4b7f3b8fc` | PASSED |
+| DEF-CTL-57 | P3 | A till opened without a counter, and the edit page of a digital product stored without attributes, answered with an error page | ALL | a session or a column that may be empty was read as if it could not be | `0dae05004` | PASSED |
+| DEF-CTL-58 | P1 | Saving a delivery man added a digit to the phone, and an empty password box replaced the password | ALL | the code of the country was put before a number that had it, and the empty box was hashed | `3529599f2` | PASSED |
+| DEF-CTL-59 | Security | An account opened through a provider had a password that could be known | ALL | the password was written from what the provider told | `3529599f2` | PASSED |
+| DEF-CTL-60 | P2 | The brand registry was not narrowed by its status, and the price of a set or of a product on offer was printed one coin away from what the basket asks | ALL | the request was not handed on; the sum was rounded once and not line by line | `b3e4f62c5, 0dae05004` | PASSED |
+| DEF-CTL-61 | P2 | The address of an order could be saved without a name, a phone or a street | ALL | the fields were not asked for | `7d7346025` | PASSED |
+| DEF-CTL-62 | P3 | The refund list and the statement of a seller named no currency | ALL | the currency of the order was not told | `1ba876cfc` | PASSED |
+| DEF-CTL-63 | P1 | A search on some forty lists of the panels set the other filters of the list aside, and in one report the bounds of the shop as well | ALL | the search was joined to the conditions beside it by an "or" without brackets | `3f257dec4` | PASSED |
+| DEF-CTL-64 | Security | The code for downloading a digital product was looked for among the codes of other orders | ALL | the same "or" without brackets | `3f257dec4` | PASSED |
+| DEF-CTL-65 | P2 | The reports of the panel answered with an error for dates chosen by hand | ALL | the text of the two dates was read as one date | `baa7957a9: each date is read on its own` | PASSED |
+| DEF-CTL-66 | P1 | The tax report left out the last day of the chosen dates or answered with an error | ALL | the end of the range was the start of its day | `baa7957a9: the range ends at the end of its last day` | PASSED |
+| DEF-CTL-67 | P2 | The reviews filtered by a product that is gone answered with an error | ALL | the page read the name of a product that is not there | `baa7957a9: the page names no product where there is none` | PASSED |
+| DEF-CTL-68 | P2 | A seller who forgot the password was offered the dialling code of Bangladesh | ALL | the page did not say which country it is for | `521be8546: the page carries the country of the visitor` | PASSED |
+| DEF-CTL-69 | P2 | The dialog that asks for the rest of an edited order showed a dollar sign and English words | ALL | the sign and the words were written into the page | `521be8546: the sign and the words come from the market and the language` | PASSED |
+| DEF-CTL-70 | P3 | Saving the changes of a delivery man asked whether to add one | ALL | the sentence of the form that adds one | `521be8546: the sentence says it is a change` | PASSED |
+| DEF-CTL-71 | P3 | Names of buttons and hints were English in every language | ALL | about 330 pages carried the words themselves | `521be8546: each asks for its word in the language of the reader, with texts in seven languages` | PASSED |
+| DEF-CTL-72 | P2 | About 890 Arabic texts were wrong, such as a massage for a message and tin for a tax number | SA AE KW QA BH OM EG | translated word by word by a machine | `521be8546: corrected; a human reader still has to approve them` | PASSED |
+| DEF-CTL-73 | Security | The quick view loaded sharing buttons with the account of a stranger | ALL | the account was written into the page | `521be8546: they load with the account the owner typed, and not at all while none is typed` | PASSED |
+| DEF-CTL-74 | Security | The page of bought files did not insist on the e-mail of the buyer | ALL | a loose comparison | `521be8546: a missing e-mail opens nothing` | PASSED |
+| DEF-CTL-75 | P2 | Categories, brands, wishes and reviews were not found by their Arabic name | ALL | only the stored name was looked at | `521be8546: the translations are looked at too` | PASSED |
+| DEF-CTL-76 | P1 | Saving a product from the seller app wrote the Arabic name and description over the English ones | ALL | the form was filled with the name in the language of the reader | `521be8546: the form is filled with what is stored` | PASSED |
+| DEF-CTL-77 | P1 | A size with a space in its name was kept at a price of zero | ALL | the app and the server named the field differently and a missing price was taken as nothing | `521be8546: both names are read, and an option without a price is refused` | PASSED |
+| DEF-CTL-78 | P2 | A shop outside the home market saw no category to set a delivery cost for | KW AE QA BH OM EG SY | the rows made for it named no market | `521be8546: the rows name the market the shop works in` | PASSED |
+| DEF-CTL-79 | P3 | A shop could keep a phone number of five digits | ALL | nothing asked how long it is | `521be8546: fewer than six digits is refused` | PASSED |
+| DEF-CTL-80 | P2 | The ways to be paid did not say which market each is for, and some were refused after being chosen | ALL | the list left the market out | `521be8546: each names its market` | PASSED |
+| DEF-CTL-81 | P3 | On a host without the monitoring tables an operator's own command said a note, a backup or a watched page was kept, or ended in a database error | all | These five commands did not ask first whether there is anywhere to keep it, as the scheduled ones do | `The five commands ask the same question, say what is missing and end as failed` | PASSED |
+| DEF-CTL-82 | P2 | The search box of the admin panel did not know 94 pages (markets, warehouses, sales channels, operational costs, addresses, theme builder …) and led to three pages that no longer exist | all | The list of pages the search reads was last written with the first import, and the command that writes it stopped at the first address answered by a class of one action | `The command works, the list holds the 232 pages of today, a page the language file does not know is found by the words of the language, a page is offered only to who may open it, and a test fails when a page is missing from the list` | PASSED |
+| DEF-CTL-83 | P3 | The command that writes a new model and its repository wrote a repository that could not be loaded | - | The written constructor called a parent the class does not have | `The written class takes its model as the other repositories do` | PASSED |
+| DEF-CTL-84 | P2 | The product, stock and till searches of the seller app found a product only by its stored English name, not by the Arabic name on the screen | all | The search looked at the stored name alone | `The three searches look at both names, as the website and the reviews do` | PASSED |
+| DEF-CTL-85 | P3 | A shop with several balances that asked for a withdrawal in the app was told only 'invalid withdraw request' | all | The method was judged before the reason that the old way is closed for such a shop | `The reason is given first: ask for a payout from one of the balances` | PASSED |
+| DEF-CTL-86 | P2 | Three lists of the older seller API answered with a server error: orders with a billing address, refunds, reviews with pictures | SA | The model decodes the column already and the list decoded it again; the refund list also named a relation that does not exist and swallowed the error | `The lists answer what the model holds` | PASSED |
+| DEF-CTL-87 | P3 | A form with several mistakes ended its Arabic sentence with "(and 2 more errors)", and 88 fields were named by their English key | SA, AE | The count of the other mistakes has a text of its own that was never written in Arabic, and the names of 88 fields were missing | `The count and the names of the fields are written in Arabic` | PASSED |
+| DEF-CTL-88 | Security | A customer inside an answer carried the code of their e-mail, the number of their Google or Apple account and, on their own answer, the tokens of their phone | SA, AE | The two models of a customer did not name these columns among what is never sent | `Both models leave them out; the key the apps read is still answered, empty` | PASSED |
+| DEF-CTL-89 | P2 | A customer whose review was not shown in the shop could not read it back, correct it or take a picture off it, and was told it was not theirs | SA | What limits the shop to the reviews that are on also limited the writer | `The writer reaches what they wrote; the shop shows only what is on` | PASSED |
+| DEF-CTL-90 | P3 | The search of the reviews found nothing by the words of a review, and the file of a search held other reviews than its list | SA | The products and customers the search found were asked beside the words, not instead of them; the file was asked without the words | `A review matches by its number, its words, its product or its customer, on the list and in the file` | PASSED |
+| DEF-CTL-91 | P2 | Buttons that opened nothing: a return on its way, editing a supplier, opening a category, refusing a seller's document | SA | The admin panel loads Bootstrap 5 and the vendor panel Bootstrap 4; nine places were written for the other one | `Each speaks to the Bootstrap of its own panel; a test reads every view for it` | PASSED |
+| DEF-CTL-92 | P3 | The list of pages that were not found dates every line January 1970 | SA | The view read a column that does not exist | `The day and the time of the last visit are drawn` | PASSED |
+| DEF-CTL-93 | P2 | The till of the seller app finds no customer by a full name | SA | The words were compared as one with each column | `Each word has to be in the first or the last name` | PASSED |
+| DEF-CTL-94 | P2 | A sitemap that is uploaded says it is saved and never appears in the list | SA | The file was stored on the disk the shop keeps its pictures on, and the list reads another folder; an uploaded add-on and an uploaded update were read back the same way | `Each is stored where it is read, whichever disk is chosen` | PASSED |
+| DEF-CTL-95 | P2 | Most of the shortcuts the till lists in its help do nothing | SA | The buttons they pressed were renamed or moved, one called a function that does not exist, and an open question keeps the keys to itself | `Each presses what a person could press now, in both panels` | PASSED |
+| DEF-CTL-96 | P2 | With reduced motion asked for by the device, a page cannot be pressed after a question is answered with no | SA | The sheet behind the question waits for the end of a movement that the reduced-motion rule had taken out | `The question has no duration at all when motion is reduced, so its sheet goes at once` | PASSED |
+| DEF-CTL-97 | P3 | The test mail of the mail settings refuses addresses that end in more than three letters | SA | The pattern allowed endings of two or three letters | `Any address with a name, a domain and an ending is sent` | PASSED |
+| DEF-CTL-98 | P3 | The banner form does not start with the choices that fit its kind | SA | It waited for an event the panel's jQuery no longer raises, as did three other places | `They run when the page is ready; a test reads the panel for the old form` | PASSED |
+| DEF-CTL-99 | P2 | An alert to a seller writes an amount without its currency, and adds dirhams to riyals | SA, AE | The amounts of all markets were added and written as a bare number | `Each currency is written with its own amount` | PASSED |
+| DEF-CTL-100 | P2 | A shop owner cannot recover the password in the app while the way of doing it was never saved | SA | The app's answers had no default where the panel's page has one | `The telephone is the default everywhere` | PASSED |
+| DEF-CTL-101 | P3 | A rule of the automation is refused with the code name of its field | SA | The settings of a rule had no names in the refusal | `The refusal names the field as the form does` | PASSED |
+| DEF-CTL-102 | P3 | A stock batch says the day before its expiry, and not which product it is of | SA | The date left as an instant | `A date leaves as a date, with the name of the product` | PASSED |
+| DEF-CTL-104 | P2 | The code of a digital product is never sent by e-mail to the app's customer | SA | The mail read a name that was never handed to it, and the fault was swallowed | `The name is handed over` | PASSED |
+| DEF-CTL-105 | P2 | A review written in the app may never be shown, and two orders could ask for one review number | SA | The status was not said, and the number was made of the order and a counter without looking whether it is free | `The review is written as shown and takes the first free number, in the app and on the site` | PASSED |
+| DEF-CTL-106 | P2 | The country as the released apps write it in Arabic is not known, and the region and the city are dropped | SA | That spelling was missing from the list | `It is Saudi Arabia` | PASSED |
+| DEF-CTL-107 | P3 | The language of an Arabic customer is kept under a name the shop does not read | SA | The app says it by another code | `It is kept under the shop's own` | PASSED |
+| DEF-CTL-108 | P3 | New arrivals are ordered as best sellers until the setting is saved | SA | The default order was that of the sales | `The newest come first` | PASSED |
+| DEF-CTL-109 | P3 | Twenty-six answers to the customer's app are English whatever the language | SA | The sentences were written in the code | `They are in the seven languages` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -280,48 +385,56 @@
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| 1440 dark | 44 | 0 |
+| - | 1842 | 0 |
 | 390 | 176 | 0 |
 | 1440 | 220 | 0 |
+| 1440 dark | 44 | 0 |
 | 390 dark | 88 | 0 |
 | Android 11 on an emulated phone, in CI | 4 | 0 |
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
 | desktop | 184 | 0 |
-| desktop 1440 | 3073 | 13 |
-| desktop 1440 Arabic | 660 | 7 |
+| desktop 1440 | 7182 | 15 |
+| desktop 1440 Arabic | 735 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
-| desktop 1440 and the app by its API | 96 | 0 |
+| desktop 1440 and the app by its API | 113 | 0 |
+| desktop 1440, the apps by their API | 9 | 0 |
 | desktop 1440; seen at 390, 820 and 1440 | 8 | 0 |
+| phone 390 | 3 | 0 |
 | phone 390 Arabic | 12 | 0 |
 | phone 390, desktop 1440 | 2 | 0 |
 | phone 390, tablet 820, desktop 1440 | 1 | 0 |
+| phone 392x850 | 363 | 0 |
 | test world, one machine of 4 cores | 15 | 0 |
 | test world, one machine of 4 cores that ran other tests at the same time | 1 | 0 |
 | the API of the apps | 1579 | 0 |
-| the app by its API, the desk on a desktop 1440 | 232 | 0 |
-| the app by its API, the website on a desktop 1440 | 216 | 0 |
+| the app by its API, the desk on a desktop 1440 | 263 | 0 |
+| the app by its API, the website on a desktop 1440 | 246 | 0 |
+| the customer app and the rider app by their API | 59 | 0 |
 | the delivery API | 400 | 0 |
-| the letters in the local post | 12 | 0 |
+| the letters in the local post | 14 | 0 |
 | the mailbox of the test world | 144 | 0 |
 | the panel | 37 | 0 |
-| the panel on a desktop 1440, the app by its API, the website | 195 | 0 |
+| the panel on a desktop 1440, the app by its API, the website | 226 | 0 |
 | the platform administration API | 62 | 0 |
 | the platform app by its API | 9 | 0 |
 | the platform app by its API, the website on a desktop 1440 | 112 | 0 |
 | the seller API | 22 | 0 |
-| the seller app by its API, the panel on a desktop 1440 | 1172 | 21 |
+| the seller app by its API | 81 | 0 |
+| the seller app by its API, the panel on a desktop 1440 | 1209 | 21 |
 | the server | 53 | 0 |
-| the theme builder on a desktop 1440, the app by its API | 21 | 0 |
+| the theme builder on a desktop 1440, the app by its API | 36 | 3 |
 | widget tests on this computer, no phone | 1 | 0 |
 
 ## حسب المتصفح
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 6622 | 41 |
+| chromium | 11121 | 46 |
+| customer app (flutter test, live binding, driven) | 363 | 0 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
+| none (PHP) | 1842 | 0 |
 | webkit | 8 | 0 |
 
 ## التكاملات الخارجية
@@ -330,103 +443,103 @@
 
 | التكامل | الحالة | جُرّب مع بديل | ما يلزمه أو ما يمنعه |
 | --- | --- | --- | --- |
-| Accounting: Odoo | لم يُختبر (NOT TESTED) | لا | an Odoo of its own for tests, or the mock of this machine |
-| Sales channel: Amazon | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Sales channel: Noon | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Sales channel: Trendyol | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Live chat: Chatwoot | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Shipping: Flat rate | لم يُختبر (NOT TESTED) | لا |  |
-| Shipping: Free over amount | لم يُختبر (NOT TESTED) | لا |  |
-| Shipping: Inhouse delivery man | لم يُختبر (NOT TESTED) | لا |  |
-| Courier: M5AZN | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Shipping: Per category | لم يُختبر (NOT TESTED) | لا |  |
-| Shipping: Per product | لم يُختبر (NOT TESTED) | لا |  |
-| Shipping: Third party by hand | لم يُختبر (NOT TESTED) | لا |  |
-| Courier: Torod Point | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
+| Accounting: Odoo | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | an Odoo of its own for tests, or the mock of this machine |
+| Sales channel: Amazon | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Sales channel: Noon | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Sales channel: Trendyol | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Live chat: Chatwoot | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Shipping: Flat rate | ناجح (PASSED) | لا |  |
+| Shipping: Free over amount | ناجح (PASSED) | لا |  |
+| Shipping: Inhouse delivery man | ناجح (PASSED) | لا |  |
+| Courier: M5AZN | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Shipping: Per category | ناجح (PASSED) | لا |  |
+| Shipping: Per product | ناجح (PASSED) | لا |  |
+| Shipping: Third party by hand | ناجح (PASSED) | لا |  |
+| Courier: Torod Point | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
 | Payment: Amazon Pay | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Bkash | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Cash on delivery | لم يُختبر (NOT TESTED) | لا |  |
+| Payment: Bkash | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Cash on delivery | ناجح (PASSED) | لا |  |
 | Payment: Cashfree | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: CC Avenue | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Esewa | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Fatoorah | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Flutter Wave | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
+| Payment: Fatoorah | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Flutter Wave | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
 | Payment: Foloosi | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Hubtel | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Hyper Pay | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Instamojo | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Iyzi Pay | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Liq Pay | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Loyalty points | لم يُختبر (NOT TESTED) | لا |  |
+| Payment: Liq Pay | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Loyalty points | ناجح (PASSED) | لا |  |
 | Payment: Maxicash | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Mercadopago | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
+| Payment: Mercadopago | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
 | Payment: Mercadopago pix | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Momo | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Moncash | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Mtn cash | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Offline payment | لم يُختبر (NOT TESTED) | لا |  |
+| Payment: Mtn cash | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Offline payment | ناجح (PASSED) | لا |  |
 | Payment: Pay Fast | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Paymera | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Paymob Accept | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: PayPal | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Paystack | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Pay Tabs | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Paytm | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
+| Payment: Paymera | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Paymob Accept | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: PayPal | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Paystack | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Pay Tabs | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Paytm | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
 | Payment: Phonepe | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Pvit | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Razor Pay | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Senang Pay | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
+| Payment: Razor Pay | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Senang Pay | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
 | Payment: Six Cash | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: SSLCOMMERZ | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Stripe | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
+| Payment: SSLCOMMERZ | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Stripe | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
 | Payment: Swish | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Tabby | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
-| Payment: Tamara | لم يُختبر (NOT TESTED) | لا | a sandbox account, or the mock of this machine |
+| Payment: Tabby | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
+| Payment: Tamara | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a sandbox account, or the mock of this machine |
 | Payment: Tap Payment | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Thawani | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Viva Wallet | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| Payment: Wallet | لم يُختبر (NOT TESTED) | لا |  |
+| Payment: Wallet | ناجح (PASSED) | لا |  |
 | Payment: World Pay | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
 | Payment: Xendit | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | Named in the panel; its code is in the Gateways add-on, which is not in the repository |
-| AI providers | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| DeliverySyria courier | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Firebase Cloud Messaging (push) | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Firebase Identity Toolkit (phone OTP) | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Google Maps (places, distance, geocode) | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| 6amTech licence activation check | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Outbound mail (SMTP) | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Google reCAPTCHA | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Remote file fetch | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Apple and social sign-in | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Akandit sms | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Alphanet sms | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Global sms | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Hubtel | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Msg 91 | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Nexmo | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Paradox | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Releans | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Signal wire | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Sms 019 | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Sms to | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Twilio | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Two factor | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| SMS: Viatech | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
-| Tracking tag: Google analytics | لم يُختبر (NOT TESTED) | لا |  |
-| Tracking tag: Google tag manager | لم يُختبر (NOT TESTED) | لا |  |
-| Tracking tag: Linkedin insight | لم يُختبر (NOT TESTED) | لا |  |
-| Tracking tag: Meta pixel | لم يُختبر (NOT TESTED) | لا |  |
-| Tracking tag: Pinterest tag | لم يُختبر (NOT TESTED) | لا |  |
-| Tracking tag: Snapchat tag | لم يُختبر (NOT TESTED) | لا |  |
-| Tracking tag: Tiktok tag | لم يُختبر (NOT TESTED) | لا |  |
-| Tracking tag: Twitter tag | لم يُختبر (NOT TESTED) | لا |  |
-| Webhook: api/fulfillment-webhooks/{provider}/{secret}/{type} | لم يُختبر (NOT TESTED) | لا |  |
-| Webhook: api/myfatoorah/webhook | لم يُختبر (NOT TESTED) | لا |  |
-| Webhook: api/payments/account/{account}/webhook | لم يُختبر (NOT TESTED) | لا |  |
-| Webhook: api/payments/bnpl/{provider}/notification | لم يُختبر (NOT TESTED) | لا |  |
-| Webhook: api/sales-channel-webhooks/{account} | لم يُختبر (NOT TESTED) | لا |  |
-| Webhooks sent to a seller's own system | لم يُختبر (NOT TESTED) | لا |  |
-| WhatsApp: Zender | لم يُختبر (NOT TESTED) | لا | a test account of the provider |
+| AI providers | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| DeliverySyria courier | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Firebase Cloud Messaging (push) | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Firebase Identity Toolkit (phone OTP) | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Google Maps (places, distance, geocode) | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| 6amTech licence activation check | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Outbound mail (SMTP) | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Google reCAPTCHA | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Remote file fetch | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Apple and social sign-in | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Akandit sms | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Alphanet sms | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Global sms | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Hubtel | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Msg 91 | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Nexmo | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Paradox | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Releans | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Signal wire | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Sms 019 | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Sms to | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Twilio | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Two factor | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| SMS: Viatech | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
+| Tracking tag: Google analytics | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Tracking tag: Google tag manager | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Tracking tag: Linkedin insight | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Tracking tag: Meta pixel | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Tracking tag: Pinterest tag | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Tracking tag: Snapchat tag | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Tracking tag: Tiktok tag | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Tracking tag: Twitter tag | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا |  |
+| Webhook: api/fulfillment-webhooks/{provider}/{secret}/{type} | ناجح (PASSED) | لا |  |
+| Webhook: api/myfatoorah/webhook | ناجح (PASSED) | لا |  |
+| Webhook: api/payments/account/{account}/webhook | ناجح (PASSED) | لا |  |
+| Webhook: api/payments/bnpl/{provider}/notification | ناجح (PASSED) | لا |  |
+| Webhook: api/sales-channel-webhooks/{account} | ناجح (PASSED) | لا |  |
+| Webhooks sent to a seller's own system | ناجح (PASSED) | لا |  |
+| WhatsApp: Zender | ينتظر جهة خارجية (BLOCKED — EXTERNAL DEPENDENCY) | لا | a test account of the provider |
 
 ## مكونات استوديو الثيم
 
@@ -448,37 +561,37 @@
 | Bundle | ناجح (PASSED) | 8 | 8 | 8 | 0 |
 | Button group | ناجح (PASSED) | 3 | 3 | 3 | 0 |
 | Campaign takeover | ناجح (PASSED) | 18 | 18 | 18 | 0 |
-| Card: Apps | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Card: Area | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Card: Banner | لم يُختبر (NOT TESTED) | 12 | 11 | 11 | 0 |
-| Card: Branch | لم يُختبر (NOT TESTED) | 5 | 5 | 5 | 0 |
-| Card: Button | لم يُختبر (NOT TESTED) | 3 | 0 | 0 | 0 |
-| Card: Calendar offer | لم يُختبر (NOT TESTED) | 11 | 11 | 11 | 0 |
-| Card: Column | لم يُختبر (NOT TESTED) | 9 | 0 | 0 | 0 |
-| Card: Comparison | لم يُختبر (NOT TESTED) | 4 | 4 | 4 | 0 |
-| Card: Contact | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Card: Interest | لم يُختبر (NOT TESTED) | 8 | 8 | 8 | 0 |
-| Card: Look point | لم يُختبر (NOT TESTED) | 3 | 2 | 2 | 0 |
-| Card: Menu | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
-| Card: Menu link | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Card: Menu tile | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Card: Message | لم يُختبر (NOT TESTED) | 2 | 2 | 2 | 0 |
-| Card: Mosaic tile | لم يُختبر (NOT TESTED) | 15 | 0 | 0 | 0 |
-| Card: Panel | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
-| Card: Phrase | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
-| Card: Picture | لم يُختبر (NOT TESTED) | 6 | 6 | 6 | 0 |
-| Card: Price band | لم يُختبر (NOT TESTED) | 4 | 0 | 0 | 0 |
-| Card: Product sign | لم يُختبر (NOT TESTED) | 12 | 0 | 0 | 0 |
-| Card: Qa | لم يُختبر (NOT TESTED) | 3 | 3 | 3 | 0 |
-| Card: Slide | لم يُختبر (NOT TESTED) | 17 | 16 | 16 | 0 |
-| Card: Social | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Card: Split | لم يُختبر (NOT TESTED) | 12 | 11 | 11 | 0 |
-| Card: Stat | لم يُختبر (NOT TESTED) | 5 | 4 | 4 | 0 |
-| Card: Step | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Card: Story | لم يُختبر (NOT TESTED) | 6 | 0 | 0 | 0 |
-| Card: Tab | لم يُختبر (NOT TESTED) | 5 | 0 | 0 | 0 |
-| Card: Text | لم يُختبر (NOT TESTED) | 2 | 0 | 0 | 0 |
-| Card: Usp | لم يُختبر (NOT TESTED) | 5 | 5 | 5 | 0 |
+| Card: Apps | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Card: Area | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Card: Banner | ناجح (PASSED) | 12 | 12 | 12 | 0 |
+| Card: Branch | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Card: Button | ناجح (PASSED) | 3 | 3 | 3 | 0 |
+| Card: Calendar offer | ناجح (PASSED) | 11 | 11 | 11 | 0 |
+| Card: Column | ناجح (PASSED) | 9 | 9 | 9 | 0 |
+| Card: Comparison | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Card: Contact | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Card: Interest | ناجح (PASSED) | 8 | 8 | 8 | 0 |
+| Card: Look point | ناجح (PASSED) | 3 | 3 | 3 | 0 |
+| Card: Menu | ناجح (PASSED) | 2 | 2 | 2 | 0 |
+| Card: Menu link | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Card: Menu tile | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Card: Message | ناجح (PASSED) | 2 | 2 | 2 | 0 |
+| Card: Mosaic tile | ناجح (PASSED) | 15 | 15 | 15 | 0 |
+| Card: Panel | ناجح (PASSED) | 2 | 2 | 2 | 0 |
+| Card: Phrase | ناجح (PASSED) | 2 | 2 | 2 | 0 |
+| Card: Picture | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Card: Price band | ناجح (PASSED) | 4 | 4 | 4 | 0 |
+| Card: Product sign | ناجح (PASSED) | 12 | 12 | 12 | 0 |
+| Card: Qa | ناجح (PASSED) | 3 | 3 | 3 | 0 |
+| Card: Slide | ناجح (PASSED) | 17 | 17 | 17 | 0 |
+| Card: Social | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Card: Split | ناجح (PASSED) | 12 | 12 | 12 | 0 |
+| Card: Stat | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Card: Step | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Card: Story | ناجح (PASSED) | 6 | 6 | 6 | 0 |
+| Card: Tab | ناجح (PASSED) | 5 | 5 | 5 | 0 |
+| Card: Text | ناجح (PASSED) | 2 | 2 | 2 | 0 |
+| Card: Usp | ناجح (PASSED) | 5 | 5 | 5 | 0 |
 | Category grid | ناجح (PASSED) | 8 | 8 | 8 | 0 |
 | Category showcase | ناجح (PASSED) | 11 | 11 | 11 | 0 |
 | Clearance sale | ناجح (PASSED) | 6 | 6 | 6 | 0 |

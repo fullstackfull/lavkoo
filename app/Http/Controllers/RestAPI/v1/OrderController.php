@@ -834,7 +834,8 @@ class OrderController extends Controller
 
                 $customer_phone = $order_details_data->order->shipping_address_data ? $order_details_data->order->shipping_address_data->phone : ($order_details_data->order->billing_address_data ? $order_details_data->order->billing_address_data->phone : '');
 
-                $customer_data = ['email' => $customer_email, 'phone' => $customer_phone];
+                $customer_name = $order_details_data->order->shipping_address_data?->contact_person_name ?? $order_details_data->order->billing_address_data?->contact_person_name ?? '';
+                $customer_data = ['name' => $customer_name, 'email' => $customer_email, 'phone' => $customer_phone];
                 return self::digital_product_download_process($order_details_data, $customer_data);
             } else {
                 if ($user != 'offline' && $user->id == $order_details_data->order->customer->id) {

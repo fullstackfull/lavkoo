@@ -71,7 +71,7 @@ class SellerVerificationController extends BaseController
             'document_type' => $this->verification->documentTypeRule(),
             'document_number' => 'nullable|string|max:120',
             'expires_at' => 'nullable|date',
-            'document_file' => 'nullable|required_without:document_number|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'document_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ] + $this->accounts->rules(table: AccountsPerMarket::PAPERS));
 
         // KYC documents (identity / business licence) go to the PRIVATE 'local' disk with a
