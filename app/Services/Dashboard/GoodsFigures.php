@@ -37,7 +37,7 @@ final class GoodsFigures
                 }
 
                 return [
-                    'name' => (string) $product->name,
+                    'name' => (string) ($product->translations->firstWhere('key', 'name')?->value ?? $product->name),
                     'image' => getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
                     'href' => route('admin.products.view', ['addedBy' => $product->added_by === 'seller' ? 'vendor' : 'in-house', 'id' => $product->id]),
                     'units' => (int) $row->units,
@@ -63,7 +63,7 @@ final class GoodsFigures
         return [
             'units' => $total,
             'categories' => [
-                ...$shown->map(static fn (object $row): array => $counted((string) ($names->get($row->category_id)?->name ?? translate('without_a_category')), (int) $row->units))->all(),
+                ...$shown->map(static fn (object $row): array => $counted((string) ($names->get($row->category_id)?->default_name ?? translate('without_a_category')), (int) $row->units))->all(),
                 ...$rest > 0 ? [$counted(translate('everything_else'), $rest)] : [],
             ],
         ];
