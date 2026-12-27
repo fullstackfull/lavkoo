@@ -11,9 +11,14 @@ const OUTSIDE = process.env.WORLD_OUTSIDE;
 const { check, faults } = judge('e4-doors', { market, device: 'desktop 1440' });
 const pause = (time) => new Promise((done) => { setTimeout(done, time); });
 
+const cameAt = ({ at, file }) => {
+    const [, year, month, day, hour, minute, second] = String(file || '').match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-/) || [];
+
+    return new Date(at ? `${at}Z` : year ? `${year}-${month}-${day}T${hour}:${minute}:${second}Z` : 0);
+};
 const received = async (kind, to, since) => {
     for (let look = 0; look < 40; look++) {
-        const mine = (await (await fetch(`${OUTSIDE}/received?kind=${kind}&limit=30`)).json()).find((one) => new Date(`${one.at || 0}Z`) >= since && JSON.stringify(one.to || one.body).includes(to));
+        const mine = (await (await fetch(`${OUTSIDE}/received?kind=${kind}&limit=30`)).json()).find((one) => cameAt(one) >= since && JSON.stringify(one.to || one.body).includes(to));
         if (mine) return mine;
         await pause(500);
     }
@@ -138,7 +143,7 @@ const groups = {
         const since = new Date(Date.now() - 1000);
         await open(page, '/vendor/auth/forgot-password/index');
         const byPhone = await page.locator('[name=identity][type=tel]:visible, #forgotVendorPassword:visible').count() > 0;
-        await page.locator('[name=identity]:visible').first().fill(byPhone ? before.phone.slice(-S.OF[market].digits) : SELLER.email);
+        await page.locator('[name=identity]:visible, #forgotVendorPassword:visible, input[type=tel]:visible').first().fill(byPhone ? before.phone.slice(-S.OF[market].digits) : SELLER.email);
         await after(page, () => page.locator('#vendor-forgot-password-btn').click());
         const message = await received(byPhone ? 'sms' : 'mail', byPhone ? before.phone.slice(-S.OF[market].digits) : SELLER.email, since);
         const link = String(message?.body || '').match(/href="([^"]*reset-password[^"]*)"/)?.[1]?.replaceAll('&amp;', '&');
@@ -159,6 +164,7 @@ const groups = {
     async maintenance(browser) {
         const owner = await signIn(browser, 'owner');
         const save = async (isClosed) => {
+            await owner.setViewportSize({ width: 1440, height: 1600 });
             await open(owner, '/admin/business-settings/web-config');
             await owner.evaluate(() => window.bootstrap.Modal.getOrCreateInstance(document.querySelector('#maintenance-mode-modal')).show());
             await owner.waitForTimeout(500);

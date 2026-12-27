@@ -296,7 +296,7 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
                 const called = `${button.type} ${button.className} ${button.id} ${button.textContent}`;
                 const form = button.form || button.closest('form') || document.getElementById(button.getAttribute('form') || '');
                 const typed = form && /reset|clear|إعادة/i.test(called) && [...form.elements].find((one) => ['text', 'textarea', 'number', 'email', 'search'].includes(one.type) && !one.readOnly && !one.disabled && one.getClientRects().length > 0);
-                typed?.setAttribute('data-typed', typed.value);
+                typed && typed.setAttribute('data-typed', typed.value);
                 const upload = /remove[-_]btn/.test(called) && (button.closest('.upload-file, .custom-upload-input-file-area, .image-upload, .upload-file-new') || button.parentElement?.parentElement)?.querySelector('input[type=file]');
                 upload && upload.setAttribute('data-upload', '');
                 return { typed: Boolean(typed), upload: Boolean(upload) };
@@ -433,7 +433,7 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
                 const isAskedInADialog = await page.evaluate(() => {
                     const form = document.querySelector('[data-pressed]');
                     const asks = form.querySelector('.custom-modal-plugin') || (form.id && document.querySelector(`.custom-modal-plugin[data-modal-form="#${CSS.escape(form.id)}"], [data-id="${CSS.escape(form.id)}"], [data-form-id="${CSS.escape(form.id)}"]`));
-                    asks?.click();
+                    asks && asks.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
                     return Boolean(asks);
                 });
                 if (isAskedInADialog) {
