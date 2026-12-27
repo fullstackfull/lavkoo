@@ -361,7 +361,7 @@ class AmazonReportsTest extends TestCase
         app(AmazonReportRunner::class)->work($this->account);
 
         $second = $this->foundSettlementRun('REPORT-SETTLE-2');
-        app(AmazonReportRunner::class)->work($this->account);
+        $this->artisan('channels:amazon-reports')->assertSuccessful();
 
         $this->assertSame(1, OperationalCostInvoice::count());
         $this->assertSame('statement_already_imported', $second->fresh()->outcome);

@@ -164,7 +164,8 @@ class StorageAndStockTest extends TestCase
         $this->mapping(2, 10, StockSource::ProviderSync);
         $this->torodContract([['service_type' => 'storage_daily', 'calc_method' => 'per_day', 'params' => ['amount' => '0.1', 'multiply_by' => 'units']]]);
 
-        app(StorageCostService::class)->accrue($torod, CarbonImmutable::parse('2026-11-10'));
+        $this->travelTo('2026-11-11 01:20:00');
+        $this->artisan('costs:accrue-storage')->expectsOutputToContain('1 storage cost entries written for 2026-11-10')->assertSuccessful();
         app(StorageCostService::class)->accrue($torod, CarbonImmutable::parse('2026-11-10'));
 
         $entry = OperationalCostEntry::where('cost_component', 'storage_daily')->first();
