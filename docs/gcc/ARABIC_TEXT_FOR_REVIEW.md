@@ -28122,11 +28122,12 @@ One line of a letter is not a text of the language files: the comma between the 
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-72 lines in 1 pull request.
+4539 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
+| 281 | 4467 | Every function is tried one by one, and what did not work is repaired |
 
 ## PR 220
 
@@ -28204,6 +28205,4478 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
+
+## PR 281
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae.json` | `(and :count more error)` | (وخطأ آخر) |
+| `resources/lang/ae.json` | `(and :count more errors)` | {2} (وخطآن آخران)\|[3,10] (و:count أخطاء أخرى)\|[11,*] (و:count خطأً آخر) |
+| `resources/lang/ae/new-messages.php` | `8+_characters_required` | مطلوب 8 أحرف على الأقل |
+| `resources/lang/ae/new-messages.php` | `your` | لديك |
+| `resources/lang/ae/new-messages.php` | `Inhouse_Shop` | متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `either_images_or_file_required` | يلزم إرفاق صور أو ملف |
+| `resources/lang/ae/new-messages.php` | `You_will_be_logout_from_your_panel.` | سيتم تسجيل خروجك من لوحتك. |
+| `resources/lang/ae/new-messages.php` | `ready_to_Leave` | هل تريد المغادرة |
+| `resources/lang/ae/new-messages.php` | `extension` | الامتداد |
+| `resources/lang/ae/new-messages.php` | `copied_to_the_clipboard` | تم النسخ إلى الحافظة |
+| `resources/lang/ae/new-messages.php` | `upload_file_must_be_zip_file_format_in_and_click_save_information.` | يجب أن يكون الملف المرفوع بصيغة ZIP، ثم اضغط على حفظ المعلومات. |
+| `resources/lang/ae/new-messages.php` | `admin_can_add_images_one_by_one,_or_use_multiple_image_uploads_to_add_many_pictures_at_the_same_time.` | يمكن للإدارة إضافة الصور واحدة تلو الأخرى، أو رفع عدة صور دفعة واحدة. |
+| `resources/lang/ae/new-messages.php` | `the_add_zip_file_option_allows_you_to_upload_multiple_files,_such_as_images_or_documents,_in_a_compressed_zip_archive.` | يتيح لك خيار إضافة ملف مضغوط رفع ملفات متعددة، مثل الصور أو المستندات، في أرشيف ZIP واحد. |
+| `resources/lang/ae/new-messages.php` | `inhouse_Sales` | مبيعات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `user_management` | إدارة المستخدمين |
+| `resources/lang/ae/new-messages.php` | `Theme_Setup` | إعداد القالب |
+| `resources/lang/ae/new-messages.php` | `Notification_Configuration` | إعدادات الإشعارات |
+| `resources/lang/ae/new-messages.php` | `explore_other_themes` | استكشاف قوالب أخرى |
+| `resources/lang/ae/new-messages.php` | `in_House` | متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid` | عندما تكون حالة الدفع «مدفوع» لا يمكنك تغييرها إلى «غير مدفوع» |
+| `resources/lang/ae/new-messages.php` | `without_a_proper_payment_info,you_cannot_change_the_Refund_Status` | بدون معلومات دفع صحيحة لا يمكنك تغيير حالة الاسترداد |
+| `resources/lang/ae/new-messages.php` | `please_update_their_brand_from_the_below_list_before_deleting_this_one` | يرجى تغيير علامتها التجارية من القائمة أدناه قبل حذف هذه العلامة |
+| `resources/lang/ae/new-messages.php` | `update_attribute` | تحديث السمة |
+| `resources/lang/ae/new-messages.php` | `Variations_Stock` | مخزون الخيارات |
+| `resources/lang/ae/new-messages.php` | `number_of_request` | عدد الطلبات |
+| `resources/lang/ae/new-messages.php` | `number_of_Request` | عدد الطلبات |
+| `resources/lang/ae/new-messages.php` | `denied` | مرفوض |
+| `resources/lang/ae/new-messages.php` | `show_as_featured` | إظهار كمميز |
+| `resources/lang/ae/new-messages.php` | `published` | منشور |
+| `resources/lang/ae/new-messages.php` | `show_product_in_the_last_is_store_is_temporarily_off` | عرض المنتج في آخر القائمة إذا كان المتجر متوقفًا مؤقتًا |
+| `resources/lang/ae/new-messages.php` | `remove_stock_out_products_from_the_list` | إزالة المنتجات نافدة المخزون من القائمة |
+| `resources/lang/ae/new-messages.php` | `show_stock_out_products_in_the_last` | عرض المنتجات نافدة المخزون في آخر القائمة |
+| `resources/lang/ae/new-messages.php` | `vendor_status_successfully` | تم تحديث حالة البائع بنجاح |
+| `resources/lang/ae/new-messages.php` | `resend_notification` | إعادة إرسال الإشعار |
+| `resources/lang/ae/new-messages.php` | `push_notification_sent_successfully` | تم إرسال الإشعار الفوري بنجاح |
+| `resources/lang/ae/new-messages.php` | `if_disabled_customers_will_not_receive_notifications_on_their_devices` | عند الإيقاف لن يتلقى العملاء إشعارات على أجهزتهم |
+| `resources/lang/ae/new-messages.php` | `push_notification` | الإشعارات الفورية |
+| `resources/lang/ae/new-messages.php` | `last` | الأخير |
+| `resources/lang/ae/new-messages.php` | `collect_Cash` | تحصيل النقد |
+| `resources/lang/ae/new-messages.php` | `total_Sale` | إجمالي المبيعات |
+| `resources/lang/ae/new-messages.php` | `all_status` | كل الحالات |
+| `resources/lang/ae/new-messages.php` | `this_Week` | هذا الأسبوع |
+| `resources/lang/ae/new-messages.php` | `in_House_Products` | منتجات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `wish_Listed_Products` | المنتجات المضافة إلى المفضلة |
+| `resources/lang/ae/new-messages.php` | `search_Product_Name` | البحث باسم المنتج |
+| `resources/lang/ae/new-messages.php` | `total_Deliveryman_Incentive` | إجمالي حوافز مندوبي التوصيل |
+| `resources/lang/ae/new-messages.php` | `when_you_turn_off_this_blog_it_will_not_be_visible_to_the_blog_list_for_users` | عند إيقاف هذا المقال لن يظهر للمستخدمين في قائمة المقالات |
+| `resources/lang/ae/new-messages.php` | `once_you_turn_on_this_blog_it_will_be_visible_to_the_blog_list_for_users.` | بمجرد تشغيل هذا المقال سيظهر للمستخدمين في قائمة المقالات. |
+| `resources/lang/ae/new-messages.php` | `popularity_show_most_clicked_first` | الشعبية: عرض الأكثر نقرًا أولاً |
+| `resources/lang/ae/new-messages.php` | `you_can_sorting_this_section_by_others_way` | يمكنك ترتيب هذا القسم بطرق أخرى |
+| `resources/lang/ae/new-messages.php` | `Admin_can_not_reply_to_vendor_product_review` | لا يمكن للإدارة الرد على تقييم منتج البائع |
+| `resources/lang/ae/new-messages.php` | `fund_added_successfully` | تمت إضافة الرصيد بنجاح |
+| `resources/lang/ae/new-messages.php` | `deny` | رفض |
+| `resources/lang/ae/new-messages.php` | `total_Commission_given` | إجمالي العمولة المدفوعة |
+| `resources/lang/ae/new-messages.php` | `total_Cash_In_Hand` | إجمالي النقد لدى المندوب |
+| `resources/lang/ae/new-messages.php` | `history` | السجل |
+| `resources/lang/ae/new-messages.php` | `Withdraw_Information` | معلومات السحب |
+| `resources/lang/ae/new-messages.php` | `if_disabled_this_employee_can_not_log_in_to_the_system_and_perform_his_role` | عند الإيقاف لا يستطيع هذا الموظف تسجيل الدخول إلى النظام وأداء مهامه |
+| `resources/lang/ae/new-messages.php` | `you_can_create_or_edit_role_form_employee_role_setup` | يمكنك إنشاء الأدوار أو تعديلها من إعداد أدوار الموظفين |
+| `resources/lang/ae/new-messages.php` | `offline_payment_means_customers_complete_their_e-commerce_order_but_pay_for_it_through_a_method_outside_your_website,_like_direct_bank_transfer_or_in-person_cash_deposit.` | يعني الدفع اليدوي أن العملاء يكملون طلبهم لكنهم يدفعون ثمنه بطريقة خارج موقعك، مثل التحويل المصرفي المباشر أو الإيداع النقدي. |
+| `resources/lang/ae/new-messages.php` | `Delivery_Men` | مندوبو التوصيل |
+| `resources/lang/ae/new-messages.php` | `if_enabled_pos_will_be_available_on_the_vendor_panel` | عند التفعيل ستتاح نقطة البيع في لوحة البائع |
+| `resources/lang/ae/new-messages.php` | `if_enabled_POS_option_will_be_available_on_the_vendor_panel_and_vendor_app` | عند التفعيل سيتاح خيار نقطة البيع في لوحة البائع وتطبيق البائع |
+| `resources/lang/ae/new-messages.php` | `Enabling_this_option_allows_vendors_to_send_requests_to_become_registered` | يتيح تفعيل هذا الخيار للبائعين إرسال طلبات التسجيل |
+| `resources/lang/ae/new-messages.php` | `Disabling_this_option_will_not_allow_vendors_to_send_requests_to_become_registered.` | عند تعطيل هذا الخيار لن يتمكن البائعون من إرسال طلبات التسجيل. |
+| `resources/lang/ae/new-messages.php` | `if_disabled_Vendors_cannot_set_the_minimum_order_amount_for_their_store_and_the_admin_will_set_it` | عند الإيقاف لا يستطيع البائعون تحديد الحد الأدنى للطلب في متاجرهم، وتحدده الإدارة |
+| `resources/lang/ae/new-messages.php` | `If_you_turn_on_this_seller_will_be_able_to_reply_of_review` | إذا فعّلت هذا الخيار فسيتمكن البائع من الرد على التقييمات |
+| `resources/lang/ae/new-messages.php` | `If_you_turn_off_this_seller_will_not_be_able_to_reply_of_review` | إذا أوقفت هذا الخيار فلن يتمكن البائع من الرد على التقييمات |
+| `resources/lang/ae/new-messages.php` | `forget_password_setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `active_pos_for_vendor_indicates_that_the_point-of-sale_feature_is_currently_working_as_a_seller.` | تعني نقطة البيع النشطة للبائع أن ميزة نقطة البيع مفعّلة للبائع حاليًا. |
+| `resources/lang/ae/new-messages.php` | `vendor_can_reply_on_review_activated,_you_have_the_power_to_engage_with_customer_feedback_directly_on_your_product_pages.` | عند تفعيل رد البائع على التقييمات يمكنك التفاعل مع آراء العملاء مباشرة في صفحات منتجاتك. |
+| `resources/lang/ae/new-messages.php` | `forget_password_setup_allows_users_who_have_forgotten_their_account_password_to_easily_reset_it_and_regain_access.` | يتيح إعداد استعادة كلمة المرور للمستخدمين الذين نسوا كلمة مرور حساباتهم إعادة تعيينها بسهولة واستعادة الوصول إليها. |
+| `resources/lang/ae/new-messages.php` | `free_delivery_over($):_admin_can_define_the_exact_dollar_amount_(usd)_that_an_order_needs_to_exceed_for_the_customer_to_automatically_receive_free_shipping.` | توصيل مجاني فوق ($): يمكن للإدارة تحديد المبلغ بالدولار (USD) الذي يجب أن يتجاوزه الطلب ليحصل العميل على شحن مجاني تلقائيًا. |
+| `resources/lang/ae/new-messages.php` | `if_the_order_is_too_low,_the_customer_cant_buy_it.` | إذا كانت قيمة الطلب أقل من الحد الأدنى، فلن يتمكن العميل من الشراء. |
+| `resources/lang/ae/new-messages.php` | `add_refund_amount_to_wallet_status_indicates_whether_the_system_is_currently_set_to_automatically_credit_refunded_amounts_to_the_customers_wallet.` | توضح حالة إضافة المبلغ المسترد إلى المحفظة ما إذا كان النظام يضيف المبالغ المستردة تلقائيًا إلى محفظة العميل. |
+| `resources/lang/ae/new-messages.php` | `refund_order_validity_(days)_means_you_can_set_how_many_days_after_ordering_that_customers_can_ask_for_a_refund.` | مدة صلاحية طلب الاسترداد (بالأيام) تعني أنك تحدد عدد الأيام بعد الطلب التي يمكن للعملاء خلالها طلب استرداد الأموال. |
+| `resources/lang/ae/new-messages.php` | `_the_option_will_remove_this_shipping_option_for_selection_during_the_shipping_method_selection_process` |  عند اختيار هذا الإجراء لن تظهر طريقة الشحن هذه ضمن خيارات طرق الشحن |
+| `resources/lang/ae/new-messages.php` | `change_the_shipping_responsibility_to_Inhouse` | غيّر مسؤولية الشحن إلى المنصة |
+| `resources/lang/ae/new-messages.php` | `admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method` | تتولى الإدارة الشحن عند اختيار شحن المنصة |
+| `resources/lang/ae/new-messages.php` | `inhouse_shipping` | شحن متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method.` | تتولى الإدارة الشحن عند اختيار شحن المنصة. |
+| `resources/lang/ae/new-messages.php` | `change_the_shipping_responsibility_to_Vendor_Wise` | غيّر مسؤولية الشحن إلى «حسب البائع» |
+| `resources/lang/ae/new-messages.php` | `turning_off_the_option_will_disable_this_shipping_option_and_will_hide_it_for_selection_during_the_shipping_method_selection_process` | عند الإيقاف يُعطَّل خيار الشحن هذا ولن يظهر عند اختيار طريقة الشحن |
+| `resources/lang/ae/new-messages.php` | `When_change_shipping_method_to_product_wise_then_you_need_to_set_individual_shipping_cost_in_every_product` | عند اختيار الشحن حسب المنتج يلزم تحديد تكلفة الشحن لكل منتج |
+| `resources/lang/ae/new-messages.php` | `if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout` | إذا فعّلت طريقة الشحن هذه فستظهر للعميل عند إتمام الشراء في التطبيق والموقع |
+| `resources/lang/ae/new-messages.php` | `if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout` | إذا عطّلت طريقة الشحن هذه فلن تظهر للعميل عند إتمام الشراء في التطبيق والموقع |
+| `resources/lang/ae/new-messages.php` | `in-house_shipping_means_that_when_this_shipping_method_is_selected_for_orders,_the_platform_administrator_will_take_full_responsibility_for_the_shipping_process,_including_packaging_and_delivery.` | شحن المنصة يعني أنه عند اختيار طريقة الشحن هذه للطلبات، تتحمل إدارة المنصة المسؤولية الكاملة عن عملية الشحن، بما في ذلك التغليف والتوصيل. |
+| `resources/lang/ae/new-messages.php` | `estimated_delivery_time.` | وقت التوصيل المتوقع. |
+| `resources/lang/ae/new-messages.php` | `admin_can_search_for_zip_codes.` | يمكن للإدارة البحث عن الرموز البريدية. |
+| `resources/lang/ae/new-messages.php` | `to_add_a_new_frequently_asked_question_(faq)_to_the_list_in_order_to_fulfill_user_requirements,_please_follow_these_steps:` | لإضافة سؤال شائع جديد إلى القائمة تلبيةً لحاجة المستخدمين، اتبع الخطوات التالية: |
+| `resources/lang/ae/new-messages.php` | `purchase_key_must_be_a_valid_uuid` | يجب أن يكون مفتاح الشراء بصيغة UUID صحيحة |
+| `resources/lang/ae/new-messages.php` | `switch_a_currency_as_the_default` | تعيين عملة كافتراضية |
+| `resources/lang/ae/new-messages.php` | `this_login_page_setup_helps_locate_the_login_pages_for_the_admin_and_employee_panels,_allowing_them_to_access_their_respective_areas_following_those_admin_&_employee_login_page_urls.` | يحدد هذا الإعداد عناوين صفحتي تسجيل دخول الإدارة والموظفين ليصل كل منهم إلى لوحته عبر هذه الروابط. |
+| `resources/lang/ae/new-messages.php` | `to_update_the_payment_information_and_required_customer_information_for_a_specific_offline_payment_method,_find_it_in_the_list_and_click_the_edit_button.` | لتحديث معلومات الدفع ومعلومات العميل المطلوبة لطريقة دفع يدوي معينة، ابحث عنها في القائمة واضغط زر التعديل. |
+| `resources/lang/ae/new-messages.php` | `config_data_updated` | تم تحديث بيانات الإعدادات |
+| `resources/lang/ae/new-messages.php` | `client_key_should_have_enable_map` | يجب تفعيل الخرائط في مفتاح العميل |
+| `resources/lang/ae/new-messages.php` | `and_you_can_restrict_it_with_http_refer` | ويمكنك تقييده بحسب المُحيل (HTTP referrer) |
+| `resources/lang/ae/new-messages.php` | `should_have_enable_place_api_key_and_you_can_restrict_it_with_ip_you_can_use_same_api_for_both_field_without_any_restrictions` | يجب تفعيل Places API في المفتاح، ويمكنك تقييده بعنوان IP، ويمكنك استخدام المفتاح نفسه للحقلين بلا أي قيود |
+| `resources/lang/ae/new-messages.php` | `select_the_specific_information_that_customers_must_provide_for_verification_of_this_offline_payment_method.` | حدد المعلومات التي يجب على العملاء تقديمها للتحقق من طريقة الدفع اليدوي هذه. |
+| `resources/lang/ae/new-messages.php` | `minimum_version_for_force_update` | الحد الأدنى للإصدار لفرض التحديث |
+| `resources/lang/ae/new-messages.php` | `this_section_details_the_process_for_vendors_to_acquire_the_vendor_applications_following_registration.` | يوضح هذا القسم كيفية حصول البائعين على تطبيقات البائع بعد التسجيل. |
+| `resources/lang/ae/new-messages.php` | `optimize_websites_performance_indexing_status_and_search_visibility` | تحسين أداء الموقع وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `404_Logs` | سجلات أخطاء 404 |
+| `resources/lang/ae/new-messages.php` | `default_Pages_Robots_Meta_Content_Settings` | إعدادات وسوم Robots التعريفية للصفحات الافتراضية |
+| `resources/lang/ae/new-messages.php` | `optimize_your_Websites_performance_indexing_status_and_search_visibility.` | حسّن أداء موقعك وفهرسته وظهوره في نتائج البحث. |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_want_to_cleaned_the_selected_logs` | هل أنت متأكد أنك تريد مسح السجلات المحددة |
+| `resources/lang/ae/new-messages.php` | `Others` | أخرى |
+| `resources/lang/ae/new-messages.php` | `vendor_can_set_minimum_order_amount_means_that_each_seller_can_decide_on_the_smallest_order_amount_a_customer_can_place_for_their_products.` | المقصود بتحديد البائع للحد الأدنى لمبلغ الطلب أن لكل بائع أن يقرر أقل مبلغ طلب يقدمه العميل لمنتجاته. |
+| `resources/lang/ae/new-messages.php` | `admin_can_search_for_a_country_name.` | يمكن للإدارة البحث عن اسم البلد. |
+| `resources/lang/ae/new-messages.php` | `commission_given` | العمولة المدفوعة |
+| `resources/lang/ae/new-messages.php` | `earning_statistics` | إحصائيات الأرباح |
+| `resources/lang/ae/new-messages.php` | `paid_by` | مدفوع بواسطة |
+| `resources/lang/ae/new-messages.php` | `before_delivered_you_need_to_make_payment_status_paid` | قبل توصيل الطلب يلزم جعل حالة الدفع «مدفوع» |
+| `resources/lang/ae/new-messages.php` | `yes_change_it` | نعم، غيّره |
+| `resources/lang/ae/new-messages.php` | `update_quantity` | تحديث الكمية |
+| `resources/lang/ae/new-messages.php` | `the_discount_price_will_not_larger_then_Variant_Price` | لا يمكن أن يزيد الخصم على سعر الخيار |
+| `resources/lang/ae/new-messages.php` | `Review_Reply` | الرد على التقييم |
+| `resources/lang/ae/new-messages.php` | `to_date` | إلى تاريخ |
+| `resources/lang/ae/new-messages.php` | `active_clearance_sale_offer` | عرض تخفيضات التصفية النشط |
+| `resources/lang/ae/new-messages.php` | `Are_you_sure_to_turn_on_the_Clearance_Sale` | هل أنت متأكد من تشغيل تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `Are_you_sure_to_turn_off_the_Clearance_Sale` | هل أنت متأكد من إيقاف تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `when_you_turn_on_the_clearance_sale_customers_can_get_the_clearance_offer_of_your_products_when_they_want_to_purchase_from_your_store` | عند تشغيل تخفيضات التصفية، يمكن للعملاء الحصول على عرض التصفية على منتجاتك عند الشراء من متجرك |
+| `resources/lang/ae/new-messages.php` | `Offer_Active_Time` | وقت سريان العرض |
+| `resources/lang/ae/new-messages.php` | `Want_to_Turn_ON_Active_Clearance_Sale_product` | هل تريد تشغيل منتج تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `Want_to_Turn_OFF_Active_Clearance_Sale_product` | هل تريد إيقاف منتج تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `if_enabled_this_clearance_sale_product_will_be_available_to_users_on_the_website_and_app` | عند التفعيل يتاح منتج تخفيضات التصفية هذا للمستخدمين في الموقع والتطبيق |
+| `resources/lang/ae/new-messages.php` | `if_disabled_this_clearance_sale_product_will_be_hidden_to_users_on_the_website_and_app` | عند الإيقاف يُخفى منتج تخفيضات التصفية هذا عن المستخدمين في الموقع والتطبيق |
+| `resources/lang/ae/new-messages.php` | `search_product_and_add_to_your_clearance_list` | ابحث عن المنتج وأضفه إلى قائمة تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `product_update_successfully` | تم تحديث المنتج بنجاح |
+| `resources/lang/ae/new-messages.php` | `search_customers` | البحث عن العملاء |
+| `resources/lang/ae/new-messages.php` | `clearance_sale_duration_is_required` | مدة تخفيضات التصفية مطلوبة |
+| `resources/lang/ae/new-messages.php` | `vacation_note` | ملاحظة الإجازة |
+| `resources/lang/ae/new-messages.php` | `collect_cash` | تحصيل النقد |
+| `resources/lang/ae/new-messages.php` | `receive` | استلام |
+| `resources/lang/ae/new-messages.php` | `earning` | الأرباح |
+| `resources/lang/ae/new-messages.php` | `no_history_for_this_order` | لا يوجد سجل لهذا الطلب |
+| `resources/lang/ae/new-messages.php` | `Creator` | المنشئ |
+| `resources/lang/ae/new-messages.php` | `for` | لـ |
+| `resources/lang/ae/new-messages.php` | `add_fund_to_wallet_success` | تمت إضافة الرصيد إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `billing` | الفوترة |
+| `resources/lang/ae/new-messages.php` | `Available_Themes` | القوالب المتاحة |
+| `resources/lang/ae/new-messages.php` | `light` | فاتح |
+| `resources/lang/ae/new-messages.php` | `phone_number_already_has_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/ae/new-messages.php` | `Refund_Order` | استرداد الطلب |
+| `resources/lang/ae/new-messages.php` | `withdraw_Request_Table` | جدول طلبات السحب |
+| `resources/lang/ae/new-messages.php` | `point_to_wallet_transfer_successfully` | تم تحويل النقاط إلى المحفظة بنجاح |
+| `resources/lang/ae/new-messages.php` | `denial_note` | ملاحظة الرفض |
+| `resources/lang/ae/new-messages.php` | `Ratting` | التقييم |
+| `resources/lang/ae/new-messages.php` | `cash_on_delivery_(cod)_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.` | الدفع عند الاستلام (COD) يعني أن العملاء يدفعون ثمن طلبهم نقدًا عندما يوصله مندوب التوصيل إلى عنوانهم. |
+| `resources/lang/ae/new-messages.php` | `multi_vendor` | تعدد البائعين |
+| `resources/lang/ae/new-messages.php` | `inhouse_Requests` | طلبات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `digitally_paid` | المدفوعة رقميًا |
+| `resources/lang/ae/new-messages.php` | `deliveryman_info` | معلومات المندوب |
+| `resources/lang/ae/new-messages.php` | `No_Snippet` | منع المقتطف |
+| `resources/lang/ae/new-messages.php` | `Product_Variation` | خيارات المنتج |
+| `resources/lang/ae/new-messages.php` | `delete_successful` | تم الحذف بنجاح |
+| `resources/lang/ae/new-messages.php` | `Variation_Name` | اسم النوع |
+| `resources/lang/ae/new-messages.php` | `No_Archive` | منع الأرشفة |
+| `resources/lang/ae/new-messages.php` | `no_index` | منع الفهرسة |
+| `resources/lang/ae/new-messages.php` | `business` | النشاط التجاري |
+| `resources/lang/ae/new-messages.php` | `value_is_grater_or_equal_to_20MB.` | القيمة أكبر من أو تساوي 20 ميغابايت. |
+| `resources/lang/ae/new-messages.php` | `vendor_POS_permission` | صلاحية نقاط البيع للبائع |
+| `resources/lang/ae/new-messages.php` | `search_product` | البحث عن منتج |
+| `resources/lang/ae/new-messages.php` | `limited_Stocked_Products_List` | قائمة المنتجات ذات المخزون المحدود |
+| `resources/lang/ae/new-messages.php` | `the_products_are_shown_in_this_list,_which_quantity_is_below` | تُعرض في هذه القائمة المنتجات التي تقل كميتها عن |
+| `resources/lang/ae/new-messages.php` | `No_Image_Index` | منع فهرسة الصور |
+| `resources/lang/ae/new-messages.php` | `No_Follow` | عدم تتبّع الروابط |
+| `resources/lang/ae/new-messages.php` | `if_disabled_this_banner_will_be_hidden_from_the_website_and_customer_app` | عند الإيقاف يُخفى هذا البانر من الموقع وتطبيق العميل |
+| `resources/lang/ae/new-messages.php` | `search_role` | البحث عن دور |
+| `resources/lang/ae/new-messages.php` | `module_permission` | صلاحيات الوحدة |
+| `resources/lang/ae/new-messages.php` | `Please_login_from_the_admin_login_page` | يرجى تسجيل الدخول من صفحة دخول الإدارة |
+| `resources/lang/ae/new-messages.php` | `welcome_to_dashboard` | مرحبًا بكم في لوحة التحكم |
+| `resources/lang/ae/new-messages.php` | `digit_after_decimal_point_indicates_the_zeros_after_the_decimal_point.` | عدد الخانات بعد الفاصلة العشرية يحدد عدد الأصفار بعد الفاصلة. |
+| `resources/lang/ae/new-messages.php` | `the_primary_light_color_is_a_brighter,_lighter_version_of_that_main_color.` | اللون الأساسي الفاتح هو نسخة أفتح وأكثر إشراقًا من اللون الرئيسي. |
+| `resources/lang/ae/new-messages.php` | `primary_light_color:` | اللون الأساسي الفاتح: |
+| `resources/lang/ae/new-messages.php` | `need_product_approval` | يتطلب الموافقة على المنتج |
+| `resources/lang/ae/new-messages.php` | `select_currency_dropdown_option_helps_to_choose_multiple_currencies.` | تتيح قائمة اختيار العملة التنقل بين عدة عملات. |
+| `resources/lang/ae/new-messages.php` | `Logo_&_Loader` | الشعار ومؤشر التحميل |
+| `resources/lang/ae/new-messages.php` | `primary_color_used_in_website_header,_sections_&_button._secondary_color_used_in_button_in_websites._panel_sidebar_color_only_used_in_panel_sidebar_menu_background_color_primary_light_color_are_used_in_website_cards_&_sections` | اللون الأساسي يُستخدم في رأس الموقع وأقسامه وأزراره، واللون الثانوي في أزرار الموقع، ولون الشريط الجانبي للوحة يُستخدم فقط لخلفية قائمة اللوحة الجانبية، واللون الأساسي الفاتح يُستخدم في بطاقات الموقع وأقسامه |
+| `resources/lang/ae/new-messages.php` | `Allow_the_option_&_enter_the_download_link_for_your_app_on_the_apple_store` | فعّل الخيار وأدخل رابط تنزيل تطبيقك من متجر Apple |
+| `resources/lang/ae/new-messages.php` | `Allow_the_option_&_enter_the_download_link_for_your_app_on_the_google_play_store` | فعّل الخيار وأدخل رابط تنزيل تطبيقك من متجر Google Play |
+| `resources/lang/ae/new-messages.php` | `logo_&_loader` | الشعار وأيقونة التحميل |
+| `resources/lang/ae/new-messages.php` | `think_of_it_as_a_shops_little_signature_that_is_always_visible,_helping_customers_remember_who_they_are_browsing_with_as_they_move_around_the_website.` | اعتبره توقيعًا صغيرًا لمتجرك يظهر دائمًا، ليذكّر العملاء بالمتجر الذي يتصفحونه أثناء تنقلهم في الموقع. |
+| `resources/lang/ae/new-messages.php` | `it_could_be_a_spinning_circle,_bouncing_dots,_or_something_else.` | يمكن أن تكون دائرة دوّارة أو نقاطًا متحركة أو أي شيء آخر. |
+| `resources/lang/ae/new-messages.php` | `the_loader_is_that_little_spinning_animation_or_image_sometimes_seen_while_a_web_page_is_loading,_like_when_browsing_products.` | أيقونة التحميل هي تلك الحركة أو الصورة الصغيرة الدوّارة التي تظهر أحيانًا أثناء تحميل الصفحة، كما عند تصفح المنتجات. |
+| `resources/lang/ae/new-messages.php` | `the_secondary_color_is_like_its_helpful_supporting_actor.` | اللون الثانوي هو اللون المساند له. |
+| `resources/lang/ae/new-messages.php` | `if_enabled_deliverymen_must_verify_the_order_deliveries_by_collecting_the_OTP_from_customers` | عند التفعيل يجب على المندوبين تأكيد تسليم الطلب بأخذ رمز التحقق من العميل |
+| `resources/lang/ae/new-messages.php` | `if_disabled_deliverymen_do_not_need_to_verify_the_order_deliveries` | عند الإيقاف لا يلزم المندوبين التحقق من تسليم الطلبات |
+| `resources/lang/ae/new-messages.php` | `Vendor_Can_Set_Minimum_Order_Amount` | يمكن للبائع تحديد الحد الأدنى لمبلغ الطلب |
+| `resources/lang/ae/new-messages.php` | `set_a_certain_amount_below_that_customer_can_not_place_any_order_for_others_vendor_and_in-house_vendor` | حدد مبلغًا لا يمكن للعميل تقديم طلب بأقل منه لدى البائعين الآخرين ومتجر المنصة |
+| `resources/lang/ae/new-messages.php` | `want_to_turn_on_Vendor_can_set_minimum_order_amount` | هل تريد تفعيل خيار تحديد البائع للحد الأدنى لمبلغ الطلب |
+| `resources/lang/ae/new-messages.php` | `want_to_turn_off_Vendor_can_set_minimum_order_amount` | هل تريد إيقاف خيار تحديد البائع للحد الأدنى لمبلغ الطلب |
+| `resources/lang/ae/new-messages.php` | `Off_Free_Delivery` | إيقاف التوصيل المجاني |
+| `resources/lang/ae/new-messages.php` | `Free_Delivery_Over` | توصيل مجاني للطلبات فوق |
+| `resources/lang/ae/new-messages.php` | `free_delivery_over_amount_for_every_vendor_if_they_do_not_set_any_range_yet` | حد التوصيل المجاني لكل بائع لم يحدد حدًا بعد |
+| `resources/lang/ae/new-messages.php` | `Refund_Order_Validity` | مدة صلاحية استرداد الطلب |
+| `resources/lang/ae/new-messages.php` | `delivery_Available_Country` | الدول المتاح التوصيل إليها |
+| `resources/lang/ae/new-messages.php` | `if_enabled_the_admin_or_vendor_can_deliver_orders_to_the_selected_countries` | عند التفعيل يمكن للإدارة أو البائع توصيل الطلبات إلى البلدان المحددة |
+| `resources/lang/ae/new-messages.php` | `if_disabled_there_will_be_no_delivery_restrictions_for_admin_or_vendors` | عند الإيقاف لن تكون هناك قيود على التوصيل للإدارة أو البائعين |
+| `resources/lang/ae/new-messages.php` | `if_enabled_deliveries_will_be_available_only_in_the_added_zip_code_areas` | عند التفعيل يقتصر التوصيل على مناطق الرموز البريدية المضافة |
+| `resources/lang/ae/new-messages.php` | `if_you_do_not_enter_a_specific` | إذا لم تُدخل تحديدًا |
+| `resources/lang/ae/new-messages.php` | `Search_ZIP_Code` | ابحث بالرمز البريدي |
+| `resources/lang/ae/new-messages.php` | `delivery_available_countries` | الدول المتاح التوصيل إليها |
+| `resources/lang/ae/new-messages.php` | `Delivery_Available_Countries` | الدول المتاح التوصيل إليها |
+| `resources/lang/ae/new-messages.php` | `bin_Number` | رقم BIN |
+| `resources/lang/ae/new-messages.php` | `keep_your_customers_informed_of_the_current_terms_&_conditions_by_showing_them_on_completed_invoices_through_this_settings.` | أبقِ عملاءك على علم بالشروط والأحكام الحالية بإظهارها على الفواتير المكتملة من خلال هذه الإعدادات. |
+| `resources/lang/ae/new-messages.php` | `forget_Password_Setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `if_enabled_customers_can_have_the_wallet_option_on_their_account_and_use_it_while_placing_orders_and_getting_refunds` | عند التفعيل يظهر خيار المحفظة في حسابات العملاء لاستخدامها عند الطلب واستلام المبالغ المستردة |
+| `resources/lang/ae/new-messages.php` | `if_disabled_customer_wallet_option_will_be_hidden_from_their_account` | عند الإيقاف يُخفى خيار المحفظة من حساب العميل |
+| `resources/lang/ae/new-messages.php` | `add_funds_to_wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ae/new-messages.php` | `if_enabled_customers_can_add_money_to_their_wallet` | عند التفعيل يمكن للعملاء إضافة أموال إلى محافظهم |
+| `resources/lang/ae/new-messages.php` | `if_disabled_customers_would_not_be_able_to_add_money_to_their_wallet` | عند الإيقاف لن يتمكن العملاء من إضافة أموال إلى محافظهم |
+| `resources/lang/ae/new-messages.php` | `Customer_Loyalty_Point` | نقاط ولاء العملاء |
+| `resources/lang/ae/new-messages.php` | `in_this_settings_admin_can_set_the_rules_for_the_customers_for_earning_and_use_the_loyalty_points` | في هذه الإعدادات يمكن للإدارة وضع قواعد كسب العملاء لنقاط الولاء واستخدامها |
+| `resources/lang/ae/new-messages.php` | `minimum_Point_Required_To_Convert` | الحد الأدنى من النقاط المطلوبة للتحويل |
+| `resources/lang/ae/new-messages.php` | `this_point_is_the_required_amount_which_is_needed_to_convert_the_point_to_the_wallet_balance` | هذا هو عدد النقاط المطلوب لتحويل النقاط إلى رصيد في المحفظة |
+| `resources/lang/ae/new-messages.php` | `Earn_Loyalty_Point_on_Each_Order` | احصل على نقاط ولاء مع كل طلب |
+| `resources/lang/ae/new-messages.php` | `setup_loyalty_point_percentage_earned_by_customer_based_on_order_amount` | إعداد نسبة نقاط الولاء التي يكسبها العميل بناءً على مبلغ الطلب |
+| `resources/lang/ae/new-messages.php` | `must_turn_on_add_fund_to_wallet_option_otherwise_customer_can_not_receive_the_reward_amount` | يجب تشغيل خيار إضافة الرصيد إلى المحفظة وإلا فلن يتمكن العميل من استلام مبلغ المكافأة |
+| `resources/lang/ae/new-messages.php` | `you_do_not_have_to_create_it_manually.` | لا يلزمك إنشاؤه يدويًا. |
+| `resources/lang/ae/new-messages.php` | `Organized_for_navigation_and_search_engine_optimization.` | منظّم لتسهيل التصفح وتحسين محركات البحث. |
+| `resources/lang/ae/new-messages.php` | `track_instances_of_page_not_found_errors_faced_by_users_on_your_website` | تتبع أخطاء «الصفحة غير موجودة» التي يواجهها المستخدمون في موقعك |
+| `resources/lang/ae/new-messages.php` | `hits` | عدد الزيارات |
+| `resources/lang/ae/new-messages.php` | `last_hit_date` | تاريخ آخر زيارة |
+| `resources/lang/ae/new-messages.php` | `sort_by_most_order` | فرز حسب الأكثر طلبًا |
+| `resources/lang/ae/new-messages.php` | `got_it` | فهمت |
+| `resources/lang/ae/new-messages.php` | `Index` | فهرسة |
+| `resources/lang/ae/new-messages.php` | `meta_Image` | الصورة التعريفية |
+| `resources/lang/ae/new-messages.php` | `code_with_a_minimum_length_requirement_of_6_characters` | رمز لا يقل طوله عن 6 أحرف |
+| `resources/lang/ae/new-messages.php` | `character_Limit` | حد الأحرف |
+| `resources/lang/ae/new-messages.php` | `Equivalent_Points_Needed_to_Redeem` | عدد النقاط المطلوبة للاستبدال |
+| `resources/lang/ae/new-messages.php` | `The_minimum_transfer_point_must_be_at_least_0` | يجب ألا يقل الحد الأدنى لنقاط التحويل عن 0 |
+| `resources/lang/ae/new-messages.php` | `The_minimum_transfer_point_must_be_a_numeric_value` | يجب أن يكون الحد الأدنى لنقاط التحويل قيمة رقمية |
+| `resources/lang/ae/new-messages.php` | `The_item_purchase_point_must_be_at_least_0` | يجب ألا تقل نقاط شراء المنتج عن 0 |
+| `resources/lang/ae/new-messages.php` | `adding_a_new_currency_requires_the_specification_of_its_name,_currency_symbol,_currency_code,_and_its_exchange_rate_relative_to_the_default_currency.` | تتطلب إضافة عملة جديدة تحديد اسمها ورمزها المختصر وكود العملة وسعر صرفها مقابل العملة الافتراضية. |
+| `resources/lang/ae/new-messages.php` | `The_item_purchase_point_must_be_a_numeric_value` | يجب أن تكون نقاط شراء المنتج قيمة رقمية |
+| `resources/lang/ae/new-messages.php` | `the_point_field_must_be_at_least_one` | يجب ألا يقل حقل النقاط عن واحد |
+| `resources/lang/ae/new-messages.php` | `free_Delivery_Over_Amount` | توصيل مجاني للطلبات فوق مبلغ |
+| `resources/lang/ae/new-messages.php` | `once_you_refund_that_refund_request` | بمجرد تنفيذ طلب الاسترداد هذا |
+| `resources/lang/ae/new-messages.php` | `refund_id` | معرف الاسترداد |
+| `resources/lang/ae/new-messages.php` | `refund_reason_by_customer` | سبب الاسترداد من العميل |
+| `resources/lang/ae/new-messages.php` | `approved_/_rejected_note` | ملاحظة الاعتماد / الرفض |
+| `resources/lang/ae/new-messages.php` | `refund_reject` | رفض الاسترداد |
+| `resources/lang/ae/new-messages.php` | `rejection_note` | ملاحظة الرفض |
+| `resources/lang/ae/new-messages.php` | `set_a_certain_amount_below_that_customer_can_not_place_any_order` | حدد مبلغًا لا يمكن للعميل تقديم طلب بأقل منه |
+| `resources/lang/ae/new-messages.php` | `free_Shipping_Over_Order_Amount_Discount` | خصم الشحن المجاني للطلبات التي تتجاوز مبلغًا معينًا |
+| `resources/lang/ae/new-messages.php` | `add_the_products_title_name_taglines_etc_here` | أضف هنا عنوان المنتج واسمه وعباراته الترويجية وغيرها |
+| `resources/lang/ae/new-messages.php` | `add_meta_titles_descriptions_and_images_for_products` | أضف العناوين والأوصاف والصور التعريفية للمنتجات |
+| `resources/lang/ae/new-messages.php` | `Color_images_is_required` | صور الألوان مطلوبة |
+| `resources/lang/ae/new-messages.php` | `For_Ready_After_Sale_deliveries,_customers_pay_first_then_admin_uploads_the_digital_products_that_become_available_to_customers_for_download` | في المنتجات التي تُجهَّز بعد البيع، يدفع العملاء أولاً ثم ترفع الإدارة المنتجات الرقمية لتصبح متاحة لهم للتنزيل |
+| `resources/lang/ae/new-messages.php` | `set_the_selling_price_for_each_unit_of_this_product._This_Unit_Price_section_would_not_be_applied_if_you_set_a_variation_wise_price` | حدد سعر البيع لكل وحدة من هذا المنتج. لن يُطبَّق سعر الوحدة إذا حددت سعرًا لكل خيار |
+| `resources/lang/ae/new-messages.php` | `current_stock_qty` | كمية المخزون الحالية |
+| `resources/lang/ae/new-messages.php` | `flat` | مبلغ ثابت |
+| `resources/lang/ae/new-messages.php` | `select_Include_with_product_to_combine_product_price_and_tax_on_the_checkout.` | اختر «شامل في المنتج» لدمج سعر المنتج والضريبة عند إتمام الشراء. |
+| `resources/lang/ae/new-messages.php` | `pick_Exclude_from_product_to_display_product_price_and_tax_amount_separately.` | اختر «غير شامل في المنتج» لعرض سعر المنتج ومبلغ الضريبة منفصلين. |
+| `resources/lang/ae/new-messages.php` | `include_with_product` | شاملة في سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `exclude_with_product` | غير شاملة في سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `select_attributes` | حدد الخصائص |
+| `resources/lang/ae/new-messages.php` | `colour_wise_product_image` | صور المنتج حسب اللون |
+| `resources/lang/ae/new-messages.php` | `add_color-wise_product_images_here` | أضف صور المنتج حسب اللون هنا |
+| `resources/lang/ae/new-messages.php` | `must_upload_colour_wise_images_first.` | يجب رفع صور الألوان أولاً. |
+| `resources/lang/ae/new-messages.php` | `sorry_stock_is_limited` | عذرًا، المخزون محدود |
+| `resources/lang/ae/new-messages.php` | `has_been_placed.` | تم تقديمه بنجاح. |
+| `resources/lang/ae/new-messages.php` | `Please_add_or_checked_items_before_proceeding_to_checkout` | يرجى إضافة منتجات أو تحديدها قبل إتمام الشراء |
+| `resources/lang/ae/new-messages.php` | `all_vendor` | كل البائعين |
+| `resources/lang/ae/new-messages.php` | `Long` | خط الطول |
+| `resources/lang/ae/new-messages.php` | `Currency_Position` | موضع رمز العملة |
+| `resources/lang/ae/new-messages.php` | `right` | اليمين |
+| `resources/lang/ae/new-messages.php` | `Digit_After_Decimal_Point` | عدد الأرقام بعد الفاصلة العشرية |
+| `resources/lang/ae/new-messages.php` | `here_you_can_setup_which_type_of_business_model_you_want_to_sell_your_products_you_can_choose_only_one_option_at_a_time.` | هنا يمكنك تحديد نموذج العمل الذي تريد بيع منتجاتك به، ويمكنك اختيار خيار واحد فقط في كل مرة. |
+| `resources/lang/ae/new-messages.php` | `sell_products_exclusively_from_your_in-house_shops_only` | بيع المنتجات حصريًا من متجر المنصة فقط |
+| `resources/lang/ae/new-messages.php` | `In_house_Shop_Settings` | إعدادات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `Multi_Vendor` | متعدد البائعين |
+| `resources/lang/ae/new-messages.php` | `alongside_your_store_multiple_vendor_can_register_and_open_their_store` | إلى جانب متجرك، يمكن لعدة بائعين التسجيل وفتح متاجرهم |
+| `resources/lang/ae/new-messages.php` | `enabling_offline_payment_will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process` | عند تفعيل الدفع اليدوي يصبح خيار دفع متاحًا للعملاء أثناء إتمام الشراء |
+| `resources/lang/ae/new-messages.php` | `Write_the_statement_to_inform_that_this_is_protected_by_copyright_law` | اكتب بيانًا يفيد بأن هذا المحتوى محمي بموجب قانون حقوق النشر |
+| `resources/lang/ae/new-messages.php` | `by_turning_on_maintenance_mode_control_your_all_system_&_function` | بتشغيل وضع الصيانة تتحكم في النظام ووظائفه بالكامل |
+| `resources/lang/ae/new-messages.php` | `vendor_app` | تطبيق البائع |
+| `resources/lang/ae/new-messages.php` | `deliveryman_app` | تطبيق مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `Until_I_change` | حتى أوقفه بنفسي |
+| `resources/lang/ae/new-messages.php` | `Advance_Feature` | خيارات متقدمة |
+| `resources/lang/ae/new-messages.php` | `Maintenance_Massage` | رسالة الصيانة |
+| `resources/lang/ae/new-messages.php` | `select_&_type_what_massage_you_want_to_see_your_selected_system_when_maintenance_mode_is_active.` | حدد واكتب الرسالة التي تريد عرضها في النظام المحدد عند تفعيل وضع الصيانة. |
+| `resources/lang/ae/new-messages.php` | `Business_Number` | رقم النشاط التجاري |
+| `resources/lang/ae/new-messages.php` | `Message_Body` | نص الرسالة |
+| `resources/lang/ae/new-messages.php` | `if_enabled_deliverymen_can_upload_picture_at_the_order_deliveries_time` | عند التفعيل يستطيع المندوبون رفع صورة عند تسليم الطلب |
+| `resources/lang/ae/new-messages.php` | `if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time` | عند التفعيل لا يستطيع المندوبون رفع صورة عند تسليم الطلب |
+| `resources/lang/ae/new-messages.php` | `Forget_Password_Setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `inhouse_shop` | متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `In-house_Shop` | متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `Your_shop_is_now_on_live_status.` | متجرك ظاهر للعملاء الآن. |
+| `resources/lang/ae/new-messages.php` | `To_turn_vacation_mode_click_go_vacation_mode_button.` | لتشغيل وضع الإجازة اضغط زر الانتقال إلى وضع الإجازة. |
+| `resources/lang/ae/new-messages.php` | `if_you_turn_on_your_shop_will_go_to_vacation_mode.` | عند التشغيل سينتقل متجرك إلى وضع الإجازة. |
+| `resources/lang/ae/new-messages.php` | `Vacation_Note` | ملاحظة الإجازة |
+| `resources/lang/ae/new-messages.php` | `optimize_websites_performance,_indexing_status,_and_search_visibility.` | تحسين أداء الموقع وحالة الفهرسة والظهور في نتائج البحث. |
+| `resources/lang/ae/new-messages.php` | `google_search_console` | أداة Google Search Console |
+| `resources/lang/ae/new-messages.php` | `the_robots.txt_editor_lets_you_tell_search_engines_which_parts_of_your_website_they_should_or_should_not_crawl.` | يتيح لك محرر robots.txt إخبار محركات البحث بأجزاء موقعك التي يجب أو لا يجب أن تزحف إليها. |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_to_delete_the_FAQ` | هل أنت متأكد من حذف هذا السؤال الشائع |
+| `resources/lang/ae/new-messages.php` | `in_this_page_you_can_add_edit_and_status_on_or_off_your_business_related_pages` | في هذه الصفحة يمكنك إضافة صفحات نشاطك التجاري وتعديلها وتشغيلها أو إيقافها |
+| `resources/lang/ae/new-messages.php` | `this_status_button_is_not_updatable_because_this_page_was_created_by_default.` | لا يمكن تغيير زر الحالة هذا لأن الصفحة منشأة افتراضيًا. |
+| `resources/lang/ae/new-messages.php` | `Upload_Icon` | رفع الأيقونة |
+| `resources/lang/ae/new-messages.php` | `options_to_edit_the_link_details_or_delete_the_link_from_your_list.` | خيارات لتعديل تفاصيل الرابط أو حذفه من قائمتك. |
+| `resources/lang/ae/new-messages.php` | `he_direct_url_to_your_profile_on_that_platform.` | الرابط المباشر لملفك الشخصي على تلك المنصة. |
+| `resources/lang/ae/new-messages.php` | `business_Process` | خطوات العمل |
+| `resources/lang/ae/new-messages.php` | `here_you_can_show_vendors_how_your_business_are_working_to_attract_them_sell_in_your_system` | هنا يمكنك أن توضح للبائعين كيف يسير عملك لجذبهم إلى البيع في نظامك |
+| `resources/lang/ae/new-messages.php` | `Business_Process` | إجراءات العمل |
+| `resources/lang/ae/new-messages.php` | `this_section_describes_the_setup_of_the_business_process_for_vendors.` | يصف هذا القسم إعداد خطوات العمل للبائعين. |
+| `resources/lang/ae/new-messages.php` | `Header_Image` | صورة الترويسة |
+| `resources/lang/ae/new-messages.php` | `upload_your_header_image` | ارفع صورة رأس الصفحة |
+| `resources/lang/ae/new-messages.php` | `For_android` | لنظام أندرويد |
+| `resources/lang/ae/new-messages.php` | `here_with_the_section_content_vendors_will_get_the_download_links_of_android_&_ios_app_download.` | من محتوى هذا القسم سيحصل البائعون على روابط تنزيل تطبيقي Android وiOS. |
+| `resources/lang/ae/new-messages.php` | `in_this_section_you_can_add_some_frequently_asked_questions_for_vendors` | في هذا القسم يمكنك إضافة بعض الأسئلة الشائعة للبائعين |
+| `resources/lang/ae/new-messages.php` | `add_faqs_from_this_section_you_can_add_ass_many_question_as_you_want` | أضف الأسئلة الشائعة من هذا القسم، ويمكنك إضافة أي عدد تريده من الأسئلة |
+| `resources/lang/ae/new-messages.php` | `Header_section` | قسم الترويسة |
+| `resources/lang/ae/new-messages.php` | `Header` | الترويسة |
+| `resources/lang/ae/new-messages.php` | `yes_turn_off` | نعم، أوقفه |
+| `resources/lang/ae/new-messages.php` | `Upload_your_Header_Image` | قم بتحميل صورة الترويسة |
+| `resources/lang/ae/new-messages.php` | `linkedIn` | لينكدإن |
+| `resources/lang/ae/new-messages.php` | `yes_turn_on` | نعم، شغّله |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_to_delete_the_social_media` | هل أنت متأكد من حذف حساب التواصل الاجتماعي هذا؟ |
+| `resources/lang/ae/new-messages.php` | `once_you_delete_this_social_media` | بمجرد حذف حساب التواصل الاجتماعي هذا |
+| `resources/lang/ae/new-messages.php` | `in_the_setup_social_media_link_you_can_select_social_media_name_and_add_social_media_link._save_the_social_media_link_and_name.` | في إعداد روابط التواصل الاجتماعي يمكنك اختيار اسم المنصة وإضافة الرابط، ثم احفظ الرابط والاسم. |
+| `resources/lang/ae/new-messages.php` | `Manage_digital_products_and_brands_visibility_preferences_for_the_shops` | إدارة تفضيلات ظهور المنتجات الرقمية والعلامات التجارية للمتاجر |
+| `resources/lang/ae/new-messages.php` | `to_add_new_digital_product_for_your_shop_visit` | لإضافة منتج رقمي جديد لمتجرك تفضل بزيارة |
+| `resources/lang/ae/new-messages.php` | `if_enabled_vendors_can_sell_digital_products_in_their_shops` | عند التفعيل يستطيع البائعون بيع المنتجات الرقمية في متاجرهم |
+| `resources/lang/ae/new-messages.php` | `if_disabled_vendors_can_not_sell_digital_products_in_their_shops` | عند الإيقاف لا يستطيع البائعون بيع المنتجات الرقمية في متاجرهم |
+| `resources/lang/ae/new-messages.php` | `if_disabled_brand_section_will_be_hidden_from_the_customer_app_and_website` | عند الإيقاف يُخفى قسم العلامات التجارية من تطبيق العميل والموقع |
+| `resources/lang/ae/new-messages.php` | `need_Product_Approval` | يحتاج المنتج إلى موافقة |
+| `resources/lang/ae/new-messages.php` | `vendors_need_admin_approval_to_add_new_product_to_their_shop` | يحتاج البائعون إلى موافقة الإدارة لإضافة منتج جديد إلى متجرهم |
+| `resources/lang/ae/new-messages.php` | `Set_the_stock_limit_for_the_reorder_level_vendors_can_see_all_products_that_need_to_be_restocked_in_a_section_when_they_reach_this_re-order_level` | حدد حد المخزون لإعادة الطلب. يمكن للبائعين رؤية كل المنتجات التي تحتاج إلى إعادة تخزين في قسم خاص عند وصولها إلى هذا الحد |
+| `resources/lang/ae/new-messages.php` | `Clean_Database` | تفريغ قاعدة البيانات |
+| `resources/lang/ae/new-messages.php` | `the_app_debug_selection_field_is_for_debugging_your_system_technical_issue` | حقل وضع تصحيح الأخطاء مخصص لتتبع المشكلات التقنية في نظامك |
+| `resources/lang/ae/new-messages.php` | `when_you_on_debug_mode_to_check_your_system_issues_&_error_then_you_can_live_or_dev_mode` | عند تشغيل وضع تصحيح الأخطاء لفحص مشكلات نظامك وأخطائه، يمكنك اختيار الوضع الفعلي (live) أو وضع التطوير (dev) |
+| `resources/lang/ae/new-messages.php` | `be_careful_when_change_anything_in_this_page._they_are_directly_connected_to_your_system_database` | كن حذرًا عند تغيير أي شيء في هذه الصفحة، فهي متصلة مباشرة بقاعدة بيانات نظامك |
+| `resources/lang/ae/new-messages.php` | `in_this_section_you_can_see_your_issue_by_changing_the_active_field_options.` | في هذا القسم يمكنك الوصول إلى مشكلتك بتغيير خيارات الحقل النشط. |
+| `resources/lang/ae/new-messages.php` | `this_field_is_read_only_mode.` | هذا الحقل للقراءة فقط. |
+| `resources/lang/ae/new-messages.php` | `false` | خطأ |
+| `resources/lang/ae/new-messages.php` | `dev` | بيئة التطوير |
+| `resources/lang/ae/new-messages.php` | `DB_database` | اسم قاعدة البيانات |
+| `resources/lang/ae/new-messages.php` | `6valley-admin-demo-jhisdfhisufjifjfijqw5467` | معرّف المشروع مثل my-project-id |
+| `resources/lang/ae/new-messages.php` | `in_this_page_you_can_setup_latest_version_app_forcefully_activate_for_the_users` | في هذه الصفحة يمكنك تحديد أحدث إصدار للتطبيق وفرض التحديث على المستخدمين |
+| `resources/lang/ae/new-messages.php` | `some_time_older_version_app_can_not_work_properly_and_crash_when_start_the_app` | أحيانًا لا يعمل الإصدار القديم من التطبيق بشكل صحيح وينهار عند تشغيله |
+| `resources/lang/ae/new-messages.php` | `for_android` | لنظام Android |
+| `resources/lang/ae/new-messages.php` | `download_URL_for_user_app` | رابط تنزيل تطبيق العميل |
+| `resources/lang/ae/new-messages.php` | `ios` | آيفون (iOS) |
+| `resources/lang/ae/new-messages.php` | `download_URL_For_user_App` | رابط تنزيل تطبيق المستخدم |
+| `resources/lang/ae/new-messages.php` | `download_URL_For_Vendor_App` | رابط تنزيل تطبيق البائع |
+| `resources/lang/ae/new-messages.php` | `minimum_Deliveryman_App_Version` | الحد الأدنى لإصدار تطبيق مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `download_URL_For_Deliveryman_App` | رابط تنزيل تطبيق مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `this_app_version_means_the_minimum_version_of_Vendor_Deliveryman_and_Customer_apps_that_are_required_for_the_update` | المقصود بإصدار التطبيق هو الحد الأدنى المطلوب لإصدارات تطبيقات البائع والمندوب والعميل للتحديث |
+| `resources/lang/ae/new-messages.php` | `your_server_php` | إصدار PHP على خادمك |
+| `resources/lang/ae/new-messages.php` | `upload_max_filesize` | الحد الأقصى لحجم الملف المرفوع |
+| `resources/lang/ae/new-messages.php` | `post_max_size` | الحد الأقصى لحجم POST |
+| `resources/lang/ae/new-messages.php` | `changing_some_settings_will_take_time_to_show_effect_please_clear_session_or_wait_for_60_minutes_else_browse_from_incognito_mode` | قد يستغرق ظهور أثر بعض الإعدادات وقتًا، امسح الجلسة أو انتظر 60 دقيقة، أو تصفّح في وضع التصفح المتخفي |
+| `resources/lang/ae/new-messages.php` | `there_are_system_dependencies_so_you_cannot_delete_it.` | لا يمكن حذفه لأن أجزاءً من النظام تعتمد عليه. |
+| `resources/lang/ae/new-messages.php` | `setup_languages` | إعداد اللغات |
+| `resources/lang/ae/new-messages.php` | `add_different_types_of_currency_for_different_types_of_country.` | أضف عملات مختلفة لبلدان مختلفة. |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_want_to_cleaned_the_selected_database` | هل أنت متأكد أنك تريد مسح بيانات قاعدة البيانات المحددة |
+| `resources/lang/ae/new-messages.php` | `new_currency_setup` | إعداد عملة جديدة |
+| `resources/lang/ae/new-messages.php` | `sellers` | البائعون |
+| `resources/lang/ae/new-messages.php` | `clean_database` | تنظيف قاعدة البيانات |
+| `resources/lang/ae/new-messages.php` | `currently_no_payment_gateway_supported_your_currency_active_at_least_one_gateway_that_support_your_currency._to_change_currency_setup_visit` | لا توجد حاليًا بوابة دفع تدعم عملتك، فعّل بوابة واحدة على الأقل تدعمها. لتغيير إعداد العملة تفضل بزيارة |
+| `resources/lang/ae/new-messages.php` | `if_enabled_customers_can_use_this_payment_method` | عند التفعيل يمكن للعملاء استخدام طريقة الدفع هذه |
+| `resources/lang/ae/new-messages.php` | `If_you_enable_this_payment_gateway_please_check_in_currency_settings_that_currency_support_this_gateway_or_not` | عند تفعيل بوابة الدفع هذه، تأكد من إعدادات العملة أنها تدعم هذه البوابة |
+| `resources/lang/ae/new-messages.php` | `if_you_turn_off_customer_can_not_pay_through_this_payment_gateway` | عند الإيقاف لا يستطيع العميل الدفع عبر بوابة الدفع هذه |
+| `resources/lang/ae/new-messages.php` | `during_use_this_from_website_or_app_need_real_required_data.` | عند استخدامها من الموقع أو التطبيق يلزم إدخال بيانات حقيقية. |
+| `resources/lang/ae/new-messages.php` | `other_wise_this_gateway_can_not_work.` | وإلا فلن تعمل هذه البوابة. |
+| `resources/lang/ae/new-messages.php` | `during_use_this_from_website_or_app_use_fake_required_data_to_test_payment_gateway_work_properly_or_not` | عند استخدامها من الموقع أو التطبيق، أدخل بيانات تجريبية للتأكد من أن بوابة الدفع تعمل بشكل صحيح |
+| `resources/lang/ae/new-messages.php` | `to_send_notifications_properly_you_can_setup_notification_text_from` | لإرسال الإشعارات بشكل صحيح يمكنك إعداد نص الإشعار من |
+| `resources/lang/ae/new-messages.php` | `Storage_Bucket` | حاوية التخزين (Bucket) |
+| `resources/lang/ae/new-messages.php` | `Now_go_the` | انتقل الآن إلى |
+| `resources/lang/ae/new-messages.php` | `Google_Tag_Manager` | مدير العلامات من جوجل |
+| `resources/lang/ae/new-messages.php` | `LinkedIn_Insight_Tag` | وسم LinkedIn Insight |
+| `resources/lang/ae/new-messages.php` | `turn_on_linkedin_insight` | قم بتشغيل LinkedIn Insight |
+| `resources/lang/ae/new-messages.php` | `turn_off_linkedin_insight` | قم بإيقاف تشغيل LinkedIn Insight |
+| `resources/lang/ae/new-messages.php` | `Linkedin_insight_tag_id` | معرّف وسم LinkedIn Insight |
+| `resources/lang/ae/new-messages.php` | `Enter_Linkedin_insight_tag_id` | أدخل معرّف Insight Tag الخاص بـ LinkedIn |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_to_turn_on_the_meta_pixel` | هل أنت متأكد من تشغيل Meta Pixel |
+| `resources/lang/ae/new-messages.php` | `Pinterest_Pixel` | بكسل Pinterest |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_to_turn_on_the_pinterest_pixel` | هل أنت متأكد من تشغيل بكسل Pinterest؟ |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_to_turn_off_the_pinterest_pixel` | هل أنت متأكد من إيقاف تشغيل بكسل Pinterest؟ |
+| `resources/lang/ae/new-messages.php` | `Snapchat_Pixel` | بكسل Snapchat |
+| `resources/lang/ae/new-messages.php` | `turn_on_Snapchat_Pixel` | تشغيل بكسل Snapchat |
+| `resources/lang/ae/new-messages.php` | `TikTok_Pixel` | بكسل TikTok |
+| `resources/lang/ae/new-messages.php` | `turn_on_twitter_pixel` | تشغيل بكسل X (تويتر) |
+| `resources/lang/ae/new-messages.php` | `turn_off_twitter_pixel` | إيقاف بكسل X (تويتر) |
+| `resources/lang/ae/new-messages.php` | `are_you_sure_to_turn_on_the_Twitter_pixel` | هل أنت متأكد من تشغيل بكسل X (تويتر)؟ |
+| `resources/lang/ae/new-messages.php` | `open_the_advertising_manager_or_platform_you_want_to_integrate_(e.g.,_meta_ads,_snapchat_ads,_google_analytics).` | افتح مدير الإعلانات أو المنصة التي تريد ربطها (مثل Meta Ads أو Snapchat Ads أو Google Analytics). |
+| `resources/lang/ae/new-messages.php` | `next_click_on_insight_tag.` | انقر بعد ذلك على Insight Tag. |
+| `resources/lang/ae/new-messages.php` | `after_that,_select_the_i_will_use_a_tag_manager_dropdown_and_copy_your_partner_id_from_the_box_provided.` | بعد ذلك اختر من القائمة المنسدلة «سأستخدم مدير العلامات» وانسخ معرّف الشريك من المربع المعروض. |
+| `resources/lang/ae/new-messages.php` | `to_get_your_snapchat_pixel_id,_log_in_to_your_snapchat_ads_manager.` | للحصول على معرّف بكسل Snapchat، سجّل الدخول إلى مدير إعلانات Snapchat. |
+| `resources/lang/ae/new-messages.php` | `click_on_business_in_the_top_bar_and_select_business_details_from_the_dropdown_menu.` | انقر على «Business» في الشريط العلوي واختر «Business details» من القائمة المنسدلة. |
+| `resources/lang/ae/new-messages.php` | `access_the_events_manager_by_clicking_on_connect_data_sources_in_the_top_right_corner.` | افتح مدير الأحداث بالنقر على ربط مصادر البيانات في الزاوية اليمنى العليا. |
+| `resources/lang/ae/new-messages.php` | `now,_create_your_pixel_by_selecting_manual_setup.` | الآن أنشئ البكسل الخاص بك باختيار الإعداد اليدوي. |
+| `resources/lang/ae/new-messages.php` | `to_find_your_pixel_id,_go_to_data_sources_in_the_left-hand_menu,_where_you_can_view_and_copy_your_pixel_id.` | للعثور على معرّف البكسل، انتقل إلى مصادر البيانات في القائمة اليسرى، حيث يمكنك عرضه ونسخه. |
+| `resources/lang/ae/new-messages.php` | `2_Factor` | التحقق بخطوتين |
+| `resources/lang/ae/new-messages.php` | `Twillo` | خدمة Twilio |
+| `resources/lang/ae/new-messages.php` | `3rd-social_media_login` | تسجيل الدخول عبر وسائل التواصل الاجتماعي (طرف ثالث) |
+| `resources/lang/ae/new-messages.php` | `upload_icon` | رفع الأيقونة |
+| `resources/lang/ae/new-messages.php` | `welcome_to_your_dashboard` | مرحبًا بكم في لوحة التحكم الخاصة بك |
+| `resources/lang/ae/new-messages.php` | `free_delivery_over_amount` | توصيل مجاني للطلبات فوق مبلغ |
+| `resources/lang/ae/new-messages.php` | `Install_Passport` | تثبيت Passport |
+| `resources/lang/ae/new-messages.php` | `social_media_chat` | دردشة وسائل التواصل الاجتماعي |
+| `resources/lang/ae/new-messages.php` | `pagination_limit_cannot_be_more_than_100` | لا يمكن أن يزيد عدد العناصر في الصفحة على 100 |
+| `resources/lang/ae/new-messages.php` | `pagination_limit_cannot_be_less_than_5` | لا يمكن أن يقل عدد العناصر في الصفحة عن 5 |
+| `resources/lang/ae/new-messages.php` | `if_you_turn_of_the_availability_status_this_page_will_not_show_in_the_customer_app_and_website.` | إذا أوقفت حالة التوفر، فلن تظهر هذه الصفحة في تطبيق العميل والموقع. |
+| `resources/lang/ae/new-messages.php` | `Refund_config_updated_successfully` | تم تحديث إعدادات الاسترداد بنجاح |
+| `resources/lang/ae/new-messages.php` | `The_minimum_add_fund_amount_must_be_at_least_1` | يجب ألا يقل الحد الأدنى لمبلغ إضافة الرصيد عن 1 |
+| `resources/lang/ae/new-messages.php` | `remove_Stock_Out_Products_From_The_List` | إزالة المنتجات نافدة المخزون من القائمة |
+| `resources/lang/ae/new-messages.php` | `this_is_the_service_key_ID_file_and_also_after_AuthKey_that_is_the_key_ID` | هذا ملف مفتاح الخدمة، وما يلي AuthKey في اسمه هو معرّف المفتاح |
+| `resources/lang/ae/new-messages.php` | `type_your_subtitle_text` | اكتب نص العنوان الفرعي |
+| `resources/lang/ae/new-messages.php` | `ABC` | أحمد |
+| `resources/lang/ae/new-messages.php` | `download_the_file_in_device_named` | نزّل على جهازك الملف المسمى |
+| `resources/lang/ae/new-messages.php` | `restock_product_List` | قائمة طلبات إعادة التوفير |
+| `resources/lang/ae/new-messages.php` | `clearance_sale_products` | منتجات تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `NID` | الهوية الوطنية |
+| `resources/lang/ae/new-messages.php` | `Add_Fund_Transaction_Status` | حالة معاملة إضافة الرصيد |
+| `resources/lang/ae/new-messages.php` | `offer_banner` | بانر العرض |
+| `resources/lang/ae/new-messages.php` | `this_setup_not_related_or_overwrite_to_your_business_information.` | هذا الإعداد غير مرتبط بمعلومات نشاطك التجاري ولا يستبدلها. |
+| `resources/lang/ae/new-messages.php` | `Notification_Messages` | رسائل الإشعارات |
+| `resources/lang/ae/new-messages.php` | `Push_Notification` | الإشعارات الفورية |
+| `resources/lang/ae/new-messages.php` | `here_you_setup_your_all_push_notification` | هنا تضبط جميع الإشعارات الفورية |
+| `resources/lang/ae/new-messages.php` | `the_name_of_the_delivery_person` | اسم مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `after_the_theme_file_is_successfully_uploaded,_you_will_be_given_the_option_to_activate_it_immediately` | بعد رفع ملف القالب بنجاح، سيظهر لك خيار تفعيله فورًا |
+| `resources/lang/ae/new-messages.php` | `Notify_Through_Push_Notification` | التنبيه عبر الإشعارات الفورية |
+| `resources/lang/ae/new-messages.php` | `For_Ready_After_Sale_deliveries,_customers_pay_first_then_vendor_uploads_the_digital_products_that_become_available_to_customers_for_download` | في المنتجات التي تُجهَّز بعد البيع، يدفع العملاء أولاً ثم يرفع البائع المنتجات الرقمية لتصبح متاحة لهم للتنزيل |
+| `resources/lang/ae/new-messages.php` | `Pricing_&_others` | التسعير وأمور أخرى |
+| `resources/lang/ae/new-messages.php` | `Order_is_already_delivered_and_transaction_amount_has_been_disbursed_changing_status_can_be_the_reason_of_miscalculation` | تم تسليم الطلب وصرف مبلغ المعاملة، وقد يسبب تغيير الحالة خطأ في الحسابات |
+| `resources/lang/ae/new-messages.php` | `think_before_you_proceed` | فكّر قبل المتابعة |
+| `resources/lang/ae/new-messages.php` | `vendors_need_approval_from_the_admin_before_their_updated_shipping_cost_is_applied.` | يحتاج البائعون إلى موافقة الإدارة قبل تطبيق تكلفة الشحن المحدّثة. |
+| `resources/lang/ae/new-messages.php` | `the_reward_is_added_to_their_wallet_when_someone_they_refer_places_and_completes_their_first_order_on_the_platform.` | تُضاف المكافأة إلى محفظتهم عندما يقدّم من دعوه طلبه الأول على المنصة ويكتمل. |
+| `resources/lang/ae/new-messages.php` | `Optimize_Type` | نوع التحسين |
+| `resources/lang/ae/new-messages.php` | `digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_eg_(bkash,_nagad,_rocket)_credit_debit_cards_or_internet_banking_integrated_within_the_system_when_the_order_is_placed.` | يتيح الدفع الرقمي للعملاء دفع طلباتهم عبر الإنترنت عند تقديم الطلب بطرق مثل محافظ الهاتف المحمول (مثل bKash وNagad وRocket) أو بطاقات الائتمان والخصم أو الخدمات المصرفية عبر الإنترنت المدمجة في النظام. |
+| `resources/lang/ae/new-messages.php` | `offline_payment_means_the_customer_places_an_order_on_your_website_but_pays_later_using_a_method_outside_the_website_like_a_direct_bank_transfer_or_paying_cash_in_person.` | الدفع اليدوي يعني أن العميل يقدم طلبًا على موقعك لكنه يدفع لاحقًا بطريقة خارج الموقع، مثل التحويل المصرفي المباشر أو الدفع نقدًا. |
+| `resources/lang/ae/new-messages.php` | `after_the_payment,_the_customer_or_admin_must_update_the_payment_details_in_the_order.` | بعد الدفع، يجب على العميل أو الإدارة تحديث تفاصيل الدفع في الطلب. |
+| `resources/lang/ae/new-messages.php` | `push_a_description_and_also_identifier_and_continue` | ضع وصفًا ومعرّفًا أيضًا ثم تابع |
+| `resources/lang/ae/new-messages.php` | `this_setting_allows_the_admin_to_set_the_amount_(in_default_currency)_that_a_referring_customer_will_earn.` | يتيح هذا الإعداد للإدارة تحديد المبلغ (بالعملة الافتراضية) الذي يكسبه العميل صاحب الدعوة. |
+| `resources/lang/ae/new-messages.php` | `to_configure_an_offline_payment_method,_follow_these_steps:` | لضبط طريقة دفع يدوي، اتبع الخطوات التالية: |
+| `resources/lang/ae/new-messages.php` | `this_setting_lets_the_admin_define_how_many_loyalty_points_are_equal_to_1_unit_currency` | يتيح هذا الإعداد للإدارة تحديد عدد نقاط الولاء التي تساوي وحدة واحدة من العملة |
+| `resources/lang/ae/new-messages.php` | `to_make_the_order_from_versatile_customers_on_your_website_and_apps.` | لاستقبال الطلبات من مختلف العملاء على موقعك وتطبيقاتك. |
+| `resources/lang/ae/new-messages.php` | `Mam` | سيدتي |
+| `resources/lang/ae/new-messages.php` | `Until_i_Change` | حتى أوقفه بنفسي |
+| `resources/lang/ae/new-messages.php` | `Total_Reviews` | إجمالي التقييمات |
+| `resources/lang/ae/new-messages.php` | `your_shop_is_not_live_now.` | متجرك غير مفعّل حاليًا. |
+| `resources/lang/ae/new-messages.php` | `to_create_new_product_got_to_product_add` | لإنشاء منتج جديد انتقل إلى إضافة منتج |
+| `resources/lang/ae/new-messages.php` | `Other_Setup` | إعدادات أخرى |
+| `resources/lang/ae/new-messages.php` | `in_tis_page_you_can_create_a_new_business_pages.` | في هذه الصفحة يمكنك إنشاء صفحات نشاط تجاري جديدة. |
+| `resources/lang/ae/new-messages.php` | `shop_address_must_be_a_string` | يجب أن يكون عنوان المتجر نصًا |
+| `resources/lang/ae/new-messages.php` | `the_play_store_download_url_must_be_a_string` | يجب أن يكون رابط التنزيل من Play Store نصًا |
+| `resources/lang/ae/new-messages.php` | `show_Stock_Out_Products_In_The_Last` | عرض المنتجات نافدة المخزون في آخر القائمة |
+| `resources/lang/ae/new-messages.php` | `show_Product_In_The_Last_If_Store_Is_Temporarily_Off` | عرض المنتج في آخر القائمة إذا كان المتجر متوقفًا مؤقتًا |
+| `resources/lang/ae/new-messages.php` | `after_change_any_setup_in_this_page_must_click_the_save_information` | بعد تغيير أي إعداد في هذه الصفحة يجب الضغط على حفظ المعلومات |
+| `resources/lang/ae/new-messages.php` | `button_otherwise_changes_are_not_work.` | الزر وإلا فلن تُطبَّق التغييرات. |
+| `resources/lang/ae/new-messages.php` | `sort_By_Most_Order` | فرز حسب الأكثر طلبًا |
+| `resources/lang/ae/new-messages.php` | `the_Vendor_list_arranges_all_vendors_based_on_the_latest_join_that_are_highly_rated_by_customer_choice_and_also_in_alphabetic_order` | ترتّب قائمة البائعين كل البائعين حسب أحدث انضمام أو الأعلى تقييمًا من العملاء أو أبجديًا |
+| `resources/lang/ae/new-messages.php` | `show_Currently_Closed_Stores_In_The_Last` | عرض المتاجر المغلقة حاليًا في آخر القائمة |
+| `resources/lang/ae/new-messages.php` | `show_Temporarily_Off_Stores_In_The_Last` | عرض المتاجر المتوقفة مؤقتًا في آخر القائمة |
+| `resources/lang/ae/new-messages.php` | `the_featured_product_means_the_product_list_which_are_mostly_ordered` | المنتجات المميزة هي قائمة المنتجات الأكثر طلبًا |
+| `resources/lang/ae/new-messages.php` | `top_Vendor` | أفضل البائعين |
+| `resources/lang/ae/new-messages.php` | `show_4+_Rated_Sellers` | إظهار البائعين بتقييم 4 فأكثر |
+| `resources/lang/ae/new-messages.php` | `show_3.5+_Rated_Sellers` | إظهار البائعين بتقييم 3.5 فأكثر |
+| `resources/lang/ae/new-messages.php` | `show_2+_Rated_Sellers` | إظهار البائعين بتقييم 2 فأكثر |
+| `resources/lang/ae/new-messages.php` | `top_rated_products_are_the_mostly_ordered_product_list_of_customer_choice_which_are_highly_rated_and_reviewed` | المنتجات الأعلى تقييمًا هي قائمة المنتجات الأكثر طلبًا من اختيار العملاء والحاصلة على تقييمات ومراجعات عالية |
+| `resources/lang/ae/new-messages.php` | `show_4+_Rated_Products` | إظهار المنتجات بتقييم 4 فأكثر |
+| `resources/lang/ae/new-messages.php` | `show_3+_Rated_Products` | إظهار المنتجات بتقييم 3 فأكثر |
+| `resources/lang/ae/new-messages.php` | `After_changes_all_information_make_sure_you_click` | بعد تعديل المعلومات تأكد من الضغط على |
+| `resources/lang/ae/new-messages.php` | `Esc` | مفتاح Esc |
+| `resources/lang/ae/new-messages.php` | `email_already_has_been_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/ae/new-messages.php` | `Payment_success` | تم الدفع بنجاح |
+| `resources/lang/ae/new-messages.php` | `all_Vendor` | كل البائعين |
+| `resources/lang/ae/new-messages.php` | `shop_Edit` | تعديل المتجر |
+| `resources/lang/ae/new-messages.php` | `The_method_name_has_already_been_taken` | اسم الطريقة مستخدم بالفعل |
+| `resources/lang/ae/new-messages.php` | `The_method_name_must_be_a_string` | يجب أن يكون اسم الطريقة نصًا |
+| `resources/lang/ae/new-messages.php` | `disabling_this_option_will_temporarily_close_the_inhouse_shop_on_the_customer_app_and_website` | سيؤدي تعطيل هذا الخيار إلى إغلاق متجر المنصة مؤقتًا في تطبيق العميل والموقع |
+| `resources/lang/ae/new-messages.php` | `vendor_product_sale_Report` | تقرير مبيعات منتجات البائع |
+| `resources/lang/ae/new-messages.php` | `cash_on_delivery_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.` | الدفع عند الاستلام يعني أن العملاء يدفعون ثمن طلبهم نقدًا عندما يوصله مندوب التوصيل إلى عنوانهم. |
+| `resources/lang/ae/new-messages.php` | `digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_(e.g.,_bkash,_nagad,_rocket),_credit/debit_cards,_or_internet_banking_before_the_product_is_shipped.` | يتيح الدفع الرقمي للعملاء دفع طلباتهم عبر الإنترنت بطرق مثل محافظ الهاتف المحمول (مثل bKash أو Nagad أو Rocket) أو بطاقات الائتمان/الخصم أو الخدمات المصرفية عبر الإنترنت قبل شحن المنتج. |
+| `resources/lang/ae/new-messages.php` | `when_the_status_is_off_the_blog_is_saved_as_a_draft_and_will_not_be_displayed_on_the_website_setting_it_to_on_will_publish_it_to_the_website.` | عند إيقاف الحالة يُحفظ المقال مسودةً ولا يظهر في الموقع، وعند تشغيلها يُنشر فيه. |
+| `resources/lang/ae/new-messages.php` | `if_enabled,WhatsApp_chatting_option_will_be_hidden_from_the_system` | عند التفعيل سيُخفى خيار المحادثة عبر WhatsApp من النظام |
+| `resources/lang/ae/new-messages.php` | `New_Slider` | شريحة جديدة |
+| `resources/lang/ae/new-messages.php` | `if_enabled,_vendors_must_get_approval_from_the_admin_before_their_new_products_are_shown_online.` | عند التفعيل يلزم البائعين الحصول على موافقة الإدارة قبل عرض منتجاتهم الجديدة. |
+| `resources/lang/ae/new-messages.php` | `if_enabled,_vendors_must_get_admin_approval_before_their_updated_shipping_cost_is_applied.` | عند التفعيل يلزم البائعين الحصول على موافقة الإدارة قبل تطبيق تكلفة الشحن المحدّثة. |
+| `resources/lang/ae/new-messages.php` | `Robots_Meta_Content_&_OG_Meta_Content` | وسوم Robots التعريفية ووسوم OG التعريفية |
+| `resources/lang/ae/new-messages.php` | `optimize_your_Websites_performance_indexing_status_and_search_visibility` | حسّن أداء موقعك وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `no_Follow` | nofollow (عدم تتبع الروابط) |
+| `resources/lang/ae/new-messages.php` | `new_Arrival_Products` | المنتجات الواصلة حديثًا |
+| `resources/lang/ae/new-messages.php` | `these_new_arrival_products_are_items_recently_added_to_the_list_within_a_specific_time_frame_and_have_positive_reviews_&_ratings` | المنتجات الجديدة هي العناصر المضافة مؤخرًا خلال فترة محددة ولها تقييمات ومراجعات إيجابية |
+| `resources/lang/ae/new-messages.php` | `set_duration` | تحديد المدة |
+| `resources/lang/ae/new-messages.php` | `New_Arrival` | وصل حديثًا |
+| `resources/lang/ae/new-messages.php` | `if_it_is_added_with_in_x_days_months` | إذا أُضيف خلال X من الأيام أو الأشهر |
+| `resources/lang/ae/new-messages.php` | `by_this_section_you_can_grab_the_customer_trust_that_will_increase_you_revenue.` | من خلال هذا القسم يمكنك كسب ثقة العملاء مما سيزيد من إيراداتك. |
+| `resources/lang/ae/new-messages.php` | `this_section_represents_why_vendor_sell_their_product_in_your_business` | يعرض هذا القسم أسباب بيع البائعين منتجاتهم لديك |
+| `resources/lang/ae/new-messages.php` | `upload_why_sell_with_us_image` | رفع صورة «لماذا تبيع معنا» |
+| `resources/lang/ae/new-messages.php` | `reasons_why_vendor_will_sell_business_with_you` | أسباب تدفع البائع إلى البيع معك |
+| `resources/lang/ae/new-messages.php` | `why_sell_with_us_setup` | إعداد قسم «لماذا تبيع معنا» |
+| `resources/lang/ae/new-messages.php` | `best_practices_for_data_purging_and_optimization.` | أفضل الممارسات لحذف البيانات القديمة وتحسين قاعدة البيانات. |
+| `resources/lang/ae/new-messages.php` | `the_option_you_select_customer_will_have_the_option_to_login_customer_app_&_websites` | الخيار الذي تحدده سيتاح للعميل لتسجيل الدخول إلى تطبيق العميل والموقع |
+| `resources/lang/ae/new-messages.php` | `manage_the_settings_for_how_many_times_a_user_can_try_to_enter_the_otp.` | إدارة إعدادات عدد مرات محاولة المستخدم إدخال رمز التحقق. |
+| `resources/lang/ae/new-messages.php` | `maximum_OTP_Hit` | الحد الأقصى لمحاولات رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `set_how_many_times_a_user_can_hit_the_wrong_OTPs.` | حدد عدد المرات التي يمكن للمستخدم فيها إدخال رمز تحقق خاطئ. |
+| `resources/lang/ae/new-messages.php` | `maximum_login_hit` | الحد الأقصى لمحاولات تسجيل الدخول |
+| `resources/lang/ae/new-messages.php` | `OTP_&_login_attempts` | رمز التحقق ومحاولات تسجيل الدخول |
+| `resources/lang/ae/new-messages.php` | `if_enabled_users_will_receive_this_mail` | عند التفعيل سيتلقى المستخدمون هذا البريد |
+| `resources/lang/ae/new-messages.php` | `if_disabled_users_would_not_receive_this_mail` | عند الإيقاف لن يتلقى المستخدمون هذا البريد |
+| `resources/lang/ae/new-messages.php` | `upload_your_icon` | رفع الأيقونة |
+| `resources/lang/ae/new-messages.php` | `mail_body` | نص الرسالة |
+| `resources/lang/ae/new-messages.php` | `order_Information_will_be_automatically_bind_from_database` | ستُملأ معلومات الطلب تلقائيًا من قاعدة البيانات |
+| `resources/lang/ae/new-messages.php` | `main_Banner` | البانر الرئيسي |
+| `resources/lang/ae/new-messages.php` | `footer_Banner` | بانر التذييل |
+| `resources/lang/ae/new-messages.php` | `main_Section_Banner` | بانر القسم الرئيسي |
+| `resources/lang/ae/new-messages.php` | `banner_URL` | رابط البانر |
+| `resources/lang/ae/new-messages.php` | `banner_table` | جدول البانرات |
+| `resources/lang/ae/new-messages.php` | `upload_your_forgot_password_logo.` | ارفع شعار صفحة «نسيت كلمة المرور». |
+| `resources/lang/ae/new-messages.php` | `in_this_section,_you_can_add_offline_payment_methods_to_make_them_available_as_offline_payment_options_for_the_customers` | في هذا القسم يمكنك إضافة طرق الدفع اليدوي لإتاحتها كخيارات دفع للعملاء |
+| `resources/lang/ae/new-messages.php` | `to_make_available_these_payment_options,_you_must_enable_the_offline_payment_option_from` | لإتاحة خيارات الدفع هذه، يجب تفعيل خيار الدفع اليدوي من |
+| `resources/lang/ae/new-messages.php` | `to_use_offline_payments,_you_need_to_set_up_at_least_one_offline_payment_method` | لاستخدام الدفع اليدوي، يلزم إعداد طريقة دفع يدوي واحدة على الأقل |
+| `resources/lang/ae/new-messages.php` | `if_enabled_customers_can_pay_through_different_payment_methods_outside_your_system` | عند التفعيل يمكن للعملاء الدفع بطرق دفع خارج نظامك |
+| `resources/lang/ae/new-messages.php` | `if_disabled_customers_can_only_pay_through_the_system_supported_payment_methods` | عند الإيقاف لا يستطيع العملاء الدفع إلا بطرق الدفع التي يدعمها النظام |
+| `resources/lang/ae/new-messages.php` | `offline_payment_methods_list` | قائمة طرق الدفع اليدوي |
+| `resources/lang/ae/new-messages.php` | `this_section_displays_all_offline_payment_methods_available_for_use.` | يعرض هذا القسم جميع طرق الدفع اليدوي المتاحة للاستخدام. |
+| `resources/lang/ae/new-messages.php` | `Back_to_Offline_Payment_Mathods` | العودة إلى طرق الدفع اليدوي |
+| `resources/lang/ae/new-messages.php` | `AVC_bank` | بنك AVC |
+| `resources/lang/ae/new-messages.php` | `add_relevant_input_fields_for_customers_to_fill-up_after_completing_the_offline_payment` | أضف حقول الإدخال التي يملؤها العملاء بعد إتمام الدفع اليدوي |
+| `resources/lang/ae/new-messages.php` | `you_can_add_multiple_input_fields_&_place_holders_and_define_them_as_‘Is_Required’,_so_customers_cannot_complete_offline_payment_without_adding_that_information` | يمكنك إضافة حقول إدخال متعددة ونصوص إرشادية وتحديدها كإلزامية، بحيث لا يتمكن العملاء من إتمام الدفع اليدوي دون إدخال تلك المعلومات |
+| `resources/lang/ae/new-messages.php` | `please_ensure_that_your_firebase_configuration_is_set_up_before_using_these_features_check` | يرجى التأكد من ضبط إعدادات Firebase قبل استخدام هذه الميزات. تحقق |
+| `resources/lang/ae/new-messages.php` | `login_as_your_customer_social_media_login_turn_the_switch_&_setup_the_required_files` | لتفعيل دخول العملاء بحسابات التواصل الاجتماعي، شغّل المفتاح وأعدّ الحقول المطلوبة |
+| `resources/lang/ae/new-messages.php` | `store_Client_ID` | معرّف العميل |
+| `resources/lang/ae/new-messages.php` | `add_the_unique_client_ID` | أضف معرّف العميل الفريد |
+| `resources/lang/ae/new-messages.php` | `store_Client_Secret_Key` | المفتاح السري للعميل |
+| `resources/lang/ae/new-messages.php` | `enter_the_URL_of_your_website_as_an_authorized_JavaScript_origin` | أدخل رابط موقعك كمصدر JavaScript معتمد (Authorized JavaScript origin) |
+| `resources/lang/ae/new-messages.php` | `go_to_the_Facebook_Developer_website` | انتقل إلى موقع Facebook للمطورين |
+| `resources/lang/ae/new-messages.php` | `click_continue_and_download_the_file_in_device_named_AuthKey_ID.p8_(store_it_safely_and_it_is_used_for_push_notification)` | انقر فوق متابعة ثم نزّل الملف المسمى AuthKey ID.p8 على جهازك (احفظه بأمان فهو يُستخدم للإشعارات الفورية) |
+| `resources/lang/ae/new-messages.php` | `Codecanyon_Purchase_Code` | رمز الشراء من Codecanyon |
+| `resources/lang/ae/new-messages.php` | `if_enabled_this_flash_sale_will_be_available_on_the_website_and_customer_app` | عند التفعيل يتاح هذا العرض الخاطف في الموقع وتطبيق العميل |
+| `resources/lang/ae/new-messages.php` | `if_disabled_this_flash_sale_will_be_hidden_from_the_user_website_and_customer_app` | عند الإيقاف يُخفى هذا العرض الخاطف من الموقع وتطبيق العميل |
+| `resources/lang/ae/new-messages.php` | `add_meta_titles_descriptions_and_images_for_blogs` | أضف العناوين والأوصاف والصور التعريفية للمقالات |
+| `resources/lang/ae/new-messages.php` | `add_the_blogs_title_name_taglines_etc_here` | أضف هنا عنوان المقال واسمه وعباراته الترويجية وغيرها |
+| `resources/lang/ae/new-messages.php` | `block` | حظر |
+| `resources/lang/ae/new-messages.php` | `Shop_Banner` | بانر المتجر |
+| `resources/lang/ae/new-messages.php` | `last_Name` | اسم العائلة |
+| `resources/lang/ae/new-messages.php` | `deliveryman_image` | صورة مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `Activation_failed` | فشل التفعيل |
+| `resources/lang/ae/new-messages.php` | `here_you_can_set_your_brand_logo_and_cover_for_website_and_app.` | هنا يمكنك تعيين شعار علامتك التجارية وصورة الغلاف للموقع والتطبيق. |
+| `resources/lang/ae/new-messages.php` | `country_code_must_be_a_string` | يجب أن يكون رمز البلد نصًا |
+| `resources/lang/ae/new-messages.php` | `The_tin_certificate_must_not_exceed_5MB` | يجب ألا يتجاوز حجم شهادة الرقم الضريبي 5 ميجابايت |
+| `resources/lang/ae/new-messages.php` | `A/C_No` | رقم الحساب |
+| `resources/lang/ae/new-messages.php` | `The_tin_certificate_must_be_a_file_of_type_pdf_doc_docx` | يجب أن تكون شهادة الرقم الضريبي ملفًا من نوع pdf doc docx |
+| `resources/lang/ae/new-messages.php` | `The_tin_expire_date_must_be_a_future_date` | يجب أن يكون تاريخ انتهاء الرقم الضريبي في المستقبل |
+| `resources/lang/ae/new-messages.php` | `The_tin_expire_date_must_be_a_valid_date_format` | يجب أن يكون تاريخ انتهاء الرقم الضريبي بصيغة تاريخ صحيحة |
+| `resources/lang/ae/new-messages.php` | `The_tin_expire_date_field_is_required` | حقل تاريخ انتهاء الرقم الضريبي مطلوب |
+| `resources/lang/ae/new-messages.php` | `The_tin_identification_number_must_be_string` | يجب أن يكون رقم التعريف الضريبي نصًا |
+| `resources/lang/ae/new-messages.php` | `The_tin_identification_number_field_is_required` | حقل رقم التعريف الضريبي مطلوب |
+| `resources/lang/ae/new-messages.php` | `All_Request` | كل الطلبات |
+| `resources/lang/ae/new-messages.php` | `Withdraw` | سحب |
+| `resources/lang/ae/new-messages.php` | `Please_update_the_configuration_first` | يرجى تحديث الإعدادات أولًا |
+| `resources/lang/ae/new-messages.php` | `registration_success_login_now` | تم التسجيل بنجاح، سجّل الدخول الآن |
+| `resources/lang/ae/new-messages.php` | `The_stock_limit_must_be_at_least_0` | يجب ألا يقل حد المخزون عن 0 |
+| `resources/lang/ae/new-messages.php` | `The_tin_certificate_must_be_a_file_of_type_pdf_doc_docx_jpg` | يجب أن تكون شهادة الرقم الضريبي ملفًا من نوع pdf doc docx jpg |
+| `resources/lang/ae/new-messages.php` | `tin_number` | الرقم الضريبي |
+| `resources/lang/ae/new-messages.php` | `come_back_soon` | عد قريبًا |
+| `resources/lang/ae/new-messages.php` | `update_Deliveryman` | تحديث مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `The_email_has_already_been_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/ae/new-messages.php` | `vendor_Earning` | أرباح البائع |
+| `resources/lang/ae/new-messages.php` | `total_In_House_Products` | إجمالي منتجات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `total_Shop` | إجمالي المتاجر |
+| `resources/lang/ae/new-messages.php` | `commission_Earning` | أرباح العمولة |
+| `resources/lang/ae/new-messages.php` | `discount_Given` | الخصم الممنوح |
+| `resources/lang/ae/new-messages.php` | `refund_Given` | الاسترداد الممنوح |
+| `resources/lang/ae/new-messages.php` | `total_Vendor` | إجمالي البائعين |
+| `resources/lang/ae/new-messages.php` | `pending_Request` | طلب قيد الانتظار |
+| `resources/lang/ae/new-messages.php` | `inhouse_sale` | مبيعات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `total_Deliveryman` | إجمالي مندوبي التوصيل |
+| `resources/lang/ae/new-messages.php` | `Free_Delivery_Promotion` | عرض التوصيل المجاني |
+| `resources/lang/ae/new-messages.php` | `total_In-House_Products` | إجمالي منتجات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `excel` | إكسل |
+| `resources/lang/ae/new-messages.php` | `users` | المستخدمون |
+| `resources/lang/ae/new-messages.php` | `expense_Transaction_Statement` | كشف معاملات المصروفات |
+| `resources/lang/ae/new-messages.php` | `soon_Stock_Out` | المخزون على وشك النفاد |
+| `resources/lang/ae/new-messages.php` | `TIN` | الرقم الضريبي |
+| `resources/lang/ae/new-messages.php` | `Exp` | تنتهي |
+| `resources/lang/ae/new-messages.php` | `add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode` | أضف ملاحظة للإدارة تظهر أثناء وضع الإجازة |
+| `resources/lang/ae/new-messages.php` | `the_ongoing_order_amount_will_be_shown_here` | يظهر هنا مبلغ الطلبات الجارية |
+| `resources/lang/ae/new-messages.php` | `already_Settled` | تمت تسويته بالفعل |
+| `resources/lang/ae/new-messages.php` | `order_Report_List` | قائمة تقارير الطلبات |
+| `resources/lang/ae/new-messages.php` | `total_Product` | إجمالي المنتجات |
+| `resources/lang/ae/new-messages.php` | `total_Discount_Given` | إجمالي الخصم الممنوح |
+| `resources/lang/ae/new-messages.php` | `if_disabled_loyalty_point_option_will_be_hidden_from_the_customers_each_order_when_order_place` | عند الإيقاف تُخفى نقاط الولاء من كل طلب عند تقديم العميل له |
+| `resources/lang/ae/new-messages.php` | `if_enabled_the_loyalty_point_option_will_be_available_to_the_customers_each_order_when_order_place` | عند التفعيل تظهر نقاط الولاء للعميل في كل طلب عند تقديمه |
+| `resources/lang/ae/new-messages.php` | `emergency_Contact` | جهة اتصال للطوارئ |
+| `resources/lang/ae/new-messages.php` | `Request_Timeount` | وقت الطلب |
+| `resources/lang/ae/new-messages.php` | `search_delivery_men` | البحث عن مندوبي التوصيل |
+| `resources/lang/ae/new-messages.php` | `Business_Tin` | الرقم الضريبي للنشاط |
+| `resources/lang/ae/new-messages.php` | `withdraw_setup` | إعداد السحب |
+| `resources/lang/ae/new-messages.php` | `All_Request_List_Table` | جدول قائمة جميع الطلبات |
+| `resources/lang/ae/new-messages.php` | `set_the_stock_alert_level_the_system_will_notify_when_your_product_stock_gets_down_to_this_number` | حدد مستوى تنبيه المخزون، وسينبهك النظام عندما يصل مخزون المنتج إلى هذا العدد |
+| `resources/lang/ae/new-messages.php` | `refunded_request_updated_successfully!!` | تم تحديث طلب الاسترداد بنجاح!! |
+| `resources/lang/ae/new-messages.php` | `if_you_turn_on_the_option_your_store_temporarily_hide_the_inhouse_shop_on_the_customer_app_and_the_website` | عند تشغيل الخيار يُخفى متجر المنصة مؤقتًا من تطبيق العميل والموقع |
+| `resources/lang/ae/new-messages.php` | `withdraw_request_process` | معالجة طلب السحب |
+| `resources/lang/ae/new-messages.php` | `earning_statement` | كشف الأرباح |
+| `resources/lang/ae/new-messages.php` | `earning_Statement` | بيان الأرباح |
+| `resources/lang/ae/new-messages.php` | `company_name_must_be_a_string` | يجب أن يكون اسم الشركة نصًا |
+| `resources/lang/ae/new-messages.php` | `Who_share_the_Code` | من يشارك الرمز |
+| `resources/lang/ae/new-messages.php` | `notification_count` | عدد الإشعارات |
+| `resources/lang/ae/new-messages.php` | `if_you_turn_off_the_option_your_store_temporarily_hide_the_inhouse_shop_on_the_customer_app_and_the_website` | عند إيقاف الخيار يُخفى متجر المنصة مؤقتًا من تطبيق العميل والموقع |
+| `resources/lang/ae/new-messages.php` | `deliveryman_Incentive` | حافز مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `limit_for_same_user_is_required` | حد الاستخدام للمستخدم الواحد مطلوب |
+| `resources/lang/ae/new-messages.php` | `vendor_earning` | أرباح البائع |
+| `resources/lang/ae/new-messages.php` | `wish_listed_products` | المنتجات المضافة إلى المفضلة |
+| `resources/lang/ae/new-messages.php` | `google_map_apis` | واجهات برمجة خرائط جوجل |
+| `resources/lang/ae/new-messages.php` | `once_deleted,_the_withdrawal_request_cannot_be_recovered_and_it_will_not_appear_in_your_withdrawal_request_method_list` | بعد الحذف لا يمكن استرداد طلب السحب ولن يظهر في قائمة طرق طلبات السحب |
+| `resources/lang/ae/new-messages.php` | `404_logs` | سجلات 404 |
+| `resources/lang/ae/new-messages.php` | `the_app_store_download_url_must_be_a_string` | يجب أن يكون رابط التنزيل من App Store نصًا |
+| `resources/lang/ae/new-messages.php` | `Successfully_seen` | تم الاطلاع بنجاح |
+| `resources/lang/ae/new-messages.php` | `Check_minimum_order_amount_requirement` | تحقق من استيفاء الحد الأدنى لقيمة الطلب |
+| `resources/lang/ae/new-messages.php` | `refund_list` | قائمة طلبات الاسترداد |
+| `resources/lang/ae/new-messages.php` | `you_have_already_approved_refund_status_once` | لقد سبق أن وافقت على الاسترداد مرة واحدة |
+| `resources/lang/ae/new-messages.php` | `also_show_in_home_page` | يظهر أيضًا في الصفحة الرئيسية |
+| `resources/lang/ae/new-messages.php` | `provide_vendor_business_tin_and_related_information_for_taxpayer_verification` | أدخل الرقم الضريبي لنشاط البائع والمعلومات المرتبطة به للتحقق من دافع الضريبة |
+| `resources/lang/ae/new-messages.php` | `provide_your_business_tax_id_and_related_information_for_taxpayer_verification` | أدخل الرقم الضريبي لنشاطك والمعلومات المرتبطة به للتحقق من دافع الضرائب |
+| `resources/lang/ae/new-messages.php` | `here_you_can_see_your_business_tin_certificate.` | هنا يمكنك الاطلاع على شهادة الرقم الضريبي لنشاطك التجاري. |
+| `resources/lang/ae/new-messages.php` | `The_bottom_banner_type_must_be` | يجب أن يكون نوع البانر السفلي |
+| `resources/lang/ae/new-messages.php` | `explore_our_vendor_FAQ_section_for_answers_to_any_queries_you_may_have_about_joining_our_platform_as_a_vendor` | تصفح قسم الأسئلة الشائعة للبائعين لتجد إجابات استفساراتك حول الانضمام إلى منصتنا كبائع |
+| `resources/lang/ae/new-messages.php` | `please_check_your_SMS_for_OTP` | يرجى مراجعة رسائلك النصية للحصول على رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `total_transaction` | إجمالي المعاملات |
+| `resources/lang/ae/new-messages.php` | `Someone_used_your_referral_code_once_order_is_placed_you_will_get_your_rewards` | استخدم شخص ما رمز دعوتك، وستحصل على مكافأتك فور تقديمه الطلب |
+| `resources/lang/ae/new-messages.php` | `If_you_turn_off_this_option_your_store_will_be_temporarily_close_from_the_customer_app_and_website` | إذا أوقفت هذا الخيار فسيُغلق متجرك مؤقتًا في تطبيق العميل والموقع |
+| `resources/lang/ae/new-messages.php` | `product_restock_removed_successfully` | تمت إزالة طلب إعادة التوفير للمنتج بنجاح |
+| `resources/lang/ae/new-messages.php` | `Manage_Inhouse_Offer` | إدارة عروض متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `update_deliveryman` | تحديث مندوب التوصيل |
+| `resources/lang/ae/new-messages.php` | `please_setup_the_configuration_first` | يرجى إكمال الإعدادات أولًا |
+| `resources/lang/ae/new-messages.php` | `Shop` | المتجر |
+| `resources/lang/ae/new-messages.php` | `header_Banner` | بانر الترويسة |
+| `resources/lang/ae/new-messages.php` | `banner_added_successfully` | تمت إضافة البانر بنجاح |
+| `resources/lang/ae/new-messages.php` | `The_title_must_be_a_string` | يجب أن يكون العنوان نصًا |
+| `resources/lang/ae/new-messages.php` | `The_description_must_be_an_array` | يجب أن يكون الوصف قائمة |
+| `resources/lang/ae/new-messages.php` | `The_writer_must_be_a_string` | يجب أن يكون اسم الكاتب نصًا |
+| `resources/lang/ae/new-messages.php` | `The_writer_may_not_be_greater_than_255_characters` | يجب ألا يزيد اسم الكاتب على 255 حرفًا |
+| `resources/lang/ae/new-messages.php` | `The_title_in_english_must_be_a_string` | يجب أن يكون العنوان بالإنجليزية نصًا |
+| `resources/lang/ae/new-messages.php` | `The_description_in_english_must_be_a_string` | يجب أن يكون الوصف بالإنجليزية نصًا |
+| `resources/lang/ae/new-messages.php` | `The_title_in_Arabic_must_be_a_string` | يجب أن يكون العنوان بالعربية نصًا |
+| `resources/lang/ae/new-messages.php` | `The_description_in_Arabic_must_be_a_string` | يجب أن يكون الوصف بالعربية نصًا |
+| `resources/lang/ae/new-messages.php` | `total_products_in_clearance_offer` | إجمالي المنتجات في عرض التصفية |
+| `resources/lang/ae/new-messages.php` | `search_vendor` | البحث عن بائع |
+| `resources/lang/ae/new-messages.php` | `Total_Review` | إجمالي التقييمات |
+| `resources/lang/ae/new-messages.php` | `If_billing_address_is_off,_customer_is_unable_to_order_only_digital_product` | إذا كان عنوان الفاتورة متوقفًا، فلن يتمكن العميل من طلب المنتجات الرقمية وحدها |
+| `resources/lang/ae/new-messages.php` | `stock_clearance_product_removed_successfully` | تمت إزالة منتج تخفيضات التصفية بنجاح |
+| `resources/lang/ae/new-messages.php` | `add_product_show_in_the_clearance_offer_section_in_customer_app_and_website` | إضافة منتج ليظهر في قسم عرض التصفية في تطبيق العميل والموقع |
+| `resources/lang/ae/new-messages.php` | `Visit_Vendor` | زيارة البائع |
+| `resources/lang/ae/new-messages.php` | `We_are_sorry_server_is_not_responding` | عذرًا، الخادم لا يستجيب |
+| `resources/lang/ae/new-messages.php` | `Try_after_sometime` | حاول لاحقًا |
+| `resources/lang/ae/new-messages.php` | `The_phone_number_already_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/ae/new-messages.php` | `email_already_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/ae/new-messages.php` | `set_up_the_discount_that_the_customer_will_receive_when_using_the_refer_code_in_signup_and_taking_their_first_order.` | حدد الخصم الذي يحصل عليه العميل عند استخدام رمز الإحالة في التسجيل وعند تقديم طلبه الأول. |
+| `resources/lang/ae/new-messages.php` | `search_ticket_by_subject_or_status` | ابحث عن التذكرة بالموضوع أو الحالة |
+| `resources/lang/ae/new-messages.php` | `all_Priority` | جميع الأولويات |
+| `resources/lang/ae/new-messages.php` | `all_Status` | كل الحالات |
+| `resources/lang/ae/new-messages.php` | `set_your_brand_logo_and_cover_for_website_and_app` | عيّن شعار علامتك التجارية وصورة الغلاف للموقع والتطبيق |
+| `resources/lang/ae/new-messages.php` | `EID_Dhamaka` | عروض العيد |
+| `resources/lang/ae/new-messages.php` | `System_Vat/Tax` | ضريبة القيمة المضافة/ضريبة النظام |
+| `resources/lang/ae/new-messages.php` | `Excel` | إكسل |
+| `resources/lang/ae/new-messages.php` | `Total_Order` | إجمالي الطلبات |
+| `resources/lang/ae/new-messages.php` | `All_Vendor_Vat_List` | قائمة ضريبة القيمة المضافة لجميع البائعين |
+| `resources/lang/ae/new-messages.php` | `edit_blog` | تعديل المقال |
+| `resources/lang/ae/new-messages.php` | `product_description_is_required_to_generate_product_variation` | وصف المنتج مطلوب لإنشاء خيارات المنتج |
+| `resources/lang/ae/new-messages.php` | `Suggest_Product_Name` | اقتراح اسم للمنتج |
+| `resources/lang/ae/new-messages.php` | `Just_a_second` | لحظة من فضلك |
+| `resources/lang/ae/new-messages.php` | `product_name_is_required_to_generate_product_variation` | اسم المنتج مطلوب لإنشاء خيارات المنتج |
+| `resources/lang/ae/new-messages.php` | `Tell_me_about_your_item` | أخبرني عن سلعتك |
+| `resources/lang/ae/new-messages.php` | `drag_&_drop_your_image` | اسحب صورتك وأفلتها |
+| `resources/lang/ae/new-messages.php` | `use_as_close_as_your_product_image` | استخدم صورة مطابقة قدر الإمكان لصورة منتجك |
+| `resources/lang/ae/new-messages.php` | `try_to_use_a_clean_&_avoid_blur_image` | استخدم صورة واضحة وتجنب الصور الضبابية |
+| `resources/lang/ae/new-messages.php` | `just_select_below_how_you_give_me_instruction_to_get_your_products_all_data` | اختر أدناه طريقة إعطائي التعليمات للحصول على جميع بيانات منتجك |
+| `resources/lang/ae/new-messages.php` | `i’m_your_personal_assistance_to_easy_your_long_task_smile` | أنا مساعدك الشخصي لتسهيل مهامك الطويلة |
+| `resources/lang/ae/new-messages.php` | `All_Vendor` | كل البائعين |
+| `resources/lang/ae/new-messages.php` | `Subtitle` | العنوان الفرعي |
+| `resources/lang/ae/new-messages.php` | `Current_Stock_Qty` | كمية المخزون الحالية |
+| `resources/lang/ae/new-messages.php` | `All_VAT_TAX_List` | قائمة جميع ضرائب القيمة المضافة |
+| `resources/lang/ae/new-messages.php` | `if_you_turn_off_this_status_your_VAT/TAX_calculation_will_effect.` | إذا أوقفت هذا الخيار فسيتأثر حساب ضريبة القيمة المضافة/الضريبة. |
+| `resources/lang/ae/new-messages.php` | `please_specify_the_vat/tax_rate_while_creating_a_item_from` | حدّد نسبة ضريبة القيمة المضافة/الضريبة عند إنشاء العنصر من |
+| `resources/lang/ae/new-messages.php` | `the_company_mobile_logo_must_be_at_least_100x60_pixels` | يجب ألا يقل شعار الشركة للجوال عن 100x60 بكسل |
+| `resources/lang/ae/new-messages.php` | `VAT/Tax_Edit` | تعديل ضريبة القيمة المضافة/الضريبة |
+| `resources/lang/ae/new-messages.php` | `Admin_can_also_check_inhouse_shop_tax_info_from_this_list` | يمكن للإدارة أيضًا الاطلاع على المعلومات الضريبية لمتجر المنصة من هذه القائمة |
+| `resources/lang/ae/new-messages.php` | `You_can_also_export_the_vendor_VAT_list_for_reporting_or_record-keeping_purposes.` | يمكنك أيضًا تصدير قائمة ضريبة القيمة المضافة للبائعين لأغراض إعداد التقارير أو حفظ السجلات. |
+| `resources/lang/ae/new-messages.php` | `You_can_easily_filter_the_vendor_VAT_report_to_view_only_the_data_you_need._Select_an_individual_vendor_to_see_their_specific_VAT_records,_and_apply_a_date_range_to_narrow_the_report_to_a_particular_period.` | يمكنك بسهولة تصفية تقرير ضريبة القيمة المضافة للبائعين لعرض البيانات التي تحتاجها فقط. اختر بائعًا لرؤية سجلاته الضريبية، وحدد نطاقًا زمنيًا لحصر التقرير في فترة معينة. |
+| `resources/lang/ae/new-messages.php` | `Basic_shop_details_provide_below` | أدخل بيانات المتجر الأساسية أدناه |
+| `resources/lang/ae/new-messages.php` | `if_enabled_vendors_can_set_minimum_order_amount_for_their_orders` | عند التفعيل يستطيع البائعون تحديد الحد الأدنى لمبلغ الطلب لطلباتهم |
+| `resources/lang/ae/new-messages.php` | `all_Vat_List` | قائمة جميع ضرائب القيمة المضافة |
+| `resources/lang/ae/new-messages.php` | `All_VAT` | جميع ضرائب القيمة المضافة |
+| `resources/lang/ae/new-messages.php` | `generates_left` | محاولات توليد متبقية |
+| `resources/lang/ae/new-messages.php` | `When_ON` | عند التشغيل |
+| `resources/lang/ae/new-messages.php` | `To_active_Vat/Tax_calculation_turn_on_the_status.` | لتفعيل احتساب ضريبة القيمة المضافة/الضريبة، شغّل الحالة. |
+| `resources/lang/ae/new-messages.php` | `calculate_VAT_include_product_price` | حساب ضريبة القيمة المضافة ضمن سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `calculate_VAT_exclude_product_price` | حساب ضريبة القيمة المضافة بدون تضمينها في سعر المنتج |
+| `resources/lang/ae/new-messages.php` | `here_you_can_setup_your_vat_type_&_vat_rate_for_the_vat_type.` | هنا يمكنك إعداد نوع ضريبة القيمة المضافة ونسبتها. |
+| `resources/lang/ae/new-messages.php` | `when_you_change` | عند تغيير |
+| `resources/lang/ae/new-messages.php` | `alex` | أليكس |
+| `resources/lang/ae/new-messages.php` | `enter_the_driver_for_your_mailing_service` | أدخل مشغّل (Driver) خدمة البريد الخاصة بك |
+| `resources/lang/ae/new-messages.php` | `email_ID` | عنوان البريد الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `enter_your_email_ID` | أدخل عنوان بريدك الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `send_emails_via_sendgrids_secure_cloud_email_service` | إرسال رسائل البريد عبر خدمة SendGrid السحابية الآمنة |
+| `resources/lang/ae/new-messages.php` | `insert_a_valid_email_addresser_to_get_mail` | أدخل بريدًا إلكترونيًا صحيحًا لاستلام الرسالة |
+| `resources/lang/ae/new-messages.php` | `Set_how_many_times_AI_can_generate_data_from_the_vendor_panel_or_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من لوحة البائع أو تطبيقه |
+| `resources/lang/ae/new-messages.php` | `Use_this_switch_to_turn_AI_features_on_or_off_for_your_platform.` | استخدم هذا المفتاح لتشغيل ميزات الذكاء الاصطناعي أو إيقافها في منصتك. |
+| `resources/lang/ae/new-messages.php` | `Verify_OTP` | التحقق من رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `last_name_is_required` | اسم العائلة مطلوب |
+| `resources/lang/ae/new-messages.php` | `please_select_at_least_one_tax_when_the_tax_type_is_set_to_order_wise.` | يرجى تحديد ضريبة واحدة على الأقل عند اختيار نوع الضريبة حسب الطلب. |
+| `resources/lang/ae/new-messages.php` | `All_VAT/TAX_List` | قائمة جميع ضرائب القيمة المضافة/الضرائب |
+| `resources/lang/ae/new-messages.php` | `if_you_turn_off_this_status_your_tax_calculation_will_effect.` | إذا أوقفت هذا الخيار فسيتأثر حساب الضريبة. |
+| `resources/lang/ae/new-messages.php` | `common_types_include_vat_(value_added_tax),_gst_(goods_and_services_tax),_and_income_tax.` | تشمل الأنواع الشائعة VAT (ضريبة القيمة المضافة) وGST (ضريبة السلع والخدمات) وضريبة الدخل. |
+| `resources/lang/ae/new-messages.php` | `successfully_add` | تمت الإضافة بنجاح |
+| `resources/lang/ae/new-messages.php` | `disabling_Deliveryman_App_addon_status_will_disable_the_API_for_use` | سيؤدي تعطيل إضافة تطبيق مندوب التوصيل إلى تعطيل استخدام واجهة برمجة التطبيقات |
+| `resources/lang/ae/new-messages.php` | `enter_your_bucket` | أدخل اسم حاوية التخزين (Bucket) |
+| `resources/lang/ae/new-messages.php` | `bucket` | حاوية التخزين |
+| `resources/lang/ae/new-messages.php` | `Select_Storage_Connection_Model` | حدد نوع اتصال التخزين |
+| `resources/lang/ae/new-messages.php` | `if_you_switch_this_newly_uploaded_created_files_&_data_will_store_to_local_storage` | عند التبديل ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين المحلي |
+| `resources/lang/ae/new-messages.php` | `if_enable_this_newly_uploaded/created_files_and_data_will_store_to_local_storage.` | عند تفعيل هذا، ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين المحلي. |
+| `resources/lang/ae/new-messages.php` | `if_you_switch_this_newly_uploaded_created_files_&_data_will_store_to_3rd_party_storage` | عند التبديل ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين الخارجي |
+| `resources/lang/ae/new-messages.php` | `if_enable_this_newly_uploaded` | عند تفعيل هذا، فإن الملفات المرفوعة حديثًا |
+| `resources/lang/ae/new-messages.php` | `enabling_Deliveryman_App_addon_status_will_allow_the_API_for_use` | سيؤدي تفعيل إضافة تطبيق مندوب التوصيل إلى السماح باستخدام واجهة برمجة التطبيقات |
+| `resources/lang/ae/new-messages.php` | `all_messages_are_in_translated` | تُرجمت جميع الرسائل |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_product_not_found` | المنتج غير موجود في كتالوجك |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_unexpected_error` | خطأ غير متوقع، لم يتم تغيير هذا المنتج |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_seller_no_longer_active` | المتجر لم يعد نشطاً |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_permission_revoked` | تم سحب الصلاحية قبل تنفيذ العملية |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_price_would_be_zero_or_less` | السعر سيصبح صفراً أو أقل |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_discount_above_one_hundred_percent` | لا يمكن أن يتجاوز الخصم ١٠٠٪ |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_discount_not_below_price` | يجب أن يكون الخصم أقل من السعر |
+| `resources/lang/ae/new-messages.php` | `bulk_reason_variant_stock_must_be_set_per_variant` | مخزون المنتج متعدد الخيارات يُحدَّد لكل خيار على حدة |
+| `resources/lang/ae/new-messages.php` | `stock_adjustment_refused` | تم رفض تغيير المخزون |
+| `resources/lang/ae/new-messages.php` | `adjustment_would_make_stock_negative` | التسوية ستجعل المخزون سالباً |
+| `resources/lang/ae/new-messages.php` | `adjustment_cannot_be_zero` | لا يمكن أن تكون التسوية صفراً |
+| `resources/lang/ae/new-messages.php` | `products_unavailable` | المنتجات غير متاحة حالياً |
+| `resources/lang/ae/new-messages.php` | `return_could_not_be_updated` | تعذّر تحديث هذا الإرجاع |
+| `resources/lang/ae/new-messages.php` | `return_is_not_open` | الإرجاع غير مفتوح |
+| `resources/lang/ae/new-messages.php` | `return_is_not_in_a_receivable_state` | الإرجاع ليس في حالة تسمح بالاستلام |
+| `resources/lang/ae/new-messages.php` | `only_an_authorized_return_can_be_marked_in_transit` | لا يوضَع قيد النقل إلا إرجاعٌ مُرخَّص |
+| `resources/lang/ae/new-messages.php` | `acknowledge` | تأكيد الاطلاع |
+| `resources/lang/ae/new-messages.php` | `acknowledged` | تم الاطلاع |
+| `resources/lang/ae/new-messages.php` | `additional_image_is_required` | الصورة الإضافية مطلوبة |
+| `resources/lang/ae/new-messages.php` | `Add_meta_titles_descriptions_and_images_for_products,_This_will_help_more_people_to_find_them_on_search_engines_and_see_the_right_details_while_sharing_on_other_social_platforms` | أضف عناوين وأوصافًا وصورًا تعريفية للمنتجات، وهذا سيساعد المزيد من الأشخاص على العثور عليها في محركات البحث ورؤية التفاصيل الصحيحة عند مشاركتها على منصات التواصل الاجتماعي الأخرى. |
+| `resources/lang/ae/new-messages.php` | `add_new_method` | إضافة طريقة جديدة |
+| `resources/lang/ae/new-messages.php` | `Add_Payment_Method` | أضف طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `add_the_clearance_sale_taglines_etc_here.` | أضف هنا العبارات الترويجية لتخفيضات التصفية وغيرها. |
+| `resources/lang/ae/new-messages.php` | `Add_the_YouTube_video_link_here._Only_the_YouTube-embedded_link_is_supported` | أضف رابط فيديو يوتيوب هنا. يُقبل رابط التضمين فقط |
+| `resources/lang/ae/new-messages.php` | `add_your_apple_app_store_link_to_redirect_users_when_the_app_is_not_installed_or_requires_update` | أضف رابط تطبيقك في متجر Apple لتوجيه المستخدمين إليه عندما لا يكون التطبيق مثبتًا أو يحتاج إلى تحديث |
+| `resources/lang/ae/new-messages.php` | `admin_session` | جلسة الإدارة |
+| `resources/lang/ae/new-messages.php` | `Allow_search_engines_to_put_this_web_page_on_their_list_or_index_and_show_it_on_search_results` | السماح لمحركات البحث بفهرسة هذه الصفحة وإظهارها في نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `Already_Withdraw` | المسحوب سابقًا |
+| `resources/lang/ae/new-messages.php` | `amount_exceeds_available_balance` | المبلغ يتجاوز الرصيد المتاح |
+| `resources/lang/ae/new-messages.php` | `Amount_pay_by_Admin` | المبلغ المدفوع من الإدارة |
+| `resources/lang/ae/new-messages.php` | `Amount_to_Pay_Admin` | المبلغ المستحق للإدارة |
+| `resources/lang/ae/new-messages.php` | `Amount_to_pay_Admin` | المبلغ المستحق للإدارة |
+| `resources/lang/ae/new-messages.php` | `android_sha256_fingerprint_for_user_app` | بصمة SHA256 لتطبيق العميل على Android |
+| `resources/lang/ae/new-messages.php` | `android_sha256_fingerprint_is_required` | بصمة SHA256 لـ Android مطلوبة |
+| `resources/lang/ae/new-messages.php` | `api_keys_never_used` | مفاتيح لم تُستخدم قط |
+| `resources/lang/ae/new-messages.php` | `api_requests` | طلبات الـ API |
+| `resources/lang/ae/new-messages.php` | `Approval_Note` | ملاحظة الموافقة |
+| `resources/lang/ae/new-messages.php` | `approval_status` | حالة الموافقة |
+| `resources/lang/ae/new-messages.php` | `Approved_/_rejected_note` | ملاحظة الموافقة / الرفض |
+| `resources/lang/ae/new-messages.php` | `Approve_&_Refund` | الموافقة واسترداد المبلغ |
+| `resources/lang/ae/new-messages.php` | `Approve_Note` | ملاحظة الموافقة |
+| `resources/lang/ae/new-messages.php` | `Arabic(SA)` | العربية (SA) |
+| `resources/lang/ae/new-messages.php` | `Auctions_Request_List` | قائمة طلبات المزادات |
+| `resources/lang/ae/new-messages.php` | `auction_claim_payment_verified` | تم التحقق من دفع المطالبة بالمزاد |
+| `resources/lang/ae/new-messages.php` | `auction_claim_payment_verified_owner` | تم التحقق من دفع المطالبة بالمزاد (لمالك المزاد) |
+| `resources/lang/ae/new-messages.php` | `auction_delivered` | تم تسليم المزاد |
+| `resources/lang/ae/new-messages.php` | `auction_delivery_on_the_way` | توصيل المزاد في الطريق |
+| `resources/lang/ae/new-messages.php` | `auction_delivery_ready` | المزاد جاهز للتسليم |
+| `resources/lang/ae/new-messages.php` | `auction_expired_result` | نتيجة المزاد المنتهي |
+| `resources/lang/ae/new-messages.php` | `auction_new_bid` | مزايدة جديدة على المزاد |
+| `resources/lang/ae/new-messages.php` | `auction_new_participation` | مشاركة جديدة في المزاد |
+| `resources/lang/ae/new-messages.php` | `auction_outbid` | تمت المزايدة بأعلى منك في المزاد |
+| `resources/lang/ae/new-messages.php` | `auction_went_live` | بدأ المزاد الآن |
+| `resources/lang/ae/new-messages.php` | `auction_won` | الفوز بالمزاد |
+| `resources/lang/ae/new-messages.php` | `authorized` | معتمد |
+| `resources/lang/ae/new-messages.php` | `automation_failed_permission_revoked` | سُحبت الصلاحية التي تحتاجها هذه القاعدة |
+| `resources/lang/ae/new-messages.php` | `automation_failed_seller_no_longer_active` | لم يعد المتجر قادرًا على العمل |
+| `resources/lang/ae/new-messages.php` | `automation_failed_trigger_error` | تعذّر على القاعدة قراءة ما تراقبه |
+| `resources/lang/ae/new-messages.php` | `automation_failed_unknown_trigger_or_action` | لم تعد هذه القاعدة تعرف ما تفعله، فأعد إنشاءها |
+| `resources/lang/ae/new-messages.php` | `automation_reason_already_at_this_discount` | الخصم نفسه مطبّق أصلًا |
+| `resources/lang/ae/new-messages.php` | `automation_reason_already_hidden` | مخفي أصلًا |
+| `resources/lang/ae/new-messages.php` | `automation_reason_already_live` | معروض في المتجر أصلًا |
+| `resources/lang/ae/new-messages.php` | `automation_reason_below_floor` | سينزل عن أقل سعر تسمح به |
+| `resources/lang/ae/new-messages.php` | `automation_reason_discount_not_below_price` | الخصم ليس أقل من السعر |
+| `resources/lang/ae/new-messages.php` | `automation_reason_failed` | تعذّر تنفيذ التغيير |
+| `resources/lang/ae/new-messages.php` | `automation_reason_nothing_to_sell` | لا يوجد مخزون للبيع |
+| `resources/lang/ae/new-messages.php` | `automation_reason_not_approved` | لم تعتمده المنصة |
+| `resources/lang/ae/new-messages.php` | `automation_reason_not_revertible` | لا يمكن التراجع عن هذا التغيير |
+| `resources/lang/ae/new-messages.php` | `automation_reason_no_price` | لا يوجد سعر |
+| `resources/lang/ae/new-messages.php` | `automation_reason_permission` | دورك لا يسمح بالتراجع عن هذا |
+| `resources/lang/ae/new-messages.php` | `automation_reason_status_not_settable` | تُشغَّل القاعدة أو توقَف فقط |
+| `resources/lang/ae/new-messages.php` | `automation_reason_subject_gone` | لم يعد هذا المنتج موجودًا في متجرك |
+| `resources/lang/ae/new-messages.php` | `automation_reason_suspended_by_marketplace` | أوقفت المنصة هذه القاعدة. تواصل مع الدعم لمراجعتها. |
+| `resources/lang/ae/new-messages.php` | `automation_reason_unknown_action` | لم يعد الإجراء الذي نفّذ هذا التغيير موجودًا |
+| `resources/lang/ae/new-messages.php` | `automation_reason_wrong_subject` | لا ينطبق هذا الإجراء على هذا السجل |
+| `resources/lang/ae/new-messages.php` | `automation_rules` | قواعد الأتمتة |
+| `resources/lang/ae/new-messages.php` | `automation_rules_stopped_by_the_platform` | قواعد أتمتة أوقفتها المنصة |
+| `resources/lang/ae/new-messages.php` | `automation_stopped_more_matches_than_allowed` | توقفت: طابقت القاعدة منتجات أكثر مما تسمح به في المرة الواحدة |
+| `resources/lang/ae/new-messages.php` | `automation_suspended_by_marketplace` | أوقفت المنصة هذه القاعدة |
+| `resources/lang/ae/new-messages.php` | `automation_suspended_repeated_failures` | توقفت القاعدة بعد تعثرها عدة مرات متتالية |
+| `resources/lang/ae/new-messages.php` | `automation_suspended_too_many_matches` | توقفت لأنها طابقت منتجات أكثر مما تسمح به في المرة الواحدة |
+| `resources/lang/ae/new-messages.php` | `automation_undo` | تراجع عنها البائع |
+| `resources/lang/ae/new-messages.php` | `Available_Variations` | الخيارات المتاحة |
+| `resources/lang/ae/new-messages.php` | `Back_to_E-commerce` | العودة إلى المتجر |
+| `resources/lang/ae/new-messages.php` | `Balance_Unadjusted` | رصيد لم تتم تسويته |
+| `resources/lang/ae/new-messages.php` | `Bangla(BD)` | البنغالية (BD) |
+| `resources/lang/ae/new-messages.php` | `batches_track_expiry_they_do_not_change_sellable_stock` | الدفعات تتبع الصلاحية ولا تغيّر المخزون القابل للبيع |
+| `resources/lang/ae/new-messages.php` | `Bid` | مزايدة |
+| `resources/lang/ae/new-messages.php` | `bidders` | المزايدون |
+| `resources/lang/ae/new-messages.php` | `Bidding_History` | سجل المزايدات |
+| `resources/lang/ae/new-messages.php` | `Bidding_Info` | معلومات المزايدة |
+| `resources/lang/ae/new-messages.php` | `Billing_Info` | معلومات الفواتير |
+| `resources/lang/ae/new-messages.php` | `Billing_info` | معلومات الفواتير |
+| `resources/lang/ae/new-messages.php` | `Bkash` | بكاش |
+| `resources/lang/ae/new-messages.php` | `bot` | روبوت |
+| `resources/lang/ae/new-messages.php` | `bucket_key_field_is_required` | حقل مفتاح حاوية التخزين (Bucket) مطلوب |
+| `resources/lang/ae/new-messages.php` | `bulk_operations_still_running` | عمليات جماعية ما زالت تعمل |
+| `resources/lang/ae/new-messages.php` | `business_license` | السجل التجاري |
+| `resources/lang/ae/new-messages.php` | `cancellation_rate` | معدّل الإلغاء |
+| `resources/lang/ae/new-messages.php` | `Cancelled` | تم الإلغاء |
+| `resources/lang/ae/new-messages.php` | `cash_in_hand` | النقد لدى المندوب |
+| `resources/lang/ae/new-messages.php` | `choose_an_entity_and_language_to_edit_its_seo` | اختر العنصر واللغة لتعديل ظهوره في محركات البحث |
+| `resources/lang/ae/new-messages.php` | `Claimed_At` | تاريخ المطالبة |
+| `resources/lang/ae/new-messages.php` | `Clearance_Sale_Products` | منتجات تخفيضات التصفية |
+| `resources/lang/ae/new-messages.php` | `Click_&_Collection` | الطلب والاستلام من المتجر |
+| `resources/lang/ae/new-messages.php` | `Commission_Paid` | العمولة المدفوعة |
+| `resources/lang/ae/new-messages.php` | `Completed` | مكتمل |
+| `resources/lang/ae/new-messages.php` | `count` | العدد |
+| `resources/lang/ae/new-messages.php` | `Coupons_Type` | نوع الكوبون |
+| `resources/lang/ae/new-messages.php` | `Created` | تم إنشاؤها |
+| `resources/lang/ae/new-messages.php` | `customer_id` | رقم العميل |
+| `resources/lang/ae/new-messages.php` | `deep_link` | رابط عميق |
+| `resources/lang/ae/new-messages.php` | `deined_note` | ملاحظة الرفض |
+| `resources/lang/ae/new-messages.php` | `delete_modal` | نافذة الحذف |
+| `resources/lang/ae/new-messages.php` | `Delivery_Status` | حالة التسليم |
+| `resources/lang/ae/new-messages.php` | `Denied_Note` | ملاحظة الرفض |
+| `resources/lang/ae/new-messages.php` | `depleted` | مُستنفَدة |
+| `resources/lang/ae/new-messages.php` | `Describe_about_blog` | وصف المقال |
+| `resources/lang/ae/new-messages.php` | `Determine_the_maximum_duration_of_a_video_preview_that_search_engines_will_display` | حدّد أقصى مدة لمعاينة الفيديو في محركات البحث |
+| `resources/lang/ae/new-messages.php` | `Determine_the_maximum_length_of_a_snippet_or_preview_text_of_the_webpage` | تحديد أقصى طول لنص المعاينة من الصفحة |
+| `resources/lang/ae/new-messages.php` | `Determine_the_maximum_size_or_dimensions_of_an_image_preview_that_search_engines_will_display.` | تحديد أقصى حجم لصورة المعاينة التي تعرضها محركات البحث. |
+| `resources/lang/ae/new-messages.php` | `Digital_Product_is_not_editable` | لا يمكن تعديل المنتج الرقمي |
+| `resources/lang/ae/new-messages.php` | `direct` | مباشر |
+| `resources/lang/ae/new-messages.php` | `Disabling_this_will_hide_AI_features_from_admin,_vendor_panel,_and_vendor_app` | سيؤدي تعطيل هذا إلى إخفاء ميزات الذكاء الاصطناعي عن لوحة الإدارة ولوحة البائع وتطبيق البائع |
+| `resources/lang/ae/new-messages.php` | `Disallow_search_engines_to_put_this_web_page_on_their_list_or_index_and_do_not_show_it_on_search_results` | منع محركات البحث من فهرسة هذه الصفحة وإظهارها في نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `Do_you_want_to_update_the_delivery_status` | هل تريد تحديث حالة التسليم |
+| `resources/lang/ae/new-messages.php` | `Do_you_want_to_update_the_payment_status` | هل تريد تحديث حالة الدفع |
+| `resources/lang/ae/new-messages.php` | `driver_field_is_required` | حقل المشغّل مطلوب |
+| `resources/lang/ae/new-messages.php` | `Earning_Statistics` | إحصائيات الأرباح |
+| `resources/lang/ae/new-messages.php` | `Edit_Details` | تعديل التفاصيل |
+| `resources/lang/ae/new-messages.php` | `email_is_field_is_required` | حقل البريد الإلكتروني مطلوب |
+| `resources/lang/ae/new-messages.php` | `Enabling_this_will_activate_AI_features_in_admin,_vendor_panel,_and_vendor_app` | سيؤدي تفعيل هذا إلى تشغيل ميزات الذكاء الاصطناعي في لوحة الإدارة ولوحة البائع وتطبيق البائع |
+| `resources/lang/ae/new-messages.php` | `end` | منتهي |
+| `resources/lang/ae/new-messages.php` | `endpoints_switched_off_after_repeated_failure` | عناوين أوقفت بعد تعثرها عدة مرات |
+| `resources/lang/ae/new-messages.php` | `Ends_in` | ينتهي خلال |
+| `resources/lang/ae/new-messages.php` | `english(EN)` | الإنجليزية (EN) |
+| `resources/lang/ae/new-messages.php` | `Enter_your_meta_title` | اكتب عنوان الصفحة لمحركات البحث |
+| `resources/lang/ae/new-messages.php` | `every_endpoint_read_live_from_the_route_table` | كل نقاط الخدمة، مقروءة مباشرة من جدول المسارات |
+| `resources/lang/ae/new-messages.php` | `every_slider_banner_is_pooled_into_one_rotating_slot` | كل بانرات السلايدر تتجمّع في خانة واحدة دوّارة |
+| `resources/lang/ae/new-messages.php` | `expiring` | ينتهي قريبًا |
+| `resources/lang/ae/new-messages.php` | `Feature_deal` | عرض مميز |
+| `resources/lang/ae/new-messages.php` | `Fee_Provide` | رسوم مقدَّمة |
+| `resources/lang/ae/new-messages.php` | `Flat_discount` | خصم ثابت |
+| `resources/lang/ae/new-messages.php` | `Go_to_the_OpenAl_API_platform_and` | انتقل إلى منصة OpenAI API ثم |
+| `resources/lang/ae/new-messages.php` | `Grid_view` | عرض شبكي |
+| `resources/lang/ae/new-messages.php` | `Gross_Sales_Amount` | إجمالي المبيعات |
+| `resources/lang/ae/new-messages.php` | `groups` | المجموعات |
+| `resources/lang/ae/new-messages.php` | `Has_Due_Amount` | يوجد مبلغ مستحق |
+| `resources/lang/ae/new-messages.php` | `Has_due_Amount` | عليه مبلغ مستحق |
+| `resources/lang/ae/new-messages.php` | `Has_Return_Amount` | يوجد مبلغ مستحق الإرجاع |
+| `resources/lang/ae/new-messages.php` | `Here_you_can_add_color_wise_product_image.` | هنا يمكنك إضافة صور المنتج حسب اللون. |
+| `resources/lang/ae/new-messages.php` | `here_you_can_setup_how_many_days_a_customer_has_to_send_a_refund_request_and_how_can_admin_send_the_refund_amount_,_to_change_the_customer_wallet_setting_,` | هنا يمكنك تحديد عدد الأيام المتاحة للعميل لإرسال طلب استرداد، وكيف ترسل الإدارة مبلغ الاسترداد، ولتغيير إعداد محفظة العميل، |
+| `resources/lang/ae/new-messages.php` | `Highest_Jump` | أكبر زيادة |
+| `resources/lang/ae/new-messages.php` | `Hindi(IN)` | الهندية (IN) |
+| `resources/lang/ae/new-messages.php` | `host_field_is_required` | حقل المضيف مطلوب |
+| `resources/lang/ae/new-messages.php` | `Identify_Number` | رقم التعريف |
+| `resources/lang/ae/new-messages.php` | `identify_Type` | نوع التعريف |
+| `resources/lang/ae/new-messages.php` | `If_disabled,_the_Customer_Wallet_payment_method_will_not_appear_on_the_Admin_Refund_page_during_order_refunds.` | عند التعطيل لن تظهر محفظة العميل كطريقة دفع في صفحة الاسترداد بلوحة الإدارة عند استرداد مبلغ الطلب. |
+| `resources/lang/ae/new-messages.php` | `if_disabled_vendors_will_not_be_able_to_create_new_auctions` | عند التعطيل لن يتمكن البائعون من إنشاء مزادات جديدة |
+| `resources/lang/ae/new-messages.php` | `If_enabled,_the_Customer_Wallet_payment_method_will_appear_on_the_Admin_Refund_page_when_processing_order_refunds.` | عند التفعيل ستظهر محفظة العميل كطريقة دفع في صفحة الاسترداد بلوحة الإدارة عند معالجة استرداد الطلبات. |
+| `resources/lang/ae/new-messages.php` | `If_left_OFF_the_VAT/Tax_will_be_created_but_not_applied_to_any_transactions` | إذا تُرك الخيار متوقفًا، تُنشأ الضريبة لكنها لا تُطبَّق على أي معاملة |
+| `resources/lang/ae/new-messages.php` | `If_once_you_delete_this_Brand,_you_will_lost_this_Brand_data_permanently.` | إذا حذفت هذه العلامة التجارية فستفقد بياناتها نهائيًا. |
+| `resources/lang/ae/new-messages.php` | `if_phone_number_verification_is_on,_customers_must_verify_their_phone_number_with_an_otp_to_complete_the_signup_process.` | عند تشغيل التحقق من رقم الهاتف، يجب على العملاء تأكيد رقمهم برمز تحقق لإكمال التسجيل. |
+| `resources/lang/ae/new-messages.php` | `If_you_turn_off_this_vendor_will_not_be_able_to_edit_his_orders` | إذا أوقفت هذا الخيار فلن يتمكن البائع من تعديل طلباته |
+| `resources/lang/ae/new-messages.php` | `If_you_turn_on_this_vendor_will_be_able_to_edit_his_orders` | إذا فعّلت هذا الخيار فسيتمكن البائع من تعديل طلباته |
+| `resources/lang/ae/new-messages.php` | `Indicates_the_physical_condition_of_this_item,_e.g.,_new,_used,_or_refurbished.` | يشير إلى الحالة المادية لهذا العنصر، على سبيل المثال، جديد أو مستعمل أو مجدد. |
+| `resources/lang/ae/new-messages.php` | `Indicates_the_physical_condition_of_this_item,_e.g._new,_used,_or_refurbished.` | يشير إلى الحالة المادية لهذا العنصر، على سبيل المثال. جديدة أو مستعملة أو مجددة. |
+| `resources/lang/ae/new-messages.php` | `Inhouse_Products` | منتجات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `inhouse_product_sale,_Report` | تقرير مبيعات منتجات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `inhouse_product_sale_Report` | تقرير مبيعات منتجات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `Inhouse_sale` | مبيعات متجر المنصة |
+| `resources/lang/ae/new-messages.php` | `Instruct_search_engines_not_to_display_this_webpages_cached_or_saved_version` | الطلب من محركات البحث ألا تعرض النسخة المحفوظة من هذه الصفحة |
+| `resources/lang/ae/new-messages.php` | `Instruct_search_engines_not_to_follow_links_from_this_web_page` | الطلب من محركات البحث ألا تتبع الروابط الموجودة في هذه الصفحة |
+| `resources/lang/ae/new-messages.php` | `Instruct_search_engines_not_to_show_a_summary_or_snippet_of_this_webpages_content_in_search_results` | الطلب من محركات البحث ألا تعرض ملخصًا لمحتوى هذه الصفحة في نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `Invoice_of` | قيمة الفاتورة |
+| `resources/lang/ae/new-messages.php` | `Item_Info` | معلومات المنتج |
+| `resources/lang/ae/new-messages.php` | `join` | تاريخ الانضمام |
+| `resources/lang/ae/new-messages.php` | `last_name_field_is_required` | حقل اسم العائلة مطلوب |
+| `resources/lang/ae/new-messages.php` | `Leading` | المتصدر |
+| `resources/lang/ae/new-messages.php` | `Let’s_Setup` | لنبدأ الإعداد |
+| `resources/lang/ae/new-messages.php` | `List_view` | عرض قائمة |
+| `resources/lang/ae/new-messages.php` | `live_api_keys` | مفاتيح برمجية تعمل |
+| `resources/lang/ae/new-messages.php` | `login_as_your_customer_Social_Media_Login_turn_the_switch_&_setup_the_required_files.` | لتفعيل دخول العملاء بحسابات التواصل الاجتماعي، شغّل المفتاح وأعدّ الحقول المطلوبة. |
+| `resources/lang/ae/new-messages.php` | `mark_as_shipped` | تحديد كمشحون |
+| `resources/lang/ae/new-messages.php` | `Max_Decrement` | أقصى نقص |
+| `resources/lang/ae/new-messages.php` | `Max_Image_Preview` | أقصى حجم لمعاينة الصورة |
+| `resources/lang/ae/new-messages.php` | `Max_Video_Preview` | أقصى مدة لمعاينة الفيديو |
+| `resources/lang/ae/new-messages.php` | `Mega_Flash_Sale` | التخفيضات الخاطفة الكبرى |
+| `resources/lang/ae/new-messages.php` | `Meta_images` | صور الميتا |
+| `resources/lang/ae/new-messages.php` | `method_for` | طريقة لـ |
+| `resources/lang/ae/new-messages.php` | `method_id` | رقم الطريقة |
+| `resources/lang/ae/new-messages.php` | `Minimum_Increment` | أقل زيادة |
+| `resources/lang/ae/new-messages.php` | `Min_Increment` | أقل زيادة |
+| `resources/lang/ae/new-messages.php` | `Mobile_Banking` | المحفظة البنكية على الهاتف |
+| `resources/lang/ae/new-messages.php` | `moderation_strikes` | مخالفات الإشراف |
+| `resources/lang/ae/new-messages.php` | `My_Bids` | مزايداتي |
+| `resources/lang/ae/new-messages.php` | `My_Bids_List` | قائمة مزايداتي |
+| `resources/lang/ae/new-messages.php` | `My_Submitted_info` | المعلومات التي أرسلتها |
+| `resources/lang/ae/new-messages.php` | `name_is_field_is_required` | حقل الاسم مطلوب |
+| `resources/lang/ae/new-messages.php` | `new_arrival` | وصل حديثًا |
+| `resources/lang/ae/new-messages.php` | `No,_Keep_It` | لا، أبقِه |
+| `resources/lang/ae/new-messages.php` | `No_Bids_Yet` | لا توجد مزايدات بعد |
+| `resources/lang/ae/new-messages.php` | `no_country_found` | لا توجد دولة |
+| `resources/lang/ae/new-messages.php` | `no_payment_method_list` | لا توجد طرق دفع |
+| `resources/lang/ae/new-messages.php` | `no_seo_entries_yet` | لا إدخالات لمحركات البحث بعد |
+| `resources/lang/ae/new-messages.php` | `no_sub_category_found` | لا توجد فئات فرعية |
+| `resources/lang/ae/new-messages.php` | `no_sub_sub_category_found` | لا توجد فئات فرعية من المستوى الثاني |
+| `resources/lang/ae/new-messages.php` | `no_support_ticket_found` | لا توجد تذاكر دعم |
+| `resources/lang/ae/new-messages.php` | `offline_Payments` | الدفع اليدوي |
+| `resources/lang/ae/new-messages.php` | `Optimize_websites_performance_indexing_status_and_search_visibility` | تحسين أداء الموقع وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/ae/new-messages.php` | `Order_Amount_Calculation_Success` | تم حساب مبلغ الطلب بنجاح |
+| `resources/lang/ae/new-messages.php` | `order_edit_message` | رسالة تعديل الطلب |
+| `resources/lang/ae/new-messages.php` | `order_edit_return_amount_message` | رسالة المبلغ المعاد بعد تعديل الطلب |
+| `resources/lang/ae/new-messages.php` | `Order_Placement_Closed_at` | أُغلق استقبال الطلبات في |
+| `resources/lang/ae/new-messages.php` | `Outbid` | تمت المزايدة بأعلى منك |
+| `resources/lang/ae/new-messages.php` | `owner_type` | نوع المالك |
+| `resources/lang/ae/new-messages.php` | `pagination_limit_field_is_required` | حقل عدد العناصر في الصفحة مطلوب |
+| `resources/lang/ae/new-messages.php` | `Paid_by_manually` | مدفوع يدويًا |
+| `resources/lang/ae/new-messages.php` | `partially_received` | مستلَم جزئياً |
+| `resources/lang/ae/new-messages.php` | `Participated` | شاركت |
+| `resources/lang/ae/new-messages.php` | `Participate_Payment_Details` | تفاصيل دفع المشاركة |
+| `resources/lang/ae/new-messages.php` | `Participation_Confirmed!` | تم تأكيد المشاركة! |
+| `resources/lang/ae/new-messages.php` | `Payment_Received_from_Admin` | تم استلام المبلغ من الإدارة |
+| `resources/lang/ae/new-messages.php` | `Payment_Verified` | تم التحقق من الدفع |
+| `resources/lang/ae/new-messages.php` | `payouts_unavailable` | السحوبات غير متاحة حاليًا |
+| `resources/lang/ae/new-messages.php` | `Pay_Entry_Fee` | ادفع رسوم الدخول |
+| `resources/lang/ae/new-messages.php` | `pending_withdraw` | سحب قيد الانتظار |
+| `resources/lang/ae/new-messages.php` | `percentage_plus_fixed` | نسبة + مبلغ ثابت |
+| `resources/lang/ae/new-messages.php` | `pick_pack_and_ship_orders_this_does_not_change_the_order_status` | تجميع الطلبات وتغليفها وشحنها، وهذا لا يغيّر حالة الطلب |
+| `resources/lang/ae/new-messages.php` | `play_store_redirect_url` | رابط إعادة التوجيه إلى متجر Play |
+| `resources/lang/ae/new-messages.php` | `Please_select_a_payment_method.` | اختر طريقة دفع. |
+| `resources/lang/ae/new-messages.php` | `Prevents_images_from_being_listed_or_indexed_by_search_engines` | يمنع محركات البحث من عرض الصور |
+| `resources/lang/ae/new-messages.php` | `price_high` | السعر من الأعلى |
+| `resources/lang/ae/new-messages.php` | `price_low` | السعر من الأقل |
+| `resources/lang/ae/new-messages.php` | `Pricing_Info` | معلومات السعر |
+| `resources/lang/ae/new-messages.php` | `Process` | متابعة |
+| `resources/lang/ae/new-messages.php` | `Products_Filter` | تصفية المنتجات |
+| `resources/lang/ae/new-messages.php` | `Product_Description` | وصف المنتج |
+| `resources/lang/ae/new-messages.php` | `Product_Images` | صور المنتج |
+| `resources/lang/ae/new-messages.php` | `Product_SEO_&_Meta_data` | تحسين محركات البحث للمنتج والبيانات التعريفية |
+| `resources/lang/ae/new-messages.php` | `Product_video` | فيديو المنتج |
+| `resources/lang/ae/new-messages.php` | `Provide_a_tracking_URL_so_the_buyer_can_follow_the_shipment` | أضف رابط التتبع ليتابع المشتري الشحنة |
+| `resources/lang/ae/new-messages.php` | `provide_the_android_app_sha256_fingerprint_to_verify_and_secure_deep_link_access` | أدخل بصمة SHA256 لتطبيق Android للتحقق من الروابط العميقة وتأمينها |
+| `resources/lang/ae/new-messages.php` | `ready_to_claim` | على استعداد للمطالبة |
+| `resources/lang/ae/new-messages.php` | `Ready_to_Delivery` | جاهز للتوصيل |
+| `resources/lang/ae/new-messages.php` | `ready_to_delivery` | جاهزة للتسليم |
+| `resources/lang/ae/new-messages.php` | `received_by` | استلمه |
+| `resources/lang/ae/new-messages.php` | `Recent_View` | شوهد مؤخرًا |
+| `resources/lang/ae/new-messages.php` | `Recreated` | أُعيد إنشاؤه |
+| `resources/lang/ae/new-messages.php` | `Reference` | مرجع |
+| `resources/lang/ae/new-messages.php` | `Refund_Request_Logs` | سجل طلبات الاسترداد |
+| `resources/lang/ae/new-messages.php` | `Rejected_note` | ملاحظة الرفض |
+| `resources/lang/ae/new-messages.php` | `Remove_Withdraw_Request` | إلغاء طلب السحب |
+| `resources/lang/ae/new-messages.php` | `restocked` | عاد إلى المخزون |
+| `resources/lang/ae/new-messages.php` | `results` | النتائج |
+| `resources/lang/ae/new-messages.php` | `Return_order_amount_by_admin` | مبلغ الطلب المُرجَع بواسطة الإدارة |
+| `resources/lang/ae/new-messages.php` | `Review_Modal` | نافذة التقييم |
+| `resources/lang/ae/new-messages.php` | `sales_and_Transaction_Report` | تقرير المبيعات والمعاملات |
+| `resources/lang/ae/new-messages.php` | `Sales_Overview` | نظرة عامة على المبيعات |
+| `resources/lang/ae/new-messages.php` | `Sales_Trend` | اتجاه المبيعات |
+| `resources/lang/ae/new-messages.php` | `Same_User_Limit` | حد الاستخدام للمستخدم الواحد |
+| `resources/lang/ae/new-messages.php` | `Saved_Product_List` | قائمة المنتجات المحفوظة |
+| `resources/lang/ae/new-messages.php` | `searchValue` | قيمة البحث |
+| `resources/lang/ae/new-messages.php` | `search_by_Id,_Product,_Reviewer,_Review` | البحث بالمعرف أو المنتج أو صاحب التقييم أو التقييم |
+| `resources/lang/ae/new-messages.php` | `Search_Tags` | كلمات البحث |
+| `resources/lang/ae/new-messages.php` | `secret_field_is_required` | حقل المفتاح السري مطلوب |
+| `resources/lang/ae/new-messages.php` | `See_Auction` | عرض المزاد |
+| `resources/lang/ae/new-messages.php` | `Select_Brands` | حدد العلامات التجارية |
+| `resources/lang/ae/new-messages.php` | `sellers_affected` | بائعون متأثرون |
+| `resources/lang/ae/new-messages.php` | `seller_issues_marked_critical` | مشاكل حرجة لدى البائعين |
+| `resources/lang/ae/new-messages.php` | `SEO_Section` | قسم محركات البحث |
+| `resources/lang/ae/new-messages.php` | `Seo_Section` | قسم محركات البحث |
+| `resources/lang/ae/new-messages.php` | `service_name` | اسم الخدمة |
+| `resources/lang/ae/new-messages.php` | `Set_how_many_times_AI_can_generate_data_for_each_element_of_the_vendor_panel_or_app` | حدد عدد المرات التي يستطيع فيها الذكاء الاصطناعي توليد بيانات لكل عنصر في لوحة البائع أو تطبيقه |
+| `resources/lang/ae/new-messages.php` | `Set_how_many_times_AI_can_generate_data_from_an_image_upload_in_vendor_panel_or_vendor_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من رفع الصور في لوحة البائع أو تطبيقه |
+| `resources/lang/ae/new-messages.php` | `Set_how_many_times_AI_can_generate_data_from_the_customer_panel_or_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من لوحة العميل أو التطبيق |
+| `resources/lang/ae/new-messages.php` | `Set_the_number_of_days_a_customer_can_request_a_refund_after_delivered_an_order._Set_0_to_disable_refund_requests.` | حدد عدد الأيام التي يمكن للعميل خلالها طلب الاسترداد بعد تسليم الطلب. أدخل 0 لتعطيل طلبات الاسترداد. |
+| `resources/lang/ae/new-messages.php` | `Shift_&_Delete` | إزاحة وحذف |
+| `resources/lang/ae/new-messages.php` | `Shipping_Charge` | رسوم الشحن |
+| `resources/lang/ae/new-messages.php` | `Shipping_Charge_&_Return_Policy` | رسوم الشحن وسياسة الإرجاع |
+| `resources/lang/ae/new-messages.php` | `Shipping_Fee` | رسوم الشحن |
+| `resources/lang/ae/new-messages.php` | `Shipping_Fee_Collected` | رسوم الشحن المحصّلة |
+| `resources/lang/ae/new-messages.php` | `shipping_Not_Available_for` | الشحن غير متوفر لـ |
+| `resources/lang/ae/new-messages.php` | `Show_Order_For` | عرض الطلبات لـ |
+| `resources/lang/ae/new-messages.php` | `Sir` | سيدي |
+| `resources/lang/ae/new-messages.php` | `sku_is_required` | رمز SKU مطلوب |
+| `resources/lang/ae/new-messages.php` | `staff_with_no_role` | موظفون نشطون بلا دور |
+| `resources/lang/ae/new-messages.php` | `Starting_Price` | سعر البداية |
+| `resources/lang/ae/new-messages.php` | `starting_price` | سعر البداية |
+| `resources/lang/ae/new-messages.php` | `Start_Price` | سعر البداية |
+| `resources/lang/ae/new-messages.php` | `sub_category_name_is_required` | اسم الفئة الفرعية مطلوب |
+| `resources/lang/ae/new-messages.php` | `sub_Sub_Category_Name` | اسم قسم المستوى الثالث |
+| `resources/lang/ae/new-messages.php` | `successfully_removed!` | تم الحذف! |
+| `resources/lang/ae/new-messages.php` | `Success_modal` | نافذة النجاح |
+| `resources/lang/ae/new-messages.php` | `Suggest_Blog_Title` | اقتراح عنوان للمدونة |
+| `resources/lang/ae/new-messages.php` | `Switch_to_Cash_on_Delivery` | التحويل إلى الدفع عند الاستلام |
+| `resources/lang/ae/new-messages.php` | `Tax_Rate` | نسبة الضريبة |
+| `resources/lang/ae/new-messages.php` | `terminal_id` | رقم الجهاز |
+| `resources/lang/ae/new-messages.php` | `The_approved_note_field_is_required` | حقل ملاحظة الموافقة مطلوب |
+| `resources/lang/ae/new-messages.php` | `the_banner_takes_the_whole_row` | البانر يأخذ الصف كاملًا |
+| `resources/lang/ae/new-messages.php` | `The_bucket_field_is_required` | حقل حاوية التخزين (Bucket) مطلوب |
+| `resources/lang/ae/new-messages.php` | `the_file_must_be_a_zip_file` | يجب أن يكون الملف ملفًا مضغوطًا |
+| `resources/lang/ae/new-messages.php` | `The_key_field_is_required` | حقل المفتاح مطلوب |
+| `resources/lang/ae/new-messages.php` | `The_phone_number_has_already_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/ae/new-messages.php` | `The_rejected_note_field_is_required` | حقل ملاحظة الرفض مطلوب |
+| `resources/lang/ae/new-messages.php` | `The_secret_field_is_required` | حقل المفتاح السري مطلوب |
+| `resources/lang/ae/new-messages.php` | `the_setup_by_field_is_required` | حقل «أُعدّ بواسطة» مطلوب |
+| `resources/lang/ae/new-messages.php` | `this_description_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms` | سيظهر هذا الوصف في نتائج محركات البحث وعند مشاركة رابط تخفيضات التصفية على منصات التواصل الاجتماعي |
+| `resources/lang/ae/new-messages.php` | `this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it` | هذه الواجهة تخص المال أو تسجيل الدخول أو الحذف، لذلك لا يمكن إرسالها من هنا |
+| `resources/lang/ae/new-messages.php` | `this_endpoint_writes_and_writes_are_switched_off_for_the_console` | هذه الواجهة تغيّر البيانات، والتغيير من هذه الصفحة مغلق |
+| `resources/lang/ae/new-messages.php` | `This_field_is_read_only_mode.` | هذا الحقل للقراءة فقط. |
+| `resources/lang/ae/new-messages.php` | `this_meta_title_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms` | سيظهر هذا العنوان في نتائج محركات البحث وعند مشاركة رابط تخفيضات التصفية على منصات التواصل الاجتماعي |
+| `resources/lang/ae/new-messages.php` | `This_order_was_placed_with_the_inhouse_shipping_method_and_must_be_delivered_using_the_shipping_option_selected_by_the_customer_during_checkout.` | تم تقديم هذا الطلب بشحن المنصة، ويجب تسليمه بخيار الشحن الذي حدده العميل عند إتمام الشراء. |
+| `resources/lang/ae/new-messages.php` | `this_section_explains_how_to_configure_android_and_ios_app_identifiers_and_store_redirect_links_to_enable_deep_links_and_fallback_redirects` | يشرح هذا القسم كيفية ضبط معرّفات تطبيقي Android وiOS وروابط التحويل إلى المتجر لتفعيل الروابط العميقة والتحويل الاحتياطي |
+| `resources/lang/ae/new-messages.php` | `This_Week` | هذا الأسبوع |
+| `resources/lang/ae/new-messages.php` | `Time_Out` | انتهى الوقت |
+| `resources/lang/ae/new-messages.php` | `toggle_modal` | تبديل النافذة المنبثقة |
+| `resources/lang/ae/new-messages.php` | `Total_Participate` | إجمالي المشاركين |
+| `resources/lang/ae/new-messages.php` | `Total_Product` | إجمالي المنتجات |
+| `resources/lang/ae/new-messages.php` | `Total_Product_Sales_Value` | إجمالي قيمة مبيعات المنتج |
+| `resources/lang/ae/new-messages.php` | `Total_Used` | إجمالي مرات الاستخدام |
+| `resources/lang/ae/new-messages.php` | `Total_VAT/Tax_Collected` | إجمالي ضريبة القيمة المضافة/الضريبة المحصلة |
+| `resources/lang/ae/new-messages.php` | `Total_View` | إجمالي المشاهدات |
+| `resources/lang/ae/new-messages.php` | `Total_Viewed` | إجمالي المشاهدات |
+| `resources/lang/ae/new-messages.php` | `Tracking_URL_not_provided_yet` | لم يُضَف رابط التتبع بعد |
+| `resources/lang/ae/new-messages.php` | `Transaction_report` | تقرير المعاملات |
+| `resources/lang/ae/new-messages.php` | `two_half_banners_share_one_row_a_lone_half_stays_half` | بانران نصفيان يتقاسمان صفًا واحدًا، والنصف المنفرد يبقى نصفًا |
+| `resources/lang/ae/new-messages.php` | `Type_product_name` | اكتب اسم المنتج |
+| `resources/lang/ae/new-messages.php` | `Type_Return_policy` | اكتب سياسة الإرجاع |
+| `resources/lang/ae/new-messages.php` | `Type_your_note_here` | اكتب ملاحظتك هنا |
+| `resources/lang/ae/new-messages.php` | `Under_Verification` | قيد التحقق |
+| `resources/lang/ae/new-messages.php` | `unknown` | غير معروف |
+| `resources/lang/ae/new-messages.php` | `Upload_&_Analyze_Image` | ارفع الصورة وحلّلها |
+| `resources/lang/ae/new-messages.php` | `Upload_Tracking_URL` | أضف رابط التتبع |
+| `resources/lang/ae/new-messages.php` | `username_is_field_is_required` | حقل اسم المستخدم مطلوب |
+| `resources/lang/ae/new-messages.php` | `webhook_disabled_by_marketplace` | أوقفتها المنصة |
+| `resources/lang/ae/new-messages.php` | `webhook_disabled_repeated_failures` | أوقفت بعد تعثرها عدة مرات |
+| `resources/lang/ae/new-messages.php` | `website_header_logo_mobile_view_field_is_required` | حقل شعار رأس الموقع لعرض الجوال مطلوب |
+| `resources/lang/ae/new-messages.php` | `website_loader_gif_is_required` | صورة GIF الخاصة بتحميل الموقع مطلوبة |
+| `resources/lang/ae/new-messages.php` | `what_the_bank_said` | ما قاله البنك |
+| `resources/lang/ae/new-messages.php` | `When_enabled,_the_Customer_Wallet_will_appear_as_a_refund_option_whenever_an_admin_processes_a_refund.` | عند التفعيل ستظهر محفظة العميل خيارًا للاسترداد كلما عالجت الإدارة طلب استرداد. |
+| `resources/lang/ae/new-messages.php` | `wherever_the_theme_builder_places_it` | حيثما يضعه محرر الثيم |
+| `resources/lang/ae/new-messages.php` | `wishlist_count` | عدد مرات الإضافة إلى المفضلة |
+| `resources/lang/ae/new-messages.php` | `Withdrawal_Approved` | تمت الموافقة على السحب |
+| `resources/lang/ae/new-messages.php` | `Withdrawal_Rejected` | رُفض السحب |
+| `resources/lang/ae/new-messages.php` | `Withdrawal_Submitted` | أُرسل طلب السحب |
+| `resources/lang/ae/new-messages.php` | `withdraw_Amount` | مبلغ السحب |
+| `resources/lang/ae/new-messages.php` | `Withdraw_Denied` | تم رفض طلب السحب |
+| `resources/lang/ae/new-messages.php` | `Withdraw_info` | معلومات السحب |
+| `resources/lang/ae/new-messages.php` | `withdraw_information` | معلومات السحب |
+| `resources/lang/ae/new-messages.php` | `Withdraw_information_View` | عرض معلومات السحب |
+| `resources/lang/ae/new-messages.php` | `Withdraw_method_list` | طرق السحب |
+| `resources/lang/ae/new-messages.php` | `Withdraw_Money` | سحب الأموال |
+| `resources/lang/ae/new-messages.php` | `write_a_short_description_of_the_clearance_sale.` | اكتب وصفًا مختصرًا لتخفيضات التصفية. |
+| `resources/lang/ae/new-messages.php` | `write_a_short_description_of_the_InHouse_shops_product.` | اكتب وصفًا موجزًا لمنتج متجر المنصة. |
+| `resources/lang/ae/new-messages.php` | `year` | سنة |
+| `resources/lang/ae/new-messages.php` | `Yes,_Cancel_It` | نعم، ألغِه |
+| `resources/lang/ae/new-messages.php` | `Yes,_Delete_it` | نعم، احذفه |
+| `resources/lang/ae/new-messages.php` | `Yes,_Remove` | نعم، احذفه |
+| `resources/lang/ae/new-messages.php` | `Yes,_Update_It` | نعم، حدّثه |
+| `resources/lang/ae/new-messages.php` | `Yes,_Withdraw` | نعم، اسحب |
+| `resources/lang/ae/new-messages.php` | `Your_Account` | حسابك |
+| `resources/lang/ae/new-messages.php` | `Your_commission_payment_has_been_completed_successfully.` | لقد تم إتمام عملية دفع عمولتك بنجاح. |
+| `resources/lang/ae/new-messages.php` | `Your_commission_payment_is_pending_admin_verification.` | دفع عمولتك في انتظار التحقق من قبل المشرف. |
+| `resources/lang/ae/new-messages.php` | `Your_Rank` | ترتيبك |
+| `resources/lang/ae/new-messages.php` | `You_are_currently_ranked` | ترتيبك الحالي |
+| `resources/lang/ae/new-messages.php` | `you_have_already_denied_refund_status_once` | لقد سبق أن رفضت الاسترداد مرة واحدة |
+| `resources/lang/ae/new-messages.php` | `you_save` | توفّر |
+| `resources/lang/ae/new-messages.php` | `Selling` | البيع |
+| `resources/lang/ae/new-messages.php` | `theme_view_the_builder` | الثيم: مشاهدة المحرر |
+| `resources/lang/ae/new-messages.php` | `theme_edit_pages_and_sections` | الثيم: تعديل الصفحات والأقسام |
+| `resources/lang/ae/new-messages.php` | `theme_publish_to_the_live_storefront` | الثيم: النشر على المتجر |
+| `resources/lang/ae/new-messages.php` | `theme_restore_an_older_version` | الثيم: استعادة نسخة سابقة |
+| `resources/lang/ae/new-messages.php` | `theme_manage_global_styles` | الثيم: إدارة الأنماط العامة |
+| `resources/lang/ae/new-messages.php` | `analytics_view_reports` | التحليلات: مشاهدة التقارير |
+| `resources/lang/ae/new-messages.php` | `analytics_export_reports` | التحليلات: تصدير التقارير |
+| `resources/lang/ae/new-messages.php` | `analytics_manage_campaign_links` | التحليلات: إدارة روابط الحملات |
+| `resources/lang/ae/new-messages.php` | `analytics_follow_individual_visitors` | التحليلات: متابعة زيارات الزوّار |
+| `resources/lang/ae/new-messages.php` | `analytics_change_collection_settings` | التحليلات: تغيير إعدادات الجمع |
+| `resources/lang/ae/new-messages.php` | `developer_read_the_api_documentation` | المطوّرون: قراءة توثيق واجهة البرمجة |
+| `resources/lang/ae/new-messages.php` | `developer_send_requests_from_the_api_console` | المطوّرون: إرسال طلبات من وحدة التجربة |
+| `resources/lang/ae/new-messages.php` | `developer_capture_an_api_surface_snapshot` | المطوّرون: حفظ لقطة من واجهة البرمجة |
+| `resources/lang/ae/new-messages.php` | `welcome_back` | أهلًا بعودتك |
+| `resources/lang/ae/new-messages.php` | `theme_section` | قسم من الثيم |
+| `resources/lang/ae/new-messages.php` | `offline_payment_method` | طريقة دفع يدوية |
+| `resources/lang/ae/new-messages.php` | `reminders_sent` | تذكيرات مُرسَلة |
+| `resources/lang/ae/new-messages.php` | `reminders_clicked` | تذكيرات فُتِح رابطها |
+| `resources/lang/ae/new-messages.php` | `carts_recovered` | سلّات مُستَرجَعة |
+| `resources/lang/ae/new-messages.php` | `value_recovered` | القيمة المُستَرجَعة |
+| `resources/lang/ae/new-messages.php` | `notification_messages` | رسائل الإشعارات |
+| `resources/lang/ae/new-messages.php` | `seller_automation_rules` | قواعد أتمتة البائعين |
+| `resources/lang/ae/new-messages.php` | `offline_payment_methods` | طرق الدفع اليدوي |
+| `resources/lang/ae/new-messages.php` | `notification_seens` | مشاهدات الإشعار |
+| `resources/lang/ae/new-messages.php` | `No_vendors_are_added` | لم تتم إضافة أي بائعين |
+| `resources/lang/ae/new-messages.php` | `when_discount_type_percentage,discount_amount_will_be_less_than_100` | عندما يكون نوع الخصم نسبة مئوية، يجب أن تكون قيمة الخصم أقل من 100 |
+| `resources/lang/ae/new-messages.php` | `the_port_is_a_number` | يجب أن يكون المنفذ رقمًا |
+| `resources/lang/ae/new-messages.php` | `seen` | تمت المشاهدة |
+| `resources/lang/ae/new-messages.php` | `Mark_as_paid_successfully` | تم تحديده كمدفوع |
+| `resources/lang/ae/new-messages.php` | `moderated` | تمت مراجعته |
+| `resources/lang/ae/new-messages.php` | `sorry_the_number_and_email_you_provided_during_order_is_incorrect` | عذراً، الرقم والبريد الإلكتروني اللذان أدخلتهما عند الطلب غير صحيحين |
+| `resources/lang/ae/new-messages.php` | `Digital_Product_variations_are_required!` | خيارات المنتج الرقمي مطلوبة! |
+| `resources/lang/ae/new-messages.php` | `Please_confirm_the_offline_payment_information_before_editing_this_order.` | يرجى تأكيد معلومات الدفع اليدوي قبل تعديل هذا الطلب. |
+| `resources/lang/ae/new-messages.php` | `Please_wait_for_admin_verification_to_complete_before_taking_further_actions.` | يرجى الانتظار حتى تنتهي الإدارة من التحقق قبل اتخاذ أي إجراء آخر. |
+| `resources/lang/ae/new-messages.php` | `The_password_must_be_at_least_:min_characters` | يجب ألا تقل كلمة المرور عن :min حرفًا |
+| `resources/lang/ae/new-messages.php` | `orders_today` | طلبات اليوم |
+| `resources/lang/ae/new-messages.php` | `must_be_text` | يجب أن يكون نصًا |
+| `resources/lang/ae/new-messages.php` | `may_not_be_longer_than_255_characters` | لا يجوز أن يزيد عن 255 حرفًا |
+| `resources/lang/ae/new-messages.php` | `app_carousel_settings_updated_successfully` | حُفظت إعدادات شرائح التطبيق |
+| `resources/lang/ae/new-messages.php` | `carousel_settings_not_found` | لا توجد إعدادات محفوظة للشرائح |
+| `resources/lang/ae/new-messages.php` | `carousel_image_deleted_successfully` | حُذفت الصورة من الشرائح |
+| `resources/lang/ae/new-messages.php` | `the_folder_of_the_carousel_images_could_not_be_made` | تعذّر إنشاء مجلد صور الشرائح |
+| `resources/lang/ae/new-messages.php` | `do_you_want_to_delete_this_image` | هل تريد حذف هذه الصورة؟ |
+| `resources/lang/ae/new-messages.php` | `penalty` | غرامة |
+| `resources/lang/ae/new-messages.php` | `manual_adjustment` | تعديل يدوي |
+| `resources/lang/ae/new-messages.php` | `Previous_request_rejected` | رُفض الطلب السابق |
+| `resources/lang/ae/new-messages.php` | `please_enter_a_valid_number` | أدخل رقمًا صحيحًا |
+| `resources/lang/ae/new-messages.php` | `please_enter_a_valid_url` | أدخل رابطًا صحيحًا يبدأ بـ https |
+| `resources/lang/ae/new-messages.php` | `minimum_:value_characters` | أقل عدد للأحرف :value |
+| `resources/lang/ae/new-messages.php` | `maximum_:value_characters` | أكبر عدد للأحرف :value |
+| `resources/lang/ae/new-messages.php` | `the_smallest_value_is_:value` | أقل قيمة :value |
+| `resources/lang/ae/new-messages.php` | `the_largest_value_is_:value` | أكبر قيمة :value |
+| `resources/lang/ae/new-messages.php` | `choose_at_least_:value_files` | أقل عدد للملفات :value |
+| `resources/lang/ae/new-messages.php` | `choose_at_most_:value_files` | أكبر عدد للملفات :value |
+| `resources/lang/ae/new-messages.php` | `this_field_is_not_written_correctly` | هذا الحقل غير مكتوب بشكل صحيح |
+| `resources/lang/ae/new-messages.php` | `this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent` | هذا المزوّد متوقف أو الربط كله متوقف، ولم يُرسَل شيء |
+| `resources/lang/ae/new-messages.php` | `the_tracking_link_starts_with_https_and_contains` | يبدأ رابط التتبع بـ https ويحتوي على |
+| `resources/lang/ae/new-messages.php` | `this_sync_is_switched_off_in_the_settings_of_this_provider` | هذه المزامنة متوقفة في إعدادات هذا المزوّد |
+| `resources/lang/ae/new-messages.php` | `products_imported` | المنتجات المستوردة: |
+| `resources/lang/ae/new-messages.php` | `products_that_need_a_review` | منتجات تحتاج مراجعة: |
+| `resources/lang/ae/new-messages.php` | `products_that_were_not_accepted` | منتجات لم تُقبل: |
+| `resources/lang/ae/new-messages.php` | `this_hold_is_released_by_fixing_its_cause_not_by_an_operator` | هذا التوقف يزول بإصلاح سببه، وليس بقرار الموظف |
+| `resources/lang/ae/new-messages.php` | `only_a_held_dry_run_or_failed_fulfillment_can_be_released` | يمكن تحرير الشحنة الموقوفة أو التجريبية أو الفاشلة فقط |
+| `resources/lang/ae/new-messages.php` | `only_a_fulfillment_still_awaiting_reconciliation_with_no_provider_reference_can_be_confirmed_as_not_created` | يمكن تأكيد عدم الإنشاء لشحنة ما زالت تنتظر المطابقة وليس لها رقم عند المزوّد |
+| `resources/lang/ae/new-messages.php` | `a_provider_reference_is_required` | اكتب رقم الشحنة عند المزوّد |
+| `resources/lang/ae/new-messages.php` | `another_shipment_already_carries_this_provider_reference` | هذا الرقم مسجّل لشحنة أخرى |
+| `resources/lang/ae/new-messages.php` | `this_fulfillment_already_has_an_outcome` | نتيجة هذه الشحنة مسجّلة من قبل |
+| `resources/lang/ae/new-messages.php` | `only_a_cancelled_fulfillment_can_be_re_dispatched_as_a_new_generation` | يمكن إعادة إرسال الشحنة الملغاة فقط |
+| `resources/lang/ae/new-messages.php` | `only_a_fulfillment_the_provider_holds_and_that_is_not_finished_can_be_closed_by_hand` | يمكن الإغلاق اليدوي لشحنة لدى المزوّد لم تنتهِ بعد |
+| `resources/lang/ae/new-messages.php` | `choose_amazon_or_trendyol` | اختر Amazon أو Trendyol |
+| `resources/lang/ae/new-messages.php` | `the_account_needs_a_name` | اكتب اسم الحساب |
+| `resources/lang/ae/new-messages.php` | `the_environment_is_production_or_sandbox` | اختر بيئة التشغيل: إنتاج أو تجربة |
+| `resources/lang/ae/new-messages.php` | `run_a_successful_connection_test_first` | اختبر الاتصال بنجاح أولًا |
+| `resources/lang/ae/new-messages.php` | `the_last_successful_connection_test_is_too_old_test_the_connection_again_before_approving_a_write` | آخر اختبار ناجح للاتصال قديم. اختبر الاتصال من جديد ثم وافق |
+| `resources/lang/ae/new-messages.php` | `an_approval_needs_a_reason_it_is_kept_in_the_audit_trail` | اكتب سبب الموافقة، فهو يُحفظ في سجل التدقيق |
+| `resources/lang/ae/new-messages.php` | `the_account_is_missing_permissions_at_the_channel` | تنقص الحساب صلاحيات في المنصة: :value |
+| `resources/lang/ae/new-messages.php` | `the_dispatch_mode_must_be_manual_or_auto` | اختر طريقة الإرسال: يدوي أو تلقائي |
+| `resources/lang/ae/new-messages.php` | `the_amazon_region_must_be_one_of` | اختر منطقة Amazon من: :value |
+| `resources/lang/ae/new-messages.php` | `the_noon_country_must_be_one_of` | اختر دولة noon من: :value |
+| `resources/lang/ae/new-messages.php` | `the_integration_name_is_letters_and_digits_only_30_at_most_trendyol_puts_it_in_the_user_agent` | اسم الربط أحرف إنجليزية وأرقام فقط، و30 خانة كحد أقصى |
+| `resources/lang/ae/new-messages.php` | `the_response_language_must_be_ar_en_or_tr` | اختر لغة الرد: ar أو en أو tr |
+| `resources/lang/ae/new-messages.php` | `the_storefront_country_must_be_one_of_or_empty` | اختر دولة المتجر من: :value أو اتركها فارغة |
+| `resources/lang/ae/new-messages.php` | `the_webhook_address_must_be_an_https_url` | يبدأ عنوان الإشعارات بـ https |
+| `resources/lang/ae/new-messages.php` | `only_an_actual_cost_can_be_approved_an_estimate_or_a_missing_cost_has_nothing_to_approve` | يمكن اعتماد التكلفة الفعلية فقط، لا المقدّرة ولا الناقصة |
+| `resources/lang/ae/new-messages.php` | `only_an_actual_cost_can_be_reconciled_with_an_invoice` | يمكن مطابقة التكلفة الفعلية فقط مع الفاتورة |
+| `resources/lang/ae/new-messages.php` | `only_a_charge_an_actual_or_reconciled_cost_can_be_disputed_an_estimate_or_a_missing_cost_is_not_a_charge` | يمكن الاعتراض على تكلفة فعلية أو مطابَقة فقط |
+| `resources/lang/ae/new-messages.php` | `only_a_disputed_cost_can_be_resolved` | يمكن إنهاء الاعتراض على تكلفة معترَض عليها فقط |
+| `resources/lang/ae/new-messages.php` | `the_provider_item_id_is_required` | اكتب رقم المنتج عند المزوّد |
+| `resources/lang/ae/new-messages.php` | `only_an_admin_owned_physical_product_can_be_mapped_to_a_provider` | يمكن ربط منتج مادي من منتجات الإدارة فقط بالمزوّد |
+| `resources/lang/ae/new-messages.php` | `this_product_is_owned_by_another_provider_and_cannot_be_mapped_here` | هذا المنتج مرتبط بمزوّد آخر |
+| `resources/lang/ae/new-messages.php` | `this_provider_item_is_already_mapped_to_another_store_product` | رقم المزوّد هذا مرتبط بمنتج آخر في المتجر |
+| `resources/lang/ae/new-messages.php` | `move_the_product_off_this_provider_before_retiring_its_mapping` | انقل المنتج إلى جهة تنفيذ أخرى قبل إلغاء ربطه |
+| `resources/lang/ae/new-messages.php` | `the_file_does_not_exist_or_cannot_be_read` | تعذّرت قراءة الملف |
+| `resources/lang/ae/new-messages.php` | `the_file_holds_no_city` | لا توجد مدن في الملف |
+| `resources/lang/ae/new-messages.php` | `the_file_holds_no_item_code` | لا توجد أرقام منتجات في الملف |
+| `resources/lang/ae/new-messages.php` | `the_statement_is_empty` | كشف الحساب فارغ |
+| `resources/lang/ae/new-messages.php` | `the_header_row_lacks` | تنقص الصف الأول هذه الأعمدة: :value |
+| `resources/lang/ae/new-messages.php` | `the_server_could_not_finish_this_please_try_again` | تعذّر إتمام العملية. حاول مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `no_connection_check_your_internet` | لا يوجد اتصال. تحقق من الإنترنت |
+| `resources/lang/ae/new-messages.php` | `sync_count_created` | جديدة |
+| `resources/lang/ae/new-messages.php` | `sync_count_updated` | محدّثة |
+| `resources/lang/ae/new-messages.php` | `sync_count_unchanged` | بلا تغيير |
+| `resources/lang/ae/new-messages.php` | `sync_count_unmapped` | غير مرتبطة بمنتج |
+| `resources/lang/ae/new-messages.php` | `sync_count_not_assigned` | غير مخصّصة لهذا المزوّد |
+| `resources/lang/ae/new-messages.php` | `sync_count_invalid` | أرقام غير صالحة |
+| `resources/lang/ae/new-messages.php` | `sync_count_unsupported` | غير مدعومة |
+| `resources/lang/ae/new-messages.php` | `sync_count_absent` | غير موجودة لدى المزوّد |
+| `resources/lang/ae/new-messages.php` | `sync_count_total` | العدد |
+| `resources/lang/ae/new-messages.php` | `sync_count_imported` | مستوردة |
+| `resources/lang/ae/new-messages.php` | `sync_count_needs_review` | تحتاج مراجعة |
+| `resources/lang/ae/new-messages.php` | `sync_count_blocked` | مرفوضة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_hero` | أعلى الصفحة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_top` | الأعلى |
+| `resources/lang/ae/new-messages.php` | `commerce_word_middle` | الوسط |
+| `resources/lang/ae/new-messages.php` | `commerce_word_bottom` | الأسفل |
+| `resources/lang/ae/new-messages.php` | `commerce_word_hero_banner` | البانر الرئيسي |
+| `resources/lang/ae/new-messages.php` | `commerce_word_promotional_banner` | بانر ترويجي |
+| `resources/lang/ae/new-messages.php` | `commerce_word_banner_strip` | شريط بانر |
+| `resources/lang/ae/new-messages.php` | `commerce_word_product_slider` | شريط المنتجات |
+| `resources/lang/ae/new-messages.php` | `commerce_word_flash_deal` | عرض سريع |
+| `resources/lang/ae/new-messages.php` | `commerce_word_spacer` | مساحة فارغة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_featured` | منتجات مميزة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_best_selling` | الأكثر مبيعًا |
+| `resources/lang/ae/new-messages.php` | `commerce_word_new_arrival` | وصل حديثًا |
+| `resources/lang/ae/new-messages.php` | `commerce_word_top_rated` | الأعلى تقييمًا |
+| `resources/lang/ae/new-messages.php` | `commerce_word_collection` | مجموعة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_title` | العنوان |
+| `resources/lang/ae/new-messages.php` | `commerce_word_subtitle` | العنوان الفرعي |
+| `resources/lang/ae/new-messages.php` | `commerce_word_image` | رابط الصورة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_link` | الرابط |
+| `resources/lang/ae/new-messages.php` | `commerce_word_button_text` | نص الزر |
+| `resources/lang/ae/new-messages.php` | `commerce_word_collection_id` | رقم المجموعة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_limit` | عدد المنتجات |
+| `resources/lang/ae/new-messages.php` | `commerce_word_height` | الارتفاع |
+| `resources/lang/ae/new-messages.php` | `commerce_word_style` | الشكل |
+| `resources/lang/ae/new-messages.php` | `commerce_word_columns` | الأعمدة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_price` | السعر |
+| `resources/lang/ae/new-messages.php` | `commerce_word_stock` | المخزون |
+| `resources/lang/ae/new-messages.php` | `commerce_word_discount` | الخصم |
+| `resources/lang/ae/new-messages.php` | `commerce_word_category` | القسم |
+| `resources/lang/ae/new-messages.php` | `commerce_word_brand` | العلامة التجارية |
+| `resources/lang/ae/new-messages.php` | `commerce_word_created_at` | تاريخ الإضافة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_rating` | التقييم |
+| `resources/lang/ae/new-messages.php` | `commerce_word_sales_30d` | المبيعات خلال 30 يومًا |
+| `resources/lang/ae/new-messages.php` | `commerce_word_views_30d` | المشاهدات خلال 30 يومًا |
+| `resources/lang/ae/new-messages.php` | `commerce_word_carted_30d` | الإضافة للسلة خلال 30 يومًا |
+| `resources/lang/ae/new-messages.php` | `commerce_word_wishlist_count` | مرات الإضافة للمفضلة |
+| `resources/lang/ae/new-messages.php` | `commerce_word_orders_count` | عدد الطلبات |
+| `resources/lang/ae/new-messages.php` | `commerce_word_days_since_last_order` | الأيام منذ آخر طلب |
+| `resources/lang/ae/new-messages.php` | `commerce_word_days_since_registration` | الأيام منذ التسجيل |
+| `resources/lang/ae/new-messages.php` | `commerce_word_total_spent` | إجمالي المشتريات |
+| `resources/lang/ae/new-messages.php` | `commerce_word_equals` | يساوي |
+| `resources/lang/ae/new-messages.php` | `commerce_word_not_equals` | لا يساوي |
+| `resources/lang/ae/new-messages.php` | `commerce_word_greater_than` | أكبر من |
+| `resources/lang/ae/new-messages.php` | `commerce_word_greater_than_or_equal` | أكبر من أو يساوي |
+| `resources/lang/ae/new-messages.php` | `commerce_word_less_than` | أقل من |
+| `resources/lang/ae/new-messages.php` | `commerce_word_less_than_or_equal` | أقل من أو يساوي |
+| `resources/lang/ae/new-messages.php` | `commerce_word_between` | بين |
+| `resources/lang/ae/new-messages.php` | `commerce_word_in` | واحد من |
+| `resources/lang/ae/new-messages.php` | `commerce_word_not_in` | ليس من |
+| `resources/lang/ae/new-messages.php` | `commerce_word_within_last_days` | خلال آخر عدد من الأيام |
+| `resources/lang/ae/new-messages.php` | `commerce_word_product` | المنتج |
+| `resources/lang/ae/new-messages.php` | `script_word_invalid_date_range` | نطاق التاريخ غير صحيح |
+| `resources/lang/ae/new-messages.php` | `script_word_unexpected_error` | حدث خطأ غير متوقع |
+| `resources/lang/ae/new-messages.php` | `script_word_unexpected_error_try_again` | حدث خطأ غير متوقع. حاول مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `script_word_product_name_required` | اسم المنتج مطلوب |
+| `resources/lang/ae/new-messages.php` | `script_word_product_description_required` | وصف المنتج مطلوب |
+| `resources/lang/ae/new-messages.php` | `script_word_generating` | جارٍ الإنشاء |
+| `resources/lang/ae/new-messages.php` | `script_word_upload_and_analyze_image` | ارفع صورة وحلّلها |
+| `resources/lang/ae/new-messages.php` | `script_word_select_an_image_first` | اختر صورة أولًا |
+| `resources/lang/ae/new-messages.php` | `script_word_image_analysis_failed` | تعذّر تحليل الصورة |
+| `resources/lang/ae/new-messages.php` | `script_word_enter_keywords` | اكتب بعض الكلمات المفتاحية |
+| `resources/lang/ae/new-messages.php` | `script_word_generate_product_title` | إنشاء عنوان للمنتج |
+| `resources/lang/ae/new-messages.php` | `script_word_titles_not_generated` | تعذّر إنشاء العناوين. حاول مرة أخرى |
+| `resources/lang/ae/new-messages.php` | `script_word_blog_title_required` | عنوان المقال مطلوب |
+| `resources/lang/ae/new-messages.php` | `script_word_blog_description_required` | وصف المقال مطلوب |
+| `resources/lang/ae/new-messages.php` | `script_word_generate_blog_title` | إنشاء عنوان للمقال |
+| `resources/lang/ae/new-messages.php` | `script_word_use` | استخدم |
+| `resources/lang/ae/new-messages.php` | `script_word_update` | تحديث |
+| `resources/lang/ae/new-messages.php` | `script_word_submit` | إرسال |
+| `resources/lang/ae/new-messages.php` | `script_word_select_a_valid_image` | اختر ملف صورة صالحًا |
+| `resources/lang/ae/new-messages.php` | `script_word_only_these_preview_files` | يُسمح بملفات PDF وMP3 وMP4 فقط |
+| `resources/lang/ae/new-messages.php` | `script_word_select_a_payment_method` | اختر طريقة الدفع |
+| `resources/lang/ae/new-messages.php` | `script_word_sending` | جارٍ الإرسال… |
+| `resources/lang/ae/new-messages.php` | `script_word_send_test_code` | إرسال رمز تجريبي |
+| `resources/lang/ae/new-messages.php` | `script_word_order_number_copied` | نُسخ رقم الطلب |
+| `resources/lang/ae/new-messages.php` | `script_word_not_copied` | تعذّر النسخ. انسخه يدويًا |
+| `resources/lang/ae/new-messages.php` | `script_word_file_too_large` | الملف كبير. اختر ملفًا أصغر |
+| `resources/lang/ae/new-messages.php` | `script_word_category_not_deleted` | تعذّر حذف القسم |
+| `resources/lang/ae/new-messages.php` | `search_hint_move_with` | تنقّل بالسهمين |
+| `resources/lang/ae/new-messages.php` | `search_hint_and_press` | واضغط Enter |
+| `resources/lang/ae/new-messages.php` | `search_hint_to_open` | لفتح النتيجة |
+| `resources/lang/ae/new-messages.php` | `refusal_market_not_retired` | السوق :1 ليس مسحوبًا |
+| `resources/lang/ae/new-messages.php` | `refusal_market_of_configuration_never_deleted` | السوق :1 معرّف في إعدادات المنصة: يُسحب ولا يُحذف |
+| `resources/lang/ae/new-messages.php` | `refusal_market_not_in_register` | السوق :1 غير موجود في سجل الأسواق |
+| `resources/lang/ae/new-messages.php` | `refusal_market_named_by_records` | السوق :1 مرتبط بسجلات (:2): يُسحب ولا يُحذف حتى تبقى سجلاته مقروءة |
+| `resources/lang/ae/new-messages.php` | `refusal_market_of_configuration_unchanged` | السوق :1 معرّف في إعدادات المنصة، ولا يمكن تغيير هذا الحقل من هنا: :2 |
+| `resources/lang/ae/new-messages.php` | `refusal_market_code_never_changes` | رمز السوق لا يتغير لأن كل سجلاته تحمله |
+| `resources/lang/ae/new-messages.php` | `refusal_market_has_records` | للسوق :1 سجلات قائمة، فلا يمكن تغيير هذا الحقل بعد الآن: :2 |
+| `resources/lang/ae/new-messages.php` | `refusal_market_unknown` | السوق :1 غير موجود في المنصة |
+| `resources/lang/ae/new-messages.php` | `refusal_market_first_never_retired` | السوق :1 هو سوق المنصة الأول، ولا يمكن سحبه |
+| `resources/lang/ae/new-messages.php` | `refusal_market_is_default` | السوق :1 هو المتجر الافتراضي. اجعل متجرًا آخر افتراضيًا قبل سحبه |
+| `resources/lang/ae/new-messages.php` | `refusal_market_opened_by_configuration` | السوق :1 مفتوح من إعدادات الخادم. أغلقه هناك أولًا |
+| `resources/lang/ae/new-messages.php` | `refusal_market_is_selling` | السوق :1 يبيع الآن. أوقفه مؤقتًا قبل سحبه |
+| `resources/lang/ae/new-messages.php` | `refusal_market_register_off` | إدارة الأسواق من اللوحة مطفأة على هذا الخادم (GCC_DYNAMIC_MARKETS) |
+| `resources/lang/ae/new-messages.php` | `refusal_market_table_missing` | جدول الأسواق غير موجود بعد: شغّل تحديثات قاعدة البيانات أولًا |
+| `resources/lang/ae/new-messages.php` | `refusal_market_already_described` | السوق :1 موجود في إعدادات المنصة، فعدّله بدل إضافته |
+| `resources/lang/ae/new-messages.php` | `refusal_market_already_retired` | السوق :1 موجود ومسحوب. أعده بدل إضافته من جديد |
+| `resources/lang/ae/new-messages.php` | `refusal_market_already_there` | السوق :1 موجود من قبل |
+| `resources/lang/ae/new-messages.php` | `refusal_market_retired_no_second_shop` | السوق :1 مسحوب، ولا يُفتح متجر ثانٍ إلا بجانب سوق مستخدم |
+| `resources/lang/ae/new-messages.php` | `refusal_market_retired_no_change` | السوق :1 مسحوب. أعده قبل تعديله |
+| `resources/lang/ae/new-messages.php` | `refusal_text_own_author` | النص رقم :1 كتبه المدير رقم :2، ويعتمد النصَّ شخص غير كاتبه |
+| `resources/lang/ae/new-messages.php` | `refusal_text_still_template` | النص رقم :1 ما زال القالب نفسه. عدّله قبل اعتماده |
+| `resources/lang/ae/new-messages.php` | `refusal_text_not_reviewed` | لم يقرأ مراجع مستقل النص رقم :1 بصيغته الحالية بعد، ويبقى النص الساري كما هو حتى تُسجّل المراجعة |
+| `resources/lang/ae/new-messages.php` | `refusal_text_only_draft_approved` | لا يُعتمد إلا نص في حالة مسودة. النص رقم :1 ليس مسودة |
+| `resources/lang/ae/new-messages.php` | `refusal_text_only_approved_published` | لا يُنشر إلا نص معتمد. النص رقم :1 غير معتمد |
+| `resources/lang/ae/new-messages.php` | `refusal_text_not_discarded` | لا يمكن التخلص من النص رقم :1 في حالته هذه. النص المنشور يُلغى ولا يُحذف |
+| `resources/lang/ae/new-messages.php` | `refusal_text_not_edited` | لا يُعدّل النص رقم :1 في مكانه. أنشئ نسخة جديدة منه |
+| `resources/lang/ae/new-messages.php` | `refusal_text_no_new_version` | النص رقم :1 غير منشور. النسخة الجديدة للنص المنشور، والمسودة تُعدّل مباشرة |
+| `resources/lang/ae/new-messages.php` | `refusal_text_changed_since_read` | تغيّر النص رقم :1 بعد قراءته. اقرأه من جديد قبل هذه الخطوة |
+| `resources/lang/ae/new-messages.php` | `refusal_text_not_standing` | النص رقم :1 ليس نصًا منشورًا ساريًا |
+| `resources/lang/ae/new-messages.php` | `refusal_text_another_open` | يوجد نص آخر من النوع واللغة نفسيهما لم يُنشر بعد (رقم :1). انشره أو تخلص منه أولًا |
+| `resources/lang/ae/new-messages.php` | `refusal_text_already_scheduled` | يوجد نص مجدول في :1. اختر ذلك اليوم أو بعده، أو ألغِ النص المجدول أولًا |
+| `resources/lang/ae/new-messages.php` | `refusal_text_not_in_the_past` | لا يبدأ سريان النص في الماضي. اختر اليوم أو بعده |
+| `resources/lang/ae/new-messages.php` | `refusal_text_unknown` | لا يوجد نص قانوني برقم :1 |
+| `resources/lang/ae/new-messages.php` | `refusal_storefront_unknown` | المتجر :1 غير موجود |
+| `resources/lang/ae/new-messages.php` | `refusal_storefront_default_not_active` | لا يمكن جعل المتجر :1 افتراضيًا لأنه غير مفعّل |
+| `resources/lang/ae/new-messages.php` | `refusal_storefront_second_not_default` | المتجر :1 متجر ثانٍ في بلده، ولا يكون افتراضيًا |
+| `resources/lang/ae/new-messages.php` | `refusal_pair_same_country` | السوق يبيع داخل بلده دائمًا، فلا يوجد ما يُفتح أو يُغلق |
+| `resources/lang/ae/new-messages.php` | `refusal_route_same_country` | الشحن داخل البلد له قواعده الخاصة، فلا يُسعَّر هنا |
+| `resources/lang/ae/new-messages.php` | `refusal_route_other_market` | يسعّر الشحنَ موظفو السوق الذي تخرج منه البضاعة فقط |
+| `resources/lang/ae/new-messages.php` | `refusal_pair_other_market` | يغيّر هذا موظفو السوق البائع فقط |
+| `resources/lang/ae/new-messages.php` | `refusal_route_band_upside_down` | يجب أن يكون الحد الأعلى للشريحة أكبر من حدها الأدنى |
+| `resources/lang/ae/new-messages.php` | `refusal_route_rate_unknown` | لا يوجد هذا السعر في الأسواق التي تشحن منها |
+| `resources/lang/ae/new-messages.php` | `refusal_storefront_none_for` | لا يوجد متجر في المنصة لـ :1 |
+| `resources/lang/ae/new-messages.php` | `refusal_resolution_needs_a_note` | اكتب ملاحظة مع القرار، فهي تُحفظ في سجل التدقيق |
+| `resources/lang/ae/new-messages.php` | `refusal_only_an_actual_cost_is_approved` | لا تُعتمد إلا تكلفة فعلية، لا تقدير ولا تكلفة ناقصة |
+| `resources/lang/ae/new-messages.php` | `refusal_only_an_actual_cost_is_reconciled` | لا تُطابَق مع الفاتورة إلا تكلفة فعلية |
+| `resources/lang/ae/new-messages.php` | `refusal_company_not_active` | هذه الشركة غير مفعّلة في سجل الشركات |
+| `resources/lang/ae/new-messages.php` | `refusal_company_already_connected` | الشركة :1 مربوطة بالحساب «:2». لكل شركة دفاتر واحدة |
+| `resources/lang/ae/new-messages.php` | `refusal_payment_method_not_switchable` | طريقة الدفع :1 لا يمكن إيقافها من المتجر |
+| `resources/lang/ae/new-messages.php` | `refusal_whatsapp_account_off` | ربط الواتساب (Chatwoot) غير مفعّل |
+| `resources/lang/ae/new-messages.php` | `refusal_whatsapp_account_incomplete` | بيانات ربط الواتساب (Chatwoot) ناقصة |
+| `resources/lang/ae/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎+966512345678 |
+| `resources/lang/ae/new-messages.php` | `refusal_customer_has_no_phone` | العميل غير موجود أو ليس له رقم هاتف |
+| `resources/lang/ae/new-messages.php` | `refusal_customer_cart_empty` | سلة العميل فارغة |
+| `resources/lang/ae/new-messages.php` | `refusal_customer_cart_market_closed` | سلة العميل في متجر متوقف عن البيع |
+| `resources/lang/ae/new-messages.php` | `refusal_customer_cart_other_market` | سلة العميل ليست في السوق الذي تُرسل له هذه الرسالة |
+| `resources/lang/ae/new-messages.php` | `refusal_customer_carts_two_markets` | للعميل سلال في متجرين بعملتين مختلفتين |
+| `resources/lang/ae/new-messages.php` | `refusal_whatsapp_template_missing` | قالب رسالة الواتساب غير موجود في Chatwoot |
+| `resources/lang/ae/new-messages.php` | `refusal_provider_off_nothing_asked` | هذا المزود أو الربط مع المزودين مطفأ، فلم يُرسل أي طلب |
+| `resources/lang/ae/new-messages.php` | `refusal_providers_off_nothing_sent` | الربط مع مزودي الشحن مطفأ على هذا الخادم، فلم يُرسل شيء |
+| `resources/lang/ae/new-messages.php` | `refusal_provider_writes_off` | الإرسال إلى مزودي الشحن مطفأ على هذا الخادم، فلم يُنفَّذ الطلب |
+| `resources/lang/ae/new-messages.php` | `refusal_file_unreadable` | لا يمكن قراءة الملف :1 |
+| `resources/lang/ae/new-messages.php` | `unable_to_load_whatsapp_templates` | تعذّر تحميل قوالب الواتساب |
+| `resources/lang/ae/new-messages.php` | `messages_sent_and_failed` | أُرسلت :sent، وتعذّر إرسال :failed |
+| `resources/lang/ae/new-messages.php` | `the_name_the_phone_and_the_address_cannot_be_left_empty` | لا يمكن ترك الاسم أو الهاتف أو العنوان فارغًا |
+| `resources/lang/ae/new-messages.php` | `this_phone_number_is_too_short` | رقم الهاتف قصير جدًا |
+| `resources/lang/ae/new-messages.php` | `admin_has_not_uploaded_it_yet` | لم ترفعه الإدارة بعد |
+| `resources/lang/ae/new-messages.php` | `Edit_Address` | تعديل العنوان |
+| `resources/lang/ae/new-messages.php` | `Page_navigation` | التنقل بين الصفحات |
+| `resources/lang/ae/new-messages.php` | `Update_Question` | تعديل السؤال |
+| `resources/lang/ae/new-messages.php` | `Update_Answer` | تعديل الإجابة |
+| `resources/lang/ae/new-messages.php` | `Update_Priority` | تعديل الأولوية |
+| `resources/lang/ae/new-messages.php` | `Add_Question` | أضف السؤال |
+| `resources/lang/ae/new-messages.php` | `Add_Priority` | أضف الأولوية |
+| `resources/lang/ae/new-messages.php` | `Add_Answer` | أضف الإجابة |
+| `resources/lang/ae/new-messages.php` | `Enter_your_address` | أدخل عنوانك |
+| `resources/lang/ae/new-messages.php` | `Enter_copyright_text` | أدخل نص حقوق النشر |
+| `resources/lang/ae/new-messages.php` | `Enter_description` | أدخل الوصف |
+| `resources/lang/ae/new-messages.php` | `Enter_section_text` | أدخل نص القسم |
+| `resources/lang/ae/new-messages.php` | `Enter_copyright_content` | أدخل محتوى حقوق النشر |
+| `resources/lang/ae/new-messages.php` | `Enter_page_links` | أدخل روابط الصفحات |
+| `resources/lang/ae/new-messages.php` | `Add_Title` | أضف العنوان |
+| `resources/lang/ae/new-messages.php` | `Add_Reason_Description` | أضف وصف السبب |
+| `resources/lang/ae/new-messages.php` | `Enter_your_site_key` | أدخل مفتاح الموقع |
+| `resources/lang/ae/new-messages.php` | `Enter_your_secret_key` | أدخل المفتاح السري |
+| `resources/lang/ae/new-messages.php` | `Enter_your_Api_Key` | أدخل مفتاح API |
+| `resources/lang/ae/new-messages.php` | `Enter_your_Auth_Domain` | أدخل نطاق المصادقة |
+| `resources/lang/ae/new-messages.php` | `Enter_your_Project_ID` | أدخل معرّف المشروع |
+| `resources/lang/ae/new-messages.php` | `Enter_your_Storage_Bucket` | أدخل حاوية التخزين |
+| `resources/lang/ae/new-messages.php` | `Enter_your_Messaging_Sender_ID` | أدخل معرّف مرسل الرسائل |
+| `resources/lang/ae/new-messages.php` | `Enter_your_App_ID` | أدخل معرّف التطبيق |
+| `resources/lang/ae/new-messages.php` | `Enter_your_Measurement_ID` | أدخل معرّف القياس |
+| `resources/lang/ae/new-messages.php` | `Enter_Amount_to_withdraw` | أدخل المبلغ المراد سحبه |
+| `resources/lang/ae/new-messages.php` | `Now_you_can_set_priority_of_products` | يمكنك الآن تحديد أولوية المنتجات |
+| `resources/lang/ae/new-messages.php` | `Search_by_currency_name` | ابحث باسم العملة |
+| `resources/lang/ae/new-messages.php` | `Enter_your_username` | أدخل اسم المستخدم |
+| `resources/lang/ae/new-messages.php` | `Enter_your_purchase_code` | أدخل رمز الشراء |
+| `resources/lang/ae/new-messages.php` | `Expand` | توسيع |
+| `resources/lang/ae/new-messages.php` | `Front` | الواجهة |
+| `resources/lang/ae/new-messages.php` | `Search_By_Method_Name` | ابحث باسم الطريقة |
+| `resources/lang/ae/new-messages.php` | `every_option_of_the_product_needs_a_price` | كل خيار من خيارات المنتج يحتاج إلى سعر |
+| `resources/lang/ae/new-messages.php` | `answer_successfully_added` | تمت الإضافة |
+| `resources/lang/ae/new-messages.php` | `answer_product_removed_from_the_compare_list` | أُزيل المنتج من المقارنة |
+| `resources/lang/ae/new-messages.php` | `answer_product_already_added` | المنتج مضاف بالفعل |
+| `resources/lang/ae/new-messages.php` | `answer_compare_list_removed` | أُفرغت قائمة المقارنة |
+| `resources/lang/ae/new-messages.php` | `answer_no_such_payment` | لا توجد دفعة بهذا الرقم. |
+| `resources/lang/ae/new-messages.php` | `answer_changed_successfully` | تم التغيير |
+| `resources/lang/ae/new-messages.php` | `answer_successfully_removed` | تم الحذف |
+| `resources/lang/ae/new-messages.php` | `answer_your_account_deleted_successfully` | حُذف حسابك |
+| `resources/lang/ae/new-messages.php` | `answer_ticket_not_found` | التذكرة غير موجودة |
+| `resources/lang/ae/new-messages.php` | `answer_support_ticket_reply_sent` | أُرسل ردك على التذكرة. |
+| `resources/lang/ae/new-messages.php` | `answer_support_ticket_created_successfully` | أُنشئت تذكرة الدعم. |
+| `resources/lang/ae/new-messages.php` | `answer_successfully_close_the_ticket` | أُغلقت التذكرة |
+| `resources/lang/ae/new-messages.php` | `answer_something_went_wrong` | حدث خطأ ما |
+| `resources/lang/ae/new-messages.php` | `answer_due_to_ongoing_orders_you_are_unable_to_delete_your_account` | لديك طلبات جارية، فلا يمكن حذف حسابك الآن. |
+| `resources/lang/ae/new-messages.php` | `answer_already_in_your_wishlist` | المنتج في المفضلة بالفعل |
+| `resources/lang/ae/new-messages.php` | `answer_the_following_items_in_your_cart_are_currently_out_of_stock` | بعض المنتجات في سلتك غير متوفرة حاليًا |
+| `resources/lang/ae/new-messages.php` | `answer_invalid_phone_number` | رقم الهاتف غير صحيح |
+| `resources/lang/ae/new-messages.php` | `answer_check_minimum_order_amount_requirement` | لم يبلغ طلبك الحد الأدنى للطلب |
+| `resources/lang/ae/new-messages.php` | `answer_your_wallet_balance_does_not_cover_this_order` | رصيد محفظتك لا يكفي لدفع هذا الطلب |
+| `resources/lang/ae/new-messages.php` | `answer_otp_sent_successfully` | أُرسل الرمز. |
+| `resources/lang/ae/new-messages.php` | `answer_invalid_order_id_or_phone_number` | رقم الطلب أو رقم الهاتف غير صحيح |
+| `resources/lang/ae/new-messages.php` | `answer_all_items_were_not_added_to_cart_as_they_are_currently_unavailable_for_purchase` | لم يُضف أي منتج إلى السلة لأنها غير متاحة للشراء حاليًا |
+| `resources/lang/ae/new-messages.php` | `answer_added_to_cart_successfully` | أُضيفت المنتجات إلى السلة |
+| `resources/lang/ae/new-messages.php` | `answer_successfully_seen` | تمت القراءة |
+| `resources/lang/ae/new-messages.php` | `answer_invalid_credentials` | بيانات الدخول غير صحيحة. |
+| `resources/lang/ae/new-messages.php` | `answer_try_again_in_seconds` | حاول مرة أخرى بعد :seconds ثانية |
+| `resources/lang/ae/new-messages.php` | `currency_in_use_stays` | هذه العملة مستخدمة: هي العملة الافتراضية، أو عملة سوق، أو سُجّلت بها طلبات. لا يمكن حذفها ولا تغيير رمزها. |
+| `resources/lang/ae/new-messages.php` | `payout_method_is_no_longer_offered` | لم تعد طريقة الصرف هذه متاحة. اختر طريقة أخرى. |
+| `resources/lang/ae/new-messages.php` | `no_currency_found` | لا توجد عملات |
+| `resources/lang/ae/new-messages.php` | `no_error_logs_data_found` | لا توجد أخطاء مسجّلة |
+| `resources/lang/ae/new-messages.php` | `no_help_topic_list` | لا توجد أسئلة شائعة |
+| `resources/lang/ae/new-messages.php` | `no_language_found` | لا توجد لغات |
+| `resources/lang/ae/new-messages.php` | `no_reason_list` | لا توجد أسباب |
+| `resources/lang/ae/new-messages.php` | `no_social_media_link_list` | لا توجد روابط لمواقع التواصل |
+| `resources/lang/ae/new-messages.php` | `withdrawal_method_updated_successfully` | حُدّثت طريقة السحب |
+| `resources/lang/ae/new-messages.php` | `this_email_is_turned_on` | فُعّلت هذه الرسالة |
+| `resources/lang/ae/new-messages.php` | `this_email_is_turned_off` | أُوقفت هذه الرسالة |
+| `resources/lang/ae/new-messages.php` | `switch_the_default_currency_to` | تغيير العملة الأساسية إلى |
+| `resources/lang/ae/new-messages.php` | `yesterday` | أمس |
+| `resources/lang/ae/new-messages.php` | `season` | الموسم |
+| `resources/lang/ae/new-messages.php` | `bank` | البنك |
+| `resources/lang/ae/new-messages.php` | `approved_Note` | ملاحظة الموافقة |
+| `resources/lang/ae/new-messages.php` | `uncredited_amount` | المبلغ غير المضاف |
+| `resources/lang/ae/new-messages.php` | `grace_hours` | ساعات السماح |
+| `resources/lang/ae/new-messages.php` | `impact_currency` | عملة الأثر |
+| `resources/lang/ae/new-messages.php` | `finance_checks` | فحوص مالية |
+| `resources/lang/ae/new-messages.php` | `order_ids` | أرقام الطلبات |
+| `resources/lang/ae/new-messages.php` | `tabby` | تابي |
+| `resources/lang/ae/new-messages.php` | `access` | الوصول |
+| `resources/lang/ae/new-messages.php` | `cross_border_pair_opened` | فُتح مسار شحن بين دولتين |
+| `resources/lang/ae/new-messages.php` | `developer` | المطور |
+| `resources/lang/ae/new-messages.php` | `experience` | التجربة |
+| `resources/lang/ae/new-messages.php` | `fulfillment` | تنفيذ الطلبات |
+| `resources/lang/ae/new-messages.php` | `operational_cost` | التكلفة التشغيلية |
+| `resources/lang/ae/new-messages.php` | `procurement` | المشتريات |
+| `resources/lang/ae/new-messages.php` | `provider_city_alias` | اسم بديل لمدينة لدى شركة الشحن |
+| `resources/lang/ae/new-messages.php` | `claim_type_distributor` | موزّع |
+| `resources/lang/ae/new-messages.php` | `claim_type_authorized_reseller` | بائع معتمد |
+| `resources/lang/ae/new-messages.php` | `claim_type_owner` | مالك العلامة |
+| `resources/lang/ae/new-messages.php` | `through_panel` | من لوحة الإدارة |
+| `resources/lang/ae/new-messages.php` | `clicked` | فُتِح الرابط |
+| `resources/lang/ae/new-messages.php` | `sent` | أُرسِلت |
+| `resources/lang/ae/new-messages.php` | `amount_must_be_positive` | يجب أن يكون المبلغ موجباً |
+| `resources/lang/ae/new-messages.php` | `only_a_draft_can_be_placed` | لا يمكن تأكيد إلا مسوّدة |
+| `resources/lang/ae/new-messages.php` | `cannot_place_an_empty_order` | لا يمكن تأكيد أمر فارغ |
+| `resources/lang/ae/new-messages.php` | `order_is_not_in_a_receivable_state` | الأمر ليس في حالة تسمح بالاستلام |
+| `resources/lang/ae/new-messages.php` | `quantity_must_be_positive` | يجب أن تكون الكمية موجبة |
+| `resources/lang/ae/new-messages.php` | `cannot_receive_more_than_was_ordered` | لا يمكن استلام أكثر مما طُلب |
+| `resources/lang/ae/new-messages.php` | `a_fully_received_order_cannot_be_canceled` | لا يمكن إلغاء أمر مستلَم بالكامل |
+| `resources/lang/ae/new-messages.php` | `place` | تأكيد |
+| `resources/lang/ae/new-messages.php` | `avg_rating` | متوسّط التقييم |
+| `resources/lang/ae/new-messages.php` | `batch_is_not_active` | الدفعة غير نشطة |
+| `resources/lang/ae/new-messages.php` | `not_enough_unallocated_stock` | لا يوجد مخزون غير مُوزَّع كافٍ |
+| `resources/lang/ae/new-messages.php` | `warehouse_does_not_hold_that_many` | المستودع لا يحوي هذا العدد |
+| `resources/lang/ae/new-messages.php` | `source_and_destination_must_differ` | يجب اختلاف المصدر والوجهة |
+| `resources/lang/ae/new-messages.php` | `source_warehouse_does_not_hold_that_many` | مستودع المصدر لا يحوي هذا العدد |
+| `resources/lang/ae/new-messages.php` | `fulfilment_is_already_closed` | التنفيذ مُغلق أصلاً |
+| `resources/lang/ae/new-messages.php` | `a_fulfilment_can_only_move_forward` | التنفيذ يتقدّم للأمام فقط |
+| `resources/lang/ae/new-messages.php` | `an_open_fulfilment_already_exists_for_this_order` | يوجد تنفيذ مفتوح لهذا الطلب أصلاً |
+| `resources/lang/ae/new-messages.php` | `base` | أساسي |
+| `resources/lang/ae/new-messages.php` | `members` | الأعضاء |
+| `resources/lang/ae/new-messages.php` | `more_units_were_asked_for_than_the_line_held_only_the_lines_units_were_restocked` | طُلبت وحدات أكثر مما في سطر الطلب، فأُعيدت إلى الرف وحدات السطر فقط |
+| `resources/lang/ae/new-messages.php` | `some_of_the_lines_units_were_already_back_so_only_the_rest_were_restocked` | بعض وحدات هذا السطر عادت إلى الرف من قبل، فأُعيد الباقي فقط |
+| `resources/lang/ae/new-messages.php` | `price_update` | تغيير الأسعار |
+| `resources/lang/ae/new-messages.php` | `stock_update` | تغيير المخزون |
+| `resources/lang/ae/new-messages.php` | `body-care` | العناية بالجسم |
+| `resources/lang/ae/new-messages.php` | `brush-guide` | دليل الفرش |
+| `resources/lang/ae/new-messages.php` | `gifts` | الهدايا |
+| `resources/lang/ae/new-messages.php` | `hair-care` | العناية بالشعر |
+| `resources/lang/ae/new-messages.php` | `make-up` | المكياج |
+| `resources/lang/ae/new-messages.php` | `our-story` | قصتنا |
+| `resources/lang/ae/new-messages.php` | `perfume-guide` | دليل العطور |
+| `resources/lang/ae/new-messages.php` | `perfumes` | العطور |
+| `resources/lang/ae/new-messages.php` | `shop-brands` | صفحة العلامات |
+| `resources/lang/ae/new-messages.php` | `shop-categories` | صفحة الأقسام |
+| `resources/lang/ae/new-messages.php` | `shop-contact` | صفحة التواصل |
+| `resources/lang/ae/new-messages.php` | `shop-offers` | صفحة العروض |
+| `resources/lang/ae/new-messages.php` | `shop-products` | صفحة المنتجات |
+| `resources/lang/ae/new-messages.php` | `shop-vendors` | صفحة المتاجر |
+| `resources/lang/ae/new-messages.php` | `shop-cart` | صفحة السلة |
+| `resources/lang/ae/new-messages.php` | `shop-checkout` | صفحة إتمام الطلب |
+| `resources/lang/ae/new-messages.php` | `shop-orders` | صفحة الطلبات |
+| `resources/lang/ae/new-messages.php` | `shop-product` | صفحة المنتج |
+| `resources/lang/ae/new-messages.php` | `skin-care` | العناية بالبشرة |
+| `resources/lang/ae/new-messages.php` | `skin-care-guide` | دليل العناية بالبشرة |
+| `resources/lang/ae/new-messages.php` | `care-guide` | دليل العناية |
+| `resources/lang/ae/new-messages.php` | `well-being` | الصحة والعافية |
+| `resources/lang/ae/new-messages.php` | `webhook_url_empty_url` | اكتب عنوان الويب هوك |
+| `resources/lang/ae/new-messages.php` | `webhook_url_malformed_url` | هذا العنوان غير مكتوب بشكل صحيح |
+| `resources/lang/ae/new-messages.php` | `webhook_url_scheme_not_allowed` | يجب أن يبدأ العنوان بـ https |
+| `resources/lang/ae/new-messages.php` | `webhook_url_credentials_in_url` | لا تضع اسم مستخدم أو كلمة مرور داخل العنوان |
+| `resources/lang/ae/new-messages.php` | `webhook_url_host_did_not_resolve` | تعذّر العثور على خادم بهذا العنوان |
+| `resources/lang/ae/new-messages.php` | `webhook_url_destination_is_private_or_reserved` | هذا العنوان يشير إلى شبكة خاصة، استخدم عنوانًا متاحًا على الإنترنت |
+| `resources/lang/ae/new-messages.php` | `the_api_console_is_switched_off_on_this_installation` | إرسال الطلبات من هذه الصفحة مغلق على هذه المنصة |
+| `resources/lang/ae/new-messages.php` | `this_endpoint_does_not_answer_that_method` | هذه الواجهة لا تقبل هذه الطريقة |
+| `resources/lang/ae/new-messages.php` | `this_endpoint_removes_data_so_the_console_never_sends_it` | هذه الواجهة تحذف بيانات، لذلك لا يمكن إرسالها من هنا |
+| `resources/lang/ae/new-messages.php` | `this_endpoint_answers_with_a_secret_so_the_console_never_shows_it` | جواب هذه الواجهة يحتوي على بيانات سرية، لذلك لا يُعرض هنا |
+| `resources/lang/ae/new-messages.php` | `platform_admin` | إدارة المنصة |
+| `resources/lang/ae/new-messages.php` | `integration_center` | مركز الربط |
+| `resources/lang/ae/new-messages.php` | `platform_admin_token` | رمز إدارة المنصة |
+| `resources/lang/ae/new-messages.php` | `calculated` | محسوبة |
+| `resources/lang/ae/new-messages.php` | `missing_image` | صورة ناقصة |
+| `resources/lang/ae/new-messages.php` | `incorrect_category` | فئة غير صحيحة |
+| `resources/lang/ae/new-messages.php` | `invalid_claims` | ادعاءات غير صحيحة |
+| `resources/lang/ae/new-messages.php` | `price_issue` | مشكلة في السعر |
+| `resources/lang/ae/new-messages.php` | `missing_registration` | تسجيل ناقص |
+| `resources/lang/ae/new-messages.php` | `duplicate_product` | منتج مكرر |
+| `resources/lang/ae/new-messages.php` | `prohibited_item` | منتج محظور |
+| `resources/lang/ae/new-messages.php` | `poor_description` | وصف ضعيف |
+| `resources/lang/ae/new-messages.php` | `Ledger_running_balance_matches_the_sum_of_entries` | الرصيد الجاري في الدفتر يساوي مجموع القيود |
+| `resources/lang/ae/new-messages.php` | `per_seller` | لكل بائع |
+| `resources/lang/ae/new-messages.php` | `Commission_snapshots_equal_the_ledger_commission_charges` | العمولات المحفوظة مع الطلبات تساوي عمولات الدفتر |
+| `resources/lang/ae/new-messages.php` | `global_total` | المجموع العام |
+| `resources/lang/ae/new-messages.php` | `Settlements_match_the_entries_they_claimed` | التسويات تساوي القيود الداخلة فيها |
+| `resources/lang/ae/new-messages.php` | `per_settlement` | لكل تسوية |
+| `resources/lang/ae/new-messages.php` | `Pending_order_earnings_carry_a_maturation_date` | لأرباح الطلبات المعلّقة تاريخ استحقاق |
+| `resources/lang/ae/new-messages.php` | `global_count` | العدد العام |
+| `resources/lang/ae/new-messages.php` | `Legacy_withdrawals_are_mirrored_into_the_ledger` | السحوبات القديمة مسجّلة في الدفتر |
+| `resources/lang/ae/new-messages.php` | `the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete` | لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة |
+| `resources/lang/ks.json` | `(and :count more error)` | (وخطأ آخر) |
+| `resources/lang/ks.json` | `(and :count more errors)` | {2} (وخطآن آخران)\|[3,10] (و:count أخطاء أخرى)\|[11,*] (و:count خطأً آخر) |
+| `resources/lang/ks/messages.php` | `2_Factor` | التحقق بخطوتين |
+| `resources/lang/ks/messages.php` | `3rd-social_media_login` | تسجيل الدخول عبر وسائل التواصل الاجتماعي (طرف ثالث) |
+| `resources/lang/ks/messages.php` | `404_Logs` | سجلات أخطاء 404 |
+| `resources/lang/ks/messages.php` | `404_logs` | سجلات 404 |
+| `resources/lang/ks/messages.php` | `6valley-admin-demo-jhisdfhisufjifjfijqw5467` | معرّف المشروع مثل my-project-id |
+| `resources/lang/ks/messages.php` | `8+_characters_required` | مطلوب 8 أحرف على الأقل |
+| `resources/lang/ks/messages.php` | `A/C_No` | رقم الحساب |
+| `resources/lang/ks/messages.php` | `ABC` | أحمد |
+| `resources/lang/ks/messages.php` | `AVC_bank` | بنك AVC |
+| `resources/lang/ks/messages.php` | `Activation_failed` | فشل التفعيل |
+| `resources/lang/ks/messages.php` | `Add_Fund_Transaction_Status` | حالة معاملة إضافة الرصيد |
+| `resources/lang/ks/messages.php` | `Add_meta_titles_descriptions_and_images_for_products,_This_will_help_more_people_to_find_them_on_search_engines_and_see_the_right_details_while_sharing_on_other_social_platforms` | أضف عناوين وأوصافًا وصورًا تعريفية للمنتجات، وهذا سيساعد المزيد من الأشخاص على العثور عليها في محركات البحث ورؤية التفاصيل الصحيحة عند مشاركتها على منصات التواصل الاجتماعي الأخرى. |
+| `resources/lang/ks/messages.php` | `Admin_can_also_check_inhouse_shop_tax_info_from_this_list` | يمكن للإدارة أيضًا الاطلاع على المعلومات الضريبية لمتجر المنصة من هذه القائمة |
+| `resources/lang/ks/messages.php` | `Admin_can_not_reply_to_vendor_product_review` | لا يمكن للإدارة الرد على تقييم منتج البائع |
+| `resources/lang/ks/messages.php` | `Advance_Feature` | خيارات متقدمة |
+| `resources/lang/ks/messages.php` | `After_changes_all_information_make_sure_you_click` | بعد تعديل المعلومات تأكد من الضغط على |
+| `resources/lang/ks/messages.php` | `All_Request` | كل الطلبات |
+| `resources/lang/ks/messages.php` | `All_Request_List_Table` | جدول قائمة جميع الطلبات |
+| `resources/lang/ks/messages.php` | `All_VAT` | جميع ضرائب القيمة المضافة |
+| `resources/lang/ks/messages.php` | `All_VAT/TAX_List` | قائمة جميع ضرائب القيمة المضافة/الضرائب |
+| `resources/lang/ks/messages.php` | `All_VAT_TAX_List` | قائمة جميع ضرائب القيمة المضافة |
+| `resources/lang/ks/messages.php` | `All_Vendor` | كل البائعين |
+| `resources/lang/ks/messages.php` | `All_Vendor_Vat_List` | قائمة ضريبة القيمة المضافة لجميع البائعين |
+| `resources/lang/ks/messages.php` | `Allow_the_option_&_enter_the_download_link_for_your_app_on_the_apple_store` | فعّل الخيار وأدخل رابط تنزيل تطبيقك من متجر Apple |
+| `resources/lang/ks/messages.php` | `Allow_the_option_&_enter_the_download_link_for_your_app_on_the_google_play_store` | فعّل الخيار وأدخل رابط تنزيل تطبيقك من متجر Google Play |
+| `resources/lang/ks/messages.php` | `Amount_pay_by_Admin` | المبلغ المدفوع من الإدارة |
+| `resources/lang/ks/messages.php` | `Approval_Note` | ملاحظة الموافقة |
+| `resources/lang/ks/messages.php` | `Approve_&_Refund` | الموافقة واسترداد المبلغ |
+| `resources/lang/ks/messages.php` | `Approve_Note` | ملاحظة الموافقة |
+| `resources/lang/ks/messages.php` | `Approved_/_rejected_note` | ملاحظة الموافقة / الرفض |
+| `resources/lang/ks/messages.php` | `Are_you_sure_to_turn_off_the_Clearance_Sale` | هل أنت متأكد من إيقاف تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `Are_you_sure_to_turn_on_the_Clearance_Sale` | هل أنت متأكد من تشغيل تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `Available_Themes` | القوالب المتاحة |
+| `resources/lang/ks/messages.php` | `Available_Variations` | الخيارات المتاحة |
+| `resources/lang/ks/messages.php` | `Back_to_Offline_Payment_Mathods` | العودة إلى طرق الدفع اليدوي |
+| `resources/lang/ks/messages.php` | `Basic_shop_details_provide_below` | أدخل بيانات المتجر الأساسية أدناه |
+| `resources/lang/ks/messages.php` | `Bid` | مزايدة |
+| `resources/lang/ks/messages.php` | `Business_Number` | رقم النشاط التجاري |
+| `resources/lang/ks/messages.php` | `Business_Process` | إجراءات العمل |
+| `resources/lang/ks/messages.php` | `Business_Tin` | الرقم الضريبي للنشاط |
+| `resources/lang/ks/messages.php` | `Check_minimum_order_amount_requirement` | تحقق من استيفاء الحد الأدنى لقيمة الطلب |
+| `resources/lang/ks/messages.php` | `Claimed_At` | تاريخ المطالبة |
+| `resources/lang/ks/messages.php` | `Clean_Database` | تفريغ قاعدة البيانات |
+| `resources/lang/ks/messages.php` | `Clearance_Sale_Products` | منتجات تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `Codecanyon_Purchase_Code` | رمز الشراء من Codecanyon |
+| `resources/lang/ks/messages.php` | `Color_images_is_required` | صور الألوان مطلوبة |
+| `resources/lang/ks/messages.php` | `Commission_Paid` | العمولة المدفوعة |
+| `resources/lang/ks/messages.php` | `Coupons_Type` | نوع الكوبون |
+| `resources/lang/ks/messages.php` | `Creator` | المنشئ |
+| `resources/lang/ks/messages.php` | `Currency_Position` | موضع رمز العملة |
+| `resources/lang/ks/messages.php` | `Current_Stock_Qty` | كمية المخزون الحالية |
+| `resources/lang/ks/messages.php` | `Customer_Loyalty_Point` | نقاط ولاء العملاء |
+| `resources/lang/ks/messages.php` | `DB_database` | اسم قاعدة البيانات |
+| `resources/lang/ks/messages.php` | `Delivery_Available_Countries` | الدول المتاح التوصيل إليها |
+| `resources/lang/ks/messages.php` | `Delivery_Men` | مندوبو التوصيل |
+| `resources/lang/ks/messages.php` | `Denied_Note` | ملاحظة الرفض |
+| `resources/lang/ks/messages.php` | `Describe_about_blog` | وصف المقال |
+| `resources/lang/ks/messages.php` | `Digit_After_Decimal_Point` | عدد الأرقام بعد الفاصلة العشرية |
+| `resources/lang/ks/messages.php` | `Digital_Product_is_not_editable` | لا يمكن تعديل المنتج الرقمي |
+| `resources/lang/ks/messages.php` | `Digital_Product_variations_are_required!` | خيارات المنتج الرقمي مطلوبة! |
+| `resources/lang/ks/messages.php` | `Disabling_this_option_will_not_allow_vendors_to_send_requests_to_become_registered.` | عند تعطيل هذا الخيار لن يتمكن البائعون من إرسال طلبات التسجيل. |
+| `resources/lang/ks/messages.php` | `Disabling_this_will_hide_AI_features_from_admin,_vendor_panel,_and_vendor_app` | سيؤدي تعطيل هذا إلى إخفاء ميزات الذكاء الاصطناعي عن لوحة الإدارة ولوحة البائع وتطبيق البائع |
+| `resources/lang/ks/messages.php` | `EID_Dhamaka` | عروض العيد |
+| `resources/lang/ks/messages.php` | `Earn_Loyalty_Point_on_Each_Order` | احصل على نقاط ولاء مع كل طلب |
+| `resources/lang/ks/messages.php` | `Earning_Statistics` | إحصائيات الأرباح |
+| `resources/lang/ks/messages.php` | `Enabling_this_option_allows_vendors_to_send_requests_to_become_registered` | يتيح تفعيل هذا الخيار للبائعين إرسال طلبات التسجيل |
+| `resources/lang/ks/messages.php` | `Enabling_this_will_activate_AI_features_in_admin,_vendor_panel,_and_vendor_app` | سيؤدي تفعيل هذا إلى تشغيل ميزات الذكاء الاصطناعي في لوحة الإدارة ولوحة البائع وتطبيق البائع |
+| `resources/lang/ks/messages.php` | `Enter_Linkedin_insight_tag_id` | أدخل معرّف Insight Tag الخاص بـ LinkedIn |
+| `resources/lang/ks/messages.php` | `Equivalent_Points_Needed_to_Redeem` | عدد النقاط المطلوبة للاستبدال |
+| `resources/lang/ks/messages.php` | `Esc` | مفتاح Esc |
+| `resources/lang/ks/messages.php` | `Excel` | إكسل |
+| `resources/lang/ks/messages.php` | `Exp` | تنتهي |
+| `resources/lang/ks/messages.php` | `Flat_discount` | خصم ثابت |
+| `resources/lang/ks/messages.php` | `For_Ready_After_Sale_deliveries,_customers_pay_first_then_admin_uploads_the_digital_products_that_become_available_to_customers_for_download` | في المنتجات التي تُجهَّز بعد البيع، يدفع العملاء أولاً ثم ترفع الإدارة المنتجات الرقمية لتصبح متاحة لهم للتنزيل |
+| `resources/lang/ks/messages.php` | `For_Ready_After_Sale_deliveries,_customers_pay_first_then_vendor_uploads_the_digital_products_that_become_available_to_customers_for_download` | في المنتجات التي تُجهَّز بعد البيع، يدفع العملاء أولاً ثم يرفع البائع المنتجات الرقمية لتصبح متاحة لهم للتنزيل |
+| `resources/lang/ks/messages.php` | `For_android` | لنظام أندرويد |
+| `resources/lang/ks/messages.php` | `Forget_Password_Setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/ks/messages.php` | `Free_Delivery_Over` | توصيل مجاني للطلبات فوق |
+| `resources/lang/ks/messages.php` | `Free_Delivery_Promotion` | عرض التوصيل المجاني |
+| `resources/lang/ks/messages.php` | `Go_to_the_OpenAl_API_platform_and` | انتقل إلى منصة OpenAI API ثم |
+| `resources/lang/ks/messages.php` | `Google_Tag_Manager` | مدير العلامات من جوجل |
+| `resources/lang/ks/messages.php` | `Has_Due_Amount` | يوجد مبلغ مستحق |
+| `resources/lang/ks/messages.php` | `Has_Return_Amount` | يوجد مبلغ مستحق الإرجاع |
+| `resources/lang/ks/messages.php` | `Has_due_Amount` | عليه مبلغ مستحق |
+| `resources/lang/ks/messages.php` | `Header` | الترويسة |
+| `resources/lang/ks/messages.php` | `Header_Image` | صورة الترويسة |
+| `resources/lang/ks/messages.php` | `Header_section` | قسم الترويسة |
+| `resources/lang/ks/messages.php` | `Here_you_can_add_color_wise_product_image.` | هنا يمكنك إضافة صور المنتج حسب اللون. |
+| `resources/lang/ks/messages.php` | `Identify_Number` | رقم التعريف |
+| `resources/lang/ks/messages.php` | `If_billing_address_is_off,_customer_is_unable_to_order_only_digital_product` | إذا كان عنوان الفاتورة متوقفًا، فلن يتمكن العميل من طلب المنتجات الرقمية وحدها |
+| `resources/lang/ks/messages.php` | `If_disabled,_the_Customer_Wallet_payment_method_will_not_appear_on_the_Admin_Refund_page_during_order_refunds.` | عند التعطيل لن تظهر محفظة العميل كطريقة دفع في صفحة الاسترداد بلوحة الإدارة عند استرداد مبلغ الطلب. |
+| `resources/lang/ks/messages.php` | `If_enabled,_the_Customer_Wallet_payment_method_will_appear_on_the_Admin_Refund_page_when_processing_order_refunds.` | عند التفعيل ستظهر محفظة العميل كطريقة دفع في صفحة الاسترداد بلوحة الإدارة عند معالجة استرداد الطلبات. |
+| `resources/lang/ks/messages.php` | `If_left_OFF_the_VAT/Tax_will_be_created_but_not_applied_to_any_transactions` | إذا تُرك الخيار متوقفًا، تُنشأ الضريبة لكنها لا تُطبَّق على أي معاملة |
+| `resources/lang/ks/messages.php` | `If_once_you_delete_this_Brand,_you_will_lost_this_Brand_data_permanently.` | إذا حذفت هذه العلامة التجارية فستفقد بياناتها نهائيًا. |
+| `resources/lang/ks/messages.php` | `If_you_enable_this_payment_gateway_please_check_in_currency_settings_that_currency_support_this_gateway_or_not` | عند تفعيل بوابة الدفع هذه، تأكد من إعدادات العملة أنها تدعم هذه البوابة |
+| `resources/lang/ks/messages.php` | `If_you_turn_off_this_option_your_store_will_be_temporarily_close_from_the_customer_app_and_website` | إذا أوقفت هذا الخيار فسيُغلق متجرك مؤقتًا في تطبيق العميل والموقع |
+| `resources/lang/ks/messages.php` | `If_you_turn_off_this_seller_will_not_be_able_to_reply_of_review` | إذا أوقفت هذا الخيار فلن يتمكن البائع من الرد على التقييمات |
+| `resources/lang/ks/messages.php` | `If_you_turn_off_this_vendor_will_not_be_able_to_edit_his_orders` | إذا أوقفت هذا الخيار فلن يتمكن البائع من تعديل طلباته |
+| `resources/lang/ks/messages.php` | `If_you_turn_on_this_seller_will_be_able_to_reply_of_review` | إذا فعّلت هذا الخيار فسيتمكن البائع من الرد على التقييمات |
+| `resources/lang/ks/messages.php` | `If_you_turn_on_this_vendor_will_be_able_to_edit_his_orders` | إذا فعّلت هذا الخيار فسيتمكن البائع من تعديل طلباته |
+| `resources/lang/ks/messages.php` | `In-house_Shop` | متجر المنصة |
+| `resources/lang/ks/messages.php` | `In_house_Shop_Settings` | إعدادات متجر المنصة |
+| `resources/lang/ks/messages.php` | `Index` | فهرسة |
+| `resources/lang/ks/messages.php` | `Inhouse_Products` | منتجات متجر المنصة |
+| `resources/lang/ks/messages.php` | `Inhouse_Shop` | متجر المنصة |
+| `resources/lang/ks/messages.php` | `Inhouse_sale` | مبيعات متجر المنصة |
+| `resources/lang/ks/messages.php` | `Install_Passport` | تثبيت Passport |
+| `resources/lang/ks/messages.php` | `Invoice_of` | قيمة الفاتورة |
+| `resources/lang/ks/messages.php` | `Just_a_second` | لحظة من فضلك |
+| `resources/lang/ks/messages.php` | `Leading` | المتصدر |
+| `resources/lang/ks/messages.php` | `Let’s_Setup` | لنبدأ الإعداد |
+| `resources/lang/ks/messages.php` | `LinkedIn_Insight_Tag` | وسم LinkedIn Insight |
+| `resources/lang/ks/messages.php` | `Linkedin_insight_tag_id` | معرّف وسم LinkedIn Insight |
+| `resources/lang/ks/messages.php` | `Logo_&_Loader` | الشعار ومؤشر التحميل |
+| `resources/lang/ks/messages.php` | `Long` | خط الطول |
+| `resources/lang/ks/messages.php` | `Maintenance_Massage` | رسالة الصيانة |
+| `resources/lang/ks/messages.php` | `Mam` | سيدتي |
+| `resources/lang/ks/messages.php` | `Manage_Inhouse_Offer` | إدارة عروض متجر المنصة |
+| `resources/lang/ks/messages.php` | `Manage_digital_products_and_brands_visibility_preferences_for_the_shops` | إدارة تفضيلات ظهور المنتجات الرقمية والعلامات التجارية للمتاجر |
+| `resources/lang/ks/messages.php` | `Mega_Flash_Sale` | التخفيضات الخاطفة الكبرى |
+| `resources/lang/ks/messages.php` | `Message_Body` | نص الرسالة |
+| `resources/lang/ks/messages.php` | `Meta_images` | صور الميتا |
+| `resources/lang/ks/messages.php` | `Multi_Vendor` | متعدد البائعين |
+| `resources/lang/ks/messages.php` | `My_Bids` | مزايداتي |
+| `resources/lang/ks/messages.php` | `My_Bids_List` | قائمة مزايداتي |
+| `resources/lang/ks/messages.php` | `NID` | الهوية الوطنية |
+| `resources/lang/ks/messages.php` | `New_Arrival` | وصل حديثًا |
+| `resources/lang/ks/messages.php` | `New_Slider` | شريحة جديدة |
+| `resources/lang/ks/messages.php` | `No_Archive` | منع الأرشفة |
+| `resources/lang/ks/messages.php` | `No_Bids_Yet` | لا توجد مزايدات بعد |
+| `resources/lang/ks/messages.php` | `No_Follow` | عدم تتبّع الروابط |
+| `resources/lang/ks/messages.php` | `No_Image_Index` | منع فهرسة الصور |
+| `resources/lang/ks/messages.php` | `No_Snippet` | منع المقتطف |
+| `resources/lang/ks/messages.php` | `No_vendors_are_added` | لم تتم إضافة أي بائعين |
+| `resources/lang/ks/messages.php` | `Notification_Configuration` | إعدادات الإشعارات |
+| `resources/lang/ks/messages.php` | `Notification_Messages` | رسائل الإشعارات |
+| `resources/lang/ks/messages.php` | `Notify_Through_Push_Notification` | التنبيه عبر الإشعارات الفورية |
+| `resources/lang/ks/messages.php` | `Now_go_the` | انتقل الآن إلى |
+| `resources/lang/ks/messages.php` | `OTP_&_login_attempts` | رمز التحقق ومحاولات تسجيل الدخول |
+| `resources/lang/ks/messages.php` | `Off_Free_Delivery` | إيقاف التوصيل المجاني |
+| `resources/lang/ks/messages.php` | `Offer_Active_Time` | وقت سريان العرض |
+| `resources/lang/ks/messages.php` | `Optimize_Type` | نوع التحسين |
+| `resources/lang/ks/messages.php` | `Optimize_websites_performance_indexing_status_and_search_visibility` | تحسين أداء الموقع وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/ks/messages.php` | `Order_Amount_Calculation_Success` | تم حساب مبلغ الطلب بنجاح |
+| `resources/lang/ks/messages.php` | `Order_is_already_delivered_and_transaction_amount_has_been_disbursed_changing_status_can_be_the_reason_of_miscalculation` | تم تسليم الطلب وصرف مبلغ المعاملة، وقد يسبب تغيير الحالة خطأ في الحسابات |
+| `resources/lang/ks/messages.php` | `Organized_for_navigation_and_search_engine_optimization.` | منظّم لتسهيل التصفح وتحسين محركات البحث. |
+| `resources/lang/ks/messages.php` | `Other_Setup` | إعدادات أخرى |
+| `resources/lang/ks/messages.php` | `Others` | أخرى |
+| `resources/lang/ks/messages.php` | `Outbid` | تمت المزايدة بأعلى منك |
+| `resources/lang/ks/messages.php` | `Paid_by_manually` | مدفوع يدويًا |
+| `resources/lang/ks/messages.php` | `Participated` | شاركت |
+| `resources/lang/ks/messages.php` | `Payment_Received_from_Admin` | تم استلام المبلغ من الإدارة |
+| `resources/lang/ks/messages.php` | `Payment_success` | تم الدفع بنجاح |
+| `resources/lang/ks/messages.php` | `Pinterest_Pixel` | بكسل Pinterest |
+| `resources/lang/ks/messages.php` | `Please_add_or_checked_items_before_proceeding_to_checkout` | يرجى إضافة منتجات أو تحديدها قبل إتمام الشراء |
+| `resources/lang/ks/messages.php` | `Please_login_from_the_admin_login_page` | يرجى تسجيل الدخول من صفحة دخول الإدارة |
+| `resources/lang/ks/messages.php` | `Please_update_the_configuration_first` | يرجى تحديث الإعدادات أولًا |
+| `resources/lang/ks/messages.php` | `Pricing_&_others` | التسعير وأمور أخرى |
+| `resources/lang/ks/messages.php` | `Process` | متابعة |
+| `resources/lang/ks/messages.php` | `Product_Variation` | خيارات المنتج |
+| `resources/lang/ks/messages.php` | `Push_Notification` | الإشعارات الفورية |
+| `resources/lang/ks/messages.php` | `Ratting` | التقييم |
+| `resources/lang/ks/messages.php` | `Ready_to_Delivery` | جاهز للتوصيل |
+| `resources/lang/ks/messages.php` | `Recreated` | أُعيد إنشاؤه |
+| `resources/lang/ks/messages.php` | `Refund_Order` | استرداد الطلب |
+| `resources/lang/ks/messages.php` | `Refund_Order_Validity` | مدة صلاحية استرداد الطلب |
+| `resources/lang/ks/messages.php` | `Refund_config_updated_successfully` | تم تحديث إعدادات الاسترداد بنجاح |
+| `resources/lang/ks/messages.php` | `Rejected_note` | ملاحظة الرفض |
+| `resources/lang/ks/messages.php` | `Remove_Withdraw_Request` | إلغاء طلب السحب |
+| `resources/lang/ks/messages.php` | `Request_Timeount` | وقت الطلب |
+| `resources/lang/ks/messages.php` | `Return_order_amount_by_admin` | مبلغ الطلب المُرجَع بواسطة الإدارة |
+| `resources/lang/ks/messages.php` | `Review_Modal` | نافذة التقييم |
+| `resources/lang/ks/messages.php` | `Review_Reply` | الرد على التقييم |
+| `resources/lang/ks/messages.php` | `Robots_Meta_Content_&_OG_Meta_Content` | وسوم Robots التعريفية ووسوم OG التعريفية |
+| `resources/lang/ks/messages.php` | `Same_User_Limit` | حد الاستخدام للمستخدم الواحد |
+| `resources/lang/ks/messages.php` | `Search_Tags` | كلمات البحث |
+| `resources/lang/ks/messages.php` | `Search_ZIP_Code` | ابحث بالرمز البريدي |
+| `resources/lang/ks/messages.php` | `See_Auction` | عرض المزاد |
+| `resources/lang/ks/messages.php` | `Select_Storage_Connection_Model` | حدد نوع اتصال التخزين |
+| `resources/lang/ks/messages.php` | `Set_how_many_times_AI_can_generate_data_for_each_element_of_the_vendor_panel_or_app` | حدد عدد المرات التي يستطيع فيها الذكاء الاصطناعي توليد بيانات لكل عنصر في لوحة البائع أو تطبيقه |
+| `resources/lang/ks/messages.php` | `Set_how_many_times_AI_can_generate_data_from_an_image_upload_in_vendor_panel_or_vendor_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من رفع الصور في لوحة البائع أو تطبيقه |
+| `resources/lang/ks/messages.php` | `Set_how_many_times_AI_can_generate_data_from_the_customer_panel_or_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من لوحة العميل أو التطبيق |
+| `resources/lang/ks/messages.php` | `Set_how_many_times_AI_can_generate_data_from_the_vendor_panel_or_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من لوحة البائع أو تطبيقه |
+| `resources/lang/ks/messages.php` | `Set_the_number_of_days_a_customer_can_request_a_refund_after_delivered_an_order._Set_0_to_disable_refund_requests.` | حدد عدد الأيام التي يمكن للعميل خلالها طلب الاسترداد بعد تسليم الطلب. أدخل 0 لتعطيل طلبات الاسترداد. |
+| `resources/lang/ks/messages.php` | `Set_the_stock_limit_for_the_reorder_level_vendors_can_see_all_products_that_need_to_be_restocked_in_a_section_when_they_reach_this_re-order_level` | حدد حد المخزون لإعادة الطلب. يمكن للبائعين رؤية كل المنتجات التي تحتاج إلى إعادة تخزين في قسم خاص عند وصولها إلى هذا الحد |
+| `resources/lang/ks/messages.php` | `Shift_&_Delete` | إزاحة وحذف |
+| `resources/lang/ks/messages.php` | `Shop` | المتجر |
+| `resources/lang/ks/messages.php` | `Shop_Banner` | بانر المتجر |
+| `resources/lang/ks/messages.php` | `Show_Order_For` | عرض الطلبات لـ |
+| `resources/lang/ks/messages.php` | `Snapchat_Pixel` | بكسل Snapchat |
+| `resources/lang/ks/messages.php` | `Someone_used_your_referral_code_once_order_is_placed_you_will_get_your_rewards` | استخدم شخص ما رمز دعوتك، وستحصل على مكافأتك فور تقديمه الطلب |
+| `resources/lang/ks/messages.php` | `Storage_Bucket` | حاوية التخزين (Bucket) |
+| `resources/lang/ks/messages.php` | `Subtitle` | العنوان الفرعي |
+| `resources/lang/ks/messages.php` | `Success_modal` | نافذة النجاح |
+| `resources/lang/ks/messages.php` | `Successfully_seen` | تم الاطلاع بنجاح |
+| `resources/lang/ks/messages.php` | `Suggest_Blog_Title` | اقتراح عنوان للمدونة |
+| `resources/lang/ks/messages.php` | `Suggest_Product_Name` | اقتراح اسم للمنتج |
+| `resources/lang/ks/messages.php` | `Switch_to_Cash_on_Delivery` | التحويل إلى الدفع عند الاستلام |
+| `resources/lang/ks/messages.php` | `System_Vat/Tax` | ضريبة القيمة المضافة/ضريبة النظام |
+| `resources/lang/ks/messages.php` | `TIN` | الرقم الضريبي |
+| `resources/lang/ks/messages.php` | `Tell_me_about_your_item` | أخبرني عن سلعتك |
+| `resources/lang/ks/messages.php` | `The_approved_note_field_is_required` | حقل ملاحظة الموافقة مطلوب |
+| `resources/lang/ks/messages.php` | `The_bottom_banner_type_must_be` | يجب أن يكون نوع البانر السفلي |
+| `resources/lang/ks/messages.php` | `The_bucket_field_is_required` | حقل حاوية التخزين (Bucket) مطلوب |
+| `resources/lang/ks/messages.php` | `The_description_in_Arabic_must_be_a_string` | يجب أن يكون الوصف بالعربية نصًا |
+| `resources/lang/ks/messages.php` | `The_description_in_english_must_be_a_string` | يجب أن يكون الوصف بالإنجليزية نصًا |
+| `resources/lang/ks/messages.php` | `The_description_must_be_an_array` | يجب أن يكون الوصف قائمة |
+| `resources/lang/ks/messages.php` | `The_email_has_already_been_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/ks/messages.php` | `The_item_purchase_point_must_be_a_numeric_value` | يجب أن تكون نقاط شراء المنتج قيمة رقمية |
+| `resources/lang/ks/messages.php` | `The_item_purchase_point_must_be_at_least_0` | يجب ألا تقل نقاط شراء المنتج عن 0 |
+| `resources/lang/ks/messages.php` | `The_key_field_is_required` | حقل المفتاح مطلوب |
+| `resources/lang/ks/messages.php` | `The_method_name_has_already_been_taken` | اسم الطريقة مستخدم بالفعل |
+| `resources/lang/ks/messages.php` | `The_method_name_must_be_a_string` | يجب أن يكون اسم الطريقة نصًا |
+| `resources/lang/ks/messages.php` | `The_minimum_add_fund_amount_must_be_at_least_1` | يجب ألا يقل الحد الأدنى لمبلغ إضافة الرصيد عن 1 |
+| `resources/lang/ks/messages.php` | `The_minimum_transfer_point_must_be_a_numeric_value` | يجب أن يكون الحد الأدنى لنقاط التحويل قيمة رقمية |
+| `resources/lang/ks/messages.php` | `The_minimum_transfer_point_must_be_at_least_0` | يجب ألا يقل الحد الأدنى لنقاط التحويل عن 0 |
+| `resources/lang/ks/messages.php` | `The_password_must_be_at_least_:min_characters` | يجب ألا تقل كلمة المرور عن :min حرفًا |
+| `resources/lang/ks/messages.php` | `The_phone_number_already_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/ks/messages.php` | `The_phone_number_has_already_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/ks/messages.php` | `The_rejected_note_field_is_required` | حقل ملاحظة الرفض مطلوب |
+| `resources/lang/ks/messages.php` | `The_secret_field_is_required` | حقل المفتاح السري مطلوب |
+| `resources/lang/ks/messages.php` | `The_stock_limit_must_be_at_least_0` | يجب ألا يقل حد المخزون عن 0 |
+| `resources/lang/ks/messages.php` | `The_tin_certificate_must_be_a_file_of_type_pdf_doc_docx` | يجب أن تكون شهادة الرقم الضريبي ملفًا من نوع pdf doc docx |
+| `resources/lang/ks/messages.php` | `The_tin_certificate_must_be_a_file_of_type_pdf_doc_docx_jpg` | يجب أن تكون شهادة الرقم الضريبي ملفًا من نوع pdf doc docx jpg |
+| `resources/lang/ks/messages.php` | `The_tin_certificate_must_not_exceed_5MB` | يجب ألا يتجاوز حجم شهادة الرقم الضريبي 5 ميجابايت |
+| `resources/lang/ks/messages.php` | `The_tin_expire_date_field_is_required` | حقل تاريخ انتهاء الرقم الضريبي مطلوب |
+| `resources/lang/ks/messages.php` | `The_tin_expire_date_must_be_a_future_date` | يجب أن يكون تاريخ انتهاء الرقم الضريبي في المستقبل |
+| `resources/lang/ks/messages.php` | `The_tin_expire_date_must_be_a_valid_date_format` | يجب أن يكون تاريخ انتهاء الرقم الضريبي بصيغة تاريخ صحيحة |
+| `resources/lang/ks/messages.php` | `The_tin_identification_number_field_is_required` | حقل رقم التعريف الضريبي مطلوب |
+| `resources/lang/ks/messages.php` | `The_tin_identification_number_must_be_string` | يجب أن يكون رقم التعريف الضريبي نصًا |
+| `resources/lang/ks/messages.php` | `The_title_in_Arabic_must_be_a_string` | يجب أن يكون العنوان بالعربية نصًا |
+| `resources/lang/ks/messages.php` | `The_title_in_english_must_be_a_string` | يجب أن يكون العنوان بالإنجليزية نصًا |
+| `resources/lang/ks/messages.php` | `The_title_must_be_a_string` | يجب أن يكون العنوان نصًا |
+| `resources/lang/ks/messages.php` | `The_writer_may_not_be_greater_than_255_characters` | يجب ألا يزيد اسم الكاتب على 255 حرفًا |
+| `resources/lang/ks/messages.php` | `The_writer_must_be_a_string` | يجب أن يكون اسم الكاتب نصًا |
+| `resources/lang/ks/messages.php` | `Theme_Setup` | إعداد القالب |
+| `resources/lang/ks/messages.php` | `This_field_is_read_only_mode.` | هذا الحقل للقراءة فقط. |
+| `resources/lang/ks/messages.php` | `TikTok_Pixel` | بكسل TikTok |
+| `resources/lang/ks/messages.php` | `To_active_Vat/Tax_calculation_turn_on_the_status.` | لتفعيل احتساب ضريبة القيمة المضافة/الضريبة، شغّل الحالة. |
+| `resources/lang/ks/messages.php` | `To_turn_vacation_mode_click_go_vacation_mode_button.` | لتشغيل وضع الإجازة اضغط زر الانتقال إلى وضع الإجازة. |
+| `resources/lang/ks/messages.php` | `Total_Order` | إجمالي الطلبات |
+| `resources/lang/ks/messages.php` | `Total_Product` | إجمالي المنتجات |
+| `resources/lang/ks/messages.php` | `Total_Review` | إجمالي التقييمات |
+| `resources/lang/ks/messages.php` | `Total_Reviews` | إجمالي التقييمات |
+| `resources/lang/ks/messages.php` | `Total_Used` | إجمالي مرات الاستخدام |
+| `resources/lang/ks/messages.php` | `Try_after_sometime` | حاول لاحقًا |
+| `resources/lang/ks/messages.php` | `Twillo` | خدمة Twilio |
+| `resources/lang/ks/messages.php` | `Until_I_change` | حتى أوقفه بنفسي |
+| `resources/lang/ks/messages.php` | `Until_i_Change` | حتى أوقفه بنفسي |
+| `resources/lang/ks/messages.php` | `Upload_Icon` | رفع الأيقونة |
+| `resources/lang/ks/messages.php` | `Upload_your_Header_Image` | قم بتحميل صورة الترويسة |
+| `resources/lang/ks/messages.php` | `Use_this_switch_to_turn_AI_features_on_or_off_for_your_platform.` | استخدم هذا المفتاح لتشغيل ميزات الذكاء الاصطناعي أو إيقافها في منصتك. |
+| `resources/lang/ks/messages.php` | `Vacation_Note` | ملاحظة الإجازة |
+| `resources/lang/ks/messages.php` | `Variation_Name` | اسم النوع |
+| `resources/lang/ks/messages.php` | `Variations_Stock` | مخزون الخيارات |
+| `resources/lang/ks/messages.php` | `Vendor_Can_Set_Minimum_Order_Amount` | يمكن للبائع تحديد الحد الأدنى لمبلغ الطلب |
+| `resources/lang/ks/messages.php` | `Verify_OTP` | التحقق من رمز التحقق |
+| `resources/lang/ks/messages.php` | `Visit_Vendor` | زيارة البائع |
+| `resources/lang/ks/messages.php` | `Want_to_Turn_OFF_Active_Clearance_Sale_product` | هل تريد إيقاف منتج تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `Want_to_Turn_ON_Active_Clearance_Sale_product` | هل تريد تشغيل منتج تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `We_are_sorry_server_is_not_responding` | عذرًا، الخادم لا يستجيب |
+| `resources/lang/ks/messages.php` | `When_ON` | عند التشغيل |
+| `resources/lang/ks/messages.php` | `When_change_shipping_method_to_product_wise_then_you_need_to_set_individual_shipping_cost_in_every_product` | عند اختيار الشحن حسب المنتج يلزم تحديد تكلفة الشحن لكل منتج |
+| `resources/lang/ks/messages.php` | `When_enabled,_the_Customer_Wallet_will_appear_as_a_refund_option_whenever_an_admin_processes_a_refund.` | عند التفعيل ستظهر محفظة العميل خيارًا للاسترداد كلما عالجت الإدارة طلب استرداد. |
+| `resources/lang/ks/messages.php` | `Who_share_the_Code` | من يشارك الرمز |
+| `resources/lang/ks/messages.php` | `Withdraw` | سحب |
+| `resources/lang/ks/messages.php` | `Withdraw_Denied` | تم رفض طلب السحب |
+| `resources/lang/ks/messages.php` | `Withdraw_Information` | معلومات السحب |
+| `resources/lang/ks/messages.php` | `Withdraw_info` | معلومات السحب |
+| `resources/lang/ks/messages.php` | `Withdraw_information_View` | عرض معلومات السحب |
+| `resources/lang/ks/messages.php` | `Write_the_statement_to_inform_that_this_is_protected_by_copyright_law` | اكتب بيانًا يفيد بأن هذا المحتوى محمي بموجب قانون حقوق النشر |
+| `resources/lang/ks/messages.php` | `You_can_also_export_the_vendor_VAT_list_for_reporting_or_record-keeping_purposes.` | يمكنك أيضًا تصدير قائمة ضريبة القيمة المضافة للبائعين لأغراض إعداد التقارير أو حفظ السجلات. |
+| `resources/lang/ks/messages.php` | `You_can_easily_filter_the_vendor_VAT_report_to_view_only_the_data_you_need._Select_an_individual_vendor_to_see_their_specific_VAT_records,_and_apply_a_date_range_to_narrow_the_report_to_a_particular_period.` | يمكنك بسهولة تصفية تقرير ضريبة القيمة المضافة للبائعين لعرض البيانات التي تحتاجها فقط. اختر بائعًا لرؤية سجلاته الضريبية، وحدد نطاقًا زمنيًا لحصر التقرير في فترة معينة. |
+| `resources/lang/ks/messages.php` | `You_will_be_logout_from_your_panel.` | سيتم تسجيل خروجك من لوحتك. |
+| `resources/lang/ks/messages.php` | `Your_shop_is_now_on_live_status.` | متجرك ظاهر للعملاء الآن. |
+| `resources/lang/ks/messages.php` | `access_the_events_manager_by_clicking_on_connect_data_sources_in_the_top_right_corner.` | افتح مدير الأحداث بالنقر على ربط مصادر البيانات في الزاوية اليمنى العليا. |
+| `resources/lang/ks/messages.php` | `active_clearance_sale_offer` | عرض تخفيضات التصفية النشط |
+| `resources/lang/ks/messages.php` | `active_pos_for_vendor_indicates_that_the_point-of-sale_feature_is_currently_working_as_a_seller.` | تعني نقطة البيع النشطة للبائع أن ميزة نقطة البيع مفعّلة للبائع حاليًا. |
+| `resources/lang/ks/messages.php` | `add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode` | أضف ملاحظة للإدارة تظهر أثناء وضع الإجازة |
+| `resources/lang/ks/messages.php` | `add_color-wise_product_images_here` | أضف صور المنتج حسب اللون هنا |
+| `resources/lang/ks/messages.php` | `add_different_types_of_currency_for_different_types_of_country.` | أضف عملات مختلفة لبلدان مختلفة. |
+| `resources/lang/ks/messages.php` | `add_faqs_from_this_section_you_can_add_ass_many_question_as_you_want` | أضف الأسئلة الشائعة من هذا القسم، ويمكنك إضافة أي عدد تريده من الأسئلة |
+| `resources/lang/ks/messages.php` | `add_fund_to_wallet_success` | تمت إضافة الرصيد إلى المحفظة |
+| `resources/lang/ks/messages.php` | `add_funds_to_wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/ks/messages.php` | `add_meta_titles_descriptions_and_images_for_blogs` | أضف العناوين والأوصاف والصور التعريفية للمقالات |
+| `resources/lang/ks/messages.php` | `add_meta_titles_descriptions_and_images_for_products` | أضف العناوين والأوصاف والصور التعريفية للمنتجات |
+| `resources/lang/ks/messages.php` | `add_product_show_in_the_clearance_offer_section_in_customer_app_and_website` | إضافة منتج ليظهر في قسم عرض التصفية في تطبيق العميل والموقع |
+| `resources/lang/ks/messages.php` | `add_refund_amount_to_wallet_status_indicates_whether_the_system_is_currently_set_to_automatically_credit_refunded_amounts_to_the_customers_wallet.` | توضح حالة إضافة المبلغ المسترد إلى المحفظة ما إذا كان النظام يضيف المبالغ المستردة تلقائيًا إلى محفظة العميل. |
+| `resources/lang/ks/messages.php` | `add_relevant_input_fields_for_customers_to_fill-up_after_completing_the_offline_payment` | أضف حقول الإدخال التي يملؤها العملاء بعد إتمام الدفع اليدوي |
+| `resources/lang/ks/messages.php` | `add_the_blogs_title_name_taglines_etc_here` | أضف هنا عنوان المقال واسمه وعباراته الترويجية وغيرها |
+| `resources/lang/ks/messages.php` | `add_the_clearance_sale_taglines_etc_here.` | أضف هنا العبارات الترويجية لتخفيضات التصفية وغيرها. |
+| `resources/lang/ks/messages.php` | `add_the_products_title_name_taglines_etc_here` | أضف هنا عنوان المنتج واسمه وعباراته الترويجية وغيرها |
+| `resources/lang/ks/messages.php` | `add_the_unique_client_ID` | أضف معرّف العميل الفريد |
+| `resources/lang/ks/messages.php` | `add_your_apple_app_store_link_to_redirect_users_when_the_app_is_not_installed_or_requires_update` | أضف رابط تطبيقك في متجر Apple لتوجيه المستخدمين إليه عندما لا يكون التطبيق مثبتًا أو يحتاج إلى تحديث |
+| `resources/lang/ks/messages.php` | `adding_a_new_currency_requires_the_specification_of_its_name,_currency_symbol,_currency_code,_and_its_exchange_rate_relative_to_the_default_currency.` | تتطلب إضافة عملة جديدة تحديد اسمها ورمزها المختصر وكود العملة وسعر صرفها مقابل العملة الافتراضية. |
+| `resources/lang/ks/messages.php` | `additional_image_is_required` | الصورة الإضافية مطلوبة |
+| `resources/lang/ks/messages.php` | `admin_can_add_images_one_by_one,_or_use_multiple_image_uploads_to_add_many_pictures_at_the_same_time.` | يمكن للإدارة إضافة الصور واحدة تلو الأخرى، أو رفع عدة صور دفعة واحدة. |
+| `resources/lang/ks/messages.php` | `admin_can_search_for_a_country_name.` | يمكن للإدارة البحث عن اسم البلد. |
+| `resources/lang/ks/messages.php` | `admin_can_search_for_zip_codes.` | يمكن للإدارة البحث عن الرموز البريدية. |
+| `resources/lang/ks/messages.php` | `admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method` | تتولى الإدارة الشحن عند اختيار شحن المنصة |
+| `resources/lang/ks/messages.php` | `admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method.` | تتولى الإدارة الشحن عند اختيار شحن المنصة. |
+| `resources/lang/ks/messages.php` | `after_change_any_setup_in_this_page_must_click_the_save_information` | بعد تغيير أي إعداد في هذه الصفحة يجب الضغط على حفظ المعلومات |
+| `resources/lang/ks/messages.php` | `after_that,_select_the_i_will_use_a_tag_manager_dropdown_and_copy_your_partner_id_from_the_box_provided.` | بعد ذلك اختر من القائمة المنسدلة «سأستخدم مدير العلامات» وانسخ معرّف الشريك من المربع المعروض. |
+| `resources/lang/ks/messages.php` | `after_the_payment,_the_customer_or_admin_must_update_the_payment_details_in_the_order.` | بعد الدفع، يجب على العميل أو الإدارة تحديث تفاصيل الدفع في الطلب. |
+| `resources/lang/ks/messages.php` | `after_the_theme_file_is_successfully_uploaded,_you_will_be_given_the_option_to_activate_it_immediately` | بعد رفع ملف القالب بنجاح، سيظهر لك خيار تفعيله فورًا |
+| `resources/lang/ks/messages.php` | `alex` | أليكس |
+| `resources/lang/ks/messages.php` | `all_Priority` | جميع الأولويات |
+| `resources/lang/ks/messages.php` | `all_Status` | كل الحالات |
+| `resources/lang/ks/messages.php` | `all_Vat_List` | قائمة جميع ضرائب القيمة المضافة |
+| `resources/lang/ks/messages.php` | `all_Vendor` | كل البائعين |
+| `resources/lang/ks/messages.php` | `all_messages_are_in_translated` | تُرجمت جميع الرسائل |
+| `resources/lang/ks/messages.php` | `all_status` | كل الحالات |
+| `resources/lang/ks/messages.php` | `all_vendor` | كل البائعين |
+| `resources/lang/ks/messages.php` | `alongside_your_store_multiple_vendor_can_register_and_open_their_store` | إلى جانب متجرك، يمكن لعدة بائعين التسجيل وفتح متاجرهم |
+| `resources/lang/ks/messages.php` | `already_Settled` | تمت تسويته بالفعل |
+| `resources/lang/ks/messages.php` | `also_show_in_home_page` | يظهر أيضًا في الصفحة الرئيسية |
+| `resources/lang/ks/messages.php` | `and_you_can_restrict_it_with_http_refer` | ويمكنك تقييده بحسب المُحيل (HTTP referrer) |
+| `resources/lang/ks/messages.php` | `android_sha256_fingerprint_for_user_app` | بصمة SHA256 لتطبيق العميل على Android |
+| `resources/lang/ks/messages.php` | `android_sha256_fingerprint_is_required` | بصمة SHA256 لـ Android مطلوبة |
+| `resources/lang/ks/messages.php` | `approved_/_rejected_note` | ملاحظة الاعتماد / الرفض |
+| `resources/lang/ks/messages.php` | `are_you_sure_to_delete_the_FAQ` | هل أنت متأكد من حذف هذا السؤال الشائع |
+| `resources/lang/ks/messages.php` | `are_you_sure_to_delete_the_social_media` | هل أنت متأكد من حذف حساب التواصل الاجتماعي هذا؟ |
+| `resources/lang/ks/messages.php` | `are_you_sure_to_turn_off_the_pinterest_pixel` | هل أنت متأكد من إيقاف تشغيل بكسل Pinterest؟ |
+| `resources/lang/ks/messages.php` | `are_you_sure_to_turn_on_the_Twitter_pixel` | هل أنت متأكد من تشغيل بكسل X (تويتر)؟ |
+| `resources/lang/ks/messages.php` | `are_you_sure_to_turn_on_the_meta_pixel` | هل أنت متأكد من تشغيل Meta Pixel |
+| `resources/lang/ks/messages.php` | `are_you_sure_to_turn_on_the_pinterest_pixel` | هل أنت متأكد من تشغيل بكسل Pinterest؟ |
+| `resources/lang/ks/messages.php` | `are_you_sure_want_to_cleaned_the_selected_database` | هل أنت متأكد أنك تريد مسح بيانات قاعدة البيانات المحددة |
+| `resources/lang/ks/messages.php` | `are_you_sure_want_to_cleaned_the_selected_logs` | هل أنت متأكد أنك تريد مسح السجلات المحددة |
+| `resources/lang/ks/messages.php` | `auction_claim_payment_verified` | تم التحقق من دفع المطالبة بالمزاد |
+| `resources/lang/ks/messages.php` | `auction_claim_payment_verified_owner` | تم التحقق من دفع المطالبة بالمزاد (لمالك المزاد) |
+| `resources/lang/ks/messages.php` | `auction_delivered` | تم تسليم المزاد |
+| `resources/lang/ks/messages.php` | `auction_delivery_on_the_way` | توصيل المزاد في الطريق |
+| `resources/lang/ks/messages.php` | `auction_delivery_ready` | المزاد جاهز للتسليم |
+| `resources/lang/ks/messages.php` | `auction_expired_result` | نتيجة المزاد المنتهي |
+| `resources/lang/ks/messages.php` | `auction_new_bid` | مزايدة جديدة على المزاد |
+| `resources/lang/ks/messages.php` | `auction_new_participation` | مشاركة جديدة في المزاد |
+| `resources/lang/ks/messages.php` | `auction_outbid` | تمت المزايدة بأعلى منك في المزاد |
+| `resources/lang/ks/messages.php` | `auction_went_live` | بدأ المزاد الآن |
+| `resources/lang/ks/messages.php` | `auction_won` | الفوز بالمزاد |
+| `resources/lang/ks/messages.php` | `banner_URL` | رابط البانر |
+| `resources/lang/ks/messages.php` | `banner_added_successfully` | تمت إضافة البانر بنجاح |
+| `resources/lang/ks/messages.php` | `banner_table` | جدول البانرات |
+| `resources/lang/ks/messages.php` | `be_careful_when_change_anything_in_this_page._they_are_directly_connected_to_your_system_database` | كن حذرًا عند تغيير أي شيء في هذه الصفحة، فهي متصلة مباشرة بقاعدة بيانات نظامك |
+| `resources/lang/ks/messages.php` | `before_delivered_you_need_to_make_payment_status_paid` | قبل توصيل الطلب يلزم جعل حالة الدفع «مدفوع» |
+| `resources/lang/ks/messages.php` | `best_practices_for_data_purging_and_optimization.` | أفضل الممارسات لحذف البيانات القديمة وتحسين قاعدة البيانات. |
+| `resources/lang/ks/messages.php` | `bidders` | المزايدون |
+| `resources/lang/ks/messages.php` | `billing` | الفوترة |
+| `resources/lang/ks/messages.php` | `bin_Number` | رقم BIN |
+| `resources/lang/ks/messages.php` | `block` | حظر |
+| `resources/lang/ks/messages.php` | `bucket` | حاوية التخزين |
+| `resources/lang/ks/messages.php` | `bucket_key_field_is_required` | حقل مفتاح حاوية التخزين (Bucket) مطلوب |
+| `resources/lang/ks/messages.php` | `business` | النشاط التجاري |
+| `resources/lang/ks/messages.php` | `business_Process` | خطوات العمل |
+| `resources/lang/ks/messages.php` | `button_otherwise_changes_are_not_work.` | الزر وإلا فلن تُطبَّق التغييرات. |
+| `resources/lang/ks/messages.php` | `by_this_section_you_can_grab_the_customer_trust_that_will_increase_you_revenue.` | من خلال هذا القسم يمكنك كسب ثقة العملاء مما سيزيد من إيراداتك. |
+| `resources/lang/ks/messages.php` | `by_turning_on_maintenance_mode_control_your_all_system_&_function` | بتشغيل وضع الصيانة تتحكم في النظام ووظائفه بالكامل |
+| `resources/lang/ks/messages.php` | `calculate_VAT_exclude_product_price` | حساب ضريبة القيمة المضافة بدون تضمينها في سعر المنتج |
+| `resources/lang/ks/messages.php` | `calculate_VAT_include_product_price` | حساب ضريبة القيمة المضافة ضمن سعر المنتج |
+| `resources/lang/ks/messages.php` | `cash_in_hand` | النقد لدى المندوب |
+| `resources/lang/ks/messages.php` | `cash_on_delivery_(cod)_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.` | الدفع عند الاستلام (COD) يعني أن العملاء يدفعون ثمن طلبهم نقدًا عندما يوصله مندوب التوصيل إلى عنوانهم. |
+| `resources/lang/ks/messages.php` | `cash_on_delivery_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.` | الدفع عند الاستلام يعني أن العملاء يدفعون ثمن طلبهم نقدًا عندما يوصله مندوب التوصيل إلى عنوانهم. |
+| `resources/lang/ks/messages.php` | `change_the_shipping_responsibility_to_Inhouse` | غيّر مسؤولية الشحن إلى المنصة |
+| `resources/lang/ks/messages.php` | `change_the_shipping_responsibility_to_Vendor_Wise` | غيّر مسؤولية الشحن إلى «حسب البائع» |
+| `resources/lang/ks/messages.php` | `changing_some_settings_will_take_time_to_show_effect_please_clear_session_or_wait_for_60_minutes_else_browse_from_incognito_mode` | قد يستغرق ظهور أثر بعض الإعدادات وقتًا، امسح الجلسة أو انتظر 60 دقيقة، أو تصفّح في وضع التصفح المتخفي |
+| `resources/lang/ks/messages.php` | `character_Limit` | حد الأحرف |
+| `resources/lang/ks/messages.php` | `clean_database` | تنظيف قاعدة البيانات |
+| `resources/lang/ks/messages.php` | `clearance_sale_duration_is_required` | مدة تخفيضات التصفية مطلوبة |
+| `resources/lang/ks/messages.php` | `clearance_sale_products` | منتجات تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `click_continue_and_download_the_file_in_device_named_AuthKey_ID.p8_(store_it_safely_and_it_is_used_for_push_notification)` | انقر فوق متابعة ثم نزّل الملف المسمى AuthKey ID.p8 على جهازك (احفظه بأمان فهو يُستخدم للإشعارات الفورية) |
+| `resources/lang/ks/messages.php` | `click_on_business_in_the_top_bar_and_select_business_details_from_the_dropdown_menu.` | انقر على «Business» في الشريط العلوي واختر «Business details» من القائمة المنسدلة. |
+| `resources/lang/ks/messages.php` | `client_key_should_have_enable_map` | يجب تفعيل الخرائط في مفتاح العميل |
+| `resources/lang/ks/messages.php` | `code_with_a_minimum_length_requirement_of_6_characters` | رمز لا يقل طوله عن 6 أحرف |
+| `resources/lang/ks/messages.php` | `collect_Cash` | تحصيل النقد |
+| `resources/lang/ks/messages.php` | `collect_cash` | تحصيل النقد |
+| `resources/lang/ks/messages.php` | `colour_wise_product_image` | صور المنتج حسب اللون |
+| `resources/lang/ks/messages.php` | `come_back_soon` | عد قريبًا |
+| `resources/lang/ks/messages.php` | `commission_Earning` | أرباح العمولة |
+| `resources/lang/ks/messages.php` | `commission_given` | العمولة المدفوعة |
+| `resources/lang/ks/messages.php` | `common_types_include_vat_(value_added_tax),_gst_(goods_and_services_tax),_and_income_tax.` | تشمل الأنواع الشائعة VAT (ضريبة القيمة المضافة) وGST (ضريبة السلع والخدمات) وضريبة الدخل. |
+| `resources/lang/ks/messages.php` | `company_name_must_be_a_string` | يجب أن يكون اسم الشركة نصًا |
+| `resources/lang/ks/messages.php` | `config_data_updated` | تم تحديث بيانات الإعدادات |
+| `resources/lang/ks/messages.php` | `copied_to_the_clipboard` | تم النسخ إلى الحافظة |
+| `resources/lang/ks/messages.php` | `country_code_must_be_a_string` | يجب أن يكون رمز البلد نصًا |
+| `resources/lang/ks/messages.php` | `current_stock_qty` | كمية المخزون الحالية |
+| `resources/lang/ks/messages.php` | `currently_no_payment_gateway_supported_your_currency_active_at_least_one_gateway_that_support_your_currency._to_change_currency_setup_visit` | لا توجد حاليًا بوابة دفع تدعم عملتك، فعّل بوابة واحدة على الأقل تدعمها. لتغيير إعداد العملة تفضل بزيارة |
+| `resources/lang/ks/messages.php` | `default_Pages_Robots_Meta_Content_Settings` | إعدادات وسوم Robots التعريفية للصفحات الافتراضية |
+| `resources/lang/ks/messages.php` | `deined_note` | ملاحظة الرفض |
+| `resources/lang/ks/messages.php` | `delete_modal` | نافذة الحذف |
+| `resources/lang/ks/messages.php` | `delete_successful` | تم الحذف بنجاح |
+| `resources/lang/ks/messages.php` | `delivery_Available_Country` | الدول المتاح التوصيل إليها |
+| `resources/lang/ks/messages.php` | `delivery_available_countries` | الدول المتاح التوصيل إليها |
+| `resources/lang/ks/messages.php` | `deliveryman_Incentive` | حافز مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `deliveryman_app` | تطبيق مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `deliveryman_image` | صورة مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `deliveryman_info` | معلومات المندوب |
+| `resources/lang/ks/messages.php` | `denial_note` | ملاحظة الرفض |
+| `resources/lang/ks/messages.php` | `denied` | مرفوض |
+| `resources/lang/ks/messages.php` | `deny` | رفض |
+| `resources/lang/ks/messages.php` | `dev` | بيئة التطوير |
+| `resources/lang/ks/messages.php` | `digit_after_decimal_point_indicates_the_zeros_after_the_decimal_point.` | عدد الخانات بعد الفاصلة العشرية يحدد عدد الأصفار بعد الفاصلة. |
+| `resources/lang/ks/messages.php` | `digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_(e.g.,_bkash,_nagad,_rocket),_credit/debit_cards,_or_internet_banking_before_the_product_is_shipped.` | يتيح الدفع الرقمي للعملاء دفع طلباتهم عبر الإنترنت بطرق مثل محافظ الهاتف المحمول (مثل bKash أو Nagad أو Rocket) أو بطاقات الائتمان/الخصم أو الخدمات المصرفية عبر الإنترنت قبل شحن المنتج. |
+| `resources/lang/ks/messages.php` | `digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_eg_(bkash,_nagad,_rocket)_credit_debit_cards_or_internet_banking_integrated_within_the_system_when_the_order_is_placed.` | يتيح الدفع الرقمي للعملاء دفع طلباتهم عبر الإنترنت عند تقديم الطلب بطرق مثل محافظ الهاتف المحمول (مثل bKash وNagad وRocket) أو بطاقات الائتمان والخصم أو الخدمات المصرفية عبر الإنترنت المدمجة في النظام. |
+| `resources/lang/ks/messages.php` | `digitally_paid` | المدفوعة رقميًا |
+| `resources/lang/ks/messages.php` | `disabling_Deliveryman_App_addon_status_will_disable_the_API_for_use` | سيؤدي تعطيل إضافة تطبيق مندوب التوصيل إلى تعطيل استخدام واجهة برمجة التطبيقات |
+| `resources/lang/ks/messages.php` | `disabling_this_option_will_temporarily_close_the_inhouse_shop_on_the_customer_app_and_website` | سيؤدي تعطيل هذا الخيار إلى إغلاق متجر المنصة مؤقتًا في تطبيق العميل والموقع |
+| `resources/lang/ks/messages.php` | `discount_Given` | الخصم الممنوح |
+| `resources/lang/ks/messages.php` | `download_URL_For_Deliveryman_App` | رابط تنزيل تطبيق مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `download_URL_For_Vendor_App` | رابط تنزيل تطبيق البائع |
+| `resources/lang/ks/messages.php` | `download_URL_For_user_App` | رابط تنزيل تطبيق المستخدم |
+| `resources/lang/ks/messages.php` | `download_URL_for_user_app` | رابط تنزيل تطبيق العميل |
+| `resources/lang/ks/messages.php` | `download_the_file_in_device_named` | نزّل على جهازك الملف المسمى |
+| `resources/lang/ks/messages.php` | `drag_&_drop_your_image` | اسحب صورتك وأفلتها |
+| `resources/lang/ks/messages.php` | `driver_field_is_required` | حقل المشغّل مطلوب |
+| `resources/lang/ks/messages.php` | `during_use_this_from_website_or_app_need_real_required_data.` | عند استخدامها من الموقع أو التطبيق يلزم إدخال بيانات حقيقية. |
+| `resources/lang/ks/messages.php` | `during_use_this_from_website_or_app_use_fake_required_data_to_test_payment_gateway_work_properly_or_not` | عند استخدامها من الموقع أو التطبيق، أدخل بيانات تجريبية للتأكد من أن بوابة الدفع تعمل بشكل صحيح |
+| `resources/lang/ks/messages.php` | `earning` | الأرباح |
+| `resources/lang/ks/messages.php` | `earning_Statement` | بيان الأرباح |
+| `resources/lang/ks/messages.php` | `earning_statement` | كشف الأرباح |
+| `resources/lang/ks/messages.php` | `earning_statistics` | إحصائيات الأرباح |
+| `resources/lang/ks/messages.php` | `edit_blog` | تعديل المقال |
+| `resources/lang/ks/messages.php` | `either_images_or_file_required` | يلزم إرفاق صور أو ملف |
+| `resources/lang/ks/messages.php` | `email_ID` | عنوان البريد الإلكتروني |
+| `resources/lang/ks/messages.php` | `email_already_has_been_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/ks/messages.php` | `email_already_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/ks/messages.php` | `email_is_field_is_required` | حقل البريد الإلكتروني مطلوب |
+| `resources/lang/ks/messages.php` | `emergency_Contact` | جهة اتصال للطوارئ |
+| `resources/lang/ks/messages.php` | `enabling_Deliveryman_App_addon_status_will_allow_the_API_for_use` | سيؤدي تفعيل إضافة تطبيق مندوب التوصيل إلى السماح باستخدام واجهة برمجة التطبيقات |
+| `resources/lang/ks/messages.php` | `enabling_offline_payment_will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process` | عند تفعيل الدفع اليدوي يصبح خيار دفع متاحًا للعملاء أثناء إتمام الشراء |
+| `resources/lang/ks/messages.php` | `enter_the_URL_of_your_website_as_an_authorized_JavaScript_origin` | أدخل رابط موقعك كمصدر JavaScript معتمد (Authorized JavaScript origin) |
+| `resources/lang/ks/messages.php` | `enter_the_driver_for_your_mailing_service` | أدخل مشغّل (Driver) خدمة البريد الخاصة بك |
+| `resources/lang/ks/messages.php` | `enter_your_bucket` | أدخل اسم حاوية التخزين (Bucket) |
+| `resources/lang/ks/messages.php` | `enter_your_email_ID` | أدخل عنوان بريدك الإلكتروني |
+| `resources/lang/ks/messages.php` | `estimated_delivery_time.` | وقت التوصيل المتوقع. |
+| `resources/lang/ks/messages.php` | `excel` | إكسل |
+| `resources/lang/ks/messages.php` | `exclude_with_product` | غير شاملة في سعر المنتج |
+| `resources/lang/ks/messages.php` | `expense_Transaction_Statement` | كشف معاملات المصروفات |
+| `resources/lang/ks/messages.php` | `explore_other_themes` | استكشاف قوالب أخرى |
+| `resources/lang/ks/messages.php` | `explore_our_vendor_FAQ_section_for_answers_to_any_queries_you_may_have_about_joining_our_platform_as_a_vendor` | تصفح قسم الأسئلة الشائعة للبائعين لتجد إجابات استفساراتك حول الانضمام إلى منصتنا كبائع |
+| `resources/lang/ks/messages.php` | `extension` | الامتداد |
+| `resources/lang/ks/messages.php` | `false` | خطأ |
+| `resources/lang/ks/messages.php` | `flat` | مبلغ ثابت |
+| `resources/lang/ks/messages.php` | `footer_Banner` | بانر التذييل |
+| `resources/lang/ks/messages.php` | `for` | لـ |
+| `resources/lang/ks/messages.php` | `for_android` | لنظام Android |
+| `resources/lang/ks/messages.php` | `forget_Password_Setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/ks/messages.php` | `forget_password_setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/ks/messages.php` | `forget_password_setup_allows_users_who_have_forgotten_their_account_password_to_easily_reset_it_and_regain_access.` | يتيح إعداد استعادة كلمة المرور للمستخدمين الذين نسوا كلمة مرور حساباتهم إعادة تعيينها بسهولة واستعادة الوصول إليها. |
+| `resources/lang/ks/messages.php` | `free_Delivery_Over_Amount` | توصيل مجاني للطلبات فوق مبلغ |
+| `resources/lang/ks/messages.php` | `free_Shipping_Over_Order_Amount_Discount` | خصم الشحن المجاني للطلبات التي تتجاوز مبلغًا معينًا |
+| `resources/lang/ks/messages.php` | `free_delivery_over($):_admin_can_define_the_exact_dollar_amount_(usd)_that_an_order_needs_to_exceed_for_the_customer_to_automatically_receive_free_shipping.` | توصيل مجاني فوق ($): يمكن للإدارة تحديد المبلغ بالدولار (USD) الذي يجب أن يتجاوزه الطلب ليحصل العميل على شحن مجاني تلقائيًا. |
+| `resources/lang/ks/messages.php` | `free_delivery_over_amount` | توصيل مجاني للطلبات فوق مبلغ |
+| `resources/lang/ks/messages.php` | `free_delivery_over_amount_for_every_vendor_if_they_do_not_set_any_range_yet` | حد التوصيل المجاني لكل بائع لم يحدد حدًا بعد |
+| `resources/lang/ks/messages.php` | `fund_added_successfully` | تمت إضافة الرصيد بنجاح |
+| `resources/lang/ks/messages.php` | `generates_left` | محاولات توليد متبقية |
+| `resources/lang/ks/messages.php` | `go_to_the_Facebook_Developer_website` | انتقل إلى موقع Facebook للمطورين |
+| `resources/lang/ks/messages.php` | `google_map_apis` | واجهات برمجة خرائط جوجل |
+| `resources/lang/ks/messages.php` | `google_search_console` | أداة Google Search Console |
+| `resources/lang/ks/messages.php` | `got_it` | فهمت |
+| `resources/lang/ks/messages.php` | `has_been_placed.` | تم تقديمه بنجاح. |
+| `resources/lang/ks/messages.php` | `he_direct_url_to_your_profile_on_that_platform.` | الرابط المباشر لملفك الشخصي على تلك المنصة. |
+| `resources/lang/ks/messages.php` | `header_Banner` | بانر الترويسة |
+| `resources/lang/ks/messages.php` | `here_with_the_section_content_vendors_will_get_the_download_links_of_android_&_ios_app_download.` | من محتوى هذا القسم سيحصل البائعون على روابط تنزيل تطبيقي Android وiOS. |
+| `resources/lang/ks/messages.php` | `here_you_can_see_your_business_tin_certificate.` | هنا يمكنك الاطلاع على شهادة الرقم الضريبي لنشاطك التجاري. |
+| `resources/lang/ks/messages.php` | `here_you_can_set_your_brand_logo_and_cover_for_website_and_app.` | هنا يمكنك تعيين شعار علامتك التجارية وصورة الغلاف للموقع والتطبيق. |
+| `resources/lang/ks/messages.php` | `here_you_can_setup_how_many_days_a_customer_has_to_send_a_refund_request_and_how_can_admin_send_the_refund_amount_,_to_change_the_customer_wallet_setting_,` | هنا يمكنك تحديد عدد الأيام المتاحة للعميل لإرسال طلب استرداد، وكيف ترسل الإدارة مبلغ الاسترداد، ولتغيير إعداد محفظة العميل، |
+| `resources/lang/ks/messages.php` | `here_you_can_setup_which_type_of_business_model_you_want_to_sell_your_products_you_can_choose_only_one_option_at_a_time.` | هنا يمكنك تحديد نموذج العمل الذي تريد بيع منتجاتك به، ويمكنك اختيار خيار واحد فقط في كل مرة. |
+| `resources/lang/ks/messages.php` | `here_you_can_setup_your_vat_type_&_vat_rate_for_the_vat_type.` | هنا يمكنك إعداد نوع ضريبة القيمة المضافة ونسبتها. |
+| `resources/lang/ks/messages.php` | `here_you_can_show_vendors_how_your_business_are_working_to_attract_them_sell_in_your_system` | هنا يمكنك أن توضح للبائعين كيف يسير عملك لجذبهم إلى البيع في نظامك |
+| `resources/lang/ks/messages.php` | `here_you_setup_your_all_push_notification` | هنا تضبط جميع الإشعارات الفورية |
+| `resources/lang/ks/messages.php` | `history` | السجل |
+| `resources/lang/ks/messages.php` | `host_field_is_required` | حقل المضيف مطلوب |
+| `resources/lang/ks/messages.php` | `identify_Type` | نوع التعريف |
+| `resources/lang/ks/messages.php` | `if_disabled_Vendors_cannot_set_the_minimum_order_amount_for_their_store_and_the_admin_will_set_it` | عند الإيقاف لا يستطيع البائعون تحديد الحد الأدنى للطلب في متاجرهم، وتحدده الإدارة |
+| `resources/lang/ks/messages.php` | `if_disabled_brand_section_will_be_hidden_from_the_customer_app_and_website` | عند الإيقاف يُخفى قسم العلامات التجارية من تطبيق العميل والموقع |
+| `resources/lang/ks/messages.php` | `if_disabled_customer_wallet_option_will_be_hidden_from_their_account` | عند الإيقاف يُخفى خيار المحفظة من حساب العميل |
+| `resources/lang/ks/messages.php` | `if_disabled_customers_can_only_pay_through_the_system_supported_payment_methods` | عند الإيقاف لا يستطيع العملاء الدفع إلا بطرق الدفع التي يدعمها النظام |
+| `resources/lang/ks/messages.php` | `if_disabled_customers_will_not_receive_notifications_on_their_devices` | عند الإيقاف لن يتلقى العملاء إشعارات على أجهزتهم |
+| `resources/lang/ks/messages.php` | `if_disabled_customers_would_not_be_able_to_add_money_to_their_wallet` | عند الإيقاف لن يتمكن العملاء من إضافة أموال إلى محافظهم |
+| `resources/lang/ks/messages.php` | `if_disabled_deliverymen_do_not_need_to_verify_the_order_deliveries` | عند الإيقاف لا يلزم المندوبين التحقق من تسليم الطلبات |
+| `resources/lang/ks/messages.php` | `if_disabled_loyalty_point_option_will_be_hidden_from_the_customers_each_order_when_order_place` | عند الإيقاف تُخفى نقاط الولاء من كل طلب عند تقديم العميل له |
+| `resources/lang/ks/messages.php` | `if_disabled_there_will_be_no_delivery_restrictions_for_admin_or_vendors` | عند الإيقاف لن تكون هناك قيود على التوصيل للإدارة أو البائعين |
+| `resources/lang/ks/messages.php` | `if_disabled_this_banner_will_be_hidden_from_the_website_and_customer_app` | عند الإيقاف يُخفى هذا البانر من الموقع وتطبيق العميل |
+| `resources/lang/ks/messages.php` | `if_disabled_this_clearance_sale_product_will_be_hidden_to_users_on_the_website_and_app` | عند الإيقاف يُخفى منتج تخفيضات التصفية هذا عن المستخدمين في الموقع والتطبيق |
+| `resources/lang/ks/messages.php` | `if_disabled_this_employee_can_not_log_in_to_the_system_and_perform_his_role` | عند الإيقاف لا يستطيع هذا الموظف تسجيل الدخول إلى النظام وأداء مهامه |
+| `resources/lang/ks/messages.php` | `if_disabled_this_flash_sale_will_be_hidden_from_the_user_website_and_customer_app` | عند الإيقاف يُخفى هذا العرض الخاطف من الموقع وتطبيق العميل |
+| `resources/lang/ks/messages.php` | `if_disabled_users_would_not_receive_this_mail` | عند الإيقاف لن يتلقى المستخدمون هذا البريد |
+| `resources/lang/ks/messages.php` | `if_disabled_vendors_can_not_sell_digital_products_in_their_shops` | عند الإيقاف لا يستطيع البائعون بيع المنتجات الرقمية في متاجرهم |
+| `resources/lang/ks/messages.php` | `if_disabled_vendors_will_not_be_able_to_create_new_auctions` | عند التعطيل لن يتمكن البائعون من إنشاء مزادات جديدة |
+| `resources/lang/ks/messages.php` | `if_enable_this_newly_uploaded` | عند تفعيل هذا، فإن الملفات المرفوعة حديثًا |
+| `resources/lang/ks/messages.php` | `if_enable_this_newly_uploaded/created_files_and_data_will_store_to_local_storage.` | عند تفعيل هذا، ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين المحلي. |
+| `resources/lang/ks/messages.php` | `if_enabled,WhatsApp_chatting_option_will_be_hidden_from_the_system` | عند التفعيل سيُخفى خيار المحادثة عبر WhatsApp من النظام |
+| `resources/lang/ks/messages.php` | `if_enabled,_vendors_must_get_admin_approval_before_their_updated_shipping_cost_is_applied.` | عند التفعيل يلزم البائعين الحصول على موافقة الإدارة قبل تطبيق تكلفة الشحن المحدّثة. |
+| `resources/lang/ks/messages.php` | `if_enabled,_vendors_must_get_approval_from_the_admin_before_their_new_products_are_shown_online.` | عند التفعيل يلزم البائعين الحصول على موافقة الإدارة قبل عرض منتجاتهم الجديدة. |
+| `resources/lang/ks/messages.php` | `if_enabled_POS_option_will_be_available_on_the_vendor_panel_and_vendor_app` | عند التفعيل سيتاح خيار نقطة البيع في لوحة البائع وتطبيق البائع |
+| `resources/lang/ks/messages.php` | `if_enabled_customers_can_add_money_to_their_wallet` | عند التفعيل يمكن للعملاء إضافة أموال إلى محافظهم |
+| `resources/lang/ks/messages.php` | `if_enabled_customers_can_have_the_wallet_option_on_their_account_and_use_it_while_placing_orders_and_getting_refunds` | عند التفعيل يظهر خيار المحفظة في حسابات العملاء لاستخدامها عند الطلب واستلام المبالغ المستردة |
+| `resources/lang/ks/messages.php` | `if_enabled_customers_can_pay_through_different_payment_methods_outside_your_system` | عند التفعيل يمكن للعملاء الدفع بطرق دفع خارج نظامك |
+| `resources/lang/ks/messages.php` | `if_enabled_customers_can_use_this_payment_method` | عند التفعيل يمكن للعملاء استخدام طريقة الدفع هذه |
+| `resources/lang/ks/messages.php` | `if_enabled_deliveries_will_be_available_only_in_the_added_zip_code_areas` | عند التفعيل يقتصر التوصيل على مناطق الرموز البريدية المضافة |
+| `resources/lang/ks/messages.php` | `if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time` | عند التفعيل لا يستطيع المندوبون رفع صورة عند تسليم الطلب |
+| `resources/lang/ks/messages.php` | `if_enabled_deliverymen_can_upload_picture_at_the_order_deliveries_time` | عند التفعيل يستطيع المندوبون رفع صورة عند تسليم الطلب |
+| `resources/lang/ks/messages.php` | `if_enabled_deliverymen_must_verify_the_order_deliveries_by_collecting_the_OTP_from_customers` | عند التفعيل يجب على المندوبين تأكيد تسليم الطلب بأخذ رمز التحقق من العميل |
+| `resources/lang/ks/messages.php` | `if_enabled_pos_will_be_available_on_the_vendor_panel` | عند التفعيل ستتاح نقطة البيع في لوحة البائع |
+| `resources/lang/ks/messages.php` | `if_enabled_the_admin_or_vendor_can_deliver_orders_to_the_selected_countries` | عند التفعيل يمكن للإدارة أو البائع توصيل الطلبات إلى البلدان المحددة |
+| `resources/lang/ks/messages.php` | `if_enabled_the_loyalty_point_option_will_be_available_to_the_customers_each_order_when_order_place` | عند التفعيل تظهر نقاط الولاء للعميل في كل طلب عند تقديمه |
+| `resources/lang/ks/messages.php` | `if_enabled_this_clearance_sale_product_will_be_available_to_users_on_the_website_and_app` | عند التفعيل يتاح منتج تخفيضات التصفية هذا للمستخدمين في الموقع والتطبيق |
+| `resources/lang/ks/messages.php` | `if_enabled_this_flash_sale_will_be_available_on_the_website_and_customer_app` | عند التفعيل يتاح هذا العرض الخاطف في الموقع وتطبيق العميل |
+| `resources/lang/ks/messages.php` | `if_enabled_users_will_receive_this_mail` | عند التفعيل سيتلقى المستخدمون هذا البريد |
+| `resources/lang/ks/messages.php` | `if_enabled_vendors_can_sell_digital_products_in_their_shops` | عند التفعيل يستطيع البائعون بيع المنتجات الرقمية في متاجرهم |
+| `resources/lang/ks/messages.php` | `if_enabled_vendors_can_set_minimum_order_amount_for_their_orders` | عند التفعيل يستطيع البائعون تحديد الحد الأدنى لمبلغ الطلب لطلباتهم |
+| `resources/lang/ks/messages.php` | `if_it_is_added_with_in_x_days_months` | إذا أُضيف خلال X من الأيام أو الأشهر |
+| `resources/lang/ks/messages.php` | `if_phone_number_verification_is_on,_customers_must_verify_their_phone_number_with_an_otp_to_complete_the_signup_process.` | عند تشغيل التحقق من رقم الهاتف، يجب على العملاء تأكيد رقمهم برمز تحقق لإكمال التسجيل. |
+| `resources/lang/ks/messages.php` | `if_the_order_is_too_low,_the_customer_cant_buy_it.` | إذا كانت قيمة الطلب أقل من الحد الأدنى، فلن يتمكن العميل من الشراء. |
+| `resources/lang/ks/messages.php` | `if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout` | إذا عطّلت طريقة الشحن هذه فلن تظهر للعميل عند إتمام الشراء في التطبيق والموقع |
+| `resources/lang/ks/messages.php` | `if_you_do_not_enter_a_specific` | إذا لم تُدخل تحديدًا |
+| `resources/lang/ks/messages.php` | `if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout` | إذا فعّلت طريقة الشحن هذه فستظهر للعميل عند إتمام الشراء في التطبيق والموقع |
+| `resources/lang/ks/messages.php` | `if_you_switch_this_newly_uploaded_created_files_&_data_will_store_to_3rd_party_storage` | عند التبديل ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين الخارجي |
+| `resources/lang/ks/messages.php` | `if_you_switch_this_newly_uploaded_created_files_&_data_will_store_to_local_storage` | عند التبديل ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين المحلي |
+| `resources/lang/ks/messages.php` | `if_you_turn_of_the_availability_status_this_page_will_not_show_in_the_customer_app_and_website.` | إذا أوقفت حالة التوفر، فلن تظهر هذه الصفحة في تطبيق العميل والموقع. |
+| `resources/lang/ks/messages.php` | `if_you_turn_off_customer_can_not_pay_through_this_payment_gateway` | عند الإيقاف لا يستطيع العميل الدفع عبر بوابة الدفع هذه |
+| `resources/lang/ks/messages.php` | `if_you_turn_off_the_option_your_store_temporarily_hide_the_inhouse_shop_on_the_customer_app_and_the_website` | عند إيقاف الخيار يُخفى متجر المنصة مؤقتًا من تطبيق العميل والموقع |
+| `resources/lang/ks/messages.php` | `if_you_turn_off_this_status_your_VAT/TAX_calculation_will_effect.` | إذا أوقفت هذا الخيار فسيتأثر حساب ضريبة القيمة المضافة/الضريبة. |
+| `resources/lang/ks/messages.php` | `if_you_turn_off_this_status_your_tax_calculation_will_effect.` | إذا أوقفت هذا الخيار فسيتأثر حساب الضريبة. |
+| `resources/lang/ks/messages.php` | `if_you_turn_on_the_option_your_store_temporarily_hide_the_inhouse_shop_on_the_customer_app_and_the_website` | عند تشغيل الخيار يُخفى متجر المنصة مؤقتًا من تطبيق العميل والموقع |
+| `resources/lang/ks/messages.php` | `if_you_turn_on_your_shop_will_go_to_vacation_mode.` | عند التشغيل سينتقل متجرك إلى وضع الإجازة. |
+| `resources/lang/ks/messages.php` | `in-House_Earning` | أرباح متجر المنصة |
+| `resources/lang/ks/messages.php` | `in-house_shipping_means_that_when_this_shipping_method_is_selected_for_orders,_the_platform_administrator_will_take_full_responsibility_for_the_shipping_process,_including_packaging_and_delivery.` | شحن المنصة يعني أنه عند اختيار طريقة الشحن هذه للطلبات، تتحمل إدارة المنصة المسؤولية الكاملة عن عملية الشحن، بما في ذلك التغليف والتوصيل. |
+| `resources/lang/ks/messages.php` | `in_House` | متجر المنصة |
+| `resources/lang/ks/messages.php` | `in_House_Products` | منتجات متجر المنصة |
+| `resources/lang/ks/messages.php` | `in_the_setup_social_media_link_you_can_select_social_media_name_and_add_social_media_link._save_the_social_media_link_and_name.` | في إعداد روابط التواصل الاجتماعي يمكنك اختيار اسم المنصة وإضافة الرابط، ثم احفظ الرابط والاسم. |
+| `resources/lang/ks/messages.php` | `in_this_page_you_can_add_edit_and_status_on_or_off_your_business_related_pages` | في هذه الصفحة يمكنك إضافة صفحات نشاطك التجاري وتعديلها وتشغيلها أو إيقافها |
+| `resources/lang/ks/messages.php` | `in_this_page_you_can_setup_latest_version_app_forcefully_activate_for_the_users` | في هذه الصفحة يمكنك تحديد أحدث إصدار للتطبيق وفرض التحديث على المستخدمين |
+| `resources/lang/ks/messages.php` | `in_this_section,_you_can_add_offline_payment_methods_to_make_them_available_as_offline_payment_options_for_the_customers` | في هذا القسم يمكنك إضافة طرق الدفع اليدوي لإتاحتها كخيارات دفع للعملاء |
+| `resources/lang/ks/messages.php` | `in_this_section_you_can_add_some_frequently_asked_questions_for_vendors` | في هذا القسم يمكنك إضافة بعض الأسئلة الشائعة للبائعين |
+| `resources/lang/ks/messages.php` | `in_this_section_you_can_see_your_issue_by_changing_the_active_field_options.` | في هذا القسم يمكنك الوصول إلى مشكلتك بتغيير خيارات الحقل النشط. |
+| `resources/lang/ks/messages.php` | `in_this_settings_admin_can_set_the_rules_for_the_customers_for_earning_and_use_the_loyalty_points` | في هذه الإعدادات يمكن للإدارة وضع قواعد كسب العملاء لنقاط الولاء واستخدامها |
+| `resources/lang/ks/messages.php` | `in_tis_page_you_can_create_a_new_business_pages.` | في هذه الصفحة يمكنك إنشاء صفحات نشاط تجاري جديدة. |
+| `resources/lang/ks/messages.php` | `include_with_product` | شاملة في سعر المنتج |
+| `resources/lang/ks/messages.php` | `inhouse_Requests` | طلبات متجر المنصة |
+| `resources/lang/ks/messages.php` | `inhouse_Sales` | مبيعات متجر المنصة |
+| `resources/lang/ks/messages.php` | `inhouse_product_sale,_Report` | تقرير مبيعات منتجات متجر المنصة |
+| `resources/lang/ks/messages.php` | `inhouse_product_sale_Report` | تقرير مبيعات منتجات متجر المنصة |
+| `resources/lang/ks/messages.php` | `inhouse_sale` | مبيعات متجر المنصة |
+| `resources/lang/ks/messages.php` | `inhouse_shipping` | شحن متجر المنصة |
+| `resources/lang/ks/messages.php` | `inhouse_shop` | متجر المنصة |
+| `resources/lang/ks/messages.php` | `insert_a_valid_email_addresser_to_get_mail` | أدخل بريدًا إلكترونيًا صحيحًا لاستلام الرسالة |
+| `resources/lang/ks/messages.php` | `ios` | آيفون (iOS) |
+| `resources/lang/ks/messages.php` | `it_could_be_a_spinning_circle,_bouncing_dots,_or_something_else.` | يمكن أن تكون دائرة دوّارة أو نقاطًا متحركة أو أي شيء آخر. |
+| `resources/lang/ks/messages.php` | `i’m_your_personal_assistance_to_easy_your_long_task_smile` | أنا مساعدك الشخصي لتسهيل مهامك الطويلة |
+| `resources/lang/ks/messages.php` | `just_select_below_how_you_give_me_instruction_to_get_your_products_all_data` | اختر أدناه طريقة إعطائي التعليمات للحصول على جميع بيانات منتجك |
+| `resources/lang/ks/messages.php` | `keep_your_customers_informed_of_the_current_terms_&_conditions_by_showing_them_on_completed_invoices_through_this_settings.` | أبقِ عملاءك على علم بالشروط والأحكام الحالية بإظهارها على الفواتير المكتملة من خلال هذه الإعدادات. |
+| `resources/lang/ks/messages.php` | `last` | الأخير |
+| `resources/lang/ks/messages.php` | `last_Name` | اسم العائلة |
+| `resources/lang/ks/messages.php` | `last_hit_date` | تاريخ آخر زيارة |
+| `resources/lang/ks/messages.php` | `last_name_field_is_required` | حقل اسم العائلة مطلوب |
+| `resources/lang/ks/messages.php` | `last_name_is_required` | اسم العائلة مطلوب |
+| `resources/lang/ks/messages.php` | `light` | فاتح |
+| `resources/lang/ks/messages.php` | `limit_for_same_user_is_required` | حد الاستخدام للمستخدم الواحد مطلوب |
+| `resources/lang/ks/messages.php` | `limited_Stocked_Products_List` | قائمة المنتجات ذات المخزون المحدود |
+| `resources/lang/ks/messages.php` | `linkedIn` | لينكدإن |
+| `resources/lang/ks/messages.php` | `login_as_your_customer_Social_Media_Login_turn_the_switch_&_setup_the_required_files.` | لتفعيل دخول العملاء بحسابات التواصل الاجتماعي، شغّل المفتاح وأعدّ الحقول المطلوبة. |
+| `resources/lang/ks/messages.php` | `login_as_your_customer_social_media_login_turn_the_switch_&_setup_the_required_files` | لتفعيل دخول العملاء بحسابات التواصل الاجتماعي، شغّل المفتاح وأعدّ الحقول المطلوبة |
+| `resources/lang/ks/messages.php` | `logo_&_loader` | الشعار وأيقونة التحميل |
+| `resources/lang/ks/messages.php` | `mail_body` | نص الرسالة |
+| `resources/lang/ks/messages.php` | `main_Banner` | البانر الرئيسي |
+| `resources/lang/ks/messages.php` | `main_Section_Banner` | بانر القسم الرئيسي |
+| `resources/lang/ks/messages.php` | `manage_the_settings_for_how_many_times_a_user_can_try_to_enter_the_otp.` | إدارة إعدادات عدد مرات محاولة المستخدم إدخال رمز التحقق. |
+| `resources/lang/ks/messages.php` | `maximum_OTP_Hit` | الحد الأقصى لمحاولات رمز التحقق |
+| `resources/lang/ks/messages.php` | `maximum_login_hit` | الحد الأقصى لمحاولات تسجيل الدخول |
+| `resources/lang/ks/messages.php` | `meta_Image` | الصورة التعريفية |
+| `resources/lang/ks/messages.php` | `method_for` | طريقة لـ |
+| `resources/lang/ks/messages.php` | `minimum_Deliveryman_App_Version` | الحد الأدنى لإصدار تطبيق مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `minimum_Point_Required_To_Convert` | الحد الأدنى من النقاط المطلوبة للتحويل |
+| `resources/lang/ks/messages.php` | `minimum_version_for_force_update` | الحد الأدنى للإصدار لفرض التحديث |
+| `resources/lang/ks/messages.php` | `module_permission` | صلاحيات الوحدة |
+| `resources/lang/ks/messages.php` | `multi_vendor` | تعدد البائعين |
+| `resources/lang/ks/messages.php` | `must_turn_on_add_fund_to_wallet_option_otherwise_customer_can_not_receive_the_reward_amount` | يجب تشغيل خيار إضافة الرصيد إلى المحفظة وإلا فلن يتمكن العميل من استلام مبلغ المكافأة |
+| `resources/lang/ks/messages.php` | `must_upload_colour_wise_images_first.` | يجب رفع صور الألوان أولاً. |
+| `resources/lang/ks/messages.php` | `name_is_field_is_required` | حقل الاسم مطلوب |
+| `resources/lang/ks/messages.php` | `need_Product_Approval` | يحتاج المنتج إلى موافقة |
+| `resources/lang/ks/messages.php` | `need_product_approval` | يتطلب الموافقة على المنتج |
+| `resources/lang/ks/messages.php` | `new_Arrival_Products` | المنتجات الواصلة حديثًا |
+| `resources/lang/ks/messages.php` | `new_currency_setup` | إعداد عملة جديدة |
+| `resources/lang/ks/messages.php` | `next_click_on_insight_tag.` | انقر بعد ذلك على Insight Tag. |
+| `resources/lang/ks/messages.php` | `no_Follow` | nofollow (عدم تتبع الروابط) |
+| `resources/lang/ks/messages.php` | `no_history_for_this_order` | لا يوجد سجل لهذا الطلب |
+| `resources/lang/ks/messages.php` | `no_index` | منع الفهرسة |
+| `resources/lang/ks/messages.php` | `notification_count` | عدد الإشعارات |
+| `resources/lang/ks/messages.php` | `notification_messages` | رسائل الإشعارات |
+| `resources/lang/ks/messages.php` | `notification_seens` | مشاهدات الإشعار |
+| `resources/lang/ks/messages.php` | `notifications` | الإشعارات |
+| `resources/lang/ks/messages.php` | `now,_create_your_pixel_by_selecting_manual_setup.` | الآن أنشئ البكسل الخاص بك باختيار الإعداد اليدوي. |
+| `resources/lang/ks/messages.php` | `number_of_Request` | عدد الطلبات |
+| `resources/lang/ks/messages.php` | `number_of_request` | عدد الطلبات |
+| `resources/lang/ks/messages.php` | `off` | متوقف |
+| `resources/lang/ks/messages.php` | `offer_banner` | بانر العرض |
+| `resources/lang/ks/messages.php` | `offline_payment_means_customers_complete_their_e-commerce_order_but_pay_for_it_through_a_method_outside_your_website,_like_direct_bank_transfer_or_in-person_cash_deposit.` | يعني الدفع اليدوي أن العملاء يكملون طلبهم لكنهم يدفعون ثمنه بطريقة خارج موقعك، مثل التحويل المصرفي المباشر أو الإيداع النقدي. |
+| `resources/lang/ks/messages.php` | `offline_payment_means_the_customer_places_an_order_on_your_website_but_pays_later_using_a_method_outside_the_website_like_a_direct_bank_transfer_or_paying_cash_in_person.` | الدفع اليدوي يعني أن العميل يقدم طلبًا على موقعك لكنه يدفع لاحقًا بطريقة خارج الموقع، مثل التحويل المصرفي المباشر أو الدفع نقدًا. |
+| `resources/lang/ks/messages.php` | `offline_payment_methods` | طرق الدفع اليدوي |
+| `resources/lang/ks/messages.php` | `offline_payment_methods_list` | قائمة طرق الدفع اليدوي |
+| `resources/lang/ks/messages.php` | `once_deleted,_the_withdrawal_request_cannot_be_recovered_and_it_will_not_appear_in_your_withdrawal_request_method_list` | بعد الحذف لا يمكن استرداد طلب السحب ولن يظهر في قائمة طرق طلبات السحب |
+| `resources/lang/ks/messages.php` | `once_you_delete_this_social_media` | بمجرد حذف حساب التواصل الاجتماعي هذا |
+| `resources/lang/ks/messages.php` | `once_you_refund_that_refund_request` | بمجرد تنفيذ طلب الاسترداد هذا |
+| `resources/lang/ks/messages.php` | `once_you_turn_on_this_blog_it_will_be_visible_to_the_blog_list_for_users.` | بمجرد تشغيل هذا المقال سيظهر للمستخدمين في قائمة المقالات. |
+| `resources/lang/ks/messages.php` | `open_the_advertising_manager_or_platform_you_want_to_integrate_(e.g.,_meta_ads,_snapchat_ads,_google_analytics).` | افتح مدير الإعلانات أو المنصة التي تريد ربطها (مثل Meta Ads أو Snapchat Ads أو Google Analytics). |
+| `resources/lang/ks/messages.php` | `optimize_websites_performance,_indexing_status,_and_search_visibility.` | تحسين أداء الموقع وحالة الفهرسة والظهور في نتائج البحث. |
+| `resources/lang/ks/messages.php` | `optimize_websites_performance_indexing_status_and_search_visibility` | تحسين أداء الموقع وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/ks/messages.php` | `optimize_your_Websites_performance_indexing_status_and_search_visibility` | حسّن أداء موقعك وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/ks/messages.php` | `optimize_your_Websites_performance_indexing_status_and_search_visibility.` | حسّن أداء موقعك وفهرسته وظهوره في نتائج البحث. |
+| `resources/lang/ks/messages.php` | `options_to_edit_the_link_details_or_delete_the_link_from_your_list.` | خيارات لتعديل تفاصيل الرابط أو حذفه من قائمتك. |
+| `resources/lang/ks/messages.php` | `order_Information_will_be_automatically_bind_from_database` | ستُملأ معلومات الطلب تلقائيًا من قاعدة البيانات |
+| `resources/lang/ks/messages.php` | `order_Report_List` | قائمة تقارير الطلبات |
+| `resources/lang/ks/messages.php` | `other_wise_this_gateway_can_not_work.` | وإلا فلن تعمل هذه البوابة. |
+| `resources/lang/ks/messages.php` | `pagination_limit_cannot_be_less_than_5` | لا يمكن أن يقل عدد العناصر في الصفحة عن 5 |
+| `resources/lang/ks/messages.php` | `pagination_limit_cannot_be_more_than_100` | لا يمكن أن يزيد عدد العناصر في الصفحة على 100 |
+| `resources/lang/ks/messages.php` | `pagination_limit_field_is_required` | حقل عدد العناصر في الصفحة مطلوب |
+| `resources/lang/ks/messages.php` | `paid_by` | مدفوع بواسطة |
+| `resources/lang/ks/messages.php` | `pending_Request` | طلب قيد الانتظار |
+| `resources/lang/ks/messages.php` | `pending_withdraw` | سحب قيد الانتظار |
+| `resources/lang/ks/messages.php` | `phone_number_already_has_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/ks/messages.php` | `pick_Exclude_from_product_to_display_product_price_and_tax_amount_separately.` | اختر «غير شامل في المنتج» لعرض سعر المنتج ومبلغ الضريبة منفصلين. |
+| `resources/lang/ks/messages.php` | `play_store_redirect_url` | رابط إعادة التوجيه إلى متجر Play |
+| `resources/lang/ks/messages.php` | `please_check_your_SMS_for_OTP` | يرجى مراجعة رسائلك النصية للحصول على رمز التحقق |
+| `resources/lang/ks/messages.php` | `please_ensure_that_your_firebase_configuration_is_set_up_before_using_these_features_check` | يرجى التأكد من ضبط إعدادات Firebase قبل استخدام هذه الميزات. تحقق |
+| `resources/lang/ks/messages.php` | `please_select_at_least_one_tax_when_the_tax_type_is_set_to_order_wise.` | يرجى تحديد ضريبة واحدة على الأقل عند اختيار نوع الضريبة حسب الطلب. |
+| `resources/lang/ks/messages.php` | `please_setup_the_configuration_first` | يرجى إكمال الإعدادات أولًا |
+| `resources/lang/ks/messages.php` | `please_specify_the_vat/tax_rate_while_creating_a_item_from` | حدّد نسبة ضريبة القيمة المضافة/الضريبة عند إنشاء العنصر من |
+| `resources/lang/ks/messages.php` | `please_update_their_brand_from_the_below_list_before_deleting_this_one` | يرجى تغيير علامتها التجارية من القائمة أدناه قبل حذف هذه العلامة |
+| `resources/lang/ks/messages.php` | `point_to_wallet_transfer_successfully` | تم تحويل النقاط إلى المحفظة بنجاح |
+| `resources/lang/ks/messages.php` | `popularity_show_most_clicked_first` | الشعبية: عرض الأكثر نقرًا أولاً |
+| `resources/lang/ks/messages.php` | `post_max_size` | الحد الأقصى لحجم POST |
+| `resources/lang/ks/messages.php` | `primary_color_used_in_website_header,_sections_&_button._secondary_color_used_in_button_in_websites._panel_sidebar_color_only_used_in_panel_sidebar_menu_background_color_primary_light_color_are_used_in_website_cards_&_sections` | اللون الأساسي يُستخدم في رأس الموقع وأقسامه وأزراره، واللون الثانوي في أزرار الموقع، ولون الشريط الجانبي للوحة يُستخدم فقط لخلفية قائمة اللوحة الجانبية، واللون الأساسي الفاتح يُستخدم في بطاقات الموقع وأقسامه |
+| `resources/lang/ks/messages.php` | `primary_light_color:` | اللون الأساسي الفاتح: |
+| `resources/lang/ks/messages.php` | `product_description_is_required_to_generate_product_variation` | وصف المنتج مطلوب لإنشاء خيارات المنتج |
+| `resources/lang/ks/messages.php` | `product_name_is_required_to_generate_product_variation` | اسم المنتج مطلوب لإنشاء خيارات المنتج |
+| `resources/lang/ks/messages.php` | `product_restock_removed_successfully` | تمت إزالة طلب إعادة التوفير للمنتج بنجاح |
+| `resources/lang/ks/messages.php` | `product_update_successfully` | تم تحديث المنتج بنجاح |
+| `resources/lang/ks/messages.php` | `provide_the_android_app_sha256_fingerprint_to_verify_and_secure_deep_link_access` | أدخل بصمة SHA256 لتطبيق Android للتحقق من الروابط العميقة وتأمينها |
+| `resources/lang/ks/messages.php` | `provide_vendor_business_tin_and_related_information_for_taxpayer_verification` | أدخل الرقم الضريبي لنشاط البائع والمعلومات المرتبطة به للتحقق من دافع الضريبة |
+| `resources/lang/ks/messages.php` | `provide_your_business_tax_id_and_related_information_for_taxpayer_verification` | أدخل الرقم الضريبي لنشاطك والمعلومات المرتبطة به للتحقق من دافع الضرائب |
+| `resources/lang/ks/messages.php` | `published` | منشور |
+| `resources/lang/ks/messages.php` | `purchase_key_must_be_a_valid_uuid` | يجب أن يكون مفتاح الشراء بصيغة UUID صحيحة |
+| `resources/lang/ks/messages.php` | `push_a_description_and_also_identifier_and_continue` | ضع وصفًا ومعرّفًا أيضًا ثم تابع |
+| `resources/lang/ks/messages.php` | `push_notification` | الإشعارات الفورية |
+| `resources/lang/ks/messages.php` | `push_notification_sent_successfully` | تم إرسال الإشعار الفوري بنجاح |
+| `resources/lang/ks/messages.php` | `ready_to_Leave` | هل تريد المغادرة |
+| `resources/lang/ks/messages.php` | `reasons_why_vendor_will_sell_business_with_you` | أسباب تدفع البائع إلى البيع معك |
+| `resources/lang/ks/messages.php` | `receive` | استلام |
+| `resources/lang/ks/messages.php` | `received_by` | استلمه |
+| `resources/lang/ks/messages.php` | `refund_Given` | الاسترداد الممنوح |
+| `resources/lang/ks/messages.php` | `refund_id` | معرف الاسترداد |
+| `resources/lang/ks/messages.php` | `refund_list` | قائمة طلبات الاسترداد |
+| `resources/lang/ks/messages.php` | `refund_order_validity_(days)_means_you_can_set_how_many_days_after_ordering_that_customers_can_ask_for_a_refund.` | مدة صلاحية طلب الاسترداد (بالأيام) تعني أنك تحدد عدد الأيام بعد الطلب التي يمكن للعملاء خلالها طلب استرداد الأموال. |
+| `resources/lang/ks/messages.php` | `refund_reason_by_customer` | سبب الاسترداد من العميل |
+| `resources/lang/ks/messages.php` | `refund_reject` | رفض الاسترداد |
+| `resources/lang/ks/messages.php` | `refunded_request_updated_successfully!!` | تم تحديث طلب الاسترداد بنجاح!! |
+| `resources/lang/ks/messages.php` | `registration_success_login_now` | تم التسجيل بنجاح، سجّل الدخول الآن |
+| `resources/lang/ks/messages.php` | `rejection_note` | ملاحظة الرفض |
+| `resources/lang/ks/messages.php` | `remove_Stock_Out_Products_From_The_List` | إزالة المنتجات نافدة المخزون من القائمة |
+| `resources/lang/ks/messages.php` | `remove_stock_out_products_from_the_list` | إزالة المنتجات نافدة المخزون من القائمة |
+| `resources/lang/ks/messages.php` | `resend_notification` | إعادة إرسال الإشعار |
+| `resources/lang/ks/messages.php` | `restock_product_List` | قائمة طلبات إعادة التوفير |
+| `resources/lang/ks/messages.php` | `right` | اليمين |
+| `resources/lang/ks/messages.php` | `search_Product_Name` | البحث باسم المنتج |
+| `resources/lang/ks/messages.php` | `search_by_Id,_Product,_Reviewer,_Review` | البحث بالمعرف أو المنتج أو صاحب التقييم أو التقييم |
+| `resources/lang/ks/messages.php` | `search_customers` | البحث عن العملاء |
+| `resources/lang/ks/messages.php` | `search_delivery_men` | البحث عن مندوبي التوصيل |
+| `resources/lang/ks/messages.php` | `search_menu` | البحث في القائمة |
+| `resources/lang/ks/messages.php` | `search_product` | البحث عن منتج |
+| `resources/lang/ks/messages.php` | `search_product_and_add_to_your_clearance_list` | ابحث عن المنتج وأضفه إلى قائمة تخفيضات التصفية |
+| `resources/lang/ks/messages.php` | `search_role` | البحث عن دور |
+| `resources/lang/ks/messages.php` | `search_ticket_by_subject_or_status` | ابحث عن التذكرة بالموضوع أو الحالة |
+| `resources/lang/ks/messages.php` | `search_vendor` | البحث عن بائع |
+| `resources/lang/ks/messages.php` | `secret_field_is_required` | حقل المفتاح السري مطلوب |
+| `resources/lang/ks/messages.php` | `select_&_type_what_massage_you_want_to_see_your_selected_system_when_maintenance_mode_is_active.` | حدد واكتب الرسالة التي تريد عرضها في النظام المحدد عند تفعيل وضع الصيانة. |
+| `resources/lang/ks/messages.php` | `select_Include_with_product_to_combine_product_price_and_tax_on_the_checkout.` | اختر «شامل في المنتج» لدمج سعر المنتج والضريبة عند إتمام الشراء. |
+| `resources/lang/ks/messages.php` | `select_attributes` | حدد الخصائص |
+| `resources/lang/ks/messages.php` | `select_currency_dropdown_option_helps_to_choose_multiple_currencies.` | تتيح قائمة اختيار العملة التنقل بين عدة عملات. |
+| `resources/lang/ks/messages.php` | `select_the_specific_information_that_customers_must_provide_for_verification_of_this_offline_payment_method.` | حدد المعلومات التي يجب على العملاء تقديمها للتحقق من طريقة الدفع اليدوي هذه. |
+| `resources/lang/ks/messages.php` | `sell_products_exclusively_from_your_in-house_shops_only` | بيع المنتجات حصريًا من متجر المنصة فقط |
+| `resources/lang/ks/messages.php` | `sellers` | البائعون |
+| `resources/lang/ks/messages.php` | `send_emails_via_sendgrids_secure_cloud_email_service` | إرسال رسائل البريد عبر خدمة SendGrid السحابية الآمنة |
+| `resources/lang/ks/messages.php` | `set_a_certain_amount_below_that_customer_can_not_place_any_order` | حدد مبلغًا لا يمكن للعميل تقديم طلب بأقل منه |
+| `resources/lang/ks/messages.php` | `set_a_certain_amount_below_that_customer_can_not_place_any_order_for_others_vendor_and_in-house_vendor` | حدد مبلغًا لا يمكن للعميل تقديم طلب بأقل منه لدى البائعين الآخرين ومتجر المنصة |
+| `resources/lang/ks/messages.php` | `set_duration` | تحديد المدة |
+| `resources/lang/ks/messages.php` | `set_how_many_times_a_user_can_hit_the_wrong_OTPs.` | حدد عدد المرات التي يمكن للمستخدم فيها إدخال رمز تحقق خاطئ. |
+| `resources/lang/ks/messages.php` | `set_the_selling_price_for_each_unit_of_this_product._This_Unit_Price_section_would_not_be_applied_if_you_set_a_variation_wise_price` | حدد سعر البيع لكل وحدة من هذا المنتج. لن يُطبَّق سعر الوحدة إذا حددت سعرًا لكل خيار |
+| `resources/lang/ks/messages.php` | `set_the_stock_alert_level_the_system_will_notify_when_your_product_stock_gets_down_to_this_number` | حدد مستوى تنبيه المخزون، وسينبهك النظام عندما يصل مخزون المنتج إلى هذا العدد |
+| `resources/lang/ks/messages.php` | `set_up_the_discount_that_the_customer_will_receive_when_using_the_refer_code_in_signup_and_taking_their_first_order.` | حدد الخصم الذي يحصل عليه العميل عند استخدام رمز الإحالة في التسجيل وعند تقديم طلبه الأول. |
+| `resources/lang/ks/messages.php` | `set_your_brand_logo_and_cover_for_website_and_app` | عيّن شعار علامتك التجارية وصورة الغلاف للموقع والتطبيق |
+| `resources/lang/ks/messages.php` | `setup_languages` | إعداد اللغات |
+| `resources/lang/ks/messages.php` | `setup_loyalty_point_percentage_earned_by_customer_based_on_order_amount` | إعداد نسبة نقاط الولاء التي يكسبها العميل بناءً على مبلغ الطلب |
+| `resources/lang/ks/messages.php` | `shipping_Not_Available_for` | الشحن غير متوفر لـ |
+| `resources/lang/ks/messages.php` | `shop_Edit` | تعديل المتجر |
+| `resources/lang/ks/messages.php` | `shop_address_must_be_a_string` | يجب أن يكون عنوان المتجر نصًا |
+| `resources/lang/ks/messages.php` | `should_have_enable_place_api_key_and_you_can_restrict_it_with_ip_you_can_use_same_api_for_both_field_without_any_restrictions` | يجب تفعيل Places API في المفتاح، ويمكنك تقييده بعنوان IP، ويمكنك استخدام المفتاح نفسه للحقلين بلا أي قيود |
+| `resources/lang/ks/messages.php` | `show_2+_Rated_Sellers` | إظهار البائعين بتقييم 2 فأكثر |
+| `resources/lang/ks/messages.php` | `show_3+_Rated_Products` | إظهار المنتجات بتقييم 3 فأكثر |
+| `resources/lang/ks/messages.php` | `show_3.5+_Rated_Sellers` | إظهار البائعين بتقييم 3.5 فأكثر |
+| `resources/lang/ks/messages.php` | `show_4+_Rated_Products` | إظهار المنتجات بتقييم 4 فأكثر |
+| `resources/lang/ks/messages.php` | `show_4+_Rated_Sellers` | إظهار البائعين بتقييم 4 فأكثر |
+| `resources/lang/ks/messages.php` | `show_Currently_Closed_Stores_In_The_Last` | عرض المتاجر المغلقة حاليًا في آخر القائمة |
+| `resources/lang/ks/messages.php` | `show_Product_In_The_Last_If_Store_Is_Temporarily_Off` | عرض المنتج في آخر القائمة إذا كان المتجر متوقفًا مؤقتًا |
+| `resources/lang/ks/messages.php` | `show_Stock_Out_Products_In_The_Last` | عرض المنتجات نافدة المخزون في آخر القائمة |
+| `resources/lang/ks/messages.php` | `show_Temporarily_Off_Stores_In_The_Last` | عرض المتاجر المتوقفة مؤقتًا في آخر القائمة |
+| `resources/lang/ks/messages.php` | `show_as_featured` | إظهار كمميز |
+| `resources/lang/ks/messages.php` | `show_product_in_the_last_is_store_is_temporarily_off` | عرض المنتج في آخر القائمة إذا كان المتجر متوقفًا مؤقتًا |
+| `resources/lang/ks/messages.php` | `show_stock_out_products_in_the_last` | عرض المنتجات نافدة المخزون في آخر القائمة |
+| `resources/lang/ks/messages.php` | `sku_is_required` | رمز SKU مطلوب |
+| `resources/lang/ks/messages.php` | `social_media_chat` | دردشة وسائل التواصل الاجتماعي |
+| `resources/lang/ks/messages.php` | `some_time_older_version_app_can_not_work_properly_and_crash_when_start_the_app` | أحيانًا لا يعمل الإصدار القديم من التطبيق بشكل صحيح وينهار عند تشغيله |
+| `resources/lang/ks/messages.php` | `soon_Stock_Out` | المخزون على وشك النفاد |
+| `resources/lang/ks/messages.php` | `sorry_stock_is_limited` | عذرًا، المخزون محدود |
+| `resources/lang/ks/messages.php` | `sort_By_Most_Order` | فرز حسب الأكثر طلبًا |
+| `resources/lang/ks/messages.php` | `sort_by_most_order` | فرز حسب الأكثر طلبًا |
+| `resources/lang/ks/messages.php` | `stock_clearance_product_removed_successfully` | تمت إزالة منتج تخفيضات التصفية بنجاح |
+| `resources/lang/ks/messages.php` | `store_Client_ID` | معرّف العميل |
+| `resources/lang/ks/messages.php` | `store_Client_Secret_Key` | المفتاح السري للعميل |
+| `resources/lang/ks/messages.php` | `successfully_add` | تمت الإضافة بنجاح |
+| `resources/lang/ks/messages.php` | `switch_a_currency_as_the_default` | تعيين عملة كافتراضية |
+| `resources/lang/ks/messages.php` | `the_Vendor_list_arranges_all_vendors_based_on_the_latest_join_that_are_highly_rated_by_customer_choice_and_also_in_alphabetic_order` | ترتّب قائمة البائعين كل البائعين حسب أحدث انضمام أو الأعلى تقييمًا من العملاء أو أبجديًا |
+| `resources/lang/ks/messages.php` | `the_add_zip_file_option_allows_you_to_upload_multiple_files,_such_as_images_or_documents,_in_a_compressed_zip_archive.` | يتيح لك خيار إضافة ملف مضغوط رفع ملفات متعددة، مثل الصور أو المستندات، في أرشيف ZIP واحد. |
+| `resources/lang/ks/messages.php` | `the_app_debug_selection_field_is_for_debugging_your_system_technical_issue` | حقل وضع تصحيح الأخطاء مخصص لتتبع المشكلات التقنية في نظامك |
+| `resources/lang/ks/messages.php` | `the_app_store_download_url_must_be_a_string` | يجب أن يكون رابط التنزيل من App Store نصًا |
+| `resources/lang/ks/messages.php` | `the_company_mobile_logo_must_be_at_least_100x60_pixels` | يجب ألا يقل شعار الشركة للجوال عن 100x60 بكسل |
+| `resources/lang/ks/messages.php` | `the_discount_price_will_not_larger_then_Variant_Price` | لا يمكن أن يزيد الخصم على سعر الخيار |
+| `resources/lang/ks/messages.php` | `the_featured_product_means_the_product_list_which_are_mostly_ordered` | المنتجات المميزة هي قائمة المنتجات الأكثر طلبًا |
+| `resources/lang/ks/messages.php` | `the_file_must_be_a_zip_file` | يجب أن يكون الملف ملفًا مضغوطًا |
+| `resources/lang/ks/messages.php` | `the_loader_is_that_little_spinning_animation_or_image_sometimes_seen_while_a_web_page_is_loading,_like_when_browsing_products.` | أيقونة التحميل هي تلك الحركة أو الصورة الصغيرة الدوّارة التي تظهر أحيانًا أثناء تحميل الصفحة، كما عند تصفح المنتجات. |
+| `resources/lang/ks/messages.php` | `the_name_of_the_delivery_person` | اسم مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `the_ongoing_order_amount_will_be_shown_here` | يظهر هنا مبلغ الطلبات الجارية |
+| `resources/lang/ks/messages.php` | `the_option_you_select_customer_will_have_the_option_to_login_customer_app_&_websites` | الخيار الذي تحدده سيتاح للعميل لتسجيل الدخول إلى تطبيق العميل والموقع |
+| `resources/lang/ks/messages.php` | `the_play_store_download_url_must_be_a_string` | يجب أن يكون رابط التنزيل من Play Store نصًا |
+| `resources/lang/ks/messages.php` | `the_point_field_must_be_at_least_one` | يجب ألا يقل حقل النقاط عن واحد |
+| `resources/lang/ks/messages.php` | `the_primary_light_color_is_a_brighter,_lighter_version_of_that_main_color.` | اللون الأساسي الفاتح هو نسخة أفتح وأكثر إشراقًا من اللون الرئيسي. |
+| `resources/lang/ks/messages.php` | `the_products_are_shown_in_this_list,_which_quantity_is_below` | تُعرض في هذه القائمة المنتجات التي تقل كميتها عن |
+| `resources/lang/ks/messages.php` | `the_reward_is_added_to_their_wallet_when_someone_they_refer_places_and_completes_their_first_order_on_the_platform.` | تُضاف المكافأة إلى محفظتهم عندما يقدّم من دعوه طلبه الأول على المنصة ويكتمل. |
+| `resources/lang/ks/messages.php` | `the_robots.txt_editor_lets_you_tell_search_engines_which_parts_of_your_website_they_should_or_should_not_crawl.` | يتيح لك محرر robots.txt إخبار محركات البحث بأجزاء موقعك التي يجب أو لا يجب أن تزحف إليها. |
+| `resources/lang/ks/messages.php` | `the_secondary_color_is_like_its_helpful_supporting_actor.` | اللون الثانوي هو اللون المساند له. |
+| `resources/lang/ks/messages.php` | `the_setup_by_field_is_required` | حقل «أُعدّ بواسطة» مطلوب |
+| `resources/lang/ks/messages.php` | `there_are_system_dependencies_so_you_cannot_delete_it.` | لا يمكن حذفه لأن أجزاءً من النظام تعتمد عليه. |
+| `resources/lang/ks/messages.php` | `these_new_arrival_products_are_items_recently_added_to_the_list_within_a_specific_time_frame_and_have_positive_reviews_&_ratings` | المنتجات الجديدة هي العناصر المضافة مؤخرًا خلال فترة محددة ولها تقييمات ومراجعات إيجابية |
+| `resources/lang/ks/messages.php` | `think_before_you_proceed` | فكّر قبل المتابعة |
+| `resources/lang/ks/messages.php` | `think_of_it_as_a_shops_little_signature_that_is_always_visible,_helping_customers_remember_who_they_are_browsing_with_as_they_move_around_the_website.` | اعتبره توقيعًا صغيرًا لمتجرك يظهر دائمًا، ليذكّر العملاء بالمتجر الذي يتصفحونه أثناء تنقلهم في الموقع. |
+| `resources/lang/ks/messages.php` | `this_Week` | هذا الأسبوع |
+| `resources/lang/ks/messages.php` | `this_app_version_means_the_minimum_version_of_Vendor_Deliveryman_and_Customer_apps_that_are_required_for_the_update` | المقصود بإصدار التطبيق هو الحد الأدنى المطلوب لإصدارات تطبيقات البائع والمندوب والعميل للتحديث |
+| `resources/lang/ks/messages.php` | `this_description_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms` | سيظهر هذا الوصف في نتائج محركات البحث وعند مشاركة رابط تخفيضات التصفية على منصات التواصل الاجتماعي |
+| `resources/lang/ks/messages.php` | `this_field_is_read_only_mode.` | هذا الحقل للقراءة فقط. |
+| `resources/lang/ks/messages.php` | `this_is_the_service_key_ID_file_and_also_after_AuthKey_that_is_the_key_ID` | هذا ملف مفتاح الخدمة، وما يلي AuthKey في اسمه هو معرّف المفتاح |
+| `resources/lang/ks/messages.php` | `this_login_page_setup_helps_locate_the_login_pages_for_the_admin_and_employee_panels,_allowing_them_to_access_their_respective_areas_following_those_admin_&_employee_login_page_urls.` | يحدد هذا الإعداد عناوين صفحتي تسجيل دخول الإدارة والموظفين ليصل كل منهم إلى لوحته عبر هذه الروابط. |
+| `resources/lang/ks/messages.php` | `this_meta_title_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms` | سيظهر هذا العنوان في نتائج محركات البحث وعند مشاركة رابط تخفيضات التصفية على منصات التواصل الاجتماعي |
+| `resources/lang/ks/messages.php` | `this_point_is_the_required_amount_which_is_needed_to_convert_the_point_to_the_wallet_balance` | هذا هو عدد النقاط المطلوب لتحويل النقاط إلى رصيد في المحفظة |
+| `resources/lang/ks/messages.php` | `this_section_describes_the_setup_of_the_business_process_for_vendors.` | يصف هذا القسم إعداد خطوات العمل للبائعين. |
+| `resources/lang/ks/messages.php` | `this_section_details_the_process_for_vendors_to_acquire_the_vendor_applications_following_registration.` | يوضح هذا القسم كيفية حصول البائعين على تطبيقات البائع بعد التسجيل. |
+| `resources/lang/ks/messages.php` | `this_section_displays_all_offline_payment_methods_available_for_use.` | يعرض هذا القسم جميع طرق الدفع اليدوي المتاحة للاستخدام. |
+| `resources/lang/ks/messages.php` | `this_section_explains_how_to_configure_android_and_ios_app_identifiers_and_store_redirect_links_to_enable_deep_links_and_fallback_redirects` | يشرح هذا القسم كيفية ضبط معرّفات تطبيقي Android وiOS وروابط التحويل إلى المتجر لتفعيل الروابط العميقة والتحويل الاحتياطي |
+| `resources/lang/ks/messages.php` | `this_section_represents_why_vendor_sell_their_product_in_your_business` | يعرض هذا القسم أسباب بيع البائعين منتجاتهم لديك |
+| `resources/lang/ks/messages.php` | `this_setting_allows_the_admin_to_set_the_amount_(in_default_currency)_that_a_referring_customer_will_earn.` | يتيح هذا الإعداد للإدارة تحديد المبلغ (بالعملة الافتراضية) الذي يكسبه العميل صاحب الدعوة. |
+| `resources/lang/ks/messages.php` | `this_setting_lets_the_admin_define_how_many_loyalty_points_are_equal_to_1_unit_currency` | يتيح هذا الإعداد للإدارة تحديد عدد نقاط الولاء التي تساوي وحدة واحدة من العملة |
+| `resources/lang/ks/messages.php` | `this_setup_not_related_or_overwrite_to_your_business_information.` | هذا الإعداد غير مرتبط بمعلومات نشاطك التجاري ولا يستبدلها. |
+| `resources/lang/ks/messages.php` | `this_status_button_is_not_updatable_because_this_page_was_created_by_default.` | لا يمكن تغيير زر الحالة هذا لأن الصفحة منشأة افتراضيًا. |
+| `resources/lang/ks/messages.php` | `tin_number` | الرقم الضريبي |
+| `resources/lang/ks/messages.php` | `to_add_a_new_frequently_asked_question_(faq)_to_the_list_in_order_to_fulfill_user_requirements,_please_follow_these_steps:` | لإضافة سؤال شائع جديد إلى القائمة تلبيةً لحاجة المستخدمين، اتبع الخطوات التالية: |
+| `resources/lang/ks/messages.php` | `to_add_new_digital_product_for_your_shop_visit` | لإضافة منتج رقمي جديد لمتجرك تفضل بزيارة |
+| `resources/lang/ks/messages.php` | `to_configure_an_offline_payment_method,_follow_these_steps:` | لضبط طريقة دفع يدوي، اتبع الخطوات التالية: |
+| `resources/lang/ks/messages.php` | `to_create_new_product_got_to_product_add` | لإنشاء منتج جديد انتقل إلى إضافة منتج |
+| `resources/lang/ks/messages.php` | `to_date` | إلى تاريخ |
+| `resources/lang/ks/messages.php` | `to_find_your_pixel_id,_go_to_data_sources_in_the_left-hand_menu,_where_you_can_view_and_copy_your_pixel_id.` | للعثور على معرّف البكسل، انتقل إلى مصادر البيانات في القائمة اليسرى، حيث يمكنك عرضه ونسخه. |
+| `resources/lang/ks/messages.php` | `to_get_your_snapchat_pixel_id,_log_in_to_your_snapchat_ads_manager.` | للحصول على معرّف بكسل Snapchat، سجّل الدخول إلى مدير إعلانات Snapchat. |
+| `resources/lang/ks/messages.php` | `to_make_available_these_payment_options,_you_must_enable_the_offline_payment_option_from` | لإتاحة خيارات الدفع هذه، يجب تفعيل خيار الدفع اليدوي من |
+| `resources/lang/ks/messages.php` | `to_make_the_order_from_versatile_customers_on_your_website_and_apps.` | لاستقبال الطلبات من مختلف العملاء على موقعك وتطبيقاتك. |
+| `resources/lang/ks/messages.php` | `to_send_notifications_properly_you_can_setup_notification_text_from` | لإرسال الإشعارات بشكل صحيح يمكنك إعداد نص الإشعار من |
+| `resources/lang/ks/messages.php` | `to_update_the_payment_information_and_required_customer_information_for_a_specific_offline_payment_method,_find_it_in_the_list_and_click_the_edit_button.` | لتحديث معلومات الدفع ومعلومات العميل المطلوبة لطريقة دفع يدوي معينة، ابحث عنها في القائمة واضغط زر التعديل. |
+| `resources/lang/ks/messages.php` | `to_use_offline_payments,_you_need_to_set_up_at_least_one_offline_payment_method` | لاستخدام الدفع اليدوي، يلزم إعداد طريقة دفع يدوي واحدة على الأقل |
+| `resources/lang/ks/messages.php` | `toggle_modal` | تبديل النافذة المنبثقة |
+| `resources/lang/ks/messages.php` | `top_rated_products_are_the_mostly_ordered_product_list_of_customer_choice_which_are_highly_rated_and_reviewed` | المنتجات الأعلى تقييمًا هي قائمة المنتجات الأكثر طلبًا من اختيار العملاء والحاصلة على تقييمات ومراجعات عالية |
+| `resources/lang/ks/messages.php` | `total_Cash_In_Hand` | إجمالي النقد لدى المندوب |
+| `resources/lang/ks/messages.php` | `total_Commission_given` | إجمالي العمولة المدفوعة |
+| `resources/lang/ks/messages.php` | `total_Deliveryman` | إجمالي مندوبي التوصيل |
+| `resources/lang/ks/messages.php` | `total_Deliveryman_Incentive` | إجمالي حوافز مندوبي التوصيل |
+| `resources/lang/ks/messages.php` | `total_Discount_Given` | إجمالي الخصم الممنوح |
+| `resources/lang/ks/messages.php` | `total_In-House_Products` | إجمالي منتجات متجر المنصة |
+| `resources/lang/ks/messages.php` | `total_In_House_Products` | إجمالي منتجات متجر المنصة |
+| `resources/lang/ks/messages.php` | `total_Product` | إجمالي المنتجات |
+| `resources/lang/ks/messages.php` | `total_Sale` | إجمالي المبيعات |
+| `resources/lang/ks/messages.php` | `total_Shop` | إجمالي المتاجر |
+| `resources/lang/ks/messages.php` | `total_Vendor` | إجمالي البائعين |
+| `resources/lang/ks/messages.php` | `total_products_in_clearance_offer` | إجمالي المنتجات في عرض التصفية |
+| `resources/lang/ks/messages.php` | `total_transaction` | إجمالي المعاملات |
+| `resources/lang/ks/messages.php` | `track_instances_of_page_not_found_errors_faced_by_users_on_your_website` | تتبع أخطاء «الصفحة غير موجودة» التي يواجهها المستخدمون في موقعك |
+| `resources/lang/ks/messages.php` | `try_to_use_a_clean_&_avoid_blur_image` | استخدم صورة واضحة وتجنب الصور الضبابية |
+| `resources/lang/ks/messages.php` | `turn_off_linkedin_insight` | قم بإيقاف تشغيل LinkedIn Insight |
+| `resources/lang/ks/messages.php` | `turn_off_twitter_pixel` | إيقاف بكسل X (تويتر) |
+| `resources/lang/ks/messages.php` | `turn_on_Snapchat_Pixel` | تشغيل بكسل Snapchat |
+| `resources/lang/ks/messages.php` | `turn_on_linkedin_insight` | قم بتشغيل LinkedIn Insight |
+| `resources/lang/ks/messages.php` | `turn_on_twitter_pixel` | تشغيل بكسل X (تويتر) |
+| `resources/lang/ks/messages.php` | `turning_off_the_option_will_disable_this_shipping_option_and_will_hide_it_for_selection_during_the_shipping_method_selection_process` | عند الإيقاف يُعطَّل خيار الشحن هذا ولن يظهر عند اختيار طريقة الشحن |
+| `resources/lang/ks/messages.php` | `type_your_subtitle_text` | اكتب نص العنوان الفرعي |
+| `resources/lang/ks/messages.php` | `update_Deliveryman` | تحديث مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `update_attribute` | تحديث السمة |
+| `resources/lang/ks/messages.php` | `update_deliveryman` | تحديث مندوب التوصيل |
+| `resources/lang/ks/messages.php` | `update_quantity` | تحديث الكمية |
+| `resources/lang/ks/messages.php` | `upload_file_must_be_zip_file_format_in_and_click_save_information.` | يجب أن يكون الملف المرفوع بصيغة ZIP، ثم اضغط على حفظ المعلومات. |
+| `resources/lang/ks/messages.php` | `upload_icon` | رفع الأيقونة |
+| `resources/lang/ks/messages.php` | `upload_max_filesize` | الحد الأقصى لحجم الملف المرفوع |
+| `resources/lang/ks/messages.php` | `upload_why_sell_with_us_image` | رفع صورة «لماذا تبيع معنا» |
+| `resources/lang/ks/messages.php` | `upload_your_forgot_password_logo.` | ارفع شعار صفحة «نسيت كلمة المرور». |
+| `resources/lang/ks/messages.php` | `upload_your_header_image` | ارفع صورة رأس الصفحة |
+| `resources/lang/ks/messages.php` | `upload_your_icon` | رفع الأيقونة |
+| `resources/lang/ks/messages.php` | `use_as_close_as_your_product_image` | استخدم صورة مطابقة قدر الإمكان لصورة منتجك |
+| `resources/lang/ks/messages.php` | `user_management` | إدارة المستخدمين |
+| `resources/lang/ks/messages.php` | `username_is_field_is_required` | حقل اسم المستخدم مطلوب |
+| `resources/lang/ks/messages.php` | `users` | المستخدمون |
+| `resources/lang/ks/messages.php` | `vacation_note` | ملاحظة الإجازة |
+| `resources/lang/ks/messages.php` | `value_is_grater_or_equal_to_20MB.` | القيمة أكبر من أو تساوي 20 ميغابايت. |
+| `resources/lang/ks/messages.php` | `vendor_Earning` | أرباح البائع |
+| `resources/lang/ks/messages.php` | `vendor_POS_permission` | صلاحية نقاط البيع للبائع |
+| `resources/lang/ks/messages.php` | `vendor_app` | تطبيق البائع |
+| `resources/lang/ks/messages.php` | `vendor_can_reply_on_review_activated,_you_have_the_power_to_engage_with_customer_feedback_directly_on_your_product_pages.` | عند تفعيل رد البائع على التقييمات يمكنك التفاعل مع آراء العملاء مباشرة في صفحات منتجاتك. |
+| `resources/lang/ks/messages.php` | `vendor_can_set_minimum_order_amount_means_that_each_seller_can_decide_on_the_smallest_order_amount_a_customer_can_place_for_their_products.` | المقصود بتحديد البائع للحد الأدنى لمبلغ الطلب أن لكل بائع أن يقرر أقل مبلغ طلب يقدمه العميل لمنتجاته. |
+| `resources/lang/ks/messages.php` | `vendor_earning` | أرباح البائع |
+| `resources/lang/ks/messages.php` | `vendor_product_sale_Report` | تقرير مبيعات منتجات البائع |
+| `resources/lang/ks/messages.php` | `vendor_status_successfully` | تم تحديث حالة البائع بنجاح |
+| `resources/lang/ks/messages.php` | `vendors_need_admin_approval_to_add_new_product_to_their_shop` | يحتاج البائعون إلى موافقة الإدارة لإضافة منتج جديد إلى متجرهم |
+| `resources/lang/ks/messages.php` | `vendors_need_approval_from_the_admin_before_their_updated_shipping_cost_is_applied.` | يحتاج البائعون إلى موافقة الإدارة قبل تطبيق تكلفة الشحن المحدّثة. |
+| `resources/lang/ks/messages.php` | `want_to_turn_off_Vendor_can_set_minimum_order_amount` | هل تريد إيقاف خيار تحديد البائع للحد الأدنى لمبلغ الطلب |
+| `resources/lang/ks/messages.php` | `want_to_turn_on_Vendor_can_set_minimum_order_amount` | هل تريد تفعيل خيار تحديد البائع للحد الأدنى لمبلغ الطلب |
+| `resources/lang/ks/messages.php` | `website_header_logo_mobile_view_field_is_required` | حقل شعار رأس الموقع لعرض الجوال مطلوب |
+| `resources/lang/ks/messages.php` | `website_loader_gif_is_required` | صورة GIF الخاصة بتحميل الموقع مطلوبة |
+| `resources/lang/ks/messages.php` | `welcome_to_dashboard` | مرحبًا بكم في لوحة التحكم |
+| `resources/lang/ks/messages.php` | `welcome_to_your_dashboard` | مرحبًا بكم في لوحة التحكم الخاصة بك |
+| `resources/lang/ks/messages.php` | `when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid` | عندما تكون حالة الدفع «مدفوع» لا يمكنك تغييرها إلى «غير مدفوع» |
+| `resources/lang/ks/messages.php` | `when_the_status_is_off_the_blog_is_saved_as_a_draft_and_will_not_be_displayed_on_the_website_setting_it_to_on_will_publish_it_to_the_website.` | عند إيقاف الحالة يُحفظ المقال مسودةً ولا يظهر في الموقع، وعند تشغيلها يُنشر فيه. |
+| `resources/lang/ks/messages.php` | `when_you_change` | عند تغيير |
+| `resources/lang/ks/messages.php` | `when_you_on_debug_mode_to_check_your_system_issues_&_error_then_you_can_live_or_dev_mode` | عند تشغيل وضع تصحيح الأخطاء لفحص مشكلات نظامك وأخطائه، يمكنك اختيار الوضع الفعلي (live) أو وضع التطوير (dev) |
+| `resources/lang/ks/messages.php` | `when_you_turn_off_this_blog_it_will_not_be_visible_to_the_blog_list_for_users` | عند إيقاف هذا المقال لن يظهر للمستخدمين في قائمة المقالات |
+| `resources/lang/ks/messages.php` | `when_you_turn_on_the_clearance_sale_customers_can_get_the_clearance_offer_of_your_products_when_they_want_to_purchase_from_your_store` | عند تشغيل تخفيضات التصفية، يمكن للعملاء الحصول على عرض التصفية على منتجاتك عند الشراء من متجرك |
+| `resources/lang/ks/messages.php` | `why_sell_with_us_setup` | إعداد قسم «لماذا تبيع معنا» |
+| `resources/lang/ks/messages.php` | `wish_Listed_Products` | المنتجات المضافة إلى المفضلة |
+| `resources/lang/ks/messages.php` | `wish_listed_products` | المنتجات المضافة إلى المفضلة |
+| `resources/lang/ks/messages.php` | `withdraw_Amount` | مبلغ السحب |
+| `resources/lang/ks/messages.php` | `withdraw_Request_Table` | جدول طلبات السحب |
+| `resources/lang/ks/messages.php` | `withdraw_information` | معلومات السحب |
+| `resources/lang/ks/messages.php` | `withdraw_request_process` | معالجة طلب السحب |
+| `resources/lang/ks/messages.php` | `withdraw_setup` | إعداد السحب |
+| `resources/lang/ks/messages.php` | `without_a_proper_payment_info,you_cannot_change_the_Refund_Status` | بدون معلومات دفع صحيحة لا يمكنك تغيير حالة الاسترداد |
+| `resources/lang/ks/messages.php` | `write_a_short_description_of_the_InHouse_shops_product.` | اكتب وصفًا موجزًا لمنتج متجر المنصة. |
+| `resources/lang/ks/messages.php` | `write_a_short_description_of_the_clearance_sale.` | اكتب وصفًا مختصرًا لتخفيضات التصفية. |
+| `resources/lang/ks/messages.php` | `yes_change_it` | نعم، غيّره |
+| `resources/lang/ks/messages.php` | `yes_turn_off` | نعم، أوقفه |
+| `resources/lang/ks/messages.php` | `yes_turn_on` | نعم، شغّله |
+| `resources/lang/ks/messages.php` | `you_can_add_multiple_input_fields_&_place_holders_and_define_them_as_‘Is_Required’,_so_customers_cannot_complete_offline_payment_without_adding_that_information` | يمكنك إضافة حقول إدخال متعددة ونصوص إرشادية وتحديدها كإلزامية، بحيث لا يتمكن العملاء من إتمام الدفع اليدوي دون إدخال تلك المعلومات |
+| `resources/lang/ks/messages.php` | `you_can_create_or_edit_role_form_employee_role_setup` | يمكنك إنشاء الأدوار أو تعديلها من إعداد أدوار الموظفين |
+| `resources/lang/ks/messages.php` | `you_can_sorting_this_section_by_others_way` | يمكنك ترتيب هذا القسم بطرق أخرى |
+| `resources/lang/ks/messages.php` | `you_do_not_have_to_create_it_manually.` | لا يلزمك إنشاؤه يدويًا. |
+| `resources/lang/ks/messages.php` | `you_have_already_approved_refund_status_once` | لقد سبق أن وافقت على الاسترداد مرة واحدة |
+| `resources/lang/ks/messages.php` | `you_have_already_denied_refund_status_once` | لقد سبق أن رفضت الاسترداد مرة واحدة |
+| `resources/lang/ks/messages.php` | `your` | لديك |
+| `resources/lang/ks/messages.php` | `your_server_php` | إصدار PHP على خادمك |
+| `resources/lang/ks/messages.php` | `your_shop_is_not_live_now.` | متجرك غير مفعّل حاليًا. |
+| `resources/lang/ks/messages.php` | `moderated` | تمت مراجعته |
+| `resources/lang/ks/messages.php` | `batches_track_expiry_they_do_not_change_sellable_stock` | الدفعات تتبع الصلاحية ولا تغيّر المخزون القابل للبيع |
+| `resources/lang/ks/messages.php` | `pick_pack_and_ship_orders_this_does_not_change_the_order_status` | تجميع الطلبات وتغليفها وشحنها، وهذا لا يغيّر حالة الطلب |
+| `resources/lang/ks/new-messages.php` | `acknowledge` | تأكيد الاطلاع |
+| `resources/lang/ks/new-messages.php` | `acknowledged` | تم الاطلاع |
+| `resources/lang/ks/new-messages.php` | `batches_track_expiry_they_do_not_change_sellable_stock` | الدفعات تتبع الصلاحية ولا تغيّر المخزون القابل للبيع |
+| `resources/lang/ks/new-messages.php` | `count` | العدد |
+| `resources/lang/ks/new-messages.php` | `mark_as_shipped` | تحديد كمشحون |
+| `resources/lang/ks/new-messages.php` | `sellers_affected` | بائعون متأثرون |
+| `resources/lang/ks/new-messages.php` | `sub_Sub_Category_Name` | اسم قسم المستوى الثالث |
+| `resources/lang/ks/new-messages.php` | `terminal_id` | رقم الجهاز |
+| `resources/lang/ks/new-messages.php` | `This_order_was_placed_with_the_inhouse_shipping_method_and_must_be_delivered_using_the_shipping_option_selected_by_the_customer_during_checkout.` | تم تقديم هذا الطلب بشحن المنصة، ويجب تسليمه بخيار الشحن الذي حدده العميل عند إتمام الشراء. |
+| `resources/lang/ks/new-messages.php` | `unknown` | غير معروف |
+| `resources/lang/ks/new-messages.php` | `vendor_app` | تطبيق البائع |
+| `resources/lang/ks/new-messages.php` | `what_the_bank_said` | ما قاله البنك |
+| `resources/lang/ks/new-messages.php` | `you_save` | توفّر |
+| `resources/lang/ks/new-messages.php` | `_the_option_will_remove_this_shipping_option_for_selection_during_the_shipping_method_selection_process` |  عند اختيار هذا الإجراء لن تظهر طريقة الشحن هذه ضمن خيارات طرق الشحن |
+| `resources/lang/ks/new-messages.php` | `no_support_ticket_found` | لا توجد تذاكر دعم |
+| `resources/lang/ks/new-messages.php` | `no_sub_sub_category_found` | لا توجد فئات فرعية من المستوى الثاني |
+| `resources/lang/ks/new-messages.php` | `Selling` | البيع |
+| `resources/lang/ks/new-messages.php` | `when_discount_type_percentage,discount_amount_will_be_less_than_100` | عندما يكون نوع الخصم نسبة مئوية، يجب أن تكون قيمة الخصم أقل من 100 |
+| `resources/lang/ks/new-messages.php` | `Mark_as_paid_successfully` | تم تحديده كمدفوع |
+| `resources/lang/ks/new-messages.php` | `Please_confirm_the_offline_payment_information_before_editing_this_order.` | يرجى تأكيد معلومات الدفع اليدوي قبل تعديل هذا الطلب. |
+| `resources/lang/ks/new-messages.php` | `Please_wait_for_admin_verification_to_complete_before_taking_further_actions.` | يرجى الانتظار حتى تنتهي الإدارة من التحقق قبل اتخاذ أي إجراء آخر. |
+| `resources/lang/ks/new-messages.php` | `the_port_is_a_number` | يجب أن يكون المنفذ رقمًا |
+| `resources/lang/ks/new-messages.php` | `end` | منتهي |
+| `resources/lang/ks/new-messages.php` | `seen` | تمت المشاهدة |
+| `resources/lang/ks/new-messages.php` | `sorry_the_number_and_email_you_provided_during_order_is_incorrect` | عذراً، الرقم والبريد الإلكتروني اللذان أدخلتهما عند الطلب غير صحيحين |
+| `resources/lang/ks/new-messages.php` | `join` | تاريخ الانضمام |
+| `resources/lang/ks/new-messages.php` | `Sir` | سيدي |
+| `resources/lang/ks/new-messages.php` | `orders_today` | طلبات اليوم |
+| `resources/lang/ks/new-messages.php` | `must_be_text` | يجب أن يكون نصًا |
+| `resources/lang/ks/new-messages.php` | `may_not_be_longer_than_255_characters` | لا يجوز أن يزيد عن 255 حرفًا |
+| `resources/lang/ks/new-messages.php` | `app_carousel_settings_updated_successfully` | حُفظت إعدادات شرائح التطبيق |
+| `resources/lang/ks/new-messages.php` | `carousel_settings_not_found` | لا توجد إعدادات محفوظة للشرائح |
+| `resources/lang/ks/new-messages.php` | `carousel_image_deleted_successfully` | حُذفت الصورة من الشرائح |
+| `resources/lang/ks/new-messages.php` | `the_folder_of_the_carousel_images_could_not_be_made` | تعذّر إنشاء مجلد صور الشرائح |
+| `resources/lang/ks/new-messages.php` | `do_you_want_to_delete_this_image` | هل تريد حذف هذه الصورة؟ |
+| `resources/lang/ks/new-messages.php` | `penalty` | غرامة |
+| `resources/lang/ks/new-messages.php` | `low_to_high` | من الأقل إلى الأعلى |
+| `resources/lang/ks/new-messages.php` | `please_enter_a_valid_number` | أدخل رقمًا صحيحًا |
+| `resources/lang/ks/new-messages.php` | `please_enter_a_valid_url` | أدخل رابطًا صحيحًا يبدأ بـ https |
+| `resources/lang/ks/new-messages.php` | `minimum_:value_characters` | أقل عدد للأحرف :value |
+| `resources/lang/ks/new-messages.php` | `maximum_:value_characters` | أكبر عدد للأحرف :value |
+| `resources/lang/ks/new-messages.php` | `the_smallest_value_is_:value` | أقل قيمة :value |
+| `resources/lang/ks/new-messages.php` | `the_largest_value_is_:value` | أكبر قيمة :value |
+| `resources/lang/ks/new-messages.php` | `choose_at_least_:value_files` | أقل عدد للملفات :value |
+| `resources/lang/ks/new-messages.php` | `choose_at_most_:value_files` | أكبر عدد للملفات :value |
+| `resources/lang/ks/new-messages.php` | `this_field_is_not_written_correctly` | هذا الحقل غير مكتوب بشكل صحيح |
+| `resources/lang/ks/new-messages.php` | `this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent` | هذا المزوّد متوقف أو الربط كله متوقف، ولم يُرسَل شيء |
+| `resources/lang/ks/new-messages.php` | `the_tracking_link_starts_with_https_and_contains` | يبدأ رابط التتبع بـ https ويحتوي على |
+| `resources/lang/ks/new-messages.php` | `this_sync_is_switched_off_in_the_settings_of_this_provider` | هذه المزامنة متوقفة في إعدادات هذا المزوّد |
+| `resources/lang/ks/new-messages.php` | `products_imported` | المنتجات المستوردة: |
+| `resources/lang/ks/new-messages.php` | `products_that_need_a_review` | منتجات تحتاج مراجعة: |
+| `resources/lang/ks/new-messages.php` | `products_that_were_not_accepted` | منتجات لم تُقبل: |
+| `resources/lang/ks/new-messages.php` | `this_hold_is_released_by_fixing_its_cause_not_by_an_operator` | هذا التوقف يزول بإصلاح سببه، وليس بقرار الموظف |
+| `resources/lang/ks/new-messages.php` | `only_a_held_dry_run_or_failed_fulfillment_can_be_released` | يمكن تحرير الشحنة الموقوفة أو التجريبية أو الفاشلة فقط |
+| `resources/lang/ks/new-messages.php` | `only_a_fulfillment_still_awaiting_reconciliation_with_no_provider_reference_can_be_confirmed_as_not_created` | يمكن تأكيد عدم الإنشاء لشحنة ما زالت تنتظر المطابقة وليس لها رقم عند المزوّد |
+| `resources/lang/ks/new-messages.php` | `a_provider_reference_is_required` | اكتب رقم الشحنة عند المزوّد |
+| `resources/lang/ks/new-messages.php` | `another_shipment_already_carries_this_provider_reference` | هذا الرقم مسجّل لشحنة أخرى |
+| `resources/lang/ks/new-messages.php` | `this_fulfillment_already_has_an_outcome` | نتيجة هذه الشحنة مسجّلة من قبل |
+| `resources/lang/ks/new-messages.php` | `only_a_cancelled_fulfillment_can_be_re_dispatched_as_a_new_generation` | يمكن إعادة إرسال الشحنة الملغاة فقط |
+| `resources/lang/ks/new-messages.php` | `only_a_fulfillment_the_provider_holds_and_that_is_not_finished_can_be_closed_by_hand` | يمكن الإغلاق اليدوي لشحنة لدى المزوّد لم تنتهِ بعد |
+| `resources/lang/ks/new-messages.php` | `choose_amazon_or_trendyol` | اختر Amazon أو Trendyol |
+| `resources/lang/ks/new-messages.php` | `the_account_needs_a_name` | اكتب اسم الحساب |
+| `resources/lang/ks/new-messages.php` | `the_environment_is_production_or_sandbox` | اختر بيئة التشغيل: إنتاج أو تجربة |
+| `resources/lang/ks/new-messages.php` | `run_a_successful_connection_test_first` | اختبر الاتصال بنجاح أولًا |
+| `resources/lang/ks/new-messages.php` | `the_last_successful_connection_test_is_too_old_test_the_connection_again_before_approving_a_write` | آخر اختبار ناجح للاتصال قديم. اختبر الاتصال من جديد ثم وافق |
+| `resources/lang/ks/new-messages.php` | `an_approval_needs_a_reason_it_is_kept_in_the_audit_trail` | اكتب سبب الموافقة، فهو يُحفظ في سجل التدقيق |
+| `resources/lang/ks/new-messages.php` | `the_account_is_missing_permissions_at_the_channel` | تنقص الحساب صلاحيات في المنصة: :value |
+| `resources/lang/ks/new-messages.php` | `the_dispatch_mode_must_be_manual_or_auto` | اختر طريقة الإرسال: يدوي أو تلقائي |
+| `resources/lang/ks/new-messages.php` | `the_amazon_region_must_be_one_of` | اختر منطقة Amazon من: :value |
+| `resources/lang/ks/new-messages.php` | `the_noon_country_must_be_one_of` | اختر دولة noon من: :value |
+| `resources/lang/ks/new-messages.php` | `the_integration_name_is_letters_and_digits_only_30_at_most_trendyol_puts_it_in_the_user_agent` | اسم الربط أحرف إنجليزية وأرقام فقط، و30 خانة كحد أقصى |
+| `resources/lang/ks/new-messages.php` | `the_response_language_must_be_ar_en_or_tr` | اختر لغة الرد: ar أو en أو tr |
+| `resources/lang/ks/new-messages.php` | `the_storefront_country_must_be_one_of_or_empty` | اختر دولة المتجر من: :value أو اتركها فارغة |
+| `resources/lang/ks/new-messages.php` | `the_webhook_address_must_be_an_https_url` | يبدأ عنوان الإشعارات بـ https |
+| `resources/lang/ks/new-messages.php` | `only_an_actual_cost_can_be_approved_an_estimate_or_a_missing_cost_has_nothing_to_approve` | يمكن اعتماد التكلفة الفعلية فقط، لا المقدّرة ولا الناقصة |
+| `resources/lang/ks/new-messages.php` | `only_an_actual_cost_can_be_reconciled_with_an_invoice` | يمكن مطابقة التكلفة الفعلية فقط مع الفاتورة |
+| `resources/lang/ks/new-messages.php` | `only_a_charge_an_actual_or_reconciled_cost_can_be_disputed_an_estimate_or_a_missing_cost_is_not_a_charge` | يمكن الاعتراض على تكلفة فعلية أو مطابَقة فقط |
+| `resources/lang/ks/new-messages.php` | `only_a_disputed_cost_can_be_resolved` | يمكن إنهاء الاعتراض على تكلفة معترَض عليها فقط |
+| `resources/lang/ks/new-messages.php` | `the_provider_item_id_is_required` | اكتب رقم المنتج عند المزوّد |
+| `resources/lang/ks/new-messages.php` | `only_an_admin_owned_physical_product_can_be_mapped_to_a_provider` | يمكن ربط منتج مادي من منتجات الإدارة فقط بالمزوّد |
+| `resources/lang/ks/new-messages.php` | `this_product_is_owned_by_another_provider_and_cannot_be_mapped_here` | هذا المنتج مرتبط بمزوّد آخر |
+| `resources/lang/ks/new-messages.php` | `this_provider_item_is_already_mapped_to_another_store_product` | رقم المزوّد هذا مرتبط بمنتج آخر في المتجر |
+| `resources/lang/ks/new-messages.php` | `move_the_product_off_this_provider_before_retiring_its_mapping` | انقل المنتج إلى جهة تنفيذ أخرى قبل إلغاء ربطه |
+| `resources/lang/ks/new-messages.php` | `the_file_does_not_exist_or_cannot_be_read` | تعذّرت قراءة الملف |
+| `resources/lang/ks/new-messages.php` | `the_file_holds_no_city` | لا توجد مدن في الملف |
+| `resources/lang/ks/new-messages.php` | `the_file_holds_no_item_code` | لا توجد أرقام منتجات في الملف |
+| `resources/lang/ks/new-messages.php` | `the_statement_is_empty` | كشف الحساب فارغ |
+| `resources/lang/ks/new-messages.php` | `the_header_row_lacks` | تنقص الصف الأول هذه الأعمدة: :value |
+| `resources/lang/ks/new-messages.php` | `the_server_could_not_finish_this_please_try_again` | تعذّر إتمام العملية. حاول مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `no_connection_check_your_internet` | لا يوجد اتصال. تحقق من الإنترنت |
+| `resources/lang/ks/new-messages.php` | `sync_count_created` | جديدة |
+| `resources/lang/ks/new-messages.php` | `sync_count_updated` | محدّثة |
+| `resources/lang/ks/new-messages.php` | `sync_count_unchanged` | بلا تغيير |
+| `resources/lang/ks/new-messages.php` | `sync_count_unmapped` | غير مرتبطة بمنتج |
+| `resources/lang/ks/new-messages.php` | `sync_count_not_assigned` | غير مخصّصة لهذا المزوّد |
+| `resources/lang/ks/new-messages.php` | `sync_count_invalid` | أرقام غير صالحة |
+| `resources/lang/ks/new-messages.php` | `sync_count_unsupported` | غير مدعومة |
+| `resources/lang/ks/new-messages.php` | `sync_count_absent` | غير موجودة لدى المزوّد |
+| `resources/lang/ks/new-messages.php` | `sync_count_total` | العدد |
+| `resources/lang/ks/new-messages.php` | `sync_count_imported` | مستوردة |
+| `resources/lang/ks/new-messages.php` | `sync_count_needs_review` | تحتاج مراجعة |
+| `resources/lang/ks/new-messages.php` | `sync_count_blocked` | مرفوضة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_hero` | أعلى الصفحة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_top` | الأعلى |
+| `resources/lang/ks/new-messages.php` | `commerce_word_middle` | الوسط |
+| `resources/lang/ks/new-messages.php` | `commerce_word_bottom` | الأسفل |
+| `resources/lang/ks/new-messages.php` | `commerce_word_hero_banner` | البانر الرئيسي |
+| `resources/lang/ks/new-messages.php` | `commerce_word_promotional_banner` | بانر ترويجي |
+| `resources/lang/ks/new-messages.php` | `commerce_word_banner_strip` | شريط بانر |
+| `resources/lang/ks/new-messages.php` | `commerce_word_product_slider` | شريط المنتجات |
+| `resources/lang/ks/new-messages.php` | `commerce_word_flash_deal` | عرض سريع |
+| `resources/lang/ks/new-messages.php` | `commerce_word_spacer` | مساحة فارغة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_featured` | منتجات مميزة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_best_selling` | الأكثر مبيعًا |
+| `resources/lang/ks/new-messages.php` | `commerce_word_new_arrival` | وصل حديثًا |
+| `resources/lang/ks/new-messages.php` | `commerce_word_top_rated` | الأعلى تقييمًا |
+| `resources/lang/ks/new-messages.php` | `commerce_word_collection` | مجموعة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_title` | العنوان |
+| `resources/lang/ks/new-messages.php` | `commerce_word_subtitle` | العنوان الفرعي |
+| `resources/lang/ks/new-messages.php` | `commerce_word_image` | رابط الصورة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_link` | الرابط |
+| `resources/lang/ks/new-messages.php` | `commerce_word_button_text` | نص الزر |
+| `resources/lang/ks/new-messages.php` | `commerce_word_collection_id` | رقم المجموعة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_limit` | عدد المنتجات |
+| `resources/lang/ks/new-messages.php` | `commerce_word_height` | الارتفاع |
+| `resources/lang/ks/new-messages.php` | `commerce_word_style` | الشكل |
+| `resources/lang/ks/new-messages.php` | `commerce_word_columns` | الأعمدة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_price` | السعر |
+| `resources/lang/ks/new-messages.php` | `commerce_word_stock` | المخزون |
+| `resources/lang/ks/new-messages.php` | `commerce_word_discount` | الخصم |
+| `resources/lang/ks/new-messages.php` | `commerce_word_category` | القسم |
+| `resources/lang/ks/new-messages.php` | `commerce_word_brand` | العلامة التجارية |
+| `resources/lang/ks/new-messages.php` | `commerce_word_created_at` | تاريخ الإضافة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_rating` | التقييم |
+| `resources/lang/ks/new-messages.php` | `commerce_word_sales_30d` | المبيعات خلال 30 يومًا |
+| `resources/lang/ks/new-messages.php` | `commerce_word_views_30d` | المشاهدات خلال 30 يومًا |
+| `resources/lang/ks/new-messages.php` | `commerce_word_carted_30d` | الإضافة للسلة خلال 30 يومًا |
+| `resources/lang/ks/new-messages.php` | `commerce_word_wishlist_count` | مرات الإضافة للمفضلة |
+| `resources/lang/ks/new-messages.php` | `commerce_word_orders_count` | عدد الطلبات |
+| `resources/lang/ks/new-messages.php` | `commerce_word_days_since_last_order` | الأيام منذ آخر طلب |
+| `resources/lang/ks/new-messages.php` | `commerce_word_days_since_registration` | الأيام منذ التسجيل |
+| `resources/lang/ks/new-messages.php` | `commerce_word_total_spent` | إجمالي المشتريات |
+| `resources/lang/ks/new-messages.php` | `commerce_word_equals` | يساوي |
+| `resources/lang/ks/new-messages.php` | `commerce_word_not_equals` | لا يساوي |
+| `resources/lang/ks/new-messages.php` | `commerce_word_greater_than` | أكبر من |
+| `resources/lang/ks/new-messages.php` | `commerce_word_greater_than_or_equal` | أكبر من أو يساوي |
+| `resources/lang/ks/new-messages.php` | `commerce_word_less_than` | أقل من |
+| `resources/lang/ks/new-messages.php` | `commerce_word_less_than_or_equal` | أقل من أو يساوي |
+| `resources/lang/ks/new-messages.php` | `commerce_word_between` | بين |
+| `resources/lang/ks/new-messages.php` | `commerce_word_in` | واحد من |
+| `resources/lang/ks/new-messages.php` | `commerce_word_not_in` | ليس من |
+| `resources/lang/ks/new-messages.php` | `commerce_word_within_last_days` | خلال آخر عدد من الأيام |
+| `resources/lang/ks/new-messages.php` | `commerce_word_product` | المنتج |
+| `resources/lang/ks/new-messages.php` | `script_word_invalid_date_range` | نطاق التاريخ غير صحيح |
+| `resources/lang/ks/new-messages.php` | `script_word_unexpected_error` | حدث خطأ غير متوقع |
+| `resources/lang/ks/new-messages.php` | `script_word_unexpected_error_try_again` | حدث خطأ غير متوقع. حاول مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `script_word_product_name_required` | اسم المنتج مطلوب |
+| `resources/lang/ks/new-messages.php` | `script_word_product_description_required` | وصف المنتج مطلوب |
+| `resources/lang/ks/new-messages.php` | `script_word_generating` | جارٍ الإنشاء |
+| `resources/lang/ks/new-messages.php` | `script_word_upload_and_analyze_image` | ارفع صورة وحلّلها |
+| `resources/lang/ks/new-messages.php` | `script_word_select_an_image_first` | اختر صورة أولًا |
+| `resources/lang/ks/new-messages.php` | `script_word_image_analysis_failed` | تعذّر تحليل الصورة |
+| `resources/lang/ks/new-messages.php` | `script_word_enter_keywords` | اكتب بعض الكلمات المفتاحية |
+| `resources/lang/ks/new-messages.php` | `script_word_generate_product_title` | إنشاء عنوان للمنتج |
+| `resources/lang/ks/new-messages.php` | `script_word_titles_not_generated` | تعذّر إنشاء العناوين. حاول مرة أخرى |
+| `resources/lang/ks/new-messages.php` | `script_word_blog_title_required` | عنوان المقال مطلوب |
+| `resources/lang/ks/new-messages.php` | `script_word_blog_description_required` | وصف المقال مطلوب |
+| `resources/lang/ks/new-messages.php` | `script_word_generate_blog_title` | إنشاء عنوان للمقال |
+| `resources/lang/ks/new-messages.php` | `script_word_use` | استخدم |
+| `resources/lang/ks/new-messages.php` | `script_word_update` | تحديث |
+| `resources/lang/ks/new-messages.php` | `script_word_submit` | إرسال |
+| `resources/lang/ks/new-messages.php` | `script_word_select_a_valid_image` | اختر ملف صورة صالحًا |
+| `resources/lang/ks/new-messages.php` | `script_word_only_these_preview_files` | يُسمح بملفات PDF وMP3 وMP4 فقط |
+| `resources/lang/ks/new-messages.php` | `script_word_select_a_payment_method` | اختر طريقة الدفع |
+| `resources/lang/ks/new-messages.php` | `script_word_sending` | جارٍ الإرسال… |
+| `resources/lang/ks/new-messages.php` | `script_word_send_test_code` | إرسال رمز تجريبي |
+| `resources/lang/ks/new-messages.php` | `script_word_order_number_copied` | نُسخ رقم الطلب |
+| `resources/lang/ks/new-messages.php` | `script_word_not_copied` | تعذّر النسخ. انسخه يدويًا |
+| `resources/lang/ks/new-messages.php` | `script_word_file_too_large` | الملف كبير. اختر ملفًا أصغر |
+| `resources/lang/ks/new-messages.php` | `script_word_category_not_deleted` | تعذّر حذف القسم |
+| `resources/lang/ks/new-messages.php` | `search_hint_move_with` | تنقّل بالسهمين |
+| `resources/lang/ks/new-messages.php` | `search_hint_and_press` | واضغط Enter |
+| `resources/lang/ks/new-messages.php` | `search_hint_to_open` | لفتح النتيجة |
+| `resources/lang/ks/new-messages.php` | `refusal_market_not_retired` | السوق :1 ليس مسحوبًا |
+| `resources/lang/ks/new-messages.php` | `refusal_market_of_configuration_never_deleted` | السوق :1 معرّف في إعدادات المنصة: يُسحب ولا يُحذف |
+| `resources/lang/ks/new-messages.php` | `refusal_market_not_in_register` | السوق :1 غير موجود في سجل الأسواق |
+| `resources/lang/ks/new-messages.php` | `refusal_market_named_by_records` | السوق :1 مرتبط بسجلات (:2): يُسحب ولا يُحذف حتى تبقى سجلاته مقروءة |
+| `resources/lang/ks/new-messages.php` | `refusal_market_of_configuration_unchanged` | السوق :1 معرّف في إعدادات المنصة، ولا يمكن تغيير هذا الحقل من هنا: :2 |
+| `resources/lang/ks/new-messages.php` | `refusal_market_code_never_changes` | رمز السوق لا يتغير لأن كل سجلاته تحمله |
+| `resources/lang/ks/new-messages.php` | `refusal_market_has_records` | للسوق :1 سجلات قائمة، فلا يمكن تغيير هذا الحقل بعد الآن: :2 |
+| `resources/lang/ks/new-messages.php` | `refusal_market_unknown` | السوق :1 غير موجود في المنصة |
+| `resources/lang/ks/new-messages.php` | `refusal_market_first_never_retired` | السوق :1 هو سوق المنصة الأول، ولا يمكن سحبه |
+| `resources/lang/ks/new-messages.php` | `refusal_market_is_default` | السوق :1 هو المتجر الافتراضي. اجعل متجرًا آخر افتراضيًا قبل سحبه |
+| `resources/lang/ks/new-messages.php` | `refusal_market_opened_by_configuration` | السوق :1 مفتوح من إعدادات الخادم. أغلقه هناك أولًا |
+| `resources/lang/ks/new-messages.php` | `refusal_market_is_selling` | السوق :1 يبيع الآن. أوقفه مؤقتًا قبل سحبه |
+| `resources/lang/ks/new-messages.php` | `refusal_market_register_off` | إدارة الأسواق من اللوحة مطفأة على هذا الخادم (GCC_DYNAMIC_MARKETS) |
+| `resources/lang/ks/new-messages.php` | `refusal_market_table_missing` | جدول الأسواق غير موجود بعد: شغّل تحديثات قاعدة البيانات أولًا |
+| `resources/lang/ks/new-messages.php` | `refusal_market_already_described` | السوق :1 موجود في إعدادات المنصة، فعدّله بدل إضافته |
+| `resources/lang/ks/new-messages.php` | `refusal_market_already_retired` | السوق :1 موجود ومسحوب. أعده بدل إضافته من جديد |
+| `resources/lang/ks/new-messages.php` | `refusal_market_already_there` | السوق :1 موجود من قبل |
+| `resources/lang/ks/new-messages.php` | `refusal_market_retired_no_second_shop` | السوق :1 مسحوب، ولا يُفتح متجر ثانٍ إلا بجانب سوق مستخدم |
+| `resources/lang/ks/new-messages.php` | `refusal_market_retired_no_change` | السوق :1 مسحوب. أعده قبل تعديله |
+| `resources/lang/ks/new-messages.php` | `refusal_text_own_author` | النص رقم :1 كتبه المدير رقم :2، ويعتمد النصَّ شخص غير كاتبه |
+| `resources/lang/ks/new-messages.php` | `refusal_text_still_template` | النص رقم :1 ما زال القالب نفسه. عدّله قبل اعتماده |
+| `resources/lang/ks/new-messages.php` | `refusal_text_not_reviewed` | لم يقرأ مراجع مستقل النص رقم :1 بصيغته الحالية بعد، ويبقى النص الساري كما هو حتى تُسجّل المراجعة |
+| `resources/lang/ks/new-messages.php` | `refusal_text_only_draft_approved` | لا يُعتمد إلا نص في حالة مسودة. النص رقم :1 ليس مسودة |
+| `resources/lang/ks/new-messages.php` | `refusal_text_only_approved_published` | لا يُنشر إلا نص معتمد. النص رقم :1 غير معتمد |
+| `resources/lang/ks/new-messages.php` | `refusal_text_not_discarded` | لا يمكن التخلص من النص رقم :1 في حالته هذه. النص المنشور يُلغى ولا يُحذف |
+| `resources/lang/ks/new-messages.php` | `refusal_text_not_edited` | لا يُعدّل النص رقم :1 في مكانه. أنشئ نسخة جديدة منه |
+| `resources/lang/ks/new-messages.php` | `refusal_text_no_new_version` | النص رقم :1 غير منشور. النسخة الجديدة للنص المنشور، والمسودة تُعدّل مباشرة |
+| `resources/lang/ks/new-messages.php` | `refusal_text_changed_since_read` | تغيّر النص رقم :1 بعد قراءته. اقرأه من جديد قبل هذه الخطوة |
+| `resources/lang/ks/new-messages.php` | `refusal_text_not_standing` | النص رقم :1 ليس نصًا منشورًا ساريًا |
+| `resources/lang/ks/new-messages.php` | `refusal_text_another_open` | يوجد نص آخر من النوع واللغة نفسيهما لم يُنشر بعد (رقم :1). انشره أو تخلص منه أولًا |
+| `resources/lang/ks/new-messages.php` | `refusal_text_already_scheduled` | يوجد نص مجدول في :1. اختر ذلك اليوم أو بعده، أو ألغِ النص المجدول أولًا |
+| `resources/lang/ks/new-messages.php` | `refusal_text_not_in_the_past` | لا يبدأ سريان النص في الماضي. اختر اليوم أو بعده |
+| `resources/lang/ks/new-messages.php` | `refusal_text_unknown` | لا يوجد نص قانوني برقم :1 |
+| `resources/lang/ks/new-messages.php` | `refusal_storefront_unknown` | المتجر :1 غير موجود |
+| `resources/lang/ks/new-messages.php` | `refusal_storefront_default_not_active` | لا يمكن جعل المتجر :1 افتراضيًا لأنه غير مفعّل |
+| `resources/lang/ks/new-messages.php` | `refusal_storefront_second_not_default` | المتجر :1 متجر ثانٍ في بلده، ولا يكون افتراضيًا |
+| `resources/lang/ks/new-messages.php` | `refusal_pair_same_country` | السوق يبيع داخل بلده دائمًا، فلا يوجد ما يُفتح أو يُغلق |
+| `resources/lang/ks/new-messages.php` | `refusal_route_same_country` | الشحن داخل البلد له قواعده الخاصة، فلا يُسعَّر هنا |
+| `resources/lang/ks/new-messages.php` | `refusal_route_other_market` | يسعّر الشحنَ موظفو السوق الذي تخرج منه البضاعة فقط |
+| `resources/lang/ks/new-messages.php` | `refusal_pair_other_market` | يغيّر هذا موظفو السوق البائع فقط |
+| `resources/lang/ks/new-messages.php` | `refusal_route_band_upside_down` | يجب أن يكون الحد الأعلى للشريحة أكبر من حدها الأدنى |
+| `resources/lang/ks/new-messages.php` | `refusal_route_rate_unknown` | لا يوجد هذا السعر في الأسواق التي تشحن منها |
+| `resources/lang/ks/new-messages.php` | `refusal_storefront_none_for` | لا يوجد متجر في المنصة لـ :1 |
+| `resources/lang/ks/new-messages.php` | `refusal_resolution_needs_a_note` | اكتب ملاحظة مع القرار، فهي تُحفظ في سجل التدقيق |
+| `resources/lang/ks/new-messages.php` | `refusal_only_an_actual_cost_is_approved` | لا تُعتمد إلا تكلفة فعلية، لا تقدير ولا تكلفة ناقصة |
+| `resources/lang/ks/new-messages.php` | `refusal_only_an_actual_cost_is_reconciled` | لا تُطابَق مع الفاتورة إلا تكلفة فعلية |
+| `resources/lang/ks/new-messages.php` | `refusal_company_not_active` | هذه الشركة غير مفعّلة في سجل الشركات |
+| `resources/lang/ks/new-messages.php` | `refusal_company_already_connected` | الشركة :1 مربوطة بالحساب «:2». لكل شركة دفاتر واحدة |
+| `resources/lang/ks/new-messages.php` | `refusal_payment_method_not_switchable` | طريقة الدفع :1 لا يمكن إيقافها من المتجر |
+| `resources/lang/ks/new-messages.php` | `refusal_whatsapp_account_off` | ربط الواتساب (Chatwoot) غير مفعّل |
+| `resources/lang/ks/new-messages.php` | `refusal_whatsapp_account_incomplete` | بيانات ربط الواتساب (Chatwoot) ناقصة |
+| `resources/lang/ks/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎+966512345678 |
+| `resources/lang/ks/new-messages.php` | `refusal_customer_has_no_phone` | العميل غير موجود أو ليس له رقم هاتف |
+| `resources/lang/ks/new-messages.php` | `refusal_customer_cart_empty` | سلة العميل فارغة |
+| `resources/lang/ks/new-messages.php` | `refusal_customer_cart_market_closed` | سلة العميل في متجر متوقف عن البيع |
+| `resources/lang/ks/new-messages.php` | `refusal_customer_cart_other_market` | سلة العميل ليست في السوق الذي تُرسل له هذه الرسالة |
+| `resources/lang/ks/new-messages.php` | `refusal_customer_carts_two_markets` | للعميل سلال في متجرين بعملتين مختلفتين |
+| `resources/lang/ks/new-messages.php` | `refusal_whatsapp_template_missing` | قالب رسالة الواتساب غير موجود في Chatwoot |
+| `resources/lang/ks/new-messages.php` | `refusal_provider_off_nothing_asked` | هذا المزود أو الربط مع المزودين مطفأ، فلم يُرسل أي طلب |
+| `resources/lang/ks/new-messages.php` | `refusal_providers_off_nothing_sent` | الربط مع مزودي الشحن مطفأ على هذا الخادم، فلم يُرسل شيء |
+| `resources/lang/ks/new-messages.php` | `refusal_provider_writes_off` | الإرسال إلى مزودي الشحن مطفأ على هذا الخادم، فلم يُنفَّذ الطلب |
+| `resources/lang/ks/new-messages.php` | `refusal_file_unreadable` | لا يمكن قراءة الملف :1 |
+| `resources/lang/ks/new-messages.php` | `unable_to_load_whatsapp_templates` | تعذّر تحميل قوالب الواتساب |
+| `resources/lang/ks/new-messages.php` | `messages_sent_and_failed` | أُرسلت :sent، وتعذّر إرسال :failed |
+| `resources/lang/ks/new-messages.php` | `the_name_the_phone_and_the_address_cannot_be_left_empty` | لا يمكن ترك الاسم أو الهاتف أو العنوان فارغًا |
+| `resources/lang/ks/new-messages.php` | `this_phone_number_is_too_short` | رقم الهاتف قصير جدًا |
+| `resources/lang/ks/new-messages.php` | `admin_has_not_uploaded_it_yet` | لم ترفعه الإدارة بعد |
+| `resources/lang/ks/new-messages.php` | `Edit_Address` | تعديل العنوان |
+| `resources/lang/ks/new-messages.php` | `Page_navigation` | التنقل بين الصفحات |
+| `resources/lang/ks/new-messages.php` | `Update_Question` | تعديل السؤال |
+| `resources/lang/ks/new-messages.php` | `Update_Answer` | تعديل الإجابة |
+| `resources/lang/ks/new-messages.php` | `Update_Priority` | تعديل الأولوية |
+| `resources/lang/ks/new-messages.php` | `Add_Question` | أضف السؤال |
+| `resources/lang/ks/new-messages.php` | `Add_Priority` | أضف الأولوية |
+| `resources/lang/ks/new-messages.php` | `Add_Answer` | أضف الإجابة |
+| `resources/lang/ks/new-messages.php` | `Enter_your_address` | أدخل عنوانك |
+| `resources/lang/ks/new-messages.php` | `Enter_copyright_text` | أدخل نص حقوق النشر |
+| `resources/lang/ks/new-messages.php` | `Enter_description` | أدخل الوصف |
+| `resources/lang/ks/new-messages.php` | `Enter_section_text` | أدخل نص القسم |
+| `resources/lang/ks/new-messages.php` | `Enter_copyright_content` | أدخل محتوى حقوق النشر |
+| `resources/lang/ks/new-messages.php` | `Enter_page_links` | أدخل روابط الصفحات |
+| `resources/lang/ks/new-messages.php` | `Add_Title` | أضف العنوان |
+| `resources/lang/ks/new-messages.php` | `Add_Reason_Description` | أضف وصف السبب |
+| `resources/lang/ks/new-messages.php` | `Enter_your_site_key` | أدخل مفتاح الموقع |
+| `resources/lang/ks/new-messages.php` | `Enter_your_secret_key` | أدخل المفتاح السري |
+| `resources/lang/ks/new-messages.php` | `Enter_your_Api_Key` | أدخل مفتاح API |
+| `resources/lang/ks/new-messages.php` | `Enter_your_Auth_Domain` | أدخل نطاق المصادقة |
+| `resources/lang/ks/new-messages.php` | `Enter_your_Project_ID` | أدخل معرّف المشروع |
+| `resources/lang/ks/new-messages.php` | `Enter_your_Storage_Bucket` | أدخل حاوية التخزين |
+| `resources/lang/ks/new-messages.php` | `Enter_your_Messaging_Sender_ID` | أدخل معرّف مرسل الرسائل |
+| `resources/lang/ks/new-messages.php` | `Enter_your_App_ID` | أدخل معرّف التطبيق |
+| `resources/lang/ks/new-messages.php` | `Enter_your_Measurement_ID` | أدخل معرّف القياس |
+| `resources/lang/ks/new-messages.php` | `Enter_Amount_to_withdraw` | أدخل المبلغ المراد سحبه |
+| `resources/lang/ks/new-messages.php` | `Now_you_can_set_priority_of_products` | يمكنك الآن تحديد أولوية المنتجات |
+| `resources/lang/ks/new-messages.php` | `Search_by_currency_name` | ابحث باسم العملة |
+| `resources/lang/ks/new-messages.php` | `Enter_your_username` | أدخل اسم المستخدم |
+| `resources/lang/ks/new-messages.php` | `Enter_your_purchase_code` | أدخل رمز الشراء |
+| `resources/lang/ks/new-messages.php` | `Expand` | توسيع |
+| `resources/lang/ks/new-messages.php` | `Front` | الواجهة |
+| `resources/lang/ks/new-messages.php` | `Search_By_Method_Name` | ابحث باسم الطريقة |
+| `resources/lang/ks/new-messages.php` | `every_option_of_the_product_needs_a_price` | كل خيار من خيارات المنتج يحتاج إلى سعر |
+| `resources/lang/ks/new-messages.php` | `answer_successfully_added` | تمت الإضافة |
+| `resources/lang/ks/new-messages.php` | `answer_product_removed_from_the_compare_list` | أُزيل المنتج من المقارنة |
+| `resources/lang/ks/new-messages.php` | `answer_product_already_added` | المنتج مضاف بالفعل |
+| `resources/lang/ks/new-messages.php` | `answer_compare_list_removed` | أُفرغت قائمة المقارنة |
+| `resources/lang/ks/new-messages.php` | `answer_no_such_payment` | لا توجد دفعة بهذا الرقم. |
+| `resources/lang/ks/new-messages.php` | `answer_changed_successfully` | تم التغيير |
+| `resources/lang/ks/new-messages.php` | `answer_successfully_removed` | تم الحذف |
+| `resources/lang/ks/new-messages.php` | `answer_your_account_deleted_successfully` | حُذف حسابك |
+| `resources/lang/ks/new-messages.php` | `answer_ticket_not_found` | التذكرة غير موجودة |
+| `resources/lang/ks/new-messages.php` | `answer_support_ticket_reply_sent` | أُرسل ردك على التذكرة. |
+| `resources/lang/ks/new-messages.php` | `answer_support_ticket_created_successfully` | أُنشئت تذكرة الدعم. |
+| `resources/lang/ks/new-messages.php` | `answer_successfully_close_the_ticket` | أُغلقت التذكرة |
+| `resources/lang/ks/new-messages.php` | `answer_something_went_wrong` | حدث خطأ ما |
+| `resources/lang/ks/new-messages.php` | `answer_due_to_ongoing_orders_you_are_unable_to_delete_your_account` | لديك طلبات جارية، فلا يمكن حذف حسابك الآن. |
+| `resources/lang/ks/new-messages.php` | `answer_already_in_your_wishlist` | المنتج في المفضلة بالفعل |
+| `resources/lang/ks/new-messages.php` | `answer_the_following_items_in_your_cart_are_currently_out_of_stock` | بعض المنتجات في سلتك غير متوفرة حاليًا |
+| `resources/lang/ks/new-messages.php` | `answer_invalid_phone_number` | رقم الهاتف غير صحيح |
+| `resources/lang/ks/new-messages.php` | `answer_check_minimum_order_amount_requirement` | لم يبلغ طلبك الحد الأدنى للطلب |
+| `resources/lang/ks/new-messages.php` | `answer_your_wallet_balance_does_not_cover_this_order` | رصيد محفظتك لا يكفي لدفع هذا الطلب |
+| `resources/lang/ks/new-messages.php` | `answer_otp_sent_successfully` | أُرسل الرمز. |
+| `resources/lang/ks/new-messages.php` | `answer_invalid_order_id_or_phone_number` | رقم الطلب أو رقم الهاتف غير صحيح |
+| `resources/lang/ks/new-messages.php` | `answer_all_items_were_not_added_to_cart_as_they_are_currently_unavailable_for_purchase` | لم يُضف أي منتج إلى السلة لأنها غير متاحة للشراء حاليًا |
+| `resources/lang/ks/new-messages.php` | `answer_added_to_cart_successfully` | أُضيفت المنتجات إلى السلة |
+| `resources/lang/ks/new-messages.php` | `answer_successfully_seen` | تمت القراءة |
+| `resources/lang/ks/new-messages.php` | `answer_invalid_credentials` | بيانات الدخول غير صحيحة. |
+| `resources/lang/ks/new-messages.php` | `answer_try_again_in_seconds` | حاول مرة أخرى بعد :seconds ثانية |
+| `resources/lang/ks/new-messages.php` | `currency_in_use_stays` | هذه العملة مستخدمة: هي العملة الافتراضية، أو عملة سوق، أو سُجّلت بها طلبات. لا يمكن حذفها ولا تغيير رمزها. |
+| `resources/lang/ks/new-messages.php` | `payout_method_is_no_longer_offered` | لم تعد طريقة الصرف هذه متاحة. اختر طريقة أخرى. |
+| `resources/lang/ks/new-messages.php` | `no_currency_found` | لا توجد عملات |
+| `resources/lang/ks/new-messages.php` | `no_error_logs_data_found` | لا توجد أخطاء مسجّلة |
+| `resources/lang/ks/new-messages.php` | `no_help_topic_list` | لا توجد أسئلة شائعة |
+| `resources/lang/ks/new-messages.php` | `no_language_found` | لا توجد لغات |
+| `resources/lang/ks/new-messages.php` | `no_reason_list` | لا توجد أسباب |
+| `resources/lang/ks/new-messages.php` | `no_social_media_link_list` | لا توجد روابط لمواقع التواصل |
+| `resources/lang/ks/new-messages.php` | `no_sub_category_found` | لا توجد فئات فرعية |
+| `resources/lang/ks/new-messages.php` | `withdrawal_method_updated_successfully` | حُدّثت طريقة السحب |
+| `resources/lang/ks/new-messages.php` | `this_email_is_turned_on` | فُعّلت هذه الرسالة |
+| `resources/lang/ks/new-messages.php` | `this_email_is_turned_off` | أُوقفت هذه الرسالة |
+| `resources/lang/ks/new-messages.php` | `switch_the_default_currency_to` | تغيير العملة الأساسية إلى |
+| `resources/lang/ks/new-messages.php` | `yesterday` | أمس |
+| `resources/lang/ks/new-messages.php` | `season` | الموسم |
+| `resources/lang/ks/new-messages.php` | `bank` | البنك |
+| `resources/lang/ks/new-messages.php` | `approved_Note` | ملاحظة الموافقة |
+| `resources/lang/ks/new-messages.php` | `uncredited_amount` | المبلغ غير المضاف |
+| `resources/lang/ks/new-messages.php` | `grace_hours` | ساعات السماح |
+| `resources/lang/ks/new-messages.php` | `impact_currency` | عملة الأثر |
+| `resources/lang/ks/new-messages.php` | `finance_checks` | فحوص مالية |
+| `resources/lang/ks/new-messages.php` | `order_ids` | أرقام الطلبات |
+| `resources/lang/ks/new-messages.php` | `tabby` | تابي |
+| `resources/lang/ks/new-messages.php` | `access` | الوصول |
+| `resources/lang/ks/new-messages.php` | `cross_border_pair_opened` | فُتح مسار شحن بين دولتين |
+| `resources/lang/ks/new-messages.php` | `developer` | المطور |
+| `resources/lang/ks/new-messages.php` | `experience` | التجربة |
+| `resources/lang/ks/new-messages.php` | `fulfillment` | تنفيذ الطلبات |
+| `resources/lang/ks/new-messages.php` | `operational_cost` | التكلفة التشغيلية |
+| `resources/lang/ks/new-messages.php` | `procurement` | المشتريات |
+| `resources/lang/ks/new-messages.php` | `provider_city_alias` | اسم بديل لمدينة لدى شركة الشحن |
+| `resources/lang/ks/new-messages.php` | `claim_type_distributor` | موزّع |
+| `resources/lang/ks/new-messages.php` | `claim_type_authorized_reseller` | بائع معتمد |
+| `resources/lang/ks/new-messages.php` | `claim_type_owner` | مالك العلامة |
+| `resources/lang/ks/new-messages.php` | `automation_rules_stopped_by_the_platform` | قواعد أتمتة أوقفتها المنصة |
+| `resources/lang/ks/new-messages.php` | `seller_issues_marked_critical` | مشاكل حرجة لدى البائعين |
+| `resources/lang/ks/new-messages.php` | `api_keys_never_used` | مفاتيح لم تُستخدم قط |
+| `resources/lang/ks/new-messages.php` | `automation_suspended_repeated_failures` | توقفت القاعدة بعد تعثرها عدة مرات متتالية |
+| `resources/lang/ks/new-messages.php` | `automation_suspended_by_marketplace` | أوقفت المنصة هذه القاعدة |
+| `resources/lang/ks/new-messages.php` | `automation_failed_unknown_trigger_or_action` | لم تعد هذه القاعدة تعرف ما تفعله، فأعد إنشاءها |
+| `resources/lang/ks/new-messages.php` | `through_panel` | من لوحة الإدارة |
+| `resources/lang/ks/new-messages.php` | `footer` | التذييل |
+| `resources/lang/ks/new-messages.php` | `automation_failed_permission_revoked` | سُحبت الصلاحية التي تحتاجها هذه القاعدة |
+| `resources/lang/ks/new-messages.php` | `automation_failed_seller_no_longer_active` | لم يعد المتجر قادرًا على العمل |
+| `resources/lang/ks/new-messages.php` | `automation_failed_trigger_error` | تعذّر على القاعدة قراءة ما تراقبه |
+| `resources/lang/ks/new-messages.php` | `automation_reason_already_at_this_discount` | الخصم نفسه مطبّق أصلًا |
+| `resources/lang/ks/new-messages.php` | `automation_reason_already_hidden` | مخفي أصلًا |
+| `resources/lang/ks/new-messages.php` | `automation_reason_already_live` | معروض في المتجر أصلًا |
+| `resources/lang/ks/new-messages.php` | `automation_reason_below_floor` | سينزل عن أقل سعر تسمح به |
+| `resources/lang/ks/new-messages.php` | `automation_reason_discount_not_below_price` | الخصم ليس أقل من السعر |
+| `resources/lang/ks/new-messages.php` | `automation_reason_failed` | تعذّر تنفيذ التغيير |
+| `resources/lang/ks/new-messages.php` | `automation_reason_nothing_to_sell` | لا يوجد مخزون للبيع |
+| `resources/lang/ks/new-messages.php` | `automation_reason_not_approved` | لم تعتمده المنصة |
+| `resources/lang/ks/new-messages.php` | `automation_reason_not_revertible` | لا يمكن التراجع عن هذا التغيير |
+| `resources/lang/ks/new-messages.php` | `automation_reason_no_price` | لا يوجد سعر |
+| `resources/lang/ks/new-messages.php` | `automation_reason_permission` | دورك لا يسمح بالتراجع عن هذا |
+| `resources/lang/ks/new-messages.php` | `automation_reason_status_not_settable` | تُشغَّل القاعدة أو توقَف فقط |
+| `resources/lang/ks/new-messages.php` | `automation_reason_subject_gone` | لم يعد هذا المنتج موجودًا في متجرك |
+| `resources/lang/ks/new-messages.php` | `automation_reason_suspended_by_marketplace` | أوقفت المنصة هذه القاعدة. تواصل مع الدعم لمراجعتها. |
+| `resources/lang/ks/new-messages.php` | `automation_reason_unknown_action` | لم يعد الإجراء الذي نفّذ هذا التغيير موجودًا |
+| `resources/lang/ks/new-messages.php` | `automation_reason_wrong_subject` | لا ينطبق هذا الإجراء على هذا السجل |
+| `resources/lang/ks/new-messages.php` | `automation_stopped_more_matches_than_allowed` | توقفت: طابقت القاعدة منتجات أكثر مما تسمح به في المرة الواحدة |
+| `resources/lang/ks/new-messages.php` | `automation_suspended_too_many_matches` | توقفت لأنها طابقت منتجات أكثر مما تسمح به في المرة الواحدة |
+| `resources/lang/ks/new-messages.php` | `automation_undo` | تراجع عنها البائع |
+| `resources/lang/ks/new-messages.php` | `bulk_operations_still_running` | عمليات جماعية ما زالت تعمل |
+| `resources/lang/ks/new-messages.php` | `endpoints_switched_off_after_repeated_failure` | عناوين أوقفت بعد تعثرها عدة مرات |
+| `resources/lang/ks/new-messages.php` | `staff_with_no_role` | موظفون نشطون بلا دور |
+| `resources/lang/ks/new-messages.php` | `webhook_disabled_by_marketplace` | أوقفتها المنصة |
+| `resources/lang/ks/new-messages.php` | `webhook_disabled_repeated_failures` | أوقفت بعد تعثرها عدة مرات |
+| `resources/lang/ks/new-messages.php` | `more_units_were_asked_for_than_the_line_held_only_the_lines_units_were_restocked` | طُلبت وحدات أكثر مما في سطر الطلب، فأُعيدت إلى الرف وحدات السطر فقط |
+| `resources/lang/ks/new-messages.php` | `some_of_the_lines_units_were_already_back_so_only_the_rest_were_restocked` | بعض وحدات هذا السطر عادت إلى الرف من قبل، فأُعيد الباقي فقط |
+| `resources/lang/ks/new-messages.php` | `price_update` | تغيير الأسعار |
+| `resources/lang/ks/new-messages.php` | `stock_update` | تغيير المخزون |
+| `resources/lang/ks/new-messages.php` | `body-care` | العناية بالجسم |
+| `resources/lang/ks/new-messages.php` | `brush-guide` | دليل الفرش |
+| `resources/lang/ks/new-messages.php` | `gifts` | الهدايا |
+| `resources/lang/ks/new-messages.php` | `hair-care` | العناية بالشعر |
+| `resources/lang/ks/new-messages.php` | `make-up` | المكياج |
+| `resources/lang/ks/new-messages.php` | `our-story` | قصتنا |
+| `resources/lang/ks/new-messages.php` | `perfume-guide` | دليل العطور |
+| `resources/lang/ks/new-messages.php` | `perfumes` | العطور |
+| `resources/lang/ks/new-messages.php` | `shop-brands` | صفحة العلامات |
+| `resources/lang/ks/new-messages.php` | `shop-categories` | صفحة الأقسام |
+| `resources/lang/ks/new-messages.php` | `shop-contact` | صفحة التواصل |
+| `resources/lang/ks/new-messages.php` | `shop-offers` | صفحة العروض |
+| `resources/lang/ks/new-messages.php` | `shop-products` | صفحة المنتجات |
+| `resources/lang/ks/new-messages.php` | `shop-vendors` | صفحة المتاجر |
+| `resources/lang/ks/new-messages.php` | `shop-cart` | صفحة السلة |
+| `resources/lang/ks/new-messages.php` | `shop-checkout` | صفحة إتمام الطلب |
+| `resources/lang/ks/new-messages.php` | `shop-orders` | صفحة الطلبات |
+| `resources/lang/ks/new-messages.php` | `shop-product` | صفحة المنتج |
+| `resources/lang/ks/new-messages.php` | `skin-care` | العناية بالبشرة |
+| `resources/lang/ks/new-messages.php` | `skin-care-guide` | دليل العناية بالبشرة |
+| `resources/lang/ks/new-messages.php` | `care-guide` | دليل العناية |
+| `resources/lang/ks/new-messages.php` | `well-being` | الصحة والعافية |
+| `resources/lang/ks/new-messages.php` | `webhook_url_empty_url` | اكتب عنوان الويب هوك |
+| `resources/lang/ks/new-messages.php` | `webhook_url_malformed_url` | هذا العنوان غير مكتوب بشكل صحيح |
+| `resources/lang/ks/new-messages.php` | `webhook_url_scheme_not_allowed` | يجب أن يبدأ العنوان بـ https |
+| `resources/lang/ks/new-messages.php` | `webhook_url_credentials_in_url` | لا تضع اسم مستخدم أو كلمة مرور داخل العنوان |
+| `resources/lang/ks/new-messages.php` | `webhook_url_host_did_not_resolve` | تعذّر العثور على خادم بهذا العنوان |
+| `resources/lang/ks/new-messages.php` | `webhook_url_destination_is_private_or_reserved` | هذا العنوان يشير إلى شبكة خاصة، استخدم عنوانًا متاحًا على الإنترنت |
+| `resources/lang/ks/new-messages.php` | `the_api_console_is_switched_off_on_this_installation` | إرسال الطلبات من هذه الصفحة مغلق على هذه المنصة |
+| `resources/lang/ks/new-messages.php` | `this_endpoint_does_not_answer_that_method` | هذه الواجهة لا تقبل هذه الطريقة |
+| `resources/lang/ks/new-messages.php` | `this_endpoint_removes_data_so_the_console_never_sends_it` | هذه الواجهة تحذف بيانات، لذلك لا يمكن إرسالها من هنا |
+| `resources/lang/ks/new-messages.php` | `this_endpoint_answers_with_a_secret_so_the_console_never_shows_it` | جواب هذه الواجهة يحتوي على بيانات سرية، لذلك لا يُعرض هنا |
+| `resources/lang/ks/new-messages.php` | `this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it` | هذه الواجهة تخص المال أو تسجيل الدخول أو الحذف، لذلك لا يمكن إرسالها من هنا |
+| `resources/lang/ks/new-messages.php` | `this_endpoint_writes_and_writes_are_switched_off_for_the_console` | هذه الواجهة تغيّر البيانات، والتغيير من هذه الصفحة مغلق |
+| `resources/lang/ks/new-messages.php` | `welcome_back` | أهلًا بعودتك |
+| `resources/lang/ks/new-messages.php` | `every_endpoint_read_live_from_the_route_table` | كل نقاط الخدمة، مقروءة مباشرة من جدول المسارات |
+| `resources/lang/ks/new-messages.php` | `platform_admin` | إدارة المنصة |
+| `resources/lang/ks/new-messages.php` | `theme_section` | قسم من الثيم |
+| `resources/lang/ks/new-messages.php` | `integration_center` | مركز الربط |
+| `resources/lang/ks/new-messages.php` | `offline_payment_method` | طريقة دفع يدوية |
+| `resources/lang/ks/new-messages.php` | `deep_link` | رابط عميق |
+| `resources/lang/ks/new-messages.php` | `admin_session` | جلسة الإدارة |
+| `resources/lang/ks/new-messages.php` | `platform_admin_token` | رمز إدارة المنصة |
+| `resources/lang/ks/new-messages.php` | `theme_view_the_builder` | الثيم: مشاهدة المحرر |
+| `resources/lang/ks/new-messages.php` | `theme_edit_pages_and_sections` | الثيم: تعديل الصفحات والأقسام |
+| `resources/lang/ks/new-messages.php` | `theme_publish_to_the_live_storefront` | الثيم: النشر على المتجر |
+| `resources/lang/ks/new-messages.php` | `theme_restore_an_older_version` | الثيم: استعادة نسخة سابقة |
+| `resources/lang/ks/new-messages.php` | `theme_manage_global_styles` | الثيم: إدارة الأنماط العامة |
+| `resources/lang/ks/new-messages.php` | `analytics_view_reports` | التحليلات: مشاهدة التقارير |
+| `resources/lang/ks/new-messages.php` | `analytics_export_reports` | التحليلات: تصدير التقارير |
+| `resources/lang/ks/new-messages.php` | `analytics_manage_campaign_links` | التحليلات: إدارة روابط الحملات |
+| `resources/lang/ks/new-messages.php` | `analytics_follow_individual_visitors` | التحليلات: متابعة زيارات الزوّار |
+| `resources/lang/ks/new-messages.php` | `analytics_change_collection_settings` | التحليلات: تغيير إعدادات الجمع |
+| `resources/lang/ks/new-messages.php` | `developer_read_the_api_documentation` | المطوّرون: قراءة توثيق واجهة البرمجة |
+| `resources/lang/ks/new-messages.php` | `developer_send_requests_from_the_api_console` | المطوّرون: إرسال طلبات من وحدة التجربة |
+| `resources/lang/ks/new-messages.php` | `developer_capture_an_api_surface_snapshot` | المطوّرون: حفظ لقطة من واجهة البرمجة |
+| `resources/lang/ks/new-messages.php` | `automation_rules` | قواعد الأتمتة |
+| `resources/lang/ks/new-messages.php` | `live_api_keys` | مفاتيح برمجية تعمل |
+| `resources/lang/ks/new-messages.php` | `Ledger_running_balance_matches_the_sum_of_entries` | الرصيد الجاري في الدفتر يساوي مجموع القيود |
+| `resources/lang/ks/new-messages.php` | `per_seller` | لكل بائع |
+| `resources/lang/ks/new-messages.php` | `Commission_snapshots_equal_the_ledger_commission_charges` | العمولات المحفوظة مع الطلبات تساوي عمولات الدفتر |
+| `resources/lang/ks/new-messages.php` | `global_total` | المجموع العام |
+| `resources/lang/ks/new-messages.php` | `Settlements_match_the_entries_they_claimed` | التسويات تساوي القيود الداخلة فيها |
+| `resources/lang/ks/new-messages.php` | `per_settlement` | لكل تسوية |
+| `resources/lang/ks/new-messages.php` | `Pending_order_earnings_carry_a_maturation_date` | لأرباح الطلبات المعلّقة تاريخ استحقاق |
+| `resources/lang/ks/new-messages.php` | `global_count` | العدد العام |
+| `resources/lang/ks/new-messages.php` | `Legacy_withdrawals_are_mirrored_into_the_ledger` | السحوبات القديمة مسجّلة في الدفتر |
+| `resources/lang/ks/new-messages.php` | `seller_automation_rules` | قواعد أتمتة البائعين |
+| `resources/lang/ks/new-messages.php` | `wishlist_count` | عدد مرات الإضافة إلى المفضلة |
+| `resources/lang/ks/new-messages.php` | `price_low` | السعر من الأقل |
+| `resources/lang/ks/new-messages.php` | `price_high` | السعر من الأعلى |
+| `resources/lang/ks/new-messages.php` | `new_arrival` | وصل حديثًا |
+| `resources/lang/ks/new-messages.php` | `choose_an_entity_and_language_to_edit_its_seo` | اختر العنصر واللغة لتعديل ظهوره في محركات البحث |
+| `resources/lang/ks/new-messages.php` | `no_seo_entries_yet` | لا إدخالات لمحركات البحث بعد |
+| `resources/lang/ks/new-messages.php` | `the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete` | لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة |
+| `resources/lang/sa.json` | `(and :count more error)` | (وخطأ آخر) |
+| `resources/lang/sa.json` | `(and :count more errors)` | {2} (وخطآن آخران)\|[3,10] (و:count أخطاء أخرى)\|[11,*] (و:count خطأً آخر) |
+| `resources/lang/sa/messages.php` | `2_Factor` | التحقق بخطوتين |
+| `resources/lang/sa/messages.php` | `3rd-social_media_login` | تسجيل الدخول عبر وسائل التواصل الاجتماعي (طرف ثالث) |
+| `resources/lang/sa/messages.php` | `404_Logs` | سجلات أخطاء 404 |
+| `resources/lang/sa/messages.php` | `404_logs` | سجلات 404 |
+| `resources/lang/sa/messages.php` | `6valley-admin-demo-jhisdfhisufjifjfijqw5467` | معرّف المشروع مثل my-project-id |
+| `resources/lang/sa/messages.php` | `8+_characters_required` | مطلوب 8 أحرف على الأقل |
+| `resources/lang/sa/messages.php` | `A/C_No` | رقم الحساب |
+| `resources/lang/sa/messages.php` | `ABC` | أحمد |
+| `resources/lang/sa/messages.php` | `AVC_bank` | بنك AVC |
+| `resources/lang/sa/messages.php` | `Activation_failed` | فشل التفعيل |
+| `resources/lang/sa/messages.php` | `Add_Fund_Transaction_Status` | حالة معاملة إضافة الرصيد |
+| `resources/lang/sa/messages.php` | `Admin_can_also_check_inhouse_shop_tax_info_from_this_list` | يمكن للإدارة أيضًا الاطلاع على المعلومات الضريبية لمتجر المنصة من هذه القائمة |
+| `resources/lang/sa/messages.php` | `Admin_can_not_reply_to_vendor_product_review` | لا يمكن للإدارة الرد على تقييم منتج البائع |
+| `resources/lang/sa/messages.php` | `Advance_Feature` | خيارات متقدمة |
+| `resources/lang/sa/messages.php` | `After_changes_all_information_make_sure_you_click` | بعد تعديل المعلومات تأكد من الضغط على |
+| `resources/lang/sa/messages.php` | `All_Request` | كل الطلبات |
+| `resources/lang/sa/messages.php` | `All_Request_List_Table` | جدول قائمة جميع الطلبات |
+| `resources/lang/sa/messages.php` | `All_VAT` | جميع ضرائب القيمة المضافة |
+| `resources/lang/sa/messages.php` | `All_VAT/TAX_List` | قائمة جميع ضرائب القيمة المضافة/الضرائب |
+| `resources/lang/sa/messages.php` | `All_VAT_TAX_List` | قائمة جميع ضرائب القيمة المضافة |
+| `resources/lang/sa/messages.php` | `All_Vendor` | كل البائعين |
+| `resources/lang/sa/messages.php` | `All_Vendor_Vat_List` | قائمة ضريبة القيمة المضافة لجميع البائعين |
+| `resources/lang/sa/messages.php` | `Allow_the_option_&_enter_the_download_link_for_your_app_on_the_apple_store` | فعّل الخيار وأدخل رابط تنزيل تطبيقك من متجر Apple |
+| `resources/lang/sa/messages.php` | `Allow_the_option_&_enter_the_download_link_for_your_app_on_the_google_play_store` | فعّل الخيار وأدخل رابط تنزيل تطبيقك من متجر Google Play |
+| `resources/lang/sa/messages.php` | `Approval_Note` | ملاحظة الموافقة |
+| `resources/lang/sa/messages.php` | `Approve_&_Refund` | الموافقة واسترداد المبلغ |
+| `resources/lang/sa/messages.php` | `Approve_Note` | ملاحظة الموافقة |
+| `resources/lang/sa/messages.php` | `Approved_/_rejected_note` | ملاحظة الموافقة / الرفض |
+| `resources/lang/sa/messages.php` | `Are_you_sure_to_turn_off_the_Clearance_Sale` | هل أنت متأكد من إيقاف تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `Are_you_sure_to_turn_on_the_Clearance_Sale` | هل أنت متأكد من تشغيل تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `Available_Themes` | القوالب المتاحة |
+| `resources/lang/sa/messages.php` | `Available_Variations` | الخيارات المتاحة |
+| `resources/lang/sa/messages.php` | `Back_to_Offline_Payment_Mathods` | العودة إلى طرق الدفع اليدوي |
+| `resources/lang/sa/messages.php` | `Basic_shop_details_provide_below` | أدخل بيانات المتجر الأساسية أدناه |
+| `resources/lang/sa/messages.php` | `Business_Number` | رقم النشاط التجاري |
+| `resources/lang/sa/messages.php` | `Business_Process` | إجراءات العمل |
+| `resources/lang/sa/messages.php` | `Business_Tin` | الرقم الضريبي للنشاط |
+| `resources/lang/sa/messages.php` | `Check_minimum_order_amount_requirement` | تحقق من استيفاء الحد الأدنى لقيمة الطلب |
+| `resources/lang/sa/messages.php` | `Clean_Database` | تفريغ قاعدة البيانات |
+| `resources/lang/sa/messages.php` | `Clearance_Sale_Products` | منتجات تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `Codecanyon_Purchase_Code` | رمز الشراء من Codecanyon |
+| `resources/lang/sa/messages.php` | `Color_images_is_required` | صور الألوان مطلوبة |
+| `resources/lang/sa/messages.php` | `Coupons_Type` | نوع الكوبون |
+| `resources/lang/sa/messages.php` | `Creator` | المنشئ |
+| `resources/lang/sa/messages.php` | `Currency_Position` | موضع رمز العملة |
+| `resources/lang/sa/messages.php` | `Current_Stock_Qty` | كمية المخزون الحالية |
+| `resources/lang/sa/messages.php` | `Customer_Loyalty_Point` | نقاط ولاء العملاء |
+| `resources/lang/sa/messages.php` | `DB_database` | اسم قاعدة البيانات |
+| `resources/lang/sa/messages.php` | `Delivery_Available_Countries` | الدول المتاح التوصيل إليها |
+| `resources/lang/sa/messages.php` | `Delivery_Men` | مندوبو التوصيل |
+| `resources/lang/sa/messages.php` | `Denied_Note` | ملاحظة الرفض |
+| `resources/lang/sa/messages.php` | `Digit_After_Decimal_Point` | عدد الأرقام بعد الفاصلة العشرية |
+| `resources/lang/sa/messages.php` | `Digital_Product_is_not_editable` | لا يمكن تعديل المنتج الرقمي |
+| `resources/lang/sa/messages.php` | `Digital_Product_variations_are_required!` | خيارات المنتج الرقمي مطلوبة! |
+| `resources/lang/sa/messages.php` | `Disabling_this_option_will_not_allow_vendors_to_send_requests_to_become_registered.` | عند تعطيل هذا الخيار لن يتمكن البائعون من إرسال طلبات التسجيل. |
+| `resources/lang/sa/messages.php` | `Disabling_this_will_hide_AI_features_from_admin,_vendor_panel,_and_vendor_app` | سيؤدي تعطيل هذا إلى إخفاء ميزات الذكاء الاصطناعي عن لوحة الإدارة ولوحة البائع وتطبيق البائع |
+| `resources/lang/sa/messages.php` | `EID_Dhamaka` | عروض العيد |
+| `resources/lang/sa/messages.php` | `Earn_Loyalty_Point_on_Each_Order` | احصل على نقاط ولاء مع كل طلب |
+| `resources/lang/sa/messages.php` | `Earning_Statistics` | إحصائيات الأرباح |
+| `resources/lang/sa/messages.php` | `Email_Template` | قالب البريد الإلكتروني |
+| `resources/lang/sa/messages.php` | `Enabling_this_option_allows_vendors_to_send_requests_to_become_registered` | يتيح تفعيل هذا الخيار للبائعين إرسال طلبات التسجيل |
+| `resources/lang/sa/messages.php` | `Enabling_this_will_activate_AI_features_in_admin,_vendor_panel,_and_vendor_app` | سيؤدي تفعيل هذا إلى تشغيل ميزات الذكاء الاصطناعي في لوحة الإدارة ولوحة البائع وتطبيق البائع |
+| `resources/lang/sa/messages.php` | `Enter_Linkedin_insight_tag_id` | أدخل معرّف Insight Tag الخاص بـ LinkedIn |
+| `resources/lang/sa/messages.php` | `Equivalent_Points_Needed_to_Redeem` | عدد النقاط المطلوبة للاستبدال |
+| `resources/lang/sa/messages.php` | `Esc` | مفتاح Esc |
+| `resources/lang/sa/messages.php` | `Excel` | إكسل |
+| `resources/lang/sa/messages.php` | `Exp` | تنتهي |
+| `resources/lang/sa/messages.php` | `Flat_discount` | خصم ثابت |
+| `resources/lang/sa/messages.php` | `For_Ready_After_Sale_deliveries,_customers_pay_first_then_admin_uploads_the_digital_products_that_become_available_to_customers_for_download` | في المنتجات التي تُجهَّز بعد البيع، يدفع العملاء أولاً ثم ترفع الإدارة المنتجات الرقمية لتصبح متاحة لهم للتنزيل |
+| `resources/lang/sa/messages.php` | `For_Ready_After_Sale_deliveries,_customers_pay_first_then_vendor_uploads_the_digital_products_that_become_available_to_customers_for_download` | في المنتجات التي تُجهَّز بعد البيع، يدفع العملاء أولاً ثم يرفع البائع المنتجات الرقمية لتصبح متاحة لهم للتنزيل |
+| `resources/lang/sa/messages.php` | `For_android` | لنظام أندرويد |
+| `resources/lang/sa/messages.php` | `Forget_Password_Setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/sa/messages.php` | `Free_Delivery_Over` | توصيل مجاني للطلبات فوق |
+| `resources/lang/sa/messages.php` | `Free_Delivery_Promotion` | عرض التوصيل المجاني |
+| `resources/lang/sa/messages.php` | `Go_to_the_OpenAl_API_platform_and` | انتقل إلى منصة OpenAI API ثم |
+| `resources/lang/sa/messages.php` | `Google_Tag_Manager` | مدير العلامات من جوجل |
+| `resources/lang/sa/messages.php` | `Has_Due_Amount` | يوجد مبلغ مستحق |
+| `resources/lang/sa/messages.php` | `Has_Return_Amount` | يوجد مبلغ مستحق الإرجاع |
+| `resources/lang/sa/messages.php` | `Has_due_Amount` | عليه مبلغ مستحق |
+| `resources/lang/sa/messages.php` | `Header` | الترويسة |
+| `resources/lang/sa/messages.php` | `Header_Image` | صورة الترويسة |
+| `resources/lang/sa/messages.php` | `Header_section` | قسم الترويسة |
+| `resources/lang/sa/messages.php` | `Here_you_can_add_color_wise_product_image.` | هنا يمكنك إضافة صور المنتج حسب اللون. |
+| `resources/lang/sa/messages.php` | `If_billing_address_is_off,_customer_is_unable_to_order_only_digital_product` | إذا كان عنوان الفاتورة متوقفًا، فلن يتمكن العميل من طلب المنتجات الرقمية وحدها |
+| `resources/lang/sa/messages.php` | `If_disabled,_the_Customer_Wallet_payment_method_will_not_appear_on_the_Admin_Refund_page_during_order_refunds.` | عند التعطيل لن تظهر محفظة العميل كطريقة دفع في صفحة الاسترداد بلوحة الإدارة عند استرداد مبلغ الطلب. |
+| `resources/lang/sa/messages.php` | `If_enabled,_the_Customer_Wallet_payment_method_will_appear_on_the_Admin_Refund_page_when_processing_order_refunds.` | عند التفعيل ستظهر محفظة العميل كطريقة دفع في صفحة الاسترداد بلوحة الإدارة عند معالجة استرداد الطلبات. |
+| `resources/lang/sa/messages.php` | `If_once_you_delete_this_Brand,_you_will_lost_this_Brand_data_permanently.` | إذا حذفت هذه العلامة التجارية فستفقد بياناتها نهائيًا. |
+| `resources/lang/sa/messages.php` | `If_you_enable_this_payment_gateway_please_check_in_currency_settings_that_currency_support_this_gateway_or_not` | عند تفعيل بوابة الدفع هذه، تأكد من إعدادات العملة أنها تدعم هذه البوابة |
+| `resources/lang/sa/messages.php` | `If_you_turn_off_this_option_your_store_will_be_temporarily_close_from_the_customer_app_and_website` | إذا أوقفت هذا الخيار فسيُغلق متجرك مؤقتًا في تطبيق العميل والموقع |
+| `resources/lang/sa/messages.php` | `If_you_turn_off_this_seller_will_not_be_able_to_reply_of_review` | إذا أوقفت هذا الخيار فلن يتمكن البائع من الرد على التقييمات |
+| `resources/lang/sa/messages.php` | `If_you_turn_on_this_seller_will_be_able_to_reply_of_review` | إذا فعّلت هذا الخيار فسيتمكن البائع من الرد على التقييمات |
+| `resources/lang/sa/messages.php` | `In-house_Shop` | متجر المنصة |
+| `resources/lang/sa/messages.php` | `In_house_Shop_Settings` | إعدادات متجر المنصة |
+| `resources/lang/sa/messages.php` | `Index` | فهرسة |
+| `resources/lang/sa/messages.php` | `Inhouse_Products` | منتجات متجر المنصة |
+| `resources/lang/sa/messages.php` | `Install_Passport` | تثبيت Passport |
+| `resources/lang/sa/messages.php` | `Just_a_second` | لحظة من فضلك |
+| `resources/lang/sa/messages.php` | `Let’s_Setup` | لنبدأ الإعداد |
+| `resources/lang/sa/messages.php` | `LinkedIn_Insight_Tag` | وسم LinkedIn Insight |
+| `resources/lang/sa/messages.php` | `Linkedin_insight_tag_id` | معرّف وسم LinkedIn Insight |
+| `resources/lang/sa/messages.php` | `Logo_&_Loader` | الشعار ومؤشر التحميل |
+| `resources/lang/sa/messages.php` | `Long` | خط الطول |
+| `resources/lang/sa/messages.php` | `Maintenance_Massage` | رسالة الصيانة |
+| `resources/lang/sa/messages.php` | `Mam` | سيدتي |
+| `resources/lang/sa/messages.php` | `Manage_Inhouse_Offer` | إدارة عروض متجر المنصة |
+| `resources/lang/sa/messages.php` | `Manage_digital_products_and_brands_visibility_preferences_for_the_shops` | إدارة تفضيلات ظهور المنتجات الرقمية والعلامات التجارية للمتاجر |
+| `resources/lang/sa/messages.php` | `Mark_as_paid_successfully` | تم تحديده كمدفوع |
+| `resources/lang/sa/messages.php` | `Mega_Flash_Sale` | التخفيضات الخاطفة الكبرى |
+| `resources/lang/sa/messages.php` | `Message_Body` | نص الرسالة |
+| `resources/lang/sa/messages.php` | `Meta_images` | صور الميتا |
+| `resources/lang/sa/messages.php` | `Multi_Vendor` | متعدد البائعين |
+| `resources/lang/sa/messages.php` | `NID` | الهوية الوطنية |
+| `resources/lang/sa/messages.php` | `New_Arrival` | وصل حديثًا |
+| `resources/lang/sa/messages.php` | `New_Slider` | شريحة جديدة |
+| `resources/lang/sa/messages.php` | `No_Archive` | منع الأرشفة |
+| `resources/lang/sa/messages.php` | `No_Follow` | عدم تتبّع الروابط |
+| `resources/lang/sa/messages.php` | `No_Image_Index` | منع فهرسة الصور |
+| `resources/lang/sa/messages.php` | `No_Snippet` | منع المقتطف |
+| `resources/lang/sa/messages.php` | `No_vendors_are_added` | لم تتم إضافة أي بائعين |
+| `resources/lang/sa/messages.php` | `Notification_Configuration` | إعدادات الإشعارات |
+| `resources/lang/sa/messages.php` | `Notification_Messages` | رسائل الإشعارات |
+| `resources/lang/sa/messages.php` | `Notify_Through_Push_Notification` | التنبيه عبر الإشعارات الفورية |
+| `resources/lang/sa/messages.php` | `Now_go_the` | انتقل الآن إلى |
+| `resources/lang/sa/messages.php` | `OTP_&_login_attempts` | رمز التحقق ومحاولات تسجيل الدخول |
+| `resources/lang/sa/messages.php` | `Off_Free_Delivery` | إيقاف التوصيل المجاني |
+| `resources/lang/sa/messages.php` | `Offer_Active_Time` | وقت سريان العرض |
+| `resources/lang/sa/messages.php` | `Optimize_Type` | نوع التحسين |
+| `resources/lang/sa/messages.php` | `Optimize_websites_performance_indexing_status_and_search_visibility` | تحسين أداء الموقع وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/sa/messages.php` | `Order_Amount_Calculation_Success` | تم حساب مبلغ الطلب بنجاح |
+| `resources/lang/sa/messages.php` | `Order_Edited_by` | عُدّل الطلب بواسطة |
+| `resources/lang/sa/messages.php` | `Order_is_already_delivered_and_transaction_amount_has_been_disbursed_changing_status_can_be_the_reason_of_miscalculation` | تم تسليم الطلب وصرف مبلغ المعاملة، وقد يسبب تغيير الحالة خطأ في الحسابات |
+| `resources/lang/sa/messages.php` | `Organized_for_navigation_and_search_engine_optimization.` | منظّم لتسهيل التصفح وتحسين محركات البحث. |
+| `resources/lang/sa/messages.php` | `Other_Setup` | إعدادات أخرى |
+| `resources/lang/sa/messages.php` | `Others` | أخرى |
+| `resources/lang/sa/messages.php` | `Paid_by_manually` | مدفوع يدويًا |
+| `resources/lang/sa/messages.php` | `Payment_success` | تم الدفع بنجاح |
+| `resources/lang/sa/messages.php` | `Pinterest_Pixel` | بكسل Pinterest |
+| `resources/lang/sa/messages.php` | `Please_add_or_checked_items_before_proceeding_to_checkout` | يرجى إضافة منتجات أو تحديدها قبل إتمام الشراء |
+| `resources/lang/sa/messages.php` | `Please_confirm_the_offline_payment_information_before_editing_this_order.` | يرجى تأكيد معلومات الدفع اليدوي قبل تعديل هذا الطلب. |
+| `resources/lang/sa/messages.php` | `Please_login_from_the_admin_login_page` | يرجى تسجيل الدخول من صفحة دخول الإدارة |
+| `resources/lang/sa/messages.php` | `Please_update_the_configuration_first` | يرجى تحديث الإعدادات أولًا |
+| `resources/lang/sa/messages.php` | `Please_wait_for_admin_verification_to_complete_before_taking_further_actions.` | يرجى الانتظار حتى تنتهي الإدارة من التحقق قبل اتخاذ أي إجراء آخر. |
+| `resources/lang/sa/messages.php` | `Pricing_&_others` | التسعير وأمور أخرى |
+| `resources/lang/sa/messages.php` | `Product_Variation` | خيارات المنتج |
+| `resources/lang/sa/messages.php` | `Push_Notification` | الإشعارات الفورية |
+| `resources/lang/sa/messages.php` | `Ratting` | التقييم |
+| `resources/lang/sa/messages.php` | `Refund_Order` | استرداد الطلب |
+| `resources/lang/sa/messages.php` | `Refund_Order_Validity` | مدة صلاحية استرداد الطلب |
+| `resources/lang/sa/messages.php` | `Refund_config_updated_successfully` | تم تحديث إعدادات الاسترداد بنجاح |
+| `resources/lang/sa/messages.php` | `Rejected_note` | ملاحظة الرفض |
+| `resources/lang/sa/messages.php` | `Remove_Withdraw_Request` | إلغاء طلب السحب |
+| `resources/lang/sa/messages.php` | `Request_Timeount` | وقت الطلب |
+| `resources/lang/sa/messages.php` | `Return_order_amount_by_admin` | مبلغ الطلب المُرجَع بواسطة الإدارة |
+| `resources/lang/sa/messages.php` | `Review_Modal` | نافذة التقييم |
+| `resources/lang/sa/messages.php` | `Review_Reply` | الرد على التقييم |
+| `resources/lang/sa/messages.php` | `Robots_Meta_Content_&_OG_Meta_Content` | وسوم Robots التعريفية ووسوم OG التعريفية |
+| `resources/lang/sa/messages.php` | `Same_User_Limit` | حد الاستخدام للمستخدم الواحد |
+| `resources/lang/sa/messages.php` | `Search_Tags` | كلمات البحث |
+| `resources/lang/sa/messages.php` | `Search_ZIP_Code` | ابحث بالرمز البريدي |
+| `resources/lang/sa/messages.php` | `Select_Storage_Connection_Model` | حدد نوع اتصال التخزين |
+| `resources/lang/sa/messages.php` | `Set_how_many_times_AI_can_generate_data_for_each_element_of_the_vendor_panel_or_app` | حدد عدد المرات التي يستطيع فيها الذكاء الاصطناعي توليد بيانات لكل عنصر في لوحة البائع أو تطبيقه |
+| `resources/lang/sa/messages.php` | `Set_how_many_times_AI_can_generate_data_from_an_image_upload_in_vendor_panel_or_vendor_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من رفع الصور في لوحة البائع أو تطبيقه |
+| `resources/lang/sa/messages.php` | `Set_how_many_times_AI_can_generate_data_from_the_vendor_panel_or_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من لوحة البائع أو تطبيقه |
+| `resources/lang/sa/messages.php` | `Set_the_number_of_days_a_customer_can_request_a_refund_after_delivered_an_order._Set_0_to_disable_refund_requests.` | حدد عدد الأيام التي يمكن للعميل خلالها طلب الاسترداد بعد تسليم الطلب. أدخل 0 لتعطيل طلبات الاسترداد. |
+| `resources/lang/sa/messages.php` | `Set_the_stock_limit_for_the_reorder_level_vendors_can_see_all_products_that_need_to_be_restocked_in_a_section_when_they_reach_this_re-order_level` | حدد حد المخزون لإعادة الطلب. يمكن للبائعين رؤية كل المنتجات التي تحتاج إلى إعادة تخزين في قسم خاص عند وصولها إلى هذا الحد |
+| `resources/lang/sa/messages.php` | `Shift_&_Delete` | إزاحة وحذف |
+| `resources/lang/sa/messages.php` | `Shop` | المتجر |
+| `resources/lang/sa/messages.php` | `Shop_Banner` | بانر المتجر |
+| `resources/lang/sa/messages.php` | `Show_Order_For` | عرض الطلبات لـ |
+| `resources/lang/sa/messages.php` | `Snapchat_Pixel` | بكسل Snapchat |
+| `resources/lang/sa/messages.php` | `Someone_used_your_referral_code_once_order_is_placed_you_will_get_your_rewards` | استخدم شخص ما رمز دعوتك، وستحصل على مكافأتك فور تقديمه الطلب |
+| `resources/lang/sa/messages.php` | `Storage_Bucket` | حاوية التخزين (Bucket) |
+| `resources/lang/sa/messages.php` | `Subtitle` | العنوان الفرعي |
+| `resources/lang/sa/messages.php` | `Success_modal` | نافذة النجاح |
+| `resources/lang/sa/messages.php` | `Successfully_seen` | تم الاطلاع بنجاح |
+| `resources/lang/sa/messages.php` | `Suggest_Product_Name` | اقتراح اسم للمنتج |
+| `resources/lang/sa/messages.php` | `Switch_to_Cash_on_Delivery` | التحويل إلى الدفع عند الاستلام |
+| `resources/lang/sa/messages.php` | `System_Vat/Tax` | ضريبة القيمة المضافة/ضريبة النظام |
+| `resources/lang/sa/messages.php` | `TIN` | الرقم الضريبي |
+| `resources/lang/sa/messages.php` | `Tell_me_about_your_item` | أخبرني عن سلعتك |
+| `resources/lang/sa/messages.php` | `The_approved_note_field_is_required` | حقل ملاحظة الموافقة مطلوب |
+| `resources/lang/sa/messages.php` | `The_bottom_banner_type_must_be` | يجب أن يكون نوع البانر السفلي |
+| `resources/lang/sa/messages.php` | `The_description_in_Arabic_must_be_a_string` | يجب أن يكون الوصف بالعربية نصًا |
+| `resources/lang/sa/messages.php` | `The_description_in_english_must_be_a_string` | يجب أن يكون الوصف بالإنجليزية نصًا |
+| `resources/lang/sa/messages.php` | `The_description_must_be_an_array` | يجب أن يكون الوصف قائمة |
+| `resources/lang/sa/messages.php` | `The_email_has_already_been_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/sa/messages.php` | `The_item_purchase_point_must_be_a_numeric_value` | يجب أن تكون نقاط شراء المنتج قيمة رقمية |
+| `resources/lang/sa/messages.php` | `The_item_purchase_point_must_be_at_least_0` | يجب ألا تقل نقاط شراء المنتج عن 0 |
+| `resources/lang/sa/messages.php` | `The_method_name_has_already_been_taken` | اسم الطريقة مستخدم بالفعل |
+| `resources/lang/sa/messages.php` | `The_method_name_must_be_a_string` | يجب أن يكون اسم الطريقة نصًا |
+| `resources/lang/sa/messages.php` | `The_minimum_add_fund_amount_must_be_at_least_1` | يجب ألا يقل الحد الأدنى لمبلغ إضافة الرصيد عن 1 |
+| `resources/lang/sa/messages.php` | `The_minimum_transfer_point_must_be_a_numeric_value` | يجب أن يكون الحد الأدنى لنقاط التحويل قيمة رقمية |
+| `resources/lang/sa/messages.php` | `The_minimum_transfer_point_must_be_at_least_0` | يجب ألا يقل الحد الأدنى لنقاط التحويل عن 0 |
+| `resources/lang/sa/messages.php` | `The_password_must_be_at_least_:min_characters` | يجب ألا تقل كلمة المرور عن :min حرفًا |
+| `resources/lang/sa/messages.php` | `The_phone_number_already_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/sa/messages.php` | `The_rejected_note_field_is_required` | حقل ملاحظة الرفض مطلوب |
+| `resources/lang/sa/messages.php` | `The_stock_limit_must_be_at_least_0` | يجب ألا يقل حد المخزون عن 0 |
+| `resources/lang/sa/messages.php` | `The_tin_certificate_must_be_a_file_of_type_pdf_doc_docx` | يجب أن تكون شهادة الرقم الضريبي ملفًا من نوع pdf doc docx |
+| `resources/lang/sa/messages.php` | `The_tin_certificate_must_be_a_file_of_type_pdf_doc_docx_jpg` | يجب أن تكون شهادة الرقم الضريبي ملفًا من نوع pdf doc docx jpg |
+| `resources/lang/sa/messages.php` | `The_tin_certificate_must_not_exceed_5MB` | يجب ألا يتجاوز حجم شهادة الرقم الضريبي 5 ميجابايت |
+| `resources/lang/sa/messages.php` | `The_tin_expire_date_field_is_required` | حقل تاريخ انتهاء الرقم الضريبي مطلوب |
+| `resources/lang/sa/messages.php` | `The_tin_expire_date_must_be_a_future_date` | يجب أن يكون تاريخ انتهاء الرقم الضريبي في المستقبل |
+| `resources/lang/sa/messages.php` | `The_tin_expire_date_must_be_a_valid_date_format` | يجب أن يكون تاريخ انتهاء الرقم الضريبي بصيغة تاريخ صحيحة |
+| `resources/lang/sa/messages.php` | `The_tin_identification_number_field_is_required` | حقل رقم التعريف الضريبي مطلوب |
+| `resources/lang/sa/messages.php` | `The_tin_identification_number_must_be_string` | يجب أن يكون رقم التعريف الضريبي نصًا |
+| `resources/lang/sa/messages.php` | `The_title_in_Arabic_must_be_a_string` | يجب أن يكون العنوان بالعربية نصًا |
+| `resources/lang/sa/messages.php` | `The_title_in_english_must_be_a_string` | يجب أن يكون العنوان بالإنجليزية نصًا |
+| `resources/lang/sa/messages.php` | `The_title_must_be_a_string` | يجب أن يكون العنوان نصًا |
+| `resources/lang/sa/messages.php` | `The_writer_may_not_be_greater_than_255_characters` | يجب ألا يزيد اسم الكاتب على 255 حرفًا |
+| `resources/lang/sa/messages.php` | `The_writer_must_be_a_string` | يجب أن يكون اسم الكاتب نصًا |
+| `resources/lang/sa/messages.php` | `Theme_Setup` | إعداد القالب |
+| `resources/lang/sa/messages.php` | `This_field_is_read_only_mode.` | هذا الحقل للقراءة فقط. |
+| `resources/lang/sa/messages.php` | `This_order_was_placed_with_the_inhouse_shipping_method_and_must_be_delivered_using_the_shipping_option_selected_by_the_customer_during_checkout.` | تم تقديم هذا الطلب بشحن المنصة، ويجب تسليمه بخيار الشحن الذي حدده العميل عند إتمام الشراء. |
+| `resources/lang/sa/messages.php` | `TikTok_Pixel` | بكسل TikTok |
+| `resources/lang/sa/messages.php` | `To_active_Vat/Tax_calculation_turn_on_the_status.` | لتفعيل احتساب ضريبة القيمة المضافة/الضريبة، شغّل الحالة. |
+| `resources/lang/sa/messages.php` | `To_turn_vacation_mode_click_go_vacation_mode_button.` | لتشغيل وضع الإجازة اضغط زر الانتقال إلى وضع الإجازة. |
+| `resources/lang/sa/messages.php` | `Total_Order` | إجمالي الطلبات |
+| `resources/lang/sa/messages.php` | `Total_Product` | إجمالي المنتجات |
+| `resources/lang/sa/messages.php` | `Total_Review` | إجمالي التقييمات |
+| `resources/lang/sa/messages.php` | `Total_Reviews` | إجمالي التقييمات |
+| `resources/lang/sa/messages.php` | `Total_Used` | إجمالي مرات الاستخدام |
+| `resources/lang/sa/messages.php` | `Try_after_sometime` | حاول لاحقًا |
+| `resources/lang/sa/messages.php` | `Twillo` | خدمة Twilio |
+| `resources/lang/sa/messages.php` | `Until_I_change` | حتى أوقفه بنفسي |
+| `resources/lang/sa/messages.php` | `Until_i_Change` | حتى أوقفه بنفسي |
+| `resources/lang/sa/messages.php` | `Upload_Icon` | رفع الأيقونة |
+| `resources/lang/sa/messages.php` | `Upload_your_Header_Image` | قم بتحميل صورة الترويسة |
+| `resources/lang/sa/messages.php` | `Use_this_switch_to_turn_AI_features_on_or_off_for_your_platform.` | استخدم هذا المفتاح لتشغيل ميزات الذكاء الاصطناعي أو إيقافها في منصتك. |
+| `resources/lang/sa/messages.php` | `VAT/Tax_Edit` | تعديل ضريبة القيمة المضافة/الضريبة |
+| `resources/lang/sa/messages.php` | `Vacation_Note` | ملاحظة الإجازة |
+| `resources/lang/sa/messages.php` | `Variation_Name` | اسم النوع |
+| `resources/lang/sa/messages.php` | `Variations_Stock` | مخزون الخيارات |
+| `resources/lang/sa/messages.php` | `Vendor_Can_Set_Minimum_Order_Amount` | يمكن للبائع تحديد الحد الأدنى لمبلغ الطلب |
+| `resources/lang/sa/messages.php` | `Verify_OTP` | التحقق من رمز التحقق |
+| `resources/lang/sa/messages.php` | `Visit_Vendor` | زيارة البائع |
+| `resources/lang/sa/messages.php` | `Want_to_Turn_OFF_Active_Clearance_Sale_product` | هل تريد إيقاف منتج تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `Want_to_Turn_ON_Active_Clearance_Sale_product` | هل تريد تشغيل منتج تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `We_are_sorry_server_is_not_responding` | عذرًا، الخادم لا يستجيب |
+| `resources/lang/sa/messages.php` | `When_ON` | عند التشغيل |
+| `resources/lang/sa/messages.php` | `When_change_shipping_method_to_product_wise_then_you_need_to_set_individual_shipping_cost_in_every_product` | عند اختيار الشحن حسب المنتج يلزم تحديد تكلفة الشحن لكل منتج |
+| `resources/lang/sa/messages.php` | `When_enabled,_the_Customer_Wallet_will_appear_as_a_refund_option_whenever_an_admin_processes_a_refund.` | عند التفعيل ستظهر محفظة العميل خيارًا للاسترداد كلما عالجت الإدارة طلب استرداد. |
+| `resources/lang/sa/messages.php` | `Who_share_the_Code` | من يشارك الرمز |
+| `resources/lang/sa/messages.php` | `Withdraw` | سحب |
+| `resources/lang/sa/messages.php` | `Withdraw_Denied` | تم رفض طلب السحب |
+| `resources/lang/sa/messages.php` | `Withdraw_Information` | معلومات السحب |
+| `resources/lang/sa/messages.php` | `Withdraw_information_View` | عرض معلومات السحب |
+| `resources/lang/sa/messages.php` | `Write_the_statement_to_inform_that_this_is_protected_by_copyright_law` | اكتب بيانًا يفيد بأن هذا المحتوى محمي بموجب قانون حقوق النشر |
+| `resources/lang/sa/messages.php` | `You_can_also_export_the_vendor_VAT_list_for_reporting_or_record-keeping_purposes.` | يمكنك أيضًا تصدير قائمة ضريبة القيمة المضافة للبائعين لأغراض إعداد التقارير أو حفظ السجلات. |
+| `resources/lang/sa/messages.php` | `You_can_easily_filter_the_vendor_VAT_report_to_view_only_the_data_you_need._Select_an_individual_vendor_to_see_their_specific_VAT_records,_and_apply_a_date_range_to_narrow_the_report_to_a_particular_period.` | يمكنك بسهولة تصفية تقرير ضريبة القيمة المضافة للبائعين لعرض البيانات التي تحتاجها فقط. اختر بائعًا لرؤية سجلاته الضريبية، وحدد نطاقًا زمنيًا لحصر التقرير في فترة معينة. |
+| `resources/lang/sa/messages.php` | `You_will_be_logout_from_your_panel.` | سيتم تسجيل خروجك من لوحتك. |
+| `resources/lang/sa/messages.php` | `Your_shop_is_now_on_live_status.` | متجرك ظاهر للعملاء الآن. |
+| `resources/lang/sa/messages.php` | `access_the_events_manager_by_clicking_on_connect_data_sources_in_the_top_right_corner.` | افتح مدير الأحداث بالنقر على ربط مصادر البيانات في الزاوية اليمنى العليا. |
+| `resources/lang/sa/messages.php` | `active_clearance_sale_offer` | عرض تخفيضات التصفية النشط |
+| `resources/lang/sa/messages.php` | `active_pos_for_vendor_indicates_that_the_point-of-sale_feature_is_currently_working_as_a_seller.` | تعني نقطة البيع النشطة للبائع أن ميزة نقطة البيع مفعّلة للبائع حاليًا. |
+| `resources/lang/sa/messages.php` | `add_a_note_for_the_admin_that_will_be_displayed_while_you_are_in_vacation_mode` | أضف ملاحظة للإدارة تظهر أثناء وضع الإجازة |
+| `resources/lang/sa/messages.php` | `add_color-wise_product_images_here` | أضف صور المنتج حسب اللون هنا |
+| `resources/lang/sa/messages.php` | `add_different_types_of_currency_for_different_types_of_country.` | أضف عملات مختلفة لبلدان مختلفة. |
+| `resources/lang/sa/messages.php` | `add_faqs_from_this_section_you_can_add_ass_many_question_as_you_want` | أضف الأسئلة الشائعة من هذا القسم، ويمكنك إضافة أي عدد تريده من الأسئلة |
+| `resources/lang/sa/messages.php` | `add_fund_to_wallet_success` | تمت إضافة الرصيد إلى المحفظة |
+| `resources/lang/sa/messages.php` | `add_funds_to_wallet` | إضافة رصيد إلى المحفظة |
+| `resources/lang/sa/messages.php` | `add_meta_titles_descriptions_and_images_for_blogs` | أضف العناوين والأوصاف والصور التعريفية للمقالات |
+| `resources/lang/sa/messages.php` | `add_meta_titles_descriptions_and_images_for_products` | أضف العناوين والأوصاف والصور التعريفية للمنتجات |
+| `resources/lang/sa/messages.php` | `add_product_show_in_the_clearance_offer_section_in_customer_app_and_website` | إضافة منتج ليظهر في قسم عرض التصفية في تطبيق العميل والموقع |
+| `resources/lang/sa/messages.php` | `add_refund_amount_to_wallet_status_indicates_whether_the_system_is_currently_set_to_automatically_credit_refunded_amounts_to_the_customers_wallet.` | توضح حالة إضافة المبلغ المسترد إلى المحفظة ما إذا كان النظام يضيف المبالغ المستردة تلقائيًا إلى محفظة العميل. |
+| `resources/lang/sa/messages.php` | `add_relevant_input_fields_for_customers_to_fill-up_after_completing_the_offline_payment` | أضف حقول الإدخال التي يملؤها العملاء بعد إتمام الدفع اليدوي |
+| `resources/lang/sa/messages.php` | `add_the_blogs_title_name_taglines_etc_here` | أضف هنا عنوان المقال واسمه وعباراته الترويجية وغيرها |
+| `resources/lang/sa/messages.php` | `add_the_clearance_sale_taglines_etc_here.` | أضف هنا العبارات الترويجية لتخفيضات التصفية وغيرها. |
+| `resources/lang/sa/messages.php` | `add_the_products_title_name_taglines_etc_here` | أضف هنا عنوان المنتج واسمه وعباراته الترويجية وغيرها |
+| `resources/lang/sa/messages.php` | `add_the_unique_client_ID` | أضف معرّف العميل الفريد |
+| `resources/lang/sa/messages.php` | `add_your_apple_app_store_link_to_redirect_users_when_the_app_is_not_installed_or_requires_update` | أضف رابط تطبيقك في متجر Apple لتوجيه المستخدمين إليه عندما لا يكون التطبيق مثبتًا أو يحتاج إلى تحديث |
+| `resources/lang/sa/messages.php` | `adding_a_new_currency_requires_the_specification_of_its_name,_currency_symbol,_currency_code,_and_its_exchange_rate_relative_to_the_default_currency.` | تتطلب إضافة عملة جديدة تحديد اسمها ورمزها المختصر وكود العملة وسعر صرفها مقابل العملة الافتراضية. |
+| `resources/lang/sa/messages.php` | `additional_image_is_required` | الصورة الإضافية مطلوبة |
+| `resources/lang/sa/messages.php` | `admin_can_add_images_one_by_one,_or_use_multiple_image_uploads_to_add_many_pictures_at_the_same_time.` | يمكن للإدارة إضافة الصور واحدة تلو الأخرى، أو رفع عدة صور دفعة واحدة. |
+| `resources/lang/sa/messages.php` | `admin_can_search_for_a_country_name.` | يمكن للإدارة البحث عن اسم البلد. |
+| `resources/lang/sa/messages.php` | `admin_can_search_for_zip_codes.` | يمكن للإدارة البحث عن الرموز البريدية. |
+| `resources/lang/sa/messages.php` | `admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method` | تتولى الإدارة الشحن عند اختيار شحن المنصة |
+| `resources/lang/sa/messages.php` | `admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method.` | تتولى الإدارة الشحن عند اختيار شحن المنصة. |
+| `resources/lang/sa/messages.php` | `after_change_any_setup_in_this_page_must_click_the_save_information` | بعد تغيير أي إعداد في هذه الصفحة يجب الضغط على حفظ المعلومات |
+| `resources/lang/sa/messages.php` | `after_that,_select_the_i_will_use_a_tag_manager_dropdown_and_copy_your_partner_id_from_the_box_provided.` | بعد ذلك اختر من القائمة المنسدلة «سأستخدم مدير العلامات» وانسخ معرّف الشريك من المربع المعروض. |
+| `resources/lang/sa/messages.php` | `after_the_payment,_the_customer_or_admin_must_update_the_payment_details_in_the_order.` | بعد الدفع، يجب على العميل أو الإدارة تحديث تفاصيل الدفع في الطلب. |
+| `resources/lang/sa/messages.php` | `after_the_theme_file_is_successfully_uploaded,_you_will_be_given_the_option_to_activate_it_immediately` | بعد رفع ملف القالب بنجاح، سيظهر لك خيار تفعيله فورًا |
+| `resources/lang/sa/messages.php` | `alex` | أليكس |
+| `resources/lang/sa/messages.php` | `all_Priority` | جميع الأولويات |
+| `resources/lang/sa/messages.php` | `all_Status` | كل الحالات |
+| `resources/lang/sa/messages.php` | `all_Vat_List` | قائمة جميع ضرائب القيمة المضافة |
+| `resources/lang/sa/messages.php` | `all_Vendor` | كل البائعين |
+| `resources/lang/sa/messages.php` | `all_messages_are_in_translated` | تُرجمت جميع الرسائل |
+| `resources/lang/sa/messages.php` | `all_status` | كل الحالات |
+| `resources/lang/sa/messages.php` | `all_vendor` | كل البائعين |
+| `resources/lang/sa/messages.php` | `alongside_your_store_multiple_vendor_can_register_and_open_their_store` | إلى جانب متجرك، يمكن لعدة بائعين التسجيل وفتح متاجرهم |
+| `resources/lang/sa/messages.php` | `already_Settled` | تمت تسويته بالفعل |
+| `resources/lang/sa/messages.php` | `also_show_in_home_page` | يظهر أيضًا في الصفحة الرئيسية |
+| `resources/lang/sa/messages.php` | `and_you_can_restrict_it_with_http_refer` | ويمكنك تقييده بحسب المُحيل (HTTP referrer) |
+| `resources/lang/sa/messages.php` | `android_sha256_fingerprint_for_user_app` | بصمة SHA256 لتطبيق العميل على Android |
+| `resources/lang/sa/messages.php` | `android_sha256_fingerprint_is_required` | بصمة SHA256 لـ Android مطلوبة |
+| `resources/lang/sa/messages.php` | `approved_/_rejected_note` | ملاحظة الاعتماد / الرفض |
+| `resources/lang/sa/messages.php` | `are_you_sure_to_delete_the_FAQ` | هل أنت متأكد من حذف هذا السؤال الشائع |
+| `resources/lang/sa/messages.php` | `are_you_sure_to_delete_the_social_media` | هل أنت متأكد من حذف حساب التواصل الاجتماعي هذا؟ |
+| `resources/lang/sa/messages.php` | `are_you_sure_to_turn_off_the_pinterest_pixel` | هل أنت متأكد من إيقاف تشغيل بكسل Pinterest؟ |
+| `resources/lang/sa/messages.php` | `are_you_sure_to_turn_on_the_Twitter_pixel` | هل أنت متأكد من تشغيل بكسل X (تويتر)؟ |
+| `resources/lang/sa/messages.php` | `are_you_sure_to_turn_on_the_meta_pixel` | هل أنت متأكد من تشغيل Meta Pixel |
+| `resources/lang/sa/messages.php` | `are_you_sure_to_turn_on_the_pinterest_pixel` | هل أنت متأكد من تشغيل بكسل Pinterest؟ |
+| `resources/lang/sa/messages.php` | `are_you_sure_want_to_cleaned_the_selected_database` | هل أنت متأكد أنك تريد مسح بيانات قاعدة البيانات المحددة |
+| `resources/lang/sa/messages.php` | `are_you_sure_want_to_cleaned_the_selected_logs` | هل أنت متأكد أنك تريد مسح السجلات المحددة |
+| `resources/lang/sa/messages.php` | `attribute_Variation` | خيارات الخاصية |
+| `resources/lang/sa/messages.php` | `banner_URL` | رابط البانر |
+| `resources/lang/sa/messages.php` | `banner_added_successfully` | تمت إضافة البانر بنجاح |
+| `resources/lang/sa/messages.php` | `banner_table` | جدول البانرات |
+| `resources/lang/sa/messages.php` | `be_careful_when_change_anything_in_this_page._they_are_directly_connected_to_your_system_database` | كن حذرًا عند تغيير أي شيء في هذه الصفحة، فهي متصلة مباشرة بقاعدة بيانات نظامك |
+| `resources/lang/sa/messages.php` | `before_delivered_you_need_to_make_payment_status_paid` | قبل توصيل الطلب يلزم جعل حالة الدفع «مدفوع» |
+| `resources/lang/sa/messages.php` | `best_practices_for_data_purging_and_optimization.` | أفضل الممارسات لحذف البيانات القديمة وتحسين قاعدة البيانات. |
+| `resources/lang/sa/messages.php` | `billing` | الفوترة |
+| `resources/lang/sa/messages.php` | `bin_Number` | رقم BIN |
+| `resources/lang/sa/messages.php` | `block` | حظر |
+| `resources/lang/sa/messages.php` | `bucket` | حاوية التخزين |
+| `resources/lang/sa/messages.php` | `business` | النشاط التجاري |
+| `resources/lang/sa/messages.php` | `business_Process` | خطوات العمل |
+| `resources/lang/sa/messages.php` | `button_otherwise_changes_are_not_work.` | الزر وإلا فلن تُطبَّق التغييرات. |
+| `resources/lang/sa/messages.php` | `by_this_section_you_can_grab_the_customer_trust_that_will_increase_you_revenue.` | من خلال هذا القسم يمكنك كسب ثقة العملاء مما سيزيد من إيراداتك. |
+| `resources/lang/sa/messages.php` | `by_turning_on_maintenance_mode_control_your_all_system_&_function` | بتشغيل وضع الصيانة تتحكم في النظام ووظائفه بالكامل |
+| `resources/lang/sa/messages.php` | `calculate_VAT_exclude_product_price` | حساب ضريبة القيمة المضافة بدون تضمينها في سعر المنتج |
+| `resources/lang/sa/messages.php` | `calculate_VAT_include_product_price` | حساب ضريبة القيمة المضافة ضمن سعر المنتج |
+| `resources/lang/sa/messages.php` | `cash_on_delivery_(cod)_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.` | الدفع عند الاستلام (COD) يعني أن العملاء يدفعون ثمن طلبهم نقدًا عندما يوصله مندوب التوصيل إلى عنوانهم. |
+| `resources/lang/sa/messages.php` | `cash_on_delivery_means_customers_pay_for_their_online_order_with_cash_when_the_delivery_person_brings_it_to_their_address.` | الدفع عند الاستلام يعني أن العملاء يدفعون ثمن طلبهم نقدًا عندما يوصله مندوب التوصيل إلى عنوانهم. |
+| `resources/lang/sa/messages.php` | `change_the_shipping_responsibility_to_Inhouse` | غيّر مسؤولية الشحن إلى المنصة |
+| `resources/lang/sa/messages.php` | `change_the_shipping_responsibility_to_Vendor_Wise` | غيّر مسؤولية الشحن إلى «حسب البائع» |
+| `resources/lang/sa/messages.php` | `changing_some_settings_will_take_time_to_show_effect_please_clear_session_or_wait_for_60_minutes_else_browse_from_incognito_mode` | قد يستغرق ظهور أثر بعض الإعدادات وقتًا، امسح الجلسة أو انتظر 60 دقيقة، أو تصفّح في وضع التصفح المتخفي |
+| `resources/lang/sa/messages.php` | `character_Limit` | حد الأحرف |
+| `resources/lang/sa/messages.php` | `clean_database` | تنظيف قاعدة البيانات |
+| `resources/lang/sa/messages.php` | `clearance_sale_duration_is_required` | مدة تخفيضات التصفية مطلوبة |
+| `resources/lang/sa/messages.php` | `clearance_sale_products` | منتجات تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `click_continue_and_download_the_file_in_device_named_AuthKey_ID.p8_(store_it_safely_and_it_is_used_for_push_notification)` | انقر فوق متابعة ثم نزّل الملف المسمى AuthKey ID.p8 على جهازك (احفظه بأمان فهو يُستخدم للإشعارات الفورية) |
+| `resources/lang/sa/messages.php` | `click_on_business_in_the_top_bar_and_select_business_details_from_the_dropdown_menu.` | انقر على «Business» في الشريط العلوي واختر «Business details» من القائمة المنسدلة. |
+| `resources/lang/sa/messages.php` | `client_key_should_have_enable_map` | يجب تفعيل الخرائط في مفتاح العميل |
+| `resources/lang/sa/messages.php` | `code_with_a_minimum_length_requirement_of_6_characters` | رمز لا يقل طوله عن 6 أحرف |
+| `resources/lang/sa/messages.php` | `collect_Cash` | تحصيل النقد |
+| `resources/lang/sa/messages.php` | `collect_cash` | تحصيل النقد |
+| `resources/lang/sa/messages.php` | `colour_wise_product_image` | صور المنتج حسب اللون |
+| `resources/lang/sa/messages.php` | `come_back_soon` | عد قريبًا |
+| `resources/lang/sa/messages.php` | `commission_Earning` | أرباح العمولة |
+| `resources/lang/sa/messages.php` | `commission_given` | العمولة المدفوعة |
+| `resources/lang/sa/messages.php` | `common_types_include_vat_(value_added_tax),_gst_(goods_and_services_tax),_and_income_tax.` | تشمل الأنواع الشائعة VAT (ضريبة القيمة المضافة) وGST (ضريبة السلع والخدمات) وضريبة الدخل. |
+| `resources/lang/sa/messages.php` | `company_name_must_be_a_string` | يجب أن يكون اسم الشركة نصًا |
+| `resources/lang/sa/messages.php` | `config_data_updated` | تم تحديث بيانات الإعدادات |
+| `resources/lang/sa/messages.php` | `copied_to_the_clipboard` | تم النسخ إلى الحافظة |
+| `resources/lang/sa/messages.php` | `country_code_must_be_a_string` | يجب أن يكون رمز البلد نصًا |
+| `resources/lang/sa/messages.php` | `current_stock_qty` | كمية المخزون الحالية |
+| `resources/lang/sa/messages.php` | `currently_no_payment_gateway_supported_your_currency_active_at_least_one_gateway_that_support_your_currency._to_change_currency_setup_visit` | لا توجد حاليًا بوابة دفع تدعم عملتك، فعّل بوابة واحدة على الأقل تدعمها. لتغيير إعداد العملة تفضل بزيارة |
+| `resources/lang/sa/messages.php` | `default_Pages_Robots_Meta_Content_Settings` | إعدادات وسوم Robots التعريفية للصفحات الافتراضية |
+| `resources/lang/sa/messages.php` | `deined_note` | ملاحظة الرفض |
+| `resources/lang/sa/messages.php` | `delete_modal` | نافذة الحذف |
+| `resources/lang/sa/messages.php` | `delete_successful` | تم الحذف بنجاح |
+| `resources/lang/sa/messages.php` | `delivery_Available_Country` | الدول المتاح التوصيل إليها |
+| `resources/lang/sa/messages.php` | `delivery_available_countries` | الدول المتاح التوصيل إليها |
+| `resources/lang/sa/messages.php` | `deliveryman_Incentive` | حافز مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `deliveryman_app` | تطبيق مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `deliveryman_image` | صورة مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `deliveryman_info` | معلومات المندوب |
+| `resources/lang/sa/messages.php` | `denial_note` | ملاحظة الرفض |
+| `resources/lang/sa/messages.php` | `denied` | مرفوض |
+| `resources/lang/sa/messages.php` | `deny` | رفض |
+| `resources/lang/sa/messages.php` | `dev` | بيئة التطوير |
+| `resources/lang/sa/messages.php` | `digit_after_decimal_point_indicates_the_zeros_after_the_decimal_point.` | عدد الخانات بعد الفاصلة العشرية يحدد عدد الأصفار بعد الفاصلة. |
+| `resources/lang/sa/messages.php` | `digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_(e.g.,_bkash,_nagad,_rocket),_credit/debit_cards,_or_internet_banking_before_the_product_is_shipped.` | يتيح الدفع الرقمي للعملاء دفع طلباتهم عبر الإنترنت بطرق مثل محافظ الهاتف المحمول (مثل bKash أو Nagad أو Rocket) أو بطاقات الائتمان/الخصم أو الخدمات المصرفية عبر الإنترنت قبل شحن المنتج. |
+| `resources/lang/sa/messages.php` | `digital_payment_lets_customers_pay_online_for_their_orders_using_methods_like_mobile_wallets_eg_(bkash,_nagad,_rocket)_credit_debit_cards_or_internet_banking_integrated_within_the_system_when_the_order_is_placed.` | يتيح الدفع الرقمي للعملاء دفع طلباتهم عبر الإنترنت عند تقديم الطلب بطرق مثل محافظ الهاتف المحمول (مثل bKash وNagad وRocket) أو بطاقات الائتمان والخصم أو الخدمات المصرفية عبر الإنترنت المدمجة في النظام. |
+| `resources/lang/sa/messages.php` | `digitally_paid` | المدفوعة رقميًا |
+| `resources/lang/sa/messages.php` | `disabling_Deliveryman_App_addon_status_will_disable_the_API_for_use` | سيؤدي تعطيل إضافة تطبيق مندوب التوصيل إلى تعطيل استخدام واجهة برمجة التطبيقات |
+| `resources/lang/sa/messages.php` | `disabling_this_option_will_temporarily_close_the_inhouse_shop_on_the_customer_app_and_website` | سيؤدي تعطيل هذا الخيار إلى إغلاق متجر المنصة مؤقتًا في تطبيق العميل والموقع |
+| `resources/lang/sa/messages.php` | `discount_Given` | الخصم الممنوح |
+| `resources/lang/sa/messages.php` | `download_URL_For_Deliveryman_App` | رابط تنزيل تطبيق مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `download_URL_For_Vendor_App` | رابط تنزيل تطبيق البائع |
+| `resources/lang/sa/messages.php` | `download_URL_For_user_App` | رابط تنزيل تطبيق المستخدم |
+| `resources/lang/sa/messages.php` | `download_URL_for_user_app` | رابط تنزيل تطبيق العميل |
+| `resources/lang/sa/messages.php` | `download_the_file_in_device_named` | نزّل على جهازك الملف المسمى |
+| `resources/lang/sa/messages.php` | `drag_&_drop_your_image` | اسحب صورتك وأفلتها |
+| `resources/lang/sa/messages.php` | `driver_field_is_required` | حقل المشغّل مطلوب |
+| `resources/lang/sa/messages.php` | `during_use_this_from_website_or_app_need_real_required_data.` | عند استخدامها من الموقع أو التطبيق يلزم إدخال بيانات حقيقية. |
+| `resources/lang/sa/messages.php` | `during_use_this_from_website_or_app_use_fake_required_data_to_test_payment_gateway_work_properly_or_not` | عند استخدامها من الموقع أو التطبيق، أدخل بيانات تجريبية للتأكد من أن بوابة الدفع تعمل بشكل صحيح |
+| `resources/lang/sa/messages.php` | `earning` | الأرباح |
+| `resources/lang/sa/messages.php` | `earning_Statement` | بيان الأرباح |
+| `resources/lang/sa/messages.php` | `earning_statement` | كشف الأرباح |
+| `resources/lang/sa/messages.php` | `earning_statistics` | إحصائيات الأرباح |
+| `resources/lang/sa/messages.php` | `edit_blog` | تعديل المقال |
+| `resources/lang/sa/messages.php` | `either_images_or_file_required` | يلزم إرفاق صور أو ملف |
+| `resources/lang/sa/messages.php` | `email_ID` | عنوان البريد الإلكتروني |
+| `resources/lang/sa/messages.php` | `email_already_has_been_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/sa/messages.php` | `email_already_taken` | البريد الإلكتروني مستخدم بالفعل |
+| `resources/lang/sa/messages.php` | `emergency_Contact` | جهة اتصال للطوارئ |
+| `resources/lang/sa/messages.php` | `enabling_Deliveryman_App_addon_status_will_allow_the_API_for_use` | سيؤدي تفعيل إضافة تطبيق مندوب التوصيل إلى السماح باستخدام واجهة برمجة التطبيقات |
+| `resources/lang/sa/messages.php` | `enabling_offline_payment_will_make_it_available_as_a_payment_option_for_customers_during_the_checkout_process` | عند تفعيل الدفع اليدوي يصبح خيار دفع متاحًا للعملاء أثناء إتمام الشراء |
+| `resources/lang/sa/messages.php` | `enter_the_URL_of_your_website_as_an_authorized_JavaScript_origin` | أدخل رابط موقعك كمصدر JavaScript معتمد (Authorized JavaScript origin) |
+| `resources/lang/sa/messages.php` | `enter_the_driver_for_your_mailing_service` | أدخل مشغّل (Driver) خدمة البريد الخاصة بك |
+| `resources/lang/sa/messages.php` | `enter_your_bucket` | أدخل اسم حاوية التخزين (Bucket) |
+| `resources/lang/sa/messages.php` | `enter_your_email_ID` | أدخل عنوان بريدك الإلكتروني |
+| `resources/lang/sa/messages.php` | `estimated_delivery_time.` | وقت التوصيل المتوقع. |
+| `resources/lang/sa/messages.php` | `excel` | إكسل |
+| `resources/lang/sa/messages.php` | `exclude_with_product` | غير شاملة في سعر المنتج |
+| `resources/lang/sa/messages.php` | `expense_Transaction_Statement` | كشف معاملات المصروفات |
+| `resources/lang/sa/messages.php` | `explore_other_themes` | استكشاف قوالب أخرى |
+| `resources/lang/sa/messages.php` | `explore_our_vendor_FAQ_section_for_answers_to_any_queries_you_may_have_about_joining_our_platform_as_a_vendor` | تصفح قسم الأسئلة الشائعة للبائعين لتجد إجابات استفساراتك حول الانضمام إلى منصتنا كبائع |
+| `resources/lang/sa/messages.php` | `extension` | الامتداد |
+| `resources/lang/sa/messages.php` | `false` | خطأ |
+| `resources/lang/sa/messages.php` | `flat` | مبلغ ثابت |
+| `resources/lang/sa/messages.php` | `footer_Banner` | بانر التذييل |
+| `resources/lang/sa/messages.php` | `for` | لـ |
+| `resources/lang/sa/messages.php` | `for_android` | لنظام Android |
+| `resources/lang/sa/messages.php` | `forget_Password_Setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/sa/messages.php` | `forget_password_setup` | إعداد استعادة كلمة المرور |
+| `resources/lang/sa/messages.php` | `forget_password_setup_allows_users_who_have_forgotten_their_account_password_to_easily_reset_it_and_regain_access.` | يتيح إعداد استعادة كلمة المرور للمستخدمين الذين نسوا كلمة مرور حساباتهم إعادة تعيينها بسهولة واستعادة الوصول إليها. |
+| `resources/lang/sa/messages.php` | `free_Delivery_Over_Amount` | توصيل مجاني للطلبات فوق مبلغ |
+| `resources/lang/sa/messages.php` | `free_Shipping_Over_Order_Amount_Discount` | خصم الشحن المجاني للطلبات التي تتجاوز مبلغًا معينًا |
+| `resources/lang/sa/messages.php` | `free_delivery_over($):_admin_can_define_the_exact_dollar_amount_(usd)_that_an_order_needs_to_exceed_for_the_customer_to_automatically_receive_free_shipping.` | توصيل مجاني فوق ($): يمكن للإدارة تحديد المبلغ بالدولار (USD) الذي يجب أن يتجاوزه الطلب ليحصل العميل على شحن مجاني تلقائيًا. |
+| `resources/lang/sa/messages.php` | `free_delivery_over_amount` | توصيل مجاني للطلبات فوق مبلغ |
+| `resources/lang/sa/messages.php` | `free_delivery_over_amount_for_every_vendor_if_they_do_not_set_any_range_yet` | حد التوصيل المجاني لكل بائع لم يحدد حدًا بعد |
+| `resources/lang/sa/messages.php` | `fund_added_successfully` | تمت إضافة الرصيد بنجاح |
+| `resources/lang/sa/messages.php` | `generates_left` | محاولات توليد متبقية |
+| `resources/lang/sa/messages.php` | `go_to_the_Facebook_Developer_website` | انتقل إلى موقع Facebook للمطورين |
+| `resources/lang/sa/messages.php` | `google_map_apis` | واجهات برمجة خرائط جوجل |
+| `resources/lang/sa/messages.php` | `google_search_console` | أداة Google Search Console |
+| `resources/lang/sa/messages.php` | `got_it` | فهمت |
+| `resources/lang/sa/messages.php` | `has_been_placed.` | تم تقديمه بنجاح. |
+| `resources/lang/sa/messages.php` | `he_direct_url_to_your_profile_on_that_platform.` | الرابط المباشر لملفك الشخصي على تلك المنصة. |
+| `resources/lang/sa/messages.php` | `header_Banner` | بانر الترويسة |
+| `resources/lang/sa/messages.php` | `here_with_the_section_content_vendors_will_get_the_download_links_of_android_&_ios_app_download.` | من محتوى هذا القسم سيحصل البائعون على روابط تنزيل تطبيقي Android وiOS. |
+| `resources/lang/sa/messages.php` | `here_you_can_see_your_business_tin_certificate.` | هنا يمكنك الاطلاع على شهادة الرقم الضريبي لنشاطك التجاري. |
+| `resources/lang/sa/messages.php` | `here_you_can_set_your_brand_logo_and_cover_for_website_and_app.` | هنا يمكنك تعيين شعار علامتك التجارية وصورة الغلاف للموقع والتطبيق. |
+| `resources/lang/sa/messages.php` | `here_you_can_setup_how_many_days_a_customer_has_to_send_a_refund_request_and_how_can_admin_send_the_refund_amount_,_to_change_the_customer_wallet_setting_,` | هنا يمكنك تحديد عدد الأيام المتاحة للعميل لإرسال طلب استرداد، وكيف ترسل الإدارة مبلغ الاسترداد، ولتغيير إعداد محفظة العميل، |
+| `resources/lang/sa/messages.php` | `here_you_can_setup_which_type_of_business_model_you_want_to_sell_your_products_you_can_choose_only_one_option_at_a_time.` | هنا يمكنك تحديد نموذج العمل الذي تريد بيع منتجاتك به، ويمكنك اختيار خيار واحد فقط في كل مرة. |
+| `resources/lang/sa/messages.php` | `here_you_can_setup_your_vat_type_&_vat_rate_for_the_vat_type.` | هنا يمكنك إعداد نوع ضريبة القيمة المضافة ونسبتها. |
+| `resources/lang/sa/messages.php` | `here_you_can_show_vendors_how_your_business_are_working_to_attract_them_sell_in_your_system` | هنا يمكنك أن توضح للبائعين كيف يسير عملك لجذبهم إلى البيع في نظامك |
+| `resources/lang/sa/messages.php` | `here_you_setup_your_all_push_notification` | هنا تضبط جميع الإشعارات الفورية |
+| `resources/lang/sa/messages.php` | `history` | السجل |
+| `resources/lang/sa/messages.php` | `hits` | عدد الزيارات |
+| `resources/lang/sa/messages.php` | `host_field_is_required` | حقل المضيف مطلوب |
+| `resources/lang/sa/messages.php` | `if_disabled_Vendors_cannot_set_the_minimum_order_amount_for_their_store_and_the_admin_will_set_it` | عند الإيقاف لا يستطيع البائعون تحديد الحد الأدنى للطلب في متاجرهم، وتحدده الإدارة |
+| `resources/lang/sa/messages.php` | `if_disabled_brand_section_will_be_hidden_from_the_customer_app_and_website` | عند الإيقاف يُخفى قسم العلامات التجارية من تطبيق العميل والموقع |
+| `resources/lang/sa/messages.php` | `if_disabled_customer_wallet_option_will_be_hidden_from_their_account` | عند الإيقاف يُخفى خيار المحفظة من حساب العميل |
+| `resources/lang/sa/messages.php` | `if_disabled_customers_can_only_pay_through_the_system_supported_payment_methods` | عند الإيقاف لا يستطيع العملاء الدفع إلا بطرق الدفع التي يدعمها النظام |
+| `resources/lang/sa/messages.php` | `if_disabled_customers_will_not_receive_notifications_on_their_devices` | عند الإيقاف لن يتلقى العملاء إشعارات على أجهزتهم |
+| `resources/lang/sa/messages.php` | `if_disabled_customers_would_not_be_able_to_add_money_to_their_wallet` | عند الإيقاف لن يتمكن العملاء من إضافة أموال إلى محافظهم |
+| `resources/lang/sa/messages.php` | `if_disabled_deliverymen_do_not_need_to_verify_the_order_deliveries` | عند الإيقاف لا يلزم المندوبين التحقق من تسليم الطلبات |
+| `resources/lang/sa/messages.php` | `if_disabled_loyalty_point_option_will_be_hidden_from_the_customers_each_order_when_order_place` | عند الإيقاف تُخفى نقاط الولاء من كل طلب عند تقديم العميل له |
+| `resources/lang/sa/messages.php` | `if_disabled_there_will_be_no_delivery_restrictions_for_admin_or_vendors` | عند الإيقاف لن تكون هناك قيود على التوصيل للإدارة أو البائعين |
+| `resources/lang/sa/messages.php` | `if_disabled_this_banner_will_be_hidden_from_the_website_and_customer_app` | عند الإيقاف يُخفى هذا البانر من الموقع وتطبيق العميل |
+| `resources/lang/sa/messages.php` | `if_disabled_this_clearance_sale_product_will_be_hidden_to_users_on_the_website_and_app` | عند الإيقاف يُخفى منتج تخفيضات التصفية هذا عن المستخدمين في الموقع والتطبيق |
+| `resources/lang/sa/messages.php` | `if_disabled_this_employee_can_not_log_in_to_the_system_and_perform_his_role` | عند الإيقاف لا يستطيع هذا الموظف تسجيل الدخول إلى النظام وأداء مهامه |
+| `resources/lang/sa/messages.php` | `if_disabled_this_flash_sale_will_be_hidden_from_the_user_website_and_customer_app` | عند الإيقاف يُخفى هذا العرض الخاطف من الموقع وتطبيق العميل |
+| `resources/lang/sa/messages.php` | `if_disabled_users_would_not_receive_this_mail` | عند الإيقاف لن يتلقى المستخدمون هذا البريد |
+| `resources/lang/sa/messages.php` | `if_disabled_vendors_can_not_sell_digital_products_in_their_shops` | عند الإيقاف لا يستطيع البائعون بيع المنتجات الرقمية في متاجرهم |
+| `resources/lang/sa/messages.php` | `if_enable_this_newly_uploaded` | عند تفعيل هذا، فإن الملفات المرفوعة حديثًا |
+| `resources/lang/sa/messages.php` | `if_enable_this_newly_uploaded/created_files_and_data_will_store_to_local_storage.` | عند تفعيل هذا، ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين المحلي. |
+| `resources/lang/sa/messages.php` | `if_enabled,WhatsApp_chatting_option_will_be_hidden_from_the_system` | عند التفعيل سيُخفى خيار المحادثة عبر WhatsApp من النظام |
+| `resources/lang/sa/messages.php` | `if_enabled,_vendors_must_get_admin_approval_before_their_updated_shipping_cost_is_applied.` | عند التفعيل يلزم البائعين الحصول على موافقة الإدارة قبل تطبيق تكلفة الشحن المحدّثة. |
+| `resources/lang/sa/messages.php` | `if_enabled,_vendors_must_get_approval_from_the_admin_before_their_new_products_are_shown_online.` | عند التفعيل يلزم البائعين الحصول على موافقة الإدارة قبل عرض منتجاتهم الجديدة. |
+| `resources/lang/sa/messages.php` | `if_enabled_POS_option_will_be_available_on_the_vendor_panel_and_vendor_app` | عند التفعيل سيتاح خيار نقطة البيع في لوحة البائع وتطبيق البائع |
+| `resources/lang/sa/messages.php` | `if_enabled_customers_can_add_money_to_their_wallet` | عند التفعيل يمكن للعملاء إضافة أموال إلى محافظهم |
+| `resources/lang/sa/messages.php` | `if_enabled_customers_can_have_the_wallet_option_on_their_account_and_use_it_while_placing_orders_and_getting_refunds` | عند التفعيل يظهر خيار المحفظة في حسابات العملاء لاستخدامها عند الطلب واستلام المبالغ المستردة |
+| `resources/lang/sa/messages.php` | `if_enabled_customers_can_pay_through_different_payment_methods_outside_your_system` | عند التفعيل يمكن للعملاء الدفع بطرق دفع خارج نظامك |
+| `resources/lang/sa/messages.php` | `if_enabled_customers_can_use_this_payment_method` | عند التفعيل يمكن للعملاء استخدام طريقة الدفع هذه |
+| `resources/lang/sa/messages.php` | `if_enabled_deliveries_will_be_available_only_in_the_added_zip_code_areas` | عند التفعيل يقتصر التوصيل على مناطق الرموز البريدية المضافة |
+| `resources/lang/sa/messages.php` | `if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time` | عند التفعيل لا يستطيع المندوبون رفع صورة عند تسليم الطلب |
+| `resources/lang/sa/messages.php` | `if_enabled_deliverymen_can_upload_picture_at_the_order_deliveries_time` | عند التفعيل يستطيع المندوبون رفع صورة عند تسليم الطلب |
+| `resources/lang/sa/messages.php` | `if_enabled_deliverymen_must_verify_the_order_deliveries_by_collecting_the_OTP_from_customers` | عند التفعيل يجب على المندوبين تأكيد تسليم الطلب بأخذ رمز التحقق من العميل |
+| `resources/lang/sa/messages.php` | `if_enabled_pos_will_be_available_on_the_vendor_panel` | عند التفعيل ستتاح نقطة البيع في لوحة البائع |
+| `resources/lang/sa/messages.php` | `if_enabled_the_admin_or_vendor_can_deliver_orders_to_the_selected_countries` | عند التفعيل يمكن للإدارة أو البائع توصيل الطلبات إلى البلدان المحددة |
+| `resources/lang/sa/messages.php` | `if_enabled_the_loyalty_point_option_will_be_available_to_the_customers_each_order_when_order_place` | عند التفعيل تظهر نقاط الولاء للعميل في كل طلب عند تقديمه |
+| `resources/lang/sa/messages.php` | `if_enabled_this_clearance_sale_product_will_be_available_to_users_on_the_website_and_app` | عند التفعيل يتاح منتج تخفيضات التصفية هذا للمستخدمين في الموقع والتطبيق |
+| `resources/lang/sa/messages.php` | `if_enabled_this_flash_sale_will_be_available_on_the_website_and_customer_app` | عند التفعيل يتاح هذا العرض الخاطف في الموقع وتطبيق العميل |
+| `resources/lang/sa/messages.php` | `if_enabled_users_will_receive_this_mail` | عند التفعيل سيتلقى المستخدمون هذا البريد |
+| `resources/lang/sa/messages.php` | `if_enabled_vendors_can_sell_digital_products_in_their_shops` | عند التفعيل يستطيع البائعون بيع المنتجات الرقمية في متاجرهم |
+| `resources/lang/sa/messages.php` | `if_enabled_vendors_can_set_minimum_order_amount_for_their_orders` | عند التفعيل يستطيع البائعون تحديد الحد الأدنى لمبلغ الطلب لطلباتهم |
+| `resources/lang/sa/messages.php` | `if_it_is_added_with_in_x_days_months` | إذا أُضيف خلال X من الأيام أو الأشهر |
+| `resources/lang/sa/messages.php` | `if_phone_number_verification_is_on,_customers_must_verify_their_phone_number_with_an_otp_to_complete_the_signup_process.` | عند تشغيل التحقق من رقم الهاتف، يجب على العملاء تأكيد رقمهم برمز تحقق لإكمال التسجيل. |
+| `resources/lang/sa/messages.php` | `if_the_order_is_too_low,_the_customer_cant_buy_it.` | إذا كانت قيمة الطلب أقل من الحد الأدنى، فلن يتمكن العميل من الشراء. |
+| `resources/lang/sa/messages.php` | `if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout` | إذا عطّلت طريقة الشحن هذه فلن تظهر للعميل عند إتمام الشراء في التطبيق والموقع |
+| `resources/lang/sa/messages.php` | `if_you_do_not_enter_a_specific` | إذا لم تُدخل تحديدًا |
+| `resources/lang/sa/messages.php` | `if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout` | إذا فعّلت طريقة الشحن هذه فستظهر للعميل عند إتمام الشراء في التطبيق والموقع |
+| `resources/lang/sa/messages.php` | `if_you_switch_this_newly_uploaded_created_files_&_data_will_store_to_3rd_party_storage` | عند التبديل ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين الخارجي |
+| `resources/lang/sa/messages.php` | `if_you_switch_this_newly_uploaded_created_files_&_data_will_store_to_local_storage` | عند التبديل ستُخزَّن الملفات والبيانات المرفوعة أو المنشأة حديثًا في التخزين المحلي |
+| `resources/lang/sa/messages.php` | `if_you_turn_of_the_availability_status_this_page_will_not_show_in_the_customer_app_and_website.` | إذا أوقفت حالة التوفر، فلن تظهر هذه الصفحة في تطبيق العميل والموقع. |
+| `resources/lang/sa/messages.php` | `if_you_turn_off_customer_can_not_pay_through_this_payment_gateway` | عند الإيقاف لا يستطيع العميل الدفع عبر بوابة الدفع هذه |
+| `resources/lang/sa/messages.php` | `if_you_turn_off_the_option_your_store_temporarily_hide_the_inhouse_shop_on_the_customer_app_and_the_website` | عند إيقاف الخيار يُخفى متجر المنصة مؤقتًا من تطبيق العميل والموقع |
+| `resources/lang/sa/messages.php` | `if_you_turn_off_this_status_your_VAT/TAX_calculation_will_effect.` | إذا أوقفت هذا الخيار فسيتأثر حساب ضريبة القيمة المضافة/الضريبة. |
+| `resources/lang/sa/messages.php` | `if_you_turn_off_this_status_your_tax_calculation_will_effect.` | إذا أوقفت هذا الخيار فسيتأثر حساب الضريبة. |
+| `resources/lang/sa/messages.php` | `if_you_turn_on_the_option_your_store_temporarily_hide_the_inhouse_shop_on_the_customer_app_and_the_website` | عند تشغيل الخيار يُخفى متجر المنصة مؤقتًا من تطبيق العميل والموقع |
+| `resources/lang/sa/messages.php` | `if_you_turn_on_your_shop_will_go_to_vacation_mode.` | عند التشغيل سينتقل متجرك إلى وضع الإجازة. |
+| `resources/lang/sa/messages.php` | `in-House_Earning` | أرباح متجر المنصة |
+| `resources/lang/sa/messages.php` | `in-house_shipping_means_that_when_this_shipping_method_is_selected_for_orders,_the_platform_administrator_will_take_full_responsibility_for_the_shipping_process,_including_packaging_and_delivery.` | شحن المنصة يعني أنه عند اختيار طريقة الشحن هذه للطلبات، تتحمل إدارة المنصة المسؤولية الكاملة عن عملية الشحن، بما في ذلك التغليف والتوصيل. |
+| `resources/lang/sa/messages.php` | `in_House` | متجر المنصة |
+| `resources/lang/sa/messages.php` | `in_House_Products` | منتجات متجر المنصة |
+| `resources/lang/sa/messages.php` | `in_the_setup_social_media_link_you_can_select_social_media_name_and_add_social_media_link._save_the_social_media_link_and_name.` | في إعداد روابط التواصل الاجتماعي يمكنك اختيار اسم المنصة وإضافة الرابط، ثم احفظ الرابط والاسم. |
+| `resources/lang/sa/messages.php` | `in_this_page_you_can_add_edit_and_status_on_or_off_your_business_related_pages` | في هذه الصفحة يمكنك إضافة صفحات نشاطك التجاري وتعديلها وتشغيلها أو إيقافها |
+| `resources/lang/sa/messages.php` | `in_this_page_you_can_setup_latest_version_app_forcefully_activate_for_the_users` | في هذه الصفحة يمكنك تحديد أحدث إصدار للتطبيق وفرض التحديث على المستخدمين |
+| `resources/lang/sa/messages.php` | `in_this_section,_you_can_add_offline_payment_methods_to_make_them_available_as_offline_payment_options_for_the_customers` | في هذا القسم يمكنك إضافة طرق الدفع اليدوي لإتاحتها كخيارات دفع للعملاء |
+| `resources/lang/sa/messages.php` | `in_this_section_you_can_add_some_frequently_asked_questions_for_vendors` | في هذا القسم يمكنك إضافة بعض الأسئلة الشائعة للبائعين |
+| `resources/lang/sa/messages.php` | `in_this_section_you_can_see_your_issue_by_changing_the_active_field_options.` | في هذا القسم يمكنك الوصول إلى مشكلتك بتغيير خيارات الحقل النشط. |
+| `resources/lang/sa/messages.php` | `in_this_settings_admin_can_set_the_rules_for_the_customers_for_earning_and_use_the_loyalty_points` | في هذه الإعدادات يمكن للإدارة وضع قواعد كسب العملاء لنقاط الولاء واستخدامها |
+| `resources/lang/sa/messages.php` | `in_tis_page_you_can_create_a_new_business_pages.` | في هذه الصفحة يمكنك إنشاء صفحات نشاط تجاري جديدة. |
+| `resources/lang/sa/messages.php` | `include_with_product` | شاملة في سعر المنتج |
+| `resources/lang/sa/messages.php` | `inhouse_Requests` | طلبات متجر المنصة |
+| `resources/lang/sa/messages.php` | `inhouse_product_sale,_Report` | تقرير مبيعات منتجات متجر المنصة |
+| `resources/lang/sa/messages.php` | `inhouse_product_sale_Report` | تقرير مبيعات منتجات متجر المنصة |
+| `resources/lang/sa/messages.php` | `inhouse_sale` | مبيعات متجر المنصة |
+| `resources/lang/sa/messages.php` | `inhouse_shipping` | شحن متجر المنصة |
+| `resources/lang/sa/messages.php` | `inhouse_shop` | متجر المنصة |
+| `resources/lang/sa/messages.php` | `insert_a_valid_email_addresser_to_get_mail` | أدخل بريدًا إلكترونيًا صحيحًا لاستلام الرسالة |
+| `resources/lang/sa/messages.php` | `ios` | آيفون (iOS) |
+| `resources/lang/sa/messages.php` | `it_could_be_a_spinning_circle,_bouncing_dots,_or_something_else.` | يمكن أن تكون دائرة دوّارة أو نقاطًا متحركة أو أي شيء آخر. |
+| `resources/lang/sa/messages.php` | `i’m_your_personal_assistance_to_easy_your_long_task_smile` | أنا مساعدك الشخصي لتسهيل مهامك الطويلة |
+| `resources/lang/sa/messages.php` | `just_select_below_how_you_give_me_instruction_to_get_your_products_all_data` | اختر أدناه طريقة إعطائي التعليمات للحصول على جميع بيانات منتجك |
+| `resources/lang/sa/messages.php` | `keep_your_customers_informed_of_the_current_terms_&_conditions_by_showing_them_on_completed_invoices_through_this_settings.` | أبقِ عملاءك على علم بالشروط والأحكام الحالية بإظهارها على الفواتير المكتملة من خلال هذه الإعدادات. |
+| `resources/lang/sa/messages.php` | `last` | الأخير |
+| `resources/lang/sa/messages.php` | `last_Name` | اسم العائلة |
+| `resources/lang/sa/messages.php` | `last_hit_date` | تاريخ آخر زيارة |
+| `resources/lang/sa/messages.php` | `last_name_field_is_required` | حقل اسم العائلة مطلوب |
+| `resources/lang/sa/messages.php` | `last_name_is_required` | اسم العائلة مطلوب |
+| `resources/lang/sa/messages.php` | `light` | فاتح |
+| `resources/lang/sa/messages.php` | `limit_for_same_user_is_required` | حد الاستخدام للمستخدم الواحد مطلوب |
+| `resources/lang/sa/messages.php` | `limited_Stocked_Products_List` | قائمة المنتجات ذات المخزون المحدود |
+| `resources/lang/sa/messages.php` | `linkedIn` | لينكدإن |
+| `resources/lang/sa/messages.php` | `login_as_your_customer_Social_Media_Login_turn_the_switch_&_setup_the_required_files.` | لتفعيل دخول العملاء بحسابات التواصل الاجتماعي، شغّل المفتاح وأعدّ الحقول المطلوبة. |
+| `resources/lang/sa/messages.php` | `login_as_your_customer_social_media_login_turn_the_switch_&_setup_the_required_files` | لتفعيل دخول العملاء بحسابات التواصل الاجتماعي، شغّل المفتاح وأعدّ الحقول المطلوبة |
+| `resources/lang/sa/messages.php` | `logo_&_loader` | الشعار وأيقونة التحميل |
+| `resources/lang/sa/messages.php` | `mail_body` | نص الرسالة |
+| `resources/lang/sa/messages.php` | `main_Banner` | البانر الرئيسي |
+| `resources/lang/sa/messages.php` | `main_Section_Banner` | بانر القسم الرئيسي |
+| `resources/lang/sa/messages.php` | `manage_the_settings_for_how_many_times_a_user_can_try_to_enter_the_otp.` | إدارة إعدادات عدد مرات محاولة المستخدم إدخال رمز التحقق. |
+| `resources/lang/sa/messages.php` | `maximum_OTP_Hit` | الحد الأقصى لمحاولات رمز التحقق |
+| `resources/lang/sa/messages.php` | `maximum_login_hit` | الحد الأقصى لمحاولات تسجيل الدخول |
+| `resources/lang/sa/messages.php` | `meta_Image` | الصورة التعريفية |
+| `resources/lang/sa/messages.php` | `minimum_Deliveryman_App_Version` | الحد الأدنى لإصدار تطبيق مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `minimum_Point_Required_To_Convert` | الحد الأدنى من النقاط المطلوبة للتحويل |
+| `resources/lang/sa/messages.php` | `minimum_version_for_force_update` | الحد الأدنى للإصدار لفرض التحديث |
+| `resources/lang/sa/messages.php` | `module_permission` | صلاحيات الوحدة |
+| `resources/lang/sa/messages.php` | `multi_vendor` | تعدد البائعين |
+| `resources/lang/sa/messages.php` | `must_turn_on_add_fund_to_wallet_option_otherwise_customer_can_not_receive_the_reward_amount` | يجب تشغيل خيار إضافة الرصيد إلى المحفظة وإلا فلن يتمكن العميل من استلام مبلغ المكافأة |
+| `resources/lang/sa/messages.php` | `must_upload_colour_wise_images_first.` | يجب رفع صور الألوان أولاً. |
+| `resources/lang/sa/messages.php` | `need_Product_Approval` | يحتاج المنتج إلى موافقة |
+| `resources/lang/sa/messages.php` | `need_product_approval` | يتطلب الموافقة على المنتج |
+| `resources/lang/sa/messages.php` | `new_Arrival_Products` | المنتجات الواصلة حديثًا |
+| `resources/lang/sa/messages.php` | `new_currency_setup` | إعداد عملة جديدة |
+| `resources/lang/sa/messages.php` | `next_click_on_insight_tag.` | انقر بعد ذلك على Insight Tag. |
+| `resources/lang/sa/messages.php` | `no_Follow` | nofollow (عدم تتبع الروابط) |
+| `resources/lang/sa/messages.php` | `no_history_for_this_order` | لا يوجد سجل لهذا الطلب |
+| `resources/lang/sa/messages.php` | `no_index` | منع الفهرسة |
+| `resources/lang/sa/messages.php` | `notification_count` | عدد الإشعارات |
+| `resources/lang/sa/messages.php` | `notification_messages` | رسائل الإشعارات |
+| `resources/lang/sa/messages.php` | `notification_seens` | مشاهدات الإشعار |
+| `resources/lang/sa/messages.php` | `notifications` | الإشعارات |
+| `resources/lang/sa/messages.php` | `now,_create_your_pixel_by_selecting_manual_setup.` | الآن أنشئ البكسل الخاص بك باختيار الإعداد اليدوي. |
+| `resources/lang/sa/messages.php` | `number_of_Request` | عدد الطلبات |
+| `resources/lang/sa/messages.php` | `number_of_request` | عدد الطلبات |
+| `resources/lang/sa/messages.php` | `off` | متوقف |
+| `resources/lang/sa/messages.php` | `offer_banner` | بانر العرض |
+| `resources/lang/sa/messages.php` | `offline_payment_means_customers_complete_their_e-commerce_order_but_pay_for_it_through_a_method_outside_your_website,_like_direct_bank_transfer_or_in-person_cash_deposit.` | يعني الدفع اليدوي أن العملاء يكملون طلبهم لكنهم يدفعون ثمنه بطريقة خارج موقعك، مثل التحويل المصرفي المباشر أو الإيداع النقدي. |
+| `resources/lang/sa/messages.php` | `offline_payment_means_the_customer_places_an_order_on_your_website_but_pays_later_using_a_method_outside_the_website_like_a_direct_bank_transfer_or_paying_cash_in_person.` | الدفع اليدوي يعني أن العميل يقدم طلبًا على موقعك لكنه يدفع لاحقًا بطريقة خارج الموقع، مثل التحويل المصرفي المباشر أو الدفع نقدًا. |
+| `resources/lang/sa/messages.php` | `offline_payment_methods` | طرق الدفع اليدوي |
+| `resources/lang/sa/messages.php` | `offline_payment_methods_list` | قائمة طرق الدفع اليدوي |
+| `resources/lang/sa/messages.php` | `once_deleted,_the_withdrawal_request_cannot_be_recovered_and_it_will_not_appear_in_your_withdrawal_request_method_list` | بعد الحذف لا يمكن استرداد طلب السحب ولن يظهر في قائمة طرق طلبات السحب |
+| `resources/lang/sa/messages.php` | `once_you_delete_this_social_media` | بمجرد حذف حساب التواصل الاجتماعي هذا |
+| `resources/lang/sa/messages.php` | `once_you_refund_that_refund_request` | بمجرد تنفيذ طلب الاسترداد هذا |
+| `resources/lang/sa/messages.php` | `once_you_turn_on_this_blog_it_will_be_visible_to_the_blog_list_for_users.` | بمجرد تشغيل هذا المقال سيظهر للمستخدمين في قائمة المقالات. |
+| `resources/lang/sa/messages.php` | `open_the_advertising_manager_or_platform_you_want_to_integrate_(e.g.,_meta_ads,_snapchat_ads,_google_analytics).` | افتح مدير الإعلانات أو المنصة التي تريد ربطها (مثل Meta Ads أو Snapchat Ads أو Google Analytics). |
+| `resources/lang/sa/messages.php` | `optimize_websites_performance,_indexing_status,_and_search_visibility.` | تحسين أداء الموقع وحالة الفهرسة والظهور في نتائج البحث. |
+| `resources/lang/sa/messages.php` | `optimize_websites_performance_indexing_status_and_search_visibility` | تحسين أداء الموقع وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/sa/messages.php` | `optimize_your_Websites_performance_indexing_status_and_search_visibility` | حسّن أداء موقعك وفهرسته وظهوره في نتائج البحث |
+| `resources/lang/sa/messages.php` | `optimize_your_Websites_performance_indexing_status_and_search_visibility.` | حسّن أداء موقعك وفهرسته وظهوره في نتائج البحث. |
+| `resources/lang/sa/messages.php` | `options_to_edit_the_link_details_or_delete_the_link_from_your_list.` | خيارات لتعديل تفاصيل الرابط أو حذفه من قائمتك. |
+| `resources/lang/sa/messages.php` | `order_Information_will_be_automatically_bind_from_database` | ستُملأ معلومات الطلب تلقائيًا من قاعدة البيانات |
+| `resources/lang/sa/messages.php` | `order_Report_List` | قائمة تقارير الطلبات |
+| `resources/lang/sa/messages.php` | `other_wise_this_gateway_can_not_work.` | وإلا فلن تعمل هذه البوابة. |
+| `resources/lang/sa/messages.php` | `pagination_limit_cannot_be_less_than_5` | لا يمكن أن يقل عدد العناصر في الصفحة عن 5 |
+| `resources/lang/sa/messages.php` | `pagination_limit_cannot_be_more_than_100` | لا يمكن أن يزيد عدد العناصر في الصفحة على 100 |
+| `resources/lang/sa/messages.php` | `pagination_limit_field_is_required` | حقل عدد العناصر في الصفحة مطلوب |
+| `resources/lang/sa/messages.php` | `paid_by` | مدفوع بواسطة |
+| `resources/lang/sa/messages.php` | `pending_Request` | طلب قيد الانتظار |
+| `resources/lang/sa/messages.php` | `phone_number_already_has_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/sa/messages.php` | `pick_Exclude_from_product_to_display_product_price_and_tax_amount_separately.` | اختر «غير شامل في المنتج» لعرض سعر المنتج ومبلغ الضريبة منفصلين. |
+| `resources/lang/sa/messages.php` | `play_store_redirect_url` | رابط إعادة التوجيه إلى متجر Play |
+| `resources/lang/sa/messages.php` | `please_check_your_SMS_for_OTP` | يرجى مراجعة رسائلك النصية للحصول على رمز التحقق |
+| `resources/lang/sa/messages.php` | `please_ensure_that_your_firebase_configuration_is_set_up_before_using_these_features_check` | يرجى التأكد من ضبط إعدادات Firebase قبل استخدام هذه الميزات. تحقق |
+| `resources/lang/sa/messages.php` | `please_select_at_least_one_tax_when_the_tax_type_is_set_to_order_wise.` | يرجى تحديد ضريبة واحدة على الأقل عند اختيار نوع الضريبة حسب الطلب. |
+| `resources/lang/sa/messages.php` | `please_setup_the_configuration_first` | يرجى إكمال الإعدادات أولًا |
+| `resources/lang/sa/messages.php` | `please_specify_the_vat/tax_rate_while_creating_a_item_from` | حدّد نسبة ضريبة القيمة المضافة/الضريبة عند إنشاء العنصر من |
+| `resources/lang/sa/messages.php` | `please_update_their_brand_from_the_below_list_before_deleting_this_one` | يرجى تغيير علامتها التجارية من القائمة أدناه قبل حذف هذه العلامة |
+| `resources/lang/sa/messages.php` | `point_to_wallet_transfer_successfully` | تم تحويل النقاط إلى المحفظة بنجاح |
+| `resources/lang/sa/messages.php` | `popularity_show_most_clicked_first` | الشعبية: عرض الأكثر نقرًا أولاً |
+| `resources/lang/sa/messages.php` | `post_max_size` | الحد الأقصى لحجم POST |
+| `resources/lang/sa/messages.php` | `primary_color_used_in_website_header,_sections_&_button._secondary_color_used_in_button_in_websites._panel_sidebar_color_only_used_in_panel_sidebar_menu_background_color_primary_light_color_are_used_in_website_cards_&_sections` | اللون الأساسي يُستخدم في رأس الموقع وأقسامه وأزراره، واللون الثانوي في أزرار الموقع، ولون الشريط الجانبي للوحة يُستخدم فقط لخلفية قائمة اللوحة الجانبية، واللون الأساسي الفاتح يُستخدم في بطاقات الموقع وأقسامه |
+| `resources/lang/sa/messages.php` | `primary_light_color:` | اللون الأساسي الفاتح: |
+| `resources/lang/sa/messages.php` | `product_description_is_required_to_generate_product_variation` | وصف المنتج مطلوب لإنشاء خيارات المنتج |
+| `resources/lang/sa/messages.php` | `product_name_is_required_to_generate_product_variation` | اسم المنتج مطلوب لإنشاء خيارات المنتج |
+| `resources/lang/sa/messages.php` | `product_restock_removed_successfully` | تمت إزالة طلب إعادة التوفير للمنتج بنجاح |
+| `resources/lang/sa/messages.php` | `product_update_successfully` | تم تحديث المنتج بنجاح |
+| `resources/lang/sa/messages.php` | `provide_the_android_app_sha256_fingerprint_to_verify_and_secure_deep_link_access` | أدخل بصمة SHA256 لتطبيق Android للتحقق من الروابط العميقة وتأمينها |
+| `resources/lang/sa/messages.php` | `provide_vendor_business_tin_and_related_information_for_taxpayer_verification` | أدخل الرقم الضريبي لنشاط البائع والمعلومات المرتبطة به للتحقق من دافع الضريبة |
+| `resources/lang/sa/messages.php` | `provide_your_business_tax_id_and_related_information_for_taxpayer_verification` | أدخل الرقم الضريبي لنشاطك والمعلومات المرتبطة به للتحقق من دافع الضرائب |
+| `resources/lang/sa/messages.php` | `published` | منشور |
+| `resources/lang/sa/messages.php` | `purchase_key_must_be_a_valid_uuid` | يجب أن يكون مفتاح الشراء بصيغة UUID صحيحة |
+| `resources/lang/sa/messages.php` | `push_a_description_and_also_identifier_and_continue` | ضع وصفًا ومعرّفًا أيضًا ثم تابع |
+| `resources/lang/sa/messages.php` | `push_notification` | الإشعارات الفورية |
+| `resources/lang/sa/messages.php` | `push_notification_sent_successfully` | تم إرسال الإشعار الفوري بنجاح |
+| `resources/lang/sa/messages.php` | `ready_to_Leave` | هل تريد المغادرة |
+| `resources/lang/sa/messages.php` | `reasons_why_vendor_will_sell_business_with_you` | أسباب تدفع البائع إلى البيع معك |
+| `resources/lang/sa/messages.php` | `receive` | استلام |
+| `resources/lang/sa/messages.php` | `refund_Given` | الاسترداد الممنوح |
+| `resources/lang/sa/messages.php` | `refund_id` | معرف الاسترداد |
+| `resources/lang/sa/messages.php` | `refund_list` | قائمة طلبات الاسترداد |
+| `resources/lang/sa/messages.php` | `refund_order_validity_(days)_means_you_can_set_how_many_days_after_ordering_that_customers_can_ask_for_a_refund.` | مدة صلاحية طلب الاسترداد (بالأيام) تعني أنك تحدد عدد الأيام بعد الطلب التي يمكن للعملاء خلالها طلب استرداد الأموال. |
+| `resources/lang/sa/messages.php` | `refund_reason_by_customer` | سبب الاسترداد من العميل |
+| `resources/lang/sa/messages.php` | `refund_reject` | رفض الاسترداد |
+| `resources/lang/sa/messages.php` | `refunded_request_updated_successfully!!` | تم تحديث طلب الاسترداد بنجاح!! |
+| `resources/lang/sa/messages.php` | `registration_success_login_now` | تم التسجيل بنجاح، سجّل الدخول الآن |
+| `resources/lang/sa/messages.php` | `rejection_note` | ملاحظة الرفض |
+| `resources/lang/sa/messages.php` | `remove_Stock_Out_Products_From_The_List` | إزالة المنتجات نافدة المخزون من القائمة |
+| `resources/lang/sa/messages.php` | `remove_stock_out_products_from_the_list` | إزالة المنتجات نافدة المخزون من القائمة |
+| `resources/lang/sa/messages.php` | `resend_notification` | إعادة إرسال الإشعار |
+| `resources/lang/sa/messages.php` | `restock_product_List` | قائمة طلبات إعادة التوفير |
+| `resources/lang/sa/messages.php` | `right` | اليمين |
+| `resources/lang/sa/messages.php` | `search_Product_Name` | البحث باسم المنتج |
+| `resources/lang/sa/messages.php` | `search_by_Id,_Product,_Reviewer,_Review` | البحث بالمعرف أو المنتج أو صاحب التقييم أو التقييم |
+| `resources/lang/sa/messages.php` | `search_customers` | البحث عن العملاء |
+| `resources/lang/sa/messages.php` | `search_delivery_men` | البحث عن مندوبي التوصيل |
+| `resources/lang/sa/messages.php` | `search_menu` | البحث في القائمة |
+| `resources/lang/sa/messages.php` | `search_product` | البحث عن منتج |
+| `resources/lang/sa/messages.php` | `search_product_and_add_to_your_clearance_list` | ابحث عن المنتج وأضفه إلى قائمة تخفيضات التصفية |
+| `resources/lang/sa/messages.php` | `search_role` | البحث عن دور |
+| `resources/lang/sa/messages.php` | `search_ticket_by_subject_or_status` | ابحث عن التذكرة بالموضوع أو الحالة |
+| `resources/lang/sa/messages.php` | `search_vendor` | البحث عن بائع |
+| `resources/lang/sa/messages.php` | `secret_field_is_required` | حقل المفتاح السري مطلوب |
+| `resources/lang/sa/messages.php` | `select_&_type_what_massage_you_want_to_see_your_selected_system_when_maintenance_mode_is_active.` | حدد واكتب الرسالة التي تريد عرضها في النظام المحدد عند تفعيل وضع الصيانة. |
+| `resources/lang/sa/messages.php` | `select_Include_with_product_to_combine_product_price_and_tax_on_the_checkout.` | اختر «شامل في المنتج» لدمج سعر المنتج والضريبة عند إتمام الشراء. |
+| `resources/lang/sa/messages.php` | `select_attributes` | حدد الخصائص |
+| `resources/lang/sa/messages.php` | `select_currency_dropdown_option_helps_to_choose_multiple_currencies.` | تتيح قائمة اختيار العملة التنقل بين عدة عملات. |
+| `resources/lang/sa/messages.php` | `select_the_specific_information_that_customers_must_provide_for_verification_of_this_offline_payment_method.` | حدد المعلومات التي يجب على العملاء تقديمها للتحقق من طريقة الدفع اليدوي هذه. |
+| `resources/lang/sa/messages.php` | `sell_products_exclusively_from_your_in-house_shops_only` | بيع المنتجات حصريًا من متجر المنصة فقط |
+| `resources/lang/sa/messages.php` | `sellers` | البائعون |
+| `resources/lang/sa/messages.php` | `send_emails_via_sendgrids_secure_cloud_email_service` | إرسال رسائل البريد عبر خدمة SendGrid السحابية الآمنة |
+| `resources/lang/sa/messages.php` | `set_a_certain_amount_below_that_customer_can_not_place_any_order` | حدد مبلغًا لا يمكن للعميل تقديم طلب بأقل منه |
+| `resources/lang/sa/messages.php` | `set_a_certain_amount_below_that_customer_can_not_place_any_order_for_others_vendor_and_in-house_vendor` | حدد مبلغًا لا يمكن للعميل تقديم طلب بأقل منه لدى البائعين الآخرين ومتجر المنصة |
+| `resources/lang/sa/messages.php` | `set_duration` | تحديد المدة |
+| `resources/lang/sa/messages.php` | `set_how_many_times_a_user_can_hit_the_wrong_OTPs.` | حدد عدد المرات التي يمكن للمستخدم فيها إدخال رمز تحقق خاطئ. |
+| `resources/lang/sa/messages.php` | `set_the_selling_price_for_each_unit_of_this_product._This_Unit_Price_section_would_not_be_applied_if_you_set_a_variation_wise_price` | حدد سعر البيع لكل وحدة من هذا المنتج. لن يُطبَّق سعر الوحدة إذا حددت سعرًا لكل خيار |
+| `resources/lang/sa/messages.php` | `set_the_stock_alert_level_the_system_will_notify_when_your_product_stock_gets_down_to_this_number` | حدد مستوى تنبيه المخزون، وسينبهك النظام عندما يصل مخزون المنتج إلى هذا العدد |
+| `resources/lang/sa/messages.php` | `set_up_the_discount_that_the_customer_will_receive_when_using_the_refer_code_in_signup_and_taking_their_first_order.` | حدد الخصم الذي يحصل عليه العميل عند استخدام رمز الإحالة في التسجيل وعند تقديم طلبه الأول. |
+| `resources/lang/sa/messages.php` | `set_your_brand_logo_and_cover_for_website_and_app` | عيّن شعار علامتك التجارية وصورة الغلاف للموقع والتطبيق |
+| `resources/lang/sa/messages.php` | `setup_languages` | إعداد اللغات |
+| `resources/lang/sa/messages.php` | `setup_loyalty_point_percentage_earned_by_customer_based_on_order_amount` | إعداد نسبة نقاط الولاء التي يكسبها العميل بناءً على مبلغ الطلب |
+| `resources/lang/sa/messages.php` | `shipping_Not_Available_for` | الشحن غير متوفر لـ |
+| `resources/lang/sa/messages.php` | `shop_Edit` | تعديل المتجر |
+| `resources/lang/sa/messages.php` | `shop_address_must_be_a_string` | يجب أن يكون عنوان المتجر نصًا |
+| `resources/lang/sa/messages.php` | `should_have_enable_place_api_key_and_you_can_restrict_it_with_ip_you_can_use_same_api_for_both_field_without_any_restrictions` | يجب تفعيل Places API في المفتاح، ويمكنك تقييده بعنوان IP، ويمكنك استخدام المفتاح نفسه للحقلين بلا أي قيود |
+| `resources/lang/sa/messages.php` | `show_2+_Rated_Sellers` | إظهار البائعين بتقييم 2 فأكثر |
+| `resources/lang/sa/messages.php` | `show_3+_Rated_Products` | إظهار المنتجات بتقييم 3 فأكثر |
+| `resources/lang/sa/messages.php` | `show_3.5+_Rated_Sellers` | إظهار البائعين بتقييم 3.5 فأكثر |
+| `resources/lang/sa/messages.php` | `show_4+_Rated_Products` | إظهار المنتجات بتقييم 4 فأكثر |
+| `resources/lang/sa/messages.php` | `show_4+_Rated_Sellers` | إظهار البائعين بتقييم 4 فأكثر |
+| `resources/lang/sa/messages.php` | `show_Currently_Closed_Stores_In_The_Last` | عرض المتاجر المغلقة حاليًا في آخر القائمة |
+| `resources/lang/sa/messages.php` | `show_Product_In_The_Last_If_Store_Is_Temporarily_Off` | عرض المنتج في آخر القائمة إذا كان المتجر متوقفًا مؤقتًا |
+| `resources/lang/sa/messages.php` | `show_Stock_Out_Products_In_The_Last` | عرض المنتجات نافدة المخزون في آخر القائمة |
+| `resources/lang/sa/messages.php` | `show_Temporarily_Off_Stores_In_The_Last` | عرض المتاجر المتوقفة مؤقتًا في آخر القائمة |
+| `resources/lang/sa/messages.php` | `show_as_featured` | إظهار كمميز |
+| `resources/lang/sa/messages.php` | `show_product_in_the_last_is_store_is_temporarily_off` | عرض المنتج في آخر القائمة إذا كان المتجر متوقفًا مؤقتًا |
+| `resources/lang/sa/messages.php` | `show_stock_out_products_in_the_last` | عرض المنتجات نافدة المخزون في آخر القائمة |
+| `resources/lang/sa/messages.php` | `social_media_chat` | دردشة وسائل التواصل الاجتماعي |
+| `resources/lang/sa/messages.php` | `sold` | مباع |
+| `resources/lang/sa/messages.php` | `some_time_older_version_app_can_not_work_properly_and_crash_when_start_the_app` | أحيانًا لا يعمل الإصدار القديم من التطبيق بشكل صحيح وينهار عند تشغيله |
+| `resources/lang/sa/messages.php` | `soon_Stock_Out` | المخزون على وشك النفاد |
+| `resources/lang/sa/messages.php` | `sorry_stock_is_limited` | عذرًا، المخزون محدود |
+| `resources/lang/sa/messages.php` | `sort_By_Most_Order` | فرز حسب الأكثر طلبًا |
+| `resources/lang/sa/messages.php` | `sort_by_most_order` | فرز حسب الأكثر طلبًا |
+| `resources/lang/sa/messages.php` | `stock_clearance_product_removed_successfully` | تمت إزالة منتج تخفيضات التصفية بنجاح |
+| `resources/lang/sa/messages.php` | `store_Client_ID` | معرّف العميل |
+| `resources/lang/sa/messages.php` | `store_Client_Secret_Key` | المفتاح السري للعميل |
+| `resources/lang/sa/messages.php` | `sub_Sub_Categories` | أقسام المستوى الثالث |
+| `resources/lang/sa/messages.php` | `successfully_add` | تمت الإضافة بنجاح |
+| `resources/lang/sa/messages.php` | `switch_a_currency_as_the_default` | تعيين عملة كافتراضية |
+| `resources/lang/sa/messages.php` | `the_Vendor_list_arranges_all_vendors_based_on_the_latest_join_that_are_highly_rated_by_customer_choice_and_also_in_alphabetic_order` | ترتّب قائمة البائعين كل البائعين حسب أحدث انضمام أو الأعلى تقييمًا من العملاء أو أبجديًا |
+| `resources/lang/sa/messages.php` | `the_add_zip_file_option_allows_you_to_upload_multiple_files,_such_as_images_or_documents,_in_a_compressed_zip_archive.` | يتيح لك خيار إضافة ملف مضغوط رفع ملفات متعددة، مثل الصور أو المستندات، في أرشيف ZIP واحد. |
+| `resources/lang/sa/messages.php` | `the_app_debug_selection_field_is_for_debugging_your_system_technical_issue` | حقل وضع تصحيح الأخطاء مخصص لتتبع المشكلات التقنية في نظامك |
+| `resources/lang/sa/messages.php` | `the_app_store_download_url_must_be_a_string` | يجب أن يكون رابط التنزيل من App Store نصًا |
+| `resources/lang/sa/messages.php` | `the_company_mobile_logo_must_be_at_least_100x60_pixels` | يجب ألا يقل شعار الشركة للجوال عن 100x60 بكسل |
+| `resources/lang/sa/messages.php` | `the_discount_price_will_not_larger_then_Variant_Price` | لا يمكن أن يزيد الخصم على سعر الخيار |
+| `resources/lang/sa/messages.php` | `the_featured_product_means_the_product_list_which_are_mostly_ordered` | المنتجات المميزة هي قائمة المنتجات الأكثر طلبًا |
+| `resources/lang/sa/messages.php` | `the_loader_is_that_little_spinning_animation_or_image_sometimes_seen_while_a_web_page_is_loading,_like_when_browsing_products.` | أيقونة التحميل هي تلك الحركة أو الصورة الصغيرة الدوّارة التي تظهر أحيانًا أثناء تحميل الصفحة، كما عند تصفح المنتجات. |
+| `resources/lang/sa/messages.php` | `the_name_of_the_delivery_person` | اسم مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `the_ongoing_order_amount_will_be_shown_here` | يظهر هنا مبلغ الطلبات الجارية |
+| `resources/lang/sa/messages.php` | `the_option_you_select_customer_will_have_the_option_to_login_customer_app_&_websites` | الخيار الذي تحدده سيتاح للعميل لتسجيل الدخول إلى تطبيق العميل والموقع |
+| `resources/lang/sa/messages.php` | `the_play_store_download_url_must_be_a_string` | يجب أن يكون رابط التنزيل من Play Store نصًا |
+| `resources/lang/sa/messages.php` | `the_point_field_must_be_at_least_one` | يجب ألا يقل حقل النقاط عن واحد |
+| `resources/lang/sa/messages.php` | `the_primary_light_color_is_a_brighter,_lighter_version_of_that_main_color.` | اللون الأساسي الفاتح هو نسخة أفتح وأكثر إشراقًا من اللون الرئيسي. |
+| `resources/lang/sa/messages.php` | `the_products_are_shown_in_this_list,_which_quantity_is_below` | تُعرض في هذه القائمة المنتجات التي تقل كميتها عن |
+| `resources/lang/sa/messages.php` | `the_reward_is_added_to_their_wallet_when_someone_they_refer_places_and_completes_their_first_order_on_the_platform.` | تُضاف المكافأة إلى محفظتهم عندما يقدّم من دعوه طلبه الأول على المنصة ويكتمل. |
+| `resources/lang/sa/messages.php` | `the_robots.txt_editor_lets_you_tell_search_engines_which_parts_of_your_website_they_should_or_should_not_crawl.` | يتيح لك محرر robots.txt إخبار محركات البحث بأجزاء موقعك التي يجب أو لا يجب أن تزحف إليها. |
+| `resources/lang/sa/messages.php` | `the_secondary_color_is_like_its_helpful_supporting_actor.` | اللون الثانوي هو اللون المساند له. |
+| `resources/lang/sa/messages.php` | `the_setup_by_field_is_required` | حقل «أُعدّ بواسطة» مطلوب |
+| `resources/lang/sa/messages.php` | `there_are_system_dependencies_so_you_cannot_delete_it.` | لا يمكن حذفه لأن أجزاءً من النظام تعتمد عليه. |
+| `resources/lang/sa/messages.php` | `these_new_arrival_products_are_items_recently_added_to_the_list_within_a_specific_time_frame_and_have_positive_reviews_&_ratings` | المنتجات الجديدة هي العناصر المضافة مؤخرًا خلال فترة محددة ولها تقييمات ومراجعات إيجابية |
+| `resources/lang/sa/messages.php` | `think_before_you_proceed` | فكّر قبل المتابعة |
+| `resources/lang/sa/messages.php` | `think_of_it_as_a_shops_little_signature_that_is_always_visible,_helping_customers_remember_who_they_are_browsing_with_as_they_move_around_the_website.` | اعتبره توقيعًا صغيرًا لمتجرك يظهر دائمًا، ليذكّر العملاء بالمتجر الذي يتصفحونه أثناء تنقلهم في الموقع. |
+| `resources/lang/sa/messages.php` | `this_Week` | هذا الأسبوع |
+| `resources/lang/sa/messages.php` | `this_app_version_means_the_minimum_version_of_Vendor_Deliveryman_and_Customer_apps_that_are_required_for_the_update` | المقصود بإصدار التطبيق هو الحد الأدنى المطلوب لإصدارات تطبيقات البائع والمندوب والعميل للتحديث |
+| `resources/lang/sa/messages.php` | `this_description_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms` | سيظهر هذا الوصف في نتائج محركات البحث وعند مشاركة رابط تخفيضات التصفية على منصات التواصل الاجتماعي |
+| `resources/lang/sa/messages.php` | `this_field_is_read_only_mode.` | هذا الحقل للقراءة فقط. |
+| `resources/lang/sa/messages.php` | `this_is_the_service_key_ID_file_and_also_after_AuthKey_that_is_the_key_ID` | هذا ملف مفتاح الخدمة، وما يلي AuthKey في اسمه هو معرّف المفتاح |
+| `resources/lang/sa/messages.php` | `this_login_page_setup_helps_locate_the_login_pages_for_the_admin_and_employee_panels,_allowing_them_to_access_their_respective_areas_following_those_admin_&_employee_login_page_urls.` | يحدد هذا الإعداد عناوين صفحتي تسجيل دخول الإدارة والموظفين ليصل كل منهم إلى لوحته عبر هذه الروابط. |
+| `resources/lang/sa/messages.php` | `this_meta_title_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms` | سيظهر هذا العنوان في نتائج محركات البحث وعند مشاركة رابط تخفيضات التصفية على منصات التواصل الاجتماعي |
+| `resources/lang/sa/messages.php` | `this_point_is_the_required_amount_which_is_needed_to_convert_the_point_to_the_wallet_balance` | هذا هو عدد النقاط المطلوب لتحويل النقاط إلى رصيد في المحفظة |
+| `resources/lang/sa/messages.php` | `this_section_describes_the_setup_of_the_business_process_for_vendors.` | يصف هذا القسم إعداد خطوات العمل للبائعين. |
+| `resources/lang/sa/messages.php` | `this_section_details_the_process_for_vendors_to_acquire_the_vendor_applications_following_registration.` | يوضح هذا القسم كيفية حصول البائعين على تطبيقات البائع بعد التسجيل. |
+| `resources/lang/sa/messages.php` | `this_section_displays_all_offline_payment_methods_available_for_use.` | يعرض هذا القسم جميع طرق الدفع اليدوي المتاحة للاستخدام. |
+| `resources/lang/sa/messages.php` | `this_section_explains_how_to_configure_android_and_ios_app_identifiers_and_store_redirect_links_to_enable_deep_links_and_fallback_redirects` | يشرح هذا القسم كيفية ضبط معرّفات تطبيقي Android وiOS وروابط التحويل إلى المتجر لتفعيل الروابط العميقة والتحويل الاحتياطي |
+| `resources/lang/sa/messages.php` | `this_section_represents_why_vendor_sell_their_product_in_your_business` | يعرض هذا القسم أسباب بيع البائعين منتجاتهم لديك |
+| `resources/lang/sa/messages.php` | `this_setting_allows_the_admin_to_set_the_amount_(in_default_currency)_that_a_referring_customer_will_earn.` | يتيح هذا الإعداد للإدارة تحديد المبلغ (بالعملة الافتراضية) الذي يكسبه العميل صاحب الدعوة. |
+| `resources/lang/sa/messages.php` | `this_setting_lets_the_admin_define_how_many_loyalty_points_are_equal_to_1_unit_currency` | يتيح هذا الإعداد للإدارة تحديد عدد نقاط الولاء التي تساوي وحدة واحدة من العملة |
+| `resources/lang/sa/messages.php` | `this_setup_not_related_or_overwrite_to_your_business_information.` | هذا الإعداد غير مرتبط بمعلومات نشاطك التجاري ولا يستبدلها. |
+| `resources/lang/sa/messages.php` | `this_status_button_is_not_updatable_because_this_page_was_created_by_default.` | لا يمكن تغيير زر الحالة هذا لأن الصفحة منشأة افتراضيًا. |
+| `resources/lang/sa/messages.php` | `tin_number` | الرقم الضريبي |
+| `resources/lang/sa/messages.php` | `to_add_a_new_frequently_asked_question_(faq)_to_the_list_in_order_to_fulfill_user_requirements,_please_follow_these_steps:` | لإضافة سؤال شائع جديد إلى القائمة تلبيةً لحاجة المستخدمين، اتبع الخطوات التالية: |
+| `resources/lang/sa/messages.php` | `to_add_new_digital_product_for_your_shop_visit` | لإضافة منتج رقمي جديد لمتجرك تفضل بزيارة |
+| `resources/lang/sa/messages.php` | `to_configure_an_offline_payment_method,_follow_these_steps:` | لضبط طريقة دفع يدوي، اتبع الخطوات التالية: |
+| `resources/lang/sa/messages.php` | `to_create_new_product_got_to_product_add` | لإنشاء منتج جديد انتقل إلى إضافة منتج |
+| `resources/lang/sa/messages.php` | `to_date` | إلى تاريخ |
+| `resources/lang/sa/messages.php` | `to_find_your_pixel_id,_go_to_data_sources_in_the_left-hand_menu,_where_you_can_view_and_copy_your_pixel_id.` | للعثور على معرّف البكسل، انتقل إلى مصادر البيانات في القائمة اليسرى، حيث يمكنك عرضه ونسخه. |
+| `resources/lang/sa/messages.php` | `to_get_your_snapchat_pixel_id,_log_in_to_your_snapchat_ads_manager.` | للحصول على معرّف بكسل Snapchat، سجّل الدخول إلى مدير إعلانات Snapchat. |
+| `resources/lang/sa/messages.php` | `to_make_available_these_payment_options,_you_must_enable_the_offline_payment_option_from` | لإتاحة خيارات الدفع هذه، يجب تفعيل خيار الدفع اليدوي من |
+| `resources/lang/sa/messages.php` | `to_make_the_order_from_versatile_customers_on_your_website_and_apps.` | لاستقبال الطلبات من مختلف العملاء على موقعك وتطبيقاتك. |
+| `resources/lang/sa/messages.php` | `to_send_notifications_properly_you_can_setup_notification_text_from` | لإرسال الإشعارات بشكل صحيح يمكنك إعداد نص الإشعار من |
+| `resources/lang/sa/messages.php` | `to_update_the_payment_information_and_required_customer_information_for_a_specific_offline_payment_method,_find_it_in_the_list_and_click_the_edit_button.` | لتحديث معلومات الدفع ومعلومات العميل المطلوبة لطريقة دفع يدوي معينة، ابحث عنها في القائمة واضغط زر التعديل. |
+| `resources/lang/sa/messages.php` | `to_use_offline_payments,_you_need_to_set_up_at_least_one_offline_payment_method` | لاستخدام الدفع اليدوي، يلزم إعداد طريقة دفع يدوي واحدة على الأقل |
+| `resources/lang/sa/messages.php` | `toggle_modal` | تبديل النافذة المنبثقة |
+| `resources/lang/sa/messages.php` | `top_Vendor` | أفضل البائعين |
+| `resources/lang/sa/messages.php` | `top_rated_products_are_the_mostly_ordered_product_list_of_customer_choice_which_are_highly_rated_and_reviewed` | المنتجات الأعلى تقييمًا هي قائمة المنتجات الأكثر طلبًا من اختيار العملاء والحاصلة على تقييمات ومراجعات عالية |
+| `resources/lang/sa/messages.php` | `total_Cash_In_Hand` | إجمالي النقد لدى المندوب |
+| `resources/lang/sa/messages.php` | `total_Commission_given` | إجمالي العمولة المدفوعة |
+| `resources/lang/sa/messages.php` | `total_Deliveryman` | إجمالي مندوبي التوصيل |
+| `resources/lang/sa/messages.php` | `total_Deliveryman_Incentive` | إجمالي حوافز مندوبي التوصيل |
+| `resources/lang/sa/messages.php` | `total_Discount_Given` | إجمالي الخصم الممنوح |
+| `resources/lang/sa/messages.php` | `total_In-House_Products` | إجمالي منتجات متجر المنصة |
+| `resources/lang/sa/messages.php` | `total_In_House_Products` | إجمالي منتجات متجر المنصة |
+| `resources/lang/sa/messages.php` | `total_Product` | إجمالي المنتجات |
+| `resources/lang/sa/messages.php` | `total_Sale` | إجمالي المبيعات |
+| `resources/lang/sa/messages.php` | `total_Shop` | إجمالي المتاجر |
+| `resources/lang/sa/messages.php` | `total_Vendor` | إجمالي البائعين |
+| `resources/lang/sa/messages.php` | `total_products_in_clearance_offer` | إجمالي المنتجات في عرض التصفية |
+| `resources/lang/sa/messages.php` | `total_transaction` | إجمالي المعاملات |
+| `resources/lang/sa/messages.php` | `track_instances_of_page_not_found_errors_faced_by_users_on_your_website` | تتبع أخطاء «الصفحة غير موجودة» التي يواجهها المستخدمون في موقعك |
+| `resources/lang/sa/messages.php` | `try_to_use_a_clean_&_avoid_blur_image` | استخدم صورة واضحة وتجنب الصور الضبابية |
+| `resources/lang/sa/messages.php` | `turn_off_linkedin_insight` | قم بإيقاف تشغيل LinkedIn Insight |
+| `resources/lang/sa/messages.php` | `turn_off_twitter_pixel` | إيقاف بكسل X (تويتر) |
+| `resources/lang/sa/messages.php` | `turn_on_Snapchat_Pixel` | تشغيل بكسل Snapchat |
+| `resources/lang/sa/messages.php` | `turn_on_linkedin_insight` | قم بتشغيل LinkedIn Insight |
+| `resources/lang/sa/messages.php` | `turn_on_twitter_pixel` | تشغيل بكسل X (تويتر) |
+| `resources/lang/sa/messages.php` | `turning_off_the_option_will_disable_this_shipping_option_and_will_hide_it_for_selection_during_the_shipping_method_selection_process` | عند الإيقاف يُعطَّل خيار الشحن هذا ولن يظهر عند اختيار طريقة الشحن |
+| `resources/lang/sa/messages.php` | `type_your_subtitle_text` | اكتب نص العنوان الفرعي |
+| `resources/lang/sa/messages.php` | `update_Deliveryman` | تحديث مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `update_attribute` | تحديث السمة |
+| `resources/lang/sa/messages.php` | `update_deliveryman` | تحديث مندوب التوصيل |
+| `resources/lang/sa/messages.php` | `update_quantity` | تحديث الكمية |
+| `resources/lang/sa/messages.php` | `upload_file_must_be_zip_file_format_in_and_click_save_information.` | يجب أن يكون الملف المرفوع بصيغة ZIP، ثم اضغط على حفظ المعلومات. |
+| `resources/lang/sa/messages.php` | `upload_icon` | رفع الأيقونة |
+| `resources/lang/sa/messages.php` | `upload_max_filesize` | الحد الأقصى لحجم الملف المرفوع |
+| `resources/lang/sa/messages.php` | `upload_why_sell_with_us_image` | رفع صورة «لماذا تبيع معنا» |
+| `resources/lang/sa/messages.php` | `upload_your_forgot_password_logo.` | ارفع شعار صفحة «نسيت كلمة المرور». |
+| `resources/lang/sa/messages.php` | `upload_your_header_image` | ارفع صورة رأس الصفحة |
+| `resources/lang/sa/messages.php` | `upload_your_icon` | رفع الأيقونة |
+| `resources/lang/sa/messages.php` | `use_as_close_as_your_product_image` | استخدم صورة مطابقة قدر الإمكان لصورة منتجك |
+| `resources/lang/sa/messages.php` | `user_management` | إدارة المستخدمين |
+| `resources/lang/sa/messages.php` | `users` | المستخدمون |
+| `resources/lang/sa/messages.php` | `vacation_note` | ملاحظة الإجازة |
+| `resources/lang/sa/messages.php` | `value_is_grater_or_equal_to_20MB.` | القيمة أكبر من أو تساوي 20 ميغابايت. |
+| `resources/lang/sa/messages.php` | `vendor_Earning` | أرباح البائع |
+| `resources/lang/sa/messages.php` | `vendor_POS_permission` | صلاحية نقاط البيع للبائع |
+| `resources/lang/sa/messages.php` | `vendor_app` | تطبيق البائع |
+| `resources/lang/sa/messages.php` | `vendor_can_reply_on_review_activated,_you_have_the_power_to_engage_with_customer_feedback_directly_on_your_product_pages.` | عند تفعيل رد البائع على التقييمات يمكنك التفاعل مع آراء العملاء مباشرة في صفحات منتجاتك. |
+| `resources/lang/sa/messages.php` | `vendor_can_set_minimum_order_amount_means_that_each_seller_can_decide_on_the_smallest_order_amount_a_customer_can_place_for_their_products.` | المقصود بتحديد البائع للحد الأدنى لمبلغ الطلب أن لكل بائع أن يقرر أقل مبلغ طلب يقدمه العميل لمنتجاته. |
+| `resources/lang/sa/messages.php` | `vendor_earning` | أرباح البائع |
+| `resources/lang/sa/messages.php` | `vendor_product_sale_Report` | تقرير مبيعات منتجات البائع |
+| `resources/lang/sa/messages.php` | `vendor_status_successfully` | تم تحديث حالة البائع بنجاح |
+| `resources/lang/sa/messages.php` | `vendors_need_admin_approval_to_add_new_product_to_their_shop` | يحتاج البائعون إلى موافقة الإدارة لإضافة منتج جديد إلى متجرهم |
+| `resources/lang/sa/messages.php` | `vendors_need_approval_from_the_admin_before_their_updated_shipping_cost_is_applied.` | يحتاج البائعون إلى موافقة الإدارة قبل تطبيق تكلفة الشحن المحدّثة. |
+| `resources/lang/sa/messages.php` | `want_to_turn_off_Vendor_can_set_minimum_order_amount` | هل تريد إيقاف خيار تحديد البائع للحد الأدنى لمبلغ الطلب |
+| `resources/lang/sa/messages.php` | `want_to_turn_on_Vendor_can_set_minimum_order_amount` | هل تريد تفعيل خيار تحديد البائع للحد الأدنى لمبلغ الطلب |
+| `resources/lang/sa/messages.php` | `welcome_to_dashboard` | مرحبًا بكم في لوحة التحكم |
+| `resources/lang/sa/messages.php` | `welcome_to_your_dashboard` | مرحبًا بكم في لوحة التحكم الخاصة بك |
+| `resources/lang/sa/messages.php` | `when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid` | عندما تكون حالة الدفع «مدفوع» لا يمكنك تغييرها إلى «غير مدفوع» |
+| `resources/lang/sa/messages.php` | `when_the_status_is_off_the_blog_is_saved_as_a_draft_and_will_not_be_displayed_on_the_website_setting_it_to_on_will_publish_it_to_the_website.` | عند إيقاف الحالة يُحفظ المقال مسودةً ولا يظهر في الموقع، وعند تشغيلها يُنشر فيه. |
+| `resources/lang/sa/messages.php` | `when_you_change` | عند تغيير |
+| `resources/lang/sa/messages.php` | `when_you_on_debug_mode_to_check_your_system_issues_&_error_then_you_can_live_or_dev_mode` | عند تشغيل وضع تصحيح الأخطاء لفحص مشكلات نظامك وأخطائه، يمكنك اختيار الوضع الفعلي (live) أو وضع التطوير (dev) |
+| `resources/lang/sa/messages.php` | `when_you_turn_off_this_blog_it_will_not_be_visible_to_the_blog_list_for_users` | عند إيقاف هذا المقال لن يظهر للمستخدمين في قائمة المقالات |
+| `resources/lang/sa/messages.php` | `when_you_turn_on_the_clearance_sale_customers_can_get_the_clearance_offer_of_your_products_when_they_want_to_purchase_from_your_store` | عند تشغيل تخفيضات التصفية، يمكن للعملاء الحصول على عرض التصفية على منتجاتك عند الشراء من متجرك |
+| `resources/lang/sa/messages.php` | `why_sell_with_us_setup` | إعداد قسم «لماذا تبيع معنا» |
+| `resources/lang/sa/messages.php` | `wish_Listed_Products` | المنتجات المضافة إلى المفضلة |
+| `resources/lang/sa/messages.php` | `wish_listed_products` | المنتجات المضافة إلى المفضلة |
+| `resources/lang/sa/messages.php` | `withdraw_Amount` | مبلغ السحب |
+| `resources/lang/sa/messages.php` | `withdraw_Request_Table` | جدول طلبات السحب |
+| `resources/lang/sa/messages.php` | `withdraw_information` | معلومات السحب |
+| `resources/lang/sa/messages.php` | `withdraw_request_process` | معالجة طلب السحب |
+| `resources/lang/sa/messages.php` | `withdraw_setup` | إعداد السحب |
+| `resources/lang/sa/messages.php` | `without_a_proper_payment_info,you_cannot_change_the_Refund_Status` | بدون معلومات دفع صحيحة لا يمكنك تغيير حالة الاسترداد |
+| `resources/lang/sa/messages.php` | `write_a_short_description_of_the_InHouse_shops_product.` | اكتب وصفًا موجزًا لمنتج متجر المنصة. |
+| `resources/lang/sa/messages.php` | `write_a_short_description_of_the_clearance_sale.` | اكتب وصفًا مختصرًا لتخفيضات التصفية. |
+| `resources/lang/sa/messages.php` | `yes_change_it` | نعم، غيّره |
+| `resources/lang/sa/messages.php` | `yes_turn_off` | نعم، أوقفه |
+| `resources/lang/sa/messages.php` | `yes_turn_on` | نعم، شغّله |
+| `resources/lang/sa/messages.php` | `you_can_add_multiple_input_fields_&_place_holders_and_define_them_as_‘Is_Required’,_so_customers_cannot_complete_offline_payment_without_adding_that_information` | يمكنك إضافة حقول إدخال متعددة ونصوص إرشادية وتحديدها كإلزامية، بحيث لا يتمكن العملاء من إتمام الدفع اليدوي دون إدخال تلك المعلومات |
+| `resources/lang/sa/messages.php` | `you_can_create_or_edit_role_form_employee_role_setup` | يمكنك إنشاء الأدوار أو تعديلها من إعداد أدوار الموظفين |
+| `resources/lang/sa/messages.php` | `you_can_sorting_this_section_by_others_way` | يمكنك ترتيب هذا القسم بطرق أخرى |
+| `resources/lang/sa/messages.php` | `you_do_not_have_to_create_it_manually.` | لا يلزمك إنشاؤه يدويًا. |
+| `resources/lang/sa/messages.php` | `you_have_already_approved_refund_status_once` | لقد سبق أن وافقت على الاسترداد مرة واحدة |
+| `resources/lang/sa/messages.php` | `you_have_already_denied_refund_status_once` | لقد سبق أن رفضت الاسترداد مرة واحدة |
+| `resources/lang/sa/messages.php` | `your` | لديك |
+| `resources/lang/sa/messages.php` | `your_server_php` | إصدار PHP على خادمك |
+| `resources/lang/sa/messages.php` | `your_shop_is_not_live_now.` | متجرك غير مفعّل حاليًا. |
+| `resources/lang/sa/new-messages.php` | `acknowledge` | تأكيد الاطلاع |
+| `resources/lang/sa/new-messages.php` | `acknowledged` | تم الاطلاع |
+| `resources/lang/sa/new-messages.php` | `Add_the_YouTube_video_link_here._Only_the_YouTube-embedded_link_is_supported` | أضف رابط فيديو يوتيوب هنا. يُقبل رابط التضمين فقط |
+| `resources/lang/sa/new-messages.php` | `Allow_search_engines_to_put_this_web_page_on_their_list_or_index_and_show_it_on_search_results` | السماح لمحركات البحث بفهرسة هذه الصفحة وإظهارها في نتائج البحث |
+| `resources/lang/sa/new-messages.php` | `Auctions_Request_List` | قائمة طلبات المزادات |
+| `resources/lang/sa/new-messages.php` | `Back_to_E-commerce` | العودة إلى المتجر |
+| `resources/lang/sa/new-messages.php` | `Bid` | مزايدة |
+| `resources/lang/sa/new-messages.php` | `bidders` | المزايدون |
+| `resources/lang/sa/new-messages.php` | `Claimed_At` | تاريخ المطالبة |
+| `resources/lang/sa/new-messages.php` | `count` | العدد |
+| `resources/lang/sa/new-messages.php` | `Determine_the_maximum_duration_of_a_video_preview_that_search_engines_will_display` | حدّد أقصى مدة لمعاينة الفيديو في محركات البحث |
+| `resources/lang/sa/new-messages.php` | `Determine_the_maximum_length_of_a_snippet_or_preview_text_of_the_webpage` | تحديد أقصى طول لنص المعاينة من الصفحة |
+| `resources/lang/sa/new-messages.php` | `Determine_the_maximum_size_or_dimensions_of_an_image_preview_that_search_engines_will_display.` | تحديد أقصى حجم لصورة المعاينة التي تعرضها محركات البحث. |
+| `resources/lang/sa/new-messages.php` | `Disallow_search_engines_to_put_this_web_page_on_their_list_or_index_and_do_not_show_it_on_search_results` | منع محركات البحث من فهرسة هذه الصفحة وإظهارها في نتائج البحث |
+| `resources/lang/sa/new-messages.php` | `Do_you_want_to_update_the_delivery_status` | هل تريد تحديث حالة التسليم |
+| `resources/lang/sa/new-messages.php` | `Do_you_want_to_update_the_payment_status` | هل تريد تحديث حالة الدفع |
+| `resources/lang/sa/new-messages.php` | `Edit_Details` | تعديل التفاصيل |
+| `resources/lang/sa/new-messages.php` | `Ends_in` | ينتهي خلال |
+| `resources/lang/sa/new-messages.php` | `Fee_Provide` | رسوم مقدَّمة |
+| `resources/lang/sa/new-messages.php` | `Grid_view` | عرض شبكي |
+| `resources/lang/sa/new-messages.php` | `Gross_Sales_Amount` | إجمالي المبيعات |
+| `resources/lang/sa/new-messages.php` | `Highest_Jump` | أكبر زيادة |
+| `resources/lang/sa/new-messages.php` | `Instruct_search_engines_not_to_display_this_webpages_cached_or_saved_version` | الطلب من محركات البحث ألا تعرض النسخة المحفوظة من هذه الصفحة |
+| `resources/lang/sa/new-messages.php` | `Instruct_search_engines_not_to_follow_links_from_this_web_page` | الطلب من محركات البحث ألا تتبع الروابط الموجودة في هذه الصفحة |
+| `resources/lang/sa/new-messages.php` | `Instruct_search_engines_not_to_show_a_summary_or_snippet_of_this_webpages_content_in_search_results` | الطلب من محركات البحث ألا تعرض ملخصًا لمحتوى هذه الصفحة في نتائج البحث |
+| `resources/lang/sa/new-messages.php` | `List_view` | عرض قائمة |
+| `resources/lang/sa/new-messages.php` | `Max_Decrement` | أقصى نقص |
+| `resources/lang/sa/new-messages.php` | `Max_Image_Preview` | أقصى حجم لمعاينة الصورة |
+| `resources/lang/sa/new-messages.php` | `Max_Video_Preview` | أقصى مدة لمعاينة الفيديو |
+| `resources/lang/sa/new-messages.php` | `Minimum_Increment` | أقل زيادة |
+| `resources/lang/sa/new-messages.php` | `Min_Increment` | أقل زيادة |
+| `resources/lang/sa/new-messages.php` | `Mobile_Banking` | المحفظة البنكية على الهاتف |
+| `resources/lang/sa/new-messages.php` | `My_Bids` | مزايداتي |
+| `resources/lang/sa/new-messages.php` | `My_Bids_List` | قائمة مزايداتي |
+| `resources/lang/sa/new-messages.php` | `No,_Keep_It` | لا، أبقِه |
+| `resources/lang/sa/new-messages.php` | `No_Bids_Yet` | لا توجد مزايدات بعد |
+| `resources/lang/sa/new-messages.php` | `Participated` | شاركت |
+| `resources/lang/sa/new-messages.php` | `Participation_Confirmed!` | تم تأكيد المشاركة! |
+| `resources/lang/sa/new-messages.php` | `Payment_Verified` | تم التحقق من الدفع |
+| `resources/lang/sa/new-messages.php` | `Pay_Entry_Fee` | ادفع رسوم الدخول |
+| `resources/lang/sa/new-messages.php` | `Please_select_a_payment_method.` | اختر طريقة دفع. |
+| `resources/lang/sa/new-messages.php` | `Prevents_images_from_being_listed_or_indexed_by_search_engines` | يمنع محركات البحث من عرض الصور |
+| `resources/lang/sa/new-messages.php` | `Pricing_Info` | معلومات السعر |
+| `resources/lang/sa/new-messages.php` | `Process` | متابعة |
+| `resources/lang/sa/new-messages.php` | `Products_Filter` | تصفية المنتجات |
+| `resources/lang/sa/new-messages.php` | `Product_SEO_&_Meta_data` | تحسين محركات البحث للمنتج والبيانات التعريفية |
+| `resources/lang/sa/new-messages.php` | `Product_video` | فيديو المنتج |
+| `resources/lang/sa/new-messages.php` | `Ready_to_Delivery` | جاهز للتوصيل |
+| `resources/lang/sa/new-messages.php` | `Recent_View` | شوهد مؤخرًا |
+| `resources/lang/sa/new-messages.php` | `Recreated` | أُعيد إنشاؤه |
+| `resources/lang/sa/new-messages.php` | `Sales_Overview` | نظرة عامة على المبيعات |
+| `resources/lang/sa/new-messages.php` | `Sales_Trend` | اتجاه المبيعات |
+| `resources/lang/sa/new-messages.php` | `Saved_Product_List` | قائمة المنتجات المحفوظة |
+| `resources/lang/sa/new-messages.php` | `Select_Brands` | حدد العلامات التجارية |
+| `resources/lang/sa/new-messages.php` | `sellers_affected` | بائعون متأثرون |
+| `resources/lang/sa/new-messages.php` | `Seo_Section` | قسم محركات البحث |
+| `resources/lang/sa/new-messages.php` | `SEO_Section` | قسم محركات البحث |
+| `resources/lang/sa/new-messages.php` | `service_name` | اسم الخدمة |
+| `resources/lang/sa/new-messages.php` | `Shipping_Charge` | رسوم الشحن |
+| `resources/lang/sa/new-messages.php` | `Shipping_Charge_&_Return_Policy` | رسوم الشحن وسياسة الإرجاع |
+| `resources/lang/sa/new-messages.php` | `Shipping_Fee` | رسوم الشحن |
+| `resources/lang/sa/new-messages.php` | `Starting_Price` | سعر البداية |
+| `resources/lang/sa/new-messages.php` | `Start_Price` | سعر البداية |
+| `resources/lang/sa/new-messages.php` | `successfully_removed!` | تم الحذف! |
+| `resources/lang/sa/new-messages.php` | `Tax_Rate` | نسبة الضريبة |
+| `resources/lang/sa/new-messages.php` | `This_Week` | هذا الأسبوع |
+| `resources/lang/sa/new-messages.php` | `Total_Product_Sales_Value` | إجمالي قيمة مبيعات المنتج |
+| `resources/lang/sa/new-messages.php` | `Total_VAT/Tax_Collected` | إجمالي ضريبة القيمة المضافة/الضريبة المحصلة |
+| `resources/lang/sa/new-messages.php` | `Total_View` | إجمالي المشاهدات |
+| `resources/lang/sa/new-messages.php` | `Tracking_URL_not_provided_yet` | لم يُضَف رابط التتبع بعد |
+| `resources/lang/sa/new-messages.php` | `Type_product_name` | اكتب اسم المنتج |
+| `resources/lang/sa/new-messages.php` | `Type_Return_policy` | اكتب سياسة الإرجاع |
+| `resources/lang/sa/new-messages.php` | `unknown` | غير معروف |
+| `resources/lang/sa/new-messages.php` | `Upload_&_Analyze_Image` | ارفع الصورة وحلّلها |
+| `resources/lang/sa/new-messages.php` | `website_header_logo_mobile_view_field_is_required` | حقل شعار رأس الموقع لعرض الجوال مطلوب |
+| `resources/lang/sa/new-messages.php` | `website_loader_gif_is_required` | صورة GIF الخاصة بتحميل الموقع مطلوبة |
+| `resources/lang/sa/new-messages.php` | `what_the_bank_said` | ما قاله البنك |
+| `resources/lang/sa/new-messages.php` | `Withdrawal_Approved` | تمت الموافقة على السحب |
+| `resources/lang/sa/new-messages.php` | `Withdrawal_Rejected` | رُفض السحب |
+| `resources/lang/sa/new-messages.php` | `Withdrawal_Submitted` | أُرسل طلب السحب |
+| `resources/lang/sa/new-messages.php` | `Yes,_Cancel_It` | نعم، ألغِه |
+| `resources/lang/sa/new-messages.php` | `Yes,_Delete_it` | نعم، احذفه |
+| `resources/lang/sa/new-messages.php` | `Yes,_Remove` | نعم، احذفه |
+| `resources/lang/sa/new-messages.php` | `Yes,_Update_It` | نعم، حدّثه |
+| `resources/lang/sa/new-messages.php` | `Yes,_Withdraw` | نعم، اسحب |
+| `resources/lang/sa/new-messages.php` | `Your_Account` | حسابك |
+| `resources/lang/sa/new-messages.php` | `welcome_back` | أهلًا بعودتك |
+| `resources/lang/sa/new-messages.php` | `you_save` | توفّر |
+| `resources/lang/sa/new-messages.php` | `when_discount_type_percentage,discount_amount_will_be_less_than_100` | عندما يكون نوع الخصم نسبة مئوية، يجب أن تكون قيمة الخصم أقل من 100 |
+| `resources/lang/sa/new-messages.php` | `the_port_is_a_number` | يجب أن يكون المنفذ رقمًا |
+| `resources/lang/sa/new-messages.php` | `end` | منتهي |
+| `resources/lang/sa/new-messages.php` | `seen` | تمت المشاهدة |
+| `resources/lang/sa/new-messages.php` | `Amount_pay_by_Admin` | المبلغ المدفوع من الإدارة |
+| `resources/lang/sa/new-messages.php` | `Commission_Paid` | العمولة المدفوعة |
+| `resources/lang/sa/new-messages.php` | `Describe_about_blog` | وصف المقال |
+| `resources/lang/sa/new-messages.php` | `Identify_Number` | رقم التعريف |
+| `resources/lang/sa/new-messages.php` | `If_left_OFF_the_VAT/Tax_will_be_created_but_not_applied_to_any_transactions` | إذا تُرك الخيار متوقفًا، تُنشأ الضريبة لكنها لا تُطبَّق على أي معاملة |
+| `resources/lang/sa/new-messages.php` | `If_you_turn_off_this_vendor_will_not_be_able_to_edit_his_orders` | إذا أوقفت هذا الخيار فلن يتمكن البائع من تعديل طلباته |
+| `resources/lang/sa/new-messages.php` | `If_you_turn_on_this_vendor_will_be_able_to_edit_his_orders` | إذا فعّلت هذا الخيار فسيتمكن البائع من تعديل طلباته |
+| `resources/lang/sa/new-messages.php` | `Invoice_of` | قيمة الفاتورة |
+| `resources/lang/sa/new-messages.php` | `Leading` | المتصدر |
+| `resources/lang/sa/new-messages.php` | `Outbid` | تمت المزايدة بأعلى منك |
+| `resources/lang/sa/new-messages.php` | `Payment_Received_from_Admin` | تم استلام المبلغ من الإدارة |
+| `resources/lang/sa/new-messages.php` | `Pending_Withdraw` | سحب قيد الانتظار |
+| `resources/lang/sa/new-messages.php` | `Set_how_many_times_AI_can_generate_data_from_the_customer_panel_or_app` | حدد عدد المرات التي يمكن فيها للذكاء الاصطناعي توليد بيانات من لوحة العميل أو التطبيق |
+| `resources/lang/sa/new-messages.php` | `Suggest_Blog_Title` | اقتراح عنوان للمدونة |
+| `resources/lang/sa/new-messages.php` | `The_bucket_field_is_required` | حقل حاوية التخزين (Bucket) مطلوب |
+| `resources/lang/sa/new-messages.php` | `The_key_field_is_required` | حقل المفتاح مطلوب |
+| `resources/lang/sa/new-messages.php` | `The_phone_number_has_already_been_taken` | رقم الهاتف مستخدم بالفعل |
+| `resources/lang/sa/new-messages.php` | `The_secret_field_is_required` | حقل المفتاح السري مطلوب |
+| `resources/lang/sa/new-messages.php` | `Withdraw_info` | معلومات السحب |
+| `resources/lang/sa/new-messages.php` | `auction_claim_payment_verified` | تم التحقق من دفع المطالبة بالمزاد |
+| `resources/lang/sa/new-messages.php` | `auction_claim_payment_verified_owner` | تم التحقق من دفع المطالبة بالمزاد (لمالك المزاد) |
+| `resources/lang/sa/new-messages.php` | `auction_delivered` | تم تسليم المزاد |
+| `resources/lang/sa/new-messages.php` | `auction_delivery_on_the_way` | توصيل المزاد في الطريق |
+| `resources/lang/sa/new-messages.php` | `auction_delivery_ready` | المزاد جاهز للتسليم |
+| `resources/lang/sa/new-messages.php` | `auction_expired_result` | نتيجة المزاد المنتهي |
+| `resources/lang/sa/new-messages.php` | `auction_new_bid` | مزايدة جديدة على المزاد |
+| `resources/lang/sa/new-messages.php` | `auction_new_participation` | مشاركة جديدة في المزاد |
+| `resources/lang/sa/new-messages.php` | `auction_outbid` | تمت المزايدة بأعلى منك في المزاد |
+| `resources/lang/sa/new-messages.php` | `auction_went_live` | بدأ المزاد الآن |
+| `resources/lang/sa/new-messages.php` | `auction_won` | الفوز بالمزاد |
+| `resources/lang/sa/new-messages.php` | `batches_track_expiry_they_do_not_change_sellable_stock` | الدفعات تتبع الصلاحية ولا تغيّر المخزون القابل للبيع |
+| `resources/lang/sa/new-messages.php` | `bucket_key_field_is_required` | حقل مفتاح حاوية التخزين (Bucket) مطلوب |
+| `resources/lang/sa/new-messages.php` | `cash_in_hand` | النقد لدى المندوب |
+| `resources/lang/sa/new-messages.php` | `email_is_field_is_required` | حقل البريد الإلكتروني مطلوب |
+| `resources/lang/sa/new-messages.php` | `identify_Type` | نوع التعريف |
+| `resources/lang/sa/new-messages.php` | `if_disabled_vendors_will_not_be_able_to_create_new_auctions` | عند التعطيل لن يتمكن البائعون من إنشاء مزادات جديدة |
+| `resources/lang/sa/new-messages.php` | `mark_as_shipped` | تحديد كمشحون |
+| `resources/lang/sa/new-messages.php` | `method_for` | طريقة لـ |
+| `resources/lang/sa/new-messages.php` | `moderated` | تمت مراجعته |
+| `resources/lang/sa/new-messages.php` | `name_is_field_is_required` | حقل الاسم مطلوب |
+| `resources/lang/sa/new-messages.php` | `pending_withdraw` | سحب قيد الانتظار |
+| `resources/lang/sa/new-messages.php` | `pick_pack_and_ship_orders_this_does_not_change_the_order_status` | تجميع الطلبات وتغليفها وشحنها، وهذا لا يغيّر حالة الطلب |
+| `resources/lang/sa/new-messages.php` | `received_by` | استلمه |
+| `resources/lang/sa/new-messages.php` | `sku_is_required` | رمز SKU مطلوب |
+| `resources/lang/sa/new-messages.php` | `sub_Sub_Category_Name` | اسم قسم المستوى الثالث |
+| `resources/lang/sa/new-messages.php` | `the_file_must_be_a_zip_file` | يجب أن يكون الملف ملفًا مضغوطًا |
+| `resources/lang/sa/new-messages.php` | `username_is_field_is_required` | حقل اسم المستخدم مطلوب |
+| `resources/lang/sa/new-messages.php` | `sorry_the_number_and_email_you_provided_during_order_is_incorrect` | عذراً، الرقم والبريد الإلكتروني اللذان أدخلتهما عند الطلب غير صحيحين |
+| `resources/lang/sa/new-messages.php` | `Refund_Request_Logs` | سجل طلبات الاسترداد |
+| `resources/lang/sa/new-messages.php` | `_the_option_will_remove_this_shipping_option_for_selection_during_the_shipping_method_selection_process` |  عند اختيار هذا الإجراء لن تظهر طريقة الشحن هذه ضمن خيارات طرق الشحن |
+| `resources/lang/sa/new-messages.php` | `join` | تاريخ الانضمام |
+| `resources/lang/sa/new-messages.php` | `Sir` | سيدي |
+| `resources/lang/sa/new-messages.php` | `Selling` | البيع |
+| `resources/lang/sa/new-messages.php` | `every_endpoint_read_live_from_the_route_table` | كل نقاط الخدمة، مقروءة مباشرة من جدول المسارات |
+| `resources/lang/sa/new-messages.php` | `platform_admin` | إدارة المنصة |
+| `resources/lang/sa/new-messages.php` | `theme_section` | قسم من الثيم |
+| `resources/lang/sa/new-messages.php` | `integration_center` | مركز الربط |
+| `resources/lang/sa/new-messages.php` | `offline_payment_method` | طريقة دفع يدوية |
+| `resources/lang/sa/new-messages.php` | `deep_link` | رابط عميق |
+| `resources/lang/sa/new-messages.php` | `admin_session` | جلسة الإدارة |
+| `resources/lang/sa/new-messages.php` | `platform_admin_token` | رمز إدارة المنصة |
+| `resources/lang/sa/new-messages.php` | `sub_category_name_is_required` | اسم الفئة الفرعية مطلوب |
+| `resources/lang/sa/new-messages.php` | `no_sub_sub_category_found` | لا توجد فئات فرعية من المستوى الثاني |
+| `resources/lang/sa/new-messages.php` | `wherever_the_theme_builder_places_it` | حيثما يضعه محرر الثيم |
+| `resources/lang/sa/new-messages.php` | `the_banner_takes_the_whole_row` | البانر يأخذ الصف كاملًا |
+| `resources/lang/sa/new-messages.php` | `two_half_banners_share_one_row_a_lone_half_stays_half` | بانران نصفيان يتقاسمان صفًا واحدًا، والنصف المنفرد يبقى نصفًا |
+| `resources/lang/sa/new-messages.php` | `every_slider_banner_is_pooled_into_one_rotating_slot` | كل بانرات السلايدر تتجمّع في خانة واحدة دوّارة |
+| `resources/lang/sa/new-messages.php` | `theme_view_the_builder` | الثيم: مشاهدة المحرر |
+| `resources/lang/sa/new-messages.php` | `theme_edit_pages_and_sections` | الثيم: تعديل الصفحات والأقسام |
+| `resources/lang/sa/new-messages.php` | `theme_publish_to_the_live_storefront` | الثيم: النشر على المتجر |
+| `resources/lang/sa/new-messages.php` | `theme_restore_an_older_version` | الثيم: استعادة نسخة سابقة |
+| `resources/lang/sa/new-messages.php` | `theme_manage_global_styles` | الثيم: إدارة الأنماط العامة |
+| `resources/lang/sa/new-messages.php` | `analytics_view_reports` | التحليلات: مشاهدة التقارير |
+| `resources/lang/sa/new-messages.php` | `analytics_export_reports` | التحليلات: تصدير التقارير |
+| `resources/lang/sa/new-messages.php` | `analytics_manage_campaign_links` | التحليلات: إدارة روابط الحملات |
+| `resources/lang/sa/new-messages.php` | `analytics_follow_individual_visitors` | التحليلات: متابعة زيارات الزوّار |
+| `resources/lang/sa/new-messages.php` | `analytics_change_collection_settings` | التحليلات: تغيير إعدادات الجمع |
+| `resources/lang/sa/new-messages.php` | `developer_read_the_api_documentation` | المطوّرون: قراءة توثيق واجهة البرمجة |
+| `resources/lang/sa/new-messages.php` | `developer_send_requests_from_the_api_console` | المطوّرون: إرسال طلبات من وحدة التجربة |
+| `resources/lang/sa/new-messages.php` | `developer_capture_an_api_surface_snapshot` | المطوّرون: حفظ لقطة من واجهة البرمجة |
+| `resources/lang/sa/new-messages.php` | `calculated` | محسوبة |
+| `resources/lang/sa/new-messages.php` | `missing_image` | صورة ناقصة |
+| `resources/lang/sa/new-messages.php` | `incorrect_category` | فئة غير صحيحة |
+| `resources/lang/sa/new-messages.php` | `invalid_claims` | ادعاءات غير صحيحة |
+| `resources/lang/sa/new-messages.php` | `price_issue` | مشكلة في السعر |
+| `resources/lang/sa/new-messages.php` | `missing_registration` | تسجيل ناقص |
+| `resources/lang/sa/new-messages.php` | `duplicate_product` | منتج مكرر |
+| `resources/lang/sa/new-messages.php` | `prohibited_item` | منتج محظور |
+| `resources/lang/sa/new-messages.php` | `poor_description` | وصف ضعيف |
+| `resources/lang/sa/new-messages.php` | `automation_rules` | قواعد الأتمتة |
+| `resources/lang/sa/new-messages.php` | `live_api_keys` | مفاتيح برمجية تعمل |
+| `resources/lang/sa/new-messages.php` | `partially_received` | مستلَم جزئياً |
+| `resources/lang/sa/new-messages.php` | `authorized` | معتمد |
+| `resources/lang/sa/new-messages.php` | `restocked` | عاد إلى المخزون |
+| `resources/lang/sa/new-messages.php` | `Ledger_running_balance_matches_the_sum_of_entries` | الرصيد الجاري في الدفتر يساوي مجموع القيود |
+| `resources/lang/sa/new-messages.php` | `per_seller` | لكل بائع |
+| `resources/lang/sa/new-messages.php` | `Commission_snapshots_equal_the_ledger_commission_charges` | العمولات المحفوظة مع الطلبات تساوي عمولات الدفتر |
+| `resources/lang/sa/new-messages.php` | `global_total` | المجموع العام |
+| `resources/lang/sa/new-messages.php` | `Settlements_match_the_entries_they_claimed` | التسويات تساوي القيود الداخلة فيها |
+| `resources/lang/sa/new-messages.php` | `per_settlement` | لكل تسوية |
+| `resources/lang/sa/new-messages.php` | `Pending_order_earnings_carry_a_maturation_date` | لأرباح الطلبات المعلّقة تاريخ استحقاق |
+| `resources/lang/sa/new-messages.php` | `global_count` | العدد العام |
+| `resources/lang/sa/new-messages.php` | `Legacy_withdrawals_are_mirrored_into_the_ledger` | السحوبات القديمة مسجّلة في الدفتر |
+| `resources/lang/sa/new-messages.php` | `expiring` | ينتهي قريبًا |
+| `resources/lang/sa/new-messages.php` | `percentage_plus_fixed` | نسبة + مبلغ ثابت |
+| `resources/lang/sa/new-messages.php` | `order_edit_message` | رسالة تعديل الطلب |
+| `resources/lang/sa/new-messages.php` | `order_edit_return_amount_message` | رسالة المبلغ المعاد بعد تعديل الطلب |
+| `resources/lang/sa/new-messages.php` | `seller_automation_rules` | قواعد أتمتة البائعين |
+| `resources/lang/sa/new-messages.php` | `reminders_sent` | تذكيرات مُرسَلة |
+| `resources/lang/sa/new-messages.php` | `reminders_clicked` | تذكيرات فُتِح رابطها |
+| `resources/lang/sa/new-messages.php` | `carts_recovered` | سلّات مُستَرجَعة |
+| `resources/lang/sa/new-messages.php` | `value_recovered` | القيمة المُستَرجَعة |
+| `resources/lang/sa/new-messages.php` | `no_country_found` | لا توجد دولة |
+| `resources/lang/sa/new-messages.php` | `wishlist_count` | عدد مرات الإضافة إلى المفضلة |
+| `resources/lang/sa/new-messages.php` | `price_low` | السعر من الأقل |
+| `resources/lang/sa/new-messages.php` | `price_high` | السعر من الأعلى |
+| `resources/lang/sa/new-messages.php` | `new_arrival` | وصل حديثًا |
+| `resources/lang/sa/new-messages.php` | `choose_an_entity_and_language_to_edit_its_seo` | اختر العنصر واللغة لتعديل ظهوره في محركات البحث |
+| `resources/lang/sa/new-messages.php` | `no_seo_entries_yet` | لا إدخالات لمحركات البحث بعد |
+| `resources/lang/sa/new-messages.php` | `no_error_logs_data_found` | لا توجد أخطاء مسجّلة |
+| `resources/lang/sa/new-messages.php` | `no_social_media_link_list` | لا توجد روابط لمواقع التواصل |
+| `resources/lang/sa/new-messages.php` | `no_reason_list` | لا توجد أسباب |
+| `resources/lang/sa/new-messages.php` | `no_help_topic_list` | لا توجد أسئلة شائعة |
+| `resources/lang/sa/new-messages.php` | `business_license` | السجل التجاري |
+| `resources/lang/sa/new-messages.php` | `moderation_strikes` | مخالفات الإشراف |
+| `resources/lang/sa/new-messages.php` | `orders_today` | طلبات اليوم |
+| `resources/lang/sa/new-messages.php` | `must_be_text` | يجب أن يكون نصًا |
+| `resources/lang/sa/new-messages.php` | `may_not_be_longer_than_255_characters` | لا يجوز أن يزيد عن 255 حرفًا |
+| `resources/lang/sa/new-messages.php` | `app_carousel_settings_updated_successfully` | حُفظت إعدادات شرائح التطبيق |
+| `resources/lang/sa/new-messages.php` | `carousel_settings_not_found` | لا توجد إعدادات محفوظة للشرائح |
+| `resources/lang/sa/new-messages.php` | `carousel_image_deleted_successfully` | حُذفت الصورة من الشرائح |
+| `resources/lang/sa/new-messages.php` | `the_folder_of_the_carousel_images_could_not_be_made` | تعذّر إنشاء مجلد صور الشرائح |
+| `resources/lang/sa/new-messages.php` | `do_you_want_to_delete_this_image` | هل تريد حذف هذه الصورة؟ |
+| `resources/lang/sa/new-messages.php` | `penalty` | غرامة |
+| `resources/lang/sa/new-messages.php` | `manual_adjustment` | تعديل يدوي |
+| `resources/lang/sa/new-messages.php` | `Add_Payment_Method` | أضف طريقة الدفع |
+| `resources/lang/sa/new-messages.php` | `Add_meta_titles_descriptions_and_images_for_products,_This_will_help_more_people_to_find_them_on_search_engines_and_see_the_right_details_while_sharing_on_other_social_platforms` | أضف عناوين وأوصافًا وصورًا تعريفية للمنتجات، وهذا سيساعد المزيد من الأشخاص على العثور عليها في محركات البحث ورؤية التفاصيل الصحيحة عند مشاركتها على منصات التواصل الاجتماعي الأخرى. |
+| `resources/lang/sa/new-messages.php` | `Already_Withdraw` | المسحوب سابقًا |
+| `resources/lang/sa/new-messages.php` | `Amount_to_Pay_Admin` | المبلغ المستحق للإدارة |
+| `resources/lang/sa/new-messages.php` | `Amount_to_pay_Admin` | المبلغ المستحق للإدارة |
+| `resources/lang/sa/new-messages.php` | `Arabic(SA)` | العربية (SA) |
+| `resources/lang/sa/new-messages.php` | `Balance_Unadjusted` | رصيد لم تتم تسويته |
+| `resources/lang/sa/new-messages.php` | `Bangla(BD)` | البنغالية (BD) |
+| `resources/lang/sa/new-messages.php` | `Bidding_History` | سجل المزايدات |
+| `resources/lang/sa/new-messages.php` | `Bidding_Info` | معلومات المزايدة |
+| `resources/lang/sa/new-messages.php` | `Billing_Info` | معلومات الفواتير |
+| `resources/lang/sa/new-messages.php` | `Billing_info` | معلومات الفواتير |
+| `resources/lang/sa/new-messages.php` | `Click_&_Collection` | الطلب والاستلام من المتجر |
+| `resources/lang/sa/new-messages.php` | `Deal_of_the_day` | عرض اليوم |
+| `resources/lang/sa/new-messages.php` | `Delivery_Status` | حالة التسليم |
+| `resources/lang/sa/new-messages.php` | `Enter_your_meta_title` | اكتب عنوان الصفحة لمحركات البحث |
+| `resources/lang/sa/new-messages.php` | `Feature_deal` | عرض مميز |
+| `resources/lang/sa/new-messages.php` | `Hindi(IN)` | الهندية (IN) |
+| `resources/lang/sa/new-messages.php` | `Inhouse_sale` | مبيعات متجر المنصة |
+| `resources/lang/sa/new-messages.php` | `Item_Info` | معلومات المنتج |
+| `resources/lang/sa/new-messages.php` | `My_Submitted_info` | المعلومات التي أرسلتها |
+| `resources/lang/sa/new-messages.php` | `Order_Placement_Closed_at` | أُغلق استقبال الطلبات في |
+| `resources/lang/sa/new-messages.php` | `Participate_Payment_Details` | تفاصيل دفع المشاركة |
+| `resources/lang/sa/new-messages.php` | `Previous_request_rejected` | رُفض الطلب السابق |
+| `resources/lang/sa/new-messages.php` | `Product_Description` | وصف المنتج |
+| `resources/lang/sa/new-messages.php` | `Product_Images` | صور المنتج |
+| `resources/lang/sa/new-messages.php` | `Provide_a_tracking_URL_so_the_buyer_can_follow_the_shipment` | أضف رابط التتبع ليتابع المشتري الشحنة |
+| `resources/lang/sa/new-messages.php` | `Shipping_Fee_Collected` | رسوم الشحن المحصّلة |
+| `resources/lang/sa/new-messages.php` | `Time_Out` | انتهى الوقت |
+| `resources/lang/sa/new-messages.php` | `Total_Participate` | إجمالي المشاركين |
+| `resources/lang/sa/new-messages.php` | `Total_Viewed` | إجمالي المشاهدات |
+| `resources/lang/sa/new-messages.php` | `Transaction_report` | تقرير المعاملات |
+| `resources/lang/sa/new-messages.php` | `Type_your_note_here` | اكتب ملاحظتك هنا |
+| `resources/lang/sa/new-messages.php` | `Under_Verification` | قيد التحقق |
+| `resources/lang/sa/new-messages.php` | `Upload_Tracking_URL` | أضف رابط التتبع |
+| `resources/lang/sa/new-messages.php` | `Withdraw_Money` | سحب الأموال |
+| `resources/lang/sa/new-messages.php` | `Withdraw_method_list` | طرق السحب |
+| `resources/lang/sa/new-messages.php` | `You_are_currently_ranked` | ترتيبك الحالي |
+| `resources/lang/sa/new-messages.php` | `Your_Rank` | ترتيبك |
+| `resources/lang/sa/new-messages.php` | `add_new_method` | إضافة طريقة جديدة |
+| `resources/lang/sa/new-messages.php` | `adjustment_cannot_be_zero` | لا يمكن أن تكون التسوية صفراً |
+| `resources/lang/sa/new-messages.php` | `adjustment_would_make_stock_negative` | التسوية ستجعل المخزون سالباً |
+| `resources/lang/sa/new-messages.php` | `amount_exceeds_available_balance` | المبلغ يتجاوز الرصيد المتاح |
+| `resources/lang/sa/new-messages.php` | `api_requests` | طلبات الـ API |
+| `resources/lang/sa/new-messages.php` | `approval_status` | حالة الموافقة |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_discount_above_one_hundred_percent` | لا يمكن أن يتجاوز الخصم ١٠٠٪ |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_discount_not_below_price` | يجب أن يكون الخصم أقل من السعر |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_permission_revoked` | تم سحب الصلاحية قبل تنفيذ العملية |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_price_would_be_zero_or_less` | السعر سيصبح صفراً أو أقل |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_product_not_found` | المنتج غير موجود في كتالوجك |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_seller_no_longer_active` | المتجر لم يعد نشطاً |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_unexpected_error` | خطأ غير متوقع، لم يتم تغيير هذا المنتج |
+| `resources/lang/sa/new-messages.php` | `bulk_reason_variant_stock_must_be_set_per_variant` | مخزون المنتج متعدد الخيارات يُحدَّد لكل خيار على حدة |
+| `resources/lang/sa/new-messages.php` | `cancellation_rate` | معدّل الإلغاء |
+| `resources/lang/sa/new-messages.php` | `customer_id` | رقم العميل |
+| `resources/lang/sa/new-messages.php` | `english(EN)` | الإنجليزية (EN) |
+| `resources/lang/sa/new-messages.php` | `low_to_high` | من الأقل إلى الأعلى |
+| `resources/lang/sa/new-messages.php` | `method_id` | رقم الطريقة |
+| `resources/lang/sa/new-messages.php` | `no_payment_method_list` | لا توجد طرق دفع |
+| `resources/lang/sa/new-messages.php` | `offline_Payments` | الدفع اليدوي |
+| `resources/lang/sa/new-messages.php` | `only_an_authorized_return_can_be_marked_in_transit` | لا يوضَع قيد النقل إلا إرجاعٌ مُرخَّص |
+| `resources/lang/sa/new-messages.php` | `owner_type` | نوع المالك |
+| `resources/lang/sa/new-messages.php` | `payouts_unavailable` | السحوبات غير متاحة حاليًا |
+| `resources/lang/sa/new-messages.php` | `products_unavailable` | المنتجات غير متاحة حالياً |
+| `resources/lang/sa/new-messages.php` | `purchase_complete` | اكتمل الشراء |
+| `resources/lang/sa/new-messages.php` | `ready_to_delivery` | جاهزة للتسليم |
+| `resources/lang/sa/new-messages.php` | `recently_viewed` | شاهدته مؤخرًا |
+| `resources/lang/sa/new-messages.php` | `return_could_not_be_updated` | تعذّر تحديث هذا الإرجاع |
+| `resources/lang/sa/new-messages.php` | `return_is_not_in_a_receivable_state` | الإرجاع ليس في حالة تسمح بالاستلام |
+| `resources/lang/sa/new-messages.php` | `return_is_not_open` | الإرجاع غير مفتوح |
+| `resources/lang/sa/new-messages.php` | `sales_and_Transaction_Report` | تقرير المبيعات والمعاملات |
+| `resources/lang/sa/new-messages.php` | `starting_price` | سعر البداية |
+| `resources/lang/sa/new-messages.php` | `stock_adjustment_refused` | تم رفض تغيير المخزون |
+| `resources/lang/sa/new-messages.php` | `terminal_id` | رقم الجهاز |
+| `resources/lang/sa/new-messages.php` | `please_enter_a_valid_number` | أدخل رقمًا صحيحًا |
+| `resources/lang/sa/new-messages.php` | `please_enter_a_valid_url` | أدخل رابطًا صحيحًا يبدأ بـ https |
+| `resources/lang/sa/new-messages.php` | `minimum_:value_characters` | أقل عدد للأحرف :value |
+| `resources/lang/sa/new-messages.php` | `maximum_:value_characters` | أكبر عدد للأحرف :value |
+| `resources/lang/sa/new-messages.php` | `the_smallest_value_is_:value` | أقل قيمة :value |
+| `resources/lang/sa/new-messages.php` | `the_largest_value_is_:value` | أكبر قيمة :value |
+| `resources/lang/sa/new-messages.php` | `choose_at_least_:value_files` | أقل عدد للملفات :value |
+| `resources/lang/sa/new-messages.php` | `choose_at_most_:value_files` | أكبر عدد للملفات :value |
+| `resources/lang/sa/new-messages.php` | `this_field_is_not_written_correctly` | هذا الحقل غير مكتوب بشكل صحيح |
+| `resources/lang/sa/new-messages.php` | `this_provider_or_the_integrations_are_switched_off_so_nothing_was_sent` | هذا المزوّد متوقف أو الربط كله متوقف، ولم يُرسَل شيء |
+| `resources/lang/sa/new-messages.php` | `the_tracking_link_starts_with_https_and_contains` | يبدأ رابط التتبع بـ https ويحتوي على |
+| `resources/lang/sa/new-messages.php` | `this_sync_is_switched_off_in_the_settings_of_this_provider` | هذه المزامنة متوقفة في إعدادات هذا المزوّد |
+| `resources/lang/sa/new-messages.php` | `products_imported` | المنتجات المستوردة: |
+| `resources/lang/sa/new-messages.php` | `products_that_need_a_review` | منتجات تحتاج مراجعة: |
+| `resources/lang/sa/new-messages.php` | `products_that_were_not_accepted` | منتجات لم تُقبل: |
+| `resources/lang/sa/new-messages.php` | `this_hold_is_released_by_fixing_its_cause_not_by_an_operator` | هذا التوقف يزول بإصلاح سببه، وليس بقرار الموظف |
+| `resources/lang/sa/new-messages.php` | `only_a_held_dry_run_or_failed_fulfillment_can_be_released` | يمكن تحرير الشحنة الموقوفة أو التجريبية أو الفاشلة فقط |
+| `resources/lang/sa/new-messages.php` | `only_a_fulfillment_still_awaiting_reconciliation_with_no_provider_reference_can_be_confirmed_as_not_created` | يمكن تأكيد عدم الإنشاء لشحنة ما زالت تنتظر المطابقة وليس لها رقم عند المزوّد |
+| `resources/lang/sa/new-messages.php` | `a_provider_reference_is_required` | اكتب رقم الشحنة عند المزوّد |
+| `resources/lang/sa/new-messages.php` | `another_shipment_already_carries_this_provider_reference` | هذا الرقم مسجّل لشحنة أخرى |
+| `resources/lang/sa/new-messages.php` | `this_fulfillment_already_has_an_outcome` | نتيجة هذه الشحنة مسجّلة من قبل |
+| `resources/lang/sa/new-messages.php` | `only_a_cancelled_fulfillment_can_be_re_dispatched_as_a_new_generation` | يمكن إعادة إرسال الشحنة الملغاة فقط |
+| `resources/lang/sa/new-messages.php` | `only_a_fulfillment_the_provider_holds_and_that_is_not_finished_can_be_closed_by_hand` | يمكن الإغلاق اليدوي لشحنة لدى المزوّد لم تنتهِ بعد |
+| `resources/lang/sa/new-messages.php` | `choose_amazon_or_trendyol` | اختر Amazon أو Trendyol |
+| `resources/lang/sa/new-messages.php` | `the_account_needs_a_name` | اكتب اسم الحساب |
+| `resources/lang/sa/new-messages.php` | `the_environment_is_production_or_sandbox` | اختر بيئة التشغيل: إنتاج أو تجربة |
+| `resources/lang/sa/new-messages.php` | `run_a_successful_connection_test_first` | اختبر الاتصال بنجاح أولًا |
+| `resources/lang/sa/new-messages.php` | `the_last_successful_connection_test_is_too_old_test_the_connection_again_before_approving_a_write` | آخر اختبار ناجح للاتصال قديم. اختبر الاتصال من جديد ثم وافق |
+| `resources/lang/sa/new-messages.php` | `an_approval_needs_a_reason_it_is_kept_in_the_audit_trail` | اكتب سبب الموافقة، فهو يُحفظ في سجل التدقيق |
+| `resources/lang/sa/new-messages.php` | `the_account_is_missing_permissions_at_the_channel` | تنقص الحساب صلاحيات في المنصة: :value |
+| `resources/lang/sa/new-messages.php` | `the_dispatch_mode_must_be_manual_or_auto` | اختر طريقة الإرسال: يدوي أو تلقائي |
+| `resources/lang/sa/new-messages.php` | `the_amazon_region_must_be_one_of` | اختر منطقة Amazon من: :value |
+| `resources/lang/sa/new-messages.php` | `the_noon_country_must_be_one_of` | اختر دولة noon من: :value |
+| `resources/lang/sa/new-messages.php` | `the_integration_name_is_letters_and_digits_only_30_at_most_trendyol_puts_it_in_the_user_agent` | اسم الربط أحرف إنجليزية وأرقام فقط، و30 خانة كحد أقصى |
+| `resources/lang/sa/new-messages.php` | `the_response_language_must_be_ar_en_or_tr` | اختر لغة الرد: ar أو en أو tr |
+| `resources/lang/sa/new-messages.php` | `the_storefront_country_must_be_one_of_or_empty` | اختر دولة المتجر من: :value أو اتركها فارغة |
+| `resources/lang/sa/new-messages.php` | `the_webhook_address_must_be_an_https_url` | يبدأ عنوان الإشعارات بـ https |
+| `resources/lang/sa/new-messages.php` | `only_an_actual_cost_can_be_approved_an_estimate_or_a_missing_cost_has_nothing_to_approve` | يمكن اعتماد التكلفة الفعلية فقط، لا المقدّرة ولا الناقصة |
+| `resources/lang/sa/new-messages.php` | `only_an_actual_cost_can_be_reconciled_with_an_invoice` | يمكن مطابقة التكلفة الفعلية فقط مع الفاتورة |
+| `resources/lang/sa/new-messages.php` | `only_a_charge_an_actual_or_reconciled_cost_can_be_disputed_an_estimate_or_a_missing_cost_is_not_a_charge` | يمكن الاعتراض على تكلفة فعلية أو مطابَقة فقط |
+| `resources/lang/sa/new-messages.php` | `only_a_disputed_cost_can_be_resolved` | يمكن إنهاء الاعتراض على تكلفة معترَض عليها فقط |
+| `resources/lang/sa/new-messages.php` | `the_provider_item_id_is_required` | اكتب رقم المنتج عند المزوّد |
+| `resources/lang/sa/new-messages.php` | `only_an_admin_owned_physical_product_can_be_mapped_to_a_provider` | يمكن ربط منتج مادي من منتجات الإدارة فقط بالمزوّد |
+| `resources/lang/sa/new-messages.php` | `this_product_is_owned_by_another_provider_and_cannot_be_mapped_here` | هذا المنتج مرتبط بمزوّد آخر |
+| `resources/lang/sa/new-messages.php` | `this_provider_item_is_already_mapped_to_another_store_product` | رقم المزوّد هذا مرتبط بمنتج آخر في المتجر |
+| `resources/lang/sa/new-messages.php` | `move_the_product_off_this_provider_before_retiring_its_mapping` | انقل المنتج إلى جهة تنفيذ أخرى قبل إلغاء ربطه |
+| `resources/lang/sa/new-messages.php` | `the_file_does_not_exist_or_cannot_be_read` | تعذّرت قراءة الملف |
+| `resources/lang/sa/new-messages.php` | `the_file_holds_no_city` | لا توجد مدن في الملف |
+| `resources/lang/sa/new-messages.php` | `the_file_holds_no_item_code` | لا توجد أرقام منتجات في الملف |
+| `resources/lang/sa/new-messages.php` | `the_statement_is_empty` | كشف الحساب فارغ |
+| `resources/lang/sa/new-messages.php` | `the_header_row_lacks` | تنقص الصف الأول هذه الأعمدة: :value |
+| `resources/lang/sa/new-messages.php` | `the_server_could_not_finish_this_please_try_again` | تعذّر إتمام العملية. حاول مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `no_connection_check_your_internet` | لا يوجد اتصال. تحقق من الإنترنت |
+| `resources/lang/sa/new-messages.php` | `sync_count_created` | جديدة |
+| `resources/lang/sa/new-messages.php` | `sync_count_updated` | محدّثة |
+| `resources/lang/sa/new-messages.php` | `sync_count_unchanged` | بلا تغيير |
+| `resources/lang/sa/new-messages.php` | `sync_count_unmapped` | غير مرتبطة بمنتج |
+| `resources/lang/sa/new-messages.php` | `sync_count_not_assigned` | غير مخصّصة لهذا المزوّد |
+| `resources/lang/sa/new-messages.php` | `sync_count_invalid` | أرقام غير صالحة |
+| `resources/lang/sa/new-messages.php` | `sync_count_unsupported` | غير مدعومة |
+| `resources/lang/sa/new-messages.php` | `sync_count_absent` | غير موجودة لدى المزوّد |
+| `resources/lang/sa/new-messages.php` | `sync_count_total` | العدد |
+| `resources/lang/sa/new-messages.php` | `sync_count_imported` | مستوردة |
+| `resources/lang/sa/new-messages.php` | `sync_count_needs_review` | تحتاج مراجعة |
+| `resources/lang/sa/new-messages.php` | `sync_count_blocked` | مرفوضة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_hero` | أعلى الصفحة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_top` | الأعلى |
+| `resources/lang/sa/new-messages.php` | `commerce_word_middle` | الوسط |
+| `resources/lang/sa/new-messages.php` | `commerce_word_bottom` | الأسفل |
+| `resources/lang/sa/new-messages.php` | `commerce_word_hero_banner` | البانر الرئيسي |
+| `resources/lang/sa/new-messages.php` | `commerce_word_promotional_banner` | بانر ترويجي |
+| `resources/lang/sa/new-messages.php` | `commerce_word_banner_strip` | شريط بانر |
+| `resources/lang/sa/new-messages.php` | `commerce_word_product_slider` | شريط المنتجات |
+| `resources/lang/sa/new-messages.php` | `commerce_word_flash_deal` | عرض سريع |
+| `resources/lang/sa/new-messages.php` | `commerce_word_spacer` | مساحة فارغة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_featured` | منتجات مميزة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_best_selling` | الأكثر مبيعًا |
+| `resources/lang/sa/new-messages.php` | `commerce_word_new_arrival` | وصل حديثًا |
+| `resources/lang/sa/new-messages.php` | `commerce_word_top_rated` | الأعلى تقييمًا |
+| `resources/lang/sa/new-messages.php` | `commerce_word_collection` | مجموعة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_title` | العنوان |
+| `resources/lang/sa/new-messages.php` | `commerce_word_subtitle` | العنوان الفرعي |
+| `resources/lang/sa/new-messages.php` | `commerce_word_image` | رابط الصورة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_link` | الرابط |
+| `resources/lang/sa/new-messages.php` | `commerce_word_button_text` | نص الزر |
+| `resources/lang/sa/new-messages.php` | `commerce_word_collection_id` | رقم المجموعة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_limit` | عدد المنتجات |
+| `resources/lang/sa/new-messages.php` | `commerce_word_height` | الارتفاع |
+| `resources/lang/sa/new-messages.php` | `commerce_word_style` | الشكل |
+| `resources/lang/sa/new-messages.php` | `commerce_word_columns` | الأعمدة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_price` | السعر |
+| `resources/lang/sa/new-messages.php` | `commerce_word_stock` | المخزون |
+| `resources/lang/sa/new-messages.php` | `commerce_word_discount` | الخصم |
+| `resources/lang/sa/new-messages.php` | `commerce_word_category` | القسم |
+| `resources/lang/sa/new-messages.php` | `commerce_word_brand` | العلامة التجارية |
+| `resources/lang/sa/new-messages.php` | `commerce_word_created_at` | تاريخ الإضافة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_rating` | التقييم |
+| `resources/lang/sa/new-messages.php` | `commerce_word_sales_30d` | المبيعات خلال 30 يومًا |
+| `resources/lang/sa/new-messages.php` | `commerce_word_views_30d` | المشاهدات خلال 30 يومًا |
+| `resources/lang/sa/new-messages.php` | `commerce_word_carted_30d` | الإضافة للسلة خلال 30 يومًا |
+| `resources/lang/sa/new-messages.php` | `commerce_word_wishlist_count` | مرات الإضافة للمفضلة |
+| `resources/lang/sa/new-messages.php` | `commerce_word_orders_count` | عدد الطلبات |
+| `resources/lang/sa/new-messages.php` | `commerce_word_days_since_last_order` | الأيام منذ آخر طلب |
+| `resources/lang/sa/new-messages.php` | `commerce_word_days_since_registration` | الأيام منذ التسجيل |
+| `resources/lang/sa/new-messages.php` | `commerce_word_total_spent` | إجمالي المشتريات |
+| `resources/lang/sa/new-messages.php` | `commerce_word_equals` | يساوي |
+| `resources/lang/sa/new-messages.php` | `commerce_word_not_equals` | لا يساوي |
+| `resources/lang/sa/new-messages.php` | `commerce_word_greater_than` | أكبر من |
+| `resources/lang/sa/new-messages.php` | `commerce_word_greater_than_or_equal` | أكبر من أو يساوي |
+| `resources/lang/sa/new-messages.php` | `commerce_word_less_than` | أقل من |
+| `resources/lang/sa/new-messages.php` | `commerce_word_less_than_or_equal` | أقل من أو يساوي |
+| `resources/lang/sa/new-messages.php` | `commerce_word_between` | بين |
+| `resources/lang/sa/new-messages.php` | `commerce_word_in` | واحد من |
+| `resources/lang/sa/new-messages.php` | `commerce_word_not_in` | ليس من |
+| `resources/lang/sa/new-messages.php` | `commerce_word_within_last_days` | خلال آخر عدد من الأيام |
+| `resources/lang/sa/new-messages.php` | `commerce_word_product` | المنتج |
+| `resources/lang/sa/new-messages.php` | `script_word_invalid_date_range` | نطاق التاريخ غير صحيح |
+| `resources/lang/sa/new-messages.php` | `script_word_unexpected_error` | حدث خطأ غير متوقع |
+| `resources/lang/sa/new-messages.php` | `script_word_unexpected_error_try_again` | حدث خطأ غير متوقع. حاول مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `script_word_product_name_required` | اسم المنتج مطلوب |
+| `resources/lang/sa/new-messages.php` | `script_word_product_description_required` | وصف المنتج مطلوب |
+| `resources/lang/sa/new-messages.php` | `script_word_generating` | جارٍ الإنشاء |
+| `resources/lang/sa/new-messages.php` | `script_word_upload_and_analyze_image` | ارفع صورة وحلّلها |
+| `resources/lang/sa/new-messages.php` | `script_word_select_an_image_first` | اختر صورة أولًا |
+| `resources/lang/sa/new-messages.php` | `script_word_image_analysis_failed` | تعذّر تحليل الصورة |
+| `resources/lang/sa/new-messages.php` | `script_word_enter_keywords` | اكتب بعض الكلمات المفتاحية |
+| `resources/lang/sa/new-messages.php` | `script_word_generate_product_title` | إنشاء عنوان للمنتج |
+| `resources/lang/sa/new-messages.php` | `script_word_titles_not_generated` | تعذّر إنشاء العناوين. حاول مرة أخرى |
+| `resources/lang/sa/new-messages.php` | `script_word_blog_title_required` | عنوان المقال مطلوب |
+| `resources/lang/sa/new-messages.php` | `script_word_blog_description_required` | وصف المقال مطلوب |
+| `resources/lang/sa/new-messages.php` | `script_word_generate_blog_title` | إنشاء عنوان للمقال |
+| `resources/lang/sa/new-messages.php` | `script_word_use` | استخدم |
+| `resources/lang/sa/new-messages.php` | `script_word_update` | تحديث |
+| `resources/lang/sa/new-messages.php` | `script_word_submit` | إرسال |
+| `resources/lang/sa/new-messages.php` | `script_word_select_a_valid_image` | اختر ملف صورة صالحًا |
+| `resources/lang/sa/new-messages.php` | `script_word_only_these_preview_files` | يُسمح بملفات PDF وMP3 وMP4 فقط |
+| `resources/lang/sa/new-messages.php` | `script_word_select_a_payment_method` | اختر طريقة الدفع |
+| `resources/lang/sa/new-messages.php` | `script_word_sending` | جارٍ الإرسال… |
+| `resources/lang/sa/new-messages.php` | `script_word_send_test_code` | إرسال رمز تجريبي |
+| `resources/lang/sa/new-messages.php` | `script_word_order_number_copied` | نُسخ رقم الطلب |
+| `resources/lang/sa/new-messages.php` | `script_word_not_copied` | تعذّر النسخ. انسخه يدويًا |
+| `resources/lang/sa/new-messages.php` | `script_word_file_too_large` | الملف كبير. اختر ملفًا أصغر |
+| `resources/lang/sa/new-messages.php` | `script_word_category_not_deleted` | تعذّر حذف القسم |
+| `resources/lang/sa/new-messages.php` | `search_hint_move_with` | تنقّل بالسهمين |
+| `resources/lang/sa/new-messages.php` | `search_hint_and_press` | واضغط Enter |
+| `resources/lang/sa/new-messages.php` | `search_hint_to_open` | لفتح النتيجة |
+| `resources/lang/sa/new-messages.php` | `refusal_market_not_retired` | السوق :1 ليس مسحوبًا |
+| `resources/lang/sa/new-messages.php` | `refusal_market_of_configuration_never_deleted` | السوق :1 معرّف في إعدادات المنصة: يُسحب ولا يُحذف |
+| `resources/lang/sa/new-messages.php` | `refusal_market_not_in_register` | السوق :1 غير موجود في سجل الأسواق |
+| `resources/lang/sa/new-messages.php` | `refusal_market_named_by_records` | السوق :1 مرتبط بسجلات (:2): يُسحب ولا يُحذف حتى تبقى سجلاته مقروءة |
+| `resources/lang/sa/new-messages.php` | `refusal_market_of_configuration_unchanged` | السوق :1 معرّف في إعدادات المنصة، ولا يمكن تغيير هذا الحقل من هنا: :2 |
+| `resources/lang/sa/new-messages.php` | `refusal_market_code_never_changes` | رمز السوق لا يتغير لأن كل سجلاته تحمله |
+| `resources/lang/sa/new-messages.php` | `refusal_market_has_records` | للسوق :1 سجلات قائمة، فلا يمكن تغيير هذا الحقل بعد الآن: :2 |
+| `resources/lang/sa/new-messages.php` | `refusal_market_unknown` | السوق :1 غير موجود في المنصة |
+| `resources/lang/sa/new-messages.php` | `refusal_market_first_never_retired` | السوق :1 هو سوق المنصة الأول، ولا يمكن سحبه |
+| `resources/lang/sa/new-messages.php` | `refusal_market_is_default` | السوق :1 هو المتجر الافتراضي. اجعل متجرًا آخر افتراضيًا قبل سحبه |
+| `resources/lang/sa/new-messages.php` | `refusal_market_opened_by_configuration` | السوق :1 مفتوح من إعدادات الخادم. أغلقه هناك أولًا |
+| `resources/lang/sa/new-messages.php` | `refusal_market_is_selling` | السوق :1 يبيع الآن. أوقفه مؤقتًا قبل سحبه |
+| `resources/lang/sa/new-messages.php` | `refusal_market_register_off` | إدارة الأسواق من اللوحة مطفأة على هذا الخادم (GCC_DYNAMIC_MARKETS) |
+| `resources/lang/sa/new-messages.php` | `refusal_market_table_missing` | جدول الأسواق غير موجود بعد: شغّل تحديثات قاعدة البيانات أولًا |
+| `resources/lang/sa/new-messages.php` | `refusal_market_already_described` | السوق :1 موجود في إعدادات المنصة، فعدّله بدل إضافته |
+| `resources/lang/sa/new-messages.php` | `refusal_market_already_retired` | السوق :1 موجود ومسحوب. أعده بدل إضافته من جديد |
+| `resources/lang/sa/new-messages.php` | `refusal_market_already_there` | السوق :1 موجود من قبل |
+| `resources/lang/sa/new-messages.php` | `refusal_market_retired_no_second_shop` | السوق :1 مسحوب، ولا يُفتح متجر ثانٍ إلا بجانب سوق مستخدم |
+| `resources/lang/sa/new-messages.php` | `refusal_market_retired_no_change` | السوق :1 مسحوب. أعده قبل تعديله |
+| `resources/lang/sa/new-messages.php` | `refusal_text_own_author` | النص رقم :1 كتبه المدير رقم :2، ويعتمد النصَّ شخص غير كاتبه |
+| `resources/lang/sa/new-messages.php` | `refusal_text_still_template` | النص رقم :1 ما زال القالب نفسه. عدّله قبل اعتماده |
+| `resources/lang/sa/new-messages.php` | `refusal_text_not_reviewed` | لم يقرأ مراجع مستقل النص رقم :1 بصيغته الحالية بعد، ويبقى النص الساري كما هو حتى تُسجّل المراجعة |
+| `resources/lang/sa/new-messages.php` | `refusal_text_only_draft_approved` | لا يُعتمد إلا نص في حالة مسودة. النص رقم :1 ليس مسودة |
+| `resources/lang/sa/new-messages.php` | `refusal_text_only_approved_published` | لا يُنشر إلا نص معتمد. النص رقم :1 غير معتمد |
+| `resources/lang/sa/new-messages.php` | `refusal_text_not_discarded` | لا يمكن التخلص من النص رقم :1 في حالته هذه. النص المنشور يُلغى ولا يُحذف |
+| `resources/lang/sa/new-messages.php` | `refusal_text_not_edited` | لا يُعدّل النص رقم :1 في مكانه. أنشئ نسخة جديدة منه |
+| `resources/lang/sa/new-messages.php` | `refusal_text_no_new_version` | النص رقم :1 غير منشور. النسخة الجديدة للنص المنشور، والمسودة تُعدّل مباشرة |
+| `resources/lang/sa/new-messages.php` | `refusal_text_changed_since_read` | تغيّر النص رقم :1 بعد قراءته. اقرأه من جديد قبل هذه الخطوة |
+| `resources/lang/sa/new-messages.php` | `refusal_text_not_standing` | النص رقم :1 ليس نصًا منشورًا ساريًا |
+| `resources/lang/sa/new-messages.php` | `refusal_text_another_open` | يوجد نص آخر من النوع واللغة نفسيهما لم يُنشر بعد (رقم :1). انشره أو تخلص منه أولًا |
+| `resources/lang/sa/new-messages.php` | `refusal_text_already_scheduled` | يوجد نص مجدول في :1. اختر ذلك اليوم أو بعده، أو ألغِ النص المجدول أولًا |
+| `resources/lang/sa/new-messages.php` | `refusal_text_not_in_the_past` | لا يبدأ سريان النص في الماضي. اختر اليوم أو بعده |
+| `resources/lang/sa/new-messages.php` | `refusal_text_unknown` | لا يوجد نص قانوني برقم :1 |
+| `resources/lang/sa/new-messages.php` | `refusal_storefront_unknown` | المتجر :1 غير موجود |
+| `resources/lang/sa/new-messages.php` | `refusal_storefront_default_not_active` | لا يمكن جعل المتجر :1 افتراضيًا لأنه غير مفعّل |
+| `resources/lang/sa/new-messages.php` | `refusal_storefront_second_not_default` | المتجر :1 متجر ثانٍ في بلده، ولا يكون افتراضيًا |
+| `resources/lang/sa/new-messages.php` | `refusal_pair_same_country` | السوق يبيع داخل بلده دائمًا، فلا يوجد ما يُفتح أو يُغلق |
+| `resources/lang/sa/new-messages.php` | `refusal_route_same_country` | الشحن داخل البلد له قواعده الخاصة، فلا يُسعَّر هنا |
+| `resources/lang/sa/new-messages.php` | `refusal_route_other_market` | يسعّر الشحنَ موظفو السوق الذي تخرج منه البضاعة فقط |
+| `resources/lang/sa/new-messages.php` | `refusal_pair_other_market` | يغيّر هذا موظفو السوق البائع فقط |
+| `resources/lang/sa/new-messages.php` | `refusal_route_band_upside_down` | يجب أن يكون الحد الأعلى للشريحة أكبر من حدها الأدنى |
+| `resources/lang/sa/new-messages.php` | `refusal_route_rate_unknown` | لا يوجد هذا السعر في الأسواق التي تشحن منها |
+| `resources/lang/sa/new-messages.php` | `refusal_storefront_none_for` | لا يوجد متجر في المنصة لـ :1 |
+| `resources/lang/sa/new-messages.php` | `refusal_resolution_needs_a_note` | اكتب ملاحظة مع القرار، فهي تُحفظ في سجل التدقيق |
+| `resources/lang/sa/new-messages.php` | `refusal_only_an_actual_cost_is_approved` | لا تُعتمد إلا تكلفة فعلية، لا تقدير ولا تكلفة ناقصة |
+| `resources/lang/sa/new-messages.php` | `refusal_only_an_actual_cost_is_reconciled` | لا تُطابَق مع الفاتورة إلا تكلفة فعلية |
+| `resources/lang/sa/new-messages.php` | `refusal_company_not_active` | هذه الشركة غير مفعّلة في سجل الشركات |
+| `resources/lang/sa/new-messages.php` | `refusal_company_already_connected` | الشركة :1 مربوطة بالحساب «:2». لكل شركة دفاتر واحدة |
+| `resources/lang/sa/new-messages.php` | `refusal_payment_method_not_switchable` | طريقة الدفع :1 لا يمكن إيقافها من المتجر |
+| `resources/lang/sa/new-messages.php` | `refusal_whatsapp_account_off` | ربط الواتساب (Chatwoot) غير مفعّل |
+| `resources/lang/sa/new-messages.php` | `refusal_whatsapp_account_incomplete` | بيانات ربط الواتساب (Chatwoot) ناقصة |
+| `resources/lang/sa/new-messages.php` | `refusal_phone_needs_country_code` | يجب أن يبدأ رقم الهاتف برمز الدولة، مثل ‎+966512345678 |
+| `resources/lang/sa/new-messages.php` | `refusal_customer_has_no_phone` | العميل غير موجود أو ليس له رقم هاتف |
+| `resources/lang/sa/new-messages.php` | `refusal_customer_cart_empty` | سلة العميل فارغة |
+| `resources/lang/sa/new-messages.php` | `refusal_customer_cart_market_closed` | سلة العميل في متجر متوقف عن البيع |
+| `resources/lang/sa/new-messages.php` | `refusal_customer_cart_other_market` | سلة العميل ليست في السوق الذي تُرسل له هذه الرسالة |
+| `resources/lang/sa/new-messages.php` | `refusal_customer_carts_two_markets` | للعميل سلال في متجرين بعملتين مختلفتين |
+| `resources/lang/sa/new-messages.php` | `refusal_whatsapp_template_missing` | قالب رسالة الواتساب غير موجود في Chatwoot |
+| `resources/lang/sa/new-messages.php` | `refusal_provider_off_nothing_asked` | هذا المزود أو الربط مع المزودين مطفأ، فلم يُرسل أي طلب |
+| `resources/lang/sa/new-messages.php` | `refusal_providers_off_nothing_sent` | الربط مع مزودي الشحن مطفأ على هذا الخادم، فلم يُرسل شيء |
+| `resources/lang/sa/new-messages.php` | `refusal_provider_writes_off` | الإرسال إلى مزودي الشحن مطفأ على هذا الخادم، فلم يُنفَّذ الطلب |
+| `resources/lang/sa/new-messages.php` | `refusal_file_unreadable` | لا يمكن قراءة الملف :1 |
+| `resources/lang/sa/new-messages.php` | `unable_to_load_whatsapp_templates` | تعذّر تحميل قوالب الواتساب |
+| `resources/lang/sa/new-messages.php` | `messages_sent_and_failed` | أُرسلت :sent، وتعذّر إرسال :failed |
+| `resources/lang/sa/new-messages.php` | `the_name_the_phone_and_the_address_cannot_be_left_empty` | لا يمكن ترك الاسم أو الهاتف أو العنوان فارغًا |
+| `resources/lang/sa/new-messages.php` | `this_phone_number_is_too_short` | رقم الهاتف قصير جدًا |
+| `resources/lang/sa/new-messages.php` | `See_Auction` | عرض المزاد |
+| `resources/lang/sa/new-messages.php` | `admin_has_not_uploaded_it_yet` | لم ترفعه الإدارة بعد |
+| `resources/lang/sa/new-messages.php` | `Edit_Address` | تعديل العنوان |
+| `resources/lang/sa/new-messages.php` | `Page_navigation` | التنقل بين الصفحات |
+| `resources/lang/sa/new-messages.php` | `Update_Question` | تعديل السؤال |
+| `resources/lang/sa/new-messages.php` | `Update_Answer` | تعديل الإجابة |
+| `resources/lang/sa/new-messages.php` | `Update_Priority` | تعديل الأولوية |
+| `resources/lang/sa/new-messages.php` | `Add_Question` | أضف السؤال |
+| `resources/lang/sa/new-messages.php` | `Add_Priority` | أضف الأولوية |
+| `resources/lang/sa/new-messages.php` | `Add_Answer` | أضف الإجابة |
+| `resources/lang/sa/new-messages.php` | `Enter_your_address` | أدخل عنوانك |
+| `resources/lang/sa/new-messages.php` | `Enter_copyright_text` | أدخل نص حقوق النشر |
+| `resources/lang/sa/new-messages.php` | `Enter_description` | أدخل الوصف |
+| `resources/lang/sa/new-messages.php` | `Enter_section_text` | أدخل نص القسم |
+| `resources/lang/sa/new-messages.php` | `Enter_copyright_content` | أدخل محتوى حقوق النشر |
+| `resources/lang/sa/new-messages.php` | `Enter_page_links` | أدخل روابط الصفحات |
+| `resources/lang/sa/new-messages.php` | `Add_Title` | أضف العنوان |
+| `resources/lang/sa/new-messages.php` | `Add_Reason_Description` | أضف وصف السبب |
+| `resources/lang/sa/new-messages.php` | `Enter_your_site_key` | أدخل مفتاح الموقع |
+| `resources/lang/sa/new-messages.php` | `Enter_your_secret_key` | أدخل المفتاح السري |
+| `resources/lang/sa/new-messages.php` | `Enter_your_Api_Key` | أدخل مفتاح API |
+| `resources/lang/sa/new-messages.php` | `Enter_your_Auth_Domain` | أدخل نطاق المصادقة |
+| `resources/lang/sa/new-messages.php` | `Enter_your_Project_ID` | أدخل معرّف المشروع |
+| `resources/lang/sa/new-messages.php` | `Enter_your_Storage_Bucket` | أدخل حاوية التخزين |
+| `resources/lang/sa/new-messages.php` | `Enter_your_Messaging_Sender_ID` | أدخل معرّف مرسل الرسائل |
+| `resources/lang/sa/new-messages.php` | `Enter_your_App_ID` | أدخل معرّف التطبيق |
+| `resources/lang/sa/new-messages.php` | `Enter_your_Measurement_ID` | أدخل معرّف القياس |
+| `resources/lang/sa/new-messages.php` | `Enter_Amount_to_withdraw` | أدخل المبلغ المراد سحبه |
+| `resources/lang/sa/new-messages.php` | `Now_you_can_set_priority_of_products` | يمكنك الآن تحديد أولوية المنتجات |
+| `resources/lang/sa/new-messages.php` | `Search_by_currency_name` | ابحث باسم العملة |
+| `resources/lang/sa/new-messages.php` | `Enter_your_username` | أدخل اسم المستخدم |
+| `resources/lang/sa/new-messages.php` | `Enter_your_purchase_code` | أدخل رمز الشراء |
+| `resources/lang/sa/new-messages.php` | `Expand` | توسيع |
+| `resources/lang/sa/new-messages.php` | `Front` | الواجهة |
+| `resources/lang/sa/new-messages.php` | `Search_By_Method_Name` | ابحث باسم الطريقة |
+| `resources/lang/sa/new-messages.php` | `every_option_of_the_product_needs_a_price` | كل خيار من خيارات المنتج يحتاج إلى سعر |
+| `resources/lang/sa/new-messages.php` | `answer_successfully_added` | تمت الإضافة |
+| `resources/lang/sa/new-messages.php` | `answer_product_removed_from_the_compare_list` | أُزيل المنتج من المقارنة |
+| `resources/lang/sa/new-messages.php` | `answer_product_already_added` | المنتج مضاف بالفعل |
+| `resources/lang/sa/new-messages.php` | `answer_compare_list_removed` | أُفرغت قائمة المقارنة |
+| `resources/lang/sa/new-messages.php` | `answer_no_such_payment` | لا توجد دفعة بهذا الرقم. |
+| `resources/lang/sa/new-messages.php` | `answer_changed_successfully` | تم التغيير |
+| `resources/lang/sa/new-messages.php` | `answer_successfully_removed` | تم الحذف |
+| `resources/lang/sa/new-messages.php` | `answer_your_account_deleted_successfully` | حُذف حسابك |
+| `resources/lang/sa/new-messages.php` | `answer_ticket_not_found` | التذكرة غير موجودة |
+| `resources/lang/sa/new-messages.php` | `answer_support_ticket_reply_sent` | أُرسل ردك على التذكرة. |
+| `resources/lang/sa/new-messages.php` | `answer_support_ticket_created_successfully` | أُنشئت تذكرة الدعم. |
+| `resources/lang/sa/new-messages.php` | `answer_successfully_close_the_ticket` | أُغلقت التذكرة |
+| `resources/lang/sa/new-messages.php` | `answer_something_went_wrong` | حدث خطأ ما |
+| `resources/lang/sa/new-messages.php` | `answer_due_to_ongoing_orders_you_are_unable_to_delete_your_account` | لديك طلبات جارية، فلا يمكن حذف حسابك الآن. |
+| `resources/lang/sa/new-messages.php` | `answer_already_in_your_wishlist` | المنتج في المفضلة بالفعل |
+| `resources/lang/sa/new-messages.php` | `answer_the_following_items_in_your_cart_are_currently_out_of_stock` | بعض المنتجات في سلتك غير متوفرة حاليًا |
+| `resources/lang/sa/new-messages.php` | `answer_invalid_phone_number` | رقم الهاتف غير صحيح |
+| `resources/lang/sa/new-messages.php` | `answer_check_minimum_order_amount_requirement` | لم يبلغ طلبك الحد الأدنى للطلب |
+| `resources/lang/sa/new-messages.php` | `answer_your_wallet_balance_does_not_cover_this_order` | رصيد محفظتك لا يكفي لدفع هذا الطلب |
+| `resources/lang/sa/new-messages.php` | `answer_otp_sent_successfully` | أُرسل الرمز. |
+| `resources/lang/sa/new-messages.php` | `answer_invalid_order_id_or_phone_number` | رقم الطلب أو رقم الهاتف غير صحيح |
+| `resources/lang/sa/new-messages.php` | `answer_all_items_were_not_added_to_cart_as_they_are_currently_unavailable_for_purchase` | لم يُضف أي منتج إلى السلة لأنها غير متاحة للشراء حاليًا |
+| `resources/lang/sa/new-messages.php` | `answer_added_to_cart_successfully` | أُضيفت المنتجات إلى السلة |
+| `resources/lang/sa/new-messages.php` | `answer_successfully_seen` | تمت القراءة |
+| `resources/lang/sa/new-messages.php` | `answer_invalid_credentials` | بيانات الدخول غير صحيحة. |
+| `resources/lang/sa/new-messages.php` | `answer_try_again_in_seconds` | حاول مرة أخرى بعد :seconds ثانية |
+| `resources/lang/sa/new-messages.php` | `currency_in_use_stays` | هذه العملة مستخدمة: هي العملة الافتراضية، أو عملة سوق، أو سُجّلت بها طلبات. لا يمكن حذفها ولا تغيير رمزها. |
+| `resources/lang/sa/new-messages.php` | `payout_method_is_no_longer_offered` | لم تعد طريقة الصرف هذه متاحة. اختر طريقة أخرى. |
+| `resources/lang/sa/new-messages.php` | `no_currency_found` | لا توجد عملات |
+| `resources/lang/sa/new-messages.php` | `no_language_found` | لا توجد لغات |
+| `resources/lang/sa/new-messages.php` | `no_sub_category_found` | لا توجد فئات فرعية |
+| `resources/lang/sa/new-messages.php` | `no_support_ticket_found` | لا توجد تذاكر دعم |
+| `resources/lang/sa/new-messages.php` | `withdrawal_method_updated_successfully` | حُدّثت طريقة السحب |
+| `resources/lang/sa/new-messages.php` | `this_email_is_turned_on` | فُعّلت هذه الرسالة |
+| `resources/lang/sa/new-messages.php` | `this_email_is_turned_off` | أُوقفت هذه الرسالة |
+| `resources/lang/sa/new-messages.php` | `switch_the_default_currency_to` | تغيير العملة الأساسية إلى |
+| `resources/lang/sa/new-messages.php` | `yesterday` | أمس |
+| `resources/lang/sa/new-messages.php` | `season` | الموسم |
+| `resources/lang/sa/new-messages.php` | `bank` | البنك |
+| `resources/lang/sa/new-messages.php` | `approved_Note` | ملاحظة الموافقة |
+| `resources/lang/sa/new-messages.php` | `uncredited_amount` | المبلغ غير المضاف |
+| `resources/lang/sa/new-messages.php` | `grace_hours` | ساعات السماح |
+| `resources/lang/sa/new-messages.php` | `impact_currency` | عملة الأثر |
+| `resources/lang/sa/new-messages.php` | `finance_checks` | فحوص مالية |
+| `resources/lang/sa/new-messages.php` | `order_ids` | أرقام الطلبات |
+| `resources/lang/sa/new-messages.php` | `tabby` | تابي |
+| `resources/lang/sa/new-messages.php` | `access` | الوصول |
+| `resources/lang/sa/new-messages.php` | `cross_border_pair_opened` | فُتح مسار شحن بين دولتين |
+| `resources/lang/sa/new-messages.php` | `developer` | المطور |
+| `resources/lang/sa/new-messages.php` | `experience` | التجربة |
+| `resources/lang/sa/new-messages.php` | `fulfillment` | تنفيذ الطلبات |
+| `resources/lang/sa/new-messages.php` | `operational_cost` | التكلفة التشغيلية |
+| `resources/lang/sa/new-messages.php` | `procurement` | المشتريات |
+| `resources/lang/sa/new-messages.php` | `provider_city_alias` | اسم بديل لمدينة لدى شركة الشحن |
+| `resources/lang/sa/new-messages.php` | `claim_type_distributor` | موزّع |
+| `resources/lang/sa/new-messages.php` | `claim_type_authorized_reseller` | بائع معتمد |
+| `resources/lang/sa/new-messages.php` | `claim_type_owner` | مالك العلامة |
+| `resources/lang/sa/new-messages.php` | `automation_rules_stopped_by_the_platform` | قواعد أتمتة أوقفتها المنصة |
+| `resources/lang/sa/new-messages.php` | `seller_issues_marked_critical` | مشاكل حرجة لدى البائعين |
+| `resources/lang/sa/new-messages.php` | `api_keys_never_used` | مفاتيح لم تُستخدم قط |
+| `resources/lang/sa/new-messages.php` | `automation_suspended_repeated_failures` | توقفت القاعدة بعد تعثرها عدة مرات متتالية |
+| `resources/lang/sa/new-messages.php` | `automation_suspended_by_marketplace` | أوقفت المنصة هذه القاعدة |
+| `resources/lang/sa/new-messages.php` | `automation_failed_unknown_trigger_or_action` | لم تعد هذه القاعدة تعرف ما تفعله، فأعد إنشاءها |
+| `resources/lang/sa/new-messages.php` | `through_panel` | من لوحة الإدارة |
+| `resources/lang/sa/new-messages.php` | `Bkash` | بكاش |
+| `resources/lang/sa/new-messages.php` | `bot` | روبوت |
+| `resources/lang/sa/new-messages.php` | `Cancelled` | تم الإلغاء |
+| `resources/lang/sa/new-messages.php` | `Completed` | مكتمل |
+| `resources/lang/sa/new-messages.php` | `Created` | تم إنشاؤها |
+| `resources/lang/sa/new-messages.php` | `depleted` | مُستنفَدة |
+| `resources/lang/sa/new-messages.php` | `direct` | مباشر |
+| `resources/lang/sa/new-messages.php` | `footer` | التذييل |
+| `resources/lang/sa/new-messages.php` | `GOOD` | جيد |
+| `resources/lang/sa/new-messages.php` | `groups` | المجموعات |
+| `resources/lang/sa/new-messages.php` | `Indicates_the_physical_condition_of_this_item,_e.g.,_new,_used,_or_refurbished.` | يشير إلى الحالة المادية لهذا العنصر، على سبيل المثال، جديد أو مستعمل أو مجدد. |
+| `resources/lang/sa/new-messages.php` | `Indicates_the_physical_condition_of_this_item,_e.g._new,_used,_or_refurbished.` | يشير إلى الحالة المادية لهذا العنصر، على سبيل المثال. جديدة أو مستعملة أو مجددة. |
+| `resources/lang/sa/new-messages.php` | `ready_to_claim` | على استعداد للمطالبة |
+| `resources/lang/sa/new-messages.php` | `Reference` | مرجع |
+| `resources/lang/sa/new-messages.php` | `results` | النتائج |
+| `resources/lang/sa/new-messages.php` | `searchValue` | قيمة البحث |
+| `resources/lang/sa/new-messages.php` | `year` | سنة |
+| `resources/lang/sa/new-messages.php` | `Your_commission_payment_has_been_completed_successfully.` | لقد تم إتمام عملية دفع عمولتك بنجاح. |
+| `resources/lang/sa/new-messages.php` | `Your_commission_payment_is_pending_admin_verification.` | دفع عمولتك في انتظار التحقق من قبل المشرف. |
+| `resources/lang/sa/new-messages.php` | `clicked` | فُتِح الرابط |
+| `resources/lang/sa/new-messages.php` | `sent` | أُرسِلت |
+| `resources/lang/sa/new-messages.php` | `amount_must_be_positive` | يجب أن يكون المبلغ موجباً |
+| `resources/lang/sa/new-messages.php` | `only_a_draft_can_be_placed` | لا يمكن تأكيد إلا مسوّدة |
+| `resources/lang/sa/new-messages.php` | `cannot_place_an_empty_order` | لا يمكن تأكيد أمر فارغ |
+| `resources/lang/sa/new-messages.php` | `order_is_not_in_a_receivable_state` | الأمر ليس في حالة تسمح بالاستلام |
+| `resources/lang/sa/new-messages.php` | `quantity_must_be_positive` | يجب أن تكون الكمية موجبة |
+| `resources/lang/sa/new-messages.php` | `cannot_receive_more_than_was_ordered` | لا يمكن استلام أكثر مما طُلب |
+| `resources/lang/sa/new-messages.php` | `a_fully_received_order_cannot_be_canceled` | لا يمكن إلغاء أمر مستلَم بالكامل |
+| `resources/lang/sa/new-messages.php` | `place` | تأكيد |
+| `resources/lang/sa/new-messages.php` | `avg_rating` | متوسّط التقييم |
+| `resources/lang/sa/new-messages.php` | `batch_is_not_active` | الدفعة غير نشطة |
+| `resources/lang/sa/new-messages.php` | `not_enough_unallocated_stock` | لا يوجد مخزون غير مُوزَّع كافٍ |
+| `resources/lang/sa/new-messages.php` | `warehouse_does_not_hold_that_many` | المستودع لا يحوي هذا العدد |
+| `resources/lang/sa/new-messages.php` | `source_and_destination_must_differ` | يجب اختلاف المصدر والوجهة |
+| `resources/lang/sa/new-messages.php` | `source_warehouse_does_not_hold_that_many` | مستودع المصدر لا يحوي هذا العدد |
+| `resources/lang/sa/new-messages.php` | `fulfilment_is_already_closed` | التنفيذ مُغلق أصلاً |
+| `resources/lang/sa/new-messages.php` | `a_fulfilment_can_only_move_forward` | التنفيذ يتقدّم للأمام فقط |
+| `resources/lang/sa/new-messages.php` | `an_open_fulfilment_already_exists_for_this_order` | يوجد تنفيذ مفتوح لهذا الطلب أصلاً |
+| `resources/lang/sa/new-messages.php` | `base` | أساسي |
+| `resources/lang/sa/new-messages.php` | `members` | الأعضاء |
+| `resources/lang/sa/new-messages.php` | `automation_failed_permission_revoked` | سُحبت الصلاحية التي تحتاجها هذه القاعدة |
+| `resources/lang/sa/new-messages.php` | `automation_failed_seller_no_longer_active` | لم يعد المتجر قادرًا على العمل |
+| `resources/lang/sa/new-messages.php` | `automation_failed_trigger_error` | تعذّر على القاعدة قراءة ما تراقبه |
+| `resources/lang/sa/new-messages.php` | `automation_reason_already_at_this_discount` | الخصم نفسه مطبّق أصلًا |
+| `resources/lang/sa/new-messages.php` | `automation_reason_already_hidden` | مخفي أصلًا |
+| `resources/lang/sa/new-messages.php` | `automation_reason_already_live` | معروض في المتجر أصلًا |
+| `resources/lang/sa/new-messages.php` | `automation_reason_below_floor` | سينزل عن أقل سعر تسمح به |
+| `resources/lang/sa/new-messages.php` | `automation_reason_discount_not_below_price` | الخصم ليس أقل من السعر |
+| `resources/lang/sa/new-messages.php` | `automation_reason_failed` | تعذّر تنفيذ التغيير |
+| `resources/lang/sa/new-messages.php` | `automation_reason_nothing_to_sell` | لا يوجد مخزون للبيع |
+| `resources/lang/sa/new-messages.php` | `automation_reason_not_approved` | لم تعتمده المنصة |
+| `resources/lang/sa/new-messages.php` | `automation_reason_not_revertible` | لا يمكن التراجع عن هذا التغيير |
+| `resources/lang/sa/new-messages.php` | `automation_reason_no_price` | لا يوجد سعر |
+| `resources/lang/sa/new-messages.php` | `automation_reason_permission` | دورك لا يسمح بالتراجع عن هذا |
+| `resources/lang/sa/new-messages.php` | `automation_reason_status_not_settable` | تُشغَّل القاعدة أو توقَف فقط |
+| `resources/lang/sa/new-messages.php` | `automation_reason_subject_gone` | لم يعد هذا المنتج موجودًا في متجرك |
+| `resources/lang/sa/new-messages.php` | `automation_reason_suspended_by_marketplace` | أوقفت المنصة هذه القاعدة. تواصل مع الدعم لمراجعتها. |
+| `resources/lang/sa/new-messages.php` | `automation_reason_unknown_action` | لم يعد الإجراء الذي نفّذ هذا التغيير موجودًا |
+| `resources/lang/sa/new-messages.php` | `automation_reason_wrong_subject` | لا ينطبق هذا الإجراء على هذا السجل |
+| `resources/lang/sa/new-messages.php` | `automation_stopped_more_matches_than_allowed` | توقفت: طابقت القاعدة منتجات أكثر مما تسمح به في المرة الواحدة |
+| `resources/lang/sa/new-messages.php` | `automation_suspended_too_many_matches` | توقفت لأنها طابقت منتجات أكثر مما تسمح به في المرة الواحدة |
+| `resources/lang/sa/new-messages.php` | `automation_undo` | تراجع عنها البائع |
+| `resources/lang/sa/new-messages.php` | `bulk_operations_still_running` | عمليات جماعية ما زالت تعمل |
+| `resources/lang/sa/new-messages.php` | `endpoints_switched_off_after_repeated_failure` | عناوين أوقفت بعد تعثرها عدة مرات |
+| `resources/lang/sa/new-messages.php` | `staff_with_no_role` | موظفون نشطون بلا دور |
+| `resources/lang/sa/new-messages.php` | `webhook_disabled_by_marketplace` | أوقفتها المنصة |
+| `resources/lang/sa/new-messages.php` | `webhook_disabled_repeated_failures` | أوقفت بعد تعثرها عدة مرات |
+| `resources/lang/sa/new-messages.php` | `more_units_were_asked_for_than_the_line_held_only_the_lines_units_were_restocked` | طُلبت وحدات أكثر مما في سطر الطلب، فأُعيدت إلى الرف وحدات السطر فقط |
+| `resources/lang/sa/new-messages.php` | `some_of_the_lines_units_were_already_back_so_only_the_rest_were_restocked` | بعض وحدات هذا السطر عادت إلى الرف من قبل، فأُعيد الباقي فقط |
+| `resources/lang/sa/new-messages.php` | `price_update` | تغيير الأسعار |
+| `resources/lang/sa/new-messages.php` | `stock_update` | تغيير المخزون |
+| `resources/lang/sa/new-messages.php` | `body-care` | العناية بالجسم |
+| `resources/lang/sa/new-messages.php` | `brush-guide` | دليل الفرش |
+| `resources/lang/sa/new-messages.php` | `gifts` | الهدايا |
+| `resources/lang/sa/new-messages.php` | `hair-care` | العناية بالشعر |
+| `resources/lang/sa/new-messages.php` | `make-up` | المكياج |
+| `resources/lang/sa/new-messages.php` | `our-story` | قصتنا |
+| `resources/lang/sa/new-messages.php` | `perfume-guide` | دليل العطور |
+| `resources/lang/sa/new-messages.php` | `perfumes` | العطور |
+| `resources/lang/sa/new-messages.php` | `shop-brands` | صفحة العلامات |
+| `resources/lang/sa/new-messages.php` | `shop-categories` | صفحة الأقسام |
+| `resources/lang/sa/new-messages.php` | `shop-contact` | صفحة التواصل |
+| `resources/lang/sa/new-messages.php` | `shop-offers` | صفحة العروض |
+| `resources/lang/sa/new-messages.php` | `shop-products` | صفحة المنتجات |
+| `resources/lang/sa/new-messages.php` | `shop-vendors` | صفحة المتاجر |
+| `resources/lang/sa/new-messages.php` | `shop-cart` | صفحة السلة |
+| `resources/lang/sa/new-messages.php` | `shop-checkout` | صفحة إتمام الطلب |
+| `resources/lang/sa/new-messages.php` | `shop-orders` | صفحة الطلبات |
+| `resources/lang/sa/new-messages.php` | `shop-product` | صفحة المنتج |
+| `resources/lang/sa/new-messages.php` | `skin-care` | العناية بالبشرة |
+| `resources/lang/sa/new-messages.php` | `skin-care-guide` | دليل العناية بالبشرة |
+| `resources/lang/sa/new-messages.php` | `care-guide` | دليل العناية |
+| `resources/lang/sa/new-messages.php` | `well-being` | الصحة والعافية |
+| `resources/lang/sa/new-messages.php` | `webhook_url_empty_url` | اكتب عنوان الويب هوك |
+| `resources/lang/sa/new-messages.php` | `webhook_url_malformed_url` | هذا العنوان غير مكتوب بشكل صحيح |
+| `resources/lang/sa/new-messages.php` | `webhook_url_scheme_not_allowed` | يجب أن يبدأ العنوان بـ https |
+| `resources/lang/sa/new-messages.php` | `webhook_url_credentials_in_url` | لا تضع اسم مستخدم أو كلمة مرور داخل العنوان |
+| `resources/lang/sa/new-messages.php` | `webhook_url_host_did_not_resolve` | تعذّر العثور على خادم بهذا العنوان |
+| `resources/lang/sa/new-messages.php` | `webhook_url_destination_is_private_or_reserved` | هذا العنوان يشير إلى شبكة خاصة، استخدم عنوانًا متاحًا على الإنترنت |
+| `resources/lang/sa/new-messages.php` | `the_api_console_is_switched_off_on_this_installation` | إرسال الطلبات من هذه الصفحة مغلق على هذه المنصة |
+| `resources/lang/sa/new-messages.php` | `this_endpoint_does_not_answer_that_method` | هذه الواجهة لا تقبل هذه الطريقة |
+| `resources/lang/sa/new-messages.php` | `this_endpoint_removes_data_so_the_console_never_sends_it` | هذه الواجهة تحذف بيانات، لذلك لا يمكن إرسالها من هنا |
+| `resources/lang/sa/new-messages.php` | `this_endpoint_answers_with_a_secret_so_the_console_never_shows_it` | جواب هذه الواجهة يحتوي على بيانات سرية، لذلك لا يُعرض هنا |
+| `resources/lang/sa/new-messages.php` | `this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it` | هذه الواجهة تخص المال أو تسجيل الدخول أو الحذف، لذلك لا يمكن إرسالها من هنا |
+| `resources/lang/sa/new-messages.php` | `this_endpoint_writes_and_writes_are_switched_off_for_the_console` | هذه الواجهة تغيّر البيانات، والتغيير من هذه الصفحة مغلق |
+| `resources/lang/sa/new-messages.php` | `the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete` | لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة |
+| `resources/lang/sa/validation.php` | `address_id` | العنوان |
+| `resources/lang/sa/validation.php` | `address_type` | نوع العنوان |
+| `resources/lang/sa/validation.php` | `assigned_staff_id` | الموظف المكلَّف |
+| `resources/lang/sa/validation.php` | `body` | النص |
+| `resources/lang/sa/validation.php` | `cash_on_delivery` | الدفع عند الاستلام |
+| `resources/lang/sa/validation.php` | `claim_type` | نوع المطالبة |
+| `resources/lang/sa/validation.php` | `clearance_sale_duration` | مدة التصفية |
+| `resources/lang/sa/validation.php` | `company_copyright_text` | نص حقوق النشر |
+| `resources/lang/sa/validation.php` | `contact` | رقم التواصل |
+| `resources/lang/sa/validation.php` | `coupon_code` | رمز الكوبون |
+| `resources/lang/sa/validation.php` | `customer_generate_limit` | حد التوليد للعميل |
+| `resources/lang/sa/validation.php` | `customer_image_upload_limit` | حد رفع الصور للعميل |
+| `resources/lang/sa/validation.php` | `delivery_service_name` | اسم شركة التوصيل |
+| `resources/lang/sa/validation.php` | `deliveryman_charge` | أجر مندوب التوصيل |
+| `resources/lang/sa/validation.php` | `deliveryman_id` | مندوب التوصيل |
+| `resources/lang/sa/validation.php` | `delta` | مقدار التغيير |
+| `resources/lang/sa/validation.php` | `digital_file_after_sell` | الملف الرقمي |
+| `resources/lang/sa/validation.php` | `digital_payment` | الدفع الإلكتروني |
+| `resources/lang/sa/validation.php` | `discount_percent_up_to` | أقصى نسبة خصم |
+| `resources/lang/sa/validation.php` | `document_id` | المستند |
+| `resources/lang/sa/validation.php` | `enabled_methods` | الطرق المفعّلة |
+| `resources/lang/sa/validation.php` | `entity_type` | نوع الصفحة |
+| `resources/lang/sa/validation.php` | `environment` | البيئة |
+| `resources/lang/sa/validation.php` | `events` | الأحداث |
+| `resources/lang/sa/validation.php` | `expected_delivery_date` | تاريخ التوصيل المتوقع |
+| `resources/lang/sa/validation.php` | `external_account_id` | رقم الحساب لدى القناة |
+| `resources/lang/sa/validation.php` | `external_city_id` | مدينة شركة الشحن |
+| `resources/lang/sa/validation.php` | `external_id` | المعرّف الخارجي |
+| `resources/lang/sa/validation.php` | `file_upload` | الملف |
+| `resources/lang/sa/validation.php` | `from_address` | بريد المرسِل |
+| `resources/lang/sa/validation.php` | `gateway_code` | بوابة الدفع |
+| `resources/lang/sa/validation.php` | `gateway_image` | صورة بوابة الدفع |
+| `resources/lang/sa/validation.php` | `generate_limit` | حد التوليد |
+| `resources/lang/sa/validation.php` | `ids` | العناصر المختارة |
+| `resources/lang/sa/validation.php` | `image_upload_limit` | حد رفع الصور |
+| `resources/lang/sa/validation.php` | `invoice_number_format` | صيغة رقم الفاتورة |
+| `resources/lang/sa/validation.php` | `invoice_path` | مسار الفاتورة |
+| `resources/lang/sa/validation.php` | `is_active` | التفعيل |
+| `resources/lang/sa/validation.php` | `is_default` | الافتراضي |
+| `resources/lang/sa/validation.php` | `kind` | النوع |
+| `resources/lang/sa/validation.php` | `lang` | اللغة |
+| `resources/lang/sa/validation.php` | `legal_entity_id` | الشركة |
+| `resources/lang/sa/validation.php` | `locale` | اللغة |
+| `resources/lang/sa/validation.php` | `medium` | وسيلة الدخول |
+| `resources/lang/sa/validation.php` | `meta_image` | صورة الصفحة |
+| `resources/lang/sa/validation.php` | `min_margin_percent` | أقل نسبة ربح |
+| `resources/lang/sa/validation.php` | `modules` | الأقسام |
+| `resources/lang/sa/validation.php` | `multiply_qty` | الضرب في الكمية |
+| `resources/lang/sa/validation.php` | `national_address` | العنوان الوطني |
+| `resources/lang/sa/validation.php` | `offer` | العرض |
+| `resources/lang/sa/validation.php` | `offer_active_time` | وقت سريان العرض |
+| `resources/lang/sa/validation.php` | `offline_payment` | الدفع غير الإلكتروني |
+| `resources/lang/sa/validation.php` | `og_description` | وصف المشاركة |
+| `resources/lang/sa/validation.php` | `og_image` | صورة المشاركة |
+| `resources/lang/sa/validation.php` | `og_title` | عنوان المشاركة |
+| `resources/lang/sa/validation.php` | `order_amount` | مبلغ الطلب |
+| `resources/lang/sa/validation.php` | `order_details_id` | بند الطلب |
+| `resources/lang/sa/validation.php` | `pagination_limit` | عدد العناصر في الصفحة |
+| `resources/lang/sa/validation.php` | `party_name` | اسم الطرف |
+| `resources/lang/sa/validation.php` | `party_type` | نوع الطرف |
+| `resources/lang/sa/validation.php` | `placeid` | المكان |
+| `resources/lang/sa/validation.php` | `point` | النقاط |
+| `resources/lang/sa/validation.php` | `postal_digits` | عدد خانات الرمز البريدي |
+| `resources/lang/sa/validation.php` | `purchase_key` | رمز الشراء |
+| `resources/lang/sa/validation.php` | `purchase_price` | سعر الشراء |
+| `resources/lang/sa/validation.php` | `ranking` | الترتيب |
+| `resources/lang/sa/validation.php` | `rates` | أسعار الصرف |
+| `resources/lang/sa/validation.php` | `reason_codes` | أسباب الرفض |
+| `resources/lang/sa/validation.php` | `remote_type` | نوع المنتج في القناة |
+| `resources/lang/sa/validation.php` | `scope_id` | عنصر النطاق |
+| `resources/lang/sa/validation.php` | `scope_type` | نطاق التطبيق |
+| `resources/lang/sa/validation.php` | `scopes` | الصلاحيات |
+| `resources/lang/sa/validation.php` | `setup_by` | طريقة الإعداد |
+| `resources/lang/sa/validation.php` | `shipping_method_id` | طريقة الشحن |
+| `resources/lang/sa/validation.php` | `shop_percent_up_to` | أقصى نسبة يتحملها المتجر |
+| `resources/lang/sa/validation.php` | `source_country` | دولة المصدر |
+| `resources/lang/sa/validation.php` | `statement` | البيان |
+| `resources/lang/sa/validation.php` | `stock_location_id` | المستودع |
+| `resources/lang/sa/validation.php` | `storefront_countries` | الأسواق |
+| `resources/lang/sa/validation.php` | `tax_ids` | الضرائب |
+| `resources/lang/sa/validation.php` | `text_hashes` | النصوص المؤكدة |
+| `resources/lang/sa/validation.php` | `theme_id` | الثيم |
+| `resources/lang/sa/validation.php` | `to_status` | الحالة الجديدة |
+| `resources/lang/sa/validation.php` | `topic` | الموضوع |
+| `resources/lang/sa/validation.php` | `until` | تاريخ الانتهاء |
+| `resources/lang/sa/validation.php` | `update_file` | ملف التحديث |
+| `resources/lang/sa/validation.php` | `vacation_duration_type` | مدة الإجازة |
+| `resources/lang/sa/validation.php` | `version_id` | النسخة |
 
 ## The Flutter apps
 
