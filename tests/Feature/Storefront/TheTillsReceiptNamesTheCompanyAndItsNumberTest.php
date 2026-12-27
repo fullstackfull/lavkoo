@@ -345,7 +345,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
         );
         $this->assertMatchesRegularExpression(
             '~<td class="text-center text-dark">Order ID : ' . $order->id . '</td>\n            </tr>\n'
-                . '            <tr>\n                <td class="text-center text-dark">\s*\d~',
+                . '            <tr>\n                <td class="text-center text-dark">\s*<span dir="ltr">\d~',
             $receipt,
         );
     }

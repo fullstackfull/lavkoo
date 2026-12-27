@@ -104,8 +104,16 @@ class DailyManagementIsScopedAndAuditedTest extends PlatformAdminTestCase
         $this->assertSame([self::MANAGED_MARKET, $operator['admin']['id']], [$lines[0]->market, (int) $lines[0]->admin_id]);
         $context = json_decode((string) $lines[0]->context, true);
         [$was, $is] = self::LINES[$act];
-        is_array($was) ? $this->assertSame([$was, $is], [$context['before'], $context['after']]) : $this->assertNotSame($context['before'][$was], $context['after'][$is]);
+        is_array($was) ? $this->assertSame(array_map(self::inOneOrder(...), [$was, $is]), array_map(self::inOneOrder(...), [$context['before'], $context['after']])) : $this->assertNotSame($context['before'][$was], $context['after'][$is]);
         $this->assertTrue(app(PlatformAdminAuditVerifier::class)->verify()->intact);
+    }
+
+    /** MySQL keeps the keys of a JSON column in an order of its own. */
+    private static function inOneOrder(array $values): array
+    {
+        ksort($values);
+
+        return $values;
     }
 
     #[DataProvider('acts')]

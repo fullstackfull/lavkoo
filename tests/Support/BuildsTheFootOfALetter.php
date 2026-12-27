@@ -19,7 +19,7 @@ trait BuildsTheFootOfALetter
             $table->string('name')->nullable();
             $table->string('link')->nullable();
             $table->string('icon')->nullable();
-            $table->integer('active_status')->default(1);
+            $table->boolean('active_status')->default(true);
             $table->integer('status')->default(1);
             $table->timestamps();
         });
