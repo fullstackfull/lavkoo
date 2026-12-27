@@ -6,8 +6,8 @@ use App\Contracts\Repositories\SalesFiguresRepositoryInterface;
 use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\ReportWindow;
 use App\Services\Storefront\ProductCountry;
-use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class DashboardPeriodRequest extends FormRequest

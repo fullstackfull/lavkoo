@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\StaffScope;
 
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Dashboard\SalesGoals;
 use App\Services\Reports\ReportWindow;
 use Illuminate\Database\Schema\Blueprint;
@@ -91,6 +92,32 @@ class TheFiguresOfTheDashboardStayInTheEmployeesCountriesTest extends TestCase
         $this->postJson('/admin/dashboard/goal', ['storefront' => 'XX', 'goal' => 500])->assertStatus(422);
         $this->postJson('/admin/dashboard/goal', ['storefront' => 'SA', 'goal' => -1])->assertStatus(422);
         $this->postJson('/admin/dashboard/goal', ['storefront' => 'SA', 'goal' => 500])->assertOk()->assertJsonPath('goals.0.goal', 500);
+    }
+
+    public function test_every_period_the_dashboard_offers_is_answered(): void
+    {
+        $this->insertStaffOrder(id: 104, products: [1], extra: ['payment_status' => 'paid', 'order_amount' => 60, 'created_at' => now()->subYears(5)]);
+        $this->signInAsStaff(adminId: 1);
+
+        foreach (DashboardPeriod::TYPES as $type) {
+            $question = 'period=' . $type . ($type === ReportWindow::CUSTOM ? '&from=' . now()->toDateString() . '&to=' . now()->toDateString() : '');
+            $this->assertSame($type, $this->getJson('/admin/dashboard/sales?' . $question)->assertOk()->json('period.type'));
+            $this->assertSame($type, $this->getJson('/admin/dashboard/goods?' . $question)->assertOk()->json('period.type'));
+        }
+
+        $everything = $this->getJson('/admin/dashboard/sales?period=' . DashboardPeriod::EVERYTHING)->json();
+
+        $this->assertSame([4, null, null, 6], [$everything['orders']['value'], $everything['orders']['before'], $everything['period']['before'], count($everything['period']['labels'])]);
+        $this->assertEquals([400], array_column($everything['sales'], 'value'));
+    }
+
+    public function test_a_platform_that_has_sold_nothing_yet_is_shown_everything_there_is(): void
+    {
+        DB::table('orders')->delete();
+
+        $everything = $this->signInAsStaff(adminId: 1)->getJson('/admin/dashboard/sales?period=' . DashboardPeriod::EVERYTHING)->assertOk()->json();
+
+        $this->assertSame([0, 1], [$everything['orders']['value'], count($everything['period']['labels'])]);
     }
 
     public function test_a_period_the_dashboard_does_not_offer_and_a_day_that_is_no_day_are_refused(): void
