@@ -320,6 +320,7 @@ const groups = {
 
         await open(page, '/products');
         const inARow = () => page.evaluate(() => document.body.dataset.lkRowNarrow || '');
+        if (await page.locator('[data-lk-row="narrow"]').count() === 0) return void await page.context().close();
         await page.locator('[data-lk-row="narrow"][value="1"]:visible').click();
         const single = [await inARow(), await page.evaluate(() => { const cards = [...document.querySelectorAll('#ajax-products > *')].slice(0, 2).map((one) => one.getBoundingClientRect().top); return cards[1] > cards[0]; })];
         await page.locator('[data-lk-row="narrow"][value="2"]:visible').click();

@@ -209,6 +209,12 @@ class WebsiteDirectionTest extends ApiAddressTestCase
         $this->assertSame($this->textIn(language: $code, key: 'page_Not_found'), $this->headingOf($page->getContent()));
     }
 
+    /** What the tab of the browser names each refusal, by its status. */
+    private const TITLE_OF_A_REFUSAL = [
+        401 => 'Unauthorized', 402 => 'Payment_Required', 403 => 'Forbidden', 404 => 'page_Not_found', 405 => 'Method_Not_Allowed', 419 => 'Page_Expired',
+        429 => 'Too_Many_Requests', 500 => 'We_are_sorry_server_is_not_responding', 503 => 'site_under_maintenance',
+    ];
+
     /** @return array<string, array{int}> every refusal that has a page of its own */
     public static function refusals(): array
     {
@@ -230,7 +236,10 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             $this->postJson('/change-language', ['language_code' => $code])->assertOk();
             $this->forgetTheLanguageOfTheLastRequest();
 
-            $this->assertOpensWith($expected, $this->get('/refused')->assertStatus($status)->getContent());
+            $page = $this->get('/refused')->assertStatus($status)->getContent();
+            $this->assertOpensWith($expected, $page);
+            $this->assertStringContainsString("<title>{$this->textIn(language: $code, key: self::TITLE_OF_A_REFUSAL[$status])}</title>", $page);
+            $this->assertStringContainsString($status === 503 ? 'maintenance-mode-icon' : $this->textIn(language: $code, key: 'home'), $page);
         }
     }
 

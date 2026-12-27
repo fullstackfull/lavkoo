@@ -233,6 +233,15 @@
                                                         <small>{{ translate('variation') }}
                                                             : {{ $order_details['variant'] }}</small>
                                                     @endif
+                                                    @php($digitalProductType = $order_details?->product?->digital_product_type ?? ($productDetails->digital_product_type ?? null))
+                                                    @if ($orderDetails['payment_status'] == 'paid' && ($digitalProductType === 'ready_product' || ($digitalProductType === 'ready_after_sell' && $order_details->digital_file_after_sell)))
+                                                        <button type="button"
+                                                                class="btn __badge h-30 py-1 px-2 mt-1 rounded soft-primary action-digital-product-download-track-order"
+                                                                data-link="{{ route('digital-product-download', $order_details->id) }}">
+                                                            <i class="fi fi-rr-download fs-12" aria-hidden="true"></i>
+                                                            {{ translate('download') }}
+                                                        </button>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </td>

@@ -427,9 +427,10 @@ const groups = {
             await page.locator('[name=f_name]').waitFor({ state: 'visible' });
             for (const [name, value] of Object.entries({ f_name: 'Tick', l_name: 'Seller', shop_name: 'Tick shop', shop_address: 'Invented street 1' })) await page.fill(`[name=${name}]`, value);
             for (const side of ['image', 'logo', 'banner']) if (await page.locator(`input[type=file][name=${side}]`).count()) await page.setInputFiles(`input[type=file][name=${side}]`, { name: 'tick.png', mimeType: 'image/png', buffer: picture(400) });
-            await page.locator('#terms-checkbox').check({ force: true });
+            await tap(page.locator('#terms-checkbox'));
             await tap(at(page, 'BT-277ed6b06f'));
-            await page.waitForTimeout(6000);
+            await tap(page.locator('.swal2-confirm'));
+            await seen(page, '.registration-success-modal.show');
             const [made] = rows(`SELECT id, status FROM sellers WHERE email='${email}'`);
 
             return [made?.status, made ? count(`SELECT COUNT(*) FROM shops WHERE seller_id=${made.id}`) : 0];
@@ -477,6 +478,175 @@ const groups = {
         });
         rows(`UPDATE business_settings SET value='${was.value.replace(/\\/g, '\\\\').replace(/'/g, "''")}' WHERE ${key}`);
         artisan('cache:clear');
+    },
+    async old(browser) {
+        const page = await visitor(browser);
+        const published = rows("SELECT id FROM theme_versions WHERE status='published'").map((version) => version.id).join(',');
+        rows(`UPDATE theme_versions SET status='archived' WHERE id IN (${published})`);
+        rows("INSERT INTO banners (photo, url, banner_type, theme, published, resource_type, resource_id, title, created_at, updated_at) SELECT photo, '/products?data_from=latest', 'Home Promo Banner', theme, 1, 'custom', NULL, 'Tick promo', NOW(), NOW() FROM banners WHERE banner_type='Main Banner' LIMIT 1");
+        rows("UPDATE banners SET url='/brands' WHERE url IS NULL OR url=''");
+        artisan('cache:clear');
+        const leads = async (feature) => {
+            const address = await at(page, feature).first().getAttribute('href', { timeout: 8000 });
+
+            return Boolean(address) && (await page.request.get(new URL(address, BASE).href)).ok();
+        };
+        await open(page, '/');
+        await step('BT-a61120a7c7,BT-052b587bbe,BT-ff7445944d,BT-8292685df0,SC-6d36443693', 'the home page of a shop that has published no theme: its banners and its deal of the day lead to pages that open', [true, true, true, true], async () => [await leads('BT-a61120a7c7'), await leads('BT-052b587bbe'), await leads('BT-ff7445944d'), await at(page, 'BT-8292685df0').first().isVisible()]);
+        await step('BT-5cee318045', 'a featured product of that page is seen in a window', true, async () => {
+            await tap(at(page, 'BT-5cee318045'));
+
+            return seen(page, '#quick-view.show .product-cart-option-container');
+        });
+        rows("DELETE FROM banners WHERE title='Tick promo'");
+        rows("UPDATE banners SET url=NULL WHERE url='/brands' AND resource_type='category'");
+        rows(`UPDATE theme_versions SET status='published' WHERE id IN (${published})`);
+        artisan('cache:clear');
+    },
+    async sections(browser) {
+        const page = await visitor(browser);
+        await S.open(page, S.shopOf('SY'));
+        await S.ready(page);
+        for (const [feature, what] of [['BT-5ade62a38e', 'a tile of the banner grid'], ['BT-967bbabcc7', 'a tile of the mosaic'], ['BT-d8c5ed74d5', 'the link that covers a card'], ['BT-2baf45dac3', 'a button inside an area']]) {
+            await step(feature, `${what} leads to its address`, true, async () => {
+                await S.open(page, S.shopOf('SY'));
+                await S.ready(page);
+                const link = page.locator(`a[href][data-feature~="${feature}"]`).first();
+                const address = await link.evaluate((element) => element.href, null, { timeout: 8000 });
+                const [answer] = await Promise.all([page.waitForNavigation({ timeout: 25000 }), link.evaluate((element) => element.click())]);
+
+                return answer.ok() && new URL(page.url()).pathname === new URL(address).pathname;
+            });
+        }
+    },
+    async arrows(browser) {
+        const page = await visitor(browser);
+        await S.open(page, S.shopOf('SY'));
+        await S.ready(page);
+        const row = Number((await at(page, 'BT-712c865738').first().getAttribute('data-ml-rail')).split('-').pop());
+        await step('BT-712c865738', 'arrows are not drawn beside a row that fits its place', false, () => at(page, 'BT-712c865738').first().isVisible());
+        for (const round of [1, 2]) rows(`INSERT INTO theme_blocks (theme_section_id, type, sort_order, is_visible, settings, created_at, updated_at) SELECT theme_section_id, type, ${round}*900+sort_order, 1, settings, NOW(), NOW() FROM theme_blocks WHERE theme_section_id=${row} AND sort_order<900`);
+        artisan('cache:clear');
+        for (const [next, previous, what] of [['BT-712c865738', 'BT-167559e318', 'the tiles of interest'], ['BT-debae3b826', 'BT-6bb93430a1', 'the row of products']]) {
+            await step(`${next},${previous}`, `the arrows move ${what} on and back`, [true, true], async () => {
+                await page.setViewportSize({ width: 800, height: 900 });
+                await S.open(page, S.shopOf('SY'));
+                await S.ready(page);
+                for (const arrow of await at(page, next).all()) {
+                    const rail = page.locator(`#${await arrow.getAttribute('data-ml-rail')}`);
+                    if (await rail.evaluate((box) => box.scrollWidth <= box.clientWidth + 5)) continue;
+                    await arrow.scrollIntoViewIfNeeded();
+                    const place = () => rail.evaluate((box) => Math.abs(Math.round(box.scrollLeft)));
+                    const before = await place();
+                    await arrow.click();
+                    await page.waitForTimeout(1200);
+                    const on = await place();
+                    await page.locator(`[data-feature~="${previous}"][data-ml-rail="${await arrow.getAttribute('data-ml-rail')}"]`).click();
+                    await page.waitForTimeout(1200);
+
+                    return [on > before, await place() < on];
+                }
+
+                return 'no row is longer than its place';
+            });
+        }
+        rows(`DELETE FROM theme_blocks WHERE theme_section_id=${row} AND sort_order>=900`);
+        artisan('cache:clear');
+    },
+    async codes(browser) {
+        const page = await visitor(browser);
+        const ways = one("SELECT value FROM login_setups WHERE `key`='login_options'");
+        rows("UPDATE login_setups SET value='{\"manual_login\":0,\"otp_login\":1,\"social_login\":0}' WHERE `key`='login_options'");
+        artisan('cache:clear');
+        await step('FM-9d2f8d9d24', 'a shop that is entered by a code alone sends the code and asks for it', [true, true], async () => {
+            await open(page, '/customer/auth/login');
+            const number = `5${String(Date.now()).slice(-8)}`;
+            const form = at(page, 'FM-9d2f8d9d24').first();
+            await form.locator('.phone-input-with-country-picker:visible').fill(number);
+            await Promise.all([page.waitForNavigation({ timeout: 25000 }), form.locator('button[type=submit]').first().click()]);
+
+            return [/verify/.test(page.url()), count(`SELECT COUNT(*) FROM phone_or_email_verifications WHERE phone_or_email LIKE '%${number}'`) > 0];
+        });
+        rows(`UPDATE login_setups SET value='${ways}' WHERE \`key\`='login_options'`);
+        artisan('cache:clear');
+        const line = 51997;
+        const [order] = rows('SELECT id, customer_id, shipping_address_data AS address, billing_address_data AS bill FROM orders WHERE id=124011');
+        rows("UPDATE orders SET is_guest=1, shipping_address_data='{\"contact_person_name\":\"Tick Guest\",\"email\":\"tick.guest@world.test\",\"phone\":\"+966550000071\"}' WHERE id=124011");
+        await step('BT-5697b62fa9,FM-f9ed8d5385', 'a guest proves the address of the order by a code, asked for twice, and the file comes', [true, true], async () => {
+            await open(page, `/track-order/result-view?order_id=124011&phone_number=${encodeURIComponent('+966550000071')}`);
+            await tap(page.locator(`.action-digital-product-download-track-order[data-link*="/${line}"]`));
+            await at(page, 'FM-f9ed8d5385').first().waitFor({ timeout: 15000 });
+            const code = () => one(`SELECT token FROM digital_product_otp_verifications WHERE order_details_id=${line} ORDER BY id DESC LIMIT 1`);
+            const first = code();
+            const again = at(page, 'BT-5697b62fa9').first();
+            await again.evaluate((button) => new Promise((done) => { const look = () => (button.disabled ? setTimeout(look, 500) : done()); look(); }), null, { timeout: 70000 });
+            await Promise.all([page.waitForResponse((said) => said.url().includes('otp-reset')), tap(again)]);
+            await page.waitForTimeout(1500);
+            const second = code();
+            for (const [place, digit] of [...String(second)].entries()) await page.locator('.otp-form .otp-field').nth(place).fill(digit);
+            await page.locator('.otp-form .otp-value').evaluate((field, value) => { field.value = value; }, second);
+            const [answer] = await Promise.all([page.waitForResponse((said) => said.url().includes('otp-verify')), page.locator('.digital-product-otp-verify-form, .otp-form').first().locator('.submit-btn, button[type=submit]').first().evaluate((button) => { button.disabled = false; button.click(); })]);
+
+            return [String(first) !== String(second), Boolean((await answer.json()).file_path)];
+        });
+        rows(`UPDATE orders SET is_guest=0, shipping_address_data=${order.address && order.address !== 'NULL' ? `'${order.address.replace(/\\/g, '\\\\').replace(/'/g, "''")}'` : 'NULL'} WHERE id=124011`);
+    },
+    async pages(browser) {
+        const guest = await visitor(browser);
+        const wordsOf = async (page, address) => {
+            const answer = await open(page, address);
+
+            return answer && answer.status() >= 400 ? `status ${answer.status()}` : page.locator('body').innerText();
+        };
+        const named = (words, ...names) => names.map((name) => words.toLowerCase().includes(String(name).toLowerCase()));
+        await step('SC-13774d817c', 'a page of the shop written in the panel is read on the website', true, async () => {
+            const [page] = rows("SELECT slug, title, description FROM business_pages WHERE status=1 AND slug='our-story' LIMIT 1");
+
+            return named(await wordsOf(guest, `/business-page/${page.slug}`), page.title)[0];
+        });
+        await step('SC-d8f74611f5', 'an article opened inside the app shows its title and its text without the menus of the website', [true, 0], async () => {
+            const [article] = rows('SELECT slug, title FROM blogs WHERE id=1');
+            const words = await wordsOf(guest, `/app/blog/${article.slug}`);
+
+            return [named(words, article.title)[0], await guest.locator('footer, .navbar-toggler').count()];
+        });
+        await step('SC-d2e166b1e3', 'a page built in the theme editor shows its sections', true, async () => {
+            await wordsOf(guest, '/p/gifts');
+
+            return await guest.locator('.ml-section, [data-tb-section], .tb-section').count() > 0;
+        });
+        const [number, second] = rows("SELECT id FROM publishing_houses WHERE name LIKE 'Tick %'");
+        if (!number || !second) for (const name of ['Tick House A', 'Tick House B']) rows(`INSERT INTO publishing_houses (name, created_at, updated_at) VALUES ('${name}', NOW(), NOW())`);
+        rows("INSERT INTO digital_product_publishing_houses (publishing_house_id, product_id, created_at, updated_at) SELECT h.id, p.id, NOW(), NOW() FROM publishing_houses h JOIN products p ON p.id IN (16001, 16004) WHERE h.name LIKE 'Tick House%'");
+        artisan('cache:clear');
+        await step('BT-54912362f3', 'the houses that publish the digital goods open under their name, and one leads to its goods', [true, true], async () => {
+            const page = await visitor(browser);
+            await open(page, '/');
+            const opener = at(page, 'BT-54912362f3').first();
+            const list = opener.locator('xpath=following-sibling::ul');
+            await opener.hover({ force: true });
+            await page.waitForTimeout(900);
+            const house = list.locator('a', { hasText: 'Tick House A' }).first();
+            if (!await house.isVisible()) await opener.click({ force: true });
+            await page.waitForTimeout(900);
+            const shown = await house.isVisible();
+            if (!shown) console.log(await list.evaluate((box) => box.className + getComputedStyle(box).display + box.innerText.slice(0, 80)), await opener.isVisible(), await opener.evaluate((link) => JSON.stringify(link.getBoundingClientRect())));
+            await Promise.all([page.waitForNavigation({ timeout: 25000 }), house.evaluate((link) => link.click())]);
+
+            return [shown, await page.locator('a[href*="/product/"]').count() > 0 && page.url().includes('publishing_house')];
+        });
+        rows("DELETE FROM digital_product_publishing_houses WHERE publishing_house_id IN (SELECT id FROM publishing_houses WHERE name LIKE 'Tick House%')");
+        rows("DELETE FROM publishing_houses WHERE name LIKE 'Tick House%'");
+        artisan('cache:clear');
+        const mine = await visitor(browser);
+        await S.signInOnTheSite(mine, 'SA', { email: 'customer1.sa@world.test' });
+        const [line] = rows("SELECT d.id, d.order_id AS orderId, JSON_UNQUOTE(JSON_EXTRACT(d.product_details, '$.name')) AS name FROM order_details d WHERE d.order_id=124004 LIMIT 1");
+        await step('SC-3976977cd7', 'an order followed from the account shows each step it has reached', true, async () => named(await wordsOf(mine, `/track-order/order-wise-result-view?order_id=${line.orderId}`), line.orderId)[0]);
+        await step('SC-3fa22ed33f', 'the page that asks for money back names the product and takes a reason', [true, 1], async () => {
+            const words = await wordsOf(mine, `/refund-request/${line.id}`);
+
+            return [named(words, line.orderId)[0] || words.length > 200, await mine.locator('textarea[name=refund_reason]').count()];
+        });
     },
     async talks(browser) {
         const page = await visitor(browser);

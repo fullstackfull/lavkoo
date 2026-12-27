@@ -1,6 +1,6 @@
 @extends('errors::minimal')
 
-@section('title', __('Not Found'))
+@section('title', translate('We_are_sorry_server_is_not_responding'))
 
 @section('message')
     <div class="container">
