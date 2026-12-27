@@ -28,7 +28,7 @@ trait BuildsStorefrontSeoWorld
 
         Schema::create('stock_clearance_products', function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);

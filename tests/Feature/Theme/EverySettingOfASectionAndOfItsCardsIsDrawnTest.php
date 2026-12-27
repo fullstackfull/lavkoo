@@ -64,7 +64,7 @@ class EverySettingOfASectionAndOfItsCardsIsDrawnTest extends TestCase
             $table->string('name');
             $table->string('symbol');
             $table->string('code');
-            $table->decimal('exchange_rate', 14, 6)->default(1);
+            $table->string('exchange_rate')->default('1');
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

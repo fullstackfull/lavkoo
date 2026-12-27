@@ -121,9 +121,9 @@ class ASearchStaysInsideItsListTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('seller_id');
-            $table->string('seller_is')->default('seller');
-            $table->string('transaction_id');
-            $table->string('status')->default('disburse');
+            $table->string('seller_is')->nullable();
+            $table->string('transaction_id')->nullable();
+            $table->string('status')->nullable();
             $table->timestamps();
         });
         Schema::create('sellers', static function (Blueprint $table): void {
@@ -135,7 +135,7 @@ class ASearchStaysInsideItsListTest extends TestCase
         DB::table('sellers')->insert(['id' => self::SHOP]);
         foreach ([1001 => self::SHOP, 1002 => self::ANOTHER_SHOP] as $order => $shop) {
             DB::table('orders')->insert(['id' => $order]);
-            DB::table('order_transactions')->insert(['order_id' => $order, 'seller_id' => $shop, 'transaction_id' => "T{$order}", 'created_at' => now()]);
+            DB::table('order_transactions')->insert(['order_id' => $order, 'seller_id' => $shop, 'seller_is' => 'seller', 'status' => 'disburse', 'transaction_id' => "T{$order}", 'created_at' => now()]);
         }
     }
 }

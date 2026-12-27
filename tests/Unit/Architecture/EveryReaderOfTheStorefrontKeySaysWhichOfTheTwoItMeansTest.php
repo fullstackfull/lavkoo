@@ -172,6 +172,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'database/seeders/TestWorld/MarketGround.php' => 'the ground of a market is laid in a country the platform serves',
         'resources/themes/default/layouts/front-end/app.blade.php' => 'the dialling code a phone number starts with is the country\'s',
         'resources/themes/default/web-views/blogs/blog-layouts.blade.php' => 'the dialling code a phone number starts with is the country\'s',
+        'resources/views/vendor-views/auth/forgot-password/index.blade.php' => 'the dialling code a telephone number starts with is the country\'s',
         'resources/views/admin-views/settings/partials/_policy-field.blade.php' => 'the field that asks each country for how long it keeps a record',
     ];
 
@@ -212,6 +213,8 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/POSCartController.php' => 'a quote is counted in the money of the shop whose goods are in it',
         'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => 'tells two products of one code apart by the shop that sells each',
         'app/Http/Controllers/RestAPI/v3/seller/SellerInventoryController.php' => 'a seller\'s stock is counted by shop',
+        'app/Http/Controllers/RestAPI/v3/seller/VendorPaymentInfoController.php' => 'a way to be paid is offered in one shop, and the app of the seller is told which',
+        'app/Http/Controllers/RestAPI/v3/seller/shippingController.php' => 'what a department costs to deliver is kept for each shop',
         'app/Http/Controllers/RestAPI/v3/seller/ShippingMethodController.php' => 'a delivery method is sold through one shop: the market written on a new one and the money its cost is typed in',
         'app/Http/Controllers/Vendor/Order/OrderController.php' => 'the delivery countries and post codes an order may be sent to are those of the shop it was placed in',
         'app/Http/Controllers/Vendor/Order/OrderEditController.php' => 'products are added to an order from the catalogue it was sold from',
@@ -285,6 +288,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Fulfillment/OrderPaymentStatusByHand.php' => 'the trail names the shop the order was placed in',
         'app/Services/Fulfillment/OwnershipHistory.php' => 'a line is recorded for the shop that sold it',
         'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php' => 'the products are imported into one shop\'s catalogue',
+        'app/Services/Fulfillment/Support/RefusalInWords.php' => 'names the refusal of a connection whose shop is not one of the configured ones; it reads no row',
         'app/Services/Fulfillment/ProviderSettingsForm.php' => 'a connection says whose catalogue its products are looked for in',
         'app/Services/Fulfillment/ProviderStorefrontCountry.php' => 'a connection says whose catalogue its products are looked for in',
         'app/Services/Marketing/MarketingMarket.php' => 'a customer answers one shop, and an answer to it is none to another',

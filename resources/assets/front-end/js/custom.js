@@ -1946,6 +1946,20 @@ $(".add-to-cart-details-form").on("submit", function (event) {
 // two requests for every option or quantity change.
 
 let checkFirstTimeVariant = true;
+function quantitiesChosen() {
+    return $(".product-details-cart-qty").map((_, field) => $(field).val()).get().join();
+}
+
+// What was chosen when the first question still without an answer was asked: a question that replaces another one keeps it.
+let quantitiesBeforeTheAnswer = null;
+
+// The answer names the quantity it was asked for: a quantity chosen while it was on its way stands.
+function showTheQuantityOfTheAnswer(formSelector, response) {
+    if (!response?.quantity_changed_since) {
+        $(formSelector).find(".product-details-cart-qty").val(response?.in_cart_quantity);
+    }
+}
+
 function getVariantPrice(formSelector = ".add-to-cart-details-form") {
     $(".btn-number").attr("disabled", false);
     if (checkValidityForVariantPrice(formSelector)) {
@@ -1959,6 +1973,7 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
             currentPriceRequest.abort();
         }
 
+        quantitiesBeforeTheAnswer ??= quantitiesChosen();
         currentPriceRequest = $.ajax({
             type: "POST",
             url: $("#route-cart-variant-price").data("url"),
@@ -1972,6 +1987,8 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                 $(".btn-number").attr("disabled", true);
             },
             success: function (response) {
+                response.quantity_changed_since = quantitiesBeforeTheAnswer !== quantitiesChosen();
+                quantitiesBeforeTheAnswer = null;
                 if (formSelector === ".add-to-cart-sticky-form" || checkFirstTimeVariant) {
                     checkFirstTimeVariant = false;
                 }
@@ -1989,6 +2006,10 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                     $(formSelector).find(".discounted-badge-element").addClass("d-none");
                 }
 
+                if (response.quantity_changed_since) {
+                    getVariantPrice(formSelector);
+                }
+
                 setTimeout(() => {
                     $(".btn-number").attr("disabled", false);
                 }, 1000)
@@ -1998,8 +2019,11 @@ function getVariantPrice(formSelector = ".add-to-cart-details-form") {
                     $(".btn-number").attr("disabled", false);
                 }, 3000)
             },
-            error: function () {
+            error: function (request, reason) {
                 currentPriceRequest = null;
+                if (reason !== "abort") {
+                    quantitiesBeforeTheAnswer = null;
+                }
             },
         });
     }
@@ -2067,7 +2091,8 @@ function updateProductDetailsBottomSection(formSelector, response) {
     let productDetailsStickySection = $(".product-details-sticky-section");
     $(".product-bottom-section-price").text(response?.price);
 
-    $(formSelector).find(".product-details-cart-qty").val(response?.in_cart_quantity).attr("max", response?.quantity);
+    $(formSelector).find(".product-details-cart-qty").attr("max", response?.quantity);
+    showTheQuantityOfTheAnswer(formSelector, response);
 
     productDetailsStickySection.find(".discounted-unit-price").html(response?.discounted_unit_price);
     productDetailsStickySection.find(".product-total-unit-price").html(response?.discount_amount > 0 ? response?.total_unit_price : "");
@@ -2142,7 +2167,7 @@ function updateProductDetailsTopSection(formSelector, response) {
         }
     }
 
-    $(formSelector).find(".product-details-cart-qty").val(response?.in_cart_quantity);
+    showTheQuantityOfTheAnswer(formSelector, response);
     $(formSelector).find(".product-generated-variation-code").val(response?.variation_code);
     $(formSelector).find(".product-generated-variation-text").text(response?.variation_code);
 
@@ -2827,6 +2852,10 @@ $(document).ready(function () {
         $(".easyzoom").each(function () {
             $(this).easyZoom();
         });
+
+        if (typeof Swiper === "undefined") {
+            return;
+        }
 
         new Swiper(".quickviewSlider2", {
             slidesPerView: 1,
