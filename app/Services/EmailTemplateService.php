@@ -162,6 +162,7 @@ class EmailTemplateService
             EmailTemplateKey::ORDER_RECEIVED => translate('mail_text_order_received'),
             EmailTemplateKey::ADD_FUND_TO_WALLET => translate('mail_text_add_fund_to_wallet'),
             EmailTemplateKey::RESET_PASSWORD_VERIFICATION => translate('mail_text_reset_password_verification'),
+            default => '',
         };
 
         if ($templateName === EmailTemplateKey::ADD_FUND_TO_WALLET) {

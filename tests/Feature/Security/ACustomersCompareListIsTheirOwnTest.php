@@ -24,7 +24,7 @@ class ACustomersCompareListIsTheirOwnTest extends TestCase
         Schema::dropIfExists('products');
         Schema::create('products', static function (Blueprint $table): void {
             $table->id();
-            $table->string('storefront_country', 2)->nullable();
+            $table->string('storefront_country', 2)->default('SA');
         });
         Schema::dropIfExists('product_compares');
         Schema::create('product_compares', static function (Blueprint $table): void {
@@ -37,7 +37,7 @@ class ACustomersCompareListIsTheirOwnTest extends TestCase
             Schema::create('business_settings', static function (Blueprint $table): void {
                 $table->id();
                 $table->string('type');
-                $table->text('value')->nullable();
+                $table->text('value');
                 $table->timestamps();
             });
         }

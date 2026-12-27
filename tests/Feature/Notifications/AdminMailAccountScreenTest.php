@@ -85,6 +85,7 @@ class AdminMailAccountScreenTest extends TestCase
         $this->buildNotificationProfilesTable();
         $this->giveProductsTheirMarketColumn();
         $this->buildStaffCountryScopes();
+        $this->buildSocialMediaTable();
 
         View::getFinder()->prependLocation(base_path('tests/Support/views'));
         $this->withoutMiddleware([
@@ -379,6 +380,19 @@ class AdminMailAccountScreenTest extends TestCase
     private function giveProductsTheirMarketColumn(): void
     {
         (require database_path('migrations/2026_11_25_100000_add_storefront_country_to_products.php'))->up();
+    }
+
+    private function buildSocialMediaTable(): void
+    {
+        Schema::create('social_medias', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('name', 100);
+            $table->string('link', 100);
+            $table->string('icon', 100)->nullable();
+            $table->integer('active_status')->default(1);
+            $table->integer('status')->default(1);
+            $table->timestamps();
+        });
     }
 
     private function buildStaffCountryScopes(): void

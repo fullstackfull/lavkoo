@@ -65,6 +65,12 @@ class SaudiLiteralsAllowListTest extends TestCase
      * @var array<string, array<string, array{count: int, category: string, owner: string, why: string}>>
      */
     private const ALLOWED = [
+        'app/Services/EmailTemplateService.php' => [
+            '966' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'three digits inside the fingerprint of an old letter text, not a dialling code'],
+        ],
+        'app/Services/Localization/LanguageFileOfTheReader.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the folder the Arabic texts lie in; it chooses a language, never a market'],
+        ],
         'app/Enums/GlobalConstant.php' => [
             'SA' => ['count' => 2, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of every country', 'why' => 'two rows of the country lists, beside every other country'],
             '966' => ['count' => 2, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of every dialling code', 'why' => 'one row of the dialling-code list, whose name text also carries +966'],

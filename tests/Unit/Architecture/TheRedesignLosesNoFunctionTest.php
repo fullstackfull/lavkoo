@@ -41,7 +41,33 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const THE_SCRIPT_OF_EVERY_PAGE = 'account-order-details.js, which every page of the shop loads, holds the same lines; written twice, the second copy stopped with an error';
 
+    private const THE_PAGES_OF_A_LETTER = 'partials-design/footer.blade.php writes the four pages from one list and hides those not chosen, so choosing one again in the panel shows it at once';
+
+    private const THE_LOGO_OF_A_LETTER = 'LetterBrand reads the same setting and sends the official mark where that logo is an SVG, which mail programs do not draw, or has no file';
+
+    private const THE_GUARD_OF_THE_API = 'the address named a guard that answered every signed-in customer with a server error; it asks for the same sign-in through the guard the other addresses use';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/account-block.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/account-unblock.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/add-fund-to-wallet.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-download.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-otp.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/forgot-password.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/order-place.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-from-pos.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-verification.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/customer-mail-template/registration.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/delivery-man-mail-template/reset-password-verification.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: setting company_web_logo' => self::THE_LOGO_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-activation.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-suspended.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/vendor-mail-template/forgot-password.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/vendor-mail-template/order-received.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-approved.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-denied.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
+        'resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: .reviewFilesValue' => self::THE_SCRIPT_OF_EVERY_PAGE,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: .selected-files-container' => self::THE_SCRIPT_OF_EVERY_PAGE,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: .upload_images_area' => self::THE_SCRIPT_OF_EVERY_PAGE,
@@ -182,6 +208,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
     private const ROUTES_CHANGED_ON_PURPOSE = [
+        'GET api/v1/taxmodule | api.taxmodule | api, auth:sanctum' => self::THE_GUARD_OF_THE_API,
         'DELETE admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
         'DELETE admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
         'DELETE admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,

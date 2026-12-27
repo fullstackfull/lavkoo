@@ -1,16 +1,16 @@
 <div>
-    <div class="text-center">
-        <img width="160" class="mb-4" id="view-mail-icon" src="{{ $template->image_full_url['path'] ?? dynamicAsset(path: 'public/assets/back-end/img/email-template/change-pass.png')}}" alt="">
-        <h3 class="mb-3 view-mail-title text-capitalize">
-            {{$title}}
-        </h3>
+    <div class="lk-mail-body">
+        <x-letter.opening icon="lock" :image="$template->image_full_url['path'] ?? null">{{ $title }}</x-letter.opening>
+        <div class="view-mail-body">
+            {!! $body !!}
+        </div>
+        <div class="lk-mail-action">
+            <a class="{{ isset($data['passwordResetURL']) ? '' : 'cursor-default' }}" href="{{ $data['passwordResetURL'] ?? 'javascript:' }}">{{ translate('change_password') }}</a>
+        </div>
+        @isset($data['passwordResetURL'])
+            <div class="lk-mail-link" dir="ltr"><a href="{{ $data['passwordResetURL'] }}">{{ $data['passwordResetURL'] }}</a></div>
+        @endisset
+        @include('admin-views.business-settings.email-template.partials-design.footer-note')
     </div>
-    <div class="view-mail-body">
-        {!! $body !!}
-    </div>
-    <div>
-        <p>{{translate('click_here')}} <br> <a class="{{ isset($data['passwordResetURL']) ? '' : 'cursor-default'}}" href="{{$data['passwordResetURL'] ?? 'javascript:'}}">{{translate('change_password')}}</a>
-    </div>
-    <hr>
     @include('admin-views.business-settings.email-template.partials-design.footer')
 </div>
