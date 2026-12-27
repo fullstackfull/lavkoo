@@ -172,4 +172,10 @@ const payOnTheSite = {
 const ordersAfter = (market, number) => rows(`select * from orders where id > ${number} and storefront_country = '${market}' order by id`);
 const lastOrder = () => Number(rows('select coalesce(max(id), 0) as last from orders')[0].last);
 
-module.exports = { ask, askPanel, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, toTheAddress, writeAddress, toThePayment, payOnTheSite, ordersAfter, lastOrder };
+/** What a customer owns in a market. The market the platform started in keeps it with the customer; the account beside it is a copy that is switched off there. */
+const HOME = 'SA';
+const walletOf = (market, customer) => Number((market === HOME
+    ? rows(`select wallet_balance as balance from users where id = ${customer}`)
+    : rows(`select balance from customer_market_wallet_accounts where market = '${market}' and customer_id = ${customer}`))[0]?.balance ?? 0);
+
+module.exports = { walletOf, ask, askPanel, signIn, fill, buy, words, OF, phoneOf, amounts, shopOf, open, ready, after, signInOnTheSite, intoTheBasket, toTheAddress, writeAddress, toThePayment, payOnTheSite, ordersAfter, lastOrder };

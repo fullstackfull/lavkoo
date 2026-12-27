@@ -35,7 +35,8 @@ const theMarket = async (browser, market) => {
     const optional = goods.find((product) => product.variation.length > 1 && product.variation.every(({ qty }) => qty > 20) && new Set(product.variation.map(({ price }) => price)).size > 1);
     // Half a coin goes up, as the shop rounds it; a figure of a computer is a hair under the half it stands for.
     const coins = (amount) => Number((Number(amount) + 1e-9).toFixed(of.decimals));
-    const net = (product, full = Number(product.unit_price)) => (full - (product.discount_type === 'flat' || product.discount_type === 'amount' ? Number(product.discount) : full * Number(product.discount) / 100));
+    // What is taken off is itself kept in whole coins.
+    const net = (product, full = Number(product.unit_price)) => full - coins(product.discount_type === 'flat' || product.discount_type === 'amount' ? Number(product.discount) : full * Number(product.discount) / 100);
     const price = (product, full) => coins(net(product, full));
     const evidence = async (page, name) => shot(page, `${market}-${name}-${width}${language === 'en' ? '-en' : ''}${isDark ? '-dark' : ''}`);
     const enter = async () => {
@@ -230,6 +231,7 @@ const theMarket = async (browser, market) => {
             await S.intoTheBasket(page, market, product.slug);
             await S.toTheAddress(page, market);
             const shown = await S.toThePayment(page);
+            const owned = S.walletOf(market, rich.id);
             const last = S.lastOrder();
             if (way === 'offline' && !await page.locator('#pay_offline').count()) {
                 console.log(`      ${market} offers no transfer`);
@@ -240,8 +242,8 @@ const theMarket = async (browser, market) => {
             check(`${name}: one order`, [['POST', way === 'wallet' ? '/checkout-complete-wallet' : '/offline-payment-checkout-complete']], way === 'wallet' ? [1, 'confirmed', 'paid', 'pay_by_wallet'] : [1, 'pending', 'unpaid', 'offline_payment'], [orders.length, orders[0]?.order_status, orders[0]?.payment_status, orders[0]?.payment_method]);
             if (!orders.length) continue;
             if (way === 'wallet') {
-                const [now] = rows(`select balance from customer_market_wallet_accounts where market = '${market}' and customer_id = ${rich.id}`);
-                check('wallet: the balance is less by the amount of the order', [['POST', '/checkout-complete-wallet']], coins(Number(rich.balance) - coins(orders[0].order_amount)), coins(now.balance));
+                const now = { balance: S.walletOf(market, rich.id) };
+                check('wallet: the balance is less by the amount of the order', [['POST', '/checkout-complete-wallet']], coins(owned - coins(orders[0].order_amount)), coins(now.balance));
                 await S.open(page, `${shop}/wallet`);
                 const text = await page.locator('body').innerText();
                 check('wallet: the page says the balance', [['GET', '/wallet']], true, S.amounts(text).includes(coins(now.balance)), { actual: `${now.balance} ${of.currency}` });
