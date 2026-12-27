@@ -653,7 +653,7 @@ class OrderController extends Controller
 
     private function insufficientWalletBalance(): JsonResponse
     {
-        return response()->json(['message' => translate('answer_your_wallet_balance_does_not_cover_this_order')], 403);
+        return response()->json(['message' => trans('new-messages.answer_your_wallet_balance_does_not_cover_this_order')], 403);
     }
 
     public function refund_request(Request $request): JsonResponse
