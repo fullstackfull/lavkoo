@@ -99,7 +99,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">{{translate('cash_Withdraw')}}</h5>
-                    <button id="invoice_close" type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button id="invoice_close" type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -113,7 +113,7 @@
                         </div>
                     </div>
                     <div class="col-md-12 mb-3">
-                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" name="amount" placeholder="Enter Amount to withdraw">
+                        <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" name="amount" placeholder="{{ translate('Enter_Amount_to_withdraw') }}">
                     </div>
                     <div class="col-md-12 mb-3">
                         <div class="mt-4 text-center">

@@ -6,7 +6,7 @@
             "shared": 0,
             "staff": 1,
             "developer": 0,
-            "not reached": 155
+            "not reached": 120
         },
         "ae": {
             "customer": 0,
@@ -14,7 +14,7 @@
             "shared": 0,
             "staff": 1,
             "developer": 0,
-            "not reached": 18
+            "not reached": 17
         },
         "ks": {
             "customer": 0,
@@ -36,7 +36,7 @@
             "customer": 0,
             "seller": 1,
             "shared": 0,
-            "staff": 5572,
+            "staff": 5568,
             "developer": 143,
             "not reached": 273
         },
@@ -44,7 +44,7 @@
             "customer": 0,
             "seller": 1,
             "shared": 0,
-            "staff": 5679,
+            "staff": 5675,
             "developer": 144,
             "not reached": 382
         },
@@ -52,7 +52,7 @@
             "customer": 0,
             "seller": 1,
             "shared": 0,
-            "staff": 5574,
+            "staff": 5570,
             "developer": 143,
             "not reached": 346
         }
@@ -64,7 +64,7 @@
             "shared": 0,
             "staff": 16,
             "developer": 1,
-            "not reached": 117
+            "not reached": 81
         },
         "ae": {
             "customer": 2,
@@ -72,7 +72,7 @@
             "shared": 0,
             "staff": 16,
             "developer": 1,
-            "not reached": 253
+            "not reached": 183
         },
         "ks": {
             "customer": 2,
@@ -99,10 +99,10 @@
             "not reached": 70
         },
         "es": {
-            "customer": 923,
-            "seller": 1364,
+            "customer": 915,
+            "seller": 1359,
             "shared": 193,
-            "staff": 3320,
+            "staff": 3315,
             "developer": 1,
             "not reached": 20
         },

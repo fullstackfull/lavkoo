@@ -173,7 +173,7 @@
                                 <div class="flex-grow-1 max-w-300 min-w-100-mobile">
                                     <form action="" method="GET">
                                         <div class="input-group">
-                                            <input id="datatableSearch_" type="search" name="searchValue" class="form-control" placeholder="Search by currency name" value="{{ request()->searchValue }}" aria-label="Search orders" >
+                                            <input id="datatableSearch_" type="search" name="searchValue" class="form-control" placeholder="{{ translate('Search_by_currency_name') }}" value="{{ request()->searchValue }}" aria-label="{{ translate('search_orders') }}" >
                                             <div class="input-group-append search-submit">
                                                 <button type="submit">
                                                     <i class="fi fi-rr-search"></i>
@@ -344,7 +344,7 @@
             <div class="modal-content shadow-lg">
                 <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="Close">
+                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body px-20 pb-20 pt-0">
@@ -364,7 +364,7 @@
                         <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                             <button type="button"
                                     class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                                    data-bs-dismiss="modal" aria-label="Close">
+                                    data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                             </button>
                         </div>
                         <div class="modal-body px-20 py-0 mb-30">

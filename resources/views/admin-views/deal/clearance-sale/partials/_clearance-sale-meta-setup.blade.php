@@ -8,7 +8,7 @@
             <h3 class="mb-0">
                 {{ translate('Meta_Data_Setup') }}
             </h3>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="d-flex flex-column gap-20">

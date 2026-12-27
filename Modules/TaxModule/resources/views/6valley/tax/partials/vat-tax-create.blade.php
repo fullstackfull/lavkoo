@@ -4,7 +4,7 @@
          aria-labelledby="offcanvasSubCatFilterLabel" style="--bs-offcanvas-width: 500px;">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Create_Vat/Tax') }}</h3>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="mb-4">

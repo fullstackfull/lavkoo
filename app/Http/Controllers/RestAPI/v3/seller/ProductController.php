@@ -45,6 +45,7 @@ use App\Services\ProductBarcodeSheetService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
+use App\Traits\AnswersAProductToItsForm;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
@@ -77,7 +78,7 @@ class ProductController extends Controller
         delete as deleteFile;
         update as updateFile;
     }
-    use CacheManagerTrait, ProductTrait, SellerOwnedRecords;
+    use AnswersAProductToItsForm, CacheManagerTrait, ProductTrait, SellerOwnedRecords;
     use VatTaxManagement;
 
     public function __construct(
@@ -960,7 +961,9 @@ class ProductController extends Controller
             return $this->productNotFound();
         }
 
-        return response()->json(Helpers::product_data_formatting($this->withItsCurrency(product: $product)), 200);
+        $stored = $this->theNameAndTheDetailsAsStored(product: $product);
+
+        return response()->json(array_merge(Helpers::product_data_formatting($this->withItsCurrency(product: $product))->toArray(), $stored), 200);
     }
 
     public function updateProduct(Request $request, $id): JsonResponse

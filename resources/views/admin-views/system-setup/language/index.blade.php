@@ -62,7 +62,7 @@
                                                     {{ translate('country_code') }}
                                                 </label>
                                                 <select name="code" class="custom-select image-var-select"
-                                                        data-placeholder="Select from dropdown" data-required-msg="{{ translate('country_code_is_required') }}" required>
+                                                        data-placeholder="{{ translate('Select_from_dropdown') }}" data-required-msg="{{ translate('country_code_is_required') }}" required>
                                                     <option></option>
                                                     @foreach($languageLocaleList as $languageLocale)
                                                         @if($languageLocale['locale'] !='en')
@@ -284,7 +284,7 @@
                             <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                                 <button type="button"
                                         class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                                        data-bs-dismiss="modal" aria-label="Close">
+                                        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 </button>
                             </div>
                             <div class="modal-body px-20 py-0 mb-30">
@@ -326,7 +326,7 @@
                             <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                                 <button type="button"
                                         class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                                        data-bs-dismiss="modal" aria-label="Close">
+                                        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 </button>
                             </div>
                             <div class="modal-body px-20 py-0 mb-30">

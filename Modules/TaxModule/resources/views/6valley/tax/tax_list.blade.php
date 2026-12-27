@@ -113,7 +113,7 @@
                                     </td>
                                     <td>
                                         <div class="d-flex justify-content-center">
-                                            <a class="btn btn-outline-info icon-btn edit" title="Edit"
+                                            <a class="btn btn-outline-info icon-btn edit" title="{{ translate('Edit') }}"
                                                data-bs-toggle="offcanvas" href="#editVatTaxOffcanvas-{{ $taxVat->id }}">
                                                 <i class="fi fi-sr-pencil"></i>
                                             </a>

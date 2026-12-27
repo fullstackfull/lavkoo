@@ -111,7 +111,7 @@
                                                 <span>{{ translate('Progress') }}...</span>
                                                 <span class="upload-progress-label"></span>
                                             </div>
-                                            <div class="progress" role="progressbar" aria-label="Success" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress" role="progressbar" aria-label="{{ translate('success') }}" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                                                 <div class="progress-bar progress-bar-striped bg-success upload-progress-bar"></div>
                                             </div>
                                         </div>

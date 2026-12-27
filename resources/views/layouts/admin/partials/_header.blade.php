@@ -25,7 +25,7 @@
     <div class="d-flex align-items-center justify-content-between gap-3">
         <div class="">
             <button type="button" class="d-none d-lg-block btn-icon border-0">
-                <i class="fi fi-rr-menu-burger" data-bs-toggle="tooltip" data-bs-title="Expand"></i>
+                <i class="fi fi-rr-menu-burger" data-bs-toggle="tooltip" data-bs-title="{{ translate('Expand') }}"></i>
             </button>
             <button type="button" class="d-lg-none p-0 bg-transparent border-0" data-bs-toggle="offcanvas"
                 data-bs-target="#offcanvasAside">
@@ -129,7 +129,7 @@
                             <div class="d-flex flex-column gap-2 px-3 pb-2">
                                 <button type="button"
                                     class="d-flex d-sm-none btn-close border-0 btn-circle w-20 h-20 p-1 fs-10 bg-section2 shadow-none position-absolute top-0 inset-inline-end-0 m-2"
-                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                                    data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
                                 <div
                                     class="d-flex flex-wrap flex-column flex-sm-row column-gap-1 row-gap-3 justify-content-between py-2">
                                     <div class="d-flex gap-2 align-items-center">

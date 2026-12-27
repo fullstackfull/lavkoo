@@ -4,7 +4,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasZipUpload" aria-labelledby="offcanvasZipUploadLabel">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('File_Upload') }}</h3>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="bg-warning-subtle p-3 rounded mb-20">
@@ -61,7 +61,7 @@
                                 <span>{{ translate('Progress') }}...</span>
                                 <span class="upload-progress-label"></span>
                             </div>
-                            <div class="progress" role="progressbar" aria-label="Success" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress" role="progressbar" aria-label="{{ translate('success') }}" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                                 <div class="progress-bar progress-bar-striped bg-success upload-progress-bar"></div>
                             </div>
                         </div>
@@ -91,7 +91,7 @@
          aria-labelledby="offcanvasImageUploadLabel">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Image_Upload') }}</h3>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="bg-warning-subtle p-3 rounded mb-20">
@@ -140,7 +140,7 @@
                             <span>{{ translate('Progress') }}...</span>
                             <span class="upload-progress-label"></span>
                         </div>
-                        <div class="progress" role="progressbar" aria-label="Success" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress" role="progressbar" aria-label="{{ translate('success') }}" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                             <div class="progress-bar progress-bar-striped bg-success upload-progress-bar"></div>
                         </div>
                     </div>

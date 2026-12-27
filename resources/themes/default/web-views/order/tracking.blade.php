@@ -66,7 +66,7 @@
                     </div>
                     <div class="d-flex justify-content-end flex-grow-1">
                         <button type="button" class="btn bg-light text-muted fs-12 btn-circle p-0 lh-1 flex-shrink-0"
-                                style="--size: 32px;" data-dismiss="modal" aria-label="Close">
+                                style="--size: 32px;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                             <i class="fi fi-sr-cross d-flex"></i>
                         </button>
                     </div>
@@ -654,7 +654,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header border-0">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>

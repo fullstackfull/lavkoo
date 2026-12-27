@@ -71,7 +71,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasWithdraw" aria-labelledby="offcanvasWithdrawLabel">
         <div class="offcanvas-header bg-section">
             <h3 class="mb-0">{{ translate('Withdraw_Information') }}</h3>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="card">

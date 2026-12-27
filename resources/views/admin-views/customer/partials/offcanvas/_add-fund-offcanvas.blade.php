@@ -8,7 +8,7 @@
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Add_Fund_to_Customer_Wallet') }}</h3>
             <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;"
-                    data-bs-dismiss="offcanvas" aria-label="Close">
+                    data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross"></i>
             </button>
         </div>
@@ -76,7 +76,7 @@
         <div class="offcanvas-footer shadow-popup">
             <div class="d-flex justify-content-center gap-3 bg-white px-3 py-2">
                 <button type="button" class="btn btn-secondary w-100"
-                        data-bs-dismiss="offcanvas" aria-label="Close">
+                        data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                     {{ translate('Cancel') }}
                 </button>
 

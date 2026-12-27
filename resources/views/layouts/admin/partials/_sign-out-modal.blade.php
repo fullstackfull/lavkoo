@@ -2,7 +2,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none" aria-label="Close"
+                <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none" aria-label="{{ translate('Close') }}"
                         data-bs-dismiss="modal">
                 </button>
             </div>

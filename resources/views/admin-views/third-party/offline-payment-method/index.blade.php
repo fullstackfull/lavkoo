@@ -111,7 +111,7 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex justify-content-center gap-2">
-                                                    <a class="btn btn-outline-info icon-btn" title="Edit" href="{{route('admin.third-party.offline-payment-method.update', ['id'=>$method->id])}}">
+                                                    <a class="btn btn-outline-info icon-btn" title="{{ translate('Edit') }}" href="{{route('admin.third-party.offline-payment-method.update', ['id'=>$method->id])}}">
                                                         <i class="fi fi-sr-pencil"></i>
                                                     </a>
 

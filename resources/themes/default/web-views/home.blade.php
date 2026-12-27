@@ -183,7 +183,7 @@ box-shadow: #f3bef8 0px 30px 60px -12px inset, #998f99 0px 18px 36px -18px inset
 @if(function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status'))
 <div class="auction__badge dropdown">
     <a href="javascript:" class="btn_auction p-0 d-flex align-items-center justify-content-center" role="button" data-toggle="dropdown" aria-expanded="false">
-        <img width="31" src="{{ dynamicAsset(path: 'public/assets/front-end/auction/images/icons/sale-icon1.png') }}" alt="img" data-toggle="tooltip" data-placement="bottom" data-title="See Auction">
+        <img width="31" src="{{ dynamicAsset(path: 'public/assets/front-end/auction/images/icons/sale-icon1.png') }}" alt="img" data-toggle="tooltip" data-placement="bottom" data-title="{{ translate('See_Auction') }}">
     </a>
     <ul class="dropdown-menu">
         <li>

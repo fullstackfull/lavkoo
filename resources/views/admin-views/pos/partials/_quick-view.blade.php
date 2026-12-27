@@ -1,7 +1,7 @@
 <div class="modal-body p-30">
     <div class="position-absolute top-0 inset-inline-end-0 p-3 z-2">
         <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none" data-bs-dismiss="modal"
-                aria-label="Close">
+                aria-label="{{ translate('Close') }}">
         </button>
     </div>
     <div class="row gy-3">

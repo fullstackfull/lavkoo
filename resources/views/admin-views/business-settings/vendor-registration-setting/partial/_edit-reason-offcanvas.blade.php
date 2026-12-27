@@ -5,7 +5,7 @@
             <div>
                 <h2 class="mb-1 text-capitalize">{{ translate('edit_reason') }}</h2>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="mb-3 mb-sm-20">
@@ -13,7 +13,7 @@
                     <div class="form-group mb-3">
                         <label class="form-label" for="">{{ translate('Title') }}
                              <span class="text-danger">*</span>
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Add Title" data-bs-title="Add Title">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Add_Title') }}" data-bs-title="{{ translate('Add_Title') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>
@@ -24,7 +24,7 @@
                     </div>
                     <div class="form-group mb-3">
                         <label class="form-label text-capitalize" for="">{{ translate('short_Description') }}    <span class="text-danger">*</span>
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Add Reason Description" data-bs-title="Add Reason Description">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Add_Reason_Description') }}" data-bs-title="{{ translate('Add_Reason_Description') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>
@@ -35,7 +35,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="">{{ translate('Priority') }}  <span class="text-danger">*</span>
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Add Priority" data-bs-title="Add Priority">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Add_Priority') }}" data-bs-title="{{ translate('Add_Priority') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>
@@ -69,7 +69,7 @@
             <div class="modal-content">
                 <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="Close">
+                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body px-20 py-0 mb-30">

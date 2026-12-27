@@ -10,9 +10,12 @@ use App\Traits\SellerOwnedRecords;
 use App\Utils\Convert;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Money\TheStoresExchangeRate;
+use App\Services\Storefront\StorefrontMarketRows;
+use App\Services\Storefront\StorefrontResolver;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 
@@ -67,7 +70,11 @@ class shippingController extends Controller
     {
         $seller = $request->seller;
         $allCategoryIds = Category::where(['position' => 0])->pluck('id')->toArray();
-        $categoryShippingCostIds = CategoryShippingCost::where('seller_id', $seller['id'])->pluck('category_id')->toArray();
+        // A shop that works in another market than the home one is shown its own rows only, so the rows made for it here name that market.
+        $market = $this->marketOfTheCategoryCosts();
+        $categoryShippingCostIds = CategoryShippingCost::where('seller_id', $seller['id'])
+            ->when($market !== null, static fn ($costs) => $costs->where(StorefrontMarketRows::COLUMN, $market))
+            ->pluck('category_id')->toArray();
         if (isset($allCategoryIds)) {
             foreach ($allCategoryIds as $id) {
                 if (!in_array($id, $categoryShippingCostIds)) {
@@ -75,17 +82,33 @@ class shippingController extends Controller
                     $newCategoryShippingCost->seller_id = $seller['id'];
                     $newCategoryShippingCost->category_id = $id;
                     $newCategoryShippingCost->cost = 0;
+                    if ($market !== null) {
+                        $newCategoryShippingCost->setAttribute(StorefrontMarketRows::COLUMN, $market);
+                    }
                     $newCategoryShippingCost->save();
                 }
             }
         }
         $allCategoryShippingCost = $this->markets->narrowRowsOfAMarketOrTheDefault(CategoryShippingCost::with('category'))
             ->where('seller_id', $seller['id'])
+            ->when($this->markets->workingMarket() !== null, static fn ($costs) => $market === null
+                ? $costs->where(static fn ($home) => $home->whereNull(StorefrontMarketRows::COLUMN)->orWhere(StorefrontMarketRows::COLUMN, StorefrontResolver::fromConfig()->defaultCountry()))
+                : $costs->where(StorefrontMarketRows::COLUMN, $market))
             ->whereHas('category')
             ->get();
         return response()->json([
             'all_category_shipping_cost' => $allCategoryShippingCost
         ]);
+    }
+
+    /** The market the category costs of this request are kept under, or null where they are the unmarked ones of the home market. */
+    private function marketOfTheCategoryCosts(): ?string
+    {
+        $market = $this->markets->marketOfANewRow();
+
+        return $market === null || $market === StorefrontResolver::fromConfig()->defaultCountry() || !Schema::hasColumn('category_shipping_costs', StorefrontMarketRows::COLUMN)
+            ? null
+            : $market;
     }
 
     public function set_category_cost(Request $request):JsonResponse

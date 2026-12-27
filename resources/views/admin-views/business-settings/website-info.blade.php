@@ -212,7 +212,7 @@
                                         <label class="form-label" for="">{{ translate('Address') }}
                                             <span class="text-danger">*</span>
                                             <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="right"
-                                                aria-label="Enter your address" data-bs-title="{{ translate('enter_your_business_address,_or_simply_tap_the_map_to_pinpoint_your_location._the_address_field_will_automatically_update.') }}">
+                                                aria-label="{{ translate('Enter_your_address') }}" data-bs-title="{{ translate('enter_your_business_address,_or_simply_tap_the_map_to_pinpoint_your_location._the_address_field_will_automatically_update.') }}">
                                                 <i class="fi fi-sr-info"></i>
                                             </span>
                                         </label>
@@ -593,7 +593,7 @@
                                                     <span class="text-danger">*</span>
                                                     <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                         data-bs-placement="right" data-bs-html="true"
-                                                        aria-label="Enter copyright text"
+                                                        aria-label="{{ translate('Enter_copyright_text') }}"
                                                         data-bs-title="
                                                         <div class='text-start'>{{ translate('Write_the_statement_to_inform_that_this_is_protected_by_copyright_law') }}</div>
                                                         ">
@@ -631,7 +631,7 @@
                                                     <span class="text-danger">*</span>
                                                     <span class="tooltip-icon" data-bs-toggle="tooltip"
                                                         data-bs-placement="right" data-bs-html="true"
-                                                        aria-label="Enter copyright text"
+                                                        aria-label="{{ translate('Enter_copyright_text') }}"
                                                         data-bs-title="
                                                         <div class='text-start'>{{ translate('setup_the_content_that_you_want_to_display_to_the_customer_as_cookies_text_in_the_customer_app_and_the_website') }}</div>
                                                         ">

@@ -143,7 +143,7 @@ const groups = {
         const since = new Date(Date.now() - 1000);
         await open(page, '/vendor/auth/forgot-password/index');
         const byPhone = await page.locator('[name=identity][type=tel]:visible, #forgotVendorPassword:visible').count() > 0;
-        await page.locator('[name=identity]:visible, #forgotVendorPassword:visible, input[type=tel]:visible').first().fill(byPhone ? before.phone.slice(-S.OF[market].digits) : SELLER.email);
+        await page.locator('[name=identity]:visible, #forgotVendorPassword:visible, input[type=tel]:visible').first().fill(byPhone ? before.phone : SELLER.email);
         await after(page, () => page.locator('#vendor-forgot-password-btn').click());
         const message = await received(byPhone ? 'sms' : 'mail', byPhone ? before.phone.slice(-S.OF[market].digits) : SELLER.email, since);
         const link = String(message?.body || '').match(/href="([^"]*reset-password[^"]*)"/)?.[1]?.replaceAll('&amp;', '&');
@@ -168,8 +168,12 @@ const groups = {
             await open(owner, '/admin/business-settings/web-config');
             await owner.evaluate(() => window.bootstrap.Modal.getOrCreateInstance(document.querySelector('#maintenance-mode-modal')).show());
             await owner.waitForTimeout(500);
-            for (const [name, isOn] of [['maintenance_mode', isClosed], ['user_website', true]]) await owner.locator(`#maintenance-mode-form [name=${name}]`).last().setChecked(isOn, { force: true });
-            await owner.locator('#maintenance-mode-form [name=maintenance_duration][value=until_change]').check({ force: true });
+            for (const [name, isOn] of [['maintenance_mode', isClosed], ['user_website', true]]) {
+                const box = owner.locator(`#maintenance-mode-form [name=${name}]`).last();
+                if (await box.isChecked() !== isOn) await box.evaluate((input) => input.click());
+            }
+            await owner.locator('#maintenance-mode-form [name=maintenance_duration][value=until_change]').evaluate((input) => input.click());
+            await owner.locator('#maintenance-mode-form [name=step_up_password]').fill(PASSWORD);
             await after(owner, async () => { await owner.locator('#maintenance-mode-form [type=submit]').click(); await agree(owner); });
         };
         await save(true);

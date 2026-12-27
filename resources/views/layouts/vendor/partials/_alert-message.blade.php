@@ -8,7 +8,7 @@
                     {{ translate('New_Message') }}
                 </span>
             </div>
-            <button type="button" class="close position-relative p-0" data-dismiss="alert" aria-label="Close">
+            <button type="button" class="close position-relative p-0" data-dismiss="alert" aria-label="{{ translate('Close') }}">
                 <span aria-hidden="true">&times;</span>
             </button>
         </div>
@@ -23,7 +23,7 @@
                     {{translate('though_it_is_a_demo_site').'.'.translate('_our_system_automatically_reset_after_one_hour_&_that_why_you_logged_out').'.'}}
                 </span>
             </div>
-            <button type="button" class="close position-relative p-0" data-dismiss="alert" aria-label="Close">
+            <button type="button" class="close position-relative p-0" data-dismiss="alert" aria-label="{{ translate('Close') }}">
                 <span aria-hidden="true">&times;</span>
             </button>
         </div>

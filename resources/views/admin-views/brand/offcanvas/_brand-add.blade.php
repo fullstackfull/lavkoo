@@ -4,7 +4,7 @@
 
         <div class="offcanvas-header gap-3 justify-content-between bg-body">
             <h2 class="mb-0 flex-grow-1">{{ translate('Add_Brand') }}</h2>
-            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="Close">
+            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                 <i class="fi fi-rr-cross"></i>
             </button>
         </div>

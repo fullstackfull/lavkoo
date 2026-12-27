@@ -419,6 +419,15 @@ class DigitalFilesCustomerDownloadTest extends TestCase
         $this->assertSame([], $this->addressesOfThePage(order: 1, email: 'someone-else@example.test'));
     }
 
+    public function test_an_order_of_a_buyer_without_an_email_is_not_opened_by_naming_none(): void
+    {
+        $this->useDigitalDisks(private: true);
+        $this->putOnPrivateDisk(self::NAME);
+        DB::table('users')->update(['email' => null]);
+
+        $this->assertSame([], $this->addressesOfThePage(order: 1, email: ''));
+    }
+
     public function test_the_page_of_the_mail_offers_no_address_for_an_order_that_is_not_paid(): void
     {
         $this->useDigitalDisks(private: true);

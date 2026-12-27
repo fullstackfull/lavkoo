@@ -7,7 +7,7 @@
             <div class="modal-header">
                 <h5 class="modal-title">{{ translate('dispatch_to_delivery_syria') }}</h5>
                 <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                        data-bs-dismiss="modal" aria-label="Close">
+                        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

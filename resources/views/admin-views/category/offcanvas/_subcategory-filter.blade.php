@@ -2,7 +2,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasSubCatFilter" aria-labelledby="offcanvasSubCatFilterLabel" aria-modal="true" role="dialog">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Filter') }}</h3>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">

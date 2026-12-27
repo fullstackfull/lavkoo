@@ -166,7 +166,7 @@
                                                                     <button type="button"
                                                                             class="btn btn-close p-1 border-0"
                                                                             data-dismiss="modal"
-                                                                            aria-label="Close">
+                                                                            aria-label="{{ translate('Close') }}">
                                                                         <i class="tio-clear"></i>
                                                                     </button>
                                                                 </div>
@@ -374,7 +374,7 @@
                                                                 <button type="button"
                                                                         class="btn btn-close p-1 border-0"
                                                                         data-dismiss="modal"
-                                                                        aria-label="Close">
+                                                                        aria-label="{{ translate('Close') }}">
                                                                     <i class="tio-clear"></i>
                                                                 </button>
                                                             </div>

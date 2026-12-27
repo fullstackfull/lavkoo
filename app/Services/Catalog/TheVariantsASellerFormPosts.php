@@ -6,6 +6,7 @@ use App\Models\Color;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Utils\Convert;
 use App\Utils\Helpers;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
  * What a seller API product form posted about its variants: the attributes it still has, and the variant list they multiply out to.
@@ -102,7 +103,7 @@ final class TheVariantsASellerFormPosts
         $stockCount = 0;
         foreach ($combinations as $combination) {
             $type = $this->nameOf(combination: $combination, byColour: $byColour);
-            $field = str_replace('.', '_', $type);
+            $field = $this->fieldNameOf(request: $request, combination: $combination, byColour: $byColour, type: $type);
             $variant = [
                 'type' => $type,
                 'price' => PostedProductFigures::asStored(converted: Convert::usd(abs($request['price_' . $field]))),
@@ -128,23 +129,47 @@ final class TheVariantsASellerFormPosts
     }
 
     /**
+     * What the form wrote after `price_`, `sku_` and `qty_` for one combination. A size with a space in it, `75 ml`, is named `75ml` here, and
+     * the released seller app posts its fields under the name with the space, which PHP reads as an underscore from a form and as it is from
+     * JSON. A combination nobody posted a price for is refused: it was kept at a price of 0 and could be bought for nothing.
+     *
+     * @param array<int, string> $combination
+     */
+    private function fieldNameOf(object $request, array $combination, bool $byColour, string $type): string
+    {
+        $asTyped = $this->nameOf(combination: $combination, byColour: $byColour, withItsSpaces: true);
+        $spellings = [str_replace('.', '_', $type), $type, $asTyped, str_replace('.', '_', $asTyped), str_replace([' ', '.'], '_', $asTyped)];
+        foreach ($spellings as $spelling) {
+            if ($request->has('price_' . $spelling)) {
+                return $spelling;
+            }
+        }
+
+        throw new HttpResponseException(response()->json(['errors' => [[
+            'code' => 'price_' . $spellings[0],
+            'message' => translate('every_option_of_the_product_needs_a_price') . ': ' . $type,
+        ]]], 403));
+    }
+
+    /**
      * The name of one combination, which is also the suffix of the `price_`, `sku_` and `qty_` fields the form posts for it. The first
      * factor is a colour CODE when the form is using colours, so it is shown by the colour's name; a code no colour row carries falls
      * back to an empty string, as it did before this class.
      *
      * @param array<int, string> $combination
      */
-    private function nameOf(array $combination, bool $byColour): string
+    private function nameOf(array $combination, bool $byColour, bool $withItsSpaces = false): string
     {
+        $written = static fn (string $factor): string => $withItsSpaces ? $factor : str_replace(' ', '', $factor);
         $name = '';
         foreach ($combination as $position => $factor) {
             if ($position > 0) {
-                $name .= '-' . str_replace(' ', '', $factor);
+                $name .= '-' . $written($factor);
                 continue;
             }
             $name .= $byColour
                 ? (Color::where('code', $factor)->first()->name ?? '')
-                : str_replace(' ', '', $factor);
+                : $written($factor);
         }
 
         return $name;

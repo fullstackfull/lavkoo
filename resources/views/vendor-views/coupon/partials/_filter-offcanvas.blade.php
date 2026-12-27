@@ -7,7 +7,7 @@
             <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
                 <h3 class="m-0">{{ translate('Filter') }}</h3>
                 <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;"
-                    data-dismiss="offcanvas" aria-label="Close">
+                    data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                     <i class="fi fi-rr-cross"></i>
                 </button>
             </div>

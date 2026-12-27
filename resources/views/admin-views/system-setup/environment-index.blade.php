@@ -275,7 +275,7 @@
                                     <div class="form-group mb-3">
                                         <label class="form-label" for="">{{ translate('Force_HTTPS') }}</label>
                                         <select name="force_https" class="custom-select"
-                                                data-placeholder="Select from dropdown">
+                                                data-placeholder="{{ translate('Select_from_dropdown') }}">
                                             <option></option>
                                             <option value="true" {{ env('FORCE_HTTPS') ? 'selected' : '' }}>
                                                 {{ translate('true') }}
@@ -312,7 +312,7 @@
                                     <div class="form-group mb-3">
                                         <label class="form-label" for="">{{ translate('Optimize_Type') }}</label>
                                         <select name="optimize_type" class="custom-select"
-                                                data-placeholder="Select from dropdown">
+                                                data-placeholder="{{ translate('Select_from_dropdown') }}">
                                             <option></option>
                                             <option value="cache">{{ translate('Clear_All_Cache') }}</option>
                                             <option value="migrate">{{ translate('Migrate_Database') }}</option>
@@ -346,7 +346,7 @@
                                     <div class="form-group mb-3">
                                         <label class="form-label" for="">{{ translate('Install') }}</label>
                                         <select name="status" class="custom-select"
-                                                data-placeholder="Select from dropdown">
+                                                data-placeholder="{{ translate('Select_from_dropdown') }}">
                                             <option></option>
                                             <option value="yes">{{ translate('Yes') }}</option>
                                         </select>

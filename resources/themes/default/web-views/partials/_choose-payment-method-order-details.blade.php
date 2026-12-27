@@ -21,7 +21,7 @@
                     <div class="modal-header border-0 px-2 pt-2 pb-0 d-block">
                         <div class="d-flex justify-content-end">
                             <button type="button" class="btn bg-light text-muted fs-12 btn-circle p-0 lh-1"
-                                    style="--size: 32px;" data-dismiss="modal" aria-label="Close">
+                                    style="--size: 32px;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 <i class="fi fi-sr-cross d-flex"></i>
                             </button>
                         </div>
@@ -76,18 +76,18 @@
                             </div>
 
                             <div class="bring_change_amount_section">
-                                <div class="collapse show mb-10px" id="bring_change_amount" data-more="See More"
-                                     data-less="See Less">
+                                <div class="collapse show mb-10px" id="bring_change_amount" data-more="{{ translate('See_More') }}"
+                                     data-less="{{ translate('See_Less') }}">
                                     <div
                                         class="bring_change_amount_details row justify-content-start align-items-center rounded-10 g-2 px-3 py-12">
                                         <div class="col-12">
                                             <label class="fs-12 fw-bold mb-1" for="">
-                                                {{ translate('Change Amount') }} ($)
+                                                {{ translate('Change_Amount') }} ({{ getCurrencySymbol(type: 'web') }})
                                             </label>
                                             <p class="text-muted fs-12 mb-2">{{ translate('insert_amount_of_you_need_deliveryman_to_bring') }}</p>
                                             <input type="text" class="form-control only-integer-input-field"
                                                    name="bring_change_amount_input"
-                                                   id="bring_change_amount_input" placeholder="Amount">
+                                                   id="bring_change_amount_input" placeholder="{{ translate('Amount') }}">
                                         </div>
                                     </div>
                                 </div>
@@ -210,7 +210,7 @@
                                 <i class="fi fi-sr-angle-left"></i> {{ translate('Go_Back') }}
                             </button>
                             <button type="button" class="btn bg-light text-muted fs-12 btn-circle p-0 lh-1"
-                                    style="--size: 32px;" data-dismiss="modal" aria-label="Close">
+                                    style="--size: 32px;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 <i class="fi fi-sr-cross d-flex"></i>
                             </button>
                         </div>

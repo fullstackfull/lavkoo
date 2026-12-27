@@ -91,7 +91,7 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label class="mb-2">{{ translate('address') }}</label>
-                                        <textarea name="address" class="form-control" id="address" rows="1" placeholder="Address">{{ $deliveryMan['address'] }}</textarea>
+                                        <textarea name="address" class="form-control" id="address" rows="1" placeholder="{{ translate('Address') }}">{{ $deliveryMan['address'] }}</textarea>
                                     </div>
                                 </div>
                                 <div class="col-md-12">

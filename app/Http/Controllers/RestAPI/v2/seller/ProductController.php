@@ -14,6 +14,7 @@ use App\Services\DigitalProductFileService;
 use App\Utils\Convert;
 use App\Services\Money\TheStoresExchangeRate;
 use App\Utils\Helpers;
+use App\Traits\AnswersAProductToItsForm;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\ImageManager;
 use App\Services\ProductBarcodeSheetService;
@@ -33,7 +34,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
-    use SellerOwnedRecords;
+    use AnswersAProductToItsForm, SellerOwnedRecords;
 
     public function list(Request $request):JsonResponse
     {
@@ -401,9 +402,9 @@ class ProductController extends Controller
         }
         // An update names the currency its amounts are in, so the form it is filled from is told it.
         $product->forceFill(app(ProductMoneyUnit::class)->forTheApp(product: $product));
-        $product = Helpers::product_data_formatting($product);
+        $stored = $this->theNameAndTheDetailsAsStored(product: $product);
 
-        return response()->json($product, 200);
+        return response()->json(array_merge(Helpers::product_data_formatting($product)->toArray(), $stored), 200);
     }
 
     public function update(Request $request, $id):JsonResponse

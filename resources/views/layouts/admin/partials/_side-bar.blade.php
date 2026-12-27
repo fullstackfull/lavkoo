@@ -1395,7 +1395,7 @@
         </a>
 
         <button type="button" class="bg-transparent p-0 text-white border-0" data-bs-dismiss="offcanvas"
-                aria-label="Close">
+                aria-label="{{ translate('Close') }}">
             <i class="fi fi-rr-cross"></i>
         </button>
     </div>

@@ -181,7 +181,7 @@
             <x-slot:actions>
                 <a class="k-btn k-btn--secondary"
                    href="{{ route('vendor.report.order-report-excel', ['date_type'=>request('date_type'), 'from'=>request('from'), 'to'=>request('to'), 'search'=>request('search')]) }}">
-                    <x-k.icon name="download" :size="15" /> {{ translate('excel') }}
+                    <x-k.icon name="download" :size="15" /> {{ translate('Excel') }}
                 </a>
                 <a class="k-btn k-btn--secondary"
                    href="{{ route('vendor.report.order-report-pdf', ['date_type'=>request('date_type'), 'from'=>request('from'), 'to'=>request('to'), 'search'=>request('search')]) }}">

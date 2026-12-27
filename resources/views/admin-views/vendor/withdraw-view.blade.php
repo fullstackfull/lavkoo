@@ -164,7 +164,7 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <h3 class="modal-title" id="exampleModalLabel">{{translate('withdraw_request_process')}}</h3>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
                         </div>
                         <form action="{{route('admin.vendors.withdraw_status',[$withdrawRequest['id']])}}" method="POST">
                             @csrf

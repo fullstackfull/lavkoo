@@ -113,7 +113,7 @@ class SellerController extends Controller
             $key = searchTerms($request['search']);
             $product_id = $this->markets->narrowQuery(Product::where('added_by', 'seller')->where('user_id', $seller->id)->where(function ($q) use ($key) {
                 foreach ($key as $value) {
-                    $q->where('name', 'like', "%{$value}%");
+                    $q->namedLike($value);
                 }
             }))->pluck('id')->toArray();
             $product_id = !empty($product_id) ? $product_id : [0];
@@ -128,7 +128,7 @@ class SellerController extends Controller
             $reviews = Review::whereHas('product', function ($query) use ($seller) {
                 $this->markets->narrowQuery($query->where('added_by', 'seller')->where('user_id', $seller->id));
             })
-                ->with(['product', 'reply'])
+                ->with(['product', 'customer', 'reply'])
                 ->when($product_id, function ($query) use ($product_id, $customer_id) {
                     return $query->where(function ($query) use ($product_id, $customer_id) {
                         $query->whereIn('product_id', $product_id)->orWhereIn('customer_id', $customer_id);

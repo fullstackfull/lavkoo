@@ -173,7 +173,7 @@
                     @csrf
                     <div class="rest-part-content"></div>
                     <div class="d-flex justify-content-end gap-10 flex-wrap align-items-center">
-                        <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal" aria-label="Close">
+                        <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                             {{ translate('close') }}
                         </button>
                         <button class="btn btn-primary px-4" type="submit">

@@ -3,7 +3,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">{{ translate('ready_to_Leave') . '?' }}</h5>
-                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <button class="close" type="button" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">×</span>
                 </button>
             </div>
@@ -70,7 +70,7 @@
                             <div class="d-flex align-items-center global-search-container">
                                 <input autocomplete="off" class="form-control flex-grow-1 rounded-10 search-input"
                                     id="advance-search-input-global" maxlength="255" name="search" type="search"
-                                    placeholder="{{ translate('Search_by_keyword') }}" aria-label="Search" autofocus>
+                                    placeholder="{{ translate('Search_by_keyword') }}" aria-label="{{ translate('Search') }}" autofocus>
                             </div>
                         </form>
                         <div class="position-absolute esc-button">

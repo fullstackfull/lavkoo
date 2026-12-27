@@ -1,7 +1,7 @@
 <!-- AI floating button -->
 <div class="floating-ai-button">
     <button type="button" class="btn btn-lg rounded-circle shadow-lg" data-bs-toggle="modal" data-bs-target="#aiAssistantModalBlog"
-        data-action="main" title="AI Assistant">
+        data-action="main" title="{{ translate('AI_Assistant') }}">
         <span class="ai-btn-animation">
             <span class="gradientCirc"></span>
         </span>

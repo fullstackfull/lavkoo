@@ -228,7 +228,7 @@ use Illuminate\Support\Facades\Session;
                                     <input type="hidden" name="sort_by" value="{{ requestString('sort_by') }}">
                                     <input type="hidden" name="choose_first" value="{{ requestString('choose_first') }}">
                                     <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                                           placeholder="{{ translate('search_by_Customer_name')}}"  aria-label="Search orders" value="{{ requestString('searchValue') }}">
+                                           placeholder="{{ translate('search_by_Customer_name')}}"  aria-label="{{ translate('search_by_Customer_name') }}" value="{{ requestString('searchValue') }}">
                                     <div class="input-group-append search-submit">
                                         <button type="submit">
                                             <i class="fi fi-rr-search"></i>

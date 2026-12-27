@@ -535,7 +535,7 @@
                                                                        data-toggle="tooltip"
                                                                        data-placement="top"
                                                                        data-bs-custom-class="custom-tooltip"
-                                                                       data-title="Download"
+                                                                       data-title="{{ translate('Download') }}"
                                                                        download>
                                                                         <i class="fi fi-rr-download fs-12"></i>
                                                                     </a>
@@ -544,7 +544,7 @@
                                                                        class="btn __badge h-30 py-1 px-2 rounded soft-primary"
                                                                        data-placement="top"
                                                                        data-bs-custom-class="custom-tooltip"
-                                                                       title="Admin hasn’t uploaded it yet"
+                                                                       title="{{ translate('admin_has_not_uploaded_it_yet') }}"
                                                                     >
                                                                         <i class="fi fi-rr-download fs-12"></i>
                                                                     </a>

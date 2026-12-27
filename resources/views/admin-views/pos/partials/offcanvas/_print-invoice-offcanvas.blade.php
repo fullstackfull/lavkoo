@@ -2,7 +2,7 @@
 <div class="offcanvas offcanvas-end" tabindex="-1" id="print-invoice" aria-labelledby="printInvoiceLabel" style="--bs-offcanvas-width: 500px;">
     <div class="offcanvas-header bg-body">
         <h2 class="text-capitalize m-0" id="printInvoiceLabel">{{ translate('Print_Invoice') }}</h2>
-        <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="Close">
+        <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
             <i class="fi fi-rr-cross d-flex"></i>
         </button>
     </div>

@@ -99,7 +99,7 @@
                                         <input id="datatableSearch_" type="search" name="searchValue"
                                                        class="form-control" value="{{ requestString('searchValue') }}"
                                                        placeholder="{{ translate('search_by_product_name') }}"
-                                                       aria-label="Search orders">
+                                                       aria-label="{{ translate('search_orders') }}">
                                         <div class="input-group-append search-submit">
                                             <button type="submit">
                                                 <i class="fi fi-rr-search"></i>

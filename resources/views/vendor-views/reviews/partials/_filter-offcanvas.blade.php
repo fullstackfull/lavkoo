@@ -6,7 +6,7 @@
 
             <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
                 <h3 class="m-0">{{ translate('Filter') }}</h3>
-                <button type="button" class="close" data-dismiss="offcanvas" aria-label="Close">
+                <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

@@ -299,7 +299,7 @@
                     <div class="d-flex gap-3 justify-content-end">
                         <button type="reset" id="reset" class="btn btn-secondary">{{translate('reset')}}</button>
                         <button type="button" class="btn btn--primary form-submit" data-form-id="update-delivery-man-form" data-redirect-route="{{route('vendor.delivery-man.list')}}"
-                                data-message="{{translate('want_to_add_this_delivery_man').'?'}}">{{translate('submit')}}</button>
+                                data-message="{{translate('want_to_update_this_delivery_man').'?'}}">{{translate('submit')}}</button>
                     </div>
                 </div>
             </div>

@@ -8,7 +8,7 @@
             <div class="modal-content shadow-lg">
                 <div class="modal-header border-0 p-2 pb-0 d-flex justify-content-end">
                     <button type="button" class="btn btn-circle border-0 fs-12 text-body bg-section2 shadow-none"
-                            style="--size: 2rem;" data-dismiss="modal" aria-label="Close">
+                            style="--size: 2rem;" data-dismiss="modal" aria-label="{{ translate('Close') }}">
                         <i class="fi fi-sr-cross d-flex"></i>
                     </button>
                 </div>

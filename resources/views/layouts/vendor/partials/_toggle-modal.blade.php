@@ -2,7 +2,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-lg">
             <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="Close"><i class="tio-clear"></i></button>
+                <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i class="tio-clear"></i></button>
             </div>
             <div class="modal-body px-4 px-sm-5 pt-0">
                 <div class="d-flex flex-column align-items-center text-center gap-2 mb-2">
@@ -23,7 +23,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-lg">
             <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="Close"><i class="tio-clear"></i></button>
+                <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i class="tio-clear"></i></button>
             </div>
             <div class="modal-body px-4 px-sm-5 pt-0">
                 <div class="d-flex flex-column align-items-center text-center gap-2 mb-2">

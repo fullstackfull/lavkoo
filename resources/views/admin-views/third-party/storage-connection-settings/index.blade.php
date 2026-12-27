@@ -91,7 +91,7 @@
                                         </div>
                                         <div class="col-xl-6 col-md-6"
                                              @if(!$storageConnectionS3Credential) data-bs-toggle="tooltip"
-                                             data-bs-placement="top" aria-label="Select Business Model"
+                                             data-bs-placement="top" aria-label="{{ translate('Select_Business_Model') }}"
                                              data-bs-title="{{ translate('3rd_party_storage_is_currently_disabled_please_configure_following_data_first') }}" @endif>
                                             <div
                                                 class="form-check d-flex gap-3 {{ !$storageConnectionS3Credential ? 'disabled' : '' }}">

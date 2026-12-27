@@ -225,7 +225,7 @@ class WebController extends Controller
         $categories = Category::with(['product' => function ($query) {
             return $query->active()->withCount(['orderDetails']);
         }])->when($request['search'], function ($query) use ($request) {
-            return $query->where('name', 'like', "%{$request['search']}%");
+            return $query->namedLike((string) $request['search']);
         })->withCount(['product' => function ($query) {
             $query->active();
         }])->with(['childes' => function ($query) {
@@ -262,7 +262,7 @@ class WebController extends Controller
             }])
                 ->withCount('brandProducts')
                 ->when($request->has('search'), function ($query) use ($request) {
-                    $query->where('name', 'LIKE', '%' . $request['search'] . '%');
+                    $query->namedLike((string) $request['search']);
                 });
 
             return view(VIEW_FILE_NAMES['all_brands'], [
@@ -1370,10 +1370,8 @@ class WebController extends Controller
             ->whereHas('wishlistProduct', function ($q) use ($request) {
                 $q->when($request['search'], function ($query) use ($request) {
                     $query->where(function ($query) use ($request) {
-                        $query->where('name', 'like', "%{$request['search']}%")
-                            ->orWhereHas('category', function ($qq) use ($request) {
-                                $qq->where('name', 'like', "%{$request['search']}%");
-                            });
+                        $query->namedLike((string) $request['search'])
+                            ->orWhereHas('category', fn ($category) => $category->namedLike((string) $request['search']));
                     });
                 });
             })

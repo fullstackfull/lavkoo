@@ -1,6 +1,6 @@
 <div class="modal-body">
     <button class="radius-50 border-0 font-weight-bold text-black-50 position-absolute right-3 top-3 z-index-99"
-        type="button" data-dismiss="modal" aria-label="Close">
+        type="button" data-dismiss="modal" aria-label="{{ translate('Close') }}">
         <span aria-hidden="true">&times;</span>
     </button>
     <div class="row gy-3">

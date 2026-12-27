@@ -7,8 +7,11 @@ use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\PaymentInfoApiRequest;
 use App\Models\VendorWithdrawMethodInfo;
+use App\Models\WithdrawalMethod;
 use App\Services\Marketplace\AccountsPerMarket;
 use App\Services\Marketplace\VendorWithdrawalMethod;
+use App\Services\Storefront\StorefrontMarketRows;
+use App\Services\Storefront\StorefrontResolver;
 use App\Services\VendorPaymentInformationService;
 use App\Traits\SellerOwnedRecords;
 use Illuminate\Http\JsonResponse;
@@ -56,7 +59,7 @@ class VendorPaymentInfoController extends Controller
         );
 
         return response()->json([
-            'data' => $withdrawalMethods->values(),
+            'data' => $withdrawalMethods->each(static fn (WithdrawalMethod $method) => $method->setAttribute('country', $method->getAttribute(StorefrontMarketRows::COLUMN) ?: StorefrontResolver::fromConfig()->defaultCountry()))->values(),
             'total_size' => $withdrawalMethods->count(),
             'limit' => (int)$request['limit'],
             'offset' => (int)$request['offset'],

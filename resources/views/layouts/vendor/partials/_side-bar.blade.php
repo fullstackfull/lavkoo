@@ -14,7 +14,7 @@ $shop = Shop::where(['seller_id' => auth('seller')->id()])->first();
         class="js-navbar-vertical-aside navbar navbar-vertical-aside navbar-vertical navbar-vertical-fixed navbar-expand-xl navbar-bordered">
         <div class="navbar-vertical-container">
             <div class="navbar-brand-wrapper justify-content-between side-logo dashboard-navbar-side-logo-wrapper">
-                <a class="navbar-brand" href="{{ route('vendor.dashboard.index') }}" aria-label="Front">
+                <a class="navbar-brand" href="{{ route('vendor.dashboard.index') }}" aria-label="{{ translate('Front') }}">
                     @if (isset($shop))
                         <img class="navbar-brand-logo-mini for-seller-logo"
                             src="{{ getStorageImages(path: $shop->image_full_url, type: 'backend-logo') }}"

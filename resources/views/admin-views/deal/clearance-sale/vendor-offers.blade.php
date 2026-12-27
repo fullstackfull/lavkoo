@@ -162,11 +162,11 @@
                                         <td>
                                             <div class="d-flex justify-content-center gap-2">
                                                 @if ($mayChangeSale)
-                                                <a title="Delete" class="btn btn-outline-danger icon-btn delete-data" data-id="vendor-{{ $vendor['id']}}" href="javascript:">
+                                                <a title="{{ translate('Delete') }}" class="btn btn-outline-danger icon-btn delete-data" data-id="vendor-{{ $vendor['id']}}" href="javascript:">
                                                     <i class="fi fi-rr-trash"></i>
                                                 </a>
                                                 @endif
-                                                <a class="btn btn-outline-primary icon-btn" title="View"
+                                                <a class="btn btn-outline-primary icon-btn" title="{{ translate('View') }}"
                                                    href="{{ route('admin.vendors.view', ['id' => $vendor['user_id'], 'tab' => 'clearance_sale']) }}">
                                                     <i class="fi fi-sr-eye"></i>
                                                 </a>

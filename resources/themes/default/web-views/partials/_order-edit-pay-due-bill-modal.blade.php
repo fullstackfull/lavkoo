@@ -8,7 +8,7 @@
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                        aria-label="{{ translate('Close') }}"></button>
             </div>
             <div class="modal-body px-5">
                 <form action="{{ route('customer.customer-order-edit-pay-amount') }}" method="post">

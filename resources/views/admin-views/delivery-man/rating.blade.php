@@ -103,7 +103,7 @@
                         <form action="{{ url()->current() }}" method="GET">
                             <div class="input-group">
                                 <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                                    placeholder="{{ translate('search_by_Order_ID') }}" aria-label="Search orders"
+                                    placeholder="{{ translate('search_by_Order_ID') }}" aria-label="{{ translate('search_by_Order_ID') }}"
                                     value="{{ requestString('searchValue') }}" required>
                                 <div class="input-group-append search-submit">
                                     <button type="submit">

@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Services\Catalog\TheVariantsASellerFormPosts;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -188,6 +189,33 @@ class AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest extends TestCase
         $answer = $this->owner()->variantsPostedFor(request: $posted, colors: ['#ff0000', '#00ff00'], attributeNumbers: []);
 
         $this->assertSame(['Scarlet', ''], array_column($answer['variations'], 'type'), 'a colour code was not shown by its name, or an unknown code was not left empty');
+    }
+
+    /** The released seller app names the field after the size as the seller typed it, `price_75 ml`; the variant itself is `75ml`. */
+    public function test_a_size_with_a_space_keeps_the_price_that_was_typed_for_it(): void
+    {
+        foreach (['75 ml', '75_ml', '75ml'] as $spelling) {
+            $answer = $this->owner()->variantsPostedFor(
+                request: $this->postWith(['choice_no' => [1], 'choice_options_1' => ['75 ml'], "price_{$spelling}" => 12, "sku_{$spelling}" => 'A1', "qty_{$spelling}" => 3]),
+                colors: [],
+                attributeNumbers: [1],
+            );
+
+            $this->assertSame('75ml', $answer['variations'][0]['type']);
+            $this->assertEquals(12, $answer['variations'][0]['price'], $spelling);
+            $this->assertEquals(3, $answer['stock_count'], $spelling);
+        }
+    }
+
+    public function test_an_option_nobody_typed_a_price_for_is_refused_and_not_sold_for_nothing(): void
+    {
+        try {
+            $this->owner()->variantsPostedFor(request: $this->postWith(['choice_no' => [1], 'choice_options_1' => ['S', 'M'], 'price_S' => 12, 'qty_S' => 3]), colors: [], attributeNumbers: [1]);
+            $this->fail('an option without a price was kept');
+        } catch (HttpResponseException $refused) {
+            $this->assertSame(403, $refused->getResponse()->getStatusCode());
+            $this->assertSame('price_M', $refused->getResponse()->getData(true)['errors'][0]['code']);
+        }
     }
 
     public function test_a_posted_quantity_is_summed_as_posted_so_a_fraction_is_still_a_fraction(): void

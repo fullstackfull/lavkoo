@@ -8,7 +8,7 @@
             <h3 class="mb-1">{{ translate('All_VAT/TAX_List') }}</h3>
             <p class="fs-12">{{ translate('this_section_allows_you_to_manage_all_taxes_applied_to_your_products.') }}</p>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
     </div>
 
     <div class="offcanvas-body">

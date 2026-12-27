@@ -4,7 +4,7 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="languageEditModal{{ $language['id'] }}" aria-labelledby="languageEditModal{{ $language['id'] }}Label">
         <div class="offcanvas-header bg-body">
             <h3 class="mb-0">{{ translate('Edit_Language') }}</h3>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="mb-3 mb-sm-20">
@@ -24,7 +24,7 @@
                         </label>
                         <input type="hidden" name="code" value="{{ $language['code'] }}">
                         <select class="custom-select image-var-select"
-                                data-placeholder="Select from dropdown" disabled>
+                                data-placeholder="{{ translate('Select_from_dropdown') }}" disabled>
                             <option></option>
                             <?php
                                 $countryCodeArr = explode('-', $language['code']);

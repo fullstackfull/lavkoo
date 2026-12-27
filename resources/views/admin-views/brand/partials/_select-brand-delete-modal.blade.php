@@ -3,7 +3,7 @@
         <div class="modal-content shadow-lg">
             <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                 <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                        data-bs-dismiss="modal" aria-label="Close">
+                        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                 </button>
             </div>
             <div class="modal-body px-4 px-sm-5 pt-0 pb-sm-5">
@@ -25,7 +25,7 @@
                             <span class="text-danger">*</span>
                         </label>
                         <select class="custom-select brand-option" name="brand_id"
-                                data-placeholder="Select from dropdown" required>
+                                data-placeholder="{{ translate('Select_from_dropdown') }}" required>
                             @foreach($brands as $brand)
                                 <option value="{{$brand['id']}}">{{ $brand['name'] }}</option>
                             @endforeach

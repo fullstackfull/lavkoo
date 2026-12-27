@@ -16,7 +16,7 @@
                 @if ($promotionMarkets->mayChangeWhatEveryMarketShares())
                 <button class="btn btn-secondary min-w-200" data-bs-toggle="modal" data-bs-target="#prioritySetModal">
                 <span data-bs-toggle="tooltip"
-                      data-bs-title="Now you can set priority of products.">{{ translate('Product_Priority_Setup') }}</span>
+                      data-bs-title="{{ translate('Now_you_can_set_priority_of_products') }}">{{ translate('Product_Priority_Setup') }}</span>
                 </button>
                 @endif
                 <a class="btn btn-primary min-w-200" href="{{ route('admin.deal.flash-add') }}">
@@ -160,7 +160,7 @@
                             <h4 class="modal-title flex-grow-1 text-center text-capitalize" id="prioritySetModalLabel">
                                 {{ translate('priority_settings') }}</h4>
                             <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                                data-bs-dismiss="modal" aria-label="Close">
+                                data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                             </button>
                         </div>
                         <div class="d-flex gap-4 flex-column flash-deal">

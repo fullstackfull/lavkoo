@@ -9,7 +9,7 @@
 
 <div class="modal-body rtl">
     <div class="d-flex justify-content-end pb-2 mt-2">
-        <button class="close close-quick-view-modal z-index-99 p-0 pe-0 ps-0 w-24 h-24px rounded-circle bg-light" type="button" data-dismiss="modal" aria-label="Close">
+        <button class="close close-quick-view-modal z-index-99 p-0 pe-0 ps-0 w-24 h-24px rounded-circle bg-light" type="button" data-dismiss="modal" aria-label="{{ translate('Close') }}">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
@@ -84,7 +84,7 @@
                             </button>
 
                             <div class="share_dropdown bg-white d-flex gap-3 align-items-center flex-column">
-                                <a href="#"  class="flex-shrink-0 btn btn-circle p-0 bg-facebook text-white share-on-social-media share_btn facebook" style="--size: 20px"   data-action="{{route('product',$product->slug)}}"    data-social-media-name="facebook.com/sharer/sharer.php?u=" aria-label="Facebook">
+                                <a href="#"  class="flex-shrink-0 btn btn-circle p-0 bg-facebook text-white share-on-social-media share_btn facebook" style="--size: 20px"   data-action="{{route('product',$product->slug)}}"    data-social-media-name="facebook.com/sharer/sharer.php?u=" aria-label="{{ translate('Facebook') }}">
                                     <i class="czi-facebook lh-1 fs-10"></i>
                                 </a>
                                 <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-twitter text-white share-on-social-media share_btn twitter" style="--size: 20px"    data-action="{{route('product',$product->slug)}}" data-social-media-name="twitter.com/intent/tweet?text=" aria-label="X">
@@ -93,7 +93,7 @@
                                 <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-linkedin text-white share-on-social-media share_btn linkedin" style="--size: 20px"  data-action="{{route('product',$product->slug)}}" data-social-media-name="linkedin.com/shareArticle?mini=true&url=" aria-label="LinkedIn">
                                     <i class="czi-linkedin lh-1 fs-10"></i>
                                 </a>
-                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-whatsapp text-white share-on-social-media share_btn whatsapp" style="--size: 20px"  data-action="{{route('product',$product->slug)}}" data-social-media-name="api.whatsapp.com/send?text=" aria-label="WhatsApp">
+                                <a href="#" class="flex-shrink-0 btn btn-circle p-0 bg-whatsapp text-white share-on-social-media share_btn whatsapp" style="--size: 20px"  data-action="{{route('product',$product->slug)}}" data-social-media-name="api.whatsapp.com/send?text=" aria-label="{{ translate('WhatsApp') }}">
                                     <i class="fa fa-whatsapp lh-1 fs-10"></i>
                                 </a>
                             </div>
@@ -456,8 +456,11 @@
     productQuickViewFunctionalityInitialize();
 </script>
 
-<script type="text/javascript" async="async"
-        src="https://platform-api.sharethis.com/js/sharethis.js#property=5f55f75bde227f0012147049&product=sticky-share-buttons"></script>
+@php($shareThisPropertyId = getWebConfig(name: 'sharethis_property_id'))
+@if($shareThisPropertyId)
+    <script type="text/javascript" async="async"
+            src="https://platform-api.sharethis.com/js/sharethis.js#property={{ $shareThisPropertyId }}&product=sticky-share-buttons"></script>
+@endif
 
 <script>
     function initSliderWithZoom() {

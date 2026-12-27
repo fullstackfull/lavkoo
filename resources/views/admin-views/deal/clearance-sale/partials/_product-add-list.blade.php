@@ -10,7 +10,7 @@
                     <form action="{{ url()->current() }}" method="GET">
                         <div class="input-group input-group-custom input-group-merge">
                            <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="Search by Order ID" value="{{ requestString('searchValue') }}">
+                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="{{ translate('search_by_product_name') }}" value="{{ requestString('searchValue') }}">
                                 <div class="input-group-append search-submit">
                                     <button type="submit">
                                         <i class="fi fi-rr-search"></i>
@@ -104,7 +104,7 @@
                     <form action="{{ url()->current() }}" method="GET">
                         <div class="input-group">
                             <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="Search by Order ID" value="{{ requestString('searchValue') }}">
+                                   placeholder="{{ translate('search_by_product_name') }}..." aria-label="{{ translate('search_by_product_name') }}" value="{{ requestString('searchValue') }}">
                                 <div class="input-group-append search-submit">
                                     <button type="submit">
                                         <i class="fi fi-rr-search"></i>
@@ -293,7 +293,7 @@
                                 </td>
                                 <td>
                                      <div class="d-flex justify-content-center">
-                                         <a title="Delete" class="btn btn-outline-danger icon-btn stock-clearance-delete-data" href="javascript:" data-id="clearance-product-{{ $clearanceProduct->id }}">
+                                         <a title="{{ translate('Delete') }}" class="btn btn-outline-danger icon-btn stock-clearance-delete-data" href="javascript:" data-id="clearance-product-{{ $clearanceProduct->id }}">
                                              <i class="fi fi-rr-trash"></i>
                                          </a>
                                      </div>

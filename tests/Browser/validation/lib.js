@@ -146,7 +146,7 @@ const judge = (area, always) => {
     const written = process.argv.includes('--record') ? new Validation(area, { browser: 'chromium', device: 'desktop 1440', ...always }) : null;
     const known = new Validation(area, always);
     const all = [];
-    const find = (about) => about.map(([kind, key]) => (['GET', 'POST', 'DELETE', 'PUT'].includes(kind) ? known.address(kind, key) : known.feature(kind, key))).filter(Boolean);
+    const find = (about) => about.map(([kind, key]) => (kind === 'id' ? key : ['GET', 'POST', 'DELETE', 'PUT'].includes(kind) ? known.address(kind, key) : known.feature(kind, key))).filter(Boolean);
     const check = (scenario, about, expected, actual, facts = {}) => {
         const [wanted, found] = [expected, actual].map((said) => (typeof said === 'string' ? said : JSON.stringify(said)));
         const isRight = wanted === found;

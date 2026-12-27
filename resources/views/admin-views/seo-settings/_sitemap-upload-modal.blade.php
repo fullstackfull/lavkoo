@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title w-100 text-center">{{ translate('Upload_File') }}</h2>
-                <div type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none" data-bs-dismiss="modal" aria-label="Close">
+                <div type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                 </div>
             </div>
             <div class="modal-body">
@@ -72,7 +72,7 @@
 
                     <div class="mb-3 d-flex justify-content-center gap-3">
                         <button type="reset" id="xml_file_upload_cancel" class="btn btn-outline-danger font-weight-bold"
-                                data-bs-dismiss="modal" aria-label="Close">
+                                data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                             {{ translate('cancel') }}
                         </button>
 

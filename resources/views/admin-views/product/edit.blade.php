@@ -1220,7 +1220,7 @@
                                 <div class="upload-file position-relative">
                                     <div class="upload--icon-btns d-flex gap-2 position-absolute inset-inline-end-0 z-3 p-2" >
                                         <button type="button" class="btn text-white icon-btn" aria-label="{{ translate('selected_color') }}" style="background: #${color_value['color']}"><i class="fi fi-sr-check"></i></button>
-                                        <button class="btn btn-outline-danger icon-btn remove-color-image-for-product-gallery" aria-label="{{ translate(\'remove_image\') }}" data-color="` + color_value['color'] + `"><i class="fi fi-rr-trash"></i></button>
+                                        <button class="btn btn-outline-danger icon-btn remove-color-image-for-product-gallery" aria-label="{{ translate('Remove_image') }}" data-color="` + color_value['color'] + `"><i class="fi fi-rr-trash"></i></button>
                                     </div>
                                     <img class="w-100" height="auto"
                                         onerror="this.src='{{ dynamicAsset(path: 'public/assets/front-end/img/image-place-holder.png') }}'"

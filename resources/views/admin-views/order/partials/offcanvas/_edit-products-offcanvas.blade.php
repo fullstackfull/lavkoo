@@ -9,7 +9,7 @@
             <div class="d-flex justify-content-between align-items-center gap-2 w-100 mb-2">
                 <h3 class="fw-bold fs-18 mb-0">{{ translate('Edit_Products') }}</h3>
                 <button type="button" class="btn btn-circle border-0 fs-12 text-dark bg-section2 shadow-none"
-                        data-bs-dismiss="offcanvas" aria-label="Close">
+                        data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                     <i class="fi fi-rr-cross d-flex"></i>
                 </button>
             </div>

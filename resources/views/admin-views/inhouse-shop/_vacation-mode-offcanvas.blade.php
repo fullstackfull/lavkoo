@@ -5,7 +5,7 @@
         aria-labelledby="offcanvasVacationModeLabel">
         <div class="offcanvas-header bg-body">
             <h2 class="mb-0">{{ translate('Vacation_Mode_Setup') }}</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="mb-3 mb-sm-20 d-flex flex-column gap-3 gap-sm-20">

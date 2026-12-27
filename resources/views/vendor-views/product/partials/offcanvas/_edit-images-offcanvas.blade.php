@@ -5,7 +5,7 @@
         <div class="offcanvas-content bg-white shadow d-flex flex-column">
             <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
                 <h3 class="text-capitalize m-0">{{ translate('Edit_Images') }}</h3>
-                <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-dismiss="offcanvas" aria-label="Close">
+                <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
                     <i class="fi fi-rr-cross"></i>
                 </button>
             </div>
@@ -118,7 +118,7 @@
             </div>
             <div class="offcanvas-footer offcanvas-footer-sticky shadow-popup">
                 <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-3 px-sm-4 py-3">
-                    <button type="button" class="btn btn-secondary flex-grow-1" data-dismiss="offcanvas" aria-label="Close">{{ translate('Cancel') }}</button>
+                    <button type="button" class="btn btn-secondary flex-grow-1" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">{{ translate('Cancel') }}</button>
                     <button type="submit" class="btn btn--primary flex-grow-1">{{ translate('Update') }}</button>
                 </div>
             </div>

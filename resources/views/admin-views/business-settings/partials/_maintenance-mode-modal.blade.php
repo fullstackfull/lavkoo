@@ -9,7 +9,7 @@
                     {{ translate('System_Maintenance') }}
                 </h3>
                 <button type="button" class="close maintenance-cancel-button btn-close border-0 shadow-none fs-12"
-                    data-bs-dismiss="modal" aria-label="Close">
+                    data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                 </button>
             </div>
             <div class="modal-body px-4 pb-4 pt-0">

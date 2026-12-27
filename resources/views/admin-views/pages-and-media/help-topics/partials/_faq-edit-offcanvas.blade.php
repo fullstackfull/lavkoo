@@ -5,14 +5,14 @@
             <div>
                 <h2 class="mb-1">{{ translate('Edit_FAQ') }}</h2>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="mb-3 mb-sm-20">
                 <div class="p-12 p-sm-20 bg-section rounded">
                     <div class="form-group">
                         <label class="form-label" for="">{{ translate('Question') }}
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Update Question" data-bs-title="Update Question">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Update_Question') }}" data-bs-title="{{ translate('Update_Question') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                         </label>
@@ -21,7 +21,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="">{{ translate('Answer') }}
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Update Answer" data-bs-title="Update Answer">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Update_Answer') }}" data-bs-title="{{ translate('Update_Answer') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                         </label>
@@ -30,7 +30,7 @@
                     </div>
                     <div class="form-group pb-3">
                         <label class="form-label" for="">{{ translate('Priority') }}
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Update Priority" data-bs-title="Update Priority">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Update_Priority') }}" data-bs-title="{{ translate('Update_Priority') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                         </label>
@@ -62,7 +62,7 @@
             <div class="modal-content">
                 <div class="modal-header border-0 pb-0 d-flex justify-content-end">
                     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="Close">
+                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body px-20 py-0 mb-30">

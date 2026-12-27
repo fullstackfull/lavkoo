@@ -1,7 +1,7 @@
 <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel" style="--bs-offcanvas-width: 600px;">
     <div class="offcanvas-header bg-section">
         <h3 class="mb-0">{{ translate('Category_Setup') }}</h3>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
     </div>
     <div class="offcanvas-body">
         <div class="mb-4">

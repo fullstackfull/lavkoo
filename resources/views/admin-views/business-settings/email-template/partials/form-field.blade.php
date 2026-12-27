@@ -92,7 +92,7 @@
                         <div class="form-group mb-20">
                             <label class="form-label" for="{{ $lang }}-main-title">
                                 {{ translate('title') }} ({{strtoupper($lang) }})
-                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter title" data-bs-title="Enter title">
+                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_title') }}" data-bs-title="{{ translate('Enter_title') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                             </label>
@@ -105,7 +105,7 @@
                         <div class="form-group">
                             <label class="form-label">
                                 {{ translate('mail_body') }} ({{strtoupper($lang) }})
-                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter description" data-bs-title="Enter description">
+                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_description') }}" data-bs-title="{{ translate('Enter_description') }}">
                                     <i class="fi fi-sr-info"></i>
                                 </span>
                             </label>
@@ -317,7 +317,7 @@
                     <div class="form-group mb-0">
                         <label class="form-label" for="{{ $lang }}-footer-text">
                             {{ translate('section_text') }} ({{strtoupper($lang) }})
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter section text" data-bs-title="Enter section text">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_section_text') }}" data-bs-title="{{ translate('Enter_section_text') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>
@@ -348,7 +348,7 @@
                     <div class="form-group">
                         <label class="form-label" for="{{ $lang }}-copyright-text">
                             {{ translate('copyright_content') }} ({{strtoupper($lang) }})
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter copyright content" data-bs-title="Enter copyright content">
+                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_copyright_content') }}" data-bs-title="{{ translate('Enter_copyright_content') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>
@@ -367,7 +367,7 @@
             <div>
                 <label class="form-label">
                     {{translate('page_links')}}
-                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Enter page links" data-bs-title="Enter page links">
+                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_page_links') }}" data-bs-title="{{ translate('Enter_page_links') }}">
                         <i class="fi fi-sr-info"></i>
                     </span>
                 </label>

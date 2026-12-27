@@ -44,7 +44,7 @@
                                 <div class="modal-header">
                                     <h5 class="modal-title mb-0 fs-16">{{ translate('Review Comment') }}</h5>
                                     <button type="button" class="close"
-                                            data-dismiss="modal" aria-label="Close">
+                                            data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                 </div>
@@ -113,7 +113,7 @@
                                 {{ translate('Vendor Reply') }}
                             </h5>
                             <button type="button" class="close"
-                                    data-dismiss="modal" aria-label="Close">
+                                    data-dismiss="modal" aria-label="{{ translate('Close') }}">
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>

@@ -166,7 +166,7 @@
                                                     </div>
                                                     @if(isset($productDetails['digital_product_type']) && ($productDetails['digital_product_type'] ?? '') == 'ready_after_sell')
                                                         <button type="button" class="btn btn-sm btn-primary mt-2"
-                                                                title="File Upload" data-bs-toggle="modal"
+                                                                title="{{ translate('File_Upload') }}" data-bs-toggle="modal"
                                                                 data-bs-target="#fileUploadModal-{{ $detail['id'] ?? '' }}">
                                                             <i class="fi fi-rr-document"></i> {{ translate('file') }}
                                                         </button>
@@ -207,7 +207,7 @@
                                                     @csrf
                                                     <div class="modal-header border-0 px-2 pt-2 pb-0 d-flex justify-content-end">
                                                         <button type="button" class="btn btn-circle border-0 fs-12 text-body bg-section2 shadow-none"
-                                                                style="--size: 1.5rem;" data-bs-dismiss="modal" aria-label="Close">
+                                                                style="--size: 1.5rem;" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                                                             <i class="fi fi-sr-cross-small fs-16 d-flex"></i>
                                                         </button>
                                                     </div>
@@ -690,7 +690,7 @@
                     <h3 class="modal-title text-center flex-grow-1"
                         id="locationModalLabel">{{translate('location_Data')}}</h3>
                     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="Close">
+                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body">
