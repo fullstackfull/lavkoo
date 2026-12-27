@@ -109,10 +109,10 @@
                                                 <td class="p-1">{{ translate($methodField['input_name']) }}</td>
                                                 <td class="p-1">:</td>
                                                 <td class="p-1">
-                                                    {{ $methodInfo[$methodField['input_name']] }}
+                                                    {{ $methodInfo[$methodField['input_name']] ?? '' }}
                                                     <input type="hidden"
                                                         name="method_info[{{ $methodField['input_name'] }}]"
-                                                        value="{{ $methodInfo[$methodField['input_name']] }}"
+                                                        value="{{ $methodInfo[$methodField['input_name']] ?? '' }}"
                                                         {{ $methodField['is_required'] ? 'required' : '' }}>
                                                 </td>
                                             </tr>
