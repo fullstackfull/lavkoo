@@ -96,7 +96,7 @@ class DashboardController extends BaseController
         )->take(DASHBOARD_DATA_LIMIT);
 
         $from = now()->startOfYear()->format('Y-m-d');
-        $to = now()->endOfYear()->format('Y-m-d');
+        $to = now()->endOfYear()->format('Y-m-d H:i:s');
         $range = range(1, 12);
         $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
         $vendorWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $vendorId]);

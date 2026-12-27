@@ -90,7 +90,7 @@ class DashboardController extends BaseController
         $data = self::getOrderStatusData();
 
         $from = now()->startOfYear()->format('Y-m-d');
-        $to = now()->endOfYear()->format('Y-m-d');
+        $to = now()->endOfYear()->format('Y-m-d H:i:s');
         $range = range(1, 12);
         $label = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         $inHouseOrderEarningArray = $this->getOrderStatisticsData(from: $from, to: $to, range: $range, type: 'month', userType: 'admin');

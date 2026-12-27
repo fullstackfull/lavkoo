@@ -15,7 +15,7 @@ class DashboardService
         $keyRange = null;
         if ($dateType == 'yearEarn') {
             $from = Carbon::now()->startOfYear()->format('Y-m-d');
-            $to = Carbon::now()->endOfYear()->format('Y-m-d');
+            $to = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             $range = range(1, 12);
             $type = 'month';
             $keyRange = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -28,7 +28,7 @@ class DashboardService
             $keyRange = $range;
         } elseif ($dateType == 'WeekEarn') {
             $from = Carbon::now()->startOfWeek(Carbon::SUNDAY)->format('Y-m-d');
-            $to = Carbon::now()->endOfWeek(Carbon::SATURDAY)->format('Y-m-d');
+            $to = Carbon::now()->endOfWeek(Carbon::SATURDAY)->format('Y-m-d H:i:s');
             $range = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             $type = 'day_of_week';
             $keyRange = $range;
@@ -38,7 +38,7 @@ class DashboardService
             // type their arguments, so an unrecognised type produced a TypeError and a 500 instead
             // of a report.
             $from = Carbon::now()->startOfYear()->format('Y-m-d');
-            $to = Carbon::now()->endOfYear()->format('Y-m-d');
+            $to = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
             $range = range(1, 12);
             $type = 'month';
             $keyRange = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

@@ -309,12 +309,12 @@ class TransactionReportController extends Controller
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
-            $current_end_year = date('Y-12-31');
+            $current_end_year = date('Y-12-31 23:59:59');
             $from_year = date('Y');
             return self::order_transaction_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') {
             $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t');
+            $current_month_end = date('Y-m-t 23:59:59');
             $inc = 1;
             $month = date('m');
             $number = date('d', strtotime($current_month_end));
@@ -634,12 +634,12 @@ class TransactionReportController extends Controller
             $number = 12;
             $default_inc = 1;
             $current_start_year = date('Y-01-01');
-            $current_end_year = date('Y-12-31');
+            $current_end_year = date('Y-12-31 23:59:59');
             $from_year = date('Y');
             return self::expense_transaction_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
         } elseif ($date_type == 'this_month') {
             $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t');
+            $current_month_end = date('Y-m-t 23:59:59');
             $inc = 1;
             $month = date('m');
             $number = date('d', strtotime($current_month_end));

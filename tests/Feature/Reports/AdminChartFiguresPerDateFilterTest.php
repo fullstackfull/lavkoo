@@ -6,9 +6,12 @@ use App\Http\Controllers\Admin\OrderReportController;
 use App\Http\Controllers\Admin\ProductReportController;
 use App\Http\Controllers\Admin\TransactionReportController;
 use App\Http\Controllers\Admin\VendorProductSaleReportController;
+use App\Services\DashboardService;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
@@ -275,6 +278,36 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
             [now()->format('l') => 50.0],
             $this->chartFigures(app(VendorProductSaleReportController::class)->seller_report_chart_filter($this->ask('today')), 'order_amount'),
         );
+    }
+
+    /** A sale in the evening of the last day of a month, or of a year, is a sale of that month and of that year in all four charts. The reports read the clock of the server, so the days are those of today. */
+    #[TestWith(['this_month'])]
+    #[TestWith(['this_year'])]
+    public function test_the_last_day_of_a_period_is_in_its_chart(string $dateFilter): void
+    {
+        $evening = ($dateFilter === 'this_month' ? now()->endOfMonth() : now()->endOfYear())->setTime(18, 30);
+        $bucket = $dateFilter === 'this_month' ? $evening->day : 'Dec';
+        $this->aVendorDeliveredSale(on: $evening, amount: 40);
+        $this->aPaidSale(on: $evening, amount: 60);
+        $this->aProductAddedOn($evening);
+        $asked = $this->ask($dateFilter);
+
+        $this->assertSame([$bucket => 100.0], $this->orderChartFigures($dateFilter));
+        $this->assertSame([$bucket => 40.0], $this->chartFigures(app(VendorProductSaleReportController::class)->seller_report_chart_filter($asked), 'order_amount'));
+        $this->assertSame([$bucket => 100.0], $this->chartFigures(app(TransactionReportController::class)->order_transaction_chart_filter($asked), 'order_amount'));
+        $this->assertSame([1.0], array_values($this->chartFigures(app(ProductReportController::class)->all_product_chart_filter($asked), 'total_product')));
+    }
+
+    /** The bounds the two dashboards and the seller app ask the money records with; the week of a dashboard ends on a Saturday. */
+    public function test_the_last_evening_is_inside_the_period_a_dashboard_asks_for(): void
+    {
+        $lastEvenings = ['yearEarn' => now()->endOfYear(), 'MonthEarn' => now()->endOfMonth(), 'WeekEarn' => now()->endOfWeek(Carbon::SATURDAY)];
+
+        foreach ($lastEvenings as $dateFilter => $evening) {
+            $bounds = app(DashboardService::class)->getDateTypeData(dateType: $dateFilter);
+
+            $this->assertTrue($evening->setTime(18, 30)->between(Carbon::parse($bounds['from']), Carbon::parse($bounds['to'])), $dateFilter);
+        }
     }
 
     /**

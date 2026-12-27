@@ -662,7 +662,7 @@ class SellerController extends Controller
     {
         $seller = $request->seller;
         $from = Carbon::now()->startOfYear()->format('Y-m-d');
-        $to = Carbon::now()->endOfYear()->format('Y-m-d');
+        $to = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
         if ($this->earnsInSeveralCurrencies(sellerId: $seller['id'], from: $from, to: $to)) {
             return $this->noOneFigureOfSeveralCurrencies();
         }
@@ -694,7 +694,7 @@ class SellerController extends Controller
     {
         $seller = $request->seller;
         $from = Carbon::now()->startOfYear()->format('Y-m-d');
-        $to = Carbon::now()->endOfYear()->format('Y-m-d');
+        $to = Carbon::now()->endOfYear()->format('Y-m-d H:i:s');
 
         if ($this->earnsInSeveralCurrencies(sellerId: $seller['id'], from: $from, to: $to)) {
             return $this->noOneFigureOfSeveralCurrencies();

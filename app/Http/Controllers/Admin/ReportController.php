@@ -295,7 +295,7 @@ class ReportController extends Controller
             return self::earningReportThisWeek($type, $earningCurrency);
         } elseif ($dateType == 'this_month') {
             $currentMonthStart = date('Y-m-01');
-            $currentMonthEnd = date('Y-m-t');
+            $currentMonthEnd = date('Y-m-t 23:59:59');
             $inc = 1;
             $number = date('d', strtotime($currentMonthEnd));
 
@@ -304,7 +304,7 @@ class ReportController extends Controller
             $number = 12;
             $defaultInc = 1;
             $currentStartYear = date('Y-01-01');
-            $currentEndYear = date('Y-12-31');
+            $currentEndYear = date('Y-12-31 23:59:59');
             $fromYear = date('Y');
 
             return self::earningReportSameYear($type, $currentStartYear, $currentEndYear, $fromYear, $number, $defaultInc, $earningCurrency);
@@ -1326,11 +1326,11 @@ class ReportController extends Controller
     {
         if ($date_type == 'this_year') {
             $start_date = date('Y-01-01');
-            $end_date = date('Y-12-31');
+            $end_date = date('Y-12-31 23:59:59');
             return self::seller_earning_query_table($start_date, $end_date);
         } elseif ($date_type == 'this_month') {
             $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t');
+            $current_month_end = date('Y-m-t 23:59:59');
             return self::seller_earning_query_table($current_month_start, $current_month_end);
         } elseif ($date_type == 'this_week') {
             return self::seller_earning_query_table(Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek());
