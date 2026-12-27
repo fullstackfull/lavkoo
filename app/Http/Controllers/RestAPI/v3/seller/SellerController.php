@@ -252,6 +252,7 @@ class SellerController extends Controller
         if (!$showsTheWholeShop) {
             $data->setRelation('wallet', null);
         }
+        $data->wallet?->setAttribute('currencies', $this->countedIn->theWalletOfTheShop(sellerId: $seller['id'])->currencyCodes());
 
         $data['free_delivery_features_status'] = getWebConfig(name: 'free_delivery_status');
         $data['free_delivery_responsibility'] = getWebConfig(name: 'free_delivery_responsibility');

@@ -3,10 +3,10 @@
 namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\SellerInsight;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
@@ -56,8 +56,8 @@ class OrderStateProducer implements InsightProducer
                 type: self::TYPE,
                 severity: SellerInsight::SEVERITY_HIGH,
                 title: 'insight_order_state_' . $kind,
-                body: Copy::choice('insight_body_order_state_one', 'insight_body_order_state', $orders->count(), [
-                    'state' => translate('order_state_' . $kind),
+                body: InsightSentence::choice('insight_body_order_state_one', 'insight_body_order_state', $orders->count(), [
+                    'state' => InsightSentence::words('order_state_' . $kind),
                     'value' => app(InsightMoney::class)->sum(rows: $orders, amountOf: fn (object $order): float => (float) $order->order_amount),
                 ]),
                 // The kind, not an order: forty orders in one broken state are one problem.

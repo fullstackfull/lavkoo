@@ -81,7 +81,19 @@ class EachOwnerStillReadsTheirOwnFieldsTest extends TestCase
 
         $account = $this->withToken(WholeShop::SHOP_TOKEN)->getJson('/api/v3/seller/seller-info')->assertOk();
         $this->assertSame([$seller->email, $seller->phone], [$account->json('email'), $account->json('phone')]);
+        $this->assertSame([getCurrencyCode()], $account->json('wallet.currencies'), 'the balance says which money it is');
         $this->assertSame($shop->tax_identification_number, $this->getJson('/api/v3/seller/shop-info')->assertOk()->json('tax_identification_number'));
+    }
+
+    public function test_an_order_opened_on_the_phone_is_no_longer_counted_as_new(): void
+    {
+        DB::table('orders')->where('id', WholeShop::CUSTOMERS_ORDER)->update(['checked' => 0]);
+        $asked = $this->withToken(WholeShop::SHOP_TOKEN);
+        $new = $asked->getJson('/api/v3/seller/seller-center/analytics/activities')->assertOk()->json('new_order_count');
+
+        $asked->getJson('/api/v3/seller/orders/' . WholeShop::CUSTOMERS_ORDER)->assertOk();
+
+        $this->assertSame($new - 1, $asked->getJson('/api/v3/seller/seller-center/analytics/activities')->assertOk()->json('new_order_count'));
     }
 
     public function test_a_rider_reads_their_own_account_what_they_earn_and_the_telephone_of_the_shop(): void

@@ -5,11 +5,11 @@ namespace App\Services\SellerIntelligence\Producers;
 use App\Services\Marketplace\OperationsPolicy;
 use App\Models\OrderDetail;
 use App\Models\SellerInsight;
-use App\Services\SellerCenter\Copy;
 use App\Models\VendorLedgerEntry;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +86,7 @@ class FinanceIntegrityProducer implements InsightProducer
             type: self::TYPE,
             severity: SellerInsight::SEVERITY_HIGH,
             title: 'insight_delivered_without_earning',
-            body: Copy::choice(
+            body: InsightSentence::choice(
                 'insight_body_delivered_without_earning_one',
                 'insight_body_delivered_without_earning',
                 $missing->count(),

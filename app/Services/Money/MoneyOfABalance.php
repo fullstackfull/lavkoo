@@ -36,6 +36,12 @@ final class MoneyOfABalance
         return !$this->addsSeveralCurrencies() && in_array($this->currencies[0], ['', getCurrencyCode()], true);
     }
 
+    /** @return non-empty-list<string> the code of each currency that is in it */
+    public function currencyCodes(): array
+    {
+        return array_map(static fn (string $currency): string => $currency === '' ? (string) getCurrencyCode() : $currency, $this->currencies);
+    }
+
     /** The one currency to write down beside an amount taken from this balance, or null where there is none to name. */
     public function currencyCode(): ?string
     {

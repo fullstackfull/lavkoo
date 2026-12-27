@@ -3,10 +3,10 @@
 namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\SellerInsight;
-use App\Services\SellerCenter\Copy;
 use App\Services\Marketplace\CategoryGovernanceService;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -78,7 +78,7 @@ class CatalogIntegrityProducer implements InsightProducer
             type: self::TYPE,
             severity: SellerInsight::SEVERITY_MEDIUM,
             title: 'insight_duplicate_barcodes',
-            body: Copy::choice('insight_body_duplicate_barcodes_one', 'insight_body_duplicate_barcodes', $duplicates->count()),
+            body: InsightSentence::choice('insight_body_duplicate_barcodes_one', 'insight_body_duplicate_barcodes', $duplicates->count()),
             entityType: 'catalog_check',
             entityId: 'duplicate_barcode',
             metric: $duplicates->count(),
@@ -136,8 +136,8 @@ class CatalogIntegrityProducer implements InsightProducer
             title: 'insight_missing_required_attributes',
             // Names the attribute where there is one, so the seller knows what to fix without
             // opening the product first — "Missing required attribute: SPF value", never "Error".
-            body: Copy::choice('insight_body_missing_attributes_one', 'insight_body_missing_attributes', count($incomplete), [
-                'attribute' => translate((string) (reset($incomplete)[0] ?? '')),
+            body: InsightSentence::choice('insight_body_missing_attributes_one', 'insight_body_missing_attributes', count($incomplete), [
+                'attribute' => InsightSentence::words((string) (reset($incomplete)[0] ?? '')),
             ]),
             entityType: 'catalog_check',
             entityId: 'missing_attributes',

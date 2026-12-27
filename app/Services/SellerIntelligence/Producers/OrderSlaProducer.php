@@ -7,8 +7,8 @@ use App\Models\Order;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightMoney;
 use App\Models\SellerInsight;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use App\Services\Marketplace\SlaService;
 use Illuminate\Support\Facades\Schema;
@@ -76,9 +76,9 @@ class OrderSlaProducer implements InsightProducer
                 type: self::TYPE,
                 severity: $isLate ? 'critical' : 'high',
                 title: $isLate ? 'insight_order_late' : 'insight_order_due_soon',
-                body: Copy::line(
+                body: InsightSentence::line(
                     $isLate ? 'insight_body_order_late' : 'insight_body_order_due_soon',
-                    ['order' => '#' . $order->id, 'elapsed' => Copy::duration((int) round(abs($hoursLeft) * 60))],
+                    ['order' => '#' . $order->id, 'elapsed' => InsightSentence::duration((int) round(abs($hoursLeft) * 60))],
                 ),
                 entityType: 'order',
                 entityId: $order->id,

@@ -4,10 +4,10 @@ namespace App\Services\SellerIntelligence\Producers;
 
 use App\Models\SellerInsight;
 use App\Services\Marketplace\StockPolicy;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -121,11 +121,11 @@ class StaleInventoryProducer implements InsightProducer
             // says nothing twice — and the capital clause is dropped rather than printed as a dash
             // when no cost was recorded, because "holding — in stock" is not a sentence.
             body: $tiedUp
-                ? Copy::choice('insight_body_stale_inventory_one', 'insight_body_stale_inventory', count($products), [
+                ? InsightSentence::choice('insight_body_stale_inventory_one', 'insight_body_stale_inventory', count($products), [
                     'days' => $staleDays,
                     'value' => app(InsightMoney::class)->sum(rows: $products, amountOf: $cost),
                 ])
-                : Copy::choice('insight_body_stale_inventory_one_no_cost', 'insight_body_stale_inventory_no_cost', count($products), [
+                : InsightSentence::choice('insight_body_stale_inventory_one_no_cost', 'insight_body_stale_inventory_no_cost', count($products), [
                     'days' => $staleDays,
                 ]),
             entityType: 'product_group',

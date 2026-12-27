@@ -8,8 +8,8 @@ use App\Services\Marketplace\ProductModerationService;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Models\SellerInsight;
 use App\Services\Platform\Policy;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\Schema;
 
@@ -80,9 +80,9 @@ class ListingQualityProducer implements InsightProducer
                     title: 'insight_product_rejected',
                     // The moderator's own words where there are any: a rejection with no stated
                     // reason is a dead end, which is the whole complaint this producer answers.
-                    body: Copy::line('insight_body_product_rejected', [
+                    body: InsightSentence::line('insight_body_product_rejected', [
                         'product' => $product->getRawOriginal('name'),
-                        'reason' => $rejection['note'] ?? translate('no_reason_was_recorded'),
+                        'reason' => $rejection['note'] ?? InsightSentence::words('no_reason_was_recorded'),
                     ]),
                     entityType: 'product',
                     entityId: $product->id,
@@ -122,10 +122,10 @@ class ListingQualityProducer implements InsightProducer
                 // Names the fields, so the seller knows what to fix before opening the editor.
                 // Reported as distinct fields: `description` and `details` are two thresholds on
                 // the same box, and telling a seller both is telling them the same thing twice.
-                body: Copy::line('insight_body_listing_incomplete', [
+                body: InsightSentence::line('insight_body_listing_incomplete', [
                     'product' => $product->getRawOriginal('name'),
                     'score' => $score,
-                    'missing' => implode(', ', $this->missingLabels($missing)),
+                    'missing' => InsightSentence::words(...$this->missingLabels($missing)),
                 ]),
                 entityType: 'product',
                 entityId: $product->id,
@@ -219,12 +219,7 @@ class ListingQualityProducer implements InsightProducer
      */
     private function missingLabels(array $missing): array
     {
-        $labels = array_map(
-            static fn (string $field) => translate($field === 'details' ? 'description' : $field),
-            $missing,
-        );
-
-        return array_values(array_unique($labels));
+        return array_map(static fn (string $field): string => $field === 'details' ? 'description' : $field, array_values($missing));
     }
 
     /** Images are stored as a JSON list; an empty list and a null column mean the same thing here. */

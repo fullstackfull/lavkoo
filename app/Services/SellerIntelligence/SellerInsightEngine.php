@@ -266,7 +266,7 @@ class SellerInsightEngine
             'impact_score' => $score,
             // The arithmetic that produced it, so "why is this critical" has an answer that is not
             // "because the system said so".
-            'metadata' => array_merge($draft->metadata ?? [], ['impact_currency' => $draft->impactCurrency, 'score_breakdown' => $this->severity->breakdown($signals)]),
+            'metadata' => array_merge($draft->kept() ?? [], ['impact_currency' => $draft->impactCurrency, 'score_breakdown' => $this->severity->breakdown($signals)]),
         ];
     }
 

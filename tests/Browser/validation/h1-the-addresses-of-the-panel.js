@@ -446,6 +446,176 @@ const groups = {
         await draws('RT-c71351f329', 'a part of the analytics opens as its own page', '/admin/analytics/search', () => 'ما بحث عنه العملاء');
         await draws('RT-83ae963f00', 'a price of a contract opens to be corrected', '/admin/operational-costs/contracts/1/rules/1/edit', () => 'name="amount"');
     },
+    rest: async () => {
+        const kept = path.join(path.dirname(process.env.WORLD_ARTISAN), 'storage/app');
+        const put = (name) => { fs.mkdirSync(path.dirname(path.join(kept, name)), { recursive: true }); fs.writeFileSync(path.join(kept, name), aPicture.buffer); };
+        await step('RT-f0c36a5949', 'the paper of a shop is opened by the platform', [200, true], async () => {
+            put('seller/kyc/tick.png');
+            const row = made('seller_verification_documents', { seller_id: 21, document_type: 'commercial_registration', file_path: 'tick.png', status: 'approved', ...now });
+            const { status, body } = await send('GET', `/admin/marketplace/seller-verification/document/${row}`);
+
+            return [status, body.equals(aPicture.buffer)];
+        });
+        await step('RT-1204025858', 'the paper of a claim to a brand is opened by the platform', [200, true], async () => {
+            put('seller/brand-claims/tick.png');
+            const row = made('brand_claim_documents', { brand_claim_id: one('SELECT MAX(id) FROM brand_claims'), seller_id: 21, document_type: 'other', path: 'tick.png', file_path: 'tick.png', original_name: 'tick.png', ...now });
+            const { status, body } = await send('GET', `/admin/marketplace/brand-registry/document/${row}`);
+
+            return [status, body.equals(aPicture.buffer)];
+        });
+        await step('RT-7925b4ad00,EX-c23586f1cc', 'the site map is downloaded', [200, true], async () => {
+            const [name] = fs.readdirSync(path.join(kept, 'public/sitemap')).filter((file) => file.endsWith('.xml'));
+            const { status, text } = await send('GET', `/admin/seo-settings/sitemap-download?path=${encodeURIComponent(Buffer.from(name).toString('base64'))}`);
+
+            return [status, text.includes('<urlset') || text.includes('<sitemapindex')];
+        });
+        await step('RT-da784e1f0d', 'the shops a coupon can be for are listed', true, async () => (await send('POST', '/admin/coupon/ajax-get-vendor', { coupon_bearer: 'inhouse' }, { asked: true })).text.includes('option'));
+        await step('RT-32fe1c636c', 'a customer is found without the word for all of them', [true, false], async () => {
+            const { json } = await send('GET', '/admin/customer/customer-list-without-all-customer?searchValue=a', {}, { asked: true });
+
+            return [json.length > 0, json.some((row) => row.id === 'all')];
+        });
+        await step('RT-744ecacebd', 'a product is found for the reviews', true, async () => (await send('POST', '/admin/reviews/search-product', { name: 'Glowmere Aloe' }, { asked: true })).json.result.includes('Glowmere Aloe'));
+        await step('RT-986df8f407', 'a shop is found for the reviews', true, async () => { const name = one("SELECT name FROM shops WHERE seller_id=21"); return (await send('POST', '/admin/reviews/search-vendor', { searchValue: name }, { asked: true })).text.includes(JSON.stringify(name).slice(1, -1)); });
+        await step('RT-65fd4d50a0', 'a shop is taken off the list and its row is kept', ['suspended', true], async () => {
+            const [model] = rows('SELECT * FROM sellers WHERE id=161');
+            const id = made('sellers', { ...Object.fromEntries(Object.entries(model).filter(([name, value]) => name !== 'id' && value !== null)), f_name: 'Tick', email: `gone${Date.now()}@world.test`, phone: `+9665${String(Date.now()).slice(-8)}`, status: 'approved', auth_token: `t${Date.now()}` });
+            await send('DELETE', `/admin/vendors/${id}`);
+            const [row] = rows(`SELECT status,deleted_at FROM sellers WHERE id=${id}`);
+
+            return [row.status, row.deleted_at !== null];
+        });
+        await step('RT-8d1cce2fd7', 'a word of a language is written by hand', 'Tick word', async () => {
+            await send('POST', '/admin/system-setup/language/translate-submit/bd', { key: Buffer.from('reports').toString('base64'), value: 'Tick word' }, { asked: true });
+
+            return (await send('GET', '/admin/system-setup/language/translate-list/bd')).json.find((row) => row.key === 'reports')?.value;
+        });
+        const zender = { base_url: 'https://otp.lynomia.com', type: 'sms', message: 'Your verification code is {{otp}}', expire: 300, enabled: 0 };
+        await step('RT-a289f13dcf', 'the settings of the messages are kept', ['301', 'sms'], async () => {
+            await send('PUT', '/admin/zender/settings', { ...zender, expire: 301 });
+
+            return Object.values(rows('SELECT expire,type FROM zender_settings')[0]);
+        });
+        await step('RT-24617e1781', 'a trial message without a key is refused with a sentence', [false, true], async () => { const { json } = await send('POST', '/admin/zender/test', { phone: '966500000000' }, { asked: true }); return [json.success, json.message.length > 5]; });
+        await step('RT-f8f7331d7b', 'a way to pay without its keys is not switched on', '0', async () => {
+            rows("INSERT INTO addon_settings (id,key_name,live_values,test_values,settings_type,mode,is_active,created_at,updated_at) VALUES (UUID(),'tick_pay','{\"gateway\":\"tick_pay\",\"key\":\"\"}','{}','payment_config','test',0,NOW(),NOW())");
+            const found = [];
+            await send('POST', '/admin/third-party/payment-method/payment-status', { key_name: 'tick_pay', status: 1 });
+            found.push(one("SELECT is_active FROM addon_settings WHERE key_name='tick_pay'"));
+            rows("DELETE FROM addon_settings WHERE key_name='tick_pay'");
+
+            return found[0];
+        });
+        await step('RT-ea161c9968', 'the currency of the platform is chosen and put back', ['3', '1'], async () => {
+            const found = [];
+            for (const id of [3, 1]) {
+                await send('POST', '/admin/system-setup/currency/system-currency-update', { default_currency_id: id, 'exchange_rate[SAR]': 1 });
+                found.push(one("SELECT value FROM business_settings WHERE type='system_default_currency'"));
+            }
+
+            return found;
+        });
+        const nothing = { name: 'tick.zip', mimeType: 'application/zip', buffer: Buffer.from('504b0506000000000000000000000000000000000000', 'hex') };
+        for (const at of ['addon', 'system-setup/addon']) {
+            await step({ addon: 'RT-9e7ab768f5', 'system-setup/addon': 'RT-50727882ed' }[at], 'a file that is no addition is refused with a sentence', ['error', true], async () => { const { json } = await send('POST', `/admin/${at}/upload`, { file_upload: nothing }, { asked: true }); return [json.status, json.message.length > 5]; });
+            await step({ addon: 'RT-5680c1ba0e', 'system-setup/addon': 'RT-842d181087' }[at], 'an addition that is not there is not switched on', ['error', true], async () => { const { json } = await send('POST', `/admin/${at}/publish`, { path: 'Modules/Tick' }, { asked: true }); return [json.status, json.message.length > 5]; });
+            await step({ addon: 'RT-6b7be37344', 'system-setup/addon': 'RT-646d307f64' }[at], 'an addition that is not there is not deleted', ['error', true], async () => { const { json } = await send('POST', `/admin/${at}/delete`, { path: '../Tick' }, { asked: true }); return [json.status, json.message.length > 5]; });
+        }
+        await step('RT-52b611d7b9', 'a link of a campaign is made', ['Tick campaign', '1'], async () => {
+            await send('POST', '/admin/analytics/campaign', { name: 'Tick campaign', destination_url: `${BASE}/products`, utm_source: 'tick', utm_medium: 'print', utm_campaign: 'tick' });
+
+            return Object.values(rows('SELECT name,is_active FROM analytics_campaigns ORDER BY id DESC LIMIT 1')[0]);
+        });
+        await step('RT-9ecb4153f8', 'the link of a campaign is drawn as a square to scan', [200, true], async () => { const { status, text } = await send('GET', `/admin/analytics/campaign/${one('SELECT MAX(id) FROM analytics_campaigns')}/qr`); return [status, text.includes('<svg')]; });
+        await step('RT-6f9422ff84', 'the link of a campaign is taken out of service', '0', async () => {
+            const id = one('SELECT MAX(id) FROM analytics_campaigns');
+            await send('POST', `/admin/analytics/campaign/${id}/toggle`, { active: 0 });
+
+            return one(`SELECT is_active FROM analytics_campaigns WHERE id=${id}`);
+        });
+        await step('RT-15aae80ca7,EX-f7d88b9368', 'a part of the analytics is taken as a sheet', true, async () => (await send('GET', '/admin/analytics/export/source')).text.includes('source,sessions,visitors'));
+        await step('RT-567d609ad8', 'an address of the service is tried from its page', [true, 200], async () => {
+            const page = (await send('GET', '/admin/developer/lookup?path=/api/v1/config&method=GET')).url;
+            const { json } = await send('POST', `/admin/developer/try/${page.split('/').pop().split('?')[0]}`, { method: 'GET' }, { asked: true });
+
+            return [json.ok, json.status ?? json.response?.status];
+        });
+    },
+    watch: async () => {
+        await step('RT-d8f727fcb5,FM-05fe881ec6', 'a note is put on the timeline', 'Tick note', async () => { await send('POST', '/admin/monitoring/actions/annotate', { title: 'Tick note', severity: 'info' }); return one('SELECT title FROM monitoring_events ORDER BY id DESC LIMIT 1'); });
+        await step('RT-0377b5c7f8', 'a backup that was tried is written down', ['Tick restored', true], async () => {
+            const id = made('monitoring_backups', { kind: 'database', status: 'succeeded', started_at: now.created_at, finished_at: now.created_at, ...now });
+            await send('POST', '/admin/monitoring/actions/backups/restore-tested', { backup: id, result: 'Tick restored' });
+            const [row] = rows(`SELECT restore_test_result,restore_tested_at FROM monitoring_backups WHERE id=${id}`);
+
+            return [row.restore_test_result, row.restore_tested_at !== null];
+        });
+        await step('RT-85473a7a6d', 'an incident is taken on, explained and closed', [true, true, true, 'resolved'], async () => {
+            const id = made('monitoring_incidents', { reference: `T${Date.now()}`, title: 'Tick', severity: 'warning', status: 'open', started_at: now.created_at, detected_at: now.created_at, ...now });
+            const kept = () => rows(`SELECT * FROM monitoring_incidents WHERE id=${id}`)[0];
+            const act = (name, fields = {}) => send('POST', `/admin/monitoring/actions/incidents/${name}/${id}`, fields);
+            await act('acknowledge');
+            const { acknowledged_at: taken } = kept();
+            await act('note', { note: 'Tick was here' });
+            await act('attribute', { probable_cause: 'Tick cause' });
+            const { notes, probable_cause: cause } = kept();
+            await act('resolve');
+
+            return [taken !== null, JSON.stringify(notes).includes('Tick was here'), cause === 'Tick cause', kept().status];
+        });
+        await step('RT-c774f771f8', 'an address to be looked at is added', true, async () => { await send('POST', '/admin/monitoring/actions/synthetics/add', { name: 'tick', url: `${BASE}/` }); return JSON.stringify(rows('SELECT value FROM monitoring_settings')).includes('tick'); });
+        await step('RT-779e9dbef7', 'an address is looked at no more', false, async () => { await send('POST', '/admin/monitoring/actions/synthetics/remove', { name: 'tick' }); return JSON.stringify(rows('SELECT value FROM monitoring_settings')).includes('tick'); });
+        await step('RT-9083bf3c1e', 'a job that failed is thrown away', '0', async () => {
+            const uuid = crypto.randomUUID();
+            made('failed_jobs', { uuid, connection: 'database', queue: 'default', payload: '{"displayName":"Tick"}', exception: 'Tick', failed_at: now.created_at });
+            await send('POST', `/admin/monitoring/queues/failed/forget/${uuid}`);
+
+            return one(`SELECT COUNT(*) FROM failed_jobs WHERE uuid='${uuid}'`);
+        });
+        await step('RT-e9255b607a', 'the days of a report are chosen', true, async () => (await send('POST', '/admin/report/set-date', { from: '2026-12-01', to: '2026-12-20' })).url.includes('from_date=2026-12-01&to_date=2026-12-20'));
+        await step('RT-2b67fa54a4', 'the old address of the theme leads to the new one', true, async () => (await send('GET', '/admin/system-setup/theme/setup')).url.includes('/admin/theme'));
+        await step('RT-b08af85438', 'the approval of an account of the books is taken back', null, async () => {
+            const id = made('odoo_account_mappings', { odoo_company_id: 1, fact_kind: 'tick', fact_code: `t${Date.now()}`, odoo_account_id: 1, approved_at: now.created_at, approved_by: 1, ...now });
+            await send('POST', `/admin/accounting/odoo/mapping/${id}/unapprove`);
+
+            return one(`SELECT approved_at FROM odoo_account_mappings WHERE id=${id}`);
+        });
+        await step('RT-a575c6a304', 'nothing is sent to the books before their address is kept', true, async () => (await send('POST', '/admin/accounting/odoo/outbox/drain')).text.includes('احفظ عنوان أودو أولًا'));
+        await step('RT-04295950e4', 'a payment whose page never arrived is let go', ['failed', null], async () => {
+            const id = made('myfatoorah_payment_attempts', { payment_request_id: `tick${Date.now()}`, attempt_number: 1, external_identifier: `tick${Date.now()}`, expected_amount: 10, expected_currency: 'SAR', status: 'created', mode: 'test', ...now });
+            await send('POST', `/admin/third-party/payment-method/myfatoorah/attempts/${id}/never-created`);
+
+            return Object.values(rows(`SELECT status,live_slot FROM myfatoorah_payment_attempts WHERE id=${id}`)[0]);
+        });
+        await step('RT-3f88640e6f', 'a payment that was not taken is not applied by hand', ['failed', null], async () => {
+            const id = one('SELECT MAX(id) FROM myfatoorah_payment_attempts');
+            await send('POST', `/admin/third-party/payment-method/myfatoorah/attempts/${id}/rerun-hook`);
+
+            return Object.values(rows(`SELECT status,hook_completed_at FROM myfatoorah_payment_attempts WHERE id=${id}`)[0]);
+        });
+        await step('RT-bde3c03569', 'a refund that arrived is marked so', true, async () => {
+            const id = made('myfatoorah_refunds', { payment_attempt_id: one('SELECT MAX(id) FROM myfatoorah_payment_attempts'), external_identifier: `tick${Date.now()}`, amount: 5, currency: 'SAR', status: 'requested', requested_at: now.created_at, ...now });
+            await send('POST', `/admin/third-party/payment-method/myfatoorah/refunds/${id}/executed`);
+
+            return one(`SELECT executed_at FROM myfatoorah_refunds WHERE id=${id}`) !== null;
+        });
+        await step('RT-03e09c5363', 'who sends a listing is written down', true, async () => {
+            const account = one("SELECT id FROM sales_channel_accounts WHERE channel='noon' LIMIT 1");
+            const id = made('sales_channel_product_mappings', { account_id: account, product_id: 2, external_sku: `T${Date.now()}`, listing_key: `T${Date.now()}`, status: 'mapped', ...now });
+            const mode = 'fbn';
+            await send('POST', `/admin/sales-channels/products/${id}/fulfilment-mode`, { mode, confirm_mode: 1 });
+
+            return one(`SELECT fulfillment_mode FROM sales_channel_product_mappings WHERE id=${id}`) === mode;
+        });
+        await step('RT-19f10a0417', 'the prices of the Syrian carrier are not asked for without its key', 200, async () => (await send('POST', '/admin/third-party/delivery-syria/verify-sync')).status);
+        await step('RT-3d48f9003b', 'a parcel is not handed to the Syrian carrier without its key', '0', async () => { await send('POST', '/admin/orders/delivery-syria/dispatch', { order_id: 102580, governorate_code: 1, weight: 1 }); return one('SELECT COUNT(*) FROM delivery_syria_parcels WHERE invoice_no=102580'); });
+        await step('RT-84549b4e91', 'a word is taken out of a language', false, async () => {
+            await send('POST', '/admin/system-setup/language/translate-submit/bd', { key: Buffer.from('tick_word').toString('base64'), value: 'Tick' }, { asked: true });
+            await send('POST', '/admin/system-setup/language/remove-key/bd', { key: 'reports' }, { asked: true });
+
+            return (await send('GET', '/admin/system-setup/language/translate-list/bd')).json.some((row) => row.key === 'reports' && row.value === 'Tick word');
+        });
+    },
 };
 
 (async () => {

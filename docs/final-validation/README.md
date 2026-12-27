@@ -2,10 +2,10 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 6,995 من 8,632 وظيفة قابلة للاختبار الآن (81%)، ونجح منها 6,994، وفشل 1؛ والمجموع 9,311.**
+**اختُبرت 7,061 من 8,631 وظيفة قابلة للاختبار الآن (81.8%)، ونجح منها 7,057، وفشل 4؛ والمجموع 9,311.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 469 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 466 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
 - نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `BT-a90d55b18e`، `EX-850deb3f65`، `BT-0fe699177f`، `EX-a8cfe77898`، `TB-bbafb76eb5`، `EX-7f87c2847f`.
@@ -25,8 +25,8 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 780 | 372 | 0 | 84 | 116 | 187 | 0 | 21 | 0 |
-| لوحة الإدارة | 3432 | 2750 | 1 | 149 | 370 | 146 | 0 | 16 | 383 |
-| لوحة البائع | 904 | 701 | 0 | 71 | 42 | 45 | 0 | 45 | 119 |
+| لوحة الإدارة | 3432 | 2806 | 4 | 146 | 313 | 147 | 0 | 16 | 383 |
+| لوحة البائع | 904 | 708 | 0 | 71 | 35 | 45 | 0 | 45 | 119 |
 | تطبيق العميل | 580 | 500 | 0 | 18 | 3 | 21 | 0 | 38 | 0 |
 | تطبيق البائع | 671 | 346 | 0 | 59 | 246 | 20 | 0 | 0 | 0 |
 | إدارة المنصة من الجوال | 320 | 174 | 0 | 1 | 144 | 0 | 1 | 0 | 0 |
@@ -40,7 +40,7 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6869 | 3673 | 0 | 277 | 2446 | 390 | 12 | 71 |
+| السعودية (SA) | 6869 | 3674 | 0 | 277 | 2445 | 390 | 12 | 71 |
 | الإمارات (AE) | 6867 | 334 | 0 | 279 | 5860 | 356 | 0 | 38 |
 | الكويت (KW) | 6867 | 520 | 0 | 291 | 5654 | 364 | 0 | 38 |
 | قطر (QA) | 6867 | 354 | 0 | 291 | 5828 | 356 | 0 | 38 |
@@ -53,14 +53,14 @@
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 1986 | 1 | 55 | 227 | 52 | 0 | 0 | 523 |
+| عناوين الخادم | 2321 | 2044 | 4 | 54 | 166 | 53 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 291 | 0 | 4 | 11 | 18 | 0 | 44 | 0 |
 | شاشات اللوحات والموقع | 552 | 358 | 0 | 131 | 18 | 10 | 0 | 35 | 0 |
-| نماذج | 780 | 625 | 0 | 39 | 64 | 52 | 0 | 0 | 0 |
+| نماذج | 780 | 628 | 0 | 37 | 63 | 52 | 0 | 0 | 0 |
 | مرشحات | 192 | 161 | 0 | 19 | 2 | 10 | 0 | 0 | 0 |
 | تبويبات | 100 | 59 | 0 | 1 | 0 | 40 | 0 | 0 | 0 |
 | أزرار | 1198 | 863 | 0 | 78 | 45 | 209 | 0 | 3 | 0 |
-| تصدير وطباعة | 131 | 81 | 0 | 32 | 13 | 5 | 0 | 0 | 0 |
+| تصدير وطباعة | 131 | 83 | 0 | 32 | 11 | 5 | 0 | 0 | 0 |
 | إعدادات | 201 | 65 | 0 | 0 | 124 | 12 | 0 | 0 | 0 |
 | سياسات | 91 | 21 | 0 | 0 | 70 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 155 | 0 | 0 | 139 | 1 | 0 | 0 | 0 |
@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 32 | 31 | 1 |
-| P2 | 122 | 114 | 8 |
-| P3 | 71 | 69 | 2 |
+| P2 | 124 | 116 | 8 |
+| P3 | 72 | 70 | 2 |
 | UX | 48 | 46 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
@@ -322,6 +322,9 @@
 | DEF-CTL-133 | P3 | A delivery zone sent without a free-delivery amount failed | all | the field was read without looking whether it was sent | `a field left out means there is no free delivery` | PASSED |
 | DEF-CTL-134 | P3 | Three downloaded sheets wrote e-mail addresses with a capital first letter | all | the address was drawn as if it were a name | `the address is written as it is stored` | PASSED |
 | DEF-CTL-135 | UX | Some sentences of the panel were still English on an Arabic panel | all | their Arabic text was a copy of the English | `about eighty texts were written in Arabic (a human reader is still needed)` | PASSED |
+| DEF-CTL-136 | P3 | The sentence under a warning stayed in the language of the moment it was found | all | the finished sentence was stored in place of what it is made of | `the row keeps the sentence's key and values and it is written when it is read` | PASSED |
+| DEF-CTL-137 | P2 | The number of new orders never went down for a shop that works from the phone | all | only the list of the web panel marked an order as seen | `an order opened on the phone is seen` | PASSED |
+| DEF-CTL-138 | P2 | The balance of a shop of two markets changed its currency with the market the phone worked in | SA, AE | the answer did not say which money it adds | `the answer carries the codes of the currencies in the balance, and the app writes it by them` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -412,7 +415,7 @@
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| - | 1857 | 0 |
+| - | 1879 | 0 |
 | 390 | 176 | 0 |
 | 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
@@ -421,7 +424,7 @@
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
 | desktop | 184 | 0 |
-| desktop 1440 | 8043 | 61 |
+| desktop 1440 | 8086 | 64 |
 | desktop 1440 Arabic | 735 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 113 | 0 |
@@ -457,11 +460,11 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 11982 | 92 |
+| chromium | 12025 | 95 |
 | customer app (flutter test, live binding, driven) | 363 | 0 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
-| none (PHP) | 1857 | 0 |
+| none (PHP) | 1879 | 0 |
 | webkit | 8 | 0 |
 
 ## التكاملات الخارجية

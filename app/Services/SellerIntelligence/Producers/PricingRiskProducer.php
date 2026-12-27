@@ -5,10 +5,10 @@ namespace App\Services\SellerIntelligence\Producers;
 use App\Models\ProductPriceChange;
 use App\Models\SellerInsight;
 use App\Services\Platform\Policy;
-use App\Services\SellerCenter\Copy;
 use App\Services\SellerIntelligence\InsightDraft;
 use App\Services\SellerIntelligence\InsightMoney;
 use App\Services\SellerIntelligence\InsightProducer;
+use App\Services\SellerIntelligence\InsightSentence;
 use App\Services\SellerIntelligence\Severity\ImpactSignals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -84,11 +84,11 @@ class PricingRiskProducer implements InsightProducer
                     : 'insight_price_rose_sharply',
                 // The number and the cause, in one sentence: what it was, what it is now, and who
                 // moved it — which is most of the answer to "was this deliberate".
-                body: Copy::line('insight_body_price_moved', [
+                body: InsightSentence::line('insight_body_price_moved', [
                     'from' => $money->of(amount: (float) $change->previous_price, market: $markets[$change->product_id] ?? null),
                     'to' => $money->of(amount: (float) $change->new_price, market: $markets[$change->product_id] ?? null),
                     'percent' => round($ratio * 100, 1),
-                    'source' => translate((string) $change->source),
+                    'source' => InsightSentence::words((string) $change->source),
                 ]),
                 entityType: 'product',
                 entityId: $change->product_id,
@@ -150,7 +150,7 @@ class PricingRiskProducer implements InsightProducer
             type: self::TYPE,
             severity: SellerInsight::SEVERITY_HIGH,
             title: 'insight_price_below_cost',
-            body: Copy::choice('insight_body_below_cost_one', 'insight_body_below_cost', $products->count(), [
+            body: InsightSentence::choice('insight_body_below_cost_one', 'insight_body_below_cost', $products->count(), [
                 'value' => app(InsightMoney::class)->sum(rows: $products, amountOf: $loss),
             ]),
             entityType: 'pricing_check',

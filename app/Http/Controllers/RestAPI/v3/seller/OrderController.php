@@ -290,6 +290,11 @@ class OrderController extends Controller
             ]], 404);
         }
 
+        // The shop has seen it: the panel says so when its list of orders is opened, and the number of new orders counts what neither has shown.
+        if (($detailsList->first()->order->checked ?? 1) == 0) {
+            Order::whereKey($id)->toBase()->update(['checked' => 1]);
+        }
+
         app(CustomersASellerMayServe::class)->leaveGuestsWithoutACustomer(orders: $detailsList->pluck('order'), sellerId: (int) $seller['id']);
 
         $productList = $this->getProductListWithAllDetails(ids: $detailsList->pluck('product_id')->toArray());

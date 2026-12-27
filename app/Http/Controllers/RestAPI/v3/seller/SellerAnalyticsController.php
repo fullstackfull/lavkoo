@@ -77,10 +77,8 @@ class SellerAnalyticsController extends Controller
     {
         $sellerId = $request->seller->id;
 
-        // Counted in SQL, not by hydrating every row: `checked` is only ever
-        // cleared from the web panel, so a seller who works from the app alone
-        // accumulates an unbounded backlog — and this endpoint is polled on
-        // every home-screen load.
+        // Counted in SQL, not by hydrating every row: an order nobody opened stays counted, so the
+        // backlog has no bound, and this endpoint is polled on every home-screen load.
         $newOrderCount = $this->markets->narrowOrdersToTheWorkingMarket(Order::where([
             'seller_is' => 'seller',
             'seller_id' => $sellerId,
