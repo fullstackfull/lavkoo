@@ -4,6 +4,7 @@ namespace App\Services\SellerIntelligence;
 
 use App\Models\SellerInsight;
 use App\Services\AuditLogger;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -129,10 +130,18 @@ class IssueEscalationService
         // Measured from the last promotion where there was one, so each level has to be earned
         // separately rather than three of them landing at once on an old row.
         $since = $issue->escalation_level > 0
-            ? ($issue->updated_at ?? $issue->first_detected_at)
+            ? $this->lastRaisedAt($issue)
             : ($issue->first_detected_at ?? $issue->created_at);
 
         return $since !== null && $since->diffInHours(now()) >= $threshold;
+    }
+
+    /** Not `updated_at`: every hourly reading of a standing issue writes it. */
+    private function lastRaisedAt(SellerInsight $issue): ?Carbon
+    {
+        $last = collect($issue->metadata['escalations'] ?? [])->last();
+
+        return $last === null ? ($issue->updated_at ?? $issue->first_detected_at) : Carbon::parse($last['at']);
     }
 
     private function promote(SellerInsight $issue): void

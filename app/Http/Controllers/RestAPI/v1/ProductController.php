@@ -890,30 +890,23 @@ class ProductController extends Controller
 
     public function getDigitalProductsAuthorList(Request $request): JsonResponse
     {
-        $shop = Shop::where('slug', $request['slug'])->first();
-        $productIds = Product::active()
-            ->when($shop && $shop['author_type'] == 'admin', function ($query) {
-                return $query->where(['added_by' => 'admin']);
-            })
-            ->when($shop && $shop['author_type'] != 'admin', function ($query) use ($request, $shop) {
-                return $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]);
-            })->pluck('id')->toArray();
-        $authors = ProductManager::getProductAuthorList(productIds: $productIds);
-        return response()->json($authors->values());
+        return response()->json(ProductManager::getProductAuthorList(productIds: $this->productsOfTheShopAskedFor(request: $request))->values());
     }
 
     public function getDigitalPublishingHouseList(Request $request): JsonResponse
     {
+        return response()->json(ProductManager::getPublishingHouseList(productIds: $this->productsOfTheShopAskedFor(request: $request))->values());
+    }
+
+    /** @return list<int> what the named shop sells, or everything on sale where none is named */
+    private function productsOfTheShopAskedFor(Request $request): array
+    {
         $shop = Shop::where('slug', $request['slug'])->first();
-        $productIds = Product::active()
-            ->when($shop && $shop['author_type'] == 'admin', function ($query) {
-                return $query->where(['added_by' => 'admin']);
-            })
-            ->when($shop && $shop['author_type'] != 'admin', function ($query) use ($request, $shop) {
-                return $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]);
-            })->pluck('id')->toArray();
-        $publishingHouseList = ProductManager::getPublishingHouseList(productIds: $productIds);
-        return response()->json($publishingHouseList->values());
+
+        return Product::active()
+            ->when($shop && $shop['author_type'] == 'admin', fn ($query) => $query->where(['added_by' => 'admin']))
+            ->when($shop && $shop['author_type'] != 'admin', fn ($query) => $query->where(['added_by' => 'seller', 'user_id' => $shop['seller_id']]))
+            ->pluck('id')->toArray();
     }
 
     #[ApiDoc(

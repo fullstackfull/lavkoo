@@ -10,6 +10,7 @@ use App\Models\SalesChannelAccount;
 use App\Services\Accounting\Odoo\OdooOutbox;
 use RuntimeException;
 use App\Services\Accounting\Odoo\OdooPostingRun;
+use App\Services\Accounting\Odoo\OdooPreflightRun;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
@@ -143,6 +144,18 @@ class OdooOutboxTest extends TestCase
         $this->assertSame(OdooPosting::POSTED, OdooPosting::first()->state);
         $this->assertNull(OdooPosting::first()->verified_at, 'Odoo answered the create directly; nothing needed verifying');
         $this->assertStringContainsString($row->odoo_ref, $this->objectCalls()[1], 'our reference goes into the entry');
+    }
+
+    public function test_the_scheduled_run_posts_what_is_waiting_by_itself(): void
+    {
+        config(['odoo.auto_enqueue_enabled' => true]);
+        $this->enqueued('10');
+        $this->fake(['search' => $this->odooXml([]), 'create' => $this->odooXml(91)]);
+        $this->mock(OdooPreflightRun::class)->shouldReceive('run')->once()->andReturn($this->odooPreflight());
+
+        $this->artisan('odoo:drain')->expectsOutputToContain('claimed 1 · posted 1')->assertSuccessful();
+
+        $this->assertSame([OdooPosting::POSTED, 91], [OdooPosting::sole()->state, OdooPosting::sole()->odoo_move_id]);
     }
 
     public function test_a_posted_row_is_never_worked_again(): void

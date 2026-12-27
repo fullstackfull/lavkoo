@@ -107,7 +107,7 @@ class StorefrontWalletClosedTest extends ApiAddressTestCase
 
         $this->asCustomer($customer)->withHeader('X-Storefront', 'SA')->getJson(self::BY_WALLET)
             ->assertStatus(403)
-            ->assertJsonPath('message', 'inefficient balance in your wallet to pay for this order');
+            ->assertJsonPath('message', 'Your wallet balance does not cover this order');
     }
 
     public function test_while_the_switch_is_off_the_wallet_handler_answers_what_it_always_did(): void
@@ -120,7 +120,7 @@ class StorefrontWalletClosedTest extends ApiAddressTestCase
 
         $this->asCustomer($customer)->withHeader('X-Storefront', 'KW')->getJson(self::BY_WALLET)
             ->assertStatus(403)
-            ->assertJsonPath('message', 'inefficient balance in your wallet to pay for this order');
+            ->assertJsonPath('message', 'Your wallet balance does not cover this order');
     }
 
     // ---- the middleware itself, and the routes that carry it ---------------------------------------------------------------------

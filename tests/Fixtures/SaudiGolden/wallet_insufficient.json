@@ -1,6 +1,6 @@
 {
     "body": {
-        "message": "inefficient balance in your wallet to pay for this order"
+        "message": "Your wallet balance does not cover this order"
     },
     "rows": {
         "carts_left": 1,

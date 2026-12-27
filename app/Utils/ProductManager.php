@@ -1906,12 +1906,13 @@ class ProductManager
         return $stockProduct->merge($outOfStock);
     }
 
-    public static function getPublishingHouseList($productIds = [], $vendorId = null, $type = null): mixed
+    /** @param array<int, int|string>|null $productIds the products whose names are asked for, or null for those of the whole platform; none asked for is none answered */
+    public static function getPublishingHouseList(?array $productIds = null, $vendorId = null, $type = null): mixed
     {
         $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
             ->withCount(['publishingHouseProducts' => function ($query) use ($productIds, $vendorId, $type) {
                 return $query->whereHas('product', function ($query) use ($productIds, $vendorId, $type) {
-                    return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds) {
+                    return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds) {
                         return $query->whereIn('id', $productIds);
                     })->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
                         return $query->where(['added_by' => 'admin']);
@@ -1928,9 +1929,9 @@ class ProductManager
                         });
                     });
                 });
-            }])->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+            }])->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
                 return $query->whereHas('publishingHouseProducts.product', function ($query) use ($productIds, $vendorId) {
-                    return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+                    return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
                         return $query->whereIn('id', $productIds);
                     })->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
                         return $query->where(['added_by' => 'admin']);
@@ -1956,7 +1957,7 @@ class ProductManager
         $productCount = Product::active()
             ->where(['product_type' => 'digital'])
             ->whereNotIn('id', $productIdsArray)
-            ->when(!empty($productIds), function ($query) use ($productIds) {
+            ->when($productIds !== null, function ($query) use ($productIds) {
                 return $query->whereIn('id', $productIds);
             })
             ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
@@ -1989,11 +1990,12 @@ class ProductManager
         return $publishingHouseList;
     }
 
-    public static function getProductAuthorList($productIds = [], $vendorId = null): mixed
+    /** @param array<int, int|string>|null $productIds the products whose names are asked for, or null for those of the whole platform; none asked for is none answered */
+    public static function getProductAuthorList(?array $productIds = null, $vendorId = null): mixed
     {
         $authorList = Author::withCount(['digitalProductAuthor' => function ($query) use ($productIds, $vendorId) {
             return $query->whereHas('product', function ($query) use ($productIds, $vendorId) {
-                return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+                return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
                     return $query->whereIn('id', $productIds);
                 })
                     ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
@@ -2009,9 +2011,9 @@ class ProductManager
                         return $query->whereHas('flashDealProducts.flashDeal');
                     });
             });
-        }])->when(!empty($productIds), function ($query) use ($productIds, $vendorId) {
+        }])->when($productIds !== null, function ($query) use ($productIds, $vendorId) {
             return $query->whereHas('digitalProductAuthor.product', function ($query) use ($productIds, $vendorId) {
-                return $query->active()->where('product_type', 'digital')->when(!empty($productIds), function ($query) use ($productIds) {
+                return $query->active()->where('product_type', 'digital')->when($productIds !== null, function ($query) use ($productIds) {
                     return $query->whereIn('id', $productIds);
                 })
                     ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {
@@ -2038,7 +2040,7 @@ class ProductManager
         $productCount = Product::active()
             ->where(['product_type' => 'digital'])
             ->whereNotIn('id', $productIdsArray)
-            ->when(!empty($productIds), function ($query) use ($productIds) {
+            ->when($productIds !== null, function ($query) use ($productIds) {
                 return $query->whereIn('id', $productIds);
             })
             ->when($vendorId && $vendorId == 0, function ($query) use ($vendorId) {

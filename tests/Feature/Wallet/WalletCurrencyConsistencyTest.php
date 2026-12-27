@@ -136,7 +136,7 @@ class WalletCurrencyConsistencyTest extends TestCase
             $response->assertOk()->assertJsonPath('order_ids', [100001]);
             $this->assertSame(['orders' => 1, 'paid_orders' => 1, 'wallet_transactions' => 1, 'debited' => '10.010000', 'wallet_balance' => '0.000000'], $this->walletLedgerOf(customerId: $customer->id));
         } else {
-            $response->assertStatus(403)->assertExactJson(['message' => 'inefficient balance in your wallet to pay for this order']);
+            $response->assertStatus(403)->assertExactJson(['message' => 'Your wallet balance does not cover this order']);
             $this->assertSame($before, $this->walletLedgerOf(customerId: $customer->id));
             $this->assertSame(10, (int) DB::table('products')->where('id', 1)->value('current_stock'));
         }

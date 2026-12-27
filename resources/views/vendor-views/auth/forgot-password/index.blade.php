@@ -80,7 +80,7 @@
     </x-slot:scripts>
 
     <x-slot:after>
-        <span class="system-default-country-code" data-value="{{ StorefrontCatalog::country() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
+        <span class="system-default-country-code" data-value="{{ StorefrontCatalog::countryOfTheVisitor() ?? getWebConfig(name: 'country_code') ?? 'us' }}"></span>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInput.js') }}"></script>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/utils.js') }}"></script>
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInout-validation.js') }}"></script>

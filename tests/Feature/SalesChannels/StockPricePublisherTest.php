@@ -416,6 +416,24 @@ class StockPricePublisherTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_the_scheduled_runs_offer_the_quantity_and_the_price_and_then_ask_what_became_of_them(): void
+    {
+        $this->stock(20);
+        $mapping = $this->listing();
+        $this->fakeBatches('SUCCESS');
+
+        $this->artisan('channels:publish', ['--only' => 'stock,price,shipments'])->assertSuccessful();
+
+        $sent = array_merge(...array_map(static fn (Request $request): array => $request->data()['items'], $this->sentTo('price-and-inventory')));
+        $this->assertSame([20], array_column($sent, 'quantity'));
+        $this->assertEquals([49.95], array_column($sent, 'salePrice'));
+        $this->assertSame(['queued', 'queued'], [$mapping->refresh()->snapshot['publish']['stock']['state'], $mapping->snapshot['publish']['price']['state']]);
+
+        $this->artisan('channels:publish', ['--only' => 'settle'])->assertSuccessful();
+
+        $this->assertSame(['applied', 'applied'], [$mapping->refresh()->snapshot['publish']['stock']['state'], $mapping->snapshot['publish']['price']['state']]);
+    }
+
     // ---- following up -----------------------------------------------------------------------------------
 
     public function test_a_batch_result_settles_each_item_and_says_why_one_failed(): void
