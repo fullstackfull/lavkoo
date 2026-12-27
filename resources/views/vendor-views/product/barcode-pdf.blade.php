@@ -1,41 +1,44 @@
+@use('App\Services\SellerCenter\Shell')
+@php($shopName = $product->added_by === 'seller' ? ($product->seller?->shop?->name ?? getInHouseShopConfig(key: 'name')) : getInHouseShopConfig(key: 'name'))
 <!DOCTYPE html>
-<html lang="en">
-
+<html dir="{{ Shell::isRtl() ? 'rtl' : 'ltr' }}">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>{{ translate("product_barcode") }}</title>
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/bootstrap.css') }}" />
+    <meta charset="utf-8">
+    <title>{{ translate('product_barcode') }}</title>
+    <style>
+        body { font-family: tajawal, sans-serif; font-size: 10pt; color: #0B2E22; }
+        table { width: 100%; border-collapse: separate; border-spacing: 2.5mm; }
+        tr { page-break-inside: avoid; }
+        td { width: 33.33%; padding: 3mm 2mm; border: 0.25mm solid #C7D3C2; text-align: center; vertical-align: top; }
+        .blank { border: 0; }
+        .shop { color: #4F6B60; font-size: 8.5pt; }
+        .name { font-weight: bold; }
+        .price { color: #053522; font-size: 11.5pt; font-weight: bold; }
+        .code { font-size: 9pt; }
+    </style>
 </head>
-
 <body>
-    @if ($quantity)
-        <div class="container">
-            <div class="row">
-                @for ($i = 0; $i < $quantity; $i++)
-                    @if ($i % 3 == 0 && $i != 0)
-            </div>
-            <div class="row">
-    @endif
-    <div align="center" class="col-xs-4" style="border: 1px dotted #CCC; margin: 5px; width: 27%;">
-        <span class="text-capitalize text-bold">
-            @if($product->added_by == 'seller')
-                {{ isset($product?->seller?->shop->name) ? Str::limit($product->seller->shop->name, 20) : getInHouseShopConfig(key: 'name') }}
-            @elseif($product->added_by == 'admin')
-                {{ getInHouseShopConfig(key: 'name') }}
-            @endif
-        </span>
-        <span class="product-name" style="display: block">{{ Str::limit($product->name, 30) }}</span>
-        <span class="currency">
-            {{ $product['selling_price'] . ' ' . productMoney(product: $product, amount: $product->unit_price)  }}</span>
-        <br>
-        <div class="bar-code" style="margin-left: 10px !important; font-weight:bold">{!! DNS1D::getBarcodeHTML($product->code, 'C128') !!}</div>
-        <p class="">{{ translate('code') }} :
-            {{ $product->code }}</p>
-    </div>
-    @endfor
-    </div>
-    </div>
-    @endif
+@if ($quantity)
+    <table>
+        @foreach (array_chunk(range(1, $quantity), 3) as $row)
+            <tr>
+                @foreach ($row as $label)
+                    <td>
+                        <div class="shop">{{ Str::limit($shopName, 20) }}</div>
+                        <div class="name">{{ Str::limit($product->name, 30) }}</div>
+                        <div class="price"><bdo dir="ltr">{{ productMoney(product: $product, amount: $product->unit_price) }}</bdo></div>
+                        @if ($product->code)
+                            <barcode code="{{ $product->code }}" type="C128A" size="0.8" height="1"/>
+                        @endif
+                        <div class="code">{{ translate('code') }}: <bdo dir="ltr">{{ $product->code }}</bdo></div>
+                    </td>
+                @endforeach
+                @for ($blank = count($row); $blank < 3; $blank++)
+                    <td class="blank"></td>
+                @endfor
+            </tr>
+        @endforeach
+    </table>
+@endif
 </body>
-
 </html>

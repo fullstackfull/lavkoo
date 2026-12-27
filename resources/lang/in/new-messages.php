@@ -4158,4 +4158,5 @@ return [
 	'refund_on_order_line' => 'ऑर्डर लाइन पर रिफ़ंड',
 	'commission_returned_on_refund_of_order_line' => 'ऑर्डर लाइन के रिफ़ंड पर कमीशन वापस',
 	'withdrawal' => 'निकासी',
+	'please_do_not_refresh_this_page' => 'कृपया इस पृष्ठ को रीफ़्रेश न करें, हम आपको भुगतान पृष्ठ पर ले जा रहे हैं',
 ];

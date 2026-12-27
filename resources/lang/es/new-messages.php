@@ -5337,7 +5337,7 @@ return [
 	'total_Deliveryman_incentive' => 'Total Deliveryman incentive',
 	'total_Order_Amount' => 'Total Order Amount',
 	'additional_information' => 'Additional information',
-	'totals' => 'Totals',
+	'totals' => 'Totales',
 	'admin_Discount' => 'Admin Discount',
 	'vendor_Discount' => 'Vendor Discount',
 	'admin_Commission' => 'Admin Commission',
@@ -11465,4 +11465,5 @@ return [
 	'refund_on_order_line' => 'Reembolso de la línea de pedido',
 	'commission_returned_on_refund_of_order_line' => 'Comisión devuelta por el reembolso de la línea de pedido',
 	'withdrawal' => 'Retirada',
+	'please_do_not_refresh_this_page' => 'No actualices esta página, te llevamos a la página de pago',
 ];

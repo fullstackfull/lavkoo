@@ -3,6 +3,7 @@
 namespace Tests\Feature\Migrations;
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -349,6 +350,21 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         }
     }
 
+    /** As `tests/Fixtures/whole-shop-structure.json` has it: no migration makes this table, and production has it without a unique key. */
+    private function createTheTableOfProductFigures(): void
+    {
+        Schema::create('product_metrics', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            foreach (['sales_30d', 'views_30d', 'carted_30d', 'wishlist_count'] as $count) {
+                $table->unsignedInteger($count)->default(0);
+            }
+            $table->decimal('rating', 4, 2)->default(0);
+            $table->timestamp('computed_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
     /** The tables that came with the dump, as the rest of the suite draws them, and one row in each. */
     private function buildTheInstallationsTables(): void
     {
@@ -375,6 +391,7 @@ class EveryColumnAddedToTheInstallationsTablesRollsBackTest extends TestCase
         $this->createGuestUsersTable(keepsSecrets: false);
         $this->buildThemeWorld(withCountryColumn: false);
         $this->createTheThemeAssetsTable();
+        $this->createTheTableOfProductFigures();
 
         Schema::withoutForeignKeyConstraints(function (): void {
             foreach ($this->tablesOfThisDatabase() as $table) {

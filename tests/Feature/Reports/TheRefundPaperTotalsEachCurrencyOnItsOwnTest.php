@@ -192,12 +192,12 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY]);
     }
 
-    /** @return list<string> the text of each row of the paper's table, below its headings */
+    /** @return list<string> the text of each row of the paper's tables, one table for a currency, below their headings */
     private function theTableOfThePaper(): array
     {
         $paper = $this->thePaper();
-        $this->assertSame(1, preg_match('/__product-table.*?<tbody>(.*?)<\/tbody>/s', $paper, $table), 'the paper has the one table');
-        preg_match_all('/<tr>(.*?)<\/tr>/s', $table[1], $rows);
+        $this->assertGreaterThan(0, preg_match_all('/<table class="paper-rows".*?<tbody>(.*?)<\/tbody>/s', $paper, $tables), 'the paper has a table');
+        preg_match_all('/<tr\b[^>]*>(.*?)<\/tr>/s', implode($tables[1]), $rows);
 
         return array_map(static fn (string $row): string => trim((string) preg_replace('/[\s—]+/u', ' ', html_entity_decode(strip_tags($row)))), $rows[1]);
     }

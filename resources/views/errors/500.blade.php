@@ -15,6 +15,9 @@
                     <br>
                     {{translate('Try_after_sometime')}}
                 </p>
+                <div class="text-center">
+                    <a class="btn btn-primary font-weight-bold" href="{{ route('home') }}">{{ translate('home') }}</a>
+                </div>
             </div>
         </div>
     </div>

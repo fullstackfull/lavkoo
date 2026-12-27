@@ -7,6 +7,7 @@ use App\Exports\ProductReportExport;
 use App\Exports\ProductStockReportExport;
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Documents\Paper;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\SellerReportService;
 use App\Utils\Helpers;
@@ -309,14 +310,7 @@ class SellerReportController extends Controller
             'total_blocks' => app(\App\Services\Reports\OrderReportTotals::class)->perCurrency(orders: $orders),
         ]);
 
-        $mpdf = new \Mpdf\Mpdf([
-            'default_font' => 'FreeSerif',
-            'mode' => 'utf-8',
-            'format' => [190, 250],
-            'autoLangToFont' => true,
-        ]);
-        $mpdf->autoScriptToLang = true;
-        $mpdf->autoLangToFont = true;
+        $mpdf = Paper::sheet();
         $mpdf->WriteHTML(View::make('admin-views.transaction.total_orders_report_pdf', ['data' => $data])->render());
 
         // Returned as a body rather than written to the output stream: a mobile

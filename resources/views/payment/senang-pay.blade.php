@@ -3,11 +3,12 @@
 @section('content')
 
     @if(isset($config))
-        <div>
-            <h1 class="text-center my-3">{{ "Please do not refresh this page..." }}</h1>
-        </div>
+        <div class="lk-card">
+        <div class="lk-wait" role="status"></div>
+        <h1>{{ translate('please_do_not_refresh_this_page') }}</h1>
+    </div>
 
-        <div class="row justify-content-center">
+        <div hidden>
             <div class="col-md-6 mb-4">
                 <div class="card">
                     <div class="card-body" style="height: 70px">

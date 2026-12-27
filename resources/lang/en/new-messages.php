@@ -15087,4 +15087,5 @@ return [
 	'refund_on_order_line' => 'Refund on order line',
 	'commission_returned_on_refund_of_order_line' => 'Commission returned on the refund of order line',
 	'withdrawal' => 'Withdrawal',
+	'please_do_not_refresh_this_page' => 'Please do not refresh this page, we are taking you to the payment page',
 ];

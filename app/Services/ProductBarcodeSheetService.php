@@ -3,10 +3,11 @@
 namespace App\Services;
 
 use App\Models\Product;
-use Barryvdh\DomPDF\PDF;
+use App\Services\Documents\Paper;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
+use Mpdf\Output\Destination;
 
 /**
  * The barcode sheet of a product, as the seller apps print it.
@@ -62,8 +63,12 @@ class ProductBarcodeSheetService
 
     public function streamSheet(Product $product, int $quantity): Response
     {
-        return app()->make(PDF::class)
-            ->loadView('vendor-views.product.barcode-pdf', compact('product', 'quantity'))
-            ->stream('barcode.pdf');
+        $paper = Paper::sheet(settings: ['format' => 'A4', 'margin_left' => 8, 'margin_right' => 8, 'margin_top' => 8, 'margin_bottom' => 8]);
+        $paper->WriteHTML(view('vendor-views.product.barcode-pdf', compact('product', 'quantity'))->render());
+
+        return response($paper->Output('', Destination::STRING_RETURN), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="barcode.pdf"',
+        ]);
     }
 }

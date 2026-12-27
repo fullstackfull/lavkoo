@@ -274,7 +274,7 @@
                         '#form-customer option:selected').text() + '{{ translate('to_wallet') }}',
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonColor: '#377dff',
+                confirmButtonColor: '#053522',
                 cancelButtonColor: '#dd3333',
                 cancelButtonText: '{{ translate('no') }}',
                 confirmButtonText: '{{ translate('add') }}',

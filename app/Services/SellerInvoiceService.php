@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Seller;
+use App\Services\Documents\Paper;
 use App\Traits\PdfGenerator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as ViewFactory;
@@ -74,14 +75,7 @@ class SellerInvoiceService
      */
     public function bytes(Order $order, int|string $sellerId): array
     {
-        $mpdf = new \Mpdf\Mpdf([
-            'default_font' => 'FreeSerif',
-            'mode' => 'utf-8',
-            'format' => [190, 250],
-            'autoLangToFont' => true,
-        ]);
-        $mpdf->autoScriptToLang = true;
-        $mpdf->autoLangToFont = true;
+        $mpdf = Paper::sheet();
         $mpdf->SetHTMLFooter(self::footerHtml(requestFrom: 'vendor'));
         $mpdf->WriteHTML($this->html($order, $sellerId));
 

@@ -4308,4 +4308,5 @@ return [
 	'refund_on_order_line' => 'অর্ডার লাইনে ফেরত',
 	'commission_returned_on_refund_of_order_line' => 'অর্ডার লাইনের ফেরতে কমিশন ফেরত',
 	'withdrawal' => 'উত্তোলন',
+	'please_do_not_refresh_this_page' => 'অনুগ্রহ করে এই পৃষ্ঠাটি রিফ্রেশ করবেন না, আমরা আপনাকে পেমেন্ট পৃষ্ঠায় নিয়ে যাচ্ছি',
 ];

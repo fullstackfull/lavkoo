@@ -183,7 +183,7 @@ class TheEarningDocumentIsPrintedInTheMoneyOfItsRowTest extends ApiAddressTestCa
     private function documentOf(DOMElement $line): array
     {
         $html = $this->post(route('admin.report.admin-earning-duration-download-pdf'), $this->fieldsOf($line))->assertOk()->getContent();
-        preg_match_all('/<td class="text-right">\s*(?:<b>)?\s*([^<]*\d[^<]*?)\s*</u', $html, $figures);
+        preg_match_all('/<td align="(?:left|right)"><span dir="ltr">\s*([^<]*\d[^<]*?)\s*</u', $html, $figures);
 
         return $figures[1];
     }

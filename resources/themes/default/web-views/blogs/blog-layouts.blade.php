@@ -1,3 +1,6 @@
+@use('App\Services\Theme\Experience\ExperienceStyles')
+@use('App\Services\Theme\StorefrontThemeRenderer')
+@use('App\Services\Theme\ThemeManager')
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'ltr' }}">
 
@@ -66,10 +69,24 @@
 
     <link rel="stylesheet" href="{{theme_asset(path: 'public/assets/front-end/css/custom.css')}}">
 
+    @php($settings = app(StorefrontThemeRenderer::class)->publishedGlobalSettings(app(ThemeManager::class)))
+    @if($look = $settings['experience'] ?? null)
+        @include('partials.experience.head', ['experience' => $look])
+        @if(in_array(request('theme'), ['dark', 'light'], true))
+            <script>document.documentElement.dataset.lkMode = document.documentElement.dataset.kTheme = '{{ request('theme') }}';</script>
+        @endif
+        @include('partials.theme-global-tokens', ['themeSettings' => $settings])
+        <style>
+            .blog-root-container, #app-blog-preloader { background: var(--lk-background); color: var(--lk-text); }
+            #app-blog-preloader .app-ball { background: var(--lk-primary); }
+        </style>
+    @endif
+
     {!! getSystemDynamicPartials(type: 'analytics_script') !!}
 </head>
 
-<body class="toolbar-enabled">
+<body class="toolbar-enabled{{ $look ? ' k k-store lk' : '' }}"
+    @if($look) @foreach(ExperienceStyles::attributes($look) as $name => $value) {{ $name }}="{{ $value }}" @endforeach @endif>
 
 @yield('content')
 

@@ -1,0 +1,110 @@
+<?php
+
+namespace Tests\Unit\Architecture;
+
+use App\Services\Documents\Paper;
+use Illuminate\Support\Facades\File;
+use Tests\TestCase;
+
+/** What leaves the site's own pages (letters, printed papers, the lone pages of a payment or an error) is drawn from one look and none of the old ones. */
+class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
+{
+    private const OLD_COLOURS = ['#0177cd', '#1455ac', '#006161', '#334257', '#377dff', '#2563eb', '#0d6efd', '#673ab7'];
+
+    private const PRINTED = ['views/admin-views', 'views/vendor-views'];
+
+    private const INVOICES = ['views/admin-views/order/invoice', 'views/vendor-views/order/invoice', 'themes/default/web-views/order/invoice'];
+
+    private const LONE_PAGES = [
+        'web-views/marketing/unsubscribed', 'payment/myfatoorah-pending', 'payment/layouts/master', 'payment-methods/mtn-cash/payment',
+    ];
+
+    public function test_every_letter_is_written_in_the_lavkoo_frame(): void
+    {
+        $letters = collect(File::allFiles(resource_path('views/email-templates')))
+            ->reject(fn ($file) => str_contains($file->getRelativePathname(), 'partials'));
+
+        $this->assertGreaterThan(15, $letters->count());
+
+        foreach ($letters as $letter) {
+            $this->assertMatchesRegularExpression('/<x-letter|components\.letter|email-templates\./', $letter->getContents(), $letter->getRelativePathname());
+            $this->assertNoOldColour($letter->getContents(), $letter->getRelativePathname());
+        }
+    }
+
+    public function test_the_three_letters_of_an_order_take_their_figures_from_the_one_partial_that_reads_every_discount(): void
+    {
+        $templates = 'views/admin-views/business-settings/email-template/';
+
+        foreach (['customer-mail-template/order-place', 'admin-mail-template/order-received', 'vendor-mail-template/order-received'] as $letter) {
+            $this->assertStringContainsString('partials-design.order-figures', File::get(resource_path($templates . $letter . '.blade.php')), $letter);
+        }
+
+        $figures = File::get(resource_path($templates . 'partials-design/order-figures.blade.php'));
+        foreach (['referral_discount', 'extra_discount', 'coupon_discount'] as $discount) {
+            $this->assertStringContainsString("translate('{$discount}')", $figures);
+        }
+    }
+
+    public function test_every_printed_report_is_on_the_lavkoo_paper(): void
+    {
+        $reports = collect(self::PRINTED)->flatMap(fn (string $folder) => File::allFiles(resource_path($folder)))
+            ->filter(fn ($file) => str_ends_with($file->getFilename(), 'pdf.blade.php') && $file->getFilename() !== 'barcode-pdf.blade.php');
+
+        $this->assertCount(12, $reports);
+
+        foreach ($reports as $report) {
+            $this->assertStringContainsString('<x-paper ', $report->getContents(), $report->getRelativePathname());
+        }
+
+        foreach (self::INVOICES as $invoice) {
+            $words = File::get(resource_path($invoice . '.blade.php'));
+            $this->assertStringContainsString("@include('partials.invoice._style')", $words, $invoice);
+            $this->assertStringNotContainsString('<style>', $words, $invoice);
+        }
+    }
+
+    /** The goods of an order are the sum of each line's own price times its own quantity, never the sum of the prices times the sum of the quantities. */
+    public function test_a_printed_order_adds_its_lines_one_by_one(): void
+    {
+        foreach (self::PRINTED as $folder) {
+            $words = File::get(resource_path($folder . '/transaction/order_wise_pdf.blade.php'));
+            $this->assertDoesNotMatchRegularExpression("/sum\\('price'\\)|sum\\('qty'\\)/", $words, $folder);
+        }
+    }
+
+    public function test_a_lone_page_takes_its_look_from_the_one_partial(): void
+    {
+        foreach (self::LONE_PAGES as $page) {
+            $words = File::get(resource_path("views/{$page}.blade.php"));
+            $this->assertStringContainsString("@include('partials.plain-page.look')", $words, $page);
+            $this->assertNoOldColour($words, $page);
+        }
+    }
+
+    public function test_only_the_paper_service_opens_a_sheet(): void
+    {
+        $opened = collect(File::allFiles(app_path()))
+            ->filter(fn ($file) => preg_match('/new\s+\\\\?(Mpdf\\\\)?Mpdf\s*\(/', $file->getContents()) === 1)
+            ->map(fn ($file) => $file->getRelativePathname())->values()->all();
+
+        $this->assertSame(['Services/Documents/Paper.php'], $opened);
+    }
+
+    public function test_an_arabic_paper_carries_the_shops_own_typeface(): void
+    {
+        $sheet = Paper::sheet();
+        $sheet->SetCompression(false);
+        $sheet->WriteHTML('<p dir="rtl">الفاتورة LAVKOO</p>');
+        preg_match_all('/\/BaseFont \/\w+\+([\w-]+)/', $sheet->Output('', 'S'), $typefaces);
+
+        $this->assertSame(['Tajawal-Regular'], array_values(array_unique($typefaces[1])));
+    }
+
+    private function assertNoOldColour(string $words, string $where): void
+    {
+        foreach (self::OLD_COLOURS as $colour) {
+            $this->assertStringNotContainsString($colour, strtolower($words), $where);
+        }
+    }
+}

@@ -2,8 +2,8 @@
 
 namespace App\Services\SellerCenter;
 
+use App\Services\Documents\Paper;
 use Illuminate\Support\Collection;
-use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 
 /**
@@ -19,8 +19,8 @@ final class ShippingLabels
     /** @param Collection<int, \App\Models\Order> $orders */
     public function pdf(Collection $orders): string
     {
-        $paper = new Mpdf([
-            'default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => self::MILLIMETRES, 'autoLangToFont' => true, 'autoScriptToLang' => true,
+        $paper = Paper::sheet(settings: [
+            'format' => self::MILLIMETRES,
             'margin_left' => self::MARGIN, 'margin_right' => self::MARGIN, 'margin_top' => self::MARGIN, 'margin_bottom' => self::MARGIN,
         ]);
         $paper->WriteHTML(view('seller-views.orders.labels', ['orders' => $orders])->render());

@@ -11399,4 +11399,5 @@ return [
 	'refund_on_order_line' => 'استرداد لبند الطلب',
 	'commission_returned_on_refund_of_order_line' => 'إعادة العمولة بعد استرداد بند الطلب',
 	'withdrawal' => 'سحب رصيد',
+	'please_do_not_refresh_this_page' => 'يرجى عدم تحديث هذه الصفحة، ننقلك الآن إلى صفحة الدفع',
 ];

@@ -1,4 +1,5 @@
 @use('App\Services\Address\AddressSnapshotLines')
+@use('App\Services\Documents\PaperLogo')
 @use('App\Services\SellerCenter\Shell')
 <!DOCTYPE html>
 <html dir="{{ Shell::isRtl() ? 'rtl' : 'ltr' }}">
@@ -6,7 +7,7 @@
     <meta charset="UTF-8">
     <title>{{ translate('print_labels') }}</title>
     <style>
-        body { font-size: 11pt; color: #000; }
+        body { font-family: tajawal, sans-serif; font-size: 11pt; color: #000; }
         table { width: 100%; border-collapse: collapse; }
         td { padding: 1mm 0; vertical-align: top; }
         .rule { border-top: 0.4mm solid #000; padding-top: 2.5mm; }
@@ -25,9 +26,12 @@
     @if (!$loop->first)
         <pagebreak />
     @endif
+    @if ($logo = PaperLogo::path())
+        <div class="center"><img src="{{ $logo }}" height="34" alt=""></div>
+    @endif
     <table>
         <tr>
-            <td>
+            <td class="rule">
                 <div class="small">{{ translate('from') }}</div>
                 <div><b>{{ $sender?->name }}</b></div>
                 <div class="small">{{ $sender?->address }}</div>

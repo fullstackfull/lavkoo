@@ -19,13 +19,19 @@ final class LetterBrand
     /** @param array{path?: string|null, status?: int|string|null}|null $chosen the logo set for this letter, when one is */
     public static function logo(?array $chosen = null): string
     {
-        foreach ([$chosen, getWebConfig(name: 'company_web_logo')] as $logo) {
-            if (self::isDrawable(picture: $logo)) {
-                return $logo['path'];
+        return self::firstDrawable(pictures: [$chosen, getWebConfig(name: 'company_web_logo')]) ?? self::picture(name: 'logo-green');
+    }
+
+    /** @param list<mixed> $pictures as the settings hold them, the preferred one first */
+    public static function firstDrawable(array $pictures): ?string
+    {
+        foreach ($pictures as $picture) {
+            if (self::isDrawable(picture: $picture)) {
+                return $picture['path'];
             }
         }
 
-        return self::picture(name: 'logo-green');
+        return null;
     }
 
     /** The letters about an order have one picture, and the panel calls it their logo; the others have a picture of their own and a logo beside it. */
