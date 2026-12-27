@@ -1363,9 +1363,9 @@ function stockStatus(quantity, buttonDisableOrEnableClassName, inputQuantityClas
     let inputQuantity = $("." + inputQuantityClassName);
 
     if (quantity <= 0) {
-        elementStockStatusInQuickView.removeClass("text-success").addClass("text-danger");
+        elementStockStatusInQuickView.removeClass("text-success bg-success").addClass("text-danger bg-danger");
         elementStockStatusInQuickView.html(
-            `<i class="tio-checkmark-circle-outlined"></i> ` + stockOutMessage
+            `<i class="fi fi-rr-cross-circle"></i> ` + stockOutMessage
         );
         productStockMessage("out-of-stock");
         buttonDisableOrEnableFunction(buttonDisableOrEnableClassName, true);
@@ -1378,10 +1378,10 @@ function stockStatus(quantity, buttonDisableOrEnableClassName, inputQuantityClas
     } else {
         $(".pos-alert-message").addClass("d-none");
         elementStockStatusInQuickView
-            .removeClass("text-danger")
-            .addClass("text-success");
+            .removeClass("text-danger bg-danger")
+            .addClass("text-success bg-success");
         elementStockStatusInQuickView.html(
-            `<i class="tio-checkmark-circle-outlined"></i> ` + stockInMessage
+            `<i class="fi fi-rr-check-circle"></i> ` + stockInMessage
         );
         buttonDisableOrEnableFunction(buttonDisableOrEnableClassName, false);
         $(".btn-number[data-type='minus']").attr("disabled", false);

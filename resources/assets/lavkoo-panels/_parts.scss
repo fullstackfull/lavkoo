@@ -187,6 +187,7 @@ body.v2-active .dropdown-menu .dropdown-item:is(:hover, :focus, .active) { backg
 body.v2-active :is(.modal-content, .offcanvas, .swal2-popup) { background: var(--p-surface); color: var(--p-text-2); border: 1px solid var(--p-glass-edge); box-shadow: var(--p-float); }
 body.v2-active :is(.modal-content, .swal2-popup) { border-radius: var(--p-r-lg); }
 body.v2-active .modal-backdrop { --bs-backdrop-bg: #031b14; background-color: #031b14; }
+body.v2-active .modal-backdrop.show { opacity: .5; }
 body.v2-active :is(.modal-header, .offcanvas-header) { border-color: var(--p-line); background: transparent; }
 body.v2-active .modal-footer { border-color: var(--p-line); }
 body.v2-active :is(.modal-title, .offcanvas-title, .swal2-title) { color: var(--p-text); font-weight: 700; }

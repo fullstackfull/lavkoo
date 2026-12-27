@@ -1,7 +1,7 @@
 // The buttons and forms of the seller's panel the journeys do not press, each held to what it does: the window it opens, the row it writes.
 //
 //   node tests/Browser/validation/g1-the-buttons-of-the-shops-panel.js [--record] [--only=windows,products,…] [--steps=BT-…]
-const { launch, go, rows, judge, PASSWORD } = require('./lib');
+const { launch, go: open, rows, judge, PASSWORD } = require('./lib');
 const { inThePanel } = require('./panels');
 
 const said = (name) => (process.argv.find((word) => word.startsWith(`--${name}=`)) || '').split('=')[1]?.split(',');
@@ -13,6 +13,8 @@ const SELLER = 'seller1.sa@world.test';
 let page;
 let browser;
 
+/** A page that is still answering an earlier press gives way to this one. */
+const go = (visitor, address) => open(visitor, address).catch(async (fault) => { if (!String(fault).includes('ERR_ABORTED')) throw fault; await visitor.waitForTimeout(1500); await open(visitor, address); });
 const button = (id) => page.locator(`[data-feature="${id}"]`);
 const seen = (id) => button(id).locator('visible=true').first();
 const pause = (time) => page.waitForTimeout(time);
@@ -261,7 +263,7 @@ const groups = {
             await go(page, '/vendor/audit');
             await pause(900);
             const open = () => page.evaluate(() => { const link = [...document.querySelectorAll('nav a, aside a, nav button, aside button, nav summary, aside summary')].filter((one) => { const box = one.getBoundingClientRect(); return box.width > 60 && box.left >= -2 && box.right <= innerWidth + 2 && box.top > 60 && box.top < innerHeight - 120 && one.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)); }); return link.length > 3; });
-            const before = await open();
+            const before = await shelf();
             await seen(id).click();
             await pause(900);
 
@@ -329,6 +331,115 @@ const groups = {
         });
         await step('BT-faa8191559', 'one product leaves the clearance', [2, 1], () => remove('BT-faa8191559'));
         await step('BT-929c956597', 'all products leave the clearance', [1, 0], () => remove('BT-929c956597'));
+    },
+    till: async () => {
+        const till = async (query = '') => { await go(page, `/vendor/pos${query}`); await pause(1200); };
+        const named = () => page.locator('.pos-product-item:visible').count();
+        const quantity = () => page.locator('.product-qty').first().inputValue().then(Number);
+        const inStock = one("SELECT name FROM products WHERE added_by='seller' AND user_id=1 AND storefront_country='SA' AND request_status=1 AND status=1 AND current_stock>20 AND product_type='physical' AND variation='[]' LIMIT 1");
+        const shelf = async () => {
+            await till(`?searchValue=${encodeURIComponent(inStock)}`);
+            await page.locator('.action-select-product:visible').first().click();
+        };
+        const fill = async () => {
+            await shelf();
+            await pause(1800);
+            await seen('BT-345ca27a1c').click();
+            await pause(1800);
+            await till();
+        };
+        await step('BT-5d4ef14c81', 'an empty basket cannot be cleared', true, async () => {
+            await go(page, '/vendor/pos/clear-cart-ids');
+            await till();
+
+            return seen('BT-5d4ef14c81').isDisabled();
+        });
+        await step('BT-8eb56e9dfc', 'an empty basket cannot be held', true, async () => { await till(); return seen('BT-8eb56e9dfc').isDisabled(); });
+        await step('FL-033d5bdb0e', 'the search of the till keeps the product it names', [true, true], async () => {
+            await till();
+            const before = await named();
+            await page.locator('[data-feature="FL-033d5bdb0e"] input[name=searchValue]').fill(inStock);
+            await Promise.all([page.waitForNavigation(), page.locator('[data-feature="FL-033d5bdb0e"] input[name=searchValue]').press('Enter')]);
+            await pause(800);
+            const after = await named();
+
+            return [after > 0 && after < before, (await page.locator('.pos-product-item:visible').first().textContent()).includes(inStock.slice(0, 12))];
+        });
+        await step('FL-c80b24bcb0', 'the filter of the till keeps the products of the chosen category', true, async () => {
+            await till();
+            await page.locator('[data-target="#offcanvasPosFilter"]:visible').first().click();
+            await pause(900);
+            const chosen = page.locator('[data-feature="FL-c80b24bcb0"] input[name="filter_category_ids[]"]').first();
+            const category = await chosen.inputValue();
+            await chosen.evaluate((element) => element.click());
+            await Promise.all([page.waitForNavigation(), page.locator('[data-feature="FL-c80b24bcb0"] button[type=submit]').click()]);
+            await pause(800);
+            const ids = await page.locator('.pos-product-item').evaluateAll((items) => items.map((item) => item.dataset.id));
+
+            return ids.length > 0 && Number(one(`SELECT COUNT(*) FROM products WHERE id IN (${ids}) AND category_id<>${category}`)) === 0;
+        });
+        await step('BT-9a2e2ad01f', 'see more adds brands to the filter', true, async () => {
+            await till();
+            await page.locator('[data-target="#offcanvasPosFilter"]:visible').first().click();
+            await pause(900);
+            const brands = () => page.locator('[data-feature="FL-c80b24bcb0"] input[name="filter_brand_ids[]"]').count();
+            const before = await brands();
+            await seen('BT-9a2e2ad01f').click();
+            await pause(1800);
+
+            return await brands() > before;
+        });
+        await step('BT-c630590a44', 'plus and minus of the product window count up and down', [2, 1], async () => {
+            await go(page, '/vendor/pos/clear-cart-ids');
+            await shelf();
+            await pause(1800);
+            const counted = () => page.locator('#add-to-cart-form [name=quantity]').first().inputValue().then(Number);
+            await seen('BT-c630590a44').click();
+            await pause(900);
+            const up = await counted();
+            await seen('BT-8586e228b0').click();
+            await pause(900);
+
+            return [up, await counted()];
+        });
+        await step('BT-8586e228b0', 'at one the minus of the product window is closed', true, async () => seen('BT-8586e228b0').isDisabled());
+        await step('FL-6e3a2b84dd', 'the product window puts the product in the basket', 1, async () => {
+            await go(page, '/vendor/pos/clear-cart-ids');
+            await fill();
+
+            return page.locator('.product-qty').count();
+        });
+        await step('BT-d525120347', 'the plus of the basket takes one more', [1, 2], async () => {
+            const before = await quantity();
+            await seen('BT-d525120347').click();
+            await pause(1800);
+
+            return [before, await quantity()];
+        });
+        await step('FL-e9e52c02ac', 'clear cart empties the basket after the question', 0, async () => {
+            await page.locator('[data-target="#clearCartModal"]:visible').first().click();
+            await pause(700);
+            await page.locator('[data-feature="FL-e9e52c02ac"] button[type=submit]').click();
+            await pause(2500);
+
+            return page.locator('.product-qty').count();
+        });
+        await step('BT-cd32b25a51', 'a held order is cancelled', [1, 0], async () => {
+            await fill();
+            await page.locator('[data-target="#holdOrderModal"]:visible').first().click();
+            await pause(700);
+            await page.locator('#holdOrderModal button[type=submit], #holdOrderModal .action-new-order, #holdOrderModal .btn--primary, #holdOrderModal .btn-info').locator('visible=true').last().click();
+            await pause(2500);
+            const held = async () => { await till(); await page.locator('.action-view-all-hold-orders:visible').first().click(); await pause(1800); return button('BT-cd32b25a51').count(); };
+            const before = await held();
+            await seen('BT-cd32b25a51').click();
+            await pause(1200);
+            const sure = page.locator('.swal2-confirm, .modal.show .btn-danger').locator('visible=true').first();
+            if (await sure.count()) await sure.click();
+            await pause(2000);
+
+            return [before, await held()];
+        });
     },
 };
 

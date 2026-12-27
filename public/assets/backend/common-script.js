@@ -346,6 +346,8 @@ $(document).ready(function () {
     $('.qty-input-group').each(function () {
         const $group = $(this);
         const $input = $group.find('.product-qty');
+        // The basket of the till counts by itself (pos-script.js): counted here as well, one press takes two.
+        if ($input.hasClass('action-pos-update-quantity')) return;
         const min = +$input.attr('min') || 1;
         const max = +$input.attr('max') || 99;
 
