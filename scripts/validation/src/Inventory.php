@@ -16,6 +16,8 @@ class Inventory
     /** What the panels, the theme and the messages hold for auctions has nothing behind it here. */
     private const NO_AUCTION = 'The Auction add-on is not in the repository';
 
+    private const DRAWN_BY_NOTHING = 'An old template: nothing in the repository draws it';
+
     public function __construct(private readonly string $root)
     {
     }
@@ -29,7 +31,7 @@ class Inventory
 
         return $this->ordered(array_merge(
             $routes,
-            $this->inTheMarketsOfTheirRoutes(array_merge((new Readers\Menus($tree))->features(), (new Readers\Pages($tree))->features()), $routes),
+            $this->withoutWhatNothingDraws($tree, $this->inTheMarketsOfTheirRoutes(array_merge((new Readers\Menus($tree))->features(), (new Readers\Pages($tree))->features()), $routes)),
             (new Readers\Settings($tree))->features(),
             (new Readers\ThemeStudio())->features(),
             (new Readers\Background($tree))->features(),
@@ -117,6 +119,17 @@ class Inventory
         ksort($files);
 
         return $files;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $pages
+     * @return list<array<string, mixed>>
+     */
+    private function withoutWhatNothingDraws(Tree $tree, array $pages): array
+    {
+        $old = Templates::nothingDraws($tree);
+
+        return array_map(static fn (array $page): array => isset($old[preg_replace('/:\d+$/', '', $page['source'])]) ? $page + ['untestable' => self::DRAWN_BY_NOTHING] : $page, $pages);
     }
 
     /**

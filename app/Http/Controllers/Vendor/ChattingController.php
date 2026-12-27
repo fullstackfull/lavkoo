@@ -71,7 +71,7 @@ class ChattingController extends BaseController
                 whereNotNull: ['delivery_man_id', 'seller_id'],
                 relations: ['deliveryMan'],
                 dataLimit: 'all'
-            )->unique('delivery_man_id');
+            )->unique('delivery_man_id')->filter(static fn (object $chat): bool => $chat->deliveryMan !== null)->values();
 
             if (count($allChattingUsers) > 0) {
                 $lastChatUser = $allChattingUsers[0]->deliveryMan;
@@ -113,7 +113,7 @@ class ChattingController extends BaseController
                 relations: ['customer'],
                 dataLimit: 'all',
                 servedBySeller: $vendorId,
-            )->unique('user_id');
+            )->unique('user_id')->filter(static fn (object $chat): bool => $chat->customer !== null)->values();
 
             if (count($allChattingUsers) > 0) {
                 $lastChatUser = $allChattingUsers[0]->customer;

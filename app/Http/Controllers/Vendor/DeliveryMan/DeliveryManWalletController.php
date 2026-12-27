@@ -132,13 +132,18 @@ class DeliveryManWalletController extends BaseController
      * @return View
      *
      */
-    public function getCashCollectView(string|int $id): View
+    public function getCashCollectView(string|int $id): View|RedirectResponse
     {
         $vendorId = auth('seller')->id();
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(
             params: ['seller_id' => $vendorId, 'id' => $id],
             relations: ['wallet']
         );
+        if (!$deliveryMan) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->route('vendor.delivery-man.list');
+        }
         $transactions = $this->deliveryManTransactionRepo->getListWhere(
             orderBy:['id'=>'desc'],
             filters: ['delivery_man_id' => $deliveryMan['id'], 'transaction_type' => 'cash_in_hand'],
