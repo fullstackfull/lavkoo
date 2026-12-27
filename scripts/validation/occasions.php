@@ -248,7 +248,7 @@ $put('payment_routing_rules', ['name' => 'World rule', 'gateway_code' => 'cash_o
 $put('shipping_zones', ['name' => 'Riyadh', 'countries' => '["SA"]', 'regions' => '[]', 'base_cost' => 10, 'per_kg_cost' => 1, 'priority' => 1, 'status' => 'active', 'created_by' => $admin]);
 $put('return_shipments', ['reference' => 'RET-W-2', 'order_id' => $order->id, 'order_details_id' => $line?->id, 'product_id' => $line?->product_id, 'seller_id' => $seller, 'qty' => 1, 'reason' => 'Broken', 'status' => 'authorized']);
 $put('brand_claims', ['brand_id' => $ownProduct->brand_id ?: 2, 'seller_id' => $seller, 'status' => 'approved', 'submitted_at' => now(), 'claim_type' => 'owner', 'statement' => 'It is ours.']);
-$put('seller_automation_rules', ['seller_id' => $seller, 'name' => 'Stopped by the platform', 'trigger' => 'low_stock', 'action' => 'notify', 'trigger_settings' => '{"threshold":5}', 'action_settings' => '[]', 'scope' => '[]', 'status' => 'suspended']);
+$put('seller_automation_rules', ['seller_id' => $seller, 'name' => 'Stopped by the platform', 'trigger' => 'low_stock', 'action' => 'notify', 'trigger_settings' => '{"threshold":5}', 'action_settings' => '[]', 'scope' => '[]', 'status' => 'suspended', 'suspended_by' => 'marketplace']);
 foreach (['approved', 'draft'] as $status) {
     $put('vendor_settlements', ['reference' => "SET-W-{$status}", 'seller_id' => $seller, 'seller_is' => 'seller', 'period_start' => now()->subMonth(), 'period_end' => now(), 'total_credits' => 100, 'total_debits' => 10, 'net_amount' => 90, 'closing_balance' => 90, 'entry_count' => 1, 'currency' => 'SAR', 'status' => $status]);
 }
@@ -366,6 +366,27 @@ $put('operational_cost_reconciliations', ['invoice_id' => $approvedInvoice, 'inv
 DB::table('external_order_mappings')->where('sales_channel', 'trendyol')->update(['fulfillment_mode' => 'merchant_managed']);
 DB::table('external_order_mappings')->where('sales_channel', 'noon')->update(['fulfillment_mode' => 'merchant_managed', 'shipment_link_state' => 'linked', 'tracking_number' => 'TRK-1']);
 DB::table('stock_clearance_setups')->where('setup_by', 'vendor')->update(['show_in_homepage_once' => 1, 'duration_start_date' => now()->subDay(), 'duration_end_date' => now()->addMonth()]);
+
+/* The states of a shop: waiting, ready to open, stopped for a while. */
+foreach (['qa' => 'paused', 'om' => 'ready'] as $market => $state) {
+    $said = json_decode((string) DB::table('business_settings')->where('type', "storefront_lifecycle_{$market}")->value('value'), associative: true) ?: [];
+    DB::table('business_settings')->where('type', "storefront_lifecycle_{$market}")->update(['value' => json_encode(['state' => $state, 'reason' => 'A world with every state'] + $said)]);
+}
+DB::table('business_settings')->where('type', 'storefront_lifecycle_bh')->delete();
+$languages = json_decode((string) DB::table('business_settings')->where('type', 'language')->value('value'), associative: true) ?: [];
+DB::table('business_settings')->where('type', 'language')->update(['value' => json_encode([...$languages, ['id' => 3, 'name' => 'Bangla', 'direction' => 'ltr', 'code' => 'bd', 'status' => 0, 'default' => false]])]);
+DB::table('withdraw_requests')->whereNotNull('delivery_man_id')->whereNull('seller_id')->update(['admin_id' => 0]);
+DB::table('products')->whereIn('id', [16001, 16002])->update(['request_status' => 0]);
+DB::table('products')->where('added_by', 'seller')->where('product_type', 'physical')->orderBy('id')->limit(3)->update(['is_shipping_cost_updated' => 0, 'temp_shipping_cost' => 9]);
+DB::table('external_order_lines')->orderBy('id')->limit(2)->update(['quantity_returned' => 1]);
+foreach (['admin' => [null, $ownProduct->id], 'vendor' => [$seller, DB::table('products')->where(['added_by' => 'seller', 'user_id' => $seller, 'status' => 1, 'request_status' => 1, 'product_type' => 'physical'])->value('id')]] as $by => [$whose, $which]) {
+    $sale = DB::table('stock_clearance_setups')->where('setup_by', $by)->value('id');
+    $put('stock_clearance_products', ['added_by' => $by, 'product_id' => $which, 'setup_id' => $sale, 'user_id' => $whose, 'shop_id' => 0, 'is_active' => 1, 'discount_type' => 'flat', 'discount_amount' => 1]);
+}
+Illuminate\Support\Facades\File::ensureDirectoryExists($application->storagePath('app/public/sitemap'));
+file_put_contents($application->storagePath('app/public/sitemap/world-sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
+
+DB::table('business_settings')->updateOrInsert(['type' => 'vendor_can_edit_order'], ['value' => '1']);
 
 /* A code and a link for a new password, still valid tomorrow: `/customer/auth/reset-password?identity=<base64 of the telephone>&token=482913`. */
 foreach ([['customer', DB::table('users')->where('id', $customer)->value('phone'), '482913'], ['seller', DB::table('sellers')->where('id', $seller)->value('email'), 'worldresetofaseller']] as [$whose, $identity, $token]) {
