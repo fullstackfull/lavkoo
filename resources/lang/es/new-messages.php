@@ -11428,6 +11428,4 @@ return [
 	'the_test_whatsapp_message_could_not_be_sent' => 'No se pudo enviar el mensaje de prueba de WhatsApp',
 	'choose_how_zender_sends' => 'Elige cómo envía Zender',
 	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat no está activado. Actívalo primero en la página de integraciones',
-	'review_status_updated_successfully' => 'Se actualizó el estado de la reseña',
-	'emergency_contact_updated_successfully' => 'Se actualizó el contacto de emergencia',
 ];

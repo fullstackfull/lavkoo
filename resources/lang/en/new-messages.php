@@ -15050,6 +15050,4 @@ return [
 	'the_test_whatsapp_message_could_not_be_sent' => 'The test WhatsApp message could not be sent',
 	'choose_how_zender_sends' => 'Choose how Zender sends',
 	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat is not switched on. Switch it on from the integrations page first',
-	'review_status_updated_successfully' => 'The status of the review is updated',
-	'emergency_contact_updated_successfully' => 'The emergency contact is updated',
 ];

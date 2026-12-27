@@ -4271,6 +4271,4 @@ return [
 	'the_test_whatsapp_message_could_not_be_sent' => 'পরীক্ষামূলক হোয়াটসঅ্যাপ বার্তা পাঠানো যায়নি',
 	'choose_how_zender_sends' => 'Zender কীভাবে পাঠাবে তা বেছে নিন',
 	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat চালু নেই। আগে ইন্টিগ্রেশন পেজ থেকে চালু করুন',
-	'review_status_updated_successfully' => 'রিভিউর অবস্থা হালনাগাদ হয়েছে',
-	'emergency_contact_updated_successfully' => 'জরুরি যোগাযোগ হালনাগাদ হয়েছে',
 ];

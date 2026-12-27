@@ -4121,6 +4121,4 @@ return [
 	'the_test_whatsapp_message_could_not_be_sent' => 'परीक्षण व्हाट्सऐप संदेश नहीं भेजा जा सका',
 	'choose_how_zender_sends' => 'चुनें कि Zender कैसे भेजे',
 	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat चालू नहीं है। पहले एकीकरण पेज से चालू करें',
-	'review_status_updated_successfully' => 'समीक्षा की स्थिति अपडेट हुई',
-	'emergency_contact_updated_successfully' => 'आपातकालीन संपर्क अपडेट हुआ',
 ];

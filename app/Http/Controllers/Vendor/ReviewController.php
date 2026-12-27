@@ -136,7 +136,7 @@ class ReviewController extends BaseController
         $this->reviewRepo->update(id: $review['id'], data: ['status' => $status]);
         return response()->json([
             'status' => 1,
-            'message' => translate('review_status_updated_successfully')
+            'message' => translate('review_status_updated_successfully.')
         ]);
     }
 

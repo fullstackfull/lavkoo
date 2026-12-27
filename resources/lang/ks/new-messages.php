@@ -11362,6 +11362,4 @@ return [
 	'the_test_whatsapp_message_could_not_be_sent' => 'تعذّر إرسال رسالة واتساب التجريبية',
 	'choose_how_zender_sends' => 'اختر نوع الإرسال عبر Zender',
 	'lynomia_chat_is_not_switched_on' => 'ربط Lynomia Chat غير مفعّل. فعّله من صفحة الربط أولًا',
-	'review_status_updated_successfully' => 'حُدّثت حالة التقييم',
-	'emergency_contact_updated_successfully' => 'حُدّثت جهة الاتصال للطوارئ',
 ];
