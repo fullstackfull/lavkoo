@@ -1023,6 +1023,217 @@ const groups = {
             return await shown() !== was;
         });
     },
+
+    /** Forms of the administration that need words of their own: each is filled as a person fills it, sent by its own button, and the row it writes is read. */
+    async filled() {
+        const day = (more) => new Date(Date.now() + more * 864e5).toISOString().slice(0, 10);
+        const mark = `Tick ${Date.now() % 1e6}`;
+        const image = (side) => ({ name: 'tick.png', mimeType: 'image/png', buffer: picture(side) });
+        const fill = async (form, fields) => {
+            for (const [name, value] of Object.entries(fields)) {
+                const field = form.locator(`[name="${name.replace(/^\d+:/, '')}"]`).nth(Number((name.match(/^(\d+):/) || [0, 0])[1]));
+                if (value && value.buffer) await field.setInputFiles(value);
+                else await field.evaluate((element, wanted) => {
+                    if (element.tagName === 'SELECT') for (const option of element.options) option.selected = [].concat(wanted).includes(option.value);
+                    else if (element.type === 'checkbox' || element.type === 'radio') element.checked = wanted;
+                    else element.value = wanted;
+                    for (const kind of ['input', 'change', 'keyup']) element.dispatchEvent(new Event(kind, { bubbles: true }));
+                    if (window.jQuery) window.jQuery(element).trigger('change');
+                }, value);
+            }
+        };
+        const posted = (id, scenario, address, fields, expected, check, { before = async () => {}, submit = '[type=submit], .form-submit, .discount-amount-submit, .btn-primary', nth = 0 } = {}) => step(id, scenario, expected, async () => {
+            await go(page, address);
+            await pause(900);
+            await before();
+            const form = button(id).nth(nth);
+            await fill(form, fields);
+            await pause(400);
+            await form.locator(submit).last().evaluate((element) => element.click());
+            await pause(900);
+            const word = page.locator('.swal2-container input[type=password], .modal.show input[type=password]').locator('visible=true');
+            if (await word.count()) await word.first().fill(process.env.WORLD_PASSWORD);
+            const sure = page.locator('.swal2-confirm, .modal.show [id$="-ok-button"]').locator('visible=true');
+            if (await sure.count()) await sure.first().click();
+            await pause(2500);
+            const proof = page.locator('.swal2-container input[type=password], .modal.show input[type=password]').locator('visible=true');
+            if (await proof.count()) {
+                await proof.first().fill(process.env.WORLD_PASSWORD);
+                await page.locator('.swal2-confirm, .modal.show [type=submit], .modal.show .btn-primary').locator('visible=true').first().click();
+                await pause(2500);
+            }
+            await page.waitForLoadState('load', { timeout: 30000 }).catch(() => null);
+            const found = await check();
+            if (JSON.stringify(found) === JSON.stringify(expected)) return found;
+
+            return [found, await page.evaluate(() => [...document.querySelectorAll('.toast, .toast-container, .toastify, .invalid-feedback, .alert-danger, .text-danger, .error')].map((one) => one.innerText.trim()).filter((text) => text.length > 2).slice(0, 4))];
+        });
+        const count = (question) => Number(one(question));
+        const was = {};
+        await posted('FM-a8aaad023d', 'a category is added', '/admin/category/view', { 'name[]': mark, '1:name[]': 'فئة تك', priority: '9', image: image(500), mobile_image: image(500) }, 1, () => count(`SELECT COUNT(*) FROM categories WHERE name='${mark}'`));
+        await posted('FM-3f4136a23e', 'a featured deal is added', '/admin/deal/feature/new', { 'title[]': mark, start_date: day(0), end_date: day(5), 'storefront_countries[]': ['SA'] }, 1, () => count(`SELECT COUNT(*) FROM flash_deals WHERE title='${mark}' AND deal_type='feature_deal'`));
+        await posted('FM-34b8e4fc73', 'a featured deal is corrected', `/admin/deal/feature-update/${one(`SELECT id FROM flash_deals WHERE title='${mark}' AND deal_type='feature_deal'`) || 9}`, { 'title[]': `${mark} b`, end_date: day(6), 'storefront_countries[]': ['SA'] }, 1, () => count(`SELECT COUNT(*) FROM flash_deals WHERE title='${mark} b'`));
+        await posted('FM-52b0de0601', 'a flash deal is added', '/admin/deal/flash/add', { 'title[]': `${mark} f`, start_date: day(0), end_date: day(5), 'storefront_countries[]': ['SA'], image: image(600) }, 1, () => count(`SELECT COUNT(*) FROM flash_deals WHERE title='${mark} f' AND deal_type='flash_deal'`));
+        await posted('FM-ed6d544869', 'a flash deal is corrected', `/admin/deal/update/${one(`SELECT id FROM flash_deals WHERE title='${mark} f'`) || 1}`, { 'title[]': `${mark} g`, end_date: day(6), 'storefront_countries[]': ['SA'] }, 1, () => count(`SELECT COUNT(*) FROM flash_deals WHERE title='${mark} g'`));
+        await posted('FM-441b5f0629', 'money is added to the wallet of a customer', '/admin/customer/wallet/report', { '1:customer_id': '1', customer_id: '1', market: 'SA', amount: '7', reference: mark }, 1, () => count(`SELECT COUNT(*) FROM wallet_transactions WHERE user_id=1 AND credit=7 AND reference='${mark}'`));
+        await posted('FM-ed737abc9e', 'a rider is added', '/admin/delivery-man/add', { f_name: 'Tick', l_name: mark, phone: `+96655${String(Date.now()).slice(-7)}`, identity_type: 'nid', identity_number: '1012345678', address: 'Olaya', image: image(300), email: `tick${Date.now()}@world.test`, password: process.env.WORLD_PASSWORD, confirm_password: process.env.WORLD_PASSWORD, step_up_password: process.env.WORLD_PASSWORD }, 1, () => count(`SELECT COUNT(*) FROM delivery_men WHERE l_name='${mark}'`));
+        await posted('FM-1edee4b71c', 'a shop is added', '/admin/vendors/add', { f_name: 'Tick', l_name: mark, phone: `+96656${String(Date.now()).slice(-7)}`, email: `shop${Date.now()}@world.test`, password: process.env.WORLD_PASSWORD, confirm_password: process.env.WORLD_PASSWORD, shop_name: mark, shop_address: 'Olaya', image: image(300), logo: image(300), banner: image(600), step_up_password: process.env.WORLD_PASSWORD }, 1, () => count(`SELECT COUNT(*) FROM sellers WHERE l_name='${mark}'`));
+        await posted('FM-76c093f0c0', 'a purchase order is drafted', '/admin/marketplace/purchase-orders/create', { supplier_id: '1', currency: 'SAR', expected_at: day(9), notes: mark, 'items[0][product_id]': '2', 'items[0][description]': 'Tick', 'items[0][sku]': 'T-1', 'items[0][qty_ordered]': '3', 'items[0][unit_cost]': '4' }, 12, () => count(`SELECT total FROM purchase_orders WHERE notes='${mark}'`));
+        await posted('FM-c228450df3', 'a notification is written for every market', '/admin/notification/index', { title: mark, description: 'Tick', image: image(300) }, 1, () => count(`SELECT COUNT(*) FROM notifications WHERE title='${mark}'`));
+        await posted('FM-e38277b3b8', 'a way of withdrawing is added', '/admin/third-party/withdraw-method/add', { storefront_country: 'SA', method_name: mark, 'field_type[]': 'string', 'field_name[]': 'account', 'placeholder_text[]': 'Account' }, 1, () => count(`SELECT COUNT(*) FROM withdrawal_methods WHERE method_name='${mark}'`));
+        await posted('FM-507c9843a0', 'a way of withdrawing is corrected', `/admin/third-party/withdraw-method/update/${one(`SELECT id FROM withdrawal_methods WHERE method_name='${mark}'`) || 1}`, { method_name: `${mark} b` }, 1, () => count(`SELECT COUNT(*) FROM withdrawal_methods WHERE method_name='${mark} b'`));
+        await posted('FM-133f2060d2', 'a paper of a shop is accepted', '/admin/marketplace/seller-verification', { expires_at: day(300) }, 1, () => count("SELECT COUNT(*) FROM seller_verification_documents WHERE status='approved'"), { before: async () => { rows("UPDATE seller_verification_documents SET status='pending' WHERE id=5"); rows("UPDATE seller_verification_documents SET status='rejected' WHERE status='approved'"); await go(page, '/admin/marketplace/seller-verification'); await pause(700); }, submit: '.btn-success' });
+        rows("INSERT INTO provider_cities (provider,external_id,name_en,country,created_at,updated_at) VALUES ('torod_point','tick-1','Tick city','',NOW(),NOW())");
+        await posted('FM-e4bdd794d4', 'the name a carrier gives to a city is kept', '/admin/fulfillment-providers/torod-point/matching', { alias: mark, external_city_id: 'tick-1' }, 1, () => count(`SELECT COUNT(*) FROM provider_city_aliases WHERE alias='${mark}' OR alias='${mark.toLowerCase()}'`));
+        rows("DELETE FROM provider_city_aliases WHERE external_city_id='tick-1'");
+        rows("DELETE FROM provider_cities WHERE external_id='tick-1'");
+        await posted('FM-dc657d9431', 'a snapshot of the doors is taken', '/admin/developer/overview', { label: mark }, true, async () => (await page.evaluate(() => document.body.innerText)).length > 200 && new URL(page.url()).pathname.startsWith('/admin/developer'));
+        await posted('FM-f90ebe6909', 'the rules for robots are written', '/admin/seo-settings/robot-txt', { robot_text: `User-agent: *\nDisallow: /${mark.replace(' ', '-')}` }, true, async () => { await go(page, '/admin/seo-settings/robot-txt'); return (await page.locator('[name=robot_text]').inputValue()).includes(mark.replace(' ', '-')); });
+        await posted('FM-5b6c0c36d8', 'the tax number of a shop is kept', '/admin/vendors/view/21/setting', { gst_status: true, gst: '300123456700003' }, '300123456700003', () => String(one('SELECT gst FROM sellers WHERE id=21')));
+        await posted('FM-251beb989e', 'a shop is stopped', '/admin/vendors/view/141', {}, 'suspended', () => String(one('SELECT status FROM sellers WHERE id=141')), { submit: 'button' });
+        rows("UPDATE sellers SET status='approved' WHERE id=141");
+        await posted('FM-611d8ae008', 'a product is copied to another market', '/admin/products/product-gallery', { storefront_country: 'AE' }, 1, () => count('SELECT COUNT(*) FROM products') - was.products, { before: async () => { was.products = count('SELECT COUNT(*) FROM products'); await pause(1500); } });
+        await posted('FM-dc36a432e6', 'the pages that were not found are cleared', '/admin/seo-settings/error-logs/index', {}, 0, () => count("SELECT COUNT(*) FROM error_logs WHERE url LIKE '%tick-lost%'"), { before: async () => {
+            rows("INSERT INTO error_logs (status_code,url,hit_counts,storefront_country,created_at,updated_at) VALUES (404,'http://127.0.0.1:8420/tick-lost',1,'SA',NOW(),NOW())");
+            await go(page, '/admin/seo-settings/error-logs/index');
+            await pause(700);
+            await page.locator('table thead input[type=checkbox]').first().evaluate((element) => element.click());
+            await pause(400);
+        } });
+        for (const [id, tab] of [['FM-1e27140e1d', 'order'], ['FM-b0bd25dccd', 'product'], ['FM-c46b439f05', 'review'], ['FM-11c6e43e75', 'setting'], ['FM-e1d893a11f', 'transaction']]) {
+            if (!onlySteps.length || onlySteps.includes(id)) rows("UPDATE sellers SET status='pending' WHERE id=141");
+            await posted(id, `a shop that waits is accepted from its page of ${tab}s`, `/admin/vendors/view/141/${tab}`, {}, 'approved', () => String(one('SELECT status FROM sellers WHERE id=141')));
+        }
+        rows("UPDATE sellers SET status='approved' WHERE id=141");
+        await posted('FM-a5b99116e1', 'the terms of a wallet bonus are corrected', `/admin/customer/wallet/bonus-setup/edit/${one('SELECT MIN(id) FROM add_fund_bonus_categories')}`, { title: mark }, 1, () => count(`SELECT COUNT(*) FROM add_fund_bonus_categories WHERE title='${mark}'`));
+        await posted('FM-e9496eb083', 'the words of a message are written for one market', '/admin/push-notification/index?market=AE', { 'message_order_pending_message[]': mark }, 1, () => count(`SELECT COUNT(*) FROM notification_messages WHERE storefront_country='AE' AND message='${mark}'`));
+        const rests = () => count('SELECT COALESCE(SUM(quantity),0) FROM warehouse_stock WHERE product_id=2');
+        rows("INSERT INTO warehouses (name,code,status,created_at,updated_at) SELECT n,n,'active',NOW(),NOW() FROM (SELECT 'Tick A' n UNION SELECT 'Tick B') t WHERE NOT EXISTS (SELECT 1 FROM warehouses WHERE name LIKE 'Tick %')");
+        await posted('FM-3c44532f52', 'units of a product are put in a warehouse', '/admin/marketplace/warehouses?product_id=2', { quantity: '2' }, 2, () => rests() - was.rests, { before: async () => { was.rests = rests(); }, submit: 'button' });
+        await posted('FM-458c7ccaa6', 'units of a product are moved to another warehouse', '/admin/marketplace/warehouses?product_id=2', { quantity: '1' }, 1, () => was.first - count(`SELECT COALESCE(SUM(quantity),0) FROM warehouse_stock WHERE product_id=2 AND warehouse_id=${was.from}`), { before: async () => {
+            await page.locator('[data-feature="FM-458c7ccaa6"] [name=to_warehouse_id]').evaluate((list) => { list.selectedIndex = 1; });
+            was.from = await page.locator('[data-feature="FM-458c7ccaa6"] [name=from_warehouse_id]').inputValue();
+            was.first = count(`SELECT COALESCE(SUM(quantity),0) FROM warehouse_stock WHERE product_id=2 AND warehouse_id=${was.from}`);
+        }, submit: 'button' });
+        rows('DELETE FROM warehouse_stock WHERE product_id=2');
+        await posted('FM-884f6bf8e1', 'the records of one table are cleaned', '/admin/system-setup/db-index', { step_up_password: process.env.WORLD_PASSWORD }, 0, () => count('SELECT COUNT(*) FROM ai_setting_logs'), { before: async () => {
+            rows("INSERT INTO ai_setting_logs (seller_id,total_generated_count,total_image_generated_count,limit_at_time,created_at,updated_at) VALUES (1,0,0,0,NOW(),NOW())");
+            await page.locator('[name="tables[]"][value="ai_setting_logs"]').evaluate((box) => box.click());
+        }, submit: '.btn-danger' });
+        await posted('FM-8838893c88', 'a rule of a shop is stopped by the platform', '/admin/marketplace/seller-operations/automation', {}, 1, () => count("SELECT COUNT(*) FROM seller_automation_rules WHERE status='suspended'") - was.stopped, { before: async () => { was.stopped = count("SELECT COUNT(*) FROM seller_automation_rules WHERE status='suspended'"); } });
+        rows("UPDATE seller_automation_rules SET status='active', suspended_by=NULL WHERE status='suspended'");
+        const ofAE = () => count("SELECT COUNT(*) FROM email_templates WHERE storefront_country='AE' AND template_name='order-place' AND user_type='customer' AND status=1");
+        await posted('FM-fd0c0ab23a', 'one market is given its own message', '/admin/system-setup/email-templates/customer/order-place?market=AE', {}, 1, ofAE, { before: async () => { rows("DELETE FROM email_templates WHERE storefront_country='AE'"); await go(page, '/admin/system-setup/email-templates/customer/order-place?market=AE'); await pause(700); }, submit: '[type=checkbox]' });
+        const lost = (id) => rows(`INSERT INTO stock_clearance_products (added_by,product_id,setup_id,is_active,discount_type,discount_amount,created_at,updated_at) VALUES ('admin',${id},1,1,'percentage',5,NOW(),NOW())`);
+        const cleared = () => count("SELECT COUNT(*) FROM stock_clearance_products WHERE added_by='admin' AND product_id IN (13,15)");
+        const twoForSale = async () => { rows("DELETE FROM stock_clearance_products WHERE added_by='admin' AND product_id IN (13,15)"); lost(13); lost(15); artisan('cache:clear'); await go(page, '/admin/deal/clearance-sale'); await pause(900); };
+        await posted('FM-b5bf94cc4f', 'the discount of a product of the sale is corrected', '/admin/deal/clearance-sale', { discount_amount: '7' }, 1, () => count("SELECT COUNT(*) FROM stock_clearance_products WHERE added_by='admin' AND discount_amount=7"), { before: async () => {
+            await twoForSale();
+            await page.locator('.discount-edit-btn').first().evaluate((element) => element.click());
+            await pause(900);
+        }, submit: 'button' });
+        await posted('FM-d248be6df9', 'a product of the sale is taken out of sight', '/admin/deal/clearance-sale', {}, 1, () => count("SELECT COUNT(*) FROM stock_clearance_products WHERE added_by='admin' AND product_id IN (13,15) AND is_active=0"), { before: twoForSale, submit: '[type=checkbox]' });
+        await step('FM-c51936fbad', 'one product leaves the sale', 1, async () => {
+            await twoForSale();
+            await page.locator('.stock-clearance-delete-data').first().evaluate((element) => element.click());
+            await pause(900);
+            await page.locator('.swal2-confirm').first().click();
+            await pause(2500);
+
+            return cleared();
+        });
+        await step('FM-7e73aabeb7', 'every product leaves the sale', 0, async () => {
+            await twoForSale();
+            await page.locator('.stock-clearance-delete-all-products').first().evaluate((element) => element.click());
+            await pause(900);
+            await page.locator('.swal2-confirm').first().click();
+            await pause(2500);
+
+            return cleared();
+        });
+        const shipment = (state) => rows(`UPDATE provider_fulfillments SET status='${state}' WHERE id=1`);
+        const stands = () => String(one('SELECT status FROM provider_fulfillments WHERE id=1'));
+        await posted('FM-adf6c1e28b', 'a shipment made at the carrier is tied to its order', '/admin/fulfillment-providers/fulfillments/1', { reference: 'T-900', tracking_number: 'TR-900', reason: mark }, 'T-900', () => String(one('SELECT provider_reference FROM provider_fulfillments WHERE id=1')), { before: async () => { shipment('held'); await go(page, '/admin/fulfillment-providers/fulfillments/1'); await pause(500); }, submit: 'button' });
+        await posted('FM-901a4ce1f4', 'a shipment is marked delivered by hand', '/admin/fulfillment-providers/fulfillments/1', { reason: mark }, 'delivered', stands, { submit: 'button' });
+        rows("UPDATE provider_fulfillments SET status='held', provider_reference=NULL, tracking_number=NULL WHERE id=1");
+        await posted('FM-45b8984ffc', 'a shipment whose order is not ready stays held and says why', '/admin/fulfillment-providers/fulfillments/1', { step_up_password: process.env.WORLD_PASSWORD }, ['held', true], async () => [stands(), (await page.evaluate(() => document.body.innerText)).includes('لم يُرسل')], { submit: '[type=submit], button' });
+        const draft = () => String(one('SELECT state FROM channel_listing_drafts WHERE id=1'));
+        await posted('FM-0b83d199d8', 'what a listing still needs is said before anything is sent', '/admin/sales-channels/listings/2', {}, 'listing_product_type_missing', () => String(one('SELECT refusal_code FROM channel_listing_drafts WHERE id=1')), { before: async () => { rows("UPDATE channel_listing_drafts SET state='draft', refusal_code=NULL, problems=NULL WHERE id=1"); } });
+        await posted('FM-c3ef191f0c', 'the draft of a listing is withdrawn', '/admin/sales-channels/listings/2', {}, 'withdrawn', draft);
+        rows("UPDATE channel_listing_drafts SET state='draft' WHERE id=1");
+        await posted('FM-3ad41304b1', 'nothing is sent to a channel while sending is off, and the page says so', '/admin/sales-channels/listings/2', {}, ['draft', true], async () => [draft(), (await page.evaluate(() => document.body.innerText)).includes('رفع القوائم معطّل')]);
+        await posted('FM-4d248b0d34', 'a payout is marked paid with the number of its transfer', '/admin/marketplace/payouts', { payment_reference: mark }, ['paid', mark], () => rows('SELECT status, payment_reference FROM vendor_payout_requests WHERE id=1').flatMap((row) => Object.values(row)).map(String), { before: async () => { rows("UPDATE vendor_payout_requests SET status='approved' WHERE id=1"); await go(page, '/admin/marketplace/payouts'); await pause(600); } });
+        await posted('FM-6389330b39', 'a payout that failed is asked for again', '/admin/marketplace/payouts', {}, 1, () => count('SELECT COUNT(*) FROM vendor_payout_requests') - was.payouts, { before: async () => {
+            rows('UPDATE vendor_bank_change_logs SET cooling_until=NOW() WHERE seller_id=1');
+            rows("UPDATE vendor_payout_requests SET status='failed', amount=0.5 WHERE id=2");
+            was.payouts = count('SELECT COUNT(*) FROM vendor_payout_requests');
+        } });
+        await step('FM-6670896d6c', 'the number of a product in an order is changed', 1, async () => {
+            await go(page, '/admin/orders/details/102782');
+            await pause(900);
+            const units = () => count('SELECT SUM(qty) FROM order_details WHERE order_id=102782');
+            const before = units();
+            const line = button('FM-6670896d6c').locator('.product-qty').first();
+            await line.evaluate((box) => { box.value = Number(box.value) + 1; box.dispatchEvent(new Event('input', { bubbles: true })); });
+            await pause(2000);
+            await button('FM-6670896d6c').locator('.update-cart-btn').last().evaluate((element) => element.click());
+            await pause(2500);
+
+            return units() - before;
+        });
+        const shown = () => count("SELECT show_in_homepage FROM stock_clearance_setups WHERE setup_by='vendor' ORDER BY id LIMIT 1");
+        const offered = async () => { rows("UPDATE stock_clearance_setups SET show_in_homepage=1, show_in_homepage_once=1, is_active=1 WHERE setup_by='vendor'"); artisan('cache:clear'); await go(page, '/admin/deal/clearance-sale/vendor-offers'); await pause(900); };
+        await posted('FM-c1af65d004', 'the sale of a shop leaves the home page', '/admin/deal/clearance-sale/vendor-offers', {}, 0, shown, { before: offered, submit: '[type=checkbox]' });
+        await step('FM-c926a0413e', 'a shop is taken off the list of the sale', 0, async () => {
+            await offered();
+            await page.locator('[data-id^="vendor-"]').first().evaluate((element) => element.click());
+            await pause(900);
+            await page.locator('.swal2-confirm').first().click();
+            await pause(2500);
+
+            return count("SELECT show_in_homepage_once FROM stock_clearance_setups WHERE setup_by='vendor' ORDER BY id LIMIT 1");
+        });
+        await posted('FM-58a1ef9335', 'one market goes back to the message of the platform', '/admin/system-setup/email-templates/customer/order-place?market=AE', {}, 0, () => count("SELECT COUNT(*) FROM email_templates WHERE storefront_country='AE' AND template_name='order-place'"), { before: async () => { rows("DELETE FROM email_templates WHERE storefront_country='AE'"); rows("CREATE TEMPORARY TABLE t AS SELECT * FROM email_templates WHERE template_name='order-place' AND user_type='customer' LIMIT 1; UPDATE t SET id=0, storefront_country='AE', status=1; ALTER TABLE t MODIFY id INT NULL; UPDATE t SET id=NULL; INSERT INTO email_templates SELECT * FROM t"); await go(page, '/admin/system-setup/email-templates/customer/order-place?market=AE'); await pause(700); } });
+        await posted('FM-c09cec5486', 'a snapshot of the doors is taken from the settings', '/admin/developer/settings', {}, true, () => new URL(page.url()).pathname.startsWith('/admin/developer'), { submit: 'button' });
+        await posted('FM-f465e2b903', 'a promise of the shop is written', '/admin/pages-and-media/company-reliability', { title_1: mark }, 1, () => count(`SELECT COUNT(*) FROM business_settings WHERE type='company_reliability' AND value LIKE '%${mark}%'`), { submit: '.btn-primary', before: async () => {
+            const four = ['delivery_info', 'safe_payment', 'return_policy', 'authentic_product'].map((item) => ({ item, title: item, image: '', status: 1 }));
+            rows(`UPDATE business_settings SET value='${JSON.stringify(four)}' WHERE type='company_reliability'`);
+            artisan('cache:clear');
+            await go(page, '/admin/pages-and-media/company-reliability');
+            await pause(700);
+        } });
+        const composed = (id, scenario, address, sql, build) => step(id, scenario, 1, async () => {
+            await go(page, address);
+            await pause(900);
+            await button(id).locator('[name=name]').fill(mark);
+            await build(button(id));
+            await button(id).locator('[type=submit]').first().evaluate((element) => element.click());
+            await pause(2500);
+
+            return count(sql);
+        });
+        await composed('FM-de87126178', 'a group of customers is described by a rule', '/admin/commerce/segments', `SELECT COUNT(*) FROM customer_segments WHERE name='${mark}' AND rules LIKE '%orders_count%'`, async (form) => {
+            await page.locator('#sg-add-rule').click();
+            await form.locator('#sg-rules input[type=text]').first().fill('2');
+        });
+        await composed('FM-924e14a0a3', 'two faces of a section are compared', '/admin/commerce/experiments', `SELECT COUNT(*) FROM experience_experiments WHERE name='${mark}'`, async (form) => {
+            await page.locator('#xp-add-variant').click();
+            await form.locator('.xp-variant input[type=number]').first().fill('50');
+            await form.locator('.xp-variant [data-patch-key][type=text]').first().fill('Tick');
+        });
+        await posted('FM-60f9f6bb79', 'a category of the blog is renamed', '/admin/blog/edit?id=1', { 'name[en]': mark, 'name[sa]': mark, id: String(one('SELECT MIN(id) FROM blog_categories')) }, 1, () => count(`SELECT COUNT(*) FROM blog_categories WHERE name='${mark}'`));
+        await posted('FM-a78e8e9305', 'a picture is put in the files of the shop', '/admin/system-setup/file-manager/index?storage=public', { file: { name: `tick${Date.now()}.png`, mimeType: 'image/png', buffer: picture(200) } }, true, async () => !/خطأ|error/i.test(await page.evaluate(() => document.title)) && page.url().includes('file-manager'));
+        await posted('FM-49c72941f7', 'how customers sign in is kept', '/admin/system-setup/login-settings/customer-login-setup', { email_verification: true }, '1', () => String(one("SELECT value FROM login_setups WHERE `key`='email_verification'")));
+        rows("UPDATE login_setups SET value='0' WHERE `key`='email_verification'");
+        await posted('FM-e4f67b8519', 'products are taken in from a sheet', '/admin/products/bulk-import', { products_file: { name: 'sheet.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: require('fs').readFileSync(`${process.env.WORLD_TREE || '.'}/public/assets/product_bulk_format.xlsx`) } }, true, () => count('SELECT COUNT(*) FROM products') > was.many, { before: async () => { was.many = count('SELECT COUNT(*) FROM products'); } });
+        const closed = () => String(one("SELECT value FROM business_settings WHERE type='maintenance_mode'"));
+        const turn = (id, on, name) => posted(id, name, '/admin/business-settings/web-config', { maintenance_mode: on, vendor_app: true, step_up_password: process.env.WORLD_PASSWORD }, on ? '1' : '0', closed, { before: async () => { await page.locator('[name=maintenance_duration][value=one_day]').evaluate((choice) => choice.click()); await pause(400); } });
+        await turn('FM-7e291c0d92', true, 'the shop is closed for maintenance');
+        await turn('FM-7e291c0d92', false, 'the shop is opened again');
+        await posted('FM-86891dd372', 'while no conversation service is connected the page says why a number cannot be checked', '/admin/integrations/manual-message', { phone: '+966551234567' }, true, async () => (await page.evaluate(() => document.body.innerText)).includes('راجع إعدادات ربط المحادثات'));
+        await posted('FM-5ce3f6e849', 'a price of a contract is written', '/admin/operational-costs/contracts/1/rules/create', { service_type: 'receiving', calc_method: 'fixed', label: mark, amount: '3' }, 1, () => count(`SELECT COUNT(*) FROM operational_cost_rules WHERE label='${mark}'`));
+        await posted('FM-0893779762', 'a payment to a shop is marked as failed', '/admin/marketplace/payouts', { note: mark }, 1, () => count(`SELECT COUNT(*) FROM vendor_payout_requests WHERE review_note='${mark}'`));
+    },
 };
 
 (async () => {

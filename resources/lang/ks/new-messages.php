@@ -2915,7 +2915,7 @@ return [
 	'يجب_أن_يكون_الحد_الأدنى_لكمية_الطلب_موجبًا!' => 'يجب أن يكون الحد الأدنى لكمية الطلب موجبًا!',
 	'review_not_found' => 'لم يتم العثور على المراجعة',
 	'Please_add_item_to_cart' => 'أضف منتجًا إلى السلة',
-	'when_discount_type_percentage,discount_amount_will_be_less_than_100' => 'When discount type percentage,discount amount will be less than 100',
+	'when_discount_type_percentage,discount_amount_will_be_less_than_100' => 'عندما يكون نوع الخصم نسبة مئوية، يجب أن تكون قيمة الخصم أقل من 100',
 	'this_payment_method_cannot_take_payments_in_your_currency' => 'وسيلة الدفع هذه لا تقبل الدفع بعملتك',
 	'Test_Email_Sender' => 'رسالة اختبار',
 	'test_Mail' => 'بريد اختبار',
@@ -11691,4 +11691,7 @@ return [
 	'no_reason_list' => 'لا توجد أسباب',
 	'no_social_media_link_list' => 'لا توجد روابط لمواقع التواصل',
 	'no_sub_category_found' => 'لا توجد فئات فرعية',
+	'withdrawal_method_updated_successfully' => 'حُدّثت طريقة السحب',
+	'this_email_is_turned_on' => 'فُعّلت هذه الرسالة',
+	'this_email_is_turned_off' => 'أُوقفت هذه الرسالة',
 ];

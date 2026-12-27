@@ -11762,4 +11762,7 @@ return [
 	'no_sub_category_found' => 'No se encontró ninguna subcategoría',
 	'no_sub_sub_category_found' => 'No se encontró ninguna subcategoría de segundo nivel',
 	'no_support_ticket_found' => 'No se encontró ningún tique de soporte',
+	'withdrawal_method_updated_successfully' => 'Método de retiro actualizado',
+	'this_email_is_turned_on' => 'Este correo está activado',
+	'this_email_is_turned_off' => 'Este correo está desactivado',
 ];

@@ -44,7 +44,7 @@
                     <td> {{ucwords($item->f_name)}}</td>
                     <td> {{ucwords($item->l_name)}}</td>
                     <td> {{$item->phone}}</td>
-                    <td> {{ucwords($item->email)}}</td>
+                    <td> {{ $item->email }}</td>
                     <td> {{ucwords($item?->identity_number)}}</td>
                     <td> {{$item->orders_count}}</td>
                     <td> {{isset($item->rating[0]->average) ? number_format($item->rating[0]->average, 1, '.', ' ') : 0 }}</td>

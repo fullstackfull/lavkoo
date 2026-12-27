@@ -78,6 +78,9 @@ function FormMagicValidation(form) {
     const getFieldLabel = (input) => input.closest('.form-group')?.querySelector('label')?.textContent?.trim()
         || input.placeholder || '';
 
+    // A field is asked for where its own markup says so; every other one may be left empty.
+    const isAsked = (input) => input.required || input.dataset.requiredMsg !== undefined;
+
     // Auto-add rules to inputs
     form.querySelectorAll('input, textarea, select').forEach(input => {
         if (!input.name || input.type === 'hidden' || input.hasAttribute('hidden')) return;
@@ -105,7 +108,7 @@ function FormMagicValidation(form) {
             // }
 
             // Select2 auto-detect
-            if (input.classList.contains('select2-hidden-accessible')) {
+            if (input.classList.contains('select2-hidden-accessible') && isAsked(input)) {
                 rules.push({
                     rule: 'function',
                     validator: (val, field) => {
@@ -144,11 +147,11 @@ function FormMagicValidation(form) {
             //     validator.addField(`[name="${name}"]`, rules);
             // }
 
-            if (name.endsWith('[]')) {
+            if (name.endsWith('[]') && Array.from(form.querySelectorAll(`[name="${name}"]`)).some(isAsked)) {
                 rules.push({
                     rule: 'function',
                     validator: (val, field) => {
-                        const inputs = form.querySelectorAll(`input[name="${name}"]`);
+                        const inputs = form.querySelectorAll(`[name="${name}"]`);
                         return Array.from(inputs).some(i => i.value && i.value.trim() !== '');
                     },
                     errorMessage: input.dataset.requiredMsg || sayThatItIsRequired(getFieldLabel(input))

@@ -4455,4 +4455,7 @@ return [
 	'no_sub_category_found' => 'कोई उप-श्रेणी नहीं मिली',
 	'no_sub_sub_category_found' => 'कोई उप-उप-श्रेणी नहीं मिली',
 	'no_support_ticket_found' => 'कोई सहायता टिकट नहीं मिला',
+	'withdrawal_method_updated_successfully' => 'निकासी विधि अपडेट हो गई',
+	'this_email_is_turned_on' => 'यह ईमेल चालू है',
+	'this_email_is_turned_off' => 'यह ईमेल बंद है',
 ];

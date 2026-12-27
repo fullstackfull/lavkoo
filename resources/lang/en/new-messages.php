@@ -15378,4 +15378,7 @@ return [
 	'no_language_found' => 'No language found',
 	'no_reason_list' => 'No reasons yet',
 	'no_social_media_link_list' => 'No social media links yet',
+	'withdrawal_method_updated_successfully' => 'Withdrawal method updated',
+	'this_email_is_turned_on' => 'This email is turned on',
+	'this_email_is_turned_off' => 'This email is turned off',
 ];

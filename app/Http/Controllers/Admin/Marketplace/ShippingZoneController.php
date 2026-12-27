@@ -128,7 +128,7 @@ class ShippingZoneController extends BaseController
             'regions' => $split($v['regions'] ?? ''),
             'base_cost' => $v['base_cost'],
             'per_kg_cost' => $v['per_kg_cost'] ?? 0,
-            'free_over' => ($v['free_over'] === null || $v['free_over'] === '') ? null : $v['free_over'],
+            'free_over' => ($v['free_over'] ?? '') === '' ? null : $v['free_over'],
             'priority' => $v['priority'] ?? 10,
             'status' => $v['status'] ?? 'active',
         ];

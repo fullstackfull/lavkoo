@@ -40,7 +40,7 @@
                     <td style="height: 70px"></td>
                     <td> {{ucwords($item->name)}}</td>
                     <td> {{$item->phone}}</td>
-                    <td> {{ucwords($item->email)}}</td>
+                    <td> {{ $item->email }}</td>
                     <td> {{ucwords($item?->role?->name)}}</td>
                     <td>
                         @if(!empty($item->role->module_access))

@@ -40,7 +40,7 @@
                     <td> {{ucwords($item?->shop->name)}}</td>
                     <td> {{ucwords($item->f_name.' '.$item->l_name)}}</td>
                     <td> {{$item?->phone ?? translate('not_found')}}</td>
-                    <td> {{ucwords($item->email)}}</td>
+                    <td> {{ $item->email }}</td>
                     <td> {{date('d M, Y h:i A',strtotime($item->created_at))}}</td>
                     <td> {{$item->product_count}}</td>
                     <td> {{$item->orders_count}}</td>

@@ -270,6 +270,7 @@
                                      <form action="{{ route('admin.deal.clearance-sale.product-status-update') }}"
                                            method="post" id="clearance-sale-product-status{{ $clearanceProduct['id']}}-form" class="no-reload-form">
                                          @csrf
+                                         <input type="hidden" name="product_id" value="{{ $clearanceProduct['product_id'] }}">
                                          <label class="switcher" for="clearance-sale-product-status{{ $clearanceProduct['id']}}">
                                              <input
                                                  class="switcher_input custom-modal-plugin"

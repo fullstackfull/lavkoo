@@ -181,6 +181,22 @@ class ASettingsRowOfAShopStaysInItsMarketTest extends TestCase
         ];
     }
 
+    public function test_a_way_of_withdrawing_is_given_another_name_and_never_the_name_of_a_second_one(): void
+    {
+        $this->signInAsStaff(self::MASTER);
+        $row = ['is_default' => 0, 'storefront_country' => 'KW'] + self::ROWS[WithdrawalMethod::class];
+        $bank = DB::table('withdrawal_methods')->insertGetId(['method_name' => 'Bank'] + $row);
+        $wallet = DB::table('withdrawal_methods')->insertGetId(['method_name' => 'Wallet'] + $row);
+        $fields = ['field_type' => ['string'], 'field_name' => ['iban'], 'placeholder_text' => ['IBAN'], 'vendor_status' => 1];
+        $names = fn (): array => DB::table('withdrawal_methods')->whereIn('id', [$bank, $wallet])->orderBy('id')->pluck('method_name')->all();
+
+        $this->post('/admin/third-party/withdraw-method/update', ['id' => $bank, 'method_name' => 'Kuwaiti bank'] + $fields);
+        $this->assertSame(['Kuwaiti bank', 'Wallet'], $names());
+
+        $this->post('/admin/third-party/withdraw-method/update', ['id' => $bank, 'method_name' => 'Wallet'] + $fields);
+        $this->assertSame(['Kuwaiti bank', 'Wallet'], $names());
+    }
+
     #[DataProvider('forms')]
     public function test_an_employee_of_one_market_writes_for_it_without_being_asked(string $model, string $address, array $form): void
     {

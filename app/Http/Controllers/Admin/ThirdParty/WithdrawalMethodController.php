@@ -132,9 +132,15 @@ class WithdrawalMethodController extends BaseController
     public function update(WithdrawalMethodRequest $request, WithdrawalMethodService $withdrawalMethodService): RedirectResponse
     {
         $market = $this->marketOf(id: $request['id']);
-        $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['method_name' => $request['method_name']] + $market);
+        $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['id']]);
         if(!isset($withdrawalMethod)) {
             ToastMagic::error(translate('Withdrawal_method_not_found'));
+            return back();
+        }
+        $ofThatName = $this->withdrawalMethodRepo->getFirstWhere(params: ['method_name' => $request['method_name']] + $market);
+        if ($ofThatName && $ofThatName['id'] != $withdrawalMethod['id']) {
+            ToastMagic::error(translate('The_method_name_has_already_been_taken'));
+
             return back();
         }
         $count = $this->withdrawalMethodRepo->getListWhere(filters: $market, dataLimit: 'all')->count();
@@ -144,7 +150,7 @@ class WithdrawalMethodController extends BaseController
             $this->leaveOneDefault(id: $withdrawalMethod['id'], isDefaultOfTheOthers: 0);
             $this->withdrawalMethodRepo->update(id:$withdrawalMethod['id'], data: ['is_active' => 1]);
         }
-        ToastMagic::success(translate('withdrawal_method_added_successfully'));
+        ToastMagic::success(translate('withdrawal_method_updated_successfully'));
         return redirect()->route('admin.third-party.withdraw-method.list');
     }
 

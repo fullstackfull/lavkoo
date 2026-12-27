@@ -8,6 +8,7 @@ use App\Models\SalesChannelAccount;
 use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
 use App\Services\SalesChannels\Listings\RegulatedProductGate;
 use App\Services\SalesChannels\Support\ChannelOperations;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -99,6 +100,34 @@ class AdminChannelListingScreenTest extends AdminSalesChannelsTestCase
         $response->assertSee(self::TYPE, false);
         $response->assertSee('BEAUTY', false);
         $response->assertSee(translate('it_is_this_one'), false);
+    }
+
+    public function test_the_catalogue_is_asked_from_the_screen_and_the_product_a_person_picks_is_kept(): void
+    {
+        config(['sales_channels.enabled' => true, 'sales_channels.external_writes_enabled' => true]);
+        $draft = $this->saveTheDraft(['brand' => 'Acme']);
+        $item = static fn (string $asin): array => [
+            'asin' => $asin,
+            'identifiers' => [['marketplaceId' => 'A17E79C6D8DWNP', 'identifiers' => [['identifier' => '6281000000017', 'identifierType' => 'EAN']]]],
+            'productTypes' => [['marketplaceId' => 'A17E79C6D8DWNP', 'productType' => self::TYPE]],
+            'summaries' => [['marketplaceId' => 'A17E79C6D8DWNP', 'itemName' => 'Vitamin C 500mg', 'brand' => 'Acme']],
+        ];
+        Http::swap(new Factory());
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.amazon.com/auth/o2/token' => Http::response(['access_token' => 'Atza|token', 'token_type' => 'bearer', 'expires_in' => 3600]),
+            'https://sellingpartnerapi-eu.amazon.com/catalog/2022-04-01/items*' => Http::response(['numberOfResults' => 2, 'items' => [$item('B07N4M94X4'), $item('B08AAAAAAA')]]),
+        ]);
+
+        $this->post(route('admin.sales-channels.listings.identify', $draft))->assertRedirect($this->screen());
+
+        $this->assertToastContains(translate('choose_the_right_one_before_sending_anything'));
+        $this->assertEmpty($draft->refresh()->catalog_external_id);
+        $this->get($this->screen())->assertOk()->assertSee('B08AAAAAAA', false);
+
+        $this->post(route('admin.sales-channels.listings.catalog-item', $draft), ['external_id' => 'B08AAAAAAA'])->assertRedirect($this->screen());
+
+        $this->assertSame('B08AAAAAAA', (string) $draft->refresh()->catalog_external_id);
     }
 
     public function test_the_candidate_a_person_chose_is_marked_and_offers_no_button(): void

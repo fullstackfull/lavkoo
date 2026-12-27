@@ -4605,4 +4605,7 @@ return [
 	'no_sub_category_found' => 'কোনো উপশ্রেণি পাওয়া যায়নি',
 	'no_sub_sub_category_found' => 'কোনো উপ-উপশ্রেণি পাওয়া যায়নি',
 	'no_support_ticket_found' => 'কোনো সাপোর্ট টিকিট পাওয়া যায়নি',
+	'withdrawal_method_updated_successfully' => 'উত্তোলন পদ্ধতি হালনাগাদ হয়েছে',
+	'this_email_is_turned_on' => 'এই ইমেইল চালু করা হয়েছে',
+	'this_email_is_turned_off' => 'এই ইমেইল বন্ধ করা হয়েছে',
 ];
