@@ -193,21 +193,21 @@ public function test(Request $request)
     if (!$settings) {
         return response()->json([
             'success' => false,
-            'message' => 'Zender settings not found.',
+            'message' => translate('zender_settings_not_found'),
         ], 404);
     }
 
     if (empty($settings->secret)) {
         return response()->json([
             'success' => false,
-            'message' => 'Zender API secret is missing.',
+            'message' => translate('zender_api_secret_is_missing'),
         ], 422);
     }
 
     if (empty($settings->base_url)) {
         return response()->json([
             'success' => false,
-            'message' => 'Zender Base URL is missing.',
+            'message' => translate('zender_base_url_is_missing'),
         ], 422);
     }
 
@@ -221,7 +221,7 @@ public function test(Request $request)
         if (empty($settings->mode)) {
             return response()->json([
                 'success' => false,
-                'message' => 'SMS mode is missing.',
+                'message' => translate('sms_mode_is_missing'),
             ], 422);
         }
 
@@ -255,7 +255,7 @@ public function test(Request $request)
             if (empty($settings->device)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Device ID is missing.',
+                    'message' => translate('device_id_is_missing'),
                 ], 422);
             }
 
@@ -276,7 +276,7 @@ public function test(Request $request)
             if (empty($settings->gateway)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Gateway ID is missing.',
+                    'message' => translate('gateway_id_is_missing'),
                 ], 422);
             }
 
@@ -328,14 +328,14 @@ public function test(Request $request)
             if ($response->successful()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Test SMS submitted successfully.',
+                    'message' => translate('test_sms_was_handed_over'),
                     'data' => $responseData,
                 ]);
             }
 
             return response()->json([
                 'success' => false,
-                'message' => 'Zender rejected the SMS request.',
+                'message' => translate('zender_refused_the_text_message'),
                 'status' => $response->status(),
                 'data' => $responseData ?: $response->body(),
             ], $response->status());
@@ -346,7 +346,7 @@ public function test(Request $request)
 
             return response()->json([
                 'success' => false,
-                'message' => 'Could not send test SMS.',
+                'message' => translate('the_test_text_message_could_not_be_sent'),
                 'error' => translate($e instanceof ConnectionException ? 'connection_status_failed' : 'something_went_wrong'),
             ], 500);
         }
@@ -363,7 +363,7 @@ public function test(Request $request)
     if (empty($settings->account)) {
         return response()->json([
             'success' => false,
-            'message' => 'WhatsApp account is missing.',
+            'message' => translate('whatsapp_account_is_missing'),
         ], 422);
     }
 
@@ -431,14 +431,14 @@ public function test(Request $request)
         if ($response->successful()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Test WhatsApp message submitted successfully.',
+                'message' => translate('test_whatsapp_message_was_handed_over'),
                 'data' => $responseData,
             ]);
         }
 
         return response()->json([
             'success' => false,
-            'message' => 'Zender rejected the WhatsApp request.',
+            'message' => translate('zender_refused_the_whatsapp_message'),
             'status' => $response->status(),
             'data' => $responseData ?: $response->body(),
         ], $response->status());
@@ -449,7 +449,7 @@ public function test(Request $request)
 
         return response()->json([
             'success' => false,
-            'message' => 'Could not send test WhatsApp message.',
+            'message' => translate('the_test_whatsapp_message_could_not_be_sent'),
             'error' => translate($e instanceof ConnectionException ? 'connection_status_failed' : 'something_went_wrong'),
         ], 500);
     }
@@ -458,7 +458,7 @@ public function test(Request $request)
 
     return response()->json([
         'success' => false,
-        'message' => 'Invalid Zender sending type.',
+        'message' => translate('choose_how_zender_sends'),
     ], 422);
 }
 

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Marketplace\SellerMarketScope;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -51,6 +52,7 @@ class StorefrontMoneyReadinessTest extends TestCase
     protected function tearDown(): void
     {
         Schema::dropIfExists('products');
+        Schema::dropIfExists(SellerMarketScope::TABLE);
         Schema::dropIfExists('shipping_types');
         $this->dropStorefrontCouponWorld();
         $this->dropStorefrontMoneyWorld();
@@ -75,7 +77,7 @@ class StorefrontMoneyReadinessTest extends TestCase
         $this->product('SA', ['shipping_cost' => 0]);
 
         $this->artisan('gcc:storefront:currency-readiness')
-            ->expectsOutputToContain('KW   launch: shipping is product-only (2 active physical products have no shipping cost and ship free), no seller-owned products, 0 live coupons of 0 typed for it.')
+            ->expectsOutputToContain('KW   launch: shipping is product-only (2 active physical products have no shipping cost and ship free), no seller-owned products of a seller without this market, 0 live coupons of 0 typed for it.')
             ->expectsOutputToContain('AE   launch: shipping is product-only (1 active physical products have no shipping cost and ship free)')
             ->expectsOutputToContain('QA   launch: shipping is product-only (0 active physical products')
             ->doesntExpectOutputToContain('SA   launch')
@@ -90,9 +92,31 @@ class StorefrontMoneyReadinessTest extends TestCase
 
         $this->artisan('gcc:storefront:currency-readiness')
             ->expectsOutputToContain('KW   launch: shipping is product-only (0 active physical products have no shipping cost and ship free), UNSAFE: 2 seller-owned products')
-            ->expectsOutputToContain('AE   launch: shipping is product-only (0 active physical products have no shipping cost and ship free), no seller-owned products')
+            ->expectsOutputToContain('AE   launch: shipping is product-only (0 active physical products have no shipping cost and ship free), no seller-owned products of a seller without this market')
             ->expectsOutputToContain('Not ready: what is marked UNSAFE above has to be fixed first, then run this again.')
             ->assertExitCode(1);
+    }
+
+    public function test_the_products_of_a_seller_who_was_given_the_market_are_not_reported(): void
+    {
+        config([SellerMarketScope::SWITCH => true]);
+        Schema::table('products', fn (Blueprint $table) => $table->unsignedBigInteger('user_id')->default(0));
+        (require database_path('migrations/2026_12_10_100000_create_seller_market_scopes_table.php'))->up();
+        $this->product('KW', ['added_by' => 'seller', 'user_id' => 7]);
+        $this->product('KW', ['added_by' => 'seller', 'user_id' => 8]);
+$this->giveSellerTheMarkets(7, 'SA', 'KW');
+        $this->giveSellerTheMarkets(8, 'SA');
+
+        $this->artisan('gcc:storefront:currency-readiness')
+            ->expectsOutputToContain('UNSAFE: 1 seller-owned products')
+            ->assertExitCode(1);
+    }
+
+    private function giveSellerTheMarkets(int $sellerId, string ...$countries): void
+    {
+        foreach ($countries as $country) {
+            DB::table(SellerMarketScope::TABLE)->insert(['seller_id' => $sellerId, 'staff_id' => SellerMarketScope::OWNER_STAFF_ID, 'country' => $country]);
+        }
     }
 
     public function test_a_seller_product_of_a_storefront_that_is_not_switched_on_is_not_reported(): void
@@ -147,7 +171,7 @@ class StorefrontMoneyReadinessTest extends TestCase
 
         $this->artisan('gcc:storefront:currency-readiness')
             ->expectsOutputToContain('Warning: the coupons migration has not run, so a storefront with its own currency meets no coupon until it does.')
-            ->expectsOutputToContain('KW   launch: shipping is product-only (0 active physical products have no shipping cost and ship free), no seller-owned products.')
+            ->expectsOutputToContain('KW   launch: shipping is product-only (0 active physical products have no shipping cost and ship free), no seller-owned products of a seller without this market.')
             ->assertExitCode(0);
     }
 

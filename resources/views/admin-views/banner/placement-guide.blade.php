@@ -40,7 +40,7 @@
             border-radius: 5px;
             border: 1px solid rgba(var(--bs-primary-rgb, 20, 85, 172), 0.35);
             background: rgba(var(--bs-primary-rgb, 20, 85, 172), 0.10);
-            color: var(--bs-primary, #1455ac);
+            color: var(--bs-primary, #053522);
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;

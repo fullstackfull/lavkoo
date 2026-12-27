@@ -197,7 +197,7 @@
                                                                         <svg width="16" height="16" viewBox="0 0 16 16"
                                                                              fill="none"
                                                                              xmlns="http://www.w3.org/2000/svg">
-                                                                            <circle cx="8" cy="8" r="8" fill="#1455AC"/>
+                                                                            <circle cx="8" cy="8" r="8" fill="var(--web-primary)"/>
                                                                             <path
                                                                                 d="M9.18475 6.49574C10.0715 5.45157 11.4612 4.98049 12.8001 5.27019L7.05943 11.1996L3.7334 7.91114C4.68634 7.27184 5.98266 7.59088 6.53004 8.59942L6.86856 9.22314L9.18475 6.49574Z"
                                                                                 fill="white"/>

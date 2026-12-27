@@ -18,6 +18,7 @@ use App\Models\NotificationMessage;
 use App\Models\Order;
 use App\Models\Seller;
 use App\Models\Setting;
+use App\Services\Documents\Paper;
 use App\Traits\CommonTrait;
 use App\Models\User;
 use App\Services\Catalog\ProductAsOthersReadIt;
@@ -674,9 +675,7 @@ class Helpers
 
     public static function gen_mpdf($view, $file_prefix, $file_postfix)
     {
-        $mpdf = new \Mpdf\Mpdf(['default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => [190, 250]]);
-        $mpdf->autoScriptToLang = true;
-        $mpdf->autoLangToFont = true;
+        $mpdf = Paper::sheet();
 
         $mpdf_view = $view;
         $mpdf_view = $mpdf_view->render();

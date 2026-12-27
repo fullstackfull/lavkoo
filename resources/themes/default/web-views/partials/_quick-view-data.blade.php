@@ -465,19 +465,19 @@
             $(this).easyZoom();
         });
 
-        new Swiper(".quickviewSlider2", {
+        new Swiper("#quick-view .quickviewSlider2", {
             initialSlide: {{ $openingSlide }},
             slidesPerView: 1,
             spaceBetween: 10,
             loop: false,
             thumbs: {
-                swiper: new Swiper(".quickviewSliderThumb2", {
+                swiper: new Swiper("#quick-view .quickviewSliderThumb2", {
                     spaceBetween: 10,
                     slidesPerView: 'auto',
                     watchSlidesProgress: true,
                     navigation: {
-                        nextEl: ".swiper-quickview-button-next",
-                        prevEl: ".swiper-quickview-button-prev",
+                        nextEl: "#quick-view .swiper-quickview-button-next",
+                        prevEl: "#quick-view .swiper-quickview-button-prev",
                     },
                 }),
             },
@@ -486,13 +486,13 @@
 
     initSliderWithZoom();
 
-    $(document).on('change', 'input[name="color"]', function() {
+    $('#quick-view input[name="color"]').on('change', function() {
         const selectedColor = $(this).val();
         const colors = @json(json_decode($product->colors));
         const colorIndex = colors.indexOf(selectedColor);
         if (colorIndex !== -1) {
-            const mainSwiper = document.querySelector('.quickviewSlider2').swiper;
-            const thumbSwiper = document.querySelector('.quickviewSliderThumb2').swiper;
+            const mainSwiper = document.querySelector('#quick-view .quickviewSlider2').swiper;
+            const thumbSwiper = document.querySelector('#quick-view .quickviewSliderThumb2').swiper;
             mainSwiper.slideTo(colorIndex);
             thumbSwiper.slideTo(colorIndex);
         }

@@ -681,11 +681,7 @@ $(".copy-to-clipboard").on("click", function() {
     tempInput.val(copiedText).select();
     document.execCommand("copy");
     tempInput.remove();
-    // toastMagic.success($("#get-copy-to-clipboard").data("success"));
-    createToast({
-        type: "success",
-        heading: "Copied to the clipboard"
-    });
+    toastMagic.success($("#get-copy-to-clipboard").data("success"));
 });
 
 // ---- selected prodect reset ---

@@ -6,6 +6,8 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('cross_border_selling')" :subtitle="translate('cross_border_selling_subtitle')" />
 
+        @include('admin-views.partials._session-answer')
+
         @if (!$ready)
             <div class="alert alert-warning fs-12" role="alert">{{ translate('the_destination_pair_table_has_not_been_created_yet') }}</div>
         @endif

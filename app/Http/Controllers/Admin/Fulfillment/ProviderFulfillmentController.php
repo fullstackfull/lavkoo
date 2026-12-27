@@ -90,7 +90,7 @@ class ProviderFulfillmentController extends Controller
         return view('admin-views.fulfillment.fulfillment-show', [
             'fulfillment' => $fulfillment,
             'logs' => ProviderApiLog::where('provider_fulfillment_id', $id)->latest('id')->limit(20)->get(),
-            'canLabel' => $this->registry->adapter($fulfillment->provider) instanceof ProvidesShippingLabel && $fulfillment->provider_secondary_reference !== null,
+            'canLabel' => $this->registry->isKnown($fulfillment->provider) && $this->registry->adapter($fulfillment->provider) instanceof ProvidesShippingLabel && $fulfillment->provider_secondary_reference !== null,
             'sendsForReal' => $this->accounts->settingsOf($fulfillment)?->bool('dry_run', true) === false,
         ]);
     }

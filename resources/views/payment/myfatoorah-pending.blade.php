@@ -19,43 +19,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title }}</title>
+    @include('partials.plain-page.look')
     <style>
-        :root { color-scheme: light dark; }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-            padding: 24px; background: #f6f7fb; color: #1b1f2a;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
-        }
-        .card {
-            background: #fff; border-radius: 16px; padding: 32px 28px; max-width: 420px; width: 100%;
-            text-align: center; box-shadow: 0 10px 30px rgba(17, 24, 39, .08);
-        }
-        .spinner {
-            width: 44px; height: 44px; margin: 0 auto 20px; border-radius: 50%;
-            border: 4px solid #e5e7eb; border-top-color: #2563eb; animation: spin 1s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-        h1 { font-size: 20px; margin: 0 0 12px; }
-        p { font-size: 14px; line-height: 1.6; color: #4b5563; margin: 0 0 10px; }
-        .amount { font-size: 18px; font-weight: 700; margin: 16px 0; }
-        .ref { font-size: 12px; color: #6b7280; word-break: break-all; margin-top: 18px; }
-        .btn {
-            display: inline-block; margin-top: 18px; padding: 10px 20px; border-radius: 10px;
-            background: #2563eb; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600;
-        }
-        @media (prefers-color-scheme: dark) {
-            body { background: #0f1117; color: #e5e7eb; }
-            .card { background: #171a22; box-shadow: none; }
-            p { color: #9ca3af; }
-            .spinner { border-color: #2b2f3a; border-top-color: #60a5fa; }
-        }
+        .amount { margin: 16px 0; color: #053522; font-size: 22px; font-weight: 700; }
+        .ref { margin-top: 18px; color: #4F6B60; font-size: 12px; word-break: break-all; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="spinner" role="status" aria-live="polite"></div>
+    <div class="lk-card">
+        <div class="lk-wait" role="status" aria-live="polite"></div>
 
         <h1>{{ translate('we_are_confirming_your_payment') }}</h1>
 
@@ -69,7 +41,7 @@
 
         <div class="amount">{{ amountWithCode(amount: $amount, currencyCode: $currency) }}</div>
 
-        <a class="btn" href="{{ $retryUrl }}">{{ translate('check_again') }}</a>
+        <a class="lk-button" href="{{ $retryUrl }}">{{ translate('check_again') }}</a>
 
         <div class="ref">{{ translate('reference') }}: {{ $reference }}</div>
     </div>

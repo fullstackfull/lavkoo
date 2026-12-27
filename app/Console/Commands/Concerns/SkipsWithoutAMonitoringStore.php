@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands\Concerns;
 
+use App\Services\Monitoring\Support\MonitoringStore;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -17,13 +17,7 @@ trait SkipsWithoutAMonitoringStore
 
     private function hasNoMonitoringStore(string $table): bool
     {
-        $connection = config('monitoring.connection', 'monitoring') ?? config('database.default');
-        $missing = match (true) {
-            config("database.connections.{$connection}") === null => "the database connection [{$connection}], which `monitoring.connection` names and config/database.php does not define",
-            !DB::connection($connection)->getSchemaBuilder()->hasTable($table) => "the table `{$table}` on the connection [{$connection}]",
-            default => null,
-        };
-
+        $missing = MonitoringStore::missing(table: $table);
         if ($missing === null) {
             Cache::forget(self::SAID);
 

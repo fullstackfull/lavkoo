@@ -177,7 +177,7 @@
                                     <tr>
                                         <td><span class="k-num">{{$coupons->firstItem() + $k}}</span></td>
                                         <td>
-                                            <div class="k-truncate" style="max-inline-size:200px" title="{{ $coupon['title'] }}">{{substr($coupon['title'],0,20) }}</div>
+                                            <div class="k-truncate" style="max-inline-size:200px" title="{{ $coupon['title'] }}">{{mb_substr($coupon['title'],0,20) }}</div>
                                             <strong class="k-num">{{ translate('code') }}: {{$coupon['code']}}</strong>
                                         </td>
                                         <td class="text-capitalize">{{ translate(str_replace('_',' ',$coupon['coupon_type'])) }}</td>

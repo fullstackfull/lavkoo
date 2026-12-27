@@ -11,6 +11,8 @@
          data-section="{{ $section }}"
          data-live-url="{{ route('admin.analytics.live-feed') }}">
 
+        @include('admin-views.partials._session-answer')
+
         <x-k.page-header :title="translate('analytics')" :subtitle="translate($meta['hint'])">
             <x-slot:actions>
                 {{-- The window applies to every section, so it lives in the header and survives

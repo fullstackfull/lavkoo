@@ -229,6 +229,7 @@ document.addEventListener('keydown', function (e) {
 
 function updateQtyButtons(input) {
     const wrapper = input.closest('.product-quantity-group');
+    if (!wrapper) return;
     const minusBtn = wrapper.querySelector('[data-type="minus"], [data-action="minus"]');
     const plusBtn = wrapper.querySelector('[data-type="plus"], [data-action="plus"]');
 

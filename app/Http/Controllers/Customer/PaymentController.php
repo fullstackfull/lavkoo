@@ -210,7 +210,7 @@ class PaymentController extends Controller
         if ($verifyStatus['status'] == 0 && in_array($request['payment_request_from'], ['app'])) {
             return response()->json(['errors' => ['code' => 'Check the minimum order amount requirement']], 403);
         } elseif ($verifyStatus['status'] == 0) {
-            Toastr::info('Check the minimum order amount requirement');
+            Toastr::info(translate('Check_minimum_order_amount_requirement'));
             return redirect()->route('shop-cart');
         }
 

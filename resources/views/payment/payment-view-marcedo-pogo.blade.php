@@ -12,7 +12,7 @@
 @endpush
 
 @section('content')
-    <div class="container">
+    <div class="container w-100">
         <div class="row justify-content-center align-items-center py-5 min-vh-100">
             <div class="col-12 col-md-8 col-lg-6">
                 <div id="cardPaymentBrick_container"></div>

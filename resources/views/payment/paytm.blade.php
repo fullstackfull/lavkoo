@@ -1,8 +1,9 @@
 @extends('payment.layouts.master')
 
 @section('content')
-    <div>
-        <h1 class="text-center">{{ "Please do not refresh this page..." }}</h1>
+    <div class="lk-card">
+        <div class="lk-wait" role="status"></div>
+        <h1>{{ translate('please_do_not_refresh_this_page') }}</h1>
     </div>
 
     <form method="post" action="<?php echo \Illuminate\Support\Facades\Config::get('paytm_config.PAYTM_TXN_URL') ?>" id="form">

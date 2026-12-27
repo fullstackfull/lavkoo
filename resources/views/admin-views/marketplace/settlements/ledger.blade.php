@@ -3,6 +3,7 @@
 @section('title', translate('vendor_ledger') . ' #' . $sellerId)
 
 @php
+    use App\Services\Marketplace\LedgerEntryWords;
     $entryColours = [
         'order_earning' => 'success', 'commission_charge' => 'warning', 'refund' => 'danger',
         'return_adjustment' => 'info', 'payout' => 'info', 'penalty' => 'danger',
@@ -71,7 +72,7 @@
                                     </td>
                                     <td class="fs-12">
                                         {{ $entry->reference_type }} #{{ $entry->reference_id }}
-                                        @if ($entry->description)<br><span class="text-muted">{{ $entry->description }}</span>@endif
+                                        @if ($entry->description)<br><span class="text-muted">{{ LedgerEntryWords::of(description: $entry->description) }}</span>@endif
                                     </td>
                                     <td class="text-end text-success">{{ $entry->credit > 0 ? accountMoney($currencies[$entry->id], $entry->credit) : '—' }}</td>
                                     <td class="text-end text-danger">{{ $entry->debit > 0 ? accountMoney($currencies[$entry->id], $entry->debit) : '—' }}</td>

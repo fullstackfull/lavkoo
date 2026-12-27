@@ -29,7 +29,7 @@
         </div>
         <form action="{{ route('admin.blog.update', [$blog['id']]) }}" method="POST" enctype="multipart/form-data" id="blog-ajax-form">
             @csrf
-            @php($draftData = json_decode($blog->draft_data, true))
+            @php($draftData = $blog->draft())
 
             <div class="card card-body mb-3">
                 <div class="row gy-4 service-description-wrapper">

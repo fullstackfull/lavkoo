@@ -26,18 +26,18 @@ class MailService
         ];
     }
 
-    public function getMailData(object|array $mailData): array
+    public function getMailData(array $mailData): array
     {
         return [
             "status" => 0,
-            "name" => $mailData['name'],
-            "host" => $mailData['host'],
-            "driver" => $mailData['driver'],
-            "port" => $mailData['port'],
-            "username" => $mailData['username'],
-            "email_id" => $mailData['email_id'],
-            "encryption" => $mailData['encryption'],
-            "password" => $mailData['password']
+            "name" => $mailData['name'] ?? '',
+            "host" => $mailData['host'] ?? '',
+            "driver" => $mailData['driver'] ?? '',
+            "port" => $mailData['port'] ?? '',
+            "username" => $mailData['username'] ?? '',
+            "email_id" => $mailData['email_id'] ?? '',
+            "encryption" => $mailData['encryption'] ?? '',
+            "password" => $mailData['password'] ?? ''
         ];
     }
 

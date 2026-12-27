@@ -378,6 +378,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // construction, so the platform holds no rate between two markets' money to convert with. Reads no column and writes none --
             // it reads one config value and answers which of two readings a report document prints under.
             'app/Services/Admin/Reports/HowATotalOverManyCurrenciesIsPrinted.php',
+            // Asks for the column beside the currency on each sale the two earning reports read, for `ReportController`, listed above, which makes the
+            // key of a row out of the two; and only where the orders have both. Writes nothing.
+            'app/Services/Admin/Reports/SaleRow.php',
             // Reads the order's rate onto the flat row the settlement document is handed, so every figure on that row is printed in the
             // currency the settled order recorded rather than converted at today's rate (D1-06). Copied from the order already on the
             // relation, so it costs no query, and written nowhere.

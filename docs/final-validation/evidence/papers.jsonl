@@ -1,0 +1,14 @@
+{"paper": "admin-invoice", "bytes": 47358, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "admin-order-report", "bytes": 53720, "pages": 5, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "admin-refund-summary", "bytes": 43758, "pages": 2, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "admin-expenses", "bytes": 47836, "pages": 3, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "admin-transactions", "bytes": 60712, "pages": 8, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "admin-order-expense", "bytes": 41849, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "admin-order-wise", "bytes": 46040, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "admin-wallet-bonus", "bytes": 43548, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "vendor-invoice", "bytes": 47358, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "vendor-order-report", "bytes": 46841, "pages": 2, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "vendor-expenses", "bytes": 43198, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "vendor-transactions", "bytes": 47700, "pages": 2, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "vendor-order-expense", "bytes": 41849, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}
+{"paper": "vendor-order-wise", "bytes": 46395, "pages": 1, "typefaces": ["Tajawal-Bold", "Tajawal-Regular"]}

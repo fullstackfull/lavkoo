@@ -9,6 +9,7 @@ use App\Services\Monitoring\Operations\MonitoringAlertRules;
 use App\Services\Monitoring\Operations\MonitoringConfiguration;
 use App\Services\Monitoring\Operations\MonitoringIncidents;
 use App\Services\Monitoring\Operations\MonitoringJournal;
+use App\Services\Monitoring\Support\MonitoringStore;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +30,16 @@ use Illuminate\Http\Request;
  */
 class MonitoringActionController extends BaseController
 {
+    private const TABLE_OF = [
+        'settings' => 'monitoring_settings',
+        'synthetics' => 'monitoring_settings',
+        'timeline' => 'monitoring_events',
+        'backups' => 'monitoring_backups',
+        'deployments' => 'monitoring_deployments',
+        'incidents' => 'monitoring_incidents',
+        'alerts' => 'monitoring_alert_rules',
+    ];
+
     public function __construct(
         private readonly MonitoringPermissionService $permissions,
         private readonly MonitoringConfiguration $configuration,
@@ -279,11 +290,17 @@ class MonitoringActionController extends BaseController
      */
     private function deny(string $section): ?RedirectResponse
     {
-        if ($this->permissions->canEditSettings()) {
+        $refusal = match (true) {
+            !$this->permissions->canEditSettings() => translate('access_Denied') . '!',
+            MonitoringStore::missing(table: self::TABLE_OF[$section]) !== null => translate('monitoring_keeps_nothing_on_this_server_its_tables_are_not_there'),
+            default => null,
+        };
+
+        if ($refusal === null) {
             return null;
         }
 
-        ToastMagic::error(translate('access_Denied') . '!');
+        ToastMagic::error($refusal);
 
         return $this->back($section);
     }

@@ -1,18 +1,11 @@
 <div>
-    <div class="text-center">
-        <img width="100" class="mb-4" id="view-mail-icon"
-             src="{{ $template->image_full_url['path'] ?? dynamicAsset(path: 'public/assets/back-end/img/email-template/registration-verification.png')}}"
-             alt="">
-        <h3 class="mb-3 view-mail-title text-capitalize">
-            {{$title}}
-        </h3>
+    <div class="lk-mail-body">
+        <x-letter.opening icon="code" :image="$template->image_full_url['path'] ?? null">{{ $title }}</x-letter.opening>
+        <div class="view-mail-body">
+            {!! $body !!}
+        </div>
+        <div class="lk-mail-code" dir="ltr">{{ $data['verificationCode'] ?? '3123123' }}</div>
+        @include('admin-views.business-settings.email-template.partials-design.footer-note')
     </div>
-    <div class="view-mail-body">
-        {!! $body !!}
-    </div>
-    <h3 class="mb-3 text-center">
-        {{$data['verificationCode'] ?? '3123123'}}
-    </h3>
-    <hr>
     @include('admin-views.business-settings.email-template.partials-design.footer')
 </div>

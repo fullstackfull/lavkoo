@@ -266,9 +266,15 @@ class CustomerWalletController extends BaseController
         return back();
     }
 
-    public function getUpdateView(Request $request): View
+    public function getUpdateView(Request $request): View|RedirectResponse
     {
         $data = $this->addFundBonusCategoriesRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$data) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->route('admin.customer.wallet.bonus-setup');
+        }
+
         return view('admin-views.customer.wallet.wallet-bonus-edit', compact('data'));
     }
 

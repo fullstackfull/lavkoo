@@ -1,0 +1,400 @@
+{"market":"SA","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"SA","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"SA","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"SA","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"SA","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"SA","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"SA","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"SA","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"SA","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"SA","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"SA","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"SA","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"SA","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"SA","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"SA","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"SA","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"SA","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"SA","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"SA","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"SA","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"SA","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"SA","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"SA","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"SA","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"SA","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"SA","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"SA","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"SA","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"SA","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (302.23)","ok":true}
+{"market":"SA","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"SA","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"SA","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"SA","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"SA","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"SA","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"SA","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"SA","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"SA","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"SA","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"SA","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"SA","request":"GET messages/get-message/customer/2318","status":200,"seen":"the message just sent","ok":true}
+{"market":"SA","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"SA","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"SA","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"SA","request":"GET messages/get-message/seller/12","status":200,"seen":"the message just sent","ok":true}
+{"market":"SA","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"SA","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"SA","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"SA","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"SA","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"AE","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"AE","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"AE","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"AE","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"AE","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"AE","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"AE","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"AE","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"AE","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"AE","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"AE","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"AE","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"AE","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"AE","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"AE","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"AE","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"AE","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"AE","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"AE","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"AE","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"AE","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"AE","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"AE","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"AE","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"AE","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"AE","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"AE","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"AE","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"AE","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (153.91)","ok":true}
+{"market":"AE","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"AE","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"AE","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"AE","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"AE","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"AE","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"AE","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"AE","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"AE","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"AE","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"AE","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"AE","request":"GET messages/get-message/customer/9975","status":200,"seen":"the message just sent","ok":true}
+{"market":"AE","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"AE","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"AE","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"AE","request":"GET messages/get-message/seller/22","status":200,"seen":"the message just sent","ok":true}
+{"market":"AE","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"AE","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"AE","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"AE","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"AE","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"KW","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"KW","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"KW","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"KW","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"KW","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"KW","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"KW","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"KW","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"KW","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"KW","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"KW","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"KW","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"KW","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"KW","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"KW","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"KW","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"KW","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"KW","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"KW","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"KW","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"KW","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"KW","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"KW","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"KW","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"KW","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"KW","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"KW","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"KW","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"KW","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (38.488)","ok":true}
+{"market":"KW","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"KW","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"KW","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"KW","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"KW","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"KW","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"KW","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"KW","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"KW","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"KW","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"KW","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"KW","request":"GET messages/get-message/customer/14870","status":200,"seen":"the message just sent","ok":true}
+{"market":"KW","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"KW","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"KW","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"KW","request":"GET messages/get-message/seller/50","status":200,"seen":"the message just sent","ok":true}
+{"market":"KW","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"KW","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"KW","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"KW","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"KW","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"QA","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"QA","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"QA","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"QA","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"QA","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"QA","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"QA","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"QA","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"QA","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"QA","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"QA","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"QA","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"QA","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"QA","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"QA","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"QA","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"QA","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"QA","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"QA","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"QA","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"QA","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"QA","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"QA","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"QA","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"QA","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"QA","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"QA","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"QA","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"QA","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (76.5)","ok":true}
+{"market":"QA","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"QA","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"QA","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"QA","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"QA","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"QA","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"QA","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"QA","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"QA","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"QA","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"QA","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"QA","request":"GET messages/get-message/customer/19743","status":200,"seen":"the message just sent","ok":true}
+{"market":"QA","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"QA","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"QA","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"QA","request":"GET messages/get-message/seller/1","status":200,"seen":"the message just sent","ok":true}
+{"market":"QA","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"QA","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"QA","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"QA","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"QA","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"BH","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"BH","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"BH","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"BH","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"BH","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"BH","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"BH","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"BH","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"BH","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"BH","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"BH","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"BH","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"BH","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"BH","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"BH","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"BH","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"BH","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"BH","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"BH","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"BH","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"BH","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"BH","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"BH","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"BH","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"BH","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"BH","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"BH","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"BH","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"BH","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (22.22)","ok":true}
+{"market":"BH","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"BH","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"BH","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"BH","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"BH","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"BH","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"BH","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"BH","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"BH","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"BH","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"BH","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"BH","request":"GET messages/get-message/customer/21394","status":200,"seen":"the message just sent","ok":true}
+{"market":"BH","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"BH","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"BH","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"BH","request":"GET messages/get-message/seller/88","status":200,"seen":"the message just sent","ok":true}
+{"market":"BH","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"BH","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"BH","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"BH","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"BH","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"OM","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"OM","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"OM","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"OM","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"OM","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"OM","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"OM","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"OM","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"OM","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"OM","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"OM","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"OM","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"OM","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"OM","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"OM","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"OM","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"OM","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"OM","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"OM","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"OM","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"OM","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"OM","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"OM","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"OM","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"OM","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"OM","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"OM","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"OM","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"OM","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (16.342)","ok":true}
+{"market":"OM","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"OM","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"OM","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"OM","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"OM","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"OM","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"OM","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"OM","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"OM","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"OM","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"OM","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"OM","request":"GET messages/get-message/customer/28926","status":200,"seen":"the message just sent","ok":true}
+{"market":"OM","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"OM","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"OM","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"OM","request":"GET messages/get-message/seller/108","status":200,"seen":"the message just sent","ok":true}
+{"market":"OM","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"OM","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"OM","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"OM","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"OM","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"EG","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"EG","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"EG","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"EG","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"EG","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"EG","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"EG","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"EG","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"EG","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"EG","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"EG","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"EG","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"EG","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"EG","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"EG","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"EG","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"EG","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"EG","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"EG","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"EG","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"EG","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"EG","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"EG","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"EG","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"EG","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"EG","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"EG","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"EG","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"EG","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (8745.98)","ok":true}
+{"market":"EG","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"EG","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"EG","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"EG","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"EG","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"EG","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"EG","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"EG","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"EG","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"EG","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"EG","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"EG","request":"GET messages/get-message/customer/30446","status":200,"seen":"the message just sent","ok":true}
+{"market":"EG","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"EG","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"EG","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"EG","request":"GET messages/get-message/seller/125","status":200,"seen":"the message just sent","ok":true}
+{"market":"EG","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"EG","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"EG","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"EG","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"EG","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"SY","request":"POST auth/login","status":401,"seen":"a wrong password was refused and no token given","ok":true}
+{"market":"SY","request":"POST auth/login","status":200,"seen":"the right password gave a token","ok":true}
+{"market":"SY","request":"GET info","status":401,"seen":"without a token it was refused","ok":true}
+{"market":"SY","request":"GET info","status":200,"seen":"the account of this delivery man and nobody else's","ok":true}
+{"market":"SY","request":"GET current-orders","status":200,"seen":"the orders of this delivery man, the chosen one among them","ok":true}
+{"market":"SY","request":"GET all-orders","status":200,"seen":"only orders on the way, only this delivery man's","ok":true}
+{"market":"SY","request":"GET order-details","status":200,"seen":"the lines of the order","ok":true}
+{"market":"SY","request":"GET order-item","status":200,"seen":"the order with its amount","ok":true}
+{"market":"SY","request":"GET search","status":200,"seen":"the order found by its number","ok":true}
+{"market":"SY","request":"GET order-details","status":404,"seen":"the order of another delivery man was refused","ok":true}
+{"market":"SY","request":"PUT update-order-status","status":404,"seen":"the order of another delivery man could not be changed","ok":true}
+{"market":"SY","request":"POST record-location-data","status":200,"seen":"the place was stored for the order","ok":true}
+{"market":"SY","request":"GET last-location","status":200,"seen":"the place just sent","ok":true}
+{"market":"SY","request":"GET order-delivery-history","status":200,"seen":"the place just sent, in the history of the order","ok":true}
+{"market":"SY","request":"PUT update-expected-delivery","status":200,"seen":"the new day was stored","ok":true}
+{"market":"SY","request":"PUT order-update-is-pause","status":200,"seen":"the order was paused","ok":true}
+{"market":"SY","request":"PUT order-update-is-pause","status":200,"seen":"the order was taken up again","ok":true}
+{"market":"SY","request":"PUT is-online","status":403,"seen":"with an order on the way, going off duty was refused","ok":true}
+{"market":"SY","request":"PUT language-change","status":200,"seen":"the language was stored","ok":true}
+{"market":"SY","request":"PUT update-fcm-token","status":200,"seen":"the device was stored","ok":true}
+{"market":"SY","request":"PUT bank-info","status":200,"seen":"the account was stored","ok":true}
+{"market":"SY","request":"PUT update-info","status":200,"seen":"the name was stored","ok":true}
+{"market":"SY","request":"PUT update-order-status","status":200,"seen":"without the customer's code the delivery was refused","ok":true}
+{"market":"SY","request":"POST verify-order-delivery-otp","status":403,"seen":"a wrong code was refused","ok":true}
+{"market":"SY","request":"POST verify-order-delivery-otp","status":200,"seen":"the right code was accepted","ok":true}
+{"market":"SY","request":"POST resend-verification-code","status":403,"seen":"asked again, the customer kept a code","ok":true}
+{"market":"SY","request":"POST order-delivery-verification","status":200,"seen":"the picture of the delivery was stored","ok":true}
+{"market":"SY","request":"PUT update-payment-status","status":200,"seen":"the order was marked paid","ok":true}
+{"market":"SY","request":"PUT update-order-status","status":200,"seen":"delivered, and the cash in hand rose by the amount of the order (376400)","ok":true}
+{"market":"SY","request":"PUT update-order-status","status":200,"seen":"a second delivery of the same order was refused and moved no money","ok":true}
+{"market":"SY","request":"GET collected_cash_history","status":200,"seen":"a list","ok":true}
+{"market":"SY","request":"GET delivery-wise-earned","status":200,"seen":"the delivered order among them","ok":true}
+{"market":"SY","request":"GET profile-dashboard-counts","status":200,"seen":"figures of this delivery man","ok":true}
+{"market":"SY","request":"GET review-list","status":200,"seen":"a list","ok":true}
+{"market":"SY","request":"GET notifications","status":200,"seen":"a list","ok":true}
+{"market":"SY","request":"GET emergency-contact-list","status":200,"seen":"a list","ok":true}
+{"market":"SY","request":"GET withdraw-list-by-approved","status":200,"seen":"a list","ok":true}
+{"market":"SY","request":"POST messages/send-message/admin","status":200,"seen":"the message was stored for the admin","ok":true}
+{"market":"SY","request":"GET messages/get-message/admin/0","status":200,"seen":"the message just sent","ok":true}
+{"market":"SY","request":"POST messages/send-message/customer","status":200,"seen":"the message was stored for the customer","ok":true}
+{"market":"SY","request":"GET messages/get-message/customer/35291","status":200,"seen":"the message just sent","ok":true}
+{"market":"SY","request":"GET messages/list/customer","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"SY","request":"GET messages/search/customer","status":200,"seen":"an answer to the search","ok":true}
+{"market":"SY","request":"POST messages/send-message/seller","status":200,"seen":"the message was stored for the seller","ok":true}
+{"market":"SY","request":"GET messages/get-message/seller/143","status":200,"seen":"the message just sent","ok":true}
+{"market":"SY","request":"GET messages/list/seller","status":200,"seen":"the conversation just opened","ok":true}
+{"market":"SY","request":"GET messages/search/seller","status":200,"seen":"an answer to the search","ok":true}
+{"market":"SY","request":"POST withdraw-request","status":403,"seen":"more than was earned was refused","ok":true}
+{"market":"SY","request":"POST auth/forgot-password","status":200,"seen":"an answer; the code was made","ok":true}
+{"market":"SY","request":"POST auth/verify-otp","status":403,"seen":"a wrong code was refused","ok":true}

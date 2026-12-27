@@ -2,6 +2,9 @@
 
 namespace Tests\Unit\Localization;
 
+use App\Http\Middleware\Localization;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -22,6 +25,42 @@ class AFormRefusesInTheLanguageOfThePageTest extends TestCase
         $refusals = Validator::make(data: ['email' => 'no', 'amount' => 0], rules: ['email' => 'email', 'amount' => 'numeric|min:1', 'coupon_type' => 'required'])->errors()->all();
 
         $this->assertSame(['يجب أن يكون البريد الإلكتروني بريدًا إلكترونيًا صالحًا.', 'يجب ألا تقل قيمة المبلغ عن 1.', 'حقل نوع الكوبون مطلوب.'], $refusals);
+    }
+
+    #[TestWith(['sa'])]
+    #[TestWith(['ae'])]
+    #[TestWith(['ks'])]
+    public function test_a_form_that_is_refused_after_the_page_was_written_is_refused_in_the_shops_language(string $language): void
+    {
+        session()->start();
+        session()->put('local', $language);
+        translate('name');
+
+        $this->assertSame('حقل نوع الكوبون مطلوب.', Validator::make(data: [], rules: ['coupon_type' => 'required'])->errors()->first());
+    }
+
+    public function test_a_request_that_wrote_nothing_yet_is_refused_in_the_language_the_visitor_chose(): void
+    {
+        session()->start();
+        session()->put('local', 'sa');
+        $refusal = null;
+
+        (new Localization())->handle(Request::create('/'), function () use (&$refusal): Response {
+            $refusal = Validator::make(data: [], rules: ['coupon_type' => 'required'])->errors()->first();
+
+            return new Response();
+        });
+
+        $this->assertSame('حقل نوع الكوبون مطلوب.', $refusal);
+    }
+
+    public function test_an_english_reader_is_still_refused_in_english(): void
+    {
+        session()->start();
+        session()->put('local', 'en');
+        translate('name');
+
+        $this->assertSame('The coupon type field is required.', Validator::make(data: [], rules: ['coupon_type' => 'required'])->errors()->first());
     }
 
     public function test_every_sentence_names_what_the_english_one_names(): void

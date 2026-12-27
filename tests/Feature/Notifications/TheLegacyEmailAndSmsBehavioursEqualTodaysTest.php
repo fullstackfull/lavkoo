@@ -204,7 +204,7 @@ class TheLegacyEmailAndSmsBehavioursEqualTodaysTest extends OrderNotificationTes
     private function titleOfTheRenderedEmail(): string
     {
         $html = $this->bodyOfTheEmailTheMailerSent();
-        $this->assertSame(1, preg_match('/<h3[^>]*class="[^"]*view-mail-title[^"]*"[^>]*>\\s*(?<title>.*?)\\s*<\\/h3>/s', $html, $match), 'the e-mail has no title heading');
+        $this->assertSame(1, preg_match('/<h[1-3][^>]*class="[^"]*view-mail-title[^"]*"[^>]*>\\s*(?<title>.*?)\\s*<\\/h[1-3]>/s', $html, $match), 'the e-mail has no title heading');
 
         return trim((string) $match['title']);
     }

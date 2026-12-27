@@ -3,6 +3,7 @@
 @section('title', translate('settlement') . ' ' . $settlement->reference)
 
 @php
+    use App\Services\Marketplace\LedgerEntryWords;
     $statusColours = [
         'draft' => 'secondary', 'calculated' => 'info', 'under_review' => 'warning',
         'approved' => 'accent', 'paid' => 'success', 'cancelled' => 'danger',
@@ -119,7 +120,7 @@
                                     </td>
                                     <td class="fs-12">
                                         {{ $entry->reference_type }} #{{ $entry->reference_id }}
-                                        @if ($entry->description)<br><span class="text-muted">{{ $entry->description }}</span>@endif
+                                        @if ($entry->description)<br><span class="text-muted">{{ LedgerEntryWords::of(description: $entry->description) }}</span>@endif
                                     </td>
                                     <td class="text-end text-success">{{ $entry->credit > 0 ? $settlementCurrency->format(amount: $entry->credit, currency: $entry->currency) : '—' }}</td>
                                     <td class="text-end text-danger">{{ $entry->debit > 0 ? $settlementCurrency->format(amount: $entry->debit, currency: $entry->currency) : '—' }}</td>

@@ -18,6 +18,7 @@ use App\Models\ShippingAddress;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketConv;
 use App\Models\Wishlist;
+use App\Services\Documents\Paper;
 use App\Services\Storefront\OrderMarketReading;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
@@ -641,9 +642,7 @@ class CustomerController extends Controller
         }
 
         $invoiceSettings = json_decode(BusinessSetting::where(['type' => 'invoice_settings'])->first()?->value, true);
-        $mpdf = new \Mpdf\Mpdf(['default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => [190, 250], 'autoLangToFont' => true]);
-        $mpdf->autoScriptToLang = true;
-        $mpdf->autoLangToFont = true;
+        $mpdf = Paper::sheet();
         // Unconditional, as SellerInvoiceService does it: this method prints nothing but invoices, and the condition that stood here
         // asked about a `$pdfType` the method has no parameter for, so it created the variable rather than reading one. Written as a
         // comparison it would be an undefined-variable warning and no footer on any customer's invoice.

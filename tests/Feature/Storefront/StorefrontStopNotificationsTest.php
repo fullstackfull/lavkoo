@@ -560,7 +560,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     private function withdrawTheCurrencyAndTheTaxDecisionOf(string $country): void
     {
         DB::table('currencies')->where('code', self::PRODUCTS[$country]['currency'])->update(['status' => 0]);
-        cache()->forget('active_currency_list');
+        cacheRemoveByType(type: 'currencies');
         app(StorefrontTaxApproval::class)->revoke(country: $country, revokedBy: self::PERSON);
     }
 

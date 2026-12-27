@@ -97,6 +97,8 @@ class DeliveryManWithdrawController extends BaseController
         $details = $this->withdrawRequestRepo->getFirstWhere(
             params: ['id' => $withdrawId, 'seller_id' => auth('seller')->id()],
             relations: ['deliveryMan']);
+        abort_if(boolean: !$details, code: 404);
+
         return response()->json([
             'view' => view(DeliveryManWithdraw::DETAILS[VIEW], compact('details'))->render(),
         ]);

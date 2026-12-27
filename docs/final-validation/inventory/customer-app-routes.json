@@ -119,7 +119,7 @@
 {"id":"RT-be05fa7d50","kind":"route","surface":"customer-app","name":"api/v1/shipping-method/chosen","key":"GET api/v1/shipping-method/chosen","source":"RestAPI\\v1\\ShippingMethodController@chosen_shipping_methods","market":"each","role":"customer or guest"},
 {"id":"RT-2fc4538dc5","kind":"route","surface":"customer-app","name":"api/v1/shipping-method/detail/{id}","key":"GET api/v1/shipping-method/detail/{id}","source":"RestAPI\\v1\\ShippingMethodController@get_shipping_method_info","market":"each","role":"customer or guest","needs":"a record for {id}"},
 {"id":"RT-6580735f7f","kind":"route","surface":"customer-app","name":"api.v1.storefronts","key":"GET api/v1/storefronts","source":"RestAPI\\v1\\StorefrontController@index","market":"each","role":"anyone"},
-{"id":"RT-da1c0dbc16","kind":"route","surface":"customer-app","name":"api.taxmodule","key":"GET api/v1/taxmodule","source":"routes","market":"each","role":"signed-in user","permission":"auth:sanctum"},
+{"id":"RT-da1c0dbc16","kind":"route","surface":"customer-app","name":"api.taxmodule","key":"GET api/v1/taxmodule","source":"routes","market":"each","role":"customer"},
 {"id":"RT-59cf75828e","kind":"route","surface":"customer-app","name":"api.v1.theme.brand","key":"GET api/v1/theme/brand","source":"RestAPI\\v1\\ThemeSectionController@brand","market":"each","role":"anyone"},
 {"id":"RT-999826417d","kind":"route","surface":"customer-app","name":"api.v1.theme.home","key":"GET api/v1/theme/home","source":"RestAPI\\v1\\ThemeSectionController@home","market":"each","role":"anyone"},
 {"id":"RT-9317c67435","kind":"route","surface":"customer-app","name":"api.v1.theme.sections","key":"GET api/v1/theme/sections","source":"RestAPI\\v1\\ThemeSectionController@sections","market":"each","role":"anyone"},

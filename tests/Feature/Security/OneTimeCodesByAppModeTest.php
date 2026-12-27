@@ -10,6 +10,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Web\CustomerAuthService;
+use App\Services\ZenderOtpService;
 use FilesystemIterator;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
@@ -299,6 +300,15 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         $this->postJson('/vendor/auth/forgot-password/index', ['identity' => self::PHONE]);
 
         return $this->codeOf('password_resets', 'identity', userType: 'seller');
+    }
+
+    public function test_a_vendor_who_gives_their_email_is_sent_the_code_on_their_phone(): void
+    {
+        DB::table('sellers')->where('phone', self::PHONE)->update(['email' => 'seller@example.test']);
+        DB::table('zender_settings')->insert(['enabled' => true]);
+        $this->mock(ZenderOtpService::class)->shouldReceive('send')->once()->withArgs(static fn (string $phone): bool => $phone === self::PHONE)->andReturnTrue();
+
+        $this->postJson('/vendor/auth/forgot-password/index', ['identity' => 'seller@example.test'])->assertRedirectToRoute('vendor.auth.forgot-password.otp-verification');
     }
 
     /**

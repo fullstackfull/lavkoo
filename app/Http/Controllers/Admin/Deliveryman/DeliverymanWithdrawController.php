@@ -74,6 +74,8 @@ class DeliverymanWithdrawController extends Controller
             filters: ['whereNotNull' => 'delivery_man_id'],
             relations: ['deliveryMan'],
         );
+        abort_if(boolean: !$details, code: 404);
+
         return response()->json(['view' => view('admin-views.delivery-man.withdraw._details', compact('details'))->render()]);
     }
 

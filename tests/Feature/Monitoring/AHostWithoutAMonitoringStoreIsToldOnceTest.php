@@ -15,7 +15,7 @@ use Tests\TestCase;
  */
 final class AHostWithoutAMonitoringStoreIsToldOnceTest extends TestCase
 {
-    private const COMMANDS = ['monitoring:flush', 'monitoring:evaluate', 'monitoring:rollup'];
+    private const COMMANDS = ['monitoring:check', 'monitoring:flush', 'monitoring:evaluate', 'monitoring:rollup'];
 
     protected function setUp(): void
     {

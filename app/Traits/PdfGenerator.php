@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Services\Documents\Paper;
 use Illuminate\Support\Facades\Storage;
 
 trait  PdfGenerator
@@ -9,9 +10,7 @@ trait  PdfGenerator
     /** Writes the document to the response itself, so there is nothing to hand back: declared ": string" with no return, it threw a TypeError on every call. */
     public static function generatePdf($view, $filePrefix, $filePostfix, $pdfType = null, $requestFrom = 'admin'): void
     {
-        $mpdf = new \Mpdf\Mpdf(['default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => [190, 250], 'autoLangToFont' => true]);
-        $mpdf->autoScriptToLang = true;
-        $mpdf->autoLangToFont = true;
+        $mpdf = Paper::sheet();
         if ($pdfType === 'invoice') {
             $footerHtml = self::footerHtml($requestFrom);
             $mpdf->SetHTMLFooter($footerHtml);
@@ -24,9 +23,7 @@ trait  PdfGenerator
 
     public static function storePdf($view, $filePrefix, $filePostfix, $pdfType = null, $requestFrom = 'admin'): string
     {
-        $mpdf = new \Mpdf\Mpdf(['default_font' => 'FreeSerif', 'mode' => 'utf-8', 'format' => [190, 250], 'autoLangToFont' => true]);
-        $mpdf->autoScriptToLang = true;
-        $mpdf->autoLangToFont = true;
+        $mpdf = Paper::sheet();
         if ($pdfType === 'invoice') {
             $footerHtml = self::footerHtml($requestFrom);
             $mpdf->SetHTMLFooter($footerHtml);
@@ -47,24 +44,6 @@ trait  PdfGenerator
 
     public static function footerHtml(string $requestFrom): string
     {
-        $getCompanyPhone = getWebConfig(name: 'company_phone');
-        $getCompanyEmail = getWebConfig(name: 'company_email');
-
-        return '
-            <div style="width:100%;background-color:#FAFAFA;padding:8px 24px; margin-top: 30px;">
-                <table width="100%" style="font-size:10px;color:#303030;table-layout:fixed;">
-                    <tr>
-                        <td style="width:33.33%;padding:8px;text-align:left;">
-                            ' . url('/') . '
-                        </td>
-                        <td style="width:33.33%;padding:8px;text-align:center;">
-                            ' . $getCompanyPhone . '
-                        </td>
-                        <td style="width:33.33%;padding:8px;text-align:right;">
-                            ' . $getCompanyEmail . '
-                        </td>
-                    </tr>
-                </table>
-            </div>';
+        return view('components.paper.foot-table')->render();
     }
 }

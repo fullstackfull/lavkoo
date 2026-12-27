@@ -1,0 +1,3 @@
+# The library of pictures in the theme editor, used from beginning to end
+
+In a browser, on the test world, on the home page of the theme editor: the library opened with three pictures of the shop and sixty-two ready ones; a ready one was copied (four pictures); it was cropped, each shape in turn giving the frame its own proportion (1:1 → 1.00, 4:3 → 1.33, 3:4 → 0.75, 4:5 → 0.80, 9:16 → 0.56, 3:2 → 1.50, 16:9 → 1.78, 21:9 → 2.33, 3:1 → 3.00) and saved as a new picture (five) with the first one kept; "back to the original" and "use this picture" each handed their picture to the field and shut the library. No error of the server or of a script.

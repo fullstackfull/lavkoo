@@ -5,8 +5,9 @@
 @endpush
 
 @section('content')
-    <div>
-        <h1 class="text-center">{{ "Please do not refresh this page..." }}</h1>
+    <div class="lk-card">
+        <div class="lk-wait" role="status"></div>
+        <h1>{{ translate('please_do_not_refresh_this_page') }}</h1>
     </div>
 
     <script type="text/javascript">

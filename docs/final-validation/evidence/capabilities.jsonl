@@ -1,0 +1,62 @@
+{"capability":"alerts","own":["GET api/platform-admin/v1/alerts 200 ","GET api/platform-admin/v1/alerts/999999999 404 alert_not_found","GET api/platform-admin/v1/devices 200 ","POST api/platform-admin/v1/devices 422 invalid_device_platform","DELETE api/platform-admin/v1/devices/999999999 404 device_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"alert_acknowledgement","own":["POST api/platform-admin/v1/alerts/999999999/acknowledgement 404 alert_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"audit","own":["GET api/platform-admin/v1/audit-logs 200 "],"others":5,"refused":5,"ok":true}
+{"capability":"banners","own":["GET api/platform-admin/v1/banners 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"banner_drafts","own":["POST api/platform-admin/v1/banners 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"banner_pictures","own":["POST api/platform-admin/v1/banners/999999999/picture 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"banner_visibility","own":["POST api/platform-admin/v1/banners/999999999/visibility 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"banner_words","own":["POST api/platform-admin/v1/banners/999999999/words 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"campaign_drafts","own":["GET api/platform-admin/v1/campaign-drafts 422 one_market_only","POST api/platform-admin/v1/campaign-drafts 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"configuration","own":["GET api/platform-admin/v1/configuration 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"coupon_drafts","own":["GET api/platform-admin/v1/coupon-drafts 422 one_market_only","POST api/platform-admin/v1/coupon-drafts 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"coupons","own":["GET api/platform-admin/v1/coupons 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"coupon_changes","own":["POST api/platform-admin/v1/coupons/999999999 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"coupon_switch","own":["POST api/platform-admin/v1/coupons/999999999/state 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"export","own":["GET api/platform-admin/v1/exports/orders 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"health","own":["GET api/platform-admin/v1/health 200 "],"others":5,"refused":5,"ok":true}
+{"capability":"inventory","own":["GET api/platform-admin/v1/inventory 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"logistics","own":["GET api/platform-admin/v1/logistics 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"market_notes","own":["GET api/platform-admin/v1/market-notes 422 one_market_only","POST api/platform-admin/v1/market-notes 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"market_readiness","own":["GET api/platform-admin/v1/market-readiness 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"market_settings","own":["GET api/platform-admin/v1/market-settings 422 one_market_only","POST api/platform-admin/v1/market-settings 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"markets","own":["GET api/platform-admin/v1/markets 200 "],"others":5,"refused":5,"ok":true}
+{"capability":"offers","own":["GET api/platform-admin/v1/offers 422 one_market_only","GET api/platform-admin/v1/offers/999999999 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"offer_drafts","own":["POST api/platform-admin/v1/offers 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"offer_changes","own":["POST api/platform-admin/v1/offers/999999999 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"offer_products","own":["POST api/platform-admin/v1/offers/999999999/products 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"offer_switch","own":["POST api/platform-admin/v1/offers/999999999/state 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"orders","own":["GET api/platform-admin/v1/orders 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"order_steps","own":["GET api/platform-admin/v1/orders/999999999/step 404 order_not_found","POST api/platform-admin/v1/orders/999999999/step 404 order_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"overview","own":["GET api/platform-admin/v1/overview 200 "],"others":5,"refused":5,"ok":true}
+{"capability":"own_products","own":["GET api/platform-admin/v1/own-products 422 one_market_only","GET api/platform-admin/v1/own-products/999999999 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_drafts","own":["POST api/platform-admin/v1/own-products 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"product_details","own":["POST api/platform-admin/v1/own-products/999999999/details 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_figures","own":["GET api/platform-admin/v1/own-products/999999999/figures 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_pictures","own":["POST api/platform-admin/v1/own-products/999999999/pictures 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_prices","own":["POST api/platform-admin/v1/own-products/999999999/price 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_stock","own":["POST api/platform-admin/v1/own-products/999999999/stock 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_visibility","own":["POST api/platform-admin/v1/own-products/999999999/visibility 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_words","own":["POST api/platform-admin/v1/own-products/999999999/words 404 product_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"product_sets","own":["GET api/platform-admin/v1/product-sets 422 one_market_only","GET api/platform-admin/v1/product-sets/999999999 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"product_set_drafts","own":["POST api/platform-admin/v1/product-sets 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"product_set_changes","own":["POST api/platform-admin/v1/product-sets/999999999 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"product_set_switch","own":["POST api/platform-admin/v1/product-sets/999999999/state 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"products","own":["GET api/platform-admin/v1/products 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"reports","own":["GET api/platform-admin/v1/reports 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"returns","own":["GET api/platform-admin/v1/returns 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"seller_task_approvals","own":["GET api/platform-admin/v1/seller-task-approvals 422 one_market_only","POST api/platform-admin/v1/seller-task-approvals 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"sellers","own":["GET api/platform-admin/v1/sellers 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"sessions","own":["GET api/platform-admin/v1/sessions 200 ","DELETE api/platform-admin/v1/sessions 200 ","DELETE api/platform-admin/v1/sessions/999999999 404 session_not_found"],"others":5,"refused":5,"ok":true}
+{"capability":"stock_reviews","own":["GET api/platform-admin/v1/stock-reviews 422 one_market_only","POST api/platform-admin/v1/stock-reviews 422 invalid_field"],"others":5,"refused":5,"ok":true}
+{"capability":"support_assignment","own":["GET api/platform-admin/v1/support-issues 422 one_market_only","POST api/platform-admin/v1/support-issues/999999999/assignee 422 invalid_field"],"others":5,"refused":5,"ok":true}
+{"capability":"support_status","own":["POST api/platform-admin/v1/support-issues/999999999/status 422 invalid_field"],"others":5,"refused":5,"ok":true}
+{"capability":"themes","own":["GET api/platform-admin/v1/theme-draft 422 one_market_only","GET api/platform-admin/v1/theme-look 422 one_market_only","GET api/platform-admin/v1/theme-parts 422 one_market_only","GET api/platform-admin/v1/theme-pictures 422 one_market_only","GET api/platform-admin/v1/theme-preview 422 one_market_only","GET api/platform-admin/v1/theme-publication 422 one_market_only","GET api/platform-admin/v1/theme-sections/999999999 422 one_market_only","GET api/platform-admin/v1/theme-starts 422 one_market_only","GET api/platform-admin/v1/theme-versions 422 one_market_only","GET api/platform-admin/v1/themes 200 "],"others":5,"refused":5,"ok":true}
+{"capability":"theme_drafts","own":["POST api/platform-admin/v1/theme-draft 422 one_market_only","POST api/platform-admin/v1/theme-draft/step 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_arrangement","own":["POST api/platform-admin/v1/theme-draft/order 422 one_market_only","POST api/platform-admin/v1/theme-sections/999999999/visibility 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_look","own":["POST api/platform-admin/v1/theme-look 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_additions","own":["POST api/platform-admin/v1/theme-parts 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_words","own":["POST api/platform-admin/v1/theme-pictures 422 one_market_only","POST api/platform-admin/v1/theme-sections/999999999/words 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_publication","own":["POST api/platform-admin/v1/theme-publication 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_starts","own":["POST api/platform-admin/v1/theme-starts 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_versions","own":["POST api/platform-admin/v1/theme-versions 422 one_market_only"],"others":5,"refused":5,"ok":true}
+{"capability":"theme_restoration","own":["POST api/platform-admin/v1/theme-versions/999999999/restoration 422 one_market_only"],"others":5,"refused":5,"ok":true}

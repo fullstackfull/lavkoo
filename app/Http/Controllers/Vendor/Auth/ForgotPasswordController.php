@@ -144,7 +144,7 @@ class ForgotPasswordController extends BaseController
                 $firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [];
                 if ($firebaseOTPVerification && $firebaseOTPVerification['status']) {
                     try {
-                        $firebaseResponse = $this->firebaseService->sendOtp($request['identity']);
+                        $firebaseResponse = $this->firebaseService->sendOtp($vendor['phone']);
                         if ($firebaseResponse['status'] == 'success') {
                             $token = $firebaseResponse['sessionInfo'];
                             $response = $firebaseResponse['status'];
@@ -167,7 +167,7 @@ class ForgotPasswordController extends BaseController
     if ($zender && $zender->enabled) {
 
         $sent = app(ZenderOtpService::class)->send(
-            $request['identity'],
+            $vendor['phone'],
             $token
         );
 
@@ -176,7 +176,7 @@ class ForgotPasswordController extends BaseController
     } else {
 
         $response = SMSModule::sendCentralizedSMS(
-            $request['identity'],
+            $vendor['phone'],
             $token
         );
     }
@@ -288,7 +288,7 @@ class ForgotPasswordController extends BaseController
 
         $firebaseVerify = $this->firebaseService->verifyOtp(
             $verificationData['token'],
-            $verificationData['identity'],
+            $this->vendorRepo->getFirstWhere(['identity' => $verificationData['identity']])?->phone ?? $verificationData['identity'],
             $enteredToken
         );
 

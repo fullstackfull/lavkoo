@@ -369,6 +369,13 @@ class TheBlogAdminWritesSayWhenThereIsNoSuchPostTest extends TestCase
         return $row ? (int) $row->status : null;
     }
 
+    public function test_a_post_without_a_draft_opens_as_the_post_itself(): void
+    {
+        $answer = app(BlogController::class)->draftEdit(self::A_PUBLISHED_POST);
+
+        self::assertSame(route('admin.blog.edit', ['id' => self::A_PUBLISHED_POST]), $answer->getTargetUrl());
+    }
+
     /** @return array<int, string> */
     private function flashedMessages(): array
     {

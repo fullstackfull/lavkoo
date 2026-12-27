@@ -16,6 +16,19 @@ class Inventory
     /** What the panels, the theme and the messages hold for auctions has nothing behind it here. */
     private const NO_AUCTION = 'The Auction add-on is not in the repository';
 
+    /** Controls that are drawn only once something from outside this repository is there. */
+    private const WAITS_FOR = [
+        '#generate_btn_wrapper|partials/ai-sidebar|\#aiAssistantModal#' => 'Drawn only after an account with a provider of artificial intelligence is set up',
+        '#views/payment/(paytm|razor-pay|senang-pay)\.blade#' => 'A page that hands over to the payment provider: it needs an account there',
+        '#copyLoginInfo|call-demo-alert|admin\.system-setup\.(environment-https-setup|install-passport|optimize-system)#' => 'Drawn only in the demonstration or development mode of the script, which the platform does not run in',
+        '#addons/partials/|\#deleteThemeModal_#' => 'Drawn only when an add-on is uploaded; none is in the repository',
+        '#admin-views/order/(_pay-later-card|pay-later-promises)\.blade#' => 'Needs a sandbox account with a provider of paying later',
+        '#accounting/odoo/mapping\.blade#' => 'Needs an Odoo to read the chart of accounts from',
+        '#fulfillment/partials/_(live-verification|invoice-round-trip)\.blade#' => 'Needs a sandbox account with the carrier',
+    ];
+
+    private const DRAWN_BY_NOTHING = 'An old template: nothing in the repository draws it';
+
     public function __construct(private readonly string $root)
     {
     }
@@ -29,7 +42,7 @@ class Inventory
 
         return $this->ordered(array_merge(
             $routes,
-            $this->inTheMarketsOfTheirRoutes(array_merge((new Readers\Menus($tree))->features(), (new Readers\Pages($tree))->features()), $routes),
+            $this->withoutWhatNothingDraws($tree, $this->inTheMarketsOfTheirRoutes(array_merge((new Readers\Menus($tree))->features(), (new Readers\Pages($tree))->features()), $routes)),
             (new Readers\Settings($tree))->features(),
             (new Readers\ThemeStudio())->features(),
             (new Readers\Background($tree))->features(),
@@ -120,6 +133,17 @@ class Inventory
     }
 
     /**
+     * @param list<array<string, mixed>> $pages
+     * @return list<array<string, mixed>>
+     */
+    private function withoutWhatNothingDraws(Tree $tree, array $pages): array
+    {
+        $old = Templates::nothingDraws($tree);
+
+        return array_map(static fn (array $page): array => isset($old[preg_replace('/:\d+$/', '', $page['source'])]) ? $page + ['untestable' => self::DRAWN_BY_NOTHING] : $page, $pages);
+    }
+
+    /**
      * A page, what stands on it and the entry that opens it belong to the markets of the address that serves them.
      *
      * @param list<array<string, mixed>> $pages
@@ -164,6 +188,11 @@ class Inventory
             }
             if (stripos($feature['key'], 'auction') !== false && !isset($feature['untestable']) && $feature['kind'] !== 'requirement') {
                 $feature['untestable'] = self::NO_AUCTION;
+            }
+            foreach (in_array($feature['kind'], ['form', 'button', 'filter', 'export', 'tab'], true) && !isset($feature['untestable']) ? self::WAITS_FOR : [] as $which => $what) {
+                if (preg_match($which, $feature['key']) === 1) {
+                    $feature['untestable'] = $what;
+                }
             }
             $byId[$feature['id']] ??= $feature;
         }

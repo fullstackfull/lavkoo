@@ -69,12 +69,13 @@ class DeliveryManWalletController extends BaseController
     public function getView(string|int $id): RedirectResponse|View
     {
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id(), 'id' => $id], relations: ['wallet']);
-        if (isset($delivery_man->wallet)) {
+        abort_if(boolean: !$deliveryMan, code: 404);
+        if (isset($deliveryMan->wallet)) {
             $withdrawAbleBalance = $this->delivery_man_withdrawable_balance($deliveryMan['id']);
         } else {
             $withdrawAbleBalance = null;
         }
-        $riderAccount = $this->balances->accountOf(deliveryManId: $deliveryMan['id'] ?? null);
+        $riderAccount = $this->balances->accountOf(deliveryManId: $deliveryMan['id']);
         return view(DeliveryManWallet::INDEX[VIEW], compact('deliveryMan', 'withdrawAbleBalance', 'riderAccount'));
     }
 
@@ -87,6 +88,7 @@ class DeliveryManWalletController extends BaseController
     {
         $searchValue = $request['search'];
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id(), 'id' => $id], relations: ['wallet']);
+        abort_if(boolean: !$deliveryMan, code: 404);
         $orders = $this->orderRepo->getDeliveryManOrderListWhere(addedBy: 'seller', searchValue: $searchValue, filters: ['delivery_man_id' => $id], dataLimit: PagedList::sizeOrTheShopsDefault());
         return view(DeliveryManWallet::ORDER_HISTORY[VIEW], compact('deliveryMan', 'orders', 'searchValue'));
     }
@@ -113,6 +115,7 @@ class DeliveryManWalletController extends BaseController
         $vendorId = auth('seller')->id();
         $searchValue = $request['search'];
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id(), 'id' => $id], relations: ['wallet']);
+        abort_if(boolean: !$deliveryMan, code: 404);
         $orders = $this->orderRepo->getListWhere(
             searchValue: $searchValue,
             filters: [
@@ -123,7 +126,7 @@ class DeliveryManWalletController extends BaseController
         );
         $totalEarn = self::delivery_man_total_earn($id);
         $withdrawableBalance = self::delivery_man_withdrawable_balance($id);
-        $riderAccount = $this->balances->accountOf(deliveryManId: $deliveryMan['id'] ?? null);
+        $riderAccount = $this->balances->accountOf(deliveryManId: $deliveryMan['id']);
         return view(DeliveryManWallet::EARNING[VIEW], compact('deliveryMan', 'orders', 'totalEarn', 'withdrawableBalance', 'searchValue', 'riderAccount'));
     }
 
@@ -132,13 +135,18 @@ class DeliveryManWalletController extends BaseController
      * @return View
      *
      */
-    public function getCashCollectView(string|int $id): View
+    public function getCashCollectView(string|int $id): View|RedirectResponse
     {
         $vendorId = auth('seller')->id();
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(
             params: ['seller_id' => $vendorId, 'id' => $id],
             relations: ['wallet']
         );
+        if (!$deliveryMan) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->route('vendor.delivery-man.list');
+        }
         $transactions = $this->deliveryManTransactionRepo->getListWhere(
             orderBy:['id'=>'desc'],
             filters: ['delivery_man_id' => $deliveryMan['id'], 'transaction_type' => 'cash_in_hand'],

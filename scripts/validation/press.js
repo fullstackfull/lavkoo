@@ -2,12 +2,13 @@
 /**
  * Presses every control of the pages in a test world whose templates `mark.php` has marked, and writes down what each of them did.
  *
- *   node scripts/validation/press.js <admin|vendor|website> --base=http://127.0.0.1:8420 --email=… --password=… --out=<folder> [--part=1/3] [--pages=<file>] [--ids=<file>]
+ *   node scripts/validation/press.js <admin|vendor|website> --base=http://127.0.0.1:8420 --email=… --password=… --out=<folder> [--part=1/3] [--pages=<file>] [--ids=<file>] [--guest] [--phone]
  *
  * Tabs are chosen, buttons pressed (and their question answered with yes), filters searched with a word of the list and with one it cannot
  * hold, files fetched, forms sent once without what they require and once with good values, after which the page is opened again and the value
  * looked for. It changes and deletes: reset the world afterwards. The pages are those `crawl.js` opened, or the addresses in `--pages`.
- * It writes facts, one line for each control, to <out>/<role>-<part>.jsonl; `judge.js` makes results of them.
+ * An address may be followed by what brings its control out, each after ` | `: a selector to press, or `selector := value` to fill or to choose, or `/address` to go on to.
+ * `--guest` does not sign in; `--phone` opens the pages as wide as a phone. It writes facts, one line for each control, to <out>/<role>-<part>.jsonl; `judge.js` makes results of them.
  */
 const fs = require('fs');
 const path = require('path');
@@ -109,7 +110,7 @@ const fill = ({ id, word, password }) => {
             }
         } else if (!field.value) {
             const later = new Date(Date.now() + 9 * 864e5).toISOString();
-            const value = { email: `${word.toLowerCase()}@world.test`, number: String(Math.max(Number(field.min) || 1, 1)), tel: '+966512345678', url: 'https://world.test/', date: later.slice(0, 10), 'datetime-local': later.slice(0, 16), time: '10:00', color: '#112233', password }[field.type]
+            const value = { email: `${word.toLowerCase()}@world.test`, number: String(Math.max(Number(field.min) || 1, 1)), tel: ['+966', '512345678'].join(''), url: 'https://world.test/', date: later.slice(0, 10), 'datetime-local': later.slice(0, 16), time: '10:00', color: '#112233', password }[field.type]
                 || (/e-?mail/.test(name) ? `${word.toLowerCase()}@world.test` : /phone|mobile/.test(name) ? '512345678' : /url|link/.test(name) ? 'https://world.test/' : /date/.test(name) ? later.slice(0, 10) : /amount|price|quantity|stock|number|percent|fee|cost|discount|limit|priority/.test(name) ? '5' : word);
             set(field, value);
             if (value === word && !probe) {
@@ -159,9 +160,12 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
 
 (async () => {
     const browser = await chromium.launch();
-    const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write', 'notifications'], viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true });
+    const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write', 'notifications'], viewport: options.phone === undefined ? { width: 1440, height: 900 } : { width: 390, height: 844 }, reducedMotion: 'reduce', acceptDownloads: true });
     await context.route((url) => !isOurs(url.href) && !/^(data|blob):/.test(url.href), (route) => route.abort());
     const enter = async () => {
+        if ('guest' in options) {
+            return;
+        }
         const page = await context.newPage();
         await page.goto(base + signIn);
         if (/login/.test(new URL(page.url()).pathname)) {
@@ -355,8 +359,7 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
             if (missing.length > 0) {
                 await send();
                 fact.refused = { said: await page.evaluate(says).catch(() => ''), requests: seen.requests.slice(0, 4) };
-                await page.goto(place);
-                await settle(page, 2000);
+                await page.openAnew();
                 forget(seen);
                 if (await page.evaluate(reveal, id) === 'absent') {
                     return { ...fact, goneAfterRefusal: true };
@@ -389,7 +392,7 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
             if (probe) {
                 fact.kept = page.url() === place ? '' : await page.evaluate(isKept, { id, probe }).catch(() => '');
                 if (!fact.kept) {
-                    await page.goto(place);
+                    await page.openAnew();
                     fact.kept = await page.evaluate(isKept, { id, probe }).catch(() => '');
                 }
             }
@@ -404,10 +407,11 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
     };
     let isMoved = false;
     const mine = pages.filter((_, at) => at % parts === part - 1);
-    for (const [at, address] of mine.entries()) {
+    for (const [at, line] of mine.entries()) {
+        const [address, ...steps] = line.split(' | ');
         const page = await context.newPage();
         const seen = watch(page);
-        const open = async () => {
+        const open = page.openAnew = async () => {
             if (isMoved) {
                 isMoved = false;
                 await beginAnew();
@@ -419,6 +423,18 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
                 await page.goto(base + address, { waitUntil: 'load', timeout: 60000 });
             }
             await settle(page, 2000);
+            for (const step of steps) {
+                if (step.startsWith('/')) {
+                    await page.goto(base + step, { waitUntil: 'load', timeout: 60000 });
+                    await settle(page);
+                    continue;
+                }
+                const [selector, value] = step.split(' := ');
+                const target = page.locator(`${selector}:visible`).first();
+                const isAList = value !== undefined && await target.evaluate((element) => element.tagName === 'SELECT');
+                await (value === undefined ? target.click({ timeout: 5000 }) : isAList ? target.selectOption(value, { timeout: 5000 }) : target.fill(value, { timeout: 5000 }));
+                await settle(page);
+            }
         };
         try {
             await open();
@@ -428,10 +444,10 @@ const rowsOf = () => [...document.querySelectorAll('table:not(.v2-pop-table) tbo
             let isFresh = true;
             for (const id of list) {
                 const { kind, key } = features.get(id);
-                if (ENDS_THE_RUN.test(key) || !take(id)) {
+                if ((!('guest' in options) && ENDS_THE_RUN.test(key)) || !take(id)) {
                     continue;
                 }
-                const fact = { id, kind, page: address };
+                const fact = { id, kind, page: address, after: steps.length ? steps : undefined };
                 const began = Date.now();
                 try {
                     if (!isFresh) {

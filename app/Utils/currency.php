@@ -12,7 +12,6 @@ use App\Services\Wallet\WalletRowMoney;
 use App\Utils\RequestArea;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\HtmlString;
 
 if (!function_exists('getActiveCurrencies')) {
@@ -24,9 +23,7 @@ if (!function_exists('getActiveCurrencies')) {
      */
     function getActiveCurrencies(): \Illuminate\Support\Collection
     {
-        return Cache::remember('active_currency_list', 3600, function () {
-            return Currency::where('status', 1)->get();
-        });
+        return app(CurrenciesReadForAMarket::class)->active();
     }
 }
 

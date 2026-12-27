@@ -178,15 +178,15 @@ class BlogController extends Controller
         ];
     }
 
-    public function getDraftData(object|array $request): bool|string
+    public function getDraftData(object|array $request): array
     {
-        return json_encode($request['is_draft'] ? [
+        return $request['is_draft'] ? [
             'title' => $request['title']['en'],
             "description" => $request['description']['en'],
             "category_id" => $request['blog_category'],
             "writer" => $request['writer'],
             "publish_date" => $request['publish_date'] ?? now(),
-        ] : []);
+        ] : [];
     }
 
     public function getUpdateView(Request $request): View|RedirectResponse
@@ -257,7 +257,7 @@ class BlogController extends Controller
 
             $blog->update([
                 'is_draft' => 0,
-                'draft_data' => json_encode([]),
+                'draft_data' => [],
                 'draft_image' => '',
             ]);
 
@@ -338,7 +338,7 @@ class BlogController extends Controller
             'image_storage_type' => $request->has('image') ? $storage : $blog->image_storage_type,
             'is_draft' => 0,
             'is_published' => 1,
-            'draft_data' => json_encode([]),
+            'draft_data' => [],
             'draft_image' => '',
             'draft_image_storage_type' => '',
             'status' => 1,
@@ -381,6 +381,10 @@ class BlogController extends Controller
         if (!$blog) {
             Toastr::error(translate('Blog_not_found'));
             return redirect()->route('admin.blog.view');
+        }
+
+        if (!$blog['is_draft'] || empty($blog['draft_data'])) {
+            return redirect()->route('admin.blog.edit', ['id' => $blog['id']]);
         }
 
         $languages = webConfigList(name: 'pnc_language');

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\GlobalConstant;
 use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Lang;
 use App\Listeners\Security\RecordAuthenticationEvents;
 use App\Models\BusinessPage;
 use App\Models\BusinessSetting;
@@ -25,6 +26,7 @@ use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\ThemeHelper;
 use App\Services\AuditLogger;
+use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Seo\StorefrontPageMeta;
@@ -193,6 +195,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Lang::determineLocalesUsing((new LanguageFileOfTheReader())->among(...));
+
         // Authentication events, registered here because the application has no listener map at all:
         // it relies on Laravel's listener auto-discovery, and discovery only finds `handle` and
         // `__invoke`, never a subscriber's own method names.

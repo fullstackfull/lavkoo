@@ -249,6 +249,13 @@ class VisitorContext
         if (auth('customer')->check()) {
             return ['customer', auth('customer')->id()];
         }
+        // Every token Passport gives out is a JWT, three parts with a dot between. The bearer of a seller, a rider or an administrator is
+        // not one, and asking the guard about it writes an error with its whole stack to the log for every request of their apps.
+        $bearer = $request->bearerToken();
+        if ($bearer !== null && substr_count($bearer, '.') !== 2) {
+            return ['guest', null];
+        }
+
         // Passport erases the Authorization header when the bearer it is handed
         // is not one of its own (TokenGuard::getPsrRequestViaBearerToken). The
         // seller API carries its own bearer and authenticates it in a later

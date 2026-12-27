@@ -113,7 +113,7 @@ class FrontendBlogService
     /** The post as its unpublished draft reads. Used only for an admin's preview; nothing is saved. */
     public function withDraftApplied(Blog $blogData): Blog
     {
-        $draftData = $blogData['draft_data'] ?? [];
+        $draftData = $blogData->draft();
         if (empty($draftData)) {
             return $blogData;
         }

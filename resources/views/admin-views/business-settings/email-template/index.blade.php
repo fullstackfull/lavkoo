@@ -1,6 +1,6 @@
+@use('App\Services\Notification\LetterBrand')
 @php
     $companyName = getWebConfig(name: 'company_name');
-    $companyLogo = getWebConfig(name: 'company_web_logo');
     $title = $template['title'] ?? null;
     $body = $template['body'] ?? null;
     $copyrightText = $template['copyright_text'] ?? null;
@@ -68,7 +68,9 @@
                                     </div>
                                     <div class="card-body">
                                         <div class="bg-section p-12 p-sm-20 rounded">
-                                            @include('admin-views.business-settings.email-template.'.$template['user_type'].'-mail-template'.'.'.$template['template_design_name'])
+                                            <x-letter.frame :logo="LetterBrand::logoOf(template: $template)">
+                                                @include('admin-views.business-settings.email-template.'.$template['user_type'].'-mail-template'.'.'.$template['template_design_name'])
+                                            </x-letter.frame>
                                         </div>
                                     </div>
                                 </div>

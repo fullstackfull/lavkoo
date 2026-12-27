@@ -657,7 +657,7 @@ class WebController extends Controller
                     'status' => 0, 'message' => translate('Something_went_wrong'),
                 ]);
             }
-            return back()->with('error', 'Something_went_wrong');
+            return back()->with('error', translate('Something_went_wrong'));
         }
 
         $response = OrderManager::checkValidationForCheckoutPages($request);
@@ -869,7 +869,7 @@ class WebController extends Controller
     public function getOfflinePaymentCheckoutComplete(Request $request): View|RedirectResponse
     {
         if ($request['payment_method'] != 'offline_payment') {
-            return back()->with('error', 'Something went wrong!');
+            return back()->with('error', translate('something_went_wrong'));
         }
 
         if (!session('address_id') && !session('billing_address_id')) {
@@ -1179,6 +1179,7 @@ class WebController extends Controller
     public function getQuickView(Request $request): JsonResponse
     {
         $product = ProductManager::get_product($request['product_id']);
+        abort_if($product === null, 404);
         $initialProductConfig = ProductManager::getInitialProductQuantity($product);
 
         $order_details = OrderDetail::where('product_id', $product->id)->get();

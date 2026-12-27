@@ -2853,6 +2853,10 @@ $(document).ready(function () {
             $(this).easyZoom();
         });
 
+        if (typeof Swiper === "undefined") {
+            return;
+        }
+
         new Swiper(".quickviewSlider2", {
             slidesPerView: 1,
             spaceBetween: 10,

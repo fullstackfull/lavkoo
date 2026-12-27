@@ -16,7 +16,7 @@
 <tr>
     <td class="px-2 pt-1 pb-1">{{ translate('Phone') }}</td>
     <td class="pt-1 pb-1">:</td>
-    <td class="px-2 pt-1 pb-1"><span class="text-dark">{{ $address->phone ?? null }}</span></td>
+    <td class="px-2 pt-1 pb-1"><span class="text-dark" dir="ltr">{{ $address->phone ?? null }}</span></td>
 </tr>
 @if(AddressSnapshot::isUnified($address))
     @foreach(AddressSnapshotLines::location($address) as $line)

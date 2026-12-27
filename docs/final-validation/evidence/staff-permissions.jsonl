@@ -1,0 +1,22 @@
+{"permission": "orders.view", "market": "KW", "own": 29, "refused": 214, "before": null, "wrong": []}
+{"permission": "orders.manage", "market": "KW", "own": 70, "refused": 173, "before": null, "wrong": []}
+{"permission": "products.view", "market": "KW", "own": 51, "refused": 192, "before": null, "wrong": []}
+{"permission": "products.manage", "market": "KW", "own": 85, "refused": 158, "before": null, "wrong": []}
+{"permission": "inventory.manage", "market": "KW", "own": 15, "refused": 228, "before": null, "wrong": []}
+{"permission": "promotions.manage", "market": "KW", "own": 21, "refused": 222, "before": "21 of 21 refused before the platform approved the task", "wrong": []}
+{"permission": "finance.view", "market": "KW", "own": 24, "refused": 219, "before": null, "wrong": []}
+{"permission": "payouts.request", "market": "KW", "own": 5, "refused": 238, "before": "5 of 5 refused before the platform approved the task", "wrong": []}
+{"permission": "reviews.view", "market": "KW", "own": 3, "refused": 240, "before": null, "wrong": []}
+{"permission": "shop_settings.manage", "market": "KW", "own": 25, "refused": 218, "before": null, "wrong": []}
+{"permission": "staff.manage", "market": "KW", "own": 12, "refused": 231, "before": "12 of 12 refused before the platform approved the task", "wrong": []}
+{"permission": "orders.view", "market": "EG", "own": 29, "refused": 214, "before": null, "wrong": []}
+{"permission": "orders.manage", "market": "EG", "own": 70, "refused": 173, "before": null, "wrong": []}
+{"permission": "products.view", "market": "EG", "own": 51, "refused": 192, "before": null, "wrong": []}
+{"permission": "products.manage", "market": "EG", "own": 85, "refused": 158, "before": null, "wrong": []}
+{"permission": "inventory.manage", "market": "EG", "own": 15, "refused": 228, "before": null, "wrong": []}
+{"permission": "promotions.manage", "market": "EG", "own": 21, "refused": 222, "before": "21 of 21 refused before the platform approved the task", "wrong": []}
+{"permission": "finance.view", "market": "EG", "own": 24, "refused": 219, "before": null, "wrong": []}
+{"permission": "payouts.request", "market": "EG", "own": 5, "refused": 238, "before": "5 of 5 refused before the platform approved the task", "wrong": []}
+{"permission": "reviews.view", "market": "EG", "own": 3, "refused": 240, "before": null, "wrong": []}
+{"permission": "shop_settings.manage", "market": "EG", "own": 25, "refused": 218, "before": null, "wrong": []}
+{"permission": "staff.manage", "market": "EG", "own": 12, "refused": 231, "before": "12 of 12 refused before the platform approved the task", "wrong": []}

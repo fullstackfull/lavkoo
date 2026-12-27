@@ -8,206 +8,27 @@
 
     <title>الدفع عبر MTN Cash</title>
 
+    @include('partials.plain-page.look')
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, Tahoma, sans-serif;
-            background: #f5f6f8;
-            color: #222;
-        }
-
-        .wrapper {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .card {
-            width: 100%;
-            max-width: 460px;
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 28px;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
-        }
-
-        .logo {
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        .logo-title {
-            display: inline-block;
-            font-size: 30px;
-            font-weight: bold;
-            background: #ffd500;
-            color: #111;
-            padding: 10px 18px;
-            border-radius: 10px;
-        }
-
-        h2 {
-            text-align: center;
-            margin: 0 0 8px;
-            font-size: 22px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #777;
-            margin-bottom: 22px;
-            font-size: 14px;
-        }
-
-        .amount-box {
-            background: #f7f7f7;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .amount-label {
-            font-size: 13px;
-            color: #777;
-            margin-bottom: 6px;
-        }
-
-        .amount {
-            font-size: 25px;
-            font-weight: bold;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        input {
-            width: 100%;
-            height: 50px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            padding: 0 14px;
-            font-size: 16px;
-            outline: none;
-            background: #fff;
-            direction: ltr;
-            text-align: left;
-        }
-
-        input:focus {
-            border-color: #999;
-        }
-
-        button {
-            width: 100%;
-            border: 0;
-            border-radius: 10px;
-            height: 50px;
-            margin-top: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: opacity .2s ease;
-        }
-
-        button:hover {
-            opacity: .9;
-        }
-
-        .btn-primary {
-            background: #ffd500;
-            color: #111;
-        }
-
-        .btn-secondary {
-            background: #ececec;
-            color: #333;
-            margin-top: 10px;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .message {
-            margin-top: 16px;
-            padding: 13px 14px;
-            border-radius: 10px;
-            display: none;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .message.error {
-            background: #ffe7e7;
-            color: #b00020;
-            border: 1px solid #ffc4c4;
-        }
-
-        .message.success {
-            background: #e9f8ee;
-            color: #167a35;
-            border: 1px solid #bde8ca;
-        }
-
-        .message.info {
-            background: #edf4ff;
-            color: #245a9c;
-            border: 1px solid #cadcff;
-        }
-
-        .loading {
-            opacity: .6;
-            pointer-events: none;
-        }
-
-        .help {
-            font-size: 13px;
-            color: #777;
-            margin-top: 7px;
-            line-height: 1.5;
-        }
-
-        .security-note {
-            margin-top: 22px;
-            padding-top: 16px;
-            border-top: 1px solid #eee;
-            color: #888;
-            text-align: center;
-            font-size: 12px;
-            line-height: 1.6;
-        }
-
-        .otp-title {
-            text-align: center;
-            font-weight: bold;
-            margin-bottom: 16px;
-            font-size: 17px;
-        }
-
-        .phone-display {
-            background: #fafafa;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            text-align: center;
-            direction: ltr;
-            font-weight: bold;
-        }
+        .hidden { display: none !important; }
+        .logo-title { display: inline-block; margin-bottom: 14px; padding: 4px 16px; border: 1px solid #C9A77E; border-radius: 999px; color: #053522; font-size: 14px; font-weight: 700; }
+        .subtitle, .help { color: #4F6B60; font-size: 14px; }
+        .amount-box { margin: 20px 0; padding: 16px; border-radius: 18px; background: #F7F4EA; }
+        .amount-label { color: #4F6B60; font-size: 13px; }
+        .amount { color: #053522; font-size: 25px; font-weight: 700; }
+        .form-group { margin-bottom: 16px; text-align: start; }
+        .label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+        input { width: 100%; height: 50px; padding: 0 16px; border: 1px solid #C7D3C2; border-radius: 16px; background: #FFFDF7; color: #0B2E22; font: 400 16px Montserrat, Tajawal, sans-serif; direction: ltr; text-align: left; }
+        input:focus { border-color: #053522; }
+        .lk-card button { width: 100%; margin-top: 8px; }
+        .message { display: none; margin-top: 16px; padding: 13px 14px; border-radius: 16px; font-size: 14px; }
+        .message.error { border: 1px solid #E3B7AE; background: #FBEFEC; color: #8A2A1D; }
+        .message.success { border: 1px solid #C7D3C2; background: #EEF3EA; color: #053522; }
+        .message.info { border: 1px solid #C9A77E; background: #F7F4EA; color: #0B2E22; }
+        .loading { opacity: .6; pointer-events: none; }
+        .security-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid #E4E2D3; color: #4F6B60; font-size: 13px; }
+        .otp-title { margin-bottom: 16px; font-size: 17px; font-weight: 700; }
+        .phone-display { margin-bottom: 15px; padding: 10px; border-radius: 16px; background: #F7F4EA; direction: ltr; font-weight: 700; }
     </style>
 </head>
 
@@ -215,7 +36,7 @@
 
 <div class="wrapper">
 
-    <div class="card">
+    <div class="lk-card">
 
         <div class="logo">
             <div class="logo-title">
@@ -280,7 +101,7 @@
 
             <button
                 type="button"
-                class="btn-primary"
+                class="lk-button"
                 id="send-code-btn"
             >
                 إرسال رمز التحقق
@@ -323,7 +144,7 @@
 
             <button
                 type="button"
-                class="btn-primary"
+                class="lk-button"
                 id="confirm-btn"
             >
                 تأكيد الدفع
@@ -331,7 +152,7 @@
 
             <button
                 type="button"
-                class="btn-secondary"
+                class="lk-button lk-button--quiet"
                 id="change-phone-btn"
             >
                 تغيير رقم الهاتف
