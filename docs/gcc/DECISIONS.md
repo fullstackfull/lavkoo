@@ -1929,7 +1929,7 @@ Taken on 2026-12-22 under the owner's delegation of 2026-12-20.
 
 **How to reverse it.** The totals: `GCC_HOW_A_TOTAL_OVER_MANY_CURRENCIES_IS_PRINTED=as_today`, or no such variable, which is what ships. The cells of one order, the app's row tax, the search and the one-vendor tax have no switch and are reversed only by reverting the change, and the search must not be. Nothing is written and no stored figure is touched, so a revert needs no repair of data.
 
-**The proof.** `ATaxReportPrintsEachOrderInItsOwnMoneyTest` (11 cases), `ATaxReportTotalsEachCurrencyOnItsOwnTest` (16), `TheSearchOfATaxReportStaysInsideItTest` (6) and `TheVatReportKeepsEachCurrencyApartTest` (14), over the real routes, sheets read back from the files, green on SQLite and on MariaDB 10.11 strict.
+**The proof.** `ATaxReportPrintsEachOrderInItsOwnMoneyTest` (11 cases), `ATaxReportTotalsEachCurrencyOnItsOwnTest` (17), `TheSearchOfATaxReportStaysInsideItTest` (6) and `TheVatReportKeepsEachCurrencyApartTest` (15), over the real routes, sheets read back from the files, green on SQLite and on MariaDB 10.11 strict.
 
 **What stays open beside it.** The seller app reads none of the new keys yet. Counter sales are counted in one list and not behind it, card and wallet counter sales and marketplace orders are in no tax report, and refunds are never subtracted.
 

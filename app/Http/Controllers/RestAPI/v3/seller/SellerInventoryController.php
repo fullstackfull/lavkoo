@@ -394,7 +394,7 @@ class SellerInventoryController extends Controller
     /** @return array<int, array<string, mixed>> */
     private function batchRows($batches): array
     {
-        $products = Product::whereIn('id', $batches->pluck('product_id'))->get(['id', 'name'])->keyBy('id');
+        $products = $this->markets->narrowQuery(Product::whereIn('id', $batches->pluck('product_id')))->get(['id', 'name'])->keyBy('id');
 
         return $batches->map(fn (ProductBatch $batch) => [
             'id' => $batch->id,

@@ -394,6 +394,8 @@ return [
     'database/seeders/TestWorld/MarketPromotions.php' => ['STOREFRONT' => ['coupons' => 1, 'letters' => 2, 'onlyHere' => 1]],
     'database/seeders/TestWorld/MarketSales.php' => ['STOREFRONT' => ['order' => 2, 'askedToTakeBack' => 1, 'paidTogether' => 1, 'paymentRequest' => 1, 'atTheTill' => 1]],
     'database/seeders/TestWorld/TestWorldBuilder.php' => ['STOREFRONT' => ['market' => 1]],
+    'resources/views/admin-views/product/partials/_choices.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/vendor-views/product/partials/_choices.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/coupon/partials/_storefront-country.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/customer/customer-view.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/customer/subscriber-list.blade.php' => ['STOREFRONT' => ['-' => 1]],

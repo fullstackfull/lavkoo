@@ -155,7 +155,7 @@ class RefundController extends Controller
 
         if($refund->change_by =='admin'){
 
-            return response()->json(['message'=>'refunded status can not be changed!! Admin already changed the status : '.$refund->status.'!!'],302);
+            return response()->json(['message'=>translate('refunded_status_can_not_be_changed') . '!! ' . translate('admin_already_changed_the_status') . ': ' . translate($refund->status)],302);
         }
         if ($request->refund_status == 'refunded' && app(BnplOrderDesk::class)->isThePlatformsToRefund($refund)) {
             return response()->json(['message' => translate('this_order_was_paid_later_so_the_platform_sends_its_money_back')], 302);
@@ -233,7 +233,7 @@ class RefundController extends Controller
             }
 
             if (!$decided) {
-                return response()->json(['message' => 'refunded status can not be changed!!'], 302);
+                return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!'], 302);
             }
 
             // Approving a refund on a physical product means goods are coming back. `ReturnLogisticsService` was written to open that
@@ -258,7 +258,7 @@ class RefundController extends Controller
             return response()->json(['message'=>'refund status updated successfully!'], 200);
 
         }else{
-            return response()->json(['message'=>'refunded status can not be changed!!'],302);
+            return response()->json(['message'=>translate('refunded_status_can_not_be_changed') . '!!'],302);
         }
 
     }

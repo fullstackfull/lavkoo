@@ -86,6 +86,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Traits/PaymentGatewayTrait.php' => [
             'SAR' => ['count' => 7, 'category' => self::WORLD_LIST, 'owner' => 'GCC-05 (storefront currency) reads these lists, it does not own them', 'why' => 'the riyal named in seven gateways\' lists of the currencies they take, each beside many others; GCC-05 asks a gateway whether it takes a storefront\'s currency by reading exactly these lists'],
         ],
+        'app/Http/Controllers/RestAPI/v1/CustomerController.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the language code Arabic is kept under; an application that sends sy is kept as reading Arabic, never as shopping in a market'],
+        ],
         'app/Http/Middleware/APILocalizationMiddleware.php' => [
             'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'older customer-app builds sent a country code where a locale was expected, so sa is mapped to ar; it chooses a language, never a market'],
         ],

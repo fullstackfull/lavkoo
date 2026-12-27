@@ -33,7 +33,7 @@ window.addEventListener("keydown", function (event) {
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyN") {
-        pressWhatIsShown("[id=submit_new_customer]");
+        pressWhatIsShown("#submit_new_customer, [id=submit_new_customer]");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyK") {
@@ -41,7 +41,7 @@ window.addEventListener("keydown", function (event) {
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyP") {
-        pressWhatIsShown("[id=print_invoice]");
+        pressWhatIsShown("#print_invoice, [id=print_invoice]");
         event.preventDefault();
     }
     if (event.altKey && event.code === "KeyQ") {

@@ -265,7 +265,7 @@ class RefundController extends Controller
             }
 
             if (!$decided) {
-                return response()->json(['message' => 'refunded status can not be changed!!'], 403);
+                return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!'], 403);
             }
 
             $order = Order::find($refund->order_id);
@@ -285,7 +285,7 @@ class RefundController extends Controller
             event(new RefundEvent(status: $request['refund_status'], order: $order, refund: $refund, orderDetails: $orderDetails));
             return response()->json(['message' => 'refund status updated successfully!'], 200);
         } else {
-            return response()->json(['message' => 'refunded status can not be changed!!'], 403);
+            return response()->json(['message' => translate('refunded_status_can_not_be_changed') . '!!'], 403);
         }
 
     }

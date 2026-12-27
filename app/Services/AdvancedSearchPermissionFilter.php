@@ -147,7 +147,7 @@ class AdvancedSearchPermissionFilter
     private function moduleTheRouteAsksFor(string $uri): ?string
     {
         $path = '/' . strtok($uri, '?#');
-        $route = collect(Route::getRoutes()->get('GET'))->first(fn (RegisteredRoute $route): bool => $route->matches(request: Request::create(uri: $path)));
+        $route = collect(Route::getRoutes()->get('GET'))->first(fn (RegisteredRoute $route): bool => $route->matches(request: new Request(server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => $path])));
         $module = collect($route?->gatherMiddleware())->first(fn (mixed $middleware): bool => is_string($middleware) && str_starts_with($middleware, 'module:'));
 
         return $module === null ? null : substr($module, strlen('module:'));

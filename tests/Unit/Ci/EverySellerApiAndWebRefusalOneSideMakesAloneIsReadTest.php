@@ -123,6 +123,9 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
      * @var array<string, string>
      */
     private const ROLES = [
+        "v2/v3\tProductController.php::add_new\tright only: Digital_files_are_required" =>
+            '`RestAPI/v3/seller/ProductController::add_new:672` takes a digital product with several variants, each with a file of its own, and refuses one whose file did not come. v2 knows no variants of a '
+            . 'digital product: it asks for the one file by `digital_file_ready`, required with a ready product by the rule set of the same method.',
         "web/v1\tCartController.php::addProductRestockRequest\tleft only: Product_is_unavailable" =>
             'The website is bound to a storefront and the app\'s v1 half is not, so only one of them can ask this. '
             . '`Web/CartController::addProductRestockRequest:701` refuses with it, and the `&&` that reads as a dead operand is the '
