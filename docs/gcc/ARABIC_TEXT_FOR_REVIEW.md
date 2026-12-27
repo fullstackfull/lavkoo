@@ -27661,12 +27661,12 @@ $opening('brushes', ['ar' => 'فرش المكياج: أيها لماذا؟', 'en
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-390 lines in 2 pull requests; 278 is the number the open work of the validation will take.
+524 lines in 2 pull requests; 278 is the number the open work of the validation will take.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 278 | 318 | The rest of the validation: every control that could be pressed |
+| 278 | 452 | Letters, papers and the pages outside the shop wear the LAVKOO identity; every control that could be pressed |
 
 ## PR 220
 
@@ -27750,12 +27750,19 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | File | Key | Text |
 |---|---|---|
 | `resources/lang/ae/new-messages.php` | `we_will_send_you_a_temporary_OTP_via_phone` | سنرسل إلى هاتفك رمز تحقق مؤقتًا |
+| `resources/lang/ae/new-messages.php` | `Ignore_this_now` | تجاهل الآن |
+| `resources/lang/ae/new-messages.php` | `let_me_check` | سأتحقق الآن |
 | `resources/lang/ae/new-messages.php` | `vendor_will_recover_his_password_though_otp` | يستعيد البائع كلمة المرور برمز تحقق يصله |
 | `resources/lang/ae/new-messages.php` | `OTP_Configuration` | إعدادات رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `in_House_Order` | طلبات المنصة |
+| `resources/lang/ae/new-messages.php` | `vendor_Order` | طلبات البائعين |
+| `resources/lang/ae/new-messages.php` | `balance` | الرصيد |
+| `resources/lang/ae/new-messages.php` | `loyalty_point_to_wallet` | تحويل نقاط الولاء إلى المحفظة |
 | `resources/lang/ae/new-messages.php` | `OTP_Login` | الدخول برمز التحقق |
 | `resources/lang/ae/new-messages.php` | `OTP_Setup` | إعداد رمز التحقق |
 | `resources/lang/ae/new-messages.php` | `this_otp_setup_section_is_to_manage_customer_otp_attempts.` | من هنا تحدد عدد محاولات إدخال رمز التحقق |
 | `resources/lang/ae/new-messages.php` | `if_this_feature_is_active_customers_get_the_otp_through_firebase` | عند تفعيل هذه الميزة يصل رمز التحقق إلى العملاء عبر Firebase |
+| `resources/lang/ae/new-messages.php` | `total_In-House_Products` | إجمالي منتجات المنصة |
 | `resources/lang/ae/new-messages.php` | `enter_your_OTP` | أدخل رمز التحقق |
 | `resources/lang/ae/new-messages.php` | `password_reset_otp_sent` | أُرسل رمز إعادة تعيين كلمة المرور |
 | `resources/lang/ae/new-messages.php` | `provide_your_otp_and_proceed` | أدخل رمز التحقق ثم تابع |
@@ -27780,11 +27787,54 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ae/new-messages.php` | `the_test_whatsapp_message_could_not_be_sent` | تعذّر إرسال رسالة واتساب التجريبية |
 | `resources/lang/ae/new-messages.php` | `choose_how_zender_sends` | اختر نوع الإرسال عبر Zender |
 | `resources/lang/ae/new-messages.php` | `lynomia_chat_is_not_switched_on` | ربط Lynomia Chat غير مفعّل. فعّله من صفحة الربط أولًا |
+| `resources/lang/ae/new-messages.php` | `mail_text_hello` | مرحبًا {name}، |
+| `resources/lang/ae/new-messages.php` | `mail_text_visit_the_shop` | ويمكنك في أي وقت زيارة متجر {companyName} من هنا |
+| `resources/lang/ae/new-messages.php` | `mail_title_registration` | وصلنا طلب تسجيلك |
+| `resources/lang/ae/new-messages.php` | `mail_text_registration` | شكرًا لك. وصلنا طلب تسجيلك، ونراجعه الآن. سنكتب لك فور الانتهاء من المراجعة. |
+| `resources/lang/ae/new-messages.php` | `mail_title_registration_verification` | تأكيد التسجيل |
+| `resources/lang/ae/new-messages.php` | `mail_text_registration_verification` | رمز التحقق الخاص بك هو |
+| `resources/lang/ae/new-messages.php` | `mail_title_registration_from_pos` | تم إنشاء حسابك |
+| `resources/lang/ae/new-messages.php` | `mail_text_registration_from_pos` | شكرًا لانضمامك إلى متجر {companyName}. لاستخدام الموقع والتطبيق بحسابك، عيّن كلمة المرور من الزر أدناه بهذا البريد الإلكتروني. |
+| `resources/lang/ae/new-messages.php` | `mail_title_registration_approved` | تمت الموافقة على تسجيلك |
+| `resources/lang/ae/new-messages.php` | `mail_text_registration_approved` | تمت الموافقة على طلب تسجيلك. يمكنك الآن إكمال إعدادات متجرك وبدء بيع منتجاتك في {companyName}. |
+| `resources/lang/ae/new-messages.php` | `mail_title_registration_denied` | لم تتم الموافقة على تسجيلك |
+| `resources/lang/ae/new-messages.php` | `mail_text_registration_denied` | نعتذر، لم تتم الموافقة على طلب تسجيلك. لأي استفسار، تواصل مع مركز الدعم. |
+| `resources/lang/ae/new-messages.php` | `mail_title_account_activation` | أُعيد تفعيل حسابك |
+| `resources/lang/ae/new-messages.php` | `mail_text_account_activation` | رُفع الإيقاف عن حسابك. يمكنك الآن استخدام التطبيق ولوحة التحكم من جديد. |
+| `resources/lang/ae/new-messages.php` | `mail_title_account_suspended` | تم إيقاف حسابك |
+| `resources/lang/ae/new-messages.php` | `mail_text_account_suspended` | تم إيقاف حسابك، ولا يمكن استخدام التطبيق ولوحة التحكم حتى يُرفع الإيقاف. لحل الأمر، تواصل مع مركز الدعم. |
+| `resources/lang/ae/new-messages.php` | `mail_title_account_unblock` | أُعيد فتح حسابك |
+| `resources/lang/ae/new-messages.php` | `mail_text_account_unblock` | حسابك متاح من جديد. شكرًا لتفهمك وصبرك. |
+| `resources/lang/ae/new-messages.php` | `mail_title_account_block` | تم حظر حسابك |
+| `resources/lang/ae/new-messages.php` | `mail_text_account_block` | تم حظر حسابك. لحل الأمر، تواصل مع مركز الدعم. نعتذر عن أي إزعاج. |
+| `resources/lang/ae/new-messages.php` | `mail_title_digital_product_download` | منتجك الرقمي جاهز |
+| `resources/lang/ae/new-messages.php` | `mail_text_digital_product_download` | شكرًا لاختيارك متجر {companyName}. منتجك الرقمي جاهز للتحميل. لتحميله، استخدم بريدك الإلكتروني {emailId} ورقم الطلب {orderId} أدناه. |
+| `resources/lang/ae/new-messages.php` | `mail_title_digital_product_otp` | رمز تحميل المنتج الرقمي |
+| `resources/lang/ae/new-messages.php` | `mail_text_digital_product_otp` | رمز التحقق الخاص بك هو |
+| `resources/lang/ae/new-messages.php` | `mail_title_order_place` | تم استلام طلبك رقم {orderId} |
+| `resources/lang/ae/new-messages.php` | `mail_text_order_place` | استلمنا طلبك من {vendorName}. لمعرفة أين وصل، اضغط على تتبع الطلب. |
+| `resources/lang/ae/new-messages.php` | `mail_title_forgot_password` | طلب تغيير كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `mail_text_forgot_password` | اضغط على الرابط أدناه لتغيير كلمة المرور. |
+| `resources/lang/ae/new-messages.php` | `mail_title_order_received` | وصلك طلب جديد |
+| `resources/lang/ae/new-messages.php` | `mail_text_order_received` | لديك طلب جديد. ادخل إلى لوحة التحكم لرؤيته. |
+| `resources/lang/ae/new-messages.php` | `mail_title_add_fund_to_wallet` | تمت العملية بنجاح |
+| `resources/lang/ae/new-messages.php` | `mail_text_add_fund_to_wallet` | أُضيف المبلغ إلى محفظتك. |
+| `resources/lang/ae/new-messages.php` | `mail_title_reset_password_verification` | رمز إعادة تعيين كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `mail_text_reset_password_verification` | رمز التحقق الخاص بك هو |
+| `resources/lang/ae/new-messages.php` | `refund_on_order_line` | استرداد لبند الطلب |
+| `resources/lang/ae/new-messages.php` | `commission_returned_on_refund_of_order_line` | إعادة العمولة بعد استرداد بند الطلب |
+| `resources/lang/ae/new-messages.php` | `withdrawal` | سحب رصيد |
+| `resources/lang/ae/new-messages.php` | `please_do_not_refresh_this_page` | يرجى عدم تحديث هذه الصفحة، ننقلك الآن إلى صفحة الدفع |
+| `resources/lang/ks/messages.php` | `Ignore_this_now` | تجاهل الآن |
 | `resources/lang/ks/messages.php` | `OTP_Configuration` | إعدادات رمز التحقق |
 | `resources/lang/ks/messages.php` | `OTP_Login` | الدخول برمز التحقق |
 | `resources/lang/ks/messages.php` | `OTP_Setup` | إعداد رمز التحقق |
+| `resources/lang/ks/messages.php` | `balance` | الرصيد |
 | `resources/lang/ks/messages.php` | `enter_your_OTP` | أدخل رمز التحقق |
 | `resources/lang/ks/messages.php` | `if_this_feature_is_active_customers_get_the_otp_through_firebase` | عند تفعيل هذه الميزة يصل رمز التحقق إلى العملاء عبر Firebase |
+| `resources/lang/ks/messages.php` | `in_House_Order` | طلبات المنصة |
+| `resources/lang/ks/messages.php` | `let_me_check` | سأتحقق الآن |
+| `resources/lang/ks/messages.php` | `loyalty_point_to_wallet` | تحويل نقاط الولاء إلى المحفظة |
 | `resources/lang/ks/messages.php` | `merchant_email` | بريد التاجر الإلكتروني |
 | `resources/lang/ks/messages.php` | `messaging_service_sid` | معرّف خدمة الرسائل (SID) |
 | `resources/lang/ks/messages.php` | `otp_template` | نص رسالة رمز التحقق |
@@ -27793,6 +27843,8 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/messages.php` | `sid` | معرّف الحساب (SID) |
 | `resources/lang/ks/messages.php` | `store_password` | كلمة مرور المتجر |
 | `resources/lang/ks/messages.php` | `this_otp_setup_section_is_to_manage_customer_otp_attempts.` | من هنا تحدد عدد محاولات إدخال رمز التحقق |
+| `resources/lang/ks/messages.php` | `total_In-House_Products` | إجمالي منتجات المنصة |
+| `resources/lang/ks/messages.php` | `vendor_Order` | طلبات البائعين |
 | `resources/lang/ks/messages.php` | `vendor_will_recover_his_password_though_otp` | يستعيد البائع كلمة المرور برمز تحقق يصله |
 | `resources/lang/ks/messages.php` | `we_will_send_you_a_temporary_OTP_via_phone` | سنرسل إلى هاتفك رمز تحقق مؤقتًا |
 | `resources/lang/ks/new-messages.php` | `monitoring_keeps_nothing_on_this_server_its_tables_are_not_there` | المراقبة لا تحفظ شيئًا على هذا الخادم: جداولها غير موجودة |
@@ -27811,10 +27863,53 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/ks/new-messages.php` | `the_test_whatsapp_message_could_not_be_sent` | تعذّر إرسال رسالة واتساب التجريبية |
 | `resources/lang/ks/new-messages.php` | `choose_how_zender_sends` | اختر نوع الإرسال عبر Zender |
 | `resources/lang/ks/new-messages.php` | `lynomia_chat_is_not_switched_on` | ربط Lynomia Chat غير مفعّل. فعّله من صفحة الربط أولًا |
+| `resources/lang/ks/new-messages.php` | `mail_text_hello` | مرحبًا {name}، |
+| `resources/lang/ks/new-messages.php` | `mail_text_visit_the_shop` | ويمكنك في أي وقت زيارة متجر {companyName} من هنا |
+| `resources/lang/ks/new-messages.php` | `mail_title_registration` | وصلنا طلب تسجيلك |
+| `resources/lang/ks/new-messages.php` | `mail_text_registration` | شكرًا لك. وصلنا طلب تسجيلك، ونراجعه الآن. سنكتب لك فور الانتهاء من المراجعة. |
+| `resources/lang/ks/new-messages.php` | `mail_title_registration_verification` | تأكيد التسجيل |
+| `resources/lang/ks/new-messages.php` | `mail_text_registration_verification` | رمز التحقق الخاص بك هو |
+| `resources/lang/ks/new-messages.php` | `mail_title_registration_from_pos` | تم إنشاء حسابك |
+| `resources/lang/ks/new-messages.php` | `mail_text_registration_from_pos` | شكرًا لانضمامك إلى متجر {companyName}. لاستخدام الموقع والتطبيق بحسابك، عيّن كلمة المرور من الزر أدناه بهذا البريد الإلكتروني. |
+| `resources/lang/ks/new-messages.php` | `mail_title_registration_approved` | تمت الموافقة على تسجيلك |
+| `resources/lang/ks/new-messages.php` | `mail_text_registration_approved` | تمت الموافقة على طلب تسجيلك. يمكنك الآن إكمال إعدادات متجرك وبدء بيع منتجاتك في {companyName}. |
+| `resources/lang/ks/new-messages.php` | `mail_title_registration_denied` | لم تتم الموافقة على تسجيلك |
+| `resources/lang/ks/new-messages.php` | `mail_text_registration_denied` | نعتذر، لم تتم الموافقة على طلب تسجيلك. لأي استفسار، تواصل مع مركز الدعم. |
+| `resources/lang/ks/new-messages.php` | `mail_title_account_activation` | أُعيد تفعيل حسابك |
+| `resources/lang/ks/new-messages.php` | `mail_text_account_activation` | رُفع الإيقاف عن حسابك. يمكنك الآن استخدام التطبيق ولوحة التحكم من جديد. |
+| `resources/lang/ks/new-messages.php` | `mail_title_account_suspended` | تم إيقاف حسابك |
+| `resources/lang/ks/new-messages.php` | `mail_text_account_suspended` | تم إيقاف حسابك، ولا يمكن استخدام التطبيق ولوحة التحكم حتى يُرفع الإيقاف. لحل الأمر، تواصل مع مركز الدعم. |
+| `resources/lang/ks/new-messages.php` | `mail_title_account_unblock` | أُعيد فتح حسابك |
+| `resources/lang/ks/new-messages.php` | `mail_text_account_unblock` | حسابك متاح من جديد. شكرًا لتفهمك وصبرك. |
+| `resources/lang/ks/new-messages.php` | `mail_title_account_block` | تم حظر حسابك |
+| `resources/lang/ks/new-messages.php` | `mail_text_account_block` | تم حظر حسابك. لحل الأمر، تواصل مع مركز الدعم. نعتذر عن أي إزعاج. |
+| `resources/lang/ks/new-messages.php` | `mail_title_digital_product_download` | منتجك الرقمي جاهز |
+| `resources/lang/ks/new-messages.php` | `mail_text_digital_product_download` | شكرًا لاختيارك متجر {companyName}. منتجك الرقمي جاهز للتحميل. لتحميله، استخدم بريدك الإلكتروني {emailId} ورقم الطلب {orderId} أدناه. |
+| `resources/lang/ks/new-messages.php` | `mail_title_digital_product_otp` | رمز تحميل المنتج الرقمي |
+| `resources/lang/ks/new-messages.php` | `mail_text_digital_product_otp` | رمز التحقق الخاص بك هو |
+| `resources/lang/ks/new-messages.php` | `mail_title_order_place` | تم استلام طلبك رقم {orderId} |
+| `resources/lang/ks/new-messages.php` | `mail_text_order_place` | استلمنا طلبك من {vendorName}. لمعرفة أين وصل، اضغط على تتبع الطلب. |
+| `resources/lang/ks/new-messages.php` | `mail_title_forgot_password` | طلب تغيير كلمة المرور |
+| `resources/lang/ks/new-messages.php` | `mail_text_forgot_password` | اضغط على الرابط أدناه لتغيير كلمة المرور. |
+| `resources/lang/ks/new-messages.php` | `mail_title_order_received` | وصلك طلب جديد |
+| `resources/lang/ks/new-messages.php` | `mail_text_order_received` | لديك طلب جديد. ادخل إلى لوحة التحكم لرؤيته. |
+| `resources/lang/ks/new-messages.php` | `mail_title_add_fund_to_wallet` | تمت العملية بنجاح |
+| `resources/lang/ks/new-messages.php` | `mail_text_add_fund_to_wallet` | أُضيف المبلغ إلى محفظتك. |
+| `resources/lang/ks/new-messages.php` | `mail_title_reset_password_verification` | رمز إعادة تعيين كلمة المرور |
+| `resources/lang/ks/new-messages.php` | `mail_text_reset_password_verification` | رمز التحقق الخاص بك هو |
+| `resources/lang/ks/new-messages.php` | `refund_on_order_line` | استرداد لبند الطلب |
+| `resources/lang/ks/new-messages.php` | `commission_returned_on_refund_of_order_line` | إعادة العمولة بعد استرداد بند الطلب |
+| `resources/lang/ks/new-messages.php` | `withdrawal` | سحب رصيد |
+| `resources/lang/ks/new-messages.php` | `please_do_not_refresh_this_page` | يرجى عدم تحديث هذه الصفحة، ننقلك الآن إلى صفحة الدفع |
+| `resources/lang/sa/messages.php` | `Ignore_this_now` | تجاهل الآن |
 | `resources/lang/sa/messages.php` | `OTP_Login` | الدخول برمز التحقق |
 | `resources/lang/sa/messages.php` | `OTP_Setup` | إعداد رمز التحقق |
+| `resources/lang/sa/messages.php` | `balance` | الرصيد |
 | `resources/lang/sa/messages.php` | `enter_your_OTP` | أدخل رمز التحقق |
 | `resources/lang/sa/messages.php` | `if_this_feature_is_active_customers_get_the_otp_through_firebase` | عند تفعيل هذه الميزة يصل رمز التحقق إلى العملاء عبر Firebase |
+| `resources/lang/sa/messages.php` | `in_House_Order` | طلبات المنصة |
+| `resources/lang/sa/messages.php` | `let_me_check` | سأتحقق الآن |
+| `resources/lang/sa/messages.php` | `loyalty_point_to_wallet` | تحويل نقاط الولاء إلى المحفظة |
 | `resources/lang/sa/messages.php` | `merchant_email` | بريد التاجر الإلكتروني |
 | `resources/lang/sa/messages.php` | `messaging_service_sid` | معرّف خدمة الرسائل (SID) |
 | `resources/lang/sa/messages.php` | `otp_template` | نص رسالة رمز التحقق |
@@ -27823,6 +27918,7 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/messages.php` | `sid` | معرّف الحساب (SID) |
 | `resources/lang/sa/messages.php` | `store_password` | كلمة مرور المتجر |
 | `resources/lang/sa/messages.php` | `this_otp_setup_section_is_to_manage_customer_otp_attempts.` | من هنا تحدد عدد محاولات إدخال رمز التحقق |
+| `resources/lang/sa/messages.php` | `total_In-House_Products` | إجمالي منتجات المنصة |
 | `resources/lang/sa/messages.php` | `vendor_will_recover_his_password_though_otp` | يستعيد البائع كلمة المرور برمز تحقق يصله |
 | `resources/lang/sa/messages.php` | `we_will_send_you_a_temporary_OTP_via_phone` | سنرسل إلى هاتفك رمز تحقق مؤقتًا |
 | `resources/lang/sa/new-messages.php` | `monitoring_keeps_nothing_on_this_server_its_tables_are_not_there` | المراقبة لا تحفظ شيئًا على هذا الخادم: جداولها غير موجودة |
@@ -27841,6 +27937,44 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `the_test_whatsapp_message_could_not_be_sent` | تعذّر إرسال رسالة واتساب التجريبية |
 | `resources/lang/sa/new-messages.php` | `choose_how_zender_sends` | اختر نوع الإرسال عبر Zender |
 | `resources/lang/sa/new-messages.php` | `lynomia_chat_is_not_switched_on` | ربط Lynomia Chat غير مفعّل. فعّله من صفحة الربط أولًا |
+| `resources/lang/sa/new-messages.php` | `mail_text_hello` | مرحبًا {name}، |
+| `resources/lang/sa/new-messages.php` | `mail_text_visit_the_shop` | ويمكنك في أي وقت زيارة متجر {companyName} من هنا |
+| `resources/lang/sa/new-messages.php` | `mail_title_registration` | وصلنا طلب تسجيلك |
+| `resources/lang/sa/new-messages.php` | `mail_text_registration` | شكرًا لك. وصلنا طلب تسجيلك، ونراجعه الآن. سنكتب لك فور الانتهاء من المراجعة. |
+| `resources/lang/sa/new-messages.php` | `mail_title_registration_verification` | تأكيد التسجيل |
+| `resources/lang/sa/new-messages.php` | `mail_text_registration_verification` | رمز التحقق الخاص بك هو |
+| `resources/lang/sa/new-messages.php` | `mail_title_registration_from_pos` | تم إنشاء حسابك |
+| `resources/lang/sa/new-messages.php` | `mail_text_registration_from_pos` | شكرًا لانضمامك إلى متجر {companyName}. لاستخدام الموقع والتطبيق بحسابك، عيّن كلمة المرور من الزر أدناه بهذا البريد الإلكتروني. |
+| `resources/lang/sa/new-messages.php` | `mail_title_registration_approved` | تمت الموافقة على تسجيلك |
+| `resources/lang/sa/new-messages.php` | `mail_text_registration_approved` | تمت الموافقة على طلب تسجيلك. يمكنك الآن إكمال إعدادات متجرك وبدء بيع منتجاتك في {companyName}. |
+| `resources/lang/sa/new-messages.php` | `mail_title_registration_denied` | لم تتم الموافقة على تسجيلك |
+| `resources/lang/sa/new-messages.php` | `mail_text_registration_denied` | نعتذر، لم تتم الموافقة على طلب تسجيلك. لأي استفسار، تواصل مع مركز الدعم. |
+| `resources/lang/sa/new-messages.php` | `mail_title_account_activation` | أُعيد تفعيل حسابك |
+| `resources/lang/sa/new-messages.php` | `mail_text_account_activation` | رُفع الإيقاف عن حسابك. يمكنك الآن استخدام التطبيق ولوحة التحكم من جديد. |
+| `resources/lang/sa/new-messages.php` | `mail_title_account_suspended` | تم إيقاف حسابك |
+| `resources/lang/sa/new-messages.php` | `mail_text_account_suspended` | تم إيقاف حسابك، ولا يمكن استخدام التطبيق ولوحة التحكم حتى يُرفع الإيقاف. لحل الأمر، تواصل مع مركز الدعم. |
+| `resources/lang/sa/new-messages.php` | `mail_title_account_unblock` | أُعيد فتح حسابك |
+| `resources/lang/sa/new-messages.php` | `mail_text_account_unblock` | حسابك متاح من جديد. شكرًا لتفهمك وصبرك. |
+| `resources/lang/sa/new-messages.php` | `mail_title_account_block` | تم حظر حسابك |
+| `resources/lang/sa/new-messages.php` | `mail_text_account_block` | تم حظر حسابك. لحل الأمر، تواصل مع مركز الدعم. نعتذر عن أي إزعاج. |
+| `resources/lang/sa/new-messages.php` | `mail_title_digital_product_download` | منتجك الرقمي جاهز |
+| `resources/lang/sa/new-messages.php` | `mail_text_digital_product_download` | شكرًا لاختيارك متجر {companyName}. منتجك الرقمي جاهز للتحميل. لتحميله، استخدم بريدك الإلكتروني {emailId} ورقم الطلب {orderId} أدناه. |
+| `resources/lang/sa/new-messages.php` | `mail_title_digital_product_otp` | رمز تحميل المنتج الرقمي |
+| `resources/lang/sa/new-messages.php` | `mail_text_digital_product_otp` | رمز التحقق الخاص بك هو |
+| `resources/lang/sa/new-messages.php` | `mail_title_order_place` | تم استلام طلبك رقم {orderId} |
+| `resources/lang/sa/new-messages.php` | `mail_text_order_place` | استلمنا طلبك من {vendorName}. لمعرفة أين وصل، اضغط على تتبع الطلب. |
+| `resources/lang/sa/new-messages.php` | `mail_title_forgot_password` | طلب تغيير كلمة المرور |
+| `resources/lang/sa/new-messages.php` | `mail_text_forgot_password` | اضغط على الرابط أدناه لتغيير كلمة المرور. |
+| `resources/lang/sa/new-messages.php` | `mail_title_order_received` | وصلك طلب جديد |
+| `resources/lang/sa/new-messages.php` | `mail_text_order_received` | لديك طلب جديد. ادخل إلى لوحة التحكم لرؤيته. |
+| `resources/lang/sa/new-messages.php` | `mail_title_add_fund_to_wallet` | تمت العملية بنجاح |
+| `resources/lang/sa/new-messages.php` | `mail_text_add_fund_to_wallet` | أُضيف المبلغ إلى محفظتك. |
+| `resources/lang/sa/new-messages.php` | `mail_title_reset_password_verification` | رمز إعادة تعيين كلمة المرور |
+| `resources/lang/sa/new-messages.php` | `mail_text_reset_password_verification` | رمز التحقق الخاص بك هو |
+| `resources/lang/sa/new-messages.php` | `refund_on_order_line` | استرداد لبند الطلب |
+| `resources/lang/sa/new-messages.php` | `commission_returned_on_refund_of_order_line` | إعادة العمولة بعد استرداد بند الطلب |
+| `resources/lang/sa/new-messages.php` | `withdrawal` | سحب رصيد |
+| `resources/lang/sa/new-messages.php` | `please_do_not_refresh_this_page` | يرجى عدم تحديث هذه الصفحة، ننقلك الآن إلى صفحة الدفع |
 | `resources/lang/sa/validation.php` | `access_token` | رمز الوصول |
 | `resources/lang/sa/validation.php` | `account` | الحساب |
 | `resources/lang/sa/validation.php` | `account_number` | رقم الحساب |
