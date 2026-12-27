@@ -22,7 +22,7 @@ const theMarket = async (browser, market) => {
     const tokenOf = async ({ email }) => (await S.ask(market, 'POST', '/auth/login', { email_or_phone: email, password: PASSWORD, type: 'email', guest_id: '1' })).said.token;
     const [token, other] = [await tokenOf(customer), await tokenOf(stranger)];
     const address = rows(`select id from shipping_addresses where customer_id = ${customer.id} and is_guest = 0 and country = '${of.country}' limit 1`)[0].id;
-    const held = (kind) => coins(rows(`select balance from customer_market_${kind}_accounts where market = '${market}' and customer_id = ${customer.id}`)[0]?.balance ?? 0);
+    const held = (kind) => coins(kind === 'wallet' ? S.walletOf(market, customer.id) : rows(`select balance from customer_market_${kind}_accounts where market = '${market}' and customer_id = ${customer.id}`)[0]?.balance ?? 0);
     const goods = rows(`select id, current_stock from products where storefront_country = '${market}' and status = 1 and added_by = 'admin' and product_type = 'physical' and current_stock > 40 and variation in ('[]', '') and id not in (select product_id from flash_deal_products) order by id desc limit 2`);
     const stock = () => goods.map(({ id }) => Number(rows(`select current_stock from products where id = ${id}`)[0].current_stock));
     const order = (id) => rows(`select * from orders where id = ${id}`)[0];
