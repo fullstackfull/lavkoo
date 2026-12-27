@@ -109,6 +109,7 @@ abstract class TwoShopsTestCase extends ApiAddressTestCase
         $this->runConsentMigration();
         $this->giveCustomersWhatAnAccountPageAndAPushRead();
         $this->buildTheReminderLedgerAndTheNewsletterList();
+        $this->buildTheFootOfALetter();
         $this->buildAWhatsAppTemplateWithAPlaceForTheLink();
         $this->configureThePushService();
         $this->switchStorefrontsOn();

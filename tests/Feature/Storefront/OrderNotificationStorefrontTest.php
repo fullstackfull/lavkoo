@@ -404,6 +404,7 @@ class OrderNotificationStorefrontTest extends OrderNotificationTestCase
         $this->assertSame('KWD', DB::table('orders')->where('id', self::KW_ORDER)->value('currency_code'));
         DB::table('currencies')->where('code', 'KWD')->update(['status' => 0]);
         Cache::flush();
+        cacheRemoveByType(type: 'currencies');
 
         event(new OrderStatusEvent(key: 'new_order_assigned_message', type: 'delivery_man', order: $order));
 

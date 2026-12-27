@@ -159,13 +159,13 @@ class MarketingConsentDormancyTest extends MarketingConsentTestCase
             $html = $mail->render();
             $this->assertStringNotContainsString('unsubscribe', $html);
 
-            // main at c5c04b7b, exactly: two lines of content and the closing tag at its own indentation.
+            // The foot every letter has, exactly: the name of the shop, the one line that says why, and what follows it in a letter without a link.
             $this->assertStringContainsString(
-                "        {$this->companyLine()}<br>\n"
-                . "        You are receiving this because you left items in your cart on our store\n"
-                . "    </div>",
+                "    <div class=\"lk-mail-foot-name\">{$this->companyLine()}</div>\n"
+                . "    <p>You are receiving this because you left items in your cart on our store</p>\n"
+                . "    <div class=\"lk-mail-contact\">",
                 $html,
-                'The dormant message is not the message main renders, down to its whitespace.'
+                'The dormant message carries something the switch should have kept out of it, down to its whitespace.'
             );
 
             return true;

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsTheFootOfALetter;
 use Tests\Support\Concurrency\ConcurrentRunner;
 
 /**
@@ -43,6 +44,8 @@ use Tests\Support\Concurrency\ConcurrentRunner;
  */
 class AReminderIsNotRepeatedAfterARunThatDiedTest extends ApiAddressTestCase
 {
+    use BuildsTheFootOfALetter;
+
     private const COMMAND = 'cart:remind-abandoned';
 
     private const LEDGER_MIGRATION = '2027_02_08_100000_create_abandoned_cart_reminders_table.php';
@@ -61,6 +64,7 @@ class AReminderIsNotRepeatedAfterARunThatDiedTest extends ApiAddressTestCase
         $this->createCartTables();
         $this->createTheLedger();
         $this->createTheTranslationsTheMessageReads();
+        $this->buildTheFootOfALetter();
         DB::table('business_settings')->insert(['type' => 'abandoned_cart_reminder_status', 'value' => '1']);
         Cache::flush();
 

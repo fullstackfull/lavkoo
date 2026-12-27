@@ -33,7 +33,7 @@
         </div>
         <p class="lk-mail-quiet">{{ translate('prices_and_availability_are_confirmed_at_checkout') }}</p>
     </div>
-    <x-letter.closing>
+    <x-letter.closing :shop="$shopName ?? null">
         <p>{{ translate('you_are_receiving_this_because_you_left_items_in_your_cart_on_our_store') }}</p>
         @if (!empty($unsubscribeUrl))
             <p><a href="{{ $unsubscribeUrl }}">{{ translate('stop_offers_and_news_by_email') }}</a></p>

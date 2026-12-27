@@ -210,9 +210,9 @@ class WhatTheVendorPasswordResetWritesToTheLogTest extends TestCase
         $reset = (string) file_get_contents(base_path(self::RESET));
 
         $this->assertMatchesRegularExpression(
-            '/app\(ZenderOtpService::class\)->send\(\s*\$request\[\x27identity\x27\],\s*\$token\s*\)/',
+            '/app\(ZenderOtpService::class\)->send\(\s*\$vendor\[\x27phone\x27\],\s*\$token\s*\)/',
             $reset,
-            'the vendor password reset no longer hands the identity and the token to this sender, so what this class measures is no longer what the reset does',
+            'the vendor password reset no longer hands the phone of the shop and the token to this sender, so what this class measures is no longer what the reset does',
         );
         $this->assertMatchesRegularExpression(
             '/\$token = \(config\(\x27app.mode\x27\) == \x27live\x27\) \? random_int\(/',

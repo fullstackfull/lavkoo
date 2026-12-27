@@ -236,6 +236,7 @@
             "select * from \"delivery_man_transactions\" where (\"delivery_man_id\" = ?) order by \"id\" desc limit 25 offset 0",
             "select * from \"delivery_men\" where (\"seller_id\" = ? and \"id\" = ?) limit 1",
             "select * from \"deliveryman_wallets\" where \"deliveryman_wallets\".\"delivery_man_id\" in (8)",
+            "select * from \"deliveryman_wallets\" where \"delivery_man_id\" = ? limit 1",
             "select * from \"delivery_men\" where (\"seller_id\" = ? and \"id\" = ?) limit 1",
             "select * from \"deliveryman_wallets\" where \"deliveryman_wallets\".\"delivery_man_id\" in (8)",
             "select count(*) as aggregate from \"orders\" where \"seller_id\" = ? and (\"delivery_man_id\" = ?)",

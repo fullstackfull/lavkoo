@@ -1,9 +1,10 @@
+@props(['shop' => null])
 @use('App\Models\SocialMedia')
 @use('App\Services\Notification\LetterBrand')
 @php
     $phone = getWebConfig(name: 'company_phone');
     $email = getWebConfig(name: 'company_email');
-    $name = getWebConfig(name: 'company_name');
+    $name = $shop ?? getWebConfig(name: 'company_name');
 @endphp
 <div class="lk-mail-foot">
     <div class="lk-mail-foot-name">{{ $name }}</div>

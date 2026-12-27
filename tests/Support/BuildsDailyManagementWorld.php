@@ -139,7 +139,7 @@ trait BuildsDailyManagementWorld
     {
         DB::table('banners')->insert([
             'id' => $id, 'title' => "Banner {$id}", 'banner_type' => $type, 'theme' => theme_root_path(), 'published' => $published, 'resource_type' => 'custom', 'url' => 'https://example.test/offer',
-            'photo' => 'b.webp', 'created_at' => now(), 'updated_at' => now(),
+            'photo' => 'old-picture.webp', 'created_at' => now(), 'updated_at' => now(),
         ]);
         StorefrontVisibility::set(entityType: StorefrontVisibility::BANNER, entityId: $id, countries: $markets);
     }

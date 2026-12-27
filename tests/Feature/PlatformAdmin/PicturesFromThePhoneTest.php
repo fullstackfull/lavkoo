@@ -27,7 +27,7 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
     use BuildsDailyManagementWorld;
     use DoesDailyManagement;
 
-    private const OLD = 'banner/b.webp';
+    private const OLD = 'banner/old-picture.webp';
 
     private string $token;
 
@@ -60,7 +60,7 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
         $this->replace(pictures: ['mobile_picture' => self::picture()])->assertOk();
 
         $banner = Banner::query()->findOrFail(self::BANNER);
-        $this->assertSame('b.webp', $banner->photo);
+        $this->assertSame('old-picture.webp', $banner->photo);
         Storage::disk('public')->assertExists(['banner/' . $banner->mobile_photo, self::OLD]);
     }
 
@@ -75,9 +75,9 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
     {
         match ($holder) {
             'banner' => $this->giveBanner(id: 71, markets: ['SA']),
-            'mobile' => DB::table('banners')->insert(['id' => 71, 'title' => 'Other', 'photo' => 'c.webp', 'mobile_photo' => 'b.webp', 'theme' => theme_root_path(), 'published' => 1]),
-            'card' => DB::table('theme_blocks')->where('id', $this->slide->id)->update(['settings' => json_encode(['image' => 'https://shop.test/storage/banner/b.webp'])]),
-            'campaign' => DB::table('experience_campaigns')->insert(['name' => 'Spring', 'overrides' => json_encode([['image' => '/storage/banner/b.webp']])]),
+            'mobile' => DB::table('banners')->insert(['id' => 71, 'title' => 'Other', 'photo' => 'c.webp', 'mobile_photo' => 'old-picture.webp', 'theme' => theme_root_path(), 'published' => 1]),
+            'card' => DB::table('theme_blocks')->where('id', $this->slide->id)->update(['settings' => json_encode(['image' => 'https://shop.test/storage/banner/old-picture.webp'])]),
+            'campaign' => DB::table('experience_campaigns')->insert(['name' => 'Spring', 'overrides' => json_encode([['image' => '/storage/banner/old-picture.webp']])]),
         };
 
         $this->replace(pictures: ['picture' => self::picture()])->assertOk();
@@ -103,7 +103,7 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
         $refused = $this->replace(pictures: $sent)->assertStatus(422);
 
         $this->assertStringContainsString($field, $refused->getContent());
-        $this->assertSame('b.webp', DB::table('banners')->where('id', self::BANNER)->value('photo'));
+        $this->assertSame('old-picture.webp', DB::table('banners')->where('id', self::BANNER)->value('photo'));
         Storage::disk('public')->assertExists(self::OLD);
     }
 
@@ -114,7 +114,7 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
 
         $this->replace(pictures: ['picture' => self::picture()], id: 72)->assertConflict()->assertJsonPath('errors.0.reason', PlatformBanners::ALSO_ELSEWHERE);
         $this->replace(pictures: ['picture' => self::picture()], id: 73)->assertNotFound();
-        $this->assertSame(['b.webp', 'b.webp'], DB::table('banners')->whereIn('id', [72, 73])->pluck('photo')->all());
+        $this->assertSame(['old-picture.webp', 'old-picture.webp'], DB::table('banners')->whereIn('id', [72, 73])->pluck('photo')->all());
         $this->assertSame([self::OLD], Storage::disk('public')->allFiles('banner'));
     }
 
@@ -125,7 +125,7 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
 
         $this->replace(pictures: ['picture' => self::picture()])->assertStatus(500);
 
-        $this->assertSame('b.webp', DB::table('banners')->where('id', self::BANNER)->value('photo'));
+        $this->assertSame('old-picture.webp', DB::table('banners')->where('id', self::BANNER)->value('photo'));
         Storage::disk('public')->assertExists(self::OLD);
     }
 
@@ -140,7 +140,7 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
             }
         }
 
-        $this->assertSame('b.webp', DB::table('banners')->where('id', self::BANNER)->value('photo'));
+        $this->assertSame('old-picture.webp', DB::table('banners')->where('id', self::BANNER)->value('photo'));
     }
 
     public function test_what_fits_each_picture_is_said_as_the_forms_of_the_panel_say_it(): void
@@ -171,7 +171,7 @@ class PicturesFromThePhoneTest extends PlatformAdminTestCase
             ->where('type', 'image')->pluck('guide.width', 'key');
         $this->assertFalse($form()->has('image_mobile'), 'a slide shown with one picture everywhere has one field for it');
 
-        $slide->update(['settings' => ['image' => '/a.webp', 'image_mobile' => '/b.webp', 'image_app' => '/c.webp'] + $slide->settings]);
+        $slide->update(['settings' => ['image' => '/a.webp', 'image_mobile' => '/old-picture.webp', 'image_app' => '/c.webp'] + $slide->settings]);
         $this->assertLessThan($form()['image'], $form()['image_mobile']);
         $this->assertTrue($form()->has('image_app'));
 

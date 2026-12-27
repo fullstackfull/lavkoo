@@ -22,6 +22,8 @@ use RuntimeException;
  */
 trait BuildsMarketingConsentSchema
 {
+    use BuildsTheFootOfALetter;
+
     public const CONSENT_MIGRATION = '2026_11_23_100000_create_customer_marketing_consents_table.php';
 
     protected function buildMarketingConsentSchema(): void
@@ -256,13 +258,7 @@ trait BuildsMarketingConsentSchema
             $table->timestamps();
         });
 
-        Schema::create('social_medias', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->string('link')->nullable();
-            $table->tinyInteger('status')->default(1);
-            $table->timestamps();
-        });
+        $this->buildTheFootOfALetter();
 
         Schema::create('storages', function (Blueprint $table) {
             $table->id();

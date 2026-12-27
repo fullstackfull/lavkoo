@@ -2,7 +2,7 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 1,909 من 8,826 وظيفة قابلة للاختبار الآن (21.6%)، ونجح منها 1,909، وفشل 0؛ والمجموع 9,312.**
+**اختُبرت 1,910 من 8,826 وظيفة قابلة للاختبار الآن (21.6%)، ونجح منها 1,910، وفشل 0؛ والمجموع 9,312.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
 - فُتحت 2,713 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
@@ -25,7 +25,7 @@
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | موقع العميل | 776 | 83 | 0 | 229 | 256 | 187 | 0 | 21 | 0 |
-| لوحة الإدارة | 3432 | 557 | 0 | 1520 | 1196 | 145 | 0 | 14 | 383 |
+| لوحة الإدارة | 3432 | 558 | 0 | 1520 | 1195 | 145 | 0 | 14 | 383 |
 | لوحة البائع | 905 | 139 | 0 | 437 | 284 | 45 | 0 | 0 | 119 |
 | تطبيق العميل | 580 | 56 | 0 | 168 | 340 | 10 | 0 | 6 | 0 |
 | تطبيق البائع | 671 | 79 | 0 | 140 | 442 | 10 | 0 | 0 | 0 |
@@ -40,7 +40,7 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6870 | 740 | 0 | 1161 | 4634 | 307 | 0 | 28 |
+| السعودية (SA) | 6870 | 741 | 0 | 1161 | 4633 | 307 | 0 | 28 |
 | الإمارات (AE) | 6868 | 318 | 0 | 290 | 5926 | 307 | 0 | 27 |
 | الكويت (KW) | 6868 | 339 | 0 | 291 | 5903 | 308 | 0 | 27 |
 | قطر (QA) | 6868 | 354 | 0 | 291 | 5889 | 307 | 0 | 27 |
@@ -56,7 +56,7 @@
 | عناوين الخادم | 2321 | 315 | 0 | 688 | 1274 | 44 | 0 | 0 | 523 |
 | بنود القوائم | 368 | 0 | 0 | 185 | 165 | 18 | 0 | 0 | 0 |
 | شاشات اللوحات والموقع | 552 | 13 | 0 | 470 | 24 | 10 | 0 | 35 | 0 |
-| نماذج | 780 | 232 | 0 | 345 | 150 | 53 | 0 | 0 | 0 |
+| نماذج | 780 | 233 | 0 | 345 | 149 | 53 | 0 | 0 | 0 |
 | مرشحات | 192 | 16 | 0 | 157 | 9 | 10 | 0 | 0 | 0 |
 | تبويبات | 101 | 58 | 0 | 3 | 0 | 40 | 0 | 0 | 0 |
 | أزرار | 1194 | 287 | 0 | 554 | 146 | 207 | 0 | 0 | 0 |
@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 12 | 11 | 1 |
-| P2 | 68 | 60 | 8 |
-| P3 | 38 | 36 | 2 |
+| P2 | 69 | 61 | 8 |
+| P3 | 40 | 38 | 2 |
 | UX | 25 | 23 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
@@ -187,6 +187,9 @@
 | DEF-CTL-50 | P2 | Printed reports and invoices wore the old look with a grey picture for a logo, Arabic in another typeface, and the refund report had the title of another | ALL | each paper carried its own markup and mPDF chose the typeface itself | `e46dcd463` | PASSED |
 | DEF-CTL-51 | P2 | The barcode sheet printed Arabic names with their letters apart | ALL | it was made by a library that does not join Arabic letters | `e46dcd463` | PASSED |
 | DEF-CTL-52 | P3 | The error, maintenance, unsubscribe and payment waiting pages, the blog inside the app and the drawings for a missing picture wore the old look | ALL | they stand outside the theme and kept their own colours | `e46dcd463` | PASSED |
+| DEF-CTL-53 | P3 | The till's receipt showed its logo at the size of an icon, in pale ink, with the date and the telephone numbers turned round on an Arabic page and one address printed twice | ALL | the receipt kept the template's icon and gave no direction to its numbers | `7341305b7` | PASSED |
+| DEF-CTL-54 | P2 | The reminder of a cart and the newsletter of one country's shop named the platform and not that shop | ALL | the foot shared by every letter read the platform's name and was not given the shop's | `8d2ec7d2c` | PASSED |
+| DEF-CTL-55 | P3 | The app could put a product of another country's shop on a comparison list, and could not take off one that is gone | ALL | the new question whether the product exists did not ask in which shop, and was asked before a removal too | `8d2ec7d2c` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -284,7 +287,7 @@
 | Android 11 on an emulated phone, in CI | 4 | 0 |
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
-| desktop | 183 | 0 |
+| desktop | 184 | 0 |
 | desktop 1440 | 3073 | 13 |
 | desktop 1440 Arabic | 660 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
@@ -316,7 +319,7 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 6621 | 41 |
+| chromium | 6622 | 41 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
 | webkit | 8 | 0 |

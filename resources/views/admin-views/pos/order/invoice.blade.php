@@ -5,9 +5,9 @@ $issuerLines = \App\Services\Storefront\OrderInvoiceIssuer::lines($order);
 ?>
 <div class="width-363px border px-3 py-2">
     <div class="text-center pt-3 overflow-wrap-anywhere">
-        <div class="d-inline-block mb-10px">
-            <img width="24" height="24" class="pos-logo" src="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="company logo">
-            <h2 class="font-size-16px line-height-1 text-body px-1 mb-0 d-inline-block">{{ getWebConfig(name: 'company_name') }}</h2>
+        <div class="mb-10px">
+            <img class="pos-logo" src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="company logo">
+            <h2 class="font-size-16px line-height-1 text-body px-1 mb-0">{{ getWebConfig(name: 'company_name') }}</h2>
         </div>
 @if($issuerLines === null)
         <p class="fs-12 mb-0">
@@ -25,7 +25,7 @@ $issuerLines = \App\Services\Storefront\OrderInvoiceIssuer::lines($order);
             </tr>
 @include('partials.invoice._receipt-series-number')
             <tr>
-                <td class="text-center text-dark">{{ date('d/M/Y h:i a', strtotime($order['created_at'])) }}</td>
+                <td class="text-center text-dark"><span dir="ltr">{{ date('d/M/Y h:i a', strtotime($order['created_at'])) }}</span></td>
             </tr>
         </tbody>
     </table>
@@ -43,7 +43,7 @@ $issuerLines = \App\Services\Storefront\OrderInvoiceIssuer::lines($order);
                 <tr>
                     <td>{{ translate('phone') }}</td>
                     <td colspan="2"></td>
-                    <td class="text-end text-dark">{{$order->customer['phone']}}</td>
+                    <td class="text-end text-dark"><span dir="ltr">{{$order->customer['phone']}}</span></td>
                 </tr>
                 @endif
             </tbody>
@@ -144,7 +144,7 @@ $issuerLines = \App\Services\Storefront\OrderInvoiceIssuer::lines($order);
         <tr>
             <td>{{ translate('coupon_discount') }}:</td>
             <td colspan="2"></td>
-            <td class="text-end text-dark">-{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['couponDiscount']) }}</td>
+            <td class="text-end text-dark"><span dir="ltr">-{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['couponDiscount']) }}</span></td>
         </tr>
         @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
             <tr>
@@ -209,6 +209,6 @@ $issuerLines = \App\Services\Storefront\OrderInvoiceIssuer::lines($order);
     <span class="dashed-hr"></span>
 
     <p class="text-center mb-0 text-dark fs-12 overflow-wrap-anywhere">
-        {{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}, {{ translate('phone') }} : {{ getWebConfig('company_phone') }}
+        {{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}, {{ translate('phone') }} : <span dir="ltr">{{ getWebConfig('company_phone') }}</span>
     </p>
 </div>

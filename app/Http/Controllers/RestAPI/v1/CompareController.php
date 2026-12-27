@@ -40,16 +40,16 @@ class CompareController extends Controller
 
     public function compare_product_store(Request $request): JsonResponse
     {
-        if (Product::whereKey($request['product_id'])->doesntExist()) {
-            return response()->json(['message' => translate('product_not_found')], 404);
-        }
-
         $compareList = $this->product_compare->where(['user_id' => $request->user()->id, 'product_id' => $request['product_id']])->first();
         if ($compareList) {
             $compareList->delete();
             $productCount = $this->product_compare->where(['product_id' => $request['product_id']])->count();
             return response()->json(['total_product_add' => $productCount, 'message' => 'Product removed from the compare list'], 200);
         } else {
+            if (Product::inCurrentStorefront()->whereKey($request['product_id'])->doesntExist()) {
+                return response()->json(['message' => translate('product_not_found')], 404);
+            }
+
             $countCompareListExist = $this->product_compare->where('user_id', $request->user()->id)->count();
             if ($countCompareListExist == 3) {
                 $this->product_compare->where('user_id', $request->user()->id)->orderBY('id')->first()->delete();
@@ -67,7 +67,7 @@ class CompareController extends Controller
 
     public function compare_product_replace(Request $request): JsonResponse
     {
-        if (Product::whereKey($request['product_id'])->doesntExist()) {
+        if (Product::inCurrentStorefront()->whereKey($request['product_id'])->doesntExist()) {
             return response()->json(['message' => translate('product_not_found')], 404);
         }
 

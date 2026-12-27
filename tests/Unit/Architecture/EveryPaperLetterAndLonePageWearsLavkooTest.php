@@ -91,6 +91,19 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
         $this->assertSame(['Services/Documents/Paper.php'], $opened);
     }
 
+    public function test_the_tills_receipt_has_a_logo_that_can_be_read_and_keeps_numbers_from_left_to_right(): void
+    {
+        foreach (['admin', 'vendor'] as $panel) {
+            $receipt = (string) file_get_contents(resource_path("views/$panel-views/pos/order/invoice.blade.php"));
+
+            $this->assertStringContainsString("getWebConfig(name: 'company_web_logo')", $receipt, $panel);
+            $this->assertStringNotContainsString('width="24"', $receipt, $panel);
+            foreach (['company_phone', "customer['phone']", 'strtotime(', "['couponDiscount']"] as $figure) {
+                $this->assertMatchesRegularExpression('/<span dir="ltr">-?\{\{[^}]*' . preg_quote($figure, '/') . '/', $receipt, "$panel: $figure");
+            }
+        }
+    }
+
     public function test_an_arabic_paper_carries_the_shops_own_typeface(): void
     {
         $sheet = Paper::sheet();
