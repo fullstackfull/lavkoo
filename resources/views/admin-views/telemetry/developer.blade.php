@@ -14,6 +14,8 @@
          data-section="{{ $section }}"
          data-endpoint-url="{{ route('admin.developer.endpoint', ['id' => '__ID__']) }}">
 
+        @include('admin-views.partials._session-answer')
+
         <x-k.page-header :title="translate('developer_portal')" :subtitle="translate($meta['hint'])">
             <x-slot:actions>
                 <form action="{{ route('admin.developer.refresh') }}" method="POST" class="d-inline">

@@ -310,6 +310,7 @@
 
 <script src="{{ dynamicAsset(path: 'public/assets/front-end/auction/js/auction-common.js') }}"></script>
 
+@include('layouts.front-end.partials._session-answer')
 {!! Toastr::message() !!}
 
 @include('layouts.front-end.partials._firebase-script')

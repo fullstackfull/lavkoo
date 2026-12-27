@@ -657,7 +657,7 @@ class WebController extends Controller
                     'status' => 0, 'message' => translate('Something_went_wrong'),
                 ]);
             }
-            return back()->with('error', 'Something_went_wrong');
+            return back()->with('error', translate('Something_went_wrong'));
         }
 
         $response = OrderManager::checkValidationForCheckoutPages($request);

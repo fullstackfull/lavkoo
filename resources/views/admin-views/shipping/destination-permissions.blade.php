@@ -6,6 +6,8 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('shipping_permissions')" :subtitle="translate('shipping_permissions_subtitle')" />
 
+        @include('admin-views.partials._session-answer')
+
         @if (!$ready)
             <div class="alert alert-warning fs-12" role="alert">{{ translate('the_shipping_permission_table_has_not_been_created_yet') }}</div>
         @endif
