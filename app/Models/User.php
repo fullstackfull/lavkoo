@@ -128,6 +128,7 @@ class User extends Authenticatable
         // tokens and gateway card data are server-side only. Flows that hand the app its
         // temporary_token do so as an explicit response key, which $hidden does not affect.
         'temporary_token', 'cm_firebase_token', 'cm_firebase_token_web',
+        'social_id', 'email_verification_token',
         'payment_card_last_four', 'payment_card_brand', 'payment_card_fawry_token',
         // The platform's own bookkeeping about an account: which number it is known by, and which shop added it.
         'canonical_phone', 'added_by_seller_id',

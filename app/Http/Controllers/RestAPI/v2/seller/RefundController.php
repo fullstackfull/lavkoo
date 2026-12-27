@@ -44,33 +44,22 @@ class RefundController extends Controller
                 'auth-001' => translate('Your existing session token does not authorize you any more')
             ], 401);
         }
-        try{
+        $refund_list = RefundRequest::with(['customer', 'product', 'orderDetails'])->whereHas('order', function ($query) use ($seller) {
+            $query->where('seller_is', 'seller')->where('seller_id', $seller['id']);
+        });
 
-            $refund_list = RefundRequest::with('customer','product','order_details')->whereHas('order', function ($query) use($data) {
-                $query->where('seller_is', 'seller')->where('seller_id',$data['data']['id']);
+        if ($request->has('search')) {
+            $key = searchTerms($request['search']);
+            $refund_list = $refund_list->where(function ($q) use ($key) {
+                foreach ($key as $value) {
+                    $q->orWhere('order_id', 'like', "%{$value}%");
+                }
             });
-
-            $search = $request->search;
-            if ($request->has('search')) {
-                $key = searchTerms($request['search']);
-                $refund_list = $refund_list->where(function ($q) use ($key) {
-                    foreach ($key as $value) {
-                        $q->orWhere('order_id', 'like', "%{$value}%");
-                    }
-                });
-                $query_param = ['search' => $request['search']];
-            }
-            $refund_list = $refund_list->latest()->get();
-            $refund_list = $refund_list->map(function($data){
-                $data['images'] = json_decode($data['images']);
-                return $data;
-            });
-            return response()->json($refund_list);
-
-        }catch (\Exception $e) {
-
         }
+
+        return response()->json($refund_list->latest()->get());
     }
+
     public function refund_details(Request $request) : JsonResponse
     {
         $data = Helpers::get_seller_by_token($request);
