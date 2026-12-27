@@ -58,11 +58,11 @@ class StockEventDrain
     }
 
     /**
-     * One pass: at most `$limit` events.
+     * One pass: at most `$limit` events, or as many as `sales_channels.stock.outbox.batch` says when none is named.
      *
      * @return array{claimed: int, pools: int, recomputed: int, products: int, storefront: array{applied: int, refused: int}, sent: array<int, array<string, mixed>>, outcome: string|null, failed: int, reopened: int, reclaimed: int}
      */
-    public function drain(int $limit = 200, ?SalesChannelAccount $only = null): array
+    public function drain(?int $limit = null, ?SalesChannelAccount $only = null): array
     {
         $empty = [
             'claimed' => 0, 'pools' => 0, 'recomputed' => 0, 'products' => 0, 'storefront' => ['applied' => 0, 'refused' => 0],
@@ -73,7 +73,7 @@ class StockEventDrain
         }
 
         $reclaimed = $this->outbox->reclaimAbandoned();
-        $events = $this->outbox->claim($limit);
+        $events = $this->outbox->claim($limit ?? (int) config('sales_channels.stock.outbox.batch', 200));
         if ($events === []) {
             return array_merge($empty, ['reclaimed' => $reclaimed]);
         }

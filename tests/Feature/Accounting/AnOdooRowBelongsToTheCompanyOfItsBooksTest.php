@@ -392,7 +392,7 @@ class AnOdooRowBelongsToTheCompanyOfItsBooksTest extends AdminPagesTestCase
         $this->post(route('admin.accounting.odoo.settings'), ['base_url' => 'https://books.example.test', 'legal_entity_id' => 4242])->assertRedirect();
 
         $this->assertSame(0, SalesChannelAccount::query()->where('channel', 'odoo')->count());
-        $this->assertToastContains('not an active company');
+        $this->assertToastContains('That company is not active in the register');
     }
 
     /** Which of Odoo's two APIs a server speaks is learned by the connection test, and a changed key forgets it: until then a screen that reads says which step is missing. */

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
 use Tests\Support\ActivatesStorefront;
 use Tests\Support\BuildsLegalEntityWorld;
@@ -82,6 +83,29 @@ class AdminOdooScreensTest extends AdminPagesTestCase
         }
         $this->assertStringContainsString(e(translate('odoo_switches_help')), $html);
         $this->assertStringNotContainsString(route('admin.accounting.odoo.index') . '/switch', $html, 'there is no control that pretends to flip one');
+    }
+
+    #[DataProvider('switches')]
+    public function test_the_screen_says_which_switch_is_on(string $setting, string $env): void
+    {
+        $said = function () use ($env): string {
+            $html = $this->get(route('admin.accounting.odoo.index'))->assertOk()->getContent();
+            $upToItsName = strstr($html, '>' . $env . '<', true);
+
+            return trim(strip_tags(substr($upToItsName, (int) strrpos($upToItsName, 'k-badge'))));
+        };
+
+        $this->assertStringContainsString(translate('off'), $said());
+        config([$setting => true]);
+        $this->assertStringContainsString('>' . translate('on'), $said());
+    }
+
+    public static function switches(): array
+    {
+        return [
+            'drafts' => ['odoo.draft_creation_enabled', 'ODOO_DRAFT_CREATION_ENABLED'],
+            'final entries' => ['odoo.final_posting_enabled', 'ODOO_FINAL_POSTING_ENABLED'],
+        ];
     }
 
     public function test_the_connection_screen_offers_a_selling_company_only_once_the_registry_holds_one(): void

@@ -34,7 +34,7 @@ class DrainStockEvents implements ShouldQueue
 
     public int $timeout = 300;
 
-    public function __construct(public readonly int $limit = 200)
+    public function __construct(public readonly ?int $limit = null)
     {
     }
 

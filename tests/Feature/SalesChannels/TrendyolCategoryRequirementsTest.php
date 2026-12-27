@@ -243,6 +243,39 @@ class TrendyolCategoryRequirementsTest extends TestCase
         $this->assertCount(0, Http::recorded(static fn ($request): bool => str_contains($request->url(), '/brands')));
     }
 
+    public function test_a_channel_is_sent_as_many_pictures_as_the_operator_says(): void
+    {
+        Http::fake([self::ATTRIBUTES => Http::response($this->attributes([$this->attribute(1, 'images', required: true, values: [])]))]);
+
+        foreach ([1 => 1, 2 => 2] as $atMost => $sent) {
+            config(['sales_channels.listing.product_data.images_at_most' => $atMost]);
+            $product = self::PRODUCT + $atMost;
+            $this->storeProduct($product);
+            $this->makeTheProductFitToList($product);
+            $draft = app(ListingDraftService::class)->draftFor($this->account, $product, productType: self::CATEGORY, payload: ['sku' => "628100000001$atMost"]);
+
+            app(ListingDraftService::class)->validate($draft);
+
+            $this->assertCount($sent, (array) ($draft->refresh()->payload['images'] ?? []));
+        }
+    }
+
+    public function test_what_a_category_asks_for_is_read_again_after_the_hours_of_the_operator(): void
+    {
+        $this->storeProduct(self::PRODUCT);
+        $this->fake($this->attributes([$this->attribute(1, 'Renk', required: false, values: [])]));
+        $draft = app(ListingDraftService::class)->draftFor($this->account, self::PRODUCT, productType: self::CATEGORY);
+        $read = static fn (): int => Http::recorded(static fn (Request $request): bool => str_contains($request->url(), '/attributes'))->count();
+        app(ListingDraftService::class)->requirementsFor($draft);
+        $this->travel(10)->hours();
+
+        foreach ([24 => 1, 6 => 2] as $hours => $times) {
+            config(['sales_channels.listing.requirements_fresh_hours' => $hours]);
+            app(ListingDraftService::class)->requirementsFor($draft->refresh());
+            $this->assertSame($times, $read(), "$hours hours");
+        }
+    }
+
     /** The store's own data a product needs before any channel may be asked (ProductListingReadiness). */
     private function makeTheProductFitToList(int $productId): void
     {

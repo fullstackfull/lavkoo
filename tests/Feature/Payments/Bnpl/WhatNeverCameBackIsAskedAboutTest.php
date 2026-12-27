@@ -370,6 +370,31 @@ class WhatNeverCameBackIsAskedAboutTest extends TestCase
         $this->assertFound(['operations' => 1, 'settled' => 1], $this->sweep());
     }
 
+    #[DataProvider('figuresOfTheOperator')]
+    public function test_the_payments_asked_about_are_the_ones_the_operators_figure_lets_through(string $figure, int $withoutThem, int $withThem, int $askedAbout, string $startedAgo): void
+    {
+        foreach (range(1, 3) as $ignored) {
+            $this->aPaymentInFlight()->forceFill(['created_at' => now()->modify($startedAgo), 'updated_at' => now()->subMinutes(20)])->saveQuietly();
+        }
+
+        foreach ([$withoutThem => $askedAbout, $withThem => 3] as $value => $asked) {
+            config(["gcc.payments.bnpl.reconciliation.$figure" => $value]);
+            $provider = $this->aProvider();
+            $this->sweep();
+            $this->assertCount($asked, $provider->calls, "$figure $value");
+            BnplPaymentAttempt::query()->update(['status' => AttemptStatus::Redirected->value, 'updated_at' => now()->subMinutes(20)]);
+        }
+    }
+
+    public static function figuresOfTheOperator(): array
+    {
+        return [
+            'as many at a time' => ['batch', 2, 5, 2, '-30 minutes'],
+            'quiet for so many minutes' => ['minimum_age_minutes', 45, 10, 0, '-60 minutes'],
+            'no older than so many days' => ['oldest_days', 3, 10, 0, '-5 days'],
+        ];
+    }
+
     public function test_a_promise_about_to_lapse_uncaptured_is_said_once(): void
     {
         $ordered = ['released_at' => now(), 'hook_completed_at' => now(), 'hook_attempts' => 1];

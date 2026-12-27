@@ -54,6 +54,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_LINES_OF_A_PAPER = 'the document hands the same facts and figures to components/paper, which writes them; the choice between them is made where they are handed over';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/analytics/sections/settings.blade.php :: when !config(\'analytics.privacy.store_country\')' => 'the same line reads the rule the operator saved, not a file the platform does not have',
         'resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
         'resources/views/admin-views/business-settings/email-template/customer-mail-template/account-block.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
         'resources/views/admin-views/business-settings/email-template/customer-mail-template/account-unblock.blade.php :: when !empty($template[\'pages\']) && in_array(\'refund_policy\',$template[\'pages\'])' => self::THE_PAGES_OF_A_LETTER,
