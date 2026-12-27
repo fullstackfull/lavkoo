@@ -5443,7 +5443,7 @@ return [
 	'temporary_close_inactive_successfully' => 'Temporary close inactive successfully',
 	'temporary_close_active_successfully' => 'Temporary close active successfully',
 	'configure_minimum_order_amount_free_delivery_threshold_and_product_reorder_level_to_optimize_order_flow_and_stock_management' => 'Configure minimum order amount free delivery threshold and product reorder level to optimize order flow and stock management',
-	'type_your_TIN_number' => 'Type your TIN number',
+	'type_your_TIN_number' => 'Escriba su número de identificación fiscal',
 	'set_the_stock_alert_level_the_system_will_notify_when_your_product_stock_gets_down_to_this_number' => 'Set the stock alert level the system will notify when your product stock gets down to this number',
 	'set_the_order_amount_for_free_delivery._customers_will_receive_free_delivery_on_orders_reaching_this_value' => 'Set the order amount for free delivery. customers will receive free delivery on orders reaching this value',
 	'define_the_minimum_order_amount_required_for_customers_to_place_an_order_for_your_products' => 'Define the minimum order amount required for customers to place an order for your products',
