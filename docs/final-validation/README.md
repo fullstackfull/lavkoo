@@ -2,10 +2,10 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 7,997 من 8,530 وظيفة قابلة للاختبار الآن (93.8%)، ونجح منها 7,992، وفشل 5؛ والمجموع 9,312.**
+**اختُبرت 8,440 من 8,441 وظيفة قابلة للاختبار الآن (أقل من 100%)، ونجح منها 8,440، وفشل 0؛ والمجموع 9,312.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
-- فُتحت 95 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
+- فُتحت 0 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
 - أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
 - نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `RT-dc83998114`، `SC-b1a6101e8e`، `RT-3a63c17672`، `BT-a90d55b18e`، `EX-850deb3f65`، `BT-0fe699177f`، `EX-a8cfe77898`، `TB-bbafb76eb5`، `EX-7f87c2847f`.
@@ -24,15 +24,15 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 781 | 555 | 0 | 1 | 1 | 187 | 0 | 37 | 0 |
-| لوحة الإدارة | 3432 | 2980 | 5 | 40 | 194 | 189 | 0 | 24 | 383 |
-| لوحة البائع | 904 | 799 | 0 | 6 | 0 | 53 | 0 | 46 | 119 |
-| تطبيق العميل | 580 | 513 | 0 | 8 | 0 | 21 | 0 | 38 | 0 |
-| تطبيق البائع | 671 | 631 | 0 | 1 | 1 | 34 | 0 | 4 | 0 |
-| إدارة المنصة من الجوال | 320 | 273 | 0 | 1 | 43 | 2 | 1 | 0 | 0 |
-| استوديو الثيم | 1333 | 1235 | 0 | 38 | 60 | 0 | 0 | 0 | 21 |
+| موقع العميل | 781 | 556 | 0 | 0 | 0 | 188 | 0 | 37 | 0 |
+| لوحة الإدارة | 3432 | 3153 | 0 | 0 | 0 | 206 | 0 | 73 | 383 |
+| لوحة البائع | 904 | 799 | 0 | 0 | 0 | 53 | 0 | 52 | 119 |
+| تطبيق العميل | 580 | 513 | 0 | 0 | 0 | 24 | 0 | 43 | 0 |
+| تطبيق البائع | 671 | 631 | 0 | 0 | 1 | 35 | 0 | 4 | 0 |
+| إدارة المنصة من الجوال | 320 | 313 | 0 | 0 | 0 | 2 | 5 | 0 | 0 |
+| استوديو الثيم | 1333 | 1332 | 0 | 0 | 0 | 1 | 0 | 0 | 21 |
 | واجهة المندوب | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1251 | 966 | 0 | 0 | 139 | 118 | 11 | 17 | 0 |
+| المنصة نفسها | 1251 | 1103 | 0 | 0 | 0 | 118 | 11 | 19 | 0 |
 
 ## حسب السوق
 
@@ -40,30 +40,30 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6870 | 4322 | 0 | 145 | 1854 | 434 | 12 | 103 |
-| الإمارات (AE) | 6868 | 335 | 0 | 279 | 5811 | 383 | 0 | 60 |
-| الكويت (KW) | 6868 | 534 | 0 | 291 | 5592 | 391 | 0 | 60 |
-| قطر (QA) | 6868 | 354 | 0 | 291 | 5780 | 383 | 0 | 60 |
-| البحرين (BH) | 6868 | 312 | 0 | 291 | 5821 | 384 | 0 | 60 |
-| عُمان (OM) | 6868 | 314 | 0 | 290 | 5820 | 384 | 0 | 60 |
-| مصر (EG) | 6868 | 311 | 0 | 291 | 5822 | 384 | 0 | 60 |
-| سوريا (SY) | 6868 | 271 | 0 | 299 | 5854 | 384 | 0 | 60 |
+| السعودية (SA) | 6870 | 4448 | 0 | 129 | 1722 | 441 | 16 | 114 |
+| الإمارات (AE) | 6868 | 357 | 0 | 279 | 5774 | 388 | 4 | 66 |
+| الكويت (KW) | 6868 | 624 | 0 | 291 | 5487 | 396 | 4 | 66 |
+| قطر (QA) | 6868 | 374 | 0 | 291 | 5745 | 388 | 4 | 66 |
+| البحرين (BH) | 6868 | 334 | 0 | 291 | 5784 | 389 | 4 | 66 |
+| عُمان (OM) | 6868 | 336 | 0 | 290 | 5783 | 389 | 4 | 66 |
+| مصر (EG) | 6868 | 315 | 0 | 291 | 5803 | 389 | 4 | 66 |
+| سوريا (SY) | 6868 | 271 | 0 | 299 | 5839 | 389 | 4 | 66 |
 
 ## حسب نوع الوظيفة
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2321 | 2193 | 1 | 8 | 15 | 93 | 0 | 11 | 523 |
+| عناوين الخادم | 2321 | 2214 | 0 | 0 | 0 | 95 | 0 | 12 | 523 |
 | بنود القوائم | 368 | 303 | 0 | 0 | 0 | 18 | 0 | 47 | 0 |
-| شاشات اللوحات والموقع | 552 | 496 | 0 | 4 | 0 | 10 | 0 | 42 | 0 |
-| نماذج | 780 | 695 | 1 | 15 | 3 | 62 | 0 | 4 | 0 |
-| مرشحات | 192 | 176 | 0 | 6 | 0 | 10 | 0 | 0 | 0 |
+| شاشات اللوحات والموقع | 552 | 498 | 0 | 0 | 0 | 10 | 0 | 44 | 0 |
+| نماذج | 780 | 703 | 0 | 0 | 0 | 71 | 0 | 6 | 0 |
+| مرشحات | 192 | 177 | 0 | 0 | 0 | 11 | 0 | 4 | 0 |
 | تبويبات | 100 | 60 | 0 | 0 | 0 | 40 | 0 | 0 | 0 |
-| أزرار | 1199 | 931 | 0 | 50 | 6 | 209 | 0 | 3 | 0 |
-| تصدير وطباعة | 131 | 120 | 3 | 3 | 0 | 5 | 0 | 0 | 0 |
-| إعدادات | 201 | 65 | 0 | 0 | 124 | 12 | 0 | 0 | 0 |
-| سياسات | 91 | 21 | 0 | 0 | 70 | 0 | 0 | 0 | 0 |
-| مفاتيح تشغيل | 295 | 155 | 0 | 0 | 139 | 1 | 0 | 0 | 0 |
+| أزرار | 1199 | 963 | 0 | 0 | 0 | 215 | 0 | 21 | 0 |
+| تصدير وطباعة | 131 | 124 | 0 | 0 | 0 | 5 | 0 | 2 | 0 |
+| إعدادات | 201 | 163 | 0 | 0 | 0 | 12 | 0 | 26 | 0 |
+| سياسات | 91 | 91 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| مفاتيح تشغيل | 295 | 292 | 0 | 0 | 0 | 1 | 0 | 2 | 0 |
 | مكونات الثيم | 96 | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | إعدادات مكونات الثيم | 695 | 695 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | إعدادات مظهر الثيم | 136 | 136 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -81,8 +81,8 @@
 | قدرات مالك المنصة | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | مسارات تطبيق العميل | 78 | 70 | 0 | 0 | 0 | 2 | 0 | 6 | 0 |
 | شاشات التطبيقين | 268 | 229 | 0 | 0 | 1 | 4 | 0 | 34 | 0 |
-| طلبات التطبيقين من الخادم | 437 | 405 | 0 | 9 | 0 | 21 | 0 | 2 | 0 |
-| متطلبات الخطة | 624 | 518 | 0 | 0 | 80 | 14 | 12 | 0 | 0 |
+| طلبات التطبيقين من الخادم | 437 | 405 | 0 | 0 | 0 | 25 | 0 | 7 | 0 |
+| متطلبات الخطة | 624 | 593 | 0 | 0 | 0 | 15 | 16 | 0 | 0 |
 
 ## العيوب حسب الفئة
 
@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 32 | 31 | 1 |
-| P2 | 169 | 161 | 8 |
-| P3 | 162 | 160 | 2 |
+| P2 | 172 | 164 | 8 |
+| P3 | 170 | 168 | 2 |
 | UX | 48 | 46 | 2 |
 | Performance | 3 | 2 | 1 |
 | Compatibility | 2 | 2 | 0 |
@@ -460,6 +460,17 @@
 | DEF-CTL-163 | P3 | The figure beside a rider's earnings counted one page of them, and a filter sent as one word was answered with a server error | SA | The answer counted the rows of the page it drew, and the status was handed to a query that takes a list | `It counts all of them, and one word is a list of one` | PASSED |
 | DEF-CTL-164 | P3 | A seller of the Emirates or Kuwait who joined or forgot the password was offered the dialling code of the market the platform started in | AE, KW | Those pages stand in no market, so the country the visitor had chosen was not read for them | `The page reads the country the visitor chose where it stands in no market itself` | PASSED |
 | DEF-CTL-165 | P3 | Twenty-odd cases of the wallet, the wishlist and the Saudi record of answers still expected sentences the server no longer says | SA | The answers were given texts of their own in every language and these tests were not run with that change | `The tests expect the sentence as it is said now; the status and every figure they assert are unchanged` | PASSED |
+| DEF-CTL-180 | P2 | The settings page of the analytics tells rules that are not the ones in force | all | the facts were read from a configuration file the platform does not have, and the rules in force are the ones the operator saves | `the page reads the same rules the analytics works by` | PASSED |
+| DEF-CTL-181 | P3 | A visit never keeps its country, although the operator can ask for it | all | the name of the header was read from a configuration file the platform does not have, so the environment name the page gives was heard by nothing | `the name is read from the environment (config/services.php); left empty, as shipped, nothing changes` | PASSED |
+| DEF-CTL-182 | P3 | The number of pictures a channel is sent could not be changed | SA, AE | the configuration keeps the figure under listing.product_data and the preparation looked for it under listing, so the built-in eight was always used | `the preparation reads the figure where the configuration keeps it; the shipped value stays eight` | PASSED |
+| DEF-CTL-183 | P3 | The number of stock changes one pass works could not be changed | all | the figure was declared in the configuration and read by nothing; the job and the command carried 200 of their own | `the job, the command and the pass itself take the configured figure when none is named; the shipped value stays 200` | PASSED |
+| DEF-CTL-184 | P3 | The order the operator chose for the list of shops was not followed | all | the page of all shops never asked for the setting; the list of the app sorted sellers by a name they do not have and read their holiday where it does not stand; the third choice of the form carried the value of the second | `both lists follow the setting (an order the visitor picks still comes first), a holiday is told by the one helper, and the form says none` | PASSED |
+| DEF-CTL-185 | P3 | The second page of the clearance sale in the app was the first again | all | the page asked for was not handed to the list | `the page asked for is the page answered` | PASSED |
+| DEF-CTL-200 | P2 | Ending the preview of a draft began it again | SA, AE, KW, QA, BH, OM, EG, SY | The way back after ending went to the editor, and the editor starts the preview of the draft it opens | `Ending a preview leads to the list of the themes, which starts none` | PASSED |
+| DEF-CTL-201 | P3 | The shape of a crop raised a script error where no picture was chosen | SA, AE, KW, QA, BH, OM, EG, SY | The button read the width of a picture that was not there | `Without a picture the button does nothing` | PASSED |
+| DEF-CTL-202 | P2 | The media library of a theme left out one picture at every page | SA, AE, KW, QA, BH, OM, EG, SY | One row more than a page is read to know whether there is a next one, and the start of the next page was counted with that row in it | `The next page starts after the 48 that were shown` | PASSED |
+| DEF-CTL-203 | P3 | Two parts of the component playground carried one id | SA, AE, KW, QA, BH, OM, EG, SY | The id of a field was made of its name alone | `The id of a field has a beginning of its own` | PASSED |
+| DEF-CTL-204 | P3 | The ready-made shops of a test world lost their own pages when the world was emptied | SA, AE, KW, QA, BH, OM, EG, SY | The list of the tables an emptied world keeps named a table that does not exist instead of the one that holds the pages | `The table of the pages is kept with the designs. This concerns test worlds alone; no shop is emptied by it` | PASSED |
 | DEF-E1-14 | Security | Signing out is undone by a page of the same browser that was still loading | SA, AE, KW, QA, BH, OM, EG, SY | AdminService::logout() (and VendorService::logout()) end the session, and StartSession of the framework saves every request it began: the request that started before writes the session it had read back under its old id and hands the cookie out again. A request whose session was removed meanwhile should neither save it nor send its cookie | `8abae13c4` | PASSED: signing out while another page of the browser was loading leaves the session closed |
 | DEF-E1-15 | P1 | The reviews on the home page of a market were those of other markets | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::testimonials() read the reviews of the whole platform, newest first | `a30b237fe` | PASSED |
 | DEF-E1-16 | P2 | Only one market at a time could have a deal of the day | SA, AE, KW, QA, BH, OM, EG, SY | DealOfTheDayController::updateStatus() switched off every other deal of the platform; SectionDataResolver::dealOfTheDay(), HomeController and Api/v1/DealOfTheDayController took one row without asking whose product it is | `a30b237fe` | PASSED |
@@ -550,7 +561,7 @@
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| - | 2089 | 0 |
+| - | 2521 | 0 |
 | 390 | 176 | 0 |
 | 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
@@ -559,7 +570,7 @@
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
 | desktop | 184 | 0 |
-| desktop 1440 | 8577 | 102 |
+| desktop 1440 | 8751 | 102 |
 | desktop 1440 Arabic | 735 | 7 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 113 | 0 |
@@ -598,11 +609,11 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 12524 | 133 |
+| chromium | 12698 | 133 |
 | customer app (flutter test, live binding, driven) | 363 | 0 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
-| none (PHP) | 2089 | 0 |
+| none (PHP) | 2521 | 0 |
 | seller app (flutter test, live binding) | 420 | 0 |
 | webkit | 8 | 0 |
 
