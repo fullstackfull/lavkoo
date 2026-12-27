@@ -27671,6 +27671,8 @@ The tool reads `resources/lang` and no other file. These texts stand in code, an
 
 | File | Key | Text |
 |---|---|---|
+| `app/Services/Address/AddressCountry.php` | (no key: compared with what an address calls the country, never shown) | private const SAUDI = ['sa', 'ksa', 'sau', 'saudi arabia', 'saudiarabia', 'saudi', 'saudia', 'kingdom of saudi arabia', 'السعوديه', 'المملكه العربيه السعوديه', 'العربية السعودية', 'السعودية', 'المملكة العربية السعودية']; |
+| `scripts/validation/press.js` | (no key: a script of the checks: the word a button that empties a form is known by, never shown) | const typed = form && /reset|clear|إعادة/i.test(called) && [...form.elements].find((one) => ['text', 'textarea', 'number', 'email', 'search'].includes(one.type) && !one.readOnly && !one.disabled && one.getClientRects().length > 0); |
 | `app/Services/Storefront/AppLanguageCode.php` | (no key: compared with what a shop calls the language, never shown; moved from `APILocalizationMiddleware`) | public const FAMILIES = ['ar' => ['arabic', 'العربية'], 'en' => ['english']]; |
 | `app/Http/Controllers/Payment_Methods/MtnCashPaymentController.php` | `message` (the answer to a customer whose payment could not be confirmed; one sentence that stood in the same file before, now asked for in two places) | تم إرسال التأكيد ولكن تعذر التحقق النهائي من MTN. لم يتم تسجيل الطلب كمدفوع بعد. |
 
