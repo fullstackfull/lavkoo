@@ -383,6 +383,10 @@ class BlogController extends Controller
             return redirect()->route('admin.blog.view');
         }
 
+        if (!$blog['is_draft'] || empty($blog['draft_data'])) {
+            return redirect()->route('admin.blog.edit', ['id' => $blog['id']]);
+        }
+
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $categories = $this->blogCategory->withoutGlobalScopes()

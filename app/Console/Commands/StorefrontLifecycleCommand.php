@@ -176,7 +176,7 @@ class StorefrontLifecycleCommand extends Command
         }
 
         if (($found['seller_products'] ?? 0) > 0) {
-            $this->line(sprintf('  advisory: %d products of sellers, which are unsupported there until sellers have markets', $found['seller_products']));
+            $this->line(sprintf('  advisory: %d products of sellers who were not given this market (gcc:seller-market:assign)', $found['seller_products']));
         }
 
         if ($found['invoice_series_shared_with'] !== []) {

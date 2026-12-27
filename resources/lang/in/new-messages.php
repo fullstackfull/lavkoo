@@ -4155,4 +4155,7 @@ return [
 	'mail_text_add_fund_to_wallet' => 'राशि आपके वॉलेट में जोड़ दी गई है।',
 	'mail_title_reset_password_verification' => 'पासवर्ड रीसेट का सत्यापन कोड',
 	'mail_text_reset_password_verification' => 'आपका सत्यापन कोड है',
+	'refund_on_order_line' => 'ऑर्डर लाइन पर रिफ़ंड',
+	'commission_returned_on_refund_of_order_line' => 'ऑर्डर लाइन के रिफ़ंड पर कमीशन वापस',
+	'withdrawal' => 'निकासी',
 ];

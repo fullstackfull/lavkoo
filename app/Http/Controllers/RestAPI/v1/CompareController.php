@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\ProductCompare;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -39,6 +40,10 @@ class CompareController extends Controller
 
     public function compare_product_store(Request $request): JsonResponse
     {
+        if (Product::whereKey($request['product_id'])->doesntExist()) {
+            return response()->json(['message' => translate('product_not_found')], 404);
+        }
+
         $compareList = $this->product_compare->where(['user_id' => $request->user()->id, 'product_id' => $request['product_id']])->first();
         if ($compareList) {
             $compareList->delete();
@@ -62,7 +67,11 @@ class CompareController extends Controller
 
     public function compare_product_replace(Request $request): JsonResponse
     {
-        $newCompareList = $this->product_compare->find($request['compare_id']);
+        if (Product::whereKey($request['product_id'])->doesntExist()) {
+            return response()->json(['message' => translate('product_not_found')], 404);
+        }
+
+        $newCompareList = $this->product_compare->where('user_id', $request->user()->id)->find($request['compare_id']);
         if ($newCompareList) {
             $newCompareList->product_id = $request['product_id'];
             $newCompareList->save();

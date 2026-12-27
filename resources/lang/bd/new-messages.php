@@ -4305,4 +4305,7 @@ return [
 	'mail_text_add_fund_to_wallet' => 'টাকা আপনার ওয়ালেটে যোগ করা হয়েছে।',
 	'mail_title_reset_password_verification' => 'পাসওয়ার্ড রিসেটের যাচাইকরণ কোড',
 	'mail_text_reset_password_verification' => 'আপনার যাচাইকরণ কোড হলো',
+	'refund_on_order_line' => 'অর্ডার লাইনে ফেরত',
+	'commission_returned_on_refund_of_order_line' => 'অর্ডার লাইনের ফেরতে কমিশন ফেরত',
+	'withdrawal' => 'উত্তোলন',
 ];

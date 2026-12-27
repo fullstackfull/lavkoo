@@ -12354,4 +12354,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'mail_text_add_fund_to_wallet' => 'أُضيف المبلغ إلى محفظتك.',
 	'mail_title_reset_password_verification' => 'رمز إعادة تعيين كلمة المرور',
 	'mail_text_reset_password_verification' => 'رمز التحقق الخاص بك هو',
+	'refund_on_order_line' => 'استرداد لبند الطلب',
+	'commission_returned_on_refund_of_order_line' => 'إعادة العمولة بعد استرداد بند الطلب',
+	'withdrawal' => 'سحب رصيد',
 ];

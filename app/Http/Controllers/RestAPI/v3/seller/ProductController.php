@@ -1814,15 +1814,7 @@ class ProductController extends Controller
 
     public function getRestockRequestList(Request $request): JsonResponse
     {
-        $seller = Helpers::getSellerByToken($request);
-
-        if (!$seller) {
-            return response()->json([
-                // The same wording the middleware uses. Two spellings of one refusal
-                // meant a client matching on the message saw two different errors.
-                'auth-001' => translate('Your existing session token does not authorize you any more')
-            ], 401);
-        }
+        $seller = $request->seller;
 
         $filters = [
             'added_by' => 'seller',
@@ -1903,15 +1895,7 @@ class ProductController extends Controller
 
     public function getRestockRequestBrands(Request $request): JsonResponse
     {
-        $seller = Helpers::getSellerByToken($request);
-
-        if (!$seller) {
-            return response()->json([
-                // The same wording the middleware uses. Two spellings of one refusal
-                // meant a client matching on the message saw two different errors.
-                'auth-001' => translate('Your existing session token does not authorize you any more')
-            ], 401);
-        }
+        $seller = $request->seller;
 
         $filters = [
             'added_by' => 'seller',
@@ -2112,7 +2096,7 @@ class ProductController extends Controller
      *
      * A request with no grant — every seller while the switch is off — is narrowed by the shop alone and reads what it always read.
      */
-    private function productOfThisShop(Request $request, Builder $products, int|string $id): ?Product
+    private function productOfThisShop(Request $request, Builder $products, int|string|null $id): ?Product
     {
         return $this->sellerMarkets
             ->narrowQuery($products->where(['added_by' => 'seller', 'user_id' => $request->seller->id]))

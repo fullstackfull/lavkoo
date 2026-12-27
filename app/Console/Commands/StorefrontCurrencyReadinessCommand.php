@@ -87,8 +87,8 @@ class StorefrontCurrencyReadinessCommand extends Command
         if ($found['seller_products'] !== null) {
             $unsafe = $found['seller_products'] > 0;
             $parts[] = $unsafe
-                ? sprintf('UNSAFE: %d seller-owned products (sellers have no market, so their amounts are in no storefront\'s currency)', $found['seller_products'])
-                : 'no seller-owned products';
+                ? sprintf('UNSAFE: %d seller-owned products (their sellers were not given this market, so their amounts are in no storefront\'s currency: gcc:seller-market:assign)', $found['seller_products'])
+                : 'no seller-owned products of a seller without this market';
         }
 
         if ($found['coupons'] !== null) {

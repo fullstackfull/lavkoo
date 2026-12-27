@@ -18,15 +18,15 @@ class RequestArea
     /** The versions of the API under /api that the seller apps use. The customer API, /api/v1, is not among them. */
     public const SELLER_API_VERSIONS = ['v2', 'v3'];
 
-    /** A public page that lives under the vendor panel's address and is drawn with the storefront layout. */
-    private const VENDOR_REGISTRATION = ['vendor', 'auth', 'registration'];
+    /** Pages under a panel's address that are drawn with the storefront layout: a shop's registration, and a draft of the blog as its reader will see it. */
+    private const DRAWN_AS_THE_STOREFRONT = [['vendor', 'auth', 'registration'], ['admin', 'blog', 'draft-preview']];
 
     /** The panels and the seller APIs: what they show is for the people who run the store, so it is not limited to what a shopper may see. */
     public static function isPanel(): bool
     {
         $segments = request()->segments();
 
-        if (array_slice(array: $segments, offset: 0, length: count(self::VENDOR_REGISTRATION)) === self::VENDOR_REGISTRATION) {
+        if (in_array(needle: array_slice(array: $segments, offset: 0, length: 3), haystack: self::DRAWN_AS_THE_STOREFRONT, strict: true)) {
             return false;
         }
 

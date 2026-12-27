@@ -2,20 +2,23 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Marketplace\SellerMarketScope;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * What a storefront that is about to open holds in the rows that its money reads (GCC-05, slice 5), for the readiness report: the products that ship free because
- * no cost was typed, the products of sellers (unsupported there until sellers have markets), the coupons typed for it, the coupons and the shipping row that
+ * no cost was typed, the products of sellers who were not given that market, the coupons typed for it, the coupons and the shipping row that
  * would make the money wrong, and the companies its invoices would be numbered together with. Read-only. A figure is null where its table or column does not
  * exist yet, so the report says nothing rather than something wrong.
  */
 final class StorefrontLaunchChecks
 {
-    public function __construct(private readonly OneInvoiceSeriesPerCompany $oneSeries)
-    {
+    public function __construct(
+        private readonly OneInvoiceSeriesPerCompany $oneSeries,
+        private readonly SellerMarketScope $sellerMarkets,
+    ) {
     }
 
     /**
@@ -28,7 +31,7 @@ final class StorefrontLaunchChecks
         return [
             'free_shipping_products' => $this->productsOf(country: $country, columns: ['product_type', 'status', 'shipping_cost'], narrow: static fn (Builder $query): Builder => $query
                 ->where('product_type', 'physical')->where('status', 1)->where(static fn (Builder $inner): Builder => $inner->whereNull('shipping_cost')->orWhere('shipping_cost', 0))),
-            'seller_products' => $this->productsOf(country: $country, columns: ['added_by'], narrow: static fn (Builder $query): Builder => $query->where('added_by', 'seller')),
+            'seller_products' => $this->productsOfSellersWithoutTheMarket(country: $country),
             'live_coupons' => $coupons === null ? null : $this->liveCouponsOf(country: $country),
             'coupons' => $coupons,
             'invoice_series_shared_with' => $this->oneSeries->countriesSharingTheSeriesOf(country: $country),
@@ -74,6 +77,18 @@ final class StorefrontLaunchChecks
         }
 
         return $narrow(DB::table('products')->where(StorefrontCatalog::COLUMN, $country))->count();
+    }
+
+    private function productsOfSellersWithoutTheMarket(string $country): ?int
+    {
+        $given = Schema::hasTable('products') && Schema::hasColumns('products', [StorefrontCatalog::COLUMN, 'added_by', 'user_id'])
+            ? DB::table('products')->where(StorefrontCatalog::COLUMN, $country)->where('added_by', 'seller')->distinct()->pluck('user_id')
+                ->filter(fn ($sellerId): bool => in_array(strtoupper($country), $this->sellerMarkets->grantOfShop(sellerId: $sellerId) ?? [], true))
+            : collect();
+
+        return $this->productsOf(country: $country, columns: ['added_by'], narrow: static fn (Builder $query): Builder => $query
+            ->where('added_by', 'seller')
+            ->when($given->isNotEmpty(), static fn (Builder $inner): Builder => $inner->whereNotIn('user_id', $given->all())));
     }
 
     private function couponsOf(string $country): ?int

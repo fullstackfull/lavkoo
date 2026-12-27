@@ -11462,4 +11462,7 @@ return [
 	'mail_text_add_fund_to_wallet' => 'El importe se ha añadido a su monedero.',
 	'mail_title_reset_password_verification' => 'Código para restablecer la contraseña',
 	'mail_text_reset_password_verification' => 'Su código de verificación es',
+	'refund_on_order_line' => 'Reembolso de la línea de pedido',
+	'commission_returned_on_refund_of_order_line' => 'Comisión devuelta por el reembolso de la línea de pedido',
+	'withdrawal' => 'Retirada',
 ];

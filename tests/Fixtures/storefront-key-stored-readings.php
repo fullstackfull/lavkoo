@@ -319,6 +319,7 @@ return [
             'couponsOfAnUnknownStorefront' => 2,
             'couponsWithAStorefront' => 1,
             'productsOf' => 2,
+            'productsOfSellersWithoutTheMarket' => 2,
             'couponsOf' => 1,
             'liveCouponsOf' => 1,
         ],

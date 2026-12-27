@@ -853,7 +853,7 @@ class TransactionReportController extends Controller
         $company_email = getWebConfig(name: 'company_email');
         $company_name = getWebConfig(name: 'company_name');
 
-        $transaction = Order::with(['orderTransaction', 'coupon'])
+        $transaction = Order::with(['orderTransaction', 'coupon'])->whereHas('orderTransaction')
             ->where(['id' => $request->id, 'seller_is' => 'seller', 'seller_id' => auth('seller')->id()])
             ->firstOrFail();
 

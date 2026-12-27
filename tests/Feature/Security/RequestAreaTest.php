@@ -90,6 +90,7 @@ class RequestAreaTest extends TestCase
             'an address that only looks like the API' => ['/apis/v2/seller'],
             'the public vendor registration page' => ['/vendor/auth/registration/index'],
             'the public vendor registration form' => ['/vendor/auth/registration/add'],
+            'a draft of the blog as its reader will see it' => ['/admin/blog/draft-preview/3'],
             'the public vendor registration page without its last segment' => ['/vendor/auth/registration'],
         ];
     }

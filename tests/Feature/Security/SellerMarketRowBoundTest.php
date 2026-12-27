@@ -655,6 +655,26 @@ class SellerMarketRowBoundTest extends TestCase
         );
     }
 
+    public function test_a_staff_member_who_may_see_products_reads_the_restock_requests_as_the_owner_does(): void
+    {
+        $this->grantSaudiAlone();
+        $this->giveTheOutsideProductSomethingToLose();
+        $this->giveEachProductItsOwnBrandAndARestockRequest();
+        $token = str_repeat('s', 50);
+        $this->insertStaff(self::SELLER, $this->insertRole(self::SELLER, 'Catalogue reader', ['products.view']), $token);
+
+        $this->sellerApi('get', 'products/restock-request-brands-list', token: $token)
+            ->assertStatus(200)
+            ->assertExactJson((array) $this->sellerApi('get', 'products/restock-request-brands-list')->json());
+    }
+
+    public function test_a_quantity_that_names_no_product_is_refused_in_words(): void
+    {
+        foreach (['put' => 'products/quantity-update', 'post' => 'products/restock-request-stock-update'] as $method => $uri) {
+            $this->sellerApi($method, $uri, ['current_stock' => 3])->assertStatus(403)->assertJsonStructure(['message']);
+        }
+    }
+
     /**
      * Gives the product in the ungranted market every row the seven writers above would take away, so each write has something to
      * lose and the assertion that it lost nothing means something. Two images and not one: the image delete refuses to remove the

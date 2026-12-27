@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\SkipsWithoutAMonitoringStore;
 use App\Services\Monitoring\Checks\CheckResult;
 use App\Services\Monitoring\Checks\CheckRunner;
 use Illuminate\Console\Command;
@@ -17,6 +18,8 @@ use Illuminate\Console\Command;
  */
 class MonitoringCheck extends Command
 {
+    use SkipsWithoutAMonitoringStore;
+
     protected $signature = 'monitoring:check
                             {--only=* : Run only these checks (database, redis, queue, scheduler, storage, ssl, backup, synthetic)}';
 
@@ -27,6 +30,9 @@ class MonitoringCheck extends Command
         if (!config('monitoring.enabled', true)) {
             $this->warn('Monitoring is disabled (MONITORING_ENABLED=false); no checks were run.');
 
+            return self::SUCCESS;
+        }
+        if ($this->hasNoMonitoringStore(table: 'monitoring_check_results')) {
             return self::SUCCESS;
         }
 

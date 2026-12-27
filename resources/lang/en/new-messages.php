@@ -15084,4 +15084,7 @@ return [
 	'mail_text_add_fund_to_wallet' => 'The amount has been added to your wallet.',
 	'mail_title_reset_password_verification' => 'OTP Verification For Password Reset',
 	'mail_text_reset_password_verification' => 'Your verification code is',
+	'refund_on_order_line' => 'Refund on order line',
+	'commission_returned_on_refund_of_order_line' => 'Commission returned on the refund of order line',
+	'withdrawal' => 'Withdrawal',
 ];
