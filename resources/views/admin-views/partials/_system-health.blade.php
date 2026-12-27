@@ -20,28 +20,20 @@
 @endphp
 
 @if ($schedulerStale || $otpUnsafe)
-    <div class="mb-3 d-flex flex-column gap-2">
+    <div class="k-notices">
         @if ($schedulerStale)
-            <div class="alert alert-danger d-flex align-items-start gap-2 mb-0" role="alert">
-                <i class="tio-warning mt-1"></i>
-                <div>
-                    <strong>{{ translate('scheduler_is_not_running') }}.</strong>
-                    {{ translate('vendor_earnings_will_not_mature_and_no_settlement_or_reminder_will_run_until_the_server_cron_is_installed') }}.
-                    <span class="d-block mt-1 fs-12 opacity-75">
-                        {{ translate('add_this_cron') }}: <code>* * * * * cd {{ base_path() }} &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code>
-                        @if ($lastRun) · {{ translate('last_run') }}: {{ $lastRun }} @endif
-                    </span>
-                </div>
-            </div>
+            <details class="k-notice k-notice--danger" role="alert">
+                <summary><x-k.icon name="alert" :size="18" /><strong>{{ translate('scheduler_is_not_running') }}</strong><span>{{ translate('show_details') }}</span></summary>
+                <p>{{ translate('vendor_earnings_will_not_mature_and_no_settlement_or_reminder_will_run_until_the_server_cron_is_installed') }}.</p>
+                <p>{{ translate('add_this_cron') }}: <code dir="ltr">* * * * * cd {{ base_path() }} &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></p>
+                @if ($lastRun)<p>{{ translate('last_run') }}: <span class="k-num">{{ $lastRun }}</span></p>@endif
+            </details>
         @endif
         @if ($otpUnsafe)
-            <div class="alert alert-warning d-flex align-items-start gap-2 mb-0" role="alert">
-                <i class="tio-shield-outlined mt-1"></i>
-                <div>
-                    <strong>{{ translate('insecure_APP_MODE') }} ({{ $appMode ?: 'unset' }}).</strong>
-                    {{ translate('OTP_and_password-reset_codes_are_fixed_test_values_until_APP_MODE_is_set_to_live_in_the_env_file') }}.
-                </div>
-            </div>
+            <details class="k-notice" role="alert">
+                <summary><x-k.icon name="alert" :size="18" /><strong>{{ translate('insecure_APP_MODE') }} ({{ $appMode ?: 'unset' }})</strong><span>{{ translate('show_details') }}</span></summary>
+                <p>{{ translate('OTP_and_password-reset_codes_are_fixed_test_values_until_APP_MODE_is_set_to_live_in_the_env_file') }}.</p>
+            </details>
         @endif
     </div>
 @endif

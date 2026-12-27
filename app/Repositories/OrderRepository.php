@@ -169,6 +169,13 @@ class OrderRepository implements OrderRepositoryInterface
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
+    public function getOldestMomentIn(string $status): ?Carbon
+    {
+        $moment = $this->order->where('order_status', $status)->min('created_at');
+
+        return $moment === null ? null : Carbon::parse($moment);
+    }
+
     public function getOrderStatusCounts(?Carbon $startDate, ?Carbon $endDate): array
     {
         $statuses = ['failed', 'pending', 'returned', 'canceled', 'confirmed', 'delivered', 'processing', 'out_for_delivery'];

@@ -61,7 +61,7 @@ final class EarningFigures
 
     /**
      * @param array<string, mixed> $block
-     * @return list<array{key: string, label: string, taken_away: bool, text: string}>
+     * @return list<array{key: string, label: string, taken_away: bool, value: float, text: string}>
      */
     private function partsOf(array $block): array
     {
@@ -80,6 +80,7 @@ final class EarningFigures
                 'key' => $part,
                 'label' => $labels[$part],
                 'taken_away' => $isTakenAway,
+                'value' => round($block['parts'][$part] ?? 0.0, $block['decimals']),
                 'text' => $this->money->written(currencyCode: $block['currency'], amount: $block['parts'][$part] ?? 0.0),
             ],
             array_keys(self::PARTS),

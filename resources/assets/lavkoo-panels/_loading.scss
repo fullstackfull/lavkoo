@@ -1,0 +1,24 @@
+// Waiting. A part that is being counted keeps its place and its shape, and the two rings of the name run through each other while the page has nothing to show yet.
+.k-waits { position: relative; }
+.k-waits > :not(.k-wait, .k-pane__head, .k-cut__ground, .k-cut__line, .k-cut__button) { opacity: .32; transition: opacity var(--p-base) .16s; }
+.k-waits > .k-wait { opacity: 1; visibility: visible; transition-delay: .24s; }
+.k-wait { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; border-radius: inherit; opacity: 0; visibility: hidden; transition: opacity var(--p-base), visibility 0s linear var(--p-base); pointer-events: none; }
+.k-rings { width: 96px; height: 48px; overflow: visible; path { fill: none; stroke-linecap: round; } }
+.k-rings__base { stroke: var(--p-line-strong); stroke-width: 3; }
+.k-rings__run { stroke: var(--p-sand); stroke-width: 3.5; stroke-dasharray: 22 78; animation: k-rings 1s linear infinite; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--p-sand) 70%, transparent)); }
+@keyframes k-rings { to { stroke-dashoffset: -100; } }
+
+// Ghosts of what is coming: a band of light goes over them once in a while.
+.k-ghost { position: relative; display: block; overflow: hidden; min-height: 12px; border-radius: 8px; background: var(--p-fill-2); color: transparent; }
+.k-ghost::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--p-flash) 50%, transparent 70%); transform: translateX(-100%); animation: k-ghost 1.6s ease-in-out infinite; }
+[dir="rtl"] .k-ghost::after { animation-direction: reverse; }
+@keyframes k-ghost { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.k-ghost--line { height: 12px; }
+.k-ghost--figure { width: 46%; height: 34px; border-radius: 12px; }
+.k-ghost--round { width: 40px; height: 40px; border-radius: 50%; }
+.k-ghosts { display: flex; align-items: flex-end; gap: 6px; height: 100%; > .k-ghost { flex: 1; min-width: 2px; border-radius: 6px 6px 0 0; } }
+
+// A part whose figures did not come says so and offers to ask again.
+.k-failed { display: grid; place-items: center; gap: 10px; padding: 24px 16px; text-align: center; font-size: 14px; color: var(--p-text-2); }
+
+@media (prefers-reduced-motion: reduce) { .k-rings__run { animation: none; stroke-dasharray: none; } .k-ghost::after { animation: none; content: none; } }

@@ -39,7 +39,17 @@
         return Number(value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     };
 
-    window.lavkooPanels = { token, chartColours, lineChart, donut, amount };
+    // What the server says, as an object. A refused or ended session answers with a page of HTML and the status 200, which is no answer.
+    const ask = async (address, { body } = {}) => {
+        const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        if (body) headers['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        const answer = await fetch(address, { method: body ? 'POST' : 'GET', body, headers });
+        const said = (answer.headers.get('content-type') || '').includes('json') ? await answer.json() : null;
+        if (!answer.ok || said === null) throw Object.assign(new Error(said?.message || String(answer.status)), { status: answer.status, said });
+        return said;
+    };
+
+    window.lavkooPanels = { token, chartColours, lineChart, donut, amount, ask };
     window.Apex = {
         colors: chartColours(),
         chart: {
@@ -379,6 +389,9 @@
         if (page) {
             new ResizeObserver(makeRoomForNotices).observe(page);
             page.addEventListener('scroll', makeRoomForNotices, { passive: true });
+            const underTheBar = () => shell?.classList.toggle('is-under', page.scrollTop > 6);
+            page.addEventListener('scroll', underTheBar, { passive: true });
+            underTheBar();
         }
         makeRoomForNotices();
         drawersAnswerToTheKeyboard();

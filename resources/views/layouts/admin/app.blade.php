@@ -41,6 +41,8 @@
 @include('layouts.partials._panel-words')
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo/js/change-by-post.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/panels.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/motion.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/charts.js') }}"></script>
 <body class="k k-console {{ config('app.mode') == 'demo' ? 'demo' : '' }} v2-active">
 <script type="text/javascript">
     localStorage.getItem('aside-mini') === 'true' ? document.body.classList.add('aside-mini') : document.body.classList.remove('aside-mini');

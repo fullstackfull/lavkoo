@@ -26,7 +26,7 @@ final class ProductAtAGlance
         return ['brand', 'category', 'seller.shop', 'rating', 'digitalVariation', 'clearanceSale' => static fn (Builder|BelongsTo|HasOne $sale) => $sale->active()];
     }
 
-    /** @return array{product: Product, variants: list<array{name: string, price: string, stock: ?int}>, sold: int, days: list<float|null>, recently: int} */
+    /** @return array{product: Product, variants: list<array{name: string, written: string, stock: ?int}>, sold: int, days: list<float|null>, recently: int} */
     public function of(Product $product): array
     {
         $days = $this->unitsPerDay(product: $product);
@@ -40,7 +40,7 @@ final class ProductAtAGlance
         ];
     }
 
-    /** @return list<array{name: string, price: string, stock: ?int}> */
+    /** @return list<array{name: string, written: string, stock: ?int}> */
     private static function variantsOf(Product $product): array
     {
         $physical = json_decode((string) $product->variation, true) ?: [];
@@ -48,12 +48,12 @@ final class ProductAtAGlance
         return [
             ...array_map(static fn (array $variant): array => [
                 'name' => (string) ($variant['type'] ?? $variant['sku'] ?? ''),
-                'price' => productMoney(product: $product, amount: $variant['price'] ?? 0),
+                'written' => productMoney(product: $product, amount: $variant['price'] ?? 0),
                 'stock' => (int) ($variant['qty'] ?? 0),
             ], array_values($physical)),
             ...$product->digitalVariation->map(static fn (object $variant): array => [
                 'name' => (string) $variant->variant_key,
-                'price' => productMoney(product: $product, amount: $variant->price),
+                'written' => productMoney(product: $product, amount: $variant->price),
                 'stock' => null,
             ])->all(),
         ];

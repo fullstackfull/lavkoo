@@ -38,43 +38,6 @@
 }
 .k-stat--link:hover { border-color: var(--p-line-strong); background: var(--p-surface-2); color: var(--p-text-2); text-decoration: none; }
 
-// The way of an order, drawn as one line: what stands where, and what left it.
-.k-journey { @include sheet; display: flex; flex-direction: column; padding: 18px 20px 20px; min-width: 0; container-type: inline-size; }
-.k-journey__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
-.k-journey__title { font-size: 16px; font-weight: 700; margin: 0; }
-.k-journey__total { color: var(--p-muted); font-weight: 600; }
-.k-journey__body { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; align-items: center; flex: 1; }
-.k-journey__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; }
-.k-journey__steps li { position: relative; }
-.k-journey__steps li + li::before { content: ""; position: absolute; top: 27px; inset-inline: calc(-50% + 32px) calc(50% + 32px); height: 2px; background: var(--p-line-strong); }
-.k-journey__step { display: grid; justify-items: center; gap: 8px; padding: 0 4px 4px; text-align: center; color: var(--p-text-2); text-decoration: none; border-radius: 14px; }
-.k-journey__count { display: grid; place-items: center; min-width: 54px; height: 54px; padding: 0 12px; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary); font-size: 19px; font-weight: 700; transition: background .2s; }
-.k-journey__step.is-empty .k-journey__count { background: var(--p-surface-3); color: var(--p-muted); }
-.k-journey__step:hover .k-journey__count { background: var(--p-accent); color: #04231a; }
-.k-journey__label { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
-.k-journey__exits { list-style: none; margin: 0; padding: 0; padding-inline-start: 24px; border-inline-start: 1px solid var(--p-line); }
-.k-journey__exits a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 10px; color: var(--p-text-2); text-decoration: none; font-size: 13.5px; .k-num { font-weight: 700; color: var(--p-text); } }
-.k-journey__exits a:hover { background: var(--p-surface-3); }
-@container (max-width: 640px) {
-  .k-journey__body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .k-journey__exits { border-inline-start: 0; border-top: 1px solid var(--p-line); padding: 10px 0 0; }
-}
-@container (max-width: 480px) {
-  .k-journey__steps { grid-template-columns: minmax(0, 1fr); }
-  .k-journey__steps li + li::before { display: none; }
-  .k-journey__step { grid-template-columns: 1fr auto; justify-items: start; align-items: center; min-height: 46px; padding: 0 10px; text-align: start; }
-  .k-journey__count { order: 2; min-width: 44px; height: 32px; font-size: 15px; }
-  .k-journey__exits a { min-height: 46px; padding-inline-end: 22px; }
-}
-
-.k-attention { @include sheet; padding: 18px 12px 12px; background: var(--p-accent-soft); border-color: transparent; ul { list-style: none; margin: 0; padding: 0; } }
-.k-attention__title { font-size: 16px; font-weight: 700; margin: 0 8px 8px; }
-.k-attention__item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px; border-radius: 12px; color: var(--p-text); text-decoration: none; font-size: 14px; line-height: 1.4; }
-.k-attention__item:hover { background: color-mix(in srgb, var(--p-surface) 70%, transparent); color: var(--p-text); }
-.k-attention__count { min-width: 40px; text-align: center; padding: 5px 8px; border-radius: 999px; font-weight: 700; background: var(--p-surface); color: var(--p-warn); }
-.k-attention__item--danger .k-attention__count { color: var(--p-bad); }
-.k-attention__none { display: flex; align-items: center; gap: 10px; margin: 0 8px 10px; color: var(--p-ok); }
-
 // The money of a wallet: one figure leads, the others stand as lines of an account.
 .k-ledger { display: grid; grid-template-columns: minmax(260px, 34%) minmax(0, 1fr); border-radius: var(--p-r); overflow: hidden; background: var(--p-surface); border: 1px solid var(--p-line); }
 .k-ledger__lead {

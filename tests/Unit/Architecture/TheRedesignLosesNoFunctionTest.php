@@ -63,6 +63,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const SPEAKS_THE_LANGUAGE_ASKED_FOR = 'the same guards, and the answer is written in the language that was asked for';
 
+    private const THE_SALES_ARE_THE_STAGE = 'the sales are drawn by assets/lavkoo-panels/dashboard.js from admin/dashboard/sales, for the same periods and with the period before beside them; '
+        . 'the shop of the platform and the vendors are chosen from the list beside the figure, and the same days stand in a table';
+
+    private const WHAT_WAS_EARNED_PART_BY_PART = 'what the platform sold itself, its commission and all else it earned are read from admin/dashboard/earnings and drawn part by part up to the total, for the '
+        . 'period of the page; the sales of the vendors stand in the chart of the sales';
+
+    private const THE_PEOPLE_ARE_TOTALS = 'customers, stores and delivery men are figures of the strip of totals, each a link to its own list, where the drawing gave three shares that add up to nothing';
+
+    private const THE_WORDS_OF_A_SCRIPT = 'a word for a script that is no longer loaded; the page hands its script every word in one list';
+
+    private const ONE_CHOICE_OF_THE_PERIOD = 'the period is chosen once, at the head of the page, in a row that shows every period there is, and also between two days; the old address still answers and remembers it';
+
     private const GONE_ON_PURPOSE = [
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -133,6 +145,53 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/report/admin-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/report/order-index.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/report/seller-earning.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
+        'resources/views/admin-views/system/dashboard.blade.php :: #apex-line-chart' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: #brand-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: #business-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: #chart' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: #customer-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: #earn-statistics' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: #earn-statistics-data' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: #earn-statistics-div' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: #earning-apex-line-chart' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: #order-statistics' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: #order-statistics-data' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: #order-statistics-div' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: #order-status-url' => self::ONE_CHOICE_OF_THE_PERIOD,
+        'resources/views/admin-views/system/dashboard.blade.php :: #order-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: #orders-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: #product-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: #statistics_type' => self::ONE_CHOICE_OF_THE_PERIOD,
+        'resources/views/admin-views/system/dashboard.blade.php :: #store-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: #user-overview-data' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: .custom-select' => self::ONE_CHOICE_OF_THE_PERIOD,
+        'resources/views/admin-views/system/dashboard.blade.php :: .earn-statistics' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: .earn-statistics-option' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: .order-statistics' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: .order-statistics-option' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-action' => self::ONE_CHOICE_OF_THE_PERIOD,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-commission-text' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-customer' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-customer-title' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-date-type' => self::ONE_CHOICE_OF_THE_PERIOD,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-delivery-man' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-delivery-man-title' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-inhouse-earn' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-inhouse-order-earn' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-inhouse-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-url' => self::ONE_CHOICE_OF_THE_PERIOD,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-vendor' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-vendor-earn' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-vendor-order-earn' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-vendor-text' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/admin-views/system/dashboard.blade.php :: data-vendor-title' => self::THE_PEOPLE_ARE_TOTALS,
+        'resources/views/admin-views/system/dashboard.blade.php :: field earn_statistics_label_count' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: field order_statistics_label_count' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: field statistics' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: field statistics4' => self::THE_SALES_ARE_THE_STAGE,
+        'resources/views/admin-views/system/dashboard.blade.php :: route admin.dashboard.earning-statistics' => self::WHAT_WAS_EARNED_PART_BY_PART,
+        'resources/views/admin-views/system/dashboard.blade.php :: route admin.dashboard.order-statistics' => self::THE_SALES_ARE_THE_STAGE,
         'resources/views/admin-views/system/dashboard.blade.php :: .apex-legends' => 'the legend of the users chart is a list of names and numbers, coloured by the stylesheet',
         'resources/views/admin-views/system/dashboard.blade.php :: .get-view-by-onclick' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
         'resources/views/admin-views/system/dashboard.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',

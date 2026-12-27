@@ -20,7 +20,7 @@
      NOT propagated here — v2 stays on its design colours. --}}
 
 <a class="v2-skip" href="#content">{{ translate('skip_to_the_page') }}</a>
-<div class="app-v2" id="appV2">
+<div class="app-v2" id="appV2" @if (request()->routeIs('admin.dashboard.index')) data-starts-folded @endif>
     @include('layouts.admin.partials.v2._header')
     @include('layouts.admin.partials.v2._rail')
     @include('layouts.admin.partials.v2._side-bar')
@@ -36,6 +36,10 @@
          no separate pattern map to maintain. --}}
     <script>
     (function () {
+        var shell = document.getElementById('appV2');
+        try {
+            if (localStorage.getItem('6v_v2_collapsed') === 'true' || (shell.hasAttribute('data-starts-folded') && localStorage.getItem('6v_v2_collapsed_by_hand') !== 'true')) shell.classList.add('v2-collapsed');
+        } catch (e) {}
         var path = window.location.pathname;
         var sections = document.querySelectorAll('#v2-ctxpanel .v2-ctx-section');
         if (!sections.length) return;

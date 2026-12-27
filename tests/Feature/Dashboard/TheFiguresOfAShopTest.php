@@ -325,6 +325,15 @@ class TheFiguresOfAShopTest extends TestCase
         $this->assertSame(['plenty' => 1, 'low' => 2, 'sold_out' => 1], $this->figures()->json('stock'));
     }
 
+    public function test_the_stock_is_counted_where_the_table_of_the_shops_has_columns_of_the_same_name(): void
+    {
+        foreach (array_diff(['added_by', 'user_id'], Schema::getColumnListing('sellers')) as $column) {
+            Schema::table('sellers', static fn (Blueprint $table) => $table->string($column)->nullable());
+        }
+
+        $this->assertSame(['plenty', 'low', 'sold_out'], array_keys($this->figures()->assertOk()->json('stock')));
+    }
+
     public function test_the_answer_holds_these_words_and_no_others(): void
     {
         $this->aSale(on: '2027-03-10 09:00', amount: 60);
@@ -332,7 +341,7 @@ class TheFiguresOfAShopTest extends TestCase
         $answer = $this->figures()->assertOk()->json();
 
         $this->assertSame(['period', 'orders', 'sales', 'stages', 'hours', 'products', 'stock'], array_keys($answer));
-        $this->assertSame(['type', 'bucket', 'words', 'before', 'labels', 'long_labels', 'marks', 'before_marks', 'before_long_labels'], array_keys($answer['period']));
+        $this->assertSame(['type', 'bucket', 'words', 'before', 'labels', 'long_labels', 'marks', 'before_labels', 'before_marks', 'before_long_labels'], array_keys($answer['period']));
         $this->assertSame(['value', 'paid', 'before', 'change', 'series', 'series_before'], array_keys($answer['orders']));
         $this->assertSame([
             'currency', 'decimals', 'value', 'before', 'series', 'series_before', 'back', 'back_before', 'back_series', 'back_series_before', 'text', 'short', 'before_text', 'change',

@@ -83,6 +83,7 @@ final class SalesGoals
                 'reached_text' => $this->money->written(currencyCode: $code, amount: $reached),
                 'percent' => round($reached / $goal * 100, 1),
                 'days_left' => $daysLeft,
+                'days_in_all' => Carbon::now()->daysInMonth,
                 'needed_a_day_text' => $missing > 0 ? $this->money->written(currencyCode: $code, amount: self::roundedUp(amount: $missing / $daysLeft, decimals: $decimals)) : null,
             ];
         }

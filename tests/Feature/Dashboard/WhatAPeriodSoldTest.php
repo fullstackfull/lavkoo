@@ -313,7 +313,7 @@ class WhatAPeriodSoldTest extends TestCase
 
         [$saudi, $kuwait] = $goals->progress(market: null);
 
-        $this->assertSame(['SA', 300.0, 30.0, 17], [$saudi['market'], $saudi['reached'], $saudi['percent'], $saudi['days_left']]);
+        $this->assertSame(['SA', 300.0, 30.0, 17, 31], [$saudi['market'], $saudi['reached'], $saudi['percent'], $saudi['days_left'], $saudi['days_in_all']]);
         $this->assertStringContainsString('41.18', $saudi['needed_a_day_text']);
         $this->assertSame(['KW', 125.0, null], [$kuwait['market'], $kuwait['percent'], $kuwait['needed_a_day_text']]);
         $this->assertSame(['KW'], array_column($goals->progress(market: 'KW'), 'market'));

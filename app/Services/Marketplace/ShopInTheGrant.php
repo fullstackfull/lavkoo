@@ -41,7 +41,10 @@ final class ShopInTheGrant
      */
     public function products(Builder $products): Builder
     {
-        return $this->markets->narrowToTheWorkingMarket($products->ofSeller(sellerId: $this->sellerId));
+        return $this->markets->narrowToTheWorkingMarket($products->where([
+            $products->qualifyColumn('added_by') => 'seller',
+            $products->qualifyColumn('user_id') => $this->sellerId,
+        ]));
     }
 
     /**

@@ -1,0 +1,33 @@
+// The panel beside a list: an order, a product or a refund is read there while the list stays where it is.
+.k-drawer.k-side { width: min(460px, 100vw); display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 0; background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text); overflow: hidden; }
+@media (min-width: 768px) { .k-drawer.k-side { inset-block: 12px; height: auto; max-height: none; border-radius: var(--p-r-stage); margin-inline: 12px; } }
+.k-side__head { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px 18px 12px; border-bottom: 1px solid var(--p-line); }
+.k-side__title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 800; color: var(--p-text); }
+.k-side__body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 22px; overscroll-behavior: contain; }
+.k-side__foot { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--p-line); .btn, .k-btn { flex: 1; justify-content: center; } }
+.k-side.is-asking .k-side__body > * { opacity: .5; transition: opacity var(--p-fast); }
+
+// A row whose record stands beside it is held by a ring of light.
+:is(tr, li, article).is-beside { position: relative; > :is(td, th) { background: var(--p-accent-soft) !important; box-shadow: inset 0 1.5px 0 var(--p-sand), inset 0 -1.5px 0 var(--p-sand); } > :is(td, th):first-child { box-shadow: inset 0 1.5px 0 var(--p-sand), inset 0 -1.5px 0 var(--p-sand), inset 1.5px 0 0 var(--p-sand); border-start-start-radius: 14px; border-end-start-radius: 14px; } > :is(td, th):last-child { border-start-end-radius: 14px; border-end-end-radius: 14px; } }
+[data-k-side] { cursor: pointer; }
+
+.k-glance { display: grid; gap: 18px; }
+.k-glance__lead { display: grid; gap: 4px; }
+.k-glance__lead--pictured { grid-template-columns: 116px minmax(0, 1fr); align-items: end; gap: 14px; img { width: 116px; height: 140px; object-fit: cover; border-radius: 60px 60px 12px 12px; box-shadow: 0 0 0 1px var(--p-line-strong); } }
+.k-glance__figure { font-size: 34px; font-weight: 250; line-height: 1.15; letter-spacing: -.04em; color: var(--p-text); }
+.k-glance__when { font-size: 13px; color: var(--p-muted); }
+.k-glance__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.k-glance__part { display: grid; gap: 8px; }
+.k-glance__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); }
+.k-glance__lines { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 5px 0; font-size: 14px; } > li + li { border-top: 1px solid var(--p-line); } img { width: 46px; height: 46px; object-fit: cover; border-radius: 14px; } }
+.k-glance__lines--plain > li { grid-template-columns: minmax(0, 1fr) auto; min-height: 40px; }
+.k-glance__name { min-width: 0; font-weight: 700; line-height: 1.4; color: var(--p-text); }
+.k-glance__many { font-size: 13px; color: var(--p-muted); }
+.k-glance__sums { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; margin: 0; font-size: 14px; dt { font-weight: 500; color: var(--p-text-2); } dd { margin: 0; font-weight: 600; color: var(--p-text); } .is-total { padding-top: 8px; border-top: 1px solid var(--p-line-strong); font-size: 16px; font-weight: 700; color: var(--p-text); } }
+.k-glance__who { display: grid; gap: 2px; font-size: 14px; color: var(--p-text-2); b { font-weight: 700; color: var(--p-text); } }
+.k-glance__place { font-size: 14px; line-height: 1.6; color: var(--p-text-2); }
+.k-glance__facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin: 0; font-size: 14px; dt { font-weight: 500; color: var(--p-muted); } dd { margin: 0; color: var(--p-text); } }
+.k-glance__counts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; padding: 0; list-style: none; b { display: block; font-size: 25px; font-weight: 300; line-height: 1.2; letter-spacing: -.03em; color: var(--p-text); } font-size: 13px; color: var(--p-muted); }
+.k-glance__words { margin: 0; font-size: 14px; line-height: 1.7; color: var(--p-text-2); }
+.k-glance__pictures { display: flex; flex-wrap: wrap; gap: 8px; img { width: 74px; height: 74px; object-fit: cover; border-radius: 14px; } }
+.k-glance__more { font-size: 13px; color: var(--p-muted); }

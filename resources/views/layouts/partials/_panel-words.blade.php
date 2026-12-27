@@ -13,6 +13,15 @@
         'forward' => translate('next'),
         'format' => translate('text_format'),
         'choose' => translate('select'),
+        'whole_period' => translate('whole_period'),
+        'start_of_the_period' => translate('start_of_the_period'),
+        'end_of_the_period' => translate('end_of_the_period'),
+        'has_not_come_yet' => translate('has_not_come_yet'),
+        'orders' => translate('orders'),
+        'no_orders_yet' => translate('no_orders_yet'),
+        'busiest_time' => translate('busiest_time'),
+        'failed' => translate('the_figures_did_not_arrive'),
+        'retry' => translate('retry'),
     ];
 @endphp
 <script type="application/json" id="k-panel-words">@json($panelWords)</script>

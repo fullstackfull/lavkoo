@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\ChattingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
@@ -14,8 +13,10 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
-use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\DashboardService;
+use App\Services\Money\WhatABalanceIsCountedIn;
+use App\Services\Reports\ReportWindow;
+use App\Services\Storefront\ProductCountry;
 use App\Utils\Helpers;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -40,7 +41,6 @@ class DashboardController extends BaseController
         private readonly ProductRepositoryInterface          $productRepo,
         private readonly DeliveryManRepositoryInterface      $deliveryManRepo,
         private readonly OrderRepositoryInterface            $orderRepo,
-        private readonly BrandRepositoryInterface            $brandRepo,
         private readonly VendorRepositoryInterface           $vendorRepo,
         private readonly VendorWalletRepositoryInterface     $vendorWalletRepo,
         private readonly RestockProductRepositoryInterface   $restockProductRepo,
@@ -84,25 +84,11 @@ class DashboardController extends BaseController
         $topVendorListByWishlist = $this->vendorRepo->getTopVendorListByWishlist(relations: ['shop'], dataLimit: 'all')->take(DASHBOARD_DATA_LIMIT);
 
         if (empty(session('statistics_type'))) {
-            session()->put('statistics_type', 'this_year');
+            session()->put('statistics_type', ReportWindow::THIS_MONTH);
         }
 
-        $data = self::getOrderStatusData();
-
-        $from = now()->startOfYear()->format('Y-m-d');
-        $to = now()->endOfYear()->format('Y-m-d H:i:s');
-        $range = range(1, 12);
-        $label = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        $inHouseOrderEarningArray = $this->getOrderStatisticsData(from: $from, to: $to, range: $range, type: 'month', userType: 'admin');
-        $vendorOrderEarningArray = $this->getOrderStatisticsData(from: $from, to: $to, range: $range, type: 'month', userType: 'seller');
-        $inHouseEarning = $this->getEarning(from: $from, to: $to, range: $range, type: 'month', userType: 'admin');
-        $vendorEarning = $this->getEarning(from: $from, to: $to, range: $range, type: 'month', userType: 'seller');
-        $commissionEarn = $this->getAdminCommission(from: $from, to: $to, range: $range, type: 'month');
-        $dateType = 'yearEarn';
-        $getTotalCustomerCount = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total();
+        $data = $this->getOrderStatusData();
         $data += [
-            'order' => $this->orderRepo->getListWhere(dataLimit: 1)->total(),
-            'brand' => $this->brandRepo->getListWhere(dataLimit: 'all')->count(),
             'topSellProduct' => $topSellProduct,
             'mostRatedProducts' => $mostRatedProducts,
             'topVendorByEarning' => $topVendorByEarning,
@@ -112,16 +98,17 @@ class DashboardController extends BaseController
             'top_customer' => $topCustomer,
             'topVendorListByWishlist' => $topVendorListByWishlist,
             'topRatedDeliveryMan' => $topRatedDeliveryMan,
-            'getTotalCustomerCount' => $getTotalCustomerCount,
-            'getTotalVendorCount' => $this->vendorRepo->getListWhere(dataLimit: 'all')->count(),
-            'getTotalDeliveryManCount' => $this->deliveryManRepo->getListWhere(filters: ['seller_id' => 0], dataLimit: 'all')->count(),
+            'getTotalCustomerCount' => $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total(),
+            'getTotalVendorCount' => $this->vendorRepo->getListWhere(dataLimit: 1)->total(),
+            'getTotalDeliveryManCount' => $this->deliveryManRepo->getListWhere(filters: ['seller_id' => 0], dataLimit: 1)->total(),
+            'markets' => ProductCountry::options(),
             'wallet_figures_hidden' => $walletFiguresHidden,
             'platformWallets' => $walletFiguresHidden ? [] : $this->countedIn->theWalletsOfThePlatform(),
         ];
 
         $data = array_merge($data, $walletFiguresHidden ? ['auction_wallet_visible' => false] : $this->getAdminAuctionWalletStats());
 
-        return view('admin-views.system.dashboard', compact('data', 'inHouseEarning', 'vendorEarning', 'commissionEarn', 'inHouseOrderEarningArray', 'vendorOrderEarningArray', 'label', 'dateType'));
+        return view('admin-views.system.dashboard', compact('data'));
     }
 
     private function getAdminAuctionWalletStats(): array
@@ -200,25 +187,20 @@ class DashboardController extends BaseController
         ];
     }
 
-    public function getOrderStatus(Request $request)
+    /** The period is remembered for the visit, and answered with its counts for the figures that run to them and with the page's own part around them. */
+    public function getOrderStatus(Request $request): JsonResponse
     {
-        session()->put('statistics_type', $request['statistics_type']);
-        $data = self::getOrderStatusData();
-        return response()->json(['view' => view('admin-views.partials._dashboard-order-status', compact('data'))->render()], 200);
-    }
+        session()->put(['statistics_type' => $request['statistics_type'], 'statistics_days' => $request->only(['from', 'to'])]);
+        $data = $this->getOrderStatusData();
 
+        return response()->json(['view' => view('admin-views.partials._dashboard-order-status', compact('data'))->render(), 'counts' => $data], 200);
+    }
 
     public function getOrderStatusData(): array
     {
-        $statisticsType = session('statistics_type');
-
-        [$startDate, $endDate] = match($statisticsType) {
-            'today'      => [now()->startOfDay(),   now()->endOfDay()],
-            'this_week'  => [now()->startOfWeek(),  now()->endOfWeek()],
-            'this_month' => [now()->startOfMonth(), now()->endOfMonth()],
-            'this_year'  => [now()->startOfYear(),  now()->endOfYear()],
-            default      => [null, null],
-        };
+        $type = session('statistics_type');
+        $period = in_array($type, ReportWindow::TYPES, true) ? ReportWindow::make(type: $type, from: session('statistics_days.from'), to: session('statistics_days.to')) : null;
+        [$startDate, $endDate] = [$period?->from, $period?->to];
 
         $statusCounts  = $this->orderRepo->getOrderStatusCounts(startDate: $startDate, endDate:  $endDate);
         $storeCount    = $this->vendorRepo->getCountForDashboard(startDate: $startDate, endDate: $endDate);
@@ -238,8 +220,12 @@ class DashboardController extends BaseController
             'store'            => $storeCount,
             'product'          => $productCount,
             'customer'         => $customerCount,
+            // Whatever the period, an order that waits is waiting now, and the list it opens shows all of them.
+            'waiting'          => $period === null ? $statusCounts : $this->orderRepo->getOrderStatusCounts(startDate: null, endDate: null),
+            'waiting_since'    => $this->orderRepo->getOldestMomentIn(status: 'pending'),
         ];
     }
+
     public function getCommonQueryOrderStatus($query)
     {
         $today = session()->has('statistics_type') && session('statistics_type') == 'today' ? 1 : 0;

@@ -40,10 +40,13 @@
   // section paints instantly even before the inline script runs.
   const SERVER_PINS = Array.isArray(window.__v2InitialPins) ? window.__v2InitialPins.slice() : null;
 
+  // The first page has two links of its own. Its list starts folded and leaves the room to the figures, until whoever works here folds or opens it by hand.
+  let isFoldedByThePage = ROOT.hasAttribute('data-starts-folded') && !LS.get('6v_v2_collapsed_by_hand', false);
+
   const state = {
     activeSection: LS.get('6v_v2_section', null),
     expanded:     new Set(LS.get('6v_v2_expanded', [])),
-    collapsed:    LS.get('6v_v2_collapsed', false),
+    collapsed:    LS.get('6v_v2_collapsed', false) || isFoldedByThePage,
     pins:         SERVER_PINS !== null ? SERVER_PINS : LS.get('6v_v2_pins', []),
     theme:        LS.get('6v_v2_theme', 'light'),
     fullscreen:   LS.get(FS_KEY, false),
@@ -61,7 +64,7 @@
   function persist() {
     LS.set('6v_v2_section',  state.activeSection);
     LS.set('6v_v2_expanded', [...state.expanded]);
-    LS.set('6v_v2_collapsed', state.collapsed);
+    if (!isFoldedByThePage) LS.set('6v_v2_collapsed', state.collapsed);
     LS.set('6v_v2_pins', state.pins);
     LS.set('6v_v2_theme', state.theme);
   }
@@ -586,6 +589,8 @@
       return;
     }
     state.collapsed = !state.collapsed;
+    isFoldedByThePage = false;
+    LS.set('6v_v2_collapsed_by_hand', true);
     persist();
     applyCollapsed();
     hideFlyout(0);
@@ -1297,6 +1302,7 @@
       // limbo. The expanded state then persists like any other toggle.
       if (window.innerWidth >= 992 && state.collapsed) {
         state.collapsed = false;
+        isFoldedByThePage = false;
         persist();
         applyCollapsed();
       }

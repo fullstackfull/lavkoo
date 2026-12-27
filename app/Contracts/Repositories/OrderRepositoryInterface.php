@@ -1,5 +1,6 @@
 <?php
 namespace App\Contracts\Repositories;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -46,6 +47,9 @@ interface OrderRepositoryInterface extends RepositoryInterface
      * @return int
      */
     public function getListWhereCount(?string $searchValue = null, array $filters = [], array $relations = []): int;
+
+    /** When the order was placed that has stood longest in this status. */
+    public function getOldestMomentIn(string $status): ?Carbon;
 
 
     /**

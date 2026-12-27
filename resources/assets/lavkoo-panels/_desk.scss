@@ -1,0 +1,101 @@
+// The first page of the panel: where its parts stand. Rows of different rhythm: a stage, open ground, a strip, photographs, glass.
+.k-desk { padding-block: 18px 40px; }
+.k-desk__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 14px; }
+.k-desk__name { margin: 0; font-size: 27px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--p-text); }
+.k-desk__choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; min-width: 0; max-width: 100%; margin: 0; }
+.k-desk__days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; margin: 0; padding: 0; border: 0; label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--p-text-2); } }
+.k-desk__days[hidden], .k-desk [hidden] { display: none !important; }
+.k-desk__now { display: contents; }
+.k-desk__bento > *, .k-desk__now > * { margin: 0; min-width: 0; }
+.k-desk__now > * { grid-column: 1 / -1; }
+
+.k-desk__stage { display: grid; grid-template-rows: auto auto auto minmax(230px, 1fr); container-type: inline-size; padding: 20px 22px 8px; }
+.k-desk__bar { display: flex; flex-wrap: wrap; gap: 8px 12px; min-width: 0; padding-inline-end: 62px; &:not(:has(> :not([hidden]))) { display: none; } > .k-segments { min-width: 0; } }
+.k-desk__bar + .k-figs { margin-top: 12px; }
+.k-desk__bar:not(:has(> :not([hidden]))) + .k-figs { margin-top: 0; padding-inline-end: 40px; }
+.k-desk__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 40px; padding-top: 6px; }
+.k-legend__switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; padding-inline: 4px 12px; border-radius: 18px; font-size: 13.5px; font-weight: 500; color: var(--p-text-2); cursor: pointer; input { appearance: none; -webkit-appearance: none; position: relative; width: 30px; height: 18px; margin: 0; border-radius: 9px; background: var(--p-fill-2); transition: background-color var(--p-fast); cursor: pointer; } input::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--p-text-2); transition: inset-inline-start var(--p-fast) var(--p-ease), background-color var(--p-fast); } input:checked { background: var(--p-lamp-flat); } input:checked::before { inset-inline-start: 15px; background: var(--p-lamp-ink); } }
+.k-desk__legend > .k-round { margin-inline-start: auto; }
+.k-round[aria-pressed="true"] { background: var(--p-lamp); color: var(--p-lamp-ink); }
+.k-desk__sky { position: relative; min-height: 230px; > * { position: absolute; inset: 0; } .k-sky { inset-inline: -8px; } .k-ghosts { position: absolute; inset: 30px 60px 28px 12px; } }
+.k-desk__table { overflow: auto; scrollbar-width: thin; border-radius: 12px; }
+.k-desk__hours { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 15px 18px 13px; container-type: inline-size; }
+.k-desk__hours > div { min-height: 236px; }
+.k-desk__road { padding: 8px 6px 2px; }
+// The page itself says how much of the stock runs out: the notice of the corner would say it again.
+body.v2-active:has(#k-desk-shelf-part) .alert--container .product-limited-stock-alert { display: none; }
+.k-desk__best { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding-top: 6px; .k-pane__head { padding-inline: 6px 0; align-items: center; } }
+.k-desk__shelf { padding: 10px 6px 0; .k-pane__head { align-items: center; } }
+.k-desk__niches { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 15px 18px 12px; container-type: inline-size; }
+.k-desk__earned, .k-desk__sources { display: grid; align-content: start; gap: 12px; padding: 15px 20px 14px; container-type: inline-size; .k-pane__head { align-items: center; } }
+.k-desk__sources { min-height: 262px; > div { align-self: center; } }
+.k-desk__earned > #k-desk-earned { min-height: 288px; }
+.k-desk__shelf > div { min-height: 196px; }
+.k-desk__currencies { justify-self: start; }
+
+// ---- the goal, its figures and its form
+.k-desk__goal { display: grid; grid-template-rows: auto auto 1fr; align-content: start; gap: 10px; padding: 14px 20px 16px; overflow: hidden; .k-pane__head { align-items: center; } }
+.k-goal { display: grid; gap: 8px; align-content: end; }
+.k-goal__picture { position: relative; display: grid; max-width: 360px; width: 100%; margin-inline: auto; }
+.k-goal__middle { position: absolute; inset-inline: 0; bottom: 4px; display: grid; justify-items: center; margin: 0; b { direction: ltr; font-size: 52px; font-weight: 250; line-height: 1; letter-spacing: -.055em; color: var(--p-text); } > span { font-size: 13.5px; font-weight: 700; color: var(--p-text-2); direction: ltr; } }
+.k-goal__pace { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 0 0 6px; }
+.k-goal__facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin: 0; dt { font-size: 13px; font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-size: 16px; font-weight: 600; color: var(--p-text); direction: ltr; text-align: start; unicode-bidi: isolate; } }
+[dir="rtl"] .k-goal__facts dd { text-align: right; }
+.k-goal__none { display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; p { display: grid; gap: 2px; max-width: 34ch; margin: 0; font-size: 14px; color: var(--p-text-2); } b { font-size: 16px; color: var(--p-text); } }
+.k-goal__form { display: grid; gap: 14px; align-content: center; padding-top: 8px; label { display: grid; gap: 6px; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--p-text-2); } .k-pick { width: 100%; min-height: 44px; } input[type="number"] { font-size: 17px; text-align: start; } }
+.k-goal__refused { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--p-bad); }
+.k-goal__keys { display: flex; gap: 10px; }
+.k-desk__goal.is-asking > :is(.k-goal, .k-goal__none, .k-segments) { display: none; }
+.has-failed > :not(.k-pane__head, .k-failed, .k-cut__ground, .k-cut__line, .k-cut__button) { display: none !important; }
+
+@media (min-width: 760px) {
+  .k-desk__bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "sky sky" "hand hand" "heat heat" "road road" "sums sums" "best best" "goal from" "shelf shelf" "niche niche" "earn earn" "deck deck" "folk folk" "cash cash"; }
+  .k-desk__stage { grid-area: sky; }
+  .k-desk__hand { grid-area: hand; }
+  .k-desk__hours { grid-area: heat; }
+  .k-desk__road { grid-area: road; }
+  .k-desk__totals { grid-area: sums; }
+  .k-desk__bento > .k-desk__best { grid-area: best; }
+  .k-desk__bento > .k-desk__goal { grid-area: goal; }
+  .k-desk__shelf { grid-area: shelf; }
+  .k-desk__bento > .k-desk__sources { grid-area: from; }
+  .k-desk__niches { grid-area: niche; }
+  .k-desk__bento > .k-desk__earned { grid-area: earn; }
+  .k-desk__bento > .k-deck { grid-area: deck; }
+  .k-desk__bento > .k-deck + .k-deck { grid-area: folk; }
+  .k-desk__bento > .k-accounts { grid-area: cash; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .k-desk__bento { grid-template-areas: "sky sky" "hand heat" "road road" "sums sums" "best best" "goal from" "shelf shelf" "niche niche" "earn earn" "deck deck" "folk folk" "cash cash"; } }
+@media (min-width: 1200px) {
+  .k-desk__bento {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      "sky sky sky sky sky sky sky sky hand hand hand hand"
+      "sky sky sky sky sky sky sky sky heat heat heat heat"
+      "road road road road road road road road road road road road"
+      "sums sums sums sums sums sums sums sums sums sums sums sums"
+      "best best best best best best best goal goal goal goal goal"
+      "shelf shelf shelf shelf shelf shelf shelf shelf from from from from"
+      "niche niche niche niche niche earn earn earn earn earn earn earn"
+      "deck deck deck deck deck deck folk folk folk folk folk folk"
+      "cash cash cash cash cash cash cash cash cash cash cash cash";
+  }
+}
+@container (max-width: 660px) {
+  .k-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  .k-fig { padding-inline: 10px 4px; }
+  .k-fig--lead { grid-column: 1 / -1; padding-inline: 0; }
+  .k-fig--lead + .k-fig { padding-inline-start: 0; &::before { content: none; } }
+  .k-fig--lead .k-fig__value { font-size: clamp(30px, min(13cqi, 118cqi / var(--k-digits, 8)), 60px); }
+  .k-fig:not(.k-fig--lead) .k-fig__value { font-size: clamp(14px, min(6cqi, 47cqi / var(--k-digits, 8)), 24px); }
+  .k-fig__foot { flex-wrap: wrap; gap: 4px 8px; }
+  .k-fig__spark { flex-basis: 100%; max-width: none; }
+}
+@media (max-width: 759px) {
+  .k-desk { padding-inline: 14px; }
+  .k-desk__name { font-size: 23px; }
+  .k-desk__choice { justify-content: flex-start; width: 100%; > .k-segments { width: 100%; } }
+  .k-desk__stage { padding: 16px 16px 6px; }
+  .k-desk__sky { min-height: 260px; }
+  .k-desk__legend { gap: 2px 14px; }
+}

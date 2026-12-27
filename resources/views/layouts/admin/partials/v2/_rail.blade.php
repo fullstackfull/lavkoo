@@ -16,7 +16,8 @@
 
 <aside class="v2-rail">
     <a class="v2-rail-mark" href="{{ route('admin.dashboard.index') }}" aria-label="{{ translate('dashboard') }}">
-        <img src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-ivory.svg') }}" alt="" width="44" height="24">
+        <img class="k-by-day" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}" alt="" width="46" height="25">
+        <img class="k-by-night" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-ivory.svg') }}" alt="" width="46" height="25">
     </a>
     <div class="v2-rail-items">
         @if ($v2HasHome)

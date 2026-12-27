@@ -44,6 +44,7 @@
         'chevron-down'  => '<path d="m5 9 7 7 7-7"/>',
         'chevron-up'    => '<path d="m5 15 7-7 7 7"/>',
         'arrow-end'     => '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
+        'arrow-out'     => '<path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/>',
         'external'      => '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
         // status & meta
         'alert'       => '<path d="M12 4 2.6 20h18.8z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/>',
@@ -53,6 +54,11 @@
         'grip'        => '<path d="M5 8h14M5 12h14M5 16h14"/>',
         'sparkles'    => '<path d="M12 4.5 13.6 9l4.4 1.6L13.6 12l-1.6 4.5L10.4 12 6 10.6 10.4 9z"/><path d="M18 4v3M19.5 5.5h-3"/>',
         'trend-up'    => '<path d="m4 15 5-5 3.5 3.5L20 7"/><path d="M15 7h5v5"/>',
+        'calendar'    => '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
+        'table'       => '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 10h17M10 10v9"/>',
+        'chart'       => '<path d="M5 19v-6M10 19V8M15 19v-8.5M20 19V5"/>',
+        'truck'       => '<path d="M3 6.5h11v10H3z"/><path d="M14 10h4l3 3.2v3.3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+        'goal'        => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12v.1"/>',
         'trend-down'  => '<path d="m4 9 5 5 3.5-3.5L20 17"/><path d="M15 17h5v-5"/>',
     ];
 

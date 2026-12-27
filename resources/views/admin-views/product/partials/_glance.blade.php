@@ -4,7 +4,7 @@
 
     $isOfAShop = $product->added_by === 'seller';
     $isPhysical = $product->product_type === 'physical';
-    $price = productMoney(product: $product, amount: $product->unit_price);
+    $before = productMoney(product: $product, amount: $product->unit_price);
     $reduced = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product->unit_price, from: 'panel');
     $limit = $isOfAShop && (int) $product->seller?->stock_limit >= 1 ? (int) $product->seller->stock_limit : max(1, (int) getWebConfig(name: 'stock_limit'));
     $stockState = match (true) {
@@ -25,7 +25,7 @@
         <div>
             <p class="k-glance__when">{{ $product->translations->firstWhere('key', 'name')?->value ?? $product->name }}</p>
             <strong class="k-glance__figure k-num">{{ $reduced }}</strong>
-            @if ($reduced !== $price)<del class="k-num">{{ $price }}</del>@endif
+            @if ($reduced !== $before)<del class="k-num">{{ $before }}</del>@endif
             <div class="k-glance__tags">
                 <x-k.badge :tone="$state[0]">{{ translate($state[1]) }}</x-k.badge>
                 @if ($product['storefront_country'])
@@ -72,7 +72,7 @@
                         @if ($variant['stock'] !== null)
                             <span class="k-glance__many k-num {{ $variant['stock'] <= 0 ? 'is-out' : '' }}">{{ $variant['stock'] }}</span>
                         @endif
-                        <span class="k-num">{{ $variant['price'] }}</span>
+                        <span class="k-num">{{ $variant['written'] }}</span>
                     </li>
                 @endforeach
             </ul>
