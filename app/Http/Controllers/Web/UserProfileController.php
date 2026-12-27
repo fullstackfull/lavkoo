@@ -1030,6 +1030,7 @@ class UserProfileController extends Controller
         }
         $refund = RefundRequest::with(['product', 'order'])->where('customer_id', auth('customer')->id())
             ->where('order_details_id', $order_details->id)->first();
+        abort_if($refund === null, 404);
         $product = $this->product->find($order_details->product_id);
         $order = $this->order->find($order_details->order_id);
 

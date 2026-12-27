@@ -19,6 +19,8 @@ class Localization
     {
         if (session()->has('locale')) {
             App::setLocale(session()->get('locale'));
+        } elseif (session()->has('local')) {
+            App::setLocale(getLanguageCode(country_code: session()->get('local')));
         }
         return $next($request);
     }
