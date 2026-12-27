@@ -48,6 +48,8 @@
             "[]": "empty"
         },
         "order": {
+            "currency_code": "string",
+            "currency_rate": "string",
             "id": "int",
             "payment_method": "string"
         },

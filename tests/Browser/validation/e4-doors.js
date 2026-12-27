@@ -91,7 +91,7 @@ const groups = {
             await open(page, own + before.id);
             const proof = async () => { const field = page.locator('[name=step_up_password]:visible, [name=current_password]:visible'); if (await field.count()) await field.first().fill(PASSWORD); };
             await page.fill(`[name=${column}]:visible`, 'Tried');
-            if (!before.phone) await page.locator('.phone-input-with-country-picker:visible, [name=phone]:visible').first().fill('90001234');
+            if (!before.phone) await page.locator('.phone-input-with-country-picker:visible, input[type=tel]:visible, [name=phone]:visible').first().fill('90001234');
             await proof();
             await after(page, async () => { await page.locator(saveName).first().click(); await agree(page); });
             check(`${who}: the name is changed on the own profile`, [['POST', own + before.id]], 'Tried', isKept(table, door.email)[column], { role: who, note: await require('./lib').said(page) });
