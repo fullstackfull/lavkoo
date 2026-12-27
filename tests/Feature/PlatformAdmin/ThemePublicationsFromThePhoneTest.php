@@ -51,7 +51,10 @@ class ThemePublicationsFromThePhoneTest extends PlatformAdminTestCase
         $this->assertSame([$this->draft->id, $this->draft->id], $this->served());
         $this->assertSame(ThemeVersion::STATUS_ARCHIVED, ThemeVersion::query()->findOrFail($earlier)->status);
         $line = json_decode((string) DB::table('platform_admin_audit_logs')->where('action', 'theme_publication.publish')->value('context'), true);
-        $this->assertSame([['web' => $earlier, 'app' => $earlier], ['web' => $this->draft->id, 'app' => $this->draft->id]], [$line['before'], $line['after']]);
+        // MySQL keeps the keys of a JSON column in an order of its own.
+        ksort($line['before']);
+        ksort($line['after']);
+        $this->assertSame([['app' => $earlier, 'web' => $earlier], ['app' => $this->draft->id, 'web' => $this->draft->id]], [$line['before'], $line['after']]);
     }
 
     public function test_a_publish_sent_twice_publishes_once(): void
