@@ -488,7 +488,7 @@ class ProductController extends Controller
     public function getProductReviewByOrder(Request $request, $productId, $orderId): JsonResponse
     {
         $user = $request->user();
-        $reviews = Review::with('reply')->where(['product_id' => $productId, 'customer_id' => $user->id])->whereNull('delivery_man_id')->get();
+        $reviews = Review::with('reply')->writtenBy(customerId: $user->id)->where('product_id', $productId)->whereNull('delivery_man_id')->get();
         $reviewData = null;
         foreach ($reviews as $review) {
             if ($review->order_id == $orderId) {
@@ -505,7 +505,7 @@ class ProductController extends Controller
     public function deleteReviewImage(Request $request): JsonResponse
     {
         // Ownership scope: a customer may only edit their OWN review's images (route is auth:api).
-        $review = Review::where('id', $request['id'])->where('customer_id', auth('api')->id())->first();
+        $review = Review::writtenBy(customerId: auth('api')->id())->where('id', $request['id'])->first();
         if (!$review) {
             return response()->json(['message' => translate('access_Denied')], 403);
         }
@@ -649,7 +649,7 @@ class ProductController extends Controller
         // Review::find($request['id']) was unscoped, so any authenticated customer could rewrite
         // any review in the store — comment, rating and attachments — by sending its id. A missing
         // row also fataled the request on the first property assignment below.
-        $review = Review::where(['id' => $request['id'], 'customer_id' => $request->user()->id])->first();
+        $review = Review::writtenBy(customerId: $request->user()->id)->where('id', $request['id'])->first();
         if (!$review) {
             return response()->json(['message' => translate('you_can_only_edit_your_own_review')], 403);
         }

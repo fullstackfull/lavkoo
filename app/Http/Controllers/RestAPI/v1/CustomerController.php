@@ -84,7 +84,6 @@ class CustomerController extends Controller
         $user->referral_user_count = $referralUserCount;
         $user->orders_count = User::withCount('orders')->find($user->id)->orders_count;
         $user->is_phone_verified = $getUser->is_phone_verified;
-        $user->email_verification_token = $getUser->email_verification_token;
         $user->email_verified_at = $getUser->email_verified_at;
 
         // Mirrors shouldShowAuctionMenu() in Modules/Auction/app/Utils/auction-menu-helper.php
@@ -120,6 +119,8 @@ class CustomerController extends Controller
         return response()->json(array_replace($user->toArray(), [
             'wallet_balance' => $balances->wallet($user),
             'loyalty_point' => $balances->points($user),
+            // A key the released apps have always been answered. What stands under it is no longer said to anybody.
+            'email_verification_token' => null,
         // And the marketing choices this customer HOLDS, so the app's account page can show its boxes ticked the way the website's
         // does -- it reads `holdsAGrant()` per channel as it renders, and an app has no such moment (A2-13). The held state, not the
         // last decision: a grant then a withdrawal reads false. Absent entirely while the forms switch or the consent gate is off,
@@ -608,7 +609,7 @@ class CustomerController extends Controller
             // Only a customer can review a product, so a guest's line has no review to look for.
             $reviews = $user === 'offline'
                 ? []
-                : Review::where(['product_id' => $query['product_id'], 'customer_id' => $user->id])->whereNull('delivery_man_id')->get();
+                : Review::writtenBy(customerId: $user->id)->where('product_id', $query['product_id'])->whereNull('delivery_man_id')->get();
             $reviewData = null;
             foreach ($reviews as $review) {
                 if ($review->order_id == $query['order_id']) {

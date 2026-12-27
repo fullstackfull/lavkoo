@@ -399,7 +399,7 @@ class UserProfileController extends Controller
             $order?->details?->map(function ($detail) use ($order) {
                 $order['total_qty'] += $detail->qty;
 
-                $reviews = Review::where(['product_id' => $detail['product_id'], 'customer_id' => auth('customer')->id()])->whereNull('delivery_man_id')->get();
+                $reviews = Review::writtenBy(customerId: auth('customer')->id())->where('product_id', $detail['product_id'])->whereNull('delivery_man_id')->get();
                 $reviewData = null;
                 foreach ($reviews as $review) {
                     if ($review->order_id == $detail->order_id) {
@@ -508,7 +508,8 @@ class UserProfileController extends Controller
             $order?->details?->map(function ($detail) use ($order) {
                 $order['total_qty'] += $detail->qty;
                 $reviews = Review::with('reply')
-                    ->where(['product_id' => $detail['product_id'], 'customer_id' => auth('customer')->id()])
+                    ->writtenBy(customerId: auth('customer')->id())
+                    ->where('product_id', $detail['product_id'])
                     ->whereNull('delivery_man_id')->get();
                 $reviewData = null;
                 foreach ($reviews as $review) {

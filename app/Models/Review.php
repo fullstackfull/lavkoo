@@ -69,6 +69,12 @@ class Review extends Model
         return $query->where('status', 1);
     }
 
+    /** What a customer wrote is theirs to read and to correct, whether it is shown in the shop or not. */
+    public function scopeWrittenBy(Builder $query, int $customerId): Builder
+    {
+        return $query->withoutGlobalScope('active')->where('customer_id', $customerId);
+    }
+
     public function user():HasOne
     {
         return $this->hasOne('App\User', 'id', 'customer_id');

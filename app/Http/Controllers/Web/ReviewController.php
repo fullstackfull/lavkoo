@@ -158,7 +158,7 @@ class ReviewController extends Controller
     public function deleteReviewImage(Request $request): JsonResponse
     {
         // Ownership scope: a customer may only edit their OWN review's images.
-        $review = Review::where('id', $request['id'])->where('customer_id', auth('customer')->id())->first();
+        $review = Review::writtenBy(customerId: auth('customer')->id())->where('id', $request['id'])->first();
         if (!$review) {
             return response()->json(['message' => translate('access_Denied')], 403);
         }

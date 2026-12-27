@@ -3,10 +3,8 @@
 namespace Tests\Feature\Security;
 
 use App\Http\Middleware\VerifyCsrfToken;
-use App\Models\User;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
-use Laravel\Passport\Token;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
@@ -140,14 +138,5 @@ class WhatIsNotThereIsSaidAndNotFailedTest extends TestCase
     private function withQuestion(string $method, string $address, array $question): string
     {
         return '/' . $address . ($method === 'GET' && $question !== [] ? '?' . http_build_query($question) : '');
-    }
-
-    private function signIn(): void
-    {
-        $customer = User::find(WholeShop::CUSTOMER_ID);
-        $customer->withAccessToken((new Token())->forceFill(['id' => 'the-token-the-app-of-this-customer-holds']));
-        $this->actingAs($customer, 'customer');
-        $this->actingAs($customer, 'api');
-        app('auth')->shouldUse('web');
     }
 }
