@@ -11831,4 +11831,10 @@ return [
 	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'Esta interfaz trata de dinero, inicio de sesión o eliminación, por eso nunca se envía desde aquí',
 	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'Esta interfaz modifica datos, y modificar datos desde esta página está desactivado',
 	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'El resumen no se ha ejecutado recientemente, por lo que los últimos días pueden estar incompletos',
+	'everything_else' => 'Todo lo demás',
+	'without_a_category' => 'Sin categoría',
+	'point_of_sale' => 'Punto de venta',
+	'choose_one_of_your_markets' => 'Elige uno de tus mercados',
+	'the_goal_is_an_amount_of_money_or_nothing_to_take_it_away' => 'Escribe el objetivo como un importe, o déjalo vacío para quitarlo',
+	'the_goal_of_the_month_is_saved' => 'El objetivo del mes se ha guardado',
 ];

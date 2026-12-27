@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ChattingController;
 use App\Http\Controllers\Admin\POS\CartController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardFiguresController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\OrderReportController;
@@ -231,6 +232,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::get('earning-statistics', 'getEarningStatistics')->name('earning-statistics');
                 Route::get('order-statistics', 'getOrderStatistics')->name('order-statistics');
             });
+        });
+        Route::middleware('module:dashboard')->group(function () {
+            Route::get('sales', [DashboardFiguresController::class, 'sales'])->name('sales');
+            Route::get('goods', [DashboardFiguresController::class, 'goods'])->name('goods');
+            Route::get('earnings', [ReportController::class, 'earningFigures'])->name('earnings');
+            Route::post('goal', [DashboardFiguresController::class, 'setGoal'])->middleware('module:system_settings')->name('goal');
         });
     });
 

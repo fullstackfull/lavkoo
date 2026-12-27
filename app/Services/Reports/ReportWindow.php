@@ -145,6 +145,77 @@ final class ReportWindow
         );
     }
 
+    /** Everything since the first moment there is something to report: months for as long as three years, because a line of two points says nothing. */
+    public static function since(Carbon $first): self
+    {
+        $from = $first->copy()->startOfDay();
+        $spanInDays = (int) $from->diffInDays(Carbon::today());
+
+        return new self(
+            type: self::CUSTOM,
+            from: $from,
+            to: Carbon::today()->endOfDay(),
+            bucket: match (true) {
+                $spanInDays <= 31 => self::BUCKET_DAY,
+                $spanInDays > self::MAX_CUSTOM_DAYS => self::BUCKET_YEAR,
+                default => self::BUCKET_MONTH,
+            },
+        );
+    }
+
+    /**
+     * The period this one is compared with: the same length of the calendar unit before it, ending where this one has got to. Half of December
+     * is held against the same half of November and not against all of it, so a running period is never read as a fall.
+     */
+    public function previous(): self
+    {
+        $until = $this->to->copy()->min(Carbon::now());
+        $until = $until->lessThan($this->from) ? $this->to->copy() : $until;
+        $days = (int) $this->from->copy()->startOfDay()->diffInDays($this->to->copy()->startOfDay()) + 1;
+
+        $before = static fn (Carbon $moment, string $type): Carbon => match ($type) {
+            self::TODAY => $moment->copy()->subDay(),
+            self::THIS_WEEK => $moment->copy()->subWeek(),
+            self::THIS_MONTH => $moment->copy()->subMonthNoOverflow(),
+            self::THIS_YEAR => $moment->copy()->subYearNoOverflow(),
+            default => $moment->copy()->subDays($days),
+        };
+
+        return new self(
+            type: $this->type,
+            from: $before($this->from, $this->type),
+            to: $before($until, $this->type),
+            bucket: $this->bucket,
+        );
+    }
+
+    /**
+     * The first moment of every bucket of the period, in order: what a chart stands on, whatever words are written under it.
+     *
+     * @return list<Carbon>
+     */
+    public function moments(): array
+    {
+        $moments = [];
+        $cursor = match ($this->bucket) {
+            self::BUCKET_MONTH => $this->from->copy()->startOfMonth(),
+            self::BUCKET_YEAR => $this->from->copy()->startOfYear(),
+            default => $this->from->copy(),
+        };
+
+        while ($cursor->lessThanOrEqualTo($this->to)) {
+            $moments[] = $cursor->copy();
+            $cursor = match ($this->bucket) {
+                self::BUCKET_HOUR => $cursor->addHour(),
+                self::BUCKET_WEEKDAY, self::BUCKET_DAY => $cursor->addDay(),
+                self::BUCKET_MONTH => $cursor->addMonthNoOverflow(),
+                default => $cursor->addYear(),
+            };
+        }
+
+        return $moments;
+    }
+
     public static function dayOf(?string $value): ?Carbon
     {
         if ($value === null || trim($value) === '') {
@@ -182,20 +253,7 @@ final class ReportWindow
      */
     public function emptySeries(): array
     {
-        $series = [];
-        $cursor = $this->from->copy();
-
-        while ($cursor->lessThanOrEqualTo($this->to)) {
-            $series[$this->labelFor($cursor)] = 0;
-            $cursor = match ($this->bucket) {
-                self::BUCKET_HOUR => $cursor->addHour(),
-                self::BUCKET_WEEKDAY, self::BUCKET_DAY => $cursor->addDay(),
-                self::BUCKET_MONTH => $cursor->addMonthNoOverflow(),
-                default => $cursor->addYear(),
-            };
-        }
-
-        return $series;
+        return array_fill_keys(array_map($this->labelFor(...), $this->moments()), 0);
     }
 
     /** The bucket a row's timestamp belongs to, in the same vocabulary [emptySeries] uses. */

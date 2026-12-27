@@ -4674,4 +4674,10 @@ return [
 	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'এই ইন্টারফেস অর্থ, সাইন ইন বা মোছার সঙ্গে সম্পর্কিত, তাই এটি এখান থেকে পাঠানো হয় না',
 	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'এই ইন্টারফেস তথ্য পরিবর্তন করে, আর এই পৃষ্ঠা থেকে পরিবর্তন বন্ধ আছে',
 	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'সম্প্রতি রোলআপ চলেনি, তাই সাম্প্রতিক দিনগুলোর তথ্য অসম্পূর্ণ হতে পারে',
+	'everything_else' => 'বাকি সব',
+	'without_a_category' => 'বিভাগ ছাড়া',
+	'point_of_sale' => 'বিক্রয় কেন্দ্র',
+	'choose_one_of_your_markets' => 'আপনার বাজারগুলোর একটি বেছে নিন',
+	'the_goal_is_an_amount_of_money_or_nothing_to_take_it_away' => 'লক্ষ্যটি টাকার অঙ্কে লিখুন, অথবা লক্ষ্যটি সরাতে খালি রাখুন',
+	'the_goal_of_the_month_is_saved' => 'মাসের লক্ষ্য সংরক্ষিত হয়েছে',
 ];

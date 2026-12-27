@@ -52,6 +52,7 @@ use App\Http\Controllers\Admin\TransactionReportController;
 use App\Http\Controllers\Admin\Vendor\VendorController;
 use App\Http\Controllers\Admin\VendorProductSaleReportController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardFiguresController;
 use Modules\AI\app\Http\Controllers\Admin\AIProductController;
 use Modules\AI\app\Http\Controllers\API\V3\AIAuctionProductController;
 
@@ -181,6 +182,10 @@ final class StaffProductInventory
         DashboardController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
             'reason' => 'The counters of products, stock and restock requests, and the top lists of products, narrowed to the employee\'s countries (the request is bound). Every action has a rule in StaffOrderRoutes.',
+        ],
+        DashboardFiguresController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 3',
+            'reason' => 'The best products and categories of a period and the state of the stock, narrowed to the employee\'s countries (the request is bound); the stock is told only to those who hold the catalogue. Every action has a rule in StaffOrderRoutes.',
         ],
         ReportController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',

@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DashboardFiguresController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
 use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
@@ -121,6 +122,10 @@ final class StaffOrderInventory
         DashboardController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
             'reason' => 'The counters, earnings and graphs, the top lists and the real-time poller of the dashboard read the orders, lines, money records and refunds of the employee\'s countries. The wallets (the admin wallet, the top vendors by earning, the auction wallet) cannot be told apart by country and are not shown to a restricted employee. Every action has a rule in StaffOrderRoutes.',
+        ],
+        DashboardFiguresController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 3',
+            'reason' => 'What a period sold, how the money was shared, the stages, hours and channels of its orders and its best products, all counted from the orders and money records of the employee\'s countries. The goal of a market is set by those who see the whole platform. Every action has a rule in StaffOrderRoutes.',
         ],
         OrderReportController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',

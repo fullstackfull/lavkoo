@@ -4524,4 +4524,10 @@ return [
 	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'यह इंटरफ़ेस पैसे, साइन इन या हटाने से जुड़ा है, इसलिए इसे यहाँ से नहीं भेजा जाता',
 	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'यह इंटरफ़ेस डेटा बदलता है, और इस पृष्ठ से बदलाव बंद है',
 	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'रोलअप हाल ही में नहीं चला है, इसलिए पिछले कुछ दिनों के आँकड़े अधूरे हो सकते हैं',
+	'everything_else' => 'बाकी सब',
+	'without_a_category' => 'बिना श्रेणी के',
+	'point_of_sale' => 'बिक्री केंद्र',
+	'choose_one_of_your_markets' => 'अपने किसी एक बाज़ार को चुनें',
+	'the_goal_is_an_amount_of_money_or_nothing_to_take_it_away' => 'लक्ष्य को राशि के रूप में लिखें, या उसे हटाने के लिए खाली छोड़ें',
+	'the_goal_of_the_month_is_saved' => 'महीने का लक्ष्य सहेज लिया गया है',
 ];

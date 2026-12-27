@@ -22321,4 +22321,10 @@ return [
 	'global_count' => 'العدد العام',
 	'Legacy_withdrawals_are_mirrored_into_the_ledger' => 'السحوبات القديمة مسجّلة في الدفتر',
 	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة',
+	'everything_else' => 'باقي الأقسام',
+	'without_a_category' => 'بلا قسم',
+	'point_of_sale' => 'نقطة البيع',
+	'choose_one_of_your_markets' => 'اختر أحد أسواقك',
+	'the_goal_is_an_amount_of_money_or_nothing_to_take_it_away' => 'اكتب مبلغ الهدف، أو اتركه فارغًا لإلغاء الهدف',
+	'the_goal_of_the_month_is_saved' => 'تم حفظ هدف الشهر',
 ];

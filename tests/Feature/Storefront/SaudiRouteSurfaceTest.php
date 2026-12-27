@@ -119,6 +119,11 @@ class SaudiRouteSurfaceTest extends TestCase
      * @var list<string>
      */
     private const DECLARED_ADDITIONS = [
+        // The dashboard's figures, fetched after the page has opened, and the goal a market sets itself for a month.
+        'GET admin/dashboard/sales | admin.dashboard.sales',
+        'GET admin/dashboard/goods | admin.dashboard.goods',
+        'GET admin/dashboard/earnings | admin.dashboard.earnings',
+        'POST admin/dashboard/goal | admin.dashboard.goal',
         // F-046, what a discount of the platform asks a shop to pay: the shop reads it and answers, the administration reads the answers.
         'GET admin/coupon/agreements | admin.coupon.agreements',
         'GET vendor/platform-offers | vendor.platform-offers.index',
