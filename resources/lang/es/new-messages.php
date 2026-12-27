@@ -11765,4 +11765,5 @@ return [
 	'withdrawal_method_updated_successfully' => 'Método de retiro actualizado',
 	'this_email_is_turned_on' => 'Este correo está activado',
 	'this_email_is_turned_off' => 'Este correo está desactivado',
+	'switch_the_default_currency_to' => 'Cambiar la moneda predeterminada a',
 ];

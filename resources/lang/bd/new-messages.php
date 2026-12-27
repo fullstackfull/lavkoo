@@ -4608,4 +4608,5 @@ return [
 	'withdrawal_method_updated_successfully' => 'উত্তোলন পদ্ধতি হালনাগাদ হয়েছে',
 	'this_email_is_turned_on' => 'এই ইমেইল চালু করা হয়েছে',
 	'this_email_is_turned_off' => 'এই ইমেইল বন্ধ করা হয়েছে',
+	'switch_the_default_currency_to' => 'ডিফল্ট মুদ্রা পরিবর্তন করুন',
 ];

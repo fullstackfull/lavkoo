@@ -29,6 +29,14 @@ const PanelConfirmation = {
         return fields;
     },
 
+    /** The same for a form that is sent as it stands: a field drawn outside it leaves with it only when it names it. */
+    fieldsFor(form) {
+        const fields = PanelConfirmation.fieldsOf(form);
+        fields?.querySelectorAll('[name]:not([form])').forEach((field) => field.setAttribute('form', form.id));
+
+        return fields;
+    },
+
     /** A dialog's own text with the fields under it. */
     under(text, fields) {
         const body = document.createElement('div');

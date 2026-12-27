@@ -4458,4 +4458,5 @@ return [
 	'withdrawal_method_updated_successfully' => 'निकासी विधि अपडेट हो गई',
 	'this_email_is_turned_on' => 'यह ईमेल चालू है',
 	'this_email_is_turned_off' => 'यह ईमेल बंद है',
+	'switch_the_default_currency_to' => 'डिफ़ॉल्ट मुद्रा बदलें',
 ];

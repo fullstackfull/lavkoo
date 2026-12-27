@@ -45,15 +45,16 @@ class SettingsPanel implements Panel
      * a stored row actually changes.
      *
      * Everything else is read straight from config() by whatever consumes it — the sink, the
-     * rollup command, the recorders — so a database row for those keys would be stored and then
-     * ignored. Checked against the callers: Checks/*, StoragePanel and EnergyCollector.
+     * recorders — so a database row for those keys would be stored and then ignored. Checked
+     * against the callers: Checks/*, StoragePanel, EnergyCollector and the rollup command, which
+     * prunes by the stored lifetimes.
      *
      * `ssl_url` and `synthetics` are not prefixes but whole keys, and both are genuinely read back
      * — SslCheck and SyntheticCheck ask MonitoringSettings for them — so omitting them told an
      * operator their stored rows were dead weight when those rows are the only way to configure
      * either check.
      */
-    private const OVERRIDABLE_PREFIXES = ['thresholds.', 'energy.', 'ssl_url', 'synthetics'];
+    private const OVERRIDABLE_PREFIXES = ['thresholds.', 'retention.', 'energy.', 'ssl_url', 'synthetics'];
 
     /** The settings table is bounded by its unique key; this is the guard against a surprise. */
     private const MAX_STORED_ROWS = 200;

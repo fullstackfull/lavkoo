@@ -12724,4 +12724,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'withdrawal_method_updated_successfully' => 'حُدّثت طريقة السحب',
 	'this_email_is_turned_on' => 'فُعّلت هذه الرسالة',
 	'this_email_is_turned_off' => 'أُوقفت هذه الرسالة',
+	'switch_the_default_currency_to' => 'تغيير العملة الأساسية إلى',
 ];

@@ -2,7 +2,12 @@
 
 namespace Tests\Feature\Monitoring;
 
+use App\Services\AuditLogger;
+use App\Services\Monitoring\Collectors\QueueCollector;
+use App\Services\Monitoring\FailedJobs;
+use App\Services\Monitoring\Panels\QueuesPanel;
 use App\Services\Telemetry\SystemHealthService;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -144,6 +149,37 @@ class FailedJobsSinkTest extends TestCase
         $row = DB::table('failed_jobs')->first();
         $this->assertNotNull($row, 'QUEUE_FAILED_DRIVER is an operator setting, so both drivers Laravel offers must land somewhere');
         $this->assertNotNull($row->uuid, 'the uuid driver writes one, which is why the column is there and nullable');
+    }
+
+    /** The page offered neither button with the driver this platform ships with, which writes no uuid. */
+    public function test_a_failed_job_can_be_put_back_or_thrown_away_whichever_driver_recorded_it(): void
+    {
+        $this->migration()->up();
+        $this->buildTheJobsTable();
+        $this->mock(AuditLogger::class)->shouldReceive('record');
+
+        foreach (['database', 'database-uuids'] as $driver) {
+            config(['queue.failed.driver' => $driver]);
+            app()->forgetInstance('queue.failer');
+            foreach (['retry' => 1, 'forget' => 0] as $act => $waiting) {
+                DB::table('jobs')->delete();
+                $this->recordAFailure();
+                $jobs = app()->make(FailedJobs::class, ['failed' => app('queue.failer')]);
+
+                $this->assertSame(['ok' => true], $jobs->{$act}(FailedJobs::keyOf(row: DB::table('failed_jobs')->first())), "$driver: $act");
+                $this->assertSame([0, $waiting], [DB::table('failed_jobs')->count(), DB::table('jobs')->count()], "$driver: $act");
+            }
+        }
+    }
+
+    public function test_the_page_is_given_what_the_buttons_of_a_failed_job_need(): void
+    {
+        $this->migration()->up();
+        $this->buildTheJobsTable();
+        $this->recordAFailure();
+        $failures = Closure::bind(fn (): array => $this->failures(['recent_failures' => app(QueueCollector::class)->collect()['recent_failures']]), app(QueuesPanel::class), QueuesPanel::class)();
+
+        $this->assertSame((string) DB::table('failed_jobs')->value('id'), $failures['rows'][0]['uuid']);
     }
 
     public function test_a_failure_stamped_past_2038_survives_the_round_trip(): void

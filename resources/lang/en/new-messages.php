@@ -15381,4 +15381,5 @@ return [
 	'withdrawal_method_updated_successfully' => 'Withdrawal method updated',
 	'this_email_is_turned_on' => 'This email is turned on',
 	'this_email_is_turned_off' => 'This email is turned off',
+	'switch_the_default_currency_to' => 'Switch the default currency to',
 ];

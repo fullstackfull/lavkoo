@@ -566,21 +566,22 @@ const groups = {
         await step('RT-c774f771f8', 'an address to be looked at is added', true, async () => { await send('POST', '/admin/monitoring/actions/synthetics/add', { name: 'tick', url: `${BASE}/` }); return JSON.stringify(rows('SELECT value FROM monitoring_settings')).includes('tick'); });
         await step('RT-779e9dbef7', 'an address is looked at no more', false, async () => { await send('POST', '/admin/monitoring/actions/synthetics/remove', { name: 'tick' }); return JSON.stringify(rows('SELECT value FROM monitoring_settings')).includes('tick'); });
         await step('RT-9083bf3c1e', 'a job that failed is thrown away', '0', async () => {
-            const uuid = crypto.randomUUID();
-            made('failed_jobs', { uuid, connection: 'database', queue: 'default', payload: '{"displayName":"Tick"}', exception: 'Tick', failed_at: now.created_at });
-            await send('POST', `/admin/monitoring/queues/failed/forget/${uuid}`);
+            const id = made('failed_jobs', { connection: 'database', queue: 'default', payload: '{"displayName":"Tick"}', exception: 'Tick', failed_at: now.created_at });
+            await go(page, '/admin/monitoring/queues');
+            page.once('dialog', (dialog) => dialog.accept());
+            await Promise.all([page.waitForNavigation(), page.locator(`form[action$="/discard/${id}"] button`).click()]);
 
-            return one(`SELECT COUNT(*) FROM failed_jobs WHERE uuid='${uuid}'`);
+            return one(`SELECT COUNT(*) FROM failed_jobs WHERE id=${id}`);
         });
         await step('RT-e9255b607a', 'the days of a report are chosen', true, async () => (await send('POST', '/admin/report/set-date', { from: '2026-12-01', to: '2026-12-20' })).url.includes('from_date=2026-12-01&to_date=2026-12-20'));
         await step('RT-2b67fa54a4', 'the old address of the theme leads to the new one', true, async () => (await send('GET', '/admin/system-setup/theme/setup')).url.includes('/admin/theme'));
         await step('RT-b08af85438', 'the approval of an account of the books is taken back', null, async () => {
-            const id = made('odoo_account_mappings', { odoo_company_id: 1, fact_kind: 'tick', fact_code: `t${Date.now()}`, odoo_account_id: 1, approved_at: now.created_at, approved_by: 1, ...now });
+            const id = made('odoo_account_mappings', { odoo_company_id: 1, fact_kind: 'tick', fact_code: `t${Date.now()}`, odoo_account_id: 1, odoo_journal_id: 1, approved_at: now.created_at, approved_by: 1, ...now });
             await send('POST', `/admin/accounting/odoo/mapping/${id}/unapprove`);
 
             return one(`SELECT approved_at FROM odoo_account_mappings WHERE id=${id}`);
         });
-        await step('RT-a575c6a304', 'nothing is sent to the books before their address is kept', true, async () => (await send('POST', '/admin/accounting/odoo/outbox/drain')).text.includes('احفظ عنوان أودو أولًا'));
+        await step('RT-a575c6a304', 'nothing is sent to the books before their address is kept', true, async () => (await send('POST', '/admin/accounting/odoo/outbox/drain')).text.replace(/\\u([0-9a-f]{4})/g, (all, code) => String.fromCharCode(parseInt(code, 16))).includes('احفظ عنوان أودو أولًا'));
         await step('RT-04295950e4', 'a payment whose page never arrived is let go', ['failed', null], async () => {
             const id = made('myfatoorah_payment_attempts', { payment_request_id: `tick${Date.now()}`, attempt_number: 1, external_identifier: `tick${Date.now()}`, expected_amount: 10, expected_currency: 'SAR', status: 'created', mode: 'test', ...now });
             await send('POST', `/admin/third-party/payment-method/myfatoorah/attempts/${id}/never-created`);
@@ -614,6 +615,57 @@ const groups = {
             await send('POST', '/admin/system-setup/language/remove-key/bd', { key: 'reports' }, { asked: true });
 
             return (await send('GET', '/admin/system-setup/language/translate-list/bd')).json.some((row) => row.key === 'reports' && row.value === 'Tick word');
+        });
+        await step('RT-244dd3e4e1', 'a lifetime of the records is kept', '6', async () => {
+            await send('POST', '/admin/monitoring/actions/settings', { 'settings[retention.minute_days]': 6 });
+
+            return one("SELECT value FROM monitoring_settings WHERE `key`='retention.minute_days'");
+        });
+        await step('RT-b56299ebb9', 'the pictures of the box about the application are taken off the blog', 0, async () => {
+            rows("DELETE FROM business_settings WHERE type IN ('blog_feature_download_app_icon','blog_feature_download_app_background')");
+            made('business_settings', { type: 'blog_feature_download_app_icon', value: '{"image_name":"tick-icon.png","storage":"public"}', ...now });
+            made('business_settings', { type: 'blog_feature_download_app_background', value: '{"image_name":"tick-back.png","storage":"public"}', ...now });
+            await send('POST', '/admin/blog/delete-image', { icon: 'tick-icon.png', image: 'tick-back.png' });
+
+            return Number(one("SELECT COUNT(*) FROM business_settings WHERE type IN ('blog_feature_download_app_icon','blog_feature_download_app_background')"));
+        });
+        const kept = process.env.WORLD_ENV_FILE;
+        if (kept) {
+            await step('RT-d23c7cd36e', 'the mode of the application is written in its own file', true, async () => {
+                await send('POST', '/admin/system-setup/environment-setup', { app_debug: 'false', app_mode: 'dev' }, { asked: true });
+
+                return fs.readFileSync(kept, 'utf8').includes('APP_MODE=dev');
+            });
+            await step('RT-a56f0be523', 'the safe address is asked for in its own file', true, async () => {
+                await send('POST', '/admin/system-setup/environment-update-force-https', { force_https: 'true' }, { asked: true });
+
+                return fs.readFileSync(kept, 'utf8').includes('FORCE_HTTPS=true');
+            });
+        }
+        await step('RT-33f2e431cc', 'the keys that sign the bearers are prepared', true, async () => {
+            const before = Number(one('SELECT COUNT(*) FROM oauth_clients'));
+            await send('POST', '/admin/system-setup/install-passport', {}, { asked: true });
+
+            return Number(one('SELECT COUNT(*) FROM oauth_clients')) > before;
+        });
+        await step('RT-930b063766', 'the name of MyFatoorah and the keys of its trial account are kept', [true, true, true], async () => {
+            await send('PUT', '/admin/third-party/payment-method/myfatoorah/settings', { mode: 'test', gateway_title: 'Tick MyFatoorah', test_api_key: 'tick-not-a-key' }, { asked: true });
+            const kept = rows("SELECT * FROM addon_settings WHERE key_name='fatoorah'")[0] || {};
+            const drawn = (await send('GET', '/admin/third-party/payment-method/myfatoorah')).text;
+
+            return [JSON.stringify(kept).includes('Tick MyFatoorah'), !JSON.stringify(kept).includes('tick-not-a-key'), !drawn.includes('tick-not-a-key')];
+        });
+        const goods = () => Number(one('SELECT COUNT(*) FROM products'));
+        await step('RT-161bd942f0,FM-006394c470', 'goods of M5azn are not taken in before the operator has checked how their fields are read', [true, 'new'], async () => {
+            const [before, item] = [goods(), one("SELECT id FROM provider_catalog_items WHERE provider='m5azn' LIMIT 1")];
+            await send('POST', `/admin/fulfillment-providers/m5azn/products/${item}/import`);
+
+            return [goods() === before, one(`SELECT status FROM provider_catalog_items WHERE id=${item}`)];
+        });
+        await step('RT-3d511e3fa8,FM-1aa1060490', 'taking in all the goods of M5azn answers with what became of each', true, async () => {
+            const before = goods();
+
+            return (await send('POST', '/admin/fulfillment-providers/m5azn/products/import-all')).status === 200 && goods() === before;
         });
     },
 };
