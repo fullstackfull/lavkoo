@@ -671,6 +671,12 @@
             "path": "docs/final-validation/results/e2-doors.jsonl",
             "line": 66,
             "reason": "A telephone the test world made up for a shop or a customer who does not exist, in what a check read from a page; the file holds the code of the country alone now."
+        },
+        {
+            "rule": "email-address",
+            "path": "docs/gcc/ARABIC_TEXT_FOR_REVIEW.md",
+            "line": 5071,
+            "reason": "The reader's list repeats a placeholder that has stood in resources/lang/ae/new-messages.php from the start: an example address shown in an empty field, nobody's own."
         }
     ]
 }

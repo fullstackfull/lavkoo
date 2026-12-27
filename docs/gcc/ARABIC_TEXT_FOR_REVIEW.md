@@ -27661,12 +27661,12 @@ $opening('brushes', ['ar' => 'فرش المكياج: أيها لماذا؟', 'en
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-75 lines in 2 pull requests; 278 is the number the open work of the validation will take.
+390 lines in 2 pull requests; 278 is the number the open work of the validation will take.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
-| 278 | 3 | The rest of the validation: every control that could be pressed |
+| 278 | 318 | The rest of the validation: every control that could be pressed |
 
 ## PR 220
 
@@ -27749,9 +27749,324 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 
 | File | Key | Text |
 |---|---|---|
+| `resources/lang/ae/new-messages.php` | `we_will_send_you_a_temporary_OTP_via_phone` | سنرسل إلى هاتفك رمز تحقق مؤقتًا |
+| `resources/lang/ae/new-messages.php` | `vendor_will_recover_his_password_though_otp` | يستعيد البائع كلمة المرور برمز تحقق يصله |
+| `resources/lang/ae/new-messages.php` | `OTP_Configuration` | إعدادات رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `OTP_Login` | الدخول برمز التحقق |
+| `resources/lang/ae/new-messages.php` | `OTP_Setup` | إعداد رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `this_otp_setup_section_is_to_manage_customer_otp_attempts.` | من هنا تحدد عدد محاولات إدخال رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `if_this_feature_is_active_customers_get_the_otp_through_firebase` | عند تفعيل هذه الميزة يصل رمز التحقق إلى العملاء عبر Firebase |
+| `resources/lang/ae/new-messages.php` | `enter_your_OTP` | أدخل رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `password_reset_otp_sent` | أُرسل رمز إعادة تعيين كلمة المرور |
+| `resources/lang/ae/new-messages.php` | `provide_your_otp_and_proceed` | أدخل رمز التحقق ثم تابع |
+| `resources/lang/ae/new-messages.php` | `merchant_email` | بريد التاجر الإلكتروني |
+| `resources/lang/ae/new-messages.php` | `messaging_service_sid` | معرّف خدمة الرسائل (SID) |
+| `resources/lang/ae/new-messages.php` | `otp_template` | نص رسالة رمز التحقق |
+| `resources/lang/ae/new-messages.php` | `sid` | معرّف الحساب (SID) |
+| `resources/lang/ae/new-messages.php` | `store_password` | كلمة مرور المتجر |
 | `resources/lang/ae/new-messages.php` | `monitoring_keeps_nothing_on_this_server_its_tables_are_not_there` | المراقبة لا تحفظ شيئًا على هذا الخادم: جداولها غير موجودة |
+| `resources/lang/ae/new-messages.php` | `zender_settings_not_found` | لم تُحفظ إعدادات Zender بعد |
+| `resources/lang/ae/new-messages.php` | `zender_api_secret_is_missing` | مفتاح Zender غير موجود |
+| `resources/lang/ae/new-messages.php` | `zender_base_url_is_missing` | رابط Zender غير موجود |
+| `resources/lang/ae/new-messages.php` | `sms_mode_is_missing` | اختر طريقة إرسال الرسائل النصية |
+| `resources/lang/ae/new-messages.php` | `device_id_is_missing` | رقم الجهاز غير موجود |
+| `resources/lang/ae/new-messages.php` | `gateway_id_is_missing` | رقم البوابة غير موجود |
+| `resources/lang/ae/new-messages.php` | `test_sms_was_handed_over` | سُلّمت الرسالة التجريبية إلى Zender |
+| `resources/lang/ae/new-messages.php` | `zender_refused_the_text_message` | رفض Zender الرسالة النصية |
+| `resources/lang/ae/new-messages.php` | `the_test_text_message_could_not_be_sent` | تعذّر إرسال الرسالة النصية التجريبية |
+| `resources/lang/ae/new-messages.php` | `whatsapp_account_is_missing` | حساب واتساب غير موجود |
+| `resources/lang/ae/new-messages.php` | `test_whatsapp_message_was_handed_over` | سُلّمت رسالة واتساب التجريبية إلى Zender |
+| `resources/lang/ae/new-messages.php` | `zender_refused_the_whatsapp_message` | رفض Zender رسالة واتساب |
+| `resources/lang/ae/new-messages.php` | `the_test_whatsapp_message_could_not_be_sent` | تعذّر إرسال رسالة واتساب التجريبية |
+| `resources/lang/ae/new-messages.php` | `choose_how_zender_sends` | اختر نوع الإرسال عبر Zender |
+| `resources/lang/ae/new-messages.php` | `lynomia_chat_is_not_switched_on` | ربط Lynomia Chat غير مفعّل. فعّله من صفحة الربط أولًا |
+| `resources/lang/ks/messages.php` | `OTP_Configuration` | إعدادات رمز التحقق |
+| `resources/lang/ks/messages.php` | `OTP_Login` | الدخول برمز التحقق |
+| `resources/lang/ks/messages.php` | `OTP_Setup` | إعداد رمز التحقق |
+| `resources/lang/ks/messages.php` | `enter_your_OTP` | أدخل رمز التحقق |
+| `resources/lang/ks/messages.php` | `if_this_feature_is_active_customers_get_the_otp_through_firebase` | عند تفعيل هذه الميزة يصل رمز التحقق إلى العملاء عبر Firebase |
+| `resources/lang/ks/messages.php` | `merchant_email` | بريد التاجر الإلكتروني |
+| `resources/lang/ks/messages.php` | `messaging_service_sid` | معرّف خدمة الرسائل (SID) |
+| `resources/lang/ks/messages.php` | `otp_template` | نص رسالة رمز التحقق |
+| `resources/lang/ks/messages.php` | `password_reset_otp_sent` | أُرسل رمز إعادة تعيين كلمة المرور |
+| `resources/lang/ks/messages.php` | `provide_your_otp_and_proceed` | أدخل رمز التحقق ثم تابع |
+| `resources/lang/ks/messages.php` | `sid` | معرّف الحساب (SID) |
+| `resources/lang/ks/messages.php` | `store_password` | كلمة مرور المتجر |
+| `resources/lang/ks/messages.php` | `this_otp_setup_section_is_to_manage_customer_otp_attempts.` | من هنا تحدد عدد محاولات إدخال رمز التحقق |
+| `resources/lang/ks/messages.php` | `vendor_will_recover_his_password_though_otp` | يستعيد البائع كلمة المرور برمز تحقق يصله |
+| `resources/lang/ks/messages.php` | `we_will_send_you_a_temporary_OTP_via_phone` | سنرسل إلى هاتفك رمز تحقق مؤقتًا |
 | `resources/lang/ks/new-messages.php` | `monitoring_keeps_nothing_on_this_server_its_tables_are_not_there` | المراقبة لا تحفظ شيئًا على هذا الخادم: جداولها غير موجودة |
+| `resources/lang/ks/new-messages.php` | `zender_settings_not_found` | لم تُحفظ إعدادات Zender بعد |
+| `resources/lang/ks/new-messages.php` | `zender_api_secret_is_missing` | مفتاح Zender غير موجود |
+| `resources/lang/ks/new-messages.php` | `zender_base_url_is_missing` | رابط Zender غير موجود |
+| `resources/lang/ks/new-messages.php` | `sms_mode_is_missing` | اختر طريقة إرسال الرسائل النصية |
+| `resources/lang/ks/new-messages.php` | `device_id_is_missing` | رقم الجهاز غير موجود |
+| `resources/lang/ks/new-messages.php` | `gateway_id_is_missing` | رقم البوابة غير موجود |
+| `resources/lang/ks/new-messages.php` | `test_sms_was_handed_over` | سُلّمت الرسالة التجريبية إلى Zender |
+| `resources/lang/ks/new-messages.php` | `zender_refused_the_text_message` | رفض Zender الرسالة النصية |
+| `resources/lang/ks/new-messages.php` | `the_test_text_message_could_not_be_sent` | تعذّر إرسال الرسالة النصية التجريبية |
+| `resources/lang/ks/new-messages.php` | `whatsapp_account_is_missing` | حساب واتساب غير موجود |
+| `resources/lang/ks/new-messages.php` | `test_whatsapp_message_was_handed_over` | سُلّمت رسالة واتساب التجريبية إلى Zender |
+| `resources/lang/ks/new-messages.php` | `zender_refused_the_whatsapp_message` | رفض Zender رسالة واتساب |
+| `resources/lang/ks/new-messages.php` | `the_test_whatsapp_message_could_not_be_sent` | تعذّر إرسال رسالة واتساب التجريبية |
+| `resources/lang/ks/new-messages.php` | `choose_how_zender_sends` | اختر نوع الإرسال عبر Zender |
+| `resources/lang/ks/new-messages.php` | `lynomia_chat_is_not_switched_on` | ربط Lynomia Chat غير مفعّل. فعّله من صفحة الربط أولًا |
+| `resources/lang/sa/messages.php` | `OTP_Login` | الدخول برمز التحقق |
+| `resources/lang/sa/messages.php` | `OTP_Setup` | إعداد رمز التحقق |
+| `resources/lang/sa/messages.php` | `enter_your_OTP` | أدخل رمز التحقق |
+| `resources/lang/sa/messages.php` | `if_this_feature_is_active_customers_get_the_otp_through_firebase` | عند تفعيل هذه الميزة يصل رمز التحقق إلى العملاء عبر Firebase |
+| `resources/lang/sa/messages.php` | `merchant_email` | بريد التاجر الإلكتروني |
+| `resources/lang/sa/messages.php` | `messaging_service_sid` | معرّف خدمة الرسائل (SID) |
+| `resources/lang/sa/messages.php` | `otp_template` | نص رسالة رمز التحقق |
+| `resources/lang/sa/messages.php` | `password_reset_otp_sent` | أُرسل رمز إعادة تعيين كلمة المرور |
+| `resources/lang/sa/messages.php` | `provide_your_otp_and_proceed` | أدخل رمز التحقق ثم تابع |
+| `resources/lang/sa/messages.php` | `sid` | معرّف الحساب (SID) |
+| `resources/lang/sa/messages.php` | `store_password` | كلمة مرور المتجر |
+| `resources/lang/sa/messages.php` | `this_otp_setup_section_is_to_manage_customer_otp_attempts.` | من هنا تحدد عدد محاولات إدخال رمز التحقق |
+| `resources/lang/sa/messages.php` | `vendor_will_recover_his_password_though_otp` | يستعيد البائع كلمة المرور برمز تحقق يصله |
+| `resources/lang/sa/messages.php` | `we_will_send_you_a_temporary_OTP_via_phone` | سنرسل إلى هاتفك رمز تحقق مؤقتًا |
 | `resources/lang/sa/new-messages.php` | `monitoring_keeps_nothing_on_this_server_its_tables_are_not_there` | المراقبة لا تحفظ شيئًا على هذا الخادم: جداولها غير موجودة |
+| `resources/lang/sa/new-messages.php` | `zender_settings_not_found` | لم تُحفظ إعدادات Zender بعد |
+| `resources/lang/sa/new-messages.php` | `zender_api_secret_is_missing` | مفتاح Zender غير موجود |
+| `resources/lang/sa/new-messages.php` | `zender_base_url_is_missing` | رابط Zender غير موجود |
+| `resources/lang/sa/new-messages.php` | `sms_mode_is_missing` | اختر طريقة إرسال الرسائل النصية |
+| `resources/lang/sa/new-messages.php` | `device_id_is_missing` | رقم الجهاز غير موجود |
+| `resources/lang/sa/new-messages.php` | `gateway_id_is_missing` | رقم البوابة غير موجود |
+| `resources/lang/sa/new-messages.php` | `test_sms_was_handed_over` | سُلّمت الرسالة التجريبية إلى Zender |
+| `resources/lang/sa/new-messages.php` | `zender_refused_the_text_message` | رفض Zender الرسالة النصية |
+| `resources/lang/sa/new-messages.php` | `the_test_text_message_could_not_be_sent` | تعذّر إرسال الرسالة النصية التجريبية |
+| `resources/lang/sa/new-messages.php` | `whatsapp_account_is_missing` | حساب واتساب غير موجود |
+| `resources/lang/sa/new-messages.php` | `test_whatsapp_message_was_handed_over` | سُلّمت رسالة واتساب التجريبية إلى Zender |
+| `resources/lang/sa/new-messages.php` | `zender_refused_the_whatsapp_message` | رفض Zender رسالة واتساب |
+| `resources/lang/sa/new-messages.php` | `the_test_whatsapp_message_could_not_be_sent` | تعذّر إرسال رسالة واتساب التجريبية |
+| `resources/lang/sa/new-messages.php` | `choose_how_zender_sends` | اختر نوع الإرسال عبر Zender |
+| `resources/lang/sa/new-messages.php` | `lynomia_chat_is_not_switched_on` | ربط Lynomia Chat غير مفعّل. فعّله من صفحة الربط أولًا |
+| `resources/lang/sa/validation.php` | `access_token` | رمز الوصول |
+| `resources/lang/sa/validation.php` | `account` | الحساب |
+| `resources/lang/sa/validation.php` | `account_number` | رقم الحساب |
+| `resources/lang/sa/validation.php` | `address_city_id` | المدينة |
+| `resources/lang/sa/validation.php` | `android_package_name` | اسم حزمة أندرويد |
+| `resources/lang/sa/validation.php` | `api_key` | مفتاح واجهة برمجة التطبيقات |
+| `resources/lang/sa/validation.php` | `api_secret` | المفتاح السري لواجهة البرمجة |
+| `resources/lang/sa/validation.php` | `api_url` | رابط واجهة البرمجة |
+| `resources/lang/sa/validation.php` | `app_key` | مفتاح التطبيق |
+| `resources/lang/sa/validation.php` | `app_secret` | سر التطبيق |
+| `resources/lang/sa/validation.php` | `app_type` | نوع التطبيق |
+| `resources/lang/sa/validation.php` | `approval_reason` | سبب الاعتماد |
+| `resources/lang/sa/validation.php` | `approved_note` | ملاحظة القبول |
+| `resources/lang/sa/validation.php` | `attribute_id` | الخاصية |
+| `resources/lang/sa/validation.php` | `auth_key` | مفتاح المصادقة |
+| `resources/lang/sa/validation.php` | `banner` | بانر |
+| `resources/lang/sa/validation.php` | `barcodes` | الباركود |
+| `resources/lang/sa/validation.php` | `base_cost` | التكلفة الأساسية |
+| `resources/lang/sa/validation.php` | `base_url` | عنوان URL الأساسي |
+| `resources/lang/sa/validation.php` | `batch_number` | رقم الدفعة |
+| `resources/lang/sa/validation.php` | `bonus_type` | نوع المكافأة |
+| `resources/lang/sa/validation.php` | `bundle_id` | معرّف الحزمة |
+| `resources/lang/sa/validation.php` | `callback_url` | عنوان URL لرد الاتصال |
+| `resources/lang/sa/validation.php` | `canonical_url` | الرابط الأساسي (canonical) |
+| `resources/lang/sa/validation.php` | `channel` | القناة |
+| `resources/lang/sa/validation.php` | `clearance_reference` | مرجع التصريح |
+| `resources/lang/sa/validation.php` | `client_id` | معرف العميل |
+| `resources/lang/sa/validation.php` | `client_secret` | سر العميل |
+| `resources/lang/sa/validation.php` | `commercial_registration_number` | رقم السجل التجاري |
+| `resources/lang/sa/validation.php` | `commission` | العمولة |
+| `resources/lang/sa/validation.php` | `company` | الشركة |
+| `resources/lang/sa/validation.php` | `company_email` | بريد الشركة الإلكتروني |
+| `resources/lang/sa/validation.php` | `company_id` | معرف الشركة |
+| `resources/lang/sa/validation.php` | `company_name` | اسم الشركة |
+| `resources/lang/sa/validation.php` | `company_phone` | هاتف الشركة |
+| `resources/lang/sa/validation.php` | `conditions` | الشروط |
+| `resources/lang/sa/validation.php` | `confirmed_on` | تاريخ التأكيد |
+| `resources/lang/sa/validation.php` | `contact_name` | اسم جهة الاتصال |
+| `resources/lang/sa/validation.php` | `countries` | الدول |
+| `resources/lang/sa/validation.php` | `coupons` | الكوبونات |
+| `resources/lang/sa/validation.php` | `currency_model` | نموذج العملة |
+| `resources/lang/sa/validation.php` | `currency_rate` | سعر الصرف |
+| `resources/lang/sa/validation.php` | `database` | قاعدة البيانات |
+| `resources/lang/sa/validation.php` | `date_type` | نوع التاريخ |
+| `resources/lang/sa/validation.php` | `decimals` | عدد الخانات العشرية |
+| `resources/lang/sa/validation.php` | `decision` | القرار |
+| `resources/lang/sa/validation.php` | `default_language` | اللغة الافتراضية |
+| `resources/lang/sa/validation.php` | `delivery_type_id` | معرّف نوع التوصيل |
+| `resources/lang/sa/validation.php` | `denied_note` | ملاحظة الرفض |
+| `resources/lang/sa/validation.php` | `description_template` | قالب الوصف |
+| `resources/lang/sa/validation.php` | `destination` | الوجهة |
+| `resources/lang/sa/validation.php` | `destination_country` | بلد التوصيل |
+| `resources/lang/sa/validation.php` | `developer_console_rate_limit` | حد الطلبات في وحدة المطورين |
+| `resources/lang/sa/validation.php` | `direction` | الاتجاه |
+| `resources/lang/sa/validation.php` | `draft_image` | صورة المسودة |
+| `resources/lang/sa/validation.php` | `effective_from` | تاريخ بداية السريان |
+| `resources/lang/sa/validation.php` | `effective_to` | تاريخ نهاية السريان |
+| `resources/lang/sa/validation.php` | `encryption` | التشفير |
+| `resources/lang/sa/validation.php` | `end_date_time` | تاريخ الانتهاء ووقته |
+| `resources/lang/sa/validation.php` | `event` | الحدث |
+| `resources/lang/sa/validation.php` | `evidence` | الدليل |
+| `resources/lang/sa/validation.php` | `expect_status` | الحالة المتوقعة |
+| `resources/lang/sa/validation.php` | `expected_at` | تاريخ الوصول المتوقع |
+| `resources/lang/sa/validation.php` | `expire` | مدة الصلاحية |
+| `resources/lang/sa/validation.php` | `expiry_date` | تاريخ الانتهاء |
+| `resources/lang/sa/validation.php` | `field_name` | اسم الحقل |
+| `resources/lang/sa/validation.php` | `fields` | الحقول |
+| `resources/lang/sa/validation.php` | `fixed_amount` | مبلغ ثابت |
+| `resources/lang/sa/validation.php` | `free_over` | مجّاني فوق |
+| `resources/lang/sa/validation.php` | `from_path` | العنوان القديم |
+| `resources/lang/sa/validation.php` | `from_warehouse_id` | المستودع المُرسِل |
+| `resources/lang/sa/validation.php` | `fulfillment_mode` | وضع التجهيز والتنفيذ |
+| `resources/lang/sa/validation.php` | `gateway` | البوابة |
+| `resources/lang/sa/validation.php` | `gateway_title` | اسم وسيلة الدفع |
+| `resources/lang/sa/validation.php` | `host` | المضيف |
+| `resources/lang/sa/validation.php` | `hub_id` | معرّف المركز |
+| `resources/lang/sa/validation.php` | `icon` | الأيقونة |
+| `resources/lang/sa/validation.php` | `identity` | الهوية |
+| `resources/lang/sa/validation.php` | `idle_hours` | ساعات الخمول |
+| `resources/lang/sa/validation.php` | `input_name` | اسم الحقل |
+| `resources/lang/sa/validation.php` | `integration_id` | معرف التكامل |
+| `resources/lang/sa/validation.php` | `inventory_location_id` | موقع المخزون |
+| `resources/lang/sa/validation.php` | `invoice_date` | تاريخ الفاتورة |
+| `resources/lang/sa/validation.php` | `invoice_number` | رقم الفاتورة |
+| `resources/lang/sa/validation.php` | `invoices_numbered_from` | أول رقم للفواتير |
+| `resources/lang/sa/validation.php` | `ios_bundle_id` | معرّف حزمة iOS |
+| `resources/lang/sa/validation.php` | `item_id` | العنصر |
+| `resources/lang/sa/validation.php` | `item_purchase_point` | نقاط الشراء |
+| `resources/lang/sa/validation.php` | `items` | المنتجات |
+| `resources/lang/sa/validation.php` | `items_path` | مسار قائمة العناصر |
+| `resources/lang/sa/validation.php` | `key` | المفتاح |
+| `resources/lang/sa/validation.php` | `keywords` | الكلمات المفتاحية |
+| `resources/lang/sa/validation.php` | `language_code` | اللغة |
+| `resources/lang/sa/validation.php` | `languages` | اللغات |
+| `resources/lang/sa/validation.php` | `legal_name` | الاسم القانوني |
+| `resources/lang/sa/validation.php` | `live_api_key` | مفتاح API للإنتاج |
+| `resources/lang/sa/validation.php` | `location_id` | الموقع |
+| `resources/lang/sa/validation.php` | `loyalty_point_exchange_rate` | سعر تحويل نقاط الولاء |
+| `resources/lang/sa/validation.php` | `manual_price` | السعر اليدوي |
+| `resources/lang/sa/validation.php` | `match_type` | نوع المطابقة |
+| `resources/lang/sa/validation.php` | `max_age_hours` | أقصى عمر بالساعات |
+| `resources/lang/sa/validation.php` | `max_amount` | الحد الأقصى للمبلغ |
+| `resources/lang/sa/validation.php` | `max_bonus_amount` | أعلى مبلغ للمكافأة |
+| `resources/lang/sa/validation.php` | `max_order_total` | الحد الأقصى لإجمالي الطلب |
+| `resources/lang/sa/validation.php` | `max_publish_quantity` | أعلى كمية للنشر |
+| `resources/lang/sa/validation.php` | `maximum_add_fund_amount` | أعلى مبلغ لشحن المحفظة |
+| `resources/lang/sa/validation.php` | `merchant_email` | بريد التاجر الإلكتروني |
+| `resources/lang/sa/validation.php` | `merchant_id` | معرف التاجر |
+| `resources/lang/sa/validation.php` | `merchant_key` | مفتاح التاجر |
+| `resources/lang/sa/validation.php` | `merchant_website_link` | رابط موقع التاجر |
+| `resources/lang/sa/validation.php` | `meta_app_id` | معرّف تطبيق Meta |
+| `resources/lang/sa/validation.php` | `method` | الطريقة |
+| `resources/lang/sa/validation.php` | `min_add_money_amount` | أقل مبلغ للإضافة |
+| `resources/lang/sa/validation.php` | `min_amount` | الحد الأدنى للمبلغ |
+| `resources/lang/sa/validation.php` | `min_order_total` | الحد الأدنى لإجمالي الطلب |
+| `resources/lang/sa/validation.php` | `minimum_add_fund_amount` | أقل مبلغ لشحن المحفظة |
+| `resources/lang/sa/validation.php` | `minimum_cart_value` | الحد الأدنى لقيمة السلة |
+| `resources/lang/sa/validation.php` | `minimum_transfer_point` | أقل عدد نقاط للتحويل |
+| `resources/lang/sa/validation.php` | `mode` | الوضع |
+| `resources/lang/sa/validation.php` | `names` | الأسماء |
+| `resources/lang/sa/validation.php` | `national_length` | عدد أرقام الهاتف المحلي |
+| `resources/lang/sa/validation.php` | `offset` | رقم الصفحة |
+| `resources/lang/sa/validation.php` | `otp_template` | نص رسالة رمز التحقق |
+| `resources/lang/sa/validation.php` | `outcome` | النتيجة |
+| `resources/lang/sa/validation.php` | `package_name` | اسم الحزمة |
+| `resources/lang/sa/validation.php` | `packaging_id` | معرّف التغليف |
+| `resources/lang/sa/validation.php` | `page` | الصفحة |
+| `resources/lang/sa/validation.php` | `parent_id` | القسم الرئيسي |
+| `resources/lang/sa/validation.php` | `pasted_lines` | الأسطر الملصوقة |
+| `resources/lang/sa/validation.php` | `path` | المسار |
+| `resources/lang/sa/validation.php` | `paths` | المسارات |
+| `resources/lang/sa/validation.php` | `payment_note` | ملاحظة الدفع |
+| `resources/lang/sa/validation.php` | `payout_currency` | عملة التحويل |
+| `resources/lang/sa/validation.php` | `per_kg_cost` | الكلفة لكل كجم |
+| `resources/lang/sa/validation.php` | `percentage` | النسبة المئوية |
+| `resources/lang/sa/validation.php` | `period_end` | نهاية الفترة |
+| `resources/lang/sa/validation.php` | `period_start` | بداية الفترة |
+| `resources/lang/sa/validation.php` | `permissions` | الصلاحيات |
+| `resources/lang/sa/validation.php` | `phone_or_email` | الهاتف أو البريد الإلكتروني |
+| `resources/lang/sa/validation.php` | `pickup_address` | عنوان الاستلام |
+| `resources/lang/sa/validation.php` | `pickup_phone` | هاتف الاستلام |
+| `resources/lang/sa/validation.php` | `platform` | المنصة |
+| `resources/lang/sa/validation.php` | `port` | المنفذ |
+| `resources/lang/sa/validation.php` | `price_source` | مصدر السعر |
+| `resources/lang/sa/validation.php` | `private_key` | مفتاح خاص |
+| `resources/lang/sa/validation.php` | `product_provider` | مزوّد المنتج |
+| `resources/lang/sa/validation.php` | `profile_id` | معرف الملف الشخصي |
+| `resources/lang/sa/validation.php` | `project_id` | معرف المشروع |
+| `resources/lang/sa/validation.php` | `provider` | المزوّد |
+| `resources/lang/sa/validation.php` | `public_key` | المفتاح العام |
+| `resources/lang/sa/validation.php` | `rate_type` | نوع المعدل |
+| `resources/lang/sa/validation.php` | `received_at` | تاريخ الاستلام |
+| `resources/lang/sa/validation.php` | `ref_earning_exchange_rate` | مكافأة الإحالة |
+| `resources/lang/sa/validation.php` | `refund_request_id` | رقم طلب الاسترداد |
+| `resources/lang/sa/validation.php` | `regions` | المناطق |
+| `resources/lang/sa/validation.php` | `rejected_note` | ملاحظة الرفض |
+| `resources/lang/sa/validation.php` | `rejection_reason` | سبب الرفض |
+| `resources/lang/sa/validation.php` | `remote_id` | المعرّف لدى القناة |
+| `resources/lang/sa/validation.php` | `remote_label` | الاسم لدى القناة |
+| `resources/lang/sa/validation.php` | `resolution` | طريقة الحل |
+| `resources/lang/sa/validation.php` | `restriction_note` | ملاحظة التقييد |
+| `resources/lang/sa/validation.php` | `result` | النتيجة |
+| `resources/lang/sa/validation.php` | `return_window_days` | أيام نافذة الإرجاع |
+| `resources/lang/sa/validation.php` | `s3_bucket` | اسم مساحة التخزين |
+| `resources/lang/sa/validation.php` | `s3_key` | مفتاح التخزين |
+| `resources/lang/sa/validation.php` | `s3_region` | منطقة التخزين |
+| `resources/lang/sa/validation.php` | `s3_secret` | المفتاح السري للتخزين |
+| `resources/lang/sa/validation.php` | `s3_url` | رابط التخزين |
+| `resources/lang/sa/validation.php` | `safety_buffer` | مخزون الأمان |
+| `resources/lang/sa/validation.php` | `sales_commission` | عمولة المبيعات |
+| `resources/lang/sa/validation.php` | `secret_key` | المفتاح السري |
+| `resources/lang/sa/validation.php` | `seller_role_id` | الدور |
+| `resources/lang/sa/validation.php` | `sender` | المُرسل |
+| `resources/lang/sa/validation.php` | `sender_id` | اسم المُرسل |
+| `resources/lang/sa/validation.php` | `server_key` | مفتاح الخادم |
+| `resources/lang/sa/validation.php` | `service_type` | نوع الخدمة |
+| `resources/lang/sa/validation.php` | `severity` | الخطورة |
+| `resources/lang/sa/validation.php` | `shop_id` | المتجر |
+| `resources/lang/sa/validation.php` | `sid` | معرّف الحساب |
+| `resources/lang/sa/validation.php` | `site_key` | مفتاح الموقع |
+| `resources/lang/sa/validation.php` | `sla_max_cancellation_rate` | أعلى نسبة إلغاء |
+| `resources/lang/sa/validation.php` | `sla_max_refund_rate` | أعلى نسبة استرداد |
+| `resources/lang/sa/validation.php` | `sla_max_return_rate` | أعلى نسبة إرجاع |
+| `resources/lang/sa/validation.php` | `sla_min_rating` | أقل تقييم |
+| `resources/lang/sa/validation.php` | `sla_processing_hours` | ساعات التجهيز |
+| `resources/lang/sa/validation.php` | `source` | المصدر |
+| `resources/lang/sa/validation.php` | `started_at` | بدأت في |
+| `resources/lang/sa/validation.php` | `status_code` | رمز الحالة |
+| `resources/lang/sa/validation.php` | `stock_limit` | حد التنبيه للمخزون |
+| `resources/lang/sa/validation.php` | `store_id` | معرّف المتجر |
+| `resources/lang/sa/validation.php` | `store_password` | كلمة مرور المتجر |
+| `resources/lang/sa/validation.php` | `storefront` | المتجر |
+| `resources/lang/sa/validation.php` | `subscription_email` | البريد الإلكتروني للاشتراك |
+| `resources/lang/sa/validation.php` | `subscription_key` | مفتاح الاشتراك |
+| `resources/lang/sa/validation.php` | `supplier_name` | اسم المورّد |
+| `resources/lang/sa/validation.php` | `supported_country` | الدولة المدعومة |
+| `resources/lang/sa/validation.php` | `symbol` | الرمز |
+| `resources/lang/sa/validation.php` | `tax_class` | الفئة الضريبية |
+| `resources/lang/sa/validation.php` | `tax_number` | الرقم الضريبي |
+| `resources/lang/sa/validation.php` | `tax_registration_number` | رقم التسجيل الضريبي |
+| `resources/lang/sa/validation.php` | `template_category` | نوع القالب |
+| `resources/lang/sa/validation.php` | `template_language` | لغة القالب |
+| `resources/lang/sa/validation.php` | `template_name` | اسم القالب |
+| `resources/lang/sa/validation.php` | `terminal_id` | رقم نقطة البيع |
+| `resources/lang/sa/validation.php` | `terms_and_condition` | الشروط والأحكام |
+| `resources/lang/sa/validation.php` | `test_api_key` | مفتاح API للاختبار |
+| `resources/lang/sa/validation.php` | `text` | نص |
+| `resources/lang/sa/validation.php` | `ticket_priority` | أولوية التذكرة |
+| `resources/lang/sa/validation.php` | `ticket_type` | نوع التذكرة |
+| `resources/lang/sa/validation.php` | `timeout` | المهلة |
+| `resources/lang/sa/validation.php` | `title_template` | قالب العنوان |
+| `resources/lang/sa/validation.php` | `to_path` | العنوان الجديد |
+| `resources/lang/sa/validation.php` | `to_warehouse_id` | المستودع المستلِم |
+| `resources/lang/sa/validation.php` | `token` | رمز مميز |
+| `resources/lang/sa/validation.php` | `trade_name` | الاسم التجاري |
+| `resources/lang/sa/validation.php` | `units_restocked` | الوحدات المعادة إلى المخزون |
+| `resources/lang/sa/validation.php` | `units_written_off` | الوحدات المشطوبة |
+| `resources/lang/sa/validation.php` | `user_id` | المستخدم |
+| `resources/lang/sa/validation.php` | `user_identity` | البريد الإلكتروني أو الهاتف |
+| `resources/lang/sa/validation.php` | `valid_from` | ساري من |
+| `resources/lang/sa/validation.php` | `valid_to` | ساري حتى |
+| `resources/lang/sa/validation.php` | `validity` | فترة السريان |
+| `resources/lang/sa/validation.php` | `webhook_token` | رمز الويب هوك |
+| `resources/lang/sa/validation.php` | `withdraw_method` | طريقة السحب |
+| `resources/lang/sa/validation.php` | `zipcode` | الرمز البريدي |
+| `resources/lang/sa/validation.php` | `zones` | المناطق |
 
 ## The Flutter apps
 
