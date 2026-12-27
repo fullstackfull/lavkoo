@@ -338,6 +338,7 @@
     });
 
     function wear(button) {
+        if (!chosen) return;
         shape = Number(button.dataset.shape);
         button.parentElement.querySelectorAll("button").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
         place(frame);
