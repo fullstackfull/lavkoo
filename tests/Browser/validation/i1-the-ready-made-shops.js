@@ -51,11 +51,17 @@ const drawn = (page) => page.evaluate(() => {
     }));
 });
 
+// What has nothing to show is left out by the app itself when it asks for its goods; the website has left it out already.
+const NOTHING_TO_SHOW = {
+    trending_searches: 'SELECT COUNT(*) FROM recent_searches', featured_deal: "SELECT COUNT(*) FROM flash_deals WHERE deal_type='feature_deal' AND status=1 AND start_date<=NOW() AND end_date>=CURDATE()",
+};
+
 /** The sections the app is sent for the same page, the page itself left out. */
 const sentToTheApp = async (page, market, slug) => {
+    const isEmpty = (type) => type in NOTHING_TO_SHOW && one(NOTHING_TO_SHOW[type]) === '0';
     const answer = await page.request.get(`${process.env.WORLD_URL}/api/v1/theme/home?page=${slug}`, { headers: { 'X-Storefront': market, 'X-UI-Engine': '3', Accept: 'application/json' } });
 
-    return { status: answer.status(), sections: answer.ok() ? (await answer.json()).sections.filter(({ type }) => type !== 'page_core').map(({ type }) => ({ type })) : [] };
+    return { status: answer.status(), sections: answer.ok() ? (await answer.json()).sections.filter(({ type }) => type !== 'page_core' && !isEmpty(type)).map(({ type }) => ({ type })) : [] };
 };
 
 (async () => {
@@ -131,16 +137,11 @@ const sentToTheApp = async (page, market, slug) => {
                 await S.open(page, `${home}/product/${goods.slug}`);
                 await S.ready(page).catch(() => {});
 
-                // What has nothing to show is left out by the app itself when it asks for its goods; the website has left it out already.
-                const nothingToShow = Object.entries({
-                    trending_searches: 'SELECT COUNT(*) FROM recent_searches', featured_deal: "SELECT COUNT(*) FROM flash_deals WHERE deal_type='feature_deal' AND status=1 AND start_date<=NOW() AND end_date>=CURDATE()",
-                }).filter(([, question]) => one(question) === '0').map(([type]) => type);
                 const compare = async (slug, address) => {
                     const answer = await S.open(page, address.startsWith('http') ? address : `${home}${address}`);
                     await S.ready(page).catch(() => {});
                     await page.waitForTimeout(300);
                     const [there, app] = [await drawn(page), await sentToTheApp(page, market, slug)];
-                    app.sections = app.sections.filter(({ type }) => !nothingToShow.includes(type));
                     const order = (all) => all.map(({ type }) => type).join(',');
 
                     return { status: answer.status(), app: app.status, sections: there.length, same: order(there) === order(app.sections) ? true : `website ${order(there)} | app ${order(app.sections)}` };
