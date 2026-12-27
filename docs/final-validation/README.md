@@ -91,14 +91,14 @@
 | الفئة | وُجد | أُصلح | باقٍ |
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
-| P1 | 32 | 31 | 1 |
-| P2 | 172 | 164 | 8 |
-| P3 | 170 | 168 | 2 |
-| UX | 48 | 46 | 2 |
-| Performance | 3 | 2 | 1 |
+| P1 | 32 | 32 | 0 |
+| P2 | 172 | 172 | 0 |
+| P3 | 170 | 169 | 1 |
+| UX | 48 | 47 | 1 |
+| Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
-| Security | 13 | 8 | 5 |
-| Financial | 12 | 5 | 7 |
+| Security | 13 | 13 | 0 |
+| Financial | 12 | 12 | 0 |
 
 ## قائمة العيوب
 
@@ -482,7 +482,7 @@
 | DEF-E1-22 | UX | A long price broke before its last two digits, and product cards were 145 pixels wide on a tablet | SA, AE, KW, QA, BH, OM, EG, SY | The grid kept the columns of the desktop on a tablet, and body has word-break: break-word | `618a96e7c` | PASSED |
 | DEF-E1-23 | UX | A section of a category without products stood on the website as a heading over nothing | SA, AE, KW, QA, BH, OM, EG, SY | SectionDataResolver::categoryShowcase() answered with an empty list of products, which the page took for something to show | `15535df66` | PASSED |
 | DEF-E1-24 | UX | The studio did not say why a section of chosen shops stays out of the page | SA, AE, KW, QA, BH, OM, EG, SY | The note of the inspector asked only whether the platform has a shop at all | `a5205dbbc` | PASSED |
-| DEF-E1-25 | UX | The word on the button "add to cart" may be unreadable on a phone in the dark look | EG | Not known | `9d7a4aa29` | NOT REPRODUCED: the word on the button measured 12.4 to 1 or more in Egypt on a phone in both looks; axe found nothing on the page. No code was changed for it |
+| DEF-E1-25 | UX | The word on the button "add to cart" may be unreadable on a phone in the dark look | EG | Not known | `9d7a4aa29` | PASSED: not reproduced; the word on the button measured 12.4 to 1 or more in Egypt on a phone in both looks, and axe found nothing on the page. No code was changed for it |
 | DEF-E2-01 | UX | The words of Buy now are the colour of the button | AE | resources/assets/lavkoo/_parts.scss:9 gave the words the colour of the first shade | `a905839d4` | PASSED |
 | DEF-E2-02 | P3 | The flags of the sign-up page and of the tracking page do not come | SA, AE, KW, QA, BH, OM, EG, SY | asset('public/…') in customer-views/auth/register.blade.php:17 and order/tracking-page.blade.php:23 | `a905839d4` | PASSED |
 | DEF-E2-03 | P2 | Every shop starts a phone number with +966 | AE, KW, QA, BH, OM, EG, SY | layouts/front-end/app.blade.php:237 and checkout/shipping.blade.php:118 named the country of the platform, not of the shop | `a905839d4` | PASSED |

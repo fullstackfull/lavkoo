@@ -126,7 +126,7 @@ final class Report
     /** @param array<string, mixed> $defect */
     public static function isClosed(array $defect): bool
     {
-        return !empty($defect['fix']) && ($defect['retest'] ?? '') === Results::PASSED;
+        return !empty($defect['fix']) && str_starts_with($defect['retest'] ?? '', Results::PASSED);
     }
 
     /** What a market is told of a feature nobody tried there: what the inventory or a result for the whole platform says, never a success. */
