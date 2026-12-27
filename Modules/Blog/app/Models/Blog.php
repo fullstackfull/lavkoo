@@ -49,6 +49,14 @@ class Blog extends Model
         'draft_image_storage_type' => 'string',
     ];
 
+    /** @return array<string, mixed> what the draft holds; a draft saved before it was written once is JSON within JSON */
+    public function draft(): array
+    {
+        $draft = $this->draft_data;
+
+        return (array) (is_string($draft) ? json_decode($draft, associative: true) : $draft);
+    }
+
     protected $appends = ['thumbnail_full_url', 'draft_thumbnail_full_url'];
 
     public function scopeActive($query)

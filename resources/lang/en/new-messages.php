@@ -15034,4 +15034,5 @@ return [
 	'legacy_seller_percentage' => 'Shop commission rate',
 	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'Nothing was sent: sending from this screen is not available yet.',
 	'the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration' => 'The number could not be checked: look at the settings of the chat integration.',
+	'monitoring_keeps_nothing_on_this_server_its_tables_are_not_there' => 'Monitoring keeps nothing on this server: its tables are not there',
 ];

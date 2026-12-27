@@ -56,9 +56,15 @@ class WithdrawalMethodController extends BaseController
         return view('admin-views.vendor.withdraw-methods-create');
     }
 
-    public function getUpdateView($id): View
+    public function getUpdateView($id): View|RedirectResponse
     {
         $withdrawalMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $id]);
+        if (!$withdrawalMethod) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->route('admin.third-party.withdraw-method.list');
+        }
+
         return View('admin-views.vendor.withdraw-methods-edit', compact('withdrawalMethod'));
     }
 

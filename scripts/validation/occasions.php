@@ -129,7 +129,7 @@ foreach (['estimated', 'disputed', 'missing'] as $state) {
 }
 $put('operational_cost_reconciliations', ['status' => 'open', 'estimated_amount' => 12, 'actual_amount' => 15, 'variance_amount' => 3, 'variance_percent' => 25, 'tolerance_percent' => 5, 'currency' => 'SAR']);
 
-foreach (['salla', 'noon', 'amazon'] as $channel) {
+foreach (['trendyol', 'noon', 'amazon'] as $channel) {
     $account = $put('sales_channel_accounts', ['channel' => $channel, 'name' => "World {$channel}", 'environment' => 'sandbox', 'market' => 'SA', 'currency' => 'SAR', 'enabled' => 0, 'write_enabled' => 0, 'dry_run' => 1, 'connection_status' => 'untested', 'storefront_country' => 'SA', 'created_by' => $admin]);
     $put('channel_listing_drafts', ['account_id' => $account, 'sales_channel' => $channel, 'product_id' => $ownProduct->id, 'state' => 'draft', 'payload' => '[]'], ['account_id' => $account, 'sales_channel' => $channel, 'product_id' => $product->id, 'state' => 'rejected', 'payload' => '[]', 'problems' => '[]']);
     $put('external_order_mappings', ['account_id' => $account, 'sales_channel' => $channel, 'external_order_id' => "W-{$channel}-1", 'external_status' => 'created', 'status' => 'needs_review', 'review_reason' => 'unmapped_product', 'shipment_link_state' => 'unlinked', 'currency' => 'SAR', 'items_total' => 50, 'order_total' => 50, 'purchased_at' => now(), 'snapshot' => '[]']);

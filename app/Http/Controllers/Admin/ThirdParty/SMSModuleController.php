@@ -94,6 +94,8 @@ class SMSModuleController extends BaseController
 
     public function sendSMS(Request $request): RedirectResponse
     {
+        $request->validate(['phone' => 'required|string|max:20']);
+
         $result = RecaptchaService::verificationStatus(request: $request, session: 'smsTestRecaptchaSessionKey', action: "login", firebase: true);
         if ($result && !$result['status']) {
             ToastMagic::error($result['message']);

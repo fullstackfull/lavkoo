@@ -4105,4 +4105,5 @@ return [
 	'stock_is_set_by_the_warehouse_sync' => 'इस उत्पाद का स्टॉक गोदाम सिंक तय करता है; हाथ से लिखी संख्या सहेजी नहीं जाती।',
 	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'कुछ भी नहीं भेजा गया: इस स्क्रीन से भेजना अभी उपलब्ध नहीं है।',
 	'the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration' => 'नंबर जाँचा नहीं जा सका: चैट एकीकरण की सेटिंग देखें।',
+	'monitoring_keeps_nothing_on_this_server_its_tables_are_not_there' => 'इस सर्वर पर मॉनिटरिंग कुछ भी नहीं रखती: इसकी तालिकाएँ मौजूद नहीं हैं',
 ];

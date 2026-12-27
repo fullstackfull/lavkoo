@@ -42,7 +42,7 @@ class MailController extends BaseController
     {
         if ($request['status'] == 1) {
             $mailConfigSendGrid = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'mail_config_sendgrid']);
-            $mailData = json_decode($mailConfigSendGrid['value'], true);
+            $mailData = (array) json_decode($mailConfigSendGrid['value'] ?? '', true);
             $mailDataArray = $this->mailService->getMailData(mailData: $mailData);
             $this->businessSettingRepo->updateWhere(params: ['type' => 'mail_config_sendgrid'], data: ['value' => json_encode($mailDataArray)]);
         }
@@ -57,7 +57,7 @@ class MailController extends BaseController
     {
         if ($request['status'] == 1) {
             $mailConfig = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'mail_config']);
-            $dataMailSmtp = json_decode($mailConfig['value'], true);
+            $dataMailSmtp = (array) json_decode($mailConfig['value'] ?? '', true);
             $mailDataArray = $this->mailService->getMailData(mailData: $dataMailSmtp);
             $this->businessSettingRepo->updateWhere(params: ['type' => 'mail_config'], data: ['value' => json_encode($mailDataArray)]);
         }

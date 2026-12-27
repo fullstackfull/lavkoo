@@ -12304,4 +12304,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'legacy_seller_percentage' => 'نسبة عمولة المتجر',
 	'nothing_was_sent_because_sending_from_this_screen_is_not_available_yet' => 'لم يُرسل شيء: الإرسال من هذه الشاشة غير متاح بعد.',
 	'the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration' => 'لم يُمكن فحص الرقم: راجع إعدادات ربط المحادثات.',
+	'monitoring_keeps_nothing_on_this_server_its_tables_are_not_there' => 'المراقبة لا تحفظ شيئًا على هذا الخادم: جداولها غير موجودة',
 ];
