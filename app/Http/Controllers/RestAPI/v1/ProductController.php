@@ -1045,7 +1045,7 @@ class ProductController extends Controller
             return $query->active();
         }])->withCount('reviews');
 
-        $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $basedQuery, dataLimit: (int)($request['limit'] ?? 10));
+        $products = ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $basedQuery, dataLimit: (int)($request['limit'] ?? 10), offset: (int)($request['offset'] ?? 1));
 
         return response()->json([
             'total_size' => $products->total(),

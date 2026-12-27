@@ -11824,4 +11824,5 @@ return [
 	'webhook_url_credentials_in_url' => 'No ponga un usuario ni una contraseña en la dirección',
 	'webhook_url_host_did_not_resolve' => 'No se encontró ningún servidor en esta dirección',
 	'webhook_url_destination_is_private_or_reserved' => 'Esta dirección apunta a una red privada; use una que esté abierta en internet',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'El resumen no se ha ejecutado recientemente, por lo que los últimos días pueden estar incompletos',
 ];

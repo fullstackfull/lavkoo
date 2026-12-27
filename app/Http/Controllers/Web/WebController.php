@@ -337,7 +337,9 @@ class WebController extends Controller
                 $s->seller_id === $inhouseShop->seller_id && $s->author_type === $inhouseShop->author_type
             )->prepend($inhouseShop);
         }
-        $vendorsList = $this->shopService->applyOrdering($vendorsList, $request);
+        $vendorsList = $request->order_by
+            ? $this->shopService->applyOrdering($vendorsList, $request)
+            : ProductManager::getPriorityWiseVendorQuery(query: $vendorsList);
 
         return view(VIEW_FILE_NAMES['all_stores_page'], [
             'vendorsList' => $vendorsList->paginate(12)->appends($request->all()),

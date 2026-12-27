@@ -176,10 +176,7 @@ class ShopService
             ? ($reviews->where('rating', '>=', 4)->count() * 100) / $shop->review_count
             : 0;
 
-        $today = now()->toDateString();
-        $shop->is_vacation_mode_now = $shop->vacation_status &&
-            $today >= $shop->vacation_start_date &&
-            $today <= $shop->vacation_end_date;
+        $shop->is_vacation_mode_now = checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $shop);
 
         return $shop;
     }

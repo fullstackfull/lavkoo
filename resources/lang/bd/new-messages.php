@@ -4667,4 +4667,5 @@ return [
 	'webhook_url_credentials_in_url' => 'ঠিকানার মধ্যে ব্যবহারকারীর নাম বা পাসওয়ার্ড দেবেন না',
 	'webhook_url_host_did_not_resolve' => 'এই ঠিকানায় কোনো সার্ভার পাওয়া যায়নি',
 	'webhook_url_destination_is_private_or_reserved' => 'এই ঠিকানাটি একটি ব্যক্তিগত নেটওয়ার্কের দিকে নির্দেশ করে; ইন্টারনেটে খোলা একটি ঠিকানা ব্যবহার করুন',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'সম্প্রতি রোলআপ চলেনি, তাই সাম্প্রতিক দিনগুলোর তথ্য অসম্পূর্ণ হতে পারে',
 ];

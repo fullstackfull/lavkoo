@@ -22295,4 +22295,5 @@ return [
 	'webhook_url_credentials_in_url' => 'لا تضع اسم مستخدم أو كلمة مرور داخل العنوان',
 	'webhook_url_host_did_not_resolve' => 'تعذّر العثور على خادم بهذا العنوان',
 	'webhook_url_destination_is_private_or_reserved' => 'هذا العنوان يشير إلى شبكة خاصة، استخدم عنوانًا متاحًا على الإنترنت',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة',
 ];

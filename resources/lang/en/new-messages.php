@@ -15434,4 +15434,5 @@ return [
 	'webhook_url_credentials_in_url' => 'Do not put a user name or a password in the address',
 	'webhook_url_host_did_not_resolve' => 'No server was found at this address',
 	'webhook_url_destination_is_private_or_reserved' => 'This address points to a private network; use one that is open on the internet',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'The rollup has not run recently, so the most recent days may be incomplete',
 ];

@@ -4517,4 +4517,5 @@ return [
 	'webhook_url_credentials_in_url' => 'पते में उपयोगकर्ता नाम या पासवर्ड न डालें',
 	'webhook_url_host_did_not_resolve' => 'इस पते पर कोई सर्वर नहीं मिला',
 	'webhook_url_destination_is_private_or_reserved' => 'यह पता एक निजी नेटवर्क की ओर जाता है; इंटरनेट पर खुला पता उपयोग करें',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'रोलअप हाल ही में नहीं चला है, इसलिए पिछले कुछ दिनों के आँकड़े अधूरे हो सकते हैं',
 ];

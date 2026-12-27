@@ -2421,7 +2421,6 @@ return [
 	'last_90_days' => 'آخر 90 يومًا',
 	'last_365_days' => 'آخر 365 يومًا',
 	'analytics_is_not_collecting_normally' => 'جمع بيانات التحليلات لا يعمل بصورة طبيعية',
-	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'The rollup has not run recently so the most recent days may be incomplete',
 	'check_the_state_of_the_server' => 'راجع حالة الخادم',
 	'compared_with' => 'مقارنة مع',
 	'todays_rollup_is_still_running_so_today_is_read_live' => 'تلخيص بيانات اليوم ما زال جاريًا، لذلك تُقرأ أرقام اليوم مباشرة',
@@ -11783,4 +11782,5 @@ return [
 	'webhook_url_credentials_in_url' => 'لا تضع اسم مستخدم أو كلمة مرور داخل العنوان',
 	'webhook_url_host_did_not_resolve' => 'تعذّر العثور على خادم بهذا العنوان',
 	'webhook_url_destination_is_private_or_reserved' => 'هذا العنوان يشير إلى شبكة خاصة، استخدم عنوانًا متاحًا على الإنترنت',
+	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة',
 ];
