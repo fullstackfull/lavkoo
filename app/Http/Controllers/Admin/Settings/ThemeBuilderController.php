@@ -1126,12 +1126,13 @@ class ThemeBuilderController extends BaseController
         ]);
     }
 
+    /** Back to the list of the themes: the editor itself starts the preview of the draft it opens. */
     public function stopPreview(): RedirectResponse
     {
         app(StorefrontThemeRenderer::class)->stopPreviewing();
         ToastMagic::success(translate('preview_ended'));
 
-        return redirect()->route('admin.theme.builder.index');
+        return redirect()->route('admin.theme.index');
     }
 
 }

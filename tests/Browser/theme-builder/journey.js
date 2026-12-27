@@ -348,9 +348,10 @@ async function live(section) {
 }
 
 /* What a shopper sees of the composed home, section by section, without the numbers that tell a draft's rows from the published ones. */
+/* The banner of a campaign that is running stands on the home page too, and belongs to no theme. */
 const shownHome = (target) => target.evaluate((read) => {
     const look = new Function(`return ${read}`)();
-    return [...document.querySelectorAll('[data-tb-section]')].map((section) => look(section.dataset.tbSection));
+    return [...document.querySelectorAll('[data-tb-section]:not([data-tb-section=""])')].map((section) => look(section.dataset.tbSection));
 }, facts.toString());
 
 /* Where two drawings of a page part, in the words of the first difference. The secret a form carries belongs to its visitor. */

@@ -63,7 +63,7 @@ class CapabilitiesTest extends PlatformAdminTestCase
     private const NEVER_GATED = ['platform_admin.me.view', 'platform_admin.auth.logout', 'platform_admin.auth.step_up', 'platform_admin.auth.login', 'platform_admin.auth.mfa'];
 
     /** The reads that hold no word of the shop: every other read answers its names in the language the operator reads. */
-    private const READS_WITHOUT_NAMES = ['platform_admin.sessions.list', 'platform_admin.exports.orders'];
+    public const READS_WITHOUT_NAMES = ['platform_admin.me.view', 'platform_admin.sessions.list', 'platform_admin.exports.orders'];
 
     /** The routes that carry a second guard on top of their capability: a second factor proved minutes ago (L-15, and every act of level 2 that writes). */
     private const STEP_UP_ROUTES = [

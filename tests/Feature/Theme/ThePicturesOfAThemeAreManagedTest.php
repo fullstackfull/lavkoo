@@ -245,6 +245,21 @@ class ThePicturesOfAThemeAreManagedTest extends TestCase
         $this->assertSame([], $media->library(theme: $this->theme, search: '%')['items']);
     }
 
+    public function test_a_long_library_shows_every_picture_once_page_after_page(): void
+    {
+        $theme = $this->draft->theme;
+        for ($at = 1; $at <= 2 * ThemeMedia::PER_PAGE + 3; $at++) {
+            ThemeAsset::query()->create(['theme_id' => $theme->id, 'label' => "Picture {$at}", 'path' => "theme/{$at}.webp", 'disk' => 'public', 'mime_type' => 'image/webp', 'size_bytes' => 100]);
+        }
+        $pages = array_map(fn (int $page): array => app(ThemeMedia::class)->library(theme: $theme, page: $page), [1, 2, 3]);
+
+        $this->assertSame([true, true, false], array_column($pages, 'more'));
+        $this->assertSame(
+            ThemeAsset::query()->where('theme_id', $theme->id)->latest('id')->pluck('id')->all(),
+            array_column(array_merge(...array_column($pages, 'items')), 'id'),
+        );
+    }
+
     private function originals(): Migration
     {
         return require database_path('migrations/2027_03_24_100000_remember_the_picture_another_one_was_cropped_from.php');
