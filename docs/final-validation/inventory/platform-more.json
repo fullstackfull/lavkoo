@@ -856,6 +856,7 @@
 {"id":"MD-6c135d86b8","kind":"module","surface":"platform","name":"Module: Fulfillment","key":"service Fulfillment","source":"app/Services/Fulfillment","market":"each"},
 {"id":"MD-8e4b8f0f8f","kind":"module","surface":"platform","name":"Module: Http","key":"service Http","source":"app/Services/Http","market":"each"},
 {"id":"MD-de3fe7219f","kind":"module","surface":"platform","name":"Module: Identity","key":"service Identity","source":"app/Services/Identity","market":"each"},
+{"id":"MD-a080b43d0b","kind":"module","surface":"platform","name":"Module: Localization","key":"service Localization","source":"app/Services/Localization","market":"each"},
 {"id":"MD-fe1b1d5057","kind":"module","surface":"platform","name":"Module: Loyalty","key":"service Loyalty","source":"app/Services/Loyalty","market":"each"},
 {"id":"MD-2b9d4917b9","kind":"module","surface":"platform","name":"Module: Marketing","key":"service Marketing","source":"app/Services/Marketing","market":"each"},
 {"id":"MD-c4ab663d00","kind":"module","surface":"platform","name":"Module: Marketplace","key":"service Marketplace","source":"app/Services/Marketplace","market":"each"},
