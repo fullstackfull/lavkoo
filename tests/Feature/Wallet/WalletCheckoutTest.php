@@ -94,7 +94,7 @@ class WalletCheckoutTest extends ApiAddressTestCase
 
         $this->asCustomer($customer)->getJson(self::WALLET)
             ->assertStatus(403)
-            ->assertExactJson(['message' => 'inefficient balance in your wallet to pay for this order']);
+            ->assertExactJson(['message' => 'Your wallet balance does not cover this order']);
 
         $this->assertNothingWasTaken($customer, walletBalance: 40.0);
     }

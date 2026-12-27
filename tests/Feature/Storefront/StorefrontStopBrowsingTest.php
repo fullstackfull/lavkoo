@@ -235,7 +235,7 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
         $customer = $this->makeCustomer();
         $this->applyTheHold(country: $country, hold: $hold);
 
-        $this->asTheApp(customer: $customer, country: $country)->postJson(self::WISHLIST . '/add', ['product_id' => $product['id']])->assertOk()->assertJsonPath('message', 'successfully added!');
+        $this->asTheApp(customer: $customer, country: $country)->postJson(self::WISHLIST . '/add', ['product_id' => $product['id']])->assertOk()->assertJsonPath('message', 'Successfully added!');
         $this->assertSame([$customer->id, $product['id']], [(int) DB::table('wishlists')->value('customer_id'), (int) DB::table('wishlists')->value('product_id')]);
         $this->asTheApp(customer: $customer, country: $country)->postJson(self::WISHLIST . '/add', ['product_id' => $product['id']])->assertStatus(409)->assertJsonPath('message', 'Already in your wishlist');
 
@@ -343,7 +343,7 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
         $app()->getJson(self::PRODUCT_DETAILS . self::PRODUCTS['KW']['slug'])->assertStatus(503)->assertExactJson($refusal);
         $this->assertSame([[$row->id, 1]], DB::table('carts')->get()->map(fn (object $cart) => [$cart->id, (int) $cart->quantity])->all(), 'the refused cart add added nothing, the refused update changed nothing and the refused remove removed nothing');
 
-        $app()->postJson(self::WISHLIST . '/add', ['product_id' => self::PRODUCTS['KW']['id']])->assertOk()->assertJsonPath('message', 'successfully added!');
+        $app()->postJson(self::WISHLIST . '/add', ['product_id' => self::PRODUCTS['KW']['id']])->assertOk()->assertJsonPath('message', 'Successfully added!');
         $listed = $app()->getJson(self::WISHLIST)->assertOk();
         $this->assertSame([self::PRODUCTS['KW']['id']], collect($listed->json())->pluck('product_id')->all());
         $app()->deleteJson(self::WISHLIST . '/remove', ['product_id' => self::PRODUCTS['KW']['id']])->assertOk()->assertJsonPath('message', translate('successfully_removed'));

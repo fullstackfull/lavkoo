@@ -366,6 +366,15 @@ final class StorefrontCatalog
         return self::context()?->country;
     }
 
+    /**
+     * The country of whoever reads this page, for what a page only suggests, such as a dialling code. The pages where a seller joins or signs in
+     * stand in no market, so {@see country()} answers nothing there, and yet the visitor chose one on their way to them.
+     */
+    public static function countryOfTheVisitor(): ?string
+    {
+        return self::country() ?? (config('gcc.storefronts.enabled') ? StorefrontResolver::fromConfig()->contextForRequest(request: request())->country : null);
+    }
+
     /** Whether a query over products is narrowed at all for this request: not while storefronts are off, for a panel, a seller API or a queue, nor for the default storefront before the migration has run. */
     private static function narrows(): bool
     {

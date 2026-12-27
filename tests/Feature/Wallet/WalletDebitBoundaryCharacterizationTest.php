@@ -123,7 +123,7 @@ class WalletDebitBoundaryCharacterizationTest extends TestCase
 
         $response = $this->asApiCustomer($customer)->getJson(self::API_WALLET);
 
-        $response->assertStatus(403)->assertExactJson(['message' => 'inefficient balance in your wallet to pay for this order']);
+        $response->assertStatus(403)->assertExactJson(['message' => 'Your wallet balance does not cover this order']);
         $this->assertSame(['orders' => 0, 'order_details' => 0, 'wallet_transactions' => 0, 'wallet_balance' => 99.99], $before);
         $this->assertSame($before, $this->ledgerOf(customerId: $customer->id));
         $this->assertSame(10, (int) DB::table('products')->where('id', 1)->value('current_stock'));
