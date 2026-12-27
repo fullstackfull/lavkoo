@@ -35,6 +35,7 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Catalog\ProductAtAGlance;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
@@ -569,6 +570,19 @@ class ProductController extends BaseController
         }
         $reviews = $this->reviewRepo->getListWhere(filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], relations: ['customer', 'reply'], dataLimit: PagedList::sizeOrTheShopsDefault());
         return view('admin-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'addedBy', 'isActive', 'totalSellerProducts', 'totalAdminProducts', 'productWiseTax'));
+    }
+
+    /** The product as it is read beside its list. */
+    public function getQuickView(string|int $id, ProductAtAGlance $glance): JsonResponse
+    {
+        $product = $this->productRepo->getFirstWhere(params: ['id' => $id], relations: ProductAtAGlance::relations());
+        abort_if(boolean: is_null($product), code: 404);
+
+        return response()->json([
+            'title' => translate('Product') . ' ' . $product['id'],
+            'href' => route('admin.products.view', ['addedBy' => $product['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]),
+            'view' => view('admin-views.product.partials._glance', $glance->of(product: $product))->render(),
+        ]);
     }
 
     public function getSkuCombinationView(Request $request, ProductService $service): JsonResponse

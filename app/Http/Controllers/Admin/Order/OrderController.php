@@ -47,6 +47,7 @@ use App\Traits\PdfGenerator;
 use Illuminate\Http\Request;
 use App\Enums\GlobalConstant;
 use App\Traits\CustomerTrait;
+use App\Services\Orders\OrderAtAGlance;
 use App\Services\OrderService;
 use App\Events\OrderStatusEvent;
 use App\Models\ReferralCustomer;
@@ -683,6 +684,19 @@ class OrderController extends BaseController
             'allProductsList', 'isOrderEditable', 'orderProductsSession',
             'editOrderSummary', 'orderEditPaymentHistory'
         ));
+    }
+
+    /** The order as it is read beside its list. The page of the order writes when it is opened (what the order first came to, the edit it forgets); this one does not. */
+    public function getQuickView(string|int $id, OrderAtAGlance $glance): JsonResponse
+    {
+        $order = $this->orderRepo->getFirstWhere(params: ['id' => $id], relations: OrderAtAGlance::RELATIONS);
+        abort_if(boolean: is_null($order), code: 404);
+
+        return response()->json([
+            'title' => translate('Order') . ' ' . $order['id'],
+            'href' => route('admin.orders.details', ['id' => $order['id']]),
+            'view' => view('admin-views.order.partials._glance', $glance->of(order: $order))->render(),
+        ]);
     }
 
     public function generateInvoice(string|int $id)

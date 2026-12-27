@@ -150,6 +150,7 @@ final class StaffOrderRoutes
             'exportList' => ['list:orders'],
             'generateInvoice' => ['order.route:id'],
             'getView' => ['order.route:id', 'list:orders'],
+            'getQuickView' => ['order.route:id'],
             'updateAddress' => ['order.input:order_id'],
             'updateDeliverInfo' => ['order.input:order_id'],
             'addDeliveryMan' => ['order.route:order_id'],
@@ -186,6 +187,7 @@ final class StaffOrderRoutes
             'index' => ['list:refunds'],
             'exportList' => ['list:refunds'],
             'getDetailsView' => ['refund.route:id'],
+            'getQuickView' => ['refund.route:id'],
             'updateRefundStatus' => ['refund.input:id'],
         ],
         POSController::class => [

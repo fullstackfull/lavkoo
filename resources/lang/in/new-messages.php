@@ -4530,4 +4530,7 @@ return [
 	'choose_one_of_your_markets' => 'अपने किसी एक बाज़ार को चुनें',
 	'the_goal_is_an_amount_of_money_or_nothing_to_take_it_away' => 'लक्ष्य को राशि के रूप में लिखें, या उसे हटाने के लिए खाली छोड़ें',
 	'the_goal_of_the_month_is_saved' => 'महीने का लक्ष्य सहेज लिया गया है',
+	'last_30_days' => 'पिछले 30 दिन',
+	'variants' => 'वेरिएंट',
+	'sku' => 'एसकेयू',
 ];

@@ -323,7 +323,8 @@ class StaffOrderRouteInventoryTest extends TestCase
         $found = $this->scanner->controllers();
 
         $this->assertArrayHasKey('App\Http\Controllers\Admin\Order\OrderController', $found);
-        $this->assertCount(18, $found['App\Http\Controllers\Admin\Order\OrderController']['orderRoutes']);
+        // 19 with an order read beside its list (F-062).
+        $this->assertCount(19, $found['App\Http\Controllers\Admin\Order\OrderController']['orderRoutes']);
         $this->assertGreaterThan(25, count($found));
         $this->assertGreaterThan(90, array_sum(array_map(static fn (array $controller): int => count($controller['orderRoutes']), $found)));
     }

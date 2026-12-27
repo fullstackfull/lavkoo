@@ -11837,4 +11837,7 @@ return [
 	'choose_one_of_your_markets' => 'Elige uno de tus mercados',
 	'the_goal_is_an_amount_of_money_or_nothing_to_take_it_away' => 'Escribe el objetivo como un importe, o déjalo vacío para quitarlo',
 	'the_goal_of_the_month_is_saved' => 'El objetivo del mes se ha guardado',
+	'last_30_days' => 'Últimos 30 días',
+	'variants' => 'Variantes',
+	'sku' => 'SKU',
 ];

@@ -35,6 +35,7 @@ final class StaffProductRoutes
             'getAddView' => 'none',
             'add' => 'new',
             'getView' => 'route:id',
+            'getQuickView' => 'route:id',
             'getSkuCombinationView' => 'input:product_id?',
             'getDigitalVariationCombinationView' => 'input:product_id?',
             'deleteDigitalVariationFile' => 'input:product_id',

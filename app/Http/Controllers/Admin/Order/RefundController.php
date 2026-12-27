@@ -32,6 +32,7 @@ use App\Services\Marketplace\RefundReversalService;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\RefundAtAGlance;
 use App\Services\DiscountShares\DiscountSharesOfARefund;
 use App\Services\Refund\TheCommissionOfARefund;
 use App\Services\Refund\ThePaymentsCannotGiveThisBack;
@@ -138,6 +139,19 @@ class RefundController extends BaseController
                 'walletAddRefund'
             )
         );
+    }
+
+    /** The request as it is read beside its list. */
+    public function getQuickView(string|int $id, RefundAtAGlance $glance): JsonResponse
+    {
+        $refund = $this->refundRequestRepo->getFirstWhere(params: ['id' => $id], relations: RefundAtAGlance::RELATIONS);
+        abort_if(boolean: !$refund?->orderDetails, code: 404);
+
+        return response()->json([
+            'title' => translate('refund_request') . ' ' . $refund['id'],
+            'href' => route('admin.refund-section.refund.details', ['id' => $refund['id']]),
+            'view' => view('admin-views.refund.partials._glance', $glance->of(refund: $refund))->render(),
+        ]);
     }
 
     public function updateRefundStatus(RefundStatusRequest $request, RefundStatusService $refundStatusService, RefundTransactionService $refundTransactionService, MarkingARefundRequestPaid $markingPaid): JsonResponse

@@ -4680,4 +4680,7 @@ return [
 	'choose_one_of_your_markets' => 'আপনার বাজারগুলোর একটি বেছে নিন',
 	'the_goal_is_an_amount_of_money_or_nothing_to_take_it_away' => 'লক্ষ্যটি টাকার অঙ্কে লিখুন, অথবা লক্ষ্যটি সরাতে খালি রাখুন',
 	'the_goal_of_the_month_is_saved' => 'মাসের লক্ষ্য সংরক্ষিত হয়েছে',
+	'last_30_days' => 'গত ৩০ দিন',
+	'variants' => 'ভ্যারিয়েন্ট',
+	'sku' => 'এসকেইউ',
 ];
