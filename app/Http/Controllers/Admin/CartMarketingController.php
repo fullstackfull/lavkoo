@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\User;
 use App\Models\NotificationTemplateMapping;
 use App\Services\ChatwootService;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingMarket;
@@ -244,13 +245,13 @@ if (!$mapping) {
 
             $failed++;
 
-            $errors[] = 'Customer #' . $customerId . ': ' . $refusal->getMessage();
+            $errors[] = translate('customer') . ' #' . $customerId . ': ' . RefusalInWords::of($refusal->getMessage());
 
         } catch (\Throwable $e) {
 
             $failed++;
 
-            $errors[] = 'Customer #' . $customerId . ': ' . translate('something_went_wrong');
+            $errors[] = translate('customer') . ' #' . $customerId . ': ' . translate('something_went_wrong');
 
             \Illuminate\Support\Facades\Log::error(
                 'Cart marketing send failed',
@@ -268,7 +269,7 @@ if (!$mapping) {
         ->route('admin.integrations.cart-marketing.index')
         ->with(
             'error',
-            "Sent: {$sent}, Failed: {$failed}. " .
+            strtr(translate('messages_sent_and_failed'), [':sent' => $sent, ':failed' => $failed]) . '. ' .
             implode(' | ', $errors)
         );
 }

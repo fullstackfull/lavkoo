@@ -212,7 +212,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
         $emirati = $this->aCustomerWithCartsIn(self::EMIRATI_PRODUCT);
         $stopTheEmirates($this);
 
-        $this->sendTheTemplateTo([$saudi, $emirati])->assertSessionHas('error', "Sent: 1, Failed: 1. Customer #{$emirati->id}: Customer cart is in a storefront that may not sell.");
+        $this->sendTheTemplateTo([$saudi, $emirati])->assertSessionHas('error', "Sent: 1, Failed: 1. Customer #{$emirati->id}: The customer's basket is in a shop that is not selling");
 
         $this->assertSame([$saudi->phone], $this->messagedPhones());
     }
@@ -224,7 +224,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
         config(['gcc.storefronts.countries.AE.active' => false]);
 
         $this->assertSame([$saudi->id], array_keys($this->offeredCustomers()));
-        $this->sendTheTemplateTo([$saudi, $emirati])->assertSessionHas('error', "Sent: 1, Failed: 1. Customer #{$emirati->id}: Customer cart is in a storefront that may not sell.");
+        $this->sendTheTemplateTo([$saudi, $emirati])->assertSessionHas('error', "Sent: 1, Failed: 1. Customer #{$emirati->id}: The customer's basket is in a shop that is not selling");
 
         $this->assertSame([$saudi->phone], $this->messagedPhones());
     }
@@ -269,7 +269,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
         $this->assertSame([], array_keys($this->offeredCustomers()));
         $this->sendTheTemplateTo([$saudiFirst, $emiratiFirst])->assertSessionHas(
             'error',
-            "Sent: 0, Failed: 2. Customer #{$saudiFirst->id}: Customer cart is in a storefront that may not sell. | Customer #{$emiratiFirst->id}: Customer cart is in a storefront that may not sell.",
+            "Sent: 0, Failed: 2. Customer #{$saudiFirst->id}: The customer's basket is in a shop that is not selling | Customer #{$emiratiFirst->id}: The customer's basket is in a shop that is not selling",
         );
 
         $this->assertSame([], $this->messagedPhones());
@@ -301,7 +301,7 @@ class MarketingStopCartMarketingTest extends ApiAddressTestCase
         $this->giveEachStorefrontItsOwnMoney();
 
         $this->assertSame([$saudi->id, $emirati->id], array_keys($this->offeredCustomers()));
-        $this->sendTheTemplateTo([$saudi, $emirati, $both])->assertSessionHas('error', "Sent: 2, Failed: 1. Customer #{$both->id}: Customer carts are in two storefronts, each with its own money.");
+        $this->sendTheTemplateTo([$saudi, $emirati, $both])->assertSessionHas('error', "Sent: 2, Failed: 1. Customer #{$both->id}: The customer has baskets in two shops with different currencies");
 
         $this->assertSame([$saudi->phone, $emirati->phone], $this->messagedPhones());
         $this->assertSame(['2' => '1', '3' => '100.00'], Arr::only($this->messages[0]['bodyParams'], ['2', '3']));

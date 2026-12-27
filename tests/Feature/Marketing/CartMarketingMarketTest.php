@@ -131,7 +131,7 @@ class CartMarketingMarketTest extends TestCase
     {
         $error = $this->send(customerId: self::SAUDI_CUSTOMER, market: 'KW');
 
-        $this->assertStringContainsString('not in the market this send is for', $error);
+        $this->assertStringContainsString('not in the market this message is for', $error);
     }
 
     /** The twin: the same customer, their own market chosen, is stopped by something else entirely. */
@@ -139,8 +139,8 @@ class CartMarketingMarketTest extends TestCase
     {
         $error = $this->send(customerId: self::SAUDI_CUSTOMER, market: 'SA');
 
-        $this->assertStringNotContainsString('not in the market this send is for', $error);
-        $this->assertStringContainsString('WhatsApp template not found', $error);
+        $this->assertStringNotContainsString('not in the market this message is for', $error);
+        $this->assertStringContainsString('WhatsApp template does not exist', $error);
     }
 
     /** What the provider answered is logged; the list of customers who were not written to says that something went wrong. */
@@ -166,7 +166,7 @@ class CartMarketingMarketTest extends TestCase
         // Nothing chosen, which for an unrestricted operator means every market: a restricted one must still reach only their own.
         $error = $this->send(customerId: self::SAUDI_CUSTOMER, market: null);
 
-        $this->assertStringContainsString('not in the market this send is for', $error);
+        $this->assertStringContainsString('not in the market this message is for', $error);
     }
 
     public function test_an_operator_whose_scope_grants_no_market_may_not_send_at_all(): void

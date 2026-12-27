@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Enums\Fulfillment\CitySyncVerdict;
@@ -229,7 +230,7 @@ class IntegrationCenterController extends Controller
 
             return response()->json($adapter->sample($capability));
         } catch (ProviderUnavailableException $exception) {
-            return response()->json(['ok' => false, 'error' => $exception->getMessage()], 409);
+            return response()->json(['ok' => false, 'error' => RefusalInWords::of($exception->getMessage())], 409);
         }
     }
 

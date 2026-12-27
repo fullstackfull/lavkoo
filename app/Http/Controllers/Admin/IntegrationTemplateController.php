@@ -6,6 +6,7 @@ use App\Exceptions\WhatsAppNotSentException;
 use App\Http\Controllers\Controller;
 use App\Models\NotificationTemplateMapping;
 use App\Services\ChatwootService;
+use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingUnsubscribeLink;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +28,7 @@ class IntegrationTemplateController extends Controller
         } catch (WhatsAppNotSentException $refusal) {
             $templates = [];
 
-            session()->flash('error', 'Unable to load WhatsApp templates: ' . $refusal->getMessage());
+            session()->flash('error', translate('unable_to_load_whatsapp_templates') . ': ' . RefusalInWords::of($refusal->getMessage()));
         } catch (Throwable $e) {
             $templates = [];
             report($e);

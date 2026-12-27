@@ -19,11 +19,14 @@ class ARefusalIsSaidInTheLanguageOfThePanelTest extends TestCase
     public function test_every_refusal_of_the_list_is_said_in_arabic_and_is_still_written_by_a_service(): void
     {
         $services = '';
-        foreach (['Fulfillment', 'SalesChannels', 'OperationalCosts', 'Markets', 'Storefront', 'Shipping', 'Accounting'] as $folder) {
+        foreach (['Fulfillment', 'SalesChannels', 'OperationalCosts', 'Markets', 'Storefront', 'Shipping', 'Accounting', 'Address'] as $folder) {
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path("Services/{$folder}"), \FilesystemIterator::SKIP_DOTS)) as $file) {
                 $services .= $file->getFilename() === 'RefusalInWords.php' ? '' : file_get_contents($file->getPathname());
             }
         }
+
+        $services .= file_get_contents(app_path('Services/ChatwootService.php')) . file_get_contents(app_path('Http/Controllers/Admin/CartMarketingController.php'));
+        $services = stripslashes($services);
 
         foreach ((new ReflectionClassConstant(RefusalInWords::class, 'KNOWN'))->getValue() as $written => $key) {
             $this->assertMatchesRegularExpression('/\p{Arabic}/u', RefusalInWords::of($written), $key);
