@@ -25,6 +25,7 @@ use App\Http\Controllers\RestAPI\v3\seller\SellerBrandClaimController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerBulkJobController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerCenterController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerControlTowerController;
+use App\Http\Controllers\RestAPI\v3\seller\SellerFiguresController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerFinanceControlController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerIntegrationController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerInventoryController;
@@ -695,6 +696,11 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                     });
                 });
             });
+
+            // The figures of the app's dashboard over a period. The orders are those of the order
+            // report and so is the gate; the products and the stock of the shop are in the answer
+            // for whoever opens the reports of those.
+            Route::middleware('seller_can:orders.view,orders.manage,finance.view')->get('figures', [SellerFiguresController::class, 'index']);
 
             // The panel's report pages, as data. Every figure comes from SellerReportService, which
             // the vendor controllers read too, so the app and the panel cannot drift apart.
