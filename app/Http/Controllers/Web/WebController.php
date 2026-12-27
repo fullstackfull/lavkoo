@@ -869,7 +869,7 @@ class WebController extends Controller
     public function getOfflinePaymentCheckoutComplete(Request $request): View|RedirectResponse
     {
         if ($request['payment_method'] != 'offline_payment') {
-            return back()->with('error', 'Something went wrong!');
+            return back()->with('error', translate('something_went_wrong'));
         }
 
         if (!session('address_id') && !session('billing_address_id')) {

@@ -58,6 +58,6 @@ class IntegrationController extends Controller
 
         return redirect()
             ->route('admin.integrations.index')
-            ->with('success', 'Chatwoot settings saved successfully.');
+            ->with('success', translate('settings_saved_successfully'));
     }
 }
