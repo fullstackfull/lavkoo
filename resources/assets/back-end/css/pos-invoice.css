@@ -1,5 +1,5 @@
 .dashed-hr {
-    border-bottom: 2px dashed #dddddd;
+    border-bottom: 2px dashed #B9C2B5;
     display: block;
     margin: 10px 0;
 }
@@ -107,11 +107,11 @@
 }
 
 .text-dark {
-    color: #303030 !important;
+    color: #16382F !important;
 }
 
 .text-body {
-    color: #6D6F73 !important;
+    color: #3F4F48 !important;
 }
 
 .fs-12 {
@@ -139,9 +139,12 @@ table tr td {
 }
 
 .pos-logo {
-    width: 24px;
-    height: 24px;
-    max-width: 100%;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 150px;
+    max-height: 56px;
+    margin: 0 auto 8px;
     -o-object-fit: contain;
     object-fit: contain;
 }
