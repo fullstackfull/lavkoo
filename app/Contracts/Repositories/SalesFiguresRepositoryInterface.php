@@ -3,12 +3,14 @@
 namespace App\Contracts\Repositories;
 
 use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Marketplace\ShopInTheGrant;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * The statements behind the figures and the charts of the dashboard. They only read, and what an employee may not see is left out of them by the
- * scopes of the models they read through. An amount always comes with the currency it was sold in.
+ * The statements behind the figures and the charts of the dashboards. They only read, and what an employee may not see is left out of them by the
+ * scopes of the models they read through. A period of one shop reads the orders and the products of that shop, in the markets its request may see.
+ * An amount always comes with the currency it was sold in.
  */
 interface SalesFiguresRepositoryInterface
 {
@@ -43,7 +45,7 @@ interface SalesFiguresRepositoryInterface
     public function getUnitsPerCategory(DashboardPeriod $period): Collection;
 
     /** @return object{plenty: ?int, low: ?int, sold_out: ?int} the physical products a customer can find, by what is left of them */
-    public function getStockStates(int $platformLimit, ?string $market = null): object;
+    public function getStockStates(int $platformLimit, ?string $market = null, ?ShopInTheGrant $shop = null): object;
 
-    public function getMomentOfTheFirstOrder(): ?Carbon;
+    public function getMomentOfTheFirstOrder(?ShopInTheGrant $shop = null): ?Carbon;
 }

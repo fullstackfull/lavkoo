@@ -22,9 +22,10 @@ final class FiguresInMoney
     /**
      * @param list<array{counted_in: array<string, mixed>, figures: array<string, mixed>}> $portions `figures` holds `value`, `before` (null when there is nothing to
      *        be held against) and lists of amounts by their name
+     * @param array<string, mixed> $whenNothing the figures of the one block there is when nothing was sold
      * @return list<array<string, mixed>> the money of the platform's first market in front, then of the others as they are configured; a zero when nothing was sold
      */
-    public function blocks(array $portions, ?string $market): array
+    public function blocks(array $portions, ?string $market, array $whenNothing = ['value' => 0.0, 'before' => null]): array
     {
         $blocks = [];
 
@@ -37,7 +38,7 @@ final class FiguresInMoney
             $blocks[$key] = ['currency' => $code, 'figures' => isset($blocks[$key]) ? self::added(first: $blocks[$key]['figures'], second: $figures) : $figures];
         }
 
-        $blocks = $blocks ?: [['currency' => $this->currencyToExpect(market: $market), 'figures' => ['value' => 0.0, 'before' => null]]];
+        $blocks = $blocks ?: [['currency' => $this->currencyToExpect(market: $market), 'figures' => $whenNothing]];
         $places = array_flip(array_values(array_unique(array_map($this->currencyToExpect(...), [null, ...StorefrontResolver::fromConfig()->configuredCountries()]))));
         uksort($blocks, static fn (string|int $first, string|int $second): int => [$places[$first] ?? PHP_INT_MAX, $first] <=> [$places[$second] ?? PHP_INT_MAX, $second]);
 

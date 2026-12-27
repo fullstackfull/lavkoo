@@ -8,6 +8,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderTransaction;
 use App\Models\Product;
 use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Marketplace\ShopInTheGrant;
 use App\Services\Reports\TotalsInCurrencyBlocks;
 use App\Services\SellerCenter\Revenue;
 use App\Services\Storefront\OrderStorefront;
@@ -48,7 +49,7 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
         $shares = $this->orderTransaction->newQuery()
             ->where('order_transactions.status', 'disburse')
             ->whereBetween('order_transactions.created_at', [$period->window->from, $period->window->to])
-            ->when($period->market !== null, fn (Builder $money): Builder => $money->whereIn('order_transactions.order_id', $this->idsOfTheOrdersOf(market: $period->market)))
+            ->when(self::isNarrowed(period: $period), fn (Builder $money): Builder => $money->whereIn('order_transactions.order_id', $this->idsOfTheOrdersOf(period: $period)))
             ->selectRaw('DATE_FORMAT(order_transactions.created_at, ?) as moment, order_transactions.seller_is', [$period->momentInSql()])
             ->selectRaw('SUM(order_transactions.seller_amount) as seller_amount, SUM(order_transactions.admin_commission) as admin_commission')
             ->groupBy('moment', 'order_transactions.seller_is');
@@ -104,7 +105,7 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
     public function getBestProducts(DashboardPeriod $period, int $limit): Collection
     {
         $lines = $this->deliveredLinesOf(period: $period)
-            ->whereHas('productAllStatus')
+            ->whereHas('productAllStatus', $period->shop === null ? null : $period->shop->products(...))
             ->selectRaw('order_details.product_id, SUM(order_details.qty) as units, SUM(' . Revenue::NET_LINE . ') as amount')
             ->groupBy('order_details.product_id')
             ->orderByDesc('units')
@@ -135,7 +136,7 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
             ->get();
     }
 
-    public function getStockStates(int $platformLimit, ?string $market = null): object
+    public function getStockStates(int $platformLimit, ?string $market = null, ?ShopInTheGrant $shop = null): object
     {
         // How little is little is the shop's own limit where it has set one, as on every other screen that says so.
         $limit = 'CASE WHEN sellers.stock_limit >= 1 THEN sellers.stock_limit ELSE ' . max(1, $platformLimit) . ' END';
@@ -147,6 +148,7 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
             ->where(['products.product_type' => 'physical', 'products.status' => 1, 'products.request_status' => 1])
             ->where(static fn (Builder $query): Builder => $query->where('products.added_by', 'admin')->orWhere('sellers.status', 'approved'))
             ->when($market !== null && StorefrontCatalog::columnReady(), static fn (Builder $query): Builder => $query->where('products.' . StorefrontCatalog::COLUMN, $market))
+            ->when($shop !== null, static fn (Builder $query): Builder => $shop->products(products: $query))
             ->selectRaw("SUM(CASE WHEN products.current_stock > {$limit} THEN 1 ELSE 0 END) as plenty")
             ->selectRaw("SUM(CASE WHEN products.current_stock > 0 AND products.current_stock <= {$limit} THEN 1 ELSE 0 END) as low")
             ->selectRaw('SUM(CASE WHEN products.current_stock <= 0 THEN 1 ELSE 0 END) as sold_out')
@@ -154,18 +156,22 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
             ->first();
     }
 
-    public function getMomentOfTheFirstOrder(): ?Carbon
+    public function getMomentOfTheFirstOrder(?ShopInTheGrant $shop = null): ?Carbon
     {
-        $first = $this->order->newQuery()->toBase()->min('orders.created_at');
+        $first = $this->order->newQuery()
+            ->when($shop !== null, static fn (Builder $orders): Builder => $shop->orders(orders: $orders))
+            ->toBase()
+            ->min('orders.created_at');
 
         return $first === null ? null : Carbon::parse($first);
     }
 
     private function ordersOf(DashboardPeriod $period): Builder
     {
-        return $this->order->newQuery()
-            ->whereBetween('orders.created_at', [$period->window->from, $period->window->to])
-            ->when($period->market !== null, fn (Builder $orders): Builder => $this->storefront->narrow(orders: $orders, country: $period->market));
+        return $this->ofTheMarketAndTheShop(
+            orders: $this->order->newQuery()->whereBetween('orders.created_at', [$period->window->from, $period->window->to]),
+            period: $period,
+        );
     }
 
     /** The lines that were delivered, of the orders that were placed in the period. */
@@ -175,12 +181,24 @@ class SalesFiguresRepository implements SalesFiguresRepositoryInterface
             ->join('orders', 'orders.id', '=', 'order_details.order_id')
             ->whereBetween('orders.created_at', [$period->window->from, $period->window->to])
             ->where('order_details.delivery_status', 'delivered')
-            ->when($period->market !== null, fn (Builder $lines): Builder => $lines->whereIn('order_details.order_id', $this->idsOfTheOrdersOf(market: $period->market)));
+            ->when(self::isNarrowed(period: $period), fn (Builder $lines): Builder => $lines->whereIn('order_details.order_id', $this->idsOfTheOrdersOf(period: $period)));
     }
 
-    private function idsOfTheOrdersOf(string $market): Builder
+    private function idsOfTheOrdersOf(DashboardPeriod $period): Builder
     {
-        return $this->storefront->narrow(orders: $this->order->newQuery()->select('orders.id'), country: $market);
+        return $this->ofTheMarketAndTheShop(orders: $this->order->newQuery()->select('orders.id'), period: $period);
+    }
+
+    private function ofTheMarketAndTheShop(Builder $orders, DashboardPeriod $period): Builder
+    {
+        return $orders
+            ->when($period->market !== null, fn (Builder $orders): Builder => $this->storefront->narrow(orders: $orders, country: $period->market))
+            ->when($period->shop !== null, static fn (Builder $orders): Builder => $period->shop->orders(orders: $orders));
+    }
+
+    private static function isNarrowed(DashboardPeriod $period): bool
+    {
+        return $period->market !== null || $period->shop !== null;
     }
 
     private function perCurrency(Builder $query, string $table = 'orders'): Builder

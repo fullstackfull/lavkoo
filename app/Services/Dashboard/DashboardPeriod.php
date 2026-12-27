@@ -2,10 +2,11 @@
 
 namespace App\Services\Dashboard;
 
+use App\Services\Marketplace\ShopInTheGrant;
 use App\Services\Reports\ReportWindow;
 use Carbon\Carbon;
 
-/** What the dashboard is asked to show: a period, the one it is held against, and one market or all of them. */
+/** What a dashboard is asked to show: a period, the one it is held against, one market or all of them, and the orders of everybody or of one shop. */
 final class DashboardPeriod
 {
     public const EVERYTHING = 'everything';
@@ -35,9 +36,10 @@ final class DashboardPeriod
     ];
 
     public function __construct(
-        public readonly string       $type,
-        public readonly ReportWindow $window,
-        public readonly ?string      $market = null,
+        public readonly string          $type,
+        public readonly ReportWindow    $window,
+        public readonly ?string         $market = null,
+        public readonly ?ShopInTheGrant $shop = null,
     )
     {
     }
@@ -45,7 +47,7 @@ final class DashboardPeriod
     /** The period this one is held against, or null when it holds everything there is. */
     public function before(): ?self
     {
-        return $this->type === self::EVERYTHING ? null : new self(type: $this->type, window: $this->window->previous(), market: $this->market);
+        return $this->type === self::EVERYTHING ? null : $this->ofTheSameOrders(type: $this->type, window: $this->window->previous());
     }
 
     /** The same period, or the last four weeks when it is shorter: at what hour people buy is a habit, and a day or a week does not show one. */
@@ -53,10 +55,9 @@ final class DashboardPeriod
     {
         $days = (int) $this->window->from->diffInDays($this->window->to->copy()->min(Carbon::now())) + 1;
 
-        return $days >= self::DAYS_THAT_SHOW_A_HABIT ? $this : new self(
+        return $days >= self::DAYS_THAT_SHOW_A_HABIT ? $this : $this->ofTheSameOrders(
             type: ReportWindow::CUSTOM,
             window: ReportWindow::make(type: ReportWindow::CUSTOM, from: Carbon::today()->subDays(self::DAYS_THAT_SHOW_A_HABIT - 1)->toDateString(), to: Carbon::today()->toDateString()),
-            market: $this->market,
         );
     }
 
@@ -76,6 +77,26 @@ final class DashboardPeriod
         }
 
         return $places;
+    }
+
+    /**
+     * One figure for every bucket of the period: zero where there was nothing, and null where the bucket has not come yet, so that a line stops at today
+     * instead of falling.
+     *
+     * @param iterable<object> $rows each with the `moment` it belongs to
+     * @return list<float|null>
+     */
+    public function line(iterable $rows, string $column): array
+    {
+        $places = $this->places();
+
+        foreach ($rows as $row) {
+            if (array_key_exists((string) $row->moment, $places)) {
+                $places[(string) $row->moment] += (float) $row->{$column};
+            }
+        }
+
+        return array_values($places);
     }
 
     public function inWords(): string
@@ -105,5 +126,10 @@ final class DashboardPeriod
             'labels' => array_map(static fn (Carbon $moment): string => dateForItsReaders($moment, $short), $moments),
             'long_labels' => array_map(static fn (Carbon $moment): string => dateForItsReaders($moment, $long), $moments),
         ];
+    }
+
+    private function ofTheSameOrders(string $type, ReportWindow $window): self
+    {
+        return new self(type: $type, window: $window, market: $this->market, shop: $this->shop);
     }
 }
