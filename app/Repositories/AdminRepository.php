@@ -40,9 +40,11 @@ class AdminRepository implements AdminRepositoryInterface
     {
         $query = $this->admin->with($relations)
                 ->when($searchValue, function ($query) use($searchValue){
-                    $query->where('name', 'like', "%$searchValue%")
-                        ->orWhere('phone', 'like', "%$searchValue%")
-                        ->orWhere('email', 'like', "%$searchValue%");
+                    $query->where(function ($query) use ($searchValue) {
+                        $query->where('name', 'like', "%$searchValue%")
+                            ->orWhere('phone', 'like', "%$searchValue%")
+                            ->orWhere('email', 'like', "%$searchValue%");
+                    });
                 })
                 ->when($filters['admin_role_id'] && $filters['admin_role_id'] !='all', function($query)use($filters){
                     $query->where('admin_role_id', $filters['admin_role_id']);
@@ -79,9 +81,11 @@ class AdminRepository implements AdminRepositoryInterface
             ->with($relations)
             ->whereNotIn('id', [1])
             ->when($searchValue, function ($query) use($searchValue){
-                $query->where('name', 'like', "%$searchValue%")
-                    ->orWhere('phone', 'like', "%$searchValue%")
-                    ->orWhere('email', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('name', 'like', "%$searchValue%")
+                        ->orWhere('phone', 'like', "%$searchValue%")
+                        ->orWhere('email', 'like', "%$searchValue%");
+                });
             })
             ->when($filters['admin_role_id'] && $filters['admin_role_id'] != 'all', function($query)use ($filters){
                 $query->where('admin_role_id', $filters['admin_role_id']);

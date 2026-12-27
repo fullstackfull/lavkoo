@@ -44,7 +44,9 @@ class DeliveryCountryCodeRepository implements DeliveryCountryCodeRepositoryInte
         $query = $this->deliveryCountryCode
             ->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->orWhere('country_code', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->orWhere('country_code', 'like', "%$searchValue%");
+                });
             })
             ->when(isset($filters['country_code']), function ($query) use ($filters) {
                 return $query->where(['country_code' => $filters['country_code']]);

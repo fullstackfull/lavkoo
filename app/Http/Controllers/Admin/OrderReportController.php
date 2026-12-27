@@ -356,7 +356,9 @@ class OrderReportController extends Controller
         $orders_query = Order::with(['orderTransaction'])->withSum('details', 'tax')
             ->withSum('details', 'discount')
             ->when($search, function ($q) use ($search) {
-                $q->orWhere('id', 'like', "%{$search}%");
+                $q->where(function ($q) use ($search) {
+                    $q->orWhere('id', 'like', "%{$search}%");
+                });
             })
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
                 $query->when($seller_id == 'inhouse', function ($q) {

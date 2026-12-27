@@ -44,7 +44,9 @@ class DeliveryZipCodeRepository implements DeliveryZipCodeRepositoryInterface
         $query = $this->deliveryZipCode
             ->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->orWhere('zipcode', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->orWhere('zipcode', 'like', "%$searchValue%");
+                });
             })
             ->when(isset($filters['zipcode']), function ($query) use ($filters) {
                 return $query->where(['zipcode' => $filters['zipcode']]);

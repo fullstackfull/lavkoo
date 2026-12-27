@@ -56,8 +56,10 @@ class OrderTransactionRepository implements OrderTransactionRepositoryInterface
                 return $query->where('status', $filters['status']);
             })
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->where('order_id', 'like', "%$searchValue%")
-                    ->orWhere('transaction_id', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('order_id', 'like', "%$searchValue%")
+                        ->orWhere('transaction_id', 'like', "%$searchValue%");
+                });
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);

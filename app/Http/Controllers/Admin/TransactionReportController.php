@@ -62,9 +62,7 @@ class TransactionReportController extends Controller
 
         $transactions = self::order_transaction_table_data_filter($request);
 
-        $totalStores = $transactions->get()->unique(function ($item) {
-            return $item->seller_id . '_' . $item->seller_is;
-        })->count();
+        $totalStores = $transactions->clone()->toBase()->distinct()->get(['seller_id', 'seller_is'])->count();
 
         $query_param = ['search' => $search, 'status' => $status, 'customer_id' => $customer_id, 'date_type' => $date_type, 'from' => $from, 'to' => $to];
         $transactions = $transactions->latest('created_at')->latest('id')->paginate(Helpers::pagination_limit())->appends($query_param);
@@ -548,8 +546,10 @@ class TransactionReportController extends Controller
             }])
             ->whereHas('order')
             ->when($search, function ($q) use ($search) {
-                $q->orWhere('order_id', 'like', "%{$search}%")
-                    ->orWhere('transaction_id', 'like', "%{$search}%");
+                $q->where(function ($q) use ($search) {
+                    $q->orWhere('order_id', 'like', "%{$search}%")
+                        ->orWhere('transaction_id', 'like', "%{$search}%");
+                });
             })
             ->when($status != 'all', function ($query) use ($status) {
                 $query->where(['status' => $status]);

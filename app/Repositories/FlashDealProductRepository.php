@@ -40,7 +40,9 @@ class FlashDealProductRepository implements FlashDealProductRepositoryInterface
         $query = $this->flashDealProduct
             ->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->orWhere('title', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->orWhere('title', 'like', "%$searchValue%");
+                });
             })
             ->when(isset($filters['flash_deal_id']), function ($query) use ($filters) {
                 return $query->where(['flash_deal_id' => $filters['flash_deal_id']]);

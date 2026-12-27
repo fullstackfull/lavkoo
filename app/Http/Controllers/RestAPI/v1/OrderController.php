@@ -899,7 +899,7 @@ class OrderController extends Controller
                 ]);
             }
 
-            $verification_data = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $order_details_data->id)->latest()->first();
+            $verification_data = DigitalProductOtpVerification::whereIn('identity', array_filter([$customer['email'], $customer['phone']]))->where('order_details_id', $order_details_data->id)->latest()->first();
 
             if (isset($verification_data) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($verification_data->created_at)) {
                 $time_count_in_second = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($verification_data->created_at);
@@ -920,7 +920,7 @@ class OrderController extends Controller
                 DigitalProductOtpVerification::updateOrInsert(['identity' => $customer['email'], 'order_details_id' => $order_details_data->id], $verify_data);
                 DigitalProductOtpVerification::updateOrInsert(['identity' => $customer['phone'], 'order_details_id' => $order_details_data->id], $verify_data);
 
-                $reset_data = DigitalProductOtpVerification::where('identity', $customer['email'])->orWhere('identity', $customer['phone'])->where('order_details_id', $order_details_data->id)->latest()->first();
+                $reset_data = DigitalProductOtpVerification::whereIn('identity', array_filter([$customer['email'], $customer['phone']]))->where('order_details_id', $order_details_data->id)->latest()->first();
                 $otp_resend_time = app(OneTimeCodeResendInterval::class)->seconds();
                 $token_time = Carbon::parse($reset_data->created_at);
                 $convert_time = $token_time->addSeconds((int)$otp_resend_time);

@@ -52,7 +52,9 @@ class ProductReportController extends Controller
                 });
             })
             ->when($search, function ($query) use ($search) {
-                $query->orWhere('name', 'like', "%{$search}%");
+                $query->where(function ($query) use ($search) {
+                    $query->orWhere('name', 'like', "%{$search}%");
+                });
             });
         $products = self::create_date_wise_common_filter($product_query, $date_type, $from, $to)
             ->latest('created_at')
@@ -361,7 +363,9 @@ class ProductReportController extends Controller
                 });
             })
             ->when($search, function ($query) use ($search) {
-                $query->orWhere('name', 'like', "%{$search}%");
+                $query->where(function ($query) use ($search) {
+                    $query->orWhere('name', 'like', "%{$search}%");
+                });
             });
         $products = self::create_date_wise_common_filter($product_query, $date_type, $from, $to)->latest('created_at')->get();
 

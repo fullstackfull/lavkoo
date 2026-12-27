@@ -126,9 +126,11 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface
     {
         $query = $this->deliveryMan
             ->when(!empty($searchValue), function ($query) use ($searchValue) {
-                $query->where('f_name', 'like', "%$searchValue%")
-                    ->orWhere('l_name', 'like', "%$searchValue%")
-                    ->orWhere('phone', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('f_name', 'like', "%$searchValue%")
+                        ->orWhere('l_name', 'like', "%$searchValue%")
+                        ->orWhere('phone', 'like', "%$searchValue%");
+                });
             })
             ->when(!empty($filters) && isset($filters['order_seller']) && isset($filters['shipping_method']), function ($query) use ($filters) {
                 $query->when($filters['order_seller'] == 'seller' && $filters['shipping_method'] == 'sellerwise_shipping', function ($query) use ($filters) {

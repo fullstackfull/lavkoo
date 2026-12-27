@@ -47,12 +47,14 @@ class WishlistRepository implements WishlistRepositoryInterface
     {
         return $this->wishlist->whereIn('seller_id', [auth('seller')->id(), '0'])
             ->when(!empty($searchValue), function ($query) use ($searchValue) {
-                $key = explode(' ', $searchValue);
-                foreach ($key as $value) {
-                    $query->where('title', 'like', "%{$value}%")
-                        ->orWhere('code', 'like', "%{$value}%")
-                        ->orWhere('discount_type', 'like', "%{$value}%");
-                }
+                $query->where(function ($query) use ($searchValue) {
+                    $key = explode(' ', $searchValue);
+                    foreach ($key as $value) {
+                        $query->where('title', 'like', "%{$value}%")
+                            ->orWhere('code', 'like', "%{$value}%")
+                            ->orWhere('discount_type', 'like', "%{$value}%");
+                    }
+                });
             })
             ->withCount('order')->latest()->paginate($dataLimit)->appends($filters);
     }

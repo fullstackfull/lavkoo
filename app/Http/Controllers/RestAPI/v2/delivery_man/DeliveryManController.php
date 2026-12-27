@@ -439,12 +439,14 @@ class DeliveryManController extends Controller
         $orders = Order::with(['shippingAddress', 'customer', 'seller.shop'])
             ->where(['delivery_man_id' => $deliveryMan->id])
             ->when(!empty($request->search), function ($query) use ($request, $deliveryMan) {
-                return $query->where('id', 'like', "%{$request['search']}%")
-                    ->orWhere(function ($query) use ($request, $deliveryMan) {
-                        return $query->whereHas('customer', function ($query) use ($request) {
-                            return $query->where('phone', 'like', "%{$request['search']}%");
-                        })->whereNotNull('delivery_man_id')->where(['delivery_man_id' => $deliveryMan->id]);
-                    });
+                $query->where(function ($query) use ($request, $deliveryMan) {
+                    return $query->where('id', 'like', "%{$request['search']}%")
+                        ->orWhere(function ($query) use ($request, $deliveryMan) {
+                            return $query->whereHas('customer', function ($query) use ($request) {
+                                return $query->where('phone', 'like', "%{$request['search']}%");
+                            })->whereNotNull('delivery_man_id')->where(['delivery_man_id' => $deliveryMan->id]);
+                        });
+                });
             })
             ->when(isset($request['status']) && !empty($request['status']), function ($query) use ($request) {
                 return $query->where('order_status', $request['status']);

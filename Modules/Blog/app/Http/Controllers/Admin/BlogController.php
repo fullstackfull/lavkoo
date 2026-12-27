@@ -74,10 +74,12 @@ class BlogController extends Controller
         $blogs = $this->blog
             ->with('category')
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->where('title', 'like', "%{$searchValue}%")
-                    ->orWhereHas('category', function ($query) use ($searchValue) {
-                        return $query->where('name', 'like', "%{$searchValue}%");
-                    });
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('title', 'like', "%{$searchValue}%")
+                        ->orWhereHas('category', function ($query) use ($searchValue) {
+                            return $query->where('name', 'like', "%{$searchValue}%");
+                        });
+                });
             })->when($publishedBetween, function ($query) use ($publishedBetween) {
                 $query->whereBetween('publish_date', $publishedBetween);
             })->when(!empty($filters['category_id']) && $filters['category_id'] != 'all', function ($query) use ($filters) {

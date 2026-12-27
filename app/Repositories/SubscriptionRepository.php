@@ -40,7 +40,9 @@ class SubscriptionRepository implements SubscriptionRepositoryInterface
     {
         $query = $this->subscription->where($filters)->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->orWhere('email', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->orWhere('email', 'like', "%$searchValue%");
+                });
             })->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
@@ -52,7 +54,9 @@ class SubscriptionRepository implements SubscriptionRepositoryInterface
         $query = $this->subscription->where($filters)
             ->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->orWhere('email', 'like', "%$searchValue%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->orWhere('email', 'like', "%$searchValue%");
+                });
             })
             ->when(!empty($whereBetween) && !empty($whereBetweenFilters), function ($query) use ($whereBetween, $whereBetweenFilters) {
                 $query->whereBetween($whereBetween, $whereBetweenFilters);

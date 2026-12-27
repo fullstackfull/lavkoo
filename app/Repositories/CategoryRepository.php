@@ -51,12 +51,14 @@ class CategoryRepository implements CategoryRepositoryInterface
             })
             ->where($filters)
             ->when(isset($searchValue), function ($query) use ($searchValue) {
-                $translation_ids = $this->translation->where('translationable_type', 'App\Models\Category')
-                    ->where('key', 'name')
-                    ->where(function ($q) use ($searchValue) {
-                        $q->orWhere('value', 'like', "%$searchValue%");
-                    })->pluck('translationable_id');
-                $query->where('name', 'like', "%$searchValue%")->orWhereIn('id', $translation_ids);
+                $query->where(function ($query) use ($searchValue) {
+                    $translation_ids = $this->translation->where('translationable_type', 'App\Models\Category')
+                        ->where('key', 'name')
+                        ->where(function ($q) use ($searchValue) {
+                            $q->orWhere('value', 'like', "%$searchValue%");
+                        })->pluck('translationable_id');
+                    $query->where('name', 'like', "%$searchValue%")->orWhereIn('id', $translation_ids);
+                });
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
@@ -74,12 +76,14 @@ class CategoryRepository implements CategoryRepositoryInterface
                 return StorefrontVisibility::restrict(query: $query->withoutGlobalScopes(), entityType: Category::STOREFRONT_ENTITY_TYPE);
             })
             ->when(isset($searchValue), function ($query) use ($searchValue) {
-                $translation_ids = $this->translation->where('translationable_type', 'App\Models\Category')
-                    ->where('key', 'name')
-                    ->where(function ($q) use ($searchValue) {
-                        $q->orWhere('value', 'like', "%$searchValue%");
-                    })->pluck('translationable_id');
-                $query->where('name', 'like', "%$searchValue%")->orWhereIn('id', $translation_ids);
+                $query->where(function ($query) use ($searchValue) {
+                    $translation_ids = $this->translation->where('translationable_type', 'App\Models\Category')
+                        ->where('key', 'name')
+                        ->where(function ($q) use ($searchValue) {
+                            $q->orWhere('value', 'like', "%$searchValue%");
+                        })->pluck('translationable_id');
+                    $query->where('name', 'like', "%$searchValue%")->orWhereIn('id', $translation_ids);
+                });
             })
             ->when(!empty($whereIn), function ($query) use ($whereIn) {
                 foreach ($whereIn as $key => $filterIndex) {

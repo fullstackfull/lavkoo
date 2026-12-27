@@ -281,8 +281,10 @@ class TransactionReportController extends Controller
                     ->groupBy('order_id');
             }])
             ->when($search, function ($q) use ($search) {
-                $q->orWhere('order_id', 'like', "%{$search}%")
-                    ->orWhere('transaction_id', 'like', "%{$search}%");
+                $q->where(function ($q) use ($search) {
+                    $q->orWhere('order_id', 'like', "%{$search}%")
+                        ->orWhere('transaction_id', 'like', "%{$search}%");
+                });
             })
             ->when($status != 'all', function ($query) use ($status) {
                 $query->where(['status' => $status]);
@@ -600,8 +602,10 @@ class TransactionReportController extends Controller
             ->whereHas('orderTransaction', function ($query) use ($search) {
                 return $query->where(['status' => 'disburse'])
                     ->when($search, function ($q) use ($search) {
-                        $q->where('order_id', 'like', "%{$search}%")
-                            ->orWhere('transaction_id', 'like', "%{$search}%");
+                        $q->where(function ($q) use ($search) {
+                            $q->where('order_id', 'like', "%{$search}%")
+                                ->orWhere('transaction_id', 'like', "%{$search}%");
+                        });
                     });
             });
 
@@ -907,8 +911,10 @@ class TransactionReportController extends Controller
             ->whereHas('orderTransaction', function ($query) use ($search) {
                 $query->where(['status' => 'disburse'])
                     ->when($search, function ($q) use ($search) {
-                        $q->Where('order_id', 'like', "%{$search}%")
-                            ->orWhere('transaction_id', 'like', "%{$search}%");
+                        $q->where(function ($q) use ($search) {
+                            $q->Where('order_id', 'like', "%{$search}%")
+                                ->orWhere('transaction_id', 'like', "%{$search}%");
+                        });
                     });
             });
         $expenseTransactions = self::date_wise_common_filter($expenseTransactionQuery, $date_type, $from, $to)->get();
@@ -970,8 +976,10 @@ class TransactionReportController extends Controller
             ->whereHas('orderTransaction', function ($query) use ($search) {
                 $query->where(['status' => 'disburse'])
                     ->when($search, function ($q) use ($search) {
-                        $q->Where('order_id', 'like', "%{$search}%")
-                            ->orWhere('transaction_id', 'like', "%{$search}%");
+                        $q->where(function ($q) use ($search) {
+                            $q->Where('order_id', 'like', "%{$search}%")
+                                ->orWhere('transaction_id', 'like', "%{$search}%");
+                        });
                     });
             });
         $transactions = self::date_wise_common_filter($expense_transaction_query, $dateType, $from, $to)->latest('created_at')->get();

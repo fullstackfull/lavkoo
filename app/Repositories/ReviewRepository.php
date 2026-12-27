@@ -38,10 +38,12 @@ class ReviewRepository implements ReviewRepositoryInterface
     {
         $query = $this->review->with($relations)
             ->when(!empty($searchValue), function ($query) use ($searchValue) {
-                return $query->whereHas('order', function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
-                })->orWhere(function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
+                $query->where(function ($query) use ($searchValue) {
+                    return $query->whereHas('order', function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    })->orWhere(function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    });
                 });
             })
             ->when(isset($filters['from']) && !empty($filters['from']) && isset($filters['to']) && !empty($filters['to']), function ($query) use ($filters) {
@@ -130,18 +132,20 @@ class ReviewRepository implements ReviewRepositoryInterface
                 return $query->whereNull($nullFields);
             })
             ->when(!empty($searchValue), function ($query) use ($searchValue) {
-                return $query->whereHas('order', function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
-                })->orWhere(function ($query) use ($searchValue) {
-                    return $query->where('id', 'like', "%{$searchValue}%");
-                })->orWhere(function ($query) use ($searchValue) {
-                    return $query->where('comment', 'like', "%{$searchValue}%");
-                })->orWhereHas('product', function ($query) use ($searchValue) {
-                    return $query->where('name', 'like', "%{$searchValue}%");
-                })->orWhereHas('customer', function ($query) use ($searchValue) {
-                  return  $query->where('f_name', 'like', "%{$searchValue}%")
-                        ->orWhere('l_name', 'like', "%{$searchValue}%")
-                        ->orWhereRaw("CONCAT(f_name, ' ', l_name) LIKE ?", ["%{$searchValue}%"]);
+                $query->where(function ($query) use ($searchValue) {
+                    return $query->whereHas('order', function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    })->orWhere(function ($query) use ($searchValue) {
+                        return $query->where('id', 'like', "%{$searchValue}%");
+                    })->orWhere(function ($query) use ($searchValue) {
+                        return $query->where('comment', 'like', "%{$searchValue}%");
+                    })->orWhereHas('product', function ($query) use ($searchValue) {
+                        return $query->where('name', 'like', "%{$searchValue}%");
+                    })->orWhereHas('customer', function ($query) use ($searchValue) {
+                      return  $query->where('f_name', 'like', "%{$searchValue}%")
+                            ->orWhere('l_name', 'like', "%{$searchValue}%")
+                            ->orWhereRaw("CONCAT(f_name, ' ', l_name) LIKE ?", ["%{$searchValue}%"]);
+                    });
                 });
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {

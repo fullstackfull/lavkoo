@@ -41,8 +41,10 @@ class HelpTopicRepository implements HelpTopicRepositoryInterface
         $query = $this->helpTopic
             ->with($relations)
             ->when($searchValue, function ($query) use ($searchValue) {
-                $query->where('question', 'like', "%{$searchValue}%")
-                    ->orWhere('answer', 'like', "%{$searchValue}%");
+                $query->where(function ($query) use ($searchValue) {
+                    $query->where('question', 'like', "%{$searchValue}%")
+                        ->orWhere('answer', 'like', "%{$searchValue}%");
+                });
             })
             ->when(isset($filters['type']), function ($query) use ($filters) {
                 return $query->where(['type' => $filters['type']]);
