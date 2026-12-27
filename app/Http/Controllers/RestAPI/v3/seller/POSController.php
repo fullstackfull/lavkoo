@@ -205,11 +205,9 @@ class POSController extends Controller
     {
         $shopId = $this->mayServe->apiSeller($request);
         $customers = User::when(!empty($request['name']), function ($query) use ($request) {
-            $search = $request['name'];
-                $query->where(function ($q) use ($search) {
-                    $q->orWhere('f_name', 'like', "%{$search}%")
-                        ->orWhere('l_name', 'like', "%{$search}%");
-                });
+                foreach (searchTerms($request['name']) as $word) {
+                    $query->where(fn ($query) => $query->where('f_name', 'like', "%{$word}%")->orWhere('l_name', 'like', "%{$word}%"));
+                }
             })
             ->whereNotNull(['f_name', 'l_name', 'phone'])
             ->tap(fn (Builder $query) => $this->mayServe->narrow(customers: $query, sellerId: $shopId))

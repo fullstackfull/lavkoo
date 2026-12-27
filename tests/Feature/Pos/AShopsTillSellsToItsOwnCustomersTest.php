@@ -393,6 +393,10 @@ final class AShopsTillSellsToItsOwnCustomersTest extends PosTillTestCase
         $this->assertSame([self::OURS], array_column($this->theAppLists(), 'id'));
         $this->assertSame([], $this->theAppLists('Dana'));
 
+        $name = DB::table('users')->where('id', self::OURS)->first(['f_name', 'l_name']);
+        $this->assertSame([self::OURS], array_column($this->theAppLists("{$name->f_name} {$name->l_name}"), 'id'), 'the name as the list shows it');
+        $this->assertSame([], $this->theAppLists("{$name->f_name} Nobody"));
+
         // The app shows a 200 that names no order and keeps the cart. Any other status it takes for a lost connection, and empties the cart.
         foreach ([self::THEIRS, 999] as $notOurs) {
             $this->assertSame(['message' => translate('no_customer_found')], $this->sellInTheApp($notOurs)->assertOk()->json());

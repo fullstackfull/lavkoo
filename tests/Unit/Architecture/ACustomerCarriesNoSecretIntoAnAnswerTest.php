@@ -19,7 +19,7 @@ class ACustomerCarriesNoSecretIntoAnAnswerTest extends TestCase
     #[DataProvider('customers')]
     public function test_it_is_left_out_of_the_answer(string $model): void
     {
-        $customer = (new $model())->forceFill(['f_name' => 'Salma'] + array_fill_keys(self::SECRETS, 'a secret'));
+        $customer = (new $model())->setAppends([])->setRawAttributes(['f_name' => 'Salma'] + array_fill_keys(self::SECRETS, 'a secret'));
 
         $this->assertSame([], array_intersect(self::SECRETS, array_keys($customer->attributesToArray())));
         $this->assertSame('Salma', $customer->attributesToArray()['f_name']);
