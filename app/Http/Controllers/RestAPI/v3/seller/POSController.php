@@ -313,7 +313,7 @@ class POSController extends Controller
             ->when($request->has('name') && $search != null, function ($query) use ($search) {
                 $key = $search ? explode(' ', $search) : '';
                 foreach ($key as $value) {
-                    $query->where('name', 'like', "%{$value}%");
+                    $query->namedLike($value);
                 }
             })
             ->orderBy('id', 'DESC')

@@ -476,6 +476,10 @@ class SellerController extends Controller
 
     public function withdraw_request(Request $request): JsonResponse
     {
+        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $request->seller['id'])) !== null) {
+            return response()->json(['message' => $closed], 403);
+        }
+
         $method = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $request->seller['id'], methodId: $request['withdraw_method_id']);
 
         if (!$method) {
@@ -503,10 +507,6 @@ class SellerController extends Controller
         if (!app(\App\Services\Marketplace\SellerVerificationService::class)->isPayoutEligible(sellerId: $seller['id'], country: $country)) {
             return response()->json(['message' => translate('kyc_verification_required')], 403);
         }
-        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $seller['id'])) !== null) {
-            return response()->json(['message' => $closed], 403);
-        }
-
         $isCreated = DB::transaction(function () use ($seller, $request, $data, $method) {
             $wallet = SellerWallet::where('seller_id', $seller['id'])->lockForUpdate()->first();
             $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
@@ -539,6 +539,10 @@ class SellerController extends Controller
 
     public function withdraw_request_update(Request $request): JsonResponse
     {
+        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $request->seller['id'])) !== null) {
+            return response()->json(['message' => $closed], 403);
+        }
+
         $method = app(VendorWithdrawalMethod::class)->offeredForTheWalletOf(sellerId: $request->seller['id'], methodId: $request['withdraw_method_id']);
         if (!$method) {
             return response()->json(['message' => translate('invalid_withdraw_request')], 403);
@@ -555,10 +559,6 @@ class SellerController extends Controller
         }
 
         $seller = $request->seller;
-
-        if (($closed = app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $seller['id'])) !== null) {
-            return response()->json(['message' => $closed], 403);
-        }
 
         $withdrawRequest = WithdrawRequest::ofSeller(sellerId: $seller['id'])->find($request['withdraw_request_id']);
         if ($withdrawRequest && $withdrawRequest->approved == 0) {

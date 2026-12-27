@@ -59,4 +59,15 @@ class AShopperFindsANameInTheirOwnLanguageTest extends TestCase
         $this->assertSame(4, substr_count($page, "->namedLike((string) \$request['search'])"));
         $this->assertDoesNotMatchRegularExpression('/where\(.name., .(like|LIKE)., [^)]*request\[.search.\]/', $page);
     }
+
+    /** A seller types the name the app shows, and the app shows the translated one. */
+    public function test_the_products_of_a_shop_are_searched_for_both_in_the_seller_app(): void
+    {
+        foreach (['ProductController', 'POSController', 'SellerController'] as $controller) {
+            $answers = file_get_contents(app_path("Http/Controllers/RestAPI/v3/seller/{$controller}.php"));
+
+            $this->assertStringContainsString('->namedLike($value)', $answers, $controller);
+            $this->assertStringNotContainsString("where('name', 'like'", $answers, $controller);
+        }
+    }
 }

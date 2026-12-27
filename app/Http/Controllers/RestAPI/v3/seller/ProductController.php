@@ -270,7 +270,7 @@ class ProductController extends Controller
             ->when($request['search'], function ($query) use ($request) {
                 $key = searchTerms($request['search']);
                 foreach ($key as $value) {
-                    $query->where('name', 'like', "%{$value}%");
+                    $query->namedLike($value);
                 }
             })->when($request['search'] && $request['offer_type'] == 'clearance_sale', function ($query) {
                 $clearanceSaleProductIds = StockClearanceProduct::pluck('product_id')->toArray();
