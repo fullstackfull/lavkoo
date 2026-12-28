@@ -334,7 +334,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/partials/_most-rated-products.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-stock-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
-        'resources/views/layouts/admin/partials/_apexcharts.blade.php :: the whole page' => self::A_DRAWING_WITHOUT_ITS_LIBRARY,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,

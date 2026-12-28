@@ -3,7 +3,8 @@
         "name": "Admin earning duration wise pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One period's earning alone on the night green band, then what made it and what it gave away, each with its thread of gold"
     },
     "resources/views/admin-views/report/admin-earning.blade.php": {
         "name": "Admin Earning",

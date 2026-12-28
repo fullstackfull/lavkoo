@@ -22947,4 +22947,5 @@ return [
 	'no_picture_opens_at_this_address' => 'لا تفتح صورة من هذا الرابط',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'الصور التي ترفعها إلى التصميم تُختار من هنا.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'شعار الموقع وأيقونته يتغيران من صفحة',
+	'coupons_and_set_discounts' => 'خصومات الكوبونات والأطقم',
 ];

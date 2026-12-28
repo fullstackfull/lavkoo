@@ -5158,4 +5158,5 @@ return [
 	'no_picture_opens_at_this_address' => 'इस पते पर कोई चित्र नहीं खुलता',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'डिज़ाइन में अपलोड किए चित्र यहाँ से चुने जा सकते हैं।',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'वेबसाइट का लोगो और आइकन यहाँ बदलते हैं:',
+	'coupons_and_set_discounts' => 'कूपन और सेट की छूट',
 ];

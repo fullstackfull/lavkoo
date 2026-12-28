@@ -5308,4 +5308,5 @@ return [
 	'no_picture_opens_at_this_address' => 'এই ঠিকানায় কোনো ছবি খোলে না',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'নকশায় আপলোড করা ছবি এখান থেকে বাছা যায়।',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'ওয়েবসাইটের লোগো ও আইকন বদলানো যায় এখানে:',
+	'coupons_and_set_discounts' => 'কুপন ও সেটের ছাড়',
 ];

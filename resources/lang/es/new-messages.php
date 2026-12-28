@@ -12473,4 +12473,5 @@ return [
 	'no_picture_opens_at_this_address' => 'No se abre ninguna imagen en esta dirección',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Las imágenes que subas al diseño se eligen aquí.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'El logo y el icono del sitio web se cambian en',
+	'coupons_and_set_discounts' => 'Cupones y descuentos de conjuntos',
 ];

@@ -16065,4 +16065,5 @@ return [
 	'no_picture_opens_at_this_address' => 'No picture opens at this address',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Pictures you upload to the design can be chosen here.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'The logo and the icon of the website are changed in',
+	'coupons_and_set_discounts' => 'Coupons and set discounts',
 ];
