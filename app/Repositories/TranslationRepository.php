@@ -76,4 +76,11 @@ class TranslationRepository implements TranslationRepositoryInterface
         $this->translation->where('translationable_type', $model)->where('translationable_id', $id)->delete();
         return true;
     }
+
+    public function deleteData(string $model, int|string $id, string $lang, string $key): bool
+    {
+        $this->translation->where(['translationable_type' => $model, 'translationable_id' => $id, 'locale' => $lang, 'key' => $key])->delete();
+
+        return true;
+    }
 }

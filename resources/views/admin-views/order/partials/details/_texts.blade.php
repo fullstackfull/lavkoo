@@ -37,10 +37,10 @@
 <span id="customer-name" data-text="{{$order->customer['f_name']??""}} {{$order->customer['l_name']??""}}"></span>
 <span id="is-shipping-exist" data-status="{{$shippingAddress ? 'true':'false'}}"></span>
 <span id="shipping-address" data-text="{{$shippingAddress->address??''}}"></span>
-<span id="shipping-latitude" data-latitude="{{$shippingAddress->latitude??'-33.8688'}}"></span>
-<span id="shipping-longitude" data-longitude="{{$shippingAddress->longitude??'151.2195'}}"></span>
-<span id="billing-latitude" data-latitude="{{$billing->latitude??'-33.8688'}}"></span>
-<span id="billing-longitude" data-longitude="{{$billing->longitude??'151.2195'}}"></span>
+<span id="shipping-latitude" data-latitude="{{ ($shippingAddress->latitude ?? null) ?: '-33.8688' }}"></span>
+<span id="shipping-longitude" data-longitude="{{ ($shippingAddress->longitude ?? null) ?: '151.2195' }}"></span>
+<span id="billing-latitude" data-latitude="{{ ($billing->latitude ?? null) ?: '-33.8688' }}"></span>
+<span id="billing-longitude" data-longitude="{{ ($billing->longitude ?? null) ?: '151.2195' }}"></span>
 <span id="location-icon"
       data-path="{{ dynamicAsset(path: 'public/assets/front-end/img/customer_location.png')}}"></span>
 <span id="customer-image"

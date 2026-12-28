@@ -54,7 +54,7 @@ trait PushNotificationTrait
                 $lang = $order->customer?->app_language ?? $lang;
                 $value = $this->pushNotificationMessage($key, 'customer', $lang);
                 if ($fcmToken && $value) {
-                    $value = $this->textVariableDataFormat(value: $value, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: now()->diffForHumans(), orderId: $order->id);
+                    $value = $this->textVariableDataFormat(value: $value, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: $this->theMomentOfSending(), orderId: $order->id);
                     $postData = [
                         'title' => translate('order'),
                         'description' => $value,
@@ -75,7 +75,7 @@ trait PushNotificationTrait
                 $lang = $getPromoter?->app_language ?? $lang;
                 $value = $this->pushNotificationMessage(key: $key, userType: 'customer', lang: $lang);
                 if ($fcmToken && $value) {
-                    $value = $this->textVariableDataFormat(value: $value, key: $key, userName: "{$getPromoter?->f_name} {$getPromoter?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: now()->diffForHumans(), orderId: $order->id);
+                    $value = $this->textVariableDataFormat(value: $value, key: $key, userName: "{$getPromoter?->f_name} {$getPromoter?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: $this->theMomentOfSending(), orderId: $order->id);
                     $postData = [
                         'title' => translate('Referral_Reward_Updates'),
                         'description' => $value,
@@ -110,7 +110,7 @@ trait PushNotificationTrait
                 $value_delivery_man = $this->pushNotificationMessage($key, 'delivery_man', $lang);
 
                 if ($value_delivery_man) {
-                    $value_delivery_man = $this->textVariableDataFormat(value: $value_delivery_man, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: now()->diffForHumans(), orderId: $order->id);
+                    $value_delivery_man = $this->textVariableDataFormat(value: $value_delivery_man, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: $this->theMomentOfSending(), orderId: $order->id);
                     $postData = [
                         'title' => translate('order'),
                         'description' => $value_delivery_man,
@@ -141,7 +141,7 @@ trait PushNotificationTrait
             return;
         }
 
-        $value = $this->textVariableDataFormat(value: $value, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: now()->diffForHumans(), orderId: $order->id);
+        $value = $this->textVariableDataFormat(value: $value, key: $key, userName: "{$order->customer?->f_name} {$order->customer?->l_name}", shopName: $order->seller?->shop?->name, deliveryManName: "{$order->deliveryMan?->f_name} {$order->deliveryMan?->l_name}", time: $this->theMomentOfSending(), orderId: $order->id);
         $postData = [
             'title' => translate('order'),
             'description' => $value,
@@ -203,7 +203,7 @@ trait PushNotificationTrait
                         userName: "{$messageForm?->f_name} ",
                         shopName: "{$messageForm?->shop?->name}",
                         deliveryManName: "{$messageForm?->f_name}",
-                        time: now()->diffForHumans()
+                        time: $this->theMomentOfSending()
                     );
                     if ($key == 'message_from_admin') {
                         $messageFromType = 'admin';
@@ -300,6 +300,14 @@ trait PushNotificationTrait
             ];
             $this->sendPushNotificationToDevice($fcmToken, $data);
         }
+    }
+
+    /** "A moment ago" as the reader says it. The app's Arabic is called `sa`, which is Sanskrit to the library that writes the times. */
+    private function theMomentOfSending(): string
+    {
+        $language = app()->getLocale();
+
+        return now()->locale(in_array($language, ['sa', 'ae', 'sy', 'ks'], true) ? 'ar' : $language)->diffForHumans();
     }
 
     /**

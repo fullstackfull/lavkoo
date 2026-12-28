@@ -417,6 +417,7 @@ trait BuildsProductCatalog
         });
         Schema::create('order_details', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('product_id');
             $table->integer('qty')->default(1);
             $table->string('delivery_status')->nullable();

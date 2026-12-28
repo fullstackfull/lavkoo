@@ -34,7 +34,7 @@
     </td>
 
     <td class="k-cell--kind">
-        {{ translate($product['product_type']) }}
+        {{ $product['product_type'] === 'digital' ? translate('digital') : translate('physical') }}
         @if ($tracksSource)
             {{-- A source this installation does not know is shown AS unknown, never as in-house:
                  the panel is where an operator would find out, and "in house" would hide it. --}}

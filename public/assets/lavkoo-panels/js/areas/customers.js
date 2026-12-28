@@ -119,4 +119,33 @@
     panels.onStart('#profileUpdateOffcanvas form', (form) => form.addEventListener('click', (event) => {
         if (event.target.closest('[type="submit"]') && !form.reportValidity()) event.preventDefault();
     }));
+
+    // the sentence of a bonus: the hill beside it grows as the bonus does, and a figure that gives nothing, or too much, is said while it is typed
+    panels.onStart('#add-wallet-bonus-setup', (form) => {
+        const [kind, least, bonus, most, begins, ends] = ['#bonus-type', '#min_add_money_amount', '#bonus_amount', '#max_bonus_amount', '#start-date-time', '#end-date-time'].map((name) => form.querySelector(name));
+        const rise = form.querySelector('[data-k-rise]');
+        const doubt = form.querySelector('[data-k-doubts]');
+        const sizeOf = (field) => field.valueAsNumber || 0;
+        const show = () => {
+            const isShare = kind.value === 'percentage';
+            const first = isShare ? sizeOf(least) * sizeOf(bonus) / 100 : sizeOf(bonus);
+            const highest = isShare ? sizeOf(most) : first;
+            const isAnswered = [least, bonus, isShare ? most : bonus].every((field) => field.value !== '');
+            rise.style.setProperty('--k-starts', isAnswered ? (highest > 0 ? Math.min(1, first / highest) : 0) : isShare ? .1 : 1);
+            const said = !isAnswered ? '' : highest <= 0 || first <= 0 ? doubt.dataset.nothing : Math.min(first, highest) > sizeOf(least) ? doubt.dataset.much : '';
+            doubt.textContent = said;
+            doubt.hidden = !said;
+            rise.classList.toggle('is-flat', isAnswered && highest <= 0);
+        };
+        // a fixed bonus has no highest one, and is kept with a nought there
+        const ownTheMost = () => {
+            if (kind.value === 'fixed') most.value ||= '0';
+            else if (most.value === '0') most.value = most.defaultValue === '0' ? '' : most.defaultValue;
+        };
+
+        kind.addEventListener('change', ownTheMost);
+        begins.addEventListener('change', () => { ends.min = begins.value; });
+        form.addEventListener('reset', () => setTimeout(show, 90));
+        panels.whenChanged(form, show);
+    });
 }());

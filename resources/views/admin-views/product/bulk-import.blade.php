@@ -92,7 +92,7 @@
                     @csrf
                     @include('admin-views.product.partials._bulk-import-country')
                     <div class="form-group">
-                        <label class="k-bring__place" for="inputFile" data-title="{{translate('drag_&_drop_file_or_browse_file')}}">
+                        <label class="k-bring__place input_image" for="inputFile" data-title="{{translate('drag_&_drop_file_or_browse_file')}}">
                             <span class="k-take__sheet is-filled" aria-hidden="true"></span>
                             <input type="file" data-picture="products_sheet"
                                    name="products_file"

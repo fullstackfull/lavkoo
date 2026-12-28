@@ -92,9 +92,9 @@
             </label>
         </form>
         @if(isset($review->product) && $review?->product?->added_by == 'admin')
-            <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-bs-toggle="collapse" data-bs-target="#review-update-for-{{ $review['id'] }}" aria-expanded="false"><x-k.icon :name="$review?->reply ? 'edit' : 'message'" :size="15" /> {{ $review?->reply ? translate('edit') : translate('Reply') }}</button>
+            <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-bs-toggle="collapse" data-bs-target="#review-update-for-{{ $review['id'] }}" aria-expanded="false" @disabled($review->customer === null)><x-k.icon :name="$review?->reply ? 'edit' : 'message'" :size="15" /> {{ $review?->reply ? translate('edit') : translate('Reply') }}</button>
         @elseif($review?->product?->added_by == 'seller')
-            <small>{{ translate('Admin_can_not_reply_to_vendor_product_review') }}</small>
+            <small title="{{ translate('Admin_can_not_reply_to_vendor_product_review') }}">{{ translate('the_reply_is_with') }} <b><bdi>{{ $review->product->seller?->shop?->name ?? translate('vendor') }}</bdi></b></small>
         @else
             <small>{{ translate('product_not_found') }}</small>
         @endif
