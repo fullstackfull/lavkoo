@@ -50,4 +50,17 @@
         button.classList.add('is-taken');
         setTimeout(() => button.classList.remove('is-taken'), 1600);
     }));
+
+    // The catalogue of sections: by family and by what is written.
+    onStart('[data-k-catalogue]', (page) => {
+        const search = page.querySelector(page.dataset.search), families = [...page.querySelectorAll(page.dataset.families)], cards = [...page.querySelectorAll(page.dataset.cards)], none = page.querySelector('[data-k-catalogue-none]');
+        const sift = () => {
+            const family = families.find((one) => one.getAttribute('aria-pressed') === 'true').dataset.family, term = search.value.trim().toLowerCase();
+            cards.forEach((card) => { card.hidden = !((!family || card.dataset.family === family) && card.dataset.search.includes(term)); });
+            page.querySelectorAll('[data-k-family]').forEach((group) => { group.hidden = !cards.some((card) => !card.hidden && group.contains(card)); });
+            none.hidden = cards.some((card) => !card.hidden);
+        };
+        search.addEventListener('input', sift);
+        families.forEach((one) => one.addEventListener('click', () => { families.forEach((other) => other.setAttribute('aria-pressed', String(other === one))); sift(); }));
+    });
 })();
