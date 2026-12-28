@@ -27,7 +27,7 @@ class TheFirstOfTheirKindTest extends TestCase
         }
         Schema::create('refund_statuses', static function (Blueprint $table): void {
             $table->id();
-            $table->string('status');
+            $table->string('status')->nullable();
         });
         Schema::create('seller_wallets', static function (Blueprint $table): void {
             $table->id();
@@ -41,7 +41,7 @@ class TheFirstOfTheirKindTest extends TestCase
         Schema::table('products', static function (Blueprint $table): void {
             $table->string('added_by')->nullable();
             $table->unsignedBigInteger('user_id')->nullable();
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
         });
         Schema::create('translations', static function (Blueprint $table): void {
             $table->id();
@@ -49,7 +49,7 @@ class TheFirstOfTheirKindTest extends TestCase
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key')->nullable();
-            $table->text('value')->nullable();
+            $table->longText('value');
         });
         Schema::create('reviews', static function (Blueprint $table): void {
             $table->id();
