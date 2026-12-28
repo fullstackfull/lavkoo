@@ -1,50 +1,22 @@
 <script>
     const blogCSRFToken = $('meta[name="csrf-token"]').attr("content");
 
-    $('.category-sidebar-toggle').on('click', function () {
-        const offCanvas = document.getElementById('category-off-canvas');
-        const overlay = document.getElementById('offcanvas-overlay');
-        offCanvas.classList.toggle('active');
-        overlay.classList.toggle('active');
-    })
+    // The two cards are read in the first language of the shop when they come to the front.
+    const inTheFirstLanguage = (card, sheets) => {
+        const $tabs = $(card).find('.form-dynamic-language-tab');
+        $tabs.removeClass('active').first().addClass('active');
+        $(card).find(sheets).addClass('d-none').first().removeClass('d-none');
+    };
 
     $(document).ready(function () {
-        $('.single_file_input').on('change', function (event) {
-            let file = event.target.files[0];
-            let $card = $(event.target).closest('.upload-file');
-            let $textbox = $card.find('.upload-file-textbox');
-            let $imgElement = $card.find('.upload-file-img');
-            let $editBtn = $card.find('.edit-btn');
-
-            if (file) {
-                let reader = new FileReader();
-                reader.onload = function (e) {
-                    $textbox.hide();
-                    $imgElement.attr('src', e.target.result).show();
-                    $editBtn.css('opacity', 1);
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-
-        $('.edit-btn').on('click', function () {
-            let $card = $(this).closest('.upload-file');
-            let $fileInput = $card.find('.single_file_input');
-            $fileInput.click();
-        });
-
         $(document).on('submit', '.category-form-submit', function (event) {
             event.preventDefault();
         })
 
         $(document).on('click', '#category-form-cancel-btn', function () {
             $('.category-edit-form').addClass('d--none');
-            $('.category-create-form').find('.form-dynamic-language-tab').removeClass('active');
-            $('.category-create-form').find('.form-dynamic-language-tab[data-lang="en"]').addClass('active');
             $('.category-create-form').removeClass('d--none');
-
-            $('.category-create-form').find('.category-lang-tab').addClass('d-none');
-            $('.category-create-form').find('.category-lang-tab[data-lang="en"]').removeClass('d-none');
+            inTheFirstLanguage('.category-create-form', '.category-lang-tab');
         })
 
         $(document).on('click', '.category-form-submit-btn', function () {
@@ -77,7 +49,8 @@
                         $('#categories-table').html(response.html);
                         blogCategoryStatusFormFunctionality();
                     }
-                    formElement.find('input').val('');
+                    if (response.errors || response.error || response.status === 0) return;
+                    formElement.find('.category_name').val('').trigger('input');
                     if (formType === 'update') {
                         $('.category-edit-form').addClass('d--none');
                         $('.category-create-form').removeClass('d--none');
@@ -91,7 +64,7 @@
                             toastMagic.error(errors[key][0]);
                         });
                     } else {
-                        toastMagic.error(response.responseJSON.message || 'Something went wrong!');
+                        toastMagic.error(response.responseJSON.message || inTheirWords('Something went wrong!'));
                     }
                 }
             });
@@ -109,27 +82,18 @@
                     id: categoryId,
                 },
                 success: function (response) {
+                    $('.category-edit-form .category_name').val('');
                     response.lang_data.forEach((item) => {
                         let inputField = $(`#edit-${item.locale}_category_name`);
-                        if (inputField.length) {
-                            inputField.val(item.value);
-                        } else {
-                            console.warn(`Input field for locale ${item.locale} not found.`);
-                        }
+                        inputField.val(item.value).trigger('input');
                     });
 
                     $('#edit-category-id').val(response.data.id);
                     $('.category-edit-form').removeClass('d--none');
                     $('.category-create-form').addClass('d--none');
 
-                    $('.category-edit-form').find('.form-dynamic-language-tab').removeClass('active');
-                    $('.category-edit-form').find('.form-dynamic-language-tab[data-lang="en"]').addClass('active');
-                    $('.category-edit-form').removeClass('d--none');
-
-                    $('.category-edit-form').find('.edit-category-lang').addClass('d-none');
-                    $('.category-edit-form').find('.edit-category-lang[data-lang="en"]').removeClass('d-none');
-
-                    updateBlogCategorySelectList();
+                    inTheFirstLanguage('.category-edit-form', '.edit-category-lang');
+                    $('.category-edit-form').find('.category_name').first().trigger('focus');
                 },
                 error: function (response) {
                     if (response.status === 422) {
@@ -138,15 +102,10 @@
                             toastMagic.error(errors[key][0]);
                         });
                     } else {
-                        toastMagic.error(response.responseJSON.message || 'Something went wrong!');
+                        toastMagic.error(response.responseJSON.message || inTheirWords('Something went wrong!'));
                     }
                 }
             });
-        });
-
-        $(document).on('click', '.delete-category-btn', function () {
-            let categoryId = $(this).data('id');
-            $('#confirmDelete').data('id', categoryId);
         });
 
         $(document).on("click", ".delete-category", function () {
@@ -156,8 +115,6 @@
             Swal.fire({
                 title: getText.data("sure"),
                 text: getText.data("text"),
-                imageUrl: getText.data("image"),
-                imageAlt: 'Custom image',
                 showCancelButton: true,
                 cancelButtonText: getText.data("cancel"),
                 confirmButtonText: getText.data("confirm"),
@@ -176,7 +133,6 @@
                             category_id: categoryId
                         },
                         success: function (response) {
-                            $('#deleteModal').modal('hide');
 
                             if (response.status === 0) {
                                 toastMagic.error(response.message);
@@ -186,12 +142,9 @@
                             toastMagic.success(response.message);
                             $('#categories-table').html(response.html);
                             blogCategoryStatusFormFunctionality();
-                            let countCategory = $('.category-count');
-                            countCategory.text(response.count);
                             updateBlogCategorySelectList();
                         },
                         error: function (xhr) {
-                            $('#deleteModal').modal('hide');
                             toastMagic.error(inTheirWords('Failed to delete the category.'));
                         }
                     });
@@ -200,8 +153,14 @@
         });
 
         let searchTimeout = null;
+        let searching = null;
 
         // Search form submit handler
+        $('#datatableSearch').on('input', function () {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => fetchCategories(1), 350);
+        });
+
         $('#search-form').on('submit', function (e) {
             e.preventDefault();
             clearTimeout(searchTimeout);
@@ -226,7 +185,8 @@
                 }
             });
 
-            $.ajax({
+            searching?.abort();
+            searching = $.ajax({
                 url: '{{ route("admin.blog.category.search") }}',
                 method: 'POST',
                 data: {
@@ -239,7 +199,6 @@
                 success: function(response) {
                     $('#categories-table').html(response.html);
                     blogCategoryStatusFormFunctionality();
-                    $('.category-count').text(response.count);
 
                     // Update URL with search params without refreshing
                     let newUrl = window.location.pathname;
@@ -251,49 +210,30 @@
                     }
                     params.set('page', page);
                     newUrl += '?' + params.toString();
-                    window.history.pushState({}, '', newUrl);
+                    window.history.replaceState({}, '', newUrl);
                 },
-                error: function(xhr, status, error) {
-                    console.error('Search error details:', {
-                        status: xhr.status,
-                        responseText: xhr.responseText
-                    });
-                    toastMagic.error('{{ translate("Failed_to_fetch_categories") }}');
+                error: function (response, reason) {
+                    if (reason !== 'abort') toastMagic.error('{{ translate("Failed_to_fetch_categories") }}');
                 },
                 complete: function() {
                     $('#loading').hide();
                 }
             });
         }
-
-        // Status update handler
-        $(document).on('change', '.toggle-switch-message', function() {
-            let form = $(this).closest('form');
-            $.ajax({
-                url: form.attr('action'),
-                method: 'GET',
-                data: form.serialize(),
-                success: function(response) {
-                    toastMagic.success(response.message);
-                    fetchCategories($('.page-item.active .page-link').text() || 1);
-                }
-            });
-        });
     });
 
     function updateBlogCategorySelectList() {
         let blogCategorySelect = $('#blog-category-select');
-        let message = blogCategorySelect.data("text");
-        blogCategorySelect.empty().append(`<option value="null" selected disabled>---` + message +`---</option>`);
+        // What was chosen for the article stays chosen, unless it is the category that was deleted.
+        const chosen = blogCategorySelect.val();
 
         $.get({
             url: blogCategorySelect.data('route'),
             dataType: "json",
-            beforeSend: function () {
-
-            },
             success: function (response) {
                 blogCategorySelect.empty().append(response?.select_tag);
+                if (chosen && blogCategorySelect.find(`option[value="${chosen}"]`).length) blogCategorySelect.val(chosen);
+                blogCategorySelect.trigger('change');
             },
         });
     }
@@ -319,7 +259,7 @@
                             toastMagic.error(errors[key][0]);
                         });
                     } else {
-                        toastMagic.error(response.responseJSON.message || 'Something went wrong!');
+                        toastMagic.error(response.responseJSON.message || inTheirWords('Something went wrong!'));
                     }
                 },
             });

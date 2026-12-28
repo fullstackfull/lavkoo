@@ -20,7 +20,7 @@
             <script type="application/json" data-lk-told>@json(app(\App\Services\Theme\ProductChoices::class)->toTell(product: $product))</script>
             <div class="lk-buy__many">
                 @include('web-views.products.partials._quantity')
-                <p class="product-details-chosen-price-section"><span>{{ translate('total_price') }}</span> <bdi class="lk-price__now product-details-chosen-price-amount">{{ webCurrencyConverter(amount: $initialProductConfig['total_quantity_price']) }}</bdi></p>
+                <p class="product-details-chosen-price-section"><span>{{ translate('total_price') }}</span> <x-lk.price written="product-details-chosen-price-amount" :now="webCurrencyConverter(amount: $initialProductConfig['total_quantity_price'])" /></p>
             </div>
             @include('web-views.products.partials._take', [
                 'form' => '#quick-view .add-to-cart-details-form',

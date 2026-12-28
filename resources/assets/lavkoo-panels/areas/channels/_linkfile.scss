@@ -2,7 +2,8 @@
 .k-linkhead { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(280px, 380px); gap: 36px; align-items: center; margin-bottom: 26px; .k-stepring { width: 148px; height: 148px; > img { width: 56px; height: 56px; } } .k-facts { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: 18px 28px; justify-content: start; } }
 .k-linkhead__test { padding: 20px 24px; border-radius: 26px; background: var(--p-surface); box-shadow: 0 0 0 1px var(--p-line); h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 18px; font-weight: 800; color: var(--p-text); } p { margin: 0 0 4px; font-size: 14px; line-height: 1.6; color: var(--p-text-2); overflow-wrap: anywhere; } .is-bad { color: var(--p-bad); } form { display: grid; gap: 7px; justify-items: start; margin-top: 12px; } small { font-size: 13px; line-height: 1.55; color: var(--p-muted); } }
 .k-linkfile { max-width: 1120px; .k-part { padding-block: 34px 26px; } .k-part__title { font-size: 23px; } .k-part__lead { font-size: 14.5px; color: var(--p-text-2); } .is-bad { color: var(--p-bad); } .k-word ul, .k-word p { margin: 0; } }
-.k-linkfile .k-cable form { display: grid; justify-items: start; gap: 8px; width: min(100%, 420px); margin-top: 12px; }
+.k-linkfile form > .form-label { margin: 0 0 -8px; }
+.k-linkfile .k-cable form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: min(100%, 520px); margin-top: 12px; > * { flex-basis: 100%; margin: 0; } > .form-control { flex: 1 1 200px; min-width: 0; } > .k-btn { flex: none; min-height: 44px; } }
 .k-proof { max-width: 420px; &:empty { display: none; } }
 .k-tickline { display: flex; align-items: flex-start; gap: 10px; min-height: 32px; margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--p-text); cursor: pointer; .form-check-input { flex: none; margin: 1px 0 0; } }
 

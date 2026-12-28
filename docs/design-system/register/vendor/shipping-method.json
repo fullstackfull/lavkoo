@@ -15,7 +15,7 @@
         ],
         "tables": 2,
         "fields": 9,
-        "old look": 16,
+        "old look": 15,
         "state": "waits"
     },
     "resources/views/vendor-views/shipping-method/update-view.blade.php": {

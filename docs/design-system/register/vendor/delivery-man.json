@@ -6,8 +6,9 @@
             "vendor.delivery-man.emergency-contact.update"
         ],
         "fields": 2,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The window in which one emergency number is changed"
     },
     "resources/views/vendor-views/delivery-man/emergency-contact/index.blade.php": {
         "name": "Emergency Contact",
@@ -20,10 +21,10 @@
         "forms": [
             "vendor.delivery-man.emergency-contact.index"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The numbers a rider calls when something happens on the road, each as a card with its switch"
     },
     "resources/views/vendor-views/delivery-man/index.blade.php": {
         "name": "Add New Delivery Man",
@@ -35,8 +36,9 @@
         ],
         "fields": 9,
         "uploads": 1,
-        "old look": 26,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The form of a new rider beside the badge it fills, drawn while the shop writes"
     },
     "resources/views/vendor-views/delivery-man/list.blade.php": {
         "name": "Deliveryman List",
@@ -44,13 +46,14 @@
         "address": "/vendor/delivery-man/list",
         "seen by": "a vendor",
         "forms": [
+            "to its own address",
             "vendor.delivery-man.delete",
             "vendor.delivery-man.update-status"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 7,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's riders as people on its own shelf: each with face, rounds, stars, and the way to his papers; a row opens in the sheet, folded cards on a phone"
     },
     "resources/views/vendor-views/delivery-man/rating.blade.php": {
         "name": "Delivery man Review",
@@ -60,10 +63,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 18,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What customers said of one rider: his stars counted over all reviews, the sentences below, each with its order and customer"
     },
     "resources/views/vendor-views/delivery-man/update-view.blade.php": {
         "name": "Update Delivery Man",
@@ -73,16 +76,18 @@
         "forms": [
             "vendor.delivery-man.update"
         ],
-        "fields": 10,
+        "fields": 9,
         "uploads": 1,
-        "old look": 28,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same badge form with what is known of the rider already in it"
     },
     "resources/views/vendor-views/delivery-man/wallet/_order-status-history.blade.php": {
         "name": "Wallet: order status history",
-        "kind": "window",
-        "old look": 2,
-        "state": "waits"
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The steps of one order as stations on a road, newest where the rider stands"
     },
     "resources/views/vendor-views/delivery-man/wallet/cash-collect.blade.php": {
         "name": "Cash Withdraw",
@@ -92,34 +97,32 @@
         "forms": [
             "vendor.delivery-man.wallet.cash-collect"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The cash a rider hands to his shop: the amount to count beside what he still holds, the hand-overs of before below"
     },
     "resources/views/vendor-views/delivery-man/wallet/earning.blade.php": {
         "name": "Earning statement",
         "kind": "page",
         "address": "/vendor/delivery-man/wallet/earning/25",
         "seen by": "a vendor",
-        "tables": 1,
-        "old look": 2,
-        "state": "waits"
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rider's earnings with each delivery in the money of its own order"
     },
     "resources/views/vendor-views/delivery-man/wallet/index.blade.php": {
         "name": "Earning Statement",
         "kind": "page",
         "address": "/vendor/delivery-man/wallet/index/25",
         "seen by": "a vendor",
-        "windows": [
-            "exampleModal"
-        ],
-        "forms": [
-            "to its own address"
-        ],
-        "fields": 1,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One rider's wallet as a wallet: what he holds, what he earned and what he may take out, a block for each currency"
     },
     "resources/views/vendor-views/delivery-man/wallet/order-history.blade.php": {
         "name": "Earning statement",
@@ -129,9 +132,13 @@
         "windows": [
             "exampleModalLong"
         ],
-        "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rider's rounds as a list, the status of each order opens as a road"
     },
     "resources/views/vendor-views/delivery-man/withdraw/_details.blade.php": {
         "name": "Withdraw: details",
@@ -140,8 +147,9 @@
             "vendor.delivery-man.withdraw.update-status"
         ],
         "fields": 4,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One request as a slip in the side sheet: who asks, how much, where it goes, and the two answers"
     },
     "resources/views/vendor-views/delivery-man/withdraw/index.blade.php": {
         "name": "Withdraw Request",
@@ -151,9 +159,9 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 2,
-        "old look": 6,
-        "state": "waits"
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The requests of the riders for their money, waiting ones first, counted over all pages"
     }
 }

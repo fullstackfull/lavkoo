@@ -5,19 +5,16 @@
         "address": "/vendor/refund/details/2",
         "seen by": "a vendor",
         "windows": [
-            "approveModal",
-            "imgViewModal",
-            "note-modal-{{ $status['id'] }}",
-            "refund-reason-modal",
-            "rejectModal"
+            "$window ?? 'approveModal-' . $refund['id']",
+            "$window ?? 'rejectModal-' . $refund['id']"
         ],
         "forms": [
             "vendor.refund.update-status"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 26,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One return as a comparison: what left the shop and what the customer shows of it stand side by side with their words between them, and on the card below lies what it costs the shop and its answer, then how the sum was made up and what happened"
     },
     "resources/views/vendor-views/refund/index.blade.php": {
         "name": "Refund list",
@@ -25,17 +22,17 @@
         "address": "/vendor/refund/index/pending",
         "seen by": "a vendor",
         "windows": [
-            "PendingRefundRequestFilter",
-            "approveModal-{{ $refund['id'] }}",
-            "rejectModal-{{ $refund['id'] }}"
+            "$window ?? 'approveModal-' . $refund['id']",
+            "$window ?? 'rejectModal-' . $refund['id']",
+            "PendingRefundRequestFilter"
         ],
         "forms": [
             "vendor.refund.index",
             "vendor.refund.update-status"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The returns that wait for the shop's answer: every one is told by the customer's own words beside the photograph they sent, a candle says how long it has been waiting, and both answers lie at its end"
     }
 }

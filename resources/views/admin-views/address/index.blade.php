@@ -92,7 +92,7 @@
                     <p>{{ translate('address_data_none') }}</p>
                 @else
                     <x-k.facts>
-                        @if ($import['source'])<div><dt>{{ translate('source') }}</dt><dd><bdi dir="ltr">{{ $import['source'] }}</bdi></dd></div>@endif
+                        @if ($import['source'])<div><dt>{{ translate('source') }}</dt><dd>@include('admin-views.address.partials._source', ['source' => $import['source']])</dd></div>@endif
                         <div><dt>{{ translate('address_cities') }}</dt><dd class="k-num">{{ number_format($import['cities']) }}</dd></div>
                         @if ($import['snapshot_at'])<div><dt>{{ translate('address_data_snapshot') }}</dt><dd><time datetime="{{ $import['snapshot_at']->toDateString() }}">{{ dateForItsReaders(date: $import['snapshot_at'], format: 'j F Y') }}</time></dd></div>@endif
                         @if ($import['loaded_at'])<div><dt>{{ translate('address_data_loaded') }}</dt><dd><time datetime="{{ $import['loaded_at']->toDateString() }}">{{ dateForItsReaders(date: $import['loaded_at'], format: 'j F Y') }}</time></dd></div>@endif

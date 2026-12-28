@@ -43,7 +43,9 @@ $over: "body.v2-active";
 @media (prefers-reduced-motion: reduce) { .k-turn[data-k-turn]::before, .k-turn[data-k-turn] .k-turn__lamp:is(::before, ::after) { animation-duration: 1ms; animation-delay: 0s; } }
 
 // ---- pictures at their full size, in the dark
-.k-gallery .modal-content.k-night { position: relative; border-radius: 0; background: #020a07 !important; color: var(--p-text); }
+.k-gallery.modal { --bs-modal-width: 100vw; }
+.k-gallery .modal-dialog { width: 100vw; max-width: none; height: 100%; margin: 0; }   // Bootstrap's fourth knows no window as large as the screen
+.k-gallery .modal-content.k-night { height: 100%; border: 0; position: relative; border-radius: 0; background: #020a07 !important; color: var(--p-text); }
 .k-gallery__head { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 18px 22px; background: linear-gradient(180deg, rgb(2 10 7 / .8), transparent); .k-btn { min-height: 44px; border-radius: 22px; } .k-round { width: 44px; height: 44px; } }
 .k-gallery__place { margin-inline-end: auto; font-size: 16px; font-weight: 500; color: var(--p-text-2); b { font-size: 26px; font-weight: 300; color: var(--p-text); } }
 .k-gallery__strip { display: flex; align-items: center; height: 100dvh; margin: 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; > li { flex: 0 0 100%; display: grid; place-items: center; height: 100%; margin: 0; padding: 84px max(20px, 7vw) 40px; scroll-snap-align: center; } :is(img, video) { max-width: 100%; max-height: calc(100dvh - 124px); border-radius: 14px; object-fit: contain; } &:focus-visible :is(img, video) { outline: 2px solid var(--p-focus); outline-offset: 5px; } }

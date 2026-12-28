@@ -3,245 +3,85 @@
 @section('title', translate('Product_Gallery'))
 
 @section('content')
+    @php
+        use Illuminate\Support\Arr;
+
+        // What the wall is narrowed to. Each of it can be taken off by itself, and all of it goes along to the next page.
+        $asked = array_filter(request()->only(['searchValue', 'filter_sort_by', 'filter_product_types', 'product_status', 'filter_shop_ids', 'filter_brand_ids', 'filter_category_ids', 'filter_sub_category_ids', 'filter_sub_sub_category_ids']), static fn ($value) => !in_array($value, [null, '', []], true));
+        $wall = static fn (array $filters): string => route('vendor.products.product-gallery', $filters);
+        $without = static fn (string ...$names): array => array_diff_key($asked, array_flip($names));
+        $say = static fn (string $name, array $names): string => implode(' / ', array_map(static fn ($value) => $names[$value] ?? $value, Arr::wrap(request($name))));
+        $applied = array_intersect_key(array_filter([
+            'searchValue' => [translate('search'), requestString('searchValue'), ['searchValue']],
+            'filter_sort_by' => request('filter_sort_by') === 'latest' ? null : [translate('Sorting'), $say('filter_sort_by', ['oldest' => translate('Show_Older_First'), 'best-selling' => translate('Top_Selling_Products'), 'most-favorite' => translate('Most_Popular_Products')]), ['filter_sort_by']],
+            'filter_product_types' => [translate('product_Type'), $say('filter_product_types', ['physical' => translate('Physical'), 'digital' => translate('Digital')]), ['filter_product_types']],
+            'filter_brand_ids' => [translate('Brand'), $say('filter_brand_ids', $brands->pluck('default_name', 'id')->all()), ['filter_brand_ids']],
+            'filter_category_ids' => [translate('Category'), $say('filter_category_ids', $categories->pluck('default_name', 'id')->all()), ['filter_category_ids', 'filter_sub_category_ids', 'filter_sub_sub_category_ids']],
+        ]), $asked);
+    @endphp
+
+    <x-k.area name="shelf" script />
+    <x-k.area name="shop-goods" script />
     <div class="content container-fluid">
-        <div>
-            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-end mb-20">
-                <div class="mb-0 d-flex gap-2 align-items-center flex-grow-1">
-                    <h1 class="h1 mb-0">
-                        {{translate('product_gallery')}}
-                    </h1>
-                    <span class="badge badge-soft-dark radius-50 fz-14">{{$products->total()}}</span>
-                </div>
-                <div class="d-flex gap-3 align-items-center gallery-search-filter">
-                    <div class="flex-grow-1 min-w-300 min-w-100-mobile max-w-655">
-                        <form action="{{url()->current()}}">
-                            <div class="input-group input-group-merge input-group-custom">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">
-                                        <i class="tio-search"></i>
-                                    </div>
-                                </div>
-                                <input type="hidden" name="brand_id" value="{{ requestString('brand_id') }}">
-                                <input type="hidden" name="category_id" value="{{ requestString('category_id') }}">
-                                <input type="hidden" name="vendor_id" value="{{ requestString('vendor_id') }}">
-                                <input type="search" name="searchValue" class="form-control"
-                                        placeholder="{{translate('search_by_product_name')}}"
-                                        aria-label="{{ translate('search_orders') }}" value="{{ requestString('searchValue') }}">
-                                <button type="submit" class="btn btn--primary">{{translate('search')}}</button>
-                            </div>
-                        </form>
-                    </div>
+        <x-k.page-header :title="translate('product_gallery')" :subtitle="translate('you_can_use_any_product_information_to_create_a_new_product.')" />
 
-                    <div class="position-relative">
-                        @if(!empty(request('filter_sort_by')) || !empty(request('filter_product_types')) || !empty(request('product_status')) || !empty(request('filter_shop_ids')) || !empty(request('filter_brand_ids')) || !empty(request('filter_category_ids')))
-                            <div class="position-absolute inset-inline-end-0 top-0 mt-n1 me-n1 btn-circle bg-danger border border-white border-2 z-2" style="--size: 12px;"></div>
-                        @endif
-                        <button type="button"
-                                @if(!empty(request('filter_sort_by')) || !empty(request('filter_product_types')) || !empty(request('product_status')) || !empty(request('filter_shop_ids')) || !empty(request('filter_brand_ids')) || !empty(request('filter_category_ids')))
-                                    class="btn btn--primary px-4"
-                                @else
-                                    class="btn btn-outline--primary px-4"
-                                @endif
-                                data-toggle="offcanvas" data-target="#offcanvasProductGalleryFilter">
-                            <i class="fi fi-sr-settings-sliders"></i>
-                            {{ translate('Filter') }}
-                        </button>
-                    </div>
-                </div>
+        <x-k.data-view class="k-shelf-list" :title="translate('Products')" :count="number_format($products->total())"
+                       searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_by_product_name')">
+            <x-slot:actions>
+                <x-k.button variant="secondary" icon="filter" data-toggle="offcanvas" data-target="#offcanvasProductGalleryFilter">
+                    {{ translate('Filter') }}
+                    @if ($chosen = array_diff_key($applied, ['searchValue' => true]))<span class="k-count k-num">{{ count($chosen) }}</span>@endif
+                </x-k.button>
+            </x-slot:actions>
 
-            </div>
-            <div class="bg-info bg-opacity-10 fs-12 px-12 py-2 rounded d-flex gap-2 align-items-center mb-20">
-                <i class="fi fi-sr-lightbulb-on text-info"></i>
-                <span>{{ translate('you_can_use_any_product_information_to_create_a_new_product.') }}</span>
-            </div>
+            @if ($applied)
+                <x-slot:filters>
+                    @foreach ($applied as [$label, $chosen, $names])
+                        <x-k.chip :key="$label" :without="$wall($without(...$names))">{{ $chosen }}</x-k.chip>
+                    @endforeach
+                    <a class="k-btn k-btn--ghost k-btn--sm" href="{{ $wall([]) }}">{{ translate('clear_all') }}</a>
+                </x-slot:filters>
+            @endif
 
-            <div class="">
-                <div class="row g-2">
-                    @foreach($products as $product)
-                        <div class="col-xl-6">
-                            <div class="card card-boy p-3 h-100 product-gallery-item" id="product-gallery-item-{{ $product->id }}">
-                                <div class="d-flex gap-3 flex-wrap flex-md-nowrap justify-content-start">
-                                    <div class="d-flex flex-column w-130 min-w-100-mobile">
-                                        <div class="pd-img-wrap position-relative">
-                                            <div class="w-100 d-flex">
-                                                <div class="quickviewSlider2 swiper-container border rounded aspect-1 inline-size-100 max-w-130 position-relative" id="quickviewSlider2-{{ $product->id }}">
-                                                    <div class="swiper-wrapper">
-                                                        @php
-                                                            $imageSources = ($product->product_type === 'physical' && !empty($product->color_image) && count($product->color_images_full_url) > 0)
-                                                                ? $product->color_images_full_url
-                                                                : $product->images_full_url;
-                                                        @endphp
-
-                                                        @foreach ($imageSources as $key => $photo)
-                                                            @php
-                                                                $imagePath = isset($photo['image_name'])
-                                                                    ? getStorageImages(path: $photo['image_name'], type: 'backend-product')
-                                                                    : getStorageImages(path: $photo, type: 'backend-product');
-                                                            @endphp
-                                                            <div class="swiper-slide position-relative rounded border aspect-1">
-                                                                <div class="easyzoom easyzoom--overlay is-ready">
-                                                                    <a href="{{ $imagePath }}">
-                                                                        <img class="h-100 aspect-1 rounded min-w-130" alt="" src="{{ $imagePath }}">
-                                                                    </a>
-                                                                </div>
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="mt-3 user-select-none">
-                                                <div class="quickviewSliderThumb2 swiper-container position-relative active-border" id="quickviewSliderThumb2-{{ $product->id }}">
-                                                    <div class="swiper-wrapper auto-item-width justify-content-start">
-                                                        @foreach ($imageSources as $key => $photo)
-                                                            @php
-                                                                $imagePath = isset($photo['image_name'])
-                                                                    ? getStorageImages(path: $photo['image_name'], type: 'backend-product')
-                                                                    : getStorageImages(path: $photo, type: 'backend-product');
-                                                            @endphp
-                                                            <div class="swiper-slide position-relative rounded border aspect-1" role="group" style="--size: 40px;">
-                                                                <img class="aspect-1" alt="" src="{{ $imagePath }}">
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-
-                                                    <div class="swiper-button-next" id="swiper-quickview-button-next-{{ $product->id }}" style="--size: 20px;"></div>
-                                                    <div class="swiper-button-prev" id="swiper-quickview-button-prev-{{ $product->id }}" style="--size: 20px;"></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex flex-column justify-content-between gap-3">
-                                        <div>
-                                            <h3 class="text-capitalize mb-3 line-1">{{$product['name']}}</h3>
-                                            <h4 class="text-capitalize mb-2">{{ translate('General_Information') }}</h4>
-                                            <table class="fs-12">
-                                                <tbody>
-                                                    <tr>
-                                                        <td class="text-nowrap">{{ translate('product_Type') }}</td>
-                                                        <td class="px-2">:</td>
-                                                        <td class="text-dark fw-medium overflow-wrap-anywhere">
-                                                            {{ translate($product->product_type) }}
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td class="text-nowrap">{{ translate('Category') }}</td>
-                                                        <td class="px-2">:</td>
-                                                        <td class="text-dark fw-medium overflow-wrap-anywhere">
-                                                            {{isset($product->category) ? $product->category->default_name : translate('category_not_found') }}
-                                                        </td>
-                                                    </tr>
-                                                    @if (!empty($product['variation']) && count(json_decode($product['variation'])) > 0)
-                                                        <tr>
-                                                            <td class="text-nowrap">{{ translate('Variation') }}</td>
-                                                            <td class="px-2">:</td>
-                                                            <td class="text-dark fw-medium overflow-wrap-anywhere">{{count(json_decode($product['variation']))}}</td>
-                                                        </tr>
-                                                        @endif
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        <div>
-                                            <div class="d-flex gap-2 gap-sm-3 align-items-center">
-                                                <button type="button" class="btn btn-outline--primary btn-sm fs-12-mobile px-3"
-                                                        data-toggle="offcanvas"
-                                                        data-target="#offcanvasProductGalleryDetails{{$product->id}}"
-                                                >
-                                                    {{ translate('View_Details') }}
-                                                </button>
-                                                <a class="btn btn--primary btn-sm" href="{{route('vendor.products.update',['id'=>$product['id'],'product-gallery'=>1]) }}">
-                                                    {{translate('use_this_product_info')}}
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            {{-- One wall of niches, a product standing in each of them: the niche is opened to read it, and the one thing done with it is to make another like it. --}}
+            @if (count($products) > 0)
+                <div class="k-niches">
+                    @foreach ($products as $product)
+                        @php($kinds = json_decode($product['variation'] ?? '[]', true) ?: [])
+                        <article class="k-niche" id="product-gallery-item-{{ $product->id }}">
+                            <button type="button" class="k-niche__open" data-toggle="offcanvas" data-target="#offcanvasProductGalleryDetails{{$product->id}}" aria-label="{{ translate('View_Details') }}: {{ $product['name'] }}">
+                                <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="220" height="250" loading="lazy">
+                            </button>
+                            <h3 dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</h3>
+                            <p>
+                                <span>{{ isset($product->category) ? $product->category->default_name : translate('category_not_found') }}</span>
+                                @if ($kinds)<span>{{ translate('variations') }}: <span class="k-num">{{ count($kinds) }}</span></span>@endif
+                                @if ($product->product_type !== 'physical')<span>{{ translate($product->product_type) }}</span>@endif
+                            </p>
+                            <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('vendor.products.update', ['id' => $product['id'], 'product-gallery' => 1]) }}" aria-label="{{ translate('make_one_like_it') }}: {{ $product['name'] }}"><x-k.icon name="copy" :size="15" /> {{ translate('make_one_like_it') }}</a>
+                        </article>
                     @endforeach
                 </div>
-                @if(count($products)==0)
-                    @include('layouts.vendor.partials._empty-state',['text'=>'no_product_found', 'image'=>'default', 'width' => 120])
-                @endif
-            </div>
-            <div class=" mt-4">
-                <div class="px-4 d-flex justify-content-lg-end">
-                    {{ $products->links() }}
-                </div>
-            </div>
+            @else
+                <x-k.empty :scene="$asked ? 'search_none' : 'shelf'" :title="translate('no_product_found')" :text="$asked ? translate('no_product_matches_the_filters_you_applied') : null">
+                    @if ($asked)
+                        <x-slot:action><x-k.button variant="secondary" :href="$wall([])">{{ translate('clear_all') }}</x-k.button></x-slot:action>
+                    @endif
+                </x-k.empty>
+            @endif
 
-        </div>
+            @if ($products->total() > 0)
+                <x-slot:pager>
+                    <span class="k-pager__info">{{ translate('showing') }} <span class="k-num">{{ $products->firstItem() }}–{{ $products->lastItem() }}</span> {{ translate('of') }} <span class="k-num">{{ number_format($products->total()) }}</span></span>
+                    <div>{!! $products->appends($asked)->links() !!}</div>
+                </x-slot:pager>
+            @endif
+        </x-k.data-view>
     </div>
-    <span id="get-product-gallery-route" data-action="{{route('vendor.products.product-gallery')}}" data-brand-id="{{ requestString('brand_id') }}" data-category-id="{{ requestString('category_id') }}" data-vendor-id="{{ requestString('vendor_id') }}">
+    <span id="get-product-gallery-route" data-action="{{ route('vendor.products.product-gallery') }}" data-brand-id="{{ requestString('brand_id') }}" data-category-id="{{ requestString('category_id') }}" data-vendor-id="{{ requestString('vendor_id') }}"></span>
 
     @include('vendor-views.product.partials.offcanvas._product-gallery-filter-offcanvas')
     @foreach ($products as $product)
         @include('vendor-views.product.partials.offcanvas._product-gallery-details-offcanvas', ['product' => $product])
     @endforeach
-
 @endsection
-
-
-@push('script')
-    <script>
-        $(document).ready(function () {
-            'use strict';
-
-            $('.product-gallery-item').each(function () {
-                let $galleryItem = $(this);
-                let productId = $galleryItem.attr('id').split('-').pop();
-
-                $galleryItem.find(".easyzoom").each(function () {
-                    $(this).easyZoom();
-                });
-
-                if (document.querySelector("#quickviewSlider2-" + productId) && document.querySelector("#quickviewSliderThumb2-" + productId)) {
-                    let thumbsSwiper = new Swiper("#quickviewSliderThumb2-" + productId, {
-                        spaceBetween: 10,
-                        slidesPerView: 'auto',
-                        watchSlidesProgress: true,
-                        navigation: {
-                            nextEl: "#swiper-quickview-button-next-" + productId,
-                            prevEl: "#swiper-quickview-button-prev-" + productId,
-                        },
-                    });
-
-                    new Swiper("#quickviewSlider2-" + productId, {
-                        slidesPerView: 1,
-                        spaceBetween: 5,
-                        loop: false,
-                        thumbs: { swiper: thumbsSwiper },
-                    });
-                }
-
-                if (document.querySelector("#offcanvasQuickviewSlider2-" + productId) && document.querySelector("#offcanvasQuickviewSliderThumb2-" + productId)) {
-                    let offcanvasThumbsSwiper = new Swiper("#offcanvasQuickviewSliderThumb2-" + productId, {
-                        spaceBetween: 10,
-                        slidesPerView: 'auto',
-                        watchSlidesProgress: true,
-                        navigation: {
-                            nextEl: "#offcanvas-swiper-button-next-" + productId,
-                            prevEl: "#offcanvas-swiper-button-prev-" + productId,
-                        },
-                    });
-
-                    new Swiper("#offcanvasQuickviewSlider2-" + productId, {
-                        slidesPerView: 1,
-                        spaceBetween: 5,
-                        loop: false,
-                        thumbs: { swiper: offcanvasThumbsSwiper },
-                    });
-                }
-            });
-        });
-
-        $(document).on("click", ".collapse-tag-count", function () {
-            let container = $(this).closest(".collapse-tag-div");
-
-            container.find(".extra-tag").removeClass("d-none");
-            $(this).hide();
-        });
-
-    </script>
-
-@endpush

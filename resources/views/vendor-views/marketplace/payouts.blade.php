@@ -7,6 +7,9 @@
         'requested' => 'info', 'under_review' => 'warning', 'approved' => 'accent',
         'processing' => 'accent', 'paid' => 'success', 'rejected' => 'danger', 'failed' => 'danger',
     ];
+    // The ledger writes what is held back for a payout with a minus: how much that is, is the figure without it.
+    $heldBack = array_map(static fn (array $held): array => ['reserved' => abs($held['reserved'] ?? 0)], $account);
+    $owesThePlatform = $account !== [] && max(array_column($account, 'withdrawable') ?: [0]) <= 0 && min(array_column($account, 'withdrawable') ?: [0]) < 0;
 @endphp
 
 @section('content')
@@ -23,8 +26,8 @@
         <div class="k-stats" style="margin-block-end:16px">
             <x-k.stat :label="translate('pending_in_return_window')" :value="accountMoneyOfEach($account, 'pending')" icon="clock" />
             <x-k.stat :label="translate('available')" :value="accountMoneyOfEach($account, 'available')" icon="check" />
-            <x-k.stat :label="translate('reserved_for_payouts')" :value="accountMoneyOfEach($account, 'reserved')" icon="info" />
-            <x-k.stat :label="translate('withdrawable_now')" :value="accountMoneyOfEach($account, 'withdrawable')" icon="sparkles" />
+            <x-k.stat :label="translate('reserved_for_payouts')" :value="accountMoneyOfEach($heldBack, 'reserved')" icon="info" />
+            <x-k.stat :label="$owesThePlatform ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now')" :value="accountMoneyOfEach($account, 'withdrawable')" icon="sparkles" />
         </div>
 
         @if ($inCoolingPeriod)
@@ -78,10 +81,12 @@
                         </div>
                     @endif
                     <div class="{{ $hasPayoutCurrencies ? 'col-sm-3' : 'col-sm-4' }}">
-                        <button type="submit" class="btn btn-primary w-100"
-                                {{ $nothingToAskFor ? 'disabled' : '' }}>
-                            <i class="fi fi-rr-paper-plane"></i> {{ translate('request_payout') }}
-                        </button>
+                        @if (!$owesThePlatform)
+                            <button type="submit" class="btn btn-primary w-100"
+                                    {{ $nothingToAskFor ? 'disabled' : '' }}>
+                                <i class="fi fi-rr-paper-plane"></i> {{ translate('request_payout') }}
+                            </button>
+                        @endif
                     </div>
                 </form>
             </div>

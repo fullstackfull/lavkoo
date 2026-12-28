@@ -4,12 +4,12 @@
         <div>
             <p><b>{{ $setup['unmet'] === [] ? translate('everything_this_market_needs_is_on_record') : translate('this_market_cannot_be_marked_ready_while_something_above_is_missing') }}</b></p>
             <p>{{ translate('marking_it_ready_and_activating_it_are_done_on_the_page_of_the_storefronts_and_the_apps_follow_the_same_state') }}</p>
-            <x-k.button variant="primary" :href="route('admin.storefronts.index') . '#storefront-' . $code">{{ translate('storefronts') }}</x-k.button>
+            <x-k.button variant="primary" :href="route('admin.storefronts.index') . '#storefront-' . $code">{{ translate('open_the_page_of_the_storefronts') }}</x-k.button>
         </div>
     </div>
 </x-k.part>
 @if ($setup['may_be_changed'])
-    <x-k.part :title="$isRetired ? translate('take_the_market_back') : translate('retire_the_market')">
+    <x-k.part :title="translate('what_else_can_be_done_with_this_market')">
         @if ($isRetired)
             <details class="k-deed" open><summary><x-k.icon name="undo" :size="19" />{{ translate('take_the_market_back') }}</summary>
                 <form method="POST" action="{{ route('admin.storefronts.markets.restore', $code) }}" data-move="restore">@csrf

@@ -1,5 +1,5 @@
 {{-- The two buttons, or the one that tells when it is back, and beside them the reason in words where the basket refuses. `form` is the form they send. --}}
-<div class="product-add-and-buy-section lk-take {{ $firstVariationQuantity <= 0 ? '' : 'd-flex' }}" @if ($firstVariationQuantity <= 0) style="display: none;" @endif>
+<div class="product-add-and-buy-section lk-take" @if ($firstVariationQuantity <= 0) hidden @endif>
     @if ($isShut)
         <x-lk.button kind="main" icon="cart" disabled>{{ translate('add_to_cart') }}</x-lk.button>
         <x-lk.button disabled>{{ translate('buy_now') }}</x-lk.button>
@@ -9,7 +9,7 @@
     @endif
 </div>
 @if (($product['product_type'] == 'physical'))
-    <div class="product-restock-request-section lk-take collapse" @if ($firstVariationQuantity <= 0) style="display: block;" @endif>
+    <div class="product-restock-request-section lk-take" @if ($firstVariationQuantity > 0) hidden @endif>
         <button type="button" class="lk-btn is-main is-wide request-restock-btn product-restock-request-button" data-auth="{{ auth('customer')->check() }}" data-form="{{ $form }}" data-default="{{ translate('Request_Restock') }}" data-requested="{{ translate('Request_Sent') }}"><x-lk.icon name="bell" /><span data-lk-word>{{ translate('Request_Restock') }}</span></button>
     </div>
 @endif

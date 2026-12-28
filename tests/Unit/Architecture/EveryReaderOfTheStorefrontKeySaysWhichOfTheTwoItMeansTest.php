@@ -538,7 +538,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/file-exports/product-list.blade.php' => 'says which shop each exported product is sold in',
         'resources/views/file-exports/wallet-bonus-report.blade.php' => 'says which shop the top-up of each exported bonus was made in',
         'resources/views/vendor-views/pos/partials/_cart.blade.php' => 'the wallet is offered under the settings of the shop whose goods are on the counter',
-        'resources/views/vendor-views/product/partials/_choices.blade.php' => 'an option value is offered in a shop\'s catalogue',
+        'resources/views/vendor-views/product/making/_sizes-and-colours.blade.php' => 'an option value is offered in a shop\'s catalogue',
     ];
 
     /** @var array<string, array<string, list<array{line: int, method: string, what: string}>>>|null read once for the class: it is every file that names a storefront */

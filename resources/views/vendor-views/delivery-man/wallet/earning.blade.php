@@ -1,119 +1,60 @@
 @extends('layouts.vendor.app')
 
-@section('title',translate('earning_statement'))
-
-@push('css_or_js')
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-@endpush
+@section('title', translate('what_they_earned') . ': ' . $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'])
 
 @section('content')
+    @php
+        $lines = \App\Services\Delivery\RidersOfAShop::linesOf(account: $riderAccount ?? null, rider: $deliveryMan, withdrawable: (float) $withdrawableBalance);
+        $money = static fn (array $line, string $figure): string => riderMoney(currencyCode: $line['is_platform_money'] ? null : $line['currency_code'], amount: $line[$figure]);
+        $names = ['pending' => translate('pending'), 'confirmed' => translate('confirmed'), 'processing' => translate('packaging'), 'out_for_delivery' => translate('out_for_delivery'), 'delivered' => translate('delivered'), 'failed' => translate('Failed_To_Deliver'), 'returned' => translate('returned'), 'canceled' => translate('canceled')];
+    @endphp
+    <x-k.area name="team" />
+    <x-k.area name="shop-riders" />
+
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('earning_Statement')}}
-            </h1>
-        </div>
-        @include('vendor-views.delivery-man.pages-inline-menu')
-        <div class="card mb-3">
-            <div class="card-body">
+        @include('vendor-views.delivery-man.partials._file')
 
-                <div class="row justify-content-between align-items-center g-2 mb-3">
-                    <div class="col-sm-6">
-                        <h4 class="d-flex align-items-center text-capitalize gap-10 mb-0">
-                            {{ translate('earning_statement') }}
-                        </h4>
-                    </div>
-                </div>
-
-                <div class="row g-2">
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="business-analytics">
-                            <h5 class="business-analytics__subtitle">{{ translate('total_Earning') }}</h5>
-                            <h2 class="business-analytics__title">
-                                {{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_earn') ?? ($totalEarn ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $totalEarn), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}
-                            </h2>
-                            <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/aw.png') }}" width="40" class="business-analytics__img" alt="">
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="business-analytics">
-                            <h5 class="business-analytics__subtitle">{{ translate('withdrawable_balance') }}</h5>
-                            <h2 class="business-analytics__title">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'withdrawable_balance') ?? ($withdrawableBalance? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $withdrawableBalance)) : setCurrencySymbol(amount: 0)) }}</h2>
-                            <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/pw.png') }}" width="40" class="business-analytics__img" alt="">
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-lg-4">
-                        <div class="business-analytics">
-                            <h5 class="business-analytics__subtitle">{{ translate('withdrawn') }}</h5>
-                            <h2 class="business-analytics__title">{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'total_withdraw') ?? ($deliveryMan->wallet? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->total_withdraw), currencyCode: getCurrencyCode()) : setCurrencySymbol(amount: 0, currencyCode: getCurrencyCode())) }}</h2>
-                            <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/withdraw.png') }}" width="40" class="business-analytics__img" alt="">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <x-k.data-view :title="translate('earning_history')" :count="$orders->total()"
-                       searchName="search" :searchValue="$searchValue ?? ''"
-                       :searchPlaceholder="translate('search_by_order_no')">
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{ translate('SL') }}</th>
-                    <th>{{ translate('order_no') }}</th>
-                    <th class="k-table__num">{{ translate('earning') }}</th>
-                    <th>{{ translate('status') }}</th>
-                </tr>
-                </thead>
-                <tbody id="set-rows">
-                @foreach($orders as $key=>$order)
-                    <tr>
-                        <td><span class="k-num">{{ $orders->firstItem()+$key }}</span></td>
-                        <td>
-                            <a class="title-color hover-c1" href="{{route('vendor.orders.details',$order['id'])}}">{{$order['id']}}</a>
-                        </td>
-                        <td class="k-table__num">
-                            <span class="k-num">{{ orderMoney(order: $order, amount: $order->deliveryman_charge) }}</span>
-                        </td>
-                        <td>
-                            @switch($order['order_status'])
-                                @case('pending')
-                                    <x-k.badge tone="info">{{ translate($order['order_status']) }}</x-k.badge>
-                                    @break
-                                @case('processing')
-                                    <x-k.badge tone="warning">{{ translate('packaging') }}</x-k.badge>
-                                    @break
-                                @case('out_for_delivery')
-                                    <x-k.badge tone="warning">{{ translate($order['order_status']) }}</x-k.badge>
-                                    @break
-                                @case('confirmed')
-                                @case('delivered')
-                                    <x-k.badge tone="success">{{ translate($order['order_status']) }}</x-k.badge>
-                                    @break
-                                @case('failed')
-                                    <x-k.badge tone="danger">{{ translate('failed_to_deliver') }}</x-k.badge>
-                                    @break
-                                @default
-                                    <x-k.badge tone="danger">{{ translate($order['order_status']) }}</x-k.badge>
-                            @endswitch
-                        </td>
-                    </tr>
+        <div class="k-payday">
+            <section class="k-payday__slip">
+                <h2>{{ translate('pay_slip') }}</h2>
+                @foreach ($lines as $line)
+                    <dl>
+                        <div class="is-lead"><dt>{{ translate('total_Earning') }}</dt><dd class="k-num">{{ $money($line, 'total_earn') }}</dd></div>
+                        <div><dt>{{ translate('withdrawn') }}</dt><dd class="k-num">{{ $money($line, 'total_withdraw') }}</dd></div>
+                        <div><dt>{{ translate('withdrawable_balance') }}</dt><dd class="k-num">{{ $money($line, 'withdrawable_balance') }}</dd></div>
+                    </dl>
                 @endforeach
-                </tbody>
-            </table>
+                <p>{{ translate('a_fee_is_theirs_once_the_order_is_delivered') }}</p>
+            </section>
 
-            @if(count($orders)==0)
-                <x-k.empty icon="orders" :title="translate('no_order_found')" />
-            @endif
-
-            @if ($orders->total() > 0)
-                <x-slot:pager>
-                    <span class="k-pager__info">
-                        {{ translate('showing') }}
-                        <span class="k-num">{{ $orders->firstItem() }}–{{ $orders->lastItem() }}</span>
-                        {{ translate('of') }} <span class="k-num">{{ $orders->total() }}</span>
-                    </span>
-                    <div>{!! $orders->appends(request()->except('page'))->links() !!}</div>
-                </x-slot:pager>
-            @endif
-        </x-k.data-view>
+            <section class="k-payday__fees">
+                <header>
+                    <h2>{{ translate('fee_of_every_order') }}: <span class="k-num">{{ $orders->total() }}</span></h2>
+                    <form method="GET" role="search">
+                        <div class="k-search"><x-k.icon name="search" :size="15" /><input type="search" name="search" class="k-input" value="{{ $searchValue }}" placeholder="{{ translate('search_by_order_no') }}" aria-label="{{ translate('search_by_order_no') }}"></div>
+                    </form>
+                </header>
+                @if (count($orders) > 0)
+                    <ol id="set-rows" data-k-rows>
+                        @foreach($orders as $order)
+                            <li @class(['is-theirs' => $order['order_status'] === 'delivered'])>
+                                <a class="k-num" href="{{route('vendor.orders.details',$order['id'])}}" aria-label="{{ translate('order_no') }} {{ $order['id'] }}">{{$order['id']}}</a>
+                                <x-k.state :status="$order['order_status']">{{ $names[$order['order_status']] ?? translate($order['order_status']) }}</x-k.state>
+                                <b class="k-num">{{ orderMoney(order: $order, amount: $order->deliveryman_charge) }}</b>
+                            </li>
+                        @endforeach
+                    </ol>
+                    @if ($orders->hasPages())
+                        <div class="k-pager">
+                            <span class="k-pager__info">{{ translate('showing') }} <span class="k-num">{{ $orders->firstItem() }}–{{ $orders->lastItem() }}</span> {{ translate('of') }} <span class="k-num">{{ $orders->total() }}</span></span>
+                            <div>{!! $orders->appends(request()->except('page'))->links() !!}</div>
+                        </div>
+                    @endif
+                @else
+                    <x-k.empty :scene="$searchValue ? 'search_none' : 'receipt'" :title="$searchValue ? translate('no_order_with_this_number') : translate('they_were_given_no_order_yet')"
+                               :text="$searchValue ? translate('only_orders_this_rider_was_given_are_searched') : translate('a_rider_is_given_an_order_on_the_page_of_the_order')" />
+                @endif
+            </section>
+        </div>
+    </div>
 @endsection

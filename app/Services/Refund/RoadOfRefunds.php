@@ -4,6 +4,7 @@ namespace App\Services\Refund;
 
 use App\Models\RefundRequest;
 use App\Models\RefundStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -13,12 +14,20 @@ final class RoadOfRefunds
     /** The stops in their order. A request that was refused leaves the road and stands at none of them. */
     public const WAY = ['pending', 'approved', 'refunded'];
 
-    /** @return Collection<string, int> the requests at every stop and beside the road, as many as the list of whoever is asking holds */
-    public function counts(): Collection
+    /** @return Collection<string, int> the requests at every stop and beside the road, as many as the list of whoever is asking holds: all of them, or those of one shop */
+    public function counts(int|string|null $ofTheShop = null): Collection
     {
-        $found = RefundRequest::query()->whereHas('order')->groupBy('status')->selectRaw('status, count(*) as requests')->pluck('requests', 'status');
+        $found = $this->requests(ofTheShop: $ofTheShop)->groupBy('status')->selectRaw('status, count(*) as requests')->pluck('requests', 'status');
 
         return collect(RefundRequest::STATUSES)->mapWithKeys(static fn (string $status): array => [$status => (int) ($found[$status] ?? 0)]);
+    }
+
+    /** Since when the request of a shop waits that nobody has answered for the longest time. */
+    public function longestWaitOf(int|string $shop): ?Carbon
+    {
+        $since = $this->requests(ofTheShop: $shop)->where('status', 'pending')->min('created_at');
+
+        return $since ? Carbon::parse($since) : null;
     }
 
     /** @return array{at: int, isRefused: bool, refusedWhen: ?Carbon, stops: list<array{key: string, when: ?Carbon, state: string}>} */
@@ -63,6 +72,13 @@ final class RoadOfRefunds
         }
 
         return $falls;
+    }
+
+    private function requests(int|string|null $ofTheShop): Builder
+    {
+        return RefundRequest::query()->whereHas('order', static fn (Builder $order): Builder => $ofTheShop === null
+            ? $order
+            : $order->where(['seller_is' => 'seller', 'seller_id' => $ofTheShop]));
     }
 
     /** @return Collection<string, Carbon> when it last came to each of them */

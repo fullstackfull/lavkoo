@@ -185,8 +185,9 @@ class StaffProductIdRoutesTest extends TestCase
         // must carry a rule (route:id, the product it copies named by its route parameter). 47 since the shipping destination permissions
         // (H1-03, H1-04) joined slice 1: its two actions take the product id in the request, so the walk below exercises both with a
         // foreign product and proves each answers like a product that does not exist. 48 since the file of a product opens beside the list
-        // (GET admin/products/quick-view/{id}), which names the product in the route and answers a foreign one the same way.
-        $this->assertCount(48, $this->coveredRoutes());
+        // (GET admin/products/quick-view/{id}), which names the product in the route and answers a foreign one the same way. 49 since the price a
+        // customer will read is shown while a product is still being made (GET admin/products/price-as-met), which names no product.
+        $this->assertCount(49, $this->coveredRoutes());
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@
         body { font-family: tajawal, sans-serif; font-size: 10pt; color: #0B2E22; }
         table { width: 100%; border-collapse: separate; border-spacing: 2.5mm; }
         tr { page-break-inside: avoid; }
-        td { width: 33.33%; padding: 3mm 2mm; border: 0.25mm solid #C7D3C2; text-align: center; vertical-align: top; }
+        td { width: 33.33%; padding: 3.5mm 2.5mm; border: 0.25mm dashed #B9A06B; text-align: center; vertical-align: top; }
         .blank { border: 0; }
         .shop { color: #4F6B60; font-size: 8.5pt; }
         .name { font-weight: bold; }
@@ -27,10 +27,10 @@
                         <div class="shop">{{ Str::limit($shopName, 20) }}</div>
                         <div class="name">{{ Str::limit($product->name, 30) }}</div>
                         <div class="price"><bdo dir="ltr">{{ productMoney(product: $product, amount: $product->unit_price) }}</bdo></div>
-                        @if ($product->code)
-                            <barcode code="{{ $product->code }}" type="C128A" size="0.8" height="1"/>
+                        @if ($product->scan_code)
+                            <barcode code="{{ $product->scan_code }}" type="C128A" size="0.8" height="1"/>
                         @endif
-                        <div class="code">{{ translate('code') }}: <bdo dir="ltr">{{ $product->code }}</bdo></div>
+                        <div class="code">{{ $product->barcode ? translate('barcode') : translate('code') }}: <bdo dir="ltr">{{ $product->scan_code }}</bdo></div>
                     </td>
                 @endforeach
                 @for ($blank = count($row); $blank < 3; $blank++)

@@ -17,6 +17,7 @@ use Modules\Blog\app\Http\Requests\BlogUpdateRequest;
 use Modules\Blog\app\Models\BlogSeo;
 use Modules\Blog\app\Services\Frontend\FrontendBlogService;
 use Modules\Blog\app\Services\WhatIsInTheMagazine;
+use Modules\Blog\app\Services\WhatLiesOnTheDesk;
 use Modules\Blog\app\Traits\BlogTrait;
 use Modules\Blog\app\Traits\BlogTranslationTrait;
 use Modules\Blog\app\Models\BlogCategory;
@@ -108,11 +109,16 @@ class BlogController extends Controller
     {
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
+            ->withCount('blogs')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
-        return view('blog::admin-views.blog.create', compact('categories', 'languages', 'defaultLanguage'));
+        return view('blog::admin-views.blog.create', [
+            ...compact('categories', 'languages', 'defaultLanguage'),
+            'desk' => WhatLiesOnTheDesk::of(blog: null, languages: $languages),
+            'topics' => WhatLiesOnTheDesk::categories(),
+        ]);
     }
 
     public function addBlog(BlogAddRequest $request): JsonResponse
@@ -213,9 +219,14 @@ class BlogController extends Controller
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
+            ->withCount('blogs')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
-        return view('blog::admin-views.blog.edit', compact('categories', 'blog', 'languages', 'defaultLanguage'));
+        return view('blog::admin-views.blog.edit', [
+            ...compact('categories', 'blog', 'languages', 'defaultLanguage'),
+            'desk' => WhatLiesOnTheDesk::of(blog: $blog, languages: $languages),
+            'topics' => WhatLiesOnTheDesk::categories(),
+        ]);
     }
 
     public function update(BlogUpdateRequest $request)
@@ -400,9 +411,14 @@ class BlogController extends Controller
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
+            ->withCount('blogs')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
-        return view('blog::admin-views.blog.draft-edit', compact('blog', 'categories', 'languages', 'defaultLanguage'));
+        return view('blog::admin-views.blog.draft-edit', [
+            ...compact('blog', 'categories', 'languages', 'defaultLanguage'),
+            'desk' => WhatLiesOnTheDesk::of(blog: $blog, languages: $languages, asDraft: true),
+            'topics' => WhatLiesOnTheDesk::categories(),
+        ]);
     }
 
     public function draftPreview($blogId): View

@@ -8,6 +8,7 @@
         'print' => translate('print'),
         'copy' => translate('copy'),
         'close' => translate('close'),
+        'cancel' => translate('cancel'),
         'add' => translate('add'),
         'back' => translate('previous'),
         'forward' => translate('next'),
