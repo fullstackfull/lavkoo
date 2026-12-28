@@ -64,6 +64,14 @@ final class WhatFlowedThroughTheWallets
         };
     }
 
+    /** What a movement was written down for: the number of the refund it belongs to is kept, the words around it are read in the language of the page. */
+    public static function saysOf(string $reference): string
+    {
+        return preg_match('/^refund_request_(\d+)$/', $reference, $request) === 1
+            ? translate('refund_request') . ' ' . $request[1]
+            : translateIfKnown(str_replace('_', ' ', $reference));
+    }
+
     /** @return Collection<int, array{day: string, currency: string, source: string, came: float, went: float, movements: int}> what one day, one source and one money had */
     private static function parts(array $filters): Collection
     {

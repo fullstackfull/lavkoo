@@ -2,6 +2,7 @@
 
 namespace App\Services\Customer;
 
+use App\Models\RefundRequest;
 use App\Models\SupportTicket;
 use App\Models\User;
 
@@ -9,7 +10,7 @@ use App\Models\User;
 final readonly class CustomerAtAGlance
 {
     /** What {@see self::of()} reads of the customer, loaded with them. */
-    public const RELATIONS = ['orders', 'refundOrders'];
+    public const RELATIONS = ['orders'];
 
     private const LAST = 4;
 
@@ -26,7 +27,7 @@ final readonly class CustomerAtAGlance
             'customer' => $customer,
             'bought' => WhatACustomerBought::of(orders: $customer->orders),
             'lastOrders' => $customer->orders->sortByDesc('id')->take(self::LAST),
-            'returns' => $customer->refundOrders->count(),
+            'returns' => RefundRequest::query()->where('customer_id', $customer['id'])->count(),
             'openTickets' => $tickets->clone()->count(),
             'lastTicket' => $tickets->first(['id', 'subject', 'created_at']),
             'holds' => $this->holds->of(customer: $customer),

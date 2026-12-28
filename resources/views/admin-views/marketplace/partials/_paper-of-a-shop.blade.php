@@ -12,7 +12,7 @@
         <div class="k-proof__sheet"><span>{{ translate('no_scan_was_sent') }}</span></div>
     @endif
     <h3>{{ translate($doc->document_type) }}</h3>
-    <p class="k-proof__number"><bdi>{{ $doc->document_number ?: '—' }}</bdi>@if ($doc->country)<small>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $doc->country) }}</small>@endif</p>
+    <p class="k-proof__number">@if ($doc->document_number)<bdi>{{ $doc->document_number }}</bdi>@endif @if ($doc->country)<small>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $doc->country) }}</small>@endif</p>
     <p class="k-proof__state"><i aria-hidden="true"></i>{{ $isOver ? translate('expired') : translate($doc->status) }}</p>
     @if ($doc->status === 'rejected' && $doc->rejection_reason)
         <p class="k-proof__why"><bdi>{{ $doc->rejection_reason }}</bdi></p>
@@ -27,7 +27,7 @@
             <ul>
                 @foreach ($before as $old)
                     <li>
-                        <bdi>{{ $old->document_number ?: '—' }}</bdi> <small>{{ translate($old->status) }} · {{ dateForItsReaders($old->created_at, 'j M Y') }}@if ($old->rejection_reason) · <bdi>{{ $old->rejection_reason }}</bdi>@endif</small>
+                        @if ($old->document_number)<bdi>{{ $old->document_number }}</bdi>@endif <small><b>{{ translate($old->status) }}</b> <time>{{ dateForItsReaders($old->created_at, 'j M Y') }}</time>@if ($old->rejection_reason) <bdi>{{ $old->rejection_reason }}</bdi>@endif</small>
                         @if ($old->file_path)<a href="{{ route('admin.marketplace.seller-verification.document', $old->id) }}" target="_blank" rel="noopener">{{ translate('view') }}</a>@endif
                         @include('admin-views.marketplace.partials._paper-answer', ['doc' => $old])
                     </li>

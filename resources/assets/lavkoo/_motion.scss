@@ -20,6 +20,9 @@ body.lk[data-lk-loading="pulse"] .lk-waiting { animation: lk-pulse 1.3s ease-in-
 @keyframes lk-shimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }
 @keyframes lk-pulse { to { opacity: .55; } }
 html.lk-hidden body.lk *, html[data-lk-motion="off"] body.lk .lk-waiting { animation-play-state: paused !important; }
+// "Off" means off, for the parts too that brought a time of their own: everything is where it would have come to, at once.
+html[data-lk-motion="off"] body.lk :is(*, *::before, *::after) { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+html[data-lk-motion="off"] body .swal2-container.swal2-container, html[data-lk-motion="off"] body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; }
 
 // From one page to the next: what both pages share stays where it is and a product's picture travels
 ::view-transition-group(*) { animation-duration: var(--lk-time); animation-timing-function: var(--lk-ease); }
@@ -47,5 +50,5 @@ html.lk-turning::view-transition-new(root) { animation: lk-open calc(var(--lk-ti
 }
 // SweetAlert keeps its sheet over the page until a movement ends; with .01ms and no movement none ever does, and the page could not be pressed.
 @media (prefers-reduced-motion: reduce) { body .swal2-container.swal2-container, body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; } }
-@media (forced-colors: active) { body.lk .lk-pane, .lk-dock__pane { background: Canvas; } }
+@media (forced-colors: active) { .lk-top__glass, .lk-dock__pane { background: Canvas; } }
 @media print { .lk-dock, body.lk .navbar-sticky { display: none !important; } }

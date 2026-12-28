@@ -280,8 +280,8 @@ const groups = {
         check('a question opens its answer', id('BT-7c398e6e0c', 'BT-afe4b5eac3'), [false, true], [shut, await answer.isVisible()]);
         await open(page, '/');
         const mail = `news.${Date.now()}@world.test`;
-        await page.locator('form.k-foot__news input[name="subscription_email"]').first().evaluate((one, value) => { one.value = value; }, mail);
-        await sent(page, () => page.locator('form.k-foot__news').first().evaluate((form) => form.requestSubmit()));
+        await page.locator('.lk-foot__letter form input[name="subscription_email"]').first().evaluate((one, value) => { one.value = value; }, mail);
+        await sent(page, () => page.locator('.lk-foot__letter form').first().evaluate((form) => form.requestSubmit()));
         await page.waitForTimeout(700);
         check('the newsletter takes an address', id('FM-ef71975dca', 'FM-0188287e6d'), 1, number(`select count(*) from subscriptions where email = '${mail}'`));
         await open(page, '/contacts');

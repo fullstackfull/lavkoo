@@ -8970,7 +8970,7 @@ return [
 	"approvals" => "الموافقات",
 	"cancelled" => "مُلغى",
 	"large_refund" => "استرجاع كبير",
-	"maker_checker_queue_the_approver_is_never_the_requester" => "طابور صانع‑مدقّق — المعتمِد ليس الطالب أبداً",
+	"maker_checker_queue_the_approver_is_never_the_requester" => 'تغييرات ومدفوعات تنتظر موافقة شخص ثانٍ، ولا يوافق أحد على طلب قدّمه بنفسه',
 	"no_requests_in_this_view" => "لا طلبات في هذا العرض",
 	"not_pending" => "ليس قيد الانتظار",
 	"price_change" => "تغيير سعر",
@@ -9056,7 +9056,7 @@ return [
 	"you_have_not_submitted_any_documents_yet" => "لم تُقدِّم أي وثائق بعد",
 	"document_submitted_for_review" => "تم إرسال الوثيقة للمراجعة",
 	"identity" => "الهوية",
-	"business_license" => "السجل التجاري",
+	"business_license" => 'رخصة النشاط التجاري',
 	"expires" => "ينتهي",
 
 	// Seller performance scorecard (Phase 3, Stage A)

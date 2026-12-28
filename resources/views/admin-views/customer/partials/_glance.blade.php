@@ -1,6 +1,5 @@
 {{-- A customer read beside their list. Expects what App\Services\Customer\CustomerAtAGlance::of() answers. --}}
 @php
-    use App\Services\Address\AddressCountry;
     use App\Utils\Helpers;
 
     $mayOpenOrders = Helpers::module_permission_check('orders');
@@ -11,7 +10,7 @@
         <div class="k-person__said">
             <p class="k-glance__when">{{ translate('customer_since') }} {{ dateForItsReaders($customer['created_at'], 'j F Y') }}</p>
             <div class="k-glance__tags">
-                @if ($customer['country'])<x-k.badge :dot="false">{{ AddressCountry::readable($customer['country']) }}</x-k.badge>@endif
+                @if ($customer['country'])@include('admin-views.customer.partials._country', ['country' => $customer['country']])@endif
                 @if ($customer['is_active'] != 1)<x-k.badge tone="danger">{{ translate('blocked') }}</x-k.badge>@endif
             </div>
         </div>
@@ -25,7 +24,7 @@
         <h3 class="k-glance__title">{{ translate('purchases') }}</h3>
         @if ($bought->last)
             @include('admin-views.customer.partials._beats')
-            <p class="k-person__beat"><span>{{ translate('the_last_half_year') }}</span> <span>{{ translate('last_purchase') }} {{ dateForItsReaders($bought->last, 'j F') }}</span></p>
+            <p class="k-person__beat"><span>{{ translate('the_last_half_year') }}</span> <span>{{ translate('last_order_placed') }} {{ dateForItsReaders($bought->last, 'j F') }}</span></p>
         @endif
         <dl class="k-person__spent">
             <div><dt>{{ translate('orders') }}</dt><dd class="k-num">{{ number_format($bought->count) }}</dd></div>

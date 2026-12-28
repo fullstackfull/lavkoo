@@ -3,6 +3,7 @@
 @section('title', $businessPage?->title)
 
 @section('content')
+    <x-lk.area name="pages" />
     <div class="container for-container">
         <div class="business-pages-banner-section mt-4 {{ empty($businessPage?->description) ? 'mb-4' : '' }}"
              @if (($businessPage?->banner_full_url['status'] ?? 404) == 200) data-bg-img="{{ getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page') }}" @endif>

@@ -1,3 +1,4 @@
+<x-lk.area name="account" />
 <div class="col-lg-3">
     <div class="profile-aside-overlay d-lg-none"></div>
     <div class="__customer-sidebar user-profile-aside" id="shop-sidebar">

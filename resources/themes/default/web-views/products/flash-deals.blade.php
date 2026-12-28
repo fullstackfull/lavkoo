@@ -14,6 +14,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="browse" />
     @php($deal_banner = getStorageImages(path: $deal['banner_full_url'], type: 'banner' , source: theme_asset(path: 'public/assets/front-end/img/flash-deals.png')))
 
     <div class="container">

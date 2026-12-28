@@ -6,18 +6,14 @@
         "seen by": "the head office",
         "windows": [
             "approveModal-{{ $refund['id'] }}",
-            "imgViewModal",
-            "note-modal-{{ $status['id'] }}",
-            "refund-reason-modal",
             "refundModal-{{ $refund['id'] }}",
             "rejectModal-{{ $refund['id'] }}"
         ],
         "forms": [
             "admin.refund-section.refund.refund-status-update"
         ],
-        "tables": 1,
         "fields": 5,
-        "old look": 31,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/refund/list.blade.php": {
@@ -35,9 +31,8 @@
             "admin.refund-section.refund.list",
             "admin.refund-section.refund.refund-status-update"
         ],
-        "tables": 1,
         "fields": 8,
-        "old look": 17,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/refund/partials/_glance.blade.php": {

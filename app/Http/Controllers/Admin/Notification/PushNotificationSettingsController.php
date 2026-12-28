@@ -10,6 +10,7 @@ use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MarketWording;
 use App\Services\PushNotificationService;
+use App\Services\Settings\MaskedCredentials;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Contracts\View\View;
@@ -231,7 +232,12 @@ class PushNotificationSettingsController extends BaseController
     public function getFirebaseConfigurationUpdate(Request $request): RedirectResponse
     {
         $this->businessSettingRepo->updateOrInsert(type: 'fcm_project_id', value: $request['fcm_project_id']);
-        $this->businessSettingRepo->updateOrInsert(type: 'push_notification_key', value: $request['push_notification_key']);
+        // A service account the form showed as a mask is the one that is kept (G-16).
+        $account = app(MaskedCredentials::class)->restore(
+            submitted: ['push_notification_key' => $request['push_notification_key']],
+            stored: ['push_notification_key' => $this->businessSettingRepo->getFirstWhere(params: ['type' => 'push_notification_key'])?->value],
+        );
+        $this->businessSettingRepo->updateOrInsert(type: 'push_notification_key', value: $account['push_notification_key']);
 
         $configData = $this->pushNotificationService->getFCMCredentialsArray(request: $request);
         $this->pushNotificationService->firebaseConfigFileGenerate(config: $configData);

@@ -5,7 +5,9 @@
 @section('content')
     <x-k.area name="gallery" script />
     <div class="content container-fluid k-atelier" id="k-atelier">
-        <x-k.page-header :title="translate('what_lavkoo_is_drawn_with')" :subtitle="translate('every_part_of_the_panels_to_look_at_to_try_and_to_take_along')" />
+        <x-k.page-header :title="translate('what_lavkoo_is_drawn_with')" :subtitle="translate('every_part_of_the_panels_to_look_at_to_try_and_to_take_along')">
+            <x-slot:actions><x-k.button variant="secondary" icon="external" :href="route('admin.design-system.shop')">{{ translate('the_shop') }}</x-k.button></x-slot:actions>
+        </x-k.page-header>
 
         <section class="k-pane k-night k-stage k-vitrine" data-k-vitrine aria-label="{{ translate('turn_it_and_the_whole_shelf_moves') }}">
             <div class="k-vitrine__things">

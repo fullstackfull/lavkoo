@@ -1,8 +1,31 @@
-// The marketplace desk. Without this script every paper of the tray lies open under the other.
+// The marketplace desk. Without this script every paper of the tray lies open under the other, and a day is asked for the way the browser asks.
 (() => {
     'use strict';
 
-    const { onStart } = window.lavkooPanels;
+    const { create, isRtl, onStart } = window.lavkooPanels;
+    const DAY = { day: 'numeric', month: 'long', year: 'numeric' };
+
+    // The field of the page keeps the day. Over it stands the day in words, or what no day means; who types sees the field itself.
+    onStart('input[data-k-day]', (field) => {
+        const face = create('span', '');
+        const holder = create('span', 'k-dayface');
+        face.setAttribute('aria-hidden', 'true');
+        field.before(holder);
+        holder.append(field, face);
+        const tell = () => {
+            face.textContent = field.value
+                ? new Date(`${field.value}T00:00`).toLocaleDateString(isRtl() ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', DAY)
+                : field.dataset.kDay;
+            holder.classList.toggle('is-empty', !field.value);
+        };
+        field.addEventListener('input', tell);
+        field.addEventListener('change', tell);
+        field.addEventListener('blur', () => { holder.classList.remove('is-typing'); tell(); });
+        field.addEventListener('keydown', (event) => holder.classList.toggle('is-typing', /^[0-9]$|^Arrow|^Backspace$|^Delete$/.test(event.key) || holder.classList.contains('is-typing')));
+        field.addEventListener('click', () => field.showPicker?.());
+        field.form?.addEventListener('reset', () => setTimeout(tell));
+        tell();
+    });
 
     onStart('[data-k-tray]', (tray) => {
         const tabs = [...tray.querySelectorAll('[role="tab"]')];

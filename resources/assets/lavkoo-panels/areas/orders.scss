@@ -1,34 +1,6 @@
 // The pages of the orders.
 @import "../mixins";
 
-// What is written on paper keeps the ink of the day, in the night too.
-@mixin ink {
-  color-scheme: light;
-  --p-text: #06291b;
-  --p-text-2: #2c4a3e;
-  --p-muted: #4b6055;
-  --p-line: rgb(6 53 34 / .13);
-  --p-line-strong: rgb(6 53 34 / .26);
-  --p-fill: rgb(6 53 34 / .06);
-  --p-fill-2: rgb(6 53 34 / .11);
-  --p-field: #fff;
-  --p-surface: #fffdf6;
-  --p-surface-2: #f6f1e2;
-  --p-pane-over: #fffdf6;
-  --p-shelf: #6f9081;
-  --p-lamp-button: #ecd0a6;
-  --p-lamp-button-ink: #06291b;
-  --p-link: #0b6348;
-  --p-bad: #8b2844;
-  --p-lamp: linear-gradient(150deg, #11704e, #08553a 48%, #053522);
-  --p-lamp-flat: #0a5a3e;
-  --p-lamp-ink: #f7f4ea;
-  --p-primary: #053522;
-  --p-on-primary: #f7f4ea;
-  --p-focus: #0f7a5a;
-  color: var(--p-text);
-}
-
 .k-order { container: k-order / inline-size; }
 .k-order :is(h1, h2, h3, h4, p, q) { margin: 0; padding: 0; }
 .k-order :is(.k-order__table, .k-order__shipments ul, .k-order__done) { margin: 0; padding: 0; list-style: none; }
@@ -176,11 +148,7 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 .k-inhand__facts { padding-top: 18px; border-top: 1px solid var(--p-line); --k-fact: 130px; }
 
 // ---- which orders the list shows, asked as a person asks it
-.offcanvas.k-asks.k-asks { --bs-offcanvas-width: min(540px, calc(100vw - 24px)); }
-.k-asks { h2 { margin: 0; } h3 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.5; color: var(--p-text); } .offcanvas-body { display: grid; align-content: start; gap: 28px; padding-top: 10px; } section { display: grid; gap: 12px; min-width: 0; } .k-field { margin: 0; } .k-segments--fields:not(.k-asks__chips) { justify-self: start; } .d--none { display: none; } }
-.k-asks__chips, .k-asks__chips.k-segments { display: flex; flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0; border-radius: 0; background: none; > .k-segments__lit { display: none; } > p { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; font-weight: 500; color: var(--p-text-2); } > label { position: relative; display: inline-flex; align-items: center; min-height: 40px; margin: 0; padding: 4px 16px; border-radius: 20px; background: var(--p-fill); font-size: 14px; font-weight: 600; color: var(--p-text); cursor: pointer; transition: background-color var(--p-fast); &:hover { background: var(--p-fill-2); } > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .k-state { font-size: inherit; color: inherit; } &:has(:checked), &:has(:checked):hover { background: var(--p-text); color: var(--p-canvas); .k-mark { filter: grayscale(1) brightness(1.7); } } &:has(:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; } } }
-.k-asks__period { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; &:not(:has(> :not([style*="none"]))) { display: none; } }
-.k-asks__end { display: flex; gap: 10px; .k-btn--primary { flex: 1; } }
+@include asks;
 
 // ---- the payments nothing settles by itself: what was asked for, and how much of it arrived
 .k-promises { ol { margin: 0; padding: 0; list-style: none; } p, dl, dd { margin: 0; } dt { font-size: 13px; font-weight: 500; color: var(--p-muted); } dd { font-size: 14px; font-weight: 600; color: var(--p-text); overflow-wrap: anywhere; } }

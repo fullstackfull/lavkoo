@@ -39,6 +39,7 @@ class AdminRouteTableTest extends TestCase
         'GET admin/logout' => 'Every signed-in employee must be able to sign out.',
         'GET admin/settings' => 'The searchable index of the settings pages. It lists only the groups whose module the employee holds (SettingsIndexService) and holds no data of its own.',
         'GET admin/design-system' => self::STATIC_GALLERY,
+        'GET admin/design-system/shop' => self::STATIC_GALLERY,
         'GET admin/component' => self::STATIC_GALLERY,
         'GET admin/component-snippets' => self::STATIC_GALLERY,
         'GET admin/v2/sidebar-pins' => self::OWN_SIDEBAR_PINS,

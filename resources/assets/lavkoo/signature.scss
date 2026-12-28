@@ -1,13 +1,15 @@
 // The style sheet of a theme on the signature engine. Everything is scoped to `body.lk`, which the layout writes only for such a theme, and every colour,
 // measure and movement comes from the tokens the theme published.
 //
-// Built with: npx sass@1.77 --style=compressed --no-source-map resources/assets/lavkoo/signature.scss public/assets/lavkoo/css/signature.css
+// What only the pages of one family wear stands in areas/<name>.scss and is asked for by the page itself through x-lk.area.
+// Built with scripts/build-look.sh
+@import "mixins";
 @import "icons";
 @import "base";
+@import "lk";
 @import "shell";
 @import "parts";
 @import "components";
 @import "pages";
-@import "shop";
 @import "screens";
 @import "motion";

@@ -117,7 +117,7 @@ const sentToTheApp = async (page, market, slug) => {
                 check('personal care and wellness have a banner each that opens their own page, or the whole shop where the shop has no such department', [['id', 'RQ-a9ce7e830b']], { opened: [200, 200], right: true }, { opened: reached, right: care.every((address) => /\/(p\/(body-care|well-being)|products)/.test(address ?? '')) });
 
                 const top = await page.evaluate(() => ({
-                    bar: Boolean(document.querySelector('.tb-announcement')?.innerText.trim()), shape: document.body.dataset.lkHeader, search: document.body.dataset.lkSearch, departments: document.body.dataset.lkDepartments,
+                    bar: Boolean(document.querySelector('.lk-strip')?.innerText.trim()), shape: document.body.dataset.lkHeader, search: document.body.dataset.lkSearch, departments: document.body.dataset.lkDepartments,
                     field: [...document.querySelectorAll('header input[name=name], header input[type=search], header input[type=text]')].some((field) => field.checkVisibility()),
                 }));
                 const menu = await page.evaluate(() => [...document.querySelectorAll('header a[href*="/category/"], header a[href*="category_id="]')].length);

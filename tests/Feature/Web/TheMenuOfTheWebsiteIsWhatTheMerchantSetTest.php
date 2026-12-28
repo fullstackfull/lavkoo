@@ -30,12 +30,12 @@ class TheMenuOfTheWebsiteIsWhatTheMerchantSetTest extends TestCase
     {
         foreach ([null, ['phone_departments' => 'as_a_list'], ['phone_departments' => 'side_and_pictures', 'visible' => false]] as $settings) {
             $list = $this->phoneMenu(settings: $settings);
-            $this->assertStringContainsString('__dropdown-menu-2', $list);
+            $this->assertStringContainsString('lk-nav__shelf', $list);
             $this->assertStringNotContainsString('lk-phone-departments', $list);
         }
 
         $pictured = $this->phoneMenu(settings: ['phone_departments' => 'side_and_pictures']);
-        $this->assertStringNotContainsString('__dropdown-menu-2', $pictured);
+        $this->assertStringNotContainsString('lk-nav__shelf', $pictured);
         $this->assertSame(2, substr_count($pictured, 'role="tab"'));
         $this->assertSame(1, substr_count($pictured, 'aria-selected="true"'));
         $this->assertMatchesRegularExpression('/role="tabpanel" id="lk-department-1-held" aria-labelledby="lk-department-1" >.*\/category\/lips.*\/category\/lipsticks.*\/category\/glosses.*id="lk-department-2-held"[^>]+hidden/s', $pictured);

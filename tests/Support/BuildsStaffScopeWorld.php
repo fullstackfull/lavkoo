@@ -88,7 +88,7 @@ trait BuildsStaffScopeWorld
             $table->time('offer_active_range_end')->nullable();
         });
         Schema::table('stock_clearance_products', function (Blueprint $table) {
-            $table->string('added_by')->nullable();
+            $table->string('added_by')->default('admin');
             $table->integer('setup_id')->nullable();
         });
         Schema::table('sellers', function (Blueprint $table) {

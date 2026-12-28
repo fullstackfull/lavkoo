@@ -49,7 +49,7 @@
                     <div class="position-relative">
 
                         <div data-picture="product" class="multi_image_picker space-need d-flex gap-4 pt-4 flex-wrap design_two"
-                             data-ratio="1/1"
+                             data-ratio="1/1" data-add-label="{{ translate('Add') }}"
                              data-field-name="images[]"
                              data-max-count=""
                              data-allowed-formats="{{ getFileUploadFormats(skip: '.svg,.gif') }}"

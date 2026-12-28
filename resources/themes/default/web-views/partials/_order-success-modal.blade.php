@@ -1,3 +1,4 @@
+<x-lk.area name="buying" />
 @if($orderSuccessIds)
         <?php
         $isPlural = count($orderSuccessIds) > 1;

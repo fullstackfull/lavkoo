@@ -3,6 +3,7 @@
 @section('title',translate('FAQ'))
 
 @section('content')
+    <x-lk.area name="pages" />
     <div class="__inline-60 container rtl text-align-direction pb-5">
         <h1 class="lk-title">{{ translate('frequently_asked_question') }}</h1>
 

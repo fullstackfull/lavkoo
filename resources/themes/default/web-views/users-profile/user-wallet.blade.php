@@ -508,7 +508,6 @@
 @endsection
 
 @push('script')
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/owl.carousel.min.js') }}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/moment.min.js') }}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/daterangepicker.min.js') }}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/user-wallet.js') }}"></script>

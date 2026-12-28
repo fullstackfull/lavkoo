@@ -8,6 +8,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\SMSModuleUpdateRequest;
 use App\Services\FirebaseService;
+use App\Services\Notification\NotificationAccountBoard;
+use App\Services\Notification\NotificationProfiles;
 use App\Services\RecaptchaService;
 use App\Services\SettingService;
 use App\Services\Settings\MaskedCredentials;
@@ -49,7 +51,8 @@ class SMSModuleController extends BaseController
         })->values()->all();
 
         $paymentUrl = $this->settingService->getVacationData(type: 'sms_setup');
-        return view('admin-views.third-party.sms-index', compact('smsGateways', 'paymentGatewayPublishedStatus', 'paymentUrl', 'firebaseOtpVerification', 'companyPhone'));
+        $sendersOfTheMarkets = app(NotificationAccountBoard::class)->sendersOf(channel: NotificationProfiles::SMS);
+        return view('admin-views.third-party.sms-index', compact('smsGateways', 'paymentGatewayPublishedStatus', 'paymentUrl', 'firebaseOtpVerification', 'companyPhone', 'sendersOfTheMarkets'));
     }
 
     public function update(SMSModuleUpdateRequest $request, SettingService $settingService): RedirectResponse
