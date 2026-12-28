@@ -50,20 +50,20 @@ class StaffLoginController extends Controller
         if (!$staff) {
             ToastMagic::error(translate('credentials_doesnt_match') . '!');
 
-            return back();
+            return back()->withInput($request->only('email'));
         }
 
         if ($staff->status !== SellerStaff::STATUS_ACTIVE) {
             ToastMagic::error(translate('your_staff_account_is_inactive') . '!');
 
-            return back();
+            return back()->withInput($request->only('email'));
         }
 
         $seller = Seller::find($staff->seller_id);
         if (!$seller || $seller->status !== 'approved') {
             ToastMagic::error(translate('the_shop_this_account_belongs_to_is_not_active') . '!');
 
-            return back();
+            return back()->withInput($request->only('email'));
         }
 
         // Sign in as the parent seller so all existing shop scoping applies, then mark the staff context.

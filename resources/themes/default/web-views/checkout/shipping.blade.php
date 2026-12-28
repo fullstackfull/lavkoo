@@ -35,7 +35,7 @@
                             <summary><x-lk.icon name="edit" size="18" />{{ translate('change_this_address') }}</summary>
                             <h3>{{ translate('who_receives_it') }}</h3>
                             <div class="lk-pairs">
-                            <x-lk.field :label="translate('contact_person_name')" for="name" :needed="true">
+                            <x-lk.field :label="translate('name_of_who_receives_it')" for="name" :needed="true">
                                 <input type="text" name="contact_person_name" id="name" autocomplete="name" aria-required="true" {{ $shippingAddresses->count()==0 ? 'required' : '' }}>
                             </x-lk.field>
                             <x-lk.field :label="translate('phone')" for="phone" :needed="true">
@@ -147,7 +147,7 @@
                             <summary><x-lk.icon name="edit" size="18" />{{ translate('change_this_address') }}</summary>
                             <h3>{{ translate('who_the_bill_is_for') }}</h3>
                             <div class="lk-pairs">
-                            <x-lk.field :label="translate('contact_person_name')" for="billing_contact_person_name" :needed="true">
+                            <x-lk.field :label="translate('full_name')" for="billing_contact_person_name" :needed="true">
                                 <input type="text" name="billing_contact_person_name" id="billing_contact_person_name" autocomplete="name" aria-required="true" {{ $billingAddresses->count()==0 ? 'required' : '' }}>
                             </x-lk.field>
                             <x-lk.field :label="translate('phone')" for="billing_phone" :needed="true">

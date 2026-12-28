@@ -43,6 +43,20 @@
         say();
     });
 
+    // The marks of a ruler follow what is written under it; a danger that comes before its warning is said at once.
+    onStart('[data-k-ruler]', (ruler) => {
+        const [warning, critical] = ['warning', 'critical'].map((mark) => ruler.querySelector(`[data-k-mark="${mark}"]`));
+        const valueOf = (field) => Number(field.value === '' ? field.placeholder : field.value);
+        const placeOf = (field) => `${Math.max(0, Math.min(100, (valueOf(field) / Number(ruler.dataset.kRuler)) * 100))}%`;
+        const draw = () => {
+            ruler.style.setProperty('--k-warns', placeOf(warning));
+            ruler.style.setProperty('--k-fails', placeOf(critical));
+            ruler.querySelector('p').hidden = valueOf(warning) <= valueOf(critical);
+        };
+        ruler.addEventListener('input', draw);
+        ruler.closest('form').addEventListener('reset', () => setTimeout(draw));
+    });
+
     onStart('[data-k-show-later]', (button) => button.addEventListener('click', () => {
         button.parentElement.querySelectorAll('[data-k-later]').forEach((line) => { line.hidden = false; });
         button.remove();

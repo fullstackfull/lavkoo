@@ -41,7 +41,7 @@
 @if(config('app.mode')=='demo')
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TTLMKMHQ"
-                      height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+                      height="0" width="0" class="d-none"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
 @endif
 <div class="row">

@@ -49,6 +49,21 @@ class AnOrdersTotalIsJudgedInItsOwnCurrencyTest extends TestCase
         $this->assertSame(2, $this->totalsThatDoNotMatch()['count']);
     }
 
+    public function test_the_money_of_two_currencies_is_never_added_up(): void
+    {
+        $this->aSale(id: 1, market: 'KW');
+        $this->aSale(id: 2, market: 'SA');
+        DB::table('orders')->increment('order_amount', 1);
+        DB::table('orders')->update(['created_at' => now()->subHour(), 'updated_at' => now()->subHour()]);
+
+        $panel = app(OrderIntegrityPanel::class)->data('24h', Request::create('/'));
+        $amounts = DB::table('orders')->orderBy('id')->pluck('order_amount')->map(fn ($amount): float => (float) $amount)->all();
+
+        $this->assertNull($panel['summary']['amount_implicated']);
+        $this->assertEqualsCanonicalizing([['currency' => 'KWD', 'amount' => $amounts[0]], ['currency' => 'SAR', 'amount' => $amounts[1]]], $panel['summary']['money']);
+        $this->assertCount(2, $this->totalsThatDoNotMatch()['money']);
+    }
+
     /** @return array<string, mixed> */
     private function totalsThatDoNotMatch(): array
     {

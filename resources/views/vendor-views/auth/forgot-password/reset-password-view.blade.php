@@ -1,8 +1,6 @@
 <x-k.entry :title="translate('vendor') . ' | ' . translate('reset_password')" :heading="translate('reset_password')"
-           :lead="translate('choose_a_new_password_for_your_shop_account')" :line="translate('your_orders_products_and_payouts_in_one_place')">
-    <x-slot:styles>
-        <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}">
-    </x-slot:styles>
+           :lead="translate('choose_a_new_password_for_your_shop_account')" :line="translate('three_doors_and_you_are_back_in_your_shop')">
+    <x-slot:under>@include('vendor-views.auth.partials._three-doors', ['at' => 3])</x-slot:under>
 
     <ol class="k-entry__steps">
         <li>{{ translate('write_the_new_password') }}.</li>
@@ -18,12 +16,12 @@
                        placeholder="{{ translate('password_minimum_8_characters') }}" autocomplete="new-password"
                        data-hs-toggle-password-options='{
                            "target": "#changePassTarget",
-                           "defaultClass": "tio-hidden-outlined",
-                           "showClass": "tio-visible-outlined",
+                           "defaultClass": "is-covered",
+                           "showClass": "is-shown",
                            "classChangeTarget": "#changePassIcon"
                        }'>
                 <div id="changePassTarget" class="k-entry__eye">
-                    <a href="javascript:void(0)" role="button" aria-label="{{ translate('show_password') }}"><i id="changePassIcon" class="tio-visible-outlined" aria-hidden="true"></i></a>
+                    <a href="javascript:void(0)" role="button" aria-label="{{ translate('show_password') }}"><span id="changePassIcon" class="k-entry__lids"><x-k.icon name="eye" :size="20" /><x-k.icon name="eye-off" :size="20" /></span></a>
                 </div>
             </div>
             <small class="password-error" role="status"></small>
@@ -35,16 +33,16 @@
                        placeholder="{{ translate('confirm_password') }}" autocomplete="new-password"
                        data-hs-toggle-password-options='{
                            "target": "#changeConfirmPassTarget",
-                           "defaultClass": "tio-hidden-outlined",
-                           "showClass": "tio-visible-outlined",
+                           "defaultClass": "is-covered",
+                           "showClass": "is-shown",
                            "classChangeTarget": "#changeConfirmPassIcon"
                        }'>
                 <div id="changeConfirmPassTarget" class="k-entry__eye">
-                    <a href="javascript:void(0)" role="button" aria-label="{{ translate('show_password') }}"><i id="changeConfirmPassIcon" class="tio-visible-outlined" aria-hidden="true"></i></a>
+                    <a href="javascript:void(0)" role="button" aria-label="{{ translate('show_password') }}"><span id="changeConfirmPassIcon" class="k-entry__lids"><x-k.icon name="eye" :size="20" /><x-k.icon name="eye-off" :size="20" /></span></a>
                 </div>
             </div>
         </div>
-        <button type="submit" class="k-entry__button forget-password-form">{{ translate('reset_password') }}</button>
+        <button type="submit" class="k-entry__button">{{ translate('reset_password') }}</button>
     </form>
     <span id="password-error-message" data-max-character="{{translate('at_least_8_characters').'.'}}" data-uppercase-character="{{translate('at_least_one_uppercase_letter_').'(A...Z)'.'.'}}" data-lowercase-character="{{translate('at_least_one_lowercase_letter_').'(a...z)'.'.'}}"
           data-number="{{translate('at_least_one_number').'(0...9)'.'.'}}" data-symbol="{{translate('at_least_one_symbol').'(!...%)'.'.'}}"></span>

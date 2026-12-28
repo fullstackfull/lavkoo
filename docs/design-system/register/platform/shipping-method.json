@@ -13,7 +13,8 @@
         ],
         "fields": 14,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One road from the shops' doors to the customer's, which turns with who carries the orders and shows what the price hangs on; below it every way of sending is a road as long as its days with its price on the sign at the end, and each category has its price under its arch."
     },
     "resources/views/admin-views/shipping-method/update-view.blade.php": {
         "name": "Shipping method",

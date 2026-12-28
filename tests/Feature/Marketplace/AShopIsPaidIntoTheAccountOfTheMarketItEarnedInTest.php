@@ -394,6 +394,21 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
         }
     }
 
+    /** The way to the bank account of the whole shop is shown to whoever may take it, and to the others the reason why not. */
+    public function test_the_card_of_the_bank_says_beforehand_what_the_server_would_refuse(): void
+    {
+        View::getFinder()->prependLocation(base_path('tests/Support/panel-views'));
+        $reason = translate('this_action_covers_every_market_of_the_shop_and_your_account_does_not');
+        $way = 'vendor/profile/update-bank-info/' . self::SELLER;
+
+        $this->panelPage('vendor/profile/index')->assertOk()->assertSee($way)->assertDontSee($reason);
+        $this->grant('KW');
+        $this->panelPage('vendor/profile/index')->assertOk()->assertDontSee($way)->assertSee($reason);
+
+        config([AccountsPerMarket::SWITCH => false]);
+        $this->panelPage('vendor/profile/index')->assertOk()->assertSee($way)->assertDontSee($reason);
+    }
+
     /** As shipped, and before the migration has run: one account, one wait, one standing, and nothing new in any answer. */
     #[DataProvider('waysOfBeingOff')]
     public function test_without_it_everything_is_as_it_was(bool $switchedOn, bool $migrated): void
