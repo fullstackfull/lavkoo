@@ -39,9 +39,6 @@ return [
             ],
         ],
         'written by the class or the closure that fills it' => [
-            'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
-                '$__price',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],

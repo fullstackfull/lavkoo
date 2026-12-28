@@ -15,11 +15,8 @@
     @if ($overallRating[0] != 0)
         <x-lk.stars :value="$overallRating[0]" :count="count($product->reviews)" />
     @endif
-    <p class="lk-low-one__price">
-        <bdi>{{ webCurrencyConverter(amount: $product->unit_price - getProductDiscount(product: $product, price: $product->unit_price)) }}</bdi>
-        @if ($product->discount > 0)
-            <del>{{ webCurrencyConverter(amount: $product->unit_price) }}</del>
-        @endif
-    </p>
+    <x-lk.price class="lk-low-one__price"
+        :now="webCurrencyConverter(amount: $product->unit_price - getProductDiscount(product: $product, price: $product->unit_price))"
+        :before="$product->discount > 0 ? webCurrencyConverter(amount: $product->unit_price) : null" />
 </article>
 @endif
