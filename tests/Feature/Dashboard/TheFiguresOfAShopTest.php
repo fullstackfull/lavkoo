@@ -347,13 +347,6 @@ class TheFiguresOfAShopTest extends TestCase
         $this->figures(question: 'period=custom_date&from=2027-03-01&to=2027-03-04')->assertOk()->assertJsonCount(4, 'period.labels');
     }
 
-    public function test_a_shelf_is_low_by_the_limit_the_shop_has_set_itself(): void
-    {
-        DB::table('sellers')->where('id', self::SELLER)->update(['stock_limit' => 75]);
-
-        $this->assertSame(['plenty' => 1, 'low' => 2, 'sold_out' => 1], $this->figures()->json('stock'));
-    }
-
     public function test_the_stock_is_of_the_physical_products_on_sale_and_a_shelf_is_low_at_the_limit_itself(): void
     {
         $this->insertSellerProduct(id: 15, sellerId: self::SELLER, market: 'SA', stock: 10, unitPrice: 10);
@@ -364,6 +357,22 @@ class TheFiguresOfAShopTest extends TestCase
         }
 
         $this->assertSame(['plenty' => 3, 'low' => 2, 'sold_out' => 1], $this->figures()->json('stock'));
+    }
+
+    public function test_a_shelf_is_low_by_the_limit_the_shop_has_set_itself(): void
+    {
+        DB::table('sellers')->where('id', self::SELLER)->update(['stock_limit' => 75]);
+
+        $this->assertSame(['plenty' => 1, 'low' => 2, 'sold_out' => 1], $this->figures()->json('stock'));
+    }
+
+    public function test_the_stock_is_counted_where_the_table_of_the_shops_has_columns_of_the_same_name(): void
+    {
+        foreach (array_diff(['added_by', 'user_id'], Schema::getColumnListing('sellers')) as $column) {
+            Schema::table('sellers', static fn (Blueprint $table) => $table->string($column)->nullable());
+        }
+
+        $this->assertSame(['plenty', 'low', 'sold_out'], array_keys($this->figures()->assertOk()->json('stock')));
     }
 
     public function test_the_answer_holds_these_words_and_no_others(): void
