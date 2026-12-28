@@ -62,7 +62,7 @@ class AnOrderPaidLaterShowsItsPromiseTest extends ApiAddressTestCase
 
         $card = $this->draw($this->anOrderPaidBy($promise));
 
-        $this->assertStringContainsString('Buy now, pay later · tabby', $card);
+        $this->assertStringContainsString('Buy now, pay later <small dir="auto">tabby</small>', $card);
         $this->assertSame([
             'Promised by the provider' => '100.000 KWD',
             'Captured so far' => '0.000 KWD',
@@ -149,8 +149,8 @@ class AnOrderPaidLaterShowsItsPromiseTest extends ApiAddressTestCase
         $first = $this->anOrderPaidBy($promise, id: 101, amount: '40');
         $second = $this->anOrderPaidBy($promise, id: 102, amount: '60');
 
-        $this->assertSame('#102', $this->figuresOn($this->draw($first))['Other orders this payment covers']);
-        $this->assertSame('#101', $this->figuresOn($this->draw($second))['Other orders this payment covers']);
+        $this->assertSame('102', $this->figuresOn($this->draw($first))['Other orders this payment covers']);
+        $this->assertSame('101', $this->figuresOn($this->draw($second))['Other orders this payment covers']);
         $this->assertSame('40.000', $this->formsOn($this->draw($first))['capture']['value']);
         $this->assertSame('60.000', $this->formsOn($this->draw($second))['capture']['value']);
 
