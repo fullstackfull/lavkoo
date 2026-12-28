@@ -186,10 +186,10 @@ class AnOrderIsOfferedPayLaterOnlyWhereItCanBePaidLaterTest extends ApiAddressTe
 
         $loop = '@foreach ($payment_gateways_list as $payment_gateway)';
         $page = (string) file_get_contents(base_path('resources/themes/default/web-views/checkout/payment.blade.php'));
-        $drawn = Blade::render($loop . Str::betweenFirst($page, $loop, '@endforeach') . '@endforeach', ['payment_gateways_list' => $rows]);
+        $drawn = Blade::render($loop . Str::betweenFirst($page, $loop, '@endforeach') . '@endforeach', ['payment_gateways_list' => $rows, 'pays' => 'Pay', 'comesBack' => 'You come back here']);
 
         $this->assertStringContainsString('<input type="hidden" name="payment_method"', $drawn);
         $this->assertMatchesRegularExpression('/type="radio" id="tabby"/', $drawn);
-        $this->assertMatchesRegularExpression('/form-check-label">\s*Tabby\s*</', $drawn);
+        $this->assertMatchesRegularExpression('/<b>Tabby<\/b>/', $drawn);
     }
 }

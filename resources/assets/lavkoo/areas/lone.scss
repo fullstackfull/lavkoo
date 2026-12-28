@@ -20,7 +20,7 @@ body.lk .lk-lone.is-lens .lk-lone__night { width: 246px; margin-bottom: 26px; he
 html[dir="rtl"] body.lk .lk-lone.is-lens .lk-lone__night::after { transform: rotate(-45deg); }
 // Something came apart: one night in two halves that no longer meet.
 body.lk .lk-lone.is-halves .lk-lone__night { padding-bottom: 44px; background: none; box-shadow: none;
-  &::before, &::after { content: ""; position: absolute; inset-block: 0 14px; inset-inline: 0 50%; height: auto; border-radius: 120px 0 0 24px; background: var(--lk-ground); }
+  &::before, &::after { box-shadow: inset 0 0 0 1px var(--lk-hair-strong); content: ""; position: absolute; inset-block: 0 14px; inset-inline: 0 50%; height: auto; border-radius: 120px 0 0 24px; background: var(--lk-ground); }
   &::after { inset-block: 14px 0; inset-inline: calc(50% + 9px) -9px; border-radius: 0 120px 24px 0; } }
 html[dir="rtl"] body.lk .lk-lone.is-halves .lk-lone__night { &::before { border-radius: 0 120px 24px 0; } &::after { border-radius: 120px 0 0 24px; } }
 

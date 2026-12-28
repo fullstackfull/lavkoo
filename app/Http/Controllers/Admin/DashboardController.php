@@ -10,9 +10,9 @@ use App\Contracts\Repositories\OrderTransactionRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
-use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Dashboard\TheFirstOfTheirKind;
 use App\Services\DashboardService;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Reports\ReportWindow;
@@ -42,11 +42,11 @@ class DashboardController extends BaseController
         private readonly DeliveryManRepositoryInterface      $deliveryManRepo,
         private readonly OrderRepositoryInterface            $orderRepo,
         private readonly VendorRepositoryInterface           $vendorRepo,
-        private readonly VendorWalletRepositoryInterface     $vendorWalletRepo,
         private readonly RestockProductRepositoryInterface   $restockProductRepo,
         private readonly DashboardService                    $dashboardService,
         private readonly ChattingRepositoryInterface          $chattingRepo,
         private readonly WhatABalanceIsCountedIn             $countedIn,
+        private readonly TheFirstOfTheirKind                 $firsts,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -65,22 +65,21 @@ class DashboardController extends BaseController
         app(StaffCountryScope::class)->readFor(request: request(), admin: auth('admin')->user(), module: 'dashboard');
 
         $mostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'admin'])->take(DASHBOARD_DATA_LIMIT);
-        $topSellProduct = $this->productRepo->getTopSellList(filters: ['added_by' => 'in_house'], relations: ['orderDetails', 'refundRequest'])->take(DASHBOARD_TOP_SELL_DATA_LIMIT);
+        $topSellProduct = $this->firsts->productsBySoldPieces(addedBy: 'admin', many: DASHBOARD_TOP_SELL_DATA_LIMIT);
         $vendorMostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'seller', 'request_status' => 1])->take(DASHBOARD_DATA_LIMIT);
-        $vendorTopSellProduct = $this->productRepo->getTopSellList(filters: ['added_by' => 'seller', 'request_status' => 1], relations: ['orderDetails', 'refundRequest'])->take(DASHBOARD_TOP_SELL_DATA_LIMIT);
+        $vendorTopSellProduct = $this->firsts->productsBySoldPieces(addedBy: 'seller', many: DASHBOARD_TOP_SELL_DATA_LIMIT);
 
         $topCustomer = $this->customerRepo->getListWhereBetween(
+            orderBy: ['orders_count' => 'desc'],
             filters: [
                 'is_active' => 1,
-                'sort_by' => 'order_amount',
                 'avoid_walking_customer' => 1,
             ],
-            relations: ['orders'],
             dataLimit: DASHBOARD_DATA_LIMIT,
         );
         $topRatedDeliveryMan = $this->deliveryManRepo->getTopRatedList(filters: ['seller_id' => 0, 'sort_by' => 'rating'], relations: ['deliveredOrders', 'rating', 'review'], dataLimit: 'all')->take(DASHBOARD_DATA_LIMIT);
         $walletFiguresHidden = app(StaffCountryScope::class)->restricts();
-        $topVendorByEarning = $walletFiguresHidden ? collect() : $this->vendorWalletRepo->getListWhere(orderBy: ['total_earning' => 'desc'], filters: [['column' => 'total_earning', 'operator' => '>', 'value' => 0]], relations: ['seller.shop'])->take(DASHBOARD_DATA_LIMIT);
+        $topVendorByEarning = $walletFiguresHidden ? collect() : $this->firsts->shopsByTheirOrders(many: DASHBOARD_DATA_LIMIT);
         $topVendorListByWishlist = $this->vendorRepo->getTopVendorListByWishlist(relations: ['shop'], dataLimit: 'all')->take(DASHBOARD_DATA_LIMIT);
 
         if (empty(session('statistics_type'))) {

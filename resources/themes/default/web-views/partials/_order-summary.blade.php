@@ -43,6 +43,9 @@ $referralAmount = \App\Utils\CustomerManager::getReferralDiscountAmount(
 
 $isPaying = str_contains(request()->url(), 'checkout-payment');
 $isInTheBasket = !$isPaying && !str_contains(request()->url(), 'checkout-details');
+// Nothing is charged for sending while nobody has said how: that is an open question, not free delivery.
+$cartGroupsThatWait = $isInTheBasket && $totalShippingCost == 0 ? $cart->where('product_type', 'physical')->where('shipping_type', 'order_wise')->pluck('cart_group_id')->unique() : collect();
+$waitsForAWay = $cartGroupsThatWait->isNotEmpty() && \App\Models\CartShipping::whereIn('cart_group_id', $cartGroupsThatWait)->doesntExist();
 $written = webCurrencyConverter(amount: $totalAmount - $referralAmount);
 $goOn = match (true) {
     $isPaying => translate('place_order'),
@@ -53,7 +56,7 @@ $goOn = match (true) {
 <aside class="lk-sums order-summery-aside" data-lk-sums aria-label="{{ translate('order_summary') }}">
     <div class="lk-sums__in __cart-total_sticky">
         <div class="lk-receipt cart_total">
-            <h2 class="lk-sums__title">{{ translate('order_summary') }}@if ($cart->count() > 0)<small>{{ translate('products') }}: {{ $cart->count() }}</small>@endif</h2>
+            <h2 class="lk-sums__title">{{ translate('order_summary') }} @if ($cart->count() > 0)<small>{{ translate('products') }}: {{ $cart->count() }}</small>@endif</h2>
 
             @if (!$isInTheBasket && $cart->count() > 0)
                 <ul class="lk-sums__goods">
@@ -64,7 +67,7 @@ $goOn = match (true) {
             @endif
 
             <div class="lk-receipt__line"><span>{{ translate('sub_total') }}</span><span class="cart_value" data-lk-sum="goods">{{ webCurrencyConverter(amount: $subTotal) }}</span></div>
-            <div class="lk-receipt__line"><span>{{ translate('shipping') }}</span><span class="cart_value" data-lk-sum="shipping">{{ webCurrencyConverter(amount: $totalShippingCost) }}</span></div>
+            <div class="lk-receipt__line"><span>{{ translate('shipping') }}</span>@if ($waitsForAWay)<span class="lk-sums__open">{{ translate('once_you_choose_how_it_is_sent') }}</span>@else<span class="cart_value" data-lk-sum="shipping">{{ webCurrencyConverter(amount: $totalShippingCost) }}</span>@endif</div>
             @if ($totalDiscountOnProduct > 0)
                 <div class="lk-receipt__line is-saving"><span>{{ translate('discount_on_product') }}</span><span class="cart_value" data-lk-sum="discount"><bdi dir="ltr">- {{ webCurrencyConverter(amount: $totalDiscountOnProduct) }}</bdi></span></div>
             @endif

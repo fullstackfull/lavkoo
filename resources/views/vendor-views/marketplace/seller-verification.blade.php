@@ -81,7 +81,7 @@
                             @endif
                             @if ($ofAKind->count() > 1)
                                 <details>
-                                    <summary>{{ translate('papers_sent_before') }}: <span class="k-num">{{ $ofAKind->count() - 1 }}</span></summary>
+                                    <summary>{{ translate('papers_sent_before') }}: <span class="k-num">{{ $ofAKind->count() - 1 }}</span><x-k.icon name="chevron-down" :size="16" /></summary>
                                     <ul>
                                         @foreach ($ofAKind->skip(1) as $old)
                                             <li>
@@ -135,7 +135,7 @@
                         </div>
                         <label class="k-scan" for="doc-file" data-k-scan>
                             <x-k.icon name="camera" :size="24" />
-                            <span><b data-k-scan-name>{{ translate('lay_the_scan_or_photo_down_here') }}</b><small>PDF, JPG, PNG</small></span>
+                            <span><b data-k-scan-name>{{ translate('lay_the_scan_or_photo_down_here') }}</b></span>
                             <input type="file" data-picture="vendor_document" id="doc-file" name="document_file" accept=".pdf,.jpg,.jpeg,.png">
                         </label>
                         <x-media-guide for="vendor_document" />

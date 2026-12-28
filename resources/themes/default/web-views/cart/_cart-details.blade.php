@@ -149,11 +149,12 @@
                 @if ($shipping_type == 'order_wise' && $isPhysicalProductExist)
                     {{-- One way for all the shops at once: it counts as chosen when every shop with something ticked has it, because the checkout asks each of them. --}}
                     @php($shopsToSendFrom = $cart->flatten(1)->where('is_checked', 1)->pluck('cart_group_id')->unique())
+                    @php($parcels = $cart->flatten(1)->where('is_checked', 1)->where('product_type', 'physical')->unique('cart_group_id')->count())
                     @php($waysChosen = \App\Models\CartShipping::whereIn('cart_group_id', $shopsToSendFrom)->get()->unique('cart_group_id'))
                     @php($wayForAll = $waysChosen->count() === $shopsToSendFrom->count() && $waysChosen->unique('shipping_method_id')->count() === 1 ? $waysChosen->first()->shipping_method_id : null)
                     <section class="lk-basket__way">
                         <h2>{{ translate('choose_shipping_method') }}</h2>
-                        @include('web-views.partials._ways-of-sending', ['shippings' => \App\Utils\Helpers::getShippingMethods(1, 'admin'), 'chosen' => $wayForAll, 'group' => 'all_cart_group'])
+                        @include('web-views.partials._ways-of-sending', ['shippings' => \App\Utils\Helpers::getShippingMethods(1, 'admin'), 'chosen' => $wayForAll, 'group' => 'all_cart_group', 'parcels' => $parcels])
                     </section>
                 @endif
             @endif

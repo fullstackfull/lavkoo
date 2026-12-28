@@ -273,6 +273,7 @@ class NewsletterConsentTest extends MarketingConsentTestCase
      * `Subscription::where('email', ...)` for its duplicate check; that check is now per MARKET (I1-04), so the read moved into
      * `App\Services\Notification\NewsletterMarkets`, which is the market rule for the signup, for the admin list and for the sender.
      * It is not a sender itself, and the assertion below pins that it carries no send.
+     * The search of the administration's panel finds a subscriber by the address, as it always did; it named the class in quotes before, and it sends nothing.
      */
     public function test_one_sender_in_the_application_reads_the_newsletter_list_and_it_asks_the_gate(): void
     {
@@ -295,7 +296,7 @@ class NewsletterConsentTest extends MarketingConsentTestCase
         }
 
         $this->assertSame(
-            ['app/Services/Notification/NewsletterMarkets.php'],
+            ['app/Packages/AdvanceSearch/Traits/ModelsWithRoutesTrait.php', 'app/Services/Notification/NewsletterMarkets.php'],
             $readers,
             'Something new reads the newsletter list. If it SENDS to it, it must ask MarketingConsentGate first.'
         );

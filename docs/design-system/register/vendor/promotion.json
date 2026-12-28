@@ -10,7 +10,6 @@
             "product-add-modal"
         ],
         "forms": [
-            "to its own address",
             "vendor.clearance-sale.add-product",
             "vendor.clearance-sale.clearance-delete",
             "vendor.clearance-sale.clearance-delete-all-product",
@@ -20,18 +19,11 @@
             "vendor.clearance-sale.update-discount",
             "vendor.clearance-sale.update-seo-meta"
         ],
-        "tables": 2,
-        "fields": 20,
+        "fields": 18,
         "uploads": 1,
-        "old look": 36,
-        "state": "waits"
-    },
-    "resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php": {
-        "name": "Partials: select product",
-        "kind": "answer",
-        "fields": 2,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The window of the shop: a hanging sign with the switch, the days as a ribbon, the goods on boards with their price tickets, and three rules under it"
     },
     "resources/views/vendor-views/promotion/platform-offers.blade.php": {
         "name": "Offers of the platform",
@@ -43,9 +35,9 @@
             "vendor.platform-offers.answer",
             "vendor.platform-offers.end-the-agreement"
         ],
-        "tables": 2,
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A letter of the platform to the shop: what customers get, what is asked, until when, and who pays which part of one sale; answered letters closed under a seal, an agreement of three clauses to sign or to end, and the post book of every answer"
     }
 }

@@ -14,12 +14,12 @@ body.lk .lk-screen {
   &[data-lk-width="full"] .container { max-width: none; padding-inline: clamp(16px, 3vw, 56px); }
   &[data-lk-heading="center"] {
     .bg-primary-light { text-align: center; .text-start { text-align: center !important; } }
-    .lk-list-top__name, .lk-doors { justify-content: center; text-align: center; }
+    .lk-list-top__name { justify-content: center; text-align: center; }
     .lk-dept { grid-template-columns: minmax(0, 1fr); text-align: center; .lk-dept__own { display: none; } .lk-dept__said { max-width: none; } .lk-shelf { justify-content: safe center; } }
   }
   &[data-lk-heading="plain"] {
     .bg-primary-light { padding-inline: 0 !important; background: none !important; border: 0; box-shadow: none; }
-    :is(.lk-list-top__title, .lk-dept__name, .lk-doors__name) { font-size: clamp(1.15rem, 1rem + .5vw, 1.4rem) !important; }
+    :is(.lk-list-top__title, .lk-dept__name) { font-size: clamp(1.15rem, 1rem + .5vw, 1.4rem) !important; }
     .lk-dept { min-height: 0; padding-top: 0; .lk-dept__own, .lk-dept__photo { display: none; } .lk-dept__said { max-width: none; } }
   }
 }

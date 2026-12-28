@@ -66,13 +66,13 @@
                         <input id="cf-email" class="email" name="email" type="email" value="{{ old('email') }}" placeholder="name@example.com" autocomplete="email" dir="ltr" required>
                     </x-lk.field>
                     <x-lk.field :label="translate('your_phone')" for="cf-phone" :error="$errors->first('mobile_number')">
-                        <input id="cf-phone" class="mobile_number phone-input-with-country-picker" type="tel" value="{{ old('mobile_number') }}" name="mobile_number" placeholder="{{ translate('enter_phone_number') }}" autocomplete="tel" required>
+                        <input id="cf-phone" class="mobile_number phone-input-with-country-picker" type="tel" value="{{ old('mobile_number') }}" name="mobile_number" autocomplete="tel" required>
                     </x-lk.field>
                     <x-lk.field :label="translate('what_is_it_about')" for="cf-subject" :error="$errors->first('subject')">
-                        <input id="cf-subject" class="subject" type="text" name="subject" value="{{ old('subject') }}" required>
+                        <input id="cf-subject" class="subject" type="text" dir="auto" name="subject" value="{{ old('subject') }}" required>
                     </x-lk.field>
                     <x-lk.field class="lk-letter__text" :label="translate('message')" for="cf-message" :error="$errors->first('message')">
-                        <textarea id="cf-message" class="message" name="message" rows="6" required>{{ old('message') }}</textarea>
+                        <textarea id="cf-message" class="message" dir="auto" name="message" rows="6" required>{{ old('message') }}</textarea>
                     </x-lk.field>
                     <div class="lk-letter__foot">
                         <p class="lk-letter__signed" data-lk-signed="{{ translate('with_greetings') }}" aria-hidden="true"></p>

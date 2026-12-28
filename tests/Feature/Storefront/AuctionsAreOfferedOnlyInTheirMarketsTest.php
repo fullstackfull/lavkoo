@@ -119,10 +119,10 @@ class AuctionsAreOfferedOnlyInTheirMarketsTest extends ApiAddressTestCase
         $this->assertEquals(['1', true], $offered('KW'), 'while storefronts are off nothing is narrowed');
     }
 
-    /** The profile's own menu asks the add-on's helper, which knows no market, so the page asks for the market beside it; it is the one place that does. */
+    /** The list of the rooms of the account asks the add-on's helper, which knows no market, so the page asks for the market beside it; it is the one place that does. */
     public function test_every_link_to_the_auctions_asks_the_feature_or_the_market(): void
     {
-        $profile = (string) file_get_contents($this->basePathOfTheTree() . '/resources/themes/default/web-views/partials/_profile-aside.blade.php');
+        $profile = (string) file_get_contents($this->basePathOfTheTree() . '/resources/themes/default/web-views/partials/_account-doors.blade.php');
 
         $this->assertStringContainsString("shouldShowAuctionMenu() && app(\\App\\Services\\Storefront\\AuctionMarkets::class)->areOfferedHere()", $profile);
         $this->assertSame(1, substr_count($profile, 'shouldShowAuctionMenu()'));

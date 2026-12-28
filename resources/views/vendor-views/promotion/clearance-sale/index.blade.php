@@ -1,25 +1,43 @@
-@php
-    use Illuminate\Support\Facades\Session;
-@endphp
 @extends('layouts.vendor.app')
 
 @section('title', translate('Clearance_Sale'))
 
+@php
+    use App\Services\Deals\DealsByTheirDays;
+    use App\Services\Deals\TheLastPieces;
+
+    $state = $clearanceConfig ? TheLastPieces::stateOf(sale: $clearanceConfig) : null;
+    $isOpen = $state === DealsByTheirDays::RUNNING;
+@endphp
+
 @section('content')
-    @php($direction = Session::get('direction'))
+    <x-k.area name="deals" script />
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('Clearance_Sale') }}
-            </h1>
+        <x-k.page-header :title="translate('Clearance_Sale')">
+            @if ($clearanceConfig)
+                <x-slot:actions>
+                    <button type="button" class="k-btn k-btn--secondary" data-toggle="offcanvas" data-target=".clearanceSaleMetaSetupOffcanvas"><x-k.icon name="search" :size="15" />{{ translate('search_and_sharing') }}</button>
+                </x-slot:actions>
+            @endif
+        </x-k.page-header>
+
+        {{-- One window of a shop: its sign, its days as a ribbon, its goods with the old and the new price. Under it, the rules it follows. --}}
+        <div @class(['k-shopfront', 'is-open' => $isOpen, 'is-new' => !$clearanceConfig]) data-k-shopfront>
+            <section class="k-front" aria-label="{{ translate($isOpen ? 'the_window_is_open' : 'the_window_is_closed') }}">
+                <i class="k-front__awning" aria-hidden="true"></i>
+                @include('vendor-views.promotion.clearance-sale.partials._the-sign')
+                <i class="k-front__shutter" aria-hidden="true"></i>
+                @include('vendor-views.promotion.clearance-sale.partials._product-add-list')
+            </section>
+            @include('vendor-views.promotion.clearance-sale.partials._clearance-sale-offer-setup')
         </div>
 
-        @include('vendor-views.promotion.clearance-sale.partials._clearance-sale-offer-setup')
-        @include('vendor-views.promotion.clearance-sale.partials._product-add-list')
+        @include('vendor-views.promotion.clearance-sale.partials._clearance-sale-meta-setup')
         @include('vendor-views.promotion.clearance-sale.partials._product-add-modal')
         @include('vendor-views.promotion.clearance-sale.partials._discount-update-modal')
 
         <span id="get-search-product-for-clearance-route" data-action="{{ route('vendor.clearance-sale.search-product-for-clearance') }}"></span>
+        <span id="product-already-selected-message" data-message="{{ translate('product_is_already_selected') }}"></span>
     </div>
 @endsection
 

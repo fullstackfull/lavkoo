@@ -97,7 +97,8 @@ function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow
         processData: false,
         contentType: false,
         beforeSend: function () {
-            showGlobalLoader();
+            // On the page one pays on it unfolds inside its plate and waits there; everywhere else the page says that it waits.
+            isModalShow || orderId ? showGlobalLoader() : $(targetSelector).empty().addClass("is-waiting");
         },
         success: function (response) {
             $(targetSelector).html(response.methodHtml);
@@ -106,10 +107,10 @@ function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow
             }
         },
         error: function () {
-            console.error("Failed to fetch offline payment method.");
+            toastr.error(inTheirWords("An error occurred. Please try again."));
         },
         complete: function () {
-            hideGlobalLoader();
+            isModalShow || orderId ? hideGlobalLoader() : $(targetSelector).removeClass("is-waiting");
         }
     });
 }

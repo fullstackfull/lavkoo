@@ -10,7 +10,7 @@ body.lk .lk-tick { position: relative; display: inline-grid; place-items: center
 }
 
 body.lk .lk-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "photo said said" "photo many sum"; align-items: center; gap: 10px 14px; padding-block: 16px; transition: opacity var(--lk-swift), transform var(--lk-swift) var(--lk-ease);
-  & + & { border-top: 1px solid var(--lk-hair); }
+  & + .lk-line { border-top: 1px solid var(--lk-hair); }
   &__photo { grid-area: photo; position: relative; align-self: start; > a { display: block; } .lk-arch { width: var(--photo, 72px); border-radius: calc(var(--photo, 72px) / 2) calc(var(--photo, 72px) / 2) 16px 16px; } }
   &__said { grid-area: said; display: grid; justify-items: start; align-content: start; gap: 4px; min-width: 0; }
   &__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.55; }

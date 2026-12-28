@@ -662,7 +662,7 @@ const groups = {
             try {
                 const before = Number(one('SELECT COUNT(*) FROM discount_agreements WHERE seller_id=1'));
                 await go(page, '/vendor/platform-offers');
-                await page.locator('tr', { hasText: 'TICKOFFER' }).or(page.locator('tr', { hasText: 'Tick offer' })).first().locator('[data-feature="FM-a8945a7514"] button[value=refused]').click();
+                await page.locator('.k-letter', { hasText: 'TICKOFFER' }).first().locator('[data-feature="FM-a8945a7514"] button[value=refused]').click();
                 await pause(2500);
 
                 return Number(one('SELECT COUNT(*) FROM discount_agreements WHERE seller_id=1')) === before + 1 && agreements().decision === 'refused';

@@ -135,6 +135,11 @@ body.v2-active::before {
 // The logo of the shop is a picture of its own: by day its paper disappears into the page, by night it stands on a small plate of the brand's ivory.
 .v2-menu-top .v2-brand-logo img { mix-blend-mode: multiply; }
 :root[data-k-theme="dark"] .v2-menu-top .v2-brand-logo img { mix-blend-mode: normal; box-sizing: border-box; height: 38px; padding: 5px 10px; border-radius: 12px; background: #f7f4ea; }
+// At the head of a shop's places stand its picture, its name and a lamp that says whether customers find it open.
+.v2-menu-top .v2-shop-of-the-menu { --k-lamp: var(--p-ok); display: grid; min-width: 0; padding: 2px 2px 0; &.is-closed { --k-lamp: var(--p-muted); } &.is-holiday { --k-lamp: var(--p-sand); }
+  .v2-brand-logo { height: auto; gap: 12px; min-width: 0; color: var(--p-text); text-decoration: none; b { display: -webkit-box; min-width: 0; margin-bottom: 21px; overflow: hidden; font-size: 15px; font-weight: 800; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; } }
+  .v2-brand-logo:has(b) img, :root[data-k-theme="dark"] & .v2-brand-logo:has(b) img { flex: none; width: 48px; height: 56px; max-width: none; padding: 0; border-radius: 24px 24px 10px 10px; object-fit: cover; mix-blend-mode: normal; background: var(--p-fill); }
+  .v2-shop-lamp { display: flex; align-items: center; gap: 7px; justify-self: start; margin: -24px 0 0; margin-inline-start: 60px; padding: 1px 0 2px; font-size: 13px; line-height: 1.6; color: var(--p-text-2); &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--k-lamp); box-shadow: 0 0 9px var(--k-lamp); } &:hover { color: var(--p-text); } } }
 .v2-menu-filter { position: relative; display: block; }
 .v2-menu-filter svg { position: absolute; inset-inline-start: 12px; top: 50%; translate: 0 -50%; color: var(--p-muted); pointer-events: none; }
 .v2-menu-filter input {

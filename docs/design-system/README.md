@@ -157,6 +157,12 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `<x-k.scene name height>` | one of our pictures |
 | `<x-k.icon name>` | a line icon; the font icons of the old template (`tio-*`, `fi-*`) are not used in new markup |
 
+### What leaves the house
+
+- **A letter** is `<x-letter>` with the parts under `components/letter/`: an opening with its picture, words, one press, a code or a ticket, facts, the road of an order. Mail programs drop a style sheet, so the look comes from `App\Services\Notification\LetterLook` and stands on each element. The page of the mail settings shows the same template with sample words.
+- **A paper** is `<x-paper>`; an invoice of an order is `<x-paper.invoice>`, one for the platform, its shops and their customers.
+- **A sheet** is an export that extends `App\Exports\HouseSheet` and a view that begins with `<x-sheet.head :title :facts>`: a title, then rows of facts. The view writes plain cells: amounts by the shared writer, days in one of the hands of `App\Services\Documents\SheetValue`. `SheetDress` turns them into real figures and real days that read letter for letter the same, and draws title, headings, widths, direction and the paper it is printed on. Text that begins with an equals sign, telephones and long numbers stay text. A small picture of a row comes from `pictures()` and stands in column B.
+
 ### The order of a list
 
 `OrderOfAList::asked(request: $request, columns: ['stock' => ['current_stock', OrderOfAList::FIGURES], 'ends' => ['expire_date', OrderOfAList::LAST_DAYS]])` reads `?sorted=-stock` and answers `orderBy()` for a repository or `of(rows: $query)` for a query. Only the columns named there can be asked for. The export and the links of the page carry `$sorting->inTheAddress()`, so a sheet stands as the page did. Amounts are offered only where all rows are of one money (`MarketsOfTheReader::shareOneMoney()`), and a figure the page works out by itself (a price after its discount) is not offered, because the order of the database would contradict what is read.

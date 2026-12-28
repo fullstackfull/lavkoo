@@ -13,6 +13,7 @@ use App\Services\CouponService;
 use App\Services\DiscountShares\DecidedBy;
 use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\DiscountShares\DiscountTerms;
+use App\Services\DiscountShares\LetterToAShop;
 use App\Services\Marketplace\SellerApiKeyService;
 use App\Services\Marketplace\SellerPrincipal;
 use Illuminate\Support\Carbon;
@@ -135,6 +136,52 @@ class AShopAnswersTheOffersOfThePlatformTest extends ApiAddressTestCase
 
         $this->signedInToThePanel()->get(route('vendor.platform-offers.index'))->assertOk()
             ->assertSee($forAll->code)->assertDontSee($forTheOther->code)->assertSee('25%');
+    }
+
+    public function test_a_letter_says_what_the_offer_costs_and_who_pays_which_part_of_it(): void
+    {
+        $costsOf = static function (Coupon $coupon): array {
+            $costs = LetterToAShop::costsOf(terms: DiscountTerms::ofCoupon($coupon), coupon: $coupon);
+
+            return json_decode((string) preg_replace('/(?<=\d)[\s\x{A0}]+(?=[A-Z])/u', '', (string) json_encode([$costs['of'], array_column($costs['parts'], 'written', 'who'), $costs['most']], JSON_UNESCAPED_UNICODE)), true);
+        };
+        $percentage = ['discount_type' => 'percentage', 'max_discount' => 20];
+
+        $this->assertSame(['an_amount', ['the_platform' => '22.50SAR', 'your_shop' => '15.00SAR'], null], $costsOf($this->aCouponOfThePlatform('SA', 'shared', discount: 10, shopShare: 40)));
+        $this->assertSame(['an_amount', ['your_shop' => '10.000KD'], null], $costsOf($this->aCouponOfThePlatform('KW', 'seller', discount: 10)));
+        $this->assertSame(
+            ['a_piece', ['the_customer' => '90', 'the_platform' => '6', 'your_shop' => '4'], '30.00SAR'],
+            $costsOf($this->aCouponOfThePlatform('SA', 'shared', discount: 10, shopShare: 40, attributes: $percentage)),
+        );
+        $this->assertSame(
+            ['a_piece', ['the_customer' => '90', 'your_shop' => '10'], null],
+            $costsOf($this->aCouponOfThePlatform('SA', 'seller', discount: 10, attributes: ['max_discount' => 0] + $percentage)),
+        );
+        $this->assertSame(
+            ['a_delivery', ['the_platform' => '60%', 'your_shop' => '40%'], null],
+            $costsOf($this->aCouponOfThePlatform('SA', 'shared', discount: 0, shopShare: 40, attributes: ['coupon_type' => 'free_delivery'])),
+        );
+    }
+
+    public function test_the_page_of_the_shop_keeps_a_waiting_letter_open_an_answered_one_closed_and_the_contract_for_the_owner_alone(): void
+    {
+        $coupon = $this->aCouponOfThePlatform('SA', 'shared', discount: 10, shopShare: 40);
+        $key = DiscountTerms::ofCoupon($coupon)->hash();
+        $marketer = $this->staffWhoMay(permissions: ['promotions.manage'], name: 'marketer', sellerId: self::TILL_SELLER);
+        $page = fn (?int $staff = null): TestResponse => $this->signedInToThePanel(staff: $staff)->get(route('vendor.platform-offers.index'))->assertOk();
+
+        $page()->assertSee('class="k-letter"', false)->assertDontSee('k-post__envelopes', false)->assertSee('name="shop_percent_up_to"', false)->assertDontSee('name="_method"', false);
+
+        $this->answer(self::PANEL, $key, 'accepted');
+        $bounds = ['shop_percent_up_to' => 30, 'discount_percent_up_to' => 25, 'until' => today()->addMonth()->toDateString(), 'agree' => 1];
+        $this->signedInToThePanel()->post(route('vendor.platform-offers.agree-beforehand'), $bounds)->assertSessionHasNoErrors();
+
+        $page()->assertDontSee('class="k-letter"', false)->assertSee('k-post__envelopes', false)->assertSee('k-contract is-signed', false)->assertSee('name="_method"', false);
+        $page($marketer['id'])->assertSee('k-contract is-signed', false)->assertDontSee('name="shop_percent_up_to"', false)->assertDontSee('name="_method"', false);
+
+        $refused = $this->signedInToThePanel()->from(route('vendor.platform-offers.index'))
+            ->followingRedirects()->post(route('vendor.platform-offers.agree-beforehand'), ['until' => '2020-01-01', 'shop_percent_up_to' => 45] + $bounds);
+        $refused->assertOk()->assertSee('Choose a day from today until a year from now.')->assertSee('value="45"', false);
     }
 
     public function test_the_owner_agrees_beforehand_within_bounds_and_an_answer_to_one_offer_goes_before_it(): void

@@ -4,6 +4,7 @@
         "kind": "page",
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What is paid, the number of the wallet, then the code sent to it; where MTN Cash cannot be used the page says why and leads back to the other ways to pay"
     }
 }

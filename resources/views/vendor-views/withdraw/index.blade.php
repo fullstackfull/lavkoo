@@ -25,21 +25,7 @@
 
         <section @class(['k-mine k-night', 'is-many' => $account]) aria-label="{{ translate('vendor_Wallet') }}">
             @forelse ($account as $code => $held)
-                @php($inASettlement = round($held['balance'] - $held['pending'] - $held['withdrawable'], 4))
-                <div class="k-mine__one">
-                    @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $held['available'], 'held' => $held['pending'], 'away' => abs($held['reserved'])])
-                    <div class="k-purse__said">
-                        <h2>{{ translate('this_is_yours_now') }}</h2>
-                        <p class="k-mine__figure k-num">{{ accountMoney($code, $held['available']) }}</p>
-                        <dl>
-                            @if ($inASettlement > 0)
-                                <div class="is-within"><dt>{{ translate('in_a_settlement_being_prepared') }}</dt><dd class="k-num">{{ accountMoney($code, $inASettlement) }}</dd></div>
-                            @endif
-                            <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending']) }}</dd></div>
-                            <div class="is-away"><dt>{{ translate('reserved_for_payouts') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['reserved'])) }}</dd></div>
-                        </dl>
-                    </div>
-                </div>
+                @include('vendor-views.partials._account-held', ['code' => (string) $code])
             @empty
                 <div class="k-mine__one">
                     @include('vendor-views.dashboard.partials._jar', ['key' => 'mine', 'free' => $mine, 'held' => 0, 'away' => $askedFor])
@@ -75,7 +61,7 @@
                         <details>
                             <summary>{{ translate('the_wallet_with_all_currencies_added') }}<x-k.icon name="chevron-down" :size="16" /></summary>
                             <x-k.facts lines>
-                                <div><dt>{{ translate('this_is_yours_now') }}</dt><dd class="k-num">{{ $added($mine) }}</dd></div>
+                                <div><dt>{{ translate('wallet_balance') }}</dt><dd class="k-num">{{ $added($mine) }}</dd></div>
                                 <div><dt>{{ translate('asked_for_and_on_its_way') }}</dt><dd class="k-num">{{ $added($askedFor) }}</dd></div>
                                 <div><dt>{{ translate('has_reached_you_so_far') }}</dt><dd class="k-num">{{ $added($vendorWallet?->withdrawn ?? 0) }}</dd></div>
                             </x-k.facts>

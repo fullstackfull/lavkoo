@@ -1,24 +1,23 @@
-<div class="modal-header border-0 pb-0 d-flex justify-content-end">
-    <button type="button" class="btn-close border-0" data-dismiss="modal" aria-label="{{ translate('Close') }}"><i
-            class="tio-clear"></i></button>
-</div>
-<div class="modal-body px-4 px-sm-5 text-center">
-    <div class="mb-3 text-center">
-        <img width="75" src="{{dynamicAsset(path: 'public/assets/back-end/img/shift.png')}}" alt="">
-    </div>
-
-    <h3>{{ $companyName }} {{ translate('switched') }} {{ $data->title }}</h3>
-    <p class="text-muted">{{ translate('at') }} {{ $data->created_at->diffforHumans() }}</p>
-    <p class="p-3">
-        {{ translate('hello') }} {{ translate('Sir') }}/{{ translate('Mam') }}
-        {{ translate('we_have_updated_our_website_theme') }}! {{ translate('please_take_a_moment_to_review_the_changes_in_your_shop.') }}{{ translate('if_you_come_across_any_image_size_issues_kindly_resize_and_upload_them_to_ensure_a_refreshed_look_for_your_shop.') }}
-    </p>
-
-    <p class="mb-5 px-5"><span class="text-danger">{{ translate('note') }} :</span>
-        {{ translate('your_attention_to_detail_and_effort_in_maintaining_the_visual_integrity_of_our_website_are_invaluable.') }}
-    </p>
-
-    <div class="d-flex flex-column gap-2 justify-content-center align-items-center" id="notify_all_the_sellers_area">
-        <a class="fs-16 btn btn--primary px-sm-5 w-fit-content" target="_blank" href="{{ route('vendor-shop',['slug'=>$shop->slug]) }}">{{ translate('visit_store') }}</a>
-    </div>
+{{-- A notice of the platform, opened from the bell. It says what the notice says; one without a text of its own is that of a new look of the website. --}}
+@php
+    $said = trim(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>'], "\n", (string) $data->description)));
+@endphp
+<button type="button" class="k-dialog__close" data-dismiss="modal" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
+@if ($data->image)
+    <img class="k-dialog__picture" src="{{ getStorageImages(path: $data->image_full_url, type: 'backend-basic') }}" alt="">
+@endif
+<header class="k-dialog__head k-dialog__notice">
+    <small>@if ($companyName !== ''){{ translate('from') }} <bdi>{{ $companyName }}</bdi>{{ getDefaultLanguage() === 'en' ? ',' : '،' }} @endif{{ $data->created_at->diffforHumans() }}</small>
+    <h2><bdi>{{ $said === '' ? translate('the_website_has_a_new_look') : translateIfKnown($data->title) }}</bdi></h2>
+    @if ($said === '')
+        <p>{{ translate('open_your_shop_and_see_whether_its_pictures_still_fit_a_picture_that_does_not_can_be_cut_and_uploaded_again') }}</p>
+    @else
+        <p class="k-dialog__said" dir="auto">{{ $said }}</p>
+    @endif
+</header>
+<div class="modal-footer" id="notify_all_the_sellers_area">
+    <button type="button" class="k-btn k-btn--ghost" data-dismiss="modal">{{ translate('close') }}</button>
+    @if ($shop?->slug)
+        <a class="k-btn k-btn--primary" target="_blank" href="{{ route('vendor-shop',['slug'=>$shop->slug]) }}">{{ translate('visit_store') }}</a>
+    @endif
 </div>

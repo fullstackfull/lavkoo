@@ -159,7 +159,7 @@ body.lk #toast-container { inset: auto auto 20px 20px; inset-inline: 20px auto; 
 body.lk .swal2-container { background: rgb(3 17 11 / .52) !important; }
 body.lk .swal2-popup { width: min(440px, 100%); padding: 28px 26px 24px; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: var(--lk-r-glass); background: var(--lk-pane-over); color: var(--lk-text);
   .swal2-title { padding: 0; color: var(--lk-text); font-size: calc(21px * var(--lk-scale, 1)); font-weight: 700; line-height: 1.45; } .swal2-content { padding: 0; margin-top: 6px; color: var(--lk-second-ink); font-size: calc(15px * var(--lk-scale, 1)); line-height: 1.75; }
-  .swal2-icon { transform: scale(.72); margin: 0 auto 4px; } .swal2-image { max-height: 132px; margin: 0 auto 10px; }
+  .swal2-icon { transform: scale(.72); margin: 0 auto 4px; } .swal2-icon.swal2-question, .swal2-icon.swal2-info { border-color: var(--lk-sand); color: var(--lk-text); } html[dir="rtl"] & .swal2-question > span { transform: scaleX(-1); } .swal2-image { max-height: 132px; margin: 0 auto 10px; }
   .swal2-actions { gap: 10px; margin-top: 22px; flex-wrap: nowrap; width: 100%; } .swal2-styled { flex: 1 1 0; min-height: 50px; margin: 0; padding: 10px 16px; border: 0 !important; border-radius: var(--lk-r-button); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 700; box-shadow: none !important; }
   .swal2-confirm.swal2-styled { background: var(--lk-lamp) !important; color: var(--lk-lamp-ink) !important; } .swal2-cancel.swal2-styled, .swal2-deny.swal2-styled { background: var(--lk-fill-strong) !important; color: var(--lk-text) !important; } }
 

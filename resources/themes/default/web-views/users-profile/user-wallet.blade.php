@@ -87,7 +87,7 @@
                     <input type="hidden" value="{{ url()->current() }}" name="external_redirect_link">
                     <x-lk.field :label="translate('how_much_do_you_want_to_add')" for="add-fund-amount-input" class="lk-fund__much">
                         <input type="number" class="form-control only-number-input-with-decimal-point" id="add-fund-amount-input" name="amount" required step="any" min="0" inputmode="decimal" placeholder="100" dir="ltr">
-                        <span class="lk-fund__money" aria-hidden="true">{{ getCurrencySymbol(currencyCode: session('currency_code'), type: 'web') }}</span>
+                        <span class="lk-fund__money" aria-hidden="true">{{ getCurrencySymbol(type: 'web') }}</span>
                     </x-lk.field>
                     <fieldset id="add-fund-list-area">
                         <legend>{{ translate('pay_with') }}</legend>

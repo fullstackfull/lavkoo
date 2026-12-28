@@ -31,7 +31,7 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/marketplace/commission-rules.blade.php:1',
         // THE SHOP'S PER CENT of a shared discount, and the two per cents a shop agrees to beforehand.
         'admin-views/coupon/partials/_share-of-the-shop.blade.php:1',
-        'vendor-views/promotion/platform-offers.blade.php:2',
+        'vendor-views/promotion/partials/_contract.blade.php:2',
         // Three RATE CEILINGS between 0 and 1 (cancellation, return, refund), which are proportions of orders, not sums.
         'admin-views/marketplace/sla.blade.php:3',
         // A WEIGHT in the shipping-zone preview. The `base_cost`, `per_kg_cost`, `free_over` and `order_value` boxes in the
@@ -75,8 +75,7 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/shipping-method/partials/_categories.blade.php',
         'admin-views/shipping-method/partials/_new.blade.php',
         'admin-views/shipping-method/update-view.blade.php',
-        'vendor-views/coupon/index.blade.php',
-        'vendor-views/coupon/update-view.blade.php',
+        'vendor-views/coupon/partials/_fields.blade.php',
         // The box of `vendor-views/delivery-man/wallet/index` stood in a window whose form led nowhere and went with it on 2026-12-28; cash is taken
         // on `wallet/cash-collect`, whose box takes any step because a rider may hold the coins of another market.
         'vendor-views/marketplace/payouts.blade.php',
