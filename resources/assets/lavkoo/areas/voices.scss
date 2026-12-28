@@ -1,0 +1,33 @@
+@import "../mixins";
+// What people say of a product and how they pass it on: the reviews under it and on the page of a shop, the window one writes them in, the ways to share.
+@mixin as-the-page { text-align: -webkit-match-parent; text-align: match-parent; }
+@mixin plain-list { margin: 0; padding: 0; list-style: none; }
+
+body.lk .lk-voices { display: grid; }
+body.lk .lk-voice { padding-block: 26px; + .lk-voice { border-top: 1px solid var(--lk-hair); }
+  header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; > img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; } p { display: grid; margin: 0; line-height: 1.5; } b { font-size: calc(15.5px * var(--lk-scale, 1)); @include as-the-page; } }
+  time { color: var(--lk-muted-text); font-size: calc(13.5px * var(--lk-scale, 1)); }
+  &__said { max-width: 68ch; margin: 14px 0 0; font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.85; overflow-wrap: anywhere; @include as-the-page; }
+  :is(&__said, &__reply) button { min-height: 32px; padding: 0 4px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--lk-hair-strong); text-underline-offset: 5px; }
+  &__shown { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; @include plain-list; margin-top: 16px; button { display: block; width: 84px; height: 100px; padding: 0; border: 0; @include arch; background: var(--lk-fill-strong); overflow: hidden; cursor: zoom-in; } img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--lk-time) var(--lk-ease); } button:hover img { transform: scale(1.06); } }
+  &__reply { max-width: 64ch; margin: 18px 0 0; margin-inline-start: 24px; padding: 16px 20px; border-radius: 6px 22px 22px 22px; background: var(--lk-fill); [dir="rtl"] & { border-radius: 22px 6px 22px 22px; } p { margin: 0; line-height: 1.8; overflow-wrap: anywhere; } p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-bottom: 4px; } }
+  &__whole { padding-bottom: 28px; font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.9; overflow-wrap: anywhere; white-space: pre-line; }
+}
+
+body.lk .lk-share { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; @include plain-list;
+  button { display: grid; justify-items: center; gap: 8px; width: 100%; min-height: 92px; padding: 14px 2px 8px; border: 0; border-radius: 20px; background: none; color: var(--lk-text); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 600; transition: background-color var(--lk-press); &:hover { background: var(--lk-fill); } }
+  i { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--lk-fill-strong); font-size: 23px; line-height: 1; }
+  &__x::before { content: "X"; font: 600 19px/1 var(--lk-font-en), sans-serif; } }
+body.lk .lk-share__link { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; padding: 5px; padding-inline-start: 18px; border-radius: 999px; background: var(--lk-fill); bdi { flex: 1; min-width: 0; overflow: hidden; color: var(--lk-muted-text); font-size: calc(13.5px * var(--lk-scale, 1)); text-overflow: ellipsis; white-space: nowrap; } textarea { position: fixed; opacity: 0; } }
+
+// ---- writing one ----
+body.lk .lk-review { display: grid; gap: 22px; padding-bottom: 28px;
+  &__what { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 16px; img { width: 72px; height: 86px; @include arch; object-fit: cover; cursor: pointer; } a { color: var(--lk-text); font-weight: 700; line-height: 1.6; } p { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 4px 0 0; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } }
+  &__photos { display: grid; gap: 12px; > b { font-size: calc(14px * var(--lk-scale, 1)); } :is(.coba_review, .upload_images_area, .filearray) { display: flex; flex-wrap: wrap; gap: 12px; &:empty { display: none; } } .coba_review:not(:has(img)) { display: none; } }
+  :is(&__photo, .upload_img_box) { position: relative; width: 84px; height: 100px; margin: 0; border: 0; img { width: 100%; height: 100%; @include arch; object-fit: cover; } :is(button, .img-clear) { position: absolute; top: -6px; inset-inline: auto -6px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--lk-pane-over); color: var(--lk-text); box-shadow: 0 6px 14px -6px var(--lk-shade); cursor: pointer; } }
+  &__more { position: relative; display: grid; place-items: center; width: 84px; height: 100px; margin: 0; border: 1.5px dashed var(--lk-hair-strong); @include arch; color: var(--lk-second-ink); cursor: pointer; &:hover { background: var(--lk-fill); } &:has(:focus-visible) { outline: 2px solid var(--lk-highlight); outline-offset: 3px; } input { position: absolute; width: 1px; height: 1px; opacity: 0; } } }
+body.lk .lk-rate { display: grid; justify-items: center; gap: 4px; min-width: 0; margin: 0; padding: 18px; border: 0; border-radius: var(--lk-r-card); background: var(--lk-fill);
+  legend { float: inline-start; width: 100%; margin: 0; font-size: calc(15px * var(--lk-scale, 1)); font-weight: 700; text-align: center; }
+  &__line { display: flex; input { position: absolute; width: 1px; height: 1px; opacity: 0; } label { display: grid; place-items: center; width: 52px; height: 52px; margin: 0; cursor: pointer; &::before { content: ""; width: 34px; height: 32px; background: var(--lk-sand); -webkit-mask: var(--lk-star) center / contain no-repeat; mask: var(--lk-star) center / contain no-repeat; transition: background-color var(--lk-press), transform var(--lk-press) var(--lk-ease); } &:active::before { transform: scale(.86); } }
+    :checked ~ input + label::before, &:not(:has(:checked)) label::before { background: var(--lk-hair-strong); } input:focus-visible + label { border-radius: 50%; outline: 2px solid var(--lk-highlight); } }
+  &__word { position: static !important; min-height: 1.6em; color: var(--lk-second-ink); font-weight: 700; } }

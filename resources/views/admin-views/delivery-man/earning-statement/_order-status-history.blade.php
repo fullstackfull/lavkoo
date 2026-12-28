@@ -34,7 +34,7 @@
                         @endif
                     </b>
                     <time datetime="{{ $history->created_at }}">{{ dateForItsReaders($history->created_at, 'l j F Y, g:i A') }}</time>
-                    @if ($before)<span>{{ translate('time_since_the_step_before') }}: {{ $history->created_at->locale(getLanguageCode(country_code: getDefaultLanguage()))->diffForHumans($before, true) }}</span>@endif
+                    @if ($before && $history->created_at->diffInMinutes($before, true) >= 1)<span>{{ translate('time_since_the_step_before') }}: {{ $history->created_at->locale(getLanguageCode(country_code: getDefaultLanguage()))->diffForHumans($before, true) }}</span>@endif
                 </li>
             @endforeach
         </ol>

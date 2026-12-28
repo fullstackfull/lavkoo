@@ -4,7 +4,7 @@
 
 @section('content')
     @php $asks = session('direction') === 'rtl' ? '؟' : '?'; @endphp
-    <x-k.area name="team" />
+    <x-k.area name="team" script />
 
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Emergency_Contact')" :subtitle="translate('every_rider_of_the_platform_finds_these_numbers_in_their_app')" />
@@ -61,7 +61,7 @@
             <i class="k-numbers__spine" aria-hidden="true"></i>
             <section class="k-numbers__leaf is-new" aria-labelledby="k-numbers-new">
                 <h2 id="k-numbers-new">{{ translate('write_a_number_down') }}</h2>
-                <form action="{{route('admin.delivery-man.emergency-contact.add')}}" method="post" class="form-advance-validation non-ajax-form-validate" novalidate="novalidate">
+                <form action="{{route('admin.delivery-man.emergency-contact.add')}}" method="post" class="form-advance-validation non-ajax-form-validate" novalidate="novalidate" data-k-first-what-is-wrong>
                     @csrf
                     <x-k.field :label="translate('contact_name')" for="contact-name" required>
                         <input type="text" name="name" id="contact-name" class="k-input" dir="auto" value="{{ old('name') }}" placeholder="{{ translate('for_example_the_night_desk') }}" data-required-msg="{{translate('contact_name_field_is_required')}}" required>

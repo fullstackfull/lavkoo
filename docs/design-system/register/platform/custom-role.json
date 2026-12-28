@@ -17,7 +17,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "A corridor: every role is a row of fourteen doors, lit where it opens them, with how many people have it; below, a new role is written by opening doors."
+        "composed": "A corridor: every role is a row of fourteen doors, lit where it opens them, with how many people have it; a new role is written on a sheet that opens at the head of the page, door by door, with a plate that follows every tick."
     },
     "resources/views/admin-views/custom-role/edit.blade.php": {
         "name": "Edit Role",

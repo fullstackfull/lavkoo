@@ -1,6 +1,6 @@
-{{-- Products like this one, low and wide right under the buy box. --}}
+{{-- Products like this one, small and right under what one buys. --}}
 <section class="lk-low" aria-labelledby="lk-low-title">
-    <header class="lk-low__head">
+    <header class="lk-row-head">
         <h3 id="lk-low-title">{{ translate('similar_products') }}</h3>
         @if (!empty($product?->category?->slug))
             <a href="{{ route('category-products', ['slug' => $product->category->slug]) }}">{{ translate('view_all') }}</a>

@@ -1,5 +1,7 @@
 @extends('layouts.admin.app')
 
+@use('App\Services\Storefront\StorefrontChoice')
+
 @section('title', translate('Needs_A_Person'))
 
 @section('content')
@@ -48,7 +50,7 @@
                             @if ($item->reference)<div><dt>{{ translate('reference') }}</dt><dd><bdi>{{ $item->reference }}</bdi></dd></div>@endif
                             @if ($item->orderReference)<div><dt>{{ translate('order') }}</dt><dd><bdi>{{ $item->orderReference }}</bdi></dd></div>@endif
                             @foreach (array_intersect_key($factWords, $item->facts) as $code => $word)
-                                <div><dt>{{ $word }}</dt><dd>{{ $item->facts[$code] instanceof DateTimeInterface ? dateForItsReaders(date: $item->facts[$code], format: 'j F Y, H:i') : ($item->facts[$code] ?? translate('not_recorded')) }}</dd></div>
+                                <div><dt>{{ $word }}</dt><dd>{{ $code === 'market' && $item->facts[$code] ? StorefrontChoice::nameOf(country: $item->facts[$code]) : ($item->facts[$code] instanceof DateTimeInterface ? dateForItsReaders(date: $item->facts[$code], format: 'j F Y, H:i') : ($item->facts[$code] ?? translate('not_recorded'))) }}</dd></div>
                             @endforeach
                             <div><dt>{{ translate('waiting_since') }}</dt><dd>{{ $item->since ? $item->since->diffForHumans() : translate('not_recorded') }}</dd></div>
                         </dl>

@@ -1,213 +1,98 @@
-<div class="modal fade" id="submitReviewModal{{$id}}" tabindex="-1" aria-labelledby="submitReviewModalLabel"
-     aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+@php
+    $__written = $order_details->reviewData ?? null;
+    $__stars = [1 => 'poor', 2 => 'average', 3 => 'good', 4 => 'very_Good', 5 => 'excellent'];
+    $rating = (int) ($__written?->rating ?? 0);
+@endphp
+<x-lk.area name="voices" />
+<div class="modal fade" id="submitReviewModal{{ $id }}" tabindex="-1" role="dialog" aria-labelledby="submitReviewModalLabel{{ $id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header border-0 pb-0">
-                <h6 class="text-center text-capitalize">{{translate('submit_a_review')}}</h6>
-                <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+            <div class="lk-window__head">
+                <div><h2 class="lk-window__title" id="submitReviewModalLabel{{ $id }}">{{ translate('submit_a_review') }}</h2></div>
+                <button type="button" class="lk-window__shut" data-dismiss="modal" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button>
             </div>
-            <div class="modal-body d-flex flex-column gap-3">
-                <form action="{{route('review.store')}}" method="post" enctype="multipart/form-data" class="form-advance-validation  form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                    @csrf
-                    <div class="border rounded bg-white">
-                        <div class="p-3">
-                            @if (isset($order_details->product))
-                                <div class="media gap-3">
-                                    <div class="position-relative">
-                                        <img class="d-block get-view-by-onclick"
-                                             data-link="{{route('product',$order_details->product['slug'])}}"
-                                             src="{{ getStorageImages(path:$order_details->product->thumbnail_full_url, type: 'product') }}"
-                                             alt="{{ translate('product') }}" width="100">
-
-                                        @if($order_details->product->discount > 0)
-                                            <span
-                                                class="price-discount badge badge-primary position-absolute top-1 left-1">
-                                            @if ($order_details->product->discount_type == 'percent')
-                                                    -{{round($order_details->product->discount)}}%
-                                                @elseif($order_details->product->discount_type =='flat')
-                                                    <bdi dir="ltr">-{{ webCurrencyConverter(amount: $order_details->product->discount) }}</bdi>
-                                                @endif
-                                        </span>
+            <form action="{{route('review.store')}}" method="post" enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation non-ajax-form-validate lk-window__body lk-review" novalidate="novalidate">
+                @csrf
+                <input name="product_id" value="{{ $order_details->product_id }}" hidden>
+                <input name="order_id" value="{{ $order_details->order_id }}" hidden>
+                <input name="review_id" value="{{ $__written?->id }}" hidden>
+                @if (isset($order_details->product))
+                    <div class="lk-review__what">
+                        <img class="get-view-by-onclick" data-link="{{ route('product', $order_details->product['slug']) }}" src="{{ getStorageImages(path: $order_details->product->thumbnail_full_url, type: 'product') }}" alt="" width="72" height="86" loading="lazy">
+                        <div>
+                            <a dir="auto" href="{{ route('product', [$order_details->product['slug']]) }}">{{ $order_details->product['name'] }}</a>
+                            <p>
+                                @if ($order_details->variant)<span>{{ translate('variant') }}: <bdi>{{ $order_details->variant }}</bdi></span>@endif
+                                <span>{{ translate('qty') }}: <bdi>{{ $order_details->qty }}</bdi></span>
+                                <span>{{ translate('price') }}: <bdi>{{ webCurrencyConverter(amount: $order_details->price) }}</bdi></span>
+                                @if ($order_details->product->discount > 0)
+                                    <span>{{ translate('discount') }}: <bdi dir="ltr">
+                                        @if ($order_details->product->discount_type == 'percent')
+                                            {{ round($order_details->product->discount) }}%
+                                        @elseif ($order_details->product->discount_type =='flat')
+                                            {{ webCurrencyConverter(amount: $order_details->product->discount) }}
                                         @endif
-                                    </div>
-                                    <div class="media-body">
-
-                                        <a href="{{route('product',[$order_details->product['slug']])}}">
-                                            <h6 class="mb-1">
-                                                {{Str::limit($order_details->product['name'],40)}}
-                                            </h6>
-                                        </a>
-                                        @if($order_details->variant)
-                                            <div>
-                                                <small class="text-muted">
-                                                    {{translate('variant')}} : {{$order_details->variant}}
-                                                </small>
-                                            </div>
-                                        @endif
-                                        <div>
-                                            <small class="text-muted">
-                                                {{translate('qty')}}
-                                                : {{$order_details->qty}}
-                                            </small>
-                                        </div>
-                                        <div>
-                                            <small class="text-muted">
-                                                {{translate('price')}} :
-                                                <span class="text-primary">
-                                                    {{ webCurrencyConverter(amount: $order_details->price) }}
-                                                </span>
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
-                            @else
-                                <div class="text-center text-capitalize">
-                                    <img src="{{theme_asset(path: 'public/assets/front-end/img/icons/nodata.svg')}}"
-                                         alt=""
-                                         width="100">
-                                    <h5>{{translate('no_product_found')}}!</h5>
-                                </div>
-                            @endif
+                                    </bdi></span>
+                                @endif
+                            </p>
                         </div>
                     </div>
-                    @if(isset($order_details->reviewData))
-                        <?php
-                            $rating = $order_details->reviewData->rating;
-                            $sessionDirection = session()->get('direction') ?? 'ltr';
-                            $style = match ($rating) {
-                                1 => 'inset-inline-start:14px',
-                                2 => 'inset-inline-start:62',
-                                3 => 'inset-inline-start:130px',
-                                4 => 'inset-inline-start:190px',
-                                default => 'inset-inline-start:142px',
-                            };
+                @else
+                    <x-lk.notice>{{ translate('no_product_found') }}</x-lk.notice>
+                @endif
 
-                            $ratingStatus = match ($rating) {
-                                1 => translate('poor'),
-                                2 => translate('average'),
-                                3 => translate('good'),
-                                4 => translate('very_Good'),
-                                default => translate('excellent'),
-                            };
-                        ?>
-                    @endif
-                    <div class="mb-5 mt-3">
-                        <div class="star-rating-form">
-                            <div class="star-wrap">
-                                <h6 class="text-capitalize text-center mb-3">{{translate('rate_the_quality')}}</h6>
-                                <input class="rating" name="rating" value="{{$order_details->reviewData?->rating}}" hidden>
-
-                                <input class="star" checked type="radio" value="-1" id="skip-star" name="star-radio"
-                                       autocomplete="off"/>
-                                <label class="star-label hidden"></label>
-                                @for($index =1 ;$index<=5; $index++)
-                                    <input class="star" type="radio" id="st-{{ $id }}-{{ $index }}" value="{{$index}}"
-                                           name="star-radio"
-                                           autocomplete="off" {{isset($rating) && $rating == $index ? 'checked': ''}}>
-                                    <label class="star-label" for="st-{{ $id }}-{{ $index }}">
-                                        <div class="star-shape"></div>
-                                    </label>
-                                @endfor
-                                <div id="result" class="text-nowrap" style="{{$style ?? ''}}">{{$ratingStatus ?? ''}}</div>
-                            </div>
-                        </div>
+                <fieldset class="star-rating-form lk-rate">
+                    <legend>{{ translate('rate_the_quality') }}</legend>
+                    <input class="rating" name="rating" value="{{ $__written?->rating }}" hidden>
+                    <div class="lk-rate__line">
+                        @foreach ($__stars as $index => $word)
+                            <input type="radio" id="st-{{ $id }}-{{ $index }}" value="{{ $index }}" name="star-radio" autocomplete="off" aria-label="{{ $index }} / 5, {{ translate($word) }}" @checked($rating === $index)>
+                            <label for="st-{{ $id }}-{{ $index }}" aria-hidden="true"></label>
+                        @endforeach
                     </div>
-                    <h6 class="cursor-pointer">{{translate('have_thoughts_to_share')}}?</h6>
-                    <div class="">
-                        <input name="product_id" value="{{$order_details->product_id}}" hidden>
-                        <input name="order_id" value="{{$order_details->order_id}}" hidden>
-                        <input name="review_id" value="{{$order_details->reviewData?->id}}" hidden>
-                        <textarea rows="4" class="form-control text-area-class" name="comment"
-                                  placeholder="{{translate('best_product,_highly_recommended')}}." required>{{$order_details->reviewData?->comment ?? ''}}</textarea>
-                    </div>
+                    <output id="result" class="lk-rate__word">{{ $rating ? translate($__stars[$rating]) : '' }}</output>
+                </fieldset>
 
-                    <div class="mt-3">
-                        <h6 class="mb-4 text-capitalize">{{translate('upload_images')}}</h6>
-                        <div class="mt-2">
-                            <div class="d-flex gap-2 flex-wrap">
-                                <div class="d-flex gap-4 flex-wrap coba_review" data-picture="review_photo">
-                                    @if ($order_details?->reviewData && $order_details?->reviewData?->attachment_full_url && count($order_details->reviewData->attachment_full_url) > 0)
-                                        @foreach ($order_details->reviewData->attachment_full_url as $key => $attachment)
-                                            <div
-                                                class="position-relative img_row{{$key}} border rounded border-primary-light">
-                                                <span class="img_remove_icon remove-img-row-by-key cursor-pointer"
-                                                      data-key="{{$key}}"
-                                                      data-review-id="{{ $order_details->reviewData->id }}"
-                                                      data-photo="{{ $attachment['key'] }}"
-                                                      data-route="{{ route('delete-review-image') }}">
-                                                    <i class="czi-close"></i>
-                                                </span>
-                                                <div class="overflow-hidden upload_img_box_img rounded">
-                                                    <img class="h-100 w-100 object-cover"
-                                                         src="{{ getStorageImages(path: $attachment, type: 'product') }}"
-                                                         alt="{{ translate('review') }}">
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    @endif
+                <x-lk.field :label="translate('have_thoughts_to_share')" for="review-comment-{{ $id }}">
+                    <textarea rows="4" id="review-comment-{{ $id }}" name="comment" placeholder="{{ translate('best_product,_highly_recommended') }}" required>{{ $__written?->comment ?? '' }}</textarea>
+                </x-lk.field>
+
+                <div class="lk-review__photos">
+                    <b>{{ translate('upload_images') }}</b>
+                    <div class="coba_review" data-picture="review_photo">
+                        @if ($order_details?->reviewData && $order_details?->reviewData?->attachment_full_url && count($order_details->reviewData->attachment_full_url) > 0)
+                            @foreach ($order_details->reviewData->attachment_full_url as $key => $attachment)
+                                <div class="lk-review__photo img_row{{ $key }}">
+                                    <img src="{{ getStorageImages(path: $attachment, type: 'product') }}" alt="" width="84" height="100" loading="lazy">
+                                    <button type="button" class="remove-img-row-by-key" data-key="{{ $key }}" data-review-id="{{ $order_details->reviewData->id }}" data-photo="{{ $attachment['key'] }}" data-route="{{ route('delete-review-image') }}" aria-label="{{ translate('delete') }}"><x-lk.icon name="close" size="16" /></button>
                                 </div>
-                            </div>
-
-                            <div class="d-flex flex-wrap upload_images_area pt-3">
-
-                                <div class="d-flex flex-wrap filearray"></div>
-                                <div class="selected-files-container"></div>
-
-                                <label class="py-0 d-flex align-items-center m-0 cursor-pointer">
-                                        <span class="position-relative">
-                                            <img class="border rounded border-primary-light h-70px"
-                                                 src="{{theme_asset(path: 'public/assets/front-end/img/image-place-holder.png')}}"
-                                                 alt="">
-                                        </span>
-                                    <input type="file" data-picture="review_photo" class="reviewFilesValue h-100 position-absolute w-100 " hidden
-                                           data-max-size="{{ getFileUploadMaxSize() }}"
-                                           data-required-msg="{{ translate('image_is_required') }}"
-                                           multiple accept="{{ getFileUploadFormats() }}">
-                                </label>
-                                <x-media-guide for="review_photo" />
-
-                            </div>
-
-                        </div>
+                            @endforeach
+                        @endif
                     </div>
-                    <div class="mt-3 d-flex justify-content-end">
-                        <button type="submit" class="btn btn--primary">
-                            {{ translate('submit') }}
-                        </button>
+                    <div class="upload_images_area">
+                        <div class="filearray"></div>
+                        <div class="selected-files-container"></div>
+                        <label class="lk-review__more">
+                            <x-lk.icon name="camera" size="24" /><span class="lk-unseen">{{ translate('upload_images') }}</span>
+                            <input type="file" data-picture="review_photo" class="reviewFilesValue" data-max-size="{{ getFileUploadMaxSize() }}" data-required-msg="{{ translate('image_is_required') }}" multiple accept="{{ getFileUploadFormats() }}">
+                        </label>
                     </div>
-                </form>
-            </div>
+                    <x-media-guide for="review_photo" />
+                </div>
+                <button type="submit" class="lk-btn is-main is-wide">{{ translate('submit') }}</button>
+            </form>
         </div>
     </div>
 </div>
-<span id="get-status-text" data-poor="{{translate('poor')}}" data-average="{{translate('average')}}" data-good="{{translate('good')}}"
-      data-great="{{translate('great')}}" data-excellent="{{translate('excellent')}}"></span>
-@push('script')
+@pushOnce('script', 'lk-rate')
+    <span id="get-status-text" hidden data-poor="{{ translate('poor') }}" data-average="{{ translate('average') }}" data-good="{{ translate('good') }}" data-great="{{ translate('very_Good') }}" data-excellent="{{ translate('excellent') }}"></span>
     <script>
         'use strict';
-        $(".star-rating-form input[name='star-radio']").on("change", () => {
-            let result = $("#result");
-            let getStatusText = $('#get-status-text');
-            let starVal = $(".star-rating-form input[name='star-radio']:checked").val();
-            $('input[name=rating]').val(starVal);
-            if ((starVal == 1)) {
-                result.text(getStatusText.data('poor'));
-                result.css("inset-inline-start", "14px");
-            } else if ((starVal == 2)) {
-                result.text(getStatusText.data('average'));
-                result.css("inset-inline-start", "62px");
-            } else if ((starVal == 3)) {
-                result.text(getStatusText.data('good'));
-                result.css("inset-inline-start", "130px");
-            } else if ((starVal == 4)) {
-                result.text(getStatusText.data('great'));
-                result.css("inset-inline-start", "190px");
-            } else if ((starVal == 5)) {
-                result.text(getStatusText.data('excellent'));
-                result.css("inset-inline-start", "242px");
-            }
+        /* Several products of an order are reviewed on one page, each in a window of its own: what is chosen in one stays there. */
+        $(document).on("change", ".star-rating-form input[name='star-radio']", function () {
+            const form = $(this).closest(".star-rating-form"), words = $("#get-status-text");
+            form.find("input[name=rating]").val(this.value);
+            form.find("#result").text([words.data("poor"), words.data("average"), words.data("good"), words.data("great"), words.data("excellent")][this.value - 1]);
         });
     </script>
-@endpush
+@endPushOnce

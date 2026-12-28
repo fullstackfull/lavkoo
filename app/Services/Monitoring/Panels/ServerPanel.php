@@ -237,9 +237,20 @@ class ServerPanel implements Panel
             'collectors' => $this->collectorFaults($readings),
             'groups' => $this->groups($readings),
             'cores' => $this->cores($readings['cpu']),
+            'disk' => $this->fullestDisk(),
+            'limits' => (array) config('monitoring.thresholds', []),
             'charts' => $this->charts($range, $window['resolution'], $readings),
             'unrendered' => $this->unrendered($readings),
         ];
+    }
+
+    /** The place on the disks with the least room left: one full disk stops the shop however empty the others are. */
+    private function fullestDisk(): ?Metric
+    {
+        return collect($this->collectors->collect('disk'))
+            ->filter(static fn (mixed $reading, string $name): bool => str_starts_with($name, 'used_pct') && $reading instanceof Metric && $reading->isOk())
+            ->sortByDesc(static fn (Metric $reading): float => (float) $reading->value)
+            ->first();
     }
 
     // -------------------------------------------------------------------------------------------

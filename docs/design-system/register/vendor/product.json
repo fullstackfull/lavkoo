@@ -87,8 +87,16 @@
         ],
         "tables": 1,
         "fields": 13,
-        "old look": 25,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's own window: what a customer can buy hangs in the light with its figure on the sign, and behind it a place each for what waits, came back, is sold out or was taken out"
+    },
+    "resources/views/vendor-views/product/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One product of the shop beside its list: why it came back first, then its stock as a bottle, what it sold and its kinds"
     },
     "resources/views/vendor-views/product/partials/_sku-combinations.blade.php": {
         "name": "Sku combinations",
@@ -121,7 +129,7 @@
         ],
         "tables": 6,
         "fields": 13,
-        "old look": 39,
+        "old look": 23,
         "state": "waits"
     },
     "resources/views/vendor-views/product/request-restock-list.blade.php": {
