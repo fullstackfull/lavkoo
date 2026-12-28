@@ -3,6 +3,7 @@
 namespace Tests\Feature\Security;
 
 use App\Events\OrderStatusEvent;
+use App\Models\DeliveryMan;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -11,8 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsPanelOrderEditTables;
+use Tests\Support\CountsQueries;
 
 /**
  * Three order handlers of the vendor panel took an order, a driver or an order line from the request without the ownership their seller API twins
@@ -28,6 +31,7 @@ use Tests\Support\BuildsPanelOrderEditTables;
 class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
 {
     use BuildsPanelOrderEditTables;
+    use CountsQueries;
 
     private const OWN_ORDER = 100001;
     private const OTHER_SELLERS_ORDER = 100002;
@@ -221,6 +225,33 @@ class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
 
         $response->assertOk();
         $this->assertMatchesRegularExpression('/^drivers:' . $drivers . '$/m', (string)$response->getContent());
+    }
+
+    /** The page shows each rider with their picture, and where a picture lies is read for all of them at once. */
+    public function test_the_order_page_asks_no_more_for_many_riders_than_for_two(): void
+    {
+        $this->createTheTablesTheOrderPageReads();
+        $page = fn (): TestResponse => $this->signInAs(self::SELLER)->get('/vendor/orders/details/' . self::OWN_ORDER)->assertOk();
+        $this->ridersOfTheShop(from: 201, to: 201);
+        $page();
+        $ofTwo = $this->queriesOf($page);
+        $this->ridersOfTheShop(from: 202, to: 211);
+        $riders = null;
+
+        $ofMany = $this->queriesOf(static function () use ($page, &$riders): void {
+            $riders = $page()->viewData('deliveryMen');
+        });
+
+        $this->assertCount(12, $riders);
+        $this->assertSame($ofTwo, $ofMany);
+        $this->assertSame(0, $this->queriesOf(static fn () => $riders->each(static fn (DeliveryMan $rider): mixed => $rider->image_full_url)));
+    }
+
+    private function ridersOfTheShop(int $from, int $to): void
+    {
+        foreach (range($from, $to) as $rider) {
+            DB::table('delivery_men')->insert(['id' => $rider, 'seller_id' => self::SELLER, 'f_name' => 'Rider', 'l_name' => (string) $rider, 'phone' => '0500001' . $rider, 'image' => $rider . '.png']);
+        }
     }
 
     // ---- the look at an order beside the list ----
