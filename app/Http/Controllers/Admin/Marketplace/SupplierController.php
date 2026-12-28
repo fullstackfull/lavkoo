@@ -6,6 +6,8 @@ use App\Http\Controllers\BaseController;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Services\AuditLogger;
+use App\Services\Marketplace\GoodsByNumber;
+use App\Services\Marketplace\GoodsOnTheirWay;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +20,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class SupplierController extends BaseController
 {
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditLogger $audit, private readonly GoodsOnTheirWay $onTheirWay)
     {
     }
 
@@ -36,10 +38,14 @@ class SupplierController extends BaseController
             $suppliers = collect($paginator->items());
         }
 
+        $coming = $this->onTheirWay->ofSuppliers(supplierIds: $suppliers->pluck('id')->all());
+
         return view('admin-views.marketplace.suppliers', [
             'suppliers' => $suppliers,
             'paginator' => $paginator,
             'search' => $request?->input('search'),
+            'coming' => $coming,
+            'goods' => GoodsByNumber::of(productIds: collect($coming)->pluck('products')->flatten()),
         ]);
     }
 

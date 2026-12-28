@@ -163,6 +163,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const ONE_LINE_WRITTEN_ONCE = 'partials/supply/_order-line.blade.php writes the same field of every line, the first and the added ones, with the place of the line in its name';
+
     private const THE_DOOR_OF_A_SHOP = 'ShopsByTheirDoor says whether a shop closed itself or is on its holiday, for the list and for its file, and knows a holiday without an end';
 
     private const NO_SCRIPT_DRAWS_THIS_PAPER = 'the tax paper is taken home by its link as before; the marks and the reader of PDF files were loaded for a part the page never had';
@@ -194,6 +196,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][description]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][product_id]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][qty_ordered]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][sku]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][unit_cost]' => self::ONE_LINE_WRITTEN_ONCE,
         'resources/views/admin-views/vendor/partials/offcanvas/_filter-product-offcanvas.blade.php :: the whole page' => self::A_FILTER_NOTHING_OPENED,
         'resources/views/admin-views/vendor/partials/offcanvas/_withdraw-request-preview.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/vendor/withdraw-view.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,

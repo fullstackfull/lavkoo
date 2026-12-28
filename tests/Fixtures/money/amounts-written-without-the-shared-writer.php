@@ -102,9 +102,6 @@ return [
             ],
         ],
         'units of stock' => [
-            'resources/views/admin-views/marketplace/inventory-adjustments.blade.php' => [
-                '$m->balance_after ?? \'—\'',
-            ],
             'resources/views/seller-views/inventory/movements.blade.php' => [
                 '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after',
                 '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after - (int) $movement->qty_change',

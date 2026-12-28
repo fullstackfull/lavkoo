@@ -1,0 +1,4 @@
+// ---- a shop in a line
+.k-shop { display: flex; align-items: center; gap: 12px; min-width: 0; .k-avatar { flex: none; width: 38px; height: 38px; border-radius: 13px; overflow: hidden; background: var(--p-tint); color: var(--p-text); font-size: 13px; font-weight: 700; img { width: 100%; height: 100%; object-fit: cover; } } }
+.k-shop__said { display: grid; min-width: 0; line-height: 1.35; small { justify-self: start; font-size: 13px; font-weight: 500; color: var(--p-muted); } }
+.k-shop__name { overflow: hidden; font-size: 14.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; color: var(--p-text) !important; }
