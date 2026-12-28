@@ -4915,7 +4915,7 @@ return [
 	"packaging" => 'قيد التغليف',
 	"packaging_Orders" => "الطلبات قيد التغليف",
 	"page" => "الصفحة",
-	"page_Not_found" => "الصفحة غير موجودة",
+	"page_Not_found" => 'الصفحة غير موجودة',
 	"page_links" => "روابط الصفحة",
 	"pages" => "الصفحات",
 	"pages_&_Media" => "الصفحات والوسائط",

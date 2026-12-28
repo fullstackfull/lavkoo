@@ -48,6 +48,9 @@ class MonitoringConfiguration
         '_ms' => ['min' => 1, 'max' => 600000],
     ];
 
+    /** The only setting that is a word and not a figure: the three letters of a currency. */
+    private const CURRENCY = 'energy.currency';
+
     /** Anything ending in `_warning`, `_critical` or `_rate` is a percentage or a share. */
     private const PERCENTAGE = ['min' => 0, 'max' => 100];
 
@@ -87,12 +90,24 @@ class MonitoringConfiguration
                 continue;
             }
 
+            if ($key === self::CURRENCY) {
+                $code = is_string($raw) ? strtoupper(trim($raw)) : '';
+
+                if (preg_match('/^[A-Z]{3}$/', $code) !== 1) {
+                    $refused[$key] = 'not_a_currency';
+                } elseif ($before !== $code) {
+                    $this->settings->put($key, $code);
+                    $saved[$key] = ['from' => $before, 'to' => $code];
+                }
+                continue;
+            }
+
             if (!is_numeric($raw)) {
                 $refused[$key] = 'not_a_number';
                 continue;
             }
 
-            $bounds = $this->boundsFor($key);
+            $bounds = self::boundsFor(key: $key);
             $value = (float) $raw;
 
             if ($value < $bounds['min'] || $value > $bounds['max']) {
@@ -239,7 +254,7 @@ class MonitoringConfiguration
     }
 
     /** @return array{min: float, max: float} */
-    private function boundsFor(string $key): array
+    public static function boundsFor(string $key): array
     {
         foreach (self::BOUNDS as $suffix => $bounds) {
             if (str_ends_with($key, $suffix)) {

@@ -26,6 +26,7 @@ use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use App\Services\OrderStatusHistoryService;
+use App\Services\Referral\WhatAnInvitationPromises;
 use App\Services\Storefront\OrderMarketReading;
 use App\Services\Storefront\OrderOnItsRoad;
 use App\Services\Storefront\StorefrontPaymentMethods;
@@ -1092,7 +1093,9 @@ class UserProfileController extends Controller
             $customer_detail = User::where('id', auth('customer')->id())->first();
         }
 
-        return view(VIEW_FILE_NAMES['refer_earn'], compact('customer_detail'));
+        $promises = app(WhatAnInvitationPromises::class);
+
+        return view(VIEW_FILE_NAMES['refer_earn'], ['customer_detail' => $customer_detail, 'forTheFriend' => $promises->toTheFriend(), 'forMe' => $promises->toTheOneWhoInvites()]);
     }
 
     public function user_coupons(Request $request): View
@@ -1101,6 +1104,7 @@ class UserProfileController extends Controller
             ->whereIn('customer_id', [auth('customer')->id(), '0'])
             ->whereDate('start_date', '<=', date('Y-m-d'))
             ->whereDate('expire_date', '>=', date('Y-m-d'))
+            ->orderBy('expire_date')->orderBy('id')
             ->paginate(8);
 
         return view(VIEW_FILE_NAMES['user_coupons'], compact('coupons'));
@@ -1114,7 +1118,7 @@ class UserProfileController extends Controller
             filters: ['customer_id' => auth('customer')->id()],
             relations: ['product.clearanceSale' => function ($query) {
                 return $query->active();
-            }],
+            }, 'restockProductCustomers' => fn ($query) => $query->where('customer_id', auth('customer')->id())],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $productIdsArray = $restockProducts->pluck('product_id')->toArray();
