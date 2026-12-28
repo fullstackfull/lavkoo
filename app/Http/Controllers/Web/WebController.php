@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
+use App\Services\Catalogue\BrandLetters;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
@@ -71,6 +72,7 @@ use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -266,9 +268,14 @@ class WebController extends Controller
                 ->when($request->has('search'), function ($query) use ($request) {
                     $query->namedLike((string) $request['search']);
                 });
+            $letters = app(BrandLetters::class)->all();
+            $letter = is_string($request['letter']) && $letters->has($request['letter']) ? $request['letter'] : null;
+            $brandList->when($letter !== null, static fn ($query) => $query->whereIn('id', $letters[$letter]));
 
             return view(VIEW_FILE_NAMES['all_brands'], [
-                'brands' => self::getPriorityWiseBrandProductsQuery(request: $request, query: $brandList),
+                'brands' => self::getPriorityWiseBrandProductsQuery(request: $request, query: $brandList)->appends(['letter' => $letter]),
+                'letters' => $letters->keys(),
+                'letter' => $letter,
                 'robotsMetaContentData' => $robotsMetaContentData
             ]);
         } else {
@@ -280,7 +287,8 @@ class WebController extends Controller
     {
         $paginateLimit = 18;
         $brandProductSortBy = getWebConfig(name: 'brand_list_priority');
-        $orderBy = $request->get('order_by', 'desc');
+        $asked = in_array($request['order_by'], ['asc', 'desc'], true) ? $request['order_by'] : null;
+        $kept = ['order_by' => $asked, 'search' => $request['search']];
 
         if (empty($request['order_by']) && $brandProductSortBy && ($brandProductSortBy['custom_sorting_status'] == 1)) {
             if ($brandProductSortBy['sort_by'] == 'most_order') {
@@ -298,11 +306,10 @@ class WebController extends Controller
                 $query = $query->orderBy('name', 'desc');
             }
 
-            return $query->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
-        } else {
-            return $query->orderBy('name', $orderBy)->latest()->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
+            return $query->paginate($paginateLimit)->appends($kept);
         }
 
+        return app(BrandLetters::class)->inOrder(brands: $query->get(), backwards: $asked === 'desc')->paginate($paginateLimit)->appends($kept);
     }
 
     public function getAllVendorsView(Request $request): View|RedirectResponse
@@ -318,11 +325,19 @@ class WebController extends Controller
         $categories   = CategoryManager::getCategoriesWithCountingAndPriorityWiseSorting();
         $activeBrands = BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting();
 
+        // A choice that is not one plain value narrows nothing.
+        $request->merge(array_map(
+            static fn (mixed $value): mixed => is_scalar($value) && $value !== 'all' ? $value : null,
+            $request->only(['brand_id', 'category_id', 'sub_category_id', 'sub_sub_category_id', 'product_type', 'publishing_house_id', 'author_id']),
+        ));
+        $isNarrowed = $request->anyFilled(['brand_id', 'category_id', 'sub_category_id', 'sub_sub_category_id', 'product_type', 'publishing_house_id', 'author_id']);
+        $whatIsAskedFor = static fn ($query) => ProductManager::applySellerFilters($query->active(), $request);
+        $orderBy = is_string($request->order_by) ? $request->order_by : null;
+
         $shopQuery = Shop::active()->sellsInCurrentStorefront()
             ->applyNameFilter($request->shop_name)
-            ->withCount(['products' => function ($query) {
-               return $query->active();
-            }]);
+            ->when($isNarrowed, fn ($query) => $query->whereHas('products', $whatIsAskedFor))
+            ->withCount(['products' => $whatIsAskedFor]);
 
         $vendorsList = $shopQuery
             ->with(['seller' => fn($query) => $query->withCount('orders')
@@ -337,13 +352,15 @@ class WebController extends Controller
                 $s->seller_id === $inhouseShop->seller_id && $s->author_type === $inhouseShop->author_type
             )->prepend($inhouseShop);
         }
-        $vendorsList = $request->order_by
-            ? $this->shopService->applyOrdering($vendorsList, $request)
-            : ProductManager::getPriorityWiseVendorQuery(query: $vendorsList);
+        $vendorsList = match (true) {
+            filled($orderBy) => $this->shopService->applyOrdering($vendorsList, $request),
+            $request->filter === 'top-vendors' => $vendorsList->sortByDesc('orders_count'),
+            default => ProductManager::getPriorityWiseVendorQuery(query: $vendorsList),
+        };
 
         return view(VIEW_FILE_NAMES['all_stores_page'], [
             'vendorsList' => $vendorsList->paginate(12)->appends($request->all()),
-            'order_by'    => $request->order_by,
+            'order_by'    => $orderBy,
             'robotsMetaContentData' => $robotsMetaContentData,
             'activeBrands' => $activeBrands,
             'categories'   => $categories,
@@ -365,7 +382,7 @@ class WebController extends Controller
     public function getSearchedProducts(Request $request): JsonResponse
     {
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|string',
         ], [
             'name.required' => translate('Product name is required!'),
         ]);
@@ -374,9 +391,10 @@ class WebController extends Controller
         // the full results page does; fall back to the legacy raw-LIKE and translated paths.
         $result = ProductManager::normalizedSearchProducts($request, $request['name']);
         $products = $result['products'];
-        if ($products == null || count($products) === 0) {
-            $result = ProductManager::getSearchProductsForWeb($request['name'], $request['category_id'] ?? 'all');
-            $products = $result['products'];
+        if (count($products) < $result['limit']) {
+            // The index knows only what was written into it, so its answer comes first and is filled up from the names, as the page of all results does.
+            $byName = ProductManager::getSearchProductsForWeb($request['name'], $request['category_id'] ?? 'all')['products'];
+            $products = collect($products)->concat($byName)->unique('id')->take($result['limit'])->values()->all();
         }
         if ($products == null) {
             $result = ProductManager::getTranslatedProductSearchForWeb($request['name'], $request['category_id'] ?? 'all');
@@ -387,6 +405,8 @@ class WebController extends Controller
         $unmatchedTerms = (!$products || count($products) === 0)
             ? app(\App\Services\Search\ProductSearchService::class)->unmatchedTerms($request['name'])
             : [];
+
+        EloquentCollection::make($products)->loadMissing('brand');
 
         $sellers = Shop::where(function ($query) use ($request) {
             $query->orWhere('name', 'like', "%{$request['name']}%");
@@ -414,7 +434,7 @@ class WebController extends Controller
             ->orderByRaw('LOCATE(?, name), name', [$request['name']])->get();
 
         return response()->json([
-            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'seller_products'))->render(),
+            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'seller_products', 'unmatchedTerms'))->render(),
             'seller_products' => $seller_products->count(),
             'unmatched_terms' => $unmatchedTerms,
         ]);

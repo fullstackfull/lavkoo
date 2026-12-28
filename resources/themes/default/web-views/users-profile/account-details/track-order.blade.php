@@ -10,11 +10,12 @@
             <section class="col-lg-9">
                 @include('web-views.users-profile.account-details.partial',['order'=>$orderDetails])
                 @if($orderDetails->order_type == 'POS')
-                    <section class="lk-stage lk-counter" data-lk-scheme="dark">
-                        <div><p class="lk-where__small">{{translate('POS_Order')}}</p><h2 class="lk-where__now">{{ translate('you_took_it_with_you_from_the_shop') }}</h2></div>
-                        <x-lk.scene name="bag_full" :height="150" />
-                    </section>
+                    @include('web-views.users-profile.orders._counter', ['order' => $orderDetails])
                 @else
+                    @push('beside-the-road')
+                        @include('web-views.partials._fulfillment-shipments', ['orderId' => $orderDetails->id])
+                        @include('web-views.users-profile.orders._label', ['order' => $orderDetails])
+                    @endpush
                     @include('web-views.users-profile.orders._follow', [
                         'order' => $orderDetails,
                         'road' => \App\Services\Storefront\OrderOnItsRoad::withItsTimes(order: $orderDetails, isOnlyDigital: $isOrderOnlyDigital),

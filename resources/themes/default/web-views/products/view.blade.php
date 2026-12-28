@@ -35,7 +35,7 @@
             @include('web-views.products.partials._category-header')
         @endif
 
-        <form method="GET" action="{{ url()->current() }}" @class(['product-list-filter', 'is-bare' => $__isBare])>
+        <form method="GET" action="{{ url()->current() }}" class="product-list-filter {{ $__isBare ? 'is-bare' : '' }}">
             @foreach (['name', 'offer_type', 'search_category_value', 'sub_category_id', 'sub_sub_category_id'] as $__kept)
                 @if (is_string(request($__kept)) && request($__kept) !== '')<input hidden name="{{ $__kept }}" value="{{ request($__kept) }}">@endif
             @endforeach

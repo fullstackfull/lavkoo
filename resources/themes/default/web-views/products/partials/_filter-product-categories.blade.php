@@ -4,6 +4,7 @@
     $__open = array_map(static fn (string $name): int => (int) (is_scalar(request($name)) ? request($name) : 0), $__places);
     $__offer = array_filter(['offer_type' => $data['offer_type'] ?? '']);
     $__to = fn ($one, int $deep): string => match (true) {
+        ($dataFrom ?? '') === 'vendors' => app(\App\Services\Storefront\ChosenFilters::class)->addressWith(request: request(), chosen: [$__places[$deep] => $one['id']], instead: $__places),
         ($dataFrom ?? '') === 'shop-view' && isset($shopSlug) => route('vendor-shop', ['slug' => $shopSlug, $__places[$deep] => $one['id'], 'data_from' => 'category'] + $__offer),
         ($dataFrom ?? '') === 'flash-deals' => route('flash-deals', ['id' => $deal['id'] ?? ($web_config['flash_deals']['id'] ?? 0), $__places[$deep] => $one['id'], 'data_from' => 'category']),
         default => route('category-products', ['slug' => $one['slug']] + $__offer),

@@ -15,7 +15,7 @@
                 @include('web-views.products.partials._filter-publishing-houses', ['productPublishingHouses' => $publishingHouses])
                 @include('web-views.products.partials._filter-product-authors', ['productAuthors' => $authors])
             </div>
-            <div class="lk-window__foot"><x-lk.button kind="main" wide data-lk-shut>{{ translate('show_the_results') }}: <bdi class="view-page-item-count">{{ $products->total() }}</bdi></x-lk.button></div>
+            <div class="lk-window__foot"><x-lk.button kind="main" wide data-lk-shut>{{ translate('show_the_results') }}: <bdi class="view-page-item-count">{{ number_format($products->total()) }}</bdi></x-lk.button></div>
         </dialog>
     </aside>
     <section class="lk-list__goods" aria-live="polite" aria-label="{{ translate('Products') }}">

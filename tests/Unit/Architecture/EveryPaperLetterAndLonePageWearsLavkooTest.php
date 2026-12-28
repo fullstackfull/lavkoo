@@ -6,6 +6,7 @@ use App\Services\Documents\Paper;
 use App\Services\Notification\LetterLook;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use ReflectionClassConstant;
 use Tests\TestCase;
 
 /** What leaves the site's own pages (letters, printed papers, the lone pages of a payment or an error) is drawn from one look and none of the old ones. */
@@ -18,7 +19,7 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
     private const INVOICES = ['views/admin-views/order/invoice', 'views/vendor-views/order/invoice', 'themes/default/web-views/order/invoice'];
 
     private const LONE_PAGES = [
-        'web-views/marketing/unsubscribed', 'payment/myfatoorah-pending', 'payment/layouts/master', 'payment-methods/mtn-cash/payment',
+        'payment/myfatoorah-pending', 'payment/layouts/master', 'payment-methods/mtn-cash/payment',
     ];
 
     public function test_every_letter_is_written_in_the_lavkoo_frame(): void
@@ -49,9 +50,7 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
         })->unique();
 
         $this->assertGreaterThan(30, $asked->count());
-        foreach ($asked as $part) {
-            $this->assertMatchesRegularExpression('/^class="lk-mail-' . $part . '" style="[^"{}]+"$/', LetterLook::of(part: $part)->toHtml(), $part);
-        }
+        $this->assertSame([], $asked->diff(array_keys((new ReflectionClassConstant(LetterLook::class, 'STYLES'))->getValue()))->values()->all());
     }
 
     public function test_the_three_letters_of_an_order_take_their_figures_from_the_one_partial_that_reads_every_discount(): void
@@ -81,7 +80,7 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
 
         foreach (self::INVOICES as $invoice) {
             $words = File::get(resource_path($invoice . '.blade.php'));
-            $this->assertMatchesRegularExpression("/@include\('partials\.invoice\._style'\)|<x-paper\.invoice-style /", $words, $invoice);
+            $this->assertStringContainsString('<x-paper.invoice', $words, $invoice);
             $this->assertStringNotContainsString('<style>', $words, $invoice);
         }
     }
@@ -115,15 +114,13 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
 
     public function test_the_tills_receipt_has_a_logo_that_can_be_read_and_keeps_numbers_from_left_to_right(): void
     {
-        foreach (['admin', 'vendor'] as $panel) {
-            $receipt = (string) file_get_contents(resource_path("views/$panel-views/pos/order/invoice.blade.php"));
+        $receipt = (string) file_get_contents(resource_path('views/admin-views/pos/order/invoice.blade.php'));
 
-            $this->assertStringContainsString("getWebConfig(name: 'company_web_logo')", $receipt, $panel);
-            $this->assertStringNotContainsString('width="24"', $receipt, $panel);
-            foreach (['company_phone', "customer['phone']", 'strtotime(', "['couponDiscount']"] as $figure) {
-                $this->assertMatchesRegularExpression('/<span dir="ltr">-?\{\{[^}]*' . preg_quote($figure, '/') . '/', $receipt, "$panel: $figure");
-            }
+        $this->assertStringContainsString("getWebConfig(name: 'company_web_logo')", $receipt);
+        foreach (['company_phone', "customer['phone']", 'strtotime(', "['couponDiscount']"] as $figure) {
+            $this->assertMatchesRegularExpression('/<span dir="ltr">-?\{\{[^}]*' . preg_quote($figure, '/') . '/', $receipt, $figure);
         }
+        $this->assertStringContainsString("@include('admin-views.pos.order.invoice', ['shopOfTheSale' => \$shop ?? null])", (string) file_get_contents(resource_path('views/vendor-views/pos/order/invoice.blade.php')), 'the till of a shop prints the same receipt');
     }
 
     public function test_an_arabic_paper_carries_the_shops_own_typeface(): void

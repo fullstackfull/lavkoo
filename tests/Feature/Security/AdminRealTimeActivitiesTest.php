@@ -101,7 +101,7 @@ class AdminRealTimeActivitiesTest extends TestCase
     public function test_the_holder_of_the_catalog_is_told_which_product_when_only_one_has_restock_requests(): void
     {
         DB::table('restock_products')->where('product_id', 12)->delete();
-        DB::table('restock_product_customers')->insert([['restock_product_id' => 1, 'customer_id' => 5], ['restock_product_id' => 1, 'customer_id' => 6]]);
+        DB::table('restock_product_customers')->insert(['restock_product_id' => 1, 'customer_id' => 6]);
 
         $this->poll(employee: $this->employeeHolding(modules: ['catalog']))->assertOk()->assertJson([
             'restockProductCount' => 1,
@@ -119,6 +119,13 @@ class AdminRealTimeActivitiesTest extends TestCase
     private function poll(Admin $employee): TestResponse
     {
         return $this->actingAs($employee, 'admin')->getJson(self::POLLER);
+    }
+
+    public function test_a_product_nobody_waits_for_is_no_news(): void
+    {
+        DB::table('restock_product_customers')->delete();
+
+        $this->assertAnswer(response: $this->poll(employee: $this->employeeHolding(modules: ['catalog'])), orders: false, restock: false, chat: false);
     }
 
     private function assertAnswer(TestResponse $response, bool $orders, bool $restock, bool $chat): void
@@ -193,6 +200,7 @@ class AdminRealTimeActivitiesTest extends TestCase
             ['id' => 12, 'name' => 'Second product', 'added_by' => 'admin'],
         ]);
         DB::table('restock_products')->insert([['product_id' => 11], ['product_id' => 12]]);
+        DB::table('restock_product_customers')->insert([['restock_product_id' => 1, 'customer_id' => 5], ['restock_product_id' => 2, 'customer_id' => 5]]);
         DB::table('chattings')->insert([
             ['admin_id' => 0, 'notification_receiver' => 'admin', 'seen_notification' => 0, 'seen_by_admin' => 0],
             ['admin_id' => 0, 'notification_receiver' => 'admin', 'seen_notification' => 0, 'seen_by_admin' => 0],
