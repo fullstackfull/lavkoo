@@ -8455,4 +8455,5 @@ return [
 	'no_end_is_known_yet' => 'समाप्ति का समय अभी पता नहीं',
 	'not_known_yet' => 'अभी पता नहीं',
 	'the_new_market' => 'नया बाज़ार',
+	'cart_total' => 'कार्ट का कुल',
 ];

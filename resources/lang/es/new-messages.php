@@ -15769,4 +15769,5 @@ return [
 	'no_end_is_known_yet' => 'Aún no se sabe cuándo acaba',
 	'not_known_yet' => 'Aún no se sabe',
 	'the_new_market' => 'El nuevo mercado',
+	'cart_total' => 'Total del carrito',
 ];
