@@ -16,7 +16,7 @@
             <ul>
                 @if ($gov?->return_window_days !== null)
                     @if ($gov->return_window_days > 0)
-                        <li>{{ translate('goods_come_back_within') }} <b class="k-num">{{ $gov->return_window_days }}</b> {{ translate('days') }}</li>
+                        <li>{{ translate('days_to_send_goods_back') }}: <b class="k-num">{{ $gov->return_window_days }}</b></li>
                     @else
                         <li>{{ translate('goods_do_not_come_back') }}</li>
                     @endif

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Settings;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
+use App\Services\Settings\MaskedCredentials;
 use App\Http\Requests\Admin\S3CredentialAddOrUpdateRequest;
 use App\Http\Requests\Admin\StorageTypeRequest;
 use App\Traits\FileManagerTrait;
@@ -115,10 +116,12 @@ class StorageConnectionSettingsController extends BaseController
                 'error' => translate('you_can_not_update_this_on_demo_mode') . '.'
             ]);
         }
+        $kept = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'storage_connection_s3_credential'])['value'] ?? '', true);
         $data = [
             'driver' => 's3',
             'key' => $request['s3_key'],
-            'secret' => $request['s3_secret'],
+            // A secret the form showed as a mask is the secret that is kept (G-16).
+            'secret' => app(MaskedCredentials::class)->restore(submitted: ['secret' => $request['s3_secret']], stored: is_array($kept) ? $kept : null)['secret'],
             'region' => $request['s3_region'],
             'bucket' => $request['s3_bucket'],
             'url' => $request['s3_url'],

@@ -504,7 +504,7 @@ class AdminStepUpTest extends TestCase
      */
     private const CREDENTIAL_FORMS = [
         'resources/views/admin-views/third-party/payment-method/_payment-gateways-offcanvas.blade.php' => 'payment-method.addon-payment-set',
-        'resources/views/admin-views/third-party/sms-index.blade.php' => 'third-party.addon-sms-set',
+        'resources/views/admin-views/third-party/sms/_provider.blade.php' => 'third-party.addon-sms-set',
     ];
 
     /** @var array<string, string> the route of each credential write, against the URL it is driven at */

@@ -123,6 +123,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const NO_SCRIPT_LOOKS_FOR_THIS_TABLE = 'only the script of a part nobody included looked for a table by this name; the list is searched, sorted and exported by its own page';
 
+    private const THE_NAME_THE_CONFIRM_WINDOW_READS = 'the word on the button of the window that asks once more: it now stands in data-on-confirm-text and data-off-confirm-text, the only names custom-modal-plugin.js reads, and before the button said OK whatever the page had written';
+
+    private const THE_STEPS_STAND_UNDER_EACH_OTHER = 'the four slides of the way to set the mail server up stand under each other in one window, so nothing slides and nothing has to be turned';
+
+    private const GOOGLE_IS_ASKED_ONLY_WITH_A_KEY = 'the map is tried only when it is on and has a key; without one Google was asked with an empty key and answered with an error window';
+
+    private const ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE = 'Google, Facebook and Apple are drawn by one file, social-login/_house, which posts to the same two addresses and opens the same windows by the name of the house';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -215,6 +223,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/customer-view.blade.php :: .custom-scrollable' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/customer/list.blade.php :: data-off-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
+        'resources/views/admin-views/customer/list.blade.php :: data-on-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
         'resources/views/admin-views/customer/loyalty/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         "resources/views/admin-views/customer/loyalty/report.blade.php :: form GET {{route('admin.customer.loyalty.report')}}" => self::ONE_FILTER_OF_BOTH_BOOKS,
         'resources/views/admin-views/customer/wallet/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
@@ -282,6 +292,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #bonus-title-percent' => self::THE_BENCH_READS_IT,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #max-bonus-amount-area' => self::THE_BENCH_READS_IT,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-off-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-on-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-placement' => 'the hint of a switch that cannot be moved is written by data-k-tip, which finds its own place',
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
@@ -621,6 +633,15 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/transaction/order_wise_pdf.blade.php :: address /' => self::THE_FOOT_OF_A_PAPER,
         'resources/views/vendor-views/transaction/order_wise_pdf.blade.php :: setting company_web_logo' => self::THE_LOGO_OF_A_PAPER,
         'resources/views/vendor-views/transaction/order_wise_pdf.blade.php :: when in_array($transaction->order->payment_method, [\'cash\', \'cash_on_delivery\', \'pay_by_wallet\', \'offline_payment\'])' => self::THE_LINES_OF_A_PAPER,
+        'resources/views/admin-views/third-party/mail/index.blade.php :: .instruction-carousel' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/mail/index.blade.php :: .instruction-pagination-custom' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/mail/index.blade.php :: .swiper-slide' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/map-api/index.blade.php :: when getWebConfig(\'map_api_status\') == 1' => self::GOOGLE_IS_ASKED_ONLY_WITH_A_KEY,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: form POST {{ route(\'admin.third-party.social-login.update\',[$socialLoginService[\'login_medium\']]) }}' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: form POST {{ route(\'admin.third-party.social-login.update-apple\', [$appleLoginService[\'login_medium\']]) }}' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $appleLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $socialLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: route home' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
     ];
 
     /**

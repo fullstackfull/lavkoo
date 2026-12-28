@@ -81,7 +81,7 @@ class AFilterNamesTheCustomersOfTheRolesThatOpenItTest extends TestCase
         Schema::dropIfExists('review_replies');
         Schema::create('review_replies', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('review_id');
+            $table->integer('review_id');
             $table->text('reply_text')->nullable();
             $table->timestamps();
         });

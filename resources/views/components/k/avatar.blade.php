@@ -4,7 +4,7 @@
     // name still renders something rather than an empty circle.
     $initials = collect(preg_split('/\s+/', trim((string) $name)))
         ->filter()->take(2)
-        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+        ->map(fn ($part) => mb_strtoupper(mb_substr(preg_replace('/^ال(?=\S{2})/u', '', $part), 0, 1)))      // the article begins every second Arabic name and tells nobody apart
         ->implode("\u{200C}");      // two Arabic letters stay two letters and do not grow into a word
 @endphp
 <span {{ $attributes->merge(['class' => 'k-avatar']) }} @if ($name) title="{{ $name }}" @endif>

@@ -36,8 +36,9 @@
         <h2 class="k-title">{{ translate('what_was_decided_before') }}</h2>
         <x-k.story>
             @foreach ($decisions as $decision)
-                <x-k.moment :name="translate($decision->action)" :when="dateForItsReaders($decision->created_at, 'j M Y, H:i') . ($decision->moderator_name ? ' · ' . $decision->moderator_name : '')" :state="in_array($decision->action, ['rejected', 'suspended']) ? 'bad' : null">
-                    @if ($decision->reason_codes)<p>{{ implode(' · ', array_map(static fn (string $reason): string => translate($reason), $decision->reason_codes)) }}</p>@endif
+                <x-k.moment :name="translate($decision->action)" :when="dateForItsReaders($decision->created_at, 'j M Y, H:i')" :state="in_array($decision->action, ['rejected', 'suspended']) ? 'bad' : null">
+                    @if ($decision->reason_codes)<p class="k-verdict__said">@foreach ($decision->reason_codes as $reason)<span>{{ translate($reason) }}</span>@endforeach</p>@endif
+                    @if ($decision->moderator_name)<p>{{ translate('who_decided') }}: <bdi>{{ $decision->moderator_name }}</bdi></p>@endif
                     @if ($decision->note)<p><bdi>{{ $decision->note }}</bdi></p>@endif
                 </x-k.moment>
             @endforeach

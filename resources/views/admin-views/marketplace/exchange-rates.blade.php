@@ -2,6 +2,15 @@
 
 @section('title', translate('exchange_rates'))
 
+@php
+    $nameOf = static function (object $currency): string {
+        $key = 'currency_of_the_code_' . strtolower((string) $currency->code);
+        $said = translateIfKnown($key);
+
+        return $said === $key ? (string) $currency->name : $said;
+    };
+@endphp
+
 @section('content')
     <x-k.area name="trade" />
     <div class="content container-fluid">
@@ -14,13 +23,13 @@
                 <form class="k-bureau__rates" action="{{ route('admin.marketplace.exchange-rates.bulk-update') }}" method="post">
                     @csrf
                     @if ($base)
-                        <p class="k-bureau__one"><span>{{ translate('every_rate_is_for_one') }}</span><b><bdi>{{ $base->symbol }}</bdi></b><span><bdi>{{ $base->name }}</bdi></span></p>
+                        <p class="k-bureau__one"><span>{{ translate('every_rate_is_for_one') }}</span><b><bdi>{{ $base->code }}</bdi></b><span><bdi>{{ $nameOf($base) }}</bdi></span></p>
                     @endif
                     <ul>
                         @foreach ($currencies as $c)
                             <li class="k-rate {{ $base?->id === $c->id ? 'is-base' : '' }}">
-                                <span class="k-rate__coin" aria-hidden="true"><bdi>{{ $c->symbol }}</bdi></span>
-                                <label for="rate-{{ $c->id }}"><b><bdi>{{ $c->name }}</bdi></b>
+                                <span class="k-rate__coin" aria-hidden="true"><bdi>{{ $c->code }}</bdi></span>
+                                <label for="rate-{{ $c->id }}"><b><bdi>{{ $nameOf($c) }}</bdi></b>
                                     <small>
                                         @isset($since[$c->id])
                                             {{ translate('from_the_day') }} {{ dateForItsReaders($since[$c->id], 'j M Y') }}
@@ -58,10 +67,8 @@
                                         <b class="k-num">{{ rtrim(rtrim(number_format((float) $h->new_rate, 6), '0'), '.') }}</b>
                                     </p>
                                     <small>
-                                        @isset($people[$h->changed_by])
-                                            <bdi>{{ $people[$h->changed_by] }}</bdi> ·
-                                        @endisset
-                                        {{ translate($h->source) }}
+                                        @isset($people[$h->changed_by])<bdi>{{ $people[$h->changed_by] }}</bdi>@endisset
+                                        <span>{{ translate($h->source) }}</span>
                                     </small>
                                 </li>
                             @endforeach
