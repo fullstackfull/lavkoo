@@ -283,6 +283,41 @@ class AMarketsOwnWordingScreenTest extends TestCase
         self::assertSame(1, (int) $this->platformRows()->get(self::A_KEY)->status, 'switching one market off switched the platform off');
     }
 
+    public function test_a_text_written_in_arabic_only_is_kept_and_the_english_follows_the_platform(): void
+    {
+        config(['gcc.notifications.market_templates' => true]);
+        $this->openTheScreen()->assertOk();
+
+        $this->saveTheMarket(market: 'KW', words: [self::A_KEY => ['en' => '', 'sa' => self::KUWAITI_WORDING_IN_ARABIC]])->assertRedirect();
+
+        $sent = fn (string $language): string|false|null => app(MarketNotificationText::class)->of(key: self::A_KEY, userType: 'customer', language: $language, country: 'KW');
+        self::assertSame(self::KUWAITI_WORDING_IN_ARABIC, $sent('sa'), 'the Arabic text was lost because no English stood beside it');
+        self::assertSame((string) $this->platformRows()->get(self::A_KEY)->message, $sent('en'));
+    }
+
+    public function test_emptying_one_language_takes_that_language_alone_away(): void
+    {
+        $this->openTheScreen()->assertOk();
+        $this->saveTheMarket(market: 'KW', words: [self::A_KEY => ['en' => self::KUWAITI_WORDING, 'sa' => self::KUWAITI_WORDING_IN_ARABIC]]);
+
+        $this->saveTheMarket(market: 'KW', words: [self::A_KEY => ['en' => self::KUWAITI_WORDING, 'sa' => '']]);
+
+        self::assertSame(self::KUWAITI_WORDING, (string) $this->rowsOf(market: 'KW')->get(self::A_KEY)->message);
+        self::assertSame(0, Translation::query()->where('translationable_type', NotificationMessage::class)->count());
+    }
+
+    public function test_a_message_is_switched_off_for_one_market_without_writing_a_text(): void
+    {
+        config(['gcc.notifications.market_templates' => true]);
+        $this->openTheScreen()->assertOk();
+
+        $this->saveTheMarket(market: 'KW', words: [self::A_KEY => ''], on: false);
+        self::assertFalse(app(MarketNotificationText::class)->of(key: self::A_KEY, userType: 'customer', language: 'en', country: 'KW'));
+
+        $this->saveTheMarket(market: 'KW', words: [self::A_KEY => '']);
+        self::assertSame(0, $this->rowsOf(market: 'KW')->count(), 'a market that says and does what the platform does keeps no row');
+    }
+
     // ---- the employee's own markets ----------------------------------------------------------------------------------------------------
 
     public function test_a_restricted_employee_is_offered_their_own_market_and_no_other(): void

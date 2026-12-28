@@ -8,6 +8,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="account" />
 
 
 

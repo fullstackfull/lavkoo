@@ -42,6 +42,7 @@ final class LedgerEntryWords
             default => translate($type),
         };
 
-        return $said . ($id === null || $id === '' ? '' : ' #' . $id);
+        // A payout that is only asked for is entered under a mark of its own making, which names nothing a person could look up.
+        return $said . (preg_match('/^\d+$/', (string) $id) === 1 ? ' #' . $id : '');
     }
 }

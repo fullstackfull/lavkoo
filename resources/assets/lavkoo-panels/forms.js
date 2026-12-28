@@ -167,6 +167,7 @@
 
     // ---- what was changed, by name
     const nameOf = (field) => {
+        if (field.dataset.kName) return field.dataset.kName;
         const line = field.closest(LINE);
         const label = line?.querySelector('.k-line__name, .k-field__label, .form-label, label') || (field.id && document.querySelector(`label[for="${CSS.escape(field.id)}"]`));
         if (!label) return '';

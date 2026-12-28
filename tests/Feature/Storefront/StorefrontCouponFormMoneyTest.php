@@ -416,8 +416,8 @@ class StorefrontCouponFormMoneyTest extends TestCase
 
         $view = $this->getJson(route('admin.coupon.quick-view-details', ['id' => $id]))->assertOk()->json('view');
 
-        $this->assertStringContainsString('4.35SAR', $view, 'the read-out must not show a fils less than the amount holds');
-        $this->assertStringContainsString('1.13SAR', $view);
+        $this->assertStringContainsString("4.35\u{00A0}SAR", $view, 'the read-out must not show a fils less than the amount holds');
+        $this->assertStringContainsString("1.13\u{00A0}SAR", $view);
     }
 
     /** The same screen on the live Saudi panel, where no storefront switch is on: the quick view is a read-out either way. */
@@ -429,8 +429,8 @@ class StorefrontCouponFormMoneyTest extends TestCase
 
         $view = $this->getJson(route('admin.coupon.quick-view-details', ['id' => $id]))->assertOk()->json('view');
 
-        $this->assertStringContainsString('4.35SAR', $view);
-        $this->assertStringContainsString('1.13SAR', $view);
+        $this->assertStringContainsString("4.35\u{00A0}SAR", $view);
+        $this->assertStringContainsString("1.13\u{00A0}SAR", $view);
     }
 
     // ---- the coupon list ---------------------------------------------------------------------------------------------------------
@@ -453,7 +453,7 @@ class StorefrontCouponFormMoneyTest extends TestCase
 
     private function collapsed(string $html): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', $html));
+        return trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $html));
     }
 
     public function test_the_list_prints_each_coupon_in_the_money_of_its_own_storefront(): void
@@ -464,13 +464,13 @@ class StorefrontCouponFormMoneyTest extends TestCase
 
         $html = $this->listRows($this->listPage());
 
-        $this->assertStringContainsString('7.50SAR', $html, 'the stored 2 is 7.50 riyals at 3.75');
-        $this->assertStringContainsString('15.00SAR', $html);
-        $this->assertStringContainsString('1.505KD', $html, 'three decimals, and not the riyal figure of 5.64');
-        $this->assertStringContainsString('10.505KD', $html);
+        $this->assertStringContainsString('7.50 SAR', $html, 'the stored 2 is 7.50 riyals at 3.75');
+        $this->assertStringContainsString('15.00 SAR', $html);
+        $this->assertStringContainsString('1.505 KD', $html, 'three decimals, and not the riyal figure of 5.64');
+        $this->assertStringContainsString('10.505 KD', $html);
         $this->assertStringContainsString('10%', $html);
-        $this->assertStringContainsString('40.50AED', $html);
-        $this->assertStringNotContainsString('5.64SAR', $html, 'no coupon is shown in another storefront\'s money');
+        $this->assertStringContainsString('40.50 AED', $html);
+        $this->assertStringNotContainsString('5.64 SAR', $html, 'no coupon is shown in another storefront\'s money');
     }
 
     public function test_a_free_delivery_coupon_shows_no_discount_and_still_shows_its_minimum(): void
@@ -479,31 +479,33 @@ class StorefrontCouponFormMoneyTest extends TestCase
 
         $html = $this->listRows($this->listPage());
 
-        $this->assertStringContainsString('—', $html);
-        $this->assertStringContainsString('10.505KD', $html);
+        $this->assertStringContainsString('<small>' . translate('free_Delivery') . '</small>', $html, 'the stub of the ticket says what is free and names no figure');
+        $this->assertStringNotContainsString('0%', $html);
+        $this->assertStringContainsString('10.505 KD', $html);
     }
 
-    public function test_the_list_has_no_amount_column_while_the_switch_is_off(): void
+    /** With the switch off every storefront trades in the platform's own money, and that is the money a basket takes the discount off in. */
+    public function test_the_list_says_the_money_of_the_platform_while_the_switch_is_off(): void
     {
         config(['gcc.storefronts.currency.enabled' => false]);
         $this->giveCoupon(code: 'DINAR', country: 'KW', attributes: ['min_purchase' => 10.505, 'discount' => 1.505, 'discount_type' => 'amount']);
 
-        $html = $this->listPage();
-        $head = (string) preg_replace('/.*<thead>(.*?)<\/thead>.*/s', '$1', $html);
-        $rows = $this->listRows($html);
+        $rows = $this->listRows($this->listPage());
 
-        $this->assertSame(9, substr_count($head, '<th'), 'the columns the Saudi panel has today');
+        $this->assertStringContainsString('5.64 SAR', $rows, 'the stored 1.505 is 5.64 riyals at 3.75');
+        $this->assertStringContainsString('39.39 SAR', $rows);
         $this->assertStringNotContainsString('10.505', $rows);
         $this->assertPrintsNoMoneyIn('KD', $rows);
-        $this->assertStringNotContainsString('SAR', $rows, 'the list prints no amount at all, as before');
     }
 
-    public function test_the_list_gains_one_column_while_the_switch_is_on(): void
+    public function test_the_list_has_the_same_columns_whether_the_switch_is_on_or_off(): void
     {
-        $head = (string) preg_replace('/.*<thead>(.*?)<\/thead>.*/s', '$1', $this->listPage());
+        $headOf = fn (): string => $this->collapsed((string) preg_replace('/.*<thead>(.*?)<\/thead>.*/s', '$1', $this->listPage()));
+        $on = $headOf();
+        config(['gcc.storefronts.currency.enabled' => false]);
 
-        $this->assertSame(10, substr_count($head, '<th'));
-        $this->assertStringContainsString(translate('discount'), $head);
+        $this->assertSame($on, $headOf());
+        $this->assertStringContainsString(translate('discount'), $on);
     }
 
     /** @return array{code: mixed, symbol: mixed, rate: mixed} the money the helpers that do not reload it read out of the session */
@@ -651,9 +653,9 @@ class StorefrontCouponFormMoneyTest extends TestCase
         $id = $this->giveCoupon(code: 'RIYAL', country: null, attributes: ['min_purchase' => 4.35 / 3.75, 'discount' => 1.13 / 3.75, 'discount_type' => 'amount']);
 
         $rows = $this->listRows($this->listPage());
-        $quickView = $this->getJson(route('admin.coupon.quick-view-details', ['id' => $id]))->assertOk()->json('view');
+        $quickView = $this->collapsed($this->getJson(route('admin.coupon.quick-view-details', ['id' => $id]))->assertOk()->json('view'));
 
-        foreach (['1.13SAR', '4.35SAR'] as $figure) {
+        foreach (['1.13 SAR', '4.35 SAR'] as $figure) {
             $this->assertStringContainsString($figure, $rows, 'the row shows the figure the amount is, as every read-out of the panel does');
             $this->assertStringContainsString($figure, $quickView, 'and the quick view the row opens prints the same figure');
         }

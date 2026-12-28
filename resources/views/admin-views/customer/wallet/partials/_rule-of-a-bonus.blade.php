@@ -61,7 +61,7 @@
         </span>
     </p>
 
-    @component('admin-views.customer.wallet.partials._rise', ['starts' => $bonus === null ? .1 : App\Services\Customer\RiseOfABonus::of(bonus: $bonus)->starts])
+    @component('admin-views.customer.wallet.partials._rise', ['starts' => $bonus === null ? .1 : App\Services\Customer\RiseOfABonus::of(bonus: $bonus)->starts, 'stacks' => $bonus === null ? 15 : 30])
         <span class="k-rise__from" aria-hidden="true"><bdi data-k-mirror="min_add_money_amount"></bdi></span>
         <span class="k-rise__cap" aria-hidden="true"><bdi data-k-mirror="max_bonus_amount" data-k-when="bonus_type=percentage"></bdi><bdi data-k-mirror="bonus_amount" data-k-when="bonus_type=fixed" hidden></bdi></span>
     @endcomponent

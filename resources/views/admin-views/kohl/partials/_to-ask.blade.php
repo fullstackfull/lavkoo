@@ -57,6 +57,20 @@
         </x-k.bench>
     </form>
 @endcomponent
+@component('admin-views.kohl.partials._specimen', ['name' => 'day', 'says' => translate('a_day_is_written_in_the_language_of_the_reader'), 'use' => '&lt;label class="k-day">&lt;span>…&lt;/span>&lt;b class="k-day__said">&lt;/b>&lt;x-k.icon name="calendar" />&lt;input type="date">&lt;/label>'])
+    <div class="k-specimen__row">
+        <label class="k-day"><span>{{ translate('from') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" value="2026-12-01" aria-label="{{ translate('Start_Date') }}"></label>
+        <label class="k-day"><span>{{ translate('to') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" aria-label="{{ translate('End_Date') }}"></label>
+    </div>
+@endcomponent
+@component('admin-views.kohl.partials._specimen', ['name' => 'contents', 'says' => translate('the_chapters_of_a_long_form_each_bead_fills_with_what_is_written'), 'use' => '&lt;x-k.contents of="formId" />', 'wide' => true])
+    <x-k.contents of="k-demo-chapters" />
+    <div id="k-demo-chapters" class="k-stack">
+        <x-k.part :title="translate('product_name')"><x-k.field :label="translate('product_name')" for="k-demo-chapter-name"><input id="k-demo-chapter-name" class="k-input" type="text" value="{{ translate('night_serum') }}"></x-k.field></x-k.part>
+        <x-k.part :title="translate('price')"><x-k.field :label="translate('price')" for="k-demo-chapter-price"><input id="k-demo-chapter-price" class="k-input" type="text" inputmode="decimal" value="120"></x-k.field></x-k.part>
+        <x-k.part :title="translate('internal_note')"><x-k.field :label="translate('internal_note')" for="k-demo-chapter-note"><textarea id="k-demo-chapter-note" class="k-textarea" rows="2"></textarea></x-k.field></x-k.part>
+    </div>
+@endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'maker', 'says' => translate('what_makes_a_new_one_unfolds_at_the_head_of_the_list'), 'use' => '&lt;button data-k-make>…&lt;/button> &lt;x-k.maker>…&lt;/x-k.maker>'])
     <button type="button" class="k-btn k-btn--primary k-specimen__start" data-k-make><x-k.icon name="plus" :size="15" /> {{ translate('add_new') }}</button>
     <x-k.maker><x-k.field :label="translate('brand')" for="k-demo-brand"><input id="k-demo-brand" class="k-input" type="text"></x-k.field></x-k.maker>

@@ -18,7 +18,7 @@
                     @endforeach
                 </select>
             </label>
-            <label class="k-who" data-k-who>
+            <label class="k-who k-who--order" data-k-who>
                 <select class="custom-select" name="sort" aria-label="{{ translate('sort_by') }}">
                     <option value="ASC" {{ $sort == 'ASC' ? 'selected' : '' }}>{{translate('stock_sort_by_(low_to_high)')}}</option>
                     <option value="DESC" {{ $sort == 'DESC' ? 'selected' : '' }}>{{translate('stock_sort_by_(high_to_low)')}}</option>

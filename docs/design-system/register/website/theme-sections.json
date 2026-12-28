@@ -6,8 +6,10 @@
             "subscription"
         ],
         "fields": 1,
-        "old look": 12,
-        "state": "waits"
+        "old look": 6,
+        "state": "composed",
+        "composed": "The end of the page the merchant composed, night with a letter line and his columns, the marks of the networks drawn by the look",
+        "keeps": "colours and spaces of a section are the merchant's own numbers; the marks keep the names the look draws them by"
     },
     "resources/views/theme-sections/header.blade.php": {
         "name": "Header",
@@ -15,8 +17,10 @@
         "forms": [
             "to its own address"
         ],
-        "old look": 5,
-        "state": "waits"
+        "old look": 3,
+        "state": "composed",
+        "composed": "The header the merchant composed: the same capsule and bar, with his own rows, menu, search and departments",
+        "keeps": "the cut, focal point and shape of a picture are the merchant's own numbers"
     },
     "resources/views/theme-sections/home.blade.php": {
         "name": "Home",
@@ -28,7 +32,8 @@
         "name": "Theme sections: page",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A page of the merchant; while nothing is on it, an empty shelf says so and leads back into the shop"
     },
     "resources/views/theme-sections/types/app_download.blade.php": {
         "name": "App download",

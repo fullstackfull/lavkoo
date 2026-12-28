@@ -5,7 +5,7 @@
             @csrf
             <input type="hidden" name="document_id" value="{{ $doc->id }}">
             <label for="expires-{{ $doc->id }}">{{ translate('optional_expiry') }}</label>
-            <input type="date" name="expires_at" id="expires-{{ $doc->id }}" class="form-control">
+            <input type="date" name="expires_at" id="expires-{{ $doc->id }}" class="form-control" data-k-day="{{ translate('without_an_end') }}">
             <button class="k-btn {{ $doc->status === 'pending' ? 'k-btn--primary' : 'k-btn--secondary' }}">{{ translate('approve') }}</button>
         </form>
     @endif

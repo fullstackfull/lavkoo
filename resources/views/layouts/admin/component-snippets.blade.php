@@ -35,9 +35,7 @@
                                 <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-tab-pane" type="button" role="tab" aria-controls="contact-tab-pane" aria-selected="false">JavaScript</button>
                             </li>
                         </ul>
-                        <button class="btn btn-icon copy-button">
-                            <i class="fi fi-rr-copy"></i>
-                        </button>
+                        <button type="button" class="copy-button" aria-label="{{ translate('copy') }}"><x-k.icon name="copy" :size="18" /><x-k.icon name="check" :size="18" /></button>
                     </div>
 
                     <div class="tab-content" id="myTabContent">
@@ -101,15 +99,8 @@
                 button.addEventListener('click', () => {
                     const codeBlock = button.closest('.component-snippets-container').querySelector('.tab-pane.active code');
                     navigator.clipboard.writeText(codeBlock.textContent).then(() => {
-                        // Change icon temporarily to show success
-                        const icon = button.querySelector('i');
-                        icon.classList.remove('fi-rr-copy');
-                        icon.classList.add('fi-rr-check');
-
-                        setTimeout(() => {
-                            icon.classList.remove('fi-rr-check');
-                            icon.classList.add('fi-rr-copy');
-                        }, 1000);
+                        button.classList.add('is-copied');
+                        setTimeout(() => button.classList.remove('is-copied'), 1000);
                     });
                 });
             });

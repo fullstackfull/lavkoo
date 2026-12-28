@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/payment.css') }}">
 @endpush
 @section('content')
+    <x-lk.area name="orders" />
 
     <div class="container py-2 py-md-4 p-0 p-md-2 user-profile-container px-5px">
         <div class="row">

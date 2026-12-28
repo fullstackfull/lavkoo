@@ -444,6 +444,8 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         // What a composed screen draws its line from is given to the script in the money it is printed in, and is no figure of its own.
         $aboveTheTable = preg_replace('/ data-k-report-sky="[^"]*"/', '', $aboveTheTable);
         $aboveTheTable = preg_replace('#<h5>\s*<span>[^<]*:</span>\s*<span>[^<]*</span>\s*</h5>#', '', $aboveTheTable);
+        // A currency in letters stands apart from its amount; the figures below are written without that space.
+        $aboveTheTable = str_replace("\u{00A0}", '', $aboveTheTable);
 
         preg_match_all('/(?:SAR|KD|AED)[\d,]+\.\d+(?:K\+|M\+)?|-?[\d,]+\.\d{2,3}(?:SAR|KD|AED)/', $aboveTheTable, $amounts);
 

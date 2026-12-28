@@ -104,9 +104,9 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $printed = $this->linesOf($this->sheet(self::WALLET_SHEET));
 
-        $this->assertSame(["SAR\u{00A0}0.00", "SAR\u{00A0}100.50", "SAR\u{00A0}899.50"], $printed[$unrecorded], 'a sale that records no currency prints what it always printed');
-        $this->assertSame(["SAR\u{00A0}0.00", "SAR\u{00A0}50.25", "SAR\u{00A0}849.25"], $printed[$recorded], 'a recorded riyal is the riyal the sheet has always printed');
-        $this->assertSame(["KWD\u{00A0}5.505", "KWD\u{00A0}0.000", "SAR\u{00A0}5.50"], $printed[$kuwaiti], 'a dinar is printed as a dinar, with its three decimals');
+        $this->assertSame(["SAR 0.00", "SAR 100.50", "SAR 899.50"], $printed[$unrecorded], 'a sale that records no currency prints what it always printed');
+        $this->assertSame(["SAR 0.00", "SAR 50.25", "SAR 849.25"], $printed[$recorded], 'a recorded riyal is the riyal the sheet has always printed');
+        $this->assertSame(["KWD 5.505", "KWD 0.000", "SAR 5.50"], $printed[$kuwaiti], 'a dinar is printed as a dinar, with its three decimals');
     }
 
     /** Every movement the wallet's writer takes from an order: what it cost, what an edit left to pay, and the two ways money of it comes back. */
@@ -124,7 +124,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     /** @return array<string, array{type: string, printed: list<string>}> */
     public static function movementsOfAnOrder(): array
     {
-        [$given, $taken] = [["KWD\u{00A0}5.505", "KWD\u{00A0}0.000"], ["KWD\u{00A0}0.000", "KWD\u{00A0}5.505"]];
+        [$given, $taken] = [["KWD 5.505", "KWD 0.000"], ["KWD 0.000", "KWD 5.505"]];
 
         return [
             'a sale' => ['type' => 'order_place', 'printed' => $taken],
@@ -143,8 +143,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $this->walletMovement(customer: self::KUWAITI_CUSTOMER, type: 'add_fund_by_admin', amount: 100.0);
         $kuwaiti = $this->givenBackInDinars(amount: 5.505);
 
-        $this->assertSame(["KWD\u{00A0}5.505", "KWD\u{00A0}0.000", "SAR\u{00A0}105.50"], $this->linesOf($this->sheet(self::WALLET_SHEET))[$kuwaiti]);
-        $this->assertSame(["KWD\u{00A0}5.505", "KWD\u{00A0}0.000", "SAR\u{00A0}105.50"], $this->screen()['lines'][$kuwaiti]);
+        $this->assertSame(["KWD 5.505", "KWD 0.000", "SAR 105.50"], $this->linesOf($this->sheet(self::WALLET_SHEET))[$kuwaiti]);
+        $this->assertSame(["KWD 5.505", "KWD 0.000", "SAR 105.50"], $this->screen()['lines'][$kuwaiti]);
     }
 
     /** A market that keeps its customers' balances itself keeps them in its own money, and whatever was added to one, a reward included, was added as that money. */
@@ -157,8 +157,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $printed = $this->linesOf($this->sheet(self::WALLET_SHEET));
 
-        $this->assertSame(["KWD\u{00A0}5.505", "KWD\u{00A0}0.000", "KWD\u{00A0}45.505"], $printed[$kuwaiti]);
-        $this->assertSame(["KWD\u{00A0}10.000", "KWD\u{00A0}0.000", "KWD\u{00A0}55.505"], $printed[$reward]);
+        $this->assertSame(["KWD 5.505", "KWD 0.000", "KWD 45.505"], $printed[$kuwaiti]);
+        $this->assertSame(["KWD 10.000", "KWD 0.000", "KWD 55.505"], $printed[$reward]);
         $this->assertSame($printed, $this->screen()['lines']);
     }
 
@@ -172,8 +172,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $reward = $this->rewardedForAKuwaitiReferral(amount: 10.0);
 
         $this->assertSame('KWD', DB::table('wallet_transactions')->where('transaction_id', $reward)->value('currency_code'), 'the row names the order behind it');
-        $this->assertSame(["SAR\u{00A0}10.00", "SAR\u{00A0}0.00", "SAR\u{00A0}110.00"], $this->linesOf($this->sheet(self::WALLET_SHEET))[$reward]);
-        $this->assertSame(["SAR\u{00A0}10.00", "SAR\u{00A0}0.00", "SAR\u{00A0}110.00"], $this->screen()['lines'][$reward]);
+        $this->assertSame(["SAR 10.00", "SAR 0.00", "SAR 110.00"], $this->linesOf($this->sheet(self::WALLET_SHEET))[$reward]);
+        $this->assertSame(["SAR 10.00", "SAR 0.00", "SAR 110.00"], $this->screen()['lines'][$reward]);
     }
 
     public function test_a_reward_for_a_referral_is_not_added_to_the_dinars_once_the_decision_is_on(): void
@@ -182,7 +182,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $this->rewardedForAKuwaitiReferral(amount: 10.0);
         $this->theTotalsAreTakenApart();
 
-        $this->assertSame("Total Credit (KWD) - KWD\u{00A0}5.505\nTotal Credit (SAR) - SAR\u{00A0}10.00", $this->totalsOf($this->sheet(self::WALLET_SHEET))[1]);
+        $this->assertSame("Total Credit (KWD) - KWD 5.505\nTotal Credit (SAR) - SAR 10.00", $this->totalsOf($this->sheet(self::WALLET_SHEET))[1]);
     }
 
     /**
@@ -219,9 +219,9 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $this->assertSame('KWD', DB::table('wallet_transactions')->where('transaction_id', $returned)->value('currency_code'), 'the row names the order behind it');
         $this->assertEqualsWithDelta(1.468, (float) DB::table('wallet_transactions')->where('transaction_id', $returned)->value('credit'), 0.000001);
-        $this->assertSame("SAR\u{00A0}375.00", $printed[$byHand][0]);
-        $this->assertSame(["SAR\u{00A0}5.50", "SAR\u{00A0}0.00", "SAR\u{00A0}380.50"], $printed[$returned], 'the line reads as it always has');
-        $this->assertSame(["KWD\u{00A0}0.000", "KWD\u{00A0}5.505"], array_slice($printed[$sold], 0, 2));
+        $this->assertSame("SAR 375.00", $printed[$byHand][0]);
+        $this->assertSame(["SAR 5.50", "SAR 0.00", "SAR 380.50"], $printed[$returned], 'the line reads as it always has');
+        $this->assertSame(["KWD 0.000", "KWD 5.505"], array_slice($printed[$sold], 0, 2));
         $this->assertStringStartsWith('SAR', $printed[$sold][2]);
     }
 
@@ -239,7 +239,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         );
 
         $this->assertEqualsWithDelta(41.468, (float) DB::table('wallet_transactions')->where('transaction_id', $returned)->value('balance'), 0.000001);
-        $this->assertSame(["SAR\u{00A0}5.50", "SAR\u{00A0}0.00", "SAR\u{00A0}155.50"], $this->linesOf($this->sheet(self::WALLET_SHEET))[$returned]);
+        $this->assertSame(["SAR 5.50", "SAR 0.00", "SAR 155.50"], $this->linesOf($this->sheet(self::WALLET_SHEET))[$returned]);
     }
 
     /**
@@ -269,9 +269,9 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     public static function topUps(): array
     {
         return [
-            'dinars paid in Kuwait' => ['converts' => false, 'country' => 'KW', 'currency' => 'KWD', 'paid' => 25.125, 'printed' => "KWD\u{00A0}25.125"],
-            'riyals paid in Saudi Arabia' => ['converts' => false, 'country' => 'SA', 'currency' => 'SAR', 'paid' => 100.0, 'printed' => "SAR\u{00A0}100.00"],
-            'riyals paid on a platform that converts' => ['converts' => true, 'country' => 'SA', 'currency' => 'SAR', 'paid' => 100.0, 'printed' => "SAR\u{00A0}100.00"],
+            'dinars paid in Kuwait' => ['converts' => false, 'country' => 'KW', 'currency' => 'KWD', 'paid' => 25.125, 'printed' => "KWD 25.125"],
+            'riyals paid in Saudi Arabia' => ['converts' => false, 'country' => 'SA', 'currency' => 'SAR', 'paid' => 100.0, 'printed' => "SAR 100.00"],
+            'riyals paid on a platform that converts' => ['converts' => true, 'country' => 'SA', 'currency' => 'SAR', 'paid' => 100.0, 'printed' => "SAR 100.00"],
         ];
     }
 
@@ -294,8 +294,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $sheet = $this->sheet(self::WALLET_SHEET);
 
         $this->assertSame([
-            "Total Debit (KWD) - KWD\u{00A0}0.000\nTotal Debit (SAR) - SAR\u{00A0}50.25\nTotal Debit (SAR) - SAR\u{00A0}100.50",
-            "Total Credit (KWD) - KWD\u{00A0}5.505\nTotal Credit (SAR) - SAR\u{00A0}0.00\nTotal Credit (SAR) - SAR\u{00A0}0.00",
+            "Total Debit (KWD) - KWD 0.000\nTotal Debit (SAR) - SAR 50.25\nTotal Debit (SAR) - SAR 100.50",
+            "Total Credit (KWD) - KWD 5.505\nTotal Credit (SAR) - SAR 0.00\nTotal Credit (SAR) - SAR 0.00",
         ], $this->totalsOf($sheet), 'the recorded currencies by code, and what was recorded in none last');
         $this->assertEquals(60, $sheet->getRowDimension(3)->getRowHeight(), 'three lines do not fit in the height of two');
     }
@@ -306,7 +306,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $this->givenBackInDinars(amount: 5.505);
         $this->theTotalsAreTakenApart();
 
-        $this->assertSame(["Total Debit - KWD\u{00A0}0.000", "Total Credit - KWD\u{00A0}5.505"], $this->totalsOf($this->sheet(self::WALLET_SHEET)));
+        $this->assertSame(["Total Debit - KWD 0.000", "Total Credit - KWD 5.505"], $this->totalsOf($this->sheet(self::WALLET_SHEET)));
     }
 
     /** A platform whose rows name nothing prints the sheet it has always printed, whatever was decided. */
@@ -357,7 +357,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $screen = $this->screen();
 
         $this->assertSame($this->linesOf($this->sheet(self::WALLET_SHEET)), $screen['lines']);
-        $this->assertContains(["KWD\u{00A0}5.505", "KWD\u{00A0}0.000", "SAR\u{00A0}5.50"], $screen['lines']);
+        $this->assertContains(["KWD 5.505", "KWD 0.000", "SAR 5.50"], $screen['lines']);
         $this->assertSame(['Came in', 'Went out', 'Balance after'], $screen['headings'], 'no one sign is the sign of every line');
     }
 
@@ -368,11 +368,11 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
             'credit' => 25.125, 'admin_bonus' => 10, 'balance' => 35.125, 'transaction_type' => 'add_fund', 'storefront_country' => 'KW', 'currency_code' => 'KWD',
         ]);
 
-        $this->assertSame([$topUp => ["KWD\u{00A0}25.125 + SAR\u{00A0}10.00 Admin bonus", "KWD\u{00A0}0.000", "SAR\u{00A0}35.12"]], $this->screen()['lines']);
+        $this->assertSame([$topUp => ["KWD 25.125 + SAR 10.00 Admin bonus", "KWD 0.000", "SAR 35.12"]], $this->screen()['lines']);
 
         $this->kuwaitKeepsItsOwnBalances(opening: 0.0);
 
-        $this->assertSame([$topUp => ["KWD\u{00A0}25.125 + KWD\u{00A0}10.000 Admin bonus", "KWD\u{00A0}0.000", "KWD\u{00A0}35.125"]], $this->screen()['lines']);
+        $this->assertSame([$topUp => ["KWD 25.125 + KWD 10.000 Admin bonus", "KWD 0.000", "KWD 35.125"]], $this->screen()['lines']);
     }
 
     /** A page in one currency names it at the head of its columns, as it always has. */
@@ -383,7 +383,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $this->assertSame([
             'headings' => ['Came in (SAR)', 'Went out (SAR)', 'Balance after (SAR)'],
-            'lines' => [$sale => ["SAR\u{00A0}0.00", "SAR\u{00A0}100.50", "SAR\u{00A0}899.49"]],
+            'lines' => [$sale => ["SAR 0.00", "SAR 100.50", "SAR 899.49"]],
         ], $this->screen());
     }
 
@@ -571,7 +571,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     {
         preg_match_all('/' . preg_quote(rtrim($cell, '>'), '/') . '[^>]*>(.*?)<\/t[dh]>/s', $html, $cells);
 
-        return array_map(static fn (string $text): string => trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($text)))), $cells[1]);
+        return array_map(static fn (string $text): string => trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags($text)))), $cells[1]);
     }
 
     /** @return array{string, string} the debit and the credit above the table */

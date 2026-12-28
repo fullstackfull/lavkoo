@@ -3,7 +3,7 @@
 @section('title', translate('seller_verification'))
 
 @section('content')
-    <x-k.area name="trade" />
+    <x-k.area name="trade" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('seller_verification')" :subtitle="translate('review_seller_identity_and_business_documents')">
             <x-slot:actions>

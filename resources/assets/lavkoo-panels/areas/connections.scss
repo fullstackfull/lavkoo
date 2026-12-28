@@ -320,3 +320,10 @@
   .k-taken__table .k-taken__do { justify-content: flex-end; .k-btn:not(.k-btn--icon) { height: auto; min-height: 28px; padding-block: 4px; line-height: 1.35; white-space: normal; text-align: center; } }
 }
 @container k-rows (max-width: 1000px) { .k-taken__table .k-taken__do { flex-wrap: wrap; } .k-taken__table .k-cell--grows { min-width: 148px; } .k-taken__table td.k-cell--do { padding-inline: 4px; } .k-taken__table :is(.k-cell--sum, .k-cell--stands, .k-cell--when) { padding-inline-end: 6px; } }
+
+// The pages beside the payments, one sheet for each.
+@import "connections/messages";
+@import "connections/letters";
+@import "connections/places";
+@import "connections/doors";
+@import "connections/vaults";

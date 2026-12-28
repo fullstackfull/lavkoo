@@ -192,7 +192,7 @@ class PanelCustomerViewTest extends PanelAddressTestCase
 
         $page = $this->pageOfTheCustomer();
 
-        $figureAndReason = '/<p[^>]*>-20<\/p>\s*<p[^>]*>[^<]+<\/p>\s*<p[^>]*data-k-owed>.*?<\/svg>\s*<span>' . preg_quote($reason, '/') . '<\/span>/su';
+        $figureAndReason = '/<p[^>]*>-20<\/p>\s*<p[^>]*data-k-owed>.*?<\/svg>\s*<span>' . preg_quote($reason, '/') . '<\/span>/su';
         $this->assertMatchesRegularExpression($figureAndReason, $page);
         $this->assertSame(1, substr_count($page, $reason), 'and nowhere else on the page');
     }

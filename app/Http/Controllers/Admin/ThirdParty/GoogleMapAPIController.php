@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\ThirdParty;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
+use App\Services\Settings\MaskedCredentials;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +39,12 @@ class GoogleMapAPIController extends BaseController
     public function update(Request $request): RedirectResponse
     {
         $this->businessSettingRepo->updateOrInsert(type: 'map_api_key', value: $request['map_api_key'] ?? '');
-        $this->businessSettingRepo->updateOrInsert(type: 'map_api_key_server', value: $request['map_api_key_server'] ?? '');
+        // The key of the server is shown as a mask while the masks are on (G-16); a mask that comes back means the key that is kept.
+        $serverKey = app(MaskedCredentials::class)->restore(
+            submitted: ['map_api_key_server' => $request['map_api_key_server'] ?? ''],
+            stored: ['map_api_key_server' => getWebConfig(name: 'map_api_key_server')],
+        );
+        $this->businessSettingRepo->updateOrInsert(type: 'map_api_key_server', value: $serverKey['map_api_key_server']);
         $this->businessSettingRepo->updateOrInsert(type: 'map_api_status', value: $request->get('status', 0));
 
         updateSetupGuideCacheKey(key: 'google_map_apis', panel: 'admin');

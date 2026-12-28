@@ -3,7 +3,7 @@
 @section('title', translate('commission_rules'))
 
 @section('content')
-    <x-k.area name="trade" />
+    <x-k.area name="trade" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('commission_rules')" :subtitle="translate('the_first_rule_from_the_top_that_fits_is_taken')">
             <x-slot:actions>
@@ -98,8 +98,8 @@
                 </div>
             </fieldset>
             <div class="k-newrule__two">
-                <x-k.field :label="translate('starts_at')" for="rule-starts"><input type="date" name="starts_at" id="rule-starts" class="form-control"></x-k.field>
-                <x-k.field :label="translate('ends_at')" for="rule-ends"><input type="date" name="ends_at" id="rule-ends" class="form-control"></x-k.field>
+                <x-k.field :label="translate('starts_at')" for="rule-starts"><input type="date" name="starts_at" id="rule-starts" class="form-control" data-k-day="{{ translate('at_once') }}"></x-k.field>
+                <x-k.field :label="translate('ends_at')" for="rule-ends"><input type="date" name="ends_at" id="rule-ends" class="form-control" data-k-day="{{ translate('without_an_end') }}"></x-k.field>
             </div>
             <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_higher_number_is_read_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="10"></x-k.field>
             <label class="k-yesno" for="is_active"><b>{{ translate('active') }}</b><input type="checkbox" name="is_active" value="1" class="k-switch" id="is_active" checked></label>

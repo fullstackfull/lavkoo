@@ -3,6 +3,7 @@
 @section('title', translate('verify'))
 
 @section('content')
+    <x-lk.area name="account" />
     <div class="container py-4 py-lg-5 my-4 __inline-7">
         <div class="row justify-content-center">
             <div class="col-md-6 col-xl-5">

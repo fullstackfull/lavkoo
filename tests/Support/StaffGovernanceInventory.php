@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\Employee\CustomRoleController;
 use App\Http\Controllers\Admin\Employee\EmployeeController;
 use App\Http\Controllers\Admin\Marketplace\ApprovalController;
 use App\Http\Controllers\Admin\Marketplace\AuditLogController;
+use App\Http\Controllers\Admin\Marketplace\ExchangeRateController;
+use App\Http\Controllers\Admin\Marketplace\SettlementController;
 use App\Http\Controllers\Admin\OperationalCosts\ContractController;
 use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -67,6 +69,14 @@ final class StaffGovernanceInventory
         ApprovalController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Reads the admins table for the NAMES of the employees who asked for the changes that wait (ApprovalInbox::namesOfTheAskers), to print them beside each request. It reaches no employee\'s row as an employee. Which requests a restricted employee is shown and may decide is judged for the request itself, by ApprovalAccess: a module of theirs and a country of theirs, and what belongs to the whole platform only by an administrator without a restriction. AnApprovalIsAnsweredByItsOwnModuleAndCountryTest drives both.',
+        ],
+        ExchangeRateController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the admins table for the NAMES of the employees who changed a rate, to print them beside the change. It reaches no employee\'s row as an employee: no role, no country, no switching off. The rates are the whole installation\'s and belong to no market.',
+        ],
+        SettlementController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the admins table for the NAME of the employee who approved a settlement, to print it on the statement. It reaches no employee\'s row as an employee. The settlements themselves are scoped by the shops and markets they are of.',
         ],
         ProductDestinationPermissionController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

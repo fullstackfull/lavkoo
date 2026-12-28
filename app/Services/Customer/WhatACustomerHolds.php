@@ -26,7 +26,7 @@ final readonly class WhatACustomerHolds
     /**
      * `left` is how much of all that ever came in is still there, from 0 to 1, and null while nothing came in.
      *
-     * @return array{wallet: list<array{where: ?string, says: string, isBelowZero: bool, left: ?float}>, points: list<array{where: ?string, says: string, isBelowZero: bool, left: ?float}>}|null null for whoever may not be told
+     * @return array{wallet: list<array{where: ?string, says: string, isNothing: bool, isBelowZero: bool, left: ?float}>, points: list<array{where: ?string, says: string, isNothing: bool, isBelowZero: bool, left: ?float}>}|null null for whoever may not be told
      */
     public function of(User $customer): ?array
     {
@@ -55,7 +55,7 @@ final readonly class WhatACustomerHolds
     /**
      * @param callable(Builder): float $cameIn
      * @param callable(string, float|int|null): string $write
-     * @return list<array{where: ?string, says: string, isBelowZero: bool, left: ?float}>
+     * @return list<array{where: ?string, says: string, isNothing: bool, isBelowZero: bool, left: ?float}>
      */
     private function told(MarketBalanceKind $kind, User $customer, callable $cameIn, callable $write): array
     {
@@ -68,6 +68,7 @@ final readonly class WhatACustomerHolds
             return [
                 'where' => $market === '' ? null : StorefrontChoice::nameOf(country: $market),
                 'says' => $write($market, $amount),
+                'isNothing' => (float) $amount === 0.0,
                 'isBelowZero' => $amount < 0,
                 'left' => $came > 0 ? max(0.0, min(1.0, (float) $amount / $came)) : null,
             ];
