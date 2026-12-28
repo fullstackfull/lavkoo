@@ -15,7 +15,7 @@
         "uploads": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "A workbench: the chapters hang on a string with how much of each is filled, the product stands beside them as the customer meets it (card, phone, computer) and follows every key, the bar at the foot names what is still missing and leads there"
+        "composed": "A bench: the product grows on a lit stage as the customer will meet it, in the list, on a phone or a computer, with its price written by the shop, its stock in a bottle or its file as a sheet of paper, while the chapters of the form fill their beads"
     },
     "resources/views/admin-views/product/barcode.blade.php": {
         "name": "Barcode",
@@ -71,7 +71,7 @@
         "uploads": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "Every kind of a file is a sheet of paper with its ending on it, its price and its code beside it; without kinds the one file lies there as itself"
+        "composed": "Every kind of a file is a sheet of paper with its ending on it, its price and its code beside it; without kinds the one file lies there as itself, and the same sheets stand on the stage"
     },
     "resources/views/admin-views/product/partials/_glance.blade.php": {
         "name": "Glance",
@@ -87,7 +87,7 @@
         "fields": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "One matrix of all kinds with a line that fills them all at once; on a phone each kind is a folded line that says its price and stock"
+        "composed": "One matrix of all kinds with a line that fills them all at once; on a phone each kind is a folded line that says its price with the currency and its stock"
     },
     "resources/views/admin-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
@@ -169,7 +169,7 @@
         "uploads": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "The same bench with the stored product on it: the bottle shows stock against its limit, the bar names what was changed, and the copy from the gallery opens here as a new product"
+        "composed": "The same bench holding a product that exists: what was changed is named in the bar at the foot, its market stands still, and its place on every sales channel is told in the words of a shopkeeper"
     },
     "resources/views/admin-views/product/updated-product-list.blade.php": {
         "name": "Updated product list",

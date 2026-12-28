@@ -12994,4 +12994,11 @@ return [
 	'script_word_look_into_the_file' => 'Pulsa para abrir el archivo',
 	'the_title_text_and_picture_for_those_who_search_or_receive_the_link' => 'El título, el texto y la imagen para quien busca o recibe el enlace',
 	'shipping_and_delivery' => 'Envío y entrega',
+	'type_a_word_and_press_enter' => 'Escriba una palabra y pulse Enter',
+	'quantity_in_stock' => 'Existencias',
+	'least_per_order' => 'Mínimo por pedido',
+	'title_in_search_results' => 'Título en los resultados de búsqueda',
+	'text_below_the_title' => 'Texto debajo del título',
+	'one_or_two_sentences_that_make_people_open_the_page' => 'Una o dos frases que inviten a abrir la página',
+	'photo_of_a_colour' => 'foto de :colour',
 ];

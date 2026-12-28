@@ -5828,4 +5828,11 @@ return [
 	'script_word_look_into_the_file' => 'ফাইল খুলতে চাপুন',
 	'the_title_text_and_picture_for_those_who_search_or_receive_the_link' => 'যারা খোঁজেন বা লিংক পান তাদের জন্য শিরোনাম, লেখা ও ছবি',
 	'shipping_and_delivery' => 'শিপিং ও ডেলিভারি',
+	'type_a_word_and_press_enter' => 'একটি শব্দ লিখে Enter চাপুন',
+	'quantity_in_stock' => 'মজুদ পরিমাণ',
+	'least_per_order' => 'অর্ডারে সর্বনিম্ন',
+	'title_in_search_results' => 'অনুসন্ধানের ফলাফলে শিরোনাম',
+	'text_below_the_title' => 'শিরোনামের নিচের লেখা',
+	'one_or_two_sentences_that_make_people_open_the_page' => 'এক-দুইটি বাক্য, যা পাতাটি খুলতে উৎসাহ দেয়',
+	'photo_of_a_colour' => ':colour রঙের ছবি',
 ];

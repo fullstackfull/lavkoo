@@ -110,7 +110,7 @@ function askForKinds() {
 let productAddUpdateMessages = $('#product-add-update-messages');
 
 document.addEventListener("click", async function(e) {
-    if (e.target.classList.contains("product-add-requirements-check")) {
+    if (e.target.closest(".product-add-requirements-check")) {
         Swal.fire({
             title: productAddUpdateMessages?.data('are-you-sure'),
             text: productAddUpdateMessages?.data('want-to-add'),

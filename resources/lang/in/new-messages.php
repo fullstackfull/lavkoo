@@ -5679,4 +5679,11 @@ return [
 	'script_word_look_into_the_file' => 'फ़ाइल खोलने के लिए दबाएँ',
 	'the_title_text_and_picture_for_those_who_search_or_receive_the_link' => 'खोजने या लिंक पाने वालों के लिए शीर्षक, पाठ और तस्वीर',
 	'shipping_and_delivery' => 'शिपिंग और डिलीवरी',
+	'type_a_word_and_press_enter' => 'एक शब्द लिखें और Enter दबाएँ',
+	'quantity_in_stock' => 'स्टॉक में मात्रा',
+	'least_per_order' => 'प्रति ऑर्डर न्यूनतम',
+	'title_in_search_results' => 'खोज परिणामों में शीर्षक',
+	'text_below_the_title' => 'शीर्षक के नीचे का पाठ',
+	'one_or_two_sentences_that_make_people_open_the_page' => 'एक-दो वाक्य जो पेज खोलने को प्रेरित करें',
+	'photo_of_a_colour' => ':colour रंग की तस्वीर',
 ];
