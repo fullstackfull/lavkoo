@@ -12,7 +12,7 @@
         ],
         "fields": 3,
         "uploads": 1,
-        "old look": 11,
+        "old look": 2,
         "state": "waits"
     },
     "resources/views/admin-views/pages-and-media/company-reliability/index.blade.php": {
@@ -127,7 +127,7 @@
         ],
         "fields": 4,
         "uploads": 1,
-        "old look": 13,
+        "old look": 2,
         "state": "waits"
     }
 }
