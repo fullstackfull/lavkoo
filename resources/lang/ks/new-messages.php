@@ -16087,4 +16087,11 @@ return [
 	'other_ways' => 'طرق أخرى',
 	'what_sells_best_will_stand_here' => 'هنا تقف منتجاتك الأكثر مبيعًا بعد أول طلب يصل إلى صاحبه.',
 	'no_stars_yet' => 'لا تقييمات بعد',
+	'must_leave_the_house_today' => 'يجب أن يخرج اليوم',
+	'their_time_ends_today' => 'ينتهي وقتها اليوم',
+	'should_have_left_by' => 'كان موعده',
+	'leaves_before' => 'يخرج قبل',
+	'all_that_wait_the_oldest_first' => 'كل ما ينتظر، الأقدم أولا',
+	'nothing_has_to_leave_today' => 'لا طلب ينتظر الخروج اليوم',
+	'where_were_they_sold' => 'أين بيعت؟',
 ];

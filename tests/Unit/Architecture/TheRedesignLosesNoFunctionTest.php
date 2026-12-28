@@ -310,6 +310,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_EARNINGS_ARE_ONE_DRAWING = 'areas/shop-day.js draws one currency at a time from data-k-earned, which carries the same income and commission, their words and the names of the days in the reader\'s language';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/order/list.blade.php :: data-placement' => 'the sentence of a hint beside the title; it stands with the figure it belongs to',
+        'resources/views/vendor-views/order/list.blade.php :: data-title' => 'the same hint',
         'resources/views/vendor-views/dashboard/index.blade.php :: #brand-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
         'resources/views/vendor-views/dashboard/index.blade.php :: #brands-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
         'resources/views/vendor-views/dashboard/index.blade.php :: #business-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
