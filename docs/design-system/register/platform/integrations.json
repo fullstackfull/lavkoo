@@ -7,10 +7,10 @@
         "forms": [
             "admin.integrations.cart-marketing.send"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Who left a basket stands in the order of the time that passed, the phone beside it shows what the message is filled with for the one who is ticked, and a strip says whether WhatsApp is linked in each market."
     },
     "resources/views/admin-views/integrations/index.blade.php": {
         "name": "Integrations",
