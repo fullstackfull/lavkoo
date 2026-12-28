@@ -19409,4 +19409,5 @@ return [
 	'reading_variant_stock_index' => 'Acceso rápido al stock de variantes',
 	'reading_stored_inventory_history' => 'Cómo estaba el stock antes',
 	'what_paytabs_answered_could_not_be_read' => 'No se pudo leer lo que respondió PayTabs',
+	'source' => 'Origen',
 ];

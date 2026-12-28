@@ -12092,4 +12092,5 @@ return [
 	'reading_variant_stock_index' => 'किस्मों के स्टॉक तक तेज़ पहुँच',
 	'reading_stored_inventory_history' => 'पहले स्टॉक कैसा था',
 	'what_paytabs_answered_could_not_be_read' => 'PayTabs का जवाब नहीं पढ़ा जा सका',
+	'source' => 'स्रोत',
 ];
