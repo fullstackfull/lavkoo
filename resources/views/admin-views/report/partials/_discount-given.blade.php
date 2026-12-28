@@ -10,7 +10,7 @@
             @php([$country, $sum] = [MoneyOnThePage::countryOf(countedIn: $block), orderMoney(order: $block, amount: $block['statistics']['total_discount'])])
             <div>
                 @if (count($discount_blocks) > 1)
-                    <dt @class(['visually-hidden' => $country && str_contains($sum, orderCurrencyCode(order: $block))])>{{ orderCurrencyCode(order: $block) }}</dt>
+                    <dt{!! $country && str_contains($sum, orderCurrencyCode(order: $block)) ? ' class="visually-hidden"' : '' !!}>{{ orderCurrencyCode(order: $block) }}</dt>
                     @if ($country)<dd class="k-codes__of"><x-k.flag :market="$country" :size="20" /> {{ StorefrontChoice::nameOf(country: $country) }}</dd>@endif
                 @endif
                 <dd dir="ltr">{{ $sum }}</dd>
