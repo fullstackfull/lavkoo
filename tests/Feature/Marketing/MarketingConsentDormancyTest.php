@@ -4,6 +4,7 @@ namespace Tests\Feature\Marketing;
 
 use App\Mail\AbandonedCartReminderMail;
 use App\Services\Marketing\MarketingConsentGate;
+use App\Services\Notification\LetterLook;
 use App\Services\Retention\AbandonedCartService;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -159,11 +160,11 @@ class MarketingConsentDormancyTest extends MarketingConsentTestCase
             $html = $mail->render();
             $this->assertStringNotContainsString('unsubscribe', $html);
 
-            // The foot every letter has, exactly: the name of the shop, the one line that says why, and what follows it in a letter without a link.
+            // The foot every letter has, exactly: the name of the shop once, and after the marks the one line that says why, with nothing behind it.
+            $this->assertStringContainsString('<div ' . LetterLook::of(part: 'foot-name') . ">{$this->companyLine()}</div>\n", $html);
             $this->assertStringContainsString(
-                "    <div class=\"lk-mail-foot-name\">{$this->companyLine()}</div>\n"
-                . "    <p>You are receiving this because you left items in your cart on our store</p>\n"
-                . "    <div class=\"lk-mail-contact\">",
+                '<p ' . LetterLook::of(part: 'foot-said') . ">You are receiving this because you left items in your cart on our store</p>\n"
+                . "        </td>\n",
                 $html,
                 'The dormant message carries something the switch should have kept out of it, down to its whitespace.'
             );

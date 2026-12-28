@@ -10,11 +10,11 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 849 | 572 | 58 | 219 | 464 | 929 | 293 | 3568 | 175 |
-| [The platform panel](#the-platform-panel) | 487 | 424 | 24 | 39 | 295 | 691 | 158 | 2492 | 120 |
+| **All** | 849 | 609 | 58 | 182 | 464 | 929 | 314 | 3568 | 175 |
+| [The platform panel](#the-platform-panel) | 487 | 443 | 24 | 20 | 295 | 691 | 179 | 2492 | 120 |
 | [The vendor panel](#the-vendor-panel) | 108 | 62 | 0 | 46 | 73 | 125 | 64 | 507 | 22 |
 | [The website](#the-website) | 205 | 86 | 34 | 85 | 96 | 113 | 35 | 569 | 33 |
-| [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
+| [Letters and sheets](#letters-and-sheets) | 49 | 18 | 0 | 31 | 0 | 0 | 36 | 0 | 0 |
 
 ## The platform panel
 
@@ -30,7 +30,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [banner](platform/banner.json) | 4 | 4 | 0 | 0 | 0 | 4 | 0 | 29 | 4 |
 | [blog](platform/blog.json) | 7 | 6 | 1 | 0 | 12 | 22 | 0 | 100 | 17 |
 | [brand](platform/brand.json) | 3 | 3 | 0 | 0 | 2 | 5 | 0 | 15 | 8 |
-| [business-settings](platform/business-settings.json) | 46 | 23 | 4 | 19 | 9 | 42 | 8 | 296 | 13 |
+| [business-settings](platform/business-settings.json) | 46 | 42 | 4 | 0 | 9 | 42 | 29 | 296 | 13 |
 | [category](platform/category.json) | 4 | 4 | 0 | 0 | 4 | 6 | 0 | 49 | 16 |
 | [chatting](platform/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
@@ -137,5 +137,5 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| [letters](papers/letters.json) | 18 | 0 | 0 | 18 | 0 | 0 | 5 | 0 | 0 |
+| [letters](papers/letters.json) | 18 | 18 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
 | [sheets](papers/sheets.json) | 31 | 0 | 0 | 31 | 0 | 0 | 31 | 0 | 0 |

@@ -66,78 +66,98 @@
     "resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php": {
         "name": "Order received",
         "kind": "page",
-        "tables": 2,
+        "tables": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The bell of the counter rang: the button into the order, and a torn slip with its goods and sums"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/account-block.blade.php": {
         "name": "Account block",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The candle has gone out in the dusk: the account is closed for now, and the foot says who can open it"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/account-unblock.blade.php": {
         "name": "Account unblock",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The door is open again in its niche, and the button leads through it into the shop"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/add-fund-to-wallet.blade.php": {
         "name": "Add fund to wallet",
         "kind": "page",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The amount that came in, large on a gold ticket, with the balance after it and the facts of the movement below"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-download.blade.php": {
         "name": "Digital product download",
         "kind": "page",
-        "tables": 1,
+        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The present in the light of a lamp, the button that fetches the file, and a slip with what the download asks for and what was bought"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-otp.blade.php": {
         "name": "Digital product otp",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The ticket that opens a download, with its code large on gold"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/forgot-password.blade.php": {
         "name": "Forgot password",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The lock in its round light, one button to a new password, the address beneath it, and a calm word for whoever did not ask"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/order-place.blade.php": {
         "name": "Order place",
         "kind": "page",
-        "tables": 2,
+        "tables": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "How far the order is: the parcel in its niche, the lit first station of its road, the button that follows it, and a torn receipt with photographs, sums and the address"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-from-pos.blade.php": {
         "name": "Registration from pos",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The receipt of the till in the niche: an account was made there, and one button gives it a password of its own"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-verification.blade.php": {
         "name": "Registration verification",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two rings that are not joined yet, and the code on a gold ticket that joins the address to the account"
     },
     "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration.blade.php": {
         "name": "Registration",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The open door in the street of shops, the merchant's welcome, and the button that leads in"
     },
     "resources/views/admin-views/business-settings/email-template/delivery-man-mail-template/reset-password-verification.blade.php": {
         "name": "Reset password verification",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The van on the road and the code of a new password on a gold ticket, readable in the sun"
     },
     "resources/views/admin-views/business-settings/email-template/index.blade.php": {
         "name": "Email templates",
@@ -187,45 +207,58 @@
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-activation.blade.php": {
         "name": "Account activation",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The rings are closed again in their niche, and the button leads back to the desk of the shop"
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-suspended.blade.php": {
         "name": "Account suspended",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The lamp of a shop is out: a candle in the dusk, what it means, and who settles it"
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/forgot-password.blade.php": {
         "name": "Forgot password",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The lock in its round light for a shop: one button to a new password, and what to do when nobody asked"
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/order-received.blade.php": {
         "name": "Order received",
         "kind": "page",
-        "tables": 2,
+        "tables": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The open box in the street of shops: the button into the order, and a torn slip with the goods to pack and what they come to"
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-approved.blade.php": {
         "name": "Registration approved",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shelf is up and filled: the shop may sell from now on, and the button leads to its desk"
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-denied.blade.php": {
         "name": "Registration denied",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two rings that did not join, in the dusk, with the merchant's reason and where to ask"
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration.blade.php": {
         "name": "Registration",
         "kind": "page",
+        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The hourglass in the street of shops and the road of a request: received, read, open"
     },
     "resources/views/admin-views/business-settings/invoice-settings/index.blade.php": {
         "name": "Invoice Settings",

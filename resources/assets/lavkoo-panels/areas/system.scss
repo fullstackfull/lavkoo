@@ -258,7 +258,7 @@ p.k-told { margin: 6px 0 12px; padding: 11px 16px; border-radius: 16px; span { c
 .k-leaves__forget { grid-column: 2 / -1; }
 .k-unfolded { border-radius: 26px; background: #e9e1cf; box-shadow: var(--p-shadow-card, 0 18px 40px -26px rgb(6 41 27 / .5)); overflow: hidden; }
 .k-unfolded__head { display: flex; align-items: center; gap: 9px; margin: 0; padding: 14px 20px; background: linear-gradient(120deg, #06301f, #0c5a3f); color: #f7e6c8; font-size: 14px; font-weight: 700; }
-.k-unfolded__sheet { display: grid; padding: 0; background: #f7f2e6; > * { min-width: 0; } .lk-mail.lk-mail :is(h1, h2, h3) { color: #0b2f21 !important; } .lk-mail img { display: inline-block; /* as in a letter box, so what is centred there is centred here */ } }
+.k-unfolded__sheet { display: grid; padding: 0; background: #f7f2e6; > * { min-width: 0; } .lk-mail img { display: inline-block; /* as in a letter box, so what is centred there is centred here */ } }
 .k-tongue-sheet { display: grid; gap: 18px; &.d-none { display: none; } .k-field { margin: 0; } }
 .k-tongue-sheet__word { display: flex; gap: 9px; margin: 0; color: var(--p-text-2); font-size: 13.5px; line-height: 1.65; svg { flex: none; margin-top: 3px; } }
 .k-filled-in { display: flex; margin-top: 18px; flex-wrap: wrap; gap: 8px; padding: 16px 18px; border-radius: 20px; background: var(--p-well); p { flex-basis: 100%; margin: 0 0 4px; color: var(--p-text-2); font-size: 13.5px; } button { display: grid; justify-items: start; padding: 7px 14px; border: 0; border-radius: 14px; background: var(--p-surface); box-shadow: inset 0 0 0 1px var(--p-line); color: var(--p-text); text-align: start; &:hover { background: var(--p-fill-2); } } b { font-size: 13px; font-weight: 700; } bdi { color: var(--p-muted); font-size: 12px; } }

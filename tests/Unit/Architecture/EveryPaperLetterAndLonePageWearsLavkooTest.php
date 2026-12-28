@@ -3,6 +3,7 @@
 namespace Tests\Unit\Architecture;
 
 use App\Services\Documents\Paper;
+use App\Services\Notification\LetterLook;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -29,6 +30,26 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
         foreach ($letters as $letter) {
             $this->assertMatchesRegularExpression('/<x-letter|components\.letter|email-templates\./', $letter->getContents(), $letter->getRelativePathname());
             $this->assertNoOldColour($letter->getContents(), $letter->getRelativePathname());
+        }
+    }
+
+    /** Several mail programs drop a style sheet, and all of them drop one that stands in the body: a letter carries its dress on each part, and the sheet in its head is for phones and dark screens. */
+    public function test_a_letter_wears_its_dress_on_each_of_its_parts(): void
+    {
+        $views = collect(['views/email-templates', 'views/components/letter', 'views/admin-views/business-settings/email-template'])
+            ->flatMap(fn (string $folder) => File::allFiles(resource_path($folder)));
+        $asked = $views->flatMap(function ($view) {
+            if (!str_ends_with($view->getPathname(), 'email-templates/partials/style.blade.php')) {
+                $this->assertStringNotContainsString('<style', $view->getContents(), $view->getRelativePathname());
+            }
+            preg_match_all("/LetterLook::(?:of|style)\(part: '([a-z-]+)'/", $view->getContents(), $parts);
+
+            return $parts[1];
+        })->unique();
+
+        $this->assertGreaterThan(30, $asked->count());
+        foreach ($asked as $part) {
+            $this->assertMatchesRegularExpression('/^class="lk-mail-' . $part . '" style="[^"{}]+"$/', LetterLook::of(part: $part)->toHtml(), $part);
         }
     }
 
