@@ -343,7 +343,7 @@
     "resources/views/theme-sections/types/split_banner.blade.php": {
         "name": "Split banner",
         "kind": "answer",
-        "old look": 6,
+        "old look": 5,
         "state": "waits"
     },
     "resources/views/theme-sections/types/stats_bar.blade.php": {
@@ -355,7 +355,7 @@
     "resources/views/theme-sections/types/store_banner.blade.php": {
         "name": "Store banner",
         "kind": "answer",
-        "old look": 18,
+        "old look": 17,
         "state": "waits"
     },
     "resources/views/theme-sections/types/stories.blade.php": {

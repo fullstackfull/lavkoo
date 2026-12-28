@@ -8,7 +8,7 @@
             "order_successfully"
         ],
         "tables": 1,
-        "old look": 54,
+        "old look": 28,
         "state": "waits"
     },
     "resources/themes/default/web-views/maintenance-mode.blade.php": {
