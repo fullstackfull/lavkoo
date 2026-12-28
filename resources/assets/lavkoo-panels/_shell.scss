@@ -87,12 +87,11 @@ body.v2-active::before {
 }
 .v2-rail-label {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
   text-transform: capitalize;
 }
 [dir="rtl"] .v2-rail-label { font-size: 12.5px; font-weight: 700; }
@@ -214,7 +213,7 @@ body.v2-active::before {
 .app-v2 > .v2-ctxpanel .v2-setup-guide-chev { background: none; }
 .app-v2 > .v2-ctxpanel .v2-setup-guide-icon { width: 44px; height: 44px; background: none; }
 .app-v2 > .v2-ctxpanel .v2-setup-guide-title { font-size: 14px; }
-.app-v2 > .v2-ctxpanel .v2-setup-guide-sub { font-size: 12.5px; line-height: 1.5; }
+.app-v2 > .v2-ctxpanel .v2-setup-guide-sub { font-size: 12.5px; line-height: 1.5; white-space: nowrap; }
 .v2-version-badge { padding: 4px 18px 10px; }
 .v2-rail-flyout { @include glass; background: var(--p-surface); border-color: var(--p-line); border-radius: var(--p-r); box-shadow: var(--p-float); color: var(--p-text); }
 

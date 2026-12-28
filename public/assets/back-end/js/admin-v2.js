@@ -1020,7 +1020,9 @@
     // to the last cached menu trail.
     // The menu knows the place of this page: the trail of the page before it, which may stand in another section, does not speak for it.
     const saved = trail.itemLabel && !trail.isFallbackItem ? trail : readTrail() || trail;
-    const pageLabel = getCurrentPageLabel();
+    // A page that is called like its place in the menu is said once.
+    const heading = getCurrentPageLabel();
+    const pageLabel = heading === (saved.childLabel || saved.itemLabel) ? '' : heading;
     const parts = [];
     if (saved.sectionLabel) parts.push(crumbAnchor('v2-primary-crumb', saved.sectionHref, saved.sectionLabel));
     if (saved.itemLabel) {
