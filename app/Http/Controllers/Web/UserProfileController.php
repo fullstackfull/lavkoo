@@ -94,6 +94,14 @@ class UserProfileController extends Controller
         $this->middleware('customer')->only(['address_store', 'address_edit', 'address_update', 'address_delete']);
     }
 
+    /** The way into the account: who this is, what is on its way to him, and every room of it. */
+    public function accountHall(): View
+    {
+        $ordersOfTheCustomer = $this->order->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0']);
+
+        return view(VIEW_FILE_NAMES['account_hall'], ['orderOnItsWay' => OrderOnItsRoad::nearestToTheDoor(orders: $ordersOfTheCustomer)]);
+    }
+
     public function user_account(Request $request)
     {
         $country_restrict_status = getWebConfig(name: 'delivery_country_restriction');
@@ -205,7 +213,7 @@ class UserProfileController extends Controller
     {
         if ($refusal = $this->addressFormRefusal($request)) {
             Toastr::error($refusal);
-            return back();
+            return back()->withInput();
         }
 
         $this->storefrontAddresses->addToAddressBook(attributes: $this->addressAttributes($request), input: $this->structuredAddressInput($request));
@@ -245,7 +253,7 @@ class UserProfileController extends Controller
     {
         if ($refusal = $this->addressFormRefusal($request)) {
             Toastr::error($refusal);
-            return back();
+            return back()->withInput();
         }
 
         $address = $this->storefrontAddresses->findInAddressBook($request->id);
@@ -780,9 +788,7 @@ class UserProfileController extends Controller
 
         if (!isset($user)) {
             if (!is_string($request['phone_number'])) {
-                Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id']]);
+                return redirect()->route('track-order.index', ['order_id' => $request['order_id']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
 
             if ($order && $order->is_guest) {
@@ -793,8 +799,7 @@ class UserProfileController extends Controller
                     ->whereHas('details')
                     ->first();
             } else {
-                Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+                return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
         } else {
             $order = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->first();
@@ -822,8 +827,7 @@ class UserProfileController extends Controller
             return $this->trackingPageOf(orderDetails: $orderExist, phone: $user_phone);
         }
 
-        Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-        return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+        return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
     }
 
     private function trackingPageOf(Order $orderDetails, ?string $phone): View

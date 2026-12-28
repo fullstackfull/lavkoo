@@ -2,11 +2,12 @@
 @use('App\Services\Storefront\OrderInvoiceIssuer')
 @props(['order', 'settings' => []])
 @php
-    $lines = OrderInvoiceIssuer::lines($order) ?? array_values(array_filter([
+    $frozen = OrderInvoiceIssuer::lines($order);
+    $lines = $frozen ?? array_values(array_filter([
         ['label' => null, 'value' => getWebConfig(name: 'shop_address')],
         !empty($settings['business_identity_status']) ? ['label' => $settings['business_identity'], 'value' => $settings['business_identity_value']] : null,
     ]));
-    $isFrozen = OrderInvoiceIssuer::lines($order) !== null;
+    $isFrozen = $frozen !== null;
 @endphp
 <div class="deed-quiet">{{ translate('issued_by') }}</div>
 @if (!$isFrozen)

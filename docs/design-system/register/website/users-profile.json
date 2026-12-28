@@ -8,23 +8,22 @@
             "address-update"
         ],
         "fields": 19,
-        "old look": 8,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The one form of the address book: what place it is, who receives it, where it is, what it is for"
     },
     "resources/themes/default/web-views/users-profile/account-address.blade.php": {
         "name": "My Address",
         "kind": "page",
         "address": "/account-address",
         "seen by": "a customer",
-        "windows": [
-            "exampleModal"
-        ],
         "forms": [
             "address-store"
         ],
         "fields": 19,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each address is the label of a parcel with a stamp that tells home from work, and a new one is written on the same form in a window"
     },
     "resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php": {
         "name": "Order Details",
@@ -47,8 +46,10 @@
         ],
         "fields": 11,
         "uploads": 2,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The courier with name and stars, a message and a rating window, and the rating one has already given; an order on its way says that he is still to be chosen, an old one that none was noted.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/account-details/reviews.blade.php": {
         "name": "Order Details",
@@ -67,8 +68,10 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the customer said of each piece, with pictures and the answer of the shop under it; a delivered piece not yet rated stands there with the button that opens its stars.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php": {
         "name": "Order Details",
@@ -89,8 +92,10 @@
         ],
         "fields": 8,
         "uploads": 2,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop as somebody one can write to: its photo in an arch, stars and counts, a closed door said in words, and the window for a message.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/account-details/track-order.blade.php": {
         "name": "Order Details",
@@ -109,8 +114,17 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The whole garden standing upright beside a sheet that names the goods, says where the order is and holds the code for the courier; the parcels and the address stand under it; an order that came back turns away at the door.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
+    },
+    "resources/themes/default/web-views/users-profile/account-hall.blade.php": {
+        "name": "Account hall",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A new page: who the account belongs to in the night niche with the sand strip of wallet and points, the order on its road, and the rooms in four groups; a phone finds the whole account here"
     },
     "resources/themes/default/web-views/users-profile/account-order-details.blade.php": {
         "name": "Order Details",
@@ -131,10 +145,12 @@
             "refund-store",
             "review.store"
         ],
-        "fields": 11,
+        "fields": 13,
         "uploads": 2,
-        "old look": 16,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The file of one order: the garden road with a lamp and the time at each station, what is still open, the parcels, the pieces with what can be done with each, the sand-coloured label with the address, and the receipt with a torn edge.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"
     },
     "resources/themes/default/web-views/users-profile/account-orders.blade.php": {
         "name": "My Order List",
@@ -148,16 +164,18 @@
         "forms": [
             "customer.customer-order-edit-pay-amount"
         ],
-        "fields": 6,
-        "old look": 16,
-        "state": "waits"
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The order nearest to the door leads as one night stage with its road through the garden; what is over stands on shelves, month by month, with its goods, state and sum.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"
     },
     "resources/themes/default/web-views/users-profile/account-restock-requests.blade.php": {
         "name": "Restock Requests",
         "kind": "page",
         "address": "/user-restock-requests",
         "seen by": "a customer",
-        "old look": 11,
+        "old look": 4,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-tickets.blade.php": {
@@ -175,7 +193,7 @@
         "tables": 1,
         "fields": 4,
         "uploads": 1,
-        "old look": 13,
+        "old look": 6,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-wishlist.blade.php": {
@@ -183,7 +201,7 @@
         "kind": "page",
         "address": "/wishlists",
         "seen by": "a customer",
-        "old look": 9,
+        "old look": 2,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/coupons.blade.php": {
@@ -191,7 +209,7 @@
         "kind": "page",
         "address": "/user-coupons",
         "seen by": "a customer",
-        "old look": 8,
+        "old look": 1,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/inbox/index.blade.php": {
@@ -207,7 +225,7 @@
         ],
         "fields": 2,
         "uploads": 2,
-        "old look": 27,
+        "old look": 20,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/refer-earn.blade.php": {
@@ -218,14 +236,16 @@
         "windows": [
             "social-share-modal"
         ],
-        "old look": 9,
+        "old look": 2,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/refund-details-page.blade.php": {
         "name": "Refund details page",
         "kind": "page",
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a returned piece as a small road, why it went back with its photos, and the paper with what comes back; the same part opens in a window of the order.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/refund-request.blade.php": {
         "name": "Refund request",
@@ -237,8 +257,10 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Giving one piece back: what it is, why and photos on one side, the paper with what comes back on the other.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/submit-delivery-man-review.blade.php": {
         "name": "Submit a review",
@@ -247,8 +269,10 @@
             "submit-deliveryman-review"
         ],
         "fields": 4,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet with five large stars and words for the courier, the same form as the window; no address leads here today.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/submit-review.blade.php": {
         "name": "Submit a review",
@@ -258,8 +282,10 @@
         ],
         "fields": 6,
         "uploads": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet with the piece, five large stars, words and photos, the same form as the window of the order; no address leads here today.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/ticket-view.blade.php": {
         "name": "Support Ticket",
@@ -271,7 +297,7 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 12,
+        "old look": 5,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/user-account.blade.php": {
@@ -282,41 +308,38 @@
         "forms": [
             "user-update"
         ],
-        "fields": 9,
+        "fields": 7,
         "uploads": 1,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The portrait in its niche beside the name, how the shop reaches one with what was verified said in words, the new password compared as it is written, and deleting quiet at the end"
     },
     "resources/themes/default/web-views/users-profile/user-loyalty.blade.php": {
         "name": "My loyalty point",
         "kind": "page",
         "address": "/loyalty",
         "seen by": "a customer",
-        "windows": [
-            "convertToCurrency"
-        ],
         "forms": [
-            "loyalty",
+            "#ledger-filter-form",
             "loyalty-exchange-currency"
         ],
-        "fields": 8,
-        "old look": 13,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A bottle that fills until the points can become credit, what they are worth while one types, and their diary by day"
     },
     "resources/themes/default/web-views/users-profile/user-wallet.blade.php": {
         "name": "My Wallet",
         "kind": "page",
         "address": "/wallet",
         "seen by": "a customer",
-        "windows": [
-            "addFundToWallet"
-        ],
         "forms": [
-            "customer.add-fund-request",
-            "wallet"
+            "#ledger-filter-form",
+            "customer.add-fund-request"
         ],
-        "fields": 14,
-        "old look": 17,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The balance as a sand card half in its stitched pocket, the offers as tickets, money put in on a small sheet, and what came in and went out as a list by day"
     }
 }

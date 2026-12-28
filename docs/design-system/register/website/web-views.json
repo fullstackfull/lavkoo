@@ -1,8 +1,9 @@
 {
     "resources/views/web-views/marketing/unsubscribed.blade.php": {
         "name": "Marketing: unsubscribed",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The bell at rest: what stops and what does not, back to the shop, and where to choose again"
     }
 }

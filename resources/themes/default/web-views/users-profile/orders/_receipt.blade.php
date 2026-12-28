@@ -1,4 +1,4 @@
-{{-- Every line of what it cost, the sum, and how it was paid, on one paper. What is zero is not printed. --}}
+{{-- Every line of what it cost, the sum, and how it was paid, on one paper. What is zero is not printed. `isLookedUp`: read by somebody who is not signed in, so nothing can be done here. --}}
 @php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))
 @php($orderTax = \App\Services\Shipping\OrderCustomsQuote::taxOf($order['id']))
 @php($isPartlyPaid = $order->edited_status == 1 && $order->edit_due_amount > 0 && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_payment_status == "unpaid")
@@ -16,19 +16,19 @@
         <dl>
             <div class="lk-receipt__line"><dt>{{translate('item_price')}}</dt><dd>{{ webCurrencyConverter(amount: $orderTotalPriceSummary['itemPrice']) }}</dd></div>
             @if($orderTotalPriceSummary['itemDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{translate('item_discount')}}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount: $orderTotalPriceSummary['itemDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{translate('item_discount')}}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount: $orderTotalPriceSummary['itemDiscount']) }}</bdi></dd></div>
             @endif
             @if($order->order_type != 'default_type' && $orderTotalPriceSummary['extraDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{translate('extra_discount')}}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{translate('extra_discount')}}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}</bdi></dd></div>
             @endif
             @if($orderTotalPriceSummary['subTotal'] != $orderTotalPriceSummary['itemPrice'])
                 <div class="lk-receipt__line"><dt>{{translate('subtotal')}}</dt><dd>{{ webCurrencyConverter(amount: $orderTotalPriceSummary['subTotal']) }}</dd></div>
             @endif
             @if($orderTotalPriceSummary['couponDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{translate('coupon_discount')}}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{translate('coupon_discount')}}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}</bdi></dd></div>
             @endif
             @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{ translate('referral_discount') }}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{ translate('referral_discount') }}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}</bdi></dd></div>
             @endif
             <div class="lk-receipt__line"><dt>{{translate('tax_fee')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['taxTotal']) }}</dd></div>
             @if ($orderTax !== null)<div class="lk-bill__tax" data-kept-tax>@include('partials.order._tax-in-words', ['orderTax' => $orderTax])</div>@endif
@@ -81,17 +81,24 @@
                 @endif
             @endif
             @if ($order->order_type == 'POS' || $order->order_type == 'pos')
-                <div class="lk-receipt__line"><dt>{{translate('paid_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['paidAmount']) }}</dd></div>
-                <div class="lk-receipt__line"><dt>{{translate('change_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['changeAmount']) }}</dd></div>
+                @if ($orderTotalPriceSummary['paidAmount'] > 0)
+                    <div class="lk-receipt__line"><dt>{{translate('paid_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['paidAmount']) }}</dd></div>
+                    @if (round($orderTotalPriceSummary['changeAmount'], 2) > 0)
+                        <div class="lk-receipt__line"><dt>{{translate('change_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['changeAmount']) }}</dd></div>
+                    @endif
+                @endif
             @endif
         </dl>
+        @unless ($isLookedUp ?? false)
         @if($order->payment_method == 'offline_payment' && isset($order->offlinePayments))
             <x-lk.button kind="text" data-toggle="modal" data-target="#verifyViewModal">{{ translate('see_payment_details') }}</x-lk.button>
         @endif
         @if($order?->latestEditHistory?->order_due_payment_method == "offline_payment" && $order?->latestEditHistory?->order_due_payment_info)
             <x-lk.button kind="text" data-toggle="modal" data-target="#orderDuePaymentInfoModal">{{ translate('see_how_the_rest_was_paid') }}</x-lk.button>
         @endif
+        @endunless
     </div>
+    @unless ($isLookedUp ?? false)
     <div class="lk-bill__do">
         @if($order->order_status == 'delivered')
             <x-lk.button kind="main" wide icon="repeat" class="get-order-again-function" data-id="{{ $order->id }}">{{ translate('order_the_same_again') }}</x-lk.button>
@@ -100,4 +107,5 @@
             <x-lk.button kind="back" wide class="call-route-alert" data-route="{{ route('order-cancel',[$order->id]) }}" data-message="{{translate('want_to_cancel_this_order?')}}">{{translate('cancel_order')}}</x-lk.button>
         @endif
     </div>
+    @endunless
 </div>

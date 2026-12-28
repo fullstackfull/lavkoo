@@ -234,6 +234,37 @@
         });
     });
 
+    // ---- the labels of one pile: one after the other, and the rest of a short list when it is asked for
+    onStart('[data-k-pile]', (pile) => {
+        const more = pile.querySelector('[data-k-more]'), deck = pile.querySelector('[data-k-deck]'), walk = pile.querySelector('[data-k-walk]');
+        more?.addEventListener('click', () => { pile.querySelectorAll('[data-k-later]').forEach((line) => { line.hidden = false; }); more.remove(); });
+        if (!deck || !walk) return;
+        const labels = [...deck.children].filter((label) => !label.classList.contains('is-rest'));
+        const start = (part) => { const box = part.getBoundingClientRect(); return getComputedStyle(deck).direction === 'rtl' ? -box.right : box.left; };
+        const nearest = () => {
+            if (Math.abs(deck.scrollLeft) + deck.clientWidth >= deck.scrollWidth - 4) return labels.length - 1;
+            const edge = start(deck);
+            return labels.reduce((best, label, place) => (Math.abs(start(label) - edge) < Math.abs(start(labels[best]) - edge) ? place : best), 0);
+        };
+        let at = 0;
+        const tell = (place) => {
+            at = place;
+            walk.querySelector('[data-k-walked]').textContent = `${at + 1} / ${walk.dataset.kWalk}`;
+            walk.querySelectorAll('[data-k-walks]').forEach((button) => { button.disabled = !labels[at + Number(button.dataset.kWalks)]; });
+        };
+        const measure = () => { walk.hidden = deck.scrollWidth <= deck.clientWidth + 4; tell(nearest()); };
+        walk.addEventListener('click', (event) => {
+            const step = Number(event.target.closest('[data-k-walks]')?.dataset.kWalks || 0);
+            if (!step) return;
+            const label = labels[at + step];
+            deck.scrollBy({ left: label.getBoundingClientRect().left - labels[at].getBoundingClientRect().left, behavior: isStill() ? 'auto' : 'smooth' });
+        });
+        let waits;
+        deck.addEventListener('scroll', () => { clearTimeout(waits); waits = setTimeout(() => tell(nearest()), 90); }, { passive: true });
+        window.addEventListener('resize', measure);
+        measure();
+    });
+
     // ---- a drawer whose address says it is open
     onStart('#sc-run', (drawer) => window.Kohl.openDrawer(drawer.id));
 

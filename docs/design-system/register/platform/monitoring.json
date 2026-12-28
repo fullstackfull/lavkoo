@@ -114,7 +114,7 @@
         "name": "Integrations",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
         "fields": 1,
         "old look": 0,
@@ -125,7 +125,7 @@
         "name": "Inventory",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
         "fields": 1,
         "old look": 0,
@@ -168,7 +168,7 @@
         "name": "Orders",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
         "fields": 1,
         "old look": 0,

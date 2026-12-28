@@ -11,7 +11,7 @@
     <div class="k-sold__slip">
         <h2>{{ translate('total_Discount_Given') }}<x-k.icon name="info" :size="15" tabindex="0" data-k-tip="{{ translate('product_wise_discounted_amount_will_be_shown_here') }}" /></h2>
         @if (count($discount_blocks) > 1)
-            <dl>@foreach ($discount_blocks as $block)<div><dt class="visually-hidden">{{ orderCurrencyCode(order: $block) }}</dt><dd>{{ orderMoney(order: $block, amount: $block['statistics']['discount_given']) }}</dd></div>@endforeach</dl>
+            <dl>@foreach ($discount_blocks as $block)<div><dt>{{ orderCurrencyCode(order: $block) }}</dt><dd>{{ orderMoney(order: $block, amount: $block['statistics']['discount_given']) }}</dd></div>@endforeach</dl>
         @else
             <b>{{ orderMoney(order: $discount_blocks[0], amount: $discount_blocks[0]['statistics']['discount_given']) }}</b>
         @endif

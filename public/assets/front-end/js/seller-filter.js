@@ -1,4 +1,6 @@
 $('.product-list-filter-input').on('change', function () {
+    // A list of products asks for its own part again and needs no new page (areas/browse.js).
+    if (this.form && this.form.querySelector('[data-lk-list]')) return;
     const inputName = $(this).attr('name');
     const inputValue = $(this).val();
     // Built from the full current URL, not origin+pathname: rebuilding from the path

@@ -22,10 +22,7 @@
                         @include('web-views.users-profile.orders._road')
                     </section>
                 @elseif($order['order_type'] === "POS")
-                    <section class="lk-stage lk-counter" data-lk-scheme="dark">
-                        <div><p class="lk-where__small">{{ translate('POS_Order') }}</p><h2 class="lk-where__now">{{ translate('you_took_it_with_you_from_the_shop') }}</h2></div>
-                        <x-lk.scene name="bag_full" :height="150" />
-                    </section>
+                    @include('web-views.users-profile.orders._counter')
                 @endif
 
                 <div class="lk-filed">

@@ -78,7 +78,7 @@ class FrontendBlogService
      * thing that actually distinguishes the two surfaces. The admin's draft preview renders the details view
      * through `admin.blog.draft-preview` and so gets the website's surface, which is the answer it got before.
      *
-     * @return array<string, string>
+     * @return array<string, string|array<string, string>>
      */
     public function platformViewData(): array
     {
@@ -89,13 +89,26 @@ class FrontendBlogService
             'blogListRoute' => $isApplicationSurface ? 'app.blog.index' : 'frontend.blog.index',
             'popularBlogListRoute' => $isApplicationSurface ? 'app.blog.popular-blog' : 'frontend.blog.popular-blog',
             'blogDetailsRoute' => $isApplicationSurface ? 'app.blog.details' : 'frontend.blog.details',
+            // The app opens the pages in its own language and light, and every link of theirs takes both along.
+            'blogKeeps' => $isApplicationSurface ? array_filter(request()->only(['locale', 'theme'])) : [],
         ];
+    }
+
+    public static function plainText(?string $html): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', (string) $html)), ENT_QUOTES)));
+    }
+
+    /** At a calm pace of 180 words a minute, and never less than one. */
+    public static function minutesToRead(?string $html): int
+    {
+        return max(1, (int) ceil(count(explode(' ', self::plainText(html: $html))) / 180));
     }
 
     /** The details page of one post as it is live. The public and the admin preview both render through here. */
     public function detailsView(Blog $blogData): View
     {
-        $popularBlogList = Blog::active()->where('is_published', 1)->with(['category' => function ($query) {
+        $popularBlogList = Blog::active()->where('is_published', 1)->where('id', '!=', $blogData['id'])->with(['category' => function ($query) {
             return $query->active();
         }, 'translations'])->latest()->paginate(3);
         $articleLinks = $this->getModifiedDescriptionLinks(description: $blogData['description']);

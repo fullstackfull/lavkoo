@@ -104,7 +104,7 @@ class EmailTemplateFooterTest extends OrderNotificationTestCase
     /** What the rendered e-mail put in one of its two text slots, read out of the HTML by the class the design gives that slot. */
     private function textInTheSlot(string $slot, string $body): string
     {
-        $this->assertSame(1, preg_match('/class="' . $slot . '">\s*(.*?)\s*</s', $body, $found), "the e-mail has one [{$slot}] slot");
+        $this->assertSame(1, preg_match('/class="[^"]*\b' . $slot . '"[^>]*>\s*(.*?)\s*</s', $body, $found), "the e-mail has one [{$slot}] slot");
 
         return html_entity_decode($found[1], ENT_QUOTES | ENT_HTML5);
     }

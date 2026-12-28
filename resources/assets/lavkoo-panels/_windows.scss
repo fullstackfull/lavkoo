@@ -16,8 +16,8 @@ $over: "body.v2-active";
 .k-dialog__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 18px; padding: 22px 24px 4px; padding-inline-end: 72px; .k-scene { grid-row: 1 / span 2; margin-block: -6px; } h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--p-text); } p { grid-column: 2; margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); } h2:only-of-type:first-child { grid-column: 1 / -1; } }
 .k-dialog__of { display: block; margin-top: 2px; font-size: 16px; font-weight: 600; color: var(--p-text-2); overflow-wrap: anywhere; }
 .k-dialog__head:not(:has(> .k-scene)) { grid-template-columns: minmax(0, 1fr); p { grid-column: 1; } }
-.k-dialog--narrow .modal-dialog { max-width: 440px; }
-.k-dialog--wide .modal-dialog { max-width: 860px; }
+.k-dialog.k-dialog--narrow { --bs-modal-width: 440px; .modal-dialog { max-width: 440px; } }
+.k-dialog.k-dialog--wide { --bs-modal-width: 860px; .modal-dialog { max-width: 860px; } }     // the shop's panel reads the width from the variable alone
 
 // ---- the question of a switch: a dark room whose lamp lights up or goes out before one answers. The lamp is the switch of the panels, twice as large.
 #{$over} .k-dialog--turn .modal-dialog { max-width: 432px; }

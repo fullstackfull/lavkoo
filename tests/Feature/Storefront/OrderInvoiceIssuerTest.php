@@ -6,6 +6,7 @@ use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\OrderInvoiceIssuer;
 use App\Services\Storefront\OrderLegalEntitySnapshot;
 use ArrayObject;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
@@ -166,12 +167,20 @@ class OrderInvoiceIssuerTest extends TestCase
     /** @param array<string, mixed> $invoiceSettings */
     private function issuerBlock(mixed $order, array $invoiceSettings): string
     {
-        return view('partials.invoice._issuer', ['order' => $order, 'invoiceSettings' => $invoiceSettings])->render();
+        return Blade::render('<x-paper.issuer :order="$order" :settings="$settings"/>', ['order' => $order, 'settings' => $invoiceSettings]);
     }
 
     private function collapsed(string $html): string
     {
         return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/>\s+</', '> <', $html)));
+    }
+
+    /** @return list<string> what a reader reads in the block, line by line */
+    private function linesReadIn(string $html): array
+    {
+        preg_match_all('#<div[^>]*>(.*?)</div>#s', $this->collapsed($html), $lines);
+
+        return array_values(array_filter(array_map(static fn (string $line): string => trim(html_entity_decode(strip_tags($line))), $lines[1])));
     }
 
     /** @return array<string, mixed> */
@@ -182,24 +191,24 @@ class OrderInvoiceIssuerTest extends TestCase
 
     public function test_an_order_with_no_record_renders_the_block_the_invoices_always_had(): void
     {
-        $withIdentity = $this->collapsed($this->issuerBlock(['id' => 1, 'entity_snapshot' => null], $this->businessIdentity(shown: true)));
-        $withoutIdentity = $this->collapsed($this->issuerBlock(['id' => 1], $this->businessIdentity(shown: false)));
-        $noSettings = $this->collapsed($this->issuerBlock(['id' => 1], []));
+        DB::table('business_settings')->updateOrInsert(['type' => 'company_name'], ['value' => 'Lavkoo']);
+        clearWebConfigCacheKeys();
+        $withIdentity = $this->linesReadIn($this->issuerBlock(['id' => 1, 'entity_snapshot' => null], $this->businessIdentity(shown: true)));
+        $withoutIdentity = $this->linesReadIn($this->issuerBlock(['id' => 1], $this->businessIdentity(shown: false)));
+        $noSettings = $this->linesReadIn($this->issuerBlock(['id' => 1], []));
 
-        $this->assertSame('<p class="text-dark p-0">' . self::SHOP_ADDRESS . '</p> <p class="text-dark p-0"> <span class="fw-semibold">VAT</span> : ' . self::SHOP_VAT . ' </p>', $withIdentity);
-        $this->assertSame('<p class="text-dark p-0">' . self::SHOP_ADDRESS . '</p>', $withoutIdentity);
+        $this->assertSame(['Issued by', 'Lavkoo', self::SHOP_ADDRESS, 'VAT ' . self::SHOP_VAT], $withIdentity);
+        $this->assertSame(['Issued by', 'Lavkoo', self::SHOP_ADDRESS], $withoutIdentity);
         $this->assertSame($withoutIdentity, $noSettings);
     }
 
     public function test_an_order_with_a_company_renders_the_company_and_nothing_of_the_shops_settings(): void
     {
         $html = $this->issuerBlock($this->orderCarrying('KW', ['tax_registration_number' => null]), $this->businessIdentity(shown: true));
-        $block = $this->collapsed($html);
 
         $this->assertSame(
-            '<p class="text-dark p-0"> Lavkoo KW Trading Co. </p> <p class="text-dark p-0"> 1 Example Street, KW </p>'
-            . ' <p class="text-dark p-0"> <span class="fw-semibold">Commercial registration number</span> : CR-KW-777 </p>',
-            $block,
+            ['Issued by', 'Lavkoo KW Trading Co.', '1 Example Street, KW', 'Commercial registration number CR-KW-777'],
+            $this->linesReadIn($html),
         );
         $this->assertStringNotContainsString(self::SHOP_ADDRESS, $html, 'the Saudi address of the shop is not printed beside another company');
         $this->assertStringNotContainsString(self::SHOP_VAT, $html, 'and neither is its tax number');
@@ -210,8 +219,7 @@ class OrderInvoiceIssuerTest extends TestCase
     {
         $html = $this->issuerBlock($this->orderCarrying('AE'), $this->businessIdentity(shown: true));
 
-        $this->assertStringContainsString('<span class="fw-semibold">Tax registration number</span>', $html);
-        $this->assertStringContainsString(': TAX-AE-001', $this->collapsed($html));
+        $this->assertContains('Tax registration number TAX-AE-001', $this->linesReadIn($html));
         $this->assertStringNotContainsString(self::SHOP_VAT, $html);
     }
 
@@ -257,8 +265,8 @@ class OrderInvoiceIssuerTest extends TestCase
         config(['gcc.storefronts.legal_entities.enabled' => false]);
 
         $this->assertSame(
-            '<p class="text-dark p-0">' . self::SHOP_ADDRESS . '</p>',
-            $this->collapsed($this->issuerBlock($order, $this->businessIdentity(shown: false))),
+            ['Issued by', self::SHOP_ADDRESS],
+            $this->linesReadIn($this->issuerBlock($order, $this->businessIdentity(shown: false))),
         );
     }
 }

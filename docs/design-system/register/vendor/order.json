@@ -2,9 +2,9 @@
     "resources/views/vendor-views/order/invoice.blade.php": {
         "name": "Order: invoice",
         "kind": "paper",
-        "tables": 17,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's copy of the one invoice, sheet x-paper.invoice, with the currency said beside the total and the credit notes on sheets of their own."
     },
     "resources/views/vendor-views/order/list.blade.php": {
         "name": "Order List",

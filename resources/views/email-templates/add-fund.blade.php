@@ -1,40 +1,29 @@
-<x-letter :title="translate('Add_Fund_Transaction_Status')">
-    <div class="lk-mail-body">
-        <x-letter.opening icon="wallet">{{ translate('Transaction_Successful') }}</x-letter.opening>
-        <p>{{ translate('dear') }} {{ $data->user->f_name . ' ' . $data->user->l_name }}</p>
-        <p>{{ translate('amount_successfully_credited to_your_wallet') }}</p>
-        <p><strong>{{ translate('note') }}:</strong> {{ match ($data->transaction_type) {
-            'add_fund_by_admin' => translate('add_fund_by_admin'),
-            'add_fund' => translate('add_fund'),
-            default => translate('loyalty_point_to_wallet'),
-        } }}</p>
-        <div class="lk-mail-panel">
-            <table class="lk-mail-rows">
-                <tbody>
-                    <tr>
-                        <th>{{ translate('transaction_Id') }}</th>
-                        <td><span dir="ltr">{{ $data->transaction_id }}</span></td>
-                    </tr>
-                    <tr>
-                        <th>{{ translate('transaction_date') }}</th>
-                        <td><span dir="ltr">{{ $data->created_at }}</span></td>
-                    </tr>
-                    <tr>
-                        <th>{{ translate('credit') }}</th>
-                        <td>{{ webCurrencyConverter($data->credit) }}</td>
-                    </tr>
-                    <tr>
-                        <th>{{ translate('debit') }}</th>
-                        <td>{{ webCurrencyConverter($data->debit) }}</td>
-                    </tr>
-                    <tr>
-                        <th>{{ translate('balance') }}</th>
-                        <td>{{ webCurrencyConverter($data->balance) }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <p class="lk-mail-quiet">{{ translate('If you require any assistance or have feedback or suggestions about our site, you can email us at') }} <span dir="ltr">{{ getWebConfig(name: 'company_email') }}</span></p>
-    </div>
-    <x-letter.closing></x-letter.closing>
+{{-- What came into the wallet, large on its ticket, and what is in it now. --}}
+@use('App\Services\Notification\LetterLook')
+<x-letter :title="translate('Add_Fund_Transaction_Status')" :glimpse="translate('new_balance') . ': ' . webCurrencyConverter($data->balance)">
+    <x-letter.opening scene="card" ground="lamp">{{ translate('Transaction_Successful') }}</x-letter.opening>
+    <x-letter.body>
+        <p {{ LetterLook::of(part: 'text') }}><strong>{{ translate('dear') }} <bdi>{{ $data->user->f_name . ' ' . $data->user->l_name }}</bdi></strong></p>
+        <x-letter.ticket :says="translate('letter_came_into_your_wallet')">
+            <tr>
+                <td {{ LetterLook::of(part: 'gift') }}><span dir="ltr">{{ webCurrencyConverter($data->credit) }}</span></td>
+            </tr>
+            <tr>
+                <td {{ LetterLook::of(part: 'gift-after') }}>{{ translate('new_balance') }}: <span dir="ltr">{{ webCurrencyConverter($data->balance) }}</span></td>
+            </tr>
+        </x-letter.ticket>
+        <x-letter.facts :facts="[
+            translate('note') => match ($data->transaction_type) {
+                'add_fund_by_admin' => translate('add_fund_by_admin'),
+                'add_fund' => translate('add_fund'),
+                default => translate('loyalty_point_to_wallet'),
+            },
+            ...($data->debit > 0 ? [translate('debit') => webCurrencyConverter($data->debit)] : []),
+            translate('transaction_date') => dateForItsReaders($data->created_at, 'j F Y, H:i'),
+            translate('transaction_Id') => $data->transaction_id,
+        ]"/>
+        <br>
+        <x-letter.note/>
+    </x-letter.body>
+    <x-letter.closing/>
 </x-letter>

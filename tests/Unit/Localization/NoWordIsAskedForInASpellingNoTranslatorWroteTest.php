@@ -820,12 +820,14 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * that comes back under its old spelling is still refused.
      */
     private const ANSWERED_LINES_THAT_WERE_REPLACED = [
+        'This_action_will_permanently_remove_all_items_from_your_current_cart' => 'both tills ask with one window, and it empties the open receipt alone: every_product_leaves_the_receipt_and_nothing_is_sold',
         'Write_Something...' => 'the field of a letter in both panels says what it is for: write a message to the person it goes to',
         'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios' => 'the page of the links that open the app draws what a tap does instead of telling it',
         'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection' => 'the page of the links that open the app draws what a tap does instead of telling it',
         'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms' => 'the page of the links that open the app draws what a tap does instead of telling it',
         'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
         'to_save_the_changes.' => 'F-061: the guide of the page that adds a transfer account tells how a transfer goes in four moments, and its first moment is one sentence of its own',
+        'Write_Something...' => 'the box beneath a talk between a shop and a customer says whom the message goes to: write_a_message_to',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void

@@ -1,25 +1,20 @@
+{{-- The way from the basket to the order, as a road. $step: 1 basket, 2 address (and bill), 3 payment. What lies behind leads back. --}}
 @php($billingInputByCustomer = getWebConfig(name: 'billing_input_by_customer'))
-{{-- $step: 1 cart, 2 shipping/billing, 3 payment. Steps before the current one
-     are completed and link back; the current one is highlighted; later steps
-     are inert. The old markup hardcoded the first two as completed in English,
-     so every checkout page showed the same wrong progress. --}}
-<div class="checkout-steps-custom">
-    @foreach ([
-        1 => ['label' => translate('cart'), 'url' => route('shop-cart')],
-        2 => ['label' => translate('shipping') . ($billingInputByCustomer == 1 ? ' & ' . translate('billing') : ''), 'url' => route('checkout-details')],
-        3 => ['label' => translate('payment'), 'url' => null],
-    ] as $index => $item)
-        <div class="step {{ $step > $index ? 'completed' : '' }} {{ $step == $index ? 'current' : '' }}">
-            @if ($step > $index && $item['url'])
-                <a href="{{ $item['url'] }}" class="step-circle fs-13" aria-label="{{ $item['label'] }}">
-                    <i class="czi-check"></i>
-                </a>
-            @else
-                <div class="step-circle fs-13" @if ($step == $index) aria-current="step" @endif>
-                    <i class="czi-check"></i>
-                </div>
-            @endif
-            <p class="m-0 fs-16 text-dark fw-medium">{{ $item['label'] }}</p>
-        </div>
-    @endforeach
-</div>
+@php($stations = [
+    1 => ['name' => translate('cart'), 'icon' => 'cart', 'url' => route('shop-cart')],
+    2 => ['name' => $billingInputByCustomer == 1 ? translate('address_and_bill') : translate('address'), 'icon' => 'truck', 'url' => route('checkout-details')],
+    3 => ['name' => translate('payment'), 'icon' => 'card', 'url' => null],
+])
+<nav class="lk-way-to-order" aria-label="{{ translate('the_way_to_your_order') }}">
+    <ol class="lk-road is-lying">
+        @foreach ($stations as $index => $station)
+            <li class="is-{{ $step > $index ? 'done' : ($step == $index ? 'now' : 'ahead') }}" @if ($step == $index) aria-current="step" @endif>
+                @if ($step > $index && $station['url'])
+                    <a href="{{ $station['url'] }}"><span class="lk-road__mark" aria-hidden="true"><x-lk.icon name="check" /></span><span class="lk-road__name">{{ $station['name'] }}</span></a>
+                @else
+                    <span class="lk-road__mark" aria-hidden="true"><x-lk.icon :name="$station['icon']" /></span><span class="lk-road__name">{{ $station['name'] }}</span>
+                @endif
+            </li>
+        @endforeach
+    </ol>
+</nav>

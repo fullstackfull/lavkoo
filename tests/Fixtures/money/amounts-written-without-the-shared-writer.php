@@ -61,9 +61,6 @@ return [
                 'PointsOnStrings::says($transaction[\'credit\'])',
                 'PointsOnStrings::says($transaction[\'debit\'])',
             ],
-            'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
-                '$item[\'debit\'] != 0 ? \' - \'.$item[\'debit\'] : \' + \'.$item[\'credit\']',
-            ],
             'resources/views/file-exports/customer-transactions.blade.php' => [
                 '$item->balance',
                 '$item->credit',
@@ -214,13 +211,6 @@ return [
             'app/Services/Theme/Experience/ExperienceStyles.php' => [
                 'number_format($percent / 100, 2, \'.\', \'\')',
             ],
-            'resources/themes/default/web-views/products/partials/_flash-deal-countdown.blade.php' => [
-                'number_format($flashDealsPercentage, 2)',
-            ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
-                'number_format($vendorItem[\'products_count\']/1000 , 1)',
-                'number_format($vendorItem[\'review_count\']/1000 , 1)',
-            ],
             'resources/views/admin-views/marketplace/exchange-rates.blade.php' => [
                 'number_format((float) $h->new_rate, 6)',
                 'number_format((float) $h->old_rate, 6)',
@@ -292,7 +282,7 @@ return [
             'app/Utils/product.php' => [
                 'number_format($rating / $totalRating, 2)',
             ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
+            'resources/themes/default/web-views/seller-view/partials/_shop-front.blade.php' => [
                 'number_format($vendorItem[\'average_rating\'],1)',
             ],
             'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => [
@@ -350,11 +340,11 @@ return [
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
                 'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
-            'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
-                'number_format($card[\'avg_rating\'], 2)',
-            ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
+            ],
+            'resources/views/vendor-views/shop/index.blade.php' => [
+                'number_format($averageRating, 1)',
             ],
         ],
         'not an amount' => [

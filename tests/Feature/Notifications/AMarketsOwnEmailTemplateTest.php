@@ -201,7 +201,7 @@ class AMarketsOwnEmailTemplateTest extends OrderNotificationTestCase
 
         $body = $this->bodyOfTheEmailTheMailerSent();
         self::assertStringContainsString(str_replace('{orderId}', (string) $order->id, self::KUWAITI_BODY_IN_ARABIC), $body);
-        self::assertStringNotContainsString('في الطريق', $body, "and not the platform's Arabic");
+        self::assertStringNotContainsString(str_replace('{orderId}', (string) $order->id, self::PLATFORM_BODY_IN_ARABIC), $body, "and not the platform's Arabic");
         self::assertSame(self::KUWAITI_TITLE_IN_ARABIC, $this->titleInTheRenderedEmail($body));
     }
 
@@ -222,7 +222,7 @@ class AMarketsOwnEmailTemplateTest extends OrderNotificationTestCase
 
         $body = $this->bodyOfTheEmailTheMailerSent();
         self::assertStringContainsString('Order ' . $order->id . ' leaves our Kuwait pharmacy', $body, "Kuwait's own untranslated body");
-        self::assertStringNotContainsString('في الطريق', $body, "and never the platform's Arabic under Kuwait's name");
+        self::assertStringNotContainsString(str_replace('{orderId}', (string) $order->id, self::PLATFORM_BODY_IN_ARABIC), $body, "and never the platform's Arabic under Kuwait's name");
     }
 
     // ---- what is left exactly as it is -------------------------------------------------------------------------------------------------
@@ -543,7 +543,7 @@ class AMarketsOwnEmailTemplateTest extends OrderNotificationTestCase
     /** The heading the rendered e-mail carries, which the design writes from the template row's own `title`. */
     private function titleInTheRenderedEmail(string $body): string
     {
-        self::assertSame(1, preg_match('/view-mail-title[^"]*">\s*(.*?)\s*</s', $body, $found), 'the e-mail has one heading');
+        self::assertSame(1, preg_match('/view-mail-title[^"]*"[^>]*>\s*(.*?)\s*</s', $body, $found), 'the e-mail has one heading');
 
         return html_entity_decode($found[1], ENT_QUOTES | ENT_HTML5);
     }
@@ -551,7 +551,7 @@ class AMarketsOwnEmailTemplateTest extends OrderNotificationTestCase
     /** What the rendered e-mail put in one of its text slots, read out of the HTML by the class the design gives that slot. */
     private function textInTheSlot(string $slot, string $body): string
     {
-        self::assertSame(1, preg_match('/class="' . $slot . '">\s*(.*?)\s*</s', $body, $found), "the e-mail has one [{$slot}] slot");
+        self::assertSame(1, preg_match('/class="[^"]*\b' . $slot . '"[^>]*>\s*(.*?)\s*</s', $body, $found), "the e-mail has one [{$slot}] slot");
 
         return html_entity_decode($found[1], ENT_QUOTES | ENT_HTML5);
     }

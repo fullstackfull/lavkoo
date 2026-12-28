@@ -3,7 +3,7 @@
     $severalMonies = count($data['total_blocks']) > 1;
     $answers = [];
     foreach ($data['total_blocks'] as $block) {
-        $answers[$severalMonies ? orderCurrencyCode(order: $block['order']) : translate('total_Ordered_Amount')] = $written($block, 'order_amount');
+        $answers[] = [$severalMonies ? orderCurrencyCode(order: $block['order']) : translate('total_Ordered_Amount'), $written($block, 'order_amount')];
     }
 @endphp
 <x-paper :title="translate('order_Report_Statement')" :subject="$data['date_type']">

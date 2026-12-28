@@ -1,68 +1,83 @@
 {
     "resources/views/errors/401.blade.php": {
         "name": "Unauthorized",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The door of the shop: this page asks who you are, sign-in and home"
+    },
+    "resources/views/errors/402.blade.php": {
+        "name": "402",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The receipt: what is asked for has not been paid yet, and the way home"
     },
     "resources/views/errors/403.blade.php": {
         "name": "Forbidden",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The lock: the reason in the words of whoever refused, home and the page before"
     },
     "resources/views/errors/404.blade.php": {
         "name": "Page Not found",
-        "kind": "page",
+        "kind": "answer",
+        "forms": [
+            "products"
+        ],
+        "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "An empty bottle under the lens, the search at once, and home; an admin or vendor address leads back into its panel"
     },
     "resources/views/errors/405.blade.php": {
         "name": "Method Not Allowed",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The pin: the address takes a form and not a visit, home and the page before"
     },
     "resources/views/errors/419.blade.php": {
         "name": "Page Expired",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The ticket in two halves: nothing was sent, open the page again"
     },
     "resources/views/errors/429.blade.php": {
         "name": "Too Many Requests",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The hourglass: too fast, the seconds left counted down, then try again"
+    },
+    "resources/views/errors/4xx.blade.php": {
+        "name": "4xx",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every other refusal of the four hundreds, with its own number"
     },
     "resources/views/errors/500.blade.php": {
         "name": "We are sorry server is not responding",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The two rings came apart: our own fault, try again or home, drawn without a database"
     },
     "resources/views/errors/503.blade.php": {
         "name": "Errors: 503",
-        "kind": "page",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Night and a candle put out: closed for a moment, try again"
     },
-    "resources/views/errors/illustrated-layout.blade.php": {
-        "name": "Errors: illustrated layout",
-        "kind": "page",
-        "old look": 1,
-        "state": "waits"
-    },
-    "resources/views/errors/layout.blade.php": {
-        "name": "Errors: layout",
-        "kind": "page",
+    "resources/views/errors/5xx.blade.php": {
+        "name": "5xx",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
-    },
-    "resources/views/errors/minimal.blade.php": {
-        "name": "Errors: minimal",
-        "kind": "page",
-        "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every other fault of the five hundreds, with its own number"
     }
 }

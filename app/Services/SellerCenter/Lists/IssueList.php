@@ -4,6 +4,7 @@ namespace App\Services\SellerCenter\Lists;
 
 use App\Models\SellerInsight;
 use App\Services\SellerCenter\Status;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
@@ -20,15 +21,34 @@ use Illuminate\Support\Facades\Schema;
 class IssueList
 {
     public const VIEWS = [
+        'all' => ['label' => 'all', 'tone' => 'neutral'],
         'critical' => ['label' => 'critical', 'tone' => 'critical'],
         'high' => ['label' => 'high', 'tone' => 'high'],
         'needs_attention' => ['label' => 'needs_attention', 'tone' => 'high'],
         'monitoring' => ['label' => 'monitoring', 'tone' => 'medium'],
-        'all' => ['label' => 'all', 'tone' => 'neutral'],
         'resolved' => ['label' => 'resolved', 'tone' => 'good'],
     ];
 
+    /** The matters a page can be narrowed to: what an issue is called, whatever it is about. */
+    private const KINDS = [
+        'insight_order_late', 'insight_order_due_soon', 'insight_order_stuck', 'insight_order_state_delivered_unpaid', 'insight_order_state_canceled_paid', 'insight_shipments_not_moving',
+        'insight_refund_response_overdue', 'insight_returns_awaiting_processing', 'insight_out_of_stock', 'insight_running_out', 'insight_inventory_not_moving', 'insight_listing_live_without_stock',
+        'insight_listing_hidden_with_stock', 'insight_product_rejected', 'insight_listing_incomplete', 'insight_missing_required_attributes', 'insight_duplicate_barcodes', 'insight_brand_listings_blocked',
+        'insight_brand_not_claimed', 'insight_price_below_cost', 'insight_price_dropped_sharply', 'insight_price_rose_sharply', 'insight_delivered_without_earning',
+    ];
+
     public function paginate(int $sellerId, Request $request): ?LengthAwarePaginator
+    {
+        return $this->query($sellerId, $request)?->paginate($this->pageSize($request))->withQueryString();
+    }
+
+    /** What stands open is put together by what it is about; what was searched, put in an order, narrowed to one matter or closed is read line by line. */
+    public function isPutTogether(Request $request): bool
+    {
+        return $this->view($request) !== 'resolved' && collect(['q', 'sort', 'kind', 'page'])->every(static fn (string $key): bool => !$request->filled($key));
+    }
+
+    public function query(int $sellerId, Request $request): ?Builder
     {
         if (!Schema::hasTable('seller_insights')) {
             return null;
@@ -50,7 +70,7 @@ class IssueList
             default => $query->open(),
         };
 
-        foreach (['severity' => 'severity', 'category' => 'category'] as $key => $column) {
+        foreach (['severity' => 'severity', 'category' => 'category', 'kind' => 'title'] as $key => $column) {
             $value = $request->query($key);
             if ($value !== null && $value !== '') {
                 $query->whereIn($column, is_array($value) ? $value : [$value]);
@@ -68,7 +88,7 @@ class IssueList
 
         $this->sort($query, $request);
 
-        return $query->paginate($this->pageSize($request))->withQueryString();
+        return $query;
     }
 
     /**
@@ -126,6 +146,10 @@ class IssueList
             'category' => ['label' => 'category', 'type' => 'enum', 'group' => 'issue', 'options' => array_map(
                 static fn (string $category) => ['value' => $category, 'label' => translate($category)],
                 SellerInsight::CATEGORIES,
+            )],
+            'kind' => ['label' => 'the_matter', 'type' => 'enum', 'group' => 'issue', 'isAsked' => false, 'options' => array_map(
+                static fn (string $kind) => ['value' => $kind, 'label' => translate($kind)],
+                self::KINDS,
             )],
         ];
     }

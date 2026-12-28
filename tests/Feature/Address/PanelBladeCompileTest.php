@@ -16,14 +16,13 @@ class PanelBladeCompileTest extends TestCase
     private const TEMPLATES = [
         'resources/views/admin-views/order/order-details.blade.php',
         'resources/views/admin-views/order/invoice.blade.php',
-        'resources/views/admin-views/order/partials/_invoice-address-rows.blade.php',
+        'resources/views/components/paper/invoice.blade.php',
         'resources/views/vendor-views/order/order-details.blade.php',
         'resources/views/vendor-views/order/invoice.blade.php',
         'resources/views/admin-views/pos/order/order-details.blade.php',
         'resources/views/vendor-views/pos/order/order-details.blade.php',
         'resources/views/admin-views/customer/customer-view.blade.php',
         'resources/views/admin-views/pos/partials/offcanvas/_add-new-customer-offcanvas.blade.php',
-        'resources/views/vendor-views/pos/partials/modals/_add-customer.blade.php',
         'resources/views/vendor-views/pos/partials/offcanvas/_add-new-customer-offcanvas.blade.php',
     ];
 

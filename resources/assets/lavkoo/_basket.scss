@@ -1,0 +1,48 @@
+// The bag beside every page, and what it shares with the page of the basket: a line of goods, the tick on its niche, the van on its way to free delivery.
+
+body.lk .lk-tick { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  &__mark { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--lk-muted-text); border-radius: 50%; background: var(--lk-pane-over); color: transparent; transition: background-color var(--lk-press), transform var(--lk-press) var(--lk-ease); .lk-icon { width: 16px; height: 16px; } }
+  input:checked + .lk-tick__mark { border-color: transparent; background: var(--lk-primary); color: var(--lk-on-primary); }
+  input:indeterminate + .lk-tick__mark { border-color: var(--lk-primary); box-shadow: inset 0 0 0 5px var(--lk-pane-over); background: var(--lk-primary); }
+  input:focus-visible + .lk-tick__mark { outline: 3px solid var(--lk-focus, var(--lk-primary)); outline-offset: 3px; }
+  &:active .lk-tick__mark { transform: scale(.86); }
+}
+
+body.lk .lk-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "photo said said" "photo many sum"; align-items: center; gap: 10px 14px; padding-block: 16px; transition: opacity var(--lk-swift), transform var(--lk-swift) var(--lk-ease);
+  & + & { border-top: 1px solid var(--lk-hair); }
+  &__photo { grid-area: photo; position: relative; align-self: start; > a { display: block; } .lk-arch { width: var(--photo, 72px); border-radius: calc(var(--photo, 72px) / 2) calc(var(--photo, 72px) / 2) 16px 16px; } }
+  &__said { grid-area: said; display: grid; justify-items: start; align-content: start; gap: 4px; min-width: 0; }
+  &__name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.55; }
+  &__kind, &__each { color: var(--lk-second-ink); font-size: calc(13.5px * var(--lk-scale, 1)); line-height: 1.6; bdi { white-space: nowrap; } }
+  &__saved { color: var(--lk-success); font-size: calc(13.5px * var(--lk-scale, 1)); font-weight: 600; } &__wrong { color: var(--lk-error); font-size: calc(13.5px * var(--lk-scale, 1)); font-weight: 600; }
+  &__many { grid-area: many; justify-self: start; .lk-stepper { grid-template-columns: 44px 44px 44px; } .lk-stepper input.lk-stepper__of { background: none; box-shadow: none; } } &__sum { grid-area: sum; justify-self: end; --lk-price: 18px; }
+  &.is-gone :is(.lk-arch, .lk-line__name, .lk-line__sum) { opacity: .5; } &.is-gone .lk-line__sum { text-decoration: line-through; }
+  &.is-leaving { opacity: .25; transform: translateX(calc(var(--lk-toward, 1) * 18px)); pointer-events: none; }
+}
+html[dir="rtl"] body.lk .lk-line { --lk-toward: -1; }
+// The button that takes one away becomes a bin where there is only the last one left to take.
+body.lk .lk-stepper { button .lk-icon + .lk-icon { display: none; } &.is-the-least button:first-child .lk-icon { display: none; + .lk-icon { display: block; color: var(--lk-error); } } }
+
+// ---- the way to free delivery --------------------------------------------------------------------------------------------------------------------------------
+body.lk .lk-freight { --way: 0; display: grid; gap: 6px; padding: 14px 18px 16px; border-radius: calc(var(--lk-r-card) * .8); background: var(--lk-fill); color: var(--lk-text);
+  p { margin: 0; color: inherit; font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; bdi { white-space: nowrap; } } &__there { display: none; }
+  &__road { position: relative; height: 40px; &::before { content: ""; position: absolute; inset: auto 40px 4px 0; height: 3px; border-radius: 3px; background: radial-gradient(circle, var(--lk-rest) 1.5px, transparent 1.6px) 0 50% / 9px 3px; } }
+  &__gone { position: absolute; bottom: 4px; inset-inline-start: 0; width: calc((100% - 40px) * var(--way) / 100); height: 3px; border-radius: 3px; background: var(--lk-good); transition: width .9s var(--lk-ease); }
+  &__van { position: absolute; bottom: -2px; inset-inline-start: calc((100% - 82px) * var(--way) / 100); transition: inset-inline-start .9s var(--lk-ease); img { display: block; } }
+  &__door { position: absolute; bottom: 0; inset-inline-end: 0; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 17px 17px 8px 8px; background: var(--lk-fill-strong); color: var(--lk-second-ink); .lk-icon { width: 18px; height: 18px; } }
+  &.is-there { .lk-freight__there { display: block; color: var(--lk-success); } .lk-freight__on { display: none; } .lk-freight__door { background: var(--lk-lamp); color: var(--lk-lamp-ink); } }
+}
+html[dir="rtl"] body.lk .lk-freight { .lk-freight__van img { transform: scaleX(-1); } .lk-freight__road::before { inset: auto 0 4px 40px; } }
+@media (prefers-reduced-motion: reduce) { body.lk .lk-freight :is(.lk-freight__gone, .lk-freight__van) { transition: none; } }
+
+body.lk .lk-sums__saved { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 0 0; color: var(--lk-success); font-size: calc(14px * var(--lk-scale, 1)); strong { color: inherit; white-space: nowrap; } &[hidden] { display: none; } }
+
+// ---- the bag ---------------------------------------------------------------------------------------------------------------------------------------------------
+body.lk .lk-bag.lk-bag { inline-size: min(430px, 94vw); background: var(--lk-background); color: var(--lk-text); box-shadow: none; border-start-start-radius: 30px; border-end-start-radius: 30px; overflow: hidden; > .lk-empty { margin-block: auto; } }
+body.lk .lk-bag__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 22px 14px; h2 { margin: 0; font-size: calc(24px * var(--lk-scale, 1)); small { margin-inline-start: 12px; color: var(--lk-second-ink); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 500; } } }
+body.lk .lk-bag__goods { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 22px 12px; ul { margin: 0; padding: 0; list-style: none; } .lk-stepper { grid-template-columns: 40px 34px 40px; height: 44px; button { width: 40px; height: 40px; } } }
+body.lk .lk-bag__foot { flex: none; display: grid; gap: 10px; padding: 16px 22px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1.5px dashed var(--lk-hair-strong); background: var(--lk-pane-over); .lk-sums__saved { margin: 0; } }
+body.lk .lk-bag__sum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; font-weight: 700; --lk-price: 27px; }
+body.lk .lk-top .lk-bag.lk-bag .lk-btn.is-main { color: var(--lk-lamp-ink); }
+body.lk.k-cart-open :is(.floating-btn-grp, .lk-thumb, .lk-dock) { display: none; }

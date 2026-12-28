@@ -39,8 +39,7 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/marketplace/shipping-zones.blade.php:1',
         // The till's own total, in a box that is `type="hidden"`: a hidden input is barred from constraint validation, so
         // the attribute does nothing at all there. Left exactly as it is rather than changed to no effect.
-        'admin-views/pos/partials/_cart.blade.php:1',
-        'vendor-views/pos/partials/_cart.blade.php:1',
+        'partials/till/_bill.blade.php:1',
         // THREE TIMES in minutes, not sums: how soon a one-time code may be asked for again, and the two block periods.
         'admin-views/system-setup/login-settings/otp-setup.blade.php:3',
     ];
@@ -82,7 +81,6 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         // on `wallet/cash-collect`, whose box takes any step because a rider may hold the coins of another market.
         'vendor-views/marketplace/payouts.blade.php',
         'vendor-views/order/partials/details/_courier.blade.php',
-        'vendor-views/pos/partials/modals/_add-discount.blade.php',
         'vendor-views/product/making/_card.blade.php',
         'vendor-views/product/making/_details.blade.php',
         'vendor-views/product/partials/_edit-restock-combinations.blade.php',

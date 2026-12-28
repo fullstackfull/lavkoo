@@ -52,8 +52,25 @@
                         </article>
                     @endisset
                 @endforeach
-                @if ($review_count == 0)
-                    <x-lk.empty scene="star" :title="translate('you_have_not_said_anything_of_this_order_yet')" :text="$order->order_status === 'delivered' ? translate('say_how_it_was_beside_each_piece_of_the_order') : translate('you_can_rate_the_pieces_once_they_have_arrived')">
+                {{-- What arrived and is not rated yet is rated here as well, in the window the pages of an order have in common. --}}
+                @php($notRated = $order->order_type === 'default_type' && $order->order_status === 'delivered' ? $order->details->filter(fn ($detail) => isset($detail->product) && !isset($detail->reviewData)) : collect())
+                @if ($notRated->isNotEmpty())
+                    <section @class(['lk-pane lk-unrated', 'lk-mine' => $review_count > 0])>
+                        @if ($review_count == 0)<x-lk.scene name="star" :height="150" class="lk-unrated__scene" />@endif
+                        <div>
+                            <h2 class="lk-pane__title">{{ translate($review_count > 0 ? 'and_these_you_have_not_rated_yet' : 'how_do_you_like_what_you_bought') }}</h2>
+                            <ul>
+                                @foreach ($notRated as $detail)
+                                    <li>
+                                        @include('web-views.users-profile.orders._piece', ['detail' => $detail])
+                                        <x-lk.button small icon="star" data-toggle="modal" data-target="#submitReviewModal{{ $detail->id }}">{{ translate('Give_Review') }}</x-lk.button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </section>
+                @elseif ($review_count == 0)
+                    <x-lk.empty scene="star" :title="translate('you_have_not_said_anything_of_this_order_yet')" :text="translate($order->order_status === 'delivered' ? 'a_product_that_is_no_longer_sold_can_not_be_rated' : 'you_can_rate_the_pieces_once_they_have_arrived')">
                         <x-lk.button :href="route('account-order-details', ['id' => $order->id])">{{ translate('order_summary') }}</x-lk.button>
                     </x-lk.empty>
                 @endif

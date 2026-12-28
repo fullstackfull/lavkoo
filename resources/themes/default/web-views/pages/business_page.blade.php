@@ -2,24 +2,36 @@
 
 @section('title', $businessPage?->title)
 
-@section('content')
-    <x-lk.area name="pages" />
-    <div class="container for-container">
-        <div class="business-pages-banner-section mt-4 {{ empty($businessPage?->description) ? 'mb-4' : '' }}"
-             @if (($businessPage?->banner_full_url['status'] ?? 404) == 200) data-bg-img="{{ getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page') }}" @endif>
-            <div class="container">
-                <h1 class="text-center text-capitalize font-semi-bold fs-24">{{ $businessPage?->title }}</h1>
-            </div>
-        </div>
+@php($otherPages = collect($web_config['business_pages'] ?? [])->where('slug', '!=', $businessPage?->slug))
 
-        @if(!empty($businessPage?->description))
-            <div class="card my-4">
-                <div class="card-body">
-                    <div class="for-padding">
-                        {!! $businessPage?->description !!}
-                    </div>
-                </div>
+@section('content')
+    <x-lk.area name="pages" script />
+    <article class="container lk-told">
+        <header class="lk-told__head">
+            <h1>{{ $businessPage?->title }}</h1>
+            <div class="lk-told__picture">
+                @if (($businessPage?->banner_full_url['status'] ?? 404) == 200)
+                    <img src="{{ getStorageImages(path: $businessPage?->banner_full_url, type: 'business-page') }}" alt="" width="1240" height="420" fetchpriority="high">
+                @else
+                    <x-lk.drawn wide :seed="(int) $businessPage?->id" />
+                @endif
+            </div>
+        </header>
+
+        @if (!empty($businessPage?->description))
+            <div class="lk-told__body">
+                <nav class="lk-told__contents" aria-label="{{ translate('in_this_page') }}" data-lk-contents="#told" hidden><b>{{ translate('in_this_page') }}</b><ol></ol></nav>
+                <div class="lk-prose" id="told" dir="{{ directionOfWords(words: strip_tags((string) $businessPage?->description)) }}">{!! $businessPage?->description !!}</div>
             </div>
         @endif
-    </div>
+
+        @if ($otherPages->isNotEmpty())
+            <nav class="lk-told__others" aria-label="{{ translate('more_pages_of_the_shop') }}">
+                <b>{{ translate('more_pages_of_the_shop') }}</b>
+                @foreach ($otherPages as $otherPage)
+                    <a href="{{ businessPageUrl(slug: $otherPage['slug']) }}">{{ $otherPage['title'] }}</a>
+                @endforeach
+            </nav>
+        @endif
+    </article>
 @endsection

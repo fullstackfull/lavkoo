@@ -1,3 +1,4 @@
+{{-- The figures of a paper, line by line: name => figure, or [name, figure] where two may share a name. $measures draws how large each is beside the largest. --}}
 @props(['rows', 'heading' => null, 'currency' => null, 'total' => null, 'measures' => []])
 @php
     $isRightToLeft = (session('direction') ?? 'ltr') === 'rtl';
@@ -21,7 +22,8 @@
                 <td colspan="{{ $across + 1 }}" align="{{ $start }}">{{ translate('totals') }} &mdash; {{ $currency }}</td>
             </tr>
         @endif
-        @foreach ($rows as $name => $figure)
+        @foreach ($rows as $row => $said)
+            @php([$name, $figure] = is_array($said) ? $said : [$row, $said])
             <tr>
                 <td align="center">{{ $loop->iteration }}</td>
                 <td align="{{ $start }}">{{ $name }}</td>

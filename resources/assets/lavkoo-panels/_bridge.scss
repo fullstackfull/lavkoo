@@ -128,3 +128,5 @@
   --v2-shadow-lg: var(--p-float);
   --v2-font: var(--p-font);
 }
+// The old sheet of the shop's panel wrote every label With Capitals As Ornament.
+label { text-transform: none; }
