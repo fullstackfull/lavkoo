@@ -164,7 +164,7 @@ class AdminSalesChannelsOrdersTest extends AdminSalesChannelsTestCase
 
         $html = $this->page($order);
 
-        foreach (['ORD-FACTS', '777', 'Picking', 'Riyadh, SA', 'Paracetamol tablets', 'SKU-A', 'BC-A', 'Paracetamol 500mg', 'PARA-500', 'Torod Point', '210.00', '5.00', '27.39', 'SAR'] as $shown) {
+        foreach (['ORD-FACTS', '777', 'Picking', 'Riyadh, Saudi Arabia', 'Paracetamol tablets', 'SKU-A', 'BC-A', 'Paracetamol 500mg', 'PARA-500', 'Torod Point', '210.00', '5.00', '27.39', 'SAR'] as $shown) {
             $this->assertStringContainsString($shown, $html);
         }
         $this->assertStringContainsString(e(translate('cancelled')) . ': 1', $html);

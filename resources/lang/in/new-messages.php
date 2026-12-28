@@ -8769,4 +8769,7 @@ return [
 	'secret_key_id' => 'कुंजी संख्या (key_id)',
 	'secret_private_key' => 'निजी कुंजी (private_key)',
 	'secret_project_code' => 'प्रोजेक्ट कोड (project_code)',
+	'more_questions' => 'और फ़िल्टर',
+	'any_day' => 'कोई भी दिन',
+	'not_handled_yet' => 'संभालने का तरीका अभी तय नहीं',
 ];

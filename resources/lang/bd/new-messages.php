@@ -8917,4 +8917,7 @@ return [
 	'secret_key_id' => 'কী নম্বর (key_id)',
 	'secret_private_key' => 'ব্যক্তিগত কী (private_key)',
 	'secret_project_code' => 'প্রকল্প কোড (project_code)',
+	'more_questions' => 'আরও ফিল্টার',
+	'any_day' => 'যেকোনো দিন',
+	'not_handled_yet' => 'ব্যবস্থা এখনও ঠিক হয়নি',
 ];
