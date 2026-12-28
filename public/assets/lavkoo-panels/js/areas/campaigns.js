@@ -363,7 +363,7 @@
             const rows = sheets().map((sheet, index) => ({ key: letterOf(index), weight: parseInt(sheet.querySelector('[data-k-share]').value, 10), settings: written(sheet) }));
             json.value = JSON.stringify(rows);
             sheets().forEach((sheet, index) => {
-                sheet.querySelector('[data-k-letter]').textContent = letterOf(index).toUpperCase();
+                sheet.querySelector('[data-k-sendoff]').textContent = letterOf(index).toUpperCase();
                 sheet.querySelector('[data-k-share-said]').textContent = `${rows[index].weight}%`;
             });
             const left = 100 - rows.reduce((sum, { weight }) => sum + weight, 0);
@@ -595,6 +595,31 @@
         });
     };
 
+    // ---- the way of a message to WhatsApp, a station lit for every field that is filled
+    const road = (form) => {
+        const has = (name) => form.elements[name].value.trim() !== '';
+        const follow = () => {
+            const stations = [...form.querySelectorAll('[data-k-station]')];
+            stations.forEach((station) => station.classList.toggle('is-there', has(station.dataset.kStation)
+                && (station.dataset.kStation !== 'account_id' || form.dataset.kChatroad === 'has-key' || has('api_access_token'))));
+            form.querySelector('[data-k-station-end]').classList.toggle('is-there', stations.every((station) => station.classList.contains('is-there')));
+        };
+        form.addEventListener('input', follow);
+    };
+    // ---- an approved letter: its gaps are filled in the bubble as they are chosen
+    const letter = (form) => {
+        const bubble = form.parentElement.querySelector('.k-bubble');
+        form.addEventListener('change', ({ target }) => {
+            if (target.matches('.notification-event-select')) document.getElementById(`order-status-condition-${target.dataset.template}`).hidden = target.value !== 'order_status_changed';
+            if (!target.dataset.kGap) return;
+            bubble.querySelectorAll('[data-k-fill]').forEach((gap) => {
+                if (gap.dataset.kFill === target.dataset.kGap) gap.textContent = target.value ? target.selectedOptions[0].text : gap.dataset.kEmpty;
+            });
+        });
+    };
+
+    onStart('[data-k-chatroad]', road);
+    onStart('[data-k-sendoff]', letter);
     onStart('[data-k-code]', code);
     onStart('#zender-test-form', trial);
     onStart('[data-k-copies]', copies);
