@@ -602,7 +602,7 @@ if (!function_exists('isReadFromTheRight')) {
     {
         $language = getDefaultLanguage();
         if (RequestArea::isApi()) {
-            return (collect(webConfigList(name: 'language'))->firstWhere('code', $language)['direction'] ?? 'ltr') === 'rtl';
+            return collect(webConfigList(name: 'language'))->pluck('direction', 'code')->get($language) === 'rtl';
         }
 
         return Session::get('direction') === 'rtl';
