@@ -59,20 +59,6 @@ const results = { screens: {}, keyboard: {} };
     }
 
     await editor();
-    await step('every stop of the Tab key can be seen and has a name', async () => {
-        await page.evaluate(() => { document.activeElement?.blur(); });
-        await page.locator('#ts-tab-sections').focus();
-        const wrong = []; const stops = new Set();
-        for (let times = 0; times < 70; times++) {
-            await page.keyboard.press('Tab');
-            const now = await at();
-            if (now.name.startsWith('iframe') || now.name.startsWith('body')) break;
-            stops.add(now.name + now.text);
-            if (!now.seen || !now.ring) wrong.push(`${now.name}${now.seen ? ' without a ring' : ' out of sight'}`);
-        }
-        need(stops.size > 8, `only ${stops.size} stops`);
-        need(!wrong.length, [...new Set(wrong)].slice(0, 5).join(', '));
-    });
     let many;
     const count = () => page.locator('#tb-structure .tb-item').count();
     await step('a component is found and added by the keyboard, and Escape gives the focus back', async () => {
@@ -120,6 +106,21 @@ const results = { screens: {}, keyboard: {} };
         await last.focus();
         await page.keyboard.press('Alt+ArrowUp');
         await page.waitForFunction((was) => [...document.querySelectorAll('#tb-structure .tb-item')].map((one) => one.dataset.id).join() !== was, before);
+    });
+    // With a section on the page and open beside it, so that the list and the settings are walked through as well.
+    await step('every stop of the Tab key can be seen and has a name', async () => {
+        await page.evaluate(() => { document.activeElement?.blur(); });
+        await page.locator('#ts-tab-sections').focus();
+        const wrong = []; const stops = new Set();
+        for (let times = 0; times < 140; times++) {
+            await page.keyboard.press('Tab');
+            const now = await at();
+            if (now.name.startsWith('iframe') || now.name.startsWith('body')) break;
+            stops.add(now.name + now.text);
+            if (!now.seen || !now.ring) wrong.push(`${now.name}${now.seen ? ' without a ring' : ' out of sight'}`);
+        }
+        need(stops.size > 8, `only ${stops.size} stops: ${[...stops].join(' · ')}`);
+        need(!wrong.length, [...new Set(wrong)].slice(0, 5).join(', '));
     });
     await step('the tabs of a section are walked with the arrows', async () => {
         const tab = page.locator('#tb-tabs [data-tab]');
