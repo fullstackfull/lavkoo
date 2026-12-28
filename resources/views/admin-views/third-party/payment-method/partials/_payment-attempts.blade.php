@@ -83,13 +83,14 @@
                             <td class="k-cell--stands">
                                 <span class="k-state {{ $statusMark($attempt->status) === 'gone' ? 'is-gone' : '' }}"><i class="k-mark k-mark--{{ $statusMark($attempt->status) }}" aria-hidden="true"></i><span>{{ $statusWord($attempt->status) }}</span></span>
                                 @if($isStranded($attempt))<span class="k-table__under is-bad">{{ translate('no_order_created') }}</span>@endif
-                                <span class="k-table__under">{{ $attempt->mode === 'live' ? translate('live') : translate('test') }}{{ $attempt->platform ? ' · ' . $attempt->platform : '' }}</span>
+                                <span class="k-table__under">{{ sideBySide([$attempt->mode === 'live' ? translate('live') : translate('test'), $attempt->platform]) }}</span>
                             </td>
                             <td class="k-cell--grows">
                                 <code class="k-table__key" dir="ltr" title="{{ $attempt->external_identifier }}">{{ $attempt->external_identifier }}</code>
                                 <span class="k-table__under">{{ translate('payment_request') }}: <code dir="ltr" title="{{ $attempt->payment_request_id }}">{{ Str::limit($attempt->payment_request_id, 10, '…') }}</code></span>
                                 @if($attempt->invoice_id || $attempt->payment_id)
-                                    <span class="k-table__under">{{ translate('invoice') }}: <code dir="ltr">{{ $attempt->invoice_id ?? '—' }}</code> · {{ translate('payment_id') }}: <code dir="ltr">{{ $attempt->payment_id ?? '—' }}</code></span>
+                                    <span class="k-table__under">{{ translate('invoice') }}: <code dir="ltr">{{ $attempt->invoice_id ?? '—' }}</code></span>
+                                    <span class="k-table__under">{{ translate('payment_id') }}: <code dir="ltr">{{ $attempt->payment_id ?? '—' }}</code></span>
                                 @endif
                             </td>
                             <td class="k-cell--when" data-k-name="{{ translate('created') }}">

@@ -26,7 +26,7 @@
         ['type' => 'pinterest_tag', 'slug' => 'pinterest-tag', 'name' => translate('Pinterest_Pixel'), 'mark' => 'pinterest.svg', 'guide' => 'modalForPinterestPixel',
             'on' => translate('turn_on_pinterest_pixel'), 'off' => translate('turn_off_pinterest_pixel'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_pinterest_pixel')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_pinterest_pixel')),
             'label' => translate('Pinterest_Tag_ID'), 'ask' => translate('Enter_the_Pinterest_Tag_ID')],
-        ['type' => 'twitter_tag', 'slug' => 'twitter-tag', 'name' => translate('X') . ' (' . translate('Twitter') . ') ' . translate('Pixel'), 'mark' => 'twitter.svg', 'guide' => 'modalForTwitterPixel',
+        ['type' => 'twitter_tag', 'slug' => 'twitter-tag', 'name' => translate('the_pixel_of_x'), 'mark' => 'twitter.svg', 'guide' => 'modalForTwitterPixel',
             'on' => translate('turn_on_twitter_pixel'), 'off' => translate('turn_off_twitter_pixel'), 'sureOn' => asked(translate('are_you_sure_to_turn_on_the_Twitter_pixel')), 'sureOff' => asked(translate('are_you_sure_to_turn_off_the_Twitter_pixel')),
             'label' => translate('Pixel_ID'), 'ask' => translate('Enter_the_Pixel_ID')],
     ];

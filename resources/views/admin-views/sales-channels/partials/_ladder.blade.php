@@ -39,7 +39,7 @@
             $bag = 'capability_' . $capability->value;
             $approvalBag = 'approval_' . $capability->value;
             $reasonField = 'reason-' . $capability->value;
-            $dependentNames = collect($rung->dependents)->map(fn ($dependent) => translate($dependent->labelKey()))->implode(', ');
+            $dependentNames = sideBySide(collect($rung->dependents)->map(fn ($dependent) => translate($dependent->labelKey()))->all());
             $switchOffQuestion = translate('switch_off_confirm') . ($dependentNames === '' ? '' : ' ' . translate('this_also_switches_off') . ': ' . $dependentNames);
         @endphp
         <article id="capability-{{ $capability->value }}" @class(['k-landing', 'is-shown' => $rung === $openStep])>

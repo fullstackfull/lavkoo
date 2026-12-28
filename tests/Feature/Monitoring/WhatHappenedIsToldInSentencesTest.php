@@ -63,8 +63,9 @@ class WhatHappenedIsToldInSentencesTest extends TestCase
 
     public function test_one_and_two_are_said_with_a_word_and_never_with_a_bare_figure(): void
     {
-        $this->assertSame([lcfirst(translate('one_time')), translate('two_times'), countOf(of: 'time', count: 3)], array_map(static fn (int $count): string => InWords::counted(of: 'time', count: $count), [1, 2, 3]));
-        $this->assertSame(translate('one_hour'), InWords::counted(of: 'hour', count: 1));
+        session()->put('local', 'sa');
+        $this->assertSame(['مرة واحدة', 'مرتين', countOf(of: 'time', count: 3)], array_map(static fn (int $count): string => InWords::counted(of: 'time', count: $count), [1, 2, 3]));
+        $this->assertSame("ساعة\u{00A0}واحدة", InWords::counted(of: 'hour', count: 1));
     }
 
     public function test_a_stretch_of_time_is_said_as_people_say_it(): void

@@ -116,10 +116,10 @@ class CustomerAuthController extends Controller
             if (request()->ajax()) {
                 return response()->json([
                     'status' => 0,
-                    'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                    'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
                 ]);
             }
-            Toastr::error(translate('please_try_again_after_') . $time . ' ' . translate('seconds'));
+            Toastr::error(translate('please_try_again_after_') . countOf(of: 'second', count: $time));
             return redirect()->back();
         }
 

@@ -7,7 +7,7 @@
             <b class="vendor-name" dir="auto">{{ $shop?->name }}</b>
             <span class="k-seek__given">
                 @include('admin-views.reviews.partials._stars', ['rating' => $shop->average_rating ?? 0])
-                <small><span class="k-num">{{ number_format($shop->review_count ?? 0) }}</span> {{ translate('reviews') }}</small>
+                <small>{{ countOf(of: 'review', count: (int) ($shop->review_count ?? 0)) }}</small>
             </span>
         </button>
     @endforeach

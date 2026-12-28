@@ -99,12 +99,10 @@ class PickerCountryLabelTest extends TestCase
         return (new Order())->forceFill(['id' => 7]);
     }
 
-    /** What a picker says of a market: the code after the name in the order-edit picker, the flag and the name in every other one. */
+    /** What a picker says of a market: its flag and its name. */
     private function saysOf(string $view, string $market): string
     {
-        return $view === 'admin-views.order.partials._search-product'
-            ? ' · ' . $market
-            : trim(view('admin-views.partials._market-of-a-product', ['product' => (new Product)->forceFill(['storefront_country' => $market])])->render());
+        return trim(view('admin-views.partials._market-of-a-product', ['product' => (new Product)->forceFill(['storefront_country' => $market])])->render());
     }
 
     #[DataProvider('adminPickerViews')]
@@ -116,7 +114,6 @@ class PickerCountryLabelTest extends TestCase
         $this->scopeCodesByCountry();
         $on = $this->render($view, $variable);
 
-        $this->assertStringNotContainsString(' · KW', $off);
         $this->assertStringNotContainsString('data-market', $off);
         $this->assertSame(self::squeezed($off), self::squeezed(str_replace([$this->saysOf($view, 'KW'), $this->saysOf($view, 'SA')], '', $on)), 'the only difference the switch makes is the market');
     }

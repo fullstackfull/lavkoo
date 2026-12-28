@@ -188,7 +188,7 @@ class AppBuilderController extends BaseController
             $visibility = app(\App\Services\Theme\SectionVisibility::class);
             $segmentPreview = collect($this->publishedHomeSections())
                 ->map(fn (array $section) => [
-                    'label'  => $section['type'] . ' · #' . $section['sort_order'],
+                    'label'  => $section['type'] . ' #' . $section['sort_order'],
                     'shown'  => $visibility->passes($section, $viewer),
                     'reason' => $visibility->reasonFor($section, $viewer),
                 ])

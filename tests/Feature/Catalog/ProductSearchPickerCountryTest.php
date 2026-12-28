@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelProductController;
 use App\Http\Controllers\Admin\SalesChannels\Support\ProductDirectory;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ use Tests\TestCase;
 /**
  * D7, F1: the pickers of the listing-link field (and of the routing rule that shares it) and of the cost-layer form answer JSON that a script turns
  * into buttons. They offer the products of every country, because a channel link and a cost layer are saved by the picked id, so while the switch
- * is on every row also carries the label of its country (` · KW`) for the script to append. With the switch off, or before the column exists, the
+ * is on every row also carries the label of its country (` (Kuwait)`) for the script to append. With the switch off, or before the column exists, the
  * rows are exactly what they were.
  */
 class ProductSearchPickerCountryTest extends TestCase
@@ -28,6 +29,7 @@ class ProductSearchPickerCountryTest extends TestCase
     {
         parent::setUp();
 
+        session()->put('local', 'en');
         $this->buildCodeScopeProducts();
         $this->insertCodedProduct(code: 'SKU100', country: 'KW', barcode: '6291234567890', extra: ['name' => 'Serum']);
         $this->insertCodedProduct(code: 'SKU100', country: 'SA', barcode: '6291234567890', extra: ['name' => 'Serum']);
@@ -45,6 +47,11 @@ class ProductSearchPickerCountryTest extends TestCase
     public static function pickers(): array
     {
         return ['the listing-link picker' => ['link'], 'the cost-layer picker' => ['cost']];
+    }
+
+    private function tagOf(string $country): string
+    {
+        return ' (' . StorefrontChoice::nameOf(country: $country) . ')';
     }
 
     /** @return list<array<string, mixed>> */
@@ -75,7 +82,7 @@ class ProductSearchPickerCountryTest extends TestCase
 
         $rows = $this->rows($picker);
 
-        $this->assertSame([' · KW', ' · SA'], array_column($rows, 'country_tag'));
+        $this->assertSame([$this->tagOf('KW'), $this->tagOf('SA')], array_column($rows, 'country_tag'));
         foreach ($rows as $row) {
             $this->assertSame(['id', 'name', 'code', 'barcode', 'country_tag'], array_keys($row), 'the country column itself is not handed to the script');
         }
@@ -107,7 +114,7 @@ class ProductSearchPickerCountryTest extends TestCase
         $this->scopeCodesByCountry();
         DB::table('products')->where('code', 'SKU100')->where('storefront_country', 'KW')->update(['storefront_country' => '']);
 
-        $this->assertSame(['', ' · SA'], array_column($this->rows($picker), 'country_tag'));
+        $this->assertSame(['', $this->tagOf('SA')], array_column($this->rows($picker), 'country_tag'));
     }
 
     public function test_the_directory_that_serves_the_listing_picker_tags_its_rows_the_same_way(): void
@@ -116,7 +123,7 @@ class ProductSearchPickerCountryTest extends TestCase
 
         $rows = app(ProductDirectory::class)->search('Serum');
 
-        $this->assertSame([' · KW', ' · SA'], $rows->pluck('country_tag')->all());
+        $this->assertSame([$this->tagOf('KW'), $this->tagOf('SA')], $rows->pluck('country_tag')->all());
     }
 
     public function test_the_scripts_of_both_pickers_append_the_label_as_text(): void

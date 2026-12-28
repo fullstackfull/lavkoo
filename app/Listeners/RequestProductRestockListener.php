@@ -68,7 +68,7 @@ class RequestProductRestockListener implements ShouldQueue
         foreach ($phones->ofProduct(seller: $product->seller, product: $product, subject: SellerPushSubject::Restock) as $phone) {
             $phones->inTheLanguageOf(phone: $phone, send: fn () => $this->tellOnePhone(token: $phone->token, data: [
                 'title' => $product->name,
-                'body' => translate('This_product_has') . ' ' . ($waiting < 100 ? $waiting : '99+') . ' ' . translate('restock_request'),
+                'body' => strtr(translate('this_product_is_awaited_by_:customers'), [':customers' => $waiting < 100 ? countOf(of: 'customer', count: $waiting) : '99+ ' . countedWord(of: 'customer', count: 99)]),
                 'image' => getStorageImages(path: $product->thumbnail_full_url ?? '', type: 'product'),
             ]));
         }

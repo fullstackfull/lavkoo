@@ -7,7 +7,7 @@
     <p>{{ translate('go_live_checklist_help') }}</p>
     @if ($override = $config->get('go_live_override'))
         <div class="k-dock__promise" data-go-live-override-record>
-            {{ str_replace([':by', ':at', ':unmet', ':reason'], [$override['by'] ?? '', $override['at'] ?? '', collect($override['unmet'] ?? [])->map(fn ($key) => translate('go_live_item_' . $key))->implode(', '), $override['reason'] ?? ''], translate('go_live_override_active')) }}
+            {{ str_replace([':by', ':at', ':unmet', ':reason'], [$override['by'] ?? '', $override['at'] ?? '', sideBySide(collect($override['unmet'] ?? [])->map(fn ($key) => translate('go_live_item_' . $key))->all()), $override['reason'] ?? ''], translate('go_live_override_active')) }}
         </div>
     @endif
     <ul>
