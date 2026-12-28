@@ -12770,4 +12770,6 @@ return [
 	'discounts' => 'الخصومات',
 	'who_takes_a_part' => 'من يأخذ حصة',
 	'referral' => 'الدعوة',
+	'a_day_is_written_in_the_language_of_the_reader' => 'يومٌ يُكتب بلغة القارئ، والضغط عليه يفتح التقويم',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'فصول نموذج طويل، تمتلئ كل خرزة بما كُتب في فصلها',
 ];

@@ -66,6 +66,7 @@
   .k-specimen__stage { padding: 18px 14px; }
   .k-specimen__stage--bare { padding: 0; }
   .k-specimen__stage--two, .k-specimen__stage--drops { grid-template-columns: minmax(0, 1fr); }
-  .k-pan { width: 76px; i { width: 54px; height: 54px; } }
+  .k-pans ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); justify-items: center; }
+  .k-pan { width: 100%; i { width: 44px; height: 44px; } code { display: none; } }
 }
 @media (prefers-reduced-motion: reduce) { .k-pan i { transition: none; } }

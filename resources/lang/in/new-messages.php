@@ -5456,4 +5456,6 @@ return [
 	'discounts' => 'छूट',
 	'who_takes_a_part' => 'किसे हिस्सा मिलता है',
 	'referral' => 'रेफ़रल',
+	'a_day_is_written_in_the_language_of_the_reader' => 'पाठक की भाषा में लिखा दिन; दबाने पर कैलेंडर खुलता है',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'लंबे फ़ॉर्म के अध्याय; जो लिखा जाता है उससे हर मनका भरता है',
 ];

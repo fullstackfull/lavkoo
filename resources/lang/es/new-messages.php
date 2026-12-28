@@ -12771,4 +12771,6 @@ return [
 	'discounts' => 'Descuentos',
 	'who_takes_a_part' => 'Quién recibe una parte',
 	'referral' => 'Invitación',
+	'a_day_is_written_in_the_language_of_the_reader' => 'Un día escrito en el idioma del lector; al pulsarlo se abre el calendario',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'Los capítulos de un formulario largo; cada cuenta se llena con lo escrito',
 ];

@@ -16381,4 +16381,6 @@ return [
 	'discounts' => 'Discounts',
 	'who_takes_a_part' => 'Who takes a part',
 	'referral' => 'Referral',
+	'a_day_is_written_in_the_language_of_the_reader' => 'A day written in the language of the reader; a press opens the calendar',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'The chapters of a long form; each bead fills with what is written',
 ];

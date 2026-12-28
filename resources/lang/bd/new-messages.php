@@ -5605,4 +5605,6 @@ return [
 	'discounts' => 'ছাড়',
 	'who_takes_a_part' => 'কে অংশ পায়',
 	'referral' => 'রেফারেল',
+	'a_day_is_written_in_the_language_of_the_reader' => 'পাঠকের ভাষায় লেখা একটি দিন; চাপ দিলে ক্যালেন্ডার খোলে',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'দীর্ঘ ফর্মের অধ্যায়গুলো; যা লেখা হয় তাতে প্রতিটি পুঁতি ভরে ওঠে',
 ];
