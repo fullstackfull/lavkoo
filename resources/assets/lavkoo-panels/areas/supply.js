@@ -110,6 +110,28 @@
 
     onStart('[data-k-find]', find);
 
+    // The bottle of a count shows what is on hand and what will be, before it is written.
+    onStart('[data-k-recount]', (form) => {
+        const field = (name) => form.elements[name], part = (mark) => form.querySelector(`[data-k-${mark}]`);
+        let stock = form.dataset.stock === '' ? null : Number(form.dataset.stock);
+
+        const pour = () => {
+            const by = Math.max(0, Math.trunc(Number(field('quantity').value) || 0));
+            const then = stock === null ? null : stock + (field('direction').value === 'decrease' ? -by : by);
+            const full = Math.max(1, stock ?? 0, then ?? 0) * 1.12;
+            const write = (mark, units) => { part(mark).textContent = units === null ? '—' : units.toLocaleString('en-US'); };
+            write('now', stock);
+            write('then', then !== null && then < 0 ? null : then);
+            part('was').style.transform = `scaleY(${Math.max(0, stock ?? 0) / full})`;
+            part('is').style.transform = `scaleY(${Math.max(0, then ?? 0) / full})`;
+            part('too-much').hidden = then === null || then >= 0;
+        };
+        form.addEventListener('input', pour);
+        form.addEventListener('change', pour);
+        form.addEventListener('k:found', (event) => { stock = event.detail ? event.detail.stock : null; pour(); });
+        pour();
+    });
+
     // A form that came back with a mistake opens again, with what was written in it.
     onStart('[data-k-sent-back]', (drawer) => document.querySelector(`[data-bs-target="#${drawer.id}"]`)?.click());
 })();

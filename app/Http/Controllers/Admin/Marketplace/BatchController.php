@@ -6,6 +6,9 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\ProductBatch;
 use App\Services\Marketplace\BatchService;
+use App\Services\Marketplace\BatchShelves;
+use App\Services\Marketplace\GoodsByNumber;
+use App\Services\Marketplace\OperationsPolicy;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class BatchController extends BaseController
 {
-    public function __construct(private readonly BatchService $batches)
+    public function __construct(private readonly BatchService $batches, private readonly OperationsPolicy $policy)
     {
         // Slice 5 of the staff country scopes (GCC-14c): these four screens MOVE stock, so a restricted employee reaches only the
         // products of their own countries on them -- the lists and the balances, and every write that names a product, a batch or a
@@ -31,13 +34,14 @@ class BatchController extends BaseController
         $filter = $request?->input('filter', 'all');
         $productId = $request?->input('product_id') ? (int) $request->input('product_id') : null;
 
+        // One horizon for the counter, the filter and the shelf: the filter kept its own thirty days when the marketplace had chosen another number.
+        $horizon = $this->policy->batchExpiryDays();
         $batches = collect();
         $paginator = null;
         $expiringCount = 0;
         $expiredCount = 0;
 
         if (Schema::hasTable('product_batches')) {
-            // The marketplace's own horizon, rather than a second copy of the default.
             $expiringCount = $this->batches->expiringSoon()->count();
             $expiredCount = $this->batches->expired()->count();
 
@@ -46,7 +50,7 @@ class BatchController extends BaseController
                 $query->where('product_id', $productId);
             }
             if ($filter === 'expiring') {
-                $query->active()->whereNotNull('expiry_date')->whereDate('expiry_date', '<=', now()->addDays(30)->toDateString());
+                $query->active()->whereNotNull('expiry_date')->whereDate('expiry_date', '<=', now()->addDays($horizon)->toDateString());
             } elseif ($filter === 'expired') {
                 $query->active()->whereNotNull('expiry_date')->whereDate('expiry_date', '<', now()->toDateString());
             } elseif ($filter === 'active') {
@@ -64,6 +68,9 @@ class BatchController extends BaseController
             'productId' => $productId,
             'expiringCount' => $expiringCount,
             'expiredCount' => $expiredCount,
+            'horizon' => $horizon,
+            'shelves' => BatchShelves::of(batches: $batches, horizon: $horizon),
+            'goods' => GoodsByNumber::of(productIds: $batches->pluck('product_id')->push($productId)),
         ]);
     }
 

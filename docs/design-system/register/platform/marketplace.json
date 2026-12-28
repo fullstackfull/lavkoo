@@ -32,15 +32,18 @@
         "kind": "page",
         "address": "/admin/marketplace/batches",
         "seen by": "the head office",
+        "windows": [
+            "new-batch"
+        ],
         "forms": [
             "admin.marketplace.batches.store",
             "admin.marketplace.batches.write-off",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 7,
-        "old look": 6,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Bottles on shelves by the day they expire: what is past its day stands first in the dark with the key to take it out of the stock, then what comes soon, what has time, what has no day and what is used up; each bottle is as full as its batch still is."
     },
     "resources/views/admin-views/marketplace/brand-registry.blade.php": {
         "name": "Brand registry",
@@ -129,10 +132,10 @@
             "admin.marketplace.inventory-adjustments.adjust",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 7,
-        "old look": 4,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A count is put right beside the bottle it changes, whose level falls or rises before anything is written; under it the book of the stock, day by day, with what moved, why and what was left."
     },
     "resources/views/admin-views/marketplace/payment-routing.blade.php": {
         "name": "Payment routing",
@@ -459,15 +462,18 @@
         "kind": "page",
         "address": "/admin/marketplace/warehouses",
         "seen by": "the head office",
+        "windows": [
+            "new-warehouse"
+        ],
         "forms": [
             "admin.marketplace.warehouses.place",
             "admin.marketplace.warehouses.store",
             "admin.marketplace.warehouses.transfer",
             "to its own address"
         ],
-        "tables": 2,
         "fields": 10,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A street of buildings at night, each with the boxes that stand in it, the lamp over the first one and its shutters down where it is closed; one product, found by its name, is followed through all of them and put or moved from there."
     }
 }
