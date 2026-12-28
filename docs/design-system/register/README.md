@@ -10,9 +10,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 846 | 641 | 56 | 149 | 466 | 928 | 297 | 3551 | 173 |
+| **All** | 846 | 648 | 56 | 142 | 466 | 928 | 292 | 3550 | 173 |
 | [The platform panel](#the-platform-panel) | 487 | 447 | 24 | 16 | 298 | 690 | 167 | 2490 | 120 |
-| [The vendor panel](#the-vendor-panel) | 107 | 65 | 0 | 42 | 73 | 125 | 62 | 505 | 22 |
+| [The vendor panel](#the-vendor-panel) | 107 | 72 | 0 | 35 | 73 | 125 | 57 | 504 | 22 |
 | [The website](#the-website) | 203 | 111 | 32 | 60 | 95 | 113 | 32 | 556 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 18 | 0 | 31 | 0 | 0 | 36 | 0 | 0 |
 
@@ -93,21 +93,21 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [delivery-man](vendor/delivery-man.json) | 13 | 13 | 0 | 0 | 2 | 13 | 0 | 38 | 2 |
 | [doors](vendor/doors.json) | 5 | 0 | 0 | 5 | 0 | 5 | 0 | 10 | 0 |
 | [frame](vendor/frame.json) | 7 | 1 | 0 | 6 | 2 | 1 | 0 | 1 | 0 |
-| [marketplace](vendor/marketplace.json) | 5 | 0 | 0 | 5 | 0 | 7 | 4 | 16 | 1 |
+| [marketplace](vendor/marketplace.json) | 5 | 1 | 0 | 4 | 0 | 7 | 3 | 16 | 1 |
 | [order](vendor/order.json) | 5 | 4 | 0 | 1 | 16 | 9 | 21 | 41 | 1 |
 | [partials](vendor/partials.json) | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | [pos](vendor/pos.json) | 6 | 1 | 0 | 5 | 15 | 8 | 11 | 64 | 1 |
 | [product](vendor/product.json) | 12 | 12 | 0 | 0 | 12 | 20 | 4 | 146 | 12 |
-| [profile](vendor/profile.json) | 3 | 0 | 0 | 3 | 0 | 2 | 0 | 10 | 1 |
+| [profile](vendor/profile.json) | 3 | 3 | 0 | 0 | 0 | 2 | 0 | 9 | 1 |
 | [promotion](vendor/promotion.json) | 3 | 0 | 0 | 3 | 3 | 12 | 4 | 26 | 1 |
 | [refund](vendor/refund.json) | 2 | 2 | 0 | 0 | 5 | 3 | 0 | 6 | 0 |
 | [report](vendor/report.json) | 3 | 3 | 0 | 0 | 0 | 3 | 2 | 8 | 0 |
 | [reviews](vendor/reviews.json) | 1 | 1 | 0 | 0 | 1 | 3 | 0 | 7 | 0 |
 | [seller-center](vendor/seller-center.json) | 19 | 19 | 0 | 0 | 6 | 10 | 6 | 36 | 0 |
-| [shipping-method](vendor/shipping-method.json) | 2 | 0 | 0 | 2 | 1 | 5 | 2 | 12 | 0 |
+| [shipping-method](vendor/shipping-method.json) | 2 | 2 | 0 | 0 | 1 | 5 | 0 | 12 | 0 |
 | [shop](vendor/shop.json) | 4 | 3 | 0 | 1 | 4 | 10 | 0 | 28 | 3 |
 | [transaction](vendor/transaction.json) | 6 | 2 | 0 | 4 | 0 | 2 | 2 | 8 | 0 |
-| [withdraw](vendor/withdraw.json) | 2 | 0 | 0 | 2 | 3 | 4 | 3 | 8 | 0 |
+| [withdraw](vendor/withdraw.json) | 2 | 1 | 0 | 1 | 3 | 4 | 1 | 8 | 0 |
 
 ## The website
 
