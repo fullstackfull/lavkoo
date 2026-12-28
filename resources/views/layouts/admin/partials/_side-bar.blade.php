@@ -1114,7 +1114,7 @@
                         <li class="nav-item px-3 py-2 fw-semibold text-dark bg-section2 aside-mini-show-element">{{ translate('pages_&_Media') }}</li>
                         <li class="nav-item">
                             <a class="nav-link {{(
-                            Request::is('admin/pages-and-media/list') ||
+                            Request::is('admin/pages-and-media/list', 'admin/pages-and-media/add', 'admin/pages-and-media/update') ||
                             Request::is('admin/pages-and-media/page*') ||
                             Request::is('admin/pages-and-media/privacy-policy') ||
                             Request::is('admin/pages-and-media/about-us') ||

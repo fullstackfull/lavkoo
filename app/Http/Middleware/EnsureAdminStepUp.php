@@ -22,6 +22,9 @@ use Illuminate\Http\Request;
  */
 class EnsureAdminStepUp
 {
+    /** A forgotten password must not cost a person the page he has just written. Nothing else is put away: other forms carry keys. */
+    private const WORDS_THAT_COME_BACK = ['title', 'description'];
+
     public function __construct(private readonly AdminStepUp $stepUp)
     {
     }
@@ -42,6 +45,6 @@ class EnsureAdminStepUp
 
         ToastMagic::warning(translate('confirm_your_password_to_continue'));
 
-        return back();
+        return back()->withInput($request->only(self::WORDS_THAT_COME_BACK));
     }
 }

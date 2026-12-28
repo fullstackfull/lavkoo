@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SocialMediaUpdateRequest extends FormRequest
 {
@@ -23,7 +24,7 @@ class SocialMediaUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required',
+            'name' => ['required', Rule::unique('social_medias', 'name')->ignore($this['id'])],
             'link' => 'required',
         ];
     }
