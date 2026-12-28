@@ -25,13 +25,6 @@
         "state": "composed",
         "composed": "The window of the shop: a hanging sign with the switch, the days as a ribbon, the goods on boards with their price tickets, and three rules under it"
     },
-    "resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php": {
-        "name": "Partials: select product",
-        "kind": "answer",
-        "fields": 2,
-        "old look": 4,
-        "state": "waits"
-    },
     "resources/views/vendor-views/promotion/platform-offers.blade.php": {
         "name": "Offers of the platform",
         "kind": "page",
