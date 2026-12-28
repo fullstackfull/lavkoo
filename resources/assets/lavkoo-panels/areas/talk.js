@@ -208,6 +208,12 @@
             } catch (fault) {
                 if (fault.name === 'AbortError') return;
                 sheet.removeAttribute('aria-busy');
+                const reads = sheet.querySelector('#current-user-hidden-id')?.value;     // the sheet still belongs to the person before
+                people.forEach((other) => {
+                    const isHere = other.dataset.userId === reads;
+                    isHere ? other.setAttribute('aria-current', 'true') : other.removeAttribute('aria-current');
+                    other.closest('li').classList.toggle('is-here', isHere);
+                });
                 toast('error', list.dataset.kNotRead);
             }
         });
@@ -227,31 +233,39 @@
     });
 
     // ---- a letter goes out once, however often the button is pressed while the post is slow
-    document.querySelector('[data-k-letter-answer]')?.addEventListener('submit', (event) => {
-        event.currentTarget.classList.add('is-sending');
-        event.currentTarget.querySelector('[type="submit"]').disabled = true;
-    });
+    const letter = document.querySelector('[data-k-letter-answer]');
+    const isGoingOut = (isOut) => {
+        letter.classList.toggle('is-sending', isOut);
+        letter.querySelector('[type="submit"]').disabled = isOut;
+    };
+    letter?.addEventListener('submit', () => isGoingOut(true));
+    if (letter) window.addEventListener('pageshow', (event) => event.persisted && isGoingOut(false));
 
     // ---- everything somebody sent, in one file
     document.addEventListener('click', async (event) => {
         const keep = event.target.closest('[data-k-keep-all]');
         if (!keep) return;
         keep.disabled = true;
-        if (!window.JSZip) {
-            await new Promise((done) => {
-                const script = Object.assign(document.createElement('script'), { src: zipper, onload: done, onerror: done });
-                document.head.append(script);
-            });
+        try {
+            if (!window.JSZip) {
+                await new Promise((done) => {
+                    const script = Object.assign(document.createElement('script'), { src: zipper, onload: done, onerror: done });
+                    document.head.append(script);
+                });
+            }
+            const pictures = [...keep.parentElement.querySelectorAll('[data-k-src]')].map((picture) => picture.dataset.kSrc);
+            const zip = new window.JSZip();
+            await Promise.all(pictures.map(async (address, at) => {
+                const file = await fetch(address);
+                if (file.ok) zip.file(`${at + 1}-${decodeURIComponent(address.split('/').pop().split('?')[0])}`, await file.blob());
+            }));
+            const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await zip.generateAsync({ type: 'blob' })), download: 'files.zip' });
+            link.click();
+            URL.revokeObjectURL(link.href);
+        } catch {
+            toast('error', window.inTheirWords('An unexpected error occurred. Please try again.'));
+        } finally {
+            keep.disabled = false;
         }
-        const pictures = [...keep.parentElement.querySelectorAll('[data-k-src]')].map((picture) => picture.dataset.kSrc);
-        const zip = new window.JSZip();
-        await Promise.all(pictures.map(async (address, at) => {
-            const file = await fetch(address);
-            if (file.ok) zip.file(`${at + 1}-${decodeURIComponent(address.split('/').pop().split('?')[0])}`, await file.blob());
-        }));
-        const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await zip.generateAsync({ type: 'blob' })), download: 'files.zip' });
-        link.click();
-        URL.revokeObjectURL(link.href);
-        keep.disabled = false;
     });
 })();

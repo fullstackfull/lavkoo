@@ -194,7 +194,7 @@
 
         setTimeout(() => {
             if ($target.is(":visible")) {
-                $target[0].scrollIntoView({ behavior: "smooth", block: "center" });
+                $target[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
                 try { field.focus({ preventScroll: true }); } catch (e) { }
             }
         }, 200);

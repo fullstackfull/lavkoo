@@ -73,7 +73,7 @@
             var way = document.createElement("a");
             way.href = URL.createObjectURL(file); way.download = "LAVKOO.zip"; way.click();
             setTimeout(function () { URL.revokeObjectURL(way.href); }, 4000);
-        }).catch(function () {}).finally(function () { window.lk.waits(button, false); });
+        }).catch(function () { window.lk.say(window.inTheirWords("An unexpected error occurred. Please try again."), { kind: "wrong" }); }).finally(function () { window.lk.waits(button, false); });
     });
 
     // The pictures of a letter, large: the one that was pressed first, the others beside it.
@@ -85,7 +85,7 @@
         var to = pressed ? Number(pressed.dataset.lkAt) : now + Number(way.dataset.lkReel);
         requestAnimationFrame(function () {
             var one = reel.children[Math.max(0, Math.min(reel.children.length - 1, to))];
-            one.scrollIntoView({ behavior: pressed ? "instant" : "smooth", block: "nearest", inline: "center" });
+            one.scrollIntoView({ behavior: pressed || window.lk.still() ? "instant" : "smooth", block: "nearest", inline: "center" });
         });
     });
     document.addEventListener("close", function (event) { all("video", event.target).forEach(function (film) { film.pause(); }); }, true);

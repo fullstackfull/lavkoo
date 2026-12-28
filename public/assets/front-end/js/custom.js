@@ -2912,6 +2912,10 @@ $('.form-loading-button-form').on('submit', function () {
     $(this).find('[type="submit"]').addClass('active-loading').attr('disabled', true);
     $(this).find('.form-cancel-button').attr('disabled', true);
 });
+// The page comes back from the memory of the browser as it was left.
+addEventListener("pageshow", ({ persisted }) => {
+    if (persisted) $('.form-loading-button-form').find('[type="submit"], .form-cancel-button').removeClass('active-loading').attr('disabled', false);
+});
 
 //  ---- tooltip control fr chatting
 function isElementVisibleInContainer($el, $container) {

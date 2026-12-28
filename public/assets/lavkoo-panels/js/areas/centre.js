@@ -27,7 +27,7 @@
         const says = JSON.parse(document.getElementById('k-centre-says').textContent);
         const field = window_.querySelector('[data-k-seek-asks]'), found = window_.querySelector('.k-ask__found');
         const first = [...found.childNodes];
-        let opener = null, waits = 0, asked = 0;
+        let opener = null, waits = 0, asked = 0, answered = '';
 
         const lines = () => [...found.querySelectorAll('a.k-hit')];
         const lead = (index) => {
@@ -38,7 +38,8 @@
             field.setAttribute('aria-activedescendant', `k-seek-${index}`);
             all[index].scrollIntoView({ block: 'nearest' });
         };
-        const show = (...nodes) => { found.replaceChildren(...nodes); found.scrollTop = 0; lead(0); };
+        // `query`: the question these lines belong to. Enter takes one of them only while it still stands in the field.
+        const show = (query, ...nodes) => { answered = query; found.replaceChildren(...nodes); found.scrollTop = 0; lead(0); };
 
         const hit = (face, row) => {
             const line = create('a', 'k-hit k-hit--line');
@@ -67,13 +68,13 @@
                 if (!answer.ok) throw new Error(String(answer.status));
                 const { groups = [] } = await answer.json();
                 if (turn !== asked) return;
-                show(...(groups.length ? groups.flatMap((group) => [
+                show(query, ...(groups.length ? groups.flatMap((group) => [
                     create('p', 'k-ask__group', group.label),
                     ...(group.rows || []).map((row) => hit(group.key, row)),
                     ...(group.moreHref ? [hit('commands', { href: group.moreHref, label: `${says.seeAll} (${group.total})` })] : []),
                 ]) : [none(query)]));
             } catch (error) {
-                if (turn === asked) show(create('p', 'k-ask__quiet', says.searchUnavailable));
+                if (turn === asked) show(query, create('p', 'k-ask__quiet', says.searchUnavailable));
             } finally {
                 if (turn === asked) window_.classList.remove('is-asking');
             }
@@ -81,7 +82,7 @@
         field.addEventListener('input', () => {
             const query = field.value.trim();
             clearTimeout(waits);
-            if (query.length < 2) { asked += 1; window_.classList.remove('is-asking'); return show(...first); }
+            if (query.length < 2) { asked += 1; window_.classList.remove('is-asking'); return show(query, ...first); }
             waits = setTimeout(() => ask(query), 200);
         });
 
@@ -92,7 +93,7 @@
             document.getElementById('appV2').inert = true;
             field.value = '';
             asked += 1;
-            show(...first);
+            show('', ...first);
             field.focus();
         };
         const close = () => {
@@ -120,6 +121,7 @@
             if (event.key === 'Escape') { event.preventDefault(); close(); }
             else if (event.key === 'Tab') { event.preventDefault(); field.focus(); }
             else if (step && all.length) { event.preventDefault(); lead((at + step + all.length) % all.length); }
+            else if (event.key === 'Enter' && field.value.trim() !== answered) event.preventDefault();
             else if (event.key === 'Enter' && all[at]) { event.preventDefault(); if (held) window.open(all[at].href, '_blank'); else window.location.href = all[at].href; }
         });
     });
@@ -135,9 +137,13 @@
     onStart('[data-k-sends]', (field) => field.addEventListener('change', () => field.form.submit()));
 
     // ---- a question left open is not carried in the address
-    onStart('#k-asks-form', (form) => form.addEventListener('submit', () => {
-        [...form.elements].filter((field) => field.name && !field.value).forEach((field) => { field.disabled = true; });
-        if (!form.elements.sort?.value) form.querySelectorAll('[name="dir"]').forEach((field) => { field.disabled = true; });
+    onStart('#k-asks-form', (form) => form.addEventListener('formdata', ({ formData }) => {
+        [...new Set(formData.keys())].forEach((name) => {
+            const said = formData.getAll(name).filter((value) => value !== '');
+            formData.delete(name);
+            said.forEach((value) => formData.append(name, value));
+        });
+        if (!formData.get('sort')) formData.delete('dir');
     }));
 
     // ---- a row leads to its file wherever it is pressed, and a range is chosen with the shift key
@@ -283,13 +289,16 @@
                 cap: limit('cap'), cooldown: fill(words.minutes, { count: limit('cooldown') }),
             });
         };
+        let turns = 0;
         const turn = async () => {
-            const part = form.querySelector('[data-k-rule-part]');
+            const mine = ++turns;
             const address = new URL(location.href);
             ['trigger', 'action'].forEach((name) => address.searchParams.set(name, form.elements[name].value));
-            part.classList.add('is-turning');
+            form.querySelector('[data-k-rule-part]').classList.add('is-turning');
             try {
                 const page = await (await fetch(address, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })).text();
+                if (mine !== turns) return;     // another choice was made meanwhile
+                const part = form.querySelector('[data-k-rule-part]');
                 const next = new DOMParser().parseFromString(page, 'text/html').querySelector('[data-k-rule-part]');
                 const written = [...part.querySelectorAll('.k-blank')].map((field) => [field.name, field.value]);
                 part.replaceWith(document.importNode(next, true));
@@ -299,7 +308,7 @@
                 form.querySelector('.k-blank')?.focus({ preventScroll: true });
                 tell();
             } catch {
-                location.assign(address);
+                if (mine === turns) location.assign(address);
             }
         };
         form.addEventListener('input', tell);

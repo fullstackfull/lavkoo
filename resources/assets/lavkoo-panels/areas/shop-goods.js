@@ -38,7 +38,7 @@
                 running = new AbortController();
                 try {
                     const answer = await fetch(`${card.dataset.asks}?${wanted}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: running.signal });
-                    if (!answer.ok) return;
+                    if (!answer.ok) throw new Error(String(answer.status));
                     const said = await answer.json();
                     if (now.textContent !== said.price && !isStill()) now.animate([{ transform: 'translateY(8px)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: EASE });
                     now.textContent = said.price;
@@ -46,10 +46,14 @@
                     before.firstElementChild.textContent = said.before ?? '';
                     off.hidden = said.off === null;
                     off.firstElementChild.textContent = said.off ?? '';
+                    price.removeAttribute('aria-busy');
                 } catch (stopped) {
-                    if (stopped.name !== 'AbortError') throw stopped;
-                } finally {
-                    if (wanted === asked) price.removeAttribute('aria-busy');
+                    if (stopped.name === 'AbortError' || wanted !== asked) return;
+                    // No answer: the price of the former figures must not stand beside the new ones, and the next change asks again.
+                    asked = '';
+                    now.textContent = '—';
+                    before.hidden = off.hidden = true;
+                    price.removeAttribute('aria-busy');
                 }
             }, 280);
         };

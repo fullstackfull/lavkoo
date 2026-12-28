@@ -21,6 +21,10 @@
         });
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape') status.value = stands; });
 
+        // Nor does one the server did not take.
+        const address = document.getElementById('order-status-url')?.dataset.url;
+        window.jQuery?.(document).on('ajaxError', (event, request, asked) => { if (address && asked.url === address) status.value = stands; });
+
         const more = page.querySelector('#paymentInfoCollapse');
         const others = page.querySelector('.payment-logs-info-section');
         if (!more || !others) return;
@@ -36,11 +40,18 @@
 
     onStart('[data-k-riders]', (riders) => {
         const field = document.getElementById(riders.dataset.kRiders);
+        const names = () => riders.querySelectorAll('[data-k-rider]');
+        const address = document.getElementById('add-delivery-man-url')?.dataset.url;
+        // Somebody who was not taken can be chosen again, and so can everybody else.
+        window.jQuery?.(document).on('ajaxComplete', (event, request, asked) => {
+            if (!address || !asked.url.startsWith(address) || request.responseJSON?.status === true) return;
+            names().forEach((name) => { name.disabled = false; });
+        });
         const [search, none] = ['search', 'none'].map((part) => riders.querySelector(`[data-k-riders-${part}]`));
         riders.addEventListener('click', (event) => {
             const rider = event.target.closest('[data-k-rider]');
             if (!rider || rider.hasAttribute('aria-current')) return;
-            riders.querySelectorAll('[data-k-rider]').forEach((other) => { other.disabled = true; });
+            names().forEach((other) => { other.disabled = true; });
             answer(field, rider.dataset.kRider);
         });
         search?.addEventListener('input', () => {

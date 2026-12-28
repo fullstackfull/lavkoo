@@ -157,7 +157,7 @@
                 running = new AbortController();
                 try {
                     const answer = await fetch(`${price.dataset.asks}?${wanted}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: running.signal });
-                    if (!answer.ok) return;
+                    if (!answer.ok) throw new Error(String(answer.status));
                     const said = await answer.json();
                     now.textContent = said.price;
                     before.hidden = said.before === null;
@@ -168,10 +168,14 @@
                     const unit = form.querySelector('.discount-amount-symbol');
                     unit.dataset.currency = said.sign;
                     if (valueOf('discount_type', room) === 'flat') unit.textContent = said.sign;
+                    price.removeAttribute('aria-busy');
                 } catch (stopped) {
-                    if (stopped.name !== 'AbortError') throw stopped;
-                } finally {
-                    if (wanted === asked) price.removeAttribute('aria-busy');
+                    if (stopped.name === 'AbortError' || wanted !== asked) return;
+                    // No answer: the price of the former figures must not stand beside the new ones, and the next change asks again.
+                    asked = '';
+                    now.textContent = '—';
+                    before.hidden = off.hidden = true;
+                    price.removeAttribute('aria-busy');
                 }
             }, 280);
         };
@@ -280,7 +284,8 @@
             const url = new URL(address, location.origin);
             Object.entries(asked).forEach(([name, value]) => url.searchParams.set(name, value));
             const answer = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
-            return answer.ok ? answer.json() : {};
+            if (!answer.ok) throw new Error(String(answer.status));
+            return answer.json();
         };
         const keep = (all) => {
             kept.value = all.join(',');
@@ -299,32 +304,40 @@
                 return line;
             }));
         };
-        const close = () => { found.hidden = true; ask.setAttribute('aria-expanded', 'false'); };
-        let waiting = 0, last = '';
+        // `answered`: the question the open list belongs to. The keyboard takes from it only while it still stands in the field.
+        let waiting = 0, last = '', answered = null;
+        const close = () => { found.hidden = true; answered = null; ask.setAttribute('aria-expanded', 'false'); };
+        const nearest = () => (ask.value.trim() === answered ? found.querySelector('button') : null);
         const look = async () => {
             last = ask.value.trim();
             const mine = last;
-            const { options = [] } = await fetched(host.dataset.urlOptions, { searchValue: mine });
+            let options = null;
+            try { ({ options = [] } = await fetched(host.dataset.urlOptions, { searchValue: mine })); } catch { /* said below */ }
             if (mine !== last || document.activeElement !== ask) return;
+            if (!options) {
+                close();
+                return window.toastMagic?.error(window.inTheirWords('An unexpected error occurred. Please try again.'));
+            }
             const free = options.filter(({ value }) => !ids().includes(String(value)));
             found.replaceChildren(...(free.length ? free.map(({ value, label }) => {
                 const choice = create('button', '', label);
                 choice.type = 'button';
                 choice.dir = 'auto';
                 choice.setAttribute('role', 'option');
-                choice.addEventListener('click', () => { names.set(String(value), label); keep([...ids(), String(value)]); ask.value = ''; close(); ask.focus(); });
+                choice.addEventListener('click', () => { names.set(String(value), label); keep([...new Set([...ids(), String(value)])]); ask.value = ''; close(); ask.focus(); });
                 return choice;
             }) : [create('p', 'k-field__hint', host.dataset.kNone)]));
             found.hidden = false;
+            answered = mine;
             ask.setAttribute('aria-expanded', 'true');
         };
         kept.form?.addEventListener('reset', () => keep(stored.split(',').filter(Boolean)));
         ask.addEventListener('focus', look);
         ask.addEventListener('input', () => { clearTimeout(waiting); waiting = setTimeout(look, 250); });
         ask.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') { event.preventDefault(); found.querySelector('button')?.click(); }
+            if (event.key === 'Enter') { event.preventDefault(); nearest()?.click(); }
             if (event.key === 'Escape') close();
-            if (event.key === 'ArrowDown') { event.preventDefault(); found.querySelector('button')?.focus(); }
+            if (event.key === 'ArrowDown') { event.preventDefault(); nearest()?.focus(); }
         });
         found.addEventListener('keydown', (event) => {
             const way = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[event.key];
@@ -333,6 +346,6 @@
         });
         document.addEventListener('click', (event) => !host.contains(event.target) && close());
         draw();
-        if (ids().length) fetched(host.dataset.urlLabels, { ids: ids().join(',') }).then(({ options = [] }) => { options.forEach(({ value, label }) => names.set(String(value), label)); draw(); });
+        if (ids().length) fetched(host.dataset.urlLabels, { ids: ids().join(',') }).then(({ options = [] }) => { options.forEach(({ value, label }) => names.set(String(value), label)); draw(); }).catch(() => {});
     });
 })();

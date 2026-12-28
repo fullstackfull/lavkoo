@@ -7,10 +7,10 @@
     const contents = (list) => {
         window.jQuery(document).ajaxSuccess((event, answer, asked) => {
             if (!list.isConnected || !/\/blog\/.*status/.test(asked.url)) return;
-            fetch(window.location.href).then((page) => page.text()).then((page) => {
+            fetch(window.location.href).then((page) => (page.ok ? page.text() : '')).then((page) => {
                 const counted = new DOMParser().parseFromString(page, 'text/html').querySelector('.k-mag__contents');
                 if (counted) list.replaceChildren(...counted.children);
-            });
+            }).catch(() => {});
         });
     };
 

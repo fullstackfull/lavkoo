@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart, whenChanged } = window.lavkooPanels;
+    const { onStart, whenChanged, isStill } = window.lavkooPanels;
 
     // ---- the days a shop is away, drawn while they are chosen
     onStart('[data-k-days-away]', (days) => {
@@ -35,7 +35,7 @@
         const kind = document.getElementById('doc-type');
         kind.value = button.dataset.kSendPaper;
         kind.dispatchEvent(new Event('change', { bubbles: true }));
-        kind.closest('section').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        kind.closest('section').scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' });
         document.getElementById('doc-number').focus({ preventScroll: true });
     }));
     onStart('[data-k-scan]', (place) => {

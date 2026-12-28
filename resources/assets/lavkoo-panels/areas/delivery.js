@@ -97,13 +97,14 @@
         const asked = form.querySelector('[type="search"]'), number = form.elements.product_id, found = form.querySelector('.k-passport__found');
         const addressOf = (id) => `${form.action}?product_id=${encodeURIComponent(id)}`;
         const isNumber = () => /^\d+$/.test(asked.value.trim());
-        let later = 0, turn = 0;
+        let later = 0, turn = 0, answered = '';
         const shut = () => { found.hidden = true; };
         const search = async () => {
             const words = asked.value.trim(), mine = ++turn;
             if (isNumber() || words.length < 2) { shut(); return; }
             const answer = await fetch(`${form.dataset.kFindsProduct}?searchValue=${encodeURIComponent(words)}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }).then((reply) => (reply.ok ? reply.json() : { options: [] })).catch(() => ({ options: [] }));
             if (mine !== turn) return;
+            answered = words;
             const products = (answer.options || []).slice(0, 7).map((product) => {
                 const link = create('a'), picture = create('img');
                 link.href = addressOf(product.value);
@@ -128,7 +129,7 @@
         form.addEventListener('submit', (event) => {
             if (isNumber()) { number.value = asked.value.trim(); return; }
             event.preventDefault();
-            const first = found.hidden ? null : found.querySelector('a');
+            const first = found.hidden || answered !== asked.value.trim() ? null : found.querySelector('a');
             if (first) first.click(); else { asked.focus(); search(); }
         });
     });

@@ -385,6 +385,7 @@ function basicFunctionalityForCartSummary() {
 
     $(".action-form-submit").off("click").on("click", function () {
         if (checkedPaidAmount()) {
+            const failedBefore = failedAtTheTill;
             Swal.fire({
                 title: messageAreYouSure,
                 icon: "warning",
@@ -396,8 +397,12 @@ function basicFunctionalityForCartSummary() {
                 cancelButtonText: getNoWord,
                 confirmButtonText: getYesWord,
                 reverseButtons: true,
-            }).then(function (result) {
+            }).then(async function (result) {
                 if (result.value) {
+                    await theTillRests;
+                    if (failedAtTheTill !== failedBefore || !checkedPaidAmount()) {
+                        return;
+                    }
                     let formData = new FormData(
                         document.getElementById("order-place")
                     );
@@ -797,34 +802,58 @@ document.addEventListener('input', function (event) {
         sanitizeAndValidateQuantityInput(event.target);
     }
 });
+
+/*
+ * What changes the lines of the receipt goes to the server one after the other, and only the last answer is written:
+ * two answers that crossed would leave a former number on the receipt. When the last one fails, the receipt shows again
+ * what the server holds. An order that was asked for meanwhile waits for `theTillRests` and is not placed after a failure.
+ */
+let theTillRests = Promise.resolve();
+let toldToTheTill = 0;
+let failedAtTheTill = 0;
+let lastOfTheTill = null;
+
+function tellTheTill(route, words, write) {
+    const turn = ++toldToTheTill;
+    const told = theTillRests.then(() => $.post({
+        url: route,
+        data: {_token: $('meta[name="_token"]').attr("content"), ...words},
+    }));
+    theTillRests = told.then(function (data) {
+        lastOfTheTill = () => write(data);
+        if (turn === toldToTheTill) {
+            lastOfTheTill();
+            lastOfTheTill = null;
+        }
+    }, function () {
+        failedAtTheTill++;
+        if (turn !== toldToTheTill) return;
+        if (lastOfTheTill) {
+            lastOfTheTill();
+            lastOfTheTill = null;
+            return;
+        }
+        showWhatTheReceiptHolds();
+    });
+}
+
+function showWhatTheReceiptHolds() {
+    $("#cart-summary .action-pos-update-quantity").each(function () {
+        this.value = this.defaultValue;
+        const buttons = $(this).closest(".qty-input-group");
+        buttons.find('[data-action="minus"]').prop("disabled", Number(this.value) <= (parseInt(this.min) || 1));
+        buttons.find('[data-action="plus"]').prop("disabled", Number(this.value) >= (parseInt(this.max) || Infinity));
+    });
+}
+
 function getPOSUpdateQuantity(key, qty, e, variant = null) {
-    if (qty !== "") {
-        $.post(
-            $("#route-admin-pos-update-quantity, #route-vendor-pos-update-quantity").data("url"),
-            {
-                _token: $('meta[name="_token"]').attr("content"),
-                key: key,
-                quantity: qty,
-                variant: variant,
-            },
-            function (data) {
-                updateQuantityResponseProcess(data);
-            }
-        );
+    if (qty === "") {
+        e.target.value = e.target.defaultValue;
     } else {
-        let element = $(e.target);
-        let minValue = parseInt(element.attr("min"));
-        $.post(
+        tellTheTill(
             $("#route-admin-pos-update-quantity, #route-vendor-pos-update-quantity").data("url"),
-            {
-                _token: $('meta[name="_token"]').attr("content"),
-                key: key,
-                quantity: minValue,
-                variant: variant,
-            },
-            function (data) {
-                updateQuantityResponseProcess(data);
-            }
+            {key: key, quantity: qty, variant: variant},
+            updateQuantityResponseProcess
         );
     }
 
@@ -1349,13 +1378,9 @@ function removeFromCart() {
     $(".remove-from-cart").on("click", function () {
         let id = $(this).data("id");
         let variant = $(this).data("variant");
-        $.post(
+        tellTheTill(
             $("#route-admin-pos-remove-cart, #route-vendor-pos-remove-cart").data("url"),
-            {
-                _token: $('meta[name="_token"]').attr("content"),
-                id: id,
-                variant: variant,
-            },
+            {id: id, variant: variant},
             function (data) {
                 $("#cart-summary").empty().html(data.view);
                 freshTooltips();

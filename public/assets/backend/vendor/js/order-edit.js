@@ -153,6 +153,11 @@ document.addEventListener('change', function (e) {
             qtyInput.prop('disabled', true);
             qtyButtons.prop('disabled', true);
         },
+        error: function () {
+            qtyInput.prop('disabled', false);
+            qtyButtons.prop('disabled', false);
+            toastMagic.error(inTheirWords('An unexpected error occurred. Please try again.'));
+        },
         success: function (response) {
             const el = document.getElementById('product_quick_view_details');
             if (el) {
