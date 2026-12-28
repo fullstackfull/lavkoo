@@ -90,7 +90,7 @@
                     @elseif($currentVariation['already_in_cart'])
                         {{ translate("Update_to_cart") }}
                     @else
-                        {{ translate("Add_to_cart") }}
+                        {{ translate("add_to_the_order") }}
                     @endif
                 </span>
             </button>
