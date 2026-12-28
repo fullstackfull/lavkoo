@@ -236,12 +236,15 @@
         if (down || up) last = now;
         nightfall();
     };
-    /* A page that begins with a stage of night has its header lie on it, so the header wears the night for as long as the stage is under it. */
-    const over = document.querySelector("[data-lk-over]"), firstStage = document.querySelector(".lk-stage.is-first, [data-lk-begins-at-night]");
+    /* What floats wears the night for as long as something of the night lies under it: the stage a page begins with, the garden it ends in. */
+    const head = document.querySelector(".lk-top"), bottomBar = document.querySelector(".lk-dock"), garden = document.querySelector("footer[data-lk-scheme='dark']");
+    const firstStage = head && head.matches("[data-lk-over]") ? document.querySelector(".lk-stage.is-first, [data-lk-begins-at-night]") : null;
+    const wearsNight = (one, night) => { if (night !== (one.dataset.lkScheme === "dark")) night ? one.dataset.lkScheme = "dark" : delete one.dataset.lkScheme; };
     const nightfall = () => {
-        if (!over) return;
-        const night = Boolean(firstStage) && firstStage.getBoundingClientRect().bottom > over.offsetHeight * .7;
-        if (night !== (over.dataset.lkScheme === "dark")) night ? over.dataset.lkScheme = "dark" : delete over.dataset.lkScheme;
+        const gardenTop = garden ? garden.getBoundingClientRect().top : Infinity;
+        if (head) wearsNight(head, Boolean(firstStage) && firstStage.getBoundingClientRect().bottom > head.offsetHeight * .7 || gardenTop < head.offsetHeight * .7);
+        if (bottomBar) wearsNight(bottomBar, gardenTop < innerHeight - bottomBar.offsetHeight * .7);
+        root.classList.toggle("lk-at-end", scrollY > 0 && scrollY + innerHeight > root.scrollHeight - 160);
     };
     nightfall();
     addEventListener("scroll", () => {
@@ -311,7 +314,11 @@
     /* The drawer of the menu goes by Escape and by a press beside it, and nothing else does while it is open. */
     const drawer = document.getElementById("navbarCollapse"), way = document.querySelector(".lk-top__departments");
     const folded = () => drawer && window.jQuery && drawer.classList.contains("show") && jQuery(drawer).collapse("hide");
-    document.addEventListener("click", (event) => { if (!event.target.closest("#navbarCollapse, [data-target='#navbarCollapse'], .lk-window")) folded(); });
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest("#navbarCollapse, [data-target='#navbarCollapse'], .lk-window")) folded();
+        const pane = document.querySelector(".megamenu-wrap.show");
+        if (pane && !event.target.closest(".megamenu-wrap, .category-menu-toggle-btn")) pane.classList.remove("show");
+    });
     document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         folded();
@@ -920,7 +927,10 @@
         }
     }
 
-    if (innerWidth < 768) document.querySelectorAll(".lk-foot__way:not(.is-talk)").forEach((way) => { way.open = false; });
+    /* A phone folds what the foot lists; the same phone turned on its side has room for it again and nothing to open it with. */
+    const narrow = matchMedia("(max-width: 767.98px)"), foldTheFoot = () => document.querySelectorAll(".lk-foot__way:not(.is-talk)").forEach((way) => { way.open = !narrow.matches; });
+    foldTheFoot();
+    narrow.addEventListener("change", foldTheFoot);
     const words = document.querySelector(".lk-nav .navbar-nav");
     if (words && matchMedia("(min-width: 992px)").matches) words.dataset.lkPill = "follows";
     start(document);

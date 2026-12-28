@@ -168,10 +168,10 @@
             @endif
         </div>
     </div>
-
-    @php($cookie = $web_config['cookie_setting'] ? json_decode($web_config['cookie_setting']['value'], true) : null)
-    @if ($cookie && $cookie['status'] == 1)
-        <section id="cookie-section"></section>
-    @endif
 </footer>
+@endif
+{{-- Outside the foot, so that it is asked over every foot, also one the merchant composed. --}}
+@php($cookie = $web_config['cookie_setting'] ? json_decode($web_config['cookie_setting']['value'], true) : null)
+@if ($cookie && $cookie['status'] == 1)
+    <section id="cookie-section"></section>
 @endif

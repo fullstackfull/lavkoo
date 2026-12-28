@@ -53,11 +53,13 @@
 
         <div class="is-gallery">
             <x-lk.pane :title="translate('buttons')">
-                <code>x-lk.button</code>
+                <code>x-lk.button · chip · notice</code>
                 <div class="is-stack">
                     <div class="is-row"><x-lk.button kind="main">{{ translate('save') }}</x-lk.button><x-lk.button>{{ translate('cancel') }}</x-lk.button><x-lk.button kind="line" icon="search">{{ translate('search') }}</x-lk.button><x-lk.button kind="back">{{ translate('remove') }}</x-lk.button><x-lk.button kind="text">{{ translate('all') }}</x-lk.button></div>
                     <div class="is-row"><x-lk.button kind="main" small>{{ translate('small') }}</x-lk.button><x-lk.button kind="round" icon="heart" :label="translate('add_to_wishlist')" /><x-lk.button kind="round" icon="bell" :label="translate('notifications')" /><x-lk.button kind="main" disabled>{{ translate('save') }}</x-lk.button>
                         <x-lk.button kind="main" onclick="lk.waits(this); setTimeout(() => lk.done(this), 1600)">{{ translate('add_to_cart') }}</x-lk.button></div>
+                    <div class="is-row"><x-lk.chip on>{{ translate('all') }}</x-lk.chip><x-lk.chip :count="12">{{ translate('new') }}</x-lk.chip><x-lk.chip href="#top">{{ translate('home') }}</x-lk.chip></div>
+                    <x-lk.notice kind="good">{{ translate('delivered') }}</x-lk.notice><x-lk.notice kind="warning">{{ translate('something_went_wrong') }}</x-lk.notice>
                 </div>
             </x-lk.pane>
 
@@ -75,11 +77,10 @@
             </x-lk.pane>
 
             <x-lk.pane :title="translate('payment_method')">
-                <code>x-lk.choice · chip</code>
+                <code>x-lk.choice</code>
                 <div class="is-stack">
                     <x-lk.choice :title="translate('cash_on_delivery')" :text="translate('delivery')"><x-slot:input><input type="radio" name="lk-show" checked></x-slot:input><x-slot:end><x-lk.plate>{{ translate('free') }}</x-lk.plate></x-slot:end></x-lk.choice>
-                    <x-lk.choice :title="translate('wallet')"><x-slot:input><input type="radio" name="lk-show"></x-slot:input><x-slot:end>{{ $money(40) }}</x-slot:end></x-lk.choice>
-                    <div class="is-row"><x-lk.chip on>{{ translate('all') }}</x-lk.chip><x-lk.chip :count="12">{{ translate('new') }}</x-lk.chip><x-lk.chip href="#top">{{ translate('home') }}</x-lk.chip></div>
+                    <x-lk.choice :title="translate('wallet')" :text="translate('payment_method')"><x-slot:input><input type="radio" name="lk-show"></x-slot:input><x-slot:end>{{ $money(40) }}</x-slot:end></x-lk.choice>
                 </div>
             </x-lk.pane>
 
@@ -96,11 +97,10 @@
 
             <x-lk.pane><code>x-lk.empty</code><x-lk.empty scene="bag_empty" :title="translate('Your_Cart_is_Empty')"><x-lk.button kind="main" :href="route('products')">{{ translate('continue_shopping') }}</x-lk.button></x-lk.empty></x-lk.pane>
             <x-lk.pane>
-                <code>x-lk.window · notice · bones · arch</code>
+                <code>x-lk.window · bones · arch</code>
                 <div class="is-stack">
                     <div class="is-row"><x-lk.button data-lk-open="lk-show-dialog">{{ translate('open') }}</x-lk.button><x-lk.button data-lk-open="lk-show-drawer" icon="filter">{{ translate('filter') }}</x-lk.button><x-lk.button onclick="lk.say(this.textContent, { kind: 'wrong' })">{{ translate('something_went_wrong') }}</x-lk.button></div>
-                    <x-lk.notice kind="good">{{ translate('delivered') }}</x-lk.notice><x-lk.notice kind="warning">{{ translate('something_went_wrong') }}</x-lk.notice>
-                    <div class="is-row"><x-lk.arch :src="$picture" style="width:120px" :width="120" :height="150" /><x-lk.bones of="card" style="width:150px" /><x-lk.bones style="flex:1" /></div>
+                    <div class="is-row"><x-lk.arch :src="$picture" style="width:120px" :width="120" :height="150" /><x-lk.bones of="card" style="width:150px" /><x-lk.bones style="flex:1 1 180px" /></div>
                 </div>
             </x-lk.pane>
             <x-lk.pager class="is-across" :pages="$pages" />

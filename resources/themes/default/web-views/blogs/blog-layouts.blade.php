@@ -215,11 +215,11 @@
         </div>
     `;
     $(document).on('click','#cookie-accept',function() {
-        document.cookie = '6valley_cookie_consent=accepted; max-age=' + 60 * 60 * 24 * 30;
+        document.cookie = '6valley_cookie_consent=accepted; max-age=' + 60 * 60 * 24 * 30 + '; path=/';
         $('#cookie-section').hide();
     });
     $(document).on('click','#cookie-reject',function() {
-        document.cookie = '6valley_cookie_consent=reject; max-age=' + 60 * 60 * 24;
+        document.cookie = '6valley_cookie_consent=reject; max-age=' + 60 * 60 * 24 + '; path=/';
         $('#cookie-section').hide();
     });
 

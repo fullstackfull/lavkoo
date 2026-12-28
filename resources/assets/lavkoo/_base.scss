@@ -4,8 +4,8 @@
 }
 @font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../fonts/montserrat-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-:root { --lk-lit: 1; --lk-dim: 1.04; }
-html[data-lk-mode="dark"] { --lk-lit: .26; --lk-dim: .62; }
+:root, [data-lk-scheme="light"] { --lk-lit: 1; --lk-dim: 1.04; }
+html[data-lk-mode="dark"], [data-lk-scheme="dark"], [data-lk-scheme="brand"] { --lk-lit: .26; --lk-dim: .62; }
 
 // The ground lies still behind every page, lit from two sides, and the page moves over it. One layer that is painted once, never a background that is fixed to a scrolling box.
 html:has(body.lk) { background: var(--lk-background); font-size: calc(100% * var(--lk-scale, 1)); scroll-padding-top: calc(var(--lk-top, 110px) + 12px); scrollbar-color: var(--lk-sand) transparent; }
@@ -80,7 +80,7 @@ body.lk {
 }
 
 .lk-i { display: inline-flex; font-size: var(--lk-icon); line-height: 1; font-style: normal; }
-@each $icon in (home, grid, heart, bag, user, moon, sun, motion, check, close, bell, up, chat) { .lk-i-#{$icon}::before { @include icon($icon); } }
+@each $icon in (home, grid, heart, bag, user, moon, sun, motion, check, close, bell, up, chat, whatsapp) { .lk-i-#{$icon}::before { @include icon($icon); } }
 
 // The same drawings for the icons the storefront's shell already names, which also spares every page the icon fonts it would load for them.
 $shell: (

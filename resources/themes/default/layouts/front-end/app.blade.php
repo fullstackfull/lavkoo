@@ -194,7 +194,7 @@
         @php($whatsapp = getWebConfig(name: 'whatsapp'))
         @if(isset($whatsapp['status']) && $whatsapp['status'] == 1 )
             <div class="wa-widget-send-button">
-                <a href="https://wa.me/{{ $whatsapp['phone'] }}?text=Hello%20there!" target="_blank" rel="noopener">
+                <a href="https://wa.me/{{ $whatsapp['phone'] }}?text={{ rawurlencode(translate('hello')) }}" target="_blank" rel="noopener">
                     <img src="{{theme_asset(path: 'public/assets/front-end/img/whatsapp.svg')}}" class="wa-messenger-svg-whatsapp wh-svg-icon" alt="{{ translate('Chat_with_us_on_WhatsApp') }}">
                 </a>
             </div>
@@ -323,7 +323,7 @@
 
     function route_alert(route, message) {
         Swal.fire({
-            title: '{{ translate("are_you_sure")}}?',
+            title: @js(preg_replace('/[\s?؟]+$/u', '', translate('are_you_sure')) . (session('direction') === 'rtl' ? '؟' : '?')),
             text: message,
             type: 'warning',
             showCancelButton: true,
@@ -351,11 +351,11 @@
         </div>
     `;
     $(document).on('click','#cookie-accept',function() {
-        document.cookie = '6valley_cookie_consent=accepted; max-age=' + 60 * 60 * 24 * 30;
+        document.cookie = '6valley_cookie_consent=accepted; max-age=' + 60 * 60 * 24 * 30 + '; path=/';
         $('#cookie-section').hide();
     });
     $(document).on('click','#cookie-reject',function() {
-        document.cookie = '6valley_cookie_consent=reject; max-age=' + 60 * 60 * 24;
+        document.cookie = '6valley_cookie_consent=reject; max-age=' + 60 * 60 * 24 + '; path=/';
         $('#cookie-section').hide();
     });
 

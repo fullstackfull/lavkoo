@@ -81,7 +81,7 @@
                             <img class="lk-top__face" alt="" width="36" height="36" src="{{ getStorageImages(path: auth('customer')->user()->image_full_url, type: 'avatar') }}">
                         </a>
                         <div class="lk-drop is-end dropdown-menu" aria-labelledby="profileDropdownButton">
-                            <p class="lk-drop__hello">{{ translate('hello')}}, {{ Str::limit(auth('customer')->user()->f_name, 10) }}</p>
+                            <p class="lk-drop__hello">{{ translate('hello')}} <b dir="auto">{{ Str::limit(auth('customer')->user()->f_name, 10) }}</b></p>
                             <a href="{{ route('account-oder') }}"><x-lk.icon name="orders" />{{ translate('my_Order')}}</a>
                             <a href="{{ route('user-account') }}"><x-lk.icon name="user" />{{ translate('my_Profile')}}</a>
                             <a class="is-apart" href="{{ route('customer.auth.logout') }}"><x-lk.icon name="power" />{{ translate('logout')}}</a>
@@ -129,30 +129,30 @@
                         <ul class="lk-nav__shelf">
                             @foreach($categories->take(9) as $category)
                                 <li>
-                                    <a href="{{ route('category-products', ['slug' => $category['slug']]) }}"><span class="lk-arch"><img loading="lazy" width="72" height="90" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span><span>{{$category['name']}}</span></a>
+                                    @if ($category->childes->count() > 0)
+                                        <details class="lk-nav__inside" name="lk-inside">
+                                            <summary><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}<x-lk.icon name="chevron-down" size="18" /></summary>
+                                            <ul>
+                                                <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category['slug']]) }}">{{ translate('View_All') }}</a></li>
+                                                @foreach($category['childes'] as $subCategory)
+                                                    <li><a href="{{ route('category-products', ['slug' => $subCategory['slug']]) }}">{{$subCategory['name']}}</a>
+                                                        @if($subCategory->childes->count()>0)
+                                                            <ul>
+                                                                @foreach($subCategory['childes'] as $subSubCategory)
+                                                                    <li><a href="{{ route('category-products', ['slug' => $subSubCategory['slug']]) }}">{{ $subSubCategory['name'] }}</a></li>
+                                                                @endforeach
+                                                            </ul>
+                                                        @endif
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </details>
+                                    @else
+                                        <a href="{{ route('category-products', ['slug' => $category['slug']]) }}"><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}</a>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>
-                        @foreach($categories->take(9) as $category)
-                            @if ($category->childes->count() > 0)
-                                <details class="lk-nav__inside" name="lk-inside">
-                                    <summary>{{ $category['name'] }}<x-lk.icon name="chevron-down" size="18" /></summary>
-                                    <ul>
-                                        @foreach($category['childes'] as $subCategory)
-                                            <li><a href="{{ route('category-products', ['slug' => $subCategory['slug']]) }}">{{$subCategory['name']}}</a>
-                                                @if($subCategory->childes->count()>0)
-                                                    <ul>
-                                                        @foreach($subCategory['childes'] as $subSubCategory)
-                                                            <li><a href="{{ route('category-products', ['slug' => $subSubCategory['slug']]) }}">{{ $subSubCategory['name'] }}</a></li>
-                                                        @endforeach
-                                                    </ul>
-                                                @endif
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </details>
-                            @endif
-                        @endforeach
                         <a class="lk-nav__all" href="{{ route('categories') }}">{{ translate('view_more') }}</a>
                     @endif
                 </div>
@@ -330,7 +330,7 @@
                                 @endif
                             </li>
                         @endforeach
-                        <li class="text-center">
+                        <li>
                             <a class="lk-btn" href="{{route('categories')}}">{{ translate('View_All') }}</a>
                         </li>
                     </ul>
