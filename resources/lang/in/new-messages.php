@@ -10692,7 +10692,7 @@ return [
 	'do_you_remember_it' => 'याद आ गया?',
 	'the_password_once_more' => 'पासवर्ड एक बार फिर',
 	'if_a_friend_sent_you_a_code_write_it_here' => 'अगर किसी मित्र ने कोड भेजा है, तो यहाँ लिखें।',
-	'the_button_wakes_when_you_agree_to_the_terms' => 'शर्तों से सहमत होते ही बटन चालू होगा।',
+	'the_button_wakes_when_you_agree_to_the_terms' => 'खाता खोलने के लिए शर्तों से सहमत हों।',
 	'the_code' => 'कोड',
 	'write_your_phone_number_and_we_send_you_a_code_so_that_you_can_choose_a_new_password' => 'अपना फ़ोन नंबर लिखें, हम एक कोड भेजेंगे ताकि आप नया पासवर्ड चुन सकें।',
 	'begin_with_the_code_of_the_country_like_966' => 'देश के कोड से शुरू करें, जैसे +966',
@@ -11787,4 +11787,5 @@ return [
 	'sales_today' => 'आज की बिक्री',
 	'what_do_you_look_for_on_the_shelf' => 'शेल्फ़ पर क्या ढूँढ रहे हैं?',
 	'sku_not_found' => 'SKU नहीं मिला',
+	'it_is_read_in' => 'पढ़ने में',
 ];

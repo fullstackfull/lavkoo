@@ -21585,7 +21585,7 @@ return [
 	'do_you_remember_it' => 'Remembered it?',
 	'the_password_once_more' => 'The password once more',
 	'if_a_friend_sent_you_a_code_write_it_here' => 'If a friend sent you a code, write it here.',
-	'the_button_wakes_when_you_agree_to_the_terms' => 'Agree to the terms and the button opens.',
+	'the_button_wakes_when_you_agree_to_the_terms' => 'Agree to the terms to open your account.',
 	'the_code' => 'The code',
 	'write_your_phone_number_and_we_send_you_a_code_so_that_you_can_choose_a_new_password' => 'Write your phone number and we send you a code, so that you can choose a new password.',
 	'begin_with_the_code_of_the_country_like_966' => 'Begin with the code of the country, like +966',
@@ -22672,4 +22672,5 @@ return [
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'Save your home or work address and it will be ready at checkout.',
 	'sales_today' => 'Sales today',
 	'what_do_you_look_for_on_the_shelf' => 'What do you look for on the shelf?',
+	'it_is_read_in' => 'Read in',
 ];

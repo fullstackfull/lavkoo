@@ -23,12 +23,12 @@
                         <h2><button class="lk-faq__ask collapsed" type="button" data-toggle="collapse"
                                 id="faq-ask-{{ $help['id'] }}" data-target="#collapseTwo{{ $help['id'] }}"
                                 aria-expanded="false" aria-controls="collapseTwo{{ $help['id'] }}">
-                            <span>{{ $help['question'] }}</span>
+                            <span><bdi dir="{{ directionOfWords(words: $help['question']) }}">{{ $help['question'] }}</bdi></span>
                             <i class="lk-faq__sign" aria-hidden="true"></i>
                         </button></h2>
                         <div id="collapseTwo{{ $help['id'] }}" class="collapse"
                              aria-labelledby="faq-ask-{{ $help['id'] }}" data-parent="#accordion">
-                            <div class="lk-faq__answer">{{ $help['answer'] }}</div>
+                            <div class="lk-faq__answer"><bdi dir="{{ directionOfWords(words: $help['answer']) }}">{{ $help['answer'] }}</bdi></div>
                         </div>
                     </div>
                 @endforeach
