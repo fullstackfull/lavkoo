@@ -33,10 +33,8 @@
                            {{ $smsConfig['is_active'] == 1 ? 'checked' : '' }}
                            data-modal-type="input-change-form"
                            data-modal-form="#sms-{{$smsConfig['key_name']}}-form"
-                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/'. $imgPath) }}"
-                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/' .$imgPath) }}"
-                           data-on-title="{{translate('want_to_Turn_ON_').' '.$name.' '.translate('_as_the_SMS_Gateway').'?'}}"
-                           data-off-title="{{translate('want_to_Turn_OFF_').' '.$name.' '.translate('_as_the_SMS_Gateway').'?'}}"
+                           data-on-title="{{ asked(translate('want_to_Turn_ON_') . ' ' . $name . ' ' . translate('_as_the_SMS_Gateway')) }}"
+                           data-off-title="{{ asked(translate('want_to_Turn_OFF_') . ' ' . $name . ' ' . translate('_as_the_SMS_Gateway')) }}"
                            data-on-message="<p>{{translate('if_enabled_system_can_use_this_SMS_Gateway')}}</p>"
                            data-off-message="<p>{{translate('if_disabled_system_cannot_use_this_SMS_Gateway')}}</p>"
                            data-on-button-text="{{ translate('turn_on') }}"

@@ -72,9 +72,10 @@
                 @foreach ($requests as $payout)
                     @php
                         $refused = in_array($payout->status, ['rejected', 'failed'], true);
+                        $takenBack = $payout->wasTakenBack();
                         $moments = ['requested' => $payout->created_at, 'approved' => $payout->reviewed_at, 'paid' => $payout->paid_at];
                         $stops = $refused
-                            ? [[$road['requested'], $payout->created_at], [$payout->status === 'failed' ? translate('did_not_arrive') : translate('denied'), $payout->reviewed_at ?? $payout->updated_at]]
+                            ? [[$road['requested'], $payout->created_at], [$takenBack ? translate('you_took_it_back') : ($payout->status === 'failed' ? translate('did_not_arrive') : translate('denied')), $payout->reviewed_at ?? $payout->updated_at]]
                             : array_map(static fn (string $stop): array => [$road[$stop], $moments[$stop] ?? null], array_keys($road));
                     @endphp
                     <li>
@@ -89,7 +90,7 @@
                         @include('vendor-views.partials._road-of-a-payout', [
                             'stops' => $stops,
                             'at' => $refused ? 1 : (int) array_search($payout->status, array_keys($road), true),
-                            'end' => $refused ? 'refused' : ($payout->status === 'paid' ? 'paid' : null),
+                            'end' => $refused ? ($takenBack ? 'back' : 'refused') : ($payout->status === 'paid' ? 'paid' : null),
                         ])
                         <div class="k-draws__do">
                             @if ($payout->isOpen())
@@ -98,6 +99,7 @@
                                     <button type="button" class="k-round show-delete-data-alert" aria-label="{{ translate('take_the_request_back') }}: {{ $payout->reference }}" data-k-tip="{{ translate('take_the_request_back') }}"
                                             data-alert-title="{{ translate('do_you_take_this_request_back') }}"
                                             data-alert-text="{{ translate('the_amount_returns_to_your_balance_and_you_can_ask_for_it_again') }}"
+                                            data-alert-confirm="{{ translate('yes_take_it_back') }}" data-alert-cancel="{{ translate('leave_the_request') }}"
                                             data-id="k-take-back-{{ $payout->id }}"><x-k.icon name="trash" :size="17" /></button>
                                 </form>
                             @endif

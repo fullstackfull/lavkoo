@@ -44,7 +44,7 @@
 </li>
 @if ($editable)
     @push('commerce-windows')
-        <x-k.dialog :id="'segment-' . $segment->id . '-delete'" size="narrow" :title="translate('delete_this_segment')" :of="$segment->name" :lead="translate('what_is_shown_to_this_group_alone_will_be_shown_to_nobody')">
+        <x-k.dialog :id="'segment-' . $segment->id . '-delete'" size="narrow" :title="asked(translate('delete_this_segment'))" :of="$segment->name" :lead="translate('what_is_shown_to_this_group_alone_will_be_shown_to_nobody')">
             <form action="{{ route('admin.commerce.segments.delete') }}" method="post">
                 @csrf
                 <input type="hidden" name="id" value="{{ $segment->id }}">

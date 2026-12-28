@@ -3,6 +3,8 @@
 namespace Tests\Feature\SellerCenter;
 
 use App\Models\Seller;
+use App\Services\Marketplace\SellerPrincipal;
+use App\Services\SellerCenter\Counts;
 use App\Services\SellerCenter\Lists\OrderList;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +38,8 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
             $table->unsignedBigInteger('user_id')->nullable();
             $table->boolean('request_status')->default(false);
             $table->boolean('status')->default(true);
+            $table->string('product_type', 20)->default('physical');   // 2022_08_11_172839
+            $table->integer('current_stock')->nullable();   // installation/backup/database.sql
         });
         Schema::dropIfExists('stock_movements');
         Schema::create('stock_movements', static function (Blueprint $table): void {
@@ -74,6 +78,20 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $this->assertStringContainsString('/vendor/inventory/movements/export?type=sale"', $movements);
     }
 
+    public function test_the_menu_counts_the_low_goods_as_the_list_it_leads_to_counts_them(): void
+    {
+        DB::table('sellers')->where('id', self::SELLER)->update(['stock_limit' => 5]);
+        foreach ([0, 1, 5, 6] as $left) {
+            DB::table('products')->insert(['name' => "Left {$left}", 'added_by' => 'seller', 'user_id' => self::SELLER, 'current_stock' => $left]);
+        }
+        DB::table('products')->insert(['name' => 'A file', 'added_by' => 'seller', 'user_id' => self::SELLER, 'current_stock' => 1, 'product_type' => 'digital']);
+
+        $counts = app(Counts::class)->for(SellerPrincipal::owner(seller: Seller::query()->findOrFail(self::SELLER)));
+
+        $this->assertSame(2, $counts['inventory_low']);
+        $this->assertSame(1, $counts['orders_ready']);
+    }
+
     /** @return array<string, array{string, list<int>}> */
     public static function whatTheScreenShows(): array
     {
@@ -107,7 +125,7 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $page = (string) $this->get('/vendor/orders' . str_replace('&page=2', '', $query))->assertOk()->getContent();
 
         foreach ([101, 102, 103, 104, 105] as $order) {
-            $this->assertSame(in_array($order, $expected, true), str_contains($page, '#' . $order . '</span>'), "order {$order}");
+            $this->assertSame(in_array($order, $expected, true), str_contains($page, '<span>' . $order . '</span>'), "order {$order}");
         }
     }
 

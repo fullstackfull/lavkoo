@@ -4,7 +4,7 @@
  * The server's side of the acceptance run, for an isolated test database only.
  *
  *   php tests/Browser/theme-builder/shop.php prepare          an empty draft of a theme of its own, and which theme the test shop shows now
- *   php tests/Browser/theme-builder/shop.php complete         a whole ready-made theme as a draft of its own, for the look that all pages wear
+ *   php tests/Browser/theme-builder/shop.php complete NAME    a whole ready-made theme as a draft of its own, for the look that all pages wear; signature_glass without a name
  *   php tests/Browser/theme-builder/shop.php others THEME     a fingerprint of everything that belongs to any other theme
  *   php tests/Browser/theme-builder/shop.php versions THEME   its versions, oldest first
  *   php tests/Browser/theme-builder/shop.php second THEME     publishes another version of it, with one section on its home
@@ -37,7 +37,7 @@ if ($app->environment('production', 'live') || (preg_match('/(test|studio|local|
     exit('This is not a test database: ' . DB::getDatabaseName() . PHP_EOL);
 }
 
-$theme = isset($argv[2]) && !in_array($argv[1], ['seen', 'blank', 'composed'], true) ? Theme::query()->findOrFail((int) $argv[2]) : null;
+$theme = isset($argv[2]) && !in_array($argv[1], ['complete', 'seen', 'blank', 'composed'], true) ? Theme::query()->findOrFail((int) $argv[2]) : null;
 
 $pageOf = static fn (string $name, string $page): array => array_values(array_filter(app(StarterThemeLibrary::class)->payload($name)['sections'], static fn (array $section): bool => $section['page'] === $page));
 $plain = static function (array $sections): array {
@@ -60,8 +60,8 @@ echo json_encode(match ($argv[1] ?? '') {
 
         return ['theme' => $made['theme']->id, 'version' => $made['version']->id, 'shown' => $shown];
     })(),
-    'complete' => (static function (): array {
-        $payload = app(StarterThemeLibrary::class)->payload('signature_glass');
+    'complete' => (static function () use ($argv): array {
+        $payload = app(StarterThemeLibrary::class)->payload($argv[2] ?? 'signature_glass');
         $payload['theme']['name'] = 'Look acceptance ' . now()->format('Y-m-d H:i');
         $made = app(ThemePortabilityService::class)->import(payload: $payload, adminId: 1, storefront: 'SA');
 

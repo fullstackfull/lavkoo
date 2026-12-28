@@ -39,10 +39,10 @@
                                        {{ $method->status == 1 ? 'checked' : '' }}
                                        data-modal-type="input-change-form"
                                        data-modal-form="#shipping-methods{{ $method['id'] }}-form"
-                                       data-on-title="{{ translate('shall_customers_find_this_way_of_sending') }}"
-                                       data-off-title="{{ translate('shall_customers_no_longer_find_this_way_of_sending') }}"
-                                       data-on-message="<p>{{ translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>"
-                                       data-off-message="<p>{{ translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>"
+                                       data-on-title="{{ asked(translate('shall_customers_find_this_way_of_sending')) }}"
+                                       data-off-title="{{ asked(translate('shall_customers_no_longer_find_this_way_of_sending')) }}"
+                                       data-on-message="<p>{{ translate('customers_find_it_at_the_checkout_of_the_website_and_the_app') }}</p>"
+                                       data-off-message="<p>{{ translate('customers_no_longer_find_it_at_the_checkout_until_it_is_switched_on_again') }}</p>"
                                        data-on-button-text="{{ translate('turn_on') }}"
                                        data-off-button-text="{{ translate('turn_off') }}">
                                 <span class="switcher_control"></span>

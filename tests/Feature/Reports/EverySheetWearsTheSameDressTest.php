@@ -42,11 +42,11 @@ final class EverySheetWearsTheSameDressTest extends TestCase
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->float('exchange_rate')->nullable();
+            $table->string('exchange_rate');
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
-        DB::table('currencies')->insert([['name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR'], ['name' => 'Kuwaiti dinar', 'symbol' => 'KWD', 'code' => 'KWD']]);
+        DB::table('currencies')->insert([['name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => '1'], ['name' => 'Kuwaiti dinar', 'symbol' => 'KWD', 'code' => 'KWD', 'exchange_rate' => '1']]);
     }
 
     protected function tearDown(): void

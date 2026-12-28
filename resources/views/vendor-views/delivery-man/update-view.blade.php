@@ -16,7 +16,7 @@
                 <x-k.save>
                     <button type="reset" id="reset" class="k-btn k-btn--ghost">{{translate('reset')}}</button>
                     <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="update-delivery-man-form" data-redirect-route="{{route('vendor.delivery-man.list')}}"
-                            data-message="{{ translate('want_to_update_this_delivery_man') . (session('direction') === 'rtl' ? '؟' : '?') }}">{{ translate('save_Changes') }}</button>
+                            data-message="{{ asked(translate('want_to_update_this_delivery_man')) }}">{{ translate('save_Changes') }}</button>
                 </x-k.save>
             </form>
             <x-slot:side><x-k.look :title="translate('what_your_customers_will_see')">@include('vendor-views.delivery-man.partials._as-the-customer-sees')</x-k.look></x-slot:side>

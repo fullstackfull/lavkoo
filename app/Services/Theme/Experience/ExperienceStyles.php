@@ -27,7 +27,7 @@ final class ExperienceStyles
         $dark = self::palette($experience['dark'], GardenPalette::NIGHT, $experience['glass']) + ['color-scheme' => 'dark'];
 
         $rules = [
-            self::rule(':root', self::measures($experience) + ($mode === 'dark' ? $dark : $light)),
+            self::rule(':root', self::measures($experience) + self::evening($experience['light']) + ($mode === 'dark' ? $dark : $light)),
             self::rule('html[data-lk-mode=light]', $light),
             self::rule('html[data-lk-mode=dark]', $dark),
             self::rule('body.lk [data-lk-scheme=light]', $light),
@@ -205,6 +205,14 @@ final class ExperienceStyles
             '--web-primary-10' => $colors['primary'] . '10', '--web-primary-20' => $colors['primary'] . '20', '--web-primary-40' => $colors['primary'] . '40',
             '--base-2' => $colors['accent'], '--web-secondary' => $colors['accent'],
         ];
+    }
+
+    /** @return array<string, string> */
+    private static function evening(array $asked): array
+    {
+        $evening = (new GardenPalette($asked, GardenPalette::DAY))->evening();
+
+        return array_combine(array_map(static fn (string $name): string => "--lk-{$name}", array_keys($evening)), $evening);
     }
 
     /** @return array<string, int|string> */

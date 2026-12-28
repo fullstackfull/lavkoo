@@ -17,7 +17,8 @@
         "name": "Payment: payment view marcedo pogo",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way from our door to Mercado Pago with what is paid there; the provider's own form opens in the same card"
     },
     "resources/views/payment/paystack.blade.php": {
         "name": "Payment: paystack",
@@ -54,7 +55,8 @@
             "#form"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way from our door to senangPay with what is paid there; without its keys the page says so and leads back to the other ways to pay"
     },
     "resources/views/payment/stripe.blade.php": {
         "name": "Payment: stripe",

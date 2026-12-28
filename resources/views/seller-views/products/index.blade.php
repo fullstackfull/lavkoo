@@ -48,7 +48,7 @@
                             <img class="k-offer__face" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="76" height="92" loading="lazy">
                             <div class="k-offer__said">
                                 <a href="{{ $editUrl }}" dir="auto">{{ $product->getRawOriginal('name') }}</a>
-                                @if ($product->brand?->name || $product->category?->name)<small dir="auto">{{ implode(translate('list_comma'), array_filter([$product->brand?->name, $product->category?->name])) }}</small>@endif
+                                @if ($product->brand?->name || $product->category?->name)<small dir="auto">{{ implode(translate('list_comma'), array_filter([$product->brand?->default_name, $product->category?->default_name])) }}</small>@endif
                                 @if ($product->code)<small><bdi class="k-num" dir="ltr">{{ $product->code }}</bdi></small>@endif
                             </div>
                             <div class="k-offer__told">

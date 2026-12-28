@@ -8,7 +8,7 @@
     <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
     <div class="offcanvas-content" role="dialog" aria-modal="true" aria-label="{{ translate('Order_ID') }} {{ $orderTransaction['order_id'] }}">
         <div class="offcanvas-header">
-            <h3>{{ translate('Order_ID') }} <span class="k-num">#{{ $orderTransaction['order_id'] }}</span></h3>
+            <h3>{{ translate('Order_ID') }} <span class="k-num">{{ $orderTransaction['order_id'] }}</span></h3>
             <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" /></button>
         </div>
         <div class="offcanvas-body">

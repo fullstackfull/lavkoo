@@ -16,12 +16,12 @@
         </x-k.way>
 
         @if(empty(request('tab')) || request('tab') != 'password')
-            <div class="k-mine" data-k-bench>
+            <div class="k-mine k-mine--beside" data-k-bench>
                 <div class="k-pane k-night k-mine__stage">
                     <div class="k-mycard">
                         <span class="k-mycard__face" aria-hidden="true"><x-k.icon name="user" :size="30" /><img data-k-mirror-picture="image" @if ($vendor->image) src="{{ getStorageImages(path: $vendor->image_full_url, type: 'backend-profile') }}" @else hidden @endif alt=""></span>
                         <img class="k-mycard__mark" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}" alt="">
-                        <p><b><bdi data-k-mirror="f_name">{{ $vendor->f_name }}</bdi> <bdi data-k-mirror="l_name">{{ $vendor->l_name }}</bdi></b><span dir="auto">{{ $vendor->shop?->name }}</span></p>
+                        <p><b><bdi><span data-k-mirror="f_name">{{ $vendor->f_name }}</span> <span data-k-mirror="l_name">{{ $vendor->l_name }}</span></bdi></b><span dir="auto">{{ $vendor->shop?->name }}</span></p>
                         <p class="k-mycard__reach"><bdi dir="ltr" data-k-mirror="phone"></bdi><bdi dir="ltr" data-k-mirror="email"></bdi></p>
                     </div>
                 </div>
@@ -52,7 +52,7 @@
                         </div>
                     </div>
                     <x-k.save>
-                        <button type="button" data-form-id="update-profile-form" data-message="{{ translate('want_to_update_vendor_info').(session('direction') === 'rtl' ? '؟' : '?') }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
+                        <button type="button" data-form-id="update-profile-form" data-message="{{ asked(translate('want_to_update_vendor_info')) }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
                     </x-k.save>
                 </form>
             </div>
@@ -86,7 +86,7 @@
                     @include('admin-views.employee.partials._key')
                     <div class="k-mine__foot">
                         <p>{{ translate('you_need_the_new_one_from_the_next_sign_in') }}</p>
-                        <button type="button" data-form-id="update-password-form" data-message="{{ translate('want_to_update_vendor_password').(session('direction') === 'rtl' ? '؟' : '?') }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
+                        <button type="button" data-form-id="update-password-form" data-message="{{ asked(translate('want_to_update_vendor_password')) }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
                     </div>
                 </div>
             </form>

@@ -67,7 +67,7 @@
                 <summary>
                     <x-k.icon :name="$icons[$pile['category']] ?? 'alert'" :size="20" />
                     <b>{{ translate($pile['title']) }}</b>
-                    <span class="k-num">× {{ number_format($pile['count']) }}</span>
+                    @if ($pile['count'] > 1)<span class="k-num">× {{ number_format($pile['count']) }}</span>@endif
                     <span class="k-pile__state">{{ translate($pile['severity']) }}</span>
                     <x-k.icon name="chevron-down" :size="17" class="k-pile__turn" />
                 </summary>

@@ -3,6 +3,7 @@
 namespace Tests\Feature\SellerCenter;
 
 use App\Models\Order;
+use App\Services\SellerCenter\Navigation;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -58,15 +59,31 @@ class TheFramesOfThePanelsTest extends TestCase
             'rows' => (new LengthAwarePaginator(items: range(1, 25), total: 60, perPage: 25, currentPage: $page, options: ['path' => 'http://localhost/vendor/orders']))->appends(['status' => 'pending']),
         ]));
 
+        $pageOf = fn (int $page): string => "http://localhost/vendor/orders?status=pending&page={$page}";
         $middle = $numbers(2);
-        $this->assertSame(['http://localhost/vendor/orders?status=pending&page=1', 'http://localhost/vendor/orders?status=pending&page=3'], $this->linksOf($middle));
+        $this->assertSame([$pageOf(1), $pageOf(1), $pageOf(3), $pageOf(3)], $this->linksOf($middle));
         $this->assertSame(['status' => 'pending'], $this->hiddenOf($middle));
         $this->assertSame('25', $middle->query('//select[@name="size"]/option[@selected]')->item(0)->getAttribute('value'));
-        $this->assertStringContainsString('60', $middle->query('//span[contains(@class,"k-foot__which")]')->item(0)->textContent);
+        $this->assertStringContainsString('60', $middle->query('//span[contains(@class,"k-pager__info")]')->item(0)->textContent);
 
-        $this->assertSame('#', $this->linksOf($numbers(1))[0]);
-        $this->assertSame('#', $this->linksOf($numbers(3))[1]);
+        $this->assertSame([$pageOf(2), $pageOf(3), $pageOf(2)], $this->linksOf($numbers(1)));
+        $this->assertSame([$pageOf(2), $pageOf(1), $pageOf(2)], $this->linksOf($numbers(3)));
         $this->assertSame('', trim((string) $this->blade('<x-sc.pager :paginator="$rows"/>', ['rows' => Order::query()->where('id', 0)->paginate(25)])));
+    }
+
+    public function test_a_view_that_stands_in_the_menu_lights_its_own_line_and_any_other_the_list(): void
+    {
+        $menu = [['key' => 'orders', 'items' => [
+            ['key' => 'all', 'href' => 'http://localhost/vendor/orders'],
+            ['key' => 'late', 'href' => 'http://localhost/vendor/orders?view=late', 'params' => ['view' => 'late']],
+        ]]];
+        $lit = static fn (string $path, array $asked): ?string => Navigation::active($path, $menu, $asked)['item'];
+
+        $this->assertSame('all', $lit('vendor/orders', []));
+        $this->assertSame('late', $lit('vendor/orders', ['view' => 'late', 'page' => '2']));
+        $this->assertSame('all', $lit('vendor/orders', ['view' => 'cod', 'status' => ['pending']]));
+        $this->assertSame('all', $lit('vendor/orders/129904', []));
+        $this->assertNull($lit('vendor/products', []));
     }
 
     public function test_the_foot_of_a_paper_says_whose_it_is_and_which_page(): void

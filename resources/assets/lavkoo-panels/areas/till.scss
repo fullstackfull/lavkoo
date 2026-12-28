@@ -106,7 +106,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 }
 
 // a message of the till covers neither the receipt nor its customer
-@media (min-width: 768px) { body:has(.k-till--counter) > .toast-container { inset: auto auto 84px auto; inset-inline-end: calc(clamp(332px, 27vw, 404px) + 34px); } body:has(.k-till--counter):has(#print-invoice:is(.show, .active)) > .toast-container { inset-inline-end: 500px; } }
+@media (min-width: 768px) { body:has(.k-till--counter) > .toast-container.k-night { margin-inline: 0; align-items: flex-end; inline-size: auto; inset: auto auto 84px auto; inset-inline-end: calc(clamp(332px, 27vw, 404px) + 34px); } body:has(.k-till--counter):has(#print-invoice:is(.show, .active)) > .toast-container.k-night { inset-inline-end: 500px; } }
 
 // what lies under the paper: how it leaves, how it is paid, and the lamp
 .k-cash { flex: none; display: grid; gap: 10px; margin-top: auto; padding-top: 14px; .d-none { display: none !important; } }

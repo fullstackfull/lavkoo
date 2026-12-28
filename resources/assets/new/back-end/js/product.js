@@ -58,12 +58,7 @@ $(".action-select-onchange-get-view").on("change", function () {
 
 $(".action-upload-section-dot-area").on("change", function () {
     if (this.files && this.files[0]) {
-        let reader = new FileReader();
-        reader.onload = () => {
-            let imgName = this.files[0].name;
-            $(this).closest("[data-title]").attr("data-title", imgName);
-        };
-        reader.readAsDataURL(this.files[0]);
+        $(this).closest("[data-title]").attr("data-title", this.files[0].name);
     }
 });
 
@@ -91,7 +86,7 @@ function updateProductQuantityByKeyUp() {
             total_qty += parseInt(qty_elements.eq(i).val());
             totalQtyCheck += qty_elements.eq(i).val();
         }
-        $('input[name="current_stock"]').val(total_qty);
+        $(this).closest("form").find('input[name="current_stock"]').val(total_qty);
         if (totalQtyCheck % 1) {
             toastMagic.warning($("#get-quantity-check-message").data("warning"));
             $(this).val(parseInt($(this).val()));

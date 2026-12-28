@@ -63,6 +63,7 @@
         // A vendor product awaiting approval, or denied, cannot be published or
         // featured — the same rule the endpoints enforce.
         $awaitingApproval = request()->has('request_status') && (request('request_status') === '0' || request('request_status') === '2');
+        $title = $isInHouse || !$awaitingApproval ? $title : (request('request_status') === '0' ? translate('new_Products_Requests') : translate('denied_Products'));
     @endphp
 
     <x-k.area name="shelf" />
@@ -93,7 +94,7 @@
             @include('admin-views.product.partials.list._shelf')
         @endif
 
-        <x-k.data-view class="k-shelf-list" :title="translate('product_List')" :count="number_format($products->total())" :selectable="true" :order="$sorting" :names="['stock' => translate('stock')]"
+        <x-k.data-view class="k-shelf-list" :title="translate('product_List')" :count="number_format($products->total())" :selectable="!$awaitingApproval" :order="$sorting" :names="['stock' => translate('stock')]"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_Product_Name')">
 
@@ -120,44 +121,50 @@
                 </x-slot:filters>
             @endif
 
-            <x-slot:bulk>
-                @if ($awaitingApproval)
-                    <span>{{ translate('Non_approved_products_cannot_be_featured') }}</span>
-                @else
+            @unless ($awaitingApproval)
+                <x-slot:bulk>
                     <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-action="publish" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('publish') }}</span></x-k.button>
                     <x-k.button variant="secondary" size="sm" icon="eye-off" data-k-bulk-action="unpublish" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('unpublish') }}</span></x-k.button>
                     <x-k.button variant="secondary" size="sm" icon="star" data-k-bulk-action="feature" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ translate('toggle_featured') }}</span></x-k.button>
-                @endif
-            </x-slot:bulk>
+                </x-slot:bulk>
+            @endunless
 
-            <table class="k-table k-table--folds k-wares" id="datatable">
-                <thead>
-                <tr>
-                    <th class="k-cell--pick"><input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}"></th>
-                    <th class="k-cell--grows">{{ translate('product') }}</th>
-                    <th class="k-cell--kind">{{ translate('product_Type') }}</th>
-                    @if ($tracksCountry)
-                        <th class="k-cell--land">{{ translate('product_country') }}</th>
-                    @endif
-                    <th class="k-table__num">{{ translate('unit_price') }}</th>
-                    <x-k.sort :order="$sorting" by="stock" class="k-cell--stock">{{ translate('stock') }}</x-k.sort>
-                    @if ($productWiseTax)
-                        <th class="k-cell--tax">{{ translate('Vat/Tax') }}</th>
-                    @endif
-                    <th class="k-cell--star" title="{{ translate('Highlight_this_product_on_the_homepage_by_marking_it_as_featured') }}">{{ translate('featured') }}</th>
-                    <th class="k-cell--switch">{{ translate('status') }}</th>
-                    <th class="k-cell--do"><span class="visually-hidden">{{ translate('action') }}</span></th>
-                </tr>
-                </thead>
-                <tbody data-k-rows>
-                @foreach ($products as $product)
-                    @include('admin-views.product.partials.list._row')
-                @endforeach
-                </tbody>
-            </table>
+            @if ($awaitingApproval)
+                <ul class="k-askeds">
+                    @foreach ($products as $product)
+                        @include('admin-views.product.partials.list._paper')
+                    @endforeach
+                </ul>
+            @else
+                <table class="k-table k-table--folds k-wares" id="datatable">
+                    <thead>
+                    <tr>
+                        <th class="k-cell--pick"><input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}"></th>
+                        <th class="k-cell--grows">{{ translate('product') }}</th>
+                        <th class="k-cell--kind">{{ translate('product_Type') }}</th>
+                        @if ($tracksCountry)
+                            <th class="k-cell--land">{{ translate('product_country') }}</th>
+                        @endif
+                        <th class="k-table__num">{{ translate('unit_price') }}</th>
+                        <x-k.sort :order="$sorting" by="stock" class="k-cell--stock">{{ translate('stock') }}</x-k.sort>
+                        @if ($productWiseTax)
+                            <th class="k-cell--tax">{{ translate('Vat/Tax') }}</th>
+                        @endif
+                        <th class="k-cell--star" title="{{ translate('Highlight_this_product_on_the_homepage_by_marking_it_as_featured') }}">{{ translate('featured') }}</th>
+                        <th class="k-cell--switch">{{ translate('status') }}</th>
+                        <th class="k-cell--do"><span class="visually-hidden">{{ translate('action') }}</span></th>
+                    </tr>
+                    </thead>
+                    <tbody data-k-rows>
+                    @foreach ($products as $product)
+                        @include('admin-views.product.partials.list._row')
+                    @endforeach
+                    </tbody>
+                </table>
+            @endif
 
             @if (count($products) == 0)
-                <x-k.empty :scene="$hasFilters ? 'search_none' : 'shelf'" :title="translate('no_product_found')"
+                <x-k.empty :scene="$hasFilters ? 'search_none' : ($awaitingApproval ? 'door' : 'shelf')" :title="$awaitingApproval && !$hasFilters ? translate('nothing_waits_here') : translate('no_product_found')"
                            :text="$hasFilters ? translate('no_product_matches_the_filters_you_applied') : ($isInHouse ? translate('add_your_first_product_to_see_it_here') : null)">
                     <x-slot:action>
                         @if ($hasFilters)

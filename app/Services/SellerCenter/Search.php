@@ -119,7 +119,7 @@ class Search
             'moreHref' => $total > self::PER_GROUP && Route::has('seller.orders.index')
                 ? route('seller.orders.index', ['q' => $query]) : null,
             'rows' => $rows->map(fn ($order) => [
-                'label' => '#' . $order->id,
+                'label' => (string) $order->id,
                 'meta' => translate($order->order_status ?? ''),
                 'href' => Route::has('seller.orders.show') ? route('seller.orders.show', $order->id) : '#',
             ])->all(),
@@ -174,7 +174,7 @@ class Search
         return [
             'label' => translate('nav_returns'),
             'rows' => $rows->map(fn ($return) => [
-                'label' => $return->reference ?: ('#' . $return->id),
+                'label' => $return->reference ?: (string) $return->id,
                 'meta' => translate($return->status ?? ''),
                 'href' => Route::has('seller.returns.index') ? route('seller.returns.index', ['q' => $return->reference]) : '#',
             ])->all(),

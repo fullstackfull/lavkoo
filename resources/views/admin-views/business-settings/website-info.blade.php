@@ -184,10 +184,8 @@
                                        {{ isset($cookieSetting) && $cookieSetting['status'] == 1 ? 'checked':'' }}
                                        data-modal-type="input-change"
                                        data-modal-form="#smtp-mail-config-form"
-                                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/cookie-on.png') }}"
-                                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/cookie-off.png') }}"
-                                       data-on-title="{{ translate('by_Turning_ON_Cookie_Settings')}}"
-                                       data-off-title="{{ translate('by_Turning_OFF_Cookie_Settings')}}"
+                                       data-on-title="{{ asked(translate('by_Turning_ON_Cookie_Settings')) }}"
+                                       data-off-title="{{ asked(translate('by_Turning_OFF_Cookie_Settings')) }}"
                                        data-on-message="<p>{{ translate('if_you_disable_it_customers_cannot_see_Cookie_Settings_in_frontend')}}</p>"
                                        data-off-message="<p>{{ translate('if_you_enable_it_customers_will_see_Cookie_Settings_in_frontend')}}</p>">
                                 <span class="switcher_control"></span>

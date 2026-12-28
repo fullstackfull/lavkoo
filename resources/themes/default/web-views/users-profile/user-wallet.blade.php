@@ -44,7 +44,7 @@
         <div class="lk-pocket">
             <div class="lk-pocket__card">
                 <span>{{ translate('your_balance') }}</span>
-                <strong><bdi>{{ webCurrencyConverter(amount: $totalWalletBalance ?? 0) }}</bdi></strong>
+                <x-lk.price :now="webCurrencyConverter(amount: $totalWalletBalance ?? 0)" />
             </div>
             <div class="lk-pocket__front" data-lk-scheme="dark">
                 <p>{{ translate('it_pays_for_your_next_orders_at_the_till') }}</p>
@@ -57,7 +57,7 @@
         @if ($addFundsToWalletStatus && count($addFundBonusList) > 0)
             <section class="lk-offers" aria-label="{{ translate('bonus') }}">
                 @foreach ($addFundBonusList as $bonus)
-                    <x-lk.ticket>
+                    <x-lk.ticket quiet>
                         <strong><bdi>{{ $bonus->title }}</bdi></strong>
                         <p>{{ strtr(translate('add_this_much_or_more_and_this_comes_on_top'), [
                             ':amount' => webCurrencyConverter(amount: $bonus->min_add_money_amount),

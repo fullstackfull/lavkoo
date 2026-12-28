@@ -1,7 +1,6 @@
 {{-- One person of the house. Expects `employee` with their role, and `markets`. --}}
 @php
     $name = $employee['name'];
-    $asks = session('direction') === 'rtl' ? '؟' : '?';
     $isMaster = $employee['id'] == 1;
 @endphp
 <li @class(['k-nameplate', 'is-off' => !$employee->status])>
@@ -27,8 +26,8 @@
                        aria-label="{{ translate('may_sign_in') }}: {{ $name }}"
                        data-modal-type="input-change-form"
                        data-modal-form="#employee-id-{{$employee['id']}}-form"
-                       data-on-title="{{ translate('let_them_sign_in_again') . ' ' . $name . $asks }}"
-                       data-off-title="{{ translate('stop_them_from_signing_in') . ' ' . $name . $asks }}"
+                       data-on-title="{{ asked(translate('let_them_sign_in_again') . ' ' . $name) }}"
+                       data-off-title="{{ asked(translate('stop_them_from_signing_in') . ' ' . $name) }}"
                        data-on-message="<p>{{translate('if_enabled_this_employee_can_log_in_to_the_system_and_perform_his_role')}}</p>"
                        data-off-message="<p>{{translate('if_disabled_this_employee_can_not_log_in_to_the_system_and_perform_his_role')}}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"

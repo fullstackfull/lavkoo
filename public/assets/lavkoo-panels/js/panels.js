@@ -369,5 +369,10 @@
         windowsHearAQuickAnswer();
     };
 
+    // The notices `toastMagic` writes stand on the dark ground of every other notice of the panels.
+    const darkenNotices = () => document.querySelector('body > .toast-container')?.classList.add('k-night');
+    document.readyState === 'complete' ? darkenNotices() : window.addEventListener('load', darkenNotices);
+    document.addEventListener('DOMContentLoaded', darkenNotices);
+
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 })();

@@ -229,8 +229,9 @@ document.addEventListener('keydown', function (e) {
 
 function updateQtyButtons(input) {
     const wrapper = input.closest('.product-quantity-group');
-    const minusBtn = wrapper.querySelector('[data-type="minus"]');
-    const plusBtn = wrapper.querySelector('[data-type="plus"]');
+    if (!wrapper) return;
+    const minusBtn = wrapper.querySelector('[data-type="minus"], [data-action="minus"]');
+    const plusBtn = wrapper.querySelector('[data-type="plus"], [data-action="plus"]');
 
     const value = parseInt(input.value);
     const min = parseInt(input.getAttribute('min')) || 1;
@@ -382,7 +383,7 @@ document.addEventListener('click', function (e) {
     if (action === 'minus' && value > min) value--;
 
     input.value = value;
-    updateQtyButtons(group, value, min, max);
+    updateQtyButtons(input);
 
     // trigger ajax listeners
     input.dispatchEvent(new Event('input', {bubbles: true}));
@@ -402,7 +403,7 @@ document.addEventListener('input', function (e) {
     if (value > max) value = max;
 
     input.value = value;
-    updateQtyButtons(group, value, min, max);
+    updateQtyButtons(input);
 });
 
 document.addEventListener('keydown', function (e) {

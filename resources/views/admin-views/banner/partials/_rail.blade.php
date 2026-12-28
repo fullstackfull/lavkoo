@@ -54,10 +54,8 @@
                                        @disabled(!$mayChangeBanner)
                                        data-modal-type="input-change-form"
                                        data-modal-form="#banner-status{{ $banner['id'] }}-form"
-                                       data-on-image="{{ $picture }}"
-                                       data-off-image="{{ $picture }}"
-                                       data-on-title="{{ translate('show_this_banner_in_the_shop') }}"
-                                       data-off-title="{{ translate('hide_this_banner_from_the_shop') }}"
+                                       data-on-title="{{ asked(translate('show_this_banner_in_the_shop')) }}"
+                                       data-off-title="{{ asked(translate('hide_this_banner_from_the_shop')) }}"
                                        data-on-message="<p>{{ translate('if_enabled_this_banner_will_be_available_on_the_website_and_customer_app') }}</p>"
                                        data-off-message="<p>{{ translate('if_disabled_this_banner_will_be_hidden_from_the_website_and_customer_app') }}</p>"
                                        data-on-button-text="{{ translate('turn_on') }}"

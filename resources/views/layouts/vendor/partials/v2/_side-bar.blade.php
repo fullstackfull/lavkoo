@@ -45,28 +45,8 @@
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
-    @php
-        $v2ShopOfTheMenu = auth('seller')->user()?->shop;
-        $v2ShopLogoOfTheMenu = $v2ShopOfTheMenu?->image_full_url;
-        $v2HasALogoOfItsOwn = is_array($v2ShopLogoOfTheMenu) && ($v2ShopLogoOfTheMenu['status'] ?? 0) === 200 && !empty($v2ShopLogoOfTheMenu['path']);
-        $v2BrandLogoSrc = $v2HasALogoOfItsOwn ? $v2ShopLogoOfTheMenu['path'] : getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo');
-        $v2BrandLogoAlt = $v2ShopOfTheMenu?->name ?: translate('logo');
-        // The same question the page of the shop asks: closed by hand, away for its holiday, or open.
-        $v2ShopStandsAs = match (true) {
-            $v2ShopOfTheMenu?->temporary_close == 1 => 'closed',
-            (bool) checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $v2ShopOfTheMenu) => 'holiday',
-            default => 'open',
-        };
-        $v2ShopStandsAsWords = ['open' => translate('the_shop_is_open_now'), 'closed' => translate('the_shop_is_closed_now'), 'holiday' => translate('the_shop_is_on_holiday_now')];
-    @endphp
     <div class="v2-menu-top">
-        <div class="v2-shop-of-the-menu is-{{ $v2ShopStandsAs }}">
-            <a class="v2-brand-logo" href="{{ route('vendor.dashboard.index') }}" title="{{ $v2BrandLogoAlt }}">
-                <img src="{{ $v2BrandLogoSrc }}" alt="{{ $v2ShopOfTheMenu?->name ? '' : $v2BrandLogoAlt }}">
-                @if ($v2ShopOfTheMenu?->name)<b dir="auto">{{ $v2ShopOfTheMenu->name }}</b>@endif
-            </a>
-            <a class="v2-shop-lamp" href="{{ route('vendor.shop.index') }}">{{ $v2ShopStandsAsWords[$v2ShopStandsAs] }}</a>
-        </div>
+        @include('layouts.vendor.partials.v2._shop-of-the-menu', ['shop' => auth('seller')->user()?->shop, 'home' => route('vendor.dashboard.index')])
         <label class="v2-menu-filter">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>

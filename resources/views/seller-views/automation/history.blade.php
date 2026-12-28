@@ -38,7 +38,7 @@
                                         <h3><a href="{{ $rowUrl($run) }}" dir="auto">{{ $ruleNames[$run->rule_id] ?? translate('a_deleted_rule') }}</a></h3>
                                         <p>{{ $list->outcomeSentence($run) }}</p>
                                     </div>
-                                    <time datetime="{{ $run->started_at?->toIso8601String() }}">{{ $run->started_at?->format('H:i') }}</time>
+                                    <time datetime="{{ $run->started_at?->toIso8601String() }}">{{ dateForItsReaders($run->started_at, 'g:i A') }}</time>
                                 </li>
                             @endforeach
                         </ul>

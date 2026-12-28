@@ -18,7 +18,7 @@
         <div class="card card-body mb-3 mb-sm-4">
             <div class="row align-items-center">
                 <div class="col-md-8 col-xl-9">
-                    <h3 class="fs-18 mb-1">{{ translate('allow_vat_calculation_for_vendor') }} ?</h3>
+                    <h3 class="fs-18 mb-1">{{ asked(translate('allow_vat_calculation_for_vendor')) }}</h3>
                     <p class="mb-0 fs-12">
                         {{ translate('to_active_vat_calculation_turn_on_the_status.') }}
                     </p>

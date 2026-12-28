@@ -34,7 +34,7 @@
 
 <section class="k-watt" aria-labelledby="k-watt-title">
     <div class="k-watt__case" data-counts="{{ $isCounted ? 'yes' : 'no' }}">
-        <p class="k-watt__drums" @if (!$isCounted) aria-hidden="true" @endif>
+        <p class="k-watt__drums k-night" @if (!$isCounted) aria-hidden="true" @endif>
             @if ($isCounted)<bdi class="k-num">{{ InWords::figure(value: round($counted['kwh'], $counted['kwh'] < 10 ? 2 : 1)) }}</bdi>@else<span></span><span></span><span></span><span></span>@endif
             <small>kWh</small>
         </p>

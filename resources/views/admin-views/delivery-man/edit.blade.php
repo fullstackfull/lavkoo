@@ -15,7 +15,7 @@
                 <x-k.save>
                     <button type="reset" id="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
                     <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="update-delivery-man-form" data-redirect-route="{{ route('admin.delivery-man.list') }}"
-                            data-message="{{ translate('want_to_update_this_delivery_man') . (session('direction') === 'rtl' ? '؟' : '?') }}">{{ translate('save_Changes') }}</button>
+                            data-message="{{ asked(translate('want_to_update_this_delivery_man')) }}">{{ translate('save_Changes') }}</button>
                 </x-k.save>
             </form>
             <x-slot:side><x-k.look :title="translate('the_pass_they_wear')">@include('admin-views.delivery-man.partials._pass-printing')</x-k.look></x-slot:side>
