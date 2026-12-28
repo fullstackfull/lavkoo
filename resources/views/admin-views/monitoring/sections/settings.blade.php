@@ -17,6 +17,7 @@
     $power = $rows->whereIn('key', ['energy.estimated_mode', 'energy.price_per_kwh', 'energy.currency', 'energy.estimate_idle_watts', 'energy.estimate_max_watts'])->keyBy('key');
     $others = $rows->where('editable', true)->whereNotIn('key', [...$paired, ...$kept->pluck('key'), ...$power->keys()]);
     $unit = fn (?string $unit): ?string => match ($unit) { 'days' => translate('days'), 'hours' => translate('hours'), 'minutes' => translate('minutes'), 'seconds' => translate('seconds'), 'ms' => translate('milliseconds'), 'W' => translate('watts'), default => $unit };
+    $counts = fn (?string $unit): ?string => ['days' => 'day', 'hours' => 'hour', 'minutes' => 'minute', 'seconds' => 'second'][$unit] ?? null;
     $plain = fn (mixed $value): string => is_numeric($value) ? (string) (float) $value : (string) $value;
     $top = fn (array $critical): float => $critical['unit'] === '%' && $critical['value'] > 40 ? 100 : max(1, (float) $critical['value'] * 1.4);
     $changed = fn (array $row): ?string => match ($row['source']) {
@@ -61,7 +62,7 @@
                         @foreach (['warning' => 'warns_from', 'critical' => 'in_danger_from'] as $limit => $said)
                             @php $row = $pair[$limit]; @endphp
                             <x-k.field :label="translate($said)" for="k-rule-{{ $measured }}-{{ $limit }}" :hint="$changed($row)">
-                                <span class="k-unit"><input type="number" step="any" class="k-input" id="k-rule-{{ $measured }}-{{ $limit }}" name="settings[{{ $row['key'] }}]" value="{{ $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $plain($row['shipped']) }}" data-k-name="{{ RulesInWords::of(path: $row['key']) }}" data-k-mark="{{ $limit }}"><span class="k-unit__of">{{ $unit($row['unit']) }}</span></span>
+                                <span class="k-unit"><input type="number" step="any" class="k-input" id="k-rule-{{ $measured }}-{{ $limit }}" name="settings[{{ $row['key'] }}]" value="{{ $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $plain($row['shipped']) }}" data-k-name="{{ RulesInWords::of(path: $row['key']) }}" data-k-mark="{{ $limit }}">@if ($word = $counts($row['unit']))<x-k.counted :of="$word" :field="'settings[' . $row['key'] . ']'" :count="$row['value']" class="k-unit__of" />@else<span class="k-unit__of">{{ $unit($row['unit']) }}</span>@endif</span>
                             </x-k.field>
                         @endforeach
                     </div>
@@ -74,10 +75,10 @@
     @if ($others->isNotEmpty())
         <section aria-labelledby="k-rules-others">
             <h2 class="k-title" id="k-rules-others">{{ translate('and_it_warns_when') }}</h2>
-            <div class="k-rules__lines">
+            <div class="k-rules__lines k-rules__lines--abreast">
                 @foreach ($others as $row)
                     <x-k.field :label="RulesInWords::of(path: $row['key'])" for="k-rule-{{ $loop->index }}" :hint="$changed($row)">
-                        <span class="k-unit"><input type="number" step="any" class="k-input" id="k-rule-{{ $loop->index }}" name="settings[{{ $row['key'] }}]" value="{{ $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $plain($row['shipped']) }}"><span class="k-unit__of">{{ $unit($row['unit']) }}</span></span>
+                        <span class="k-unit"><input type="number" step="any" class="k-input" id="k-rule-{{ $loop->index }}" name="settings[{{ $row['key'] }}]" value="{{ $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $plain($row['shipped']) }}">@if ($word = $counts($row['unit']))<x-k.counted :of="$word" :field="'settings[' . $row['key'] . ']'" :count="$row['value']" class="k-unit__of" />@else<span class="k-unit__of">{{ $unit($row['unit']) }}</span>@endif</span>
                     </x-k.field>
                 @endforeach
             </div>
@@ -91,7 +92,7 @@
             @foreach ($kept as $row)
                 <li style="--k-filled: {{ round(max(3, log(max(1, $row['value']) + 1) / log($longest + 1) * 100), 1) }}%">
                     <x-k.field :label="RulesInWords::of(path: $row['key'])" for="k-kept-{{ $loop->index }}" :hint="$changed($row)">
-                        <span class="k-unit"><input type="number" step="1" class="k-input" id="k-kept-{{ $loop->index }}" name="settings[{{ $row['key'] }}]" value="{{ $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $plain($row['shipped']) }}"><span class="k-unit__of">{{ $unit($row['unit']) }}</span></span>
+                        <span class="k-unit"><input type="number" step="1" class="k-input" id="k-kept-{{ $loop->index }}" name="settings[{{ $row['key'] }}]" value="{{ $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $plain($row['shipped']) }}">@if ($word = $counts($row['unit']))<x-k.counted :of="$word" :field="'settings[' . $row['key'] . ']'" :count="$row['value']" class="k-unit__of" />@else<span class="k-unit__of">{{ $unit($row['unit']) }}</span>@endif</span>
                     </x-k.field>
                 </li>
             @endforeach
@@ -104,12 +105,12 @@
             <div class="k-rules__lines">
                 <x-k.field class="is-whole" :hint="$changed($power['energy.estimated_mode']) ?? translate('a_guess_is_always_marked_as_a_guess')">
                     <input type="hidden" name="settings[energy.estimated_mode]" value="0">
-                    <label class="k-answer"><input type="checkbox" name="settings[energy.estimated_mode]" value="1" data-k-name="{{ RulesInWords::of(path: 'energy.estimated_mode') }}" @checked(filter_var($power['energy.estimated_mode']['value'], FILTER_VALIDATE_BOOLEAN))><span>{{ RulesInWords::of(path: 'energy.estimated_mode') }}</span></label>
+                    <label class="k-rules__switch"><input type="checkbox" role="switch" class="k-switch" name="settings[energy.estimated_mode]" value="1" data-k-name="{{ RulesInWords::of(path: 'energy.estimated_mode') }}" @checked(filter_var($power['energy.estimated_mode']['value'], FILTER_VALIDATE_BOOLEAN))><span>{{ RulesInWords::of(path: 'energy.estimated_mode') }}</span></label>
                 </x-k.field>
                 @foreach (['energy.price_per_kwh', 'energy.estimate_idle_watts', 'energy.estimate_max_watts'] as $key)
                     @php $row = $power[$key]; @endphp
                     <x-k.field :label="RulesInWords::of(path: $key)" for="k-power-{{ $loop->index }}" :hint="$changed($row)">
-                        <span class="k-unit"><input type="number" step="any" class="k-input" id="k-power-{{ $loop->index }}" name="settings[{{ $key }}]" value="{{ $row['value'] === null ? '' : $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $row['shipped'] === null ? '' : $plain($row['shipped']) }}">@if ($row['unit'])<span class="k-unit__of">{{ $unit($row['unit']) }}</span>@endif</span>
+                        <span class="k-unit"><input type="number" step="any" class="k-input" id="k-power-{{ $loop->index }}" name="settings[{{ $key }}]" value="{{ $row['value'] === null ? '' : $plain($row['value']) }}" min="{{ $row['bounds']['min'] }}" max="{{ $row['bounds']['max'] }}" placeholder="{{ $row['shipped'] === null ? '' : $plain($row['shipped']) }}">@if ($word = $counts($row['unit']))<x-k.counted :of="$word" :field="'settings[' . $row['key'] . ']'" :count="$row['value']" class="k-unit__of" />@else<span class="k-unit__of">{{ $unit($row['unit']) }}</span>@endif</span>
                     </x-k.field>
                     @if ($loop->first)
                         <x-k.field :label="RulesInWords::of(path: 'energy.currency')" for="k-power-currency" :hint="$changed($power['energy.currency'])">
