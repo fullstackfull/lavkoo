@@ -93,6 +93,7 @@
 {"id":"RT-f8b2ee5baa","kind":"route","surface":"website","name":"marketing.unsubscribe","key":"GET marketing/unsubscribe/{token}","source":"Web\\MarketingUnsubscribeController@unsubscribe","market":"each","role":"anyone","permission":"signed","needs":"a record for {token}"},
 {"id":"RT-a5a791a564","kind":"route","surface":"website","name":"messages","key":"GET message","source":"Web\\ChattingController@getMessageByUser","market":"each","role":"customer"},
 {"id":"RT-1eef4de3fb","kind":"route","surface":"website","name":"most-favorite-products","key":"GET most-favorite-products","source":"Web\\ProductListController@getMostFavoriteProductsView","market":"each","role":"customer or guest"},
+{"id":"RT-e766c9c2fc","kind":"route","surface":"website","name":"my-account","key":"GET my-account","source":"Web\\UserProfileController@accountHall","market":"each","role":"customer"},
 {"id":"RT-b2fba95216","kind":"route","surface":"website","name":"order-placed","key":"GET order-placed","source":"Web\\WebController@order_placed","market":"each","role":"customer or guest"},
 {"id":"RT-614af3f390","kind":"route","surface":"website","name":"order-placed-success","key":"GET order-placed-success","source":"Web\\WebController@getOrderPlaceView","market":"each","role":"customer or guest"},
 {"id":"RT-033c35e07e","kind":"route","surface":"website","name":"experience-page","key":"GET p/{slug}","source":"Web\\ExperiencePageController@show","market":"each","role":"customer or guest","needs":"a record for {slug}"},

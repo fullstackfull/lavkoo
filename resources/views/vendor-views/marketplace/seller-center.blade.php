@@ -12,7 +12,7 @@
     $isMissingPapers = $v['required_for_payout'] && !in_array($v['status'], ['verified', 'not_required']);
     $owes = collect($account)->contains(fn (array $held): bool => $held['withdrawable'] < 0);
     $lit = [
-        'papers' => !$isMissingPapers && $v['status'] !== 'rejected',
+        'papers' => !$isMissingPapers && in_array($v['status'], ['verified', 'not_required', 'pending']),
         'doing' => !in_array($tier, ['watch', 'at_risk']),
         'money' => !$owes && !in_array($f['recent_payout_status'], ['rejected', 'failed']),
         'word' => $s['open_breach_count'] === null || $s['open_breach_count'] === 0,

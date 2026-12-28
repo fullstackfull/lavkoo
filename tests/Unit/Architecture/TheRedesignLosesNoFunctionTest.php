@@ -52,6 +52,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_DRAFT_NOBODY_COULD_OPEN = 'a drawing with invented figures that no controller ever returned; the report itself is the page of Modules/TaxModule under the same menu';
 
+    private const THE_MONITORING_IS_A_HOUSE_OF_ROOMS = 'no controller returned this page any more: the machine house (admin-views/monitoring) stands at its address, and its script read an answer the pulse has not given since';
+
+    private const THE_OLD_SCRIPT_OF_THE_MONITORING_WENT = 'the box still stands in the page; kohl/js/monitoring.js, which no page loaded any more, was the only script that asked for it';
+
     private const A_SAMPLE_LEFT_IN_THE_HELP = 'the help of the page ended with a sample of the design kit, a "New Slider" of dummy Latin text and two demonstration pictures';
 
     private const A_PANEL_NOTHING_OPENED = 'a side panel "share product" with nine invented products lay in the page of the messages; no button opened it and no address took what it chose';
@@ -458,7 +462,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS = 'The four pages the windows lead to are routes of this repository itself; whether a paper is missing decides at the head of the page if the window is lit, and the state of the last payout is written in words there.';
 
+    private const THE_NEW_PASSWORD_IS_SENT_ONCE = 'The button sent the form and a script sent it a second time; the second found the key already used and said so after the password was changed. The form goes out once.';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/index.blade.php :: #monitoring-root' => self::THE_OLD_SCRIPT_OF_THE_MONITORING_WENT,
+        'resources/views/admin-views/monitoring/index.blade.php :: .mon-rail' => self::THE_OLD_SCRIPT_OF_THE_MONITORING_WENT,
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === false' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === true' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
@@ -468,6 +476,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/monitoring/sections/inventory.blade.php :: when $type[\'known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/orders.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/payments.blade.php :: when !empty($gateways[\'test_active\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php :: .forget-password-form' => self::THE_NEW_PASSWORD_IS_SENT_ONCE,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
@@ -2079,6 +2088,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vat-tax/vendor-vat-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vendor-vat-report/list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vat-tax-list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/telemetry/monitoring.blade.php :: the whole page' => self::THE_MONITORING_IS_A_HOUSE_OF_ROOMS,
         'resources/views/layouts/back-end/partials/_header.blade.php :: the whole page' => 'An empty file of the first commit that no page named.',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,

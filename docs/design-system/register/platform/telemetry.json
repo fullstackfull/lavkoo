@@ -238,12 +238,5 @@
         "old look": 0,
         "state": "composed",
         "composed": "What the shop tells a vendor's system, how one knows it was the shop, and the tries drawn as a line that ends."
-    },
-    "resources/views/admin-views/telemetry/monitoring.blade.php": {
-        "name": "Monitoring",
-        "kind": "page",
-        "tables": 2,
-        "old look": 4,
-        "state": "waits"
     }
 }

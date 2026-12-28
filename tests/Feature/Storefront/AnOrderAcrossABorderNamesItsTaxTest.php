@@ -143,7 +143,7 @@ class AnOrderAcrossABorderNamesItsTaxTest extends ApiAddressTestCase
 
     private function theNoticeIn(string $page): ?string
     {
-        return preg_match('/data-order-tax-notice>(.*?)<\/div>\s*<\/div>/s', $page, $found) === 1
+        return preg_match('/data-order-tax-notice[^>]*>(.*?)<\/div>\s*<\/div>/s', $page, $found) === 1
             ? trim((string) preg_replace('/\s+/', ' ', strip_tags($found[1]))) : null;
     }
 

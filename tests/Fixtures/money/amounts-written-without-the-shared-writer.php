@@ -100,10 +100,6 @@ return [
             ],
         ],
         'the price of electricity, in the currency and the decimals an operator typed for it' => [
-            'resources/views/admin-views/monitoring/sections/energy.blade.php' => [
-                '$number($windowEnergy[\'cost\'][\'amount\'], 4)',
-                '$number($windowEnergy[\'cost\'][\'price_per_kwh\'], 4)',
-            ],
         ],
         'read from the model in the decimals of its currency (App\\Casts\\BnplAmountInItsCurrency), the currency beside it' => [
             'resources/views/admin-views/order/_pay-later-card.blade.php' => [
@@ -343,6 +339,10 @@ return [
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
                 'number_format((float) $averageRatting, 1, \'.\', \' \')',
+            ],
+            'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
+                'number_format($lines[\'watch\'][\'rating\'], 1)',
+                'number_format($marks[\'avg_rating\'], 2)',
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',

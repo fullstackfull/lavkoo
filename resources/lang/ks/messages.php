@@ -6283,7 +6283,7 @@ return [
 	"packaging" => 'قيد التغليف',
 	"packaging_Orders" => "أوامر التعبئة والتغليف",
 	"page" => "الصفحة",
-	"page_Not_found" => "الصفحة غير موجودة",
+	"page_Not_found" => 'الصفحة غير موجودة',
 	"page_description_is_required" => "وصف الصفحة مطلوب",
 	"page_links" => "روابط الصفحة",
 	"page_title_is_required" => "عنوان الصفحة مطلوب",
