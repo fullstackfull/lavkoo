@@ -12884,4 +12884,7 @@ return [
 	'only_a_payment_that_is_confirmed_can_be_put_on_an_order' => 'কেবল নিশ্চিত পেমেন্টই অর্ডারে লেখা যায়।',
 	'the_provider_cannot_say_whether_it_was_paid_look_there_by_this_reference' => 'এখান থেকে প্রদানকারী পেমেন্ট নিশ্চিত করতে পারছে না। তাদের প্যানেলে এই রেফারেন্স খুঁজুন।',
 	'the_provider_has_not_carried_out_this_refund_yet' => 'প্রদানকারী এই ফেরত এখনও কার্যকর করেনি।',
+	'found_for_your_search' => 'আপনার খোঁজে পাওয়া গেছে',
+	'looking_at_this_product_now' => 'এখন এই পণ্যটি দেখছেন',
+	'counted_people' => 'জন',
 ];

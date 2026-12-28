@@ -20053,4 +20053,7 @@ return [
 	'only_a_payment_that_is_confirmed_can_be_put_on_an_order' => 'Solo un pago confirmado se puede anotar en un pedido.',
 	'the_provider_cannot_say_whether_it_was_paid_look_there_by_this_reference' => 'El proveedor no puede confirmar el pago desde aquí. Busque esta referencia en su panel.',
 	'the_provider_has_not_carried_out_this_refund_yet' => 'El proveedor aún no ha ejecutado este reembolso.',
+	'found_for_your_search' => 'Resultados de su búsqueda',
+	'looking_at_this_product_now' => 'Viendo este producto ahora',
+	'counted_people' => 'persona|personas',
 ];

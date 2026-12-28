@@ -12735,4 +12735,7 @@ return [
 	'only_a_payment_that_is_confirmed_can_be_put_on_an_order' => 'केवल पुष्टि हुआ भुगतान ही ऑर्डर पर दर्ज हो सकता है।',
 	'the_provider_cannot_say_whether_it_was_paid_look_there_by_this_reference' => 'प्रदाता यहाँ से भुगतान की पुष्टि नहीं कर सकता। उसके पैनल में यह संदर्भ खोजें।',
 	'the_provider_has_not_carried_out_this_refund_yet' => 'प्रदाता ने यह धनवापसी अभी पूरी नहीं की है।',
+	'found_for_your_search' => 'आपकी खोज में मिला',
+	'looking_at_this_product_now' => 'अभी यह उत्पाद देख रहे हैं',
+	'counted_people' => 'लोग',
 ];

@@ -23615,4 +23615,7 @@ return [
 	'only_a_payment_that_is_confirmed_can_be_put_on_an_order' => 'Only a payment that is confirmed can be put on an order.',
 	'the_provider_cannot_say_whether_it_was_paid_look_there_by_this_reference' => 'The provider cannot say from here whether it was paid. Look for this reference in its own panel.',
 	'the_provider_has_not_carried_out_this_refund_yet' => 'The provider has not carried out this refund yet.',
+	'found_for_your_search' => 'Found for your search',
+	'looking_at_this_product_now' => 'Looking at this product now',
+	'counted_people' => 'person|people',
 ];
