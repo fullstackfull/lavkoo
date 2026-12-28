@@ -149,8 +149,9 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
                 . ' | 30.456KD + 337.96SR | 3.972KD + 43.53SR | 3.972KD | 6.03SR'
                 . ' | 12.619KD + 724.58SR | 1.646KD + 96.43SR | 1.234KD + 78.58SR | 0.411KD + 14.10SR | 3.75SR',
             'one vendor' => '12.619KD + 649.16SR | 1.646KD + 86.60SR',
-            'the vendor, on his own panel' => '12.619KD + 649.16SR | 1.646KD + 86.60SR | 1.234KD + 68.74SR | 0.411KD + 14.10SR | 3.75SR',
-        ], $this->totalsOnTheScreens());
+            // His panel draws a field of a hundred for each currency, with its sales and its tax beside it; then each kind of tax.
+            'the vendor, on his own panel' => '12.619KD | 1.646KD | 649.16SR | 86.60SR | 1.234KD + 68.74SR | 0.411KD + 14.10SR | 3.75SR',
+        ], $this->totalsOnTheScreens(ofTheVendorsPanel: 7));
     }
 
     /**
@@ -329,7 +330,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
     }
 
     /** @return array<string, array{0: Closure(): TestResponse, 1: ?int}> screen => how it is opened, and how many totals stand above its rows */
-    private function screens(): array
+    private function screens(int $ofTheVendorsPanel = 5): array
     {
         return [
             'the platform' => [fn () => $this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE), null],
@@ -342,16 +343,16 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
             ],
             'every vendor' => [fn () => $this->asTheAdmin('vendor-wise-taxes'), null],
             'one vendor' => [fn () => $this->asTheAdmin('vendor-tax-report?shop_id=7'), 2],
-            'the vendor, on his own panel' => [fn () => $this->asTheVendor('get-vat-report'), 5],
+            'the vendor, on his own panel' => [fn () => $this->asTheVendor('get-vat-report'), $ofTheVendorsPanel],
         ];
     }
 
     /** @return array<string, string> screen => the figures over many orders that it prints, as a reader meets them */
-    private function totalsOnTheScreens(): array
+    private function totalsOnTheScreens(int $ofTheVendorsPanel = 5): array
     {
         return array_map(
             fn (array $screen): string => implode(' | ', array_slice($this->amountsOn($screen[0]()), 0, $screen[1])),
-            $this->screens(),
+            $this->screens(ofTheVendorsPanel: $ofTheVendorsPanel),
         );
     }
 

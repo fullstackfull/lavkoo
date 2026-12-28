@@ -1,0 +1,170 @@
+// The books of a shop: each page answers one question, and the thing it is about draws the answer. Bottles for the shelf, a till for the money, coupons for the discounts.
+@import "../mixins";
+
+// The theme gives every item of a list but the last some room beneath it; in these drawings the items stand on one line.
+:is(.k-came-in, .k-shelf-counts, .k-shelves, .k-cashbox__drawer, .k-piles, .k-roll__coupons, .k-gates) li:not(:last-child) { margin: 0; }
+
+// ---- what sold: the pieces, the slip of what was taken off, how the goods stand, and when they came into the shop
+.k-sold-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 34px; align-items: end; margin: 6px 0 30px; }
+.k-sold { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px 40px; align-items: end; min-width: 0; h2 { margin: 0; font-size: 14px; font-weight: 500; color: var(--p-muted); > svg { display: inline-block; vertical-align: -2px; margin-inline-start: 5px; } } }
+.k-sold__said > b { display: block; font-size: clamp(56px, 8vw, 104px); font-weight: 200; line-height: 1; letter-spacing: -.055em; color: var(--p-text); }
+.k-sold__slip { justify-self: start; min-width: min(250px, 100%); padding: 18px 22px 24px; background: var(--p-pane-over); box-shadow: var(--p-pane-shadow); rotate: -1.2deg; border-radius: 12px 12px 0 0;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; > b { display: block; margin-top: 4px; font-size: 24px; font-weight: 400; letter-spacing: -.03em; color: var(--p-text); }
+  dl { display: grid; gap: 4px; margin: 6px 0 0; } dl > div { display: flex; justify-content: space-between; gap: 18px; } dt { font-weight: 500; font-size: 13px; color: var(--p-muted); } dd { margin: 0; font-weight: 600; color: var(--p-text); } }
+.k-sold__goods { grid-column: 1 / -1; }
+.k-came-in { min-width: 0; h2 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--p-muted); }
+  ol { display: grid; grid-template-columns: repeat(var(--k-many), minmax(0, 1fr)); gap: 3px; height: 132px; margin: 0; padding: 0; list-style: none; }
+  li { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) 22px; margin: 0; min-width: 0; > i { align-self: end; display: block; height: max(3px, var(--k-tall) * 1%); border-radius: 5px 5px 2px 2px; background: repeating-linear-gradient(0deg, transparent 0 11px, rgb(255 255 255 / 22%) 11px 12px), linear-gradient(180deg, var(--p-sand), var(--p-sand-lo)); transition: filter var(--p-fast); } &:hover > i { filter: brightness(1.12); }
+    &[data-k-nothing] > i { background: var(--p-line-strong); height: 2px; } > small { grid-row: 2; inset-inline-start: 0; font-size: 11.5px; line-height: 22px; white-space: nowrap; color: var(--p-muted); } } }
+.k-came-in__none { margin: 0; padding: 26px 0; font-size: 14px; color: var(--p-muted); }
+
+// the race: the picture of a product has run as far as its pieces
+.k-table.k-race { td { vertical-align: middle; } small { display: block; font-size: 12px; font-weight: 500; color: var(--p-muted); white-space: normal; } }
+.k-race th:first-child { width: 43%; }
+@media (min-width: 1200px) { .k-table.k-race :is(td:nth-child(3) small, .k-cell--stars) { white-space: nowrap; } .k-race .k-cell--stars small { display: inline; } }
+.k-race__run > a { display: grid; gap: 7px; min-width: 0; color: var(--p-text); text-decoration: none; }
+.k-race__name { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.k-race__track { --k-at: calc(var(--k-share) * 1% * .84); position: relative; display: flex; align-items: center; gap: 9px; height: 42px;
+  &::before { content: ""; position: absolute; inset: 50% 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--p-line-strong) 0 6px, transparent 6px 12px); }
+  &::after { content: ""; position: absolute; inset-block: calc(50% - 5px) auto; inset-inline-start: 0; width: calc(var(--k-at) + 6px); height: 10px; border-radius: 6px; background: linear-gradient(var(--p-em-hi), var(--p-em)); transform-origin: 0 50%; animation: k-runs .8s var(--p-ease) backwards; }
+  > img { position: relative; z-index: 1; width: 42px; height: 42px; flex: none; margin-inline-start: var(--k-at); border-radius: 14px; object-fit: cover; background: var(--p-pane-over); box-shadow: 0 0 0 3px var(--p-pane-over), var(--p-lift); }
+  > b { position: relative; z-index: 1; padding: 1px 8px; border-radius: 99px; background: var(--p-pane-over); font-size: 15px; font-weight: 600; } }
+[dir="rtl"] .k-race__track::after { transform-origin: 100% 50%; }
+.k-race > tbody > tr:first-child .k-race__track::after { background: var(--p-lamp); }
+.k-race .is-still { .k-race__track::after { width: 0; } img { opacity: .62; filter: grayscale(.6); } .k-race__track > b { color: var(--p-muted); font-weight: 500; } }
+.k-is-out { color: var(--p-fall); font-weight: 600; }
+.k-race__sum:not([data-k-nothing]) { font-weight: 600; color: var(--p-text); }
+@keyframes k-runs { from { transform: scaleX(0); } }
+
+// ---- a bottle: a cap, a neck, and glass filled as far as the shelf is
+.k-vial { --k-fluid: var(--p-em); position: relative; display: block; width: 46px; height: 68px; border-radius: 13px; background: color-mix(in srgb, var(--p-pane-over) 60%, transparent); box-shadow: inset 0 0 0 2px var(--p-line-strong); margin-top: 17px; overflow: visible; isolation: isolate;
+  &::before { content: ""; position: absolute; z-index: 1; top: -17px; left: 50%; width: 19px; height: 18px; translate: -50%; border-radius: 5px 5px 2px 2px; background: linear-gradient(90deg, var(--p-sand-lo), var(--p-sand-hi) 45%, var(--p-sand-lo)); box-shadow: 0 5px 0 -1px var(--p-line-strong); }
+  &::after { content: ""; position: absolute; inset: auto 4px 4px; height: calc((100% - 8px) * var(--k-level)); border-radius: 4px 4px 10px 10px; background: linear-gradient(90deg, rgb(255 255 255 / 28%) 12%, transparent 13% 24%, transparent 0), linear-gradient(180deg, color-mix(in srgb, var(--k-fluid) 72%, #fff), var(--k-fluid) 34%); transform-origin: 50% 100%; animation: k-pours .8s var(--p-ease) backwards; } }
+.is-soon > .k-vial, .is-soon .k-vial { --k-fluid: var(--p-sand); }
+.is-out .k-vial { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--p-fall) 60%, transparent); &::before { background: var(--p-line-strong); } }
+@keyframes k-pours { from { transform: scaleY(0); } }
+
+.k-shelf-ask { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 30px; margin-block: 4px 22px; > .k-report-ask { flex: 0 1 auto; margin: 0; } }
+.k-shelf-counts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0; padding: 0; list-style: none;
+  li { display: grid; grid-template-columns: auto auto; column-gap: 14px; align-items: end; margin: 0; } .k-vial { grid-row: 1 / span 2; }
+  b { font-size: 40px; font-weight: 250; line-height: 1; letter-spacing: -.045em; color: var(--p-text); } span { font-size: 13.5px; font-weight: 500; color: var(--p-muted); } .is-out b { color: var(--p-fall); } }
+
+// the shelves themselves: every row of goods stands on a board
+.k-shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 0; margin: 0; padding: 0 22px 10px; list-style: none; overflow-x: clip;
+  > li { margin: 0; min-width: 0; } > li:last-child .k-shelves__place::after { inset-inline-end: -2000px; }
+  a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 8px; padding: 20px 0 14px; color: var(--p-text); text-decoration: none; }
+  a:hover .k-shelves__name { color: var(--p-link); } a > b { justify-self: start; grid-column: 1 / -1; margin-inline: 16px; font-size: 23px; font-weight: 400; letter-spacing: -.03em; line-height: 1.5; }
+  time { grid-column: 1 / -1; padding-inline: 16px; font-size: 12px; color: var(--p-muted); } }
+.k-shelves__place { grid-column: 1 / -1; position: relative; display: flex; align-items: flex-end; gap: 10px; height: 104px; padding-inline: 16px; margin-block-end: 8px;
+  &::after { content: ""; position: absolute; inset: 100% 0 auto; height: 8px; margin-top: 0; background: linear-gradient(180deg, var(--p-sand-hi), var(--p-sand) 30%, var(--p-sand-lo)); }
+  > .k-vial { flex: none; background: linear-gradient(0deg, transparent 33%, var(--p-line-strong) 33% calc(33% + 1.5px), transparent 0), color-mix(in srgb, var(--p-pane-over) 60%, transparent); }
+  > img { width: 54px; height: 54px; border-radius: 14px 14px 4px 4px; object-fit: cover; background: var(--p-pane-over); box-shadow: 0 0 0 1px var(--p-line); } }
+.k-shelves__place + b { margin-top: 8px; }
+.k-shelves__state { grid-column: 1 / -1; padding-inline: 16px 8px; margin-block-end: 4px; font-size: 12.5px; font-weight: 600; color: var(--p-em); .is-soon & { color: var(--p-warn); } .is-out & { color: var(--p-fall); } }
+.k-shelves__name { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.9em; padding-inline: 16px 12px; font-size: 13.5px; font-weight: 500; line-height: 1.45; text-align: start; transition: color var(--p-fast); }
+[dir="rtl"] .k-shelves__name { text-align: right; }
+.is-out .k-shelves__place > img { filter: grayscale(.75); opacity: .72; }
+
+// ---- what came in: a till with its display and its drawer, and the parcels in piles beside it
+.k-cashbox-place { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 40px; align-items: end; margin: 8px 0 34px; }
+.k-cashbox { position: relative; min-width: 0; }
+.k-cashbox__display { position: relative; z-index: 1; width: min(88%, 720px); margin-inline: auto; padding: 24px 28px 22px; border-radius: 26px 26px 14px 14px; background: linear-gradient(178deg, #0d2c1c, #04140d 62%); color: #f2efe6; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%), inset 0 -18px 34px -24px rgb(60 201 153 / 60%), var(--p-lift);
+  > div > h2 { margin: 0; font-size: 14px; font-weight: 500; color: #c3cfc7 !important; } > div > b { display: block; font-size: clamp(32px, 4.6vw, 58px); font-weight: 250; letter-spacing: -.045em; line-height: 1.2; color: #f0cf9f; font-variant-numeric: tabular-nums; }
+  dl { display: flex; flex-wrap: wrap; gap: 6px 34px; margin: 10px 0 0; } dt { font-size: 13px; font-weight: 500; color: #a9bab0; > svg { display: inline-block; vertical-align: -2px; margin-inline-start: 5px; } } dd { margin: 0; font-size: 17px; font-weight: 500; color: #f2efe6; } .is-in dd { color: #6fe0b6; } }
+.k-cashbox__drawer { position: relative; padding: 26px 24px 30px; border-radius: 16px 16px 26px 26px; background: linear-gradient(180deg, var(--p-shade-lo, transparent), transparent 22px), var(--p-pane-over); box-shadow: var(--p-pane-shadow), inset 0 0 0 1px var(--p-line);
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; } li { display: grid; gap: 3px; margin: 0; min-width: 0; padding-inline: 14px; border-inline-start: 2px solid var(--p-line); &:first-child { border: 0; } > span:not(.k-cashbox__box) { font-size: 13px; font-weight: 500; color: var(--p-muted); } > b { font-size: 16px; font-weight: 600; letter-spacing: -.02em; color: var(--p-text); overflow-wrap: anywhere; } &[data-k-nothing] > b { font-weight: 500; color: var(--p-muted); } } }
+.k-cashbox__box { position: relative; display: block; height: 104px; margin-block-end: 8px; border-radius: 10px 10px 14px 14px; background: linear-gradient(180deg, var(--p-fill-2, var(--p-fill)), var(--p-fill)); box-shadow: inset 0 9px 12px -9px rgb(0 0 0 / 34%); overflow: hidden;
+  > i { position: absolute; inset: auto 12px 0; height: calc(var(--k-full) * .9%); min-height: 3px; transform-origin: 50% 100%; animation: k-pours .7s var(--p-ease) backwards; } }
+.is-cash .k-cashbox__box > i { border-radius: 5px 5px 0 0; background: repeating-linear-gradient(0deg, var(--p-em) 0 7px, var(--p-em-hi) 7px 8.5px, var(--p-em-lo) 8.5px 9.5px); }
+.is-card .k-cashbox__box > i { border-radius: 8px 8px 0 0; background: linear-gradient(180deg, transparent 9px, rgb(0 0 0 / 30%) 9px 16px, transparent 0), linear-gradient(120deg, var(--p-sand-hi), var(--p-sand-lo)); }
+.is-wallet .k-cashbox__box > i { border-radius: 12px 12px 0 0; background: radial-gradient(circle at 82% 22px, var(--p-sand) 4px, transparent 5px), linear-gradient(180deg, #7a4a1d, #53300f); }
+.is-transfer .k-cashbox__box > i { border-radius: 3px 3px 0 0; background: repeating-linear-gradient(0deg, transparent 0 9px, var(--p-line-strong) 9px 10px), var(--p-pane); box-shadow: 0 0 0 1px var(--p-line-strong); }
+.k-cashbox__drawer li[data-k-nothing] .k-cashbox__box > i { display: none; }
+.k-cashbox .k-cashbox__sum { display: flex; flex-wrap: wrap; gap: 4px 30px; margin: 20px 14px 6px; font-size: 14px; color: var(--p-muted); b { font-weight: 600; color: var(--p-text); } .is-back b { color: var(--p-fall); } }
+.k-cashbox__grip { position: absolute; inset: auto 0 9px; width: 92px; height: 7px; margin-inline: auto; border-radius: 9px; background: linear-gradient(180deg, var(--p-sand-hi), var(--p-sand-lo)); }
+.k-piles { h2 { margin: 0 0 14px; font-size: 15px; font-weight: 500; color: var(--p-muted); b { font-weight: 600; color: var(--p-text); } }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; } li { display: grid; justify-items: center; margin: 0; text-align: center; > b { margin-top: 10px; font-size: 26px; font-weight: 350; letter-spacing: -.03em; line-height: 1.2; color: var(--p-text); } > span:last-child { font-size: 13px; font-weight: 500; color: var(--p-muted); > svg { display: inline-block; vertical-align: -2px; margin-inline-start: 4px; } } } }
+.k-piles__place { --k-box: var(--p-em); --k-box-lo: var(--p-em-lo); display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 178px; border-block-end: 3px solid var(--p-line-strong);
+  > i { width: min(62px, 74%); height: calc(26px + var(--k-tall) * 1.5px); border-radius: 5px 5px 1px 1px; background: linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 34%) 42% 58%, transparent 0), repeating-linear-gradient(0deg, var(--k-box) 0 23px, var(--k-box-lo) 23px 26px); transform-origin: 50% 100%; animation: k-pours .7s var(--p-ease) backwards; }
+  .is-way & { --k-box: var(--p-sand); --k-box-lo: var(--p-sand-lo); } .is-back & { --k-box: var(--p-fall); --k-box-lo: var(--p-fall-lo); }
+  [data-k-nothing] & > i { height: 0; } }
+.k-over-time.is-alone { margin-block-end: 26px; }
+
+// ---- from what was paid to what stays: every bar hangs where the one above it ended
+.k-stays { margin: 6px 0 30px; }
+.k-stays__one > dl { display: grid; gap: 4px; margin: 0; > div { position: relative; display: grid; grid-template-columns: 250px minmax(0, 1fr) 224px; align-items: center; gap: 20px; min-height: 48px; }
+  dt { font-size: 14.5px; font-weight: 500; color: var(--p-text-2); } dd { grid-column: 3; margin: 0; font-size: 17px; font-weight: 500; text-align: end; color: var(--p-text); font-variant-numeric: tabular-nums; }
+  i { grid-area: 1 / 2; position: relative; display: block; height: 30px; &::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--k-from) * 1%); width: max(3px, var(--k-tall) * 1%); border-radius: 9px; background: linear-gradient(180deg, var(--p-em-hi), var(--p-em)); transform-origin: 0 50%; animation: k-runs .6s var(--p-ease) backwards; animation-delay: calc(var(--k-turn) * 80ms); }
+    &::after { content: ""; position: absolute; top: 100%; height: 22px; inset-inline-start: calc(var(--k-until) * 1%); border-inline-start: 1.5px dashed var(--p-line-strong); } }
+  .is-away i::before { background: repeating-linear-gradient(-45deg, var(--p-fall) 0 2.5px, transparent 2.5px 6px); box-shadow: inset 0 0 0 1.5px var(--p-fall); transform-origin: 100% 50%; } .is-away dd { color: var(--p-fall); }
+  .is-nothing { dt, dd { color: var(--p-muted); font-weight: 500; } i::before { width: 3px; background: var(--p-line-strong); box-shadow: none; } }
+  .is-sum { min-height: 96px; margin-top: 4px; dt { font-size: 18px; font-weight: 600; color: var(--p-text); } dd { font-size: clamp(22px, 2.1vw, 29px); font-weight: 350; letter-spacing: -.035em; white-space: nowrap; } i { height: 64px; } i::before { border-radius: 16px; background: var(--p-lamp); box-shadow: var(--p-lamp-glow); } i::after { content: none; } }
+  .is-below { dd { color: var(--p-fall); } i::before { background: repeating-linear-gradient(-45deg, var(--p-fall) 0 2.5px, transparent 2.5px 6px); box-shadow: inset 0 0 0 1.5px var(--p-fall); } } }
+[dir="rtl"] .k-stays__one > dl { i::before { transform-origin: 100% 50%; } .is-away i::before { transform-origin: 0 50%; } }
+@media (min-width: 1100px) { .k-stays ~ .k-report-below .k-report-sky:not(.is-empty) > [data-k-sky-field] { height: 390px; } }
+.k-stays__foot { display: flex; flex-wrap: wrap; gap: 4px 30px; margin: 10px 0 0; font-size: 14px; color: var(--p-muted); b { font-weight: 600; color: var(--p-text); } }
+.k-cell--stays.is-below { color: var(--p-fall); }
+.k-cell--stays { position: relative; font-weight: 600; color: var(--p-text); &::after { content: ""; display: block; height: 4px; margin-top: 5px; border-radius: 3px; background: linear-gradient(to left, var(--p-sand) calc(var(--k-share, 0) * 1%), var(--p-fill-2, var(--p-line)) 0); } }
+[dir="rtl"] .k-cell--stays::after { background: linear-gradient(to right, var(--p-sand) calc(var(--k-share, 0) * 1%), var(--p-fill-2, var(--p-line)) 0); }
+
+// ---- what the discounts cost: a strip of coupons off the roll
+.k-roll { display: flex; align-items: stretch; margin: 8px 0 30px; filter: drop-shadow(0 12px 18px rgb(6 40 26 / 14%)); }
+.k-roll__roll { position: relative; z-index: 1; flex: 0 1 310px; display: grid; align-content: center; gap: 2px; min-height: 172px; padding: 24px 28px; border-radius: 34px 10px 10px 34px; background: linear-gradient(178deg, #12402a, #062016); color: #f2efe6; [dir="rtl"] & { border-radius: 10px 34px 34px 10px; }
+  h2 { margin: 0; font-size: 14px; font-weight: 500; color: #c3cfc7 !important; > svg { display: inline-block; vertical-align: -2px; margin-inline-start: 5px; } } > b { font-size: clamp(28px, 3.4vw, 44px); font-weight: 250; letter-spacing: -.045em; line-height: 1.2; color: #f0cf9f; } }
+.k-roll__coupons { flex: 1 1 0; display: flex; min-width: 0; margin: 0; padding: 0; list-style: none; > li { --k-hole: radial-gradient(circle at 50% 50%, #0000 4px, #000 4.6px); flex: max(.42, var(--k-part)) 1 0; display: grid; align-content: center; justify-items: start; gap: 4px; min-width: 158px; margin: 0; padding: 18px 28px; background: linear-gradient(170deg, var(--p-sand-hi), var(--p-sand)); color: #2b1a07; > svg { width: 24px; height: 24px; opacity: .75; } > span { font-size: 14px; font-weight: 600; } > b { font-size: 21px; font-weight: 500; letter-spacing: -.03em; }
+    mask: radial-gradient(circle 5px at 0 50%, #0000 97%, #000) 0 0 / 100% 18px; &:nth-child(2) { background: linear-gradient(170deg, color-mix(in srgb, var(--p-sand-hi) 60%, #fff), var(--p-sand-hi)); }
+    &[data-k-nothing] { background: var(--p-pane-over); color: var(--p-muted); > b { font-weight: 400; } } } }
+[dir="rtl"] .k-roll__coupons > li { mask-image: radial-gradient(circle 5px at 100% 50%, #0000 97%, #000); }
+.k-stubs__number { font-size: 13px; color: var(--p-muted); overflow-wrap: anywhere; }
+
+// ---- how customers come to the goods: a stream that narrows
+.k-gates { padding: 24px 30px 28px; margin-block: 4px 10px;
+  > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 30px; margin-block-end: 20px; p { margin: 0; font-size: 14px; color: var(--p-muted); } b { font-size: 17px; font-weight: 600; color: var(--p-text); } time { margin-inline-start: auto; font-size: 13.5px; color: var(--p-muted); } }
+  > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(170px, .72fr); margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-rows: auto 190px auto; min-width: 0; margin: 0; } } }
+.k-gates__said { display: grid; gap: 0; b { font-size: clamp(34px, 4.6vw, 62px); font-weight: 200; line-height: 1.05; letter-spacing: -.05em; color: var(--p-text); } > span { font-size: 14px; font-weight: 500; color: var(--p-muted); } }
+.k-gates__field { position: relative; display: block; margin-block: 10px; > i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--p-em), var(--p-em-hi)); clip-path: polygon(0 calc(50% - var(--k-in) * .5%), 100% calc(50% - var(--k-out) * .5%), 100% calc(50% + var(--k-out) * .5%), 0 calc(50% + var(--k-in) * .5%)); animation: k-fades .9s var(--p-ease) backwards; }
+  .is-bought & > i { background: var(--p-lamp); } .is-basket & > i { background: linear-gradient(90deg, var(--p-em-hi), var(--p-sand)); } }
+[dir="rtl"] .k-gates__field > i { transform: scaleX(-1); }
+@keyframes k-fades { from { opacity: 0; } }
+.k-gates__part { min-height: 1.6em; margin: 0; font-size: 14px; color: var(--p-muted); b { font-weight: 600; color: var(--p-text); } }
+.k-gates .is-money { grid-template-rows: none; align-content: center; justify-items: start; gap: 10px; padding-inline-start: 26px; b { display: block; font-size: 24px; font-weight: 350; letter-spacing: -.035em; line-height: 1.35; color: var(--p-text); } span { font-size: 14px; color: var(--p-muted); } > .k-gates__coin { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: var(--p-lamp); color: var(--p-lamp-ink); box-shadow: var(--p-lamp-glow); } }
+.k-gates .is-money > div:has(> b:nth-child(4)) { columns: 2; column-gap: 18px; column-width: 96px; b { font-size: 15px; font-weight: 500; letter-spacing: 0; } > span { display: block; column-span: all; } }
+.k-note.k-gates__note { margin: 12px 0 26px; }
+.k-visits-none { padding-block: 34px; }
+.k-looked-at__bar { display: block; width: calc(var(--k-share) * 1%); min-width: 6px; height: 7px; margin-top: 8px; border-radius: 5px; background: linear-gradient(to right, var(--p-sand) calc(var(--k-part) * 1%), color-mix(in srgb, var(--p-em) 70%, transparent) 0); [dir="rtl"] & { background: linear-gradient(to left, var(--p-sand) calc(var(--k-part) * 1%), color-mix(in srgb, var(--p-em) 70%, transparent) 0); } }
+.k-looked-at { padding: 20px 20px 10px; .k-table-wrap { margin-top: 10px; } .k-cell--place { width: 48%; } }
+
+// ---- the tax of the shop: out of a hundred stones, the lit ones are tax
+.k-tax-of-shop__ask { align-items: end; > label { display: grid; gap: 4px; margin: 0; flex: 0 1 270px; > span { font-size: 13px; font-weight: 500; color: var(--p-muted); } } }
+.k-hundred { display: flex; flex-wrap: wrap; gap: 30px 48px; align-items: start; margin: 10px 0 32px; }
+.k-hundred__one { display: grid; grid-template-columns: 176px auto; gap: 26px; align-items: center; dl { display: grid; gap: 10px; margin: 0; > div { display: grid; justify-items: start; } } dt { font-size: 13.5px; font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-size: 19px; font-weight: 500; letter-spacing: -.02em; color: var(--p-text); text-align: start; } .is-tax dd { font-size: 32px; font-weight: 300; letter-spacing: -.04em; line-height: 1.2; } }
+.k-hundred__stones { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; > i { aspect-ratio: 1; border-radius: 5px; background: linear-gradient(0deg, var(--p-lamp-flat, var(--p-sand)) calc(var(--k-lit) * 100%), color-mix(in srgb, var(--p-em) 26%, transparent) 0); } }
+.k-hundred__made { flex: 1 1 250px; max-width: 420px; min-width: 0; p { margin: 0 0 12px; font-size: 14px; color: var(--p-muted); b { font-size: 17px; font-weight: 600; color: var(--p-text); } } h2 { margin: 12px 0 2px; font-size: 14px; font-weight: 600; color: var(--p-text); } dl { margin: 0; > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 7px; border-block-end: 1px solid var(--p-line); font-size: 14px; } } dt { font-weight: 500; color: var(--p-text-2); } dd { margin: 0; font-weight: 600; text-align: end; color: var(--p-text); } }
+.k-tax-lines__tax { &::after { content: ""; display: block; height: 4px; margin-top: 5px; border-radius: 3px; background: linear-gradient(to left, var(--p-sand) calc(var(--k-share, 0) * 1%), var(--p-fill) 0); [dir="rtl"] & { background: linear-gradient(to right, var(--p-sand) calc(var(--k-share, 0) * 1%), var(--p-fill) 0); } } > small { display: block; font-size: 12px; font-weight: 500; color: var(--p-muted); } }
+.k-tax-slip { padding: 22px 22px 30px; background: var(--p-pane); box-shadow: var(--p-pane-shadow); border-radius: 12px 12px 0 0; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  h4 { margin: 18px 0 2px; padding-top: 14px; border-top: 1.5px dashed var(--p-line-strong); font-size: 14px; font-weight: 600; color: var(--p-text); } dl { margin: 0; > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 6px; font-size: 14px; } } dt { font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-weight: 600; color: var(--p-text); text-align: end; } .is-sum { font-size: 16px !important; } }
+.k-tax-slip__foot { margin-top: 14px !important; padding-top: 10px; border-top: 1.5px dashed var(--p-line-strong); > div { font-size: 18px !important; } }
+
+// ---- on a phone everything stands in one line, and the big things keep their size
+@media (max-width: 1100px) { .k-cashbox-place { grid-template-columns: minmax(0, 1fr); gap: 30px; } .k-sold-head { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+@media (max-width: 899px) {
+  .k-stays__one > dl { gap: 12px; > div { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; min-height: 0; } dt { font-size: 14px; } dd { grid-column: 2; font-size: 15px; } i { grid-area: 2 / 1 / auto / -1; height: 18px; &::after { content: none; } } .is-sum { min-height: 0; margin-top: 10px; i { height: 44px; } } }
+  .k-gates { padding: 20px 18px 22px; > ol { grid-template-columns: minmax(0, 1fr); gap: 2px; > li { grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 18px; } } }
+  .k-gates__field { grid-area: 1 / 1 / span 2; min-height: 128px; margin: 0; > i, [dir="rtl"] & > i { transform: none; } > i { clip-path: polygon(calc(50% - var(--k-in) * .5%) 0, calc(50% + var(--k-in) * .5%) 0, calc(50% + var(--k-out) * .5%) 100%, calc(50% - var(--k-out) * .5%) 100%); } }
+  .k-gates__said { grid-area: 1 / 2; align-self: end; b { font-size: 38px; } } .k-gates__part { grid-area: 2 / 2; padding-block-end: 14px; }
+  .k-gates .is-money { padding: 14px 0 0; justify-items: start; > .k-gates__coin { justify-self: center; width: 54px; height: 54px; } }
+}
+@media (max-width: 767px) {
+  .k-gates .is-money > div:has(> b:nth-child(4)) { column-gap: 10px; b { font-size: 14px; } }
+  .k-looked-at { padding: 18px 14px 6px; } .k-table.k-lines-table tbody tr:not(:has(> .k-cell--pick)) .k-cell--place:has(.k-looked-at__bar) { grid-column: 1 / -1; display: block; text-align: start; padding-block-end: 6px !important; &::before { display: none; } }
+  .k-sold { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .k-table.k-race.k-race tbody .k-race__run { grid-column: 1 / -1; display: block; padding-block-end: 6px !important; &::before { display: none; } > a { width: 100%; } } .k-race__track { --k-at: calc(var(--k-share) * 1% * .74); }
+  .k-shelf-counts { justify-content: space-between; gap: 10px; width: 100%; li { grid-template-columns: auto; justify-items: center; text-align: center; row-gap: 4px; } .k-vial { grid-row: auto; } b { font-size: 30px; } span { font-size: 12.5px; } }
+  .k-shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 0; }
+  .k-cashbox__display { width: 94%; padding: 20px; } .k-cashbox__drawer { padding: 20px 8px 28px; ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; } li:nth-child(odd) { border: 0; } } .k-cashbox__box { height: 78px; }
+  .k-roll { flex-direction: column; } .k-roll__roll, [dir="rtl"] .k-roll__roll { flex: none; min-height: 130px; border-radius: 28px 28px 6px 6px; }
+  .k-roll__coupons { flex-direction: column; > li, [dir="rtl"] & > li { flex: none; min-width: 0; grid-template-columns: auto 1fr auto; align-items: center; min-height: 66px; padding: 14px 20px; mask: radial-gradient(circle 5px at 50% 0, #0000 97%, #000) 0 0 / 18px 100%; > span { font-size: 14px; } > b { font-size: 17px; } } }
+  .k-hundred__one { grid-template-columns: 128px minmax(0, 1fr); gap: 18px; dd { font-size: 16px; } .is-tax dd { font-size: 24px; } } .k-hundred__stones { gap: 3px; > i { border-radius: 3px; } }
+}
+:is(.k-roll__roll, .k-stays, .k-gates, .k-cashbox) .k-figure__unit { font-size: 16px; font-weight: 600; letter-spacing: 0; }
+.k-roll__coupons > li:last-child { border-start-end-radius: 14px; border-end-end-radius: 14px; }

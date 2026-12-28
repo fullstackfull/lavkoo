@@ -1,4 +1,4 @@
-<x-k.dialog :id="'deleteModal' . $help['id']" :title="translate('want_to_delete_this_faq') . '؟'" size="narrow" :lead="translate('the_question_and_its_answer_are_gone_for_good_to_keep_them_turn_the_question_off')">
+<x-k.dialog :id="'deleteModal' . $help['id']" :title="translate('want_to_delete_this_faq') . (Session::get('direction') === 'rtl' ? '؟' : '?')" size="narrow" :lead="translate('the_question_and_its_answer_are_gone_for_good_to_keep_them_turn_the_question_off')">
     <form action="{{ route('admin.helpTopic.delete') }}" method="post">
         <input type="hidden" name="id" value="{{ $help['id'] }}">
         @csrf

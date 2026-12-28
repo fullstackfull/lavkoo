@@ -122,3 +122,5 @@ body.v2-active .k-topics__search > .form-control[class] { padding-inline-start: 
 }
 @media (prefers-reduced-motion: reduce) { .k-asread.k-asread.k-asread, .k-topics__card.k-topics__card, .k-manu .is-found-here, .k-helper__runs { animation: none; } }
 :root[data-k-motion="reduced"] :is(.k-asread.k-asread.k-asread, .k-topics__card.k-topics__card, .is-found-here) { animation: none; }
+body.v2-active .v2-main .k-manu .ql-toolbar.ql-snow .ql-header .ql-picker-label { white-space: nowrap; }
+.k-manu .k-save { margin-inline: 0; }

@@ -186,6 +186,7 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/SellerController.php::shop_product_reviews' => [2, self::A_REVIEW],
         'app/Http/Controllers/Seller/OrderController.php::show' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/ChattingController.php::getListView' => [2, self::NARROWS_THE_CONVERSATIONS],
+        'app/Http/Controllers/Vendor/DeliveryMan/DeliveryManController.php::getRatingView' => [1, self::A_REVIEW],
         'app/Http/Controllers/Vendor/Order/OrderController.php::exportList' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/Order/OrderController.php::generateInvoice' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/Order/OrderController.php::getView' => [1, self::THE_PAGE_ASKS_FIRST],

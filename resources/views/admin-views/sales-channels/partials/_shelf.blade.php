@@ -1,5 +1,5 @@
-{{-- One product code on the shelf of a location: what is there, what is promised already, what is left to offer, and who shares it. Its bar is as long as its stock is beside the fullest shelf of the page.
-     Expects $row, $products, $selected, $labels, $fullestShelf. --}}
+{{-- One product code on the shelf of a location: what is there, what is promised already, what is left to offer, and who shares it. Its bar is as long as its stock is beside a full shelf of the page.
+     Expects $row, $products, $selected, $labels, $fullShelf. --}}
 @php
     $product = $row['product_id'] ? $products->get($row['product_id']) : null;
     $availability = $row['availability'];
@@ -21,7 +21,7 @@
     </header>
     <div>
         @if ($isKnown)
-            <div class="k-shelf__stock" aria-hidden="true" style="--k-filled: {{ round(min(1, $whole / $fullestShelf) * 100, 2) }}%">
+            <div class="k-shelf__stock" aria-hidden="true" style="--k-filled: {{ round(min(1, $whole / $fullShelf) * 100, 2) }}%">
                 @foreach (['net' => max(0, (int) $pool->net()), 'orders' => $availability->inFlight, 'store' => $pool->storeHolds, 'buffer' => $pool->buffer] as $part => $units)
                     @if ($units > 0)<i class="is-{{ $part }}" style="--k-part: {{ $units }}"></i>@endif
                 @endforeach

@@ -212,7 +212,7 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
     /** @return list<string> every amount in the rows of the page's table, repeats and all */
     private function printedInTheTableOf(string $url): array
     {
-        $this->assertSame(1, preg_match('#<tbody.*?</tbody>|<(ul|div)[^>]*\sdata-k-rows.*?</\1>#s', $this->servedAt($url), $rows), "{$url} serves no list");
+        $this->assertSame(1, preg_match('#<tbody.*?</tbody>|<(ul|ol|div)[^>]*\sdata-k-rows.*?</\1>#s', $this->servedAt($url), $rows), "{$url} serves no list");
 
         return $this->amountsIn($rows[0]);
     }

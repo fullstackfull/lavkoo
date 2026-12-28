@@ -1036,10 +1036,10 @@
     const parts = [];
     if (saved.sectionLabel) parts.push(crumbAnchor('v2-primary-crumb', saved.sectionHref, saved.sectionLabel));
     if (saved.itemLabel && !saved.isFallbackItem) {
-      parts.push(SEP, crumbAnchor('', saved.itemHref, saved.itemLabel));
+      parts.push(SEP, crumbAnchor(pageLabel || saved.childLabel ? '' : 'v2-crumb-current', saved.itemHref, saved.itemLabel));
     }
     if (saved.childLabel) {
-      parts.push(SEP, crumbAnchor('', saved.childHref, saved.childLabel));
+      parts.push(SEP, crumbAnchor(pageLabel ? '' : 'v2-crumb-current', saved.childHref, saved.childLabel));
     }
     if (pageLabel) {
       parts.push(SEP, `<span class="v2-crumb-current"><span class="v2-crumb-text">${escapeHtml(pageLabel)}</span></span>`);

@@ -7,7 +7,7 @@
 .k-yard__awning { position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 46px; padding: 22px 28px 40px; border-radius: var(--p-r-stage) var(--p-r-stage) 0 0; background: radial-gradient(520px 220px at 86% 0, rgb(240 205 150 / .2), transparent 72%), var(--p-canvas); color: var(--p-text);
   // the scallops of the cloth
   &::after { content: ""; position: absolute; z-index: 1; inset: auto 0 -13px; height: 26px; background: radial-gradient(circle at 50% 0, var(--p-em) 0 12.5px, transparent 13px) 0 0 / 52px 26px repeat-x, radial-gradient(circle at 50% 0, var(--p-sand) 0 12.5px, transparent 13px) 26px 0 / 52px 26px repeat-x; filter: drop-shadow(0 5px 5px rgb(6 40 28 / .2)); pointer-events: none; }
-  &::before { content: ""; position: absolute; inset: auto 0 13px; height: 7px; background: repeating-linear-gradient(90deg, var(--p-em) 0 26px, var(--p-sand) 26px 52px); background-position-x: 13px; }
+  &::before { content: ""; position: absolute; inset: auto 0 13px; height: 7px; background: linear-gradient(90deg, var(--p-em) 50%, var(--p-sand) 0) 13px 0 / 52px 100%; }
   > :is(a, p) { display: grid; gap: 2px; margin: 0 0 10px; color: var(--p-text-2); font-size: 14px; font-weight: 600; text-decoration: none; }
   > a:is(:hover, [aria-current]) > span:last-child { color: var(--p-text); text-decoration: underline 2px var(--p-sand); text-underline-offset: 7px; }
   b { font-size: 26px; font-weight: 300; line-height: 1.25; white-space: nowrap; color: var(--p-text); }

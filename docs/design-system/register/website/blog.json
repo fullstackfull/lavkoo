@@ -3,12 +3,14 @@
         "name": "Views: index",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "The sample page the module was born with; no address leads to it"
     },
     "Modules/Blog/resources/views/layouts/master.blade.php": {
         "name": "Layouts: master",
         "kind": "frame",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "The frame of the sample page of the module; nothing else uses it"
     }
 }

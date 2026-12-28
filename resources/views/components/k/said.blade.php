@@ -15,16 +15,16 @@
             @endif
             <ol>
                 @foreach ($day['turns'] as $turn)
-                    <li class="k-turn {{ $turn['isOurs'] ? 'is-ours' : 'is-theirs' }}">
-                        @unless ($turn['isOurs'])<x-k.avatar class="k-turn__face" :src="$face" :name="$name" />@endunless
+                    <li class="k-spoke {{ $turn['isOurs'] ? 'is-ours' : 'is-theirs' }}">
+                        @unless ($turn['isOurs'])<x-k.avatar class="k-spoke__face" :src="$face" :name="$name" />@endunless
                         <span class="visually-hidden">{{ $turn['isOurs'] ? translate('our_answer') : $name }}</span>
-                        <div class="k-turn__said">
+                        <div class="k-spoke__said">
                             @foreach ($turn['said'] as $message)
                                 @if ($message['pictures'])
-                                    <div class="k-turn__pictures" data-k-many="{{ min(count($message['pictures']), 4) }}">
+                                    <div class="k-spoke__pictures" data-k-many="{{ min(count($message['pictures']), 4) }}">
                                         @foreach ($message['pictures'] as $picture)
                                             @php $seen[] = $picture; @endphp
-                                            <button type="button" data-bs-toggle="modal" data-bs-target="#{{ $id }}-pictures" data-index="{{ count($seen) - 1 }}" data-k-src="{{ $picture['src'] }}" @if ($loop->index > 3) hidden @endif
+                                            <button type="button" data-bs-toggle="modal" data-bs-target="#{{ $id }}-pictures" data-toggle="modal" data-target="#{{ $id }}-pictures" data-index="{{ count($seen) - 1 }}" data-k-src="{{ $picture['src'] }}" @if ($loop->index > 3) hidden @endif
                                                     aria-label="{{ $picture['type'] === 'video' ? translate('play_the_video') : translate('view') }}">
                                                 @if ($picture['type'] === 'video')
                                                     <video src="{{ $picture['src'] }}#t=0.1" preload="metadata" muted playsinline tabindex="-1"></video><i><x-k.icon name="play" :size="20" /></i>
@@ -35,12 +35,12 @@
                                             </button>
                                         @endforeach
                                         @if (count($message['pictures']) > 1)
-                                            <button type="button" class="k-turn__keep" data-k-keep-all><x-k.icon name="download" :size="15" /> {{ translate('download_all_of_them') }}</button>
+                                            <button type="button" class="k-spoke__keep" data-k-keep-all><x-k.icon name="download" :size="15" /> {{ translate('download_all_of_them') }}</button>
                                         @endif
                                     </div>
                                 @endif
                                 @foreach ($message['papers'] as $paper)
-                                    <a class="k-turn__paper" @if ($paper['path']) href="{{ $paper['path'] }}" target="_blank" rel="noopener" download @endif>
+                                    <a class="k-spoke__paper" @if ($paper['path']) href="{{ $paper['path'] }}" target="_blank" rel="noopener" download @endif>
                                         <span dir="ltr">{{ $paper['ending'] ?: '?' }}</span>
                                         <bdi>{{ $paper['name'] }}</bdi>
                                         @if ($paper['size'])<small dir="ltr">{{ $paper['size'] }}</small>@endif
@@ -50,7 +50,7 @@
                                 @if ($message['text'] !== '')<p dir="auto">{{ $message['text'] }}</p>@endif
                             @endforeach
                         </div>
-                        @if ($turn['at'])<time class="k-turn__at" datetime="{{ $turn['at']->toIso8601String() }}">{{ dateForItsReaders($turn['at'], 'g:i A') }}</time>@endif
+                        @if ($turn['at'])<time class="k-spoke__at" datetime="{{ $turn['at']->toIso8601String() }}">{{ dateForItsReaders($turn['at'], 'g:i A') }}</time>@endif
                     </li>
                 @endforeach
             </ol>
