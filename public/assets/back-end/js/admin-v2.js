@@ -961,6 +961,14 @@
     if (isUsableHref(href)) return `<a class="${cls}" href="${escapeAttr(href)}">${inner}</a>`;
     return `<span class="${cls}">${inner}</span>`;
   }
+  // The entry of the menu whose address this page continues: "/settings" for "/settings/authentication".
+  function itemAboveThisPage(section) {
+    const current = normalizePath(window.location.pathname);
+    return [...(section?.querySelectorAll('a.v2-nav-item[href]') || [])]
+      .filter(item => normalizePath(item.getAttribute('href')) && current.startsWith(`${normalizePath(item.getAttribute('href'))}/`))
+      .sort((a, b) => normalizePath(b.getAttribute('href')).length - normalizePath(a.getAttribute('href')).length)[0] || null;
+  }
+
   function buildMenuBreadcrumb() {
     const activeSection = ROOT.querySelector(`.v2-ctx-section[data-section="${CSS.escape(state.activeSection || '')}"]`);
     const sectionLabel = activeSection?.querySelector('.v2-ctx-title')?.textContent?.trim() ||
@@ -971,11 +979,9 @@
     let activeItem = activeSection?.querySelector('.v2-nav-item.v2-is-active') ||
                      activeChild?.closest('.v2-nav-item') ||
                      null;
-    let isFallbackItem = false;
-    if (!activeItem && activeSection) {
-      activeItem = activeSection.querySelector('.v2-nav-item');
-      isFallbackItem = true;
-    }
+    activeItem ||= itemAboveThisPage(activeSection);
+    const isFallbackItem = !activeItem && Boolean(activeSection);
+    if (isFallbackItem) activeItem = activeSection.querySelector('.v2-nav-item');
     return {
       sectionLabel,
       sectionHref,
@@ -1029,7 +1035,7 @@
     const pageLabel = heading === (saved.childLabel || saved.itemLabel) ? '' : heading;
     const parts = [];
     if (saved.sectionLabel) parts.push(crumbAnchor('v2-primary-crumb', saved.sectionHref, saved.sectionLabel));
-    if (saved.itemLabel) {
+    if (saved.itemLabel && !saved.isFallbackItem) {
       parts.push(SEP, crumbAnchor('', saved.itemHref, saved.itemLabel));
     }
     if (saved.childLabel) {
