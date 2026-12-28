@@ -8884,4 +8884,7 @@ return [
 	'what_sells_best_will_stand_here' => 'প্রথম অর্ডার পৌঁছানোর পর আপনার সেরা বিক্রিত পণ্য এখানে থাকবে।',
 	'no_stars_yet' => 'এখনও কোনো রেটিং নেই',
 	'period' => 'সময়কাল',
+	'who_is_in_the_group' => 'এই সেগমেন্টে কারা আছেন',
+	'the_customer_writes' => 'গ্রাহক লেখেন',
+	'twenty_four_hours_later' => '24 ঘণ্টা পরে',
 ];

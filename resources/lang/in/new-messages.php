@@ -8736,4 +8736,7 @@ return [
 	'what_sells_best_will_stand_here' => 'पहला ऑर्डर पहुँचने के बाद आपके सबसे ज़्यादा बिकने वाले उत्पाद यहाँ दिखेंगे।',
 	'no_stars_yet' => 'अभी कोई रेटिंग नहीं',
 	'period' => 'अवधि',
+	'who_is_in_the_group' => 'इस सेगमेंट में कौन है',
+	'the_customer_writes' => 'ग्राहक लिखता है',
+	'twenty_four_hours_later' => '24 घंटे बाद',
 ];

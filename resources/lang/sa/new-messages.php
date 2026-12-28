@@ -17163,4 +17163,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'other_ways' => 'طرق أخرى',
 	'what_sells_best_will_stand_here' => 'هنا تقف منتجاتك الأكثر مبيعًا بعد أول طلب يصل إلى صاحبه.',
 	'no_stars_yet' => 'لا تقييمات بعد',
+	'who_is_in_the_group' => 'من في هذه الشريحة؟',
+	'the_customer_writes' => 'كتب العميل',
+	'twenty_four_hours_later' => 'بعد 24 ساعة',
 ];

@@ -16050,4 +16050,7 @@ return [
 	'what_sells_best_will_stand_here' => 'Tus más vendidos estarán aquí después del primer pedido entregado.',
 	'no_stars_yet' => 'Aún no hay valoraciones',
 	'period' => 'Período',
+	'who_is_in_the_group' => 'Quién está en este segmento',
+	'the_customer_writes' => 'El cliente escribe',
+	'twenty_four_hours_later' => '24 horas después',
 ];

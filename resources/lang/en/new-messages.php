@@ -19690,4 +19690,7 @@ return [
 	'other_ways' => 'Other methods',
 	'what_sells_best_will_stand_here' => 'Your best sellers will stand here after your first delivered order.',
 	'no_stars_yet' => 'No ratings yet',
+	'who_is_in_the_group' => 'Who is in this segment',
+	'the_customer_writes' => 'The customer writes',
+	'twenty_four_hours_later' => '24 hours later',
 ];
