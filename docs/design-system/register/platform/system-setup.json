@@ -68,14 +68,11 @@
         "kind": "page",
         "address": "/admin/system-setup/app-settings",
         "seen by": "the head office",
-        "windows": [
-            "readInstructionsModal"
-        ],
         "forms": [
             "admin.system-setup.app-settings"
         ],
-        "fields": 14,
-        "old look": 23,
+        "fields": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/currency/_currency-changed.blade.php": {
@@ -179,16 +176,13 @@
         "address": "/admin/system-setup/login-settings/customer-login-setup?offcanvasShow=offcanvasSetupGuide",
         "seen by": "the head office",
         "windows": [
-            "appleModal",
-            "customerLoginConfigValidation",
-            "facebookModal",
-            "googleModal"
+            "customerLoginConfigValidation"
         ],
         "forms": [
             "admin.system-setup.login-settings.customer-login-setup"
         ],
-        "fields": 8,
-        "old look": 16,
+        "fields": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/login-settings/login-url-setup.blade.php": {
@@ -200,7 +194,7 @@
             "admin.system-setup.login-settings.login-url-setup"
         ],
         "fields": 2,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/login-settings/otp-setup.blade.php": {
@@ -212,7 +206,7 @@
             "admin.system-setup.login-settings.otp-setup"
         ],
         "fields": 5,
-        "old look": 11,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/login-settings/partials/_config-validation.blade.php": {

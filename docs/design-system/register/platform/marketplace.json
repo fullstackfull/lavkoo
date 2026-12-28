@@ -445,7 +445,7 @@
             "admin.marketplace.sla.settings",
             "to its own address"
         ],
-        "fields": 10,
+        "fields": 12,
         "old look": 0,
         "state": "composed",
         "composed": "The clock of an order drawn with its green, amber and red hours, and beside it how many orders are in time, running out and late; the shops over a limit show how far past the mark they are."

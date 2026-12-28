@@ -10,10 +10,10 @@
         "forms": [
             "admin.products.store"
         ],
-        "tables": 2,
-        "fields": 49,
+        "tables": 1,
+        "fields": 56,
         "uploads": 5,
-        "old look": 87,
+        "old look": 6,
         "state": "waits"
     },
     "resources/views/admin-views/product/barcode.blade.php": {
@@ -66,10 +66,9 @@
     "resources/views/admin-views/product/partials/_digital-variation-combination.blade.php": {
         "name": "Digital variation combination",
         "kind": "answer",
-        "tables": 1,
         "fields": 2,
         "uploads": 2,
-        "old look": 7,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/product/partials/_glance.blade.php": {
@@ -83,7 +82,7 @@
         "name": "Sku combinations",
         "kind": "answer",
         "tables": 1,
-        "fields": 4,
+        "fields": 5,
         "old look": 0,
         "state": "waits"
     },
@@ -91,7 +90,7 @@
         "name": "Partials: update stock",
         "kind": "answer",
         "tables": 2,
-        "fields": 7,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The counting sheet at the side of the page: every kind with its own number and a total that follows, the price in the money of the product."
@@ -162,10 +161,10 @@
         "forms": [
             "admin.products.add"
         ],
-        "tables": 3,
-        "fields": 62,
+        "tables": 1,
+        "fields": 56,
         "uploads": 5,
-        "old look": 95,
+        "old look": 6,
         "state": "waits"
     },
     "resources/views/admin-views/product/updated-product-list.blade.php": {
