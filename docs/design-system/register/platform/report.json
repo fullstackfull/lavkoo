@@ -16,8 +16,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "سؤال واحد «كم ربحت المنصة؟» يجيبه مبلغ كبير على المسرح الليلي، وتحته شلال: كل جزء يبدأ حيث انتهى ما قبله، وما يُخصم معلّق مخطط، والعمود الأخير ما يبقى؛ ثم الأشهر أعمدة، والدفع شريط واحد، والسطور بعملة واحدة تختارها"
     },
     "resources/views/admin-views/report/all-product.blade.php": {
         "name": "Product Report",
@@ -29,8 +30,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The heaviest sellers stand on a shelf, each on a plinth as high as its delivered pieces; new products over the period, the discount in each currency, and every product with its picture and a bar of what it sold."
     },
     "resources/views/admin-views/report/inhouse-product-sale.blade.php": {
         "name": "Inhouse product sale Report",
@@ -55,8 +57,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the orders came to on the night stage over the skyline of the period and the one before, three columns for where they stand, the ribbon of payment and the orders with all eleven amounts."
     },
     "resources/views/admin-views/report/partials/products-stock-table.blade.php": {
         "name": "Products stock table",
@@ -108,8 +111,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A river of the vendors' money: orders, shipping and tax flow in, commission, discount, refunds and the courier branch off, what stays flows on; then who earned the most, their wallets, goods and every line."
     },
     "resources/views/admin-views/report/seller-product-sale.blade.php": {
         "name": "Vendor product sale Report",

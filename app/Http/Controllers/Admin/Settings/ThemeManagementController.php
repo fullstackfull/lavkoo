@@ -12,6 +12,7 @@ use App\Services\Theme\BuilderReadiness;
 use App\Services\Theme\PublishValidator;
 use App\Services\Theme\Starters\StarterContent;
 use App\Services\Theme\Starters\StarterThemeLibrary;
+use App\Services\Theme\Studio\ShopInItsFrames;
 use App\Services\Theme\Studio\ThemeMedia;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeScheduleClock;
@@ -58,6 +59,7 @@ class ThemeManagementController extends BaseController
         private readonly ThemeCopyToMarket         $copies,
         private readonly AuditLogger               $audit,
         private readonly StarterThemeLibrary       $starters,
+        private readonly ShopInItsFrames           $frames,
     )
     {
         // Slice 4 of the staff country scopes (GCC-14c; G-10): a theme belongs to a storefront (F-01), so a restricted employee reaches only
@@ -102,6 +104,7 @@ class ThemeManagementController extends BaseController
         $search = trim((string) $request?->get('searchValue'));
 
         return view('admin-views.theme.index', [
+            'frames'       => $theme === null || !Schema::hasColumn('theme_sections', 'uuid') || !$this->permissions->canView() ? [] : $this->frames->of(theme: $theme),
             'themes'       => $themes,
             'compatibility' => $compatibility,
             'readiness'    => $readiness,
