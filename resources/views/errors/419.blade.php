@@ -1,17 +1,12 @@
-@extends('errors::minimal')
-
-@section('title', translate('Page_Expired'))
-
-@section('message')
-    <div class="container">
-        <div class="row justify-content-center align-items-center vh-100">
-            <div class="col-12">
-                <h1 class="text-center display-1">{{ '419' }}</h1>
-                <h2 class="text-center text-muted py-2">{{translate('Page_Expired')}}</h2>
-                <div class="text-center">
-                    <a class="btn btn-primary font-weight-bold" href="{{ route('home') }}">{{ translate('home') }}</a>
-                </div>
-            </div>
-        </div>
-    </div>
-@endsection
+@use('App\Services\Storefront\LonePage')
+{{-- The ticket of a form has run out: nothing was sent, and the page is opened anew. --}}
+@php
+    LonePage::speak();
+@endphp
+<x-lk.lone :title="translate('Page_Expired')" :heading="translate('this_page_stood_open_too_long')" scene="ticket" shape="halves" code="419">
+    <p>{{ translate('nothing_was_sent_open_it_again_and_send_once_more') }}</p>
+    <x-slot:do>
+        @if (LonePage::before())<x-lk.button kind="main" :href="LonePage::before()" icon="refresh">{{ translate('open_the_page_again') }}</x-lk.button>@endif
+        <x-lk.button kind="line" :href="LonePage::home()">{{ translate('home') }}</x-lk.button>
+    </x-slot:do>
+</x-lk.lone>

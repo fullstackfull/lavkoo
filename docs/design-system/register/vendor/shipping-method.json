@@ -13,10 +13,10 @@
             "vendor.business-settings.shipping-method.index",
             "vendor.business-settings.shipping-method.update-status"
         ],
-        "tables": 2,
         "fields": 9,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three drawings ask by what a delivery is priced; under them stand the prices of that way: tags of paper for the parcel, a price beside every category, or the way to the products."
     },
     "resources/views/vendor-views/shipping-method/update-view.blade.php": {
         "name": "Edit Shipping",
@@ -27,7 +27,8 @@
             "vendor.business-settings.shipping-method.update"
         ],
         "fields": 3,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The tag of the delivery hangs beside the van and says what is written in the three fields next to it."
     }
 }

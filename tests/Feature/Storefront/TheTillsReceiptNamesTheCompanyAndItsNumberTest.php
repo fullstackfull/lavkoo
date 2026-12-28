@@ -360,22 +360,8 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
         $receipt = $this->theReceiptOf(order: $order, panel: $panel);
         $address = $panel === 'vendor-views' ? self::SHOP['address'] : self::PLATFORM_ADDRESS;
 
-        if ($panel === 'admin-views') {
-            $this->assertMatchesRegularExpression('~</h2>\s*<p>' . preg_quote($address, '~') . '</p>\s*</header>~', $receipt);
-            $this->assertMatchesRegularExpression('~Order ID</dt><dd class="k-num">' . $order->id . '</dd></div>\s*<div><dt>Date</dt>~', $receipt);
-
-            return;
-        }
-
-        $this->assertStringContainsString(
-            "</h2>\n        </div>\n        <p class=\"fs-12 mb-0\">\n            {$address}\n        </p>\n    </div>\n    <span class=\"dashed-hr\"></span>\n",
-            $receipt,
-        );
-        $this->assertMatchesRegularExpression(
-            '~<td class="text-center text-dark">Order ID : ' . $order->id . '</td>\n            </tr>\n'
-                . '            <tr>\n                <td class="text-center text-dark">\s*<span dir="ltr">\d~',
-            $receipt,
-        );
+        $this->assertMatchesRegularExpression('~</h2>\s*<p>' . preg_quote($address, '~') . '</p>\s*</header>~', $receipt);
+        $this->assertMatchesRegularExpression('~Order ID</dt><dd class="k-num">' . $order->id . '</dd></div>\s*<div><dt>Date</dt>~', $receipt);
     }
 
     /** The print that is handed over the counter: the till draws it on its own page, as soon as the sale is written. */

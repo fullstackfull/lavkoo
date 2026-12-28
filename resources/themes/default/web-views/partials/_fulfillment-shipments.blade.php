@@ -10,7 +10,7 @@
             <span>{{ $fulfillmentView['status_label'] }}</span>
         </div>
         @if ($fulfillmentView['notice'])
-            <p class="lk-parcels__notice">{{ $fulfillmentView['notice'] }}</p>
+            <p class="lk-parcels__notice">{{ count($fulfillmentView['shipments']) > 1 ? $fulfillmentView['notice'] : translate('this_parcel_holds_a_part_of_your_order_only') }}</p>
         @endif
         <ol>
             @foreach ($fulfillmentView['shipments'] as $shipment)

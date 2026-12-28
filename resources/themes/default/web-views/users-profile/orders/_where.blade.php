@@ -10,5 +10,5 @@
 @if ($order['expected_delivery_date'] && $road->left === null && !$road->hasArrived())
     <p class="lk-where__when">{{ translate('expected_on') }} <time datetime="{{ $order['expected_delivery_date'] }}">{{ dateForItsReaders(date: $order['expected_delivery_date'], format: 'l j F') }}</time></p>
 @elseif ($road->left !== null)
-    <p class="lk-where__when">{{ translate('it_left_the_road_before_your_door') }}</p>
+    <p class="lk-where__when">{{ translate($road->cameBack() ? 'it_had_arrived_and_went_back_to_the_shop' : 'it_left_the_road_before_your_door') }}</p>
 @endif

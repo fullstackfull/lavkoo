@@ -1,15 +1,23 @@
-<ul class="list-group list-group-flush">
-    @foreach($products as $product)
-        <li class="list-group-item px-0 overflow-hidden">
-            <button type="submit" class="search-result-product btn p-0 m-0 search-result-product-button align-items-baseline text-start" data-product-name="{{ $product['name'] }}">
-                <span><i class="czi-search"></i></span>
-                <div class="text-truncate">{{$product['name']}}</div>
-                <span class="px-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up-left" viewBox="0 0 16 16">
-                        <path fill-rule="evenodd" d="M2 2.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H3.707l10.147 10.146a.5.5 0 0 1-.708.708L3 3.707V8.5a.5.5 0 0 1-1 0z"/>
-                    </svg>
-                </span>
-            </button>
-        </li>
-    @endforeach
-</ul>
+{{-- What the field of the header finds while one writes: products one goes to, then everything there is for the word. Nothing found says so and shows the ways on. Expects $products, $unmatchedTerms. --}}
+@php($__word = is_string(request('name')) ? trim(request('name')) : '')
+@if (count($products ?: []) > 0)
+    <ul class="lk-found">
+        @foreach ($products as $product)
+            @php($__now = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value'))
+            <li>
+                <a class="search-result-product" href="{{ route('product', $product['slug']) }}" data-product-name="{{ $product['name'] }}">
+                    <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="52" height="60" decoding="async">
+                    <span class="lk-found__said"><b dir="auto">{{ $product['name'] }}</b>@if ($product->brand?->name)<small dir="auto">{{ $product->brand->name }}</small>@endif</span>
+                    <x-lk.price size="small" :now="webCurrencyConverter(amount: $__now)" :before="$__now < $product['unit_price'] ? webCurrencyConverter(amount: $product['unit_price']) : null" />
+                </a>
+            </li>
+        @endforeach
+    </ul>
+    <button type="submit" class="lk-found__all"><x-lk.icon name="search" /><span>{{ strtr(translate('all_that_was_found_for_a_word'), [':word' => $__word]) }}</span></button>
+@else
+    <div class="lk-found__none">
+        <p><b>{{ strtr(translate('nothing_was_found_for_a_word'), [':word' => $__word]) }}</b></p>
+        @if (count($unmatchedTerms ?? []) > 0 && $unmatchedTerms !== [$__word])<p>{{ strtr(translate('these_words_found_nothing'), [':words' => implode(' ', array_map(static fn (string $term): string => '«' . $term . '»', $unmatchedTerms))]) }}</p>@endif
+        <a href="{{ route('categories') }}">{{ translate('all_categories') }}</a>
+    </div>
+@endif

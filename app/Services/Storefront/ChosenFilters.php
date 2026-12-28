@@ -64,6 +64,12 @@ class ChosenFilters
         return $this->address(request: $request, asked: $this->without(asked: $this->asked(request: $request), names: [...self::NAMES, 'search']));
     }
 
+    /** The same list with this chosen as well, in place of what stands under the names of $instead. */
+    public function addressWith(Request $request, array $chosen, array $instead = []): string
+    {
+        return $this->address(request: $request, asked: $chosen + $this->without(asked: $this->asked(request: $request), names: [...$instead, ...array_keys($chosen)]));
+    }
+
     /** @return array<string, mixed> */
     private function asked(Request $request): array
     {

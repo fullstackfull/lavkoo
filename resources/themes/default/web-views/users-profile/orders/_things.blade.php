@@ -13,7 +13,7 @@
     @endif
 @endforeach
 <section class="lk-pane lk-things">
-    <div class="lk-pane__head"><h2 class="lk-pane__title">{{ translate('what_you_ordered') }}</h2><span>{{ countOf('piece', (int) $order->details->sum('qty')) }}</span></div>
+    <div class="lk-pane__head"><h2 class="lk-pane__title">{{ translate('what_you_ordered') }}</h2><span>{{ \App\Services\Monitoring\InWords::counted('piece', (int) $order->details->sum('qty')) }}</span></div>
     <ul>
         @foreach ($order->details as $key => $detail)
             @php($product = $detail?->productAllStatus ?? json_decode($detail->product_details, true))
