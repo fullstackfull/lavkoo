@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('chatting_Page'))
+@section('title', translate('messages'))
 
 @php
     use App\Services\Support\WhatWasSaid;
