@@ -91,4 +91,56 @@
         }, true);
         form.addEventListener('input', ({ target }) => wrongOf(target) || target.removeAttribute('aria-invalid'));
     });
+
+    // ---- the rights of a role: a door brings some of them with it, and the plate beside the form follows every tick
+    panels.onStart('[data-k-rights]', (form) => {
+        const boxes = [...form.querySelectorAll('.module-permission')];
+        const boxOf = (key) => boxes.find((box) => box.value === key);
+        const plate = form.closest('.k-bench').querySelector('[data-k-roleplate]');
+        const rooms = [...form.querySelectorAll('[data-k-room]')];
+        const show = () => {
+            const rights = rooms.reduce((sum, room) => {
+                const isOpen = Boolean(boxOf(room.dataset.kRoom)?.checked);
+                const own = [...room.querySelectorAll('.module-permission')];
+                const chosen = own.filter((box) => box.checked);
+                room.querySelectorAll('[data-k-given]').forEach((said) => { said.hidden = !isOpen; });
+                const door = room.querySelector('[data-k-shut]');
+                door?.classList.toggle('is-wanted', !isOpen && chosen.length > 0);
+                room.querySelectorAll('[data-k-grant]').forEach((way) => {
+                    const { kGrant: grant } = way.dataset;
+                    const isNow = grant === 'all' ? chosen.length === own.length : grant === '' ? !chosen.length : chosen.length === 1 && chosen[0].value === grant;
+                    way.setAttribute('aria-pressed', String(isNow));
+                });
+                return sum + own.filter((box) => box.checked || (isOpen && box.closest('label').querySelector('[data-k-given]'))).length;
+            }, 0);
+            const doors = [...plate.querySelectorAll('[data-k-door]')];
+            doors.forEach((door) => door.classList.toggle('is-open', Boolean(boxOf(door.dataset.kDoor)?.checked)));
+            plate.querySelector('[data-k-count="doors"]').textContent = `${doors.filter((door) => door.classList.contains('is-open')).length} / ${doors.length}`;
+            plate.querySelector('[data-k-count="rights"]').textContent = rights;
+        };
+        form.addEventListener('click', ({ target }) => {
+            const way = target.closest('[data-k-grant]');
+            if (!way) return;
+            way.closest('[data-k-room]').querySelectorAll('.module-permission').forEach((box) => { box.checked = way.dataset.kGrant === 'all' || box.value === way.dataset.kGrant; });
+            form.querySelector('#select-all-module').checked = boxes.every((box) => box.checked);
+            show();
+        });
+        form.addEventListener('change', () => setTimeout(show));
+        form.addEventListener('reset', () => setTimeout(show));
+        show();
+    });
+
+    // ---- the doors a chosen role opens light up on the plate beside the form
+    panels.onStart('[data-k-role]', (role) => {
+        const plate = role.closest('.k-bench').querySelector('[data-k-doorplate]');
+        const show = () => {
+            const chosen = role.selectedOptions[0];
+            const isOff = Boolean(chosen && 'off' in chosen.dataset);
+            const opens = isOff ? [] : (chosen?.dataset.opens || '').split(' ');
+            plate.querySelector('[data-k-its-role]').textContent = role.value ? chosen.textContent.trim() : '';
+            plate.querySelector('[data-k-off]').hidden = !isOff;
+            plate.querySelectorAll('[data-k-door]').forEach((door) => door.classList.toggle('is-open', opens.includes(door.dataset.kDoor)));
+        };
+        panels.whenChanged(role.form, show);
+    });
 })();

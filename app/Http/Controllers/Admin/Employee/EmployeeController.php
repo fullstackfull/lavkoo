@@ -10,7 +10,9 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\AdminAddRequest;
 use App\Http\Requests\Admin\AdminUpdateRequest;
 use App\Services\AdminService;
+use App\Services\Staff\DoorsOfTheRoles;
 use App\Services\Staff\SensitiveAdminAction;
+use App\Services\Staff\StaffByMarket;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +30,8 @@ class EmployeeController extends BaseController
         private readonly AdminRepositoryInterface $adminRepo,
         private readonly AdminRoleRepositoryInterface $adminRoleRepo,
         private readonly SensitiveAdminAction $sensitive,
+        private readonly DoorsOfTheRoles $doors,
+        private readonly StaffByMarket $whereabouts,
     )
     {
     }
@@ -44,11 +48,18 @@ class EmployeeController extends BaseController
         $employees = $this->adminRepo->getEmployeeListWhere(
             orderBy:['id'=>'desc'],
             searchValue: requestString('searchValue') ?: null,
-            filters:['admin_role_id' => $request['admin_role_id'] ?? 'all'] ,
+            filters:['admin_role_id' => $request['admin_role_id'] ?? 'all', 'market' => requestString('market') ?: null],
             relations: ['role'],
             dataLimit:PagedList::sizeOrTheShopsDefault()
         );
-        return view('admin-views.employee.list', compact('employees','employee_roles'));
+        return view('admin-views.employee.list', [
+            'employees' => $employees,
+            'employee_roles' => $employee_roles,
+            'people' => $this->doors->people(),
+            'markets' => $this->whereabouts->markets(),
+            'everywhere' => $this->whereabouts->everywhere(),
+            'marketsOf' => $this->whereabouts->of(employees: $employees->items()),
+        ]);
     }
 
     public function getAddView(): View
@@ -88,7 +99,7 @@ class EmployeeController extends BaseController
     {
         $employees = $this->adminRepo->getEmployeeListWhere(
             searchValue: requestString('searchValue') ?: null,
-            filters: ['admin_role_id' => $request['role']],
+            filters: ['admin_role_id' => $request['role'], 'market' => requestString('market') ?: null],
             relations: ['role'],
             dataLimit: 'all');
         $active = $employees->where('status',1)->count();
@@ -113,20 +124,28 @@ class EmployeeController extends BaseController
     public function getView(Request $request, AdminService $adminService): View|RedirectResponse|JsonResponse
     {
         $employee = $this->adminRepo->getFirstWhere(params:['id' => $request['id']], relations:['role']);
+        if (!$employee) {
+            ToastMagic::warning(translate('no_employee_found'));
+            return redirect()->route('admin.employee.list');
+        }
         if ($this->isOutOfReach(employee: $employee, adminService: $adminService)) {
             return $this->refuse(request: $request);
         }
-        return view('admin-views.employee.view', compact('employee'));
+        return view('admin-views.employee.view', ['employee' => $employee, 'markets' => $this->whereabouts->of(employees: [$employee])[$employee->id], 'rolesByMarket' => $this->whereabouts->rolesOf(employee: $employee)]);
     }
 
     public function getUpdateView(Request $request, $id, AdminService $adminService): View|RedirectResponse|JsonResponse
     {
         $employee = $this->adminRepo->getFirstWhere(params:['id' => $id]);
+        if (!$employee) {
+            ToastMagic::warning(translate('no_employee_found'));
+            return redirect()->route('admin.employee.list');
+        }
         if ($this->isOutOfReach(employee: $employee, adminService: $adminService)) {
             return $this->refuse(request: $request);
         }
         $adminRoles = $this->adminRoleRepo->getEmployeeRoleList(dataLimit: 'all');
-        return view('admin-views.employee.edit', compact('adminRoles', 'employee'));
+        return view('admin-views.employee.edit', ['adminRoles' => $adminRoles, 'employee' => $employee, 'markets' => $this->whereabouts->of(employees: [$employee])[$employee->id]]);
     }
 
     public function update(AdminUpdateRequest $request, AdminService $adminService): RedirectResponse
