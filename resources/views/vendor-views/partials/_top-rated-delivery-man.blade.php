@@ -13,7 +13,7 @@
                     <img src="{{ getStorageImages(path: $deliveryMan->image_full_url, type: 'backend-profile') }}" alt="" width="74" height="88" loading="lazy">
                     <bdi>{{ $deliveryMan['f_name'].' '.$deliveryMan['l_name'] }}</bdi>
                     <span class="k-stars" style="--k-part: {{ round(min(5, (float) ($deliveryMan['review_avg_rating'] ?? 0)) * 20) }}%" role="img" aria-label="{{ number_format($deliveryMan['review_avg_rating'] ?? 0.00, 2, '.', ' ') }} / 5"></span>
-                    <small>{{ translate('order_delivered') }}: <span class="k-num">{{ $deliveryMan['delivered_orders_count'] }}</span></small>
+                    <small>{{ translate('delivered_orders') }}: <span class="k-num">{{ $deliveryMan['delivered_orders_count'] }}</span></small>
                 </a></li>
             @endforeach
         </ol>

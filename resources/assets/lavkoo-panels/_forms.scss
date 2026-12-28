@@ -32,14 +32,14 @@ body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted);
 body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
-  padding-inline-end: 40px;
+  padding-inline-end: 40px !important;
   background-image: var(--p-chevron);
-  background-size: 12px;
+  background-size: 12px !important;
   background-repeat: no-repeat;
-  background-position: calc(100% - 15px) 50%;
+  background-position: calc(100% - 15px) 50% !important;
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
-[dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple], [dir="ltr"]) { background-position: 15px 50%; }
+[dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple], [dir="ltr"]) { background-position: 15px 50% !important; }
 // the old frame round a choice drew an arrow of its own beside the field: the field has one
 body.v2-active .select-wrapper { &::after { content: none; } > .form-select { margin-inline-end: 0; } }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
