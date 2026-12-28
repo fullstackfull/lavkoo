@@ -26,7 +26,7 @@
         ],
         "tables": 5,
         "fields": 53,
-        "old look": 76,
+        "old look": 58,
         "state": "waits"
     },
     "resources/views/admin-views/pos/order/order-details.blade.php": {

@@ -12145,4 +12145,13 @@ return [
 	'touch_a_place_to_see_its_measures_and_what_hangs_there' => 'اضغط على أي مكان لترى مقاساته وما هو معروض فيه الآن',
 	'show_this_banner_in_the_shop' => 'عرض هذا البانر في المتجر؟',
 	'hide_this_banner_from_the_shop' => 'إخفاء هذا البانر من المتجر؟',
+	'which_vendors_sold_the_most' => 'أي البائعين باع أكثر؟',
+	'what_stands_on_the_shelves' => 'ما الموجود على الرفوف؟',
+	'what_runs_out_next' => 'ما ينفد قريبًا',
+	'nothing_is_about_to_run_out' => 'لا منتج على وشك النفاد',
+	'what_is_wished_for_most' => 'ما الذي يتمناه العملاء أكثر؟',
+	'wished_for_and_out_of_stock' => 'مرغوبة ونفدت كميتها',
+	'nothing_is_wished_for_yet' => 'لم يضف أحد منتجًا إلى قائمة رغباته بعد',
+	'what_did_our_own_shop_sell' => 'ماذا باع متجر المنصة؟',
+	'our_own_shop_has_not_delivered_anything_yet' => 'لم يسلّم متجر المنصة أي قطعة بعد',
 ];

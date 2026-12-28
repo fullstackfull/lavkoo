@@ -12162,4 +12162,13 @@ return [
 	'touch_a_place_to_see_its_measures_and_what_hangs_there' => 'Toca un lugar para ver sus medidas y lo que hay ahora',
 	'show_this_banner_in_the_shop' => '¿Mostrar este banner en la tienda?',
 	'hide_this_banner_from_the_shop' => '¿Ocultar este banner de la tienda?',
+	'which_vendors_sold_the_most' => '¿Qué vendedores vendieron más?',
+	'what_stands_on_the_shelves' => '¿Qué hay en los estantes?',
+	'what_runs_out_next' => 'Lo próximo en agotarse',
+	'nothing_is_about_to_run_out' => 'Nada está a punto de agotarse',
+	'what_is_wished_for_most' => '¿Qué se desea más?',
+	'wished_for_and_out_of_stock' => 'Deseados y agotados',
+	'nothing_is_wished_for_yet' => 'Todavía nadie desea nada',
+	'what_did_our_own_shop_sell' => '¿Qué vendió nuestra propia tienda?',
+	'our_own_shop_has_not_delivered_anything_yet' => 'Nuestra propia tienda aún no ha entregado nada',
 ];

@@ -47,10 +47,10 @@
             "admin.theme.version.restore",
             "admin.theme.version.schedule"
         ],
-        "tables": 2,
+        "tables": 1,
         "fields": 14,
         "uploads": 2,
-        "old look": 40,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/theme/settings.blade.php": {

@@ -10,6 +10,7 @@ use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use App\Services\Reports\WhatOurOwnShopSold;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -34,9 +35,10 @@ class InhouseProductSaleController extends BaseController
         $categories = $this->categoryRepo->getListWhere(filters: ['parent_id' => 0], dataLimit: 'all');
         $products = $this->productRepo->getListWhere(
             filters: ['added_by'=>'in_house', 'category_id'=>$request['category_id']],
-            relations: ['orderDetails'],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
-        return view('admin-views.report.inhouse-product-sale', compact('categories', 'products'));
+        $sold = WhatOurOwnShopSold::counted();
+
+        return view('admin-views.report.inhouse-product-sale', compact('categories', 'products', 'sold'));
     }
 }

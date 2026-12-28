@@ -143,7 +143,7 @@
         ],
         "tables": 6,
         "fields": 17,
-        "old look": 40,
+        "old look": 22,
         "state": "waits"
     },
     "resources/views/admin-views/product/request-restock-list.blade.php": {
@@ -221,7 +221,7 @@
         ],
         "tables": 1,
         "fields": 15,
-        "old look": 22,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/product/view.blade.php": {
