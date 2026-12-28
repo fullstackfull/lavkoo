@@ -397,7 +397,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
             $table->id();
             $table->integer('position');
         });
-        Schema::hasColumn('products', 'category_id') || Schema::table('products', static fn (Blueprint $table) => $table->unsignedBigInteger('category_id')->nullable());
+        Schema::hasColumn('products', 'category_id') || Schema::table('products', static fn (Blueprint $table) => $table->string('category_id')->nullable());
         Schema::table('sellers', static fn (Blueprint $table) => $table->boolean('pos_status')->default(0));
         DB::table('sellers')->insert(['id' => self::SELLER_ID, 'pos_status' => 1, 'status' => 'approved']);
         DB::table('business_settings')->updateOrInsert(['type' => 'seller_pos'], ['value' => '1']);
