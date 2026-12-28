@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Services\Catalog;
+
+use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * How the goods of a list stand: enough of them, running low, sold out, or hidden from the customers. A hidden product is only hidden, whatever is
+ * left of it, so every product is counted once; what is sent as a file has no stock and is in none of the first three. How little is "low" is the
+ * shop's own limit where it has set one and the platform's otherwise, as on the dashboard.
+ */
+final class ProductShelf
+{
+    public const PLENTY = 'plenty';
+
+    public const LOW = 'low';
+
+    public const SOLD_OUT = 'sold_out';
+
+    public const HIDDEN = 'hidden';
+
+    public const ALL = [self::PLENTY, self::LOW, self::SOLD_OUT, self::HIDDEN];
+
+    private const LIMIT = "CASE WHEN products.added_by = 'seller' THEN COALESCE((SELECT sellers.stock_limit FROM sellers WHERE sellers.id = products.user_id AND sellers.stock_limit >= 1), ?) ELSE ? END";
+
+    /** What was asked for in an address, or null when it is none of the four. */
+    public static function asked(mixed $state): ?string
+    {
+        return in_array($state, self::ALL, true) ? $state : null;
+    }
+
+    /** The number of pieces from which on a product is running low. */
+    public static function limitOf(Product $product): int
+    {
+        $ofTheShop = $product->added_by === 'seller' ? (int) $product->seller?->stock_limit : 0;
+
+        return $ofTheShop >= 1 ? $ofTheShop : self::limitOfThePlatform();
+    }
+
+    public static function narrow(Builder $products, string $state): Builder
+    {
+        if ($state === self::HIDDEN) {
+            return $products->where('products.status', 0);
+        }
+
+        $products->where('products.status', 1)->where('products.product_type', 'physical');
+        $limit = self::limitOfThePlatform();
+
+        return match ($state) {
+            self::SOLD_OUT => $products->where('products.current_stock', '<=', 0),
+            self::LOW => $products->where('products.current_stock', '>', 0)->whereRaw('products.current_stock <= ' . self::LIMIT, [$limit, $limit]),
+            self::PLENTY => $products->whereRaw('products.current_stock > ' . self::LIMIT, [$limit, $limit]),
+        };
+    }
+
+    /** @return array{plenty: int, low: int, sold_out: int, hidden: int} */
+    public static function count(Builder $products): array
+    {
+        $limit = self::limitOfThePlatform();
+        $stands = "products.status = 1 AND products.product_type = 'physical'";
+        $row = $products->clone()->toBase()->selectRaw(
+            "SUM(CASE WHEN {$stands} AND products.current_stock > 0 AND products.current_stock > " . self::LIMIT . ' THEN 1 ELSE 0 END) AS plenty, '
+            . "SUM(CASE WHEN {$stands} AND products.current_stock > 0 AND products.current_stock <= " . self::LIMIT . ' THEN 1 ELSE 0 END) AS low, '
+            . "SUM(CASE WHEN {$stands} AND products.current_stock <= 0 THEN 1 ELSE 0 END) AS sold_out, "
+            . 'SUM(CASE WHEN products.status = 0 THEN 1 ELSE 0 END) AS hidden',
+            [$limit, $limit, $limit, $limit],
+        )->first();
+
+        return array_map(intval(...), array_combine(self::ALL, [$row->plenty, $row->low, $row->sold_out, $row->hidden]));
+    }
+
+    private static function limitOfThePlatform(): int
+    {
+        return max(1, (int) getWebConfig(name: 'stock_limit'));
+    }
+}

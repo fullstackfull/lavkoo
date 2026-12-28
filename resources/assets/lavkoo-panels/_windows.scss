@@ -14,6 +14,7 @@ $over: "body.v2-active";
 #{$over} .modal .k-dialog__close.is-on-night { background-color: rgb(247 244 234 / .16); color: #f7f4ea; &:hover { background-color: rgb(247 244 234 / .28); } }
 :root[data-k-theme="dark"] #{$over} :is(.modal, .offcanvas) .btn-close { filter: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m2 2 12 12M14 2 2 14' stroke='%23f7f4ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .k-dialog__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 18px; padding: 22px 24px 4px; padding-inline-end: 72px; .k-scene { grid-row: 1 / span 2; margin-block: -6px; } h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--p-text); } p { grid-column: 2; margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); } h2:only-of-type:first-child { grid-column: 1 / -1; } }
+.k-dialog__head:not(:has(> .k-scene)) { grid-template-columns: minmax(0, 1fr); p { grid-column: 1; } }
 .k-dialog--narrow .modal-dialog { max-width: 440px; }
 .k-dialog--wide .modal-dialog { max-width: 860px; }
 @media (max-width: 575px) {

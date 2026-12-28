@@ -101,6 +101,7 @@
         ];
     @endphp
 
+    <x-k.area name="orders" />
     <div class="content container-fluid">
         <x-k.page-header :title="$statusHeading">
             <x-slot:actions>

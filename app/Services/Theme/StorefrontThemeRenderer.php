@@ -255,7 +255,8 @@ class StorefrontThemeRenderer
         // written. Any failure here serves the base page unchanged (§37).
         try {
             $campaigns = app(\App\Services\Commerce\CampaignResolver::class);
-            $overrides = $campaigns->overridesFor($page);
+            // A component looked at alone in the editor stands alone: a campaign that runs today would push it out of sight.
+            $overrides = ComponentSamples::isASample($runnable[0] ?? []) ? [] : $campaigns->overridesFor($page);
 
             if ($overrides !== []) {
                 $registry = $this->registry;
@@ -627,11 +628,15 @@ class StorefrontThemeRenderer
 
     public function startPreviewing(ThemeVersion $version): void
     {
+        $this->letBeLookedAt(version: $version);
+        session([self::PREVIEW_SESSION_KEY => $version->id]);
+    }
+
+    /** The version may be opened by an address that names it, and the ordinary address of the shop goes on showing what it showed. */
+    public function letBeLookedAt(ThemeVersion $version): void
+    {
         $opened = array_diff((array) session(self::PREVIEWS_OPENED_KEY, []), [$version->id]);
-        session([
-            self::PREVIEW_SESSION_KEY => $version->id,
-            self::PREVIEWS_OPENED_KEY => array_slice([...$opened, $version->id], -self::PREVIEWS_KEPT),
-        ]);
+        session([self::PREVIEWS_OPENED_KEY => array_slice([...$opened, $version->id], -self::PREVIEWS_KEPT)]);
     }
 
     public function stopPreviewing(): void

@@ -6,34 +6,6 @@
     const token = (name) => getComputedStyle(root).getPropertyValue(name).trim();
     const chartColours = () => [1, 2, 3, 4, 5, 6].map((number) => token('--p-chart-' + number));
 
-    // Lines over time: thin, on a quiet ground, their names above and every value under the pointer.
-    const lineChart = (element, { series, labels, written }) => new ApexCharts(element, {
-        series,
-        chart: { type: 'area', height: 320, zoom: { enabled: false } },
-        colors: chartColours(),
-        stroke: { width: 2, curve: 'smooth' },
-        fill: { type: 'gradient', gradient: { opacityFrom: .16, opacityTo: 0, stops: [0, 90] } },
-        markers: { size: 0, strokeWidth: 2, strokeColors: token('--p-surface'), hover: { size: 5 } },
-        grid: { borderColor: token('--p-line'), padding: { left: 4, right: 8 } },
-        xaxis: { categories: labels, axisBorder: { show: false }, axisTicks: { show: false }, crosshairs: { stroke: { color: token('--p-line-strong') } } },
-        yaxis: { labels: { formatter: (value) => value === null || value === undefined ? '' : written(value) } },
-        tooltip: { shared: true, intersect: false },
-        legend: { position: 'top', horizontalAlign: document.documentElement.dir === 'rtl' ? 'right' : 'left', offsetX: -4, markers: { width: 10, height: 10, radius: 5 } },
-    });
-
-    // Parts of a whole. The legend beside it is written by the page: its nth line wears the nth colour.
-    const donut = (element, { series, labels }) => new ApexCharts(element, {
-        series,
-        labels,
-        chart: { type: 'donut', height: 236, width: '100%' },
-        colors: chartColours(),
-        fill: { type: 'solid' },
-        stroke: { width: 2, colors: [token('--p-surface')] },
-        dataLabels: { enabled: false },
-        plotOptions: { pie: { donut: { size: '76%' } } },
-        legend: { show: false },
-    });
-
     // A figure of a chart, with the decimals of its own currency, or those the page writes its currency with.
     const amount = (value, decimals = Number(document.getElementById('get-currency-symbol')?.dataset.currencyDecimals ?? 2)) => {
         return Number(value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -49,20 +21,7 @@
         return said;
     };
 
-    window.lavkooPanels = { token, chartColours, lineChart, donut, amount, ask };
-    window.Apex = {
-        colors: chartColours(),
-        chart: {
-            fontFamily: token('--p-font'),
-            foreColor: token('--p-muted'),
-            toolbar: { show: false },
-            animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 420 },
-        },
-        grid: { borderColor: token('--p-line') },
-        stroke: { width: 2, curve: 'smooth' },
-        dataLabels: { enabled: false },
-        tooltip: { theme: root.dataset.kTheme === 'dark' ? 'dark' : 'light' },
-    };
+    window.lavkooPanels = { token, chartColours, amount, ask };
 
     const folded = 'lavkoo-panels-folded';
     const foldedGroups = () => {

@@ -25,7 +25,7 @@ use Tests\TestCase;
  *
  *  - **Laxer** -- the fixture allows NULL where production does not. A test can write a row the live database refuses,
  *    so whatever the test then proves is proved of data that cannot exist. This is the `order_details_id` case, and it
- *    is 691 of the 935 below, and was 693 of 937 until 2026-12-18.
+ *    is 675 of the 919 below, and was 691 of 935 until two columns were read as the migration of 2027-03-27 leaves them.
  *  - **Stricter** -- the fixture refuses NULL where production allows it. A test cannot build a row production has, so
  *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 244.
  *
@@ -34,9 +34,9 @@ use Tests\TestCase;
  *
  * ## Why a census and not an inventory
  *
- * 935 divergences over 195 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
- * naming each with its reason, as the shared type guard does, would be 935 entries nobody reads, and closing them is
- * 195 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
+ * 919 divergences over 192 files, measured by `ColumnTypeFidelity::nullabilityDivergencesIn('tests')`. An inventory
+ * naming each with its reason, as the shared type guard does, would be 919 entries nobody reads, and closing them is
+ * 192 files of work that cannot be one increment. So this is a ratchet, in the shape its inline sibling already uses:
  * a count that rises fails, a file that appears fails, and a file that is cleaned must have its row lowered or
  * deleted. The backlog can only shrink, and today's state cannot grow quietly while it does.
  *
@@ -65,10 +65,10 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
     private const PRODUCTION_COLUMNS_AT_LEAST = 1800;       // 1,914 today
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 935;   // 937 until 2026-12-18; each since was one laxer column given production's own nullability
+    private const DIVERGENCES_TODAY = 919;   // it only falls: a column was given production's own nullability, or production was read more truly
 
-    /** How the 935 split by direction, so the docblock's two numbers are checked and not just written. */
-    private const LAXER_TODAY = 691;
+    /** How the 919 split by direction, so the docblock's two numbers are checked and not just written. */
+    private const LAXER_TODAY = 675;
     private const STRICTER_TODAY = 244;
 
     /**
@@ -86,22 +86,22 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
      * @var array<string, int>
      */
     private const CENSUS = [
-        'tests/Support/BuildsOrderPipelineSchema.php'                                                 => 41,
-        'tests/Support/BuildsApiAddressSchema.php'                                                    => 40,
+        'tests/Support/BuildsOrderPipelineSchema.php'                                                 => 40,
+        'tests/Support/BuildsApiAddressSchema.php'                                                    => 39,
         // 34 -> 33 on 2026-12-13: `digital_product_variations.price` was declared NOT NULL with a default of 0 here, where
         // production stores NULL for a variation that has no price; this catalogue now calls
         // `DigitalProductVariationsTable::createOnceAndWiden()`, which carries production's shape.
         'tests/Support/BuildsProductCatalog.php'                                                      => 33,
         'tests/Feature/Security/SellerProductOwnershipTest.php'                                       => 30,
         // 29 -> 27 on 2026-12-13: the same table's `price` NOT NULL and `product_id` nullable, both now from the owner.
-        'tests/Support/BuildsStaffOrderWorld.php'                                                     => 27,
-        'tests/Support/BuildsPosSchema.php'                                                           => 25,
+        'tests/Support/BuildsStaffOrderWorld.php'                                                     => 26,
+        'tests/Support/BuildsPosSchema.php'                                                           => 24,
         // 24 -> 23 on 2026-12-13: the four-column `digital_product_variations` this world declared is now the owner's seven.
         'tests/Support/BuildsStaffScopeWorld.php'                                                     => 23,
         'tests/Support/BuildsFulfillmentSchema.php'                                                   => 16,
         // 16 -> 15 on 2026-12-13: the five-column `digital_product_variations` this schema declared is now the owner's seven.
         // 15 -> 14 on 2026-12-14: and its own `taxes` now comes from `TaxesTable::createOnceAndWiden()` (d42b91cf).
-        'tests/Support/BuildsStorefrontAddressSchema.php'                                             => 14,
+        'tests/Support/BuildsStorefrontAddressSchema.php'                                             => 13,
         'tests/Feature/Security/BuildsSellerApiPosWorld.php'                                          => 14,
         'tests/Feature/Storefront/OrderNotificationTestCase.php'                                      => 13,
         'tests/Support/BuildsMarketingConsentSchema.php'                                              => 13,
@@ -118,11 +118,11 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Security/WebCustomerOrderOwnershipTest.php'                                    => 10,
         'tests/Support/BuildsAdvancedSearchSchema.php'                                                => 10,
         'tests/Support/BuildsPanelOrderEditTables.php'                                                => 10,
-        'tests/Support/BuildsSellerMarketWorld.php'                                                   => 10,
+        'tests/Support/BuildsSellerMarketWorld.php'                                                   => 9,
         'tests/Feature/Notifications/PushBodyLanguageTest.php'                                        => 9,
         'tests/Feature/Notifications/ThePushPayloadIsPinnedPerKeyAndUserTypeTest.php'                 => 9,
         'tests/Feature/Security/SellerApiPromotionOwnershipTest.php'                                  => 9,
-        'tests/Feature/Storefront/SellerWorkContinuesWhileAMarketIsStoppedTest.php'                   => 9,
+        'tests/Feature/Storefront/SellerWorkContinuesWhileAMarketIsStoppedTest.php'                   => 8,
         'tests/Feature/Storefront/ShippingEligibilityTest.php'                                        => 9,
         'tests/Feature/Notifications/PushMarketTest.php'                                              => 8,
         'tests/Feature/Security/SellerApiCatalogueOwnershipTest.php'                                  => 8,
@@ -149,9 +149,9 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Support/BuildsStorefrontSeoWorld.php'                                                  => 7,
         'tests/Feature/Address/StorefrontOrderCompletionTest.php'                                     => 6,
         'tests/Feature/Permissions/OrderActionPermissionCharacterizationTest.php'                     => 6,
-        'tests/Feature/Security/SellerApiPayoutOwnershipTest.php'                                     => 6,
+        'tests/Feature/Security/SellerApiPayoutOwnershipTest.php'                                     => 5,
         'tests/Feature/Storefront/StorefrontByIdReadsTest.php'                                        => 6,
-        'tests/Support/BuildsPanelAddressSchema.php'                                                  => 6,
+        'tests/Support/BuildsPanelAddressSchema.php'                                                  => 5,
         // BlogPostVisibilityTest held 5 until 2026-12-17: `blog_categories.name`, `blogs.readable_id`,
         // `blog_translations.locale`, `.key` and `.is_draft`, the same five ae8d685b corrected in the copy next to it.
         // Both copies are gone -- one declaration serves them, in Tests\Support\BuildsBlogSchema, with production's own
@@ -201,18 +201,18 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Security/VendorCouponChatAndPosShopOwnershipTest.php'                          => 3,
         'tests/Feature/Security/VendorOrderEditProductsTest.php'                                      => 3,
         'tests/Feature/Security/VendorPosOwnershipTest.php'                                           => 3,
-        'tests/Feature/Security/VendorWithdrawOwnershipTest.php'                                      => 3,
+        'tests/Feature/Security/VendorWithdrawOwnershipTest.php'                                      => 2,
         'tests/Feature/Storefront/AMarketIsNotReadyWithoutACatalogueOrAThemeTest.php'                 => 3,
         'tests/Feature/Storefront/ProductDestinationPermissionScreenTest.php'                         => 3,
         'tests/Feature/Storefront/StorefrontStopBrowsingTest.php'                                     => 3,
         'tests/Feature/StrictModeTest.php'                                                            => 3,
         'tests/Support/BuildsCustomerAuthSchema.php'                                                  => 3,
-        'tests/Support/BuildsSellerWithdrawSchema.php'                                                => 3,
+        'tests/Support/BuildsSellerWithdrawSchema.php'                                                => 2,
         'tests/Support/BuildsStorefrontCatalog.php'                                                   => 3,
         'tests/Support/BuildsWalletTopUpWorld.php'                                                    => 3,
         'tests/Feature/Address/AdminDeliveryRestrictionTest.php'                                      => 2,
         'tests/Feature/Address/StorefrontTrackOrderTest.php'                                          => 2,
-        'tests/Feature/Address/TorodPiiTest.php'                                                      => 2,
+        'tests/Feature/Address/TorodPiiTest.php'                                                      => 1,
         'tests/Feature/Marketing/CartMarketingMarketTest.php'                                         => 2,
         'tests/Feature/Notifications/PushTopicNamesTest.php'                                          => 2,
         'tests/Feature/Queue/QueuedMarketTestCase.php'                                                => 2,
@@ -230,7 +230,7 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Storefront/SaudiLegalBaselineCommandTest.php'                                  => 2,
         'tests/Feature/Storefront/ThemeBannerWritesStayInsideTheMarketTest.php'                       => 2,
         'tests/Feature/Wallet/WalletLedgerCharacterizationTest.php'                                   => 2,
-        'tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php'                               => 2,
+        'tests/Feature/Wallet/WithdrawBoundaryCharacterizationTest.php'                               => 1,
         // 3 -> 2 on 2026-12-13: `system_tax_setups.tax_type` was declared nullable here where production declares it NOT NULL
         // with a default; this world now calls `SystemTaxSetupsTable::createOnceAndWiden()`, which carries production's shape.
         'tests/Support/BuildsApiConfigWorld.php'                                                      => 2,
@@ -254,7 +254,6 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Coupon/CouponMinimumPurchaseBoundaryTest.php'                                  => 1,
         'tests/Feature/Fulfillment/CrossBorderReturnTest.php'                                         => 1,
         'tests/Feature/Fulfillment/ProductSourceListAndExportTest.php'                                => 1,
-        'tests/Feature/Fulfillment/StagingSanitizationTest.php'                                       => 1,
         'tests/Feature/Inventory/AStockAdjustmentsReasonIsOneOfTheSevenTest.php'                      => 1,
         'tests/Feature/Loyalty/LoyaltyEarnedInTheOrdersMarketTest.php'                                => 1,
         'tests/Feature/Marketing/CampaignMarketTest.php'                                              => 1,
@@ -292,7 +291,6 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Feature/Storefront/StorefrontShippingTypeTest.php'                                     => 1,
         'tests/Feature/Wallet/MarketAnswersFromItsAccountTest.php'                                    => 1,
         'tests/Feature/Wallet/ReturnCreditTest.php'                                                   => 1,
-        'tests/Feature/Wallet/VendorWithdrawClosePostTest.php'                                        => 1,
         'tests/Support/BuildsAddressSchema.php'                                                       => 1,
         'tests/Support/BuildsBusinessPages.php'                                                       => 1,
         'tests/Support/BuildsLegalEntityWorld.php'                                                    => 1,
@@ -301,7 +299,6 @@ class FixturesKeepProductionsNullabilityTest extends TestCase
         'tests/Support/BuildsStorefrontCart.php'                                                      => 1,
         'tests/Support/BuildsStorefrontLegalPages.php'                                                => 1,
         'tests/Support/BuildsStorefrontOrderPages.php'                                                => 1,
-        'tests/Support/BuildsTrackOrderPage.php'                                                      => 1,
         'tests/Support/BuildsWalletCheckoutWorld.php'                                                 => 1,
         'tests/Support/BuildsWhatOrderAnswersRead.php'                                                => 1,
         'tests/Support/DrivesTheAdminRefund.php'                                                      => 1,

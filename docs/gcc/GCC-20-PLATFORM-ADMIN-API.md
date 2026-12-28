@@ -1537,11 +1537,12 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 * **While `products.storefront_country` does not exist** (the products migration of the storefront stack has not run) every product belongs to the default storefront, which is what
   the storefront code itself assumes before that migration, and the answer says `products_country: "default_storefront"`. An order with no line or a deleted product is still
   unattributed.
-* **Money is not reported.** An order stores no currency, and its amounts are stored in the platform's base currency whatever the market it was sold in (the storefront prices are
-  not converted; GCC-05 is undecided). Adding them up under a market's currency, or under any, would be a guess; adding currencies would be wrong. So `sales` is `null` with the
-  reason `order_currency_not_recorded`, **no figure of money appears anywhere in the answer**, and `storefront_currency` is the configured currency of the storefront, not the
-  currency of an order. The contract keeps a place for it: when orders record their market and currency, `sales.by_currency` will become a list grouped per market and currency, and
-  `attribution.orders` will name the new rule. Nothing will ever be summed across currencies.
+* **Money is reported by currency and selling company.** Amounts of two currencies are added up only in `sales.combined`, and only when the owner has recorded the rates, their source and
+  their day (`gcc.platform_admin.reports.conversion`, empty as shipped); until then it is `null` and `sales.reason` says what is missing. An order that records its currency and was priced in it (`currency_rate = 1`) counts in the row of
+  its market, its company and its currency in `sales.by_currency`; an order whose currency cannot be honoured is counted in `sales.unpriced` with the reason
+  `order_currency_not_recorded`, and its amount is written nowhere. On an installation whose `orders` keep no currency yet, `sales.by_currency` is `null` with the same reason and **no
+  figure of money appears anywhere in the answer**: adding up amounts under a market's currency, or under any, would be a guess. `storefront_currency` is the configured currency of the
+  storefront, not the currency of an order.
 * Every figure is a **grouped aggregate in the database over a bounded range** (the window, or at most the last 92 days); nothing is loaded row by row, and the number of statements
   does not grow with the data (a test adds sixty of everything and counts again). An overview reads the orders twice, an alerts call once, and the figures of a period
   four times: its orders and its sales, and those of the period before it. The held stock and the pools cost one

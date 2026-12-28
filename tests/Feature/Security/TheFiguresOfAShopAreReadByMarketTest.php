@@ -412,7 +412,7 @@ class TheFiguresOfAShopAreReadByMarketTest extends TestCase
             $table->string('currency_code', 8)->nullable();
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
             $table->json('withdrawal_method_fields')->nullable();
-            $table->text('transaction_note');
+            $table->text('transaction_note')->nullable();
             $table->unsignedTinyInteger('approved')->default(0);
             $table->timestamps();
         });

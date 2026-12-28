@@ -1,3 +1,5 @@
+{{-- The marks the scripts of the studio write into rows of their own. --}}
+<template id="ts-icons">@foreach (['image', 'play', 'grid', 'eye', 'eye-off', 'trash', 'chevron-start'] as $mark)<span data-mark="{{ $mark }}"><x-k.icon :name="$mark" :size="16" /></span>@endforeach</template>
 <script type="application/json" id="ts-data">{!! json_encode([
     'look' => $look,
     'schema' => $lookSchema,

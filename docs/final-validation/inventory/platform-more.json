@@ -846,6 +846,7 @@
 {"id":"MD-edd50e2b39","kind":"module","surface":"platform","name":"Module: Commerce","key":"service Commerce","source":"app/Services/Commerce","market":"each"},
 {"id":"MD-1b2d565531","kind":"module","surface":"platform","name":"Module: Coupon","key":"service Coupon","source":"app/Services/Coupon","market":"each"},
 {"id":"MD-dc9704fb22","kind":"module","surface":"platform","name":"Module: Customer","key":"service Customer","source":"app/Services/Customer","market":"each"},
+{"id":"MD-c2be29cb80","kind":"module","surface":"platform","name":"Module: Dashboard","key":"service Dashboard","source":"app/Services/Dashboard","market":"each"},
 {"id":"MD-669dae3d0c","kind":"module","surface":"platform","name":"Module: Database","key":"service Database","source":"app/Services/Database","market":"each"},
 {"id":"MD-3f3642bd84","kind":"module","surface":"platform","name":"Module: Deep Link","key":"service DeepLink","source":"app/Services/DeepLink","market":"each"},
 {"id":"MD-082185285f","kind":"module","surface":"platform","name":"Module: Delivery","key":"service Delivery","source":"app/Services/Delivery","market":"each"},
