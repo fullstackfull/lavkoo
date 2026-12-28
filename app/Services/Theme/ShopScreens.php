@@ -60,7 +60,7 @@ final class ShopScreens
         'shop-vendor' => ['title' => 'screen_vendor', 'routes' => ['vendor-shop'], 'page' => ['side', 'columns', 'page_width']],
         'shop-cart' => ['title' => 'screen_cart', 'routes' => ['shop-cart'], 'page' => ['side', 'page_width'], 'only' => self::IN_THE_BASKET],
         'shop-checkout' => ['title' => 'screen_checkout', 'routes' => ['checkout-details', 'checkout-payment'], 'page' => ['side', 'page_width'], 'only' => self::WHILE_PAYING],
-        'shop-account' => ['title' => 'screen_account', 'routes' => ['user-account', 'account-address', 'account-address-add', 'account-tickets', 'user-coupons'], 'page' => ['side', 'page_width'], 'never' => self::NOT_BESIDE_AN_ACCOUNT],
+        'shop-account' => ['title' => 'screen_account', 'routes' => ['my-account', 'user-account', 'account-address', 'account-address-add', 'account-tickets', 'user-coupons'], 'page' => ['side', 'page_width'], 'never' => self::NOT_BESIDE_AN_ACCOUNT],
         'shop-wishlist' => ['title' => 'screen_wishlist', 'routes' => ['wishlists'], 'page' => ['side', 'page_width'], 'never' => self::NOT_BESIDE_AN_ACCOUNT],
         'shop-orders' => ['title' => 'screen_orders', 'routes' => ['account-oder', 'account-order-details'], 'page' => ['side', 'page_width'], 'never' => self::NOT_BESIDE_AN_ACCOUNT],
         'shop-wallet' => ['title' => 'screen_wallet', 'routes' => ['wallet'], 'page' => ['side', 'page_width'], 'never' => self::NOT_BESIDE_AN_ACCOUNT],
