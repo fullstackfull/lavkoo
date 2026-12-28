@@ -14,10 +14,7 @@
         <h2><a href="{{ route('product', $product->slug) }}">{{ $product->name }}</a></h2>
         @if ($s['show_rating'] && $rating[0] > 0)<x-lk.stars :value="$rating[0]" :count="count($product->reviews)" />@endif
         @if (!empty($s['text']))<p>{{ $s['text'] }}</p>@endif
-        <div class="ml-price">
-            <b>{{ webCurrencyConverter(amount: $price) }}</b>
-            @if ($product->unit_price - $price > 0)<del>{{ webCurrencyConverter(amount: $product->unit_price) }}</del>@endif
-        </div>
+        <x-lk.price class="ml-price" :now="webCurrencyConverter(amount: $price)" :before="$product->unit_price - $price > 0 ? webCurrencyConverter(amount: $product->unit_price) : null" />
         <div class="lk-one__actions">
             @if ($s['add_to_cart'])
                 @include('theme-sections.partials.cart-button', ['product' => $product])

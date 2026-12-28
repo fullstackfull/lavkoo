@@ -16547,4 +16547,5 @@ return [
 	'who_opens_the_vault_outside' => 'Who opens the vault outside',
 	'where_the_vault_outside_stands' => 'Where the vault outside stands',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'A picture is reached by this address followed by its own name.',
+	'up_to' => 'Up to',
 ];

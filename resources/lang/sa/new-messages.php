@@ -13965,4 +13965,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'who_opens_the_vault_outside' => 'من يفتح الخزنة الخارجية؟',
 	'where_the_vault_outside_stands' => 'أين تقف الخزنة الخارجية؟',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'تُفتح الصورة بهذا العنوان يليه اسمها.',
+	'up_to' => 'حتى',
 ];

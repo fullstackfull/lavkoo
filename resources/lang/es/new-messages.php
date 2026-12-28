@@ -12936,4 +12936,5 @@ return [
 	'who_opens_the_vault_outside' => 'Quién abre la bóveda exterior',
 	'where_the_vault_outside_stands' => 'Dónde está la bóveda exterior',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'Una imagen se abre con esta dirección seguida de su nombre.',
+	'up_to' => 'Hasta',
 ];

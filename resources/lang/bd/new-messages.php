@@ -5770,4 +5770,5 @@ return [
 	'who_opens_the_vault_outside' => 'বাইরের ভল্ট কে খোলে',
 	'where_the_vault_outside_stands' => 'বাইরের ভল্ট কোথায়',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'এই ঠিকানা ও ছবির নাম দিয়ে ছবিতে পৌঁছানো যায়।',
+	'up_to' => 'সর্বোচ্চ',
 ];
