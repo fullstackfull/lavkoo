@@ -45,11 +45,11 @@
     onStart('[data-k-borders]', (borders) => {
         const { source_country: from, destination_country: into, open } = borders.querySelector('form').elements;
         const places = [...borders.querySelectorAll('[data-k-from]')];
-        const since = borders.querySelector('[data-k-porter-since]');
+        const since = borders.querySelector('[data-k-gate-since]');
         const stand = () => {
             const here = places.find((place) => place.dataset.kFrom === from.value && place.dataset.kInto === into.value);
             places.forEach((place) => place.setAttribute('aria-pressed', String(place === here)));
-            [['[data-k-porter-from]', from], ['[data-k-porter-into]', into]].forEach(([side, select]) => borders.querySelectorAll(`${side} > *`).forEach((flag) => flag.classList.toggle('is-here', flag.dataset.is === select.value)));
+            [['[data-k-gate-from]', from], ['[data-k-gate-into]', into]].forEach(([side, select]) => borders.querySelectorAll(`${side} > *`).forEach((flag) => flag.classList.toggle('is-here', flag.dataset.is === select.value)));
             since.textContent = here?.dataset.kSince || '';
             return here;
         };
@@ -92,6 +92,47 @@
         read();
     });
 
+    // The product of a passport is found by its name; a number opens it at once.
+    onStart('[data-k-finds-product]', (form) => {
+        const asked = form.querySelector('[type="search"]'), number = form.elements.product_id, found = form.querySelector('.k-passport__found');
+        const addressOf = (id) => `${form.action}?product_id=${encodeURIComponent(id)}`;
+        const isNumber = () => /^\d+$/.test(asked.value.trim());
+        let later = 0, turn = 0;
+        const shut = () => { found.hidden = true; };
+        const search = async () => {
+            const words = asked.value.trim(), mine = ++turn;
+            if (isNumber() || words.length < 2) { shut(); return; }
+            const answer = await fetch(`${form.dataset.kFindsProduct}?searchValue=${encodeURIComponent(words)}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }).then((reply) => (reply.ok ? reply.json() : { options: [] })).catch(() => ({ options: [] }));
+            if (mine !== turn) return;
+            const products = (answer.options || []).slice(0, 7).map((product) => {
+                const link = create('a'), picture = create('img');
+                link.href = addressOf(product.value);
+                Object.assign(picture, { src: product.thumbnail, alt: '', width: 40, height: 40 });
+                const name = create('b', '', product.label);
+                name.dir = 'auto';
+                link.append(picture, name, create('span', 'k-num', String(product.value)));
+                return link;
+            });
+            found.replaceChildren(...(products.length ? products : [create('p', '', form.dataset.kNone)]));
+            found.hidden = false;
+        };
+        asked.addEventListener('input', () => { clearTimeout(later); later = setTimeout(search, 220); });
+        asked.addEventListener('keydown', (event) => { if (event.key === 'ArrowDown') { event.preventDefault(); found.querySelector('a')?.focus(); } });
+        found.addEventListener('keydown', (event) => {
+            const step = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[event.key];
+            if (step) { event.preventDefault(); (document.activeElement[step] || asked).focus(); }
+        });
+        form.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !found.hidden) { event.stopPropagation(); shut(); asked.focus(); } });
+        form.addEventListener('focusout', (event) => { if (event.relatedTarget && !form.contains(event.relatedTarget)) shut(); });
+        document.addEventListener('pointerdown', (event) => { if (!form.contains(event.target)) shut(); });
+        form.addEventListener('submit', (event) => {
+            if (isNumber()) { number.value = asked.value.trim(); return; }
+            event.preventDefault();
+            const first = found.hidden ? null : found.querySelector('a');
+            if (first) first.click(); else { asked.focus(); search(); }
+        });
+    });
+
     // The holiday of the shop: the script of the page writes the two days without a word, so they are read out again after every answer.
     onStart('[data-k-holiday]', (form) => {
         const days = ['vacation_start_date', 'vacation_end_date'].map((name) => form.elements[name]);
@@ -104,11 +145,24 @@
     // The line of the basket: its two marks stand where the two amounts are, on a line a little longer than the larger one.
     onStart('[data-k-fill]', (form) => {
         const line = form.querySelector('.k-fill__line');
+        const amountOf = (name) => (form.elements[name] ? Math.max(0, Number(valueOf(name, form)) || 0) : 0);
+        const written = (part, amount, isThere) => {
+            const said = form.querySelector(`.k-fill__said .${part}`);
+            if (!said) return;
+            said.hidden = !isThere;
+            const figure = said.querySelector('b');
+            if (figure) figure.textContent = amount.toLocaleString('en');
+        };
         whenChanged(form, () => {
-            const least = Number(valueOf('minimum_order_amount', form)) || 0, free = form.elements.free_delivery_over_amount ? Number(valueOf('free_delivery_over_amount', form)) || 0 : null;
-            const whole = Math.max(least, free ?? least, 1) * 1.45;
+            const least = amountOf('minimum_order_amount'), free = amountOf('free_delivery_over_amount');
+            const whole = Math.max(least, free, 1) * 1.45;
             line.style.setProperty('--k-least', least / whole);
-            line.style.setProperty('--k-free', free === null ? 1 : Math.max(free, least) / whole);
+            // No amount means that no basket is large enough to travel free, and not that every one is.
+            line.style.setProperty('--k-free', free === 0 ? 1 : Math.max(free, least) / whole);
+            written('is-below', least, least > 0);
+            written('is-any', 0, least === 0 && free === 0);
+            written('is-paid', least, free > least || (free === 0 && least > 0));
+            written('is-free', Math.max(free, least), free > 0);
         });
     });
 
@@ -174,6 +228,15 @@
     onStart('[data-k-porter]', (form) => {
         const road = form.querySelector('.k-porter__road');
         whenChanged(form, () => road.style.setProperty('--k-post', Math.min(1, Math.max(0, Number(valueOf('recaptcha_minimum_score', form)) || 0))));
+    });
+
+    // The two days of a tax report are sent as one word, the earlier one first whichever was chosen first.
+    onStart('[data-k-between]', (between) => {
+        const days = [...between.querySelectorAll('input[type="date"]')], sent = between.querySelector('[name="dates"]');
+        const write = () => { sent.value = days.map((day) => day.value).filter(Boolean).sort().join(' - '); };
+        days.forEach((day) => day.addEventListener('change', write));
+        sent.form.addEventListener('reset', () => setTimeout(write));
+        sent.form.addEventListener('submit', () => { days.map((day) => day.value).sort().forEach((value, place) => { days[place].value = value; }); write(); });
     });
 
     const figure = (value) => String(Math.round(value * 100) / 100);

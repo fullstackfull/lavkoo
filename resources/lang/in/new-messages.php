@@ -8906,4 +8906,9 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'जैसे फ़ोन पर बताते, वैसे दो-तीन पंक्तियों में उत्तर दें',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'जो हर विक्रेता पूछता है उससे शुरू करें: खर्च कितना है और पैसा कब मिलेगा?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'स्थान 1 पहले पढ़ा जाता है। एक ही स्थान के दो, लिखे जाने के क्रम में आते हैं।',
+	'below_an_amount' => 'इससे कम',
+	'from_an_amount_on' => 'से शुरू',
+	'every_basket_is_taken_and_the_customer_pays_its_delivery' => 'हर टोकरी ली जाती है और डिलीवरी का खर्च ग्राहक देता है',
+	'name_or_number_of_the_product' => 'उत्पाद का नाम या नंबर',
+	'find_it_by_its_name_or_its_number_above' => 'ऊपर नाम या नंबर से खोजें, उसका पासपोर्ट खुल जाएगा',
 ];

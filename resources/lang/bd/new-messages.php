@@ -9054,4 +9054,9 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'ফোনে যেভাবে বলতেন সেভাবে দুই-তিন লাইনে উত্তর দিন',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'প্রত্যেক বিক্রেতা যা জিজ্ঞেস করেন তা দিয়ে শুরু করুন: খরচ কত, টাকা কখন পাব?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => '১ নম্বর প্রথমে পড়া হয়। একই নম্বরের দুটি লেখার ক্রমে থাকে।',
+	'below_an_amount' => 'এর নিচে',
+	'from_an_amount_on' => 'থেকে শুরু',
+	'every_basket_is_taken_and_the_customer_pays_its_delivery' => 'প্রতিটি ঝুড়ি গ্রহণ করা হয়, আর ডেলিভারির খরচ গ্রাহক দেন',
+	'name_or_number_of_the_product' => 'পণ্যের নাম বা নম্বর',
+	'find_it_by_its_name_or_its_number_above' => 'উপরে নাম বা নম্বর দিয়ে খুঁজুন, তার পাসপোর্ট খুলে যাবে',
 ];
