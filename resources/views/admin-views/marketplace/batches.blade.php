@@ -35,8 +35,9 @@
             </div>
         </form>
 
+        <div class="k-shelves">
         @forelse ($shelves as $shelf => $standing)
-            <section @class(['k-shelf-of', 'is-' . $shelf, 'k-pane k-night' => $shelf === 'past'])>
+            <section @class(['k-shelf-of', 'is-' . $shelf, 'is-short' => $standing->count() < 3, 'k-pane k-night' => $shelf === 'past'])>
                 <h2>{{ $names[$shelf] }}@isset($said[$shelf])<small>{{ $said[$shelf] }}</small>@endisset</h2>
                 <ul>@foreach ($standing as $b)@include('admin-views.marketplace.partials.supply._batch')@endforeach</ul>
             </section>
@@ -47,6 +48,7 @@
                 @endif
             </x-k.empty>
         @endforelse
+        </div>
         @if ($paginator && $paginator->hasPages()){{ $paginator->links() }}@endif
     </div>
 

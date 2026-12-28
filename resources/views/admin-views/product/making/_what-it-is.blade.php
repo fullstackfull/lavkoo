@@ -27,7 +27,7 @@
             <x-k.languages>
                 @foreach ($languages as $lang)
                     <a class="nav-link {{ $lang == $defaultLanguage ? 'active' : '' }}" id="{{ getLanguageCode($lang) }}-link" data-bs-toggle="pill" href="#{{ getLanguageCode($lang) }}-form"
-                       role="tab" aria-controls="{{ getLanguageCode($lang) }}-form" aria-selected="{{ $lang == $defaultLanguage ? 'true' : 'false' }}">{{ getLanguageName($lang) }}</a>
+                       role="tab" aria-controls="{{ getLanguageCode($lang) }}-form" aria-selected="{{ $lang == $defaultLanguage ? 'true' : 'false' }}">{{ languageNameForItsReaders(code: $lang, name: ucfirst(getLanguageName($lang))) }}</a>
                 @endforeach
             </x-k.languages>
             <div class="tab-content">
@@ -54,7 +54,7 @@
                             <x-slot:beside><x-k.writes class="auto_fill_description" id="description-{{ $code }}-action-btn" :asks="route('admin.product.description-auto-fill')" :lang="$code" :item="['description' => $details]" /></x-slot:beside>
                             <div class="outline-wrapper" id="editor-container-{{ $code }}">
                                 <div id="description-{{ $code }}-editor" class="quill-editor editor-min-h-80">{!! $details !!}</div>
-                                <textarea name="description[]" id="description-{{ $code }}" class="{{ $isTheFirst ? 'product-description-default-language' : '' }}" style="display:none;"
+                                <textarea name="description[]" id="description-{{ $code }}" class="{{ $isTheFirst ? 'product-description-default-language' : '' }}"
                                           data-required-msg="{{ translate('Description_field_is_required') }}" {{ $product ? 'required' : '' }}>{!! $details !!}</textarea>
                             </div>
                         </x-k.field>
@@ -68,8 +68,8 @@
             <x-k.field :label="translate('category')" for="category_id" required>
                 <select class="custom-select action-get-request-onchange" name="category_id" id="category_id"
                         data-url-prefix="{{ url('/admin/products/get-categories?parent_id=') }}" data-element-id="sub-category-select" data-element-type="select"
-                        data-placeholder="{{ translate('select_category') }}" data-required-msg="{{ translate('Category_field_is_required') }}" required>
-                    <option value="" @selected(!$product) disabled>{{ translate('select_category') }}</option>
+                        data-placeholder="{{ translate('choose') }}" data-required-msg="{{ translate('Category_field_is_required') }}" required>
+                    <option value="" @selected(!$product) disabled>{{ translate('choose') }}</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category['id'] }}" @selected($product && $category->id == $product['category_id'])>{{ $category['defaultName'] }}</option>
                     @endforeach
@@ -78,14 +78,14 @@
             <x-k.field :label="translate('sub_Category')" for="sub-category-select">
                 <select class="custom-select action-get-request-onchange" name="sub_category_id" id="sub-category-select" data-id="{{ $product['sub_category_id'] ?? '' }}"
                         data-url-prefix="{{ url('/admin/products/get-categories?parent_id=') }}" data-element-id="sub-sub-category-select" data-element-type="select"
-                        data-placeholder="{{ translate('select_Sub_Category') }}">
-                    <option value="" selected disabled>{{ translate('select_Sub_Category') }}</option>
+                        data-placeholder="{{ translate('choose') }}">
+                    <option value="" selected disabled>{{ translate('choose') }}</option>
                 </select>
             </x-k.field>
             <x-k.field :label="translate('sub_Sub_Category')" for="sub-sub-category-select">
                 <select class="custom-select" name="sub_sub_category_id" id="sub-sub-category-select" data-id="{{ $product['sub_sub_category_id'] ?? '' }}"
-                        data-placeholder="{{ translate('select_Sub_Sub_Category') }}">
-                    <option value="" selected disabled>{{ translate('select_Sub_Sub_Category') }}</option>
+                        data-placeholder="{{ translate('choose') }}">
+                    <option value="" selected disabled>{{ translate('choose') }}</option>
                 </select>
             </x-k.field>
         </fieldset>
@@ -94,7 +94,7 @@
             @if($brandSetting)
                 <x-k.field class="show-for-physical-product" :label="translate('brand')" for="brand_id">
                     <select class="custom-select" name="brand_id" id="brand_id">
-                        <option value="" @selected(!$product?->brand_id) disabled>{{ translate('select_Brand') }}</option>
+                        <option value="" @selected(!$product?->brand_id) disabled>{{ translate('choose') }}</option>
                         <option value="">{{ translate('No_Brand') }}</option>
                         @foreach ($brands as $brand)
                             <option value="{{ $brand['id'] }}" @selected($product && $brand['id'] == $product->brand_id)>{{ $brand['defaultName'] }}</option>
@@ -102,22 +102,22 @@
                     </select>
                 </x-k.field>
             @endif
-            <x-k.field class="show-for-digital-product" :label="translate('who_made_it')" for="mySelect" :hint="translate('type_a_name_and_press_enter')">
-                <select class="custom-select tags" name="authors[]" multiple="multiple" id="mySelect">
+            <x-k.field class="show-for-digital-product" :label="translate('who_made_it')" for="mySelect">
+                <select class="custom-select tags" name="authors[]" multiple="multiple" id="mySelect" data-placeholder="{{ translate('type_a_name_and_press_enter') }}">
                     @foreach($digitalProductAuthors as $authors)
                         <option value="{{ $authors['name'] }}" @selected(in_array($authors['id'], $productAuthorIds ?? []))>{{ $authors['name'] }}</option>
                     @endforeach
                 </select>
             </x-k.field>
             <x-k.field class="show-for-digital-product" :label="translate('Publishing_House')" for="publishing-house">
-                <select class="custom-select tags" name="publishing_house[]" id="publishing-house" multiple="multiple">
+                <select class="custom-select tags" name="publishing_house[]" id="publishing-house" multiple="multiple" data-placeholder="{{ translate('type_a_name_and_press_enter') }}">
                     @foreach($publishingHouseList as $publishingHouse)
                         <option value="{{ $publishingHouse['name'] }}" @selected(in_array($publishingHouse['id'], $productPublishingHouseIds ?? []))>{{ $publishingHouse['name'] }}</option>
                     @endforeach
                 </select>
             </x-k.field>
             <x-k.field class="is-whole" :label="translate('Search_Tags')" for="tags" :help="translate('add_the_product_search_tag_for_this_product_that_customers_can_use_to_search_quickly')">
-                <input type="text" class="form-control" name="tags" id="tags" placeholder="{{ translate('enter_tag') }}" data-role="tagsinput" value="{{ $product?->tags->pluck('tag')->implode(',') }}">
+                <input type="text" class="form-control" name="tags" id="tags" placeholder="{{ translate('type_a_word_and_press_enter') }}" data-role="tagsinput" value="{{ $product?->tags->pluck('tag')->implode(',') }}">
             </x-k.field>
         </div>
     </div></div>

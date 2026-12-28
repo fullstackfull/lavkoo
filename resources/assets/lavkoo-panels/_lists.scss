@@ -109,6 +109,26 @@
 @container k-rows (max-width: 960px) { .k-table--folds .k-pay__words small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 860px) { .k-table--folds .k-pay__words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 700px) { .k-table--folds .k-cell--goods { display: none; } }
+// The name of a column puts the list in order. The arrow stands at the column that does it now, and comes to the others under the hand; pressed again it turns over.
+.k-sorts[aria-sort]:not([aria-sort="none"]) { color: var(--p-text); font-weight: 700; }
+.k-sort { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-inline: -10px; padding-inline: 10px 7px; border-radius: 16px; color: inherit; text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast); &:hover { background: var(--p-fill); color: var(--p-text); } }
+.k-sort__way { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; opacity: 0; transition: opacity var(--p-fast); > svg { rotate: 90deg; } }
+.k-sort:is(:hover, :focus-visible) .k-sort__way { opacity: .55; }
+[aria-sort="ascending"] > .k-sort .k-sort__way > svg { rotate: -90deg; }
+[aria-sort]:not([aria-sort="none"]) > .k-sort .k-sort__way { opacity: 1; background: var(--p-sand); color: var(--p-canvas); > svg { animation: k-way-turns 420ms cubic-bezier(.22, 1, .36, 1) backwards; } }
+@keyframes k-way-turns { from { transform: rotate(180deg); } }
+@media (pointer: coarse) { .k-sort { min-height: 44px; } .k-sort__way { opacity: .4; } }
+
+.k-sort-by { position: relative; display: inline-flex; align-items: center; min-height: 38px; margin: 0; border: 1px solid var(--p-line-strong); border-radius: 19px; color: var(--p-text-2); cursor: pointer;
+  > svg { position: absolute; inset-inline-start: 13px; pointer-events: none; }
+  > select { appearance: none; max-width: 100%; height: 36px; padding-inline: 36px 16px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; > option { background: var(--p-canvas); color: var(--p-text); } }
+  &:hover { background: var(--p-fill-2); color: var(--p-text); }
+  &.is-asked { border-color: transparent; background: var(--p-accent-soft); color: var(--p-text); > svg { color: var(--p-accent); } }
+  &:focus-within { outline: 2px solid var(--p-focus, var(--p-accent)); outline-offset: 2px; > select { outline: 0; } }
+}
+.k-sort-by--folded { display: none; }
+@container k-rows (max-width: 599px) { .k-sort-by--folded { display: flex; width: fit-content; max-width: calc(100% - 60px); min-height: 44px; margin: 0 6px -44px auto; margin-inline: auto 6px; border-radius: 22px; z-index: 1; > select { height: 42px; } } }
+
 // On a phone a row is read from top to bottom: what it is, then every other answer beside its own name (the head of its column, which panels.js writes to the cell),
 // then what can be done with it. A list with an arrangement of its own adds k-table--card, or its areas in the sheet of its page (.k-own.k-own tbody .k-cell--…).
 @container k-rows (max-width: 599px) {
@@ -127,7 +147,7 @@
     tbody .k-cell--grows:where(:not(.k-cell--key ~ .k-cell--grows)) { grid-row: 1; }
     tbody :is(.k-cell--switch, .k-cell--state) { grid-row: 1; grid-column: 3; justify-self: end; &::before { display: none; } }
     tbody .k-cell--do { justify-content: flex-end; &::before { display: none; } .k-table__actions { margin-inline-end: -10px; } }
-    .k-pay__words { position: static; width: auto; height: auto; clip-path: none; }
+    .k-pay__words { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   }
   .k-table.k-table--folds.k-table--card {
     tbody tr { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "pick key num" "pick who state" "pick goods pay"; gap: 4px 10px; padding: 14px 6px; }

@@ -25,7 +25,11 @@
         @endif
     </header>
     @if ($rows === [])
-        @include('admin-views.analytics.sections._empty', ['state' => $breakdown['state'] ?? 'no_traffic'])
+        @if (in_array($breakdown['state'] ?? 'no_traffic', ['ok', 'no_traffic'], true))
+            <p class="k-note">{{ translate('no_traffic_in_this_period') }}</p>
+        @else
+            @include('admin-views.analytics.sections._empty', ['state' => $breakdown['state']])
+        @endif
     @else
         <table class="k-lines-of__table">
             <thead>
@@ -65,8 +69,8 @@
                     @if ($showOrders ?? true)<td @class(['is-figure is-second', 'is-none' => !$row['orders']]) data-label="{{ translate('orders') }}">{{ number_format($row['orders']) }}</td>@endif
                     @if ($hasMoney)
                         <td @class(['is-figure is-second is-money', 'is-none' => $taken === []]) data-label="{{ translate('revenue') }}">
-                            @forelse (array_slice($taken, 0, 2) as $written)<span dir="ltr">{{ $written }}</span>@empty — @endforelse
-                            @if (count($taken) > 2)<button type="button" class="k-lines-of__other" data-k-tip="{{ implode(' · ', array_slice($taken, 2)) }}">{{ translate('and_others') }}: {{ count($taken) - 2 }}</button>@endif
+                            @forelse (array_slice($taken, 0, 2) as $written)<span><bdi dir="ltr">{{ $written }}</bdi></span>@empty — @endforelse
+                            @if (count($taken) > 2)<button type="button" class="k-lines-of__other" data-k-tip="{{ $name }}" data-k-tip-note="{{ implode("\n", $taken) }}">{{ translate('and_others') }}: {{ count($taken) - 2 }}</button>@endif
                         </td>
                     @endif
                 </tr>
@@ -78,7 +82,7 @@
             <footer class="k-lines-of__foot">
                 @if (count($rows) > $first)<button type="button" class="k-btn k-btn--ghost" data-k-few-more>{{ translate('show_all') }}: {{ count($rows) }}</button>@endif
                 @if ($breakdown['truncated'] ?? false)
-                    <p class="k-note">{{ translate('the_rest_of_this_dimension') }}: {{ number_format($breakdown['other']) }}</p>
+                    <p class="k-note">{{ translate('the_rest_beyond_this_list') }}: {{ number_format($breakdown['other']) }}</p>
                 @endif
             </footer>
         @endif

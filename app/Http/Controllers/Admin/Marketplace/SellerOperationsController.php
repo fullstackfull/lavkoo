@@ -7,7 +7,10 @@ use App\Models\SellerApiKey;
 use App\Models\SellerAutomationRule;
 use App\Models\SellerWebhook;
 use App\Services\AuditLogger;
+use App\Services\Marketplace\AShopByNameOrNumber;
 use App\Services\Marketplace\SellerOperationsOverview;
+use App\Services\Marketplace\ShopsByName;
+use App\Services\SellerCenter\Automation\RulePresenter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -35,6 +38,7 @@ class SellerOperationsController extends BaseController
     public function __construct(
         private readonly SellerOperationsOverview $overview,
         private readonly AuditLogger $audit,
+        private readonly RulePresenter $rules,
     ) {
     }
 
@@ -49,7 +53,7 @@ class SellerOperationsController extends BaseController
             'attention' => $this->overview->attentionItems($summary),
             'issuesBySeller' => $issues,
             'deliveryHealth' => $this->overview->deliveryHealth(),
-            'sellers' => $this->overview->sellersFor(collect($issues)->pluck('seller_id')),
+            'shops' => ShopsByName::of(collect($issues)->pluck('seller_id')),
         ]);
     }
 
@@ -73,7 +77,7 @@ class SellerOperationsController extends BaseController
             'summary' => $this->overview->summary(),
             'issues' => $issues,
             'categories' => $this->overview->issueCategories(),
-            'sellers' => $this->overview->sellersFor(collect($issues?->items() ?? [])->pluck('seller_id')),
+            'shops' => ShopsByName::of(collect($issues?->items() ?? [])->pluck('seller_id')),
         ]);
     }
 
@@ -88,8 +92,9 @@ class SellerOperationsController extends BaseController
         return view('admin-views.marketplace.seller-operations.automation', [
             'summary' => $this->overview->summary(),
             'rules' => $rules,
+            'sentences' => collect($rules?->items() ?? [])->mapWithKeys(fn (SellerAutomationRule $rule): array => [$rule->id => $this->rules->sentence(rule: $rule)])->all(),
             'activity' => $activity,
-            'sellers' => $this->overview->sellersFor(collect($rules?->items() ?? [])->pluck('seller_id')
+            'shops' => ShopsByName::of(collect($rules?->items() ?? [])->pluck('seller_id')
                 ->merge(collect($activity?->items() ?? [])->pluck('seller_id'))),
         ]);
     }
@@ -104,7 +109,7 @@ class SellerOperationsController extends BaseController
             'keys' => $keys,
             'webhooks' => $webhooks,
             'health' => $this->overview->deliveryHealth(),
-            'sellers' => $this->overview->sellersFor(collect($keys?->items() ?? [])->pluck('seller_id')
+            'shops' => ShopsByName::of(collect($keys?->items() ?? [])->pluck('seller_id')
                 ->merge(collect($webhooks?->items() ?? [])->pluck('seller_id'))),
         ]);
     }
@@ -116,7 +121,7 @@ class SellerOperationsController extends BaseController
         return view('admin-views.marketplace.seller-operations.team', [
             'summary' => $this->overview->summary(),
             'staff' => $staff,
-            'sellers' => $this->overview->sellersFor(collect($staff?->items() ?? [])->pluck('seller_id')),
+            'shops' => ShopsByName::of(collect($staff?->items() ?? [])->pluck('seller_id')),
         ]);
     }
 
@@ -127,7 +132,7 @@ class SellerOperationsController extends BaseController
         return view('admin-views.marketplace.seller-operations.bulk-jobs', [
             'summary' => $this->overview->summary(),
             'jobs' => $jobs,
-            'sellers' => $this->overview->sellersFor(collect($jobs?->items() ?? [])->pluck('seller_id')),
+            'shops' => ShopsByName::of(collect($jobs?->items() ?? [])->pluck('seller_id')),
         ]);
     }
 
@@ -268,8 +273,6 @@ class SellerOperationsController extends BaseController
 
     private function sellerFilter(Request $request): ?int
     {
-        $sellerId = $request->input('seller_id');
-
-        return is_numeric($sellerId) ? (int) $sellerId : null;
+        return AShopByNameOrNumber::meantBy(words: $request->input('seller_id'));
     }
 }

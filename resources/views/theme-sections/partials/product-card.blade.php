@@ -72,12 +72,7 @@
 
         @include('theme-sections.partials.shade-picker', ['product' => $product])
 
-        <div @class(['ml-price', 'is-long' => mb_strlen($__shownPrice) > 12])>
-            <b>{{ $__shownPrice }}</b>
-            @if ($__saved > 0)
-                <del>{{ webCurrencyConverter(amount: $__unitPrice) }}</del>
-            @endif
-        </div>
+        <x-lk.price :now="$__shownPrice" :before="$__saved > 0 ? webCurrencyConverter(amount: $__unitPrice) : null" :class="mb_strlen($__shownPrice) > 12 ? 'ml-price is-long' : 'ml-price'" />
 
         @if ($addToCart ?? false)
             @include('theme-sections.partials.cart-button', ['product' => $product])

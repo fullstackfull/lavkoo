@@ -10,6 +10,7 @@ use App\Services\AuditLogger;
 use App\Services\Commerce\CollectionResolver;
 use App\Services\Commerce\CollectionRuleRegistry;
 use App\Services\Commerce\MerchandisingRules;
+use App\Services\Commerce\RuleWords;
 use App\Services\Theme\ThemePermissionService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -69,7 +70,7 @@ class CollectionController extends BaseController
         $checked = $this->rules->validate(json_decode((string) $request->input('rules', '[]'), true));
 
         if ($checked['errors'] !== []) {
-            ToastMagic::error(translate('these_rules_cannot_be_saved') . ': ' . implode(', ', $checked['errors']));
+            ToastMagic::error(translate('these_rules_cannot_be_saved') . ': ' . RuleWords::ofTheFaults(errors: $checked['errors']));
             return back();
         }
 
@@ -85,7 +86,7 @@ class CollectionController extends BaseController
         );
 
         if ($merch['errors'] !== []) {
-            ToastMagic::error(translate('this_merchandising_cannot_be_saved') . ': ' . implode(', ', $merch['errors']));
+            ToastMagic::error(translate('this_merchandising_cannot_be_saved') . ': ' . RuleWords::ofTheFaults(errors: $merch['errors']));
             return back();
         }
 
@@ -139,7 +140,7 @@ class CollectionController extends BaseController
             $checked = $this->rules->validate(json_decode((string) $request->input('rules', '[]'), true));
 
             if ($checked['errors'] !== []) {
-                ToastMagic::error(translate('these_rules_cannot_be_saved') . ': ' . implode(', ', $checked['errors']));
+                ToastMagic::error(translate('these_rules_cannot_be_saved') . ': ' . RuleWords::ofTheFaults(errors: $checked['errors']));
                 return back();
             }
 
@@ -153,7 +154,7 @@ class CollectionController extends BaseController
             );
 
             if ($merch['errors'] !== []) {
-                ToastMagic::error(translate('this_merchandising_cannot_be_saved') . ': ' . implode(', ', $merch['errors']));
+                ToastMagic::error(translate('this_merchandising_cannot_be_saved') . ': ' . RuleWords::ofTheFaults(errors: $merch['errors']));
                 return back();
             }
 

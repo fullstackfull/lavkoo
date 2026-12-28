@@ -1,434 +1,141 @@
+@use('App\Utils\Helpers')
+@use('App\Services\Notification\WhatALetterIsFor')
 @php
-    use App\Utils\Helpers;
+    $languages = json_decode($language->value ?? '[]') ?: ['en'];
+    $defaultLang = getDefaultLanguage();
+    $toldIn = [];
+    foreach ($template['translations'] as $translation) {
+        $toldIn[$translation->locale][$translation->key] = $translation->value;
+    }
+    $told = fn (string $lang, string $field): string => (string) ($toldIn[$lang][$field] ?? ($lang == 'en' ? $template[$field] : ''));
+    
+    $pages = ['privacy_policy' => 'privacy-policy', 'refund_policy' => 'refund-policy', 'cancellation_policy' => 'cancellation-policy', 'contact_us' => 'contact-us'];
 @endphp
-    @if(!in_array('logo',$template['hide_field']))
-    <div class="d-flex flex-column gap-20 bg-section p-12 p-sm-20 rounded">
-        <div>
-            <label for="mail-logo" class="form-label fw-semibold mb-1">
-                {{translate('Icon')}}
-                <span class="text-danger">*</span>
-            </label>
-            <p class="fs-12 mb-0">{{ translate('upload_your_icon') }}</p>
-        </div>
-
-        <div class="upload-file">
-            <input type="file" data-picture="email_icon" class="upload-file__input single_file_input"
-                name="icon" id="mail-logo" data-image-id="view-mail-logo"  data-max-size="{{ getFileUploadMaxSize() }}"  data-required-msg="{{ translate('Icon_field_is_required') }}"
-                accept="{{getFileUploadFormats(skip: '.svg')}}"  value="{{isset($template->image_full_url['path']) ? $template->image_full_url['path'] : ''}}" {{ isset($template->image_full_url['path']) ? '' : 'required' }}>
-            <label
-                class="upload-file__wrapper ratio-3-1">
-                <div class="upload-file-textbox text-center">
-                    <div class="d-flex gap-2 align-items-center justify-content-center flex-wrap">
-                        <img width="34" height="34" class="svg" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}" alt="image upload">
-                        <h6 class="mt-1 fw-medium lh-base text-center">
-                            <span class="text-info">{{ translate('Click to upload') }}</span>
-                            <br>
-                            {{ translate('or drag and drop') }}
-                        </h6>
-                    </div>
-                </div>
-                <img class="upload-file-img" loading="lazy" src="{{isset($template->image_full_url['path']) ? $template->image_full_url['path'] : ''}}" data-default-src="{{isset($template->image_full_url['path']) ? $template->image_full_url['path'] : ''}}" alt="">
-            </label>
-            <div class="overlay">
-                <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                    <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                        <i class="fi fi-sr-eye"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                        <i class="fi fi-rr-camera"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-        <x-media-guide for="email_icon" />
-    </div>
-    @endif
-    <div class="table-responsive w-auto overflow-y-hidden">
-        @php($language = $language->value ?? null)
-        @php($defaultLang = 'en')
-        @php($defaultLang = getDefaultLanguage())
-        <div class="position-relative nav--tab-wrapper">
-            <ul class="nav nav-pills nav--tab lang_tab" id="pills-tab" role="tablist">
-            @foreach (json_decode($language) as $lang)
-                <li class="nav-item">
-                    <a data-bs-toggle="pill" role="tab" class="nav-link form-system-language-tab  {{ $lang == $defaultLang ? 'active' : '' }}" data-bs-target="#{{ $lang }}-form" id="{{ $lang }}-link">
-                        {{ ucfirst(Helpers::get_language_name($lang)) . '(' . strtoupper($lang) . ')' }}
-                    </a>
-                </li>
+<x-k.part :title="translate('the_words_of_the_letter')">
+    <div class="k-part__fields">
+        <x-k.languages class="lang_tab" :label="translate('the_text_in')">
+            @foreach ($languages as $lang)
+                <a href="javascript:" role="tab" class="nav-link form-system-language-tab {{ $lang == $defaultLang ? 'active' : '' }}" id="{{ $lang }}-link" aria-selected="{{ $lang == $defaultLang ? 'true' : 'false' }}">{{ languageNameForItsReaders(code: $lang, name: ucfirst(Helpers::get_language_name($lang))) }}</a>
             @endforeach
-            </ul>
-            <div class="nav--tab__prev">
-                <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                    <i class="fi fi-sr-angle-left"></i>
-                </button>
-            </div>
-            <div class="nav--tab__next">
-                <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                    <i class="fi fi-sr-angle-right"></i>
-                </button>
-            </div>
-
-        </div>
-    </div>
-    <div class="bg-section p-12 p-sm-20 rounded-10">
-        <h3 class="mb-0 mb-20">{{translate('header_content')}}</h3>
-        @foreach (json_decode($language) as $lang)
-                    <?php
-                    $translate = [];
-                    if (count($template['translations'])) {
-                        foreach ($template['translations'] as $translation) {
-                            if ($translation->locale == $lang && $translation->key == 'title') {
-                                $translate[$lang]['title'] = $translation->value;
-                            }
-                            if ($translation->locale == $lang && $translation->key == 'body') {
-                                $translate[$lang]['body'] = $translation->value;
-                            }
-
-                        }
-                    }
-                    ?>
-                <div class="tab-content" id="pills-tabContent">
-                    <div class="tab-pane fade {{ $lang == $defaultLang ? 'show active' : '' }} form-system-language-form" id="{{ $lang }}-form" aria-labelledby="{{ $lang }}-link" role="tabpanel">
-                        <div class="form-group mb-20">
-                            <label class="form-label" for="{{ $lang }}-main-title">
-                                {{ translate('title') }} ({{strtoupper($lang) }})
-                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_title') }}" data-bs-title="{{ translate('Enter_title') }}">
-                                    <i class="fi fi-sr-info"></i>
-                                </span>
-                            </label>
-                            <input type="text" name="title[{{$lang }}]" data-id="mail-title"
-                                   id="{{ $lang }}-main-title"
-                                   value="{{ $translate[$lang]['title'] ??  ($lang == 'en' ? $template['title'] : '')}}"
-                                   class="form-control" placeholder="{{translate('ex').' : '.translate('title')}}" required>
-                        </div>
-                        <input type="hidden" name="lang[]" value="{{$lang }}">
-                        <div class="form-group">
-                            <label class="form-label">
-                                {{ translate('mail_body') }} ({{strtoupper($lang) }})
-                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_description') }}" data-bs-title="{{ translate('Enter_description') }}">
-                                    <i class="fi fi-sr-info"></i>
-                                </span>
-                            </label>
-
-                            <textarea name="body[{{$lang }}]" data-id="mail-body" class="summernote form-control" required>{!! $translate[$lang]['body'] ?? ($lang == 'en' ? $template['body'] : '') !!}</textarea>
-                            <div class="summernote-preview d-none"></div>
-                        </div>
-
-                    </div>
-                </div>
-
-            @endforeach
-    </div>
-    @if(!in_array('icon',$template['hide_field']))
-    <div class="d-flex flex-column gap-20 bg-section p-12 p-sm-20 rounded">
-        <div>
-            <label for="mail-logo" class="form-label fw-semibold mb-1">
-                {{translate('Logo')}}
-            </label>
-            <p class="fs-12 mb-0">{{ translate('upload_your_template_logo.') }}</p>
-        </div>
-
-        <div class="upload-file">
-            <input type="file" data-picture="email_logo"
-                   name="logo"
-                   id="banner"
-                   class="upload-file__input single_file_input"
-                   data-max-size="{{ getFileUploadMaxSize() }}"
-                   accept="{{ getFileUploadFormats(skip: '.svg') }}"
-                   data-required-msg="{{ translate('logo_is_required') }}"
-                {{ empty($template->logo_full_url['path'] ?? dynamicAsset(path: 'public/assets/back-end/img/email-template/registration-success.png')) ? 'required' : '' }}>
-
-            <div class="upload-file__wrapper ratio-3-1">
-                <div class="upload-file-textbox text-center">
-                    <img width="34" height="34" class="svg"
-                         src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}"
-                         alt="image upload">
-                    <h6 class="mt-1 fw-medium lh-base text-center">
-                        <span class="text-info">
-                            {{ translate('Click to upload') }}
-                        </span>
-                        <br>
-                        {{ translate('or_drag_and_drop') }}
-                    </h6>
-                </div>
-                <img class="upload-file-img" loading="lazy"
-                     src="{{ $template->logo_full_url['path'] ?? dynamicAsset(path: 'public/assets/back-end/img/email-template/registration-success.png') }}"
-                     data-default-src="{{ $template->logo_full_url['path'] ?? dynamicAsset(path: 'public/assets/back-end/img/email-template/registration-success.png') }}"
-                     alt="">
-            </div>
-            <div class="overlay">
-                <div
-                    class="d-flex gap-10 justify-content-center align-items-center h-100">
-                    <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                        <i class="fi fi-sr-eye"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                        <i class="fi fi-rr-camera"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <x-media-guide for="email_logo" />
-    </div>
-    @endif
-    @if(!in_array('product_information',$template['hide_field']))
-    <div class="d-flex align-items-center justify-content-between gap-2 border rounded-10 p-12 p-sm-20 user-select-none">
-        <div>
-            <h3 class="mb-0">{{translate('product_Information')}}</h3>
-            <p class="fs-12 mb-0">{{translate('product_information_will_be_automatically_bind_from_database').' '.translate('if_you_do_not_want_to_see_the_information_in_the_mail').' '.translate('just_turn_the_switch_button_off').'.'}}</p>
-        </div>
-
-        <label class="switcher">
-            <input type="checkbox" class="switcher_input change-status" value="1" name="product_information_status" data-id="product-information" {{$template['product_information_status'] ==1 ? 'checked' : '' }}>
-            <span class="switcher_control"></span>
-        </label>
-    </div>
-    @endif
-    @if(!in_array('banner_image',$template['hide_field']))
-    <div class="d-flex flex-column gap-20 bg-section p-12 p-sm-20 rounded">
-        <div>
-            <label for="mail-logo" class="form-label fw-semibold mb-1">
-                {{translate('banner_image')}}
-            </label>
-            <p class="fs-12 mb-0">{{ translate('upload_your_forgot_password_logo.') }}</p>
-        </div>
-        <div class="upload-file">
-            <input type="file" data-picture="email_banner"  class="upload-file__input single_file_input"
-                name="banner_image" id="inputGroupFile01"
-                accept=".webp, .jpg, .jpeg, .png"  value="" >
-            <label
-                class="upload-file__wrapper ratio-3-1">
-                <div class="upload-file-textbox text-center">
-                    <div class="d-flex gap-2 align-items-center justify-content-center flex-wrap">
-                        <img width="34" height="34" class="svg" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}" alt="image upload">
-                        <h6 class="mt-1 fw-medium lh-base text-center">
-                            <span class="text-info">{{ translate('Click to upload') }}</span>
-                            <br>
-                            {{ translate('or drag and drop') }}
-                        </h6>
-                    </div>
-                </div>
-                <img class="upload-file-img" loading="lazy" src="" data-default-src="" alt="">
-            </label>
-            <div class="overlay">
-                <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                    <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                        <i class="fi fi-sr-eye"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                        <i class="fi fi-rr-camera"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-        <x-media-guide for="email_banner" />
-    </div>
-    @endif
-    @if(!in_array('button_content',$template['hide_field']))
-        <div class="bg-section p-12 p-sm-20 runded-10">
-            <label class="bg-white d-flex align-items-center justify-content-between gap-2 border rounded-10 p-3 user-select-none mb-3">
-                <div>
-                    <h3 class="mb-0">{{translate('button_content')}}</h3>
-                </div>
-
-                @if(!in_array('button_content_status',$template['hide_field']))
-                <label class="switcher">
-                    <input type="checkbox" class="switcher_input change-status" value="1" data-id="button-content" name="button_content_status" {{$template['button_content_status'] ==1 ? 'checked' : '' }} >
-                    <span class="switcher_control"></span>
-                </label>
+        </x-k.languages>
+        @foreach ($languages as $lang)
+            <div class="form-system-language-form k-tongue-sheet {{ $lang == $defaultLang ? '' : 'd-none' }}" id="{{ $lang }}-form" aria-labelledby="{{ $lang }}-link" role="tabpanel">
+                <input type="hidden" name="lang[]" value="{{ $lang }}">
+                @if ($lang != 'en')
+                    <p class="k-tongue-sheet__word"><x-k.icon name="info" :size="17" />{{ translate('what_stays_empty_here_is_sent_as_it_stands_in_the_english_sheet') }}</p>
                 @endif
-            </label>
-            <div class="row g-2">
-                <div class="col-lg-6">
-                    <div class="form-group">
-                        @foreach (json_decode($language) as $lang)
-                                <?php
-                                if (count($template['translations'])) {
-                                    $translate = [];
-                                    foreach ($template['translations'] as $translation) {
-                                        if ($translation->locale == $lang && $translation->key == 'button_name') {
-                                            $translate[$lang]['button_name'] = $translation->value;
-                                        }
-                                    }
-                                }
-                                ?>
-                        <div class="{{ $lang != 'en'? 'd-none':''}} form-system-language-form {{ $lang }}-form">
-
-                            <label for="button_name" class="form-label" for="{{ $lang }}-button-name">
-                                {{translate('button_name')}} ({{strtoupper($lang)}})
-                                <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="right" aria-label="{{translate('write_the_button_name_within_15_characters') }}" data-bs-title="{{translate('write_the_button_name_within_15_characters') }}">
-                                    <i class="fi fi-sr-info"></i>
-                                </span>
-                            </label>
-                            <input type="text"  id="{{ $lang }}-button-name" name="button_name[{{ $lang }}]"  data-id="button-content"
-                                value="{{ $translate[$lang]['button_name'] ?? ($lang == 'en' ? $template['button_name'] : '')}}"
-                                placeholder="{{translate('ex').' : '.translate('submit')}}" class="form-control">
-                        </div>
-                        @endforeach
-
-                    </div>
+                <x-k.field class="form-group" :label="translate('heading')" for="{{ $lang }}-main-title" :required="$lang == 'en'">
+                    <input type="text" name="title[{{$lang }}]" data-id="mail-title" id="{{ $lang }}-main-title" value="{{ $told($lang, 'title') }}" class="form-control" dir="auto" data-required-msg="{{ translate('title_field_is_required') }}" {{ $lang == 'en' ? 'required' : '' }}>
+                </x-k.field>
+                <div class="k-field form-group">
+                    <label class="k-field__label" for="{{ $lang }}-mail-body">{{ translate('text_of_the_letter') }}@if ($lang == 'en')<span class="k-field__required" aria-hidden="true">*</span>@endif</label>
+                    <textarea name="body[{{$lang }}]" id="{{ $lang }}-mail-body" data-id="mail-body" class="summernote form-control" {{ $lang == 'en' ? 'required' : '' }}>{!! $told($lang, 'body') !!}</textarea>
+                    <div class="summernote-preview d-none"></div>
                 </div>
-                @if(!in_array('button_url',$template['hide_field']))
-                <div class="col-lg-6">
-                    <div class="form-group">
-                        <label for="redirect_link" class="form-label">
-                            {{translate('redirect_link')}}
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="right" aria-label="{{translate('link_to_your_preferred_destination_that_will_work_when_someone_clicks_on_the_Button_Name') }}" data-bs-title="{{translate('link_to_your_preferred_destination_that_will_work_when_someone_clicks_on_the_Button_Name') }}">
-                                <i class="fi fi-sr-info"></i>
-                            </span>
-                        </label>
-                        <input type="text" id="redirect_link" name="button_url" data-id="button-link" value="{{$template['button_url']}}"
-                            placeholder="{{translate('ex').' : '.'www.google.com'}}" class="form-control" >
-                    </div>
-                </div>
+                @if(!in_array('button_content',$template['hide_field']))
+                    <x-k.field class="form-group" :label="translate('word_on_the_button')" for="{{ $lang }}-button-name" :hint="translate('best_with_15_letters_or_fewer')">
+                        <input type="text" id="{{ $lang }}-button-name" name="button_name[{{ $lang }}]" data-id="button-content" value="{{ $told($lang, 'button_name') }}" class="form-control" dir="auto">
+                    </x-k.field>
                 @endif
+                <x-k.field class="form-group" :label="translate('last_words_before_the_greeting')" for="{{ $lang }}-footer-text">
+                    <textarea class="form-control" rows="2" dir="auto" data-maxlength="150" name="footer_text[{{ $lang }}]" data-id="footer-text" id="{{ $lang }}-footer-text">{{ $told($lang, 'footer_text') }}</textarea>
+                    <div class="d-flex justify-content-end"><x-k.room :most="150" /></div>
+                </x-k.field>
+                <x-k.field class="form-group" :label="translate('whose_letter_it_is_at_the_very_end')" for="{{ $lang }}-copyright-text">
+                    <textarea class="form-control" rows="2" dir="auto" data-maxlength="100" name="copyright_text[{{ $lang }}]" data-id="copyright-text" id="{{ $lang }}-copyright-text">{{ $told($lang, 'copyright_text') }}</textarea>
+                    <div class="d-flex justify-content-end"><x-k.room :most="100" /></div>
+                </x-k.field>
             </div>
-        </div>
-    @endif
-    @if(!in_array('order_information',$template['hide_field']))
-    <div class="d-flex align-items-center justify-content-between gap-2 border rounded-10 p-12 p-sm-20 user-select-auto">
-        <div>
-            <h3>{{translate('order_information')}}</h3>
-            <p class="fs-12 mb-0">{{translate('order_Information_will_be_automatically_bind_from_database').'. '.translate('if_you_do_not_want_to_see_the_information_in_the_mail').'. '.translate('just_turn_the_switch_button_off').'.'}}</p>
-        </div>
-
-        <label class="switcher">
-            <input type="checkbox" class="switcher_input change-status" value="1" name="order_information_status" data-id="order-information" {{ $template['order_information_status'] ==1 ? 'checked' : '' }}>
-            <span class="switcher_control"></span>
-        </label>
-    </div>
-    @endif
-
-    <div class="bg-section p-12 p-sm-20 rounded-10 d-flex flex-column gap-3 gap-sm-20">
-        <h3 class="mb-0">{{translate('footer_content')}}</h3>
-        @foreach (json_decode($language) as $lang)
-                    <?php
-                    $translate = [];
-                    if (count($template['translations'])) {
-                        foreach ($template['translations'] as $translation) {
-                            if ($translation->locale == $lang && $translation->key == 'footer_text') {
-                                $translate[$lang]['footer_text'] = $translation->value;
-                            }
-                        }
-                    }
-                    ?>
-                <div class="{{ $lang != 'en'? 'd-none':''}} form-system-language-form {{ $lang }}-form">
-                    <div class="form-group mb-0">
-                        <label class="form-label" for="{{ $lang }}-footer-text">
-                            {{ translate('section_text') }} ({{strtoupper($lang) }})
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_section_text') }}" data-bs-title="{{ translate('Enter_section_text') }}">
-                                <i class="fi fi-sr-info"></i>
-                            </span>
-                        </label>
-                        <textarea class="form-control" rows="1"
-                            data-maxlength="150"
-                            name="footer_text[{{ $lang }}]" data-id="footer-text"
-                            id="{{ $lang }}-footer-text"
-                            placeholder="{{translate('ex').' : '.translate('please_contact_us_for_any_queries').','.translate('we_are_always_happy_to_help').'.'}}"
-                        >{{ $translate[$lang]['footer_text'] ?? ($lang == 'en' ? $template['footer_text'] : '')}}</textarea>
-                        <div class="d-flex justify-content-end">
-                            <span class="text-body-light">0/100</span>
-                        </div>
-                    </div>
-                </div>
+        @endforeach
+        <div class="k-filled-in">
+            <p>{{ translate('touch_a_word_and_it_stands_where_you_were_writing_the_letter_fills_it_in') }}</p>
+            @foreach (WhatALetterIsFor::filledIn(reader: $template['user_type'], letter: $template['template_name'], textOfToday: $template['title'] . $template['body']) as $sign => $itsMeaning)
+                <button type="button" data-k-filled-in="{{ $sign }}"><b>{{ $itsMeaning }}</b><bdi dir="ltr">{{ $sign }}</bdi></button>
             @endforeach
-            @foreach (json_decode($language) as $lang)
-                    <?php
-                    if (count($template['translations'])) {
-                        $translate = [];
-                        foreach ($template['translations'] as $translation) {
-                            if ($translation->locale == $lang && $translation->key == 'copyright_text') {
-                                $translate[$lang]['copyright_text'] = $translation->value;
-                            }
-                        }
-                    }
-                    ?>
-                <div class="{{ $lang != 'en'? 'd-none':''}} form-system-language-form {{ $lang }}-form">
-                    <div class="form-group">
-                        <label class="form-label" for="{{ $lang }}-copyright-text">
-                            {{ translate('copyright_content') }} ({{strtoupper($lang) }})
-                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_copyright_content') }}" data-bs-title="{{ translate('Enter_copyright_content') }}">
-                                <i class="fi fi-sr-info"></i>
-                            </span>
-                        </label>
-                        <textarea class="form-control" rows="1"
-                            data-maxlength="100"
-                            name="copyright_text[{{ $lang }}]" data-id="copyright-text"
-                            id="{{ $lang }}-copyright-text"
-                            placeholder="{{translate('ex').' : '.translate('copyright').' @ '.translate('all_right_reserved')}}"
-                        >{{ $translate[$lang]['copyright_text'] ?? ($lang == 'en' ? $template['copyright_text'] : '')}}</textarea>
-                        <div class="d-flex justify-content-end">
-                            <span class="text-body-light">0/100</span>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-            <div>
-                <label class="form-label">
-                    {{translate('page_links')}}
-                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_page_links') }}" data-bs-title="{{ translate('Enter_page_links') }}">
-                        <i class="fi fi-sr-info"></i>
-                    </span>
-                </label>
-                <div class="bg-white border rounded p-3 d-flex flex-column gap-3 gap-sm-20">
-                    <div class="row g-3">
-                        <div class="col-sm-6">
-                            <div class="form-check d-flex gap-1">
-                                <input type="checkbox" class="form-check-input checkbox--input" name="pages[privacy_policy]" data-from="pages" data-id="privacy-policy" id="privacy_policy" {{!empty($template['pages']) && in_array('privacy_policy',$template['pages'])? 'checked': (empty($template['pages']) ? 'checked' :'')}} >
-                                <label class="form-check-label" for="privacy_policy">{{translate('privacy_policy')}}</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-check d-flex gap-1">
-                                <input type="checkbox" class="form-check-input checkbox--input" name="pages[refund_policy]" data-from="pages" data-id="refund-policy" id="refund_policy" {{!empty($template['pages']) && in_array('refund_policy',$template['pages'])? 'checked': (empty($template['pages']) ? 'checked' :'')}}>
-                                <label class="form-check-label" for="refund_policy">{{translate('refund_policy')}}</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-check d-flex gap-1">
-                                <input type="checkbox" class="form-check-input checkbox--input" name="pages[cancellation_policy]" data-from="pages" data-id="cancellation-policy" id="cancellation_policy" {{!empty($template['pages']) && in_array('cancellation_policy',$template['pages']) ? 'checked': (empty($template['pages']) ? 'checked' :'')}}>
-                                <label class="form-check-label" for="cancellation_policy">{{translate('cancellation_policy')}}</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="form-check d-flex gap-1">
-                                <input type="checkbox" class="form-check-input checkbox--input" name="pages[contact_us]" data-from="pages" data-id="contact-us" id="contact_us" {{!empty($template['pages']) && in_array('contact_us',$template['pages'])? 'checked': (empty($template['pages']) ? 'checked' :'')}}>
-                                <label class="form-check-label" for="contact_us">{{translate('contact_us')}}</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
-                        <i class="fi fi-sr-lightbulb-on text-info"></i>
-                        <span>
-                            {{ translate('If_you_want_change_go_to') }}
-                            <a href="{{ route('admin.pages-and-media.list') }}" class="text-decoration-underline fw-semibold">
-                                {{ translate('business pages') }}
-                            </a>
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white border rounded p-3 d-flex flex-column gap-3 gap-sm-20">
-              <div class="row g-3">
-                    @foreach($socialMedia as $key=>$media)
-                        <div class="col-sm-6">
-                            <div class="form-check d-flex gap-1">
-                                <input type="checkbox" class="form-check-input checkbox--input" name="social_media[{{$media['name']}}]" data-from="social-media" data-id="{{$media['name']}}" id="{{$media['name']}}" {{!empty($template['social_media']) && in_array($media['name'],$template['social_media'])? 'checked': (empty($template['social_media']) ? 'checked' :'')}}>
-                                <label class="form-check-label"
-                                       for="{{$media['name']}}">{{$media['name']}}</label>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
-                    <i class="fi fi-sr-lightbulb-on text-info"></i>
-                    <span>
-                        {{ translate('If_you_want_change_go_to') }} <a href="{{ route('admin.pages-and-media.social-media') }}" class="text-decoration-underline fw-semibold">
-                            {{ translate('social_media_link') }}
-                        </a>
-                    </span>
-                </div>
-            </div>
+        </div>
     </div>
+</x-k.part>
 
+@if(!in_array('button_content',$template['hide_field']) && (!in_array('button_content_status',$template['hide_field']) || !in_array('button_url',$template['hide_field'])))
+    <x-k.part :title="translate('the_button_of_the_letter')">
+        @if(!in_array('button_content_status',$template['hide_field']))
+            <x-k.line kind="switch" :label="translate('the_letter_has_a_button')" for="k-letter-button">
+                <label class="switcher" for="k-letter-button"><input type="checkbox" id="k-letter-button" class="switcher_input change-status" value="1" data-id="button-content" name="button_content_status" {{$template['button_content_status'] ==1 ? 'checked' : '' }}><span class="switcher_control"></span></label>
+            </x-k.line>
+        @endif
+        @if(!in_array('button_url',$template['hide_field']))
+            <x-k.line :label="translate('where_the_button_leads')" for="redirect_link" :hint="translate('empty_leads_to_where_this_letter_always_led')">
+                <input type="text" id="redirect_link" name="button_url" data-id="button-link" dir="ltr" value="{{$template['button_url']}}" placeholder="https://" class="form-control">
+            </x-k.line>
+        @endif
+    </x-k.part>
+@endif
+
+@if(!in_array('product_information',$template['hide_field']) || !in_array('order_information',$template['hide_field']))
+    <x-k.part :title="translate('what_the_shop_fills_in')" :lead="translate('it_comes_from_the_order_itself')">
+        @if(!in_array('product_information',$template['hide_field']))
+            <x-k.line kind="switch" :label="translate('the_products_with_their_prices')" for="k-letter-products">
+                <label class="switcher" for="k-letter-products"><input type="checkbox" id="k-letter-products" class="switcher_input change-status" value="1" name="product_information_status" data-id="product-information" {{$template['product_information_status'] ==1 ? 'checked' : '' }}><span class="switcher_control"></span></label>
+            </x-k.line>
+        @endif
+        @if(!in_array('order_information',$template['hide_field']))
+            <x-k.line kind="switch" :label="translate('the_sheet_of_the_order')" for="k-letter-order">
+                <label class="switcher" for="k-letter-order"><input type="checkbox" id="k-letter-order" class="switcher_input change-status" value="1" name="order_information_status" data-id="order-information" {{ $template['order_information_status'] ==1 ? 'checked' : '' }}><span class="switcher_control"></span></label>
+            </x-k.line>
+        @endif
+    </x-k.part>
+@endif
+
+<x-k.part :title="translate('pictures_of_the_letter')" :lead="translate('without_a_picture_of_your_own_the_letter_wears_the_one_you_see_beside')">
+    <div class="k-letter-pictures">
+        {{-- The letters about an order have one picture and the panel keeps it as their icon: it is their logo. See LetterBrand::logoOf(). --}}
+        @if(!in_array('logo',$template['hide_field']))
+            <div class="k-field">
+                <label class="k-field__label" for="mail-logo">{{ in_array('icon', $template['hide_field']) ? translate('logo_at_the_top') : translate('picture_over_the_heading') }}</label>
+                <x-k.drop shape="{{ in_array('icon', $template['hide_field']) ? '3/1' : '1/1' }}" fit="contain" for="mail-logo" src="{{isset($template->image_full_url['path']) ? $template->image_full_url['path'] : ''}}">
+                    <input type="file" data-picture="email_icon" class="upload-file__input single_file_input" name="icon" id="mail-logo" data-image-id="{{ in_array('icon', $template['hide_field']) ? 'view-mail-logo' : 'view-mail-icon' }}" data-max-size="{{ min(getFileUploadMaxSize(), 1) }}" accept=".png,.jpg,.jpeg">
+                </x-k.drop>
+                <x-media-guide for="email_icon" />
+            </div>
+        @endif
+        @if(!in_array('icon',$template['hide_field']))
+            <div class="k-field">
+                <label class="k-field__label" for="banner">{{ translate('logo_at_the_top') }}</label>
+                <x-k.drop shape="3/1" fit="contain" for="banner" src="{{ $template->logo_full_url['path'] ?? '' }}">
+                    <input type="file" data-picture="email_logo" name="logo" id="banner" class="upload-file__input single_file_input" data-image-id="view-mail-logo" data-max-size="{{ min(getFileUploadMaxSize(), 1) }}" accept=".png,.jpg,.jpeg">
+                </x-k.drop>
+                <x-media-guide for="email_logo" />
+            </div>
+        @endif
+        @if(!in_array('banner_image',$template['hide_field']))
+            <div class="k-field">
+                <label class="k-field__label" for="inputGroupFile01">{{ translate('wide_picture') }}</label>
+                <x-k.drop shape="3/1" for="inputGroupFile01">
+                    <input type="file" data-picture="email_banner" class="upload-file__input single_file_input" name="banner_image" id="inputGroupFile01" accept=".webp, .jpg, .jpeg, .png">
+                </x-k.drop>
+                <x-media-guide for="email_banner" />
+            </div>
+        @endif
+    </div>
+</x-k.part>
+
+<x-k.part :title="translate('ways_at_the_foot')" :lead="translate('when_all_of_a_row_are_off_the_letter_shows_all_of_them')">
+    <x-k.line kind="whole" :label="translate('pages_of_the_shop')">
+        <x-slot:ask><a class="k-line__way" href="{{ route('admin.pages-and-media.list') }}">{{ translate('change_the_pages') }}</a></x-slot:ask>
+        <div class="k-foot-ways">
+            @foreach ($pages as $page => $itsLine)
+                <label for="{{ $page }}"><input type="checkbox" class="form-check-input checkbox--input" name="pages[{{ $page }}]" data-from="pages" data-id="{{ $itsLine }}" id="{{ $page }}" {{ empty($template['pages']) || in_array($page, $template['pages']) ? 'checked' : '' }}><span>{{ translate($page) }}</span></label>
+            @endforeach
+        </div>
+    </x-k.line>
+    <x-k.line kind="whole" :label="translate('social_media')">
+        <x-slot:ask><a class="k-line__way" href="{{ route('admin.pages-and-media.social-media') }}">{{ translate('change_the_links') }}</a></x-slot:ask>
+        <div class="k-foot-ways">
+            @forelse($socialMedia as $key=>$media)
+                <label for="{{ $media['name'] }}"><input type="checkbox" class="form-check-input checkbox--input" name="social_media[{{$media['name']}}]" data-from="social-media" data-id="{{$media['name']}}" id="{{$media['name']}}" {{ empty($template['social_media']) || in_array($media['name'],$template['social_media']) ? 'checked' : '' }}><span>{{ ucfirst($media['name']) }}</span></label>
+            @empty
+                <span class="k-foot-ways__none">{{ translate('no_link_to_social_media_yet') }}</span>
+            @endforelse
+        </div>
+    </x-k.line>
+</x-k.part>

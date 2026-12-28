@@ -22,12 +22,12 @@
     @else
         @php($visitor = $data['journey']['visitor'])
         <x-k.facts :items="[
-            [translate('first_seen'), dateForItsReaders($visitor->first_seen_at, 'j F Y · H:i')],
-            [translate('last_seen'), dateForItsReaders($visitor->last_seen_at, 'j F Y · H:i')],
-            [translate('first_touch'), WordsOfTheVisits::of(dimension: 'source', key: (string) $visitor->first_source) . ' · ' . WordsOfTheVisits::of(dimension: 'medium', key: (string) $visitor->first_medium)],
+            [translate('first_seen'), dateForItsReaders($visitor->first_seen_at, 'j F Y H:i')],
+            [translate('last_seen'), dateForItsReaders($visitor->last_seen_at, 'j F Y H:i')],
+            [translate('first_touch'), collect([WordsOfTheVisits::of(dimension: 'source', key: (string) $visitor->first_source), WordsOfTheVisits::of(dimension: 'medium', key: (string) $visitor->first_medium)])->unique()->implode(' – ')],
             [translate('visits'), number_format($visitor->sessions)],
             [translate('orders'), number_format($visitor->orders)],
-            [translate('signed_in_first_on'), $visitor->identified_at ? dateForItsReaders($visitor->identified_at, 'j F Y · H:i') : null],
+            [translate('signed_in_first_on'), $visitor->identified_at ? dateForItsReaders($visitor->identified_at, 'j F Y H:i') : null],
         ]">
             <div><dt>{{ translate('lifetime_revenue') }}</dt><dd @if (!$data['has_one_money']) data-k-tip="{{ translate('totals_of_different_currencies_are_not_added') }}" @endif>{{ $data['has_one_money'] ? amountWithCode(amount: $visitor->revenue, currencyCode: $data['currency_code']) : '—' }}</dd></div>
         </x-k.facts>
@@ -38,8 +38,12 @@
     @foreach ($data['journey']['sessions'] as $session)
         <section class="k-pane k-walk">
             <header class="k-pane__head">
-                <h3 class="k-title">{{ translate('visit') }}: {{ dateForItsReaders($session->started_at, 'l j F · H:i') }}</h3>
-                <span class="k-note">{{ WordsOfTheVisits::of(dimension: 'source', key: (string) $session->source) }} · {{ WordsOfTheVisits::of(dimension: 'medium', key: (string) $session->medium) }}@if ($session->campaign) · <bdi>{{ $session->campaign }}</bdi>@endif · {{ WordsOfTheVisits::of(dimension: 'device', key: (string) $session->device) }} · {{ translate('pageviews') }}: {{ $session->pageviews }} · {{ translate('time_on_the_shop') }}: <span class="k-num">{{ gmdate($session->duration_seconds >= 3600 ? 'H:i:s' : 'i:s', $session->duration_seconds) }}</span></span>
+                <h3 class="k-title">{{ translate('visit') }}: {{ dateForItsReaders($session->started_at, 'l j F H:i') }}</h3>
+                <ul class="k-walk__of">
+                    @foreach (collect([WordsOfTheVisits::of(dimension: 'source', key: (string) $session->source), WordsOfTheVisits::of(dimension: 'medium', key: (string) $session->medium), $session->campaign, WordsOfTheVisits::of(dimension: 'device', key: (string) $session->device)])->filter()->unique() as $said)<li><bdi>{{ $said }}</bdi></li>@endforeach
+                    <li>{{ translate('pageviews') }}: <span class="k-num">{{ $session->pageviews }}</span></li>
+                    <li>{{ translate('time_on_the_shop') }}: <span class="k-num">{{ gmdate($session->duration_seconds >= 3600 ? 'H:i:s' : 'i:s', $session->duration_seconds) }}</span></li>
+                </ul>
             </header>
             @php($steps = collect($data['journey']['events'][$session->id] ?? [])->chunkWhile(static fn (object $event, int $at, $sofar): bool => $event->name === $sofar->last()->name && $event->occurred_at === $sofar->last()->occurred_at))
             @if ($steps->isEmpty())
@@ -52,7 +56,7 @@
                         <li @class(['is-order' => $event->name === 'order_placed'])>
                             <time datetime="{{ $event->occurred_at }}">{{ Carbon::parse($event->occurred_at)->format('H:i:s') }}</time>
                             <strong>{{ WordsOfTheVisits::of(dimension: 'event', key: $event->name) }}@if ($together->count() > 1) <span class="k-num">×{{ $together->count() }}</span>@endif</strong>
-                            @if ($places->isNotEmpty())<span @if ($places->count() > 2) data-k-tip="{{ $places->implode(' · ') }}" @endif><bdi>{{ $places->first() }}</bdi>@if ($places->count() > 1) – <bdi>{{ $places->last() }}</bdi>@endif</span>@endif
+                            @if ($places->isNotEmpty())<span @if ($places->count() > 2) tabindex="0" data-k-tip="{{ WordsOfTheVisits::of(dimension: 'event', key: $event->name) }}" data-k-tip-note="{{ $places->implode("\n") }}" @endif><bdi>{{ $places->first() }}</bdi>@if ($places->count() > 1) – <bdi>{{ $places->last() }}</bdi>@endif</span>@endif
                         </li>
                     @endforeach
                 </ol>

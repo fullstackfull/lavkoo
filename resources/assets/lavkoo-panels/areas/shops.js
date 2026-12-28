@@ -101,7 +101,7 @@
                 var line = panels.create('li', asked.querySelector('[type="checkbox"]').checked ? 'is-must' : '');
                 line.dataset.kKind = asked.querySelector('select').value;
                 line.append(panels.create('b', '', known[label] || label || '…'), panels.create('i', '', asked.querySelector('[name="placeholder_text[]"]').value));
-                line.querySelectorAll('b, i').forEach(function (part) { part.setAttribute('dir', 'auto'); });
+                line.querySelectorAll('b, i').forEach(function (part) { if (/\p{L}/u.test(part.textContent)) part.setAttribute('dir', 'auto'); });
                 return line;
             }));
         }

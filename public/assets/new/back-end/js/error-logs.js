@@ -1,66 +1,30 @@
 'use strict'
-$('.add-redirect-link').on('click',function(){
-    $('#add-edit-modal input').val('');
-    $('#add-edit-modal input[name="_token"]').val($('meta[name="_token"]').attr('content'));
-    $('#add-edit-modal input[name= redirect_status]').val('').trigger('change');
-    $('#add-edit-modal input[name=id]').val($(this).data('id'));
+// Addresses that were not found: the window that leads one of them somewhere, and the ones that are chosen to be deleted.
+$(document).on('click', '.add-redirect-link, .edit-redirect-link', function () {
+    const kept = this.dataset;
+    const form = document.querySelector('#add-edit-modal form');
+    form.elements.id.value = kept.id;
+    form.elements.redirect_url.value = kept.redirectUrl || '';
+    form.elements.redirect_status.value = kept.redirectStatus === '302' ? '302' : '301';
+    form.querySelector('[data-k-lost-from]').textContent = kept.kFrom || '';
+    form.dispatchEvent(new Event('change', { bubbles: true }));
     $('#add-edit-modal').modal('show');
-})
-
-$('.edit-redirect-link').on('click',function(){
-    $('#add-edit-modal input[name=id]').val($(this).data('id'));
-    $('#add-edit-modal input[name=redirect_url]').val($(this).data('redirect-url'));
-    let logsRedirectStatus301 = $('#logs_redirect_status_301');
-    let logsRedirectStatus302 = $('#logs_redirect_status_302');
-    if ($(this).data('redirect-status').toString() === '301') {
-        logsRedirectStatus301.prop('checked', true);
-        logsRedirectStatus302.prop('checked', false);
-    } else {
-        logsRedirectStatus301.prop('checked', false);
-        logsRedirectStatus302.prop('checked', true);
-    }
-    $('#add-edit-modal').modal('show');
-})
-
-let checkedIds = [];
-document.getElementById('master-check-box').addEventListener('change', function() {
-    let checkboxes = document.querySelectorAll('.row-check-box');
-    checkboxes.forEach(function(checkbox) {
-        checkbox.checked = document.getElementById('master-check-box').checked;
-        updateCheckedIds(checkbox);
-    });
-    clearLogShowHide();
-});
-document.querySelectorAll('.row-check-box').forEach(function(checkbox) {
-    checkbox.addEventListener('change', function() {
-        updateCheckedIds(checkbox);
-        updateVisibility();
-        clearLogShowHide();
-    });
 });
 
-
-function updateVisibility() {
-    const anyUnchecked = Array.from(document.querySelectorAll('.row-check-box')).some(checkbox => !checkbox.checked);
-    document.getElementById('master-check-box').checked = !anyUnchecked;
-}
-function clearLogShowHide(){
-    if (checkedIds.length === 0) {
-        $('#clear-all-log').addClass('d-none')
-    }else {
-        $('#clear-all-log').removeClass('d-none')
-    }
-}
-function updateCheckedIds(checkbox) {
-    if (checkbox.checked) {
-        if (!checkedIds.includes(parseInt(checkbox.value))) {
-            checkedIds.push(parseInt(checkbox.value));
-        }
-    } else {
-        checkedIds = checkedIds.filter(id => id !== parseInt(checkbox.value));
-    }
-    $('#selected-ids').empty();
-    checkedIds.forEach(function(id) {
-        $('#selected-ids').append(`<input name="selected-ids[]" value="${id}" hidden>`);
-    })
-}
+(function () {
+    const all = document.getElementById('master-check-box');
+    if (!all) return;
+    const boxes = [...document.querySelectorAll('.row-check-box')];
+    const go = document.getElementById('clear-all-log');
+    const show = () => {
+        const chosen = boxes.filter((box) => box.checked);
+        all.checked = chosen.length === boxes.length;
+        all.indeterminate = chosen.length > 0 && !all.checked;
+        go.classList.toggle('d-none', chosen.length === 0);
+        go.querySelector('[data-k-chosen]').textContent = chosen.length;
+        document.getElementById('selected-ids').replaceChildren(...chosen.map((box) => Object.assign(document.createElement('input'), { type: 'hidden', name: 'selected-ids[]', value: box.value })));
+    };
+    all.addEventListener('change', () => { boxes.forEach((box) => { box.checked = all.checked; }); show(); });
+    boxes.forEach((box) => box.addEventListener('change', show));
+    show();
+})();

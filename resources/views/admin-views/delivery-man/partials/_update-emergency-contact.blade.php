@@ -1,35 +1,21 @@
+{{-- The window in which one number of the address book is changed. Expects `emergencyContact`. --}}
 <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content shadow-lg">
-        <div class="modal-header border-0 pb-0 d-flex justify-content-between">
-            <h3 class="modal-title product-title">{{translate('update_emergency_contact')}} </h3>
-            <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-            </button>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="k-contact-title">{{translate('change_this_number')}}</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
         </div>
-        <div class="modal-body px-4 px-sm-5 pt-0 mt-3">
-            <form action="{{route('admin.delivery-man.emergency-contact.update',['id'=>$emergencyContact['id']])}}" method="post">
+        <div class="modal-body">
+            <form action="{{route('admin.delivery-man.emergency-contact.update',['id'=>$emergencyContact['id']])}}" method="post" class="k-numbers__edit">
                 @csrf
-                <div class="row gy-4 mb-4">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label class="form-label d-flex" for="f_name">{{translate('contact_name')}} <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control" placeholder="{{translate('contact_name')}}" value="{{$emergencyContact['name']}}" required>
-                        </div>
-                    </div>
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label class="form-label d-flex" for="exampleFormControlInput1">{{translate('phone')}} <span class="text-danger">*</span></label>
-                            <div class="input-group mb-3">
-                                <input value="{{$emergencyContact['phone']}}" type="tel" name="phone" class="form-control" placeholder="{{translate('ex').':'.'017********'}}" required>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="d-flex gap-3 justify-content-end">
-                    <button type="submit" class="btn btn-primary px-4">{{translate('update')}}</button>
-                </div>
+                <x-k.field :label="translate('contact_name')" for="contact-name-now" required>
+                    <input type="text" name="name" id="contact-name-now" class="k-input" dir="auto" value="{{$emergencyContact['name']}}" required>
+                </x-k.field>
+                <x-k.field :label="translate('phone')" for="contact-phone-now" required>
+                    <input value="{{ str_starts_with($emergencyContact['phone'], '+') ? $emergencyContact['phone'] : \App\Models\DeliveryMan::countryCodeWithItsPlus($emergencyContact['country_code']) . $emergencyContact['phone'] }}" type="tel" name="phone" id="contact-phone-now" class="k-input" required>
+                </x-k.field>
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('save_Changes') }}</button>
             </form>
-
         </div>
     </div>
 </div>

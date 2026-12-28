@@ -4,7 +4,7 @@
     $boxed = !in_array($uspStyle, ['plain', 'dark'], true);
 @endphp
 @if (count($blocks))
-    <div class="ml-grid ml-usps {{ $uspStyle === 'dark' ? 'ml-usp-dark' : '' }}" @if ($uspStyle === 'dark') data-lk-scheme="dark" @endif>
+    <div class="ml-grid ml-usps {{ $uspStyle === 'dark' ? 'ml-usp-dark' : '' }}{{ empty($s['columns_mobile']) ? ' is-pairs' : '' }}" @if ($uspStyle === 'dark') data-lk-scheme="dark" @endif>
         @foreach ($blocks as $card)
             <div class="ml-reveal">
                 <a class="ml-usp {{ $boxed ? 'is-boxed' : '' }}" @if ($card['link']) href="{{ $card['link'] }}" @endif>

@@ -75,7 +75,7 @@ function updateProductQuantity() {
     let totalQuantity = 0;
     let quantityElements = $('input[name^="qty_"]');
     for (let i = 0; i < quantityElements.length; i++) {
-        totalQuantity += parseInt(quantityElements.eq(i).val());
+        totalQuantity += parseInt(quantityElements.eq(i).val(), 10) || 0;
     }
     if (quantityElements.length > 0) {
         elementCurrentStock.attr("readonly", true);

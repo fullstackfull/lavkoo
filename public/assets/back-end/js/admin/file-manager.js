@@ -53,7 +53,7 @@ $(document).on("click", ".view-image-in-modal", function () {
         modalTitle.text(imgTitle);
         modalImage.attr("src", imgSrc);
         modalLink.attr("href", imgLink);
-        modalCopyPath.attr("data-path", imgPath);
+        modalCopyPath.attr("data-path", imgPath).data("path", imgPath);
         modalElement.modal("show");
     }
 });

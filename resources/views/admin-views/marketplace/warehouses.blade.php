@@ -44,7 +44,7 @@
                     @foreach ($waiting as $one)
                         <li><a href="{{ route('admin.marketplace.warehouses.index', ['product_id' => $one['id']]) }}">
                             <img src="{{ $one['picture'] }}" alt="" loading="lazy" width="64" height="76">
-                            <span><b><bdi>{{ $one['name'] }}</bdi></b><small>@if ($one['market']){{ $one['market'] }} · @endif{{ translate('without_a_place') }}: <span class="k-num">{{ number_format($one['left']) }}</span></small></span>
+                            <span><b><bdi>{{ $one['name'] }}</bdi></b><small>@if ($one['market'])<bdi>{{ $one['market'] }}</bdi>@endif<span>{{ translate('without_a_place') }}: <b class="k-num">{{ number_format($one['left']) }}</b></span></small></span>
                         </a></li>
                     @endforeach
                 </ul>

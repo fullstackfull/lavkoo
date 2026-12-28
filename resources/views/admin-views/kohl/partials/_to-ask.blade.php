@@ -21,9 +21,18 @@
     </x-k.choose>
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'drop', 'says' => translate('the_place_a_picture_is_laid_down_in'), 'use' => '&lt;x-k.drop shape="2/1" :src="…">&lt;input type="file" class="upload-file__input single_file_input" name="…">&lt;/x-k.drop>', 'on' => 'k-specimen__stage--drops'])
-    <x-k.drop><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="1"></x-k.drop>
-    <x-k.drop shape="2/1" :src="dynamicAsset(path: 'public/assets/lavkoo/scenes/shelf.webp')" :can-be-removed="true"><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="2"></x-k.drop>
-    <x-k.drop round><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="3"></x-k.drop>
+    <div>
+        <x-k.drop><input type="file" data-picture="product" class="upload-file__input single_file_input" accept="image/*" aria-label="1"></x-k.drop>
+        <x-media-guide for="product" />
+    </div>
+    <div>
+        <x-k.drop shape="2/1" :src="dynamicAsset(path: 'public/assets/lavkoo/scenes/shelf.webp')" :can-be-removed="true"><input type="file" data-picture="notification" class="upload-file__input single_file_input" accept="image/*" aria-label="2"></x-k.drop>
+        <x-media-guide for="notification" />
+    </div>
+    <div>
+        <x-k.drop round><input type="file" data-picture="person" class="upload-file__input single_file_input" accept="image/*" aria-label="3"></x-k.drop>
+        <x-media-guide for="person" />
+    </div>
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'languages, save', 'says' => translate('a_text_in_every_language_and_the_bar_that_names_what_was_changed'), 'use' => '&lt;x-k.languages>…&lt;/x-k.languages> … &lt;x-k.save>&lt;x-k.button variant="primary" type="submit">…&lt;/x-k.button>&lt;/x-k.save>'])
     <form data-k-of-no-address id="k-demo-form">
@@ -55,6 +64,11 @@
                 </x-k.look>
             </x-slot:side>
         </x-k.bench>
+    </form>
+@endcomponent
+@component('admin-views.kohl.partials._specimen', ['name' => 'counted', 'says' => translate('the_word_beside_a_number_follows_the_number'), 'use' => '&lt;span class="k-unit">&lt;input name="days">&lt;x-k.counted class="k-unit__of" of="day" field="days" :count="$days" />&lt;/span>'])
+    <form class="k-specimen__row" onsubmit="return false">
+        <label class="k-unit"><input class="k-input" name="k-demo-days" type="number" min="1" max="365" value="14" aria-label="{{ translate('days') }}"><x-k.counted class="k-unit__of" of="day" field="k-demo-days" :count="14" /></label>
     </form>
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'day', 'says' => translate('a_day_is_written_in_the_language_of_the_reader'), 'use' => '&lt;label class="k-day">&lt;span>…&lt;/span>&lt;b class="k-day__said">&lt;/b>&lt;x-k.icon name="calendar" />&lt;input type="date">&lt;/label>'])

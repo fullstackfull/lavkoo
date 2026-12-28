@@ -114,6 +114,12 @@ class CampaignMarketTest extends TestCase
 
         $this->assertEqualsCanonicalizing(['Kuwaiti hero', 'Everywhere hero'], $this->overlayNamesIn('KW'));
         $this->assertSame(['Everywhere hero'], $this->overlayNamesIn('AE'));
+
+        $campaigns = ExperienceCampaign::query()->withoutGlobalScopes()->get();
+        $this->assertEqualsCanonicalizing(['Kuwaiti hero', 'Everywhere hero'], array_map(
+            static fn (array $seen): string => $seen['campaign']->name,
+            array_values(\App\Services\Commerce\CampaignCalendar::seenNow(campaigns: $campaigns)),
+        ), 'the head of the campaigns names something else than the shop shows');
     }
 
     public function test_an_employee_restricted_to_kuwait_is_offered_kuwait_only(): void

@@ -7,10 +7,10 @@
         "forms": [
             "admin.commerce.campaigns.coupons.update"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 13,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A pocket of the campaign that opens on the stage: the tickets put into it stick out of it, the others lie below by market and are put in by a touch."
     },
     "resources/views/admin-views/commerce/campaigns.blade.php": {
         "name": "Campaigns",
@@ -22,10 +22,10 @@
             "admin.commerce.campaigns.store",
             "admin.commerce.campaigns.update"
         ],
-        "tables": 1,
-        "fields": 6,
-        "old look": 20,
-        "state": "waits"
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shops stand in a street, each as its small home page with what hangs there now; one shop is its page with four places and the days of its campaigns as ribbons under a line of light for today; the form dresses the page beside it."
     },
     "resources/views/admin-views/commerce/collections.blade.php": {
         "name": "Dynamic Collections",
@@ -39,7 +39,7 @@
         ],
         "tables": 1,
         "fields": 7,
-        "old look": 20,
+        "old look": 14,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/experiments.blade.php": {
@@ -54,7 +54,7 @@
         ],
         "tables": 1,
         "fields": 2,
-        "old look": 20,
+        "old look": 14,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/segments.blade.php": {
@@ -62,14 +62,17 @@
         "kind": "page",
         "address": "/admin/commerce/segments",
         "seen by": "the head office",
+        "windows": [
+            "'segment-' . $segment->id . '-delete'"
+        ],
         "forms": [
             "admin.commerce.segments.delete",
             "admin.commerce.segments.store",
             "admin.commerce.segments.update"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 18,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each group is a ring of all customers with its own light in it, as large as it really is, and is said as one sentence; the form builds that sentence line by line."
     }
 }

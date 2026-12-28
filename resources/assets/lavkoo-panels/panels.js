@@ -343,6 +343,7 @@
         const page = document.querySelector('.v2-main');
         if (page) new MutationObserver(nameWhatArrives).observe(page, { childList: true, subtree: true });
         document.addEventListener('v2:page-loaded', pageIsReady);
+        document.addEventListener('change', ({ target }) => { if (target.matches?.('[data-k-goes]')) location.assign(target.value); });
         window.addEventListener('resize', keepHeadsOfLongTables, { passive: true });
         window.addEventListener('resize', makeRoomForNotices, { passive: true });
         const noticesChange = new MutationObserver(makeRoomForNotices);

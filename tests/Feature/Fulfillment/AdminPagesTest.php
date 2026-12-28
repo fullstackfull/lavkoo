@@ -25,7 +25,6 @@ use App\Services\Fulfillment\ProviderOrderDispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Js;
 use Illuminate\Testing\TestResponse;
 
 class AdminPagesTest extends AdminPagesTestCase
@@ -620,7 +619,7 @@ class AdminPagesTest extends AdminPagesTestCase
     {
         $held = $this->shipment(100, ProviderCode::TorodPoint, FulfillmentStatus::Held, ['hold_reason' => HoldReason::CITY_UNMAPPED]);
         $page = fn (): string => $this->get(route('admin.fulfillment-providers.fulfillments.show', $held->id))->assertOk()->getContent();
-        $confirmation = static fn (string $key): string => 'return confirm(' . Js::from(translate($key)) . ')';
+        $confirmation = static fn (string $key): string => 'data-k-sure="' . e(translate($key)) . '"';
 
         $this->enableProvider(ProviderCode::TorodPoint, ['dry_run' => false]);
         $live = $page();
@@ -670,7 +669,7 @@ class AdminPagesTest extends AdminPagesTestCase
 
         $html = $this->get(route('admin.fulfillment-providers.fulfillments.show', $unknown->id))->assertOk()->getContent();
 
-        $this->assertStringContainsString('return confirm(' . Js::from(translate('resend_order_confirmation')) . ')', $html);
+        $this->assertStringContainsString('data-k-sure="' . e(translate('resend_order_confirmation')) . '"', $html);
         $this->assertStringContainsString('a second order', translate('resend_order_confirmation'));
     }
 

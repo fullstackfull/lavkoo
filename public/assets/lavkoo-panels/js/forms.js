@@ -85,6 +85,17 @@
         } else if (picture.dataset.kStood) picture.src = picture.dataset.kStood;
         picture.hidden = !file && !picture.dataset.kStood;
     };
+    // The word beside a typed number follows it: 5 أيام, 14 يومًا, 1 day (the forms stand on the word, `countedWord()` in PHP chooses the same way).
+    const formFor = (forms, count) => {
+        const [one, few, many] = forms;
+        const lastTwo = Math.trunc(Math.abs(count)) % 100;
+        if (many === undefined) return few === undefined || count === 1 ? one : few;
+        return !Number.isInteger(count) || lastTwo < 3 ? one : lastTwo <= 10 ? few : many;
+    };
+    const countWords = (scope) => scope.querySelectorAll('[data-k-counted]').forEach((word) => {
+        const said = formFor(word.dataset.kForms.split('|'), Number(valueOf(word.dataset.kCounted, word)) || 0);
+        if (word.textContent !== said) word.textContent = said;
+    });
     const mirror = (bench) => {
         const show = () => {
             // Everything is read before anything is written, so that a long form is laid out once for a key and not once for a field.
@@ -127,6 +138,7 @@
         const buttons = [...select.options].map((option) => {
             const chip = create('button', 'k-markets__chip', option.dataset.kSays || option.textContent.trim());
             chip.type = 'button';
+            if (option.dataset.kPicture) chip.prepend(Object.assign(create('img', 'k-flag'), { src: option.dataset.kPicture, alt: '', width: 20, height: 20 }));
             chip.addEventListener('click', () => {
                 option.selected = !option.selected;
                 ['input', 'change'].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
@@ -183,7 +195,8 @@
         if (!form || !said) return;
         const quiet = said.textContent;
         const stood = new Map();
-        const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type));
+        // A hidden field a picker writes into says so with data-k-counts.
+        const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && (field.hasAttribute('data-k-counts') || !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type)));
         // data-k-needs names a group of which one field has to be filled. A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
         const missing = () => [...new Set(fields().filter((field) => {
             const line = field.closest(LINE);
@@ -221,7 +234,9 @@
         const field = sign.closest(LINE)?.querySelector('[data-maxlength], [maxlength]');
         const most = Number(field?.dataset.maxlength || field?.maxLength);
         if (!field || !(most > 0)) return;
+        const figure = sign.querySelector('.text-body-light');
         whenChanged(field, () => {
+            if (figure) figure.textContent = `${field.value.length}/${most}`;
             sign.style.setProperty('--k-used', Math.min(100, Math.round((field.value.length / most) * 100)));
             sign.classList.toggle('is-full', field.value.length >= most);
         });
@@ -250,19 +265,15 @@
         whenChanged(strip.closest('form, .offcanvas, .modal') || document.querySelector('.v2-main') || document.body, show);
     };
 
-    // ---- the pages beside this one
-    const way = (host) => {
-        const strip = host.querySelector('.k-way__strip');
-        const all = host.querySelector('.k-way__all');
+    // ---- a line that is longer than its place is drawn aside: its ends fade as long as something stands behind them, and what is chosen stands in its middle
+    const drawnAside = (strip, host = strip) => {
         const open = strip.querySelector('[aria-current]:not([aria-current="false"])');
-        host.querySelector('.k-way__list')?.replaceChildren(...[...strip.querySelectorAll('a')].map((link) => link.cloneNode(true)));
         const centre = () => { if (open) strip.scrollLeft += open.getBoundingClientRect().left + open.offsetWidth / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2; };
         const fade = () => {
             const box = strip.getBoundingClientRect();
-            const links = strip.querySelectorAll('a, button');
-            const [first, last] = [links[0], links[links.length - 1]].map((link) => link.getBoundingClientRect());
-            strip.classList.toggle('has-more-before', Math.min(first.left, last.left) < box.left - 2);
-            strip.classList.toggle('has-more-after', Math.max(first.right, last.right) > box.right + 2);
+            const parts = [...strip.querySelectorAll('a, button, form')].map((part) => part.getBoundingClientRect()).filter((part) => part.width);
+            strip.classList.toggle('has-more-before', parts.some((part) => part.left < box.left - 2));
+            strip.classList.toggle('has-more-after', parts.some((part) => part.right > box.right + 2));
             host.classList.toggle('is-long', strip.scrollWidth > strip.clientWidth + 2);
         };
         const lay = () => { host.classList.add('is-long'); fade(); };
@@ -273,6 +284,14 @@
         document.fonts?.ready.then(() => { lay(); centre(); });
         strip.addEventListener('scroll', fade, { passive: true });
         new ResizeObserver(lay).observe(strip);
+    };
+
+    // ---- the pages beside this one
+    const way = (host) => {
+        const strip = host.querySelector('.k-way__strip');
+        const all = host.querySelector('.k-way__all');
+        host.querySelector('.k-way__list')?.replaceChildren(...[...strip.querySelectorAll('a')].map((link) => link.cloneNode(true)));
+        drawnAside(strip, host);
         document.addEventListener('click', (event) => { if (all?.open && !all.contains(event.target)) all.open = false; });
         all?.addEventListener('keydown', (event) => { if (event.key === 'Escape') { all.open = false; all.querySelector('summary').focus(); } });
     };
@@ -295,9 +314,12 @@
         };
         return new Map(within(null).map((card) => [card, titled.get(card)]));
     };
+    // a picture counts where the page says so: chosen now, or laid down before
+    const countsAsPicture = (field) => field.type === 'file' && field.hasAttribute('data-k-counts');
+    const isFilled = (field) => (countsAsPicture(field) ? field.files.length > 0 || !!field.closest('.k-drop')?.querySelector('.upload-file-img')?.getAttribute('src') : String(field.value ?? '').trim() !== '');
     const filled = (part) => {
-        const fields = [...part.querySelectorAll('input, select, textarea')].filter((field) => !isTick(field) && !['hidden', 'file', 'button', 'submit'].includes(field.type) && !field.disabled && !field.closest('.modal, .offcanvas, .select2-container') && isAsked(field));
-        return fields.length ? Math.round((fields.filter((field) => String(field.value ?? '').trim() !== '').length / fields.length) * 100) : 100;
+        const fields = [...part.querySelectorAll('input, select, textarea')].filter((field) => !isTick(field) && (countsAsPicture(field) || !['hidden', 'file', 'button', 'submit'].includes(field.type)) && !field.disabled && !field.closest('.modal, .offcanvas, .select2-container') && isAsked(field));
+        return fields.length ? Math.round((fields.filter(isFilled).length / fields.length) * 100) : 100;
     };
     const contents = (string) => {
         const page = document.getElementById(string.dataset.kContents);
@@ -363,8 +385,10 @@
     onStart('[data-k-choose]', choose);
     onStart('[data-k-markets]', chips);
     onStart('[data-k-bench]', mirror);
+    onStart('form:has([data-k-counted])', (form) => whenChanged(form, () => countWords(form)));
     onStart('[data-k-save]', save);
     onStart('.k-day', day);
+    onStart('.k-view__quick', (strip) => drawnAside(strip));
     onStart('.k-look__fold', fold);
     onStart('.k-room', room);
     onStart('[data-k-way]', way);

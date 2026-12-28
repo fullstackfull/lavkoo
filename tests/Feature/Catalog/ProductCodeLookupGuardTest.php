@@ -161,16 +161,16 @@ class ProductCodeLookupGuardTest extends TestCase
         ],
         'C4' => [
             'resources/views/admin-views/order/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/deal/clearance-sale/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php' => 'countryTag(',
+            'resources/views/admin-views/deal/clearance-sale/partials/_search-product.blade.php' => 'admin-views.partials._market-of-a-product',
+            'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php' => 'admin-views.partials._market-of-a-product',
         ],
         'C5' => [
-            'resources/views/admin-views/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/partials/_select-product.blade.php' => 'countryTag(',
+            'resources/views/admin-views/partials/_search-product.blade.php' => 'admin-views.partials._market-of-a-product',
+            'resources/views/admin-views/partials/_select-product.blade.php' => 'admin-views.partials._market-of-a-product',
         ],
         'C6' => [
-            'resources/views/admin-views/partials/_search-product.blade.php' => 'countryTag(',
-            'resources/views/admin-views/partials/_select-product.blade.php' => 'countryTag(',
+            'resources/views/admin-views/partials/_search-product.blade.php' => 'admin-views.partials._market-of-a-product',
+            'resources/views/admin-views/partials/_select-product.blade.php' => 'admin-views.partials._market-of-a-product',
         ],
         'D7' => [
             'app/Http/Controllers/Admin/SalesChannels/Support/ProductDirectory.php' => 'tagPickerRows(',

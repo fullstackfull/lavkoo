@@ -1,5 +1,5 @@
 // ---- the warehouses are a street at night: a house for each, its boxes in the light of the open door
-.k-street { margin-bottom: 34px; padding: 26px 26px 18px; ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); gap: 30px 0; margin: 0; padding: 0; list-style: none; } }
+.k-street { margin-bottom: 34px; padding: 26px 26px 20px; ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); gap: 30px 0; margin: 0; padding: 0; list-style: none; } }
 .k-house { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; align-content: start; gap: 3px; min-width: 0; margin: 0; padding-inline: 14px; }
 .k-house__front { position: relative; display: grid; justify-items: center; margin: 0 -14px 14px; border-bottom: 2px solid var(--p-line-strong); svg { display: block; width: min(196px, 92%); height: auto; overflow: visible; } }
 .k-house__walls { fill: #123f2e; stroke: rgb(236 208 166 / .34); stroke-width: 1.4; }
@@ -19,12 +19,14 @@
 .k-house__what { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: 14px; color: var(--p-text-2); > span { display: inline-flex; gap: 5px; } b { font-weight: 600; color: var(--p-text); } }
 .k-house__more { display: flex; align-content: flex-start; flex-wrap: wrap; gap: 0 12px; margin: 0; font-size: 13px; line-height: 1.6; color: var(--p-muted); }
 .k-house__default { font-weight: 700; color: var(--p-sand); }
-.k-house__markets { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; li { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--p-text-2); } }
-.k-street__key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 24px 0 0; padding: 14px 14px 0; border-top: 1px solid var(--p-line); font-size: 13px; color: var(--p-muted); b { color: var(--p-text); } }
+.k-house__for.k-house__for { margin: 8px 0 0; font-size: 13px; color: var(--p-muted); }
+.k-house__markets { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; padding: 0; list-style: none; li { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--p-text-2); } }
+.k-pane .k-street__key.k-street__key { margin-top: 30px; }
+.k-street__key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 14px 14px 0; border-top: 1px solid var(--p-line); font-size: 13px; color: var(--p-muted); b { color: var(--p-text); } }
 
 // ---- where one product stands
 .k-spot__ask { display: grid; grid-template-columns: minmax(0, 460px) max-content; align-items: end; gap: 8px 12px; margin: 0 0 26px; > label { grid-column: 1 / -1; margin: 0; font-size: 19px; font-weight: 800; color: var(--p-text); } > .k-btn { justify-self: start; min-height: 44px; margin-bottom: 2px; } }
-.k-spot__waiting { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 34px; margin: 10px 0 0; padding: 0; list-style: none; li { margin: 0; border-bottom: 1px solid var(--p-line); } a { display: flex; align-items: center; gap: 16px; padding: 12px 4px; color: var(--p-text); text-decoration: none; &:hover b { color: var(--p-link); } } img { flex: none; width: 58px; height: 70px; object-fit: cover; border-radius: 29px 29px 9px 9px; filter: brightness(var(--p-photo)); } span { min-width: 0; } b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.45; } small { display: inline-flex; gap: 5px; font-size: 13.5px; color: var(--p-muted); .k-num { font-weight: 700; color: var(--p-text-2); } } }
+.k-spot__waiting { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 34px; margin: 10px 0 0; padding: 0; list-style: none; li { margin: 0; border-bottom: 1px solid var(--p-line); } a { display: flex; align-items: center; gap: 16px; padding: 12px 4px; color: var(--p-text); text-decoration: none; &:hover b { color: var(--p-link); } } img { flex: none; width: 58px; height: 70px; object-fit: cover; border-radius: 29px 29px 9px 9px; filter: brightness(var(--p-photo)); } span { min-width: 0; } b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.45; } small { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 13.5px; color: var(--p-muted); b { display: inline; } .k-num { font-weight: 700; color: var(--p-text-2); } } }
 .k-stands { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 0 30px; align-items: start; }
 .k-stands__photo { width: 132px; height: 160px; object-fit: cover; border-radius: 66px 66px 16px 16px; box-shadow: 0 7px 0 -2px var(--p-shelf); filter: brightness(var(--p-photo)); }
 .k-stands__said { min-width: 0; h2 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.4; } > p { margin: 2px 0 18px; font-size: 14.5px; color: var(--p-text-2); b { font-size: 17px; font-weight: 700; color: var(--p-text); } } }

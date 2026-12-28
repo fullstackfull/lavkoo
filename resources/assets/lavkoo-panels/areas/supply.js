@@ -6,7 +6,7 @@
 
     // A product is found by its name: what is written asks the server, what is chosen puts its number into the field of the page.
     const find = (frame) => {
-        const number = frame.querySelector('input[type="number"]');
+        const number = frame.querySelector('input');
         const words = create('input', 'form-control k-find__words');
         const list = create('ul', 'k-find__list');
         const one = create('button', 'k-find__one');
@@ -29,12 +29,15 @@
         document.querySelector(`label[for="${number.id}"]`)?.setAttribute('for', words.id);
 
         const picture = (product) => {
-            const said = create('span'), name = create('b', '', product.name), more = create('small', '', [product.market, `#${product.id}`].filter(Boolean).join(' · '));
+            const said = create('span'), name = create('b', '', product.name ?? product.name_ar), more = create('small');
+            const facts = [product.market, product.name_en, product.region, product.code, product.prefix, `#${product.id}`, product.selected ? '✓' : ''];
+            name.dir = 'auto';
+            more.append(...facts.filter(Boolean).map((fact) => create('bdi', '', fact)));
+            said.append(name, more);
+            if (!product.picture) return [said];
             const photo = create('img');
             photo.src = product.picture;
             photo.alt = '';
-            name.dir = 'auto';
-            said.append(name, more);
             return [photo, said];
         };
         const shut = () => { list.hidden = true; words.setAttribute('aria-expanded', 'false'); };
@@ -66,18 +69,18 @@
         };
         const offer = async () => {
             const said = words.value.trim(), mine = ++asked;
-            number.value = /^\d+$/.test(said) ? said : '';
+            number.value = /^\d+$/.test(said) && !('kFindOnly' in frame.dataset) ? said : '';
             if (said === '') return shut();
-            const answer = await ask(`${frame.dataset.kFind}?q=${encodeURIComponent(said)}`).catch(() => null);
-            if (mine !== asked || answer === null) return;
-            goods = answer.goods;
+            const answer = await ask(`${frame.dataset.kFind}${frame.dataset.kFind.includes('?') ? '&' : '?'}q=${encodeURIComponent(said)}`).catch(() => null);
+            if (mine !== asked || (answer === null && !frame.dataset.kFindFailed)) return;
+            goods = answer === null ? [] : answer.goods ?? answer;
             list.replaceChildren(...(goods.length ? goods.map((product) => {
                 const row = create('li');
                 row.setAttribute('role', 'option');
                 row.append(...picture(product));
                 row.addEventListener('mousedown', (event) => { event.preventDefault(); take(product); });
                 return row;
-            }) : [create('p', '', frame.dataset.kFindNone)]));
+            }) : [create('p', '', answer === null ? frame.dataset.kFindFailed : frame.dataset.kFindNone)]));
             list.hidden = false;
             words.setAttribute('aria-expanded', 'true');
             if (goods.length) mark(0);
@@ -103,6 +106,7 @@
             words.focus();
         });
         number.addEventListener('focus', () => (words.hidden ? one : words).focus());
+        frame.addEventListener('k:give', (event) => take(event.detail));
         number.form?.addEventListener('reset', () => { if (!one.hidden) one.click(); });
         if (frame.dataset.kFindKnown) show(JSON.parse(frame.dataset.kFindKnown));
         else words.value = number.value;
@@ -172,6 +176,58 @@
         });
         field.addEventListener('input', show);
         show();
+    });
+
+    // What looks like it is offered beside the finder: a press puts it there, and the row says which one is taken.
+    document.addEventListener('click', (event) => {
+        const like = event.target.closest('[data-k-gives]');
+        like?.form.querySelector('[data-k-find]').dispatchEvent(new CustomEvent('k:give', { detail: JSON.parse(like.dataset.kGives) }));
+        const typed = event.target.closest('[data-k-writes-one] button');
+        if (!typed) return;
+        const field = document.getElementById(typed.parentElement.dataset.kWritesOne);
+        field.value = typed.textContent.trim();
+        field.focus();
+    });
+    document.addEventListener('k:found', (event) => event.target.form?.querySelectorAll('[data-k-gives]').forEach((like) => like.setAttribute('aria-pressed', String(JSON.parse(like.dataset.kGives).id === event.detail?.id))));
+
+    // Two cities make a pair: the pair is sent when both have been chosen.
+    onStart('[data-k-needs-both]', (form) => {
+        const look = () => {
+            const both = [...form.querySelectorAll('[data-k-find] > input:first-child')].every((field) => field.value !== '');
+            form.querySelector('[type="submit"]').disabled = !both;
+            form.classList.toggle('is-tied', both);
+        };
+        form.addEventListener('k:found', look);
+        form.addEventListener('input', () => queueMicrotask(look));
+    });
+
+    // A real answer of the carrier is fetched and shown; where each of our words stands in it is proposed, and written by a press.
+    onStart('[data-field-map]', (map) => {
+        const button = map.querySelector('[data-field-map-sample]');
+        let proposals = {};
+        button.addEventListener('click', async () => {
+            const answer = document.getElementById(button.dataset.target);
+            answer.textContent = button.dataset.loading;
+            button.disabled = true;
+            const body = await fetch(button.dataset.url, { method: 'POST', headers: { 'X-CSRF-TOKEN': button.dataset.token, Accept: 'application/json' } }).then((response) => response.json()).catch(() => ({}));
+            button.disabled = false;
+            if (!body.ok) { answer.textContent = body.error || button.dataset.failed; return; }
+            proposals = body.proposal || {};
+            answer.textContent = JSON.stringify(body.items, null, 2);
+            map.querySelectorAll('[data-proposal]').forEach((place) => { place.textContent = proposals[place.dataset.proposal] ?? ''; });
+        });
+        map.querySelector('[data-apply-proposal]').addEventListener('click', () => Object.entries(proposals).forEach(([field, path]) => {
+            const place = map.querySelector(`input[name="paths[${field}]"]`);
+            if (place && path) place.value = path;
+        }));
+    });
+
+    // Where the words of a row are more than a phone holds, the one that is open is the one that is seen.
+    onStart('.k-tabs', (row) => {
+        const open = row.querySelector('[aria-selected="true"], [aria-current="page"], .is-active');
+        if (!open || row.scrollWidth <= row.clientWidth) return;
+        const [seen, whole] = [open.getBoundingClientRect(), row.getBoundingClientRect()];
+        row.scrollLeft += seen.left + seen.width / 2 - whole.left - whole.width / 2;
     });
 
     // A form that came back with a mistake opens again, with what was written in it.

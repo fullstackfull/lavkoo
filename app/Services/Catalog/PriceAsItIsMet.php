@@ -11,7 +11,7 @@ use App\Services\Checkout\WholeCoins;
  */
 final class PriceAsItIsMet
 {
-    /** @return array{price: string, before: ?string, sign: string} */
+    /** @return array{price: string, before: ?string, off: ?string, sign: string} */
     public static function of(float $unitPrice, float $discount, string $discountType): array
     {
         $currencyCode = getCurrencyCode();
@@ -21,6 +21,7 @@ final class PriceAsItIsMet
         return [
             'price' => setCurrencySymbol(amount: $isLowered ? $unitPrice - $taken : $unitPrice, currencyCode: $currencyCode),
             'before' => $isLowered ? setCurrencySymbol(amount: $unitPrice, currencyCode: $currencyCode) : null,
+            'off' => $isLowered ? '−' . ($discountType === 'percent' ? (float) $discount . '%' : setCurrencySymbol(amount: $taken, currencyCode: $currencyCode)) : null,
             'sign' => getCurrencySymbol(currencyCode: $currencyCode),
         ];
     }

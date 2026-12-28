@@ -8,3 +8,20 @@
 @import "supply/buying";
 @import "supply/zones";
 @import "supply/wayback";
+@import "supply/operations";
+@import "supply/carriers";
+
+// The old sheet of the panel puts a gap under every step of an ordered list; the roads here run through.
+.content.container-fluid ol > li { margin-bottom: 0; }
+
+// A Latin name in an Arabic line begins where the line begins, and the other way round.
+[dir="rtl"] .content.container-fluid bdi { text-align: right; }
+[dir="ltr"] .content.container-fluid bdi { text-align: left; }
+
+// What is done to one thing in a list is pressed with a thumb as well as with a mouse.
+.content.container-fluid .k-btn--sm { min-height: 38px; padding-inline: 16px; }
+@media (max-width: 991px), (pointer: coarse) { .content.container-fluid .k-btn--sm { min-height: 44px; } }
+.content.container-fluid .k-badge { font-size: 12.5px; }
+
+// The line above a list or a text keeps its breath, whichever part of the page it stands in.
+.content.container-fluid :is(.k-left, .k-diary, .k-dock__proof, .k-dock__beside, .k-match__apart > section) > .k-title { margin-bottom: 12px; }

@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Where the days of the flash deals and of the featured deals stand, for the head of their lists. Every deal is in exactly one of the four: it
- * runs, it is switched off inside its days, its days are still to come, or they are over. The days are whole days, as the shop reads them.
+ * Where the days of the flash deals and of the featured deals stand, for the head of their lists. Every deal is in exactly one of the four: its
+ * days are over, it is switched off, it runs, or it is switched on and its days are still to come. Only the last begins by itself, so a deal
+ * that is switched off is never said to be coming. The days are whole days, as the shop reads them.
  */
 final class DealsByTheirDays
 {
@@ -29,8 +30,8 @@ final class DealsByTheirDays
 
         return match ($days) {
             self::RUNNING => $deals->where($status, 1)->whereDate($begins, '<=', $today)->whereDate($ends, '>=', $today),
-            self::RESTING => $deals->where($status, 0)->whereDate($begins, '<=', $today)->whereDate($ends, '>=', $today),
-            self::COMING => $deals->whereDate($begins, '>', $today)->whereDate($ends, '>=', $today),
+            self::RESTING => $deals->where($status, 0)->whereDate($ends, '>=', $today),
+            self::COMING => $deals->where($status, 1)->whereDate($begins, '>', $today)->whereDate($ends, '>=', $today),
             self::OVER => $deals->whereDate($ends, '<', $today),
         };
     }
@@ -41,8 +42,8 @@ final class DealsByTheirDays
 
         return match (true) {
             $deal->end_date->lt($today) => self::OVER,
-            $deal->start_date->gt($today) => self::COMING,
-            default => $deal->status ? self::RUNNING : self::RESTING,
+            !$deal->status => self::RESTING,
+            default => $deal->start_date->gt($today) ? self::COMING : self::RUNNING,
         };
     }
 
@@ -64,10 +65,10 @@ final class DealsByTheirDays
         $today = now()->toDateString();
         $row = self::ofTheKind(kind: $kind)->toBase()->selectRaw(
             'SUM(CASE WHEN DATE(start_date) <= ? AND DATE(end_date) >= ? AND status = 1 THEN 1 ELSE 0 END) AS running_now, '
-            . 'SUM(CASE WHEN DATE(start_date) <= ? AND DATE(end_date) >= ? AND status = 0 THEN 1 ELSE 0 END) AS switched_off, '
-            . 'SUM(CASE WHEN DATE(start_date) > ? AND DATE(end_date) >= ? THEN 1 ELSE 0 END) AS not_begun, '
+            . 'SUM(CASE WHEN DATE(end_date) >= ? AND status = 0 THEN 1 ELSE 0 END) AS switched_off, '
+            . 'SUM(CASE WHEN DATE(start_date) > ? AND DATE(end_date) >= ? AND status = 1 THEN 1 ELSE 0 END) AS not_begun, '
             . 'SUM(CASE WHEN DATE(end_date) < ? THEN 1 ELSE 0 END) AS gone_by',
-            array_fill(start_index: 0, count: 7, value: $today),
+            array_fill(start_index: 0, count: 6, value: $today),
         )->first();
 
         return [
