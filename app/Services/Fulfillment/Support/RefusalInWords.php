@@ -55,6 +55,7 @@ final class RefusalInWords
         'Chatwoot integration configuration is incomplete.' => 'refusal_whatsapp_account_incomplete',
         'Phone number must include country code, e.g. +491234567890.' => 'refusal_phone_needs_country_code',
         'Phone number must include country code.' => 'refusal_phone_needs_country_code',
+        'Lynomia Chat is not switched on.' => 'lynomia_chat_is_not_switched_on',
         'Lynomia Chat configuration is incomplete.' => 'refusal_whatsapp_account_incomplete',
         'No Lynomia Chat contact was found for this phone number.' => 'nobody_with_this_number_has_written_to_the_shop',
         'No WhatsApp conversation was found for this contact.' => 'this_customer_has_no_whatsapp_conversation_with_the_shop',
