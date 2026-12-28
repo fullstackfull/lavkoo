@@ -2,7 +2,7 @@
 
 @section('title', translate('bulk_operations'))
 
-@php $standings = ['queued' => 'waits_its_turn', 'processing' => 'running_now', 'completed' => 'all_done', 'partial' => 'done_but_not_all', 'failed' => 'it_did_not_work']; @endphp
+@php $standings = ['queued' => 'still_in_the_queue', 'processing' => 'running_now', 'completed' => 'all_done', 'partial' => 'done_but_not_all', 'failed' => 'it_did_not_work']; @endphp
 
 @section('content')
     <x-k.area name="supply" />

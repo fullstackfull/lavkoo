@@ -8,7 +8,7 @@
             "admin.business-settings.customer-settings"
         ],
         "fields": 17,
-        "old look": 22,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/customer/customer-view.blade.php": {

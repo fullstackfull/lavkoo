@@ -1,11 +1,11 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Clearance_Sale'))
+@section('title', translate('clearance_of_the_house'))
 
 @section('content')
     <x-k.area name="deals" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('Clearance_Sale')" :subtitle="translate('the_last_pieces_at_their_last_price_while_they_are_left')">
+        <x-k.page-header :title="translate('clearance_of_the_house')" :subtitle="translate('the_last_pieces_at_their_last_price_while_they_are_left')">
             <x-slot:actions>
                 @if ($clearanceConfig)
                     <x-k.button icon="search" data-bs-toggle="offcanvas" data-bs-target="#clearanceSaleMetaSetupOffcanvas" aria-controls="clearanceSaleMetaSetupOffcanvas">{{ translate('search_and_sharing') }}</x-k.button>

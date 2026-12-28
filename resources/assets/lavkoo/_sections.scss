@@ -105,4 +105,4 @@ body.lk .ml-brand { display: grid; place-items: center; flex: none; width: 138px
 body.lk a.ml-brand:hover { transform: translateY(-3px); }
 
 // On a lit card the button is the dark thing, by day and by night.
-body.lk :is(.ml-flash--strip, .ml-dotd:not(.ml-dotd--banner), .ml-bundle__foot, .lk-count.is-strip) .ml-btn { --lk-primary: var(--lk-lamp-card-ink); --lk-on-primary: var(--lk-sand-bright); }
+body.lk :is(.ml-flash--strip, .ml-dotd:not(.ml-dotd--banner), .ml-bundle__foot, .lk-count.is-strip) .ml-btn { --lk-primary: var(--lk-lamp-card-ink); --lk-on-primary: #FFFDF7; }

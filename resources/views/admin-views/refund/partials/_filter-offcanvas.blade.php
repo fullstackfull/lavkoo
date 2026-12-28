@@ -19,14 +19,8 @@
             <section>
                 <h3>{{ translate('when_was_it_asked_for') }}</h3>
                 <div class="k-asks__period">
-                    <div class="k-field">
-                        <label for="start-date-time">{{ translate('From') }}</label>
-                        <input type="date" name="from_date" id="start-date-time" value="{{ requestString('from_date') }}" class="form-control">
-                    </div>
-                    <div class="k-field">
-                        <label for="end-date-time">{{ translate('To') }}</label>
-                        <input type="date" name="to_date" id="end-date-time" value="{{ requestString('to_date') }}" class="form-control">
-                    </div>
+                    <label class="k-day"><span>{{ translate('From') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="from_date" id="start-date-time" value="{{ requestString('from_date') }}" aria-label="{{ translate('Start_Date') }}"></label>
+                    <label class="k-day"><span>{{ translate('To') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="to_date" id="end-date-time" value="{{ requestString('to_date') }}" aria-label="{{ translate('End_Date') }}"></label>
                 </div>
             </section>
         </div>

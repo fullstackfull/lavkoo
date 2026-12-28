@@ -6,7 +6,7 @@
     $__shopUrl = \Illuminate\Support\Facades\Route::has('vendor-shop') && $shop->slug
         ? route('vendor-shop', ['slug' => $shop->slug])
         : route('products', ['seller_id' => $shop->seller_id]);
-    $__closed = ($shop->is_vacation_mode_now ?? false) || ($shop->temporary_close ?? false);
+    $__closed = $closed ?? ($shop->is_vacation_mode_now ?? false) || ($shop->temporary_close ?? false);
     // The marketplace's own store is the one shop the platform vouches for. Nothing else earns a badge: an approved seller is one who may trade, not a verified one.
     $__official = ($shop->author_type ?? null) === 'admin';
 @endphp

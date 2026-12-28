@@ -820,6 +820,9 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * that comes back under its old spelling is still refused.
      */
     private const ANSWERED_LINES_THAT_WERE_REPLACED = [
+        'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios' => 'the page of the links that open the app draws what a tap does instead of telling it',
+        'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection' => 'the page of the links that open the app draws what a tap does instead of telling it',
+        'this_setup_ensures_smooth_app_opening_experience_through_links_on_both_platforms' => 'the page of the links that open the app draws what a tap does instead of telling it',
         'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
         'to_save_the_changes.' => 'F-061: the guide of the page that adds a transfer account tells how a transfer goes in four moments, and its first moment is one sentence of its own',
     ];

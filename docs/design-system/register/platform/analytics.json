@@ -9,28 +9,32 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The frame of the seventeen questions: a question as the title, days and sections as two rails, the days meant and when something was last written"
     },
     "resources/views/admin-views/analytics/sections/acquisition.blade.php": {
         "name": "Acquisition",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Rivers run from each source to those who ordered, looked around or left at once"
     },
     "resources/views/admin-views/analytics/sections/audience.blade.php": {
         "name": "Audience",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A crowd of a hundred people that changes its coats by device, visitor, country, language or system"
     },
     "resources/views/admin-views/analytics/sections/behaviour.blade.php": {
         "name": "Behaviour",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A floor plan of the shop: a page is as large a room as it was visited, and as bright as it held people"
     },
     "resources/views/admin-views/analytics/sections/campaigns.blade.php": {
         "name": "Campaigns",
@@ -42,28 +46,32 @@
         "tables": 1,
         "fields": 9,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every link is a ticket with its code to scan, clicks, visits and orders, what came back in each currency, and a maker"
     },
     "resources/views/admin-views/analytics/sections/catalogue.blade.php": {
         "name": "Catalogue",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A window of arches with the goods looked at most and how many of the lookers bought"
     },
     "resources/views/admin-views/analytics/sections/events.blade.php": {
         "name": "Events",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "An abacus of everything that is written down, one rail for each kind"
     },
     "resources/views/admin-views/analytics/sections/funnel.blade.php": {
         "name": "Funnel",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A stair from visit to order whose hatched parts are the people lost at each step"
     },
     "resources/views/admin-views/analytics/sections/journeys.blade.php": {
         "name": "Journeys",
@@ -73,47 +81,54 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The most walked ways as threads, and one visitor followed step by step"
     },
     "resources/views/admin-views/analytics/sections/live.blade.php": {
         "name": "Live",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Lamps over the pages people stand on, lit when somebody just did something, with the beat of each minute and a feed that renews itself"
     },
     "resources/views/admin-views/analytics/sections/overview.blade.php": {
         "name": "Overview",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A skyline of the days with the period before as its shadow, what changed most, the takings of each currency, the stair, sources, pages and devices"
     },
     "resources/views/admin-views/analytics/sections/quality.blade.php": {
         "name": "Quality",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A seal that says whether the figures can be trusted, a sieve of what is not counted, and the counters of the recorder"
     },
     "resources/views/admin-views/analytics/sections/retention.blade.php": {
         "name": "Retention",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A wall of weeks where every row fades as fast as its people stop coming back"
     },
     "resources/views/admin-views/analytics/sections/revenue.blade.php": {
         "name": "Revenue",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A till for each currency, never added together, with what each source and campaign earned"
     },
     "resources/views/admin-views/analytics/sections/search.blade.php": {
         "name": "Search",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The words people typed, as large as they were typed often, in rose where nothing was found"
     },
     "resources/views/admin-views/analytics/sections/settings.blade.php": {
         "name": "Settings",
@@ -126,20 +141,23 @@
         ],
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Switches beside a receipt of what one visit leaves behind, which follows the switches"
     },
     "resources/views/admin-views/analytics/sections/timing.blade.php": {
         "name": "Timing",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Seven days of twenty-four windows, lit by visits or by orders, with the busiest hour named"
     },
     "resources/views/admin-views/analytics/sections/vendors.blade.php": {
         "name": "Vendors",
         "kind": "answer",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A market street of stalls as tall as their orders, and the shops that need attention"
     }
 }

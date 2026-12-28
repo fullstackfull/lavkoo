@@ -46,7 +46,7 @@
                                     <button type="button" data-user-id="{{ $person['id'] }}" @if ($isHere) aria-current="true" @endif>
                                         <x-k.avatar class="k-face" :name="$name" :src="data_get($person->image_full_url, 'status') == 200 ? getStorageImages(path: $person->image_full_url, type: 'backend-profile') : null" />
                                         <span class="k-parley__name"><b><bdi>{{ $name }}</bdi></b>@if ($chatting['created_at'])<time datetime="{{ $chatting['created_at']->toIso8601String() }}" title="{{ dateForItsReaders($chatting['created_at'], 'j F Y g:i A') }}">{{ dateForItsReaders($chatting['created_at'], $chatting['created_at']->isToday() ? 'g:i A' : ($chatting['created_at']->isCurrentYear() ? 'j M' : 'j M Y')) }}</time>@endif</span>
-                                        <span class="k-parley__first">@if ($isOurs)<x-k.icon name="check" :size="14" :label="translate('our_answer')" />@endif<span dir="auto">{{ Str::limit(WhatWasSaid::inOneLine(message: $chatting), 90) }}</span></span>
+                                        <span class="k-parley__first"><i data-k-ours @unless ($isOurs) hidden @endunless><x-k.icon name="check" :size="14" :label="translate('our_answer')" /></i><span dir="auto">{{ Str::limit(WhatWasSaid::inOneLine(message: $chatting), 90) }}</span></span>
                                         @if ($many)<span class="k-parley__many"><span class="visually-hidden">{{ translate('messages_not_read') }}</span> {{ number_format($many) }}</span>@endif
                                         <span class="visually-hidden">{{ $person['country_code'] }}{{ $person['phone'] }}</span>
                                     </button>

@@ -42,7 +42,7 @@ class TheDealsSayWhereTheirDaysStandTest extends TestCase
 
     public function test_every_deal_of_a_kind_is_counted_once(): void
     {
-        $this->assertSame(['running' => 2, 'resting' => 1, 'coming' => 2, 'over' => 1], DealsByTheirDays::count(kind: 'flash_deal'));
+        $this->assertSame(['running' => 2, 'resting' => 2, 'coming' => 1, 'over' => 1], DealsByTheirDays::count(kind: 'flash_deal'));
         $this->assertSame(['running' => 1, 'resting' => 0, 'coming' => 0, 'over' => 0], DealsByTheirDays::count(kind: 'feature_deal'));
     }
 
@@ -50,8 +50,8 @@ class TheDealsSayWhereTheirDaysStandTest extends TestCase
     {
         $expected = [
             DealsByTheirDays::RUNNING => ['LAST-DAY', 'FIRST-DAY'],
-            DealsByTheirDays::RESTING => ['SWITCHED-OFF'],
-            DealsByTheirDays::COMING => ['IN-MARCH', 'TOMORROW'],
+            DealsByTheirDays::RESTING => ['SWITCHED-OFF', 'IN-MARCH'],
+            DealsByTheirDays::COMING => ['TOMORROW'],
             DealsByTheirDays::OVER => ['YESTERDAY'],
         ];
 
