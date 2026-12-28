@@ -238,7 +238,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             $page = $this->get('/refused')->assertStatus($status)->getContent();
             $this->assertOpensWith($expected, $page);
             $this->assertStringContainsString("<title>{$this->textIn(language: $code, key: self::TITLE_OF_A_REFUSAL[$status])}</title>", $page);
-            $this->assertStringContainsString($status === 503 ? 'maintenance-mode-icon' : $this->textIn(language: $code, key: 'home'), $page);
+            $this->assertStringContainsString($status === 503 ? 'candle_out' : $this->textIn(language: $code, key: 'home'), $page);
         }
     }
 
@@ -318,7 +318,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
 
     private function headingOf(string $page): string
     {
-        preg_match('/<h2[^>]*>(?<heading>[^<]*)<\/h2>/', $page, $match);
+        preg_match('/<h1[^>]*>(?<heading>[^<]*)<\/h1>/', $page, $match);
 
         return trim($match['heading'] ?? 'no heading at all');
     }
@@ -348,15 +348,10 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             'resources/themes/default/auction/layouts/auction-app.blade.php',
             'resources/themes/default/layouts/front-end/app.blade.php',
             'resources/themes/default/web-views/blogs/blog-layouts.blade.php',
-            'resources/themes/default/web-views/maintenance-mode.blade.php',
             'resources/themes/default/web-views/order/invoice.blade.php',
-            'resources/views/errors/503.blade.php',
-            'resources/views/errors/illustrated-layout.blade.php',
-            'resources/views/errors/layout.blade.php',
-            'resources/views/errors/minimal.blade.php',
+            'resources/views/components/lk/lone.blade.php',
             'resources/views/payment/layouts/master.blade.php',
             'resources/views/payment/myfatoorah-pending.blade.php',
-            'resources/views/web-views/marketing/unsubscribed.blade.php',
         ], array_keys($templates), 'a template of the website opens a page that this list does not know');
 
         foreach ($templates as $file => $source) {
