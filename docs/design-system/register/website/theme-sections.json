@@ -8,8 +8,8 @@
         "fields": 1,
         "old look": 6,
         "state": "composed",
-        "composed": "The end of the page the merchant composed, night with the rings in the niche, his columns unfold on a phone",
-        "keeps": "colours and spaces of a section are the merchant's own; the marks of the networks come from the icon sheet, fetched only when one is named"
+        "composed": "The end of the page the merchant composed, night with a letter line and his columns, the marks of the networks drawn by the look",
+        "keeps": "colours and spaces of a section are the merchant's own numbers; the marks keep the names the look draws them by"
     },
     "resources/views/theme-sections/header.blade.php": {
         "name": "Header",

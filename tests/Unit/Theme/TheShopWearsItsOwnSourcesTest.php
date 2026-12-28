@@ -83,6 +83,16 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
         }
     }
 
+    /** The round doors of a composed footer stood empty: their marks were named and no sheet of the shop drew them. */
+    public function test_the_marks_of_a_composed_footer_are_drawn(): void
+    {
+        preg_match_all('~fi (fi-brands-[a-z-]+)~', (string) file_get_contents(resource_path('views/theme-sections/footer.blade.php')), $named);
+        $this->assertNotSame([], $named[1]);
+        foreach ($named[1] as $mark) {
+            $this->assertStringContainsString(".{$mark}::before", (string) file_get_contents(public_path('assets/lavkoo/css/signature.css')), $mark);
+        }
+    }
+
     /** The families are written after the look, or a page would draw itself with the look alone. */
     public function test_the_frame_writes_the_sheet_of_the_page_last(): void
     {
