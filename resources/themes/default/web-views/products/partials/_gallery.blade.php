@@ -26,9 +26,6 @@
                 @endforeach
             </div>
         </div>
-        @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)
-            <span class="lk-show__off"><bdi dir="ltr">-{{ getProductPriceByType(product: $product, type: 'discount', result: 'string') }}</bdi></span>
-        @endif
         @if ($isPage && $product?->preview_file_full_url['path'])
             <button type="button" class="lk-show__preview product-preview-modal-text" data-toggle="modal" data-target="#product-preview-modal"><x-lk.icon name="play" size="18" />{{ translate('See_Preview') }}</button>
         @endif

@@ -76,7 +76,9 @@ class ProductDetailsController extends Controller
             $productPublishingHouseInfo = $this->productService->getProductPublishingHouseInfo(product: $product);
 
             $overallRating = getOverallRating(reviews: $product?->reviews);
-            $wishlistStatus = $this->wishlistRepo->getListWhereCount(filters: ['product_id' => $product['id'], 'customer_id' => auth('customer')->id()]);
+            $wishlistStatus = auth('customer')->check()
+                ? $this->wishlistRepo->getListWhereCount(filters: ['product_id' => $product['id'], 'customer_id' => auth('customer')->id()])
+                : 0;
             $productReviews = $this->reviewRepo->getListWhere(
                 orderBy: ['id' => 'desc'],
                 filters: ['product_id' => $product['id']],
