@@ -104,7 +104,10 @@ class ProfitCompletenessWordingTest extends AdminPagesTestCase
         $html = $this->byProduct();
 
         $this->assertStringNotContainsString(e(translate('incomplete')), $html);
-        $this->assertStringContainsString(e(translate('estimated_cost_includes_estimates')) . ' · ' . e(translate('complete')), $html);
-        $this->assertStringContainsString(e(translate('actual_cost_is_settled_charges_only')) . ' · ' . e(translate('complete')), $html);
+        $this->assertStringContainsString(e(translate('estimated_cost_includes_estimates')), $html);
+        $this->assertStringContainsString(e(translate('actual_cost_is_settled_charges_only')), $html);
+        foreach (['estimated_cost', 'actual_cost'] as $total) {
+            $this->assertMatchesRegularExpression('#<span>' . preg_quote(e(translate($total)), '#') . '</span>(?:(?!k-stat__head).)*k-stat__caption[^>]*>\s*' . preg_quote(e(translate('complete')), '#') . '\s*<#s', $html, "The total {$total} says itself that it is complete.");
+        }
     }
 }

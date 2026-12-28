@@ -101,7 +101,8 @@
                 </x-k.card>
 
                 @if ($returns['items'] !== [])
-                    <x-k.card :title="translate('returned_units')" class="mb-3" id="returned-units">
+                    <x-k.area name="costs" script />
+                    <x-k.card :title="translate('returned_units')" class="mb-3 k-costs" id="returned-units">
                         <p class="fs-12 text-muted">{{ translate('return_decisions_help') }}</p>
                         @foreach ($returns['items'] as $item)
                             @include('admin-views.operational-costs.partials._return-decision', ['line' => $item['line'], 'standing' => $item['standing'], 'locations' => $returns['locations'], 'canDecide' => $returns['canDecide']])

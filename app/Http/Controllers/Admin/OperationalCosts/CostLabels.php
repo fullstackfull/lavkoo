@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin\OperationalCosts;
 
+use App\Enums\OperationalCosts\CostClass;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Services\OperationalCosts\Profit\ConversionGaps;
+use App\Services\OperationalCosts\Reports\CostFalls;
 use App\Services\OperationalCosts\Reports\ProfitFilters;
 use App\Services\OperationalCosts\Reports\ProfitLine;
+use Illuminate\Support\Facades\Session;
 
 /**
  * The words of the cost screens that come from a stored value (why a cost is missing, what kind of company a contract is with, where an entry came from).
@@ -94,6 +97,21 @@ final class CostLabels
         return in_array($key, self::TRANSLATION_KEYS, true) ? (string) translate($key) : $value;
     }
 
+    /**
+     * The kinds of cost between what was sold and what stays, in words.
+     *
+     * @return array<string, string>
+     */
+    public static function kindsOfCost(): array
+    {
+        $kinds = [];
+        foreach (CostClass::cases() as $kind) {
+            $kinds[$kind->value] = (string) translate($kind->labelKey());
+        }
+
+        return $kinds + [CostFalls::RETURNS => (string) translate('returns'), CostFalls::TOGETHER => (string) translate('costs')];
+    }
+
     /** A translated sentence with its :placeholders filled in, so that a translator can set each number where the sentence needs it. */
     public static function filled(?string $sentence, array $values): string
     {
@@ -138,24 +156,36 @@ final class CostLabels
         }
         if ($pendingCosts !== null) {
             $gaps = array_filter([
-                $missingCosts > 0 ? $missingCosts . ' ' . translate('missing') : null,
-                $pendingCosts > 0 ? $pendingCosts . ' ' . translate('pending') : null,
+                $missingCosts > 0 ? self::counted($missingCosts, translate('missing')) : null,
+                $pendingCosts > 0 ? self::counted($pendingCosts, translate('pending')) : null,
             ]);
 
-            return translate('incomplete') . ($gaps === [] ? '' : ': ' . implode(', ', $gaps));
+            return translate('incomplete') . ($gaps === [] ? '' : ': ' . self::listed($gaps));
         }
         if ($incompleteSales === 0) {
-            return translate('incomplete') . ($missingCosts > 0 ? ': ' . $missingCosts . ' ' . translate('missing') : '');
+            return translate('incomplete') . ($missingCosts > 0 ? ': ' . self::counted($missingCosts, translate('missing')) : '');
         }
-        $text = translate('incomplete') . ': ' . $incompleteSales . ' ' . translate('sales');
+        $text = translate('incomplete') . ': ' . self::counted($incompleteSales, translate('sales'));
 
-        return $missingCosts > 0 ? $text . ' · ' . $missingCosts . ' ' . translate('missing') : $text;
+        return $missingCosts > 0 ? self::listed([$text, self::counted($missingCosts, translate('missing'))]) : $text;
+    }
+
+    /** How many of a thing, in the order the language says it. */
+    private static function counted(int $count, string $thing): string
+    {
+        return Session::get('direction') === 'rtl' ? $thing . ' ' . $count : $count . ' ' . $thing;
+    }
+
+    /** Several things in one breath, with the comma of the language that is read. @param array<int, string> $parts */
+    public static function listed(array $parts): string
+    {
+        return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', $parts);
     }
 
     /** What a figure left out for want of an exchange rate, in words: "no exchange rate for EUR, USD". */
     public static function noExchangeRate(ConversionGaps $gaps): string
     {
-        return self::filled(translate('no_exchange_rate_for_currencies'), ['currencies' => implode(', ', $gaps->currencies())]);
+        return self::filled(translate('no_exchange_rate_for_currencies'), ['currencies' => self::listed($gaps->currencies())]);
     }
 
     /** The completeness of one line of a profit report: of its estimated figures, or (`$settled`) of its actual ones. */
