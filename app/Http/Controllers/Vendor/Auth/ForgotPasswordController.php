@@ -227,7 +227,7 @@ class ForgotPasswordController extends BaseController
         }
         if ($request->ajax()) {
             return response()->json([
-                'error' => translate('no_such_user_found') . '!!',
+                'error' => translate('no_such_user_found'),
             ]);
         }
         ToastMagic::error(translate('no_such_user_found'));

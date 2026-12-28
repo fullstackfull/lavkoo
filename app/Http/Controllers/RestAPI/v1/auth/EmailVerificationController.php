@@ -10,7 +10,6 @@ use App\Services\Identity\OneTimeCodeBlock;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use Carbon\Carbon;
-use Carbon\CarbonInterval;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -107,7 +106,7 @@ class EmailVerificationController extends Controller
 
         if ($blockedFor > 0) {
             return response()->json(['errors' => [
-                ['message' => translate('please_try_again_after') . ' ' . CarbonInterval::seconds($blockedFor)->cascade()->forHumans()]
+                ['message' => translate('please_try_again_after') . ' ' . waitingTime(seconds: $blockedFor)]
             ]], 403);
         }
 
@@ -165,7 +164,7 @@ class EmailVerificationController extends Controller
 
         } else {
             return response()->json([
-                'message' => translate('please_try_again_after').' '.CarbonInterval::seconds($time_differance)->cascade()->forHumans(),
+                'message' => translate('please_try_again_after').' '.waitingTime(seconds: $time_differance),
             ], 403);
         }
 
@@ -194,7 +193,7 @@ class EmailVerificationController extends Controller
                 $time = $temp_block_time - Carbon::parse($verify->temp_block_time)->diffInSeconds();
 
                 return response()->json(['errors' => [
-                    ['message' => translate('please_try_again_after').' '.CarbonInterval::seconds($time)->cascade()->forHumans()]
+                    ['message' => translate('please_try_again_after').' '.waitingTime(seconds: $time)]
                 ]], 403);
             }
 
@@ -215,7 +214,7 @@ class EmailVerificationController extends Controller
                 if(isset($verification->temp_block_time) && Carbon::parse($verification->temp_block_time)->diffInSeconds() <= $temp_block_time){
                     $time= $temp_block_time - Carbon::parse($verification->temp_block_time)->diffInSeconds();
 
-                    $message = translate('please_try_again_after').' '.CarbonInterval::seconds($time)->cascade()->forHumans();
+                    $message = translate('please_try_again_after').' '.waitingTime(seconds: $time);
 
                 }elseif($verification->is_temp_blocked == 1 && isset($verification->created_at) && Carbon::parse($verification->created_at)->diffInSeconds() >= $temp_block_time){
                     $verification->otp_hit_count = 1;
@@ -233,7 +232,7 @@ class EmailVerificationController extends Controller
                     $verification->save();
 
                     $time= $temp_block_time - Carbon::parse($verification->temp_block_time)->diffInSeconds();
-                    $message = translate('too_many_attempts'). translate('please_try_again_after').' '.CarbonInterval::seconds($time)->cascade()->forHumans();
+                    $message = translate('Too_many_attempts.') . ' ' . translate('please_try_again_after').' '.waitingTime(seconds: $time);
 
                 }else{
                     $verification->otp_hit_count += 1;

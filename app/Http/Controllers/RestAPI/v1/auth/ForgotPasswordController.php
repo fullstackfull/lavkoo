@@ -14,7 +14,6 @@ use App\Traits\CustomerTrait;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
-use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -53,7 +52,7 @@ class ForgotPasswordController extends Controller
                 if (isset($password_verification_data) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($password_verification_data->created_at)) {
                     $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($password_verification_data->created_at);
 
-                    return response()->json(['message' => translate('please_try_again_after').' '.CarbonInterval::seconds($time)->cascade()->forHumans()], 200);
+                    return response()->json(['message' => translate('please_try_again_after').' '.waitingTime(seconds: $time)], 200);
                 }else {
                     $token = Str::random(120);
                     $this->customerPasswordResetService->issueCode(customer: $customer, kind: CustomerPasswordResetService::EMAIL, code: $token);
@@ -94,7 +93,7 @@ class ForgotPasswordController extends Controller
                 if (isset($password_verification_data) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($password_verification_data->created_at)) {
                     $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($password_verification_data->created_at);
 
-                    return response()->json(['message' => translate('please_try_again_after').' '.CarbonInterval::seconds($time)->cascade()->forHumans()], 200);
+                    return response()->json(['message' => translate('please_try_again_after').' '.waitingTime(seconds: $time)], 200);
                 }else {
                     $token = (config('app.mode') == 'live') ? random_int(100000, 999999) : 123456;
                     $this->customerPasswordResetService->issueCode(customer: $customer, kind: CustomerPasswordResetService::PHONE, code: $token);
