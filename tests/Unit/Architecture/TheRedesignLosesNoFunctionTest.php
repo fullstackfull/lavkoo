@@ -227,6 +227,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY = 'components/k/gallery.blade.php shows the same pictures and films at full size, turned by its buttons, the arrow keys and a swipe, with the same way to keep each file';
 
+    private const THE_CARD_A_SHOP_ANSWERS_ON = 'the card (_reply.blade.php) says what was answered and by whom, the story under it every answer before it, and the window of an answer how often it can still be given';
+
     private const THE_ROAD_OF_A_RETURN = 'where the return stands, and when it came to each place, is read by App\\Services\\Refund\\RoadOfRefunds and drawn as the road at the head of the page';
 
     private const ASKED_BEFORE_THE_PAGE = 'the page is only opened for a request that was found, so nothing on it has to ask again whether there is one';
@@ -1499,6 +1501,37 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/order/invoice.blade.php :: when isset($invoiceSettings[\'invoice_logo_type\']) && $invoiceSettings[\'invoice_logo_type\'] == \'custom\' && isset($invoiceSettings[\'image\'])' => self::THE_LOGO_OF_A_PAPER,
         'resources/views/vendor-views/order/invoice.blade.php :: when isset($invoiceSettings[\'invoice_logo_type\']) && $invoiceSettings[\'invoice_logo_type\'] == \'default\'' => self::THE_LOGO_OF_A_PAPER,
         'resources/views/vendor-views/product/barcode-pdf.blade.php :: .product-name' => self::THE_LINES_OF_A_PAPER,
+        'resources/views/vendor-views/refund/details.blade.php :: .alert--message' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: .close-alert-message' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .imgView-owl-prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .imgViewModal' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .nav--tab__next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .nav--tab__prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .next_btn' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .onerror-image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .prev_btn' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: .refund-image-wrapper' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: opens #note-modal-{{ $status[\'id\'] }}' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/refund/details.blade.php :: opens #refund-reason-modal' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund->images' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund[\'approved_count\'] >= 1' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund[\'denied_count\'] >= 1' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund[\'status\'] != \'pending\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund[\'status\'] == \'approved\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund[\'status\'] == \'pending\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund[\'status\'] == \'refunded\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $refund[\'status\'] == \'rejected\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $status[\'status\'] == \'approved\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $status[\'status\'] == \'pending\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $status[\'status\'] == \'refunded\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when $status[\'status\'] == \'rejected\'' => self::THE_CARD_A_SHOP_ANSWERS_ON,
+        'resources/views/vendor-views/refund/details.blade.php :: when Str::length($refund->refund_reason) > 100' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/refund/details.blade.php :: when Str::length($status->message) > 100' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/refund/details.blade.php :: when count($refund->images_full_url) > 1' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php :: address /' => self::THE_FOOT_OF_A_PAPER,
         'resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php :: setting company_web_logo_png' => self::THE_LOGO_OF_A_PAPER,
         'resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php :: setting invoice_settings' => self::THE_LOGO_OF_A_PAPER,
