@@ -17,25 +17,13 @@
         "old look": 3,
         "state": "waits"
     },
-    "resources/themes/default/web-views/partials/_order-edit-pay-due-bill-modal.blade.php": {
-        "name": "Order edit pay due bill modal",
-        "kind": "window",
-        "windows": [
-            "orderEditPayDueBill-{{ $order['id'] }}"
-        ],
-        "forms": [
-            "customer.customer-order-edit-pay-amount"
-        ],
-        "fields": 3,
-        "old look": 0,
-        "state": "waits"
-    },
     "resources/themes/default/web-views/partials/_pay-offline-method-list-field.blade.php": {
         "name": "Pay offline method list field",
         "kind": "answer",
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The account to pay into reads like a paper with a button to copy each line and the sum at its foot; under it only what shows that the money was sent."
     },
     "resources/themes/default/web-views/partials/_productSEOMetaContentData.blade.php": {
         "name": "ProductSEOMetaContentData",

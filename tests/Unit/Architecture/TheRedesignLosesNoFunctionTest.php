@@ -406,6 +406,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT = 'the wallet and the payment by hand are forms under their own plate and are sent by the button of the page, where each opened a window over it';
 
+    private const THE_REST_IS_PAID_IN_ONE_FILE = 'the ways to pay the rest of an order are drawn by one file for a looked-up order and for the customer\'s own (order/partials/_choose-payment-method-modal), which is told what is switched on; the field for the change has an id for each order, so that a button unfolds its own; a wallet that is too small says so in words instead of a hint that needs a pointer';
+
     private const THE_ORDER_IS_PLACED_IN_ONE_FILE = 'the number of a placed order is copied by the shop\'s one copy button, and the window that says it closes by data-dismiss like every other; the same file says it to a guest, to a customer and as a page';
 
     private const EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF = 'each way to pay asks for itself whether it is offered, with the same question; what asked for several at once only drew a heading or a frame around them';
@@ -500,6 +502,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/home.blade.php :: .close-quick-view-modal' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
         'resources/themes/default/web-views/home.blade.php :: .copy-order-id' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
         'resources/themes/default/web-views/home.blade.php :: .order-id-text' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
+        'resources/themes/default/web-views/partials/_order-edit-pay-due-bill-modal.blade.php :: the whole page' => 'no page ever opened this window; what is still to pay on an order is paid in partials/_choose-payment-method-order-details and order/partials/_choose-payment-method-modal, to the same address',
         'resources/themes/default/web-views/checkout/shipping.blade.php :: data-toggle' => self::THE_LABELS_STAND_OPEN,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-placement' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-title' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
@@ -584,6 +587,17 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when $statusKey === \'order_is_on_the_way\' && $statusData[\'status\'] && !$trackOrderArray[\'is_digital_order\']' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when $statusKey === \'order_returned\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when isset($order_details?->productAllStatus)' => self::WHAT_IT_WAS_BOUGHT_FOR,
+        'resources/themes/default/web-views/order/tracking.blade.php :: opens #bring_change_amount' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: data-placement' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: opens #bring_change_amount' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when getWebConfig(name: \'digital_payment\')[\'status\'] ?? false' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when getWebConfig(name: \'wallet_status\') == 1' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: data-placement' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: opens #bring_change_amount' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: when $payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: when getWebConfig(name: \'digital_payment\')[\'status\'] ?? false' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: when getWebConfig(name: \'wallet_status\') == 1' => self::THE_REST_IS_PAID_IN_ONE_FILE,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: .product-qty' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: data-title' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order->edited_status == 1 && $order->edit_due_amount > 0 && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" &&…' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
