@@ -4645,4 +4645,9 @@ return [
 	'payments_completed' => 'पूर्ण भुगतान',
 	'nothing_was_settled_in_this_period' => 'इस अवधि में कुछ भी निपटाया नहीं गया',
 	'where_the_orders_stand' => 'ऑर्डर कहाँ तक पहुँचे',
+	'what_sold_the_most' => 'सबसे ज़्यादा क्या बिका?',
+	'products_added_in' => 'जोड़े गए उत्पाद:',
+	'pieces_delivered' => 'पहुँचाए गए नग',
+	'nothing_was_sold_from_these_products' => 'इन उत्पादों में से अभी कुछ नहीं बिका',
+	'no_product_was_added_in_this_period' => 'इस अवधि में कोई उत्पाद नहीं जोड़ा गया',
 ];

@@ -11952,4 +11952,9 @@ return [
 	'payments_completed' => 'Pagos completados',
 	'nothing_was_settled_in_this_period' => 'No se liquidó nada en este periodo',
 	'where_the_orders_stand' => 'En qué punto están los pedidos',
+	'what_sold_the_most' => '¿Qué se vendió más?',
+	'products_added_in' => 'Productos añadidos en',
+	'pieces_delivered' => 'Piezas entregadas',
+	'nothing_was_sold_from_these_products' => 'Aún no se ha vendido nada de estos productos',
+	'no_product_was_added_in_this_period' => 'No se añadió ningún producto en este periodo',
 ];

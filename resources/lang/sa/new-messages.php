@@ -12974,4 +12974,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'payments_completed' => 'مدفوعات مكتملة',
 	'nothing_was_settled_in_this_period' => 'لم يُسوَّ أي طلب في هذه الفترة',
 	'where_the_orders_stand' => 'أين وصلت الطلبات',
+	'what_sold_the_most' => 'ما الأكثر مبيعًا؟',
+	'products_added_in' => 'المنتجات المضافة في',
+	'pieces_delivered' => 'القطع المسلّمة',
+	'nothing_was_sold_from_these_products' => 'لم يُبع شيء من هذه المنتجات بعد',
+	'no_product_was_added_in_this_period' => 'لم يُضف أي منتج في هذه الفترة',
 ];

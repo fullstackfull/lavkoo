@@ -9,7 +9,7 @@ final class PlaceInWords
 {
     private const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-    public static function of(string|int $place, string $month = 'F'): string
+    public static function of(string|int $place, string $month = 'F', bool $withItsYear = true): string
     {
         if (in_array($place, self::DAYS, true)) {
             return dateForItsReaders(Carbon::parse((string) $place), 'l');
@@ -19,6 +19,6 @@ final class PlaceInWords
             return (string) $place;
         }
 
-        return dateForItsReaders(Carbon::parse('1 ' . $said[1] . ' ' . ($said[2] ?? '2000')), isset($said[2]) ? $month . ' Y' : $month);
+        return dateForItsReaders(Carbon::parse('1 ' . $said[1] . ' ' . ($said[2] ?? '2000')), isset($said[2]) && $withItsYear ? $month . ' Y' : $month);
     }
 }

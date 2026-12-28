@@ -30,8 +30,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The heaviest sellers stand on a shelf, each on a plinth as high as its delivered pieces; new products over the period, the discount in each currency, and every product with its picture and a bar of what it sold."
     },
     "resources/views/admin-views/report/inhouse-product-sale.blade.php": {
         "name": "Inhouse product sale Report",

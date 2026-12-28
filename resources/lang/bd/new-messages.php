@@ -4795,4 +4795,9 @@ return [
 	'payments_completed' => 'সম্পন্ন পেমেন্ট',
 	'nothing_was_settled_in_this_period' => 'এই সময়ে কোনো অর্ডার নিষ্পত্তি হয়নি',
 	'where_the_orders_stand' => 'অর্ডারগুলোর অবস্থা',
+	'what_sold_the_most' => 'কোনটি সবচেয়ে বেশি বিক্রি হয়েছে?',
+	'products_added_in' => 'যোগ করা পণ্য:',
+	'pieces_delivered' => 'পৌঁছে দেওয়া পিস',
+	'nothing_was_sold_from_these_products' => 'এই পণ্যগুলোর কিছুই এখনও বিক্রি হয়নি',
+	'no_product_was_added_in_this_period' => 'এই সময়ে কোনো পণ্য যোগ হয়নি',
 ];

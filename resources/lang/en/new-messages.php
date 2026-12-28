@@ -15554,4 +15554,9 @@ return [
 	'payments_completed' => 'Completed payments',
 	'nothing_was_settled_in_this_period' => 'Nothing was settled in this period',
 	'where_the_orders_stand' => 'Where the orders stand',
+	'what_sold_the_most' => 'What sold the most?',
+	'products_added_in' => 'Products added in',
+	'pieces_delivered' => 'Pieces delivered',
+	'nothing_was_sold_from_these_products' => 'Nothing was sold from these products yet',
+	'no_product_was_added_in_this_period' => 'No product was added in this period',
 ];
