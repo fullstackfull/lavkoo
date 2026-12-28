@@ -4,16 +4,14 @@
         "kind": "page",
         "address": "/vendor/auth/registration/index",
         "seen by": "a vendor",
-        "windows": [
-            "without a name"
-        ],
         "forms": [
             "vendor.auth.registration.add"
         ],
-        "fields": 13,
-        "uploads": 4,
-        "old look": 8,
-        "state": "waits"
+        "fields": 11,
+        "uploads": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Opening a shop is a road of two steps and our answer; beside it stands the front of the shop, whose sign, window and door fill with the name, the logo and the pictures as they are chosen; mistakes stand beside their fields and the end says where the answer goes. Beneath it why, how, the app and the questions in the merchant's own words"
     },
     "resources/themes/default/web-views/seller-view/sellers.blade.php": {
         "name": "Seller view: sellers",
@@ -37,8 +35,8 @@
             "messages",
             "to its own address"
         ],
-        "fields": 16,
-        "old look": 16,
+        "fields": 15,
+        "old look": 9,
         "state": "waits"
     }
 }

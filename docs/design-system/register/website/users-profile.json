@@ -48,7 +48,9 @@
         "fields": 11,
         "uploads": 2,
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The courier with name and stars, a message and a rating window, and the rating one has already given; before a courier is chosen the page says that it is still open.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/account-details/reviews.blade.php": {
         "name": "Order Details",
@@ -68,7 +70,9 @@
         "fields": 7,
         "uploads": 2,
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the customer said of each piece, with pictures and the answer of the shop under it; without any, the way to the pieces that can be rated.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php": {
         "name": "Order Details",
@@ -90,7 +94,9 @@
         "fields": 8,
         "uploads": 2,
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shop as somebody one can write to: its photo in an arch, stars and counts, a closed door said in words, and the window for a message.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/account-details/track-order.blade.php": {
         "name": "Order Details",
@@ -110,7 +116,9 @@
         "fields": 7,
         "uploads": 2,
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The whole garden standing upright beside a sheet that says where the order is, when it is expected, the code for the courier and the goods; a cancelled order leaves the road and says so.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/account-order-details.blade.php": {
         "name": "Order Details",
@@ -134,7 +142,9 @@
         "fields": 11,
         "uploads": 2,
         "old look": 16,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The file of one order: the garden road with a lamp and the time at each station, what is still open, the parcels, the pieces with what can be done with each, the sand-coloured label with the address, and the receipt with a torn edge.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"
     },
     "resources/themes/default/web-views/users-profile/account-orders.blade.php": {
         "name": "My Order List",
@@ -150,7 +160,9 @@
         ],
         "fields": 6,
         "old look": 16,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The order nearest to the door leads as one night stage with its road through the garden; what is over stands on shelves, month by month, with its goods, state and sum.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"
     },
     "resources/themes/default/web-views/users-profile/account-restock-requests.blade.php": {
         "name": "Restock Requests",
@@ -225,7 +237,9 @@
         "name": "Refund details page",
         "kind": "page",
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way of a returned piece as a small road, why it went back with its photos, and the paper with what comes back; the same part opens in a window of the order.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/refund-request.blade.php": {
         "name": "Refund request",
@@ -238,7 +252,9 @@
         "fields": 1,
         "uploads": 1,
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Giving one piece back: what it is, why and photos on one side, the paper with what comes back on the other.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/submit-delivery-man-review.blade.php": {
         "name": "Submit a review",
@@ -248,7 +264,9 @@
         ],
         "fields": 4,
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One sheet with five large stars and words for the courier, the same form as the window; no address leads here today.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/submit-review.blade.php": {
         "name": "Submit a review",
@@ -259,7 +277,9 @@
         "fields": 6,
         "uploads": 1,
         "old look": 7,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One sheet with the piece, five large stars, words and photos, the same form as the window of the order; no address leads here today.",
+        "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
     },
     "resources/themes/default/web-views/users-profile/ticket-view.blade.php": {
         "name": "Support Ticket",

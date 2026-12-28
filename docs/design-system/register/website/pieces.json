@@ -376,7 +376,7 @@
             "subscription"
         ],
         "fields": 5,
-        "old look": 8,
+        "old look": 3,
         "state": "composed",
         "composed": "One frame for every page: the capsule with the shop's rings and the bar, the departments all at once in a pane and on the phone as one opening list, the basket once on a screen, the floating bar at the foot, the night at the end of the page with letter, ways and marks, over which header and bar wear the night; questions, messages, the cookie line, the app line and the waiting rings are of the same light. What a page does not need is fetched when it is needed.",
         "keeps": "the cut, focal point and shape of a picture are the merchant's own numbers; the marks in _cart stand inside the basket drawer, which is composed with the buying pages"
@@ -385,7 +385,8 @@
         "name": "Digital product order otp verify failed",
         "kind": "frame",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Says plainly that no code could be sent and opens the support desk as the way on."
     },
     "resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify.blade.php": {
         "name": "Digital product order otp verify",
@@ -393,9 +394,10 @@
         "forms": [
             "digital-product-download-otp-verify"
         ],
-        "fields": 4,
+        "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Four small doors for the four figures of the code, which take a pasted code whole, and one line that says when another may be sent."
     },
     "resources/themes/default/layouts/front-end/partials/modal/_buy-now-data.blade.php": {
         "name": "Buy now data",

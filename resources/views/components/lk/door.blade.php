@@ -10,8 +10,9 @@
     }
 @endphp
 @push('begins_at_night') 1 @endpush
+<x-lk.area name="forms" script />
 <x-lk.area name="doors" script />
-<section {{ $attributes->class(['lk-door', 'is-wide' => $wide]) }} data-lk-door>
+<section {{ $attributes->class(['lk-door', 'is-wide' => $wide]) }} data-lk-door data-lk-asks="{{ translate('this_number_is_not_complete_look_at_it_again') }}">
     <div class="lk-door__night" data-lk-scheme="dark" data-lk-begins-at-night><div class="lk-door__garden"><x-lk.gate :object="$object" /></div></div>
     <div class="lk-door__sheet">
         @if ($steps !== [])
@@ -19,7 +20,7 @@
         @endif
         <h1 class="lk-door__title">{{ $title }}</h1>
         @if ($text)<p class="lk-door__text">{{ $text }}</p>@endif
-        <div class="lk-notice is-wrong lk-door__trouble" role="alert" data-lk-trouble data-many="{{ translate('you_have_tried_many_times_wait_a_minute_and_try_again') }}" data-phone="{{ translate('this_number_is_not_complete_look_at_it_again') }}" data-old="{{ translate('this_page_stood_open_for_long_open_it_again') }}" @if ($wrong->isEmpty()) hidden @endif><x-lk.icon name="close-circle" /><p>{{ $wrong->implode(' ') }}</p></div>
+        <div class="lk-notice is-wrong lk-door__trouble" role="alert" data-lk-trouble data-many="{{ translate('you_have_tried_many_times_wait_a_minute_and_try_again') }}" data-old="{{ translate('this_page_stood_open_for_long_open_it_again') }}" @if ($wrong->isEmpty()) hidden @endif><x-lk.icon name="close-circle" /><p>{{ $wrong->implode(' ') }}</p></div>
         {{ $slot }}
     </div>
 </section>

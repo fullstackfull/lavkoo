@@ -11,13 +11,16 @@
     "resources/views/admin-views/monitoring/sections/alerts.blade.php": {
         "name": "Alerts",
         "kind": "answer",
+        "windows": [
+            "k-rule"
+        ],
         "forms": [
             "admin.monitoring.actions.alert-rule"
         ],
-        "tables": 4,
         "fields": 14,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The alert rules as bells on a beam: what rings has swung out and is lit, a silenced one is only an outline; each bell is one sentence, a ruler with its limits and its reading"
     },
     "resources/views/admin-views/monitoring/sections/android.blade.php": {
         "name": "Android",
@@ -62,13 +65,16 @@
     "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
         "name": "Deployments",
         "kind": "answer",
+        "windows": [
+            "k-version"
+        ],
         "forms": [
             "admin.monitoring.actions.deployments.recorded"
         ],
-        "tables": 2,
         "fields": 5,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The versions as rings on a chain with the one that runs lit at its head; a version nobody reported hangs loose, and each ring opens to what it brought and which faults came with it"
     },
     "resources/views/admin-views/monitoring/sections/energy.blade.php": {
         "name": "Energy",
@@ -95,10 +101,10 @@
             "admin.monitoring.actions.incident",
             "to its own address"
         ],
-        "tables": 3,
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), the others open to theirs, and what began lies as threads in time"
     },
     "resources/views/admin-views/monitoring/sections/integrations.blade.php": {
         "name": "Integrations",
@@ -274,14 +280,16 @@
     "resources/views/admin-views/monitoring/sections/timeline.blade.php": {
         "name": "Timeline",
         "kind": "answer",
-        "forms": [
-            "admin.monitoring.actions.annotate",
-            "to its own address"
+        "windows": [
+            "k-note"
         ],
-        "tables": 3,
-        "fields": 6,
-        "old look": 7,
-        "state": "waits"
+        "forms": [
+            "admin.monitoring.actions.annotate"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One strip with a thread for every kind of event under one clock, beads that gather what stands close, incidents as bars, and under it the same events as a diary of sentences"
     },
     "resources/views/admin-views/monitoring/sections/traces.blade.php": {
         "name": "Traces",

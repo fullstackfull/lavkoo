@@ -1,0 +1,8 @@
+// Questions that open to their answers, one at a time (help topics, opening a shop).
+@import "../mixins";
+
+body.lk .lk-faq__one { border-bottom: 1px solid var(--lk-hair-strong); &[hidden] { display: none; } :is(h2, h3) { margin: 0; font-size: inherit; } }
+body.lk .lk-faq__ask { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 20px; width: 100%; min-height: 84px; padding: 18px 0; border: 0; background: none; color: var(--lk-text); font-size: clamp(1.1rem, 1rem + .6vw, 1.45rem); font-weight: 700; line-height: 1.55; text-align: start; cursor: pointer; }
+body.lk .lk-faq__sign { position: relative; width: 44px; height: 44px; border: 1px solid var(--lk-hair-strong); border-radius: 999px 999px 13px 13px; transition: background-color .25s; &::before, &::after { content: ""; position: absolute; inset: 20px 12px; background: currentColor; transition: transform .3s var(--lk-ease, ease); } &::after { transform: rotate(90deg); } }
+body.lk .lk-faq__ask:hover .lk-faq__sign { background: var(--lk-fill-strong); } body.lk .lk-faq__ask[aria-expanded="true"] .lk-faq__sign { background: var(--lk-lamp); color: var(--lk-lamp-ink); &::after { transform: none; } }
+body.lk .lk-faq__answer { max-width: 68ch; padding: 0 0 30px; color: var(--lk-second-ink); font-size: calc(17px * var(--lk-scale, 1)); line-height: 1.95; white-space: pre-line; overflow-wrap: anywhere; }

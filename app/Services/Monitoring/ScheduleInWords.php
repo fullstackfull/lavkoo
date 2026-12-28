@@ -84,7 +84,7 @@ final class ScheduleInWords
 
             return match (true) {
                 $every === 1 => translate('every_minute'),
-                $every !== null => strtr(translate('every_:time'), [':time' => countOf(of: 'minute', count: $every)]),
+                $every !== null => strtr(translate('every_:time'), [':time' => InWords::counted(of: 'minute', count: $every)]),
                 ctype_digit($minute) => strtr(translate('every_hour_at_minute_:minute'), [':minute' => $minute]),
                 default => null,
             };
@@ -93,7 +93,7 @@ final class ScheduleInWords
             return null;
         }
         if (($hours = self::step(field: $hour)) !== null) {
-            return $day === '*' && $weekday === '*' ? strtr(translate('every_:time'), [':time' => countOf(of: 'hour', count: $hours)]) : null;
+            return $day === '*' && $weekday === '*' ? strtr(translate('every_:time'), [':time' => InWords::counted(of: 'hour', count: $hours)]) : null;
         }
         if (!ctype_digit($hour)) {
             return null;

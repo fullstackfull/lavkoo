@@ -22,9 +22,7 @@ body.lk .lk-door__go { margin-top: 4px; .lk-btn { min-height: 54px; } .lk-door__
 body.lk .lk-door__other { margin: 18px 0 0; color: var(--lk-second-ink); text-align: center; a { margin-inline-start: 6px; } }
 body.lk .lk-door__or { display: flex; align-items: center; gap: 16px; margin: 22px 0 16px; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); &::before, &::after { content: ""; flex: 1; height: 1px; background: var(--lk-hair-strong); } }
 body.lk .lk-door__elsewhere { display: grid; gap: 10px; .lk-btn { min-height: 52px; img { width: 22px; height: 22px; object-fit: contain; } } }
-body.lk .lk-door .lk-field__box { flex-wrap: wrap; > .iti { width: 100%; } > button.lk-door__eye { top: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--lk-muted-text); cursor: pointer; &:hover { color: var(--lk-text); background: var(--lk-fill); } .lk-icon + .lk-icon, &[aria-pressed="true"] .lk-icon { display: none; } &[aria-pressed="true"] .lk-icon + .lk-icon { display: block; } } > input:has(~ .lk-door__eye) { padding-inline-end: 52px; } }
 
-body.lk .lk-door .lk-field input.is-invalid:focus { border-color: var(--lk-primary); }
 
 // The code, in its places. It is written from left to right in every language.
 body.lk .lk-door__code { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(6px, 2vw, 12px); direction: ltr; }

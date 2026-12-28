@@ -30,7 +30,7 @@
             "offline-payment-checkout-complete"
         ],
         "fields": 11,
-        "old look": 12,
+        "old look": 6,
         "state": "waits"
     },
     "resources/themes/default/web-views/checkout/shipping.blade.php": {
@@ -42,7 +42,7 @@
             "#coupon-code-ajax"
         ],
         "fields": 42,
-        "old look": 16,
+        "old look": 12,
         "state": "waits"
     }
 }

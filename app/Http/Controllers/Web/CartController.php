@@ -354,6 +354,7 @@ class CartController extends Controller
         // getFreeDeliveryOrderAmountArray() already treats a null group as "no free delivery", so
         // passing it through keeps the exact response shape the storefront JS reads.
         $free_delivery_status = OrderManager::getFreeDeliveryOrderAmountArray($cart->first()?->cart_group_id);
+        $free_delivery_status['amount_need_written'] = webCurrencyConverter(max(0, $free_delivery_status['amount_need']));
 
         return response()->json([
             'status' => $response['status'],

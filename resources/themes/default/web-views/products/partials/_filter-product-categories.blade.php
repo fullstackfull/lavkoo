@@ -1,111 +1,47 @@
-<div>
-    <h6 class="font-semibold fs-13 mb-3">{{ translate('categories') }}</h6>
-    <div class="accordion mt-n1 product-categories-list" id="shop-categories" tabindex="0" role="group" aria-label="{{ translate('categories') }}">
-        @foreach($productCategories as $category)
-            <?php
-                $dropdownActive = false;
-                if (in_array(request('sub_category_id'), $category?->childes?->pluck('id')?->toArray() ?? [])) {
-                    $dropdownActive = true;
-                }
-
-                foreach($category->childes as $child) {
-                    if (in_array(request('sub_sub_category_id'), $child?->childes?->pluck('id')?->toArray() ?? [])) {
-                        $dropdownActive = true;
-                    }
-                }
-            ?>
-
-            <div class="menu--caret-accordion {{ $dropdownActive ? 'open' : '' }}">
-                <div class="card-header flex-between">
-                    <?php
-                        if (isset($dataFrom) && $dataFrom == 'shop-view' && isset($shopSlug)) {
-                            $categoryRoute = route('vendor-shop', ['slug' => $shopSlug, 'category_id' => $category['id'],'data_from'=>'category', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                        } else if (isset($dataFrom) && $dataFrom == 'flash-deals') {
-                            $categoryRoute = route('flash-deals', ['id' => ($web_config['flash_deals']['id'] ?? 0), 'category_id' => $category['id'],'data_from'=>'category', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                        } else {
-                            $categoryRoute = route('category-products', ['slug' => $category['slug'], 'offer_type' => ($data['offer_type'] ?? '')]);
-                        }
-                    ?>
-                    <div>
-                        <label class="for-hover-label cursor-pointer get-view-by-onclick d-flex gap-10px align-items-center {{ request('category_id') == $category['id'] ? 'text-primary' : '' }}"
-                               data-link="{{ $categoryRoute }}">
-                            <img loading="lazy" width="20" height="20" class="aspect-1 rounded-circle object-cover" src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt="{{ $category['name'] }}">
-                            <span class="line--limit-2">
-                                {{$category['name']}}
-                            </span>
-                        </label>
-                    </div>
-                    <div class="px-2 cursor-pointer menu--caret">
-                        <strong class="pull-right for-brand-hover">
-                            @if($category->childes->count()>0)
-                                <i class="tio-next-ui fs-13"></i>
-                            @endif
-                        </strong>
-                    </div>
-                </div>
-                <div class="card-body p-0 ms-2 {{ $dropdownActive ? '' : 'd--none' }}"
-                    id="collapse-{{$category['id']}}">
-                    @foreach($category->childes as $child)
-                        <?php
-                            $dropdownActive = false;
-                            if (in_array(request('sub_sub_category_id'), $child?->childes?->pluck('id')?->toArray() ?? [])) {
-                                $dropdownActive = true;
-                            }
-                        ?>
-                        <div class="menu--caret-accordion {{ $dropdownActive ? 'open' : '' }}">
-                            <div class="for-hover-label card-header flex-between">
-                                <?php
-                                    if (isset($dataFrom) && $dataFrom == 'shop-view' && isset($shopSlug)) {
-                                        $subCategoryRoute = route('vendor-shop', ['slug' => $shopSlug, 'sub_category_id' => $child['id'],'data_from'=>'category', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                                    } else if (isset($dataFrom) && $dataFrom == 'flash-deals') {
-                                        $subCategoryRoute = route('flash-deals', ['id' => ($web_config['flash_deals']['id'] ?? 0), 'sub_category_id' => $child['id'],'data_from'=>'category', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                                    } else {
-                                        $subCategoryRoute = route('category-products', ['slug' => $child['slug'], 'offer_type' => ($data['offer_type'] ?? '')]);
-                                    }
-                                ?>
-
-                                <div>
-                                    <label class="cursor-pointer get-view-by-onclick {{ request('sub_category_id') == $child['id'] ? 'text-primary' : '' }}"
-                                           data-link="{{ $subCategoryRoute }}">
-                                        {{$child['name']}}
-                                    </label>
-                                </div>
-                                <div class="px-2 cursor-pointer menu--caret">
-                                    <strong class="pull-right">
-                                        @if($child->childes->count()>0)
-                                            <i class="tio-next-ui fs-13"></i>
-                                        @endif
-                                    </strong>
-                                </div>
-                            </div>
-                            <div
-                                class="card-body p-0 ms-2 {{ $dropdownActive ? '' : 'd--none' }}"
-                                id="collapse-{{$child['id']}}">
-                                @foreach($child->childes as $subSubCategory)
-
-                                    <?php
-                                        if (isset($dataFrom) && $dataFrom == 'shop-view' && isset($shopSlug)) {
-                                            $subSubCategoryRoute = route('vendor-shop', ['slug' => $shopSlug, 'sub_sub_category_id' => $subSubCategory['id'], 'data_from' => 'category', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                                        } else if (isset($dataFrom) && $dataFrom == 'flash-deals') {
-                                            $subSubCategoryRoute = route('flash-deals', ['id' => ($web_config['flash_deals']['id'] ?? 0), 'sub_sub_category_id' => $subSubCategory['id'], 'data_from' => 'category', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                                        } else {
-                                            $subSubCategoryRoute = route('category-products', ['slug' => $subSubCategory['slug'], 'offer_type' => ($data['offer_type'] ?? '')]);
-                                        }
-                                    ?>
-
-                                    <div class="card-header">
-                                        <label
-                                            class="for-hover-label d-block cursor-pointer text-left get-view-by-onclick {{ request('sub_sub_category_id') == $subSubCategory['id'] ? 'text-primary' : '' }}"
-                                            data-link="{{ $subSubCategoryRoute }}">
-                                            {{ $subSubCategory['name'] }}
-                                        </label>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endforeach
-    </div>
-</div>
+{{-- The departments and what stands under them, three deep, each a link to its own page. The one that is open shows its own. --}}
+@php
+    $__places = ['category_id', 'sub_category_id', 'sub_sub_category_id'];
+    $__open = array_map(static fn (string $name): int => (int) (is_scalar(request($name)) ? request($name) : 0), $__places);
+    $__offer = array_filter(['offer_type' => $data['offer_type'] ?? '']);
+    $__to = fn ($one, int $deep): string => match (true) {
+        ($dataFrom ?? '') === 'shop-view' && isset($shopSlug) => route('vendor-shop', ['slug' => $shopSlug, $__places[$deep] => $one['id'], 'data_from' => 'category'] + $__offer),
+        ($dataFrom ?? '') === 'flash-deals' => route('flash-deals', ['id' => $deal['id'] ?? ($web_config['flash_deals']['id'] ?? 0), $__places[$deep] => $one['id'], 'data_from' => 'category']),
+        default => route('category-products', ['slug' => $one['slug']] + $__offer),
+    };
+    $__holds = fn ($one, int $deep): bool => $__open[$deep] === (int) $one['id'] || ($deep < 2 && $one->childes->contains(fn ($child): bool => $__open[$deep + 1] === (int) $child['id'] || ($deep < 1 && $child->childes->contains('id', $__open[2]))));
+@endphp
+@if (count($productCategories) > 0)
+    <fieldset class="lk-narrow__part">
+        <legend>{{ translate('categories') }}</legend>
+        <ul class="lk-narrow__tree" id="shop-categories" data-lk-more="8">
+            @foreach ($productCategories as $category)
+                @php($__shown = $__holds($category, 0))
+                <li @class(['is-open' => $__shown])>
+                    <a href="{{ $__to($category, 0) }}" data-lk-keeps @if ($__open[0] === (int) $category['id']) aria-current="true" @endif>
+                        <img loading="lazy" width="32" height="40" src="{{ getStorageImages(path: $category->icon_full_url, type: 'category') }}" alt=""><span dir="auto">{{ $category['name'] }}</span>
+                    </a>
+                    @if ($category->childes->isNotEmpty())
+                        <button type="button" data-lk-unfold aria-expanded="{{ $__shown ? 'true' : 'false' }}" aria-controls="collapse-{{ $category['id'] }}" aria-label="{{ translate('sub_categories') }}: {{ $category['name'] }}"><x-lk.icon name="chevron-down" /></button>
+                        <ul id="collapse-{{ $category['id'] }}">
+                            @foreach ($category->childes as $child)
+                                @php($__shownChild = $__holds($child, 1))
+                                <li @class(['is-open' => $__shownChild])>
+                                    <a href="{{ $__to($child, 1) }}" data-lk-keeps @if ($__open[1] === (int) $child['id']) aria-current="true" @endif><span dir="auto">{{ $child['name'] }}</span></a>
+                                    @if ($child->childes->isNotEmpty())
+                                        <button type="button" data-lk-unfold aria-expanded="{{ $__shownChild ? 'true' : 'false' }}" aria-controls="collapse-{{ $child['id'] }}" aria-label="{{ translate('sub_categories') }}: {{ $child['name'] }}"><x-lk.icon name="chevron-down" /></button>
+                                        <ul id="collapse-{{ $child['id'] }}">
+                                            @foreach ($child->childes as $subSubCategory)
+                                                <li><a href="{{ $__to($subSubCategory, 2) }}" data-lk-keeps @if ($__open[2] === (int) $subSubCategory['id']) aria-current="true" @endif><span dir="auto">{{ $subSubCategory['name'] }}</span></a></li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+        @if (count($productCategories) > 8)<button type="button" class="lk-narrow__more" data-lk-more-of aria-expanded="false" data-less="{{ translate('show_less') }}">{{ translate('show_all') }}: <bdi>{{ count($productCategories) }}</bdi></button>@endif
+    </fieldset>
+@endif

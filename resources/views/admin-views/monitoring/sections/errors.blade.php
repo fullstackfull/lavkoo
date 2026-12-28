@@ -36,7 +36,7 @@
 
 @if ($summary['state'] === 'ok' && $summary['groups'] > 0)
     <p class="k-broke">
-        {{ strtr(translate('in_this_time_:kinds_kinds_of_errors_happened_:times'), [':kinds' => InWords::figure(value: $summary['groups']), ':times' => ($summary['occurrences']['state'] ?? '') === 'ok' ? countOf(of: 'time', count: (int) $summary['occurrences']['value']) : '?']) }}
+        {{ strtr(translate('in_this_time_:kinds_kinds_of_errors_happened_:times'), [':kinds' => InWords::figure(value: $summary['groups']), ':times' => ($summary['occurrences']['state'] ?? '') === 'ok' ? InWords::counted(of: 'time', count: (int) $summary['occurrences']['value']) : '?']) }}
         <span>{{ strtr(translate('new_among_them_:count'), [':count' => InWords::figure(value: $summary['new_groups'])]) }}</span>
         @if (($people['state'] ?? '') === 'ok')<span>{{ strtr(translate('signed_in_people_who_met_one_:count'), [':count' => InWords::figure(value: $people['value'])]) }}</span>@endif
     </p>
@@ -55,7 +55,7 @@
             <p class="k-fault__message" dir="ltr" lang="en">{{ $group['message'] }}</p>
             <x-k.story>
                 <x-k.moment icon="flag" :name="translate('seen_for_the_first_time')" :when="$clock($group['first_seen'])"><span>{{ $moment($group['first_seen']) }}</span>@if ($group['release'])<span>{{ translate('release') }} <bdi>{{ $group['release'] }}</bdi></span>@endif</x-k.moment>
-                <x-k.moment icon="repeat" :name="strtr(translate('since_then_:times'), [':times' => countOf(of: 'time', count: (int) $group['occurrences_all_time'])])">@if ($group['occurrences_in_window'] !== null)<span>{{ strtr(translate('in_this_time_:count'), [':count' => InWords::figure(value: $group['occurrences_in_window'])]) }}</span>@endif<span>{{ strtr(translate('signed_in_people_who_met_it_:count'), [':count' => InWords::figure(value: $group['affected_users_all_time'])]) }}</span></x-k.moment>
+                <x-k.moment icon="repeat" :name="strtr(translate('since_then_:times'), [':times' => InWords::counted(of: 'time', count: (int) $group['occurrences_all_time'])])">@if ($group['occurrences_in_window'] !== null)<span>{{ strtr(translate('in_this_time_:count'), [':count' => InWords::figure(value: $group['occurrences_in_window'])]) }}</span>@endif<span>{{ strtr(translate('signed_in_people_who_met_it_:count'), [':count' => InWords::figure(value: $group['affected_users_all_time'])]) }}</span></x-k.moment>
                 <x-k.moment icon="clock" :state="$group['status'] === 'open' ? 'bad' : null" :name="translate('seen_for_the_last_time')" :when="$clock($group['last_seen'])"><span>{{ $moment($group['last_seen']) }}</span>@if ($group['last_release'] && $group['last_release'] !== $group['release'])<span>{{ translate('release') }} <bdi>{{ $group['last_release'] }}</bdi></span>@endif</x-k.moment>
             </x-k.story>
             <dl class="k-fault__where">
@@ -162,4 +162,4 @@
     @endswitch
 @endif
 @if (!empty($options['truncated']))<p class="k-mr-lead">{{ translate('this_time_holds_more_choices_than_the_lists_show') }}</p>@endif
-<p class="k-mr-lead">{{ strtr(translate('an_error_is_kept_for_:time'), [':time' => countOf(of: 'day', count: (int) $capture['retention_days'])]) }} <a href="{{ route('admin.monitoring.section', ['section' => 'logs']) }}">{{ translate('the_diary_of_the_shop') }}</a></p>
+<p class="k-mr-lead">{{ strtr(translate('an_error_is_kept_for_:time'), [':time' => InWords::counted(of: 'day', count: (int) $capture['retention_days'])]) }} <a href="{{ route('admin.monitoring.section', ['section' => 'logs']) }}">{{ translate('the_diary_of_the_shop') }}</a></p>

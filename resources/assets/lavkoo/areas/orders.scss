@@ -103,9 +103,9 @@ body.lk .lk-return { display: grid; gap: 22px; padding-block: 8px 20px; > .lk-ro
 
 // ---- following it: the whole garden, and beside it what one needs while waiting -----------------------------------------------------------------------------------
 body.lk .lk-follow { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 18px; &__road { display: block; padding: 18px 0 0; .lk-garden { max-width: 460px; } }
-  &__sheet { display: grid; gap: 18px; padding: clamp(22px, 3vw, 34px); .lk-where__now { color: var(--lk-text); } .lk-where__when { margin-top: -12px; } } &__soon { display: flex; align-items: center; gap: 10px; margin: -8px 0 0; color: var(--lk-second-ink); }
+  &__side { display: grid; align-content: start; gap: 18px; min-width: 0; } &__sheet { display: grid; gap: 18px; padding: clamp(22px, 3vw, 34px); .lk-where__now { color: var(--lk-text); } .lk-where__when { margin-top: -12px; } } &__soon { display: flex; align-items: center; gap: 10px; margin: -8px 0 0; color: var(--lk-second-ink); }
   &__what { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; padding-top: 18px; border-top: 1px solid var(--lk-hair); .lk-goods { --goods: 66px; } p { margin: 0; color: var(--lk-second-ink); font-size: calc(14px * var(--lk-scale, 1)); } } &__do { display: flex; flex-wrap: wrap; gap: 10px; .lk-btn { flex: 1 1 auto; } }
-  @media (max-width: 991.98px) { grid-template-columns: minmax(0, 1fr); gap: 0; &__sheet { position: relative; z-index: 1; margin-top: -30px; background: var(--lk-pane-over); } &__road { padding-bottom: 14px; } } }
+  @media (max-width: 991.98px) { grid-template-columns: minmax(0, 1fr); gap: 0; &__side, &.is-asking > .lk-follow__sheet { position: relative; z-index: 1; margin-top: -30px; } &__sheet { background: var(--lk-pane-over); } &__road { padding-bottom: 14px; } } }
 
 // ---- somebody of the order, and what was said ----------------------------------------------------------------------------------------------------------------------
 body.lk .lk-orders-page blockquote[dir="auto"], body.lk .lk-return blockquote[dir="auto"], body.lk .lk-mine__reply [dir="auto"] { text-align: -webkit-match-parent; text-align: match-parent; }
@@ -116,3 +116,23 @@ body.lk .lk-mine { margin-top: 18px; blockquote { margin: 12px 0 0; font-size: c
   &__reply { margin-top: 20px; margin-inline-start: 24px; padding: 16px 20px; border-radius: 22px; border-start-start-radius: 6px; background: var(--lk-fill-strong); p { margin: 0; line-height: 1.8; &:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; } } } }
 body.lk .lk-rating-page { max-width: 640px; margin-inline: auto; padding-block: 26px 14px; > .lk-btn { display: flex; margin: 4px auto 0; } } body.lk .lk-giveback__send { display: flex; justify-content: flex-end; margin-top: 22px; }
 @media (min-width: 992px) { body.lk .lk-orders-page section > .lk-return { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; > :is(.lk-road, .lk-return__said) { grid-column: 1 / -1; } > .lk-getback { grid-row: 3 / span 3; grid-column: 2; align-self: start; } } }
+
+// ---- asked for by its number, without an account ------------------------------------------------------------------------------------------------------------------
+body.lk .lk-ask { display: grid; gap: 16px; &__send { justify-self: stretch; } &__else { display: flex; flex-wrap: wrap; gap: 4px 20px; } &__again { .lk-pane__title { margin-bottom: 14px; } } .iti { width: 100%; } }
+@media (min-width: 768px) { body.lk :is(.lk-ask__again, .lk-locker) .lk-ask { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; } }
+body.lk .lk-follow.is-asking { align-items: stretch; .lk-follow__sheet { align-content: center; } .lk-where__now { font-size: clamp(1.9rem, 1.3rem + 2vw, 3rem); } .lk-follow__soon { margin: 8px 0 0; } .is-low { display: none; }
+  @media (max-width: 991.98px) { .is-tall { display: none; } .is-low { display: block; } .lk-follow__road { padding: 34px 0 44px; } } }
+@media (min-width: 992px) { body.lk .lk-orders-page > .lk-follow { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); .lk-garden { max-width: none; } } }
+body.lk .lk-bought { display: grid; gap: 18px; padding-bottom: 24px; .lk-receipt { background-color: var(--lk-fill); } &__both { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 26px; } .lk-pieces { padding: 0; } @media (max-width: 767.98px) { &__both { grid-template-columns: minmax(0, 1fr); } .lk-pieces .lk-price { grid-column: 2; } } }
+body.lk .lk-transfer { display: grid; gap: 16px; margin-top: 12px; p { margin: 0; color: var(--lk-second-ink); line-height: 1.8; } }
+body.lk .lk-paying { display: grid; gap: 18px; justify-items: stretch; .back-to-order { justify-self: start; } &__sum { display: grid; justify-items: center; gap: 2px; h3 { margin: 0; font-size: calc(19px * var(--lk-scale, 1)); } p { margin: 0; color: var(--lk-second-ink); } }
+  &__ways { display: grid; gap: 10px; } &__logo { width: 84px; height: 30px; object-fit: contain; } &__change { margin: 4px 0 2px; } &__left { margin: 0; color: var(--lk-second-ink); } &__banks { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 2px 6px; } .wallet-disabled { opacity: .6; } .lk-choice.payment-method-active { border-color: var(--lk-primary); background: var(--lk-pane) !important; &, * { color: var(--lk-text) !important; } } }
+body.lk .modal-header-section + .lk-window__shut { margin-inline-start: auto; }
+
+// the figures that prove whose file it is
+body.lk .lk-proof { display: grid; gap: 14px; justify-items: center; padding-bottom: 10px; text-align: center; &__title { margin: 0; font-size: calc(19px * var(--lk-scale, 1)); } p { margin: 0; color: var(--lk-second-ink); line-height: 1.8; } &__figures { display: flex; gap: 12px; margin-block: 6px; }
+  .otp-field { inline-size: 62px; block-size: 74px; padding: 0; border: 1.5px solid var(--lk-side-edge); border-radius: 31px 31px 12px 12px; background: var(--lk-fill); color: var(--lk-text); font: 400 calc(30px * var(--lk-scale, 1)) / 1 var(--lk-font-en); text-align: center; &:focus { border-color: var(--lk-highlight); outline: 2px solid var(--lk-highlight) !important; outline-offset: 2px; } }
+  .lk-btn.is-wide { width: 100%; } &__said { min-height: 1.8em; font-weight: 600; &.text-danger { color: var(--lk-error) !important; } &.text-success { color: var(--lk-good) !important; } } &__again { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; color: var(--lk-second-ink); } }
+
+// what is read on a screen, handed over
+body.lk .lk-locker { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 40px; &__said { display: grid; gap: 14px; p { margin: 0; color: var(--lk-second-ink); } } + * { margin-top: 18px; } @media (max-width: 991.98px) { grid-template-columns: minmax(0, 1fr); &__scene { justify-self: center; order: -1; height: 150px; width: auto; } } }

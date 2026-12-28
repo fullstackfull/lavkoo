@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Services\SellerCenter\IssueSubjects;
 use App\Services\SellerIntelligence\ControlTowerService;
 use App\Services\SellerIntelligence\DailyBriefingService;
 use Illuminate\Contracts\View\View;
@@ -18,6 +19,7 @@ class ControlTowerController extends SellerCenterController
     public function __construct(
         private readonly ControlTowerService $tower,
         private readonly DailyBriefingService $briefing,
+        private readonly IssueSubjects $subjects,
     ) {
     }
 
@@ -36,6 +38,7 @@ class ControlTowerController extends SellerCenterController
         return view('seller-views.control-tower', [
             'tower' => $tower,
             'failed' => $failed,
+            'subjects' => $this->subjects->of(collect($tower['sections'] ?? [])->except('recently_auto_resolved')->pluck('issues')->collapse()->unique('id')->where('entity_type', 'refund_request')->map(static fn (array $issue): object => (object) $issue), $principal),
             // The queue panel counts the operational queues directly. The issue counts answer a
             // different question, and rendering them as a queue would put a zero next to work that
             // is genuinely waiting.
