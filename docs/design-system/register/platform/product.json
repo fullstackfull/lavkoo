@@ -51,10 +51,12 @@
         "forms": [
             "admin.products.bulk-import"
         ],
+        "tables": 1,
         "fields": 1,
         "uploads": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One road with three halts: take the sheet, fill it as the drawn sheet shows, bring it back; a sheet that was refused is answered with every line and column that is wrong."
     },
     "resources/views/admin-views/product/edit.blade.php": {
         "name": "Product: edit",

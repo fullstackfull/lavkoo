@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Services\Marketplace\PairsOfTheBooks;
 use App\Services\Marketplace\ReconciliationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ class ReconciliationController extends BaseController
 
         return view('admin-views.marketplace.reconciliation', [
             'results' => $results,
+            'pairs' => PairsOfTheBooks::of(checks: $results),
             'clean' => $this->reconciliation->isClean($results),
         ]);
     }

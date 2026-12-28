@@ -61,6 +61,7 @@ class StaffLedgerScopeTest extends TestCase
         $this->buildStaffAdminTables();
         $this->buildStaffProductTables();
         $this->buildStaffCustomersTable();
+        $this->buildTheCurrencyOfTheShop();
         $this->buildTheTwoLedgers();
         $this->buildThePeopleEmployee();
         $this->switchTheWalletOn();
@@ -73,6 +74,7 @@ class StaffLedgerScopeTest extends TestCase
     {
         $this->restoreLanguageFiles();
         Schema::dropIfExists('wallet_transactions');
+        Schema::dropIfExists('currencies');
         Schema::dropIfExists('loyalty_point_transactions');
         Schema::dropIfExists('users');
 

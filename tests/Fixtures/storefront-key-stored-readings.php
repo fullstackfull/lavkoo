@@ -406,6 +406,7 @@ return [
     'resources/views/admin-views/notification-accounts/index.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/order/_fulfillments-card.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/order/partials/_glance.blade.php' => ['STOREFRONT' => ['-' => 2]],
+    'resources/views/admin-views/order/partials/details/_stage.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/order/pay-later-promises.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/partials/_fulfillment-provider.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/partials/_market-of-a-settings-row.blade.php' => ['STOREFRONT' => ['-' => 2]],

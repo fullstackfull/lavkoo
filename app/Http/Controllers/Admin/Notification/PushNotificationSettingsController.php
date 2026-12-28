@@ -173,6 +173,14 @@ class PushNotificationSettingsController extends BaseController
                             key: $pushNotificationMessage['key'],
                             value: $msgValue
                         );
+                    } elseif ($langValue != 'en' && blank($msgValue)) {
+                        // A text that was emptied is gone, and this language is sent the English one again; it used to stay as it was.
+                        $this->translationRepo->deleteData(
+                            model: 'App\Models\NotificationMessage',
+                            id: $pushNotificationMessage['id'],
+                            lang: $langValue,
+                            key: $pushNotificationMessage['key'],
+                        );
                     }
                 }
             }
@@ -180,7 +188,8 @@ class PushNotificationSettingsController extends BaseController
 
         updateSetupGuideCacheKey(key: 'notification_configuration', panel: 'admin');
         ToastMagic::success(translate('update_successfully'));
-        return redirect()->route('admin.push-notification.index');
+
+        return redirect()->route('admin.push-notification.index', ['type' => ['seller' => 'vendor', 'delivery_man' => 'deliveryman'][$userType] ?? 'customer']);
     }
 
     public function getFirebaseConfigurationView(): View

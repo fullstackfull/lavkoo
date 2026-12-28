@@ -416,13 +416,14 @@ class CustomerController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault(),
             appends: $request->all(),
         );
-        $totalSubscribers = $this->subscriptionRepo->getListWhere(dataLimit: 'all')->count();
+        $totalSubscribers = $this->subscriptionRepo->getListWhere(dataLimit: 1)->total();
 
         return view('admin-views.customer.subscriber-list', compact('subscriberList', 'totalSubscribers') + [
             'marketChoices' => $this->newsletterMarkets->choices(),
             'mayChooseEveryMarket' => $this->newsletterMarkets->mayChooseEveryMarket(),
             'market' => $this->newsletterMarkets->chosen($request->get('market')),
             'newsletterMarkets' => $this->newsletterMarkets,
+            'readersOfEach' => $this->newsletterMarkets->readersOfEach(),
         ]);
     }
 

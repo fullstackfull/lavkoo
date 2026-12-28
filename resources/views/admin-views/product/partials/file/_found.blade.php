@@ -4,15 +4,15 @@
     $metaWords = $product?->seoInfo?->description ?? $product->meta_description;
     $hasMetaImage = $product?->seoInfo?->image_full_url['path'] || $product->meta_image_full_url['path'];
     $steps = [
-        'more_than_one_photograph' => count($photographs) > 1,
-        'words_about_the_product' => trim(strip_tags((string) $product['details'])) !== '',
-        'a_name_in_every_language' => collect($languages)->every(static fn (string $language): bool => $language === $defaultLanguage || filled($written[$language]['name'] ?? null)),
-        'meta_Title' => filled($metaTitle),
-        'meta_description' => filled($metaWords),
-        'meta_image' => (bool) $hasMetaImage,
-        'product_video' => filled($product['video_url']),
+        [translate('more_than_one_photograph'), count($photographs) > 1],
+        [translate('words_about_the_product'), trim(strip_tags((string) $product['details'])) !== ''],
+        [translate('a_name_in_every_language'), collect($languages)->every(static fn (string $language): bool => $language === $defaultLanguage || filled($written[$language]['name'] ?? null))],
+        [translate('meta_Title'), filled($metaTitle)],
+        [translate('meta_description'), filled($metaWords)],
+        [translate('meta_image'), (bool) $hasMetaImage],
+        [translate('product_video'), filled($product['video_url'])],
     ];
-    $missing = count(array_filter($steps, static fn (bool $isThere): bool => !$isThere));
+    $missing = count(array_filter($steps, static fn (array $step): bool => !$step[1]));
 @endphp
 <section class="k-found" aria-label="{{ translate('to_be_found_and_sold') }}">
     <h2 class="k-title">{{ translate('to_be_found_and_sold') }}@if ($missing > 0) <span>{{ translate('still_missing') }}: <b class="k-num">{{ $missing }}</b></span>@endif</h2>
@@ -29,8 +29,8 @@
     </div>
 
     <ul class="k-found__steps">
-        @foreach ($steps as $step => $isThere)
-            <li @class(['is-there' => $isThere])><i aria-hidden="true">@if ($isThere)<x-k.icon name="check" :size="13" />@endif</i>{{ translate($step) }}</li>
+        @foreach ($steps as [$step, $isThere])
+            <li @class(['is-there' => $isThere])><i aria-hidden="true">@if ($isThere)<x-k.icon name="check" :size="13" />@endif</i>{{ $step }}</li>
         @endforeach
     </ul>
 
