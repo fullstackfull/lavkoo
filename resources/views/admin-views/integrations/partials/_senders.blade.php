@@ -1,4 +1,4 @@
-{{-- What the messages leave through and whether it can send. Pass $senders (App\Services\Notification\WhatsAppSenders). --}}
+{{-- What the messages leave through and whether it can send. Pass $senders (App\Services\Notification\WhatsAppSenders), and $canDo where the page does something else than send. --}}
 @php
     $can = array_filter($senders, static fn (array $sender): bool => $sender['why'] === null);
     $reasons = array_unique(array_filter(array_column($senders, 'why')));
@@ -9,9 +9,9 @@
         <h2>{{ translate('WhatsApp') }}: {{ $can ? translate('linked') : translate('not_linked') }}</h2>
         <p>
             @if ($can)
-                {{ count($can) === count($senders) ? translate('messages_can_leave') : translate('messages_can_leave_only_in_the_lit_markets') }}
+                {{ count($can) === count($senders) ? ($canDo ?? translate('messages_can_leave')) : translate('messages_can_leave_only_in_the_lit_markets') }}
             @else
-                {{ implode(' ', $reasons) }}{{ getDefaultLanguage() === 'en' ? '.' : '.' }} {{ translate('no_message_leaves_until_it_is_linked') }}
+                {{ implode(' ', $reasons) }}. {{ translate('no_message_leaves_until_it_is_linked') }}
             @endif
         </p>
     </div>

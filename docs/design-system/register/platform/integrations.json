@@ -32,8 +32,9 @@
             "admin.integrations.manual-message.send"
         ],
         "fields": 2,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The number is asked for first, the 24 hours WhatsApp leaves open are drawn an hour to a stroke, the words appear in the bubble on the phone, and the page says itself that it cannot send yet."
     },
     "resources/views/admin-views/integrations/otpsettings.blade.php": {
         "name": "Zender Settings",

@@ -286,3 +286,13 @@
 .k-left__who { small { display: block; width: fit-content; } em { display: block; font-size: 12.5px; font-style: normal; color: var(--p-warn); } }
 @media (max-width: 767px) { .k-leftbehind { padding: 20px 14px; } .k-left { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 10px; .k-left__what { grid-column: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } time { grid-column: 4; grid-row: 1; } } }
 @media (max-width: 767px) { .k-sends { display: grid; grid-template-columns: auto minmax(0, 1fr); > :nth-child(n + 3) { grid-column: 1 / -1; justify-self: start; } } }
+// ---- may a customer be written to: the number, and the day WhatsApp leaves open
+.k-reach { display: grid; gap: 18px; padding: 24px 26px; h2, h3, p { margin: 0; } h2 { font-size: 20px; font-weight: 600; color: var(--p-text); } }
+.k-reach__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px; .k-btn { margin-top: 28px; min-height: 44px; } }
+.k-reach__answer { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--p-line); h3 { font-size: 18px; font-weight: 600; color: var(--p-text); } > p { font-size: 15px; line-height: 1.7; color: var(--p-text-2); } .k-facts { margin-top: 8px; } }
+.k-reach__do { display: flex; flex-wrap: wrap; gap: 12px; }
+.k-hours__strokes { display: flex; align-items: flex-end; gap: clamp(3px, .7%, 8px); height: 44px; i { flex: 1; height: 24px; border-radius: 4px; background: var(--p-shelf); opacity: .55; &:nth-child(6n + 1) { height: 34px; } &.is-left { height: 40px; background: var(--p-em); opacity: 1; } } }
+.k-hours p { margin-top: 8px; font-size: 14px; color: var(--p-text); }
+.k-texted__when { justify-self: center; margin: 0; padding: 4px 12px; border-radius: 12px; background: rgb(255 255 255 / .6); font-size: 11.5px; color: #415c50; text-align: center; }
+.k-bubble span { white-space: pre-wrap; }
+@media (max-width: 575px) { .k-reach { padding: 20px 18px; } .k-reach__ask { grid-template-columns: minmax(0, 1fr); .k-btn { margin-top: 0; } } }

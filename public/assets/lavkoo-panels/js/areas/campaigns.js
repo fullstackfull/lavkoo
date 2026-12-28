@@ -535,6 +535,14 @@
         follow();
     };
 
+    // ---- the words of a field, taken along to where they can be sent
+    const copies = (button) => button.addEventListener('click', async () => {
+        const field = document.getElementById(button.dataset.kCopies);
+        await (navigator.clipboard?.writeText(field.value) ?? Promise.reject()).catch(() => { field.select(); document.execCommand('copy'); });
+        button.querySelector('span').textContent = button.dataset.kDone;
+    });
+
+    onStart('[data-k-copies]', copies);
     onStart('[data-k-left-baskets]', leftBaskets);
     onStart('.k-hung__picture > img, .k-front:not(.k-front--made) img, .k-hanging__place > img', missing);
     onStart('.k-more[popover]', more);
