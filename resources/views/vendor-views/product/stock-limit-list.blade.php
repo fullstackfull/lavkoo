@@ -27,14 +27,15 @@
                 @endforeach
             </x-slot:quick>
             <x-slot:actions>
-                <select name="qty_order_sort" class="k-select action-select-onchange-get-view" aria-label="{{ translate('Sort_by') }}"
+                <label class="k-sort-by"><x-k.icon name="sort" :size="16" />
+                <select name="qty_order_sort" class="action-select-onchange-get-view" aria-label="{{ translate('Sort_by') }}"
                         data-url-prefix="{{ route('vendor.products.stock-limit-list') }}?{{ $sorting ? http_build_query($sorting) . '&' : '' }}sortOrderQty=">
                     <option value="quantity_asc" {{ $sortOrderQty== "quantity_asc"?'selected':''}}>{{ translate('inventory_quantity(low_to_high)') }}</option>
                     <option value="quantity_desc" {{ $sortOrderQty== "quantity_desc"?'selected':''}}>{{ translate('inventory_quantity(high_to_low)') }}</option>
                     <option value="order_desc" {{ $sortOrderQty== "order_desc"?'selected':''}}>{{ translate('order_volume(high_to_low)') }}</option>
                     <option value="order_asc" {{ $sortOrderQty== "order_asc"?'selected':''}}>{{ translate('order_volume(low_to_high)') }}</option>
                     <option value="default" {{ $sortOrderQty== "default"?'selected':''}}>{{ translate('default') }}</option>
-                </select>
+                </select></label>
             </x-slot:actions>
 
             {{-- The rack in the back room: every product at its last level on a board, and on the edge of the board the label where it is counted. --}}
@@ -88,11 +89,12 @@
                                   id="product-status{{ $product['id']}}-form" class="admin-product-status-form">
                                 @csrf
                                 <input type="hidden" name="id" value="{{ $product['id']}}">
-                                <label class="switcher" title="{{ translate('on_sale_in_your_shop') }}">
+                                <label class="switcher" title="{{ $product->request_status == 1 ? translate('on_sale_in_your_shop') : translate('it_goes_on_sale_after_the_platform_approves_it') }}">
                                     <input type="checkbox" class="switcher_input toggle-switch-message"
                                            name="status" aria-label="{{ translate('on_sale_in_your_shop') }}: {{ $product['name'] }}"
                                            id="product-status{{ $product['id'] }}" value="1"
                                            {{ $product['status'] == 1 ? 'checked' : '' }}
+                                           {{ $product->request_status != 1 && $product['status'] != 1 ? 'disabled' : '' }}
                                            data-modal-id="toggle-status-modal"
                                            data-toggle-id="product-status{{ $product['id'] }}"
                                            data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . $productName . $asks }}"

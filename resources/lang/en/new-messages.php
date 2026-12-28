@@ -21322,4 +21322,7 @@ return [
 	'reading_largest_contentful_paint_good_share' => 'Visits whose picture came in good time',
 	'reading_interaction_to_next_paint_good_share' => 'Visits that answered the finger in good time',
 	'reading_cumulative_layout_shift_good_share' => 'Visits whose page stood still',
+	'choose_the_market' => 'Choose the market',
+	'start_a_new_product_from_one_you_already_have' => 'Start a new product from one you already have instead of writing it all again',
+	'save_the_answer' => 'Save the answer',
 ];

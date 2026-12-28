@@ -10386,4 +10386,7 @@ return [
 	'kind' => 'प्रकार',
 	'increase' => 'बढ़ाएँ',
 	'decrease' => 'घटाएँ',
+	'choose_the_market' => 'बाज़ार चुनें',
+	'start_a_new_product_from_one_you_already_have' => 'सब कुछ फिर से लिखने के बजाय अपने किसी मौजूदा उत्पाद से नया उत्पाद शुरू करें',
+	'save_the_answer' => 'जवाब सहेजें',
 ];

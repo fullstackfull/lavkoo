@@ -10535,4 +10535,7 @@ return [
 	'kind' => 'ধরন',
 	'increase' => 'বাড়ান',
 	'decrease' => 'কমান',
+	'choose_the_market' => 'বাজার বেছে নিন',
+	'start_a_new_product_from_one_you_already_have' => 'নতুন করে সব না লিখে আপনার একটি পণ্য থেকেই নতুন পণ্য শুরু করুন',
+	'save_the_answer' => 'উত্তর সংরক্ষণ করুন',
 ];

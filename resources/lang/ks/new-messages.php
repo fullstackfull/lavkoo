@@ -13677,7 +13677,7 @@ return [
 	'open_the_cheque' => 'افتح الصك',
 	'the_seller_is_no_longer_here' => 'لم يعد هذا البائع موجودًا',
 	'cheque_for_the_shop' => 'صك إلى المتجر',
-	'your_answer' => 'جوابك',
+	'your_answer' => 'ردّك',
 	'pay_the_shop' => 'وافق وادفع',
 	'the_amount_counts_as_paid_out_and_leaves_what_the_shop_is_owed' => 'يُحسب المبلغ مدفوعًا ويُخصم مما للمتجر عندك',
 	'the_amount_goes_back_to_the_wallet_of_the_shop' => 'يعود المبلغ إلى محفظة المتجر',
@@ -17760,4 +17760,7 @@ return [
 	'reading_largest_contentful_paint_good_share' => 'زيارات ظهرت صورتها في وقت جيد',
 	'reading_interaction_to_next_paint_good_share' => 'زيارات استجابت في وقت جيد',
 	'reading_cumulative_layout_shift_good_share' => 'زيارات ثبتت فيها الصفحة',
+	'choose_the_market' => 'اختر السوق',
+	'start_a_new_product_from_one_you_already_have' => 'ابدأ منتجًا جديدًا من منتج عندك، بدل أن تكتبه من أوله',
+	'save_the_answer' => 'احفظ الرد',
 ];
