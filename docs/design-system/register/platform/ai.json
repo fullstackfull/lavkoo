@@ -13,7 +13,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "The same two glasses for the customers, without a count, because their use is not counted apart."
+        "composed": "Two booklets of paper leaves: the limit is written by hand on the first leaf of each, and with 0 the booklet is empty and says that it is closed for everybody."
     },
     "Modules/AI/resources/views/admin-views/ai-setting/index.blade.php": {
         "name": "AI Configuration",
