@@ -170,7 +170,7 @@ class IncidentManager
         }
 
         if (count($signals) > 1) {
-            $update['title'] = mb_substr(count($signals) . ' signals: ' . $incident->title, 0, 191);
+            $update['title'] = mb_substr(count($signals) . ' signals: ' . preg_replace('/^(\d+ signals: )+/', '', $incident->title), 0, 191);
         }
 
         $this->connection()->table('monitoring_incidents')->where('id', $incident->id)->update($update);

@@ -1,8 +1,9 @@
-<x-letter :title="translate('OTP for Reset Password')">
-    <div class="lk-mail-body">
-        <x-letter.opening icon="code">{{ translate('OTP for Reset Password') }}</x-letter.opening>
-        <div class="lk-mail-code" dir="ltr">{{ $otp }}</div>
-        <p>{{ translate('Thanks_&_Regards') }} <br> {{ getWebConfig(name: 'company_name') }}</p>
-    </div>
+{{-- For the one on the road: the code of a new password. --}}
+<x-letter :title="translate('OTP for Reset Password')" :glimpse="translate('letter_code_is_for_you_alone')">
+    <x-letter.opening scene="van" ground="street">{{ translate('OTP for Reset Password') }}</x-letter.opening>
+    <x-letter.body>
+        <x-letter.code>{{ $otp }}</x-letter.code>
+        <x-letter.note/>
+    </x-letter.body>
     <x-letter.closing/>
 </x-letter>

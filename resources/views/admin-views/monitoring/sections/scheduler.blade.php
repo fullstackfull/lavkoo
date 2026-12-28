@@ -26,6 +26,8 @@
     ]);
     [$waiting, $calm] = $rows->partition(fn (array $row) => in_array($row['status'], ['missed', 'failed'], true));
     [$late, $calm] = $calm->partition(fn (array $row) => $row['status'] === 'late');
+    // While the whole plan stands still, every task says the same: a few stand open, broken ones first, the others in a fold.
+    [$shown, $others] = $waiting->count() > 10 ? $waiting->sortBy(fn (array $row) => $row['status'] !== 'failed')->values()->partition(fn (array $row, int $place) => $place < 6) : [$waiting, collect()];
     $isDrawn = $tasks['state'] === 'ok' && $rows->isNotEmpty();
     $statuses = [
         'healthy' => [translate('ran_on_time'), translate('it_has_run_since_it_was_last_due')],
@@ -76,7 +78,7 @@
     @if ($waiting->isNotEmpty())
         <section aria-labelledby="k-missed-title">
             <h2 class="k-title" id="k-missed-title">{{ translate('what_did_not_run_as_planned') }}</h2>
-            <ol class="k-tasks">@foreach ($waiting as $row)@include('admin-views.monitoring.partials._task')@endforeach</ol>
+            <ol class="k-tasks">@foreach ($shown as $row)@include('admin-views.monitoring.partials._task')@endforeach</ol>
         </section>
     @endif
     @if ($waiting->isEmpty() && $late->isEmpty())
@@ -86,7 +88,7 @@
         </section>
     @else
         <div class="k-mr-folds">
-            @foreach ([[$late, translate('a_little_late'), $waiting->isEmpty()], [$calm, translate('the_rest_of_the_plan'), false]] as [$some, $title, $isOpen])
+            @foreach ([[$others, translate('the_others_that_missed_their_time'), false], [$late, translate('a_little_late'), $waiting->isEmpty()], [$calm, translate('the_rest_of_the_plan'), false]] as [$some, $title, $isOpen])
                 @continue($some->isEmpty())
                 <x-mon.fold :title="$title" :said="$some->count()" :open="$isOpen"><ol class="k-tasks">@foreach ($some as $row)@include('admin-views.monitoring.partials._task')@endforeach</ol></x-mon.fold>
             @endforeach
@@ -132,7 +134,7 @@
         @endif
     </x-mon.fold>
     @if (!empty($panel['headline']))
-        <x-mon.fold :title="translate('the_plan_in_figures')" :lead="strtr(translate('when_no_task_ran_for_:time_the_plan_counts_as_stopped'), [':time' => countOf(of: 'minute', count: $cron['late_after_minutes'])])">
+        <x-mon.fold :title="translate('the_plan_in_figures')" :lead="strtr(translate('when_no_task_ran_for_:time_the_plan_counts_as_stopped'), [':time' => InWords::counted(of: 'minute', count: $cron['late_after_minutes'])])">
             <x-mon.readings :metrics="$panel['headline']" />
             @if ($statistics['state'] !== 'ok')<x-mon.missing :state="$statistics['state']" :title="translate('went_well_in_this_time')" :note="$statistics['note'] ?? null" :remedy="$statistics['remedy'] ?? null" />@endif
             @if (!empty($statistics['truncated']))<p class="k-mr-lead">{{ translate('more_tasks_ran_than_this_page_reads') }}</p>@endif

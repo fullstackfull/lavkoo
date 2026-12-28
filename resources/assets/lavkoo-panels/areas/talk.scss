@@ -200,6 +200,7 @@ body.v2-active .v2-main :is(.k-parley__person, .k-letter__paper) a[href^="tel:"]
 .k-parley .k-post__pile.is-sealed .k-parley__one { @include ink; border: 0; > button { position: relative; overflow: hidden; padding: 20px 14px 14px; border-radius: 8px 8px 18px 18px; background: linear-gradient(180deg, #fffef9, #f8f2e2); box-shadow: 0 1px 0 #fff inset, 0 14px 22px -16px rgb(20 40 20 / .5), 0 1px 4px rgb(20 40 20 / .14); transition: translate var(--p-base) var(--p-ease), box-shadow var(--p-base);
   &::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: repeating-linear-gradient(115deg, #0f5a41 0 14px, transparent 14px 26px, #c69c62 26px 40px, transparent 40px 52px); }
   &:hover { translate: 0 -2px; } } &.is-here > button { box-shadow: 0 0 0 2px var(--p-em), 0 18px 26px -16px rgb(20 40 20 / .5); } .k-face { padding: 3px; width: 44px; height: 52px; border-radius: 4px; background: #fffdf6; box-shadow: 0 0 0 1px rgb(20 60 40 / .16); color: #0f5a41; img { border-radius: 2px; } } }
+.k-parley .k-post__pile.is-sealed .k-parley__one.is-new:not([data-k-state="close"]) .k-parley__name time { color: #0f5a41; }
 .k-parley .k-post__pile:not(.is-sealed) .k-face { width: 36px; height: 42px; }
 
 .k-between { min-width: 0; padding: 0 26px 16px; border-bottom: 1px solid var(--p-line); }
@@ -218,5 +219,5 @@ body.v2-active .v2-main :is(.k-parley__person, .k-letter__paper) a[href^="tel:"]
   .k-post__pile, .k-post__pile > ol, .k-post__pile.is-sealed > ol { display: contents; > h2 { display: none; } }
   .k-parley .k-post__pile.is-sealed .k-parley__one > button { padding: 14px 4px 8px; border-radius: 6px 6px 14px 14px; }
   .k-parley .k-post__pile .k-parley__one .k-face { width: 46px; height: 54px; }
-  .k-between { padding: 0 14px 10px; } .k-between__parcels a { padding: 6px; }
+  .k-between { padding: 0 14px 10px; } .k-between__head > .k-between__phone { margin-inline-start: 0; } .k-between__parcels a { padding: 6px; }
 }

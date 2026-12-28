@@ -45,14 +45,20 @@
 
         <dl>
             <div><dt>{{ translate('item_price') }}</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['itemPrice']) }}</dd></div>
-            <div><dt>{{ translate('item_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['itemDiscount']) }}</dd></div>
-            <div><dt>{{ translate('extra_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['extraDiscount']) }}</dd></div>
+            @if($sums['itemDiscount'] > 0)
+                <div><dt>{{ translate('item_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['itemDiscount']) }}</dd></div>
+            @endif
+            @if($sums['extraDiscount'] > 0)
+                <div><dt>{{ translate('extra_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['extraDiscount']) }}</dd></div>
+            @endif
             <div><dt>{{ translate('sub_total') }}</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['subTotal']) }}</dd></div>
-            <div><dt>{{ translate('coupon_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['couponDiscount']) }}</dd></div>
+            @if($sums['couponDiscount'] > 0)
+                <div><dt>{{ translate('coupon_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['couponDiscount']) }}</dd></div>
+            @endif
             @if($sums['referAndEarnDiscount'] > 0)
                 <div><dt>{{ translate('referral_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['referAndEarnDiscount']) }}</dd></div>
             @endif
-            <div><dt>{{ translate('vat') }}/{{ translate('tax') }}</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['taxTotal']) }}</dd></div>
+            <div><dt>{{ translate('tax') }}</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['taxTotal']) }}</dd></div>
             <div class="is-all"><dt>{{ translate('total') }}@if ($sums['tax_model'] == 'include') <small>({{ translate('Tax_:_Inc.') }})</small>@endif</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['totalAmount']) }}</dd></div>
             <div><dt>{{ translate('payment_Method') }}</dt><dd>{{ translate(str_replace('_', ' ', $order['payment_method'])) }}</dd></div>
         </dl>

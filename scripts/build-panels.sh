@@ -14,12 +14,9 @@ mkdir -p "$built/css/areas" "$built/js/areas"
 areas=("$@")
 if [ ${#areas[@]} -eq 0 ]; then
     sheet panels
-    sheet seller-center
     sheet entry
     cp "$sources"/{panels,motion,charts,forms,side,dashboard,media-guide}.js "$built/js/"
     cp "$sources/media-guide.css" "$built/css/"
-    cp resources/assets/seller-center/css/*.css public/assets/seller-center/css/
-    cp resources/assets/seller-center/js/sc.js public/assets/seller-center/js/
     for file in "$sources"/areas/*.scss; do areas+=("$(basename "$file" .scss)"); done
 fi
 for area in "${areas[@]}"; do

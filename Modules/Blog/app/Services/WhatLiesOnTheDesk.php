@@ -36,17 +36,8 @@ final class WhatLiesOnTheDesk
     /** @return Collection<int, string> every category, by the name the shop calls it in its first language */
     public static function categories(): Collection
     {
-        $language = getDefaultLanguage();
-
         return BlogCategory::withoutGlobalScopes()->with('translations')->orderByDesc('updated_at')->get()
-            ->mapWithKeys(fn(BlogCategory $category) => [$category->id => self::nameOf(category: $category, language: $language)]);
-    }
-
-    private static function nameOf(BlogCategory $category, string $language): string
-    {
-        $translated = $language === 'en' ? null : $category->translations->where('key', 'name')->firstWhere('locale', $language)?->value;
-
-        return (string) ($translated ?: $category->name);
+            ->mapWithKeys(fn(BlogCategory $category) => [$category->id => $category->nameForItsReaders()]);
     }
 
     private static function words(?Blog $blog, array $draft, iterable $languages, bool $asDraft): array

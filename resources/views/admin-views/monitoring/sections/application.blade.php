@@ -69,7 +69,7 @@
         <h2 class="k-title" id="k-kept-title">{{ translate('how_long_the_monitoring_remembers') }}</h2>
         <ol class="k-mr-bars">
             @foreach ($kept->sortByDesc('value') as $name => $reading)
-                <li style="--k-share: {{ max(1, $reading->value / $longest * 100) }}%"><span>{{ ReadingNames::of(name: $name) }}</span><i aria-hidden="true"></i><b>{{ countOf(of: 'day', count: (int) $reading->value) }}</b></li>
+                <li style="--k-share: {{ max(1, $reading->value / $longest * 100) }}%"><span>{{ ReadingNames::of(name: $name) }}</span><i aria-hidden="true"></i><b>{{ InWords::counted(of: 'day', count: (int) $reading->value) }}</b></li>
             @endforeach
         </ol>
     </section>
@@ -87,7 +87,7 @@
     @endforeach
     @if ($missing->isNotEmpty())
         <x-mon.fold :title="translate('lines_that_wait_for_their_first_reading')" :said="$missing->count()">
-            @foreach ($missing as $key => $gauge)<x-mon.tide :range="$range" :chart="$gauge" :name="ReadingNames::of(name: $key)" />@endforeach
+            <div class="k-tides">@foreach ($missing as $key => $gauge)<x-mon.tide :range="$range" :chart="$gauge" :name="ReadingNames::of(name: $key)" />@endforeach</div>
         </x-mon.fold>
     @endif
     @include('admin-views.monitoring.partials._unrendered')

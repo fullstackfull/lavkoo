@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EmailTemplateKey;
+use App\Services\Notification\LetterLook;
 use App\Services\Notification\MessageLanguage;
 use App\Traits\FileManagerTrait;
 
@@ -82,7 +83,7 @@ class EmailTemplateService
             'body' => $body,
             'hide_field' => $hideField,
             'copyright_text' => translate('Copyright') . ' {currentYear} {companyName}. ' . translate('all_right_reserved') . '.',
-            'footer_text' => translate('please_contact_us_for_any_queries') . ',' . translate('_we_are_always_happy_to_help') . '.',
+            'footer_text' => translate('please_contact_us_for_any_queries') . (LetterLook::direction() === 'rtl' ? '،' : ',') . translate('_we_are_always_happy_to_help') . '.',
         ];
     }
 

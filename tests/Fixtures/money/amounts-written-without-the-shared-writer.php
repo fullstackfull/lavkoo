@@ -102,8 +102,8 @@ return [
         ],
         'units of stock' => [
             'resources/views/seller-views/inventory/movements.blade.php' => [
-                '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after',
-                '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after - (int) $movement->qty_change',
+                'number_format($balance - $change)',
+                'number_format($balance)',
             ],
         ],
         'the price of electricity, in the currency and the decimals an operator typed for it' => [
@@ -175,19 +175,6 @@ return [
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
             ],
-            'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
-                'number_format($value, 3, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/backups.blade.php' => [
-                'number_format($percent, 1)',
-                'number_format($value / 1024, 1)',
-                'number_format($value / 1048576, 1)',
-                'number_format($value / 1073741824, 2)',
-                'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
-                'number_format($value / 60, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
                 'number_format($seconds / 3600, 1)',
                 'number_format($seconds / 60, 1)',
@@ -201,9 +188,6 @@ return [
             'resources/views/admin-views/monitoring/sections/synthetics.blade.php' => [
                 'number_format((float) $value, 1)',
                 'number_format((float) $value, 2, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/timeline.blade.php' => [
-                'number_format((int) $value / 60, 1)',
             ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
@@ -284,13 +268,9 @@ return [
             ],
             'resources/views/seller-views/home.blade.php' => [
                 'number_format($kpi[\'value\'], 1)',
-                'number_format((float) $row[\'limit\'] * 100, 1)',
-                'number_format((float) $row[\'value\'] * 100, 1)',
-                'number_format((float) $row[\'value\'] * 100, 1)',
+                'number_format((float) $rate * 100, 1)',
             ],
             'resources/views/seller-views/inventory/index.blade.php' => [
-                'number_format($cover, 1)',
-                'number_format($cover, 1)',
                 'number_format($daily, 1)',
             ],
             'resources/views/vendor-views/marketplace/seller-center.blade.php' => [
@@ -338,12 +318,13 @@ return [
                 'number_format($vendorItem[\'average_rating\'],1)',
             ],
             'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => [
-                'number_format($avg_rating,1)',
                 'number_format($order->deliveryManReview?->rating ,1)',
             ],
-            'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php' => [
-                'number_format($avg_rating, 1)',
-                'number_format($avg_rating, 1)',
+            'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php' => [
+                'number_format((float) $order_details->reviewData->rating, 1)',
+            ],
+            'resources/views/components/lk/who.blade.php' => [
+                'number_format($stars, 1)',
             ],
             'resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php' => [
                 'number_format($vendor[\'average_rating\'],1)',
@@ -397,8 +378,8 @@ return [
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
             ],
-            'resources/views/vendor-views/report/partials/_race.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/vendor-views/shop/index.blade.php' => [
+                'number_format($averageRating, 1)',
             ],
         ],
         'not an amount' => [

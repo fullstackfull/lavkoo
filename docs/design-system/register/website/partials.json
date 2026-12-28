@@ -52,7 +52,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "The page of the product in small: the stage on one side, the sheet on the other, and on a phone the sheet over the stage"
+        "composed": "The product page in small: stage beside sheet on the desk, sheet over the stage on the phone. However much a product comes in, its photograph and its two buttons stay in sight."
     },
     "resources/themes/default/web-views/partials/_robotsMetaContentData.blade.php": {
         "name": "RobotsMetaContentData",
@@ -62,6 +62,12 @@
     },
     "resources/themes/default/web-views/partials/_search-result.blade.php": {
         "name": "Search result",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_svg-icon-container.blade.php": {
+        "name": "Svg icon container",
         "kind": "answer",
         "old look": 0,
         "state": "waits"

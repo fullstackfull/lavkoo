@@ -67,7 +67,7 @@ class ProductPageSignalsService
     public function shortDescription(Product $product, int $length = 220): ?string
     {
         foreach ([$product->meta_description, $product->details] as $source) {
-            $text = $this->inPlainWords($source);
+            $text = $this->inPlainWords($this->withoutHeadings($source));
             if ($text !== '') {
                 return Str::limit($text, $length);
             }
@@ -79,9 +79,17 @@ class ProductPageSignalsService
     /** Whether the full description says anything the pitch under the title has not said already. */
     public function hasMoreToRead(Product $product): bool
     {
-        $details = $this->inPlainWords($product->details);
+        $details = $this->inPlainWords($this->withoutHeadings($product->details));
 
         return $details !== '' && $details !== $this->shortDescription($product);
+    }
+
+    /** A heading is no sentence: read on in one line with the words under it, it says nothing. Where there are only headings they stay. */
+    private function withoutHeadings(?string $html): string
+    {
+        $sentences = (string) preg_replace('#<h([1-6])\b[^>]*>.*?</h\1>#is', ' ', (string) $html);
+
+        return trim(strip_tags($sentences)) === '' ? (string) $html : $sentences;
     }
 
     /** Without its markup; where a heading, a line of a list or a cell ends, a word ends too. */

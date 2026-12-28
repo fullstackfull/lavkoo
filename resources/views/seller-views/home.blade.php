@@ -3,250 +3,204 @@
 @section('title', translate('nav_seller_home'))
 
 @php
-    use App\Services\SellerCenter\Status;
+    use App\Services\SellerCenter\Revenue;
+    use App\Services\SellerCenter\Shell;
 
-    /* One figure of the account in each currency it holds, side by side and never added, in the order of the codes printed under it (K-04.2). */
-    $held = fn (string $figure, bool $isADebit = false) => collect($balances ?: [$currency => []])
-        ->map(fn (array $ofOneCurrency, $code) => amountWithoutCode($isADebit ? abs($ofOneCurrency[$figure] ?? 0) : ($ofOneCurrency[$figure] ?? 0), $code))
-        ->implode(' · ');
     $periodUrl = fn (string $key) => request()->fullUrlWithQuery(['period' => $key]);
     $compareUrl = request()->fullUrlWithQuery(['compare' => $compare ? '0' : '1']);
 
-    /* Health rows: current value against the marketplace's own threshold, so the bar means
-       "how close am I to the limit" rather than an abstract score (handoff 07.1). */
-    /* Tile destinations, resolved once here: a raw @php block inside a component body is
-       extracted before the component tag compiles, so it belongs at the top of the view. */
-    $waiting = $briefing['waiting'] ?? [];
-    $tiles = $briefing === null ? [] : [
-        ['count' => $briefing['issues']['critical'] ?? 0, 'label' => translate('critical_now'), 'note' => translate('needs_immediate_attention'), 'tone' => 'critical', 'href' => \App\Services\SellerCenter\Shell::route('seller.issues.index', ['tab' => 'critical'])],
-        ['count' => $waiting['sla_at_risk'] ?? 0, 'label' => translate('sla_risk_today'), 'note' => translate('orders_inside_the_ship_by_window'), 'tone' => 'high', 'href' => \App\Services\SellerCenter\Shell::route('seller.orders.index', ['view' => 'sla_risk'])],
-        ['count' => $waiting['awaiting_shipment'] ?? 0, 'label' => translate('awaiting_shipment'), 'note' => translate('accepted_and_not_yet_shipped'), 'tone' => 'medium', 'href' => \App\Services\SellerCenter\Shell::route('seller.orders.index', ['view' => 'ship_today'])],
-        ['count' => $waiting['returns_to_answer'] ?? 0, 'label' => translate('returns_to_answer'), 'note' => translate('awaiting_your_answer'), 'tone' => 'medium', 'href' => \App\Services\SellerCenter\Shell::route('seller.returns.index')],
+    /* What was sold, one currency at a time: the columns of the days, the same days before them, and what they add up to. */
+    $days = $trend === null ? 0 : max(count($trend['current'] ?? []), count($trend['by_currency'][0]['current'] ?? []));
+    $dayAt = fn (int $index, int $back) => now()->subDays($days - 1 - $index + $back);
+    $written = fn (string $format, int $back = 0): array => array_map(fn (int $index): string => dateForItsReaders($dayAt($index, $back), $format), $days > 0 ? range(0, $days - 1) : []);
+    $sold = collect($trend === null ? [] : (($trend['by_currency'] ?? []) ?: [['currency_code' => $trend['currency_code'] ?? $currency, 'current' => $trend['current'], 'previous' => $trend['previous']]]))
+        ->map(function (array $line) {
+            $sum = array_sum($line['current']);
+            $change = Revenue::change($sum, array_sum($line['previous']));
+
+            return $line + ['sum' => $sum, 'isEmpty' => $sum <= 0 && array_sum($line['previous']) <= 0,
+                'delta' => $change === null ? null : ($change > 0 ? '+' : '') . $change . '%', 'improving' => $change === null ? null : $change >= 0];
+        })->sortByDesc('sum')->values();
+    $drawn = [
+        'words' => ['sold' => translate('sales'), 'day' => translate('Day'), 'before' => translate('the_days_before'), 'nothing' => translate('no_sales_in_this_period')],
+        'period' => translate($period),
+        'labels' => $written($days > 31 ? 'j/n' : ($days > 7 ? 'j' : 'D')), 'marks' => $written('j M'), 'long' => $written('l j F'),
+        'beforeLabels' => $written($days > 31 ? 'j/n' : ($days > 7 ? 'j' : 'D'), $days), 'beforeMarks' => $written('j M', $days), 'beforeLong' => $written('l j F', $days),
+        'each' => $sold->map(fn (array $line): array => [
+            'text' => amountWithCode(0, $line['currency_code']), 'decimals' => strlen(explode('.', amountWithoutCode(0, $line['currency_code']))[1] ?? ''),
+            'values' => $line['current'], 'before' => $compare ? $line['previous'] : [],
+        ])->all(),
     ];
 
+    /* The figures that have no currency; the money of the period stands over the columns. */
+    $counted = collect($kpis ?? [])->reject(fn (array $kpi): bool => $kpi['key'] === 'sales' || (($kpi['money'] ?? false) && $kpi['value'] === null));
+
+    $waiting = $briefing['waiting'] ?? [];
+    $needs = $briefing === null ? [] : [
+        ['count' => $briefing['issues']['critical'] ?? 0, 'text' => translate('cannot_wait_any_longer'), 'tone' => 'warning', 'leads' => true, 'scene' => 'hourglass', 'href' => Shell::route('seller.issues.index', ['tab' => 'critical'])],
+        ['count' => $waiting['sla_at_risk'] ?? 0, 'text' => translate('close_to_the_promised_hour'), 'href' => Shell::route('seller.orders.index', ['view' => 'sla_risk'])],
+        ['count' => $waiting['awaiting_shipment'] ?? 0, 'text' => translate('wait_to_be_packed_and_sent'), 'href' => Shell::route('seller.orders.index', ['view' => 'ship_today'])],
+        ['count' => $waiting['returns_to_answer'] ?? 0, 'text' => translate('returns_wait_for_your_answer'), 'href' => Shell::route('seller.returns.index') ?? url('vendor/refund/index/pending')],
+    ];
+
+    /* How near each rate stands to the limit of the marketplace, not a score out of nowhere. */
     $thresholds = app(\App\Services\Marketplace\SlaService::class)->thresholds();
-    $healthRows = collect($health === null ? [] : [
+    $limits = $health === null ? [] : [
         ['label' => translate('cancellation'), 'value' => $health['cancellation_rate'] ?? 0, 'limit' => $thresholds['cancellation_rate'] ?? null],
         ['label' => translate('return_rate'), 'value' => $health['return_rate'] ?? 0, 'limit' => $thresholds['return_rate'] ?? null],
         ['label' => translate('refund_rate'), 'value' => $health['refund_rate'] ?? 0, 'limit' => $thresholds['refund_rate'] ?? null],
-    ])->map(function (array $row) {
-        $value = (float) $row['value'];
-        $limit = $row['limit'] === null ? null : (float) $row['limit'];
-        $ratio = ($limit && $limit > 0) ? min(1, $value / $limit) : 0;
-
-        // Severity by distance to the marketplace's own limit, so the bar answers "how close am I"
-        // rather than showing an abstract score.
-        return $row + [
-            'ratio' => $ratio,
-            'tone' => $ratio >= 0.9 ? Status::CRITICAL : ($ratio >= 0.75 ? Status::HIGH : Status::GOOD),
-        ];
-    })->all();
+    ];
+    $share = fn (mixed $rate): string => number_format((float) $rate * 100, 1) . '%';
+    $isRanked = $topProducts !== null && !$topProducts['refused_because'];
+    $shelf = $isRanked ? $topProducts['rows'] : ($mostSold ?? []);
+    $rankedBy = $isRanked ? 'revenue' : 'units';
+    $tallest = max(1, (float) collect($shelf)->max($rankedBy));
 @endphp
 
 @section('content')
-    <x-sc.page-header :eyebrow="translate('nav_home')" :title="translate('nav_seller_home')">
-        <x-slot:actions>
-            <x-sc.seg size="md" :current="$period" :options="collect($periods)->map(fn ($key) => [
-                'key' => $key, 'label' => translate($key), 'href' => $periodUrl($key),
-            ])->all()" />
-            <a href="{{ $compareUrl }}" class="sc-check" style="white-space:nowrap">
-                <input type="checkbox" @checked($compare) tabindex="-1" aria-hidden="true">
-                <span>{{ translate('compare_previous') }}</span>
-            </a>
-        </x-slot:actions>
-    </x-sc.page-header>
+    <x-k.area name="shop-day" />
+    <div class="k-course">
+        <x-k.page-header :title="translate('nav_seller_home')">
+            <x-slot:actions>
+                <div class="k-segments" data-k-segments role="group" aria-label="{{ translate('period') }}">
+                    @foreach ($periods as $key)
+                        <a href="{{ $periodUrl($key) }}" @if ($key === $period) aria-current="true" @endif>{{ translate($key) }}</a>
+                    @endforeach
+                </div>
+                <a class="k-course__beside {{ $compare ? 'is-on' : '' }}" href="{{ $compareUrl }}" role="switch" aria-checked="{{ $compare ? 'true' : 'false' }}"><i aria-hidden="true"></i>{{ translate('with_the_days_before') }}</a>
+            </x-slot:actions>
+        </x-k.page-header>
 
-    <div class="sc-scroll">
-        {{-- KPI strip. A null comparison renders `—`, never `0%` (handoff 04 §28), and a money KPI with no single
-             currency renders `—` with each currency's own figure under the strip rather than a mixed sum (E-18). --}}
-        @if ($kpis === null)
-            <div class="sc-kpis">
-                @for ($cell = 0; $cell < 6; $cell++)
-                    <div class="sc-kpi"><x-sc.skeleton :height="14" width="60%" /><x-sc.skeleton :height="22" width="80%" class="mt-2" /></div>
-                @endfor
-            </div>
-        @else
-            <div class="sc-kpis">
-                @foreach ($kpis as $kpi)
-                    <x-sc.kpi :label="translate($kpi['key'])"
-                              :value="($kpi['value'] === null)
-                                    ? '—'
-                                    : (($kpi['rate'] ?? false) ? number_format($kpi['value'], 1) . '%'
-                                        : (($kpi['money'] ?? false) ? amountWithoutCode($kpi['value'], $kpi['currency_code'] ?? null) : number_format($kpi['value'])))"
-                              :unit="($kpi['money'] ?? false) && $kpi['value'] !== null ? ($kpi['currency_code'] ?? ($currency ?: 'SYP')) : null"
-                              :delta="$kpi['delta']"
-                              :improving="$kpi['improving']" />
-                @endforeach
-            </div>
-            @foreach ($kpis as $kpi)
-                @if (($kpi['refused_because'] ?? null) !== null && ($kpi['by_currency'] ?? []) !== [])
-                    <div class="sc-muted" style="font-size:12px;padding:0 16px 8px">
-                        {{ translate($kpi['key']) }} · {{ translate($kpi['refused_because']) }} ·
-                        @foreach ($kpi['by_currency'] as $earnedInCurrency)
-                            <span class="sc-num" dir="ltr">{{ amountWithCode($earnedInCurrency['revenue'], $earnedInCurrency['currency_code']) }}</span>@if (!$loop->last) · @endif
-                        @endforeach
-                    </div>
+        <div class="k-course__first">
+            <section class="k-pane k-earned k-course__sold" aria-labelledby="what-was-sold" @if ($sold->isNotEmpty()) data-k-course="{{ json_encode($drawn, JSON_UNESCAPED_UNICODE) }}" @endif>
+                <header class="k-pane__head">
+                    <h2 class="k-title" id="what-was-sold">{{ translate('what_was_sold') }}</h2>
+                    @if ($sold->count() > 1)
+                        <div class="k-segments k-earned__money" data-k-segments role="group" aria-label="{{ translate('currency') }}">
+                            @foreach ($sold as $line)<button type="button" value="{{ $loop->index }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $line['currency_code'] }}</button>@endforeach
+                        </div>
+                    @endif
+                    @if ($sold->isNotEmpty())<button type="button" class="k-round k-earned__turn" aria-pressed="false" data-k-as-table aria-label="{{ translate('show_as_a_table') }}" data-k-tip="{{ translate('show_as_a_table') }}"><x-k.icon name="table" :size="17" /></button>@endif
+                </header>
+                @if ($trend === null)
+                    @include('seller-views.partials._not-answered')
+                @else
+                    @foreach ($sold as $line)
+                        <p class="k-course__sum" data-k-sum="{{ $loop->index }}" @if (!$loop->first) hidden @endif>
+                            <b class="k-num">{{ amountWithCode($line['sum'], $line['currency_code']) }}</b>
+                            @if ($compare) @include('seller-views.partials._change', ['delta' => $line['delta'], 'improving' => $line['improving']]) @endif
+                        </p>
+                    @endforeach
+                    <div class="k-earned__sky" role="group" aria-label="{{ translate('what_was_sold') }}"></div>
+                    <div class="k-earned__table" tabindex="0" hidden></div>
+                    <ul class="k-legend">
+                        <li><i class="k-key" style="--p-key: var(--p-sand)"></i>{{ translate('this_period') }}</li>
+                        @if ($compare)<li><i class="k-key" style="--p-key: var(--p-before)"></i>{{ translate('the_days_before') }}</li>@endif
+                        <li class="k-course__counts">{{ translate('delivered_orders_count_as_sold') }}</li>
+                    </ul>
                 @endif
-            @endforeach
+            </section>
+
+            <div class="k-course__needs">
+                <h2>{{ translate('what_needs_you_today') }}</h2>
+                @if ($briefing === null)
+                    @include('seller-views.partials._not-answered')
+                @else
+                    <x-k.attention :items="$needs" />
+                    <p>{{ translate('open_now') }}: <b class="k-num">{{ $briefing['issues']['total'] ?? 0 }}</b> {{ translate('due_today') }}: <b class="k-num">{{ $briefing['issues']['due_today'] ?? 0 }}</b>
+                        @if ($towerUrl = Shell::route('seller.control-tower'))<a href="{{ $towerUrl }}">{{ translate('nav_control_tower') }}</a>@endif</p>
+                @endif
+            </div>
+        </div>
+
+        @if ($kpis === null)
+            @include('seller-views.partials._not-answered')
+        @else
+            <dl class="k-course__figures">
+                @foreach ($counted as $kpi)
+                    <div>
+                        <dt>{{ translate($kpi['key']) }}</dt>
+                        <dd class="k-num">{{ $kpi['value'] === null ? translate('no_orders_yet') : (($kpi['rate'] ?? false) ? number_format($kpi['value'], 1) . '%' : (($kpi['money'] ?? false) ? amountWithCode($kpi['value'], $kpi['currency_code'] ?? $currency) : number_format($kpi['value']))) }}</dd>
+                        @if ($compare)<dd>@include('seller-views.partials._change', ['delta' => $kpi['delta'], 'improving' => $kpi['improving']])</dd>@endif
+                    </div>
+                @endforeach
+            </dl>
         @endif
 
-        <div class="sc-page sc-grid-home">
-            <div class="sc-stack">
-                {{-- Sales trend --}}
-                <x-sc.card :title="translate('sales_trend')"
-                           :context="translate($period) . ' · ' . ($trend['currency_code'] ?? ($currency ?: 'SYP'))">
-                    <x-slot:actions>
-                        <div class="sc-legend">
-                            <span><i class="sc-legend__swatch"></i> {{ translate('this_period') }}</span>
-                            @if ($compare)<span><i class="sc-legend__swatch sc-legend__swatch--compare"></i> {{ translate('previous') }}</span>@endif
-                        </div>
-                    </x-slot:actions>
+        <section class="k-pane k-bestsellers">
+            <header class="k-pane__head">
+                <h2 class="k-title">{{ translate('top_products') }}</h2>
+                @if ($topProducts !== null && $topProducts['refused_because'])<span class="k-note">{{ translate('by_pieces_because_the_money_is_of_more_than_one_currency') }}</span><span class="visually-hidden">{{ translate($topProducts['refused_because']) }}</span>@endif
+                @if ($goodsUrl = Shell::route('seller.products.index'))<a class="k-round k-pane__more" href="{{ $goodsUrl }}" aria-label="{{ translate('nav_products') }}" data-k-tip="{{ translate('nav_products') }}"><x-k.icon name="arrow-out" :size="17" :directional="true" /></a>@endif
+            </header>
+            @if ($topProducts === null)
+                @include('seller-views.partials._not-answered')
+            @elseif ($shelf === [] && $isRanked)
+                <x-k.empty scene="shelf" :title="translate('no_sales_in_this_period')" :text="translate('the_products_that_sell_appear_here_ranked_by_revenue')" />
+            @else
+                <ol class="k-niches" style="--k-niches: {{ max(1, count($shelf)) }}">
+                    @foreach ($shelf as $product)
+                        <li>
+                            <a class="k-niche" href="{{ url('vendor/products/view/' . $product['id']) }}" style="--k-share: {{ round($product[$rankedBy] / $tallest, 3) }}">
+                                <span class="k-niche__value">{{ translate('sold') }}: <span class="k-num">{{ number_format($product['units']) }}</span></span>
+                                <span class="k-niche__arch"><img src="{{ getStorageImages(path: ($pictures ?? [])[$product['id']] ?? '', type: 'backend-product') }}" alt="" loading="lazy"></span>
+                                <span class="k-niche__name" data-k-tip="{{ translate('SKU') }} {{ $product['sku'] }}"><bdi>{{ $product['name'] }}</bdi></span>
+                                <span class="k-niche__money">
+                                    @if ($isRanked)<span class="k-num">{{ amountWithCode($product['revenue'], $topProducts['currency_code'] ?? $currency) }}</span>@endif
+                                    <small class="{{ $product['stock'] <= 0 ? 'is-out' : '' }}">{{ $product['stock'] <= 0 ? translate('out_of_stock') : translate('in_stock') . ': ' . number_format($product['stock']) }}</small>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
+        </section>
 
-                    @if ($trend === null)
-                        <x-sc.skeleton :height="150" />
-                    @elseif (($trend['refused_because'] ?? null) !== null)
-                        {{-- One line per currency: a line whose points are riyals on some days and dirhams on others is not a line (E-18). --}}
-                        <div class="sc-muted" style="font-size:12px;padding:0 16px 8px">{{ translate($trend['refused_because']) }}</div>
-                        @foreach ($trend['by_currency'] as $soldInCurrency)
-                            <div class="sc-muted" style="font-size:12px;padding:0 16px">{{ $soldInCurrency['currency_code'] }}</div>
-                            <x-sc.chart-line :series="$soldInCurrency['current']"
-                                             :compare="$compare ? $soldInCurrency['previous'] : []"
-                                             :labels="$trend['labels']" :height="150" />
-                        @endforeach
-                    @elseif (array_sum($trend['current']) <= 0 && array_sum($trend['previous']) <= 0)
-                        <x-sc.empty glyph="chart-line-up" :title="translate('no_sales_in_this_period')"
-                                    :text="translate('sales_appear_here_once_orders_are_delivered')" />
-                    @else
-                        <x-sc.chart-line :series="$trend['current']" :compare="$compare ? $trend['previous'] : []"
-                                         :labels="$trend['labels']" :height="150" />
-                    @endif
-                </x-sc.card>
-
-                {{-- What needs you today. Every tile is a link into the list it counted. --}}
-                @if ($briefing !== null)
-                    <x-sc.card :title="translate('what_needs_you_today')"
-                               :context="\App\Services\SellerCenter\Copy::line('n_open_n_due_today', [
-                                   'open' => $briefing['issues']['total'] ?? 0,
-                                   'due' => $briefing['issues']['due_today'] ?? 0,
-                               ])"
-                               flush>
-                        <x-slot:actions>
-                            @if ($towerUrl = \App\Services\SellerCenter\Shell::route('seller.control-tower'))
-                                <a class="sc-btn sc-btn--ghost sc-btn--sm" href="{{ $towerUrl }}">{{ translate('open_control_tower') }} →</a>
-                            @endif
-                        </x-slot:actions>
-
-                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-                            @foreach ($tiles as $tile)
-                                <a href="{{ $tile['href'] ?? '#' }}" style="padding:12px 16px;border-inline-end:1px solid var(--sc-line-soft);color:inherit;display:block">
-                                    <div style="font-size:22px;line-height:1;font-family:var(--font-heading);font-variant-numeric:tabular-nums;color:var(--st-{{ $tile['count'] > 0 ? $tile['tone'] : 'neutral' }})">
-                                        {{ $tile['count'] }}
-                                    </div>
-                                    <div style="font-size:12.5px;margin-top:4px">{{ $tile['label'] }}</div>
-                                    <div class="sc-muted" style="font-size:11px">{{ $tile['note'] }}</div>
-                                </a>
-                            @endforeach
-                        </div>
-                    </x-sc.card>
-                @endif
-
-                {{-- Top products --}}
-                <x-sc.card :title="translate('top_products')" flush>
-                    @if ($topProducts === null)
-                        <div style="padding:14px 16px"><x-sc.skeleton :height="96" /></div>
-                    @elseif ($topProducts['refused_because'])
-                        <div style="padding:14px 16px">
-                            <x-sc.alert tone="high" compact>{{ translate($topProducts['refused_because']) }}</x-sc.alert>
-                        </div>
-                    @elseif ($topProducts['rows'] === [])
-                        <x-sc.empty glyph="tag" :title="translate('no_sales_in_this_period')"
-                                    :text="translate('the_products_that_sell_appear_here_ranked_by_revenue')" />
-                    @else
-                        <div class="sc-table-wrap">
-                            <table class="sc-table">
-                                <thead>
-                                    <tr>
-                                        <th>{{ translate('product') }}</th>
-                                        <th style="width:130px">{{ translate('SKU') }}</th>
-                                        <th class="sc-cell--num" style="width:70px">{{ translate('units') }}</th>
-                                        <th class="sc-cell--num" style="width:120px">
-                                            {{ translate('revenue') }}@if ($topProducts['currency_code'])
-                                                <span class="sc-muted">· {{ $topProducts['currency_code'] }}</span>
-                                            @endif
-                                        </th>
-                                        <th class="sc-cell--num" style="width:80px">{{ translate('stock') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($topProducts['rows'] as $product)
-                                        <tr>
-                                            <td>{{ $product['name'] }}</td>
-                                            <td class="sc-code sc-muted">{{ $product['sku'] }}</td>
-                                            <td class="sc-cell--num">{{ number_format($product['units']) }}</td>
-                                            <td class="sc-cell--num sc-money">{{ amountWithoutCode($product['revenue'], $topProducts['currency_code']) }}</td>
-                                            <td class="sc-cell--num" @if ($product['stock'] <= 0) style="color:var(--st-critical)" @endif>
-                                                {{ number_format($product['stock']) }}
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-                </x-sc.card>
-            </div>
-
-            {{-- Context column --}}
-            <div class="sc-stack sc-context">
+        <div class="k-course__last">
+            <section class="k-pane k-purse k-course__purse" aria-label="{{ translate('payout') }}">
                 @if ($balances === null)
-                    <x-sc.card side>
-                        <x-sc.alert tone="high" compact>{{ translate('the_balance_service_did_not_answer') }}</x-sc.alert>
-                    </x-sc.card>
+                    @include('seller-views.partials._not-answered', ['words' => translate('the_balance_service_did_not_answer')])
                 @else
-                    <x-sc.card side :label="translate('payout')">
-                        <div class="sc-bignum">{{ $held('withdrawable') }}</div>
-                        <div class="sc-muted" style="font-size:11px">{{ implode(' · ', array_keys($balances)) ?: ($currency ?: 'SYP') }} · {{ translate('withdrawable_now') }}</div>
-                        <div style="height:1px;background:var(--sc-line-soft);margin:10px 0"></div>
-                        <div class="sc-stack--tight">
-                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('pending_clearance') }}</span><span class="sc-money">{{ $held('pending') }}</span></div>
-                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('reserved_open_payout') }}</span><span class="sc-money">{{ $held('reserved', isADebit: true) }}</span></div>
-                            <div class="sc-row"><span class="sc-dim" style="flex:1 1 auto;font-size:12px">{{ translate('paid_out') }}</span><span class="sc-money">{{ $held('paid', isADebit: true) }}</span></div>
+                    @foreach ($balances ?: [$currency => []] as $code => $held)
+                        <div class="k-purse__one">
+                            @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $held['available'] ?? 0, 'held' => $held['pending'] ?? 0, 'away' => abs($held['reserved'] ?? 0)])
+                            <div class="k-purse__said">
+                                <h2>{{ translate('vendor_Wallet') }} ({{ $code }})</h2>
+                                <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable'] ?? 0) }}</b> <span>{{ ($held['withdrawable'] ?? 0) < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
+                                <dl>
+                                    <div class="is-held"><dt>{{ translate('pending_clearance') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending'] ?? 0) }}</dd></div>
+                                    <div class="is-away"><dt>{{ translate('reserved_open_payout') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['reserved'] ?? 0)) }}</dd></div>
+                                    <div class="is-paid"><dt>{{ translate('paid_out') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['paid'] ?? 0)) }}</dd></div>
+                                </dl>
+                            </div>
                         </div>
-                        @if ($payoutUrl = \App\Services\SellerCenter\Shell::route('seller.finance.index'))
-                            <x-sc.button variant="primary" block :href="$payoutUrl" class="mt-2">{{ translate('request_payout') }}</x-sc.button>
-                        @endif
-                    </x-sc.card>
+                    @endforeach
+                    @if ($payoutUrl = Shell::route('seller.finance.index'))
+                        <footer class="k-purse__end"><a class="k-btn k-btn--primary" href="{{ $payoutUrl }}">{{ translate('request_payout') }}</a></footer>
+                    @endif
                 @endif
+            </section>
 
-                @if ($health !== null)
-                    <x-sc.card side :label="translate('account_health')">
-                        <x-slot:actions>
-                            <x-sc.badge :status="$health['tier'] === 'at_risk' ? 'at_risk' : ($health['tier'] === 'watch' ? 'watch' : ($health['tier'] === 'good' ? 'healthy' : 'unknown'))" />
-                        </x-slot:actions>
-                        <div class="sc-stack--tight">
-                            @foreach ($healthRows as $row)
-                                <div>
-                                    <div class="sc-row" style="gap:6px">
-                                        <span style="flex:1 1 auto;font-size:12px">{{ $row['label'] }}</span>
-                                        <span class="sc-num sc-muted" style="font-size:11px">
-                                            {{ $row['limit'] === null
-                                                ? number_format((float) $row['value'] * 100, 1) . '%'
-                                                : \App\Services\SellerCenter\Copy::line('value_of_limit', [
-                                                    'value' => number_format((float) $row['value'] * 100, 1) . '%',
-                                                    'limit' => number_format((float) $row['limit'] * 100, 1) . '%',
-                                                ]) }}
-                                        </span>
-                                    </div>
-                                    <x-sc.progress :value="$row['ratio'] * 100" :tone="$row['tone']" class="mt-1" />
-                                </div>
-                            @endforeach
-                        </div>
-                        @if ($performanceUrl = \App\Services\SellerCenter\Shell::route('seller.performance.index'))
-                            <x-sc.button variant="secondary" block :href="$performanceUrl" class="mt-2">{{ translate('nav_seller_performance') }}</x-sc.button>
-                        @endif
-                    </x-sc.card>
-                @endif
-            </div>
+            @if ($health !== null)
+                @php $tier = $health['tier'] ?? null; @endphp
+                <section class="k-pane k-course__health">
+                    <header class="k-pane__head">
+                        <h2 class="k-title">{{ translate('account_health') }}</h2>
+                        <x-k.badge :tone="match ($tier) { 'at_risk' => 'danger', 'watch' => 'warning', 'good' => 'success', default => 'neutral' }">{{ translate(match ($tier) { 'at_risk' => 'at_risk', 'watch' => 'watch', 'good' => 'healthy', default => 'not_measured_yet' }) }}</x-k.badge>
+                    </header>
+                    <p>{{ translate('how_near_you_stand_to_the_limits_of_the_marketplace') }}</p>
+                    <ul>
+                        @foreach ($limits as $row)
+                            @php $part = $row['limit'] > 0 ? min(100, (float) $row['value'] / (float) $row['limit'] * 100) : null; @endphp
+                            <li class="k-meter {{ $part === null ? 'is-empty' : ($part >= 100 ? 'is-over' : ($part >= 75 ? 'is-near' : '')) }}">
+                                <span class="k-meter__said"><span>{{ $row['label'] }}</span><b class="k-num">{{ $share($row['value']) }}</b>@if ($row['limit'] !== null)<span>{{ translate('of') }} <span class="k-num">{{ $share($row['limit']) }}</span></span>@endif</span>
+                                @if ($part !== null)<i class="k-meter__bar" style="--k-part:{{ round($part, 1) }}" aria-hidden="true"></i>@endif
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if ($performanceUrl = Shell::route('seller.performance.index'))<a class="k-btn k-btn--secondary" href="{{ $performanceUrl }}">{{ translate('nav_seller_performance') }}</a>@endif
+                </section>
+            @endif
         </div>
     </div>
 @endsection

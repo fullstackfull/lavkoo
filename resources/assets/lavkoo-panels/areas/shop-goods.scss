@@ -149,7 +149,9 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
   .k-counter { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
   .k-counter__photo { width: min(100%, 268px); margin-inline: auto; }
   .k-counter__small { min-height: 0; padding-block: 16px 4px; }
-  .k-counter__bottles > li { min-width: 142px; }
+  .k-counter__bottles > li { min-width: 142px; &:only-child { flex: 1 0 auto; } }
+  // the change is the first thing to press, what is pressed rarely stands behind it, the switch has a line of its own
+  .k-page-head__actions:has(> .k-lit) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; width: 100%; > .k-btn--primary { order: -1; } > .k-lit { grid-column: 1 / -1; justify-content: space-between; margin: 0; } }
 }
 
 // ---- how it sells: thirty days as thirty bars on a line, the figure of them before it and what it brought in all behind it
@@ -160,6 +162,8 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 @media (max-width: 991px) { .k-sells { grid-template-columns: minmax(0, 1fr); } .k-sells__ever { grid-template-columns: auto auto; justify-content: start; gap: 12px 36px; padding: 0; border: 0; } }
 
 .k-came-back { max-width: 860px; margin-block: 0 22px; padding: 14px 18px; border-radius: 18px; background: var(--p-bad-soft); .k-why { margin: 0; font-size: 15px; q { display: block; } } }
+// whoever writes the answer anew reads it in the field, not twice
+.k-voice__said:has(.k-voice__write:is(.show, .collapsing)) .k-voice__answer { display: none; }
 .k-voice__who { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--p-text); > img { border-radius: 50%; object-fit: cover; } }
 // What is still missing, as a list to work off: each line is the way to where it is written.
 .k-wants { display: grid; gap: 2px; margin: 12px 0 0; padding: 0; list-style: none; a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding-inline: 6px; border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--p-text); text-decoration: none; &:hover { background: var(--p-fill); } &:focus-visible { outline: 2px solid var(--p-focus); } } i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-sand); color: var(--p-warn); } }
@@ -181,13 +185,15 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 .k-rack__place.is-gone > .k-rack__label { box-shadow: inset 0 3px 0 var(--p-bad), inset 0 0 0 1px var(--p-line), 0 14px 16px -14px rgb(60 36 4 / .5); }
 .k-rack__name { display: -webkit-box; overflow: hidden; min-height: 2.9em; font-size: 14.5px; font-weight: 700; line-height: 1.45; color: var(--p-text); -webkit-line-clamp: 2; -webkit-box-orient: vertical; &:hover { color: var(--p-text); text-decoration: underline; text-underline-offset: 4px; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 3px; border-radius: 6px; } }
 [dir="rtl"] .k-rack__name:dir(ltr) { text-align: right; }
+// the sum stands over the numbers it is made of
+.k-counting:has(.k-kinds-counted) .k-counting__all > input { width: 156px; }
 .k-rack .k-tally { display: grid; gap: 8px; .k-tally__box { grid-template-columns: 40px minmax(0, 1fr) 40px; } &.is-kept > [type="submit"] { display: none; } }
 .k-rack__kinds { display: flex; align-items: center; justify-content: space-between; min-height: 44px; > b { font-size: 24px; font-weight: 300; padding-inline-start: 6px; color: var(--p-warn); } }
 .is-gone { .k-rack__kinds > b, .k-tally__box > input { color: var(--p-bad); } }
 .k-rack__wait { display: flex; align-items: center; gap: 7px; min-height: 36px; padding-inline: 12px; border-radius: 18px; background: var(--p-lamp); color: var(--p-lamp-ink); font-size: 13.5px; font-weight: 700; text-decoration: none; &:hover { color: var(--p-lamp-ink); filter: brightness(1.05); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } }
 .k-rack__do { display: flex; align-items: center; gap: 0; padding: 6px 4px 0; > form { margin: 0; &:first-child { margin-inline-end: auto; } } .switcher { display: block; margin: 0; } }
 :root[data-k-theme="dark"] .k-rack__place::before { background: linear-gradient(180deg, #6f5a30, #40321a); box-shadow: 0 -1px 0 rgb(236 208 166 / .5), 0 10px 14px -7px rgb(0 0 0 / .8); }
-@media (max-width: 575px) { .k-rack { grid-template-columns: 1fr 1fr; gap: 28px 0; } .k-rack__place { padding-inline: 5px; } .k-rack__label { padding: 10px 10px 12px; } .k-rack__thing > img { width: 78px; } .k-rack__thing > i { width: 44px; } .k-rack__do { padding-inline: 0; .k-btn--icon { width: 32px; } } .k-rack__kinds { flex-wrap: wrap; gap: 4px; } }
+@media (max-width: 575px) { .k-rack { grid-template-columns: 1fr 1fr; gap: 28px 0; } .k-rack__place { padding-inline: 5px; } .k-rack__label { padding: 10px 10px 12px; } .k-rack__thing > img { width: 78px; } .k-rack__thing > i { width: 44px; } .k-rack__label > p { display: grid; gap: 1px; } .k-rack__do { padding-inline: 0; .k-btn--icon { width: 40px; } } .k-rack__kinds { flex-wrap: wrap; gap: 4px; } }
 
 // ---- the slips on the rail: one for each thing customers asked for again, and the more of them wait, the thicker the bundle under the clip
 .k-slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(292px, 1fr)); gap: 46px 0; margin: 0; padding: 26px 0 18px; list-style: none; overflow-x: clip; }
@@ -217,6 +223,9 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
   &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(70% 38% at 50% 0, rgb(255 226 160 / .6), transparent); opacity: 0; box-shadow: none; transition: opacity var(--p-base); } &::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; box-shadow: inset 0 14px 16px -8px rgb(60 36 4 / .6), inset 7px 0 10px -7px rgb(60 36 4 / .5), inset 0 -5px 0 #c9a96d; }
   &:hover, &:focus-visible { > img { transform: scale(1.045); } &::after { opacity: 1; } } &:focus-visible { outline: 3px solid var(--p-focus); outline-offset: 4px; } }
 :root[data-k-theme="dark"] .k-niches { background: linear-gradient(180deg, rgb(236 208 166 / .12), transparent 110px), #2b2312; box-shadow: inset 0 0 0 1px rgb(236 208 166 / .16), inset 0 -16px 0 -3px #57431f, 0 26px 40px -34px #000; .k-niche { h3 { color: #fff2d8; } > p { color: #d8c49c; } .k-btn { background: #1a1507; color: #f4dcb2; box-shadow: 0 0 0 1px rgb(236 208 166 / .34); &:hover { background: #ecd0a6; color: #2c1c04; } } } .k-niche__open { background: #57431f; } }
+// what takes a picture away lies on the picture: at its corner it was cut by the edge of the sheet
+.offcanvas-sidebar.k-photos .upload-file .k-photos__off.k-photos__off { inset: 6px auto auto 6px; margin: 0; transform: none; }
+[dir="ltr"] .offcanvas-sidebar.k-photos .upload-file .k-photos__off.k-photos__off { inset: 6px 6px auto auto; }
 .offcanvas-sidebar.k-asks.k-pattern { --bs-offcanvas-width: min(540px, calc(100vw - 24px)); .offcanvas-header h3 { overflow-wrap: anywhere; } }
 @media (max-width: 575px) { .k-niches { grid-template-columns: 1fr 1fr; gap: 28px 0; padding: 24px 6px 28px; } .k-niche { padding-inline: 8px; .k-btn { width: 100%; padding-inline: 8px; } } .k-niche__open { height: 178px; } }
 
@@ -241,11 +250,11 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 .k-errand__bring .form-group { margin: 0 0 20px; } .k-errand__do { display: flex; gap: 8px; margin-block-start: 26px; .k-btn--primary { flex: 1; } }
 :root[data-k-theme="dark"] .k-doorway { background: radial-gradient(90% 60% at 50% 100%, rgb(255 200 110 / .4), transparent 72%), linear-gradient(180deg, #30260f, #4a3816); box-shadow: inset 0 0 0 13px #0d4130, inset 0 0 0 15px #a98a55, inset 0 22px 34px 6px rgb(0 0 0 / .5), 0 15px 0 -4px #57431f, 0 34px 34px -20px #000; &::after { color: #fff2d8; } &:has(input:valid)::after { color: #ffe2a6; } }
 // what came back from the door
-.k-returned { position: relative; max-width: 1080px; margin: 0 0 40px; padding: 20px 24px 10px; border-radius: 6px 26px 6px 6px; background: #fdfdfb; color: #1c2a23; box-shadow: inset 0 5px 0 #b3162f, 0 0 0 1px #dfe4de, 0 26px 40px -30px var(--p-shade); > h2 { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; font-size: 19px; color: #8d1027; } > p { margin: 0 0 14px; }
-  > ol { max-height: 400px; margin: 0 -24px; padding: 0; overflow-y: auto; list-style: none; > li { display: grid; grid-template-columns: 56px minmax(120px, 1fr) minmax(0, 2fr) auto; align-items: center; border-top: 1px solid #dfe4de; > b { align-self: stretch; display: grid; place-items: center; background: #eef1ec; font-size: 15px; color: #53645a; } > :not(b) { padding: 11px 14px; } > small { font-size: 13px; color: #53645a; } } } code { padding: 3px 9px; border-radius: 5px; background: #fbe3e4; font-size: 13px; color: #8d1027; } }
+.k-returned.k-returned { position: relative; max-width: 1080px; margin: 0 0 40px; padding: 20px 24px 10px; border-radius: 6px 26px 6px 6px; background: #fdfdfb; color: #1c2a23; box-shadow: inset 0 5px 0 #b3162f, 0 0 0 1px #dfe4de, 0 26px 40px -30px var(--p-shade); > h2[id] { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; font-size: 19px; color: #8d1027; } > p { margin: 0 0 14px; }
+  > ol { max-height: 400px; margin: 0 -24px; padding: 0; overflow-y: auto; list-style: none; > li { display: grid; margin: 0; grid-template-columns: 56px minmax(120px, 1fr) minmax(0, 2fr) auto; align-items: center; border-top: 1px solid #dfe4de; > b { align-self: stretch; display: grid; place-items: center; background: #eef1ec; font-size: 15px; color: #53645a; } > :not(b) { padding: 11px 14px; } > small { font-size: 13px; color: #53645a; } } } .k-returned__cells > code[dir] { padding: 3px 9px; border-radius: 5px; background: #fbe3e4; font-size: 13px; color: #8d1027; } }
 .k-returned__name { overflow-wrap: anywhere; font-weight: 700; } .k-returned__cells { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 991px) { .k-errand { grid-template-columns: minmax(0, 1fr); > .k-errand__bring { grid-area: auto; > h2 { padding-inline-start: 64px; } form { max-width: 420px; margin-inline: auto; } } > .k-errand__fill.k-errand__fill::after { inset-inline-end: auto; border-block-end: 0; border-radius: 0; } } }
-@media (max-width: 575px) { .k-errand > li:not(.k-errand__bring) { padding-inline-start: 0; padding-block-end: 40px; > h2 { padding-inline-start: 64px; } &::after { top: auto; bottom: 8px; inset-inline-start: 21px; height: 26px; } } .k-errand > .k-errand__fill.k-errand__fill::after { bottom: 8px; } .k-errand .k-line.k-line { grid-template-columns: 1fr 1fr; } .k-doorway { min-height: 370px; } .k-returned > ol > li { grid-template-columns: 44px minmax(0, 1fr); > b { grid-row: span 3; } > :not(b) { padding-block: 4px; } > :nth-child(2) { padding-block-start: 12px; } > :last-child { padding-block-end: 12px; } } }
+@media (max-width: 575px) { .k-errand > li:not(.k-errand__bring) { padding-inline-start: 0; padding-block-end: 40px; > h2 { padding-inline-start: 64px; } &::after { top: auto; bottom: 8px; inset-inline-start: 21px; height: 26px; } } .k-errand > .k-errand__fill.k-errand__fill::after { bottom: 8px; } .k-errand__sheets { margin-block-start: 16px; } .k-errand .k-line.k-line { grid-template-columns: 1fr 1fr; } .k-doorway { min-height: 370px; } .k-returned.k-returned > ol > li { grid-template-columns: 44px minmax(0, 1fr); > b { grid-row: span 3; } > :not(b) { padding-block: 4px; } > :nth-child(2) { padding-block-start: 12px; } > :last-child { padding-block-end: 12px; } } }
 
 // ---- the printer of the labels: the number is set on its face, and the sheets come out under it
 .k-printer { display: grid; grid-template-columns: minmax(0, 760px) minmax(200px, 270px); justify-content: center; gap: 0 48px; margin-block-start: 8px; }

@@ -44,7 +44,7 @@ class Opportunities
     private const SAMPLE = 20;
 
     /**
-     * @return array<int, array{key: string, title: string, count: int, evidence: string, action: ?array{label: string, href: ?string}}>
+     * @return array<int, array{key: string, title: string, count: int, ids: list<int>, evidence: string, action: ?array{label: string, href: ?string}}>
      */
     public function for(int $sellerId): array
     {
@@ -106,6 +106,7 @@ class Opportunities
             'key' => 'fast_sellers_at_stock_risk',
             'title' => translate('opportunity_fast_sellers_at_stock_risk'),
             'count' => $atRisk->count(),
+            'ids' => $atRisk->take(self::SAMPLE)->pluck('id')->all(),
             'evidence' => Copy::line('opportunity_stock_risk_evidence', [
                 'days' => $this->windowDays(),
                 'cover' => $this->stock->coverBands()['opportunity'],
@@ -172,6 +173,7 @@ class Opportunities
             'key' => 'high_traffic_low_conversion',
             'title' => translate('opportunity_high_traffic_low_conversion'),
             'count' => count($productIds),
+            'ids' => array_slice($productIds, 0, self::SAMPLE),
             'evidence' => Copy::line('opportunity_conversion_evidence', ['days' => $this->windowDays()]),
             'action' => [
                 'label' => translate('review_products'),
@@ -237,6 +239,7 @@ class Opportunities
             'key' => 'priced_below_category_median',
             'title' => translate('opportunity_priced_below_category_median'),
             'count' => count($below),
+            'ids' => array_slice($below, 0, self::SAMPLE),
             'evidence' => translate('opportunity_price_evidence'),
             'action' => [
                 'label' => translate('review_prices'),

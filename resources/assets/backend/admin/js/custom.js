@@ -186,8 +186,8 @@ function deleteDataWithoutForm() {
         let getText = $("#get-confirm-and-cancel-button-text-for-delete");
         let dataFrom = $(this).data("from");
         Swal.fire({
-            title: getText.data("sure"),
-            text: getText.data("text"),
+            title: $(this).data("sure") ?? getText.data("sure"),
+            text: $(this).data("text") ?? getText.data("text"),
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#1455AC",

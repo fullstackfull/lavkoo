@@ -20,9 +20,6 @@
             @if($sellerEarning['items']['discount'] > 0)
                 <tr><td>{{ translate('Discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sellerEarning['items']['discount']) }}</bdi></td></tr>
             @endif
-            @if($sellerEarning['items']['tax'] > 0)
-                <tr><td>{{ translate('Tax') }}</td><td>{{ orderMoney(order: $order, amount: $sellerEarning['items']['tax']) }}</td></tr>
-            @endif
             @if(!is_null($sellerEarning['commission_amount']))
                 <tr>
                     <td>{{ translate('Marketplace_commission') }}
@@ -46,6 +43,7 @@
             </tbody>
             @if(count($sellerEarning['ledger']))
                 <tbody class="k-earns__booked">
+                <tr><th colspan="2" scope="rowgroup">{{ translate('booked_to_your_balance') }}</th></tr>
                 @foreach($sellerEarning['ledger'] as $entry)
                     <tr>
                         <td>{{ translate($entry['entry_type']) }}
@@ -58,6 +56,10 @@
                     </tr>
                 @endforeach
                 </tbody>
+            @endif
+            @if($sellerEarning['items']['tax'] > 0)
+                {{-- Not in the sum above: the settlement books the tax to the shop beside what it earned. --}}
+                <tbody class="k-earns__beside"><tr><td>{{ translate('Tax') }} <small>{{ translate('tax_is_booked_to_your_shop_beside_this_sum') }}</small></td><td>{{ orderMoney(order: $order, amount: $sellerEarning['items']['tax']) }}</td></tr></tbody>
             @endif
         </table>
     </section>

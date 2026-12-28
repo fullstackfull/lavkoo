@@ -6,6 +6,7 @@
     'back' => null,         // the field of what went wrong and hangs below the line
     'backName' => null,
     'empty' => null,        // what is said when there is nothing
+    'state' => null,        // why there is nothing
 ])
 {{-- A window of time as the skyline of the house: what came stands up, what failed hangs below. An hour nobody wrote down is a gap. The same figures stand in the table under it. --}}
 @php
@@ -32,5 +33,14 @@
         </details>
     </div>
 @else
-    <x-mon.missing :title="$empty" {{ $attributes }} />
+    {{-- Nobody wrote anything down: the places stand empty on their line, and the next longer time is one press away. --}}
+    @php $wider = ['live' => '24h', '15m' => '24h', '1h' => '24h', '6h' => '24h', '24h' => '7d', '7d' => '30d', '30d' => '90d'][$range] ?? null; @endphp
+    <div {{ $attributes->merge(['class' => 'k-mr-sky is-empty']) }}>
+        <div class="k-mr-sky__none">
+            <p>@if ($empty)<b>{{ $empty }}</b>@endif<span>{{ \App\Services\Monitoring\InWords::missing(state: $state) }}</span></p>
+            @if ($wider)<a class="k-btn k-btn--secondary" href="{{ request()->fullUrlWithQuery(['range' => $wider]) }}">{{ strtr(translate('look_at_the_last_:time'), [':time' => \App\Services\Monitoring\InWords::range(range: $wider)]) }}</a>@endif
+        </div>
+        <div class="k-mr-sky__places" aria-hidden="true" style="--k-places: {{ count($values) }}"></div>
+        <div class="k-mr-sky__ends" aria-hidden="true"><span>{{ $names['marks'][0] }}</span><span>{{ end($names['marks']) }}</span></div>
+    </div>
 @endif

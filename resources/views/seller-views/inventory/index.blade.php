@@ -3,133 +3,100 @@
 @section('title', translate('nav_inventory'))
 
 @php
-    use App\Services\SellerCenter\Lists\InventoryList;
+    use App\Services\SellerCenter\Copy;
 
-    $columns = [
-        ['key' => 'sku', 'label' => translate('SKU'), 'width' => 130, 'sortable' => true],
-        ['key' => 'product', 'label' => translate('product'), 'sortable' => true],
-        ['key' => 'available', 'label' => translate('available'), 'width' => 90, 'num' => true, 'sortable' => true],
-        ['key' => 'reserved', 'label' => translate('reserved'), 'width' => 90, 'num' => true],
-        ['key' => 'physical', 'label' => translate('physical'), 'width' => 90, 'num' => true, 'priority' => 'md'],
-        ['key' => 'daily', 'label' => translate('daily_sales'), 'width' => 100, 'num' => true, 'priority' => 'lg'],
-        ['key' => 'coverage', 'label' => translate('coverage'), 'width' => 110],
-        ['key' => 'state', 'label' => translate('state'), 'width' => 120],
-        ['key' => 'action', 'label' => '', 'width' => 100],
+    $sorts = ['product' => translate('product'), 'sku' => translate('SKU'), 'available' => translate('on_the_shelf')];
+    $isNarrowed = $filters->isFiltered();
+    $sum = [
+        ['key' => 'all', 'flask' => 100, 'value' => $summary['units_on_hand'], 'name' => translate('pieces_in_the_shop'), 'note' => Copy::line('across_n_skus', ['count' => number_format($summary['skus'])])],
+        ['key' => 'low_stock', 'flask' => 22, 'value' => $summary['running_low'], 'name' => translate('running_low'), 'note' => Copy::line('at_or_under_n_units', ['count' => $summary['threshold']])],
+        ['key' => 'out_of_stock', 'flask' => 0, 'value' => $summary['out_of_stock'], 'name' => translate('out_of_stock'), 'note' => translate('not_sellable_right_now')],
+        ['key' => 'reserved', 'flask' => 62, 'value' => $summary['reserved'], 'name' => translate('reserved'), 'note' => translate('held_by_open_orders')],
     ];
-
-    $sortUrls = collect($columns)->filter(fn ($c) => $c['sortable'] ?? false)
-        ->mapWithKeys(fn ($c) => [$c['key'] => $filters->urlSort($c['key'])])->all();
-
-    $views = collect(InventoryList::VIEWS)->map(fn ($view, $key) => [
-        'key' => $key,
-        'label' => translate($view['label']),
-        'href' => $key === 'all' ? route('seller.inventory.index') : route('seller.inventory.index', ['view' => $key]),
-        'tone' => $view['tone'],
-    ])->values()->all();
 @endphp
 
 @section('content')
-    <x-sc.page-header :eyebrow="translate('nav_inventory')" :title="translate('inventory_overview')">
-        <x-slot:actions>
-            <x-sc.button variant="secondary" icon="list" :href="route('seller.inventory.movements')">{{ translate('nav_movements') }}</x-sc.button>
-        </x-slot:actions>
-    </x-sc.page-header>
+    <div class="k-cellar">
+        <x-k.page-header :title="translate('nav_inventory')">
+            <x-slot:actions>
+                <a class="k-btn k-btn--secondary" href="{{ route('seller.inventory.movements') }}"><x-k.icon name="history" :size="16" /> {{ translate('what_moved_it') }}</a>
+            </x-slot:actions>
+        </x-k.page-header>
 
-    <x-sc.tabs :tabs="$views" :current="$currentView" />
-
-    <div class="sc-scroll">
-        <div class="sc-page" style="padding-bottom:0">
-            <div class="sc-stats">
-                <x-sc.stat :label="translate('units_on_hand')" :value="number_format($summary['units_on_hand'])"
-                           :note="\App\Services\SellerCenter\Copy::line('across_n_skus', ['count' => number_format($summary['skus'])])" />
-                <x-sc.stat :label="translate('running_low')" :value="number_format($summary['running_low'])"
-                           :tone="$summary['running_low'] > 0 ? 'high' : null"
-                           :note="\App\Services\SellerCenter\Copy::line('at_or_under_n_units', ['count' => $summary['threshold']])" />
-                <x-sc.stat :label="translate('out_of_stock')" :value="number_format($summary['out_of_stock'])"
-                           :tone="$summary['out_of_stock'] > 0 ? 'critical' : null"
-                           :note="translate('not_sellable_right_now')" />
-                <x-sc.stat :label="translate('reserved')" :value="number_format($summary['reserved'])"
-                           :note="translate('held_by_open_orders')" />
-            </div>
-
-            @if ($summary['running_low'] > 0 || $summary['out_of_stock'] > 0)
-                <x-sc.alert tone="high" class="mt-3"
-                            :title="\App\Services\SellerCenter\Copy::line('n_lines_running_low', ['count' => $summary['running_low']])">
-                    {{ translate('disclaimer_coverage') }}
-                    <x-slot:action>
-                        <x-sc.button variant="secondary" size="sm" :href="route('seller.inventory.index', ['view' => 'low_stock'])">
-                            {{ \App\Services\SellerCenter\Copy::line('review_n_lines', ['count' => $summary['running_low']]) }}
-                        </x-sc.button>
-                    </x-slot:action>
-                </x-sc.alert>
-            @endif
-        </div>
-
-        <x-sc.toolbar :count="\App\Services\SellerCenter\Copy::line('n_skus', ['count' => $products->total()])"
-                      :search-url="route('seller.inventory.index')"
-                      :search-value="request('q', '')"
-                      :search-placeholder="translate('name_sku_barcode')"
-                      :chips="$filters->chips()"
-                      :clear-url="$filters->urlClearAll()"
-                      :filters="$filters->available()" />
-
-        <x-sc.table :columns="$columns" :state="$state" :sort="request('sort')" :dir="request('dir', 'asc')"
-                    :sort-urls="$sortUrls">
-            <x-slot:empty>
-                <x-sc.empty glyph="stack" :title="translate('no_stock_to_track_yet')"
-                            :text="translate('physical_products_appear_here_with_their_cover_and_their_movements')" />
-            </x-slot:empty>
-            <x-slot:noResults>
-                <x-sc.empty glyph="funnel" :title="translate('no_stock_matches_these_filters')"
-                            :text="translate('adjust_or_clear_the_filters_to_see_more')" />
-            </x-slot:noResults>
-
-            @foreach ($products as $product)
-                @php($available = (int) $product->current_stock)
-                @php($held = $reserved[$product->id] ?? 0)
-                @php($daily = $velocity[$product->id] ?? 0.0)
-                @php($cover = $list->coverage($available, $daily))
-                @php($state = $list->stateFor($available, $cover, $summary['threshold']))
-                <x-sc.tr :href="url('vendor/products/update/' . $product->id)" :id="$product->id">
-                    <x-sc.td class="sc-code">{{ $product->code ?: '—' }}</x-sc.td>
-                    <x-sc.td>{{ $product->getRawOriginal('name') }}</x-sc.td>
-                    <x-sc.td num :tone="$available <= 0 ? 'critical' : null">{{ number_format($available) }}</x-sc.td>
-                    <x-sc.td num class="sc-muted">{{ $held > 0 ? number_format($held) : '—' }}</x-sc.td>
-                    <x-sc.td num drop="md" class="sc-muted">{{ number_format($available + $held) }}</x-sc.td>
-                    <x-sc.td num drop="lg" class="sc-muted">{{ $daily > 0 ? number_format($daily, 1) : '—' }}</x-sc.td>
-                    {{-- Velocity of zero renders `—`, never `∞`: infinite cover is a statement about
-                         a product nobody is buying. --}}
-                    <x-sc.td :tone="$cover === null ? null : $state['tone']">
-                        <span class="sc-num" data-sc-tip="{{ translate('disclaimer_coverage') }}">
-                            {{ $cover === null ? '—' : \App\Services\SellerCenter\Copy::line('n_days_cover', ['count' => number_format($cover, 1)]) }}
-                        </span>
-                    </x-sc.td>
-                    <x-sc.td><x-sc.badge :status="$state['state']" /></x-sc.td>
-                    <x-sc.td action>
-                        <a class="sc-btn sc-btn--ghost sc-btn--sm" href="{{ url('vendor/products/update/' . $product->id) }}">
-                            {{ $available <= 0 ? translate('restock') : translate('adjust') }}
-                        </a>
-                    </x-sc.td>
-                </x-sc.tr>
+        <nav class="k-cellar__sum" aria-label="{{ translate('nav_inventory') }}">
+            @foreach ($sum as $one)
+                <a @class(['k-cellar__one', 'is-none' => !$one['value']]) href="{{ $one['key'] === 'all' ? route('seller.inventory.index') : route('seller.inventory.index', ['view' => $one['key']]) }}" @if ($currentView === $one['key']) aria-current="page" @endif>
+                    <i @class(['k-flask is-large', 'is-low' => $one['key'] === 'low_stock']) style="--k-full:{{ $one['flask'] }}" aria-hidden="true"></i>
+                    <span><b class="k-num">{{ number_format($one['value']) }}</b><em>{{ $one['name'] }}</em><small>{{ $one['note'] }}</small></span>
+                </a>
             @endforeach
+        </nav>
 
-            <x-slot:mobile>
-                @foreach ($products as $product)
-                    @php($available = (int) $product->current_stock)
-                    @php($cover = $list->coverage($available, $velocity[$product->id] ?? 0.0))
-                    @php($state = $list->stateFor($available, $cover, $summary['threshold']))
-                    <x-sc.entity-card :title="$product->getRawOriginal('name')" :href="url('vendor/products/update/' . $product->id)"
-                                      :figure="number_format($available)"
-                                      :meta="\App\Services\SellerCenter\Copy::line('sku_and_cover', [
-                                          'sku' => $product->code ?: '—',
-                                          'cover' => $cover === null ? '—' : \App\Services\SellerCenter\Copy::line('n_days_cover', ['count' => number_format($cover, 1)]),
-                                      ])">
-                        <div class="sc-row"><x-sc.badge :status="$state['state']" /></div>
-                    </x-sc.entity-card>
-                @endforeach
-            </x-slot:mobile>
+        <x-k.data-view searchName="q" :searchValue="request('q', '')" :searchPlaceholder="translate('name_sku_barcode')">
+            <x-slot:actions>@include('seller-views.partials._asks-open')</x-slot:actions>
+            @if ($isNarrowed && $filters->chips())
+                <x-slot:filters>@include('seller-views.partials._narrowed')</x-slot:filters>
+            @endif
 
-            <x-slot:footer><x-sc.pager :paginator="$products" /></x-slot:footer>
-        </x-sc.table>
+            @if ($state === 'normal')
+                <table class="k-table k-table--folds k-table--card">
+                    <thead>
+                    <tr>
+                        <th class="k-cell--flask"></th>
+                        @include('seller-views.partials._sorts', ['key' => 'product', 'name' => translate('product'), 'class' => 'k-cell--grows'])
+                        @include('seller-views.partials._sorts', ['key' => 'available', 'name' => translate('on_the_shelf'), 'class' => 'k-table__num'])
+                        <th class="k-table__num">{{ translate('reserved') }}</th>
+                        <th class="k-table__num">{{ translate('together') }}</th>
+                        <th class="k-table__num">{{ translate('sells_a_day') }}</th>
+                        <th>{{ translate('lasts_until') }} <button type="button" class="k-help" data-k-tip="{{ translate('disclaimer_coverage') }}" aria-label="{{ translate('disclaimer_coverage') }}">?</button></th>
+                        <th class="k-cell--do"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach ($products as $product)
+                        @php
+                            $available = (int) $product->current_stock;
+                            $held = $reserved[$product->id] ?? 0;
+                            $daily = $velocity[$product->id] ?? 0.0;
+                            $cover = $list->coverage($available, $daily);
+                            $standing = $list->stateFor($available, $cover, $summary['threshold'])['state'];
+                            /* A bottle is full with a month of sales in it; one nobody buys is measured by the shop's own low mark. */
+                            $full = $available <= 0 ? 0 : max(6, min(100, (int) round($cover === null ? $available / max(1, $summary['threshold'] * 4) * 100 : $cover / 30 * 100)));
+                            $editUrl = url('vendor/products/update/' . $product->id);
+                        @endphp
+                        <tr data-k-goes="{{ $editUrl }}">
+                            <td class="k-cell--flask"><span class="k-cellar__face"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy"><i @class(['k-flask', 'is-low' => $standing !== 'healthy']) style="--k-full:{{ $full }}" aria-hidden="true"></i></span></td>
+                            <td class="k-cell--grows"><a href="{{ $editUrl }}" dir="auto">{{ $product->getRawOriginal('name') }}</a>@if ($product->code)<span class="k-table__under"><bdi class="k-num" dir="ltr">{{ $product->code }}</bdi></span>@endif</td>
+                            <td class="k-table__num k-cell--first"><span class="k-num">{{ number_format($available) }}</span></td>
+                            <td class="k-table__num k-cell--quiet">@if ($held > 0)<span class="k-num">{{ number_format($held) }}</span>@endif</td>
+                            <td class="k-table__num k-cell--quiet"><span class="k-num">{{ number_format($available + $held) }}</span></td>
+                            <td class="k-table__num k-cell--quiet">@if ($daily > 0)<span class="k-num">{{ number_format($daily, 1) }}</span>@endif</td>
+                            <td class="k-cell--runs">
+                                <span @class(['k-runs', 'is-soon' => $standing !== 'healthy'])>
+                                    @if ($available <= 0)<b>{{ translate('is_sold_out') }}</b>
+                                    @elseif ($cover === null)<small>{{ translate('nobody_bought_it_lately') }}</small>
+                                    @elseif ($cover > 365)<b>{{ translate('more_than_a_year') }}</b>
+                                    @else<b>{{ dateForItsReaders(now()->addDays((int) floor($cover)), 'j F') }}</b><small>{{ $cover < 1 ? translate('less_than_a_day') : Copy::duration((int) floor($cover) * 1440) }}</small>@endif
+                                </span>
+                            </td>
+                            <td class="k-cell--do"><div class="k-does"><a class="k-btn k-btn--secondary k-btn--sm" href="{{ $editUrl }}">{{ translate($available <= 0 ? 'restock' : 'adjust') }}</a><a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" href="{{ route('seller.inventory.movements', ['product_id' => $product->id]) }}" title="{{ translate('what_moved_it') }}" aria-label="{{ translate('what_moved_it') }}"><x-k.icon name="history" :size="16" /></a></div></td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+                <x-slot:pager><x-sc.pager :paginator="$products" /></x-slot:pager>
+            @elseif ($isNarrowed)
+                <x-k.empty scene="search_none" :title="translate('no_stock_matches_these_filters')" :text="translate('adjust_or_clear_the_filters_to_see_more')">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ $filters->urlClearAll() }}">{{ translate('clear_all_filters') }}</a></x-slot:action>
+                </x-k.empty>
+            @elseif ($state === 'no_results')
+                <x-k.empty scene="bottle_full" :title="translate($currentView === 'reserved' ? 'nothing_is_held_by_an_order' : 'every_bottle_is_full_enough')" :text="translate('nothing_to_do_here_now')">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('seller.inventory.index') }}">{{ translate('all_products') }}</a></x-slot:action>
+                </x-k.empty>
+            @else
+                <x-k.empty scene="bottle_empty" :title="translate('no_stock_to_track_yet')" :text="translate('physical_products_appear_here_with_their_cover_and_their_movements')" />
+            @endif
+        </x-k.data-view>
     </div>
+    @include('seller-views.partials._asks', ['title' => translate('which_products_do_you_want'), 'action' => route('seller.inventory.index')])
 @endsection

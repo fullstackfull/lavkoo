@@ -11,8 +11,10 @@
         const said = form.querySelector('[data-k-said]');
         const all = form.querySelector('[data-k-all]');
         const figure = /\d[\d,]*(?:\.(\d+))?/;
-        const written = () => (moneys.length ? moneys.find((money) => money.checked)?.dataset.held : form.querySelector('[data-k-held]')?.textContent) || '';
+        const written = () => (moneys.length ? moneys.find((money) => money.checked)?.dataset.held : (form.querySelector('[data-k-held]') || form.parentElement.querySelector('[data-k-held]'))?.textContent) || '';
+        const unit = form.querySelector('[data-k-unit]');
         const count = () => {
+            if (unit && moneys.length) unit.textContent = moneys.find((money) => money.checked)?.value || '';
             const held = written();
             const [found, decimals = ''] = held.match(figure) || [];
             const has = found ? Number(found.replaceAll(',', '')) : 0;

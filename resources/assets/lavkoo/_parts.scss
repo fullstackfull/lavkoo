@@ -15,7 +15,7 @@ body.lk .custom-control-input:checked ~ .custom-control-label::before, body.lk .
 body.lk input:is([type="radio"], [type="checkbox"]) { accent-color: var(--lk-primary); }
 body.lk .input-group-text { border-color: var(--lk-border); background: var(--lk-surface-alt); color: var(--lk-text); }
 
-body.lk :is(.card, .__card, .cart_information, .shadow-sm.bg-white) { border: var(--lk-hairline) !important; border-radius: var(--lk-r-card) !important; box-shadow: var(--lk-shadow-1) !important; }
+body.lk :is(.card, .__card, .shadow-sm.bg-white) { border: var(--lk-hairline) !important; border-radius: var(--lk-r-card) !important; box-shadow: var(--lk-shadow-1) !important; }
 body.lk .card .card { box-shadow: none !important; }
 body.lk .table { color: var(--lk-text); th, td { border-color: var(--lk-border) !important; } thead th { background: var(--lk-surface-alt); color: var(--lk-muted-text); font-weight: 700; } }
 body.lk .page-link { display: grid; place-items: center; min-width: 44px; height: 44px; margin: 0 3px; border: var(--lk-hairline); border-radius: 50% !important; background: var(--lk-surface); color: var(--lk-text); }

@@ -1,38 +1,19 @@
-<div class="d-flex justify-content-center">
-    <a href="javascript:">
-        <img src="{{ theme_asset(path: "public/assets/front-end/img/media/OTP-Verification.png")}}" alt="{{ translate('logo') }}" class="img-fluid" width="220">
-    </a>
-</div>
-<h3 class="title text-center my-3 text-capitalize">{{ translate('OTP_verification') }}</h3>
-<p class="text-center text-muted">
-    {{ translate('an_OTP_has_been_sent_to_your_email_and_phone').' '.translate('please_enter_the_OTP_in_the_field_below_to_verify_for_this_download') }}
-</p>
-
-<form action="{{route('digital-product-download-otp-verify')}}" method="post" autocomplete="off" class="otp-form digital_product_download_otp_verify">
+{{-- The four figures that prove that the file belongs to whoever asks for it. tracking.js reads the fields and counts the seconds down. --}}
+<form action="{{route('digital-product-download-otp-verify')}}" method="post" autocomplete="off" class="otp-form digital_product_download_otp_verify lk-proof">
     @csrf
-
-    <p class="text-center text-primary lead">
-        {{ translate('resend_code_within') }}
-        <strong><span class="verifyCounter" data-second="{{ $time_count }}">{{ $time_count }}</span>s</strong>
-    </p>
-
-    <div class="d-flex gap-2 gap-sm-3 align-items-end justify-content-center">
-        <input class="otp-field" type="text" name="opt-field[]" maxlength="1"
-            autocomplete="off">
-        <input class="otp-field" type="text" name="opt-field[]" maxlength="1"
-            autocomplete="off">
-        <input class="otp-field" type="text" name="opt-field[]" maxlength="1"
-            autocomplete="off">
-        <input class="otp-field" type="text" name="opt-field[]" maxlength="1"
-            autocomplete="off">
+    <h3 class="lk-proof__title">{{ translate('write_the_four_figures_we_sent_you') }}</h3>
+    <p>{{ translate('they_went_to_the_e_mail_and_the_telephone_of_the_order') }}</p>
+    <div class="lk-proof__figures" dir="ltr">
+        @foreach (range(1, 4) as $place)
+            <input class="otp-field" type="text" name="opt-field[]" maxlength="1" inputmode="numeric" autocomplete="{{ $place === 1 ? 'one-time-code' : 'off' }}" aria-label="{{ translate('verification_code') }} {{ $place }}">
+        @endforeach
     </div>
-
     <input class="otp-value" type="hidden" name="otp">
     <input class="identity" type="hidden" name="order_details_id" value="{{ $orderDetailID }}">
-    <p class="text-center verify-message mt-4 mb-0 min-h-30px d-block d--none"></p>
-    <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mt-5">
-        <button type="button"
-            class="btn btn--primary w-auto min-w-180 resend-otp-button download-otp-resend-button" id="resend_otp">{{ translate('resend_OTP')}}</button>
-            <span type="button" class="btn btn--primary w-auto min-w-180 submit-btn">{{ translate('verify')}}</span>
+    <p class="verify-message lk-proof__said" role="status"></p>
+    <x-lk.button kind="main" wide class="submit-btn">{{ translate('verify')}}</x-lk.button>
+    <div class="lk-proof__again">
+        <x-lk.button kind="text" class="resend-otp-button download-otp-resend-button" id="resend_otp">{{ translate('resend_OTP')}}</x-lk.button>
+        <span class="resend_otp_custom">{{ translate('after') }} <bdi class="verifyCounter" data-second="{{ (int) ceil($time_count) }}">{{ (int) ceil($time_count) }}</bdi></span>
     </div>
 </form>

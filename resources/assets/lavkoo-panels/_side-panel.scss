@@ -45,7 +45,7 @@
 .k-flies { position: fixed; z-index: 1060; margin: 0; object-fit: cover; pointer-events: none; }
 
 // ---- what is read there: a line for when, the way it came, what comes next, whom it is for, what is in it, what it costs
-.k-glance { display: grid; gap: 18px; }
+.k-glance { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .k-glance__lead { display: grid; gap: 8px; }
 .k-glance__lead--pictured { grid-template-columns: 116px minmax(0, 1fr); align-items: end; gap: 14px; > img { width: 116px; height: 140px; object-fit: cover; border-radius: 60px 60px 12px 12px; box-shadow: 0 0 0 1px var(--p-line-strong); } }
 .k-glance__figure { font-size: 34px; font-weight: 250; line-height: 1.15; letter-spacing: -.045em; white-space: nowrap; color: var(--p-text); }
@@ -74,7 +74,7 @@
 
 .k-glance__sum { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--p-line); }
 .k-glance__sums { display: grid; gap: 5px; margin: 0; font-size: 14px; > div { display: flex; justify-content: space-between; gap: 16px; } dt { font-weight: 500; color: var(--p-text-2); } dd { margin: 0; font-weight: 600; color: var(--p-text); } .is-total { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--p-line); font-size: 16px; dt { font-weight: 700; color: var(--p-text); } dd { font-weight: 700; } } }
-.k-glance__total { display: flex; align-items: end; justify-content: space-between; gap: 12px; b { display: block; font-size: 17px; font-weight: 700; color: var(--p-text); } .k-pay { font-size: 14px; color: var(--p-text-2); > span { white-space: nowrap; } small { font-size: 13px; color: var(--p-muted); } } }
+.k-glance__total { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 12px; b { display: block; font-size: 17px; font-weight: 700; color: var(--p-text); } .k-pay { font-size: 14px; color: var(--p-text-2); > span { white-space: nowrap; } small { font-size: 13px; color: var(--p-muted); } } }
 .k-glance__facts { display: grid; gap: 8px; margin: 0; padding-top: 16px; border-top: 1px solid var(--p-line); font-size: 14px; > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; } dt { font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-weight: 500; color: var(--p-text); } a { color: var(--p-link); } }
 .k-glance__counts { display: flex; flex-wrap: wrap; gap: 14px 26px; padding-top: 16px; border-top: 1px solid var(--p-line); font-size: 13px; color: var(--p-muted); > div { display: grid; justify-items: start; gap: 2px; } strong { font-size: 25px; font-weight: 300; line-height: 1.2; letter-spacing: -.03em; color: var(--p-text); } }
 .k-glance__words { margin: 0; padding: 0; border: 0; font-size: 15px; line-height: 1.7; color: var(--p-text); }

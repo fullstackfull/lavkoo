@@ -7,7 +7,7 @@
     $title = $title ?: translate('without_a_title');
 @endphp
 @if ($isWritten)
-    @php $words = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', (string) ($draft['description'] ?? $blog->description)))))); @endphp
+    @php $words = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', (string) ($told->firstWhere('key', 'description')?->value ?: ($draft['description'] ?? $blog->description))))))); @endphp
     <article class="k-mag__sheet">
         <p class="k-mag__kind">{{ translate('draft') }}</p>
         <h3 dir="auto"><a class="k-mag__called" href="{{ $blog->is_draft == 1 ? route('admin.blog.draft-edit', $blog->id) : route('admin.blog.edit', ['id' => $blog->id]) }}">{{ $title }}</a></h3>
@@ -24,7 +24,7 @@
         <a class="k-mag__photo" href="{{ route('admin.blog.edit', ['id' => $blog->id]) }}" tabindex="-1" aria-hidden="true"><img src="{{ getStorageImages(path: $blog->thumbnail_full_url, type: 'wide-banner') }}" alt="" loading="lazy"></a>
         <span class="k-mag__ribbon" style="--k-read: {{ $counted['most'] > 0 ? round($blog->click_count / $counted['most'], 3) : 0 }}" data-k-tip="{{ $blog->click_count > 0 ? translate('was_read') . ' ' . countOf(of: 'time', count: $blog->click_count) : translate('not_read_yet') }}"><x-k.icon name="eye" :size="14" /><b class="k-num">{{ $blog->click_count }}</b><span class="visually-hidden">{{ translate('how_often_read') }}</span></span>
         <div class="k-mag__said">
-            <p class="k-mag__topic"><span dir="auto">{{ $blog->category?->name ?? translate('without_a_category') }}</span><em>{{ translate('hidden') }}</em>@if ($blog->is_draft == 1)<a href="{{ route('admin.blog.draft-edit', $blog->id) }}">{{ translate('changes_are_waiting') }}</a>@endif</p>
+            <p class="k-mag__topic"><span dir="auto">{{ $blog->category?->nameForItsReaders() ?? translate('without_a_category') }}</span><em>{{ translate('hidden') }}</em>@if ($blog->is_draft == 1)<a href="{{ route('admin.blog.draft-edit', $blog->id) }}">{{ translate('changes_are_waiting') }}</a>@endif</p>
             <h3 dir="auto"><a class="k-mag__called" href="{{ route('admin.blog.edit', ['id' => $blog->id]) }}">{{ $title }}</a></h3>
             @if (in_array($blog->id, $wide, true))
                 <p class="k-mag__lines" dir="auto">{{ Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', (string) ($told->firstWhere('key', 'description')?->value ?: $blog->description)))))), 260) }}</p>

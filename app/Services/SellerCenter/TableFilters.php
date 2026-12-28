@@ -28,6 +28,9 @@ class TableFilters
     ];
 
     /** Keys that are not filters — they must survive a filter change without becoming a chip. */
+    /** A field that is never asked: only an address that leads to certain rows carries it. */
+    public const IDS = 'ids';
+
     private const NON_FILTER_KEYS = ['page', 'sort', 'dir', 'size', 'density'];
 
     /**
@@ -91,7 +94,7 @@ class TableFilters
 
         foreach ($this->fields as $key => $field) {
             $raw = $this->request->query($key);
-            if ($raw !== null && $raw !== '' && $raw !== []) {
+            if (!self::isAsked($field) || ($raw !== null && $raw !== '' && $raw !== [])) {
                 continue;   // already applied — the chip is the editor
             }
 
@@ -126,6 +129,31 @@ class TableFilters
     }
 
     /** The URL with one filter set, resetting the page — a new filter always starts at page 1. */
+    /**
+     * The numbers an address names: a message about ten products leads to exactly those ten.
+     *
+     * @return list<int>
+     */
+    public static function idsOf(mixed $raw): array
+    {
+        return is_string($raw)
+            ? array_values(array_unique(array_filter(array_map(intval(...), explode(',', $raw)))))
+            : [];
+    }
+
+    /**
+     * Every field a reader can answer, with the answer it has now.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function questions(): array
+    {
+        return collect($this->fields)
+            ->reject(static fn (array $field): bool => !self::isAsked($field))
+            ->map(fn (array $field, string $key): array => $field + ['value' => $this->request->query($key)])
+            ->all();
+    }
+
     public function urlWith(string $key, mixed $value): string
     {
         $query = $this->request->query();
@@ -215,6 +243,12 @@ class TableFilters
         return $values;
     }
 
+    /** What an address alone carries is shown as narrowed and never stands among the questions. */
+    private static function isAsked(array $field): bool
+    {
+        return ($field['type'] ?? null) !== self::IDS && ($field['isAsked'] ?? true);
+    }
+
     private function build(array $query): string
     {
         $query = array_filter($query, static fn ($value) => $value !== null && $value !== '' && $value !== []);
@@ -225,6 +259,10 @@ class TableFilters
     /** What the chip reads: the option's own label where there is one, never a raw enum. */
     private function readable(string $key, array $field, mixed $raw): string
     {
+        if (($field['type'] ?? null) === self::IDS) {
+            return (string) count(self::idsOf($raw));
+        }
+
         $values = is_array($raw) ? $raw : [$raw];
         $options = $field['options'] ?? [];
 
@@ -239,7 +277,7 @@ class TableFilters
                 }
             }
 
-            return translate((string) $value);
+            return $options === [] ? translate((string) $value) : (string) $value;
         }, $values);
 
         return implode(', ', $labels);

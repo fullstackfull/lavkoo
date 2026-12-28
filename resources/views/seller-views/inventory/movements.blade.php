@@ -3,91 +3,65 @@
 @section('title', translate('nav_movements'))
 
 @php
-    $columns = [
-        ['key' => 'time', 'label' => translate('timestamp'), 'width' => 150],
-        ['key' => 'sku', 'label' => translate('SKU'), 'width' => 130],
-        ['key' => 'product', 'label' => translate('product')],
-        ['key' => 'type', 'label' => translate('type'), 'width' => 110],
-        ['key' => 'change', 'label' => translate('change'), 'width' => 80, 'num' => true],
-        ['key' => 'before', 'label' => translate('before'), 'width' => 80, 'num' => true, 'priority' => 'md'],
-        ['key' => 'after', 'label' => translate('after'), 'width' => 80, 'num' => true],
-        ['key' => 'reference', 'label' => translate('reference'), 'width' => 160, 'priority' => 'lg'],
-        ['key' => 'by', 'label' => translate('by'), 'width' => 140, 'priority' => 'md'],
-    ];
-
     $typeUrl = fn ($type) => request()->fullUrlWithQuery(['type' => $type, 'page' => null]);
+    $kinds = ['adjustment' => 'was_corrected', 'receipt' => 'came_in', 'sale' => 'was_sold', 'return' => 'came_back_to_the_stock', 'transfer' => 'changed_its_place'];
+    $days = $movements->getCollection()->groupBy(fn ($movement) => $movement->created_at?->toDateString() ?? '');
+    $most = max(1, (int) $movements->getCollection()->max(fn ($movement) => abs((int) $movement->qty_change)));
+    $only = request('product_id') ? $movements->first()?->product : null;
 @endphp
 
 @section('content')
-    <x-sc.page-header :eyebrow="translate('nav_inventory')" :title="translate('nav_movements')"
-                      :sub="translate('every_change_carries_the_balance_it_left_behind_the_log_reads_without_replaying_it')"
-                      :back="route('seller.inventory.index')"
-                      :crumbs="[
-                          ['label' => translate('nav_inventory'), 'href' => route('seller.inventory.index')],
-                          ['label' => translate('nav_movements')],
-                      ]">
-        <x-slot:actions>
-            <x-sc.button variant="secondary" icon="download-simple" :href="route('seller.inventory.movements.export', request()->only(['type', 'product_id']))">{{ translate('export') }}</x-sc.button>
-        </x-slot:actions>
-    </x-sc.page-header>
+    <div class="k-moved">
+        <x-k.page-header :title="translate('nav_movements')" :subtitle="$only?->getRawOriginal('name')" :back="route('seller.inventory.index')" :backLabel="translate('nav_inventory')">
+            <x-slot:actions>
+                <a class="k-btn k-btn--secondary" href="{{ route('seller.inventory.movements.export', request()->only(['type', 'product_id'])) }}"><x-k.icon name="download" :size="16" /> {{ translate('export') }}</a>
+            </x-slot:actions>
+        </x-k.page-header>
 
-    <div class="sc-scroll">
-        <div class="sc-toolbar">
-            {{-- Movement types come from the server; the client never carries its own list. --}}
-            <a class="sc-btn sc-btn--sm {{ request('type') ? 'sc-btn--ghost' : 'sc-btn--secondary' }}" href="{{ $typeUrl(null) }}">
-                {{ translate('all') }}
-            </a>
-            @foreach ($types as $type)
-                <a class="sc-btn sc-btn--sm {{ request('type') === $type ? 'sc-btn--secondary' : 'sc-btn--ghost' }}"
-                   href="{{ $typeUrl($type) }}">{{ translate($type) }}</a>
-            @endforeach
-            <div class="sc-spacer"></div>
-            <span class="sc-toolbar__count">{{ \App\Services\SellerCenter\Copy::line('n_movements', ['count' => $movements->total()]) }}</span>
-        </div>
+        <x-k.data-view :searchable="false">
+            <x-slot:quick>
+                <a class="k-quick" href="{{ $typeUrl(null) }}" @if (!request('type')) aria-current="true" @endif>{{ translate('all') }}</a>
+                @foreach ($types as $type)
+                    <a class="k-quick" href="{{ $typeUrl($type) }}" @if (request('type') === $type) aria-current="true" @endif>{{ translate($type) }}</a>
+                @endforeach
+            </x-slot:quick>
+            <x-slot:actions><span class="k-note">{{ translate('all_the_movements') }}: <b class="k-num">{{ number_format($movements->total()) }}</b></span></x-slot:actions>
+            @if (request('product_id'))
+                <x-slot:filters><x-k.chip :key="translate('product')" :without="request()->fullUrlWithQuery(['product_id' => null, 'page' => null])">{{ $only?->getRawOriginal('name') ?: '#' . requestString('product_id') }}</x-k.chip></x-slot:filters>
+            @endif
 
-        <x-sc.table :columns="$columns" :state="$state" :cards="false">
-            <x-slot:empty>
-                <x-sc.empty glyph="list" :title="translate('no_movements_recorded_in_this_period')"
-                            :text="translate('stock_changes_appear_here_with_the_balance_they_left_behind')" />
-            </x-slot:empty>
-            <x-slot:noResults>
-                <x-sc.empty glyph="funnel" :title="translate('no_movements_match_these_filters')"
-                            :text="translate('adjust_or_clear_the_filters_to_see_more')" />
-            </x-slot:noResults>
-
-            @foreach ($movements as $movement)
-                @php($isAdjustment = $movement->type === \App\Models\StockMovement::TYPE_ADJUSTMENT)
-                <x-sc.tr :id="$movement->id">
-                    <x-sc.td class="sc-muted sc-ts">{{ \App\Services\SellerCenter\Moment::stamp($movement->created_at, withYear: true) }}</x-sc.td>
-                    <x-sc.td class="sc-code">{{ $movement->product?->code ?: '—' }}</x-sc.td>
-                    {{-- A movement outlives the product it describes: the log is the record of what
-                         happened, so a deleted product leaves its id rather than an empty row. --}}
-                    <x-sc.td>{{ $movement->product?->getRawOriginal('name') ?: ('#' . $movement->product_id) }}</x-sc.td>
-                    <x-sc.td>
-                        @if ($isAdjustment)
-                            <x-sc.badge tone="high" glyph="sliders-horizontal" :label="translate($movement->type)" />
-                        @else
-                            <span class="sc-muted">{{ translate($movement->type) }}</span>
-                        @endif
-                    </x-sc.td>
-                    <x-sc.td num :tone="(int) $movement->qty_change > 0 ? 'good' : null">
-                        {{ (int) $movement->qty_change > 0 ? '+' : '' }}{{ (int) $movement->qty_change }}
-                    </x-sc.td>
-                    <x-sc.td num drop="md" class="sc-muted">
-                        {{ $movement->balance_after === null ? '—' : (int) $movement->balance_after - (int) $movement->qty_change }}
-                    </x-sc.td>
-                    {{-- Rendered, never recomputed: the ledger reads without replaying it. --}}
-                    <x-sc.td num>{{ $movement->balance_after === null ? '—' : (int) $movement->balance_after }}</x-sc.td>
-                    <x-sc.td drop="lg" class="sc-muted" :sub="$movement->note">
-                        {{ $movement->reason ? translate($movement->reason) : ($movement->reference_type ? translate($movement->reference_type) . ' ' . $movement->reference_id : '—') }}
-                    </x-sc.td>
-                    <x-sc.td drop="md" class="sc-muted">
-                        {{ $movement->created_by_type ? translate($movement->created_by_type) : translate('system') }}
-                    </x-sc.td>
-                </x-sc.tr>
-            @endforeach
-
-            <x-slot:footer><x-sc.pager :paginator="$movements" /></x-slot:footer>
-        </x-sc.table>
+            @if ($state === 'normal')
+                @foreach ($days as $day => $ofTheDay)
+                    <section class="k-moved__day">
+                        @if ($day !== '')<h2>{{ dateForItsReaders($day, 'l j F Y') }}</h2>@endif
+                    </section>
+                    <ul class="k-moved__list">
+                        @foreach ($ofTheDay as $movement)
+                            @php
+                                $change = (int) $movement->qty_change;
+                                $balance = $movement->balance_after === null ? null : (int) $movement->balance_after;
+                                /* A movement outlives the product it describes: a deleted one leaves its number. */
+                                $name = $movement->product?->getRawOriginal('name') ?: translate('a_product_that_was_deleted') . ' ' . $movement->product_id;
+                            @endphp
+                            <li>
+                                <time datetime="{{ $movement->created_at?->toIso8601String() }}">{{ $movement->created_at?->format('H:i') }}</time>
+                                <img src="{{ getStorageImages(path: $movement->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="54" loading="lazy">
+                                <span class="k-moved__what"><b dir="auto">{{ $name }}</b><small>{{ translate($movement->type === 'return' && $change < 0 ? 'was_corrected' : ($kinds[$movement->type] ?? $movement->type)) }}@if ($movement->product?->code){{ translate('list_comma') }}<bdi class="k-num" dir="ltr">{{ $movement->product->code }}</bdi>@endif</small></span>
+                                <span class="k-moved__way" style="--k-many:{{ round(min(1, abs($change) / $most), 3) }}"><i class="{{ $change >= 0 ? 'is-in' : 'is-out' }}" dir="ltr">{{ $change > 0 ? '+' : '' }}{{ $change }}</i></span>
+                                <span class="k-moved__left">@if ($balance !== null)<b class="k-num">{{ number_format($balance) }}</b> <small>{{ translate('were') }} {{ number_format($balance - $change) }}</small>@endif</span>
+                                <span class="k-moved__why"><b>{{ $movement->reason ? translate($movement->reason) : ($movement->reference_type ? translate($movement->reference_type) . ' ' . $movement->reference_id : '') }}</b><small dir="auto">{{ translate($movement->created_by_type ?: 'system') }}@if ($movement->note) ({{ translateIfKnown($movement->note) }})@endif</small></span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endforeach
+                <x-slot:pager><x-sc.pager :paginator="$movements" /></x-slot:pager>
+            @elseif ($state === 'no_results')
+                <x-k.empty scene="search_none" :title="translate('no_movements_match_these_filters')" :text="translate('adjust_or_clear_the_filters_to_see_more')">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('seller.inventory.movements') }}">{{ translate('clear_all_filters') }}</a></x-slot:action>
+                </x-k.empty>
+            @else
+                <x-k.empty scene="bottle_full" :title="translate('nothing_has_moved_yet')" :text="translate('stock_changes_appear_here_with_the_balance_they_left_behind')" />
+            @endif
+        </x-k.data-view>
     </div>
 @endsection

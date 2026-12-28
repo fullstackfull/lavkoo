@@ -1,4 +1,4 @@
-<div class="lk-mail-note">
-    <p class="view-footer-text">{{ $footerText }}</p>
-    <p>{{ translate('Thanks_&_Regards') }} <br> {{ getWebConfig(name: 'company_name') }}</p>
-</div>
+@use('App\Services\Notification\LetterLook')
+<x-letter.note>
+    <p dir="auto" {{ LetterLook::of(part: 'quiet', also: 'view-footer-text') }}>{{ $footerText }}</p>
+</x-letter.note>

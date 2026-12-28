@@ -75,24 +75,26 @@ class Copy
         $minutes = max(0, $minutes);
 
         if ($minutes < 60) {
-            return self::line('n_minutes', ['count' => $minutes]);
+            return self::counted(unit: 'minutes', count: $minutes);
         }
 
-        $hours = intdiv($minutes, 60);
-        if ($hours < 24) {
-            $rest = $minutes % 60;
+        [$first, $second] = $minutes < 1440
+            ? [self::counted(unit: 'hours', count: intdiv($minutes, 60)), self::counted(unit: 'minutes', count: $minutes % 60, orNothing: true)]
+            : [self::counted(unit: 'days', count: intdiv($minutes, 1440)), self::counted(unit: 'hours', count: intdiv($minutes, 60) % 24, orNothing: true)];
 
-            return $rest === 0
-                ? self::line('n_hours', ['count' => $hours])
-                : self::line('n_hours_n_minutes', ['hours' => $hours, 'minutes' => $rest]);
-        }
+        return $second === '' ? $first : self::line('one_time_and_another', ['first' => $first, 'second' => $second]);
+    }
 
-        $days = intdiv($hours, 24);
-        $restHours = $hours % 24;
-
-        return $restHours === 0
-            ? self::line('n_days', ['count' => $days])
-            : self::line('n_days_n_hours', ['days' => $days, 'hours' => $restHours]);
+    /** Arabic says one, two and a few of a thing in words of their own; a language that does not writes the same text in each. */
+    private static function counted(string $unit, int $count, bool $orNothing = false): string
+    {
+        return match (true) {
+            $count === 0 && $orNothing => '',
+            $count === 1 => self::line('one_of_the_' . $unit, ['count' => $count]),
+            $count === 2 => self::line('two_of_the_' . $unit, ['count' => $count]),
+            $count > 2 && $count % 100 > 2 && $count % 100 < 11 => self::line('a_few_' . $unit, ['count' => $count]),
+            default => self::line('n_' . $unit, ['count' => $count]),
+        };
     }
 
     /**

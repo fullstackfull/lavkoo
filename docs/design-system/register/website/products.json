@@ -41,7 +41,7 @@
         "fields": 9,
         "old look": 0,
         "state": "composed",
-        "composed": "One stage by night: the photograph large under its lamp with its small ones in niches, and over the edge a sheet with the name, one price, the shades as they are and one button that says what it does; under it the reading, the voices with their spread and pictures, and what goes with it"
+        "composed": "A night stage with the photograph under its lamp and the small ones in niches, and over its edge a sheet with the name, one price, the shades and sizes called in the reader's language (sold-out ones crossed and named) and one main button; a phone sees the price on its first screen. Below stand the description, the reviews with their spread and photos, the seller, and the products that go with it."
     },
     "resources/themes/default/web-views/products/flash-deals.blade.php": {
         "name": "Flash Deal Products",
@@ -51,15 +51,8 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 12,
-        "old look": 13,
-        "state": "waits"
-    },
-    "resources/themes/default/web-views/products/partials/_filter-product-filter.blade.php": {
-        "name": "Filter product filter",
-        "kind": "answer",
-        "fields": 1,
-        "old look": 0,
+        "fields": 11,
+        "old look": 6,
         "state": "waits"
     },
     "resources/themes/default/web-views/products/view.blade.php": {
@@ -70,8 +63,8 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 14,
-        "old look": 11,
+        "fields": 13,
+        "old look": 3,
         "state": "waits"
     }
 }

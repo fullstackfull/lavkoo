@@ -2,7 +2,7 @@
       enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation non-ajax-form-validate"
       novalidate="novalidate">
     @csrf
-    <div class="offcanvas-sidebar k-photos" id="offcanvasEditImages">
+    <div class="offcanvas-sidebar k-asks k-photos" id="offcanvasEditImages">
         <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
         <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasEditImagesLabel">
         <div class="offcanvas-header">
@@ -12,7 +12,7 @@
 
         <div class="offcanvas-body">
             <section class="k-photos__part">
-                <h4>{{ translate('Product_thumbnail') }} <span class="k-field__required" aria-hidden="true">*</span></h4>
+                <h4>{{ translate('the_first_picture') }} <span class="k-field__required" aria-hidden="true">*</span></h4>
                     <div class="upload-file">
                         <input type="file" data-picture="product"
                                name="image"
@@ -46,9 +46,8 @@
                     <x-media-guide for="product" />
             </section>
             <section class="k-photos__part">
-                <h4>{{ translate('additional_image') }}</h4>
+                <h4>{{ translate('the_other_pictures') }}</h4>
 
-                    <x-media-guide for="product" />
                     <div class="position-relative">
 
                         <div data-picture="product" class="multi_image_picker space-need d-flex gap-4 pt-4 flex-wrap design_two"
@@ -105,11 +104,12 @@
                             @endforeach
                         </div>
                 </div>
+                <x-media-guide for="product" />
             </section>
         </div>
         <div class="offcanvas-footer k-asks__foot">
             <button type="button" data-dismiss="offcanvas" class="k-btn k-btn--secondary">{{ translate('Cancel') }}</button>
-            <button type="submit" class="k-btn k-btn--primary">{{ translate('Update') }}</button>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('save_Changes') }}</button>
         </div>
         </div>
     </div>

@@ -87,11 +87,11 @@
 </section>
 
 <div class="k-mr-folds">
-    <x-mon.fold :title="translate('kept_people_waiting_longest')" :said="count($panel['slowest']['rows'])">
+    <x-mon.fold :title="translate('kept_people_waiting_longest')" :said="$panel['slowest']['state'] === 'ok' ? count($panel['slowest']['rows']) : InWords::missing(state: $panel['slowest']['state'])">
         @include('admin-views.monitoring.partials._doors', ['block' => $panel['slowest'], 'by' => 'p95', 'ranked' => $ranked])
     </x-mon.fold>
 
-    <x-mon.fold :title="translate('doors_nobody_used')" :said="isset($silent['total']) ? InWords::figure(value: $silent['total']) : null" :lead="$isProven ? translate('only_in_this_time_before_one_is_closed_the_manual_looks_back_thirty_days') : translate('calls_were_not_written_down_so_this_silence_proves_nothing')">
+    <x-mon.fold :title="translate('doors_nobody_used')" :said="$isProven ? InWords::figure(value: $silent['total'] ?? null) : translate('not_known')" :lead="$isProven ? translate('only_in_this_time_before_one_is_closed_the_manual_looks_back_thirty_days') : translate('calls_were_not_written_down_so_this_silence_proves_nothing')">
         @if ($silent['state'] === 'ok' && !empty($silent['rows']))
             <x-mon.table :columns="[translate('address'), translate('version'), translate('belongs_to'), translate('for_whom'), translate('who_may_call'), translate('calls_allowed_in_a_minute')]"
                          :rows="array_map(fn (array $row) => [
@@ -132,7 +132,7 @@
         @endif
     </x-mon.fold>
 
-    <x-mon.fold :title="translate('knocked_where_no_door_is')" :said="InWords::figure(value: $unmatched['hits'] ?? 0)">
+    <x-mon.fold :title="translate('knocked_where_no_door_is')" :said="$isProven || !empty($unmatched['hits']) ? InWords::figure(value: $unmatched['hits'] ?? 0) : translate('not_known')">
         @if ($unmatched['state'] === 'ok' && !empty($unmatched['rows']))
             <p class="k-mr-lead">{{ translate('an_address_that_was_removed_or_never_was_and_somebody_still_calls_it') }}</p>
             <x-mon.table :columns="[translate('address'), translate('was_asked_for'), translate('that_failed'), translate('one_in_20_takes_longer_than')]" :rows="array_map(fn (array $row) => [$address($row, $row['method']), InWords::figure(value: $row['hits']), InWords::figure(value: $row['errors']), InWords::took(milliseconds: $row['p95'])], $unmatched['rows'])" />
