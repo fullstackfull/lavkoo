@@ -211,6 +211,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_PART_NOBODY_ASKED_FOR = 'no page and no controller named this part any more: the home page and the reports draw who sold, bought and delivered most themselves';
 
+    private const A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED = 'no page ever drew this part of the seller centre, also not before the redesign';
+
     private const A_DRAWING_WITHOUT_ITS_LIBRARY = 'the frame of the bought drawing library: every report draws its own lines now, so no page includes it';
 
     private const NO_SCRIPT_LOOKS_FOR_THIS_TABLE = 'only the script of a part nobody included looked for a table by this name; the list is searched, sorted and exported by its own page';
@@ -1366,6 +1368,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/partials/_most-rated-products.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-stock-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
+        'resources/views/components/sc/activity.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/icon-button.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/modal.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/upload.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field page_name' => self::A_NAME_THE_LIST_NEVER_READ,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: form GET ' => self::THE_SEARCH_OF_A_LIST,
