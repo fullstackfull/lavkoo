@@ -302,9 +302,9 @@ final class StaffCountryScope
         }
 
         $held = $admins->reject(fn (Admin $admin): bool => $this->isMasterAdmin(roleId: $admin->admin_role_id))->keys();
-        $rows = DB::table(self::TABLE)->whereIn('admin_id', $held)->orderBy('country');
+        $rows = DB::table(self::TABLE)->whereIn('admin_id', $held);
         $stored = (clone $rows)->distinct()->pluck('admin_id')->flip();
-        $inForce = $this->onlyWhatIsStillInForce(rows: $rows)->get(['admin_id', 'country'])->groupBy('admin_id');
+        $inForce = $this->onlyWhatIsStillInForce(rows: $rows)->orderBy('country')->get(['admin_id', 'country'])->groupBy('admin_id');
 
         return $admins->map(fn (Admin $admin, int $id): ?array => $stored->has($id)
             ? $this->storefrontsOf(countries: $inForce->get($id, collect())->map(static fn (object $row): string => (string) $row->country)->all())

@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\CountsQueries;
 use Tests\Support\SharesADiscountWithAShop;
 
 /**
@@ -28,6 +29,7 @@ use Tests\Support\SharesADiscountWithAShop;
  */
 class TheReportsShowWhoPaidTest extends ApiAddressTestCase
 {
+    use CountsQueries;
     use SharesADiscountWithAShop;
 
     /** @var Collection<int, object> */
@@ -73,6 +75,19 @@ class TheReportsShowWhoPaidTest extends ApiAddressTestCase
         $this->assertEqualsWithDelta([3.0, 2.4], [$shop['coupon_discount'], $shop['set_discount']], 1e-9);
         $given = DB::table('orders')->sum('discount_amount') + DB::table('order_details')->sum('bundle_discount');
         $this->assertEqualsWithDelta($given, $platform['total_expense'] + $shop['total_expense'], 1e-9);
+    }
+
+    public function test_the_records_of_the_orders_of_a_report_are_read_once(): void
+    {
+        $orders = Order::query()->get();
+        $whoBore = app(WhoBoreTheDiscounts::class);
+
+        $this->assertGreaterThan(2, $orders->count());
+        $this->assertLessThanOrEqual(2, $this->queriesOf(static fn () => $whoBore->read(orders: $orders)), 'whether there are records, and the records');
+        $this->assertSame(0, $this->queriesOf(static function () use ($whoBore, $orders): void {
+            $whoBore->read(orders: $orders);
+            $orders->each(static fn (Order $order): array => $whoBore->recordedOf($order));
+        }));
     }
 
     /** The charts add up in SQL what the figures beside them add up from the orders. */

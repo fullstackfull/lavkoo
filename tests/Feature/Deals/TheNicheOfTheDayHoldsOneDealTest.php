@@ -6,12 +6,14 @@ use App\Models\DealOfTheDay;
 use App\Services\Deals\NichesOfTheDay;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\CountsQueries;
 use Tests\TestCase;
 
 /** The page of the deal of the day shows the deal customers see now, says when they do not see it, and shows the one that stood there before. */
 class TheNicheOfTheDayHoldsOneDealTest extends TestCase
 {
     use BuildsStaffScopeWorld;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -66,6 +68,28 @@ class TheNicheOfTheDayHoldsOneDealTest extends TestCase
     public function test_no_deal_leaves_no_niche(): void
     {
         $this->assertTrue(app(NichesOfTheDay::class)->all()->isEmpty());
+    }
+
+    public function test_the_page_asks_no_more_for_many_deals_than_for_two(): void
+    {
+        config(['gcc.storefronts.enabled' => true]);
+        $this->dealsOfManyProducts(from: 71, to: 72);
+        $niches = static fn () => app(NichesOfTheDay::class)->all();
+        $niches();
+        $ofTwo = $this->queriesOf($niches);
+
+        $this->dealsOfManyProducts(from: 73, to: 84);
+
+        $this->assertSame($ofTwo, $this->queriesOf($niches));
+    }
+
+    private function dealsOfManyProducts(int $from, int $to): void
+    {
+        foreach (range($from, $to) as $product) {
+            $this->insertStaffProduct(id: $product, country: $product % 2 === 0 ? 'SA' : 'KW');
+            $this->deal(title: 'NOW-' . $product, product: $product, isOn: true, changed: '2027-01-10');
+            $this->deal(title: 'BEFORE-' . $product, product: $product, isOn: false, changed: '2027-01-09');
+        }
     }
 
     private function deal(string $title, int $product, bool $isOn, string $changed): void

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\BuildsStaffReportWorld;
+use Tests\Support\CountsQueries;
 use Tests\TestCase;
 
 /**
@@ -21,6 +22,7 @@ use Tests\TestCase;
 class TheFiguresOfTheDashboardStayInTheEmployeesCountriesTest extends TestCase
 {
     use BuildsStaffReportWorld;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -72,6 +74,31 @@ class TheFiguresOfTheDashboardStayInTheEmployeesCountriesTest extends TestCase
         $owner = $this->signInAsStaff(adminId: 1)->getJson('/admin/dashboard/goods')->assertOk()->json();
 
         $this->assertSame(['plenty' => 1, 'low' => 0, 'sold_out' => 1], $owner['stock']);
+    }
+
+    /** The sums of what was sold best are kept a few minutes, apart for readers who see other countries; what the shop shows of a product is read each time. */
+    public function test_the_best_sold_goods_are_kept_apart_for_readers_who_see_other_countries(): void
+    {
+        $goods = fn (): array => $this->getJson('/admin/dashboard/goods')->assertOk()->json();
+        $names = static fn (array $answer): array => array_column($answer['products'], 'name');
+        $this->signInAsStaff(adminId: 1);
+        $everywhere = [];
+        $first = $this->queriesOf(function () use ($goods, &$everywhere): void {
+            $everywhere = $goods();
+        });
+
+        $this->assertLessThan($first, $this->queriesOf($goods));
+        $this->assertCount(2, $names($everywhere));
+
+        $this->signInForKuwait();
+        $this->assertSame(['Product 2 of KW'], $names($goods()));
+        $this->assertSame(['Product 2 of KW'], $names($goods()), 'and again from what is kept');
+
+        DB::table('products')->where('id', 2)->update(['name' => 'Renamed']);
+        $this->assertSame(['Renamed'], $names($goods()));
+
+        $this->signInAsStaff(adminId: 1);
+        $this->assertCount(2, $names($goods()));
     }
 
     public function test_a_kind_of_product_is_shown_with_its_picture_and_what_is_left_over_has_none(): void

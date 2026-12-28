@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsProductCatalog;
+use Tests\Support\CountsQueries;
 use Tests\TestCase;
 
 /**
@@ -20,6 +21,7 @@ use Tests\TestCase;
 class TheSizeOfACustomerGroupTest extends TestCase
 {
     use BuildsProductCatalog;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -93,6 +95,24 @@ class TheSizeOfACustomerGroupTest extends TestCase
         ]));
         $this->assertSame(0, $this->sizeOf([]));
         $this->assertSame(7, app(SegmentSizes::class)->of(segments: collect())['all']);
+    }
+
+    public function test_the_page_asks_once_for_all_its_groups(): void
+    {
+        $groups = collect([
+            [['field' => 'orders_count', 'operator' => 'greater_than_or_equal', 'value' => 2.0]],
+            [['field' => 'total_spent', 'operator' => 'between', 'value' => [100.0, 200.0]], ['field' => 'orders_count', 'operator' => 'greater_than', 'value' => 1.0]],
+            [],
+            [['field' => 'total_spent', 'operator' => 'greater_than', 'value' => 400.0]],
+        ])->map(static fn (array $rules, int $at): CustomerSegment => (new CustomerSegment())->forceFill(['id' => $at + 1, 'name' => 'Test', 'status' => true, 'rules' => $rules]));
+        $sizes = [];
+
+        $asked = $this->queriesOf(function () use ($groups, &$sizes): void {
+            $sizes = app(SegmentSizes::class)->of(segments: $groups);
+        });
+
+        $this->assertSame(1, $asked);
+        $this->assertSame(['all' => 7, 'of' => [1 => 2, 2 => 1, 3 => 0, 4 => 1]], $sizes);
     }
 
     /** @param list<array<string, mixed>> $rules */

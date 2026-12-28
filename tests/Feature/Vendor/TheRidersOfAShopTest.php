@@ -6,13 +6,17 @@ use App\Exports\DeliveryManListExport;
 use App\Http\Controllers\Vendor\DeliveryMan\DeliveryManController;
 use App\Http\Controllers\Vendor\DeliveryMan\DeliveryManWalletController;
 use App\Http\Controllers\Vendor\DeliveryMan\DeliveryManWithdrawController;
+use App\Models\DeliveryMan;
+use App\Services\DeliveryManBalanceService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\Support\BuildsARidersMoneyWorld;
+use Tests\Support\CountsQueries;
 use Tests\Support\RendersNoViews;
 use Tests\TestCase;
 
@@ -20,6 +24,7 @@ use Tests\TestCase;
 class TheRidersOfAShopTest extends TestCase
 {
     use BuildsARidersMoneyWorld;
+    use CountsQueries;
     use DatabaseTransactions;
     use RendersNoViews;
 
@@ -108,6 +113,27 @@ class TheRidersOfAShopTest extends TestCase
         $answer = $this->asked(input: ['status' => 'pending'], of: fn (Request $request) => app(DeliveryManWithdrawController::class)->getFiltered($request));
 
         $this->assertSame(3, $answer->getData(true)['count']);
+    }
+
+    public function test_what_each_rider_holds_is_asked_for_once_and_is_what_their_own_account_says(): void
+    {
+        foreach (range(20, 31) as $rider) {
+            DB::table('delivery_men')->insert(['id' => $rider, 'seller_id' => self::SELLER, 'f_name' => 'Rider', 'l_name' => (string) $rider, 'auth_token' => 'token-' . $rider]);
+            DB::table('deliveryman_wallets')->insert(['delivery_man_id' => $rider, 'cash_in_hand' => $rider, 'current_balance' => 40]);
+        }
+        $balances = app(DeliveryManBalanceService::class);
+        $riders = static fn (int $most): Collection => DeliveryMan::query()->where('seller_id', self::SELLER)->orderByDesc('id')->limit($most)->get();
+        $two = $riders(2);
+        $all = $riders(20);
+
+        $this->assertSame(
+            $this->queriesOf(static fn (): Collection => $balances->accountOfEach(riders: $two)),
+            $this->queriesOf(static fn (): Collection => $balances->accountOfEach(riders: $all)),
+        );
+        $this->assertGreaterThan(12, $all->count());
+        foreach ($balances->accountOfEach(riders: $all) as $rider => $account) {
+            $this->assertEquals($balances->accountOf(deliveryManId: $rider), $account);
+        }
     }
 
     private function list(array $asked): View

@@ -7,10 +7,12 @@ use App\Models\ExternalOrderMapping;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\Support\CurrencyRateSource;
 use App\Services\OperationalCosts\Sales\SaleDocumentReader;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsSalesChannelSchema;
+use Tests\Support\CountsQueries;
 use Tests\Support\FakeCurrencyRates;
 use Tests\TestCase;
 
@@ -21,6 +23,7 @@ use Tests\TestCase;
 class SaleDocumentReaderTest extends TestCase
 {
     use BuildsSalesChannelSchema;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -103,5 +106,26 @@ class SaleDocumentReaderTest extends TestCase
         $this->assertContains('tax_not_separated', $withoutVat->revenueNotes, 'The VAT is still inside this revenue and there is no rate here to take it out.');
         $this->assertNotContains('tax_not_separated', $withVat->revenueNotes);
         $this->assertSame('195.652174', $withVat->netRevenue()->toStorage(), '230 - 5 - 29.347826 VAT.');
+    }
+
+    public function test_a_report_reads_what_stands_under_many_orders_once_and_reads_the_same(): void
+    {
+        foreach (range(1, 12) as $id) {
+            $this->storeOrder($id, (string) (100 + $id), '15', $id % 2 === 0 ? 'include' : 'exclude');
+        }
+        $this->refund(30, '46');
+        $day = CarbonImmutable::parse('2026-11-05');
+        $reader = app(SaleDocumentReader::class);
+        $oneByOne = iterator_to_array($reader->storeOrders($day, $day), preserve_keys: false);
+        $together = [];
+
+        $asked = $this->queriesOf(static function () use ($reader, $day, &$together): void {
+            $together = iterator_to_array($reader->forAReport()->storeOrders($day, $day), preserve_keys: false);
+        });
+
+        $this->assertCount(12, $together);
+        $this->assertEquals($oneByOne, $together);
+        $this->assertLessThan(12, $asked);
+        $this->assertSame($asked, $this->queriesOf(static fn (): array => iterator_to_array($reader->forAReport()->storeOrders($day, $day), preserve_keys: false)), 'the copy of one report is not kept for the next');
     }
 }
