@@ -5,7 +5,7 @@
 .k-slice > .k-line { padding-block: 22px 0; }
 .k-slice:not(:last-child)::after { content: ""; grid-column: 1; height: 1px; margin-top: 22px; background: var(--p-line-strong); }
 .k-slice__way { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); max-width: 64ch; a { font-weight: 700; color: var(--p-link); } }
-.k-slice__more { max-width: 440px; padding-top: 14px; }
+.k-slice__more { max-width: 440px; padding-top: 14px; & + .k-slice__way { margin-top: 12px; } }
 .k-slice__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; .form-group { margin: 0; } }
 .k-slice__pair--short { grid-template-columns: 124px minmax(0, 1fr); align-items: end; }
 .k-slice__fill { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0; input.form-check-input { flex: none; margin: 0; } label { margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text); } }
@@ -21,7 +21,7 @@
 .k-slice__photo--file { place-items: center; align-content: center; gap: 8px; height: 118px; padding: 0; border-radius: 18px; background: #e3ece2; font-size: 12.5px; font-weight: 700; color: #0c4a32; }
 .k-slice__brand { padding: 5px 13px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px rgb(6 53 34 / .24); font-size: 12.5px; font-weight: 700; }
 .k-slice__title { font-size: 21px; font-weight: 800; }
-.k-slice__badge { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 6px 13px; border-radius: 14px; background: #0c4a32; color: #fdf8ec; font-size: 13px; font-weight: 700; > span { min-width: 0; overflow-wrap: anywhere; } }
+.k-slice__badge { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 6px 13px; border-radius: 14px; background: #0c4a32; color: #fdf8ec; font-size: 13px; font-weight: 700; > span { min-width: 0; overflow-wrap: anywhere; &:empty::before { color: inherit; opacity: 1; } } }
 .k-slice__eyes { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: #8a5a1f; }
 .k-slice__buy { width: 100%; padding: 11px; border-radius: 22px; background: linear-gradient(135deg, #0f6447, #063522); color: #fdf8ec; font-size: 14px; font-weight: 700; text-align: center; }
 .k-slice__together { width: 100%; b { font-size: 13.5px; } > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-top: 9px; } i { display: grid; place-items: center; height: 50px; border-radius: 12px; background: #f1e9d9; } }
@@ -33,16 +33,16 @@
 
 // ---- the shelf that runs low, and who lets a change through
 .k-stockroom { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 26px; margin-bottom: 26px; align-items: stretch; h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--p-text); } section > p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); } }
-.k-lowline { display: flex; flex-direction: column; padding: 26px 28px 0; }
-.k-lowline__say { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 22px; font-size: 15.5px; font-weight: 700; color: var(--p-text); label { margin: 0; } .form-control.form-control { width: 118px; font-size: 18px; font-weight: 700; text-align: center; } }
-.k-lowline__shelf { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: auto; padding: 0 12px; border-bottom: 9px solid var(--p-shelf); > span { display: grid; gap: 3px; width: 30px; padding-bottom: 3px; } i { height: 7px; border-radius: 3px; background: linear-gradient(90deg, var(--p-em-hi, #0f6447), var(--p-em, #063522)); } i.is-gone { background: none; box-shadow: inset 0 0 0 1px var(--p-line-strong); } > .is-low i:not(.is-gone) { background: var(--p-sand); } }
+.k-lowline { display: flex; flex-direction: column; padding: 26px 28px 28px; }
+.k-lowline__say { display: flex; align-items: center; gap: 8px 12px; margin: 20px 0 22px; font-size: 15.5px; font-weight: 700; color: var(--p-text); label { margin: 0; } .form-control.form-control { width: 118px; font-size: 18px; font-weight: 700; text-align: center; } }
+.k-lowline__shelf { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: auto; padding: 0 12px; border-bottom: 9px solid var(--p-shelf); border-radius: 0 0 5px 5px; box-shadow: 0 14px 14px -12px rgb(4 34 22 / .4); > span { display: grid; gap: 3px; width: 30px; padding-bottom: 3px; } i { height: 7px; border-radius: 3px; background: linear-gradient(90deg, var(--p-em-hi, #0f6447), var(--p-em, #063522)); } i.is-gone { background: none; box-shadow: inset 0 0 0 1px var(--p-line-strong); } > .is-low i:not(.is-gone) { background: var(--p-sand); } }
 .k-lowline__shelf > span { transform: scaleY(-1); }
 .k-lets { padding: 26px 28px 18px; }
 .k-lets__line { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 14px; & + & { border-top: 1px solid var(--p-line); } a { font-weight: 700; color: var(--p-link); } }
 .k-lets__stamp { display: grid; place-items: center; width: 50px; height: 50px; margin-top: 16px; border: 2px dashed var(--p-line-strong); border-radius: 50%; color: transparent; transition: color var(--p-base), border-color var(--p-base), transform var(--p-base); &:is([data-is-new-product-approval="1"], [data-is-product-wise-shipping-cost-approval="1"]) { border: 2px solid var(--p-link); color: var(--p-link); transform: rotate(-9deg); } }
 @media (prefers-reduced-motion: reduce) { .k-lets__stamp, .k-slice [data-k-follows] { transition: none; } }
 @media (max-width: 991px) { .k-stockroom { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 575px) { .k-lowline { padding: 20px 18px 0; } .k-lets { padding: 20px 18px 10px; } .k-lets__line { grid-template-columns: 40px minmax(0, 1fr); } .k-lets__stamp { width: 40px; height: 40px; } }
+@media (max-width: 575px) { .k-lowline { padding: 20px 18px 22px; } .k-lowline__say { flex-wrap: wrap; } .k-lets { padding: 20px 18px 10px; } .k-lets__line { grid-template-columns: 40px minmax(0, 1fr); } .k-lets__stamp { width: 40px; height: 40px; } }
 
 // a form that lies on the page and not in a pane: its bar keeps the width of the page
 .k-openform > .k-save.k-save { margin-inline: 0; }

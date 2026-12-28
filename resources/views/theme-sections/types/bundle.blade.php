@@ -22,11 +22,8 @@
             @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
         </div>
         <div class="ml-bundle__price">
-            <b>{{ webCurrencyConverter(amount: $set['discounted']) }}</b>
-            @if ($set['saved'] > 0)
-                <del>{{ webCurrencyConverter(amount: $set['total']) }}</del>
-                @if ($set['percent'] > 0)<span class="ml-off"><bdi dir="ltr">-{{ $set['percent'] }}%</bdi></span>@endif
-            @endif
+            <x-lk.price :now="webCurrencyConverter(amount: $set['discounted'])" :before="$set['saved'] > 0 ? webCurrencyConverter(amount: $set['total']) : null" />
+            @if ($set['saved'] > 0 && $set['percent'] > 0)<span class="ml-off"><bdi dir="ltr">-{{ $set['percent'] }}%</bdi></span>@endif
         </div>
         <button type="button" class="ml-btn" data-ml-bundle data-busy="{{ translate('adding') }}...">{{ $s['button_text'] ?: translate('add_the_set_to_cart') }}</button>
     </div>

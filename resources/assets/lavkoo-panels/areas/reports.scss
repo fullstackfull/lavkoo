@@ -338,6 +338,7 @@
   .k-table--folds.k-lines-table:has(tr[data-k-long]:not([hidden])) :is(th, .k-cell--sl).k-cell--sl { display: none; }
   .k-table--folds.k-lines-table:has(tr[data-k-long]:not([hidden])) thead .k-table__num { min-width: 0; padding-inline: 5px; font-size: 12.5px; }
 }
+@container k-rows (min-width: 1001px) and (max-width: 1140px) { .k-goods-lines .k-line-thing { max-width: 300px; } }
 @container k-rows (min-width: 600px) and (max-width: 1000px) {
   .k-table--folds:is(.k-lines-table, .k-settled) > :is(thead, tbody) > tr:not(.k-line-more) > :is(th, td) { padding-inline: 6px; }
   .k-table--folds:is(.k-lines-table, .k-settled) > tbody > tr:not(.k-line-more) > td.k-table__num { font-size: 13px; letter-spacing: -.01em; }

@@ -222,6 +222,14 @@
         }));
     });
 
+    // Where the words of a row are more than a phone holds, the one that is open is the one that is seen.
+    onStart('.k-tabs', (row) => {
+        const open = row.querySelector('[aria-selected="true"], [aria-current="page"], .is-active');
+        if (!open || row.scrollWidth <= row.clientWidth) return;
+        const [seen, whole] = [open.getBoundingClientRect(), row.getBoundingClientRect()];
+        row.scrollLeft += seen.left + seen.width / 2 - whole.left - whole.width / 2;
+    });
+
     // A form that came back with a mistake opens again, with what was written in it.
     onStart('[data-k-sent-back]', (drawer) => document.querySelector(`[data-bs-target="#${drawer.id}"]`)?.click());
 })();

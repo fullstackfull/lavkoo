@@ -29,7 +29,7 @@
                     <x-k.field :label="translate('in_which_money')" for="order-currency" :error="$errors->first('currency')">
                         <select name="currency" id="order-currency" class="form-control">
                             <option value="">{{ translate('not_said') }}</option>
-                            @foreach ($currencies as $currency)<option value="{{ $currency->code }}" @selected(old('currency') === $currency->code)>{{ $currency->code }} · {{ $currency->name }}</option>@endforeach
+                            @foreach ($currencies as $currency)<option value="{{ $currency->code }}" @selected(old('currency') === $currency->code)>{{ $currency->code }} {{ $currency->name }}</option>@endforeach
                         </select>
                     </x-k.field>
                 </div>

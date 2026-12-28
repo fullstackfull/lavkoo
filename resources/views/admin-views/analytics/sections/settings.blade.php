@@ -84,8 +84,8 @@
         <p class="k-note">{{ translate('event_properties_pass_through_the_same_redactor_the_monitoring_system_uses_so_a_password_an_otp_a_token_or_a_card_number_cannot_reach_these_tables') }}</p>
     </div>
     <div class="k-rule-facts__wide">
-        <h2 class="k-title">{{ translate('how_long_data_is_kept') }}</h2>
-        <ul class="k-lasts">@foreach ($lasts as [$what, $days])<li style="--k-share: {{ round(100 * $days / $longest, 1) }}%"><span>{{ $what }}</span><i aria-hidden="true"></i><b>{{ $days }} {{ translate('days') }}</b></li>@endforeach</ul>
+        <h2 class="k-title">{{ translate('how_many_days_it_is_kept') }}</h2>
+        <ul class="k-lasts">@foreach ($lasts as [$what, $days])<li style="--k-share: {{ round(100 * $days / $longest, 1) }}%"><span>{{ $what }}</span><i aria-hidden="true"></i><b class="k-num">{{ number_format($days) }}</b></li>@endforeach</ul>
         <p class="k-note">{{ translate('pruning_runs_nightly_with_the_rollup_and_deletes_in_chunks_rather_than_one_table_locking_statement') }}</p>
     </div>
 </section>

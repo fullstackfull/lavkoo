@@ -11,7 +11,7 @@
         @if ($r->order_id)<b>{{ translate('order') }}: <span class="k-num">{{ $r->order_id }}</span></b>@endif
         <span>{{ translate('pieces') }}: <span class="k-num">{{ $r->qty }}</span></span>
         @if ($r->seller_id)<span><bdi>{{ $shops[$r->seller_id]['name'] ?? '' }}</bdi></span>@endif
-        @if ($r->reason)<q><bdi>{{ $r->reason }}</bdi></q>@endif
+        @if ($r->reason)<q dir="auto">{{ $r->reason }}</q>@endif
         <small class="k-num">{{ $r->reference }}</small>
         @unless ($r->restock)<em>{{ translate('stays_off_the_shelf') }}</em>@endunless
     </div>

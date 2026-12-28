@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin\Commerce;
 use App\Http\Controllers\BaseController;
 use App\Models\CustomerSegment;
 use App\Services\AuditLogger;
+use App\Services\Commerce\RuleWords;
 use App\Services\Commerce\SegmentRules;
+use App\Services\Commerce\SegmentSizes;
 use App\Services\Theme\ThemePermissionService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -22,17 +24,20 @@ class SegmentController extends BaseController
         private readonly SegmentRules $rules,
         private readonly ThemePermissionService $permissions,
         private readonly AuditLogger $audit,
+        private readonly SegmentSizes $sizes,
     ) {
     }
 
     public function index(?Request $request, ?string $type = null): View
     {
         $ready = $this->ready();
+        $segments = $ready ? CustomerSegment::query()->orderBy('name')->get() : collect();
 
         return view('admin-views.commerce.segments', [
             'ready'     => $ready,
             'enabled'   => (bool) config('commerce.enabled', true),
-            'segments'  => $ready ? CustomerSegment::query()->orderBy('name')->get() : collect(),
+            'segments'  => $segments,
+            'sizes'     => $ready && $this->sizes->mayBeReadBy(employee: auth('admin')->user()) ? $this->sizes->of(segments: $segments) : null,
             'fields'    => SegmentRules::FIELDS,
             'operators' => SegmentRules::OPERATORS,
             'editable'  => $this->permissions->canEdit(),
@@ -50,7 +55,7 @@ class SegmentController extends BaseController
         $checked = $this->rules->validate(json_decode((string) $request->input('rules', '[]'), true));
 
         if ($checked['errors'] !== []) {
-            ToastMagic::error(translate('these_rules_cannot_be_saved') . ': ' . implode(', ', $checked['errors']));
+            ToastMagic::error(translate('these_rules_cannot_be_saved') . ': ' . RuleWords::ofTheFaults(errors: $checked['errors']));
             return back();
         }
 
@@ -124,7 +129,7 @@ class SegmentController extends BaseController
 
             if ($checked['errors'] !== [] || $checked['rules'] === []) {
                 ToastMagic::error(translate('these_rules_cannot_be_saved')
-                    . ($checked['errors'] !== [] ? ': ' . implode(', ', $checked['errors']) : ''));
+                    . ($checked['errors'] !== [] ? ': ' . RuleWords::ofTheFaults(errors: $checked['errors']) : ''));
                 return back();
             }
 

@@ -3,22 +3,24 @@
 @use('App\Enums\OperationalCosts\CostState')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
+@use('App\Http\Controllers\Admin\OperationalCosts\CostWorking')
 @use('App\Http\Controllers\Admin\OperationalCosts\EntryActions')
 @use('App\Services\OperationalCosts\Support\Money')
 
 @section('title', translate('cost_entry') . ' #' . $entry->id)
 
 @section('content')
+    <x-k.area name="costs" script />
     @php
         $costComponent = $entry->component();
         $drill = $entry->external_order_mapping_id !== null ? ['channel_order', $entry->external_order_mapping_id] : ($entry->order_id !== null ? ['order', $entry->order_id] : null);
+        $moment = static fn ($at): string => $at ? dateForItsReaders($at, 'j M Y, H:i') : CostFormat::DASH;
     @endphp
-    <div class="content container-fluid">
-        <x-k.page-header :title="translate('cost_entry') . ' #' . $entry->id" :subtitle="($costComponent ? translate($costComponent->labelKey()) : $entry->cost_component) . ' · ' . $entry->period_date->toDateString()">
+    <div class="content container-fluid k-costs k-overview">
+        <x-k.page-header :title="translate('cost_entry') . ' #' . $entry->id" :subtitle="CostLabels::listed([$costComponent ? translate($costComponent->labelKey()) : $entry->cost_component, dateForItsReaders($entry->period_date, 'j M Y')])" :back="route('admin.operational-costs.entries.index')" :back-label="translate('cost_entries')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.operational-costs.entries.index') }}">{{ translate('back') }}</a>
                 @if ($drill)
-                    <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.operational-costs.profit.order', ['type' => $drill[0], 'id' => $drill[1]]) }}">{{ translate('profit_of_this_sale') }}</a>
+                    <a class="k-btn" href="{{ route('admin.operational-costs.profit.order', ['type' => $drill[0], 'id' => $drill[1]]) }}"><x-k.icon name="receipt" :size="16" />{{ translate('profit_of_this_sale') }}</a>
                 @endif
             </x-slot:actions>
         </x-k.page-header>
@@ -26,200 +28,180 @@
         @include('admin-views.operational-costs.partials._module-state')
 
         @unless ($entry->is_effective)
-            <div class="alert alert-secondary fs-12" role="note">{{ translate('this_entry_was_replaced_by') }}
+            <p class="k-cost-word" role="note"><x-k.icon name="repeat" :size="17" /><span>{{ translate('this_entry_was_replaced_by') }}
                 @if ($entry->superseded_by_id)<a href="{{ route('admin.operational-costs.entries.show', $entry->superseded_by_id) }}">#{{ $entry->superseded_by_id }}</a>@endif.
-                {{ translate('replaced_entries_stay_in_the_history_and_count_for_nothing') }}</div>
+                {{ translate('replaced_entries_stay_in_the_history_and_count_for_nothing') }}</span></p>
         @endunless
-        @if ($entry->approved_at || $entry->state === CostState::Reconciled)
-            <div class="alert alert-info fs-12" role="note">{{ translate('an_approved_entry_is_never_edited_note') }}</div>
-        @endif
 
-        <div class="row g-3">
-            <div class="col-lg-8">
-                <x-k.card :title="translate('the_cost')" class="mb-3">
-                    <dl class="row mb-0 fs-12">
-                        <dt class="col-sm-4">{{ translate('state') }}</dt>
-                        <dd class="col-sm-8">@include('admin-views.operational-costs.partials._cost-state', ['state' => $entry->state])</dd>
-                        <dt class="col-sm-4">{{ translate('amount') }}</dt>
-                        <dd class="col-sm-8">@include('admin-views.operational-costs.partials._entry-amount', ['entry' => $entry])</dd>
-                        <dt class="col-sm-4">{{ translate('base_amount') }}</dt>
-                        <dd class="col-sm-8 k-num">{{ CostFormat::amount($entry->base_amount, $entry->base_currency) }}@if ($entry->fx_rate) <span class="text-muted">· {{ translate('rate') }} {{ CostFormat::figure($entry->fx_rate) }}</span>@endif</dd>
-                        <dt class="col-sm-4">{{ translate('component') }}</dt>
-                        <dd class="col-sm-8">{{ $costComponent ? translate($costComponent->labelKey()) : $entry->cost_component }} <span class="text-muted">· {{ $costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class }}</span></dd>
-                        <dt class="col-sm-4">{{ translate('subject') }}</dt>
-                        <dd class="col-sm-8">{{ CostLabels::of('entry_subject', $entry->subject_type) }} #{{ $entry->subject_id }}</dd>
-                        <dt class="col-sm-4">{{ translate('sales_channel') }}</dt>
-                        <dd class="col-sm-8">{{ CostLabels::channel($entry->sales_channel) }}@if ($account) · {{ $account }}@endif</dd>
-                        <dt class="col-sm-4">{{ translate('provider') }}</dt>
-                        <dd class="col-sm-8">{{ CostLabels::provider($entry->provider) }}</dd>
-                        <dt class="col-sm-4">{{ translate('books_of') }}</dt>
-                        <dd class="col-sm-8">@include('admin-views.operational-costs.partials._seller', ['seller' => $entry->seller_id])</dd>
-                        <dt class="col-sm-4">{{ translate('source') }}</dt>
-                        <dd class="col-sm-8">{{ CostLabels::of('entry_source', $entry->source) }}</dd>
-                        <dt class="col-sm-4">{{ translate('contract') }}</dt>
-                        <dd class="col-sm-8">
-                            @if ($contract)
-                                <a href="{{ route('admin.operational-costs.contracts.show', $contract->id) }}">{{ $contract->party_name }} v{{ $entry->contract_version }}</a>
-                                @if ($entry->rule_id)<span class="text-muted">· {{ translate('rule') }} #{{ $entry->rule_id }}</span>@endif
-                            @else
-                                —
-                            @endif
-                        </dd>
-                        @if ($invoiceId)
-                            <dt class="col-sm-4">{{ translate('invoice') }}</dt>
-                            <dd class="col-sm-8"><a href="{{ route('admin.operational-costs.invoices.show', $invoiceId) }}">#{{ $invoiceId }}</a></dd>
-                        @endif
-                        <dt class="col-sm-4">{{ translate('reference') }}</dt>
-                        <dd class="col-sm-8 text-break">{{ $entry->external_reference ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('allocation') }}</dt>
-                        <dd class="col-sm-8">{{ CostLabels::of('allocation_status', $entry->allocation_status) }}</dd>
-                        @if ($entry->quantity !== null)
-                            <dt class="col-sm-4">{{ translate('quantity') }}</dt>
-                            <dd class="col-sm-8 k-num">{{ CostFormat::figure($entry->quantity) }}@if ($entry->unit_amount !== null) × {{ CostFormat::amount($entry->unit_amount, $entry->currency) }}@endif</dd>
-                        @endif
-                        @if ($entry->missing_reason)
-                            <dt class="col-sm-4">{{ translate('missing_reason') }}</dt>
-                            <dd class="col-sm-8">{{ CostLabels::of('missing_reason', $entry->missing_reason) }}</dd>
-                        @endif
-                        @if ($entry->note)
-                            <dt class="col-sm-4">{{ translate('note') }}</dt>
-                            <dd class="col-sm-8">{{ $entry->note }}</dd>
-                        @endif
-                        <dt class="col-sm-4">{{ translate('occurred') }}</dt>
-                        <dd class="col-sm-8 k-num">{{ $entry->occurred_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('recorded') }}</dt>
-                        <dd class="col-sm-8 k-num">{{ $entry->created_at?->format('Y-m-d H:i') }}</dd>
-                        <dt class="col-sm-4">{{ translate('approved') }}</dt>
-                        <dd class="col-sm-8 k-num">{{ $entry->approved_at ? $entry->approved_at->format('Y-m-d H:i') . ' · ' . ($approver ?? '#' . $entry->approved_by) : '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('identity') }}</dt>
-                        <dd class="col-sm-8 text-break fs-10" dir="ltr">{{ $entry->dedupe_key }}</dd>
+        <div class="k-voucher-desk">
+            <section @class(['k-voucher', 'is-replaced' => ! $entry->is_effective]) aria-label="{{ translate('the_cost') }}">
+                <header>
+                    <p>{{ $costComponent ? translate($costComponent->labelKey()) : $entry->cost_component }}<small>{{ $costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class }}</small></p>
+                    <span class="k-voucher__stamp is-{{ $entry->state->value }}">{{ translate($entry->state->labelKey()) }}</span>
+                </header>
+                <div class="k-voucher__sum">
+                    @include('admin-views.operational-costs.partials._entry-amount', ['entry' => $entry])
+                    @if ($entry->quantity !== null)<small>{{ translate('quantity') }}: <span class="k-num">{{ CostFormat::figure($entry->quantity) }}</span>@if ($entry->unit_amount !== null) × <span class="k-num">{{ CostFormat::amount($entry->unit_amount, $entry->currency) }}</span>@endif</small>@endif
+                    <small>{{ translate('base_amount') }}: <span class="k-num">{{ CostFormat::amount($entry->base_amount, $entry->base_currency) }}</span>@if ($entry->fx_rate) <span>{{ translate('rate') }}: <span class="k-num">{{ CostFormat::figure($entry->fx_rate) }}</span></span>@endif</small>
+                </div>
+                <div class="k-voucher__facts">
+                    <dl>
+                        <div><dt>{{ translate('subject') }}</dt><dd>{{ CostLabels::of('entry_subject', $entry->subject_type) }} #{{ $entry->subject_id }}</dd></div>
+                        <div><dt>{{ translate('reference') }}</dt><dd><bdi>{{ $entry->external_reference ?? '—' }}</bdi></dd></div>
+                        <div><dt>{{ translate('sales_channel') }}</dt><dd>{{ CostLabels::channel($entry->sales_channel) }}@if ($account)<small><bdi>{{ $account }}</bdi></small>@endif</dd></div>
+                        <div><dt>{{ translate('books_of') }}</dt><dd>@include('admin-views.operational-costs.partials._seller', ['seller' => $entry->seller_id])</dd></div>
+                        <div><dt>{{ translate('occurred') }}</dt><dd>{{ $moment($entry->occurred_at) }}</dd></div>
+                        <div><dt>{{ translate('recorded') }}</dt><dd>{{ $moment($entry->created_at) }}</dd></div>
+                        <div><dt>{{ translate('approved') }}</dt><dd>{{ $moment($entry->approved_at) }}@if ($entry->approved_at)<small><bdi>{{ $approver ?? '#' . $entry->approved_by }}</bdi></small>@endif</dd></div>
+                        <div><dt>{{ translate('allocation') }}</dt><dd>{{ CostLabels::of('allocation_status', $entry->allocation_status) }}</dd></div>
+                        @if ($entry->missing_reason)<div><dt>{{ translate('missing_reason') }}</dt><dd>{{ CostLabels::of('missing_reason', $entry->missing_reason) }}</dd></div>@endif
+                        @if ($entry->note)<div class="is-wide"><dt>{{ translate('note') }}</dt><dd><bdi>{{ $entry->note }}</bdi></dd></div>@endif
                     </dl>
-                </x-k.card>
+                </div>
+                <details class="k-voucher__identity"><summary>{{ translate('identity') }}</summary><code dir="ltr">{{ $entry->dedupe_key }}</code></details>
+            </section>
 
-                <x-k.card :title="translate('how_it_was_calculated')" class="mb-3">
-                    @if (!empty($entry->calc_inputs))
-                        <dl class="row mb-0 fs-12">
-                            @foreach ($entry->calc_inputs as $key => $value)
-                                <dt class="col-sm-4 text-break">{{ $key }}</dt>
-                                <dd class="col-sm-8 text-break" dir="ltr">{{ is_scalar($value) || $value === null ? (string) $value : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</dd>
-                            @endforeach
-                        </dl>
-                    @else
-                        <span class="fs-12 text-muted">{{ translate('no_calculation_inputs_were_recorded') }}</span>
+            <div class="k-voucher-side">
+                <x-k.pane class="k-sheeted k-came" :title="translate('cost_came_from')">
+                    <ol>
+                        <li><x-k.icon name="truck" :size="17" /><div><small>{{ translate('provider') }}</small><b>{{ CostLabels::provider($entry->provider) }}</b></div></li>
+                        <li @class(['is-none' => ! $contract])><x-k.icon name="file-text" :size="17" /><div><small>{{ translate('contract') }}</small>
+                            @if ($contract)
+                                <a href="{{ route('admin.operational-costs.contracts.show', $contract->id) }}"><bdi>{{ $contract->party_name }} v{{ $entry->contract_version }}</bdi></a>
+                                @if ($entry->rule_id)<span>{{ translate('rule') }} #{{ $entry->rule_id }}</span>@endif
+                            @else
+                                <b>—</b>
+                            @endif
+                        </div></li>
+                        @if ($invoiceId)
+                            <li><x-k.icon name="receipt" :size="17" /><div><small>{{ translate('invoice') }}</small><a href="{{ route('admin.operational-costs.invoices.show', $invoiceId) }}">#{{ $invoiceId }}</a></div></li>
+                        @endif
+                        <li class="is-here"><x-k.icon name="bookmark" :size="17" /><div><small>{{ translate('source') }}</small><b>{{ CostLabels::of('entry_source', $entry->source) }}</b></div></li>
+                    </ol>
+                </x-k.pane>
+
+                <x-k.pane class="k-sheeted k-entry-acts" :title="translate('what_can_be_done')">
+                    @if ($entry->approved_at || $entry->state === CostState::Reconciled)
+                        <p class="k-cost-help" role="note">{{ translate('an_approved_entry_is_never_edited_note') }}</p>
                     @endif
-                </x-k.card>
-
-                <x-k.card :title="translate('allocations')" :padded="false" class="mb-3">
-                    <div class="k-table-wrap table-responsive">
-                        <table class="k-table">
-                            <thead><tr><th>{{ translate('target') }}</th><th>{{ translate('product') }}</th><th>{{ translate('basis') }}</th><th class="k-table__num">{{ translate('share') }}</th><th class="k-table__num">{{ translate('amount') }}</th></tr></thead>
-                            <tbody>
-                            @forelse ($entry->allocations as $allocation)
-                                <tr>
-                                    <td>{{ CostLabels::of('entry_subject', $allocation->target_type) }} #{{ $allocation->target_id }}</td>
-                                    <td>@if ($allocation->product_id)#{{ $allocation->product_id }}@else—@endif</td>
-                                    <td class="fs-12">{{ $allocation->basis }} <span class="text-muted k-num">{{ CostFormat::figure($allocation->basis_value) }}</span></td>
-                                    <td class="k-table__num k-num">{{ CostFormat::percent(Money::of($allocation->share)->times(100)) }}</td>
-                                    <td class="k-table__num k-num">{{ CostFormat::amount($allocation->amount, $allocation->currency) }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="5" class="fs-12 text-muted">{{ CostLabels::of('allocation_status', $entry->allocation_status) }}</td></tr>
-                            @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </x-k.card>
-
-                <x-k.card :title="translate('history_of_this_cost')" :padded="false" class="mb-3">
-                    <div class="k-table-wrap table-responsive">
-                        <table class="k-table">
-                            <thead><tr><th>#</th><th>{{ translate('state') }}</th><th class="k-table__num">{{ translate('amount') }}</th><th>{{ translate('source') }}</th><th>{{ translate('recorded') }}</th><th>{{ translate('counts') }}</th></tr></thead>
-                            <tbody>
-                            @foreach ($chain as $link)
-                                <tr @class(['text-muted' => !$link->is_effective, 'fw-semibold' => $link->id === $entry->id])>
-                                    <td>@if ($link->id === $entry->id)#{{ $link->id }}@else<a href="{{ route('admin.operational-costs.entries.show', $link->id) }}">#{{ $link->id }}</a>@endif</td>
-                                    <td>@include('admin-views.operational-costs.partials._cost-state', ['state' => $link->state])</td>
-                                    <td class="k-table__num">@include('admin-views.operational-costs.partials._entry-amount', ['entry' => $link])</td>
-                                    <td class="fs-12">{{ CostLabels::of('entry_source', $link->source) }}</td>
-                                    <td class="fs-12 k-num">{{ $link->created_at?->format('Y-m-d H:i') }}</td>
-                                    <td class="fs-12">{{ $link->is_effective ? translate('yes') : translate('replaced') }}</td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </x-k.card>
-
-                @if ($related->isNotEmpty())
-                    <x-k.card :title="translate('other_entries_for_the_same_subject_and_component')" :padded="false">
-                        <div class="k-table-wrap table-responsive">
-                            <table class="k-table">
-                                <thead><tr><th>#</th><th>{{ translate('state') }}</th><th class="k-table__num">{{ translate('amount') }}</th><th>{{ translate('source') }}</th><th>{{ translate('note') }}</th></tr></thead>
-                                <tbody>
-                                @foreach ($related as $other)
-                                    <tr @class(['text-muted' => !$other->is_effective])>
-                                        <td><a href="{{ route('admin.operational-costs.entries.show', $other->id) }}">#{{ $other->id }}</a></td>
-                                        <td>@include('admin-views.operational-costs.partials._cost-state', ['state' => $other->state])</td>
-                                        <td class="k-table__num">@include('admin-views.operational-costs.partials._entry-amount', ['entry' => $other])</td>
-                                        <td class="fs-12">{{ CostLabels::of('entry_source', $other->source) }}</td>
-                                        <td class="fs-12">{{ $other->note ?? '—' }}</td>
-                                    </tr>
-                                @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </x-k.card>
-                @endif
-            </div>
-
-            <div class="col-lg-4">
-                <x-k.card :title="translate('what_can_be_done')">
                     @if ($actions === [])
-                        <p class="fs-12 text-muted mb-0">{{ translate('no_action_is_available_for_this_entry') }}</p>
+                        <p class="k-cost-help">{{ translate('no_action_is_available_for_this_entry') }}</p>
                     @endif
 
                     @if (in_array(EntryActions::APPROVE, $actions, true))
-                        <form method="POST" action="{{ route('admin.operational-costs.entries.approve', $entry->id) }}" class="mb-3">@csrf
-                            <label class="form-label fs-12" for="approve-note">{{ translate('note_optional') }}</label>
-                            <input class="form-control form-control-sm mb-1" id="approve-note" name="note" maxlength="500">
-                            <button class="btn btn-success btn-sm w-100" type="submit">{{ translate('approve_this_charge') }}</button>
-                        </form>
-                    @endif
-
-                    @if (in_array(EntryActions::DISPUTE, $actions, true))
-                        <form method="POST" action="{{ route('admin.operational-costs.entries.dispute', $entry->id) }}" class="mb-3">@csrf
-                            <label class="form-label fs-12" for="dispute-reason">{{ translate('why_do_you_contest_this_charge') }}</label>
-                            <input class="form-control form-control-sm mb-1" id="dispute-reason" name="reason" required maxlength="500">
-                            <button class="btn btn-outline-warning btn-sm w-100" type="submit">{{ translate('dispute_this_charge') }}</button>
+                        <form method="POST" action="{{ route('admin.operational-costs.entries.approve', $entry->id) }}" class="k-entry-acts__first">@csrf
+                            <x-k.field :label="translate('note_optional')" for="approve-note">
+                                <input class="k-input" id="approve-note" name="note" maxlength="500">
+                            </x-k.field>
+                            <button class="k-btn k-btn--primary" type="submit"><x-k.icon name="check" :size="16" />{{ translate('approve_this_charge') }}</button>
                         </form>
                     @endif
 
                     @if (in_array(EntryActions::RESOLVE, $actions, true))
-                        <form method="POST" action="{{ route('admin.operational-costs.entries.resolve', $entry->id) }}" class="mb-3">@csrf
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="outcome" id="outcome-stands" value="stands" required>
-                                <label class="form-check-label fs-12" for="outcome-stands">{{ translate('the_charge_stands') }}</label>
+                        <form method="POST" action="{{ route('admin.operational-costs.entries.resolve', $entry->id) }}" class="k-entry-acts__first">@csrf
+                            <div class="k-verdicts" role="radiogroup" aria-label="{{ translate('resolve_the_dispute') }}">
+                                <label for="outcome-stands"><input class="form-check-input" type="radio" name="outcome" id="outcome-stands" value="stands" @checked(old('outcome') === 'stands') required>{{ translate('the_charge_stands') }}</label>
+                                <label for="outcome-does-not-stand"><input class="form-check-input" type="radio" name="outcome" id="outcome-does-not-stand" value="does_not_stand" @checked(old('outcome') === 'does_not_stand') required>{{ translate('the_charge_does_not_stand') }}</label>
                             </div>
-                            <div class="form-check mb-1">
-                                <input class="form-check-input" type="radio" name="outcome" id="outcome-does-not-stand" value="does_not_stand" required>
-                                <label class="form-check-label fs-12" for="outcome-does-not-stand">{{ translate('the_charge_does_not_stand') }}</label>
-                            </div>
-                            <label class="form-label fs-12" for="resolve-reason">{{ translate('how_was_it_settled') }}</label>
-                            <input class="form-control form-control-sm mb-1" id="resolve-reason" name="reason" required maxlength="500">
-                            <button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('resolve_the_dispute') }}</button>
+                            <x-k.field :label="translate('how_was_it_settled')" for="resolve-reason" :error="$errors->first('reason') ?: $errors->first('outcome')">
+                                <input class="k-input" id="resolve-reason" name="reason" value="{{ old('reason') }}" required maxlength="500">
+                            </x-k.field>
+                            <button class="k-btn k-btn--primary" type="submit">{{ translate('resolve_the_dispute') }}</button>
                         </form>
                     @endif
 
-                    @if (in_array(EntryActions::REVERSE, $actions, true))
-                        <form method="POST" action="{{ route('admin.operational-costs.entries.reverse', $entry->id) }}">@csrf
-                            <label class="form-label fs-12" for="reverse-reason">{{ translate('why_is_this_cost_being_reversed') }}</label>
-                            <input class="form-control form-control-sm mb-1" id="reverse-reason" name="reason" required maxlength="500">
-                            <div class="fs-12 text-muted mb-1">{{ translate('reversing_adds_an_opposite_entry_help') }}</div>
-                            <button class="btn btn-outline-danger btn-sm w-100" type="submit">{{ translate('reverse_this_cost') }}</button>
-                        </form>
+                    @if (in_array(EntryActions::DISPUTE, $actions, true))
+                        <details>
+                            <summary><x-k.icon name="flag" :size="16" />{{ translate('dispute_this_charge') }}</summary>
+                            <form method="POST" action="{{ route('admin.operational-costs.entries.dispute', $entry->id) }}">@csrf
+                                <x-k.field :label="translate('why_do_you_contest_this_charge')" for="dispute-reason">
+                                    <input class="k-input" id="dispute-reason" name="reason" required maxlength="500">
+                                </x-k.field>
+                                <button class="k-btn" type="submit">{{ translate('dispute_this_charge') }}</button>
+                            </form>
+                        </details>
                     @endif
-                </x-k.card>
+
+                    @if (in_array(EntryActions::REVERSE, $actions, true))
+                        <details>
+                            <summary><x-k.icon name="undo" :size="16" />{{ translate('reverse_this_cost') }}</summary>
+                            <form method="POST" action="{{ route('admin.operational-costs.entries.reverse', $entry->id) }}">@csrf
+                                <x-k.field :label="translate('why_is_this_cost_being_reversed')" for="reverse-reason" :hint="translate('reversing_adds_an_opposite_entry_help')">
+                                    <input class="k-input" id="reverse-reason" name="reason" required maxlength="500">
+                                </x-k.field>
+                                <button class="k-btn k-btn--danger" type="submit">{{ translate('reverse_this_cost') }}</button>
+                            </form>
+                        </details>
+                    @endif
+                </x-k.pane>
             </div>
         </div>
+
+        <div class="k-entry-below">
+            <section class="k-squared" aria-label="{{ translate('how_it_was_calculated') }}">
+                <h2>{{ translate('how_it_was_calculated') }}</h2>
+                @if (!empty($entry->calc_inputs))
+                    @include('admin-views.operational-costs.partials._working', ['lines' => CostWorking::of($entry->calc_inputs, $entry->currency)])
+                @else
+                    <p>{{ translate('no_calculation_inputs_were_recorded') }}</p>
+                @endif
+            </section>
+
+            <x-k.pane class="k-sheeted k-past" :title="translate('history_of_this_cost')">
+                <ol>
+                    @foreach ($chain as $link)
+                        <li @class(['is-over' => !$link->is_effective, 'is-here' => $link->id === $entry->id])>
+                            <span class="k-past__head">@if ($link->id === $entry->id)<b>#{{ $link->id }}</b>@else<a href="{{ route('admin.operational-costs.entries.show', $link->id) }}">#{{ $link->id }}</a>@endif
+                                @include('admin-views.operational-costs.partials._cost-state', ['state' => $link->state])</span>
+                            <span class="k-past__sum">@include('admin-views.operational-costs.partials._entry-amount', ['entry' => $link])</span>
+                            <small><span>{{ CostLabels::of('entry_source', $link->source) }}</span> <time datetime="{{ $link->created_at?->toIso8601String() }}">{{ $moment($link->created_at) }}</time> <span>{{ $link->is_effective ? translate('counts') : translate('replaced') }}</span></small>
+                        </li>
+                    @endforeach
+                </ol>
+            </x-k.pane>
+        </div>
+
+        @if ($entry->allocations->isNotEmpty())
+            <x-k.pane class="k-sheeted k-split" :title="translate('allocations')">
+                <div class="k-split__bar" aria-hidden="true">@foreach ($entry->allocations as $allocation)<i style="--k-wide:{{ Money::of($allocation->share)->times(100)->toDisplay() }}"></i>@endforeach</div>
+                <div class="k-table-wrap">
+                    <table class="k-table k-table--folds">
+                        <thead><tr><th>{{ translate('target') }}</th><th>{{ translate('product') }}</th><th>{{ translate('basis') }}</th><th class="k-table__num">{{ translate('share_of_the_cost') }}</th><th class="k-table__num">{{ translate('amount') }}</th></tr></thead>
+                        <tbody>
+                        @foreach ($entry->allocations as $allocation)
+                            <tr>
+                                <td class="k-cell--key">{{ CostLabels::of('allocation_target', $allocation->target_type) }} #{{ $allocation->target_id }}</td>
+                                <td>@if ($allocation->product_id)<bdi>{{ $products[$allocation->product_id] ?? '' }}</bdi> <span class="k-num">#{{ $allocation->product_id }}</span>@else—@endif</td>
+                                <td>{{ CostLabels::of('allocation_basis', $allocation->basis) }}: <span class="k-num">{{ CostFormat::figure($allocation->basis_value) }}</span></td>
+                                <td class="k-table__num k-num">{{ CostFormat::percent(Money::of($allocation->share)->times(100)) }}</td>
+                                <td class="k-table__num k-num">{{ CostFormat::amount($allocation->amount, $allocation->currency) }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-k.pane>
+        @endif
+
+        @if ($related->isNotEmpty())
+            <x-k.pane class="k-sheeted" :title="translate('other_entries_for_the_same_subject_and_component')">
+                <div class="k-table-wrap">
+                    <table class="k-table k-table--folds">
+                        <thead><tr><th>#</th><th>{{ translate('state') }}</th><th class="k-table__num">{{ translate('amount') }}</th><th>{{ translate('source') }}</th><th>{{ translate('note') }}</th></tr></thead>
+                        <tbody>
+                        @foreach ($related as $other)
+                            <tr @class(['text-muted' => !$other->is_effective])>
+                                <td class="k-cell--key"><a href="{{ route('admin.operational-costs.entries.show', $other->id) }}">#{{ $other->id }}</a></td>
+                                <td>@include('admin-views.operational-costs.partials._cost-state', ['state' => $other->state])</td>
+                                <td class="k-table__num">@include('admin-views.operational-costs.partials._entry-amount', ['entry' => $other])</td>
+                                <td>{{ CostLabels::of('entry_source', $other->source) }}</td>
+                                <td><bdi>{{ $other->note ?? '—' }}</bdi></td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-k.pane>
+        @endif
     </div>
 @endsection

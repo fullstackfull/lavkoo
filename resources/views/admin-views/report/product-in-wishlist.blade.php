@@ -12,8 +12,9 @@
             @include('admin-views.report.partials._who', ['named' => 'shop', 'ownShop' => 'in_house'])
             <label class="k-who k-who--order" data-k-who>
                 <select class="custom-select" name="sort" aria-label="{{ translate('sort_by') }}">
-                    <option value="DESC" {{ $sort == 'DESC' ? 'selected' : '' }}>{{translate('wishlist_sort_by_(high_to_low)')}}</option>
-                    <option value="ASC" {{ $sort == 'ASC' ? 'selected' : '' }}>{{translate('wishlist_sort_by_(low_to_high)')}}</option>
+                    @if ($sorting->column !== 'wishes')<option selected hidden>{{ translate('added_date') }}</option>@endif
+                    <option value="DESC" @selected($sorting->column === 'wishes' && $sorting->isTurned)>{{translate('wishlist_sort_by_(high_to_low)')}}</option>
+                    <option value="ASC" @selected($sorting->column === 'wishes' && !$sorting->isTurned)>{{translate('wishlist_sort_by_(low_to_high)')}}</option>
                 </select>
             </label>
             <a class="k-btn k-btn--ghost k-report-ask__back" href="{{ url()->current() }}" @if (!request()->query()) hidden @endif>{{ translate('reset') }}</a>

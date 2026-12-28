@@ -1,336 +1,121 @@
-<?php
-$totalCartItemProduct = 0;
-foreach ($cartItems['cartItemValue'] as $key => $item) {
-    if (is_array($item)) {
-        $totalCartItemProduct++;
-    }
-}
-$isExpanded = $totalCartItemProduct > 0;
+{{-- The receipt while it is written, and under it the counter: how the goods leave, how they are paid, and the lamp that ends the sale. Every press that
+     changes the cart brings this part anew, and every sum in it is the server's. --}}
+@php
+    use App\Services\Storefront\StorefrontCatalog;
 
-// The money this cart is priced in -- the one market its goods belong to, or the platform's own when they name none. Read once
-// here because the change-amount script does that arithmetic in the browser and composes the text itself, so it is told the
-// cart's sign and its decimals rather than the platform's.
-$cartCurrency = cartCurrencySymbol(cart: $cartItems);
-// A country that sells in its own money and keeps no wallet in it takes none here either.
-$walletStatus = withinTheMarketOf(
-    market: data_get($cartItems, \App\Services\Storefront\StorefrontCatalog::COLUMN),
-    callback: fn () => getWebConfig('wallet_status'),
-) ?? 0;
-?>
-
-<form action="{{route('admin.pos.place-order') }}" method="post" id='order-place'>
+    $lines = array_filter($cartItems['cartItemValue'], 'is_array');
+    $isEmpty = $lines === [];
+    $canBeSold = $cartItems['countItem'] > 0;
+    // The money this cart is priced in: the one market its goods belong to, or the platform's own when they name none. The change-amount script does
+    // that arithmetic in the browser and composes the text itself, so it is told the cart's sign and its decimals rather than the platform's.
+    $cartCurrency = cartCurrencySymbol(cart: $cartItems);
+    // A country that sells in its own money and keeps no wallet in it takes none here either.
+    $walletStatus = withinTheMarketOf(
+        market: data_get($cartItems, StorefrontCatalog::COLUMN),
+        callback: static fn () => getWebConfig('wallet_status'),
+    ) ?? 0;
+    $systemTaxConfig = getTaxModuleSystemTypesConfig();
+    $total = cartMoney(cart: $cartItems, amount: $cartItems['saleTotal']);
+    $totalFigure = cartAmount(cart: $cartItems, amount: $cartItems['saleTotal']);
+    $isWalkIn = str_contains(session('current_user'), 'walk-in-customer');
+@endphp
+<form action="{{route('admin.pos.place-order') }}" method="post" id="order-place" class="k-sale" data-k-many="{{ $cartItems['countItem'] ?? 0 }}" data-k-sum="{{ $total }}">
     @csrf
-    <div class="d-flex flex-column gap-20">
-        <div class="">
-            <button
-                class="btn-collapse d-flex gap-3 align-items-center justify-content-between bg-section2 rounded-top rounded-on-collapse text-dark border-0 p-3 w-100 {{ $isExpanded ? '' : 'collapsed' }}"
-                type="button"
-                data-bs-toggle="collapse" data-bs-target="#collapsecCartList"
-                aria-expanded="{{ $isExpanded ? 'true' : 'false' }}">
-                <span class="fw-medium">{{ translate('Cart_Item_List') }}</span>
-                @if($isExpanded)
-                    <div class="btn-collapse-icon">
-                        <i class="fi fi-sr-angle-right"></i>
-                    </div>
-                @endif
+    <div class="k-bill @if ($isEmpty) is-empty @endif">
+        @if ($isEmpty)
+            <div class="k-bill__none"><x-k.scene name="receipt" :height="88" /><p>{{ translate('the_receipt_is_empty') }}</p><span>{{ translate('scan_the_first_product_or_take_it_from_the_shelf') }}</span></div>
+        @else
+            <button type="button" class="k-bill__fold" data-bs-toggle="collapse" data-bs-target="#collapsecCartList" aria-expanded="true" aria-controls="collapsecCartList">
+                <span>{{ translate('products') }}: <b class="k-num">{{ count($lines) }}</b></span><x-k.icon name="chevron-up" :size="16" />
             </button>
-            <div class="collapse {{ $isExpanded ? 'show' : '' }}" id="collapsecCartList">
-                <div>
-                    <div class="table-responsive pos-cart-table max-h-300">
-                        <table class="table align-middle m-0 text-dark table-borderless tr-border-bottom">
-                            <tbody>
-                            @foreach($cartItems['cartItemValue'] as $key => $item)
-                                @if(is_array($item))
-                                    <tr>
-                                        <td class="ps-3 overflow-hidden">
-                                            <div class="media d-flex align-items-center gap-2">
-                                                <img class="avatar border rounded object-fit-cover"
-                                                     src="{{ getStorageImages(path:$item['image'], type: 'backend-product') }}"
-                                                     alt="{{$item['name'].translate('image')}} ">
-                                                <div class="media-body">
-                                                    <h5 class="text-hover-primary mb-0 d-flex flex-wrap gap-2 fw-medium fs-12 min-w-130"
-                                                        @if(strlen($item['name']) > 12) data-bs-toggle="tooltip"
-                                                        data-bs-placement="top" title="{{ $item['name'] }}" @endif>
-                                                        {{ Str::limit($item['name'], 12) }}
-                                                    </h5>
-                                                    <small>{{ Str::limit($item['variant'], 20) }}</small>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div
-                                                class="qty-input-group form-control d-flex gap-2 align-items-center w-max-content">
-                                                <button type="button" class="qty-count qty-count--minus fs-18"
-                                                        data-action="minus">-
-                                                </button>
-                                                <input class="product-qty text-center action-pos-update-quantity"
-                                                       type="number" name="product-qty" min="1" max="600"
-                                                       value="{{$item['quantity']}}" data-key="{{$key}}"
-                                                       data-product-key="{{ $item['id'] }}"
-                                                       data-product-variant="{{ $item['variant'] }}">
-                                                <button type="button" class="qty-count qty-count--add fs-18"
-                                                        data-action="plus">+
-                                                </button>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="fw-medium">
-                                                {{ cartMoney(cart: $cartItems, amount: $item['productSubtotal']) }}
-                                            </div>
-                                        </td>
-                                        <td class="pe-3">
-                                            <div class="d-flex justify-content-end">
-                                                <a href="javascript:" data-id="{{$item['id']}}"
-                                                   data-variant="{{$item['variant']}}"
-                                                   class="btn btn-danger btn-circle remove-from-cart"
-                                                   style="--size: 20px;">
-                                                    <i class="fi fi-rr-cross-small mt-2px"></i>
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endif
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="">
-            <div class="bg-section2 p-3 rounded-top mb-2">
-                <div class="text-dark fw-medium">{{ translate('Billing_Summary') }}</div>
-            </div>
-
-            <div class="">
-                <dl>
-                    <div class="d-flex gap-2 justify-content-between px-3 py-2">
-                        <dt class="text-dark text-capitalize fw-normal">{{ translate('sub_total') }} :</dt>
-                        <dd class="text-dark">{{ cartMoney(cart: $cartItems, amount: $cartItems['subtotal'] + $cartItems['discountOnProduct']) }}</dd>
-                    </div>
-
-                    <div class="d-flex gap-2 justify-content-between px-3 py-2">
-                        <dt class="text-dark text-capitalize fw-normal">{{ translate('product_Discount') }} :</dt>
-                        <dd class="text-dark">{{ cartMoney(cart: $cartItems, amount: asTheTillRoundsIt(cart: $cartItems, amount: $cartItems['discountOnProduct'])) }}</dd>
-                    </div>
-
-                    <div class="d-flex gap-2 justify-content-between px-3 py-2">
-                        <dt class="title-color gap-2 text-capitalize fw-normal">{{ translate('coupon_Discount') }}:
-                        </dt>
-                        <dd class="text-dark">
-                            <button id="coupon_discount"
-                                    class="btn btn-sm p-0 border-0 d-flex gap-3 text-primary fw-normal shadow-none"
-                                    type="button" data-bs-toggle="modal" data-bs-target="#add-coupon-discount">
-                                <i class="fi fi-rr-pencil"></i>
-                                <span class="text-underline">
-                                {{ cartMoney(cart: $cartItems, amount: $cartItems['couponDiscount']) }}
+            <div class="collapse show" id="collapsecCartList">
+                <ul class="k-bill__lines">
+                    @foreach ($cartItems['cartItemValue'] as $key => $item)
+                        @continue(!is_array($item))
+                        <li class="k-bill__line" data-k-line="{{ $item['id'] }}/{{ $item['variant'] }}" data-k-times="{{ $item['quantity'] }}">
+                            <img src="{{ getStorageImages(path: $item['image'], type: 'backend-product') }}" alt="" width="44" height="52">
+                            <p class="k-bill__name"><span><bdi>{{ $item['name'] }}</bdi></span>@if ($item['variant'])<small><bdi>{{ $item['variant'] }}</bdi></small>@endif</p>
+                            <span class="k-times qty-input-group">
+                                <button type="button" class="qty-count qty-count--minus" data-action="minus" aria-label="{{ translate('one_less') }}"><x-k.icon name="minus" :size="14" /></button>
+                                <input class="product-qty action-pos-update-quantity" type="number" name="product-qty" min="1" max="600" value="{{ $item['quantity'] }}" data-key="{{ $key }}"
+                                       data-product-key="{{ $item['id'] }}" data-product-variant="{{ $item['variant'] }}" aria-label="{{ translate('quantity') }}: {{ $item['name'] }}">
+                                <button type="button" class="qty-count qty-count--add" data-action="plus" aria-label="{{ translate('one_more') }}"><x-k.icon name="plus" :size="14" /></button>
                             </span>
-                            </button>
-                        </dd>
-                    </div>
-
-                    <div class="d-flex gap-2 justify-content-between px-3 py-2">
-                        <dt class="text-dark text-capitalize fw-normal">{{ translate('extra_Discount') }} :</dt>
-                        <dd class="text-dark">
-                            <div class="d-flex align-items-center gap-3">
-                                @if($cartItems['extraDiscount'] > 0)
-                                    <a href="#" class="text-danger lh-1" id="pos-extra-discount-remove-admin">
-                                        <i class="fi fi-rr-trash"></i>
-                                    </a>
-                                @endif
-                                <button id="extra_discount"
-                                        class="btn btn-sm p-0 border-0 d-flex gap-3 text-primary fw-normal shadow-none"
-                                        type="button" data-bs-toggle="modal" data-bs-target="#add-discount">
-                                    <i class="fi fi-rr-pencil"></i>
-                                    <span class="text-underline">
-                                        {{ cartMoney(cart: $cartItems, amount: $cartItems['extraDiscount']) }}
-                                    </span>
-                                </button>
-                            </div>
-                        </dd>
-                    </div>
-
-                    @php($systemTaxConfig = getTaxModuleSystemTypesConfig())
-                    @if(($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
-                        <div class="d-flex gap-2 justify-content-between px-3 py-2">
-                            <dt class="text-dark text-capitalize fw-normal">{{ translate('VAT/TAX') }} :</dt>
-                            <dd class="text-dark">{{ cartMoney(cart: $cartItems, amount: $cartItems['saleTax']) }}</dd>
-                        </div>
-                    @endif
-
-                    <div class="d-flex gap-2 justify-content-between px-3 py-2 border-top">
-                        <dt class="fs-18 text-dark fw-semibold text-capitalize">{{ translate('total') }} :</dt>
-                        <dd class="fs-18 text-dark fw-semibold">
-                            {{ cartMoney(cart: $cartItems, amount: $cartItems['saleTotal']) }}
-                        </dd>
-                    </div>
-                </dl>
+                            <b class="k-bill__price k-num">{{ cartMoney(cart: $cartItems, amount: $item['productSubtotal']) }}</b>
+                            <button type="button" class="k-bill__out remove-from-cart" data-id="{{ $item['id'] }}" data-variant="{{ $item['variant'] }}" title="{{ translate('remove') }}" aria-label="{{ translate('remove') }}: {{ $item['name'] }}"><x-k.icon name="close" :size="14" /></button>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
-            <input type="hidden" class="form-control total-amount" name="amount" min="0" step="0.01"
-                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
-                   readonly>
-            @if ($walletStatus && isset($cartItems['walletBalance']))
-                <input type="hidden" class="form-control customer-wallet-balance"
-                       value="{{ cartAmount(cart: $cartItems, amount: $cartItems['walletBalance']) }}"
-                       readonly>
-            @endif
-            <div class="p-3 bg-section rounded">
-                <div class="mb-3">
-                    <div class="text-dark fw-medium text-capitalize d-flex mb-3">{{ translate('order_fulfillment') }}:</div>
-                    <ul class="list-unstyled option-buttons d-flex flex-wrap gap-2 align-items-center mb-0 p-0">
-                        <li>
-                            <input type="radio" id="fulfillment-instant" value="instant" name="fulfillment" hidden checked>
-                            <label for="fulfillment-instant"
-                                   class="btn text-dark border bg-white fw-normal btn-sm mb-0">{{ translate('instant_sale') }}</label>
-                        </li>
-                        <li>
-                            <input type="radio" id="fulfillment-delivery" value="delivery" name="fulfillment" hidden>
-                            <label for="fulfillment-delivery"
-                                   class="btn text-dark border bg-white fw-normal btn-sm mb-0">{{ translate('home_delivery') }}</label>
-                        </li>
-                    </ul>
-                    <div class="fs-12 mt-2 d-none fulfillment-delivery-note">
-                        {{ translate('the_order_starts_as_pending_and_follows_the_regular_order_statuses_from_the_order_details_page._cash_is_collected_on_delivery.') }}
-                    </div>
+            <dl class="k-bill__sums">
+                <div><dt>{{ translate('sub_total') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['subtotal'] + $cartItems['discountOnProduct']) }}</dd></div>
+                @if ($cartItems['discountOnProduct'] > 0)
+                    <div><dt>{{ translate('product_Discount') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: asTheTillRoundsIt(cart: $cartItems, amount: $cartItems['discountOnProduct'])) }}</dd></div>
+                @endif
+                <div>
+                    <dt>{{ translate('coupon_Discount') }}</dt>
+                    <dd><button id="coupon_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-coupon-discount">@if ($cartItems['couponDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['couponDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate('add') }}@endif</button></dd>
                 </div>
                 <div>
-                    <div class="text-dark fw-medium text-capitalize d-flex mb-3">{{ translate('paid_By') }}:</div>
-                    <ul class="list-unstyled option-buttons d-flex flex-wrap gap-2 align-items-center mb-0 p-0">
-                        <li>
-                            <input type="radio" class="paid-by-cash" id="cash" value="cash" name="type" hidden checked>
-                            <label for="cash"
-                                   class="btn text-dark border bg-white fw-normal btn-sm mb-0">{{ translate('cash') }}</label>
-                        </li>
-                        <li>
-                            <input type="radio" value="card" id="card" name="type" hidden>
-                            <label for="card"
-                                   class="btn text-dark border bg-white fw-normal btn-sm mb-0">{{ translate('card') }}</label>
-                        </li>
-                        @if ($walletStatus)
-                            <li class="{{ (str_contains(session('current_user'), 'walk-in-customer')) ? 'd-none':'' }}">
-                                <input type="radio" value="wallet" id="wallet" name="type" hidden>
-                                <label for="wallet"
-                                       class="btn text-dark border bg-white fw-normal btn-sm mb-0">{{ translate('wallet') }}</label>
-                            </li>
-                        @endif
-                    </ul>
+                    <dt>{{ translate('extra_Discount') }}</dt>
+                    <dd>
+                        @if ($cartItems['extraDiscount'] > 0)<button type="button" class="k-bill__write is-out" id="pos-extra-discount-remove-admin" title="{{ translate('remove') }}" aria-label="{{ translate('remove') }}: {{ translate('extra_Discount') }}"><x-k.icon name="trash" :size="14" /></button>@endif
+                        <button id="extra_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-discount">@if ($cartItems['extraDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['extraDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate('add') }}@endif</button>
+                    </dd>
                 </div>
-                <dl class="cash-change-amount cash-change-section mb-0">
-                    <div class="d-flex gap-2 justify-content-between align-items-center pt-2">
-                        <dt class="text-capitalize fw-normal">{{ translate('Paid_Amount') }} :</dt>
-                        <dd class="text-dark">
-                            <input type="number" step="{{ smallestUnitAt(decimals: $cartCurrency['decimals']) }}"
-                                   class="form-control px-2 py-3 bg-white text-end pos-paid-amount-element remove-spin"
-                                   placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
-                                   name="paid_amount" {{ $totalCartItemProduct <= 0 ? 'disabled' : '' }}
-                                   min="{{ cartAmount(cart: $cartItems, amount: $cartItems['saleTotal']) }}"
-                                   data-currency-position="{{ getWebConfig('currency_symbol_position') }}"
-                                   data-currency-symbol="{{ $cartCurrency['symbol'] }}"
-                                   data-decimal-point="{{ $cartCurrency['decimals'] }}">
-                        </dd>
-                    </div>
-                    <div class="d-flex gap-2 justify-content-between align-items-center pt-3">
-                        <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
-                        <dd class="font-weight-bold title-color pos-change-amount-element">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
-                    </div>
-                </dl>
-                <dl class="cash-change-card cash-change-section d-none mb-0">
-                    <div class="d-flex gap-2 justify-content-between align-items-center pt-2">
-                        <dt class="text-capitalize fw-normal">{{ translate('Paid_Amount') }} :</dt>
-                        <dd class="text-dark">
-                            <input type="number" class="form-control px-2 py-3 bg-white text-end"
-                                   placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
-                                   disabled>
-                        </dd>
-                    </div>
-                    <div class="d-flex gap-2 justify-content-between align-items-center pt-3">
-                        <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
-                        <dd class="font-weight-bold title-color">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
-                    </div>
-                </dl>
-                <dl class="cash-change-wallet cash-change-section d-none mb-0">
-                    <div class="d-flex gap-2 justify-content-between align-items-center pt-2">
-                        <dt class="text-capitalize fw-normal">{{ translate('Paid_Amount') }} : <span
-                                class="badge badge-soft-danger" id="message-insufficient-balance"
-                                data-text="{{ translate('insufficient_balance') }}"></span></dt>
-                        <dd class="text-dark">
-                            <input type="number" class="form-control px-2 py-3 bg-white text-end wallet-balance-input"
-                                   placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['saleTotal'])}}"
-                                   disabled>
-                        </dd>
-                    </div>
-                    <div class="d-flex gap-2 justify-content-between align-items-center pt-3">
-                        <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
-                        <dd class="font-weight-bold title-color">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
-                    </div>
-                </dl>
-
-            </div>
-            <?php
-                $cartQty = $cartItems['countItem'] ?? 0;
-                $clearCartTooltip = $cartQty < 1 ? translate('no_product_added_in_the_cart') : '';
-                $holdOrderTooltip = $cartQty < 1 ? translate('no_product_added_in_the_cart_to_hold_order') : '';
-            ?>
-            <div class="d-flex gap-2 gap-sm-3 align-items-stretch bottom-absolute-buttons shadow-toast z-1">
-                @if($cartItems['countItem'] > 0)
-                    <button type="button" class="btn btn-outline-danger btn-block m-0 fs-12-mobile p-2 min-h-40 rounded text-nowrap  pos-clear-cart-btn"   data-bs-toggle="modal"
-                            data-bs-target="#clearCartModal">
-                        {{ translate('clear_Cart')}}
-                    </button>
-                    <button type="button" class="btn bg-info text-white btn-block m-0 fs-12-mobile p-2 min-h-40 rounded text-nowrap pos-hold-btn"  data-bs-toggle="modal"
-                            data-bs-target="#holdOrderModal">
-                        {{ translate('hold')}}
-                    </button>
-                <div class="place-order-wrapper w-100">
-                    <button id="submit_order" type="button" class="btn btn-primary btn-block m-0 fs-12-mobile p-2 min-h-40 action-form-submit" data-message="{{ translate('want_to_place_this_order').'?'}}">
-                        <i class="fa fa-shopping-bag"></i>
-                        {{ translate('place_Order') }}
-                    </button>
-                </div>
-                @else
-                    <div title="{{ $clearCartTooltip }}" data-bs-toggle="tooltip" class="flex-grow-1">
-                        <button type="button"
-                                class="btn btn-outline-danger btn-block m-0 fs-12-mobile p-2 min-h-40 rounded text-nowrap action-clear-cart pos-clear-cart-btn"
-                                disabled>
-                            {{ translate('clear_Cart')}}
-                        </button>
-                    </div>
-                    <div title="{{ $holdOrderTooltip }}" data-bs-toggle="tooltip" class="flex-grow-1">
-                        <button type="button"
-                                class="btn bg-info text-white btn-block m-0 fs-12-mobile p-2 min-h-40 rounded text-nowrap action-hold pos-hold-btn"
-                                disabled>
-                            {{ translate('hold')}}
-                        </button>
-                    </div>
-                    <div title="{{ $clearCartTooltip }}" data-bs-toggle="tooltip" class="flex-grow-1">
-                        <button id="submit_order" type="button"
-                                class="btn btn-primary btn-block m-0 fs-12-mobile p-2 min-h-40 action-form-submit disabled opacity-75"
-                                disabled>
-                            <i class="fa fa-shopping-bag"></i>
-                            {{ translate('place_Order') }}
-                        </button>
-                    </div>
+                @if (($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
+                    <div><dt>{{ translate('VAT/TAX') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['saleTax']) }}</dd></div>
                 @endif
+                <div class="k-bill__total"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ $total }}</dd></div>
+            </dl>
+        @endif
+    </div>
+    <input type="hidden" class="total-amount" name="amount" min="0" step="0.01" value="{{ $totalFigure }}" readonly>
+    @if ($walletStatus && isset($cartItems['walletBalance']))
+        <input type="hidden" class="customer-wallet-balance" value="{{ cartAmount(cart: $cartItems, amount: $cartItems['walletBalance']) }}" readonly>
+    @endif
+
+    <div class="k-cash">
+        <fieldset class="k-cash__how">
+            <legend>{{ translate('order_fulfillment') }}</legend>
+            <div class="k-segments option-buttons" data-k-segments>
+                <label for="fulfillment-instant"><input type="radio" id="fulfillment-instant" value="instant" name="fulfillment" checked>{{ translate('instant_sale') }}</label>
+                <label for="fulfillment-delivery"><input type="radio" id="fulfillment-delivery" value="delivery" name="fulfillment">{{ translate('home_delivery') }}</label>
+            </div>
+        </fieldset>
+        <fieldset class="k-cash__how">
+            <legend>{{ translate('paid_By') }}</legend>
+            <div class="k-segments option-buttons" data-k-segments>
+                <label for="cash"><input type="radio" class="paid-by-cash" id="cash" value="cash" name="type" checked>{{ translate('cash') }}</label>
+                <label for="card"><input type="radio" value="card" id="card" name="type">{{ translate('card') }}</label>
+                @if ($walletStatus)<label for="wallet" @if ($isWalkIn) hidden @endif><input type="radio" value="wallet" id="wallet" name="type">{{ translate('wallet') }}</label>@endif
+            </div>
+        </fieldset>
+        <p class="k-cash__note fulfillment-delivery-note d-none">{{ translate('the_order_starts_as_pending_and_follows_the_regular_order_statuses_from_the_order_details_page._cash_is_collected_on_delivery.') }}</p>
+        <div class="k-cash__cash cash-change-amount cash-change-section">
+            <label class="k-cash__given">
+                <span>{{ translate('Paid_Amount') }}</span>
+                <span class="k-cash__box"><input type="number" inputmode="decimal" step="{{ smallestUnitAt(decimals: $cartCurrency['decimals']) }}" class="pos-paid-amount-element remove-spin" name="paid_amount" placeholder="0"
+                       value="{{ $totalFigure }}" min="{{ $totalFigure }}" {{ $isEmpty ? 'disabled' : '' }} data-currency-position="{{ getWebConfig('currency_symbol_position') }}"
+                       data-currency-symbol="{{ $cartCurrency['symbol'] }}" data-decimal-point="{{ $cartCurrency['decimals'] }}"><i>{{ $cartCurrency['symbol'] }}</i></span>
+            </label>
+            <p class="k-cash__back"><span>{{ translate('Change_Amount') }}</span><b class="k-num pos-change-amount-element">{{ cartMoney(cart: $cartItems, amount: 0) }}</b></p>
+            <div class="k-cash__notes" data-k-notes aria-label="{{ translate('what_the_customer_gives') }}" role="group" hidden></div>
+        </div>
+        <p class="k-cash__said cash-change-card cash-change-section d-none"><x-k.icon name="card" :size="18" /> <span>{{ translate('the_whole_sum_is_taken_from_the_card') }}</span> <b class="k-num">{{ $total }}</b></p>
+        <div class="k-cash__said cash-change-wallet cash-change-section d-none">
+            <x-k.icon name="wallet" :size="18" />
+            <span>{{ translate('wallet_balance') }} <strong id="message-insufficient-balance" data-text="{{ translate('insufficient_balance') }}"></strong></span>
+            @isset($cartItems['walletBalance'])<b class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['walletBalance']) }}</b>@endisset
+        </div>
+        <div class="k-cash__end">
+            <button type="button" class="k-round pos-clear-cart-btn" data-bs-toggle="modal" data-bs-target="#clearCartModal" title="{{ translate($canBeSold ? 'clear_Cart' : 'no_product_added_in_the_cart') }}" aria-label="{{ translate('clear_Cart') }}" @disabled(!$canBeSold)><x-k.icon name="trash" :size="18" /></button>
+            <button type="button" class="k-round pos-hold-btn" data-bs-toggle="modal" data-bs-target="#holdOrderModal" title="{{ translate($canBeSold ? 'hold_this_sale' : 'no_product_added_in_the_cart_to_hold_order') }}" aria-label="{{ translate('hold_this_sale') }}" @disabled(!$canBeSold)><x-k.icon name="pause" :size="18" /></button>
+            <div class="place-order-wrapper">
+                <button id="submit_order" type="button" class="k-cash__lamp action-form-submit" data-message="{{ translate('complete_this_sale_now') }}" @disabled(!$canBeSold)>
+                    <span>{{ translate('complete_the_sale') }}</span>@if (!$isEmpty)<b class="k-num">{{ $total }}</b>@endif
+                </button>
             </div>
         </div>
     </div>
 </form>
-@include('admin-views.pos.partials.modals._clear-cart-modal')
-@include('admin-views.pos.partials.modals._hold-order-modal')
-
-@push('script')
-<script>
-    'use strict';
-    $(document).on('change', '#type_ext_dis', function (){
-        let type = $(this).val();
-        if(type === 'amount'){
-            $('#dis_amount').attr('placeholder', 'Ex: 500');
-        }else if(type === 'percent'){
-            $('#dis_amount').attr('placeholder', 'Ex: 10%');
-        }
-    });
-</script>
-@endpush

@@ -32,7 +32,7 @@
         const sky = skyline(part.querySelector('[data-k-sky-field]'), {
             onRange: ({ from, to, isWhole }) => {
                 said.hidden = isWhole;
-                said.textContent = isWhole ? '' : [[words.visits, given.values], [words.orders, given.orders]].map(([name, line]) => `${name}: ${amount(sum(line.slice(from, to + 1)), 0)}`).join(' · ');
+                said.replaceChildren(...(isWhole ? [] : [[words.visits, given.values], [words.orders, given.orders]]).map(([name, line]) => Object.assign(document.createElement('span'), { textContent: `${name}: ${amount(sum(line.slice(from, to + 1)), 0)}` })));
             },
         });
         sky.show({ ...given, name: words.visits, ordersName: words.orders, words: words.whole, written: (value) => amount(value, 0) });

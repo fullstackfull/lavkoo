@@ -20,7 +20,13 @@ final class CostFormat
         }
         $text = Money::of($amount)->toScale(blank($currency) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currency));
 
-        return besideItsCode(written: $text, currencyCode: $currency);
+        return besideItsCode(written: self::grouped($text), currencyCode: $currency);
+    }
+
+    /** 1234567.50 is read as 1,234,567.50. The files that are downloaded keep the plain figure: they do not come from here. */
+    private static function grouped(string $text): string
+    {
+        return (string) preg_replace('/(?<!\.)\B(?=(?:\d{3})+(?:\.|$))/', ',', $text);
     }
 
     /** Is there an amount, and is it more than nothing? An absent amount and a zero both say no. */

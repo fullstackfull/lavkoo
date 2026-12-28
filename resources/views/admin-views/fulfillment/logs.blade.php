@@ -9,8 +9,8 @@
 
         <form method="GET" action="{{ route('admin.fulfillment-providers.logs') }}" class="k-parcels__ask" role="search">
             <div class="k-parcels__find">
-                <label class="visually-hidden" for="log-operation">{{ translate('operation') }}</label>
-                <input class="form-control" id="log-operation" name="operation" value="{{ $filters['operation'] ?? '' }}" placeholder="order.create" list="operations-on-this-page">
+                <label class="visually-hidden" for="log-operation">{{ translate('what_was_asked') }}</label>
+                <input class="form-control" id="log-operation" name="operation" value="{{ $filters['operation'] ?? '' }}" placeholder="{{ translate('what_was_asked') }}" list="operations-on-this-page">
                 <datalist id="operations-on-this-page">@foreach (collect($logs->items())->pluck('operation')->unique() as $operation)<option value="{{ $operation }}"></option>@endforeach</datalist>
                 <button class="k-round" type="submit" aria-label="{{ translate('search') }}"><x-k.icon name="search" :size="18" /></button>
             </div>
@@ -38,15 +38,12 @@
         @if ($logs->isEmpty())
             <x-k.empty scene="rings_link" :title="translate('no_api_calls_yet')" :text="translate('no_api_calls_yet_help')" />
         @else
-            <div class="k-diary">
+            <div class="k-talk">
                 @foreach (collect($logs->items())->groupBy(fn ($log) => $log->created_at?->toDateString() ?? '') as $day => $calls)
+                    @php $wrong = $calls->where('success', false)->count(); @endphp
                     <section>
-                        <h2>{{ $day === '' ? '—' : dateForItsReaders(\Illuminate\Support\Carbon::parse($day), 'l j F') }}<small>{{ translate('it_answered') }}: <span class="k-num">{{ $calls->where('success', true)->count() }}</span> · {{ translate('it_failed') }}: <span class="k-num">{{ $calls->where('success', false)->count() }}</span></small></h2>
-                        <x-k.story>
-                            @foreach ($calls as $log)
-                                @include('admin-views.fulfillment.partials._call', ['whole' => true, 'day' => false])
-                            @endforeach
-                        </x-k.story>
+                        <h2>{{ $day === '' ? '—' : dateForItsReaders($day, 'l j F') }}<small><span>{{ translate('questions') }}: <b class="k-num">{{ $calls->count() }}</b></span>@if ($wrong)<span class="is-bad">{{ translate('without_an_answer_of_use') }}: <b class="k-num">{{ $wrong }}</b></span>@endif</small></h2>
+                        <ol>@foreach ($calls as $log)@include('admin-views.fulfillment.partials._exchange')@endforeach</ol>
                     </section>
                 @endforeach
             </div>

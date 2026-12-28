@@ -24,9 +24,9 @@
         @if ($isAlwaysFree)
             <strong>{{ translate('free') }}</strong><small>{{ translate('for_every_order') }}</small>
         @else
-            <strong class="k-num">{{ amountWithoutCode(amount: $z->base_cost) }}</strong>
-            @if ((float) $z->per_kg_cost > 0)<small>{{ translate('and_for_each_kg') }}: <span class="k-num">{{ amountWithoutCode(amount: $z->per_kg_cost) }}</span></small>@endif
-            @if ($z->free_over !== null)<small>{{ translate('free_over') }}: <span class="k-num">{{ amountWithoutCode(amount: $z->free_over) }}</span></small>@endif
+            <strong class="k-num">{{ amountWithCode(amount: $z->base_cost, currencyCode: getCurrencyCode()) }}</strong>
+            @if ((float) $z->per_kg_cost > 0)<small>{{ translate('and_for_each_kg') }}: <span class="k-num">{{ amountWithCode(amount: $z->per_kg_cost, currencyCode: getCurrencyCode()) }}</span></small>@endif
+            @if ($z->free_over !== null)<small>{{ translate('free_over') }}: <span class="k-num">{{ amountWithCode(amount: $z->free_over, currencyCode: getCurrencyCode()) }}</span></small>@endif
         @endif
     </div>
     <form action="{{ route('admin.marketplace.shipping-zones.destroy', $z->id) }}" method="post">

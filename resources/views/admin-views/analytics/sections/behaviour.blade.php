@@ -31,7 +31,7 @@
                     $name = $room ? WordsOfTheVisits::of(dimension: 'path', key: (string) $room['key']) : translate('other_pages');
                 @endphp
                 <li @class(['k-floor__room', 'is-small' => $place['w'] < 13 || $place['h'] < 24, 'has-a-door' => $door > 0]) style="--x: {{ $place['x'] }}%; --y: {{ $place['y'] }}%; --w: {{ $place['w'] }}%; --h: {{ $place['h'] }}%; --k-light: {{ round(($room['sessions'] ?? 0) / $most, 3) }}"
-                    data-k-tip="{{ $name }} · {{ translate('times_opened') }}: {{ number_format($sizes[$index]) }}@if ($room) · {{ translate('visits') }}: {{ number_format($room['sessions']) }}@endif">
+                    data-k-tip="{{ $name }}" data-k-tip-note="{{ translate('times_opened') }}: {{ number_format($sizes[$index]) }}@if ($room){{ "\n" }}{{ translate('visits') }}: {{ number_format($room['sessions']) }}@endif">
                     <strong><bdi>{{ $name }}</bdi></strong>
                     <b class="k-num">{{ number_format($sizes[$index]) }}</b>
                     @if ($door > 0)<span class="k-floor__door"><i aria-hidden="true"></i><span>{{ translate('came_in_here') }}: <span class="k-num">{{ number_format($door) }}</span></span></span>@endif

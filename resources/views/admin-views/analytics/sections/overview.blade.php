@@ -54,9 +54,7 @@
 @endif
 
 <p class="k-visits__else">
-    {{ translate('this_counts_people_and_what_they_did') }}
-    <a href="{{ route('admin.monitoring.section', ['section' => 'requests', 'range' => '24h']) }}">{{ translate('how_fast_the_server_answered_them') }}</a>
-    {{ translate('and') }}
-    <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'range' => '24h']) }}">{{ translate('what_failed') }}</a>
-    {{ translate('are_measured_in_monitoring') }}.
+    {{ translate('this_counts_people_and_what_they_did') }}. {{ translate('measured_on_the_monitoring_page') }}:
+    <a href="{{ route('admin.monitoring.section', ['section' => 'requests', 'range' => '24h']) }}">{{ translate('the_speed_of_the_server') }}</a>
+    <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'range' => '24h']) }}">{{ translate('what_broke_down') }}</a>
 </p>

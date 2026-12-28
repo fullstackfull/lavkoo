@@ -47,7 +47,7 @@
                              class="ml-tile__frame {{ $loop->first ? 'is-on' : '' }}">
                     @endforeach
                 @endif
-                @if ($isBelow)</span>@else<span class="ml-tile__scrim" style="background:linear-gradient(180deg,rgba(0,0,0,{{ $overlay / 3 }}),rgba(0,0,0,{{ $overlay }}))"></span>@endif
+                @if ($isBelow)</span>@else<span class="ml-tile__scrim" style="background:linear-gradient(180deg,rgb(5 53 34 / 0) 30%,rgb(5 53 34 / {{ $overlay }}))"></span>@endif
                 <span class="ml-tile__body">
                     @if (!empty($card['eyebrow']))<span class="ml-eyebrow" style="color:inherit;opacity:.85">{{ $card['eyebrow'] }}</span>@endif
                     @if (!empty($card['title']))<h4>{{ $card['title'] }}</h4>@endif

@@ -1,10 +1,10 @@
 {{-- The orders of the report, each in the money it was sold in: what was taken off, what was added, who takes a part of it, and what the order came to. A part that is nothing is not said. --}}
-<x-k.data-view class="k-report-list" :title="translate('total_Orders')" :count="number_format($orders->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_by_order_id')">
+<x-k.data-view class="k-report-list" :order="$sorting" :names="['number' => translate('date'), 'amount' => translate('total_Amount')]" :title="translate('total_Orders')" :count="number_format($orders->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_by_order_id')">
     <x-slot:actions>
-        <a class="k-btn k-btn--secondary" href="{{ route('admin.report.order-report-excel', ['date_type'=>request('date_type'), 'seller_id'=>request('seller_id'), 'from'=>request('from'), 'to'=>request('to'), 'search'=>request('search')]) }}">
+        <a class="k-btn k-btn--secondary" href="{{ route('admin.report.order-report-excel', ['date_type'=>request('date_type'), 'seller_id'=>request('seller_id'), 'from'=>request('from'), 'to'=>request('to'), 'search'=>request('search')] + $sorting->inTheAddress()) }}">
             <x-k.icon name="download" :size="15" /> {{ translate('Excel') }}
         </a>
-        <a class="k-btn k-btn--secondary" href="{{ route('admin.report.order-report-pdf', ['date_type'=>request('date_type'), 'seller_id'=>request('seller_id'), 'from'=>request('from'), 'to'=>request('to'), 'search'=>request('search')]) }}">
+        <a class="k-btn k-btn--secondary" href="{{ route('admin.report.order-report-pdf', ['date_type'=>request('date_type'), 'seller_id'=>request('seller_id'), 'from'=>request('from'), 'to'=>request('to'), 'search'=>request('search')] + $sorting->inTheAddress()) }}">
             <x-k.icon name="download" :size="15" /> PDF
         </a>
     </x-slot:actions>
@@ -12,12 +12,12 @@
     <table class="k-table k-table--folds k-lines-table k-order-lines">
         <thead>
         <tr>
-            <th>{{ translate('order_ID') }}</th>
+            <x-k.sort :order="$sorting" by="number">{{ translate('order_ID') }}</x-k.sort>
             <th>{{ translate('discounts') }}</th>
             <th class="k-table__num">{{ translate('shipping_Charge') }}</th>
             <th class="k-table__num">{{ translate('VAT/TAX') }}</th>
             <th>{{ translate('who_takes_a_part') }}</th>
-            <th class="k-table__num">{{ translate('total_Amount') }}</th>
+            <x-k.sort :order="$sorting" by="amount" class="k-table__num">{{ translate('total_Amount') }}</x-k.sort>
         </tr>
         </thead>
         <tbody>

@@ -25,7 +25,7 @@
                         @foreach ($attention as $item)
                             <li class="is-{{ $item['tone'] }}">
                                 @if ($item['href'])<a href="{{ $item['href'] }}">@endif
-                                    <b class="k-num">{{ number_format($item['count']) }}</b><span>{{ translate($item['label']) }}</span><x-k.icon name="chevron-end" :size="18" />
+                                    <b class="k-num">{{ number_format($item['count']) }}</b><span>{{ translate($item['label']) }}</span><x-k.icon name="chevron-end" directional :size="18" />
                                 @if ($item['href'])</a>@endif
                             </li>
                         @endforeach

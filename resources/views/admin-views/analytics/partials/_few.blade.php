@@ -23,7 +23,7 @@
         @endif
         <ol>
             @foreach ($rows as $row)
-                <li data-k-slice="{{ $loop->iteration }}" style="--k-share: {{ round(100 * $row[$counts] / $most, 2) }}%"><span><bdi>{{ WordsOfTheVisits::of(dimension: $dimension, key: (string) $row['key']) }}</bdi></span><b class="k-num">{{ ($isWhole ?? false) ? round(100 * $row[$counts] / $all, 1) . '%' : number_format($row[$counts]) }}</b></li>
+                <li data-k-slice="{{ $loop->iteration }}" style="--k-part: {{ round($row[$counts] / $most, 3) }}"><span><bdi>{{ WordsOfTheVisits::of(dimension: $dimension, key: (string) $row['key']) }}</bdi></span><b class="k-num">{{ ($isWhole ?? false) ? round(100 * $row[$counts] / $all, 1) . '%' : number_format($row[$counts]) }}</b></li>
             @endforeach
         </ol>
         @isset($note)<p class="k-note">{{ $note }}</p>@endisset
