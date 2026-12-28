@@ -4,7 +4,7 @@
         "kind": "page",
         "address": "/vendor/audit",
         "seen by": "a vendor",
-        "old look": 1,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/automation/builder.blade.php": {
@@ -12,11 +12,15 @@
         "kind": "page",
         "address": "/vendor/automation/new",
         "seen by": "a vendor",
+        "windows": [
+            "k-rule-goes"
+        ],
         "forms": [
             "#sc-rule-form",
             "to its own address"
         ],
-        "old look": 8,
+        "fields": 10,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/automation/history.blade.php": {
@@ -24,10 +28,13 @@
         "kind": "page",
         "address": "/vendor/automation/history",
         "seen by": "a vendor",
+        "windows": [
+            "sc-run"
+        ],
         "forms": [
             "to its own address"
         ],
-        "old look": 7,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/automation/index.blade.php": {
@@ -38,7 +45,7 @@
         "forms": [
             "to its own address"
         ],
-        "old look": 8,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/automation/preview.blade.php": {
@@ -49,7 +56,7 @@
         "forms": [
             "to its own address"
         ],
-        "old look": 4,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/control-tower.blade.php": {
@@ -57,14 +64,13 @@
         "kind": "page",
         "address": "/vendor/control-tower",
         "seen by": "a vendor",
-        "old look": 10,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/foundation.blade.php": {
         "name": "Foundation",
         "kind": "page",
-        "fields": 2,
-        "old look": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/help.blade.php": {
@@ -72,7 +78,7 @@
         "kind": "page",
         "address": "/vendor/help",
         "seen by": "a vendor",
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/home.blade.php": {
@@ -89,7 +95,15 @@
         "kind": "page",
         "address": "/vendor/inventory?action=adjust",
         "seen by": "a vendor",
-        "old look": 1,
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/inventory/movements.blade.php": {
@@ -105,6 +119,13 @@
         "kind": "page",
         "address": "/vendor/issues",
         "seen by": "a vendor",
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form"
+        ],
+        "fields": 6,
         "old look": 0,
         "state": "waits"
     },
@@ -113,7 +134,7 @@
         "kind": "page",
         "address": "/vendor/issues/1",
         "seen by": "a vendor",
-        "old look": 21,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/opportunities/index.blade.php": {
@@ -121,7 +142,7 @@
         "kind": "page",
         "address": "/vendor/opportunities",
         "seen by": "a vendor",
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/orders/index.blade.php": {
@@ -129,7 +150,16 @@
         "kind": "page",
         "address": "/vendor/orders",
         "seen by": "a vendor",
-        "old look": 3,
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form",
+            "seller.orders."
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/orders/labels.blade.php": {
@@ -144,8 +174,8 @@
         "kind": "page",
         "address": "/vendor/orders/124060",
         "seen by": "a vendor",
-        "tables": 1,
-        "old look": 20,
+        "tables": 2,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/seller-views/permission-denied.blade.php": {
@@ -159,7 +189,14 @@
         "kind": "page",
         "address": "/vendor/products?ids=41%2C87%2C153%2C14%2C90%2C51%2C63%2C64%2C33%2C68%2C48%2C80",
         "seen by": "a vendor",
-        "old look": 5,
+        "windows": [
+            "k-asks"
+        ],
+        "forms": [
+            "#k-asks-form"
+        ],
+        "fields": 6,
+        "old look": 0,
         "state": "waits"
     }
 }
