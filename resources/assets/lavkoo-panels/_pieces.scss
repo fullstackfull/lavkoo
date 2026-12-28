@@ -27,6 +27,19 @@ select.k-pick--small { padding-inline-end: 30px; background-size: 11px; backgrou
   > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 }
 .k-day__said { font-weight: 600; color: var(--p-text); .is-open > & { font-weight: 500; color: var(--p-muted); } }
+.k-day.k-day--field { display: flex; width: 100%; min-height: 48px; border-radius: 14px; background: var(--p-well); box-shadow: inset 0 -1.5px 0 var(--p-shelf); > .k-day__said { flex: 1; } }
+// a field for a day that keeps the dress of the form it stands in: only its writing is ours (forms.js)
+$calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='14.5' rx='3'/%3E%3Cpath d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/svg%3E");
+.k-dayface { position: relative; display: block; min-width: 0;
+  > input { cursor: pointer; &::-webkit-datetime-edit, &::-webkit-calendar-picker-indicator { opacity: 0; } }
+  &::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 14px; width: 16px; background: var(--p-muted); pointer-events: none;
+    -webkit-mask: $calendar center / 16px no-repeat; mask: $calendar center / 16px no-repeat; }
+  > span { position: absolute; inset-block: 0; inset-inline: 15px 40px; display: flex; align-items: center; overflow: hidden; font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--p-text); pointer-events: none; }
+  &.is-empty > span { color: var(--p-muted); }
+  &:has(> :disabled) > span { opacity: .6; }
+  &:has(> :is([hidden], .d-none)) { display: none; }
+  &.is-typing { > input::-webkit-datetime-edit { opacity: 1; } > span { visibility: hidden; } }
+}
 
 // ---- figures side by side, parted by a hairline: the first one leads
 .k-figs { display: grid; grid-template-columns: 1.82fr .9fr 1.06fr 1.22fr; }
