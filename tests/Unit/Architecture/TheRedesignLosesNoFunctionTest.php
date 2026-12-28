@@ -393,6 +393,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         '.nav--tab' => 'resources/views/components/k/way.blade.php',
         '.nav--tab__next' => 'resources/views/components/k/way.blade.php',
         '.nav--tab__prev' => 'resources/views/components/k/way.blade.php',
+        '.upload-file' => 'resources/views/components/k/drop.blade.php',
         '.action-btn-wrapper' => 'resources/views/components/k/save.blade.php',
         '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
     ];
