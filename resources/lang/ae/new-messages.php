@@ -28779,4 +28779,12 @@ return [
 	'where_exactly' => 'أين بالتحديد؟',
 	'next_time_your_address_and_your_orders_are_waiting' => 'في المرة القادمة تجد عنوانك وطلباتك جاهزة.',
 	'a_new_address' => 'عنوان جديد',
+	'how_would_you_like_to_pay' => 'كيف تريد أن تدفع؟',
+	'you_pay_on_the_secure_page_of_the_provider_and_come_back_here' => 'تدفع في صفحة مزوّد الدفع الآمنة، ثم تعود إلى المتجر.',
+	'you_pay_the_courier_when_the_order_reaches_you' => 'تدفع للمندوب عندما يصلك الطلب.',
+	'you_send_the_money_yourself_and_write_its_details_here' => 'تحوّل المبلغ بنفسك، ثم تكتب بيانات التحويل هنا.',
+	'your_balance_is_less_than_this_order_comes_to' => 'رصيدك أقل من مبلغ هذا الطلب.',
+	'do_you_need_change' => 'هل تحتاج إلى باقٍ من المندوب؟',
+	'your_basket_stays_as_it_is_write_to_us_and_we_will_help' => 'تبقى سلتك كما هي. راسلنا وسنساعدك على إتمام الطلب.',
+	'reference_number' => 'الرقم المرجعي',
 ];

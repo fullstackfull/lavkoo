@@ -18,10 +18,6 @@
     "resources/themes/default/web-views/checkout/payment.blade.php": {
         "name": "Choose Payment Method",
         "kind": "page",
-        "windows": [
-            "selectPaymentMethod",
-            "wallet_submit_button"
-        ],
         "forms": [
             "#coupon-code-ajax",
             "checkout-complete",
@@ -29,9 +25,10 @@
             "customer.web-payment-request",
             "offline-payment-checkout-complete"
         ],
-        "fields": 11,
-        "old look": 12,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every way to pay is a plate with its mark and one sentence, what the chosen one needs unfolds under it, and the button of the page says what will happen and how much; the address and the way of sending lie folded below."
     },
     "resources/themes/default/web-views/checkout/shipping.blade.php": {
         "name": "Shipping Address",

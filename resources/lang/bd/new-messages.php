@@ -11161,4 +11161,12 @@ return [
 	'where_exactly' => 'ঠিক কোথায়?',
 	'next_time_your_address_and_your_orders_are_waiting' => 'পরের বার আপনার ঠিকানা ও অর্ডার প্রস্তুত থাকবে।',
 	'a_new_address' => 'নতুন ঠিকানা',
+	'how_would_you_like_to_pay' => 'আপনি কীভাবে অর্থ দিতে চান?',
+	'you_pay_on_the_secure_page_of_the_provider_and_come_back_here' => 'আপনি প্রদানকারীর নিরাপদ পাতায় অর্থ দেন এবং এখানে ফিরে আসেন।',
+	'you_pay_the_courier_when_the_order_reaches_you' => 'অর্ডার পৌঁছালে আপনি কুরিয়ারকে অর্থ দেন।',
+	'you_send_the_money_yourself_and_write_its_details_here' => 'আপনি নিজে অর্থ পাঠান এবং এখানে তার বিবরণ লেখেন।',
+	'your_balance_is_less_than_this_order_comes_to' => 'আপনার ব্যালেন্স এই অর্ডারের মূল্যের চেয়ে কম।',
+	'do_you_need_change' => 'আপনার কি খুচরা লাগবে?',
+	'your_basket_stays_as_it_is_write_to_us_and_we_will_help' => 'আপনার ঝুড়ি যেমন আছে তেমনই থাকবে। আমাদের লিখুন, আমরা সাহায্য করব।',
+	'reference_number' => 'রেফারেন্স নম্বর',
 ];

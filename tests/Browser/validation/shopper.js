@@ -158,16 +158,17 @@ const payOnTheSite = {
         await after(site, isBack, () => site.locator(NEXT).first().click());
     },
     wallet: async (site) => {
-        await site.locator('[data-target="#wallet_submit_button"]').click();
-        await after(site, isBack, () => site.locator('#wallet_submit_button button[type=submit]:visible').click());
+        await site.locator('#wallet').check({ force: true });
+        await after(site, isBack, () => site.locator(NEXT).first().click());
     },
     offline: async (site) => {
         await site.locator('#pay_offline').check({ force: true });
-        await site.locator('.offline_payment_button').first().click();
-        const form = site.locator('#selectPaymentMethod form');
+        // The only way to pay by hand is opened by itself; of several one is chosen.
+        if (await site.locator('.offline_payment_button').count() > 1) await site.locator('.offline_payment_button').first().click();
+        const form = site.locator('#pay_offline_form');
         await form.locator('input[type=text]:visible').first().waitFor();
         for (const field of await form.locator('input[type=text]:visible').all()) await field.fill('TEST-REFERENCE-1');
-        await after(site, isBack, () => form.locator('button[type=submit]:visible').click());
+        await after(site, isBack, () => site.locator(NEXT).first().click());
     },
 };
 

@@ -11012,4 +11012,12 @@ return [
 	'where_exactly' => 'ठीक कहाँ?',
 	'next_time_your_address_and_your_orders_are_waiting' => 'अगली बार आपका पता और ऑर्डर तैयार मिलेंगे।',
 	'a_new_address' => 'नया पता',
+	'how_would_you_like_to_pay' => 'आप भुगतान कैसे करना चाहेंगे?',
+	'you_pay_on_the_secure_page_of_the_provider_and_come_back_here' => 'आप प्रदाता के सुरक्षित पेज पर भुगतान करते हैं और यहाँ लौट आते हैं।',
+	'you_pay_the_courier_when_the_order_reaches_you' => 'ऑर्डर मिलने पर आप कूरियर को भुगतान करते हैं।',
+	'you_send_the_money_yourself_and_write_its_details_here' => 'आप स्वयं राशि भेजते हैं और उसका विवरण यहाँ लिखते हैं।',
+	'your_balance_is_less_than_this_order_comes_to' => 'आपका बैलेंस इस ऑर्डर की राशि से कम है।',
+	'do_you_need_change' => 'क्या आपको छुट्टे चाहिए?',
+	'your_basket_stays_as_it_is_write_to_us_and_we_will_help' => 'आपकी टोकरी वैसी ही रहेगी। हमें लिखें, हम मदद करेंगे।',
+	'reference_number' => 'संदर्भ संख्या',
 ];

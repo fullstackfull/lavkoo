@@ -21900,4 +21900,12 @@ return [
 	'where_exactly' => 'Where exactly?',
 	'next_time_your_address_and_your_orders_are_waiting' => 'Next time your address and your orders are waiting for you.',
 	'a_new_address' => 'A new address',
+	'how_would_you_like_to_pay' => 'How would you like to pay?',
+	'you_pay_on_the_secure_page_of_the_provider_and_come_back_here' => 'You pay on the provider\'s secure page and come back here.',
+	'you_pay_the_courier_when_the_order_reaches_you' => 'You pay the courier when the order reaches you.',
+	'you_send_the_money_yourself_and_write_its_details_here' => 'You send the money yourself and write its details here.',
+	'your_balance_is_less_than_this_order_comes_to' => 'Your balance is less than this order comes to.',
+	'do_you_need_change' => 'Do you need change?',
+	'your_basket_stays_as_it_is_write_to_us_and_we_will_help' => 'Your basket stays as it is. Write to us and we will help you finish.',
+	'reference_number' => 'Reference number',
 ];

@@ -18329,4 +18329,12 @@ return [
 	'where_exactly' => '¿Dónde exactamente?',
 	'next_time_your_address_and_your_orders_are_waiting' => 'La próxima vez tu dirección y tus pedidos te estarán esperando.',
 	'a_new_address' => 'Una dirección nueva',
+	'how_would_you_like_to_pay' => '¿Cómo quieres pagar?',
+	'you_pay_on_the_secure_page_of_the_provider_and_come_back_here' => 'Pagas en la página segura del proveedor y vuelves aquí.',
+	'you_pay_the_courier_when_the_order_reaches_you' => 'Pagas al repartidor cuando te llega el pedido.',
+	'you_send_the_money_yourself_and_write_its_details_here' => 'Envías el dinero tú mismo y escribes aquí los datos.',
+	'your_balance_is_less_than_this_order_comes_to' => 'Tu saldo es menor que el total de este pedido.',
+	'do_you_need_change' => '¿Necesitas cambio?',
+	'your_basket_stays_as_it_is_write_to_us_and_we_will_help' => 'Tu cesta se queda como está. Escríbenos y te ayudaremos a terminar.',
+	'reference_number' => 'Número de referencia',
 ];

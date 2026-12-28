@@ -85,3 +85,31 @@ body.lk .lk-chosen { display: grid; margin: 0; padding: 0; border-block: 1px sol
 body.lk .lk-buys .unified-address { .ua-list { margin-top: 6px; padding: 6px; border: 1px solid var(--lk-hair); border-radius: 16px; background: var(--lk-surface-solid, var(--lk-surface)); color: var(--lk-text); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .45); }
   .ua-option { border-radius: 11px; &[aria-selected="true"], &:hover { background: var(--lk-fill-strong); } small { color: var(--lk-second-ink); } } .ua-status { color: var(--lk-second-ink); } }
 body.lk .lk-buys .ua-notice { margin-bottom: 14px; }
+
+// The ways to pay: plates in one frame; what the chosen one needs unfolds inside it.
+body.lk .lk-pays { display: grid; gap: 28px; align-content: start; min-width: 0; }
+body.lk .lk-ways-to-pay { display: grid; gap: 12px; }
+body.lk .lk-way { position: relative; border: 1px solid var(--lk-hair); border-radius: 24px; background: var(--lk-surface); transition: border-color .25s, box-shadow .25s;
+  &.is-chosen { border-color: var(--lk-accent-ink, var(--lk-primary)); box-shadow: inset 0 0 0 1px var(--lk-accent-ink, var(--lk-primary)), 0 16px 34px -24px rgb(0 0 0 / .5); } &.is-shut { background: none; }
+  &__plate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin: 0; padding: 16px 18px; cursor: pointer; input[type="radio"] { position: absolute !important; width: 1px !important; height: 1px !important; margin: 0 !important; opacity: 0 !important; } &:has(input:focus-visible) { outline: 2px solid var(--lk-focus, var(--lk-primary)); outline-offset: 3px; border-radius: 24px; } }
+  &.is-shut .lk-way__plate { cursor: not-allowed; } &.is-shut .lk-way__sign { opacity: .55; } &.is-shut .lk-way__mark { visibility: hidden; }
+  &__sign { display: grid; place-items: center; width: 52px; height: 62px; border-radius: 26px 26px 12px 12px; background: var(--lk-fill-strong); color: var(--lk-text); overflow: hidden; &:has(img) { background: #fff; } img { width: 40px; height: 40px; object-fit: contain; } }
+  &.is-chosen .lk-way__sign:not(:has(img)) { background: var(--lk-primary); color: var(--lk-on-primary, #fff); }
+  .lk-way__sign::after { content: none; }
+  &__said { display: grid; gap: 2px; min-width: 0; line-height: 1.6; b { font-size: calc(17px * var(--lk-scale, 1)); } span { color: var(--lk-second-ink); font-size: calc(14.5px * var(--lk-scale, 1)); } }
+  &__mark { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--lk-muted-text); border-radius: 50%; color: transparent; transition: background .2s, border-color .2s; svg { width: 15px; height: 15px; } }
+  &.is-chosen .lk-way__mark { border-color: var(--lk-primary); background: var(--lk-primary); color: var(--lk-on-primary, #fff); }
+  &__needs { margin: 0 18px; padding: 12px 0 14px; border-top: 1px dashed var(--lk-hair); } &:not(.is-chosen) .lk-way__needs { display: none; } &.is-chosen .lk-way__needs { animation: lk-way-unfolds .35s ease both; }
+  &__more { display: inline-flex; align-items: center; min-height: 44px; color: var(--lk-text); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; } #bring_change_amount { padding-top: 6px; .lk-field { max-width: 320px; } }
+  &__short { margin: -4px 18px 16px; padding-inline-start: 68px; color: var(--lk-error); font-size: calc(14.5px * var(--lk-scale, 1)); }
+  &__sums { display: grid; gap: 8px; div { display: flex; justify-content: space-between; gap: 16px; } dt { font-weight: 400; color: var(--lk-second-ink); } dd { margin: 0; font-weight: 600; white-space: nowrap; } }
+  &__kinds { display: flex; flex-wrap: wrap; gap: 8px; &:has(> :only-child) { display: none; } } }
+@keyframes lk-way-unfolds { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { body.lk .lk-way.is-chosen .lk-way__needs { animation: none; } }
+body.lk .lk-by-hand { display: grid; gap: 16px; &__where { display: grid; margin: 0; padding: 4px 18px; border-radius: 18px; background: var(--lk-fill-strong); div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 50px; & + div { border-top: 1px solid var(--lk-hair); } } dt { font-weight: 400; color: var(--lk-second-ink); } dd { display: flex; align-items: center; gap: 4px; margin: 0; font-weight: 600; overflow-wrap: anywhere; } .is-sum dd { white-space: nowrap; } }
+  &__copy { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-end: -12px; border: 0; border-radius: 50%; background: none; color: var(--lk-second-ink); &:hover { color: var(--lk-text); } }
+  &__do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; } }
+body.lk .lk-way .lk-by-hand__do { display: none; }
+body.lk .lk-way__kinds + #payment_method_field:not(:empty) { margin-top: 14px; } body.lk .lk-way__kinds:has(> :only-child) + #payment_method_field { margin-top: 0; }
+body.lk .lk-buys.has-no-way :is(.action-checkout-function, .lk-sums__terms, .lk-thumb) { display: none; }
+body.lk .lk-choice.is-missing .lk-choice__mark { border-color: var(--lk-error); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lk-error) 25%, transparent); }
