@@ -33,7 +33,7 @@
 
         @push('beside-the-road')
             @include('web-views.partials._fulfillment-shipments', ['orderId' => $orderDetails['id']])
-            <section class="lk-pane lk-ask__again">
+            <section class="lk-pane lk-lookup__again">
                 <h2 class="lk-pane__title">{{ translate('look_for_another_order') }}</h2>
                 @include('web-views.order._ask', ['phone' => $user_phone])
             </section>

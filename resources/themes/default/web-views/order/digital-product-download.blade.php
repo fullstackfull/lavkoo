@@ -37,14 +37,14 @@
                 @unless(isset($order))
                     <p>{{ translate('write_the_number_on_the_receipt_and_the_e_mail_you_gave_at_the_till') }}</p>
                 @endunless
-                <form action="{{ route('digital-product-download-pos.index') }}" method="get" class="lk-ask">
+                <form action="{{ route('digital-product-download-pos.index') }}" method="get" class="lk-lookup">
                     <x-lk.field :label="translate('order_number')" for="locker-order-id">
                         <input id="locker-order-id" type="text" inputmode="numeric" name="order_id" value="{{ request('order_id') }}" autocomplete="off" required>
                     </x-lk.field>
                     <x-lk.field :label="translate('email_address')" for="locker-email">
                         <input id="locker-email" type="email" name="email" value="{{ request('email') }}" autocomplete="email" required>
                     </x-lk.field>
-                    <x-lk.button :kind="isset($order) ? 'line' : 'main'" type="submit" class="lk-ask__send">{{ translate(isset($order) ? 'look_again' : 'show_my_files') }}</x-lk.button>
+                    <x-lk.button :kind="isset($order) ? 'line' : 'main'" type="submit" class="lk-lookup__send">{{ translate(isset($order) ? 'look_again' : 'show_my_files') }}</x-lk.button>
                 </form>
                 @if(!isset($order) && request()->filled('order_id'))
                     <x-lk.notice kind="wrong" :title="translate('we_found_no_order_with_this_number_and_e_mail')"><p>{{ translate('look_at_both_again_they_stand_on_the_receipt') }}</p></x-lk.notice>

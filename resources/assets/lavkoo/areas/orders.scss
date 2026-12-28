@@ -120,8 +120,8 @@ body.lk .lk-rating-page { max-width: 640px; margin-inline: auto; padding-block: 
 @media (min-width: 992px) { body.lk .lk-orders-page section > .lk-return { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; > :is(.lk-road, .lk-return__said) { grid-column: 1 / -1; } > .lk-getback { grid-row: 3 / span 3; grid-column: 2; align-self: start; } } }
 
 // ---- asked for by its number, without an account ------------------------------------------------------------------------------------------------------------------
-body.lk .lk-ask { display: grid; gap: 16px; &__send { justify-self: stretch; } &__else { display: flex; flex-wrap: wrap; gap: 4px 20px; } &__again { .lk-pane__title { margin-bottom: 14px; } } .iti { width: 100%; } }
-@media (min-width: 768px) { body.lk :is(.lk-ask__again, .lk-locker) .lk-ask { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; } }
+body.lk .lk-lookup { display: grid; gap: 16px; &__send { justify-self: stretch; } &__else { display: flex; flex-wrap: wrap; gap: 4px 20px; } &__again { .lk-pane__title { margin-bottom: 14px; } } .iti { width: 100%; } }
+@media (min-width: 768px) { body.lk :is(.lk-lookup__again, .lk-locker) .lk-lookup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; } }
 body.lk .lk-follow.is-asking { align-items: stretch; .lk-follow__sheet { align-content: center; } .lk-where__now { font-size: clamp(1.9rem, 1.3rem + 2vw, 3rem); } .lk-follow__soon { margin: 8px 0 0; } .is-low { display: none; }
   @media (max-width: 991.98px) { .is-tall { display: none; } .is-low { display: block; } .lk-follow__road { padding: 34px 0 44px; } } }
 @media (min-width: 992px) { body.lk .lk-orders-page > .lk-follow { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); .lk-garden { max-width: none; } } }

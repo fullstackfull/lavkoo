@@ -18,7 +18,7 @@
         </x-slot:end>
         @if (!$isTalking)
             <x-lk.empty scene="chat" :title="translate('no_conversation_yet')" :text="translate($isWithShops ? 'open_the_page_of_a_shop_or_a_product_and_ask_it_stands_here_with_the_answer' : 'when_a_courier_carries_your_order_you_can_write_to_him_from_the_order')">
-                <x-lk.button kind="main" :href="$isWithShops ? route('vendors') : route('account-oder')">{{ translate($isWithShops ? 'all_shops' : 'my_order') }}</x-lk.button>
+                <x-lk.button kind="main" :href="$isWithShops ? route('vendors') : route('account-oder')">{{ translate($isWithShops ? 'all_shops' : 'my_orders') }}</x-lk.button>
             </x-lk.empty>
         @else
             <div class="lk-chat lk-pane has-people">
