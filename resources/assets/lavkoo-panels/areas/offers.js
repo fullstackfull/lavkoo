@@ -33,4 +33,23 @@
         bench.addEventListener('k-bench:shown', show);
         show();
     });
+
+    // ---- the agreement of a shop: what its terms come to on one sale, while they are written
+    window.lavkooPanels.onStart('[data-k-contract]', (contract) => {
+        const paper = contract.querySelector('[data-k-contract-paper]');
+        const figure = (name, before) => { const written = Number(paper.elements[name].value); return written > 0 && written <= 100 ? written : before; };
+        const cents = (amount) => Math.round(amount * 100) / 100;
+        let [off, part] = [20, 50];
+        paper.addEventListener('input', () => {
+            [off, part] = [figure('discount_percent_up_to', off), figure('shop_percent_up_to', part)];
+            const share = cents(off * part / 100);
+            const parts = { the_customer: cents(100 - off), the_platform: cents(off - share), your_shop: share };
+            contract.querySelector('[data-k-contract-off]').textContent = `${off}%`;
+            contract.querySelector('[data-k-contract-share]').textContent = share;
+            Object.entries(parts).forEach(([who, amount]) => {
+                contract.querySelector(`[data-k-part="${who}"]`).textContent = amount;
+                contract.querySelector(`.k-who-pays__whole .is-${who}`).style.setProperty('--k-part', amount);
+            });
+        });
+    });
 })();

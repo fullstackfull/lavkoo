@@ -13,9 +13,9 @@
     </div>
 </x-k.dialog>
 
-<div class="modal fade" id="NotificationModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="{{ translate('notification') }}" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content shadow-lg" id="NotificationModalContent">
+<div class="modal fade k-dialog k-dialog--narrow" id="NotificationModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="{{ translate('notification') }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" id="NotificationModalContent">
         </div>
     </div>
 </div>
