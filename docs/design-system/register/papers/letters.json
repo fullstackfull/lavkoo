@@ -2,7 +2,7 @@
     "resources/views/email-templates/abandoned-cart-reminder.blade.php": {
         "name": "Abandoned cart reminder",
         "kind": "letter",
-        "tables": 1,
+        "tables": 2,
         "old look": 0,
         "state": "composed",
         "composed": "The bag as it was left: every product with its arched photograph on a torn slip, the total, and one button back to the basket"

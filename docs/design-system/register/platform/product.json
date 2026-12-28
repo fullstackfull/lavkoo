@@ -92,8 +92,7 @@
     "resources/views/admin-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
         "kind": "answer",
-        "tables": 2,
-        "fields": 8,
+        "fields": 4,
         "old look": 0,
         "state": "composed",
         "composed": "The counting sheet at the side of the page: every kind with its own number and a total that follows, the price in the money of the product."
