@@ -108,6 +108,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_CHOICES_STAND_OPEN = 'the states and the two ways of the payment stand over the list as ticks that are all seen, in the same #status and #payment the script reads; there is no list to unfold and no leaf to turn';
 
+    private const THE_KEY_SAYS_THE_RULES = 'the rules of the password stand under it all the time and turn as each is kept, so no hint has to be opened to read them';
+
+    private const A_COPY_NOBODY_MADE = 'the page of a rider was written after the page of a product; no address asks it for a copy of a rider, and no controller read these names';
+
+    private const THE_FILE_IS_ONE_PRESS = 'there is one kind of file, so its link stands in the head and no list has to be opened first';
+
+    private const THE_SEARCH_IS_WRITTEN_IN_THE_PAGE = 'the page writes its own search, which asks the same address by GET for the same words and keeps what else was chosen';
+
+    private const THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE = 'the window named no address and no button opened it; the cash a rider holds has a button that leads to the page where it is counted and taken';
+
     private const A_WINDOW_THAT_SENT_NOTHING = 'its form named no address and no button opened it; the window #take-cash stands there now and sends the counted sum where the page of the hand-over does';
 
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
@@ -1261,6 +1271,55 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/employee/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: #coba-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: #placeholderImg' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: data-url' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: .action-upload-color-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: data-imgpreview' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: data-toggle' => self::THE_KEY_SAYS_THE_RULES,
+        'resources/views/vendor-views/delivery-man/index.blade.php :: data-placement' => self::THE_KEY_SAYS_THE_RULES,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: #coba-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: #placeholderImg' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: data-url' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: .action-upload-color-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: data-imgpreview' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: data-toggle' => self::THE_KEY_SAYS_THE_RULES,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: data-placement' => self::THE_KEY_SAYS_THE_RULES,
+        'resources/views/vendor-views/delivery-man/update-view.blade.php :: field existing_images[]' => self::A_COPY_NOBODY_MADE,
+        'resources/views/vendor-views/delivery-man/list.blade.php :: data-toggle' => self::THE_FILE_IS_ONE_PRESS,
+        'resources/views/vendor-views/delivery-man/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/rating.blade.php :: field {{ $key }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/rating.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/earning.blade.php :: field {{ $key }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/earning.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/order-history.blade.php :: field {{ $key }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/order-history.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_IS_WRITTEN_IN_THE_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php :: #invoice_close' => self::THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php :: data-dismiss' => self::THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php :: data-target' => self::THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php :: data-toggle' => self::THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php :: field amount' => self::THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php :: form GET ' => self::THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE,
+        'resources/views/vendor-views/delivery-man/wallet/index.blade.php :: opens #exampleModal' => self::THE_CASH_IS_TAKEN_ON_ITS_OWN_PAGE,
+        'resources/views/vendor-views/delivery-man/withdraw/index.blade.php :: #withdraw-requests-count' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/vendor-views/delivery-man/withdraw/index.blade.php :: #get-status-filter-route' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/vendor-views/delivery-man/withdraw/index.blade.php :: .custom-select' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/vendor-views/delivery-man/withdraw/index.blade.php :: .status-filter' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/vendor-views/delivery-man/withdraw/index.blade.php :: field delivery_withdraw_status_filter' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/vendor-views/delivery-man/rating.blade.php :: form GET the page itself' => 'the search and the two days are one form now, which asks the same address',
         'resources/views/admin-views/profile/update-view.blade.php :: #general-div' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/profile/update-view.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/profile/update-view.blade.php :: .confirm-password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,

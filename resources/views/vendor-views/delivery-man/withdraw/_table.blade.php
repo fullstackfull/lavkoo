@@ -1,68 +1,49 @@
-<div class="k-table-wrap">
-    <table class="k-table">
-        <thead>
-        <tr>
-            <th>{{translate('SL')}}</th>
-            <th class="k-table__num">{{translate('amount')}}</th>
-            <th>{{translate('Name') }}</th>
-            <th>{{translate('request_time')}}</th>
-            <th>{{translate('status')}}</th>
-            <th></th>
-        </tr>
-        </thead>
-        <tbody>
-        @foreach($withdrawRequests as $key=>$withdrawRequest)
-            <tr>
-                <td><span class="k-num">{{$withdrawRequests->firstItem()+$key}}</span></td>
-                <td class="k-table__num"><span class="k-num">{{ riderMoney(currencyCode: $withdrawRequest['currency_code'], amount: $withdrawRequest['amount']) }}</span></td>
-                <td>
-                    @if (isset($withdrawRequest->deliveryMan))
-                        <span class="title-color">{{ $withdrawRequest->deliveryMan->f_name . ' ' . $withdrawRequest->deliveryMan->l_name }}</span>
-                    @else
-                        <span class="k-text-subtle">{{translate('not_found')}}</span>
-                    @endif
-                </td>
-                <td><span class="k-num">{{ date_format( $withdrawRequest->created_at, 'd-M-Y, h:i:s A') }}</span></td>
-                <td>
+{{-- What the riders asked for and what the shop answered, as they would say it to each other: who waits for an answer first, then the rest as it went. --}}
+@php
+    [$open, $answered] = $withdrawRequests->getCollection()->partition(static fn (object $withdraw): bool => $withdraw->approved == 0);
+@endphp
+@if (count($withdrawRequests) > 0)
+    <ol class="k-talk">
+        @foreach ($open->sortBy('created_at')->concat($answered) as $withdrawRequest)
+            @php
+                $rider = $withdrawRequest->deliveryMan;
+                $riderName = $rider ? $rider->f_name . ' ' . $rider->l_name : translate('this_rider_is_no_longer_here');
+                $answer = trim((string) $withdrawRequest->transaction_note);
+            @endphp
+            <li @class(['k-talk__turn', 'is-open' => $withdrawRequest->approved == 0])>
+                <x-k.avatar :name="$riderName" :src="$rider?->image ? getStorageImages(path: $rider->image_full_url, type: 'backend-profile') : null" />
+                <div class="k-talk__asks">
+                    <p><b dir="auto">{{ $riderName }}</b> <time datetime="{{ $withdrawRequest->created_at }}">{{ dateForItsReaders($withdrawRequest->created_at, 'j M Y, g:i A') }}</time></p>
+                    <strong class="k-num">{{ riderMoney(currencyCode: $withdrawRequest['currency_code'], amount: $withdrawRequest['amount']) }}</strong>
+                    @if ($withdrawRequest->approved == 0 && $answer !== '')<q dir="auto">{{ $answer }}</q>@endif
+                </div>
+                <div @class(['k-talk__says', 'is-yes' => $withdrawRequest->approved == 1, 'is-no' => $withdrawRequest->approved == 2])>
                     @if($withdrawRequest->approved==0)
-                        <x-k.badge tone="info">{{translate('pending')}}</x-k.badge>
+                        <span>{{ translate('waits_for_your_answer') }}</span>
                     @elseif($withdrawRequest->approved==1)
-                        <x-k.badge tone="success">{{translate('approved')}}</x-k.badge>
+                        <span><x-k.icon name="check" :size="16" /> {{translate('you_paid')}}</span>
                     @else
-                        <x-k.badge tone="danger">{{translate('denied')}}</x-k.badge>
+                        <span><x-k.icon name="close" :size="16" /> {{translate('you_refused')}}</span>
                     @endif
-                </td>
-                <td>
-                    <div class="k-table__actions">
-                        @if (isset($withdrawRequest->deliveryMan))
-                            <button type="button"
-                               class="k-btn k-btn--ghost k-btn--sm k-btn--icon withdraw-info-show"
-                               data-action="{{route('vendor.delivery-man.withdraw.details',[$withdrawRequest['id']])}}"
-                               title="{{translate('view')}}">
-                                <x-k.icon name="eye" :size="15" />
-                            </button>
-                        @else
-                            <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon" style="opacity:.4;pointer-events:none">
-                                <x-k.icon name="eye" :size="15" />
-                            </span>
-                        @endif
-                    </div>
-                </td>
-            </tr>
+                    @if ($withdrawRequest->approved != 0 && $answer !== '')<q dir="auto">{{ $answer }}</q>@endif
+                    @if (isset($withdrawRequest->deliveryMan))
+                        <button type="button" class="withdraw-info-show {{ $withdrawRequest->approved == 0 ? 'k-btn k-btn--primary' : 'k-talk__more' }}"
+                                data-action="{{route('vendor.delivery-man.withdraw.details',[$withdrawRequest['id']])}}">{{ translate($withdrawRequest->approved == 0 ? 'answer' : 'Details') }}</button>
+                    @endif
+                </div>
+            </li>
         @endforeach
-        </tbody>
-    </table>
-</div>
-@if(count($withdrawRequests) == 0)
-    <x-k.empty icon="reports" :title="translate('no_withdraw_request_found')" />
+    </ol>
+@elseif (requestString('searchValue') !== '' || in_array(requestString('status'), ['pending', 'approved', 'denied'], true))
+    <x-k.empty scene="search_none" :title="translate('no_request_fits')">
+        <x-slot:action><x-k.button variant="secondary" :href="route('vendor.delivery-man.withdraw.index')">{{ translate('clear_all') }}</x-k.button></x-slot:action>
+    </x-k.empty>
+@else
+    <x-k.empty scene="chat" :title="translate('no_rider_asked_for_money_yet')" :text="translate('a_rider_asks_in_their_app_and_you_answer_here')" />
 @endif
-<div class="k-pager">
-    <span class="k-pager__info">
-        @if ($withdrawRequests->total() > 0)
-            {{ translate('showing') }}
-            <span class="k-num">{{ $withdrawRequests->firstItem() }}–{{ $withdrawRequests->lastItem() }}</span>
-            {{ translate('of') }} <span class="k-num">{{ $withdrawRequests->total() }}</span>
-        @endif
-    </span>
-    <div>{!! $withdrawRequests->appends(request()->except('page'))->links() !!}</div>
-</div>
+@if ($withdrawRequests->hasPages())
+    <div class="k-pager">
+        <span class="k-pager__info">{{ translate('showing') }} <span class="k-num">{{ $withdrawRequests->firstItem() }}–{{ $withdrawRequests->lastItem() }}</span> {{ translate('of') }} <span class="k-num">{{ $withdrawRequests->total() }}</span></span>
+        <div>{!! $withdrawRequests->appends(request()->except('page'))->links() !!}</div>
+    </div>
+@endif

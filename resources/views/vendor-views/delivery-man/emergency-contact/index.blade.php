@@ -1,144 +1,90 @@
 @extends('layouts.vendor.app')
+
 @section('title',translate('emergency_Contact'))
+
+@push('css_or_js')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+@endpush
+
 @section('content')
+    @php
+        $asks = session('direction') === 'rtl' ? '؟' : '?';
+        $shown = $contacts->getCollection()->where('status', 1);
+    @endphp
+    <x-k.area name="team" script />
+    <x-k.area name="shop-riders" />
+
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('emergency_Contact')}}
-            </h1>
-        </div>
-        <div class="row">
-            <div class="col-12">
-                <div class="k-desk">
-                    <div class="k-desk__make">
-                        <form action="{{route('vendor.delivery-man.emergency-contact.index')}}" method="post">
-                            @csrf
-                            <div class="card">
-                                <div class="card-body">
-                                    <h5 class="mb-0 page-header-title d-flex align-items-center gap-2 border-bottom pb-3 mb-3">
-                                        <i class="tio-user"></i>
-                                        {{translate('add_new_contact_information')}}
-                                    </h5>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label class="title-color d-flex"
-                                                       for="f_name">{{translate('contact_name')}}</label>
-                                                <input type="text" name="name" class="form-control"
-                                                       placeholder="{{translate('contact_name')}}"
-                                                       required>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label class="title-color d-flex" for="exampleFormControlInput1">
-                                                    {{ translate('phone') }}
-                                                </label>
-                                                <div class="input-group mb-3">
-                                                    <input class="form-control" type="tel" name="phone"
-                                                           value="{{ old('phone') }}"
-                                                           placeholder="{{ translate('enter_phone_number') }}" required>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex gap-3 justify-content-end">
-                                        <button type="reset" id="reset"
-                                                class="btn btn-secondary px-4">{{translate('reset')}}</button>
-                                        <button type="submit"
-                                                class="btn btn--primary px-4">{{translate('submit')}}</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="k-desk__list">
-                        <div class="mt-3">
-                            <x-k.card :title="translate('contact_information_Table')" :padded="false">
-                                <x-slot:actions>
-                                    <span class="k-tab__count k-num">{{ $contacts->count() }}</span>
-                                </x-slot:actions>
-                                <div class="k-table-wrap">
-                                    <table class="k-table">
-                                        <thead>
-                                        <tr>
-                                            <th>{{translate('SL')}}</th>
-                                            <th>{{translate('name')}}</th>
-                                            <th>{{translate('phone')}}</th>
-                                            <th>{{translate('status')}}</th>
-                                            <th></th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        @foreach($contacts as $contact)
-                                            <tr>
-                                                <td><span class="k-num">{{ $contacts->firstItem() + $loop->index }}</span></td>
-                                                <td class="text-capitalize">{{ $contact['name'] }}</td>
-                                                <td>
-                                                    <a class="title-color hover-c1 k-num" href="tel:{{ $contact['phone'] }}">
-                                                        {{ $contact['phone'] }}
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    <form action="{{route('vendor.delivery-man.emergency-contact.index')}}" method="post" id="contact_status{{$contact['id']}}-form" class="contact_status_form">
-                                                        @csrf @method('patch')
-                                                        <input hidden name="id" value="{{$contact['id']}}">
-                                                        <label class="switcher mx-auto">
-                                                            <input type="checkbox" class="switcher_input toggle-switch-message" id="contact_status{{$contact['id']}}" name="status" value="1" {{ $contact->status == 1 ? 'checked':'' }}
-                                                                data-modal-id = "toggle-status-modal"
-                                                                data-toggle-id = "contact_status{{$contact['id']}}"
-                                                                data-on-image = ""
-                                                                data-off-image = ""
-                                                                data-on-title = "{{translate('are_you_sure').'?'}}"
-                                                                data-off-title = "{{translate('are_you_sure').'?'}}"
-                                                                data-on-message = "<p>{{translate('want_to_change_status')}}</p>"
-                                                                data-off-message = "<p>{{translate('want_to_change_status')}}</p>"
-                                                            >
-                                                            <span class="switcher_control"></span>
-                                                        </label>
-                                                    </form>
-                                                </td>
-                                                <td>
-                                                    <div class="k-table__actions">
-                                                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon emergency-contact-update-view"
-                                                                title="{{translate('edit')}}"
-                                                                data-action="{{ route('vendor.delivery-man.emergency-contact.update',['id'=>$contact->id]) }}">
-                                                            <x-k.icon name="edit" :size="15" />
-                                                        </button>
-                                                        <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete delete-data" role="button"
-                                                              data-id="delete-contact-{{$contact->id}}"
-                                                              title="{{ translate('delete')}}">
-                                                            <x-k.icon name="trash" :size="15" />
-                                                        </span>
-                                                    </div>
-                                                    <form action="{{route('vendor.delivery-man.emergency-contact.index')}}"
-                                                          method="post" id="delete-contact-{{$contact->id}}">
-                                                        @csrf @method('delete')
-                                                        <input type="hidden" name="id" value="{{ $contact->id }}">
-                                                    </form>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                                @if(count($contacts)==0)
-                                    <x-k.empty icon="customers" :title="translate('no_contact_found')" />
-                                @endif
-                                @if ($contacts->total() > 0)
-                                    <x-slot:footer>
-                                        {!! $contacts->appends(request()->except('page'))->links() !!}
-                                    </x-slot:footer>
-                                @endif
-                            </x-k.card>
-                        </div>
-                    </div>
+        <x-k.page-header :title="translate('emergency_contact')" :subtitle="translate('whom_a_rider_calls_when_something_goes_wrong_on_the_road')" />
+
+        <div class="k-help-line">
+            <figure class="k-handset" aria-hidden="true">
+                <div class="k-handset__glass">
+                    <b>{{ translate('emergency_contact') }}</b>
+                    <ul>
+                        @forelse ($shown->take(5) as $contact)
+                            <li><i><x-k.icon name="phone" :size="17" /></i><span dir="auto">{{ $contact['name'] }}<small dir="ltr">{{ $contact['phone'] }}</small></span></li>
+                        @empty
+                            <li class="is-none">{{ translate('a_rider_in_trouble_finds_no_number_in_their_app') }}</li>
+                        @endforelse
+                    </ul>
                 </div>
+                <figcaption>{{ translate('this_is_what_your_riders_see') }}</figcaption>
+            </figure>
+
+            <div class="k-help-line__desk">
+                @if (count($contacts) > 0)
+                    <ul class="k-help-line__list">
+                        @foreach($contacts as $contact)
+                            <li @class(['is-off' => $contact->status != 1])>
+                                <span class="k-help-line__who"><b dir="auto">{{ $contact['name'] }}</b><a dir="ltr" href="tel:{{ $contact['phone'] }}">{{ $contact['phone'] }}</a></span>
+                                <form action="{{route('vendor.delivery-man.emergency-contact.index')}}" method="post" id="contact_status{{$contact['id']}}-form" class="contact_status_form">
+                                    @csrf @method('patch')
+                                    <input hidden name="id" value="{{$contact['id']}}">
+                                    <label class="switcher">
+                                        <input type="checkbox" class="switcher_input toggle-switch-message" id="contact_status{{$contact['id']}}" name="status" value="1" {{ $contact->status == 1 ? 'checked':'' }} aria-label="{{ translate('riders_see_this_number') }}: {{ $contact['name'] }}"
+                                               data-modal-id="toggle-status-modal"
+                                               data-toggle-id="contact_status{{$contact['id']}}"
+                                               data-on-title="{{ translate('show_this_number_to_the_riders') . $asks }}"
+                                               data-off-title="{{ translate('hide_this_number_from_the_riders') . $asks }}"
+                                               data-on-message="<p>{{ translate('they_find_it_in_their_app_at_once') }}</p>"
+                                               data-off-message="<p>{{ translate('they_no_longer_find_it_in_their_app_and_it_stays_in_this_book') }}</p>">
+                                        <span class="switcher_control"></span>
+                                    </label>
+                                </form>
+                                <button type="button" class="k-round k-round--small emergency-contact-update-view" title="{{translate('edit')}}" aria-label="{{ translate('edit') }}: {{ $contact['name'] }}"
+                                        data-action="{{ route('vendor.delivery-man.emergency-contact.update',['id'=>$contact->id]) }}"><x-k.icon name="edit" :size="16" /></button>
+                                <button type="button" class="k-round k-round--small delete delete-data" data-id="delete-contact-{{$contact->id}}" title="{{ translate('delete')}}" aria-label="{{ translate('delete') }}: {{ $contact['name'] }}"><x-k.icon name="trash" :size="16" /></button>
+                                <form action="{{route('vendor.delivery-man.emergency-contact.index')}}" method="post" id="delete-contact-{{$contact->id}}">
+                                    @csrf @method('delete')
+                                    <input type="hidden" name="id" value="{{ $contact->id }}">
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if ($contacts->hasPages())<div class="k-pager"><span></span><div>{!! $contacts->appends(request()->except('page'))->links() !!}</div></div>@endif
+                @endif
+
+                <section class="k-help-line__new">
+                    <h2>{{ translate('write_a_number_down') }}</h2>
+                    <form action="{{route('vendor.delivery-man.emergency-contact.index')}}" method="post" data-k-first-what-is-wrong>
+                        @csrf
+                        <x-k.field :label="translate('contact_name')" for="contact-name" required>
+                            <input type="text" name="name" id="contact-name" class="form-control" dir="auto" value="{{ old('name') }}" placeholder="{{ translate('for_example_the_night_desk') }}" required>
+                        </x-k.field>
+                        <x-k.field :label="translate('phone')" for="contact-phone" required>
+                            <input type="tel" name="phone" id="contact-phone" class="form-control" value="{{ old('phone') }}" required>
+                        </x-k.field>
+                        <div class="k-help-line__send">
+                            <button type="submit" class="k-btn k-btn--primary">{{ translate('add_this_number') }}</button>
+                            <button type="reset" id="reset" class="k-btn k-btn--ghost">{{translate('reset')}}</button>
+                        </div>
+                    </form>
+                </section>
             </div>
         </div>
     </div>
-    <div class="modal fade emergency-contact-update-modal" tabindex="-1" aria-labelledby="toggle-modal" aria-hidden="true">
-    </div>
+    <div class="modal fade emergency-contact-update-modal" tabindex="-1" role="dialog" aria-labelledby="k-contact-title" aria-hidden="true"></div>
 @endsection
 
 @push('script_2')
