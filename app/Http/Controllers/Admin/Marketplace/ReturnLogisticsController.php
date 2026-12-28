@@ -58,7 +58,7 @@ class ReturnLogisticsController extends BaseController
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'order_id' => 'nullable|integer',
+            'order_id' => 'nullable|integer|exists:orders,id',
             'order_details_id' => 'nullable|integer',
             'refund_request_id' => 'nullable|integer',
             'product_id' => 'nullable|integer',

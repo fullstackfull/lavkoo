@@ -7203,4 +7203,7 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'इस पार्सल पर कोई उत्पाद नहीं लिखा है।',
 	'city_method_exact_name' => 'वही नाम',
 	'city_method_discovery' => 'शहर लाते समय मिला',
+	'its_goods_are_sold_in' => 'इसका सामान यहाँ बिकता है',
+	'shops_looked_at' => 'जाँची गई दुकानें',
+	'limits_still_crossed' => 'अब भी पार की गई सीमाएँ',
 ];

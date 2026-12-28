@@ -17,7 +17,7 @@
             <div class="k-lading__now">
                 <div>
                     <p>{{ translate('pieces_that_came') }}</p>
-                    <strong><span class="k-num">{{ number_format($came) }}</span> <small>{{ translate('of') }} <span class="k-num">{{ number_format($asked) }}</span></small></strong>
+                    <strong><span class="k-num">{{ number_format($came) }}</span> <small>{{ lcfirst(translate('of')) }} <span class="k-num">{{ number_format($asked) }}</span></small></strong>
                     @if ($order->expected_at)<p>{{ translate($order->canReceive() && $order->expected_at->lt(today()) ? 'it_was_expected_on' : 'expected_on') }} {{ dateForItsReaders($order->expected_at, 'j M Y') }}</p>@endif
                 </div>
                 <div class="k-lading__do">
@@ -48,7 +48,7 @@
                 <li @class(['k-checked__line', 'is-whole' => $item->outstanding() === 0, 'is-part' => $item->qty_received > 0 && $item->outstanding() > 0])>
                     @include('admin-views.marketplace.partials.supply._goods', ['number' => $item->product_id, 'called' => $item->description ?: ($item->product_id ? translate('product_no_longer_available') : '—'), 'beside' => $item->sku])
                     <div class="k-checked__count">
-                        <p><b class="k-num">{{ number_format($item->qty_received) }}</b> {{ translate('of') }} <span class="k-num">{{ number_format($item->qty_ordered) }}</span>@if ($item->outstanding() > 0)<small>{{ translate('outstanding') }}: <span class="k-num">{{ number_format($item->outstanding()) }}</span></small>@else<small><x-k.icon name="check" :size="14" />{{ translate('complete') }}</small>@endif</p>
+                        <p><b class="k-num">{{ number_format($item->qty_received) }}</b> {{ lcfirst(translate('of')) }} <span class="k-num">{{ number_format($item->qty_ordered) }}</span>@if ($item->outstanding() > 0)<small>{{ translate('outstanding') }}: <span class="k-num">{{ number_format($item->outstanding()) }}</span></small>@else<small><x-k.icon name="check" :size="14" />{{ translate('complete') }}</small>@endif</p>
                         <span class="k-checked__bar" aria-hidden="true"><i style="--k-part:{{ $item->qty_ordered > 0 ? round($item->qty_received / $item->qty_ordered, 4) : 0 }}"></i></span>
                     </div>
                     <div class="k-checked__money">

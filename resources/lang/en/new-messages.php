@@ -5621,7 +5621,7 @@ return [
 	'seller_payouts' => 'Seller payouts',
 	'seller_scorecard' => 'Seller scorecard',
 	'seller_shipping' => 'Seller shipping',
-	'seller_sla' => 'Seller sla',
+	'seller_sla' => 'Seller service level',
 	'seller_staff' => 'Seller staff',
 	'seller_standing' => 'Seller standing',
 	'seller_token' => 'Seller token',
@@ -18092,4 +18092,7 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'No goods are written on this parcel.',
 	'city_method_exact_name' => 'The same name',
 	'city_method_discovery' => 'Found when the cities were fetched',
+	'its_goods_are_sold_in' => 'Its goods are sold in',
+	'shops_looked_at' => 'Shops looked at',
+	'limits_still_crossed' => 'Limits still crossed',
 ];

@@ -11,7 +11,7 @@
 @endphp
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('seller_automation')" :subtitle="translate('rules_the_shops_wrote_and_what_they_do_while_nobody_looks')" />
         @include('admin-views.marketplace.seller-operations._nav')

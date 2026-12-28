@@ -12,7 +12,7 @@
         <p><x-k.icon :name="$log->success ? 'check' : ($isSilent ? 'hourglass' : 'alert')" :size="17" /><b><bdi>{{ $carrier }}</bdi></b><span>{{ translate($log->success ? 'it_answered' : ($isSilent ? 'no_answer_came' : 'it_refused')) }}</span></p>
         @if ($log->error_message)<p class="k-talk__why"><bdi>{{ \Illuminate\Support\Str::limit($log->error_message, 160) }}</bdi></p>@endif
         <details>
-            <summary>@if ($log->duration_ms !== null)<span>{{ translate('it_took') }}: <span class="k-num">{{ round($log->duration_ms / 1000, 2) }}</span> {{ translate('seconds_short') }}</span>@endif<b>{{ translate('for_the_technician') }}<x-k.icon name="chevron-down" :size="15" /></b></summary>
+            <summary>@if ($log->duration_ms !== null)<span>{{ translate('it_took') }}: <span class="k-num">{{ round($log->duration_ms / 1000, 2) }}</span> {{ lcfirst(translate('seconds_short')) }}</span>@endif<b>{{ translate('for_the_technician') }}<x-k.icon name="chevron-down" :size="15" /></b></summary>
             @include('admin-views.fulfillment.partials._call-details')
         </details>
     </div>

@@ -33,7 +33,7 @@
                     </x-k.field>
                     <x-k.field :label="translate('region')" for="parcel-region"><input type="text" name="region" id="parcel-region" value="{{ $preview['input']['region'] ?? '' }}" class="form-control"></x-k.field>
                     <div class="k-newone__two">
-                        <x-k.field :label="translate('weight')" for="parcel-weight"><span class="k-unit"><input type="number" step="0.01" min="0" name="weight" id="parcel-weight" value="{{ $preview['input']['weight'] ?? '' }}" class="form-control" inputmode="decimal"><span class="k-unit__of">{{ translate('kilogram_short') }}</span></span></x-k.field>
+                        <x-k.field :label="translate('weight')" for="parcel-weight"><span class="k-unit"><input type="number" step="0.01" min="0" name="weight" id="parcel-weight" value="{{ $preview['input']['weight'] ?? '' }}" class="form-control" inputmode="decimal"><span class="k-unit__of">{{ lcfirst(translate('kilogram_short')) }}</span></span></x-k.field>
                         <x-k.field :label="translate('order_value')" for="parcel-value"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" name="order_value" id="parcel-value" value="{{ $preview['input']['order_value'] ?? '' }}" class="form-control" inputmode="decimal"></x-k.field>
                     </div>
                     <button class="k-btn k-btn--primary">{{ translate('what_does_it_cost') }}</button>

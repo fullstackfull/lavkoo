@@ -14518,4 +14518,7 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'En este paquete no hay productos anotados.',
 	'city_method_exact_name' => 'El mismo nombre',
 	'city_method_discovery' => 'Encontrada al traer las ciudades',
+	'its_goods_are_sold_in' => 'Sus productos se venden en',
+	'shops_looked_at' => 'Tiendas revisadas',
+	'limits_still_crossed' => 'Límites aún superados',
 ];

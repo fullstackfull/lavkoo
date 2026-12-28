@@ -15540,4 +15540,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'no_goods_are_written_on_this_parcel' => 'لم تُكتب منتجات على هذه الشحنة.',
 	'city_method_exact_name' => 'الاسم نفسه',
 	'city_method_discovery' => 'وُجدت عند جلب المدن',
+	'its_goods_are_sold_in' => 'بضاعته تُباع في',
+	'shops_looked_at' => 'المتاجر التي فُحصت',
+	'limits_still_crossed' => 'حدود ما زالت متجاوَزة',
 ];

@@ -7352,4 +7352,7 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'এই পার্সেলে কোনো পণ্য লেখা নেই।',
 	'city_method_exact_name' => 'একই নাম',
 	'city_method_discovery' => 'শহর আনার সময় পাওয়া গেছে',
+	'its_goods_are_sold_in' => 'এর পণ্য বিক্রি হয়',
+	'shops_looked_at' => 'যাচাই করা দোকান',
+	'limits_still_crossed' => 'এখনও অতিক্রান্ত সীমা',
 ];

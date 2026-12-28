@@ -19,7 +19,8 @@
 .k-house__what { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: 14px; color: var(--p-text-2); > span { display: inline-flex; gap: 5px; } b { font-weight: 600; color: var(--p-text); } }
 .k-house__more { display: flex; align-content: flex-start; flex-wrap: wrap; gap: 0 12px; margin: 0; font-size: 13px; line-height: 1.6; color: var(--p-muted); }
 .k-house__default { font-weight: 700; color: var(--p-sand); }
-.k-house__markets { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; li { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--p-text-2); } }
+.k-house__for.k-house__for { margin: 8px 0 0; font-size: 13px; color: var(--p-muted); }
+.k-house__markets { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; padding: 0; list-style: none; li { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--p-text-2); } }
 .k-pane .k-street__key.k-street__key { margin-top: 30px; }
 .k-street__key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 14px 14px 0; border-top: 1px solid var(--p-line); font-size: 13px; color: var(--p-muted); b { color: var(--p-text); } }
 
