@@ -86,6 +86,7 @@ class WarehouseController extends BaseController
         ]);
         $validated['seller_id'] = null;
         $validated['is_default'] = (bool) ($validated['is_default'] ?? false);
+        $validated['status'] = Warehouse::STATUS_ACTIVE;
         $validated['created_by'] = auth('admin')->id();
 
         // Only one default platform warehouse at a time.

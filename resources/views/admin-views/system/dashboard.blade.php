@@ -78,8 +78,8 @@
                     </div>
                     <fieldset class="k-desk__days" id="k-desk-days" @if ($period !== ReportWindow::CUSTOM) hidden @endif>
                         <legend class="visually-hidden">{{ translate('choose_the_days') }}</legend>
-                        <label><span>{{ translate('from') }}</span><input class="k-pick" type="date" name="from" value="{{ session('statistics_days.from', now()->startOfMonth()->toDateString()) }}" max="{{ now()->toDateString() }}"></label>
-                        <label><span>{{ translate('to') }}</span><input class="k-pick" type="date" name="to" value="{{ session('statistics_days.to', now()->toDateString()) }}" max="{{ now()->toDateString() }}"></label>
+                        <label class="k-day"><span>{{ translate('from') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="from" value="{{ session('statistics_days.from', now()->startOfMonth()->toDateString()) }}" max="{{ now()->toDateString() }}"></label>
+                        <label class="k-day"><span>{{ translate('to') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="to" value="{{ session('statistics_days.to', now()->toDateString()) }}" max="{{ now()->toDateString() }}"></label>
                         <x-k.button type="submit" variant="primary">{{ translate('apply') }}</x-k.button>
                     </fieldset>
                 </form>

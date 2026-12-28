@@ -46,7 +46,7 @@
             <p class="k-signature" dir="ltr">@include('admin-views.telemetry.developer._verb', ['method' => $error['method']]) @include('admin-views.telemetry.developer._address', ['path' => $error['route'] ?: '—']) <b class="k-num is-bad">{{ $error['status'] ?? '—' }}</b></p>
             <p>{{ dateForItsReaders(date: $error['created_at'], format: 'j F Y، g:i a') }} · <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'group' => $error['group_id']]) }}">{{ translate('all_errors_of_this_kind') }}</a></p>
             @if ($error['context'] !== '')
-                <details class="k-unfold"><summary>{{ translate('what_was_asked') }}</summary>@include('admin-views.telemetry.developer._code', ['code' => $error['context'], 'language' => 'json'])</details>
+                <details class="k-unfold"><summary>{{ translate('what_was_requested') }}</summary>@include('admin-views.telemetry.developer._code', ['code' => $error['context'], 'language' => 'json'])</details>
             @endif
             @if ($error['stack_trace'] !== '')
                 <details class="k-unfold"><summary>{{ translate('where_in_the_code') }}</summary>@include('admin-views.telemetry.developer._code', ['code' => $error['stack_trace'], 'language' => 'http'])</details>

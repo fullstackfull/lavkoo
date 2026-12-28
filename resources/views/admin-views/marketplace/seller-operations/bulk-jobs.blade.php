@@ -5,7 +5,7 @@
 @php $standings = ['queued' => 'still_in_the_queue', 'processing' => 'running_now', 'completed' => 'all_done', 'partial' => 'done_but_not_all', 'failed' => 'it_did_not_work']; @endphp
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('bulk_operations')" :subtitle="translate('price_and_stock_changes_sellers_made_in_bulk_and_how_far_each_got')" />
         @include('admin-views.marketplace.seller-operations._nav')
