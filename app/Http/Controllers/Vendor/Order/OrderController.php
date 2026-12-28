@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\Order;
 
 use App\Enums\LedgerActor;
 use App\Enums\PagedList;
+use App\Services\Catalog\ProductCodeScope;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
@@ -602,11 +603,19 @@ class OrderController extends BaseController
         $isOrderOnlyDigital = $orderService->getCheckIsOrderOnlyDigital(order: $order);
         $previousOrder = $this->orderRepo->getPreviousFirstOrderWhere(id: $id, params: ['seller_id' => $vendorId, 'seller_is' => 'seller']);
         $nextOrder = $this->orderRepo->getNextFirstOrderWhere(id: $id, params: ['seller_id' => $vendorId, 'seller_is' => 'seller']);
-        $allProductsList = $this->productRepo->getListWhere(filters: ['added_by' => 'in_house'], relations: [
-            'brand',
-            'category',
-            'seller.shop',
-        ], dataLimit: 10);
+        // What the search of the edit window offers before a word is typed: goods of this shop only, as the search itself answers. A product of the platform stood here
+        // and could never be opened, because an order takes the goods of its own shop.
+        $allProductsList = $this->productRepo->getListWithScope(
+            orderBy: ['id' => 'desc'],
+            scope: 'active',
+            filters: [
+                'added_by' => 'seller',
+                'seller_id' => $order['seller_id'],
+                'storefront_country' => app(ProductCodeScope::class)->countryOfOrder(orderId: $order['id']),
+            ],
+            relations: ['brand', 'category', 'seller.shop'],
+            dataLimit: 10,
+        );
         $isOrderEditable = $this->orderEditService->checkIsOrderEditable(order: $order, type: 'vendor');
         Session::forget($this->orderEditService->getOrderEditSessionKey(orderId: $order['id']));
         // The SHOP's own deliveries. `seller_id` alone is not a shop: every in-house order carries `seller_id` 1 (CartManager writes
