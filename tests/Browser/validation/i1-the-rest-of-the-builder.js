@@ -491,7 +491,8 @@ const groups = {
             await go(page, '/admin/app-carousel');
             const held = () => JSON.parse(one('SELECT images FROM app_carousel_settings LIMIT 1') || '[]').length;
             const was = held();
-            await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), button('BT-327ab76106').first().click()]);
+            await button('BT-327ab76106').first().click();
+            await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('.swal2-confirm').click()]);
 
             return { was, now: held() };
         });

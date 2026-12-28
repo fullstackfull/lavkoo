@@ -9,8 +9,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three ribbons on a rail, each as long as what the platform took upon itself for delivery, coupons and invitations, then its days and its lines"
     },
     "resources/views/admin-views/transaction/expense_transaction_summary_report_pdf.blade.php": {
         "name": "Transaction: expense transaction summary report pdf",
@@ -28,8 +29,9 @@
         ],
         "tables": 1,
         "fields": 6,
-        "old look": 8,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An open book on the night stage: what came in on one page, way by way, what went back on the other, a book for each currency; beneath it the skyline of the period with the period before and the lines whose thirteen further figures open under them"
     },
     "resources/views/admin-views/transaction/order_transaction_summary_report_pdf.blade.php": {
         "name": "Transaction: order transaction summary report pdf",
@@ -68,8 +70,9 @@
         ],
         "tables": 1,
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A gift card tied with a ribbon for each currency given into the wallets, and the list of whom it was given to; a gift box says when nothing was given"
     },
     "resources/views/admin-views/transaction/wallet_bonus_report_pdf.blade.php": {
         "name": "Transaction: wallet bonus report pdf",

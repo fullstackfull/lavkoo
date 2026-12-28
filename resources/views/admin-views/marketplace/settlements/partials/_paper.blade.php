@@ -3,15 +3,15 @@
     $written = static fn (string|float|null $amount): string => $settlementCurrency->format(amount: $amount, currency: $settlement->currency);
     $byKind = $entries->groupBy(static fn ($entry): string => $entry->entry_type . '|' . $settlementCurrency->of(label: $entry->currency));
 @endphp
-<article class="k-sheet">
-    <header class="k-sheet__head">
+<article class="k-letter">
+    <header class="k-letter__head">
         @include('admin-views.marketplace.partials._shop', ['id' => $settlement->seller_id, 'href' => route('admin.marketplace.ledger', $settlement->seller_id)])
-        <p class="k-sheet__period">
+        <p class="k-letter__period">
             <small>{{ translate('period') }}</small>
             <span><time>{{ $settlement->period_start ? dateForItsReaders($settlement->period_start, 'j M Y') : '—' }}</time> – <time>{{ $settlement->period_end ? dateForItsReaders($settlement->period_end, 'j M Y') : '—' }}</time></span>
         </p>
     </header>
-    <dl class="k-sheet__lines">
+    <dl class="k-letter__lines">
         <div class="is-side"><dt>{{ translate('opening_balance') }}</dt><dd><b class="k-num" data-k-figure>{{ $written($settlement->opening_balance) }}</b></dd></div>
         @foreach ($byKind as $kind => $ofKind)
             @php($sum = $ofKind->sum('credit') - $ofKind->sum('debit'))

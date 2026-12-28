@@ -7,9 +7,10 @@
         "forms": [
             "admin.app-carousel.update"
         ],
-        "fields": 5,
+        "fields": 3,
         "uploads": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The phone stands in the middle of its own pictures: they run behind it and turn as in the app, with the lines over them, and the row below shows their order, the new ones and those whose file is gone."
     }
 }

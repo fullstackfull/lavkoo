@@ -54,10 +54,10 @@
             "admin.marketplace.brand-registry.revoke",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 5,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Seals in wax: a shop's word about a brand, what it showed for it and how many listings a seal would touch; asked for is a dotted place, given is wax, refused is broken."
     },
     "resources/views/admin-views/marketplace/category-governance.blade.php": {
         "name": "Category governance",
@@ -173,11 +173,13 @@
         "address": "/admin/marketplace/product-moderation",
         "seen by": "the head office",
         "forms": [
+            "admin.marketplace.product-moderation.index",
             "admin.marketplace.product-moderation.moderate"
         ],
         "fields": 4,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product in the shop's niche as a customer meets it, with what is missing said beside it, and the decision as four keys beneath; those that wait stand in small niches, the oldest first."
     },
     "resources/views/admin-views/marketplace/purchase-order-create.blade.php": {
         "name": "New purchase order",
@@ -338,16 +340,19 @@
         "kind": "page",
         "address": "/admin/marketplace/seller-verification",
         "seen by": "the head office",
+        "windows": [
+            "kyc-settings"
+        ],
         "forms": [
             "admin.marketplace.seller-verification.approve",
             "admin.marketplace.seller-verification.reject",
             "admin.marketplace.seller-verification.settings",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 5,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A folder for each shop, who waits longest on top: its papers lie side by side, a paper never sent is a dotted place, and the gate at the head says what every shop must show and whether payouts wait for it."
     },
     "resources/views/admin-views/marketplace/settlements/index.blade.php": {
         "name": "Vendor settlements",

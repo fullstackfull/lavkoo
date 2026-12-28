@@ -6,7 +6,7 @@
 --}}
 @php
     $what = $req->payload ?? [];
-    $said = static fn (mixed $value): mixed => is_bool($value) ? translate($value ? 'on' : 'off') : $value;
+    $said = static fn (mixed $value): mixed => is_bool($value) ? ($value ? translate('on') : translate('off')) : $value;
 @endphp
 @if (\App\Services\Approvals\GuardedAction::ofWorkflow($req->workflow))
     <blockquote class="k-deed__why"><p><bdi>{{ $req->request_note }}</bdi></p>@if ($asker)<cite>{{ translate('asked_by') }}: <b dir="auto">{{ $asker }}</b></cite>@endif</blockquote>

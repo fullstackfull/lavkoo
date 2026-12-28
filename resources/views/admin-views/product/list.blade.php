@@ -83,7 +83,7 @@
 
         @if (!$isInHouse)
             <x-k.way :label="$title">
-                @foreach ([1 => translate('approved_products'), 0 => translate('new_Products_Requests'), 2 => translate('denied_Products')] as $answer => $name)
+                @foreach ([1 => translate('approved_Products'), 0 => translate('new_Products_Requests'), 2 => translate('denied_Products')] as $answer => $name)
                     <x-k.way-to :href="route('admin.products.list', ['type' => request('type'), 'request_status' => $answer] + array_intersect_key($currentFilters, ['seller_id' => 1]))" :open="request('request_status') === (string) $answer">{{ $name }} <span class="k-num">{{ number_format($requests[$answer] ?? 0) }}</span></x-k.way-to>
                 @endforeach
             </x-k.way>

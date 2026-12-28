@@ -7,7 +7,7 @@
     <header>
         <p class="k-deed__number"><bdi>{{ $req->reference }}</bdi> @if ($req->created_at)<time>{{ dateForItsReaders($req->created_at, 'j M Y, H:i') }}</time>@endif</p>
         <h3>{{ translate($req->workflow) }}</h3>
-        @if ($inbox->subjectOf($req))<p>{{ $inbox->subjectOf($req) }}</p>@endif
+        @if ($req->subject_type)<p>{{ $inbox->subjectOf($req) }}</p>@endif
         @if ($req->amount !== null)<strong class="k-num">{{ $inbox->amountOf($req) }}</strong>@endif
         @if ($standing !== 'pending')<span class="k-stamp">{{ translate($standing) }}</span>@endif
     </header>
