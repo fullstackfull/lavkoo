@@ -86,6 +86,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_REQUESTS_ARE_CHOSEN_BY_LINKS = 'the four states stand over the envelopes as links to the same page with ?status=, which keep the search and lead the file along; the address the list was asked from still answers';
 
+    private const NO_SCRIPT_ASKS_FOR_THESE_WORDS = 'the words and the picture belonged to the script of an older picker with the id coba, which these pages no longer have; the picker they do have carries its words on itself';
+
+    private const THE_PAPERS_LIE_ON_ONE_DESK = 'the papers of a person lie side by side on one desk and are all seen, so nothing slides';
+
+    private const THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE = 'no script wrote into this line; the key under the two passwords says at once whether they were written alike';
+
     private const THE_CHOICES_STAND_OPEN = 'the states and the two ways of the payment stand over the list as ticks that are all seen, in the same #status and #payment the script reads; there is no list to unfold and no leaf to turn';
 
     private const A_WINDOW_THAT_SENT_NOTHING = 'its form named no address and no button opened it; the window #take-cash stands there now and sends the counted sum where the page of the hand-over does';
@@ -931,6 +937,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: #get-status-filter-route' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
         'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: .custom-select' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
         'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: .status-filter' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: #coba-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: data-url' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/index.blade.php :: #coba-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: data-url' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/index.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: .pass' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
