@@ -28,7 +28,7 @@
         <span class="k-vial__name"><bdi>{{ $one['name'] ?? '#' . $b->product_id }}</bdi></span>
         <span class="k-vial__more">
             @if ($b->batch_number)<span>{{ translate('batch') }}: <bdi class="k-num">{{ $b->batch_number }}</bdi></span>@endif
-            <span>{{ translate('units') }}: <b class="k-num">{{ number_format($b->quantity) }}</b>@if ($b->initial_quantity > $b->quantity) {{ translate('of') }} <span class="k-num">{{ number_format($b->initial_quantity) }}</span>@endif</span>
+            <span>{{ translate('units') }}: <b class="k-num">{{ number_format($b->quantity) }}</b>@if ($b->initial_quantity > $b->quantity) {{ lcfirst(translate('of')) }} <span class="k-num">{{ number_format($b->initial_quantity) }}</span>@endif</span>
         </span>
         @if ($b->note)<span class="k-vial__note"><bdi>{{ $b->note }}</bdi></span>@endif
         @if ($b->status === 'active' && $b->quantity > 0)

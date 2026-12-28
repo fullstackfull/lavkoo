@@ -90,7 +90,7 @@ class SlaController extends BaseController
     {
         $evaluated = $this->sla->evaluateAll();
         $open = Schema::hasTable('seller_sla_breaches') ? SellerSlaBreach::open()->count() : 0;
-        ToastMagic::success(translate('evaluated') . ' ' . $evaluated . ' ' . translate('sellers') . ' — ' . $open . ' ' . translate('open_breaches'));
+        ToastMagic::success(translate('shops_looked_at') . ': ' . $evaluated . ' — ' . translate('limits_still_crossed') . ': ' . $open);
 
         return back();
     }

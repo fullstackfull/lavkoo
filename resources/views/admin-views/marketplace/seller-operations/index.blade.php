@@ -8,7 +8,7 @@
 @endphp
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('seller_operations')" :subtitle="translate('which_shop_needs_you_and_for_what')" />
         @include('admin-views.marketplace.seller-operations._nav')

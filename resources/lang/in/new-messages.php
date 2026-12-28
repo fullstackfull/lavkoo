@@ -7794,4 +7794,7 @@ return [
 	'for_example_the_night_desk' => 'जैसे: रात की डेस्क',
 	'add_to_the_book' => 'पुस्तिका में जोड़ें',
 	'change_this_number' => 'यह नंबर बदलें',
+	'its_goods_are_sold_in' => 'इसका सामान यहाँ बिकता है',
+	'shops_looked_at' => 'जाँची गई दुकानें',
+	'limits_still_crossed' => 'अब भी पार की गई सीमाएँ',
 ];

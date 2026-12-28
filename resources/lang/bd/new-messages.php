@@ -7943,4 +7943,7 @@ return [
 	'for_example_the_night_desk' => 'যেমন: রাতের ডেস্ক',
 	'add_to_the_book' => 'খাতায় যোগ করুন',
 	'change_this_number' => 'এই নম্বর বদলান',
+	'its_goods_are_sold_in' => 'এর পণ্য বিক্রি হয়',
+	'shops_looked_at' => 'যাচাই করা দোকান',
+	'limits_still_crossed' => 'এখনও অতিক্রান্ত সীমা',
 ];

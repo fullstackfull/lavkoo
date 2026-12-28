@@ -2,7 +2,7 @@
     use App\Models\Warehouse;
     use App\Services\Storefront\StorefrontChoice;
 
-    $isOpen = $warehouse->status === Warehouse::STATUS_ACTIVE;
+    $isOpen = $warehouse->status !== Warehouse::STATUS_INACTIVE;
     $house = $street['houses'][$warehouse->id];
     $here = $breakdown === null ? null : ($breakdown['by_warehouse'][$warehouse->id] ?? 0);
 @endphp
@@ -34,7 +34,8 @@
         @if ($warehouse->address)<bdi>{{ $warehouse->address }}</bdi>@endif
     </p>
     @if ($house['markets'] !== [])
-        <ul class="k-house__markets">
+        <p class="k-house__for" id="house-{{ $warehouse->id }}-for">{{ translate('its_goods_are_sold_in') }}</p>
+        <ul class="k-house__markets" aria-labelledby="house-{{ $warehouse->id }}-for">
             @foreach ($house['markets'] as $market)
                 <li><x-k.flag :market="$market" :size="18" />{{ StorefrontChoice::nameOf(country: $market) }}</li>
             @endforeach

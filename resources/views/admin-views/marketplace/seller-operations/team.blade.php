@@ -3,7 +3,7 @@
 @section('title', translate('seller_staff'))
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('seller_staff')" :subtitle="translate('who_can_act_as_a_shop_besides_its_owner')" />
         @include('admin-views.marketplace.seller-operations._nav')

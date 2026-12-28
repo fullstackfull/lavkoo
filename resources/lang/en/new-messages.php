@@ -5621,7 +5621,7 @@ return [
 	'seller_payouts' => 'Seller payouts',
 	'seller_scorecard' => 'Seller scorecard',
 	'seller_shipping' => 'Seller shipping',
-	'seller_sla' => 'Seller sla',
+	'seller_sla' => 'Seller service level',
 	'seller_staff' => 'Seller staff',
 	'seller_standing' => 'Seller standing',
 	'seller_token' => 'Seller token',
@@ -18682,4 +18682,7 @@ return [
 	'for_example_the_night_desk' => 'For example: the night desk',
 	'add_to_the_book' => 'Add to the book',
 	'change_this_number' => 'Change this number',
+	'its_goods_are_sold_in' => 'Its goods are sold in',
+	'shops_looked_at' => 'Shops looked at',
+	'limits_still_crossed' => 'Limits still crossed',
 ];

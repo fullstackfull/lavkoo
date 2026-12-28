@@ -16130,4 +16130,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'for_example_the_night_desk' => 'مثلًا: مكتب المناوبة الليلية',
 	'add_to_the_book' => 'أضف إلى الدفتر',
 	'change_this_number' => 'تعديل هذا الرقم',
+	'its_goods_are_sold_in' => 'بضاعته تُباع في',
+	'shops_looked_at' => 'المتاجر التي فُحصت',
+	'limits_still_crossed' => 'حدود ما زالت متجاوَزة',
 ];

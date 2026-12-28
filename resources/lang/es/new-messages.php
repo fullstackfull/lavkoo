@@ -15109,4 +15109,7 @@ return [
 	'for_example_the_night_desk' => 'Por ejemplo: el turno de noche',
 	'add_to_the_book' => 'Añadir a la agenda',
 	'change_this_number' => 'Cambiar este número',
+	'its_goods_are_sold_in' => 'Sus productos se venden en',
+	'shops_looked_at' => 'Tiendas revisadas',
+	'limits_still_crossed' => 'Límites aún superados',
 ];
