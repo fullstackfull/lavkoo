@@ -6,7 +6,7 @@
 <li class="k-proof is-{{ $isOver ? 'expired' : $doc->status }}">
     @if ($doc->file_path)
         <a class="k-proof__sheet" href="{{ route('admin.marketplace.seller-verification.document', $doc->id) }}" target="_blank" rel="noopener" aria-label="{{ translate('view') }} {{ translate($doc->document_type) }}">
-            @if ($isPicture)<img src="{{ route('admin.marketplace.seller-verification.document', $doc->id) }}" alt="" width="150" height="200" loading="lazy">@else<x-k.icon name="document" :size="34" />@endif
+            @if ($isPicture)<img src="{{ route('admin.marketplace.seller-verification.document', $doc->id) }}" alt="" width="150" height="200" loading="lazy">@else<x-k.icon name="file-text" :size="34" />@endif
         </a>
     @else
         <div class="k-proof__sheet"><span>{{ translate('no_scan_was_sent') }}</span></div>

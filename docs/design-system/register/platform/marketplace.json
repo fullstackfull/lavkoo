@@ -54,10 +54,10 @@
             "admin.marketplace.brand-registry.revoke",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 5,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Seals in wax: a shop's word about a brand, what it showed for it and how many listings a seal would touch; asked for is a dotted place, given is wax, refused is broken."
     },
     "resources/views/admin-views/marketplace/category-governance.blade.php": {
         "name": "Category governance",
