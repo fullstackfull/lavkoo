@@ -3,125 +3,87 @@
 @section('title', translate('shipping_zones'))
 
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-shipping-fast"></i> {{ translate('shipping_zones') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('price_shipping_by_destination_and_weight_where_no_zone_matches_the_existing_flat_shipping_applies') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('shipping_zones')" :subtitle="translate('how_much_a_parcel_costs_by_where_it_goes_and_what_it_weighs')">
+            <x-slot:actions>
+                <button type="button" class="k-btn k-btn--primary" data-bs-toggle="offcanvas" data-bs-target="#new-zone" aria-controls="new-zone"><x-k.icon name="plus" :size="16" />{{ translate('add_zone') }}</button>
+            </x-slot:actions>
+        </x-k.page-header>
 
-        <div class="card mb-3">
-            <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div>
-                    <h5 class="mb-1">{{ translate('charge_zone_shipping_at_web_checkout') }}</h5>
-                    <p class="mb-0 fs-12 text-muted">{{ translate('when_on_web_checkout_charges_the_zone_rate_for_the_destination_falling_back_to_the_chosen_method_where_no_zone_matches_off_by_default') }}.</p>
-                </div>
-                <form action="{{ route('admin.marketplace.shipping-zones.toggle') }}" method="post" class="d-flex align-items-center gap-2">
+        <div class="k-far">
+            <aside class="k-pane k-night k-far__ask">
+                <form action="{{ route('admin.marketplace.shipping-zones.toggle') }}" method="post" class="k-far__switch">
                     @csrf
                     <input type="hidden" name="status" value="{{ $zoneShippingEnabled ? 0 : 1 }}">
-                    <span class="k-badge {{ $zoneShippingEnabled ? 'k-badge--success' : '' }}">
-                        {{ $zoneShippingEnabled ? translate('enabled') : translate('Disabled') }}
+                    <span @class(['is-on' => $zoneShippingEnabled])>
+                        <b>{{ $zoneShippingEnabled ? translate('the_shop_charges_by_zone') : translate('the_shop_does_not_charge_by_zone') }}</b>
+                        <small>{{ $zoneShippingEnabled ? translate('where_no_zone_fits_the_usual_delivery_price_stays') : translate('everyone_pays_the_usual_delivery_price') }}</small>
                     </span>
-                    <button class="btn btn-sm {{ $zoneShippingEnabled ? 'btn-outline-danger' : 'btn-primary' }}">
+                    <button class="k-btn {{ $zoneShippingEnabled ? 'k-btn--secondary' : 'k-btn--primary' }}" data-k-sure="{{ translate('change_it_for_all_customers') }}">
                         {{ $zoneShippingEnabled ? translate('turn_off') : translate('turn_on') }}
                     </button>
                 </form>
-            </div>
-        </div>
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('add_zone') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.marketplace.shipping-zones.store') }}" method="post" class="row g-2">
-                            @csrf
-                            <div class="col-12"><label class="form-label fs-12">{{ translate('name') }} *</label>
-                                <input type="text" name="name" class="form-control form-control-sm" required maxlength="191"></div>
-                            <div class="col-12"><label class="form-label fs-12">{{ translate('countries_comma_separated') }}</label>
-                                <input type="text" name="countries" class="form-control form-control-sm" placeholder="Syria, Lebanon — {{ translate('blank_means_rest_of_world') }}"></div>
-                            <div class="col-12"><label class="form-label fs-12">{{ translate('regions_comma_separated') }} <span class="text-muted">({{ translate('optional') }})</span></label>
-                                <input type="text" name="regions" class="form-control form-control-sm" placeholder="Latakia, Tartus"></div>
-                            <div class="col-4"><label class="form-label fs-12">{{ translate('base_cost') }} *</label>
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="base_cost" class="form-control form-control-sm" min="0" value="0" required></div>
-                            <div class="col-4"><label class="form-label fs-12">{{ translate('per_kg') }}</label>
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="per_kg_cost" class="form-control form-control-sm" min="0" value="0"></div>
-                            <div class="col-4"><label class="form-label fs-12">{{ translate('free_over') }}</label>
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="free_over" class="form-control form-control-sm" min="0" placeholder="—"></div>
-                            <div class="col-6"><label class="form-label fs-12">{{ translate('priority') }}</label>
-                                <input type="number" name="priority" class="form-control form-control-sm" min="0" value="10"></div>
-                            <div class="col-6 d-flex align-items-end justify-content-end"><button class="btn btn-primary btn-sm">{{ translate('save') }}</button></div>
-                        </form>
+                <form method="get" class="k-far__parcel">
+                    <h2>{{ translate('try_a_parcel') }}</h2>
+                    <x-k.field :label="translate('goes_to')" for="parcel-country">
+                        <input type="text" name="country" id="parcel-country" list="places-of-addresses" value="{{ $preview['input']['country'] ?? '' }}" class="form-control" placeholder="{{ translate('country') }}" autocomplete="off">
+                        <datalist id="places-of-addresses">@foreach ($places as $place)<option value="{{ $place }}"></option>@endforeach</datalist>
+                    </x-k.field>
+                    <x-k.field :label="translate('region')" for="parcel-region"><input type="text" name="region" id="parcel-region" value="{{ $preview['input']['region'] ?? '' }}" class="form-control"></x-k.field>
+                    <div class="k-newone__two">
+                        <x-k.field :label="translate('weight')" for="parcel-weight"><span class="k-unit"><input type="number" step="0.01" min="0" name="weight" id="parcel-weight" value="{{ $preview['input']['weight'] ?? '' }}" class="form-control" inputmode="decimal"><span class="k-unit__of">kg</span></span></x-k.field>
+                        <x-k.field :label="translate('order_value')" for="parcel-value"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" name="order_value" id="parcel-value" value="{{ $preview['input']['order_value'] ?? '' }}" class="form-control" inputmode="decimal"></x-k.field>
                     </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('rate_preview') }}</h5></div>
-                    <div class="card-body">
-                        <form method="get" class="row g-2">
-                            <div class="col-6"><input type="text" name="country" value="{{ $preview['input']['country'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('country') }}"></div>
-                            <div class="col-6"><input type="text" name="region" value="{{ $preview['input']['region'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('region') }}"></div>
-                            <div class="col-6"><input type="number" step="0.01" name="weight" value="{{ $preview['input']['weight'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('weight') }} (kg)"></div>
-                            <div class="col-6"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="order_value" value="{{ $preview['input']['order_value'] ?? '' }}" class="form-control form-control-sm" placeholder="{{ translate('order_value') }}"></div>
-                            <div class="col-12 d-flex justify-content-end"><button class="btn btn-outline-primary btn-sm">{{ translate('preview') }}</button></div>
-                        </form>
-                        @if ($preview)
-                            <hr class="my-2">
-                            @if ($preview['result'])
-                                <div class="fs-13">{{ translate('zone') }}: <strong>{{ $preview['result']['zone']->name }}</strong></div>
-                                <div class="h4 mb-0">
-                                    @if ($preview['result']['free'])
-                                        <span class="text-success">{{ translate('free') }}</span>
-                                    @else
-                                        {{ amountWithoutCode(amount: $preview['result']['cost']) }}
-                                    @endif
-                                </div>
-                            @else
-                                <div class="fs-12 text-muted">{{ translate('no_zone_matches_this_destination_flat_shipping_would_apply') }}.</div>
-                            @endif
+                    <button class="k-btn k-btn--primary">{{ translate('what_does_it_cost') }}</button>
+                </form>
+                @if ($preview)
+                    <div class="k-far__answer" role="status">
+                        @if ($preview['result'])
+                            <strong>@if ($preview['result']['free']){{ translate('free') }}@else<span class="k-num">{{ amountWithoutCode(amount: $preview['result']['cost']) }}</span>@endif</strong>
+                            <p>{{ translate('it_falls_into') }}: <b><bdi>{{ $preview['result']['zone']->name }}</bdi></b></p>
+                        @else
+                            <p>{{ translate('no_zone_matches_this_destination_flat_shipping_would_apply') }}</p>
                         @endif
                     </div>
-                </div>
-            </div>
+                @endif
+            </aside>
 
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('all_zones') }}</h5></div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead><tr>
-                                    <th>{{ translate('name') }}</th><th>{{ translate('countries') }}</th>
-                                    <th class="text-end">{{ translate('base_cost') }}</th><th class="text-end">{{ translate('per_kg') }}</th>
-                                    <th class="text-end">{{ translate('free_over') }}</th><th>{{ translate('status') }}</th><th></th>
-                                </tr></thead>
-                                <tbody>
-                                @forelse ($zones as $z)
-                                    <tr>
-                                        <td>{{ $z->name }}
-                                            @if(!empty($z->regions))<div class="fs-10 text-muted">{{ implode(', ', $z->regions) }}</div>@endif
-                                            <span class="fs-10 text-muted">{{ translate('priority') }} {{ $z->priority }}</span>
-                                        </td>
-                                        <td class="fs-12">{{ !empty($z->countries) ? implode(', ', $z->countries) : translate('rest_of_world') }}</td>
-                                        <td class="text-end">{{ amountWithoutCode(amount: $z->base_cost) }}</td>
-                                        <td class="text-end">{{ amountWithoutCode(amount: $z->per_kg_cost) }}</td>
-                                        <td class="text-end">{{ $z->free_over !== null ? amountWithoutCode(amount: $z->free_over) : '—' }}</td>
-                                        <td><span class="k-badge k-badge--{{ $z->status === 'active' ? 'success' : 'secondary' }}">{{ translate($z->status) }}</span></td>
-                                        <td class="text-end">
-                                            <form action="{{ route('admin.marketplace.shipping-zones.destroy', $z->id) }}" method="post" onsubmit="return confirm('{{ translate('are_you_sure') }}')">
-                                                @csrf @method('DELETE')
-                                                <button class="btn btn-sm btn-outline-danger">{{ translate('delete') }}</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="7" class="text-center text-muted py-4">{{ translate('no_shipping_zones_yet') }}</td></tr>
-                                @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <section class="k-far__road" aria-label="{{ translate('all_zones') }}">
+                @if ($zones->isEmpty())
+                    <x-k.empty scene="pin" :title="translate('no_shipping_zones_yet')" :text="translate('until_there_is_one_everyone_pays_the_usual_delivery_price')" />
+                @else
+                    <p class="k-far__door"><x-k.icon name="store" :size="20" />{{ translate('asked_from_the_top_the_first_zone_that_fits_sets_the_price') }}</p>
+                    <ol>@foreach ($zones as $z)@include('admin-views.marketplace.partials.supply._zone')@endforeach</ol>
+                    <p @class(['k-far__end', 'is-found' => $preview && ! $preview['result']])>{{ translate('fits_nowhere') }}: {{ translate('the_usual_delivery_price') }}</p>
+                @endif
+            </section>
         </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-zone" aria-labelledby="new-zone-title" @if ($errors->any()) data-k-sent-back @endif>
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title" id="new-zone-title">{{ translate('add_zone') }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('close') }}"></button>
+        </div>
+        <form class="offcanvas-body k-newone" action="{{ route('admin.marketplace.shipping-zones.store') }}" method="post">
+            @csrf
+            <x-k.field :label="translate('name')" for="zone-name" required :error="$errors->first('name')"><input type="text" name="name" id="zone-name" class="form-control" required maxlength="191" value="{{ old('name') }}"></x-k.field>
+            <x-k.field :label="translate('countries')" for="zone-countries" :hint="translate('blank_means_rest_of_world')" :error="$errors->first('countries')">
+                <div class="k-places" data-k-writes="zone-countries">
+                    @foreach ($places as $market => $place)<button type="button" value="{{ $place }}" aria-pressed="false"><x-k.flag :market="$market" :size="18" />{{ App\Services\Storefront\StorefrontChoice::nameOf(country: $market) }}</button>@endforeach
+                </div>
+                <input type="text" name="countries" id="zone-countries" class="form-control" value="{{ old('countries') }}" dir="ltr" aria-label="{{ translate('countries_comma_separated') }}">
+            </x-k.field>
+            <x-k.field :label="translate('only_in_these_regions')" for="zone-regions" :hint="translate('regions_comma_separated')" :error="$errors->first('regions')"><input type="text" name="regions" id="zone-regions" class="form-control" value="{{ old('regions') }}"></x-k.field>
+            <div class="k-newone__two">
+                <x-k.field :label="translate('a_parcel_costs')" for="zone-base" required :error="$errors->first('base_cost')"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="base_cost" id="zone-base" class="form-control" min="0" value="{{ old('base_cost', 0) }}" required inputmode="decimal"></x-k.field>
+                <x-k.field :label="translate('and_for_each_kg')" for="zone-kg" :error="$errors->first('per_kg_cost')"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="per_kg_cost" id="zone-kg" class="form-control" min="0" value="{{ old('per_kg_cost', 0) }}" inputmode="decimal"></x-k.field>
+                <x-k.field :label="translate('free_over')" for="zone-free" :hint="translate('empty_means_never')" :error="$errors->first('free_over')"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="free_over" id="zone-free" class="form-control" min="0" value="{{ old('free_over') }}" inputmode="decimal"></x-k.field>
+                <x-k.field :label="translate('priority')" for="zone-priority" :hint="translate('the_smallest_is_asked_first')" :error="$errors->first('priority')"><input type="number" name="priority" id="zone-priority" class="form-control" min="0" value="{{ old('priority', 10) }}" inputmode="numeric"></x-k.field>
+            </div>
+            <button class="k-btn k-btn--primary">{{ translate('add_zone') }}</button>
+        </form>
     </div>
 @endsection

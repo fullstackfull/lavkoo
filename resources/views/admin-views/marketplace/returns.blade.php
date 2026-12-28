@@ -3,116 +3,62 @@
 @section('title', translate('returns'))
 
 @php
-    $statusMap = ['authorized' => 'info', 'in_transit' => 'warning', 'received' => 'secondary', 'restocked' => 'success', 'rejected' => 'danger'];
+    $places = ['' => ['all', null], 'authorized' => ['still_with_the_customer', 'home'], 'in_transit' => ['on_the_way_back', 'truck'], 'received' => ['came_and_stays_off_the_shelf', 'check'], 'restocked' => ['back_on_the_shelf', 'layers'], 'rejected' => ['not_taken_back', 'close']];
+    $all = array_sum($standing);
 @endphp
 
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-undo"></i> {{ translate('returns') }} <span class="fs-12 text-muted">(RMA)</span></h1>
-            <p class="mb-0 fs-12">{{ translate('authorize_returns_track_them_back_and_restock_on_receipt') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('returns')" :subtitle="translate('what_comes_back_from_customers_and_where_it_is_now')">
+            <x-slot:actions>
+                <button type="button" class="k-btn k-btn--primary" data-bs-toggle="offcanvas" data-bs-target="#new-return" aria-controls="new-return"><x-k.icon name="plus" :size="16" />{{ translate('let_a_customer_send_something_back') }}</button>
+            </x-slot:actions>
+        </x-k.page-header>
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('authorize_a_return') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.marketplace.returns.store') }}" method="post">
-                            @csrf
-                            <div class="row">
-                                <div class="col-6 mb-2"><label class="form-label fs-12">{{ translate('order_id') }}</label>
-                                    <input type="number" name="order_id" class="form-control form-control-sm" min="1"></div>
-                                <div class="col-6 mb-2"><label class="form-label fs-12">{{ translate('product_id') }}</label>
-                                    <input type="number" name="product_id" class="form-control form-control-sm" min="1"></div>
-                            </div>
-                            <div class="row">
-                                <div class="col-6 mb-2"><label class="form-label fs-12">{{ translate('refund_request_id') }}</label>
-                                    <input type="number" name="refund_request_id" class="form-control form-control-sm" min="1"></div>
-                                <div class="col-6 mb-2"><label class="form-label fs-12">{{ translate('qty') }} *</label>
-                                    <input type="number" name="qty" class="form-control form-control-sm" min="1" value="1" required></div>
-                            </div>
-                            <div class="mb-2"><label class="form-label fs-12">{{ translate('reason') }}</label>
-                                <input type="text" name="reason" class="form-control form-control-sm" maxlength="120"></div>
-                            <div class="mb-2">
-                                <label class="d-flex align-items-center gap-2 mb-0">
-                                    <input type="checkbox" name="restock" value="1" checked> {{ translate('restock_on_receipt') }}
-                                </label>
-                                <small class="text-muted">{{ translate('uncheck_for_damaged_or_unsellable_goods') }}.</small>
-                            </div>
-                            <button class="btn btn-primary w-100">{{ translate('authorize') }}</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+        <form method="get" class="k-pane k-night k-homeward">
+            <x-k.choose for="return-status" :label="translate('where_the_returns_are')">
+                @foreach ($places as $place => [$word, $icon])
+                    <x-k.choice :value="$place" @class(['is-all' => $place === '', 'is-aside' => $place === 'rejected', 'is-empty' => $place !== '' && empty($standing[$place])])>
+                        @if ($icon)<x-k.icon :name="$icon" :size="19" />@endif<b class="k-num">{{ number_format($place === '' ? $all : $standing[$place] ?? 0) }}</b><span>{{ translate($word) }}</span>
+                    </x-k.choice>
+                @endforeach
+            </x-k.choose>
+            <select name="status" id="return-status" class="form-control" onchange="this.form.submit()" aria-label="{{ translate('where_the_returns_are') }}">
+                @foreach ($places as $place => [$word])<option value="{{ $place }}" @selected((string) $status === $place)>{{ translate($word) }}</option>@endforeach
+            </select>
+        </form>
 
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <h5 class="mb-0">{{ translate('return_queue') }}</h5>
-                        <form method="get">
-                            <select name="status" class="form-control form-control-sm" onchange="this.form.submit()">
-                                <option value="">{{ translate('all_statuses') }}</option>
-                                @foreach (array_keys($statusMap) as $s)
-                                    <option value="{{ $s }}" {{ $status === $s ? 'selected' : '' }}>{{ translate($s) }}</option>
-                                @endforeach
-                            </select>
-                        </form>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead><tr>
-                                    <th>{{ translate('reference') }}</th><th>{{ translate('product') }}</th>
-                                    <th class="text-end">{{ translate('qty') }}</th><th>{{ translate('status') }}</th>
-                                    <th class="text-end">{{ translate('action') }}</th>
-                                </tr></thead>
-                                <tbody>
-                                @forelse ($returns as $r)
-                                    <tr>
-                                        <td>{{ $r->reference }}
-                                            @if($r->reason)<div class="fs-10 text-muted">{{ $r->reason }}</div>@endif
-                                            @if($r->tracking_number)<div class="fs-10 text-muted">{{ $r->carrier }} {{ $r->tracking_number }}</div>@endif
-                                        </td>
-                                        <td>{{ $r->product_id ? ('#' . $r->product_id) : ($r->order_id ? (translate('order') . ' #' . $r->order_id) : '—') }}
-                                            @unless($r->restock)<span class="k-badge k-badge--warning fs-10">{{ translate('no_restock') }}</span>@endunless
-                                        </td>
-                                        <td class="text-end">{{ $r->qty }}</td>
-                                        <td><span class="k-badge k-badge--{{ $statusMap[$r->status] ?? 'secondary' }}">{{ translate($r->status) }}</span></td>
-                                        <td class="text-end">
-                                            @if ($r->status === 'authorized')
-                                                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#tr-{{ $r->id }}">{{ translate('mark_in_transit') }}</button>
-                                            @endif
-                                            @if (in_array($r->status, ['authorized','in_transit']))
-                                                <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post" class="d-inline">
-                                                    @csrf <button class="btn btn-sm btn-success">{{ translate('receive') }}</button>
-                                                </form>
-                                                <form action="{{ route('admin.marketplace.returns.reject', $r->id) }}" method="post" class="d-inline" onsubmit="return confirm('{{ translate('are_you_sure') }}')">
-                                                    @csrf <button class="btn btn-sm btn-outline-danger">{{ translate('reject') }}</button>
-                                                </form>
-                                            @endif
-                                            <div class="collapse mt-1 text-start" id="tr-{{ $r->id }}">
-                                                <form action="{{ route('admin.marketplace.returns.transit', $r->id) }}" method="post" class="d-flex gap-1">
-                                                    @csrf
-                                                    <input type="text" name="carrier" class="form-control form-control-sm" placeholder="{{ translate('carrier') }}">
-                                                    <input type="text" name="tracking_number" class="form-control form-control-sm" placeholder="{{ translate('tracking') }}">
-                                                    <button class="btn btn-sm btn-primary">{{ translate('save') }}</button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="5" class="text-center text-muted py-4">{{ translate('no_returns_yet') }}</td></tr>
-                                @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    @if ($paginator && $paginator->hasPages())
-                        <div class="card-footer">{{ $paginator->links() }}</div>
-                    @endif
-                </div>
-            </div>
+        @if ($returns->isEmpty())
+            <x-k.empty scene="van" :title="translate($status ? 'nothing_stands_here' : 'no_returns_yet')" :text="translate('a_return_begins_when_you_let_a_customer_send_something_back')" />
+        @else
+            <ul class="k-back">@foreach ($returns as $r)@include('admin-views.marketplace.partials.supply._return')@endforeach</ul>
+        @endif
+        @if ($paginator && $paginator->hasPages()){{ $paginator->links() }}@endif
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-return" aria-labelledby="new-return-title" @if ($errors->any() || old('qty')) data-k-sent-back @endif>
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title" id="new-return-title">{{ translate('let_a_customer_send_something_back') }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('close') }}"></button>
         </div>
+        <form class="offcanvas-body k-newone" action="{{ route('admin.marketplace.returns.store') }}" method="post">
+            @csrf
+            <x-k.field :label="translate('order_id')" for="return-order" :hint="translate('the_order_or_the_product_one_of_them_is_needed')" :error="$errors->first('order_id')"><input type="number" name="order_id" id="return-order" class="form-control" min="1" value="{{ old('order_id') }}" inputmode="numeric"></x-k.field>
+            <x-k.field :label="translate('product')" for="return-product" :error="$errors->first('product_id')">
+                @include('admin-views.marketplace.partials.supply._find', ['id' => 'return-product', 'value' => old('product_id'), 'known' => null, 'goes' => null, 'required' => false])
+            </x-k.field>
+            <div class="k-newone__two">
+                <x-k.field :label="translate('how_many')" for="return-qty" required :error="$errors->first('qty')"><input type="number" name="qty" id="return-qty" class="form-control" min="1" value="{{ old('qty', 1) }}" required inputmode="numeric"></x-k.field>
+                <x-k.field :label="translate('refund_request_id')" for="return-refund" :hint="translate('if_there_is_one')" :error="$errors->first('refund_request_id')"><input type="number" name="refund_request_id" id="return-refund" class="form-control" min="1" value="{{ old('refund_request_id') }}" inputmode="numeric"></x-k.field>
+            </div>
+            <x-k.field :label="translate('reason')" for="return-reason" :error="$errors->first('reason')"><input type="text" name="reason" id="return-reason" class="form-control" maxlength="120" value="{{ old('reason') }}"></x-k.field>
+            <div class="k-shelfwards">
+                <input type="hidden" name="restock" value="0">
+                <input type="checkbox" class="form-check-input" name="restock" id="return-restock" value="1" @checked(old('restock', '1') === '1')>
+                <label for="return-restock"><b>{{ translate('put_it_back_on_the_shelf_when_it_comes') }}</b><small>{{ translate('uncheck_for_damaged_or_unsellable_goods') }}</small></label>
+            </div>
+            <button class="k-btn k-btn--primary">{{ translate('let_it_come_back') }}</button>
+        </form>
     </div>
 @endsection

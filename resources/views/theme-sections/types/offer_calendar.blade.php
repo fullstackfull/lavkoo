@@ -8,7 +8,7 @@
             $ground = $card['background'] ?? null;
             $isOver = $offer['state'] === OfferCalendar::OVER;
         @endphp
-        <li class="lk-offer is-{{ $offer['state'] }} ml-reveal {{ $ground ? 'has-colour' : '' }}" @if ($ground) style="--lk-panel:{{ $ground }};--lk-ink:{{ app(ExperienceContrast::class)->inkOn(ground: $ground) }}" @endif data-delay="{{ $loop->index % 6 }}">
+        <li class="lk-offer is-{{ $offer['state'] }} ml-reveal {{ $ground ? 'has-colour' : '' }}" @if ($ground) style="--lk-panel:{{ $ground }};--lk-ink:{{ app(ExperienceContrast::class)->inkOn(ground: $ground) }}" @endif>
             @if (!empty($card['image']))<div class="lk-offer__media">@include('theme-sections.partials.picture', ['card' => $card, 'section' => $s])</div>@endif
             <div class="lk-offer__words">
                 <p class="lk-offer__when">

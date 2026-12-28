@@ -23,7 +23,7 @@
         "tables": 2,
         "fields": 20,
         "uploads": 1,
-        "old look": 37,
+        "old look": 36,
         "state": "waits"
     },
     "resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php": {

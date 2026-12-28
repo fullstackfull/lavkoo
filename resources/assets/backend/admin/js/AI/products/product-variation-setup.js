@@ -147,7 +147,7 @@ $(document).on('click', '.variation_setup_auto_fill', function () {
             }, 500);
 
             $button.prop('disabled', false);
-            $button.find('.btn-text').text('Re-generate');
+            $button.find('.btn-text').text(inTheirWords('Re-generate'));
             $aiText.addClass('d-none').removeClass('ai-text-animation-visible');
         }
     });
@@ -171,36 +171,11 @@ function toggleColorSelector() {
         $("#color-wise-image-area").hide();
     }
 
-    if ($('#product_type').val() === "physical") {
-        $('.additional-image-column-section').addClass('col-md-12').removeClass('col-md-6').removeClass('col-md-8');
-    } else {
-        $('.additional-image-column-section').addClass('col-md-8').removeClass('col-md-6').removeClass('col-md-12');
-    }
 }
 
 function addMoreCustomerChoiceOptionWithAI(index, name, variation) {
-    let nameSplit = name.split(" ").join("");
-    let genHtml = `<div class="col-md-6"><div class="form-group">
-                <input type="hidden" name="choice_no[]" value="${index}">
-                    <label class="form-label">${nameSplit}</label>
-                    <input type="text" name="choice[]" value="${nameSplit}" hidden>
-                    <div class="">
-                        <input type="text" class="form-control alpha-numeric-input" name="choice_options_${index}[]"
-                        placeholder="${$("#message-enter-choice-values").data("text")}"
-                        data-role="tagsinput" value="${variation}">
-                    </div>
-                </div>
-        </div>`;
-
-    document.getElementById("customer-choice-options-container")
-        .insertAdjacentHTML("beforeend", genHtml);
-
-    document.querySelectorAll("input[data-role=tagsinput], select[multiple][data-role=tagsinput]")
-        .forEach(function (input) {
-            $(input).tagsinput();
-        });
+    addMoreCustomerChoiceOption(index, name, variation);
 }
-
 
 function setProductColorForAI(colorValues) {
     $('#product-color-switcher').val(1).prop('checked', true);

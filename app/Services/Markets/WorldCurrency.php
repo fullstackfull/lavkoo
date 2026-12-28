@@ -36,6 +36,29 @@ final class WorldCurrency
         };
     }
 
+    /** The name of a currency in the language a page is read in. A name the shop chose itself is left as it is. */
+    public static function nameForItsReaders(string $code, string $name, string $locale): string
+    {
+        $written = strtolower(trim($name));
+        $known = strtolower((string) self::nameIn(code: $code, locale: 'en'));
+        $isTheWorldsOwn = $known !== '' && similar_text($written, $known) >= min(strlen($written), strlen($known)) - 2;
+
+        return $isTheWorldsOwn ? self::nameIn(code: $code, locale: $locale) ?? $name : $name;
+    }
+
+    private static function nameIn(string $code, string $locale): ?string
+    {
+        for ($asked = $locale; $asked !== ''; $asked = str_contains($asked, '_') ? substr($asked, 0, strrpos($asked, '_')) : '') {
+            $currencies = ResourceBundle::create($asked, 'ICUDATA-curr')?->get('Currencies');
+            $one = $currencies instanceof ResourceBundle ? $currencies->get($code) : null;
+            if ($one instanceof ResourceBundle) {
+                return $one->get(1);
+            }
+        }
+
+        return null;
+    }
+
     private static function isKnownToIcu(string $code): bool
     {
         $currencies = ResourceBundle::create('en', 'ICUDATA-curr')?->get('Currencies');

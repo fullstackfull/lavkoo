@@ -25,7 +25,7 @@
                     <ul>
                         @foreach ($family['types'] as $key => $type)
                             <li class="k-specimen ab-card" data-family="{{ $familyKey }}" data-search="{{ $key }}">
-                                <span class="k-specimen__sheet"><x-k.shape :of="$type['preview'] ?? 'block'" /></span>
+                                <span class="k-specimen__sheet"><x-k.shape :kind="$key" :of="$type['preview'] ?? 'block'" /></span>
                                 <div>
                                     <h3>{{ translate($type['label']) }}</h3>
                                     <p>{{ translate($type['hint'] ?? '') }}</p>

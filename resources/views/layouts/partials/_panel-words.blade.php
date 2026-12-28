@@ -22,6 +22,7 @@
         'busiest_time' => translate('busiest_time'),
         'failed' => translate('the_figures_did_not_arrive'),
         'retry' => translate('retry'),
+        'pin' => translate('pin'),
         'did_not_open' => translate('it_did_not_open'),
     ];
 @endphp

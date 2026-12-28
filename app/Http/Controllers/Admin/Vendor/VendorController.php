@@ -29,6 +29,10 @@ use App\Services\ShopService;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Traits\PaginatorTrait;
 use App\Services\Storefront\MarketOfASettingsRow;
+use App\Services\Reports\ReportWindow;
+use App\Services\Vendor\MarketsOfTheShops;
+use App\Services\Vendor\ShopsByTheirDoor;
+use App\Services\Vendor\WhoWaitsForMoney;
 use App\Services\VendorService;
 use App\Services\Staff\PickerChoices;
 use App\Exports\VendorListExport;
@@ -119,22 +123,25 @@ class VendorController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $orderBy = $request['sort_by'] == 'orders_count' ? ['orders_count' => 'desc'] : ['id' => 'desc'];
-
-        if ($request['sort_by'] == 'oldest') {
-            $orderBy = ['id' => 'asc'];
-        }
-        if ($request['sort_by'] == 'most-favorite') {
-            $orderBy = ['wishlist_count' => 'desc'];
-        }
+        $orderBy = match (requestString('sort_by')) {
+            'latest' => ['id' => 'desc'],
+            'oldest' => ['id' => 'asc'],
+            'most-favorite' => ['wishlist_count' => 'desc'],
+            'orders_count' => ['orders_count' => 'desc'],
+            default => ['waiting_first' => 'asc', 'id' => 'desc'],
+        };
         $current_date = date('Y-m-d');
         $vendors = $this->vendorRepo->getListWhere(
             orderBy: $orderBy,
             searchValue: requestString('searchValue') ?: null,
+            filters: ['door' => requestString('door')],
             relations: ['orders', 'product', 'shop', 'wallet'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        return view('admin-views.vendor.index', compact('vendors', 'current_date'));
+        $doors = ShopsByTheirDoor::count();
+        $markets = app(MarketsOfTheShops::class)->of(sellerIds: $vendors->pluck('id'));
+
+        return view('admin-views.vendor.index', compact('vendors', 'current_date', 'doors', 'markets'));
     }
 
 
@@ -304,7 +311,7 @@ class VendorController extends BaseController
     public function exportOrderList(Request $request, $vendorId): BinaryFileResponse
     {
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
-        $orders = $this->orderRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: ['seller_id' => $vendorId, 'seller_is' => 'seller'], dataLimit: 'all');
+        $orders = $this->orderRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: ['seller_id' => $vendorId, 'seller_is' => 'seller', 'order_status' => $request['order_status']], dataLimit: 'all');
         $statusArray = [
             'pending' => 0,
             'confirmed' => 0,
@@ -465,8 +472,8 @@ class VendorController extends BaseController
             params: ['id' => $id, 'withCount' => ['product', 'orders' => function ($query) use ($id) {
                 $query->where(['seller_id' => $id, 'seller_is' => ($id == 0 ? 'admin' : 'seller')]);
             }]],
-            relations: ['orders', 'product' => function ($query) {
-                return $query->with(['taxVats' => function ($query) {
+            relations: ['product' => function ($query) {
+                return $query->with(['reviews', 'taxVats' => function ($query) {
                     return $query->with(['tax'])->wherehas('tax', function ($query) {
                         return $query->where('is_active', 1);
                     });
@@ -531,7 +538,7 @@ class VendorController extends BaseController
             'seller' => $seller,
             'walletMoney' => $this->countedIn->theWalletOfTheShop(sellerId: $seller['id']),
             'productWiseTax' => $productWiseTax,
-            'current_date' => date('Y-m-d'),
+            'sells' => app(MarketsOfTheShops::class)->of(sellerIds: [$seller['id']])[$seller['id']] ?? [],
         ]);
     }
 
@@ -648,15 +655,19 @@ class VendorController extends BaseController
 
     public function getTransactionListTabView(Request $request, $seller): View
     {
-        $filters = [
+        $asksForDays = in_array(requestString('date_type'), ReportWindow::TYPES, true);
+        $period = $asksForDays ? ReportWindow::make(type: requestString('date_type'), from: requestString('from'), to: requestString('to')) : null;
+        $searchValue = requestString('searchValue') ?: null;
+        $filters = array_filter([
             'seller_is' => 'seller',
             'seller_id' => $seller['id'],
-            'status' => $request['status'] ?? 'all',
-            'customer_id' => $request['customer_id'] ?? null,
-        ];
+            'status' => requestString('status') ?: 'all',
+            'customer_id' => requestString('customer_id') ?: null,
+            'created_between' => $period ? [$period->from, $period->to] : null,
+        ]);
         $transactions = $this->orderTransactionRepo->getListWhere(
             orderBy: ['id' => 'desc'],
-            searchValue: requestString('searchValue') ?: null,
+            searchValue: $searchValue,
             filters: $filters,
             relations: ['order.customer'],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
@@ -664,7 +675,13 @@ class VendorController extends BaseController
 
         $customers = $this->pickerChoices->customers(request: $request, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
 
-        return view('admin-views.vendor.view.transaction', compact('seller', 'transactions', 'customers'));
+        return view('admin-views.vendor.view.transaction', [
+            'seller' => $seller,
+            'transactions' => $transactions,
+            'customers' => $customers,
+            'period' => $period,
+            'sums' => $this->orderTransactionRepo->getSumsByCurrency(searchValue: $searchValue, filters: $filters),
+        ]);
     }
 
     public function getReviewListTabView(Request $request, $seller): View
@@ -682,14 +699,14 @@ class VendorController extends BaseController
                 orderBy: ['id' => 'desc'],
                 filters: ['added_by' => 'seller', 'product_user_id' => $seller['id']],
                 whereInFilters: $filtersBy,
-                relations: ['product'],
+                relations: ['product.seller.shop', 'customer', 'reply'],
                 nullFields: ['delivery_man_id'],
                 dataLimit: PagedList::sizeOrTheShopsDefault());
         } else {
             $reviews = $this->reviewRepo->getListWhereIn(
                 orderBy: ['id' => 'desc'],
                 filters: ['added_by' => 'seller', 'product_user_id' => $seller['id']],
-                relations: ['product'],
+                relations: ['product.seller.shop', 'customer', 'reply'],
                 dataLimit: PagedList::sizeOrTheShopsDefault());
         }
         return view('admin-views.vendor.view.review', [
@@ -700,13 +717,13 @@ class VendorController extends BaseController
 
     public function getClearanceSaleTabView(Request $request, $seller): View
     {
-        $searchValue = $request['searchValue'] ?? null;
+        $searchValue = requestString('searchValue') ?: null;
         $clearanceConfig = $this->stockClearanceSetupRepo->getFirstWhere(params: ['setup_by' => 'vendor', 'user_id' => $seller->id]);
         $stockClearanceProduct = $this->stockClearanceProductRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: $searchValue,
             filters: ['added_by' => 'vendor', 'user_id' => $seller->id],
-            relations: ['product']
+            relations: ['product.brand', 'product.category']
         );
         return view('admin-views.vendor.view.clearance_sale', [
             'seller' => $seller,
@@ -728,10 +745,10 @@ class VendorController extends BaseController
         return back();
     }
 
-    public function getWithdrawListView(Request $request): View
+    public function getWithdrawListView(Request $request, WhoWaitsForMoney $whoWaits): View
     {
         $withdrawRequests = $this->withdrawRequestRepo->getListWhereNull(
-            orderBy: ['id' => 'desc'],
+            orderBy: ['whoever_waits_longest' => 'asc'],
             searchValue: requestString('searchValue') ?: null,
             filters: ['approved' => $request['approved']],
             nullFilters: ['delivery_man_id'],
@@ -740,6 +757,7 @@ class VendorController extends BaseController
         );
         return view('admin-views.vendor.withdraw', [
             'withdrawRequests' => $withdrawRequests,
+            'stacks' => $whoWaits->stacks(),
             'requestMoney' => $this->countedIn->theRequests(requests: $withdrawRequests),
         ]);
     }
@@ -756,9 +774,9 @@ class VendorController extends BaseController
 
         $requestMoney = $this->countedIn->theRequests(requests: $withdrawRequests);
         $withdrawRequests->map(function ($query) use ($requestMoney) {
-            $query->shop_name = isset($query->seller) ? $query->seller->shop->name : '';
-            $query->shop_phone = isset($query->seller) ? $query->seller->shop->contact : '';
-            $query->shop_address = isset($query->seller) ? $query->seller->shop->address : '';
+            $query->shop_name = $query->seller?->shop?->name ?? '';
+            $query->shop_phone = $query->seller?->shop?->contact ?? '';
+            $query->shop_address = $query->seller?->shop?->address ?? '';
             $query->shop_email = isset($query->seller) ? $query->seller->email : '';
             $query->withdrawal_amount = $requestMoney[$query->id]->written(amount: $query->amount);
             $query->status = $query->approved == 0 ? 'Pending' : ($query->approved == 1 ? 'Approved' : 'Denied');

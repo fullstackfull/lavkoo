@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Marketplace\BatchController;
 use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
 use App\Http\Controllers\Admin\Marketplace\FulfillmentController;
+use App\Http\Controllers\Admin\Marketplace\GoodsController;
 use App\Http\Controllers\Admin\Marketplace\InventoryAdjustmentController;
 use App\Http\Controllers\Admin\Marketplace\PaymentRoutingController;
 use App\Http\Controllers\Admin\Marketplace\PayoutController;
@@ -136,6 +137,10 @@ final class StaffMarketplaceRoutes
             'update' => ['none'],
             'place' => ['product.input:product_id'],
             'transfer' => ['product.input:product_id'],
+        ],
+        // The products a form of these screens may name, found by their names: the product scope narrows them.
+        GoodsController::class => [
+            'find' => ['list'],
         ],
         InventoryAdjustmentController::class => [
             'index' => ['product.input:product_id?', 'list'],

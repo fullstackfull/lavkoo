@@ -109,7 +109,12 @@ class WithdrawalMethodController extends BaseController
         }
         return response()->json([
             'success' => $success,
-            'message' => translate('Status_updated_successfully'),
+            'fail' => !$success,
+            'message' => translate(match (true) {
+                (bool) $success => 'Status_updated_successfully',
+                (bool) $withdrawalMethod['is_default'] => 'the_first_way_stays_until_another_takes_its_place',
+                default => 'a_way_that_is_not_offered_cannot_stand_first',
+            }),
         ], 200);
     }
 
@@ -125,7 +130,8 @@ class WithdrawalMethodController extends BaseController
         }
         return response()->json([
             'success' => $success,
-            'message' => translate('Status_updated_successfully'),
+            'fail' => !$success,
+            'message' => translate($success ? 'Status_updated_successfully' : 'the_first_way_stays_until_another_takes_its_place'),
         ], 200);
     }
 

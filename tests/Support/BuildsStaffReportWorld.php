@@ -39,6 +39,14 @@ trait BuildsStaffReportWorld
             $table->string('email')->nullable();
             $table->timestamps();
         });
+        // Whether a shop closed itself: 2023_02_08_143314_add_vacation_start_and_vacation_end_and_vacation_not_column_to_shops_table and its follower of 2025_05_25.
+        Schema::table('shops', function (Blueprint $table) {
+            $table->boolean('temporary_close')->default(false);
+            $table->boolean('vacation_status')->default(false);
+            $table->string('vacation_duration_type')->nullable();
+            $table->dateTime('vacation_start_date')->nullable();
+            $table->dateTime('vacation_end_date')->nullable();
+        });
         Schema::table('products', function (Blueprint $table) {
             $table->string('meta_title')->nullable();
             $table->string('meta_description')->nullable();

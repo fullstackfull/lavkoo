@@ -68,14 +68,11 @@
         "kind": "page",
         "address": "/admin/system-setup/app-settings",
         "seen by": "the head office",
-        "windows": [
-            "readInstructionsModal"
-        ],
         "forms": [
             "admin.system-setup.app-settings"
         ],
-        "fields": 14,
-        "old look": 23,
+        "fields": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/currency/_currency-changed.blade.php": {
@@ -86,11 +83,10 @@
     },
     "resources/views/admin-views/system-setup/currency/_default-currency.blade.php": {
         "name": "Default currency",
-        "kind": "answer",
+        "kind": "window",
         "forms": [
             "admin.system-setup.currency.system-currency-update"
         ],
-        "tables": 1,
         "fields": 1,
         "old look": 0,
         "state": "waits"
@@ -101,8 +97,11 @@
         "address": "/admin/system-setup/currency/view?offcanvasShow=offcanvasSetupGuide",
         "seen by": "the head office",
         "windows": [
+            "'currency-modal' . $currency->id",
+            "'currencyDeleteModal' . $currency->id",
+            "'currencyMainModal' . $currency->id",
             "defaultCurrencyChangeModal",
-            "without a name"
+            "{{ $drawer }}"
         ],
         "forms": [
             "admin.system-setup.currency.currency-model",
@@ -112,10 +111,10 @@
             "admin.system-setup.currency.update",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 12,
-        "old look": 26,
-        "state": "waits"
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Coins in the hollows of a collector's tray: the large golden one is what prices are kept in, a coin that is off is only its outline; two choices say how the shop reckons."
     },
     "resources/views/admin-views/system-setup/environment-index.blade.php": {
         "name": "Environment settings",
@@ -138,8 +137,8 @@
         "address": "/admin/system-setup/language?offcanvasShow=offcanvasSetupGuide",
         "seen by": "the head office",
         "windows": [
-            "languageDefaultModal{{ $language['id'] }}",
-            "languageDeleteModal{{ $language['id'] }}",
+            "'languageDefaultModal' . $language['id']",
+            "'languageDeleteModal' . $language['id']",
             "languageEditModal{{ $language['id'] }}"
         ],
         "forms": [
@@ -150,10 +149,10 @@
             "admin.system-setup.language.update-default-status",
             "admin.system-setup.language.update-status"
         ],
-        "tables": 1,
-        "fields": 13,
-        "old look": 17,
-        "state": "waits"
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One ring per language on a night stage says how much of the shop can be read in it; the one the shop opens in has its lamp lit."
     },
     "resources/views/admin-views/system-setup/language/translate.blade.php": {
         "name": "Language Translate",
@@ -167,8 +166,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The desk of the translator: the English line and the field beside it, still-English first with a mark of sand, a changed line lit until it is saved."
     },
     "resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php": {
         "name": "Login Settings",
@@ -176,16 +176,13 @@
         "address": "/admin/system-setup/login-settings/customer-login-setup?offcanvasShow=offcanvasSetupGuide",
         "seen by": "the head office",
         "windows": [
-            "appleModal",
-            "customerLoginConfigValidation",
-            "facebookModal",
-            "googleModal"
+            "customerLoginConfigValidation"
         ],
         "forms": [
             "admin.system-setup.login-settings.customer-login-setup"
         ],
-        "fields": 8,
-        "old look": 16,
+        "fields": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/login-settings/login-url-setup.blade.php": {
@@ -197,7 +194,7 @@
             "admin.system-setup.login-settings.login-url-setup"
         ],
         "fields": 2,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/login-settings/otp-setup.blade.php": {
@@ -209,7 +206,7 @@
             "admin.system-setup.login-settings.otp-setup"
         ],
         "fields": 5,
-        "old look": 11,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/login-settings/partials/_config-validation.blade.php": {
