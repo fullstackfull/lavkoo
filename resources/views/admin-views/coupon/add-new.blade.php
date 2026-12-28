@@ -40,11 +40,11 @@
             </x-k.bench>
         </x-k.maker>
 
-        <x-k.data-view :title="translate('coupon_list')" :count="$coupons->total()" :selectable="true"
+        <x-k.data-view :title="translate('coupon_list')" :count="$coupons->total()" :selectable="true" :order="$sorting" :names="['ends' => translate('duration'), 'used' => translate('Total_Used')]"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_Title_or_Code_or_Discount_Type')">
             <x-slot:quick>
-                @php $kept = array_filter(['searchValue' => requestString('searchValue'), 'days' => requestString('days')]); @endphp
+                @php $kept = array_filter(['searchValue' => requestString('searchValue'), 'days' => requestString('days')]) + $sorting->inTheAddress(); @endphp
                 <a class="k-quick" href="{{ route('admin.coupon.add', $kept) }}" @if (!request()->filled('status')) aria-current="true" @endif>{{ translate('all') }}</a>
                 <a class="k-quick" href="{{ route('admin.coupon.add', ['status' => 1, ...$kept]) }}" @if (request('status') === '1') aria-current="true" @endif>{{ translate('active') }}</a>
                 <a class="k-quick" href="{{ route('admin.coupon.add', ['status' => 0, ...$kept]) }}" @if (request('status') === '0') aria-current="true" @endif>{{ translate('Disabled') }}</a>
@@ -53,7 +53,7 @@
             <x-slot:bulk>
                 <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-status="1">{{ translate('turn_on') }}</x-k.button>
                 <x-k.button variant="secondary" size="sm" icon="eye-off" data-k-bulk-status="0">{{ translate('turn_off') }}</x-k.button>
-                <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('admin.coupon.export', ['searchValue' => request('searchValue')]) }}">
+                <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('admin.coupon.export', ['searchValue' => request('searchValue')] + $sorting->inTheAddress()) }}">
                     <x-k.icon name="download" :size="15" /> {{ translate('export') }}
                 </a>
             </x-slot:bulk>
@@ -64,8 +64,8 @@
                     <th class="k-cell--pick"><input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}"></th>
                     <th>{{ translate('discount') }}</th>
                     <th>{{ translate('coupon') }}</th>
-                    <th>{{ translate('duration') }}</th>
-                    <th class="k-table__num">{{ translate('Total_Used') }}</th>
+                    <x-k.sort :order="$sorting" by="ends">{{ translate('duration') }}</x-k.sort>
+                    <x-k.sort :order="$sorting" by="used" class="k-table__num">{{ translate('Total_Used') }}</x-k.sort>
                     <th>{{ translate('discount_bearer') }}</th>
                     <th>{{ translate('status') }}</th>
                     <th><span class="visually-hidden">{{ translate('action') }}</span></th>

@@ -36,6 +36,8 @@ use App\Services\Fulfillment\OrderPaymentStatusByHand;
 use App\Services\OrderAddressUpdateService;
 use App\Services\OrderEditReturnAmountService;
 use App\Services\OrderEditService;
+use App\Services\Panel\MarketsOfTheReader;
+use App\Services\Panel\OrderOfAList;
 use App\Services\ProductService;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
@@ -131,6 +133,7 @@ class OrderController extends BaseController
         private readonly CancellationRefund                              $cancellationRefund,
         private readonly WhatAnEditGivesBack                             $editReturn,
         private readonly MoneyHeldUntilDelivery                          $moneyHeld,
+        private readonly MarketsOfTheReader                              $marketsOfTheReader,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -167,6 +170,7 @@ class OrderController extends BaseController
         $dateType = $request['date_type'];
         $paymentPaidStatus = Arr::wrap($request['payment_status']);
         $orderStatus = Arr::wrap($request['order_current_status']);
+        [$markets, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
 
         $filters = [
             'order_status' => $status === 'all' ? $orderStatus : $status,
@@ -178,6 +182,7 @@ class OrderController extends BaseController
             'customer_id' => $request['customer_id'],
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
+            'storefront_country' => $market,
         ];
         $orderAmountSettlement = $request->input('order_amount_settlement', []);
 
@@ -215,7 +220,7 @@ class OrderController extends BaseController
         ];
 
         $orders = $this->orderRepo->getListWhereIn(
-            orderBy: ['id' => 'desc'],
+            orderBy: $sorting->orderBy(),
             searchValue: $searchValue,
             filters: $filters,
             whereIn: $filterWhereIn,
@@ -247,6 +252,9 @@ class OrderController extends BaseController
 
         return view('admin-views.order.list', compact(
             'orders',
+            'markets',
+            'market',
+            'sorting',
             'searchValue',
             'from',
             'to',
@@ -459,6 +467,18 @@ class OrderController extends BaseController
         return redirect()->back();
     }
 
+    /** @return array{0: list<string>, 1: string|null, 2: OrderOfAList} the markets whose orders are read here, the one the list is asked for, and the order it stands in */
+    private function marketAndOrderAsked(Request $request): array
+    {
+        $markets = $this->marketsOfTheReader->of(admin: auth('admin')->user());
+        $market = in_array($request['storefront'], $markets, true) ? $request['storefront'] : null;
+
+        return [$markets, $market, OrderOfAList::asked(request: $request, columns: [
+            'number' => ['id', OrderOfAList::DAYS],
+            'amount' => $this->marketsOfTheReader->shareOneMoney(markets: $markets, chosen: $market) ? ['order_amount', OrderOfAList::FIGURES] : null,
+        ], byItself: '-number')];
+    }
+
     public function exportList(Request $request, $status): BinaryFileResponse|RedirectResponse
     {
         $vendorId = $request['seller_id'] == '0' ? 1 : $request['seller_id'];
@@ -472,6 +492,8 @@ class OrderController extends BaseController
             $vendorIs = 'seller';
         }
 
+        [, $market, $sorting] = $this->marketAndOrderAsked(request: $request);
+
         $filters = [
             'order_status' => $status,
             'filter' => $request['filter'] ?? 'all',
@@ -482,6 +504,7 @@ class OrderController extends BaseController
             'customer_id' => $request['customer_id'],
             'seller_id' => $vendorId,
             'seller_is' => $vendorIs,
+            'storefront_country' => $market,
         ];
 
         $dateType = $request['date_type'];
@@ -503,7 +526,7 @@ class OrderController extends BaseController
         if (!empty($orderAmountSettlement)) {
             $filters['has_order_edit_settlement'] = $orderAmountSettlement;
         }
-        $orders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all');
+        $orders = $this->orderRepo->getListWhereIn(orderBy: $sorting->orderBy(), searchValue: requestString('searchValue') ?: null, filters: $filters, whereIn: $filterWhereIn, relations: ['customer', 'seller.shop', 'details', 'orderDetails'], dataLimit: 'all');
 
         /** order status count  */
         $status_array = [

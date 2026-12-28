@@ -120,6 +120,7 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `<x-k.choose for="selectId">` with `<x-k.choice value scene more>` | few answers, seen as pictures or words; the select keeps the answer |
 | `.k-choices > .k-choice(--pictured)`, `.k-segments--fields` | the same for raw radio buttons |
 | `.k-unit > input + .k-unit__of` | a figure with its unit inside the field |
+| `<x-k.counted of="day" field="days" :count="$days" />` | the word beside a typed number, in the form its language asks for (`forms.js` turns it while the number is typed); in a sentence `countOf(of: 'day', count: 14)`. Words: second, minute, hour, day, week, month, piece, point, order, product, customer, time, file |
 | `.k-day` round `<span>`, `.k-day__said`, an icon and `<input type="date">` or `datetime-local` | a day, or a day with its hour, written in the language of the reader; the raw date field lies under it, so a press opens the calendar (`forms.js`) |
 | `<x-k.languages>` | the languages a text is asked for in, one tab each, with a bead that fills |
 | `<x-k.drop shape="2/1" :src>` | the place a picture is laid down in; the raw file field in the slot; `<x-media-guide for="…">` under it |
@@ -132,7 +133,9 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 
 | Part | Use |
 |---|---|
-| `<x-k.data-view>` | a list: slots `tabs`, `quick`, `actions`, `filters`, `bulk`, `pager`; the table is `k-table k-table--folds` |
+| `<x-k.data-view>` | a list: slots `tabs`, `quick`, `actions`, `filters`, `bulk`, `pager`; the table is `k-table k-table--folds`. The quick filters are one line that is drawn aside where the page is narrow |
+| `<x-k.sort :order="$sorting" by="amount">` | the head of a column that puts the list in order; `$sorting` is an `App\Services\Panel\OrderOfAList` of the controller. Given to the list too (`:order="$sorting" :names="['amount' => …]"`), a phone shows one field in place of the heads |
+| `<x-k.sort-by :order="$sorting" :names="[…]" />` | the same field for a list that is drawn and has no heads |
 | `<x-k.state :status>`, `<x-k.stages :status :moments>`, `<x-k.journey>` | how an order stands, how far it came, the road of all |
 | `<x-k.badge tone dot>` | any other status |
 | `<x-k.totals :items>` | several figures in one strip with hairlines, not in boxes |
@@ -151,6 +154,10 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `<x-k.dialog id title scene>`, `<x-k.drawer id title>` | a window for a decision; a drawer to edit beside the list |
 | `<x-k.scene name height>` | one of our pictures |
 | `<x-k.icon name>` | a line icon; the font icons of the old template (`tio-*`, `fi-*`) are not used in new markup |
+
+### The order of a list
+
+`OrderOfAList::asked(request: $request, columns: ['stock' => ['current_stock', OrderOfAList::FIGURES], 'ends' => ['expire_date', OrderOfAList::LAST_DAYS]])` reads `?sorted=-stock` and answers `orderBy()` for a repository or `of(rows: $query)` for a query. Only the columns named there can be asked for. The export and the links of the page carry `$sorting->inTheAddress()`, so a sheet stands as the page did. Amounts are offered only where all rows are of one money (`MarketsOfTheReader::shareOneMoney()`), and a figure the page works out by itself (a price after its discount) is not offered, because the order of the database would contradict what is read.
 
 ### A row that opens beside its list
 
