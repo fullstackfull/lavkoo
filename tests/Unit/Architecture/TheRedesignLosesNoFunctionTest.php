@@ -76,6 +76,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const ONE_CHOICE_OF_THE_PERIOD = 'the period is chosen once, at the head of the page, in a row that shows every period there is, and also between two days; the old address still answers and remembers it';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -382,6 +383,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     ];
 
     /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
+    /**
+     * What a part of the design system does now on every page that draws it: the hook the old markup held on to => the part. Only a page that really draws the part is
+     * excused, so the row of pages of a section or the bar with "save" can be drawn otherwise and cannot go.
+     *
+     * @var array<string, string>
+     */
+    private const TAKEN_OVER = [
+        '.nav--tab' => 'resources/views/components/k/way.blade.php',
+        '.nav--tab__next' => 'resources/views/components/k/way.blade.php',
+        '.nav--tab__prev' => 'resources/views/components/k/way.blade.php',
+        '.action-btn-wrapper' => 'resources/views/components/k/save.blade.php',
+        '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
+    ];
+
     private const ROUTES_CHANGED_ON_PURPOSE = [
         'GET api/platform-admin/v1/alerts | platform_admin.alerts.view | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
         'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
@@ -453,10 +468,35 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     public function test_no_page_loses_a_control(): void
     {
-        $lost = PageInventory::lost(before: FeaturePreservation::pagesBefore(), now: PageInventory::of(root: base_path()));
+        $now = PageInventory::of(root: base_path());
+        $lost = array_values(array_filter(
+            PageInventory::lost(before: FeaturePreservation::pagesBefore(), now: $now),
+            static fn (string $line): bool => !self::isTakenOver(line: $line, now: $now),
+        ));
 
         $this->assertSame([], array_values(array_diff($lost, array_keys(self::GONE_ON_PURPOSE))), 'a page can do less than before the redesign');
         $this->assertSame([], array_values(array_diff(array_keys(self::GONE_ON_PURPOSE), $lost)), 'declared as gone and still there; take it off the list');
+    }
+
+    public function test_a_hook_is_taken_over_only_on_a_page_that_draws_the_part(): void
+    {
+        $page = 'resources/views/admin-views/a.blade.php';
+        $part = 'resources/views/admin-views/partials/b.blade.php';
+        $draws = [$page => ['in' => [$part], 'has' => []], $part => ['in' => [self::TAKEN_OVER['.nav--tab']], 'has' => []]];
+
+        $this->assertTrue(self::isTakenOver(line: $page . ' :: .nav--tab', now: $draws));
+        $this->assertFalse(self::isTakenOver(line: $page . ' :: .action-btn-wrapper', now: $draws));
+        $this->assertFalse(self::isTakenOver(line: $page . ' :: route admin.a.export', now: $draws));
+        $this->assertFalse(self::isTakenOver(line: $page . ' :: .nav--tab', now: [$page => ['in' => [], 'has' => []]]));
+    }
+
+    /** @param array<string, array{in: list<string>, has: list<string>}> $now */
+    private static function isTakenOver(string $line, array $now): bool
+    {
+        [$page, $gone] = explode(' :: ', $line, 2);
+        $part = self::TAKEN_OVER[$gone] ?? null;
+
+        return $part !== null && PageInventory::draws(inventory: $now, page: $page, file: $part);
     }
 
     public function test_no_route_is_lost_or_guarded_differently(): void

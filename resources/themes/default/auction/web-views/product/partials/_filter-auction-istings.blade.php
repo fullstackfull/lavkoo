@@ -42,7 +42,7 @@
                    data-listing-type="upcoming"
                    {{ in_array('upcoming', $selectedListingTypes, true) || in_array('upcoming_products', $selectedListingTypes, true) ? 'checked' : '' }}>
             <label class="form-check-label fs-13 title-clr" for="auction_listing_upcoming">
-                {{ translate('Upcoming') }}
+                {{ translate('upcoming') }}
             </label>
         </div>
         <div class="form-check">

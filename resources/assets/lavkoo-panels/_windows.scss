@@ -1,0 +1,73 @@
+// Windows: what is asked or told over a page. A dialog comes up with a spring and says beside its name what it is about; a drawer is a sheet of its own beside the page; on a phone both rise from the foot of the screen, where the thumb is.
+$over: "body.v2-active";
+
+// ---- dialogs, for the windows of Bootstrap that the pages write and for the new ones
+#{$over} .modal-backdrop { --bs-backdrop-bg: #031b14; background-color: #031b14; &.show { opacity: .52; } }
+#{$over} .modal.fade .modal-dialog { transform: translateY(30px) scale(.965); transition: transform var(--p-slow) var(--p-spring); }
+#{$over} .modal.show .modal-dialog { transform: none; }
+#{$over} .modal-content { position: relative; border: 0; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); }
+#{$over} .modal-header { align-items: center; gap: 14px; min-height: 64px; padding: 16px 24px 6px; padding-inline-end: 72px; border: 0; background: none; }
+#{$over} .modal-body { padding: 14px 24px 22px; }
+#{$over} .modal-footer { gap: 10px; padding: 6px 24px 22px; border: 0; background: none; > * { margin: 0; } }
+#{$over} :is(.modal-title, .offcanvas-title, .modal-header > :is(h1, h2, h3, h4, h5, h6)) { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.4; color: var(--p-text); }
+#{$over} .modal :is(.btn-close, .modal-header .close, .k-dialog__close) { position: absolute; z-index: 3; top: 16px; inset-inline-end: 16px; display: grid; place-items: center; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background-color: var(--p-fill); background-size: 13px; color: var(--p-text); font-size: 20px; line-height: 1; opacity: 1; box-shadow: none; transition: background-color var(--p-fast), rotate var(--p-slow) var(--p-spring); &:hover { background-color: var(--p-fill-2); rotate: 90deg; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } }
+#{$over} .modal .k-dialog__close.is-on-night { background-color: rgb(247 244 234 / .16); color: #f7f4ea; &:hover { background-color: rgb(247 244 234 / .28); } }
+:root[data-k-theme="dark"] #{$over} :is(.modal, .offcanvas) .btn-close { filter: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m2 2 12 12M14 2 2 14' stroke='%23f7f4ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.k-dialog__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 18px; padding: 22px 24px 4px; padding-inline-end: 72px; .k-scene { grid-row: 1 / span 2; margin-block: -6px; } h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--p-text); } p { grid-column: 2; margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); } h2:only-of-type:first-child { grid-column: 1 / -1; } }
+.k-dialog--narrow .modal-dialog { max-width: 440px; }
+.k-dialog--wide .modal-dialog { max-width: 860px; }
+@media (max-width: 575px) {
+  #{$over} .modal .modal-dialog { display: flex; align-items: flex-end; min-height: 100%; max-width: none; margin: 0; }
+  #{$over} .modal.fade:not(.show) .modal-dialog { transform: translateY(80px); }
+  #{$over} .modal .modal-content { max-height: 90dvh; overflow-y: auto; border-radius: 28px 28px 0 0; padding-top: 12px; padding-bottom: env(safe-area-inset-bottom); }
+  #{$over} .modal .modal-content::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--p-shelf); opacity: .6; }
+  #{$over} .modal-footer .btn { flex: 1; justify-content: center; }
+}
+
+// ---- a question of the old library: its drawn sign gives way to a picture of the house
+#{$over} .swal2-popup { width: min(430px, 100vw - 28px); padding: 26px 26px 24px; border: 0; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); font-family: var(--p-font); }
+#{$over} .swal2-popup.swal2-show { animation: k-window-rises var(--p-slow) var(--p-spring); }
+#{$over} .swal2-popup.swal2-hide { animation: k-window-falls var(--p-fast) ease-in forwards; }
+@keyframes k-window-rises { from { transform: translateY(30px) scale(.95); opacity: 0; } }
+@keyframes k-window-falls { to { transform: translateY(14px); opacity: 0; } }
+#{$over} .swal2-container.swal2-backdrop-show { background: rgb(3 27 20 / .52); }
+#{$over} .swal2-title { padding: 6px 0 0; font-size: 20px; font-weight: 800; line-height: 1.45; color: var(--p-text); }
+#{$over} :is(.swal2-html-container, .swal2-content) { margin: 6px 0 0; padding: 0; font-size: 14.5px; line-height: 1.65; color: var(--p-text-2); }
+#{$over} .swal2-actions { gap: 10px; margin: 20px 0 0; width: 100%; flex-wrap: nowrap; }
+#{$over} .swal2-styled:is(.swal2-confirm, .swal2-cancel, .swal2-deny) { flex: 1; min-height: 46px; margin: 0; padding: 0 20px; border: 0; border-radius: 23px; font: 700 14.5px var(--p-font); box-shadow: none; }
+#{$over} .swal2-styled.swal2-confirm { background: var(--p-lamp) !important; color: var(--p-lamp-ink) !important; }
+#{$over} .swal2-styled.swal2-cancel { background: var(--p-fill-2) !important; color: var(--p-text) !important; }
+#{$over} .swal2-styled:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; }
+#{$over} .swal2-icon { width: 92px; height: 92px; margin: 0 auto 4px; border: 0; background: url("../../lavkoo/scenes/bell.webp") center / contain no-repeat; > * { display: none !important; } &.swal2-icon-show, &.swal2-icon-show * { animation: none !important; } }
+#{$over} .swal2-icon.swal2-success { background-image: url("../../lavkoo/scenes/rings.webp"); }
+#{$over} .swal2-icon.swal2-error { background-image: url("../../lavkoo/scenes/rings_apart.webp"); }
+#{$over} .swal2-icon:is(.swal2-info, .swal2-question) { background-image: url("../../lavkoo/scenes/chat.webp"); }
+
+// ---- drawers: a sheet of its own beside the page, and not a wall of the window
+#{$over} .offcanvas { --bs-offcanvas-width: min(468px, calc(100vw - 24px)); height: auto; inset-block: 12px; margin-inline: 12px; border: 0; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); overflow: hidden; }
+#{$over} .offcanvas-header { gap: 14px; min-height: 68px; padding: 14px 24px; border: 0; background: none !important; :is(h1, h2, h3, h4, h5) { font-size: 20px; font-weight: 800; color: var(--p-text); } }
+#{$over} .offcanvas-header .btn-close { flex: none; width: 40px; height: 40px; margin: 0; margin-inline-start: auto; padding: 0; border-radius: 50%; background-color: var(--p-fill); background-size: 13px; opacity: 1; box-shadow: none; transition: background-color var(--p-fast), rotate var(--p-slow) var(--p-spring); &:hover { background-color: var(--p-fill-2); rotate: 90deg; } }
+#{$over} .offcanvas-body { padding: 4px 24px 24px; scrollbar-width: thin; }
+#{$over} .offcanvas-footer { padding: 12px 24px 20px; border: 0; background: none; box-shadow: none; }
+@media (max-width: 575px) { #{$over} .offcanvas.offcanvas-end, #{$over} .offcanvas.offcanvas-start { --bs-offcanvas-width: auto; inset: auto 0 0 !important; width: auto; max-height: 90dvh; margin: 0; border-radius: 28px 28px 0 0; &:not(.show) { transform: translateY(100%); } } }
+
+// The guide of a page is a small book of questions: one line to a question, its answer unfolds under it.
+#{$over} .offcanvas .bg-section:has(> div > .btn-collapse) { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; & + & { border-top: 1px solid var(--p-line); } > .d-flex { overflow: visible !important; } }
+#{$over} .offcanvas .btn-collapse { flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 56px; color: var(--p-text); font-size: 15px; &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 10px; } }
+#{$over} .offcanvas .btn-collapse-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0 !important; border-radius: 50%; background: var(--p-fill) !important; color: var(--p-text) !important; > i { display: none; } &::before { content: ""; width: 9px; height: 9px; margin-top: -4px; border-inline-end: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; transition: rotate var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
+[dir="rtl"] #{$over} .offcanvas .btn-collapse-icon::before { rotate: -45deg; }
+#{$over} .offcanvas .btn-collapse:not(.collapsed) .btn-collapse-icon { background: var(--p-lamp) !important; color: var(--p-lamp-ink) !important; &::before { margin-top: 4px; rotate: 225deg; } }
+[dir="rtl"] #{$over} .offcanvas .btn-collapse:not(.collapsed) .btn-collapse-icon::before { rotate: 135deg; }
+#{$over} .offcanvas .collapse:has(> .card-body) { margin-top: 0 !important; }
+#{$over} .offcanvas .collapse > .card.card-body { padding: 0 0 20px; border: 0; border-radius: 0; background: none; box-shadow: none; :is(p, li) { margin-bottom: 8px; font-size: 14px !important; line-height: 1.75; color: var(--p-text-2); } strong { color: var(--p-text); } img { border-radius: 16px; } }
+
+// ---- where a picture is laid down: a niche with a shelf that lights up while something is held over it
+#{$over} .upload-file { max-width: 100%; }
+#{$over} .upload-file__wrapper { min-width: 128px; height: 128px; border: 0; border-radius: 20px; background: var(--p-well); box-shadow: inset 0 -1.5px 0 var(--p-shelf); color: var(--p-text-2); transition: background-color var(--p-base), box-shadow var(--p-base); }
+#{$over} .upload-file:hover .upload-file__wrapper, #{$over} .upload-file:has(input:focus-visible) .upload-file__wrapper { background: var(--p-lit); box-shadow: inset 0 0 0 2px var(--p-focus); }
+#{$over} .upload-file__wrapper .upload-file-textbox { padding: 10px; > img { width: 30px; height: 30px; opacity: .75; } :is(h5, h6, p, span) { margin: 4px 0 0; font-size: 12.5px !important; font-weight: 600; line-height: 1.5; color: var(--p-text-2) !important; } :is(.text-info, .text-primary, .text-c2, .c1) { color: var(--p-link) !important; font-weight: 700; } }
+#{$over} .upload-file .overlay { border-radius: 20px; background: linear-gradient(0deg, rgb(3 27 20 / .62), rgb(3 27 20 / .12)); .icon-btn { width: 36px; height: 36px; padding: 0; border: 0 !important; border-radius: 50%; background: #fbfdf9; color: #06291b; font-size: 14px; } }
+#{$over} .upload-file :is(.remove_btn, .remove-btn, .edit-btn) { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-bad); }
+
+@media (prefers-reduced-motion: reduce) { #{$over} .modal.fade .modal-dialog { transform: none; } #{$over} :is(.modal, .offcanvas-header) :is(.btn-close, .k-dialog__close):hover { rotate: none; } }
+@media print { .modal, .offcanvas, .swal2-container { display: none !important; } }

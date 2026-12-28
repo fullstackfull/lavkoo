@@ -1,0 +1,310 @@
+// What a form does while somebody writes in it: the picture beside it follows, the bar that saves says what was changed, a text shows how much room is left,
+// and the chapters of a long page stand on their string. Pages say what they want in data-k-*; nothing here sends or keeps anything.
+(() => {
+    'use strict';
+
+    const panels = window.lavkooPanels;
+    const { create, isRtl, isStill, onStart } = panels;
+    const LINE = '.k-line, .k-field, .form-group';
+
+    // ---- fields. A field is asked for by its id or its name; of several with one name the one that is chosen, or the first that can be seen, answers.
+    const isTick = (field) => field.type === 'checkbox' || field.type === 'radio';
+    const fieldsOf = (name, near = document) => {
+        const scope = near.closest?.('[data-k-bench]') || document;
+        const byId = document.getElementById(name);
+        if (byId?.matches('input, select, textarea')) return [byId];
+        const named = CSS.escape(name);
+        const all = [...scope.querySelectorAll(`:is(input, select, textarea):is([name="${named}"], [name="${named}[]"])`)];
+        const seen = all.filter((field) => field.type !== 'hidden');
+        return seen.length ? seen : all;
+    };
+    // The field of a telephone number gives its name to a hidden one that the library of the country codes keeps in step with it.
+    const isAsked = (field) => field.name !== '' || field.hasAttribute('data-intl-initialized');
+    const answering = (fields) => {
+        if (fields[0]?.type === 'radio') return fields.find((field) => field.checked);
+        return fields.find((field) => field.offsetParent) || fields[0];
+    };
+    const valueOf = (name, near) => {
+        const field = answering(fieldsOf(name, near));
+        if (!field) return '';
+        if (field.type === 'checkbox') return field.checked ? field.value || '1' : '';
+        return field.value ?? '';
+    };
+    const DAY = { day: 'numeric', month: 'long', year: 'numeric' };
+    const language = () => (isRtl() ? 'ar-u-nu-latn-ca-gregory' : 'en-GB');
+    const asDay = (value) => { const day = new Date(value.length === 10 ? `${value}T00:00` : value); return Number.isNaN(day.getTime()) ? value : day.toLocaleDateString(language(), DAY); };
+    const saidBy = (name, near, as) => {
+        const field = answering(fieldsOf(name, near));
+        if (!field) return '';
+        if (field.tagName === 'SELECT') return [...field.selectedOptions].filter((option) => option.value !== '').map((option) => option.dataset.kSays ?? option.textContent.trim()).join(isRtl() ? '، ' : ', ');
+        if (isTick(field)) return field.checked ? field.dataset.kSays ?? document.querySelector(`label[for="${CSS.escape(field.id)}"]`)?.textContent.trim() ?? field.value : '';
+        const value = String(field.value ?? '').trim();
+        return as === 'day' && value ? asDay(value) : value;
+    };
+
+    // ---- everybody who has to know that something in a form changed. Libraries of the page tell only jQuery, and some buttons write into a field without a word.
+    const followers = new WeakMap();
+    const whenChanged = (scope, act) => {
+        let waiting = 0;
+        const soon = () => { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(() => act()); };
+        const known = followers.get(scope);
+        if (known) { known.push(soon); act(); return; }
+        const all = [soon];
+        followers.set(scope, all);
+        const tell = () => all.forEach((follower) => follower());
+        ['input', 'change'].forEach((name) => scope.addEventListener(name, tell));
+        scope.addEventListener('click', () => setTimeout(tell, 90));
+        scope.addEventListener('reset', () => setTimeout(tell, 90));
+        window.jQuery?.(scope).on('change.lavkoo select2:select.lavkoo select2:unselect.lavkoo', tell);
+        act();
+    };
+
+    // ---- the picture beside the form
+    const holds = (condition, near) => condition.split(' ').every((one) => {
+        const [, not, name, wanted] = one.match(/^(!?)([^=]+)(?:=(.*))?$/);
+        const value = valueOf(name, near);
+        const isSo = wanted === undefined ? value !== '' && value !== '0' : wanted.split('|').includes(value);
+        return isSo !== (not === '!');
+    });
+    // A code is spelled in letters of its own; only those that are new fall into their place.
+    const spell = (part, said) => {
+        const stood = [...part.children].map((letter) => letter.textContent);
+        part.replaceChildren(...[...said].map((letter, place) => create('i', stood[place] === letter ? '' : 'is-new', letter)));
+        part.querySelectorAll('.is-new').forEach((letter, place) => letter.style.setProperty('--k-place', place));
+    };
+    const PICTURES = new WeakMap();
+    const showPicture = (picture) => {
+        const file = answering(fieldsOf(picture.dataset.kMirrorPicture, picture))?.files?.[0];
+        if (PICTURES.get(picture) === file) return;
+        PICTURES.set(picture, file);
+        picture.dataset.kStood ??= picture.getAttribute('src') || '';
+        if (file) {
+            const address = URL.createObjectURL(file);
+            picture.addEventListener('load', () => URL.revokeObjectURL(address), { once: true });
+            picture.src = address;
+        } else if (picture.dataset.kStood) picture.src = picture.dataset.kStood;
+        picture.hidden = !file && !picture.dataset.kStood;
+    };
+    const mirror = (bench) => {
+        const show = () => {
+            bench.querySelectorAll('[data-k-mirror]').forEach((part) => {
+                const said = saidBy(part.dataset.kMirror, part, part.dataset.kMirrorAs);
+                if (part.textContent === said) return;
+                part.dataset.kMirrorAs === 'letters' ? spell(part, said) : part.textContent = said;
+            });
+            bench.querySelectorAll('[data-k-when]').forEach((part) => { part.hidden = !holds(part.dataset.kWhen, part); });
+            bench.querySelectorAll('[data-k-mirror-picture]').forEach(showPicture);
+            bench.querySelectorAll('[data-k-follows]').forEach((part) => part.dataset.kFollows.split(' ').forEach((name) => part.setAttribute(`data-is-${name.replace(/[^a-z0-9]+/gi, '-')}`, valueOf(name, part))));
+            bench.dispatchEvent(new CustomEvent('k-bench:shown'));
+        };
+        whenChanged(bench, show);
+    };
+
+    // ---- a choice of pictures or of words speaks for a select, which keeps the answer and whoever listens to it
+    const choose = (group) => {
+        const select = document.getElementById(group.dataset.kChoose);
+        if (!select) return;
+        const speaks = select.closest('.select-wrapper') || select;
+        speaks.classList.add('k-is-spoken-for');
+        speaks.setAttribute('aria-hidden', 'true');
+        select.tabIndex = -1;
+        const answers = [...group.querySelectorAll('input[type="radio"]')];
+        answers.forEach((answer) => answer.addEventListener('change', () => {
+            if (!answer.checked || select.value === answer.value) return;
+            select.value = answer.value;
+            ['input', 'change', 'click'].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
+        }));
+        const show = () => answers.forEach((answer) => { answer.checked = answer.value === select.value; answer.disabled = select.disabled; });
+        whenChanged(select, show);
+        select.form?.addEventListener('reset', () => setTimeout(show, 90));
+        group.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    // ---- what makes a new one, folded at the head of the list
+    const maker = (host) => {
+        const doors = [...document.querySelectorAll('[data-k-make]')];
+        const turn = (isOpen, isAsked) => {
+            host.classList.toggle('is-open', isOpen);
+            host.classList.remove('is-settled');
+            host.inert = !isOpen;
+            doors.forEach((door) => { door.setAttribute('aria-expanded', String(isOpen)); door.setAttribute('aria-controls', host.id); });
+            const settle = () => { if (host.classList.contains('is-open')) host.classList.add('is-settled'); };
+            setTimeout(settle, isStill() || !isAsked ? 0 : 440);
+            if (!isAsked) return;
+            history.replaceState(history.state, '', isOpen ? '#new' : location.pathname + location.search);
+            if (isOpen) {
+                panels.start(host);
+                (host.closest('.content') || host).scrollIntoView({ block: 'start', behavior: isStill() ? 'auto' : 'smooth' });
+                [...host.querySelectorAll('input, select, textarea')].find((field) => field.offsetParent && !['hidden', 'file'].includes(field.type) && !field.disabled && field.tabIndex >= 0)?.focus({ preventScroll: true });
+            }
+        };
+        doors.forEach((door) => door.addEventListener('click', (event) => { event.preventDefault(); turn(!host.classList.contains('is-open'), true); }));
+        turn(host.classList.contains('is-open') || location.hash === '#new', false);
+    };
+
+    // ---- what was changed, by name
+    const nameOf = (field) => {
+        const line = field.closest(LINE);
+        const label = line?.querySelector('.k-line__name, .k-field__label, .form-label, label') || (field.id && document.querySelector(`label[for="${CSS.escape(field.id)}"]`));
+        if (!label) return '';
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll('.k-line__must, .k-field__required, .text-danger, .tooltip-icon, .k-help, .visually-hidden').forEach((extra) => extra.remove());
+        return copy.textContent.replace(/[*:]/g, '').replace(/\s+/g, ' ').trim();
+    };
+    const stateOf = (field) => (isTick(field) ? String(field.checked) : field.type === 'file' ? String(field.files.length) : field.multiple ? [...field.selectedOptions].map((option) => option.value).join('|') : field.value);
+    const NAMED_AT_MOST = 4;
+    const save = (bar) => {
+        const form = bar.closest('form') || document.getElementById(bar.dataset.kSave);
+        const said = bar.querySelector('.k-save__said span');
+        if (!form || !said) return;
+        const quiet = said.textContent;
+        const stood = new Map();
+        const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type));
+        // A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
+        const missing = () => [...new Set(fields().filter((field) => {
+            const line = field.closest(LINE);
+            const isNeeded = field.required || line?.querySelector(':scope > .k-field__label .k-field__required, .k-line__must');
+            return isNeeded && !field.disabled && (line || field).offsetParent !== null && !isTick(field) && String((field.tagName === 'SELECT' ? field.selectedOptions[0]?.disabled ? '' : field.value : field.value) ?? '').trim() === '';
+        }).map(nameOf))].filter(Boolean);
+        const compare = () => {
+            const changed = new Set();
+            const lines = new Set();
+            fields().forEach((field) => {
+                if (!stood.has(field)) stood.set(field, stateOf(field));
+                if (stood.get(field) === stateOf(field)) return;
+                const line = field.closest(LINE);
+                if (line) lines.add(line);
+                changed.add(nameOf(field));
+            });
+            form.querySelectorAll('.has-changed').forEach((line) => line.classList.toggle('has-changed', lines.has(line)));
+            lines.forEach((line) => line.classList.add('has-changed'));
+            bar.classList.toggle('has-changes', changed.size > 0);
+            const isNew = bar.dataset.kMissing !== undefined;
+            const names = isNew ? missing() : [...changed].filter(Boolean);
+            bar.classList.toggle('is-ready', isNew && !names.length);
+            if (isNew ? !names.length : !changed.size) { said.textContent = isNew ? bar.dataset.kReady : quiet; return; }
+            said.replaceChildren(`${isNew ? bar.dataset.kMissing : bar.dataset.kSaid} `, create('b', '', names.slice(0, NAMED_AT_MOST).join(isRtl() ? '، ' : ', ')), names.length > NAMED_AT_MOST ? ` +${names.length - NAMED_AT_MOST}` : '');
+        };
+        // The libraries of the page fill their fields after it has loaded; what they put there was not changed by anybody.
+        const begin = () => setTimeout(() => { fields().forEach((field) => stood.set(field, stateOf(field))); whenChanged(form, compare); }, 400);
+        document.readyState === 'complete' ? begin() : window.addEventListener('load', begin, { once: true });
+    };
+
+    // ---- how much of a text is used
+    const room = (sign) => {
+        const field = sign.closest(LINE)?.querySelector('[data-maxlength], [maxlength]');
+        const most = Number(field?.dataset.maxlength || field?.maxLength);
+        if (!field || !(most > 0)) return;
+        whenChanged(field, () => {
+            sign.style.setProperty('--k-used', Math.min(100, Math.round((field.value.length / most) * 100)));
+            sign.classList.toggle('is-full', field.value.length >= most);
+        });
+    };
+
+    // ---- the pages beside this one
+    const way = (host) => {
+        const strip = host.querySelector('.k-way__strip');
+        const all = host.querySelector('.k-way__all');
+        const open = strip.querySelector('[aria-current]:not([aria-current="false"])');
+        host.querySelector('.k-way__list')?.replaceChildren(...[...strip.querySelectorAll('a')].map((link) => link.cloneNode(true)));
+        const centre = () => { if (open) strip.scrollLeft += open.getBoundingClientRect().left + open.offsetWidth / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2; };
+        const fade = () => {
+            const box = strip.getBoundingClientRect();
+            const links = strip.querySelectorAll('a, button');
+            const [first, last] = [links[0], links[links.length - 1]].map((link) => link.getBoundingClientRect());
+            strip.classList.toggle('has-more-before', Math.min(first.left, last.left) < box.left - 2);
+            strip.classList.toggle('has-more-after', Math.max(first.right, last.right) > box.right + 2);
+            host.classList.toggle('is-long', strip.scrollWidth > strip.clientWidth + 2);
+        };
+        const lay = () => { host.classList.add('is-long'); fade(); };
+        lay();
+        strip.style.scrollBehavior = 'auto';
+        centre();
+        strip.style.scrollBehavior = '';
+        document.fonts?.ready.then(() => { lay(); centre(); });
+        strip.addEventListener('scroll', fade, { passive: true });
+        new ResizeObserver(lay).observe(strip);
+        document.addEventListener('click', (event) => { if (all?.open && !all.contains(event.target)) all.open = false; });
+        all?.addEventListener('keydown', (event) => { if (event.key === 'Escape') { all.open = false; all.querySelector('summary').focus(); } });
+    };
+
+    // ---- the chapters of a long page. A page of the new kind names its own; an older one is read by its headings, and a chapter that is hidden for this kind of product is not offered.
+    const HEADINGS = ':scope .card :is(h2, h3, h4)';
+    const chaptersOf = (page) => {
+        const named = [...page.querySelectorAll('[data-k-part]')].filter((part) => part.offsetParent !== null);
+        if (named.length) return new Map(named.map((part) => [part, part.dataset.kPart]));
+        const titled = new Map();
+        page.querySelectorAll(HEADINGS).forEach((heading) => {
+            const card = heading.closest('.card');
+            if (!titled.has(card) && card.offsetParent !== null && !heading.closest('.modal, .offcanvas')) titled.set(card, heading.textContent.trim());
+        });
+        // A card that only gathers others under a name gives its place on the string to them.
+        const within = (holder) => {
+            const held = [...titled.keys()].filter((card) => card !== holder && (holder === null || holder.contains(card)));
+            return held.filter((card) => !held.some((other) => other !== card && other.contains(card)))
+                .flatMap((card) => { const inner = within(card); return inner.length > 1 ? inner : [card]; });
+        };
+        return new Map(within(null).map((card) => [card, titled.get(card)]));
+    };
+    const filled = (part) => {
+        const fields = [...part.querySelectorAll('input, select, textarea')].filter((field) => !isTick(field) && !['hidden', 'file', 'button', 'submit'].includes(field.type) && !field.disabled && !field.closest('.modal, .offcanvas, .select2-container') && isAsked(field));
+        return fields.length ? Math.round((fields.filter((field) => String(field.value ?? '').trim() !== '').length / fields.length) * 100) : 100;
+    };
+    const contents = (string) => {
+        const page = document.getElementById(string.dataset.kContents);
+        const list = string.querySelector('.k-contents__list');
+        if (!page || !list) return;
+        const beads = new Map();
+        const read = new IntersectionObserver((entries) => entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            beads.forEach((link, part) => link.toggleAttribute('aria-current', part === entry.target));
+            const link = beads.get(entry.target);
+            if (link && string.scrollWidth > string.clientWidth) string.scrollBy({ left: link.getBoundingClientRect().left - string.getBoundingClientRect().left - 60, behavior: isStill() ? 'auto' : 'smooth' });
+        }), { root: document.querySelector('.v2-main'), rootMargin: '-15% 0px -70% 0px' });
+        const thread = () => {
+            const chapters = chaptersOf(page);
+            const names = [...chapters.values()].join('|');
+            if (string.dataset.names !== names) {
+                string.dataset.names = names;
+                beads.forEach((link, part) => read.unobserve(part));
+                beads.clear();
+                list.replaceChildren(...[...chapters].map(([part, name], index) => {
+                    part.id ||= `k-part-${index + 1}`;
+                    const link = create('a', '', name);
+                    link.href = `#${part.id}`;
+                    link.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        part.scrollIntoView({ block: 'start', behavior: isStill() ? 'auto' : 'smooth' });
+                        part.querySelector('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true });
+                    });
+                    beads.set(part, link);
+                    const item = create('li');
+                    item.append(link);
+                    return item;
+                }));
+                string.hidden = chapters.size < 3;
+                beads.forEach((link, part) => read.observe(part));
+            }
+            beads.forEach((link, part) => link.style.setProperty('--k-filled', filled(part)));
+        };
+        whenChanged(page, () => { thread(); clearTimeout(string.kLater); string.kLater = setTimeout(thread, 450); });
+    };
+
+    // ---- on a narrow page the stage beside the form is one line above it, and unfolds
+    const fold = (button) => button.addEventListener('click', () => {
+        const isOpen = button.closest('.k-look').classList.toggle('is-open');
+        button.setAttribute('aria-expanded', String(isOpen));
+        panels.start(button.closest('.k-look'));
+    });
+
+    Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
+
+    onStart('[data-k-choose]', choose);
+    onStart('[data-k-bench]', mirror);
+    onStart('[data-k-save]', save);
+    onStart('.k-look__fold', fold);
+    onStart('.k-room', room);
+    onStart('[data-k-way]', way);
+    onStart('[data-k-contents]', contents);
+    onStart('[data-k-maker]', maker);
+})();

@@ -131,42 +131,14 @@ body.v2-active .alert { border-radius: 16px; }
   }
   > :not(thead) > tr > :is(td, th) { padding: 12px 14px; border: 0; border-top: 1px solid var(--p-line); vertical-align: middle; background: transparent; color: inherit; }
   > tbody > tr:first-child > :is(td, th) { border-top: 0; }
+  // A cell that was made a row of its own does not reach the foot of its line; the line above it is drawn by the row then.
+  > tbody > tr:has(> .d-flex) { border-top: 1px solid var(--p-line); > :is(td, th) { border-top: 0; } &:first-child { border-top: 0; } }
   > tbody > tr > :is(td, th) { transition: background-color var(--p-fast); }
   > tbody > tr:hover > :is(td, th) { background: var(--p-fill); }
 }
 #{$page} .table-responsive.is-long .table > thead > tr > th { position: sticky; top: 0; z-index: 3; }
 #{$page} .table-bordered > :not(caption) > * > * { border-inline: 0; }
 #{$page} :is(.empty-state, .no-data) { color: var(--p-muted); }
-
-// ---- fields
-body.v2-active :is(.form-control, .form-select, .custom-select, .input-group-text, .tagify, .select2-container--default .select2-selection--single, .select2-container--default .select2-selection--multiple, .select2-container .select2-selection--single, .select2-container .select2-selection--multiple, .custom-file-label, .form-control-select2, .note-editor.note-frame, .ql-container.ql-snow, .ql-toolbar.ql-snow) {
-  border-color: var(--p-line-strong);
-  color: var(--p-text);
-  font-size: 14px;
-}
-body.v2-active :is(.form-control, .form-select, .custom-select, .tagify, .select2-container .select2-selection--single, .select2-container .select2-selection--multiple, .custom-file-label) { background-color: var(--p-field); border-radius: 14px; transition: border-color var(--p-fast), box-shadow var(--p-fast); }
-body.v2-active :is(input, select).form-control:not([type="color"], [type="file"]), body.v2-active :is(.form-select, .custom-select), body.v2-active .select2-container .select2-selection--single { min-height: var(--p-touch); }
-body.v2-active .form-control::placeholder { color: var(--p-muted); opacity: .85; }
-body.v2-active :is(.form-control, .form-select, .custom-select, .tagify--focus, .select2-container--focus .select2-selection, .select2-container--open .select2-selection):focus,
-body.v2-active :is(.select2-container--open .select2-selection, .tagify--focus) { border-color: var(--p-focus) !important; box-shadow: var(--p-ring) !important; outline: 0; }
-body.v2-active :is(.form-control, .form-select, .custom-select):is(:disabled, [readonly]) { background-color: var(--p-surface-3); color: var(--p-muted); }
-body.v2-active .input-group-text { background: var(--p-surface-2); }
-body.v2-active :is(.form-label, .title-color.form-label, label.title-color, .input-label) { color: var(--p-text); font-size: 13.5px; font-weight: 600; }
-body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { color: var(--p-text); line-height: calc(var(--p-touch) - 2px); }
-body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow { height: calc(var(--p-touch) - 2px); }
-body.v2-active :is(.select2-dropdown, .daterangepicker, .flatpickr-calendar, .tagify__dropdown__wrapper) { background: var(--p-pane-over); border: 1px solid var(--p-line); border-radius: 18px; box-shadow: var(--p-float); color: var(--p-text); overflow: hidden; }
-body.v2-active .select2-container--default .select2-results__option--highlighted[aria-selected], body.v2-active .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background: var(--p-lamp); color: var(--p-lamp-ink); }
-body.v2-active .select2-container--default .select2-results__option:is([aria-selected="true"], .select2-results__option--selected):not(.select2-results__option--highlighted) { background: var(--p-tint); color: var(--p-text); }
-body.v2-active .select2-search__field { background: var(--p-surface-2) !important; color: var(--p-text); border-color: var(--p-line) !important; border-radius: 10px; }
-body.v2-active .select2-selection--multiple .select2-selection__choice { background: var(--p-tint) !important; color: var(--p-text) !important; border: 0 !important; border-radius: 999px !important; }
-body.v2-active :is(.form-check-input, .custom-control-input) { accent-color: var(--p-primary); }
-body.v2-active .form-check-input { border-color: var(--p-line-strong); background-color: var(--p-surface); }
-body.v2-active .form-check-input:checked { background-color: var(--p-primary); border-color: var(--p-primary); }
-:root[data-k-theme="dark"] body.v2-active .form-check-input:checked { filter: none; --bs-form-check-bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%2304231a' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3E%3C/svg%3E"); }
-body.v2-active .custom-control-input:checked ~ .custom-control-label::before { background-color: var(--p-primary); border-color: var(--p-primary); }
-body.v2-active .switcher_control { background-color: var(--p-line-strong); }
-body.v2-active :is(.switcher_input:checked ~ .switcher_control, .switcher_input:checked + .switcher_control) { background-color: #0f7a5a; }
-body.v2-active input[type="range"] { accent-color: var(--p-primary); }
 
 // ---- tabs, menus, pages of a list
 #{$page} :is(.nav-tabs, .nav--tabs) { border-bottom: 1px solid var(--p-line); gap: 4px; scrollbar-width: none; }
@@ -186,17 +158,7 @@ body.v2-active .dropdown-menu .dropdown-item:is(:hover, :focus, .active) { backg
 #{$page} .page-item.active .page-link { background: var(--p-lamp); color: var(--p-lamp-ink); }
 #{$page} .page-item.disabled .page-link { color: var(--p-muted); opacity: .6; }
 
-// ---- windows: glass is for what floats, the form inside stands on a solid sheet
-body.v2-active :is(.modal-content, .offcanvas, .swal2-popup) { background: var(--p-pane-over); color: var(--p-text-2); border: 1px solid var(--p-edge-low); box-shadow: var(--p-float); }
-body.v2-active :is(.modal-content, .swal2-popup) { border-radius: var(--p-r-stage); }
-body.v2-active .modal-backdrop { --bs-backdrop-bg: #031b14; background-color: #031b14; }
-body.v2-active .modal-backdrop.show { opacity: .5; }
-body.v2-active :is(.modal-header, .offcanvas-header) { border-color: var(--p-line); background: transparent; }
-body.v2-active .modal-footer { border-color: var(--p-line); }
-body.v2-active :is(.modal-title, .offcanvas-title, .swal2-title) { color: var(--p-text); font-weight: 700; }
-body.v2-active .swal2-popup .swal2-html-container, body.v2-active .swal2-content { color: var(--p-text-2); }
-body.v2-active .swal2-styled.swal2-confirm { background: var(--p-lamp) !important; color: var(--p-lamp-ink) !important; border-radius: 999px; }
-body.v2-active .swal2-styled.swal2-cancel { background-color: var(--p-fill-2) !important; color: var(--p-text) !important; border-radius: 999px; }
+// ---- what floats beside a thing
 body.v2-active .tooltip-inner { background: #053522; color: #f7f4ea; border-radius: 12px; font-size: 13px; padding: 7px 12px; }
 body.v2-active .toast { border-radius: 14px; }
 body.v2-active .action-btn-wrapper { background: none !important; }
@@ -254,7 +216,6 @@ body.v2-active .select2-container--default .select2-selection--single .select2-s
 body.v2-active .v2-main .btn.disabled, body.v2-active .v2-main .btn:disabled { opacity: 1 !important; background-image: none; }
 body.v2-active .v2-main :is(.btn-primary, .btn--primary):is(.disabled, :disabled) { background: var(--p-surface-2) !important; color: var(--p-muted) !important; border-color: var(--p-line-strong) !important; }
 .k-table :is(a.k-table__key, a.k-text-subtle, a.k-truncate) { display: inline-block; min-height: 24px; line-height: 24px; }
-body.v2-active .upload-file__wrapper { background-color: var(--p-surface-2); }
 body.v2-active .v2-main dt { color: inherit; }
 body :where(.app-v2 .v2-main) a { color: var(--p-link); }
 body.v2-active .inline-page-menu ul li.active a { color: var(--p-lamp-ink); }

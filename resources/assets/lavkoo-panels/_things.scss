@@ -1,0 +1,94 @@
+// Things of a shop, each drawn as what it is: a coupon is a ticket, a term of days is a length, a limit is a level, a provider is a plate, what happened is a thread of moments.
+
+// ---- facts: what something is called and what it says
+.k-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-fact, 180px)), 1fr)); gap: 16px 24px; margin: 0; > div { min-width: 0; } dt { font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--p-muted) !important; } dd { margin: 1px 0 0; font-size: 15px; font-weight: 600; line-height: 1.55; color: var(--p-text); overflow-wrap: anywhere; } }
+.k-facts--lines { grid-template-columns: minmax(0, 1fr); gap: 0; > div { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding-block: 10px; & + div { border-top: 1px solid var(--p-line); } } dt { flex: none; max-width: 50%; } dd { margin: 0; text-align: end; } }
+
+// ---- a level: how much of a limit is used
+.k-meter { display: grid; gap: 6px; min-width: 92px; }
+.k-meter__said { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--p-muted); b { font-size: 15px; font-weight: 600; color: var(--p-text); font-variant-numeric: tabular-nums; } }
+.k-meter__bar { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--p-fill-2); &::before { content: ""; display: block; width: calc(var(--k-part, 0) * 1%); min-width: 4px; height: 100%; border-radius: 3px; background: var(--k-tone, var(--p-em)); transition: width var(--p-slow) var(--p-ease); } }
+.k-meter.is-near { --k-tone: var(--p-sand); }
+.k-meter.is-over { --k-tone: var(--p-fall); .k-meter__said b { color: var(--p-bad); } }
+.k-meter.is-empty .k-meter__bar::before { display: none; }
+
+// ---- a term: from a day to a day, and where today stands in it. Not begun it is dotted, running it is lit, over it is hatched.
+.k-term { display: grid; gap: 6px; min-width: 148px; }
+.k-term__bar { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--p-fill-2); }
+.k-term.is-running .k-term__bar { &::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--k-at) * 1%); min-width: 8px; border-radius: 4px; background: var(--p-lamp-flat); } &::after { content: ""; position: absolute; top: 50%; inset-inline-start: calc(var(--k-at) * 1%); width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--p-lamp-button); box-shadow: 0 0 0 3px var(--p-lamp-flat); } }
+.k-term.is-coming .k-term__bar { background: radial-gradient(circle, var(--p-shade) 0 1.4px, transparent 1.9px) 0 0 / 7px 8px; }
+.k-term.is-over .k-term__bar { background: repeating-linear-gradient(-55deg, var(--p-shade-lo) 0 1.5px, transparent 1.5px 5px), var(--p-fill); }
+.k-term__days { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--p-text-2); time { white-space: nowrap; } }
+.k-term.is-over .k-term__days { color: var(--p-muted); }
+.k-term__said { font-size: 13px; font-weight: 600; color: var(--p-muted); .is-running > & { color: var(--p-ok); } }
+
+// ---- a coupon is a ticket: a head of the night with what it takes off, torn along the holes from the ivory part with its code
+.k-ticket { position: relative; display: grid; width: min(100%, 318px); margin-inline: auto; filter: drop-shadow(0 26px 30px rgb(0 0 0 / .4)); transition: transform var(--p-slow) var(--p-spring); }
+.k-ticket__head, .k-ticket__foot { display: grid; min-width: 0; padding: 20px 24px; }
+.k-ticket__head { --k-tear: 100%; gap: 2px; border-radius: 24px 24px 0 0; background: radial-gradient(120% 130% at 100% 0, #e9cfa6, transparent 46%), linear-gradient(150deg, #dcb888, #c9a77e 60%, #b98f5c); color: #06291b; text-align: center; }
+.k-ticket__foot { --k-tear: 0%; gap: 12px; border-radius: 0 0 24px 24px; background: #fdfcf7; color: #06291b; font-size: 13px; line-height: 1.6; }
+.k-ticket__head, .k-ticket__foot { -webkit-mask: radial-gradient(circle 11px at 0 var(--k-tear), transparent 10.5px, #000 11px) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--k-tear), transparent 10.5px, #000 11px) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 var(--k-tear), transparent 10.5px, #000 11px) 0 0 / 51% 100% no-repeat, radial-gradient(circle 11px at 100% var(--k-tear), transparent 10.5px, #000 11px) 100% 0 / 51% 100% no-repeat; }
+.k-ticket__foot::before { content: ""; position: absolute; top: -1px; inset-inline: 20px; border-top: 2px dotted rgb(6 41 27 / .32); }
+.k-ticket__foot { position: relative; }
+.k-ticket__off { font-size: 46px; font-weight: 300; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.k-ticket__name { font-size: 15px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.k-ticket__for { font-size: 13px; font-weight: 500; line-height: 1.55; opacity: .84; }
+.k-ticket__code { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; direction: ltr; > i { display: grid; place-items: center; min-width: 22px; height: 32px; padding-inline: 4px; border-radius: 7px; background: #ece9dc; font: 700 15px/1 var(--p-font); font-style: normal; &.is-new { animation: k-letter-falls var(--p-slow) var(--p-spring) backwards; animation-delay: calc(var(--k-place, 0) * 26ms); } } &:empty::before { content: attr(data-k-empty); font-size: 13px; opacity: .6; } }
+.k-ticket__rows { display: grid; gap: 5px; margin: 0; > div { display: flex; justify-content: space-between; gap: 14px; } dt { font-weight: 500; color: #415c50 !important; } dd { margin: 0; font-weight: 700; text-align: end; } }
+@keyframes k-letter-falls { from { transform: translateY(-14px) rotate(-5deg); opacity: 0; } }
+.k-ticket__off.is-words { font-size: 25px; font-weight: 800; line-height: 1.35; letter-spacing: 0; }
+.k-ticket__off small { margin-inline-start: .22em; font-size: .46em; font-weight: 700; letter-spacing: 0; }
+.k-ticket__head .k-scene { justify-self: center; margin: -8px auto 0; display: block; }
+// The same ticket as small as a line of a list.
+.k-stub { display: inline-grid; place-items: center; min-width: 96px; min-height: 50px; padding: 5px 18px; background: linear-gradient(150deg, #e9cfa6, #cfae82); color: #06291b; font-size: 17px; font-weight: 600; line-height: 1.25; text-align: center; border-radius: 12px; -webkit-mask: radial-gradient(circle 7px at 0 50%, transparent 6.5px, #000 7px) 0 0 / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, transparent 6.5px, #000 7px) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle 7px at 0 50%, transparent 6.5px, #000 7px) 0 0 / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, transparent 6.5px, #000 7px) 100% 0 / 51% 100% no-repeat; small { font-size: 12px; font-weight: 600; } }
+.k-stub.is-out { background: repeating-linear-gradient(-55deg, var(--p-fill-2) 0 1.5px, transparent 1.5px 6px), var(--p-fill); color: var(--p-muted); }
+
+// ---- a provider is a plate of ivory with its mark on it. Linked it stands in the light; not linked it waits in grey.
+.k-plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--k-plate, 236px)), 1fr)); gap: var(--p-gap); }
+.k-plate { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 12px; min-width: 0; padding: 10px 10px 14px; border-radius: 24px; background: var(--p-fill); transition: background-color var(--p-base), box-shadow var(--p-base); }
+.k-plate:hover { background: var(--p-fill-2); }
+.k-plate__face { position: relative; display: grid; place-items: center; height: 112px; border-radius: 17px; background: linear-gradient(180deg, #fffef9, #f1ede0); overflow: hidden; > img { max-width: 60%; max-height: 54px; object-fit: contain; transition: filter var(--p-slow), opacity var(--p-slow); } }
+.k-plate:not(.is-lit) .k-plate__face { background: var(--p-well); > img { filter: grayscale(1); opacity: .5; } }
+.k-plate.is-lit { background: var(--p-lit); box-shadow: 0 0 0 1px var(--p-line), 0 26px 36px -30px var(--p-lamp-flat); }
+.k-plate__sign { position: absolute; top: 9px; inset-inline-start: 9px; }
+.k-plate__body { display: grid; align-content: start; gap: 3px; min-width: 0; padding-inline: 8px; }
+.k-plate__name { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; margin: 0; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--p-text); overflow-wrap: anywhere; }
+.k-plate__note { margin: 0; font-size: 13px; line-height: 1.55; color: var(--p-muted); }
+.k-plate__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+
+// ---- what happened, one moment under the other on a thread; the last one is lit
+.k-story { display: grid; margin: 0; padding: 0; list-style: none; > li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 14px; margin: 0; padding: 0 0 20px; &::before { content: ""; position: absolute; top: 22px; bottom: -2px; inset-inline-start: 12px; width: 2px; background: var(--p-line-strong); } &:last-child { padding-bottom: 0; &::before { display: none; } } } }
+.k-story__mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--p-fill-2); color: var(--p-text-2); > svg { width: 14px; height: 14px; } &:empty::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--p-shelf); } }
+.k-story > li.is-now > .k-story__mark { background: var(--p-lamp); color: var(--p-lamp-ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--p-lamp-flat) 18%, transparent); &:empty::before { background: var(--p-lamp-button); } }
+.k-story > li.is-bad > .k-story__mark { background: var(--p-bad-soft); color: var(--p-bad); &:empty::before { background: var(--p-fall); } }
+.k-story > li.is-ahead { opacity: .62; &::before { background: radial-gradient(circle, var(--p-shelf) 0 1px, transparent 1.4px) 50% 0 / 2px 7px; } }
+.k-story__said { display: grid; gap: 1px; min-width: 0; padding-top: 2px; }
+.k-story__name { font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--p-text); }
+.k-story__when { font-size: 13px; font-weight: 500; color: var(--p-muted); }
+.k-story__more { margin: 3px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--p-text-2); overflow-wrap: anywhere; }
+
+// ---- steps of a piece of work, on one string
+.k-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; counter-reset: k-step; > li { position: relative; display: grid; justify-items: center; gap: 8px; margin: 0; padding-inline: 8px; text-align: center; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: var(--p-muted); counter-increment: k-step; &::before { content: counter(k-step); z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--p-surface-3); color: var(--p-text-2); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; } &:not(:first-child)::after { content: ""; position: absolute; top: 16px; inset-inline: calc(-50% + 17px) calc(50% + 17px); height: 2px; background: var(--p-line-strong); } } }
+.k-steps > li:is(.is-done, .is-now) { color: var(--p-text); &::after { background: var(--p-lamp-flat); } }
+.k-steps > li.is-done::before { content: ""; background: var(--p-lamp-flat) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23f7f4ea' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' d='m5 10.5 3.4 3.4 6.6-7.3'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.k-steps > li.is-now::before { background: var(--p-lamp); color: var(--p-lamp-ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--p-lamp-flat) 18%, transparent); }
+@media (max-width: 575px) { .k-steps { grid-auto-flow: row; gap: 14px; > li { grid-template-columns: auto 1fr; justify-items: start; align-items: center; text-align: start; &:not(:first-child)::after { inset: -16px auto auto 24px; inset-inline: 24px auto; width: 2px; height: 16px; } } } }
+
+// ---- a family: what belongs under what
+.k-tree, .k-tree ul { margin: 0; padding: 0; list-style: none; }
+.k-tree ul { position: relative; margin-inline-start: 20px; padding-inline-start: 20px; }
+.k-tree li { position: relative; margin: 0; }
+.k-tree ul > li::before { content: ""; position: absolute; top: -6px; inset-inline-start: -20px; width: 16px; height: 30px; border: 0 solid var(--p-line-strong); border-inline-start-width: 2px; border-bottom-width: 2px; border-end-start-radius: 12px; }
+.k-tree ul > li:not(:last-child)::after { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: -20px; width: 2px; background: var(--p-line-strong); }
+.k-tree__row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 5px 12px; border-radius: 16px; font-size: 14.5px; font-weight: 600; color: var(--p-text); transition: background-color var(--p-fast); &:hover { background: var(--p-fill); } > :last-child:not(:first-child) { margin-inline-start: auto; } img { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; } }
+
+// ---- who may do what: what it is about at the side, who or what above, a lamp where they meet
+.k-matrix { overflow-x: auto; border-radius: var(--p-r); }
+.k-matrix table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.k-matrix :is(th, td) { padding: 11px 14px; border-bottom: 1px solid var(--p-line); text-align: center; font-size: 13.5px; }
+.k-matrix thead th { font-weight: 600; color: var(--p-muted); }
+.k-matrix tbody th { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 180px; background: var(--p-surface); text-align: start; font-size: 14px; font-weight: 600; color: var(--p-text); }
+.k-matrix tbody tr:hover :is(th, td) { background: var(--p-fill); }
+.k-matrix tbody tr:hover th { background: var(--p-surface-2); }
+
+@media (prefers-reduced-motion: reduce) { .k-ticket, .k-meter__bar::before { transition: none; } .k-ticket__code > i.is-new { animation: none; } }

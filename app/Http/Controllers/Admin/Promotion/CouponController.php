@@ -10,8 +10,10 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeCouponsToStaffCountries;
 use App\Http\Requests\Admin\CouponAddRequest;
 use App\Http\Requests\Admin\CouponUpdateRequest;
+use App\Models\Coupon;
 use App\Services\Coupon\CouponAllowance;
 use App\Services\Coupon\CouponFigures;
+use App\Services\Coupon\CouponsByTheirDays;
 use App\Services\CouponService;
 use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\DiscountShares\PlatformOffers;
@@ -61,9 +63,19 @@ class CouponController extends BaseController
         if ($request->filled('status')) {
             $filters['status'] = (int) $request['status'];
         }
+        if (in_array(requestString('days'), CouponsByTheirDays::ALL, true)) {
+            $filters['days'] = requestString('days');
+        }
         $coupons = $this->couponRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, dataLimit: PagedList::sizeOrTheShopsDefault());
         $customers = $this->pickerChoices->customers(request: request(), everybody: ['id' => 0, 'text' => translate('All_Customer')]);
-        return view('admin-views.coupon.add-new', compact('coupons', 'customers'));
+        $ofThePlatform = Coupon::query()->where('added_by', 'admin');
+
+        return view('admin-views.coupon.add-new', [
+            'coupons' => $coupons,
+            'customers' => $customers,
+            'howMany' => CouponsByTheirDays::count(coupons: $ofThePlatform),
+            'endingFirst' => CouponsByTheirDays::endingFirst(coupons: $ofThePlatform),
+        ]);
     }
 
     /** Which shops agreed to pay a part of the platform's discounts. Read only: an answer is the shop's own to give, in its panel or its app. */

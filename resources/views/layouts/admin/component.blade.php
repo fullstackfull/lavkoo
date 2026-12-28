@@ -25,6 +25,7 @@
             @include('layouts.admin.components.offcanvas')
             @include('layouts.admin.components.notes')
             @include('layouts.admin.partials._alert-message')
+            @include('layouts.partials._standing-notices')
         </div>
     </div>
 

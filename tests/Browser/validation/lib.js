@@ -95,6 +95,8 @@ const said = (page) => page.evaluate(() => {
 const send = async (page, form, fields = {}, button = 'button[type=submit]') => {
     const box = page.locator(form).first();
     if (!await box.count()) throw new Error(`${page.who} is not offered the form ${form} on ${page.url()}`);
+    // A list keeps the form for a new one folded away behind its button.
+    if (!await box.isVisible() && await page.locator('[data-k-make]').count()) await page.locator('[data-k-make]').first().click();
 
     for (const [name, value] of Object.entries(fields)) {
         // The picker of a country takes the name off the field of a number and gives it to a hidden one.

@@ -77,6 +77,8 @@
             </svg>
         </a>
 
+        @include('layouts.partials._standing-notices')
+
         {{-- Pending orders --}}
         @if (Helpers::module_permission_check('orders'))
             <div class="v2-dropdown">

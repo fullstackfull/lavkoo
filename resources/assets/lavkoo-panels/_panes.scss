@@ -1,20 +1,5 @@
 // The surfaces of a page. A pane is glass lit from the lamp above the page; a stage keeps the night on a light page too; the lamp is the one warm thing to do;
 // a corner may be cut out for a round button. motion.js tells every pane where the lamp is.
-@mixin lit-edge {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(760px 520px at var(--p-lamp-x, 50%) var(--p-lamp-y, -120px), color-mix(in srgb, var(--p-edge-lamp) calc(var(--p-near, 1) * 100%), transparent), transparent 78%),
-    linear-gradient(180deg, var(--p-edge-top), var(--p-edge-low) 42%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
 
 .k-pane, .k-edge { position: relative; min-width: 0; isolation: isolate; }
 .k-pane::before, .k-edge::before { @include lit-edge; }

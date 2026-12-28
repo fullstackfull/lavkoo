@@ -3652,7 +3652,7 @@ return [
 	"expense_bearer" => "حامل النفقات",
 	"expense_transaction" => "معاملة النفقات",
 	"expire_date" => "تاريخ انتهاء الصلاحية",
-	"expired" => "انتهت صلاحيتها",
+	"expired" => 'انتهت صلاحيتها',
 	"expires_on" => "تنتهي في",
 	"explore_more" => 'اكتشف المزيد',
 	"explore_other_themes" => "استكشاف قوالب أخرى",

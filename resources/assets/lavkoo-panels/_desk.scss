@@ -23,7 +23,6 @@
 .k-desk__hours > div { min-height: 236px; }
 .k-desk__road { padding: 8px 6px 2px; }
 // The page itself says how much of the stock runs out: the notice of the corner would say it again.
-body.v2-active:has(#k-desk-shelf-part) .alert--container .product-limited-stock-alert { display: none; }
 .k-desk__best { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding-top: 6px; .k-pane__head { padding-inline: 6px 0; align-items: center; } }
 .k-desk__shelf { padding: 10px 6px 0; .k-pane__head { align-items: center; } }
 .k-desk__niches { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 15px 18px 12px; container-type: inline-size; }

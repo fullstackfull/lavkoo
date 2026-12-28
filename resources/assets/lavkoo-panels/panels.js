@@ -143,6 +143,14 @@
         });
     };
 
+    // On a phone a row stands without the head of its table, so every cell knows the name of its column.
+    const nameTheCells = () => document.querySelectorAll('.k-table--folds:not(.k-table--card)').forEach((table) => {
+        const names = [...(table.tHead?.rows[0]?.cells || [])].map((head) => (head.querySelector('.visually-hidden, input') ? '' : head.textContent.replace(/\s+/g, ' ').trim()));
+        [...table.tBodies].forEach((body) => [...body.rows].forEach((row) => {
+            if (row.cells.length === names.length) [...row.cells].forEach((cell, place) => { if (names[place] && !cell.dataset.kName) cell.dataset.kName = names[place]; });
+        }));
+    });
+
     // The names of the columns lie open until the rows go under them.
     const watchTheHeads = () => document.querySelectorAll('.k-table--folds > thead:not([data-k-watched])').forEach((head) => {
         const root = head.closest('.v2-main');
@@ -151,54 +159,6 @@
         head.dataset.kWatched = '';
         new IntersectionObserver(([seen]) => head.classList.toggle('is-stuck', seen.intersectionRatio < 1 && seen.boundingClientRect.top <= seen.rootBounds.top), { root, rootMargin: `${-top - 1}px 0px 0px`, threshold: [0, 1] }).observe(head);
     });
-
-    // The parts of a long form, read from its own headings: a part that is hidden for this kind of product is not offered.
-    const HEADINGS = ':scope .card :is(h2, h3, h4)';
-    const listContents = () => {
-        document.querySelectorAll('[data-k-contents]').forEach((contents) => {
-            const form = document.getElementById(contents.dataset.kContents);
-            const list = contents.querySelector('.k-contents__list');
-            const titled = new Map();
-            form?.querySelectorAll(HEADINGS).forEach((heading) => {
-                const card = heading.closest('.card');
-                if (!titled.has(card) && card.offsetParent !== null && !heading.closest('.modal, .offcanvas')) titled.set(card, heading.textContent.trim());
-            });
-            // A card that only gathers others under a name gives its place in the index to them.
-            const partsWithin = (within) => {
-                const held = [...titled.keys()].filter((card) => card !== within && (within === null || within.contains(card)));
-                return held.filter((card) => !held.some((other) => other !== card && other.contains(card)))
-                    .flatMap((card) => { const inner = partsWithin(card); return inner.length > 1 ? inner : [card]; });
-            };
-            const parts = new Map(partsWithin(null).map((card) => [card, titled.get(card)]));
-            const names = [...parts.values()].join('|');
-            if (list.dataset.names === names) return;
-            list.dataset.names = names;
-            list.replaceChildren(...[...parts].map(([part, name], index) => {
-                part.id ||= `k-part-${index + 1}`;
-                const link = document.createElement('a');
-                link.href = `#${part.id}`;
-                link.textContent = name;
-                link.addEventListener('click', (event) => {
-                    event.preventDefault();
-                    part.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-                    part.querySelector('input:not([type=hidden]), select, textarea')?.focus({ preventScroll: true });
-                });
-                const item = document.createElement('li');
-                item.append(link);
-                return item;
-            }));
-            contents.hidden = parts.size < 3;
-            const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                list.querySelectorAll('a').forEach((link) => link.toggleAttribute('aria-current', link.hash === `#${entry.target.id}`));
-            }), { root: document.querySelector('.v2-main'), rootMargin: '-15% 0px -70% 0px' });
-            parts.forEach((name, part) => seen.observe(part));
-            if (!form.dataset.kWatched) {
-                form.dataset.kWatched = '1';
-                form.addEventListener('change', () => setTimeout(listContents, 450));
-            }
-        });
-    };
 
     // Many older pages have a button that is only an icon, or a field whose label stands beside it and is not tied to it.
     // Whoever hears the page is told what is already on it: the label, the name of the column and of the line, or what the icon does.
@@ -262,10 +222,9 @@
     const pageIsReady = () => {
         nameTheControls();
         keepHeadsOfLongTables();
+        nameTheCells();
         watchTheHeads();
-        listContents();
         // The scripts of the page hide what does not belong to this kind of product a moment later.
-        setTimeout(listContents, 700);
     };
 
     // The switch of the vendor panel darkens the shell alone; the page is made to follow it.
@@ -344,6 +303,38 @@
         set('--p-bar', `${Math.round(bar)}px`);
     };
 
+    // Goods that run low and goods customers ask for: told once, then kept behind a button of the bar until somebody has time for them.
+    const TOLD_FOR = 6500;
+    const keepNoticesAside = () => {
+        const aside = document.querySelector('[data-k-standing]');
+        if (!aside) return;
+        const button = aside.querySelector('[data-v2-dropdown-toggle]');
+        const notices = [...aside.querySelectorAll('.k-standing__notice')];
+        const isWaiting = (notice) => notice.classList.contains('active') && notice.style.display !== 'none';
+        const isOpen = () => aside.classList.contains('v2-is-open');
+        const tell = (text) => {
+            let told = '';
+            try { told = sessionStorage.getItem('k-told'); sessionStorage.setItem('k-told', text); } catch { told = text; }
+            if (told === text || isOpen() || document.querySelector('#k-desk-shelf-part, .v2-dropdown.v2-is-open, .modal.show, .offcanvas.show, body.has-side')) return;
+            button.click();
+            const fold = () => (aside.matches(':hover, :focus-within') ? setTimeout(fold, 1500) : aside.classList.remove('v2-is-open'));
+            setTimeout(fold, TOLD_FOR);
+        };
+        const look = () => {
+            const waiting = notices.filter(isWaiting);
+            if (waiting.length === 0) aside.classList.remove('v2-is-open');
+            aside.hidden = waiting.length === 0;
+            if (waiting.length === 0) return;
+            const text = waiting.map((notice) => notice.querySelector('.title').textContent.trim() + notice.querySelector('.message').textContent.trim()).join('|');
+            const soon = () => setTimeout(() => tell(text), 700);
+            document.readyState === 'complete' ? soon() : window.addEventListener('load', soon, { once: true });
+        };
+        const watch = new MutationObserver(look);
+        notices.forEach((notice) => watch.observe(notice, { attributes: true, attributeFilter: ['class', 'style'] }));
+        aside.addEventListener('keydown', (event) => { if (event.key === 'Escape') { aside.classList.remove('v2-is-open'); button.focus(); } });
+        look();
+    };
+
     const start = () => {
         const shell = document.getElementById('appV2');
         if (shell) followTheShell(shell);
@@ -389,6 +380,7 @@
             }, true);
         }
         pageIsReady();
+        keepNoticesAside();
         const page = document.querySelector('.v2-main');
         if (page) new MutationObserver(nameWhatArrives).observe(page, { childList: true, subtree: true });
         document.addEventListener('v2:page-loaded', pageIsReady);

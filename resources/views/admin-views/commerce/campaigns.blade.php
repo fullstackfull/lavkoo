@@ -70,7 +70,7 @@
                                                 @if ($campaign->isLive())
                                                     <span class="badge bg-warning">{{ translate('live') }}</span>
                                                 @elseif ($campaign->status === 'scheduled')
-                                                    <span class="badge bg-primary">{{ translate('Upcoming') }}</span>
+                                                    <span class="badge bg-primary">{{ translate('upcoming') }}</span>
                                                 @else
                                                     <span class="badge badge-soft-secondary">{{ translate($campaign->status) }}</span>
                                                 @endif

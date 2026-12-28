@@ -154,7 +154,7 @@
                 @endforeach
             </x-slot:bulk>
 
-            <table class="k-table k-table--folds" id="order-table">
+            <table class="k-table k-table--folds k-table--card" id="order-table">
                 <thead>
                 <tr>
                     <th class="k-cell--pick">

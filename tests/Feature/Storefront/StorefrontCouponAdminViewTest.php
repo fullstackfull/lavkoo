@@ -170,8 +170,8 @@ class StorefrontCouponAdminViewTest extends TestCase
         $this->assertStringContainsString('name="min_purchase"', $html);
         $this->assertMatchesRegularExpression('/id="minimum purchase" value="10\.505"/', $html);
         $this->assertMatchesRegularExpression('/id="discount" value="1\.005"/', $html, 'the fils is not lost on the way to the form');
-        $this->assertStringContainsString('(KD)', $html);
-        $this->assertStringNotContainsString('(SAR)', $html);
+        $this->assertSame(3, substr_count($html, 'class="coupon-currency">KD</span>'), 'the discount, the minimum purchase and the maximum discount');
+        $this->assertStringNotContainsString('SAR', $html);
         $this->assertStringNotContainsString("$('.coupon-currency').text(", $html, 'a coupon cannot change its storefront, so nothing follows the choice');
     }
 

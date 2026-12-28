@@ -3,7 +3,7 @@
     <div class="ending-soon-card card-icon-support bg-white shadow-sm border-0 p-10px rounded position-relative h-100">
             @if($auctionProduct['auction_current_status'] == 'upcoming')
                 <span class="badge bg-success rounded-4px position-absolute top-0 inset-inline-start-0 m-2 px-10px py-5px fs-13 text-white z-2">
-                    {{ translate('Upcoming') }}
+                    {{ translate('upcoming') }}
                 </span>
             @elseif($auctionProduct['auction_current_status'] == 'live')
                 <span class="badge bg-danger rounded-4px position-absolute top-0 inset-inline-start-0 m-2 px-10px py-5px fs-13 text-white z-2">

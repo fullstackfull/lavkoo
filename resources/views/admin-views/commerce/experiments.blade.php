@@ -76,7 +76,7 @@
                                                 @if ($experiment->status === 'running')
                                                     <span class="badge bg-warning">{{ translate('live') }}</span>
                                                 @elseif ($experiment->status === 'draft')
-                                                    <span class="badge bg-primary">{{ translate('Upcoming') }}</span>
+                                                    <span class="badge bg-primary">{{ translate('upcoming') }}</span>
                                                 @else
                                                     <span class="badge badge-soft-secondary">{{ translate($experiment->status) }}</span>
                                                 @endif

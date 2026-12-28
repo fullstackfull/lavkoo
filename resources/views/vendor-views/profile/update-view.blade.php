@@ -15,26 +15,10 @@
             </a>
         </div>
 
-        <div class="position-relative nav--tab-wrapper mb-3">
-            <ul class="nav nav-pills nav--tab" id="pills-tab" role="tablist">
-
-                <li class="nav-item">
-                    <a class="nav-link radius-50 px-4 {{ empty(request('tab')) || request('tab') != 'password' ?'active':'' }}"
-                       href="{{ route('vendor.profile.update', ['id' => $vendor->id]) }}">
-                        <i class="fi fi-sr-user-gear"></i>
-                        {{ translate('basic_Information') }}
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link radius-50 px-4 {{ !(empty(request('tab')) || request('tab') != 'password') ? 'active' : '' }}"
-                       href="{{ route('vendor.profile.update', ['id' => $vendor->id, 'tab' => 'password']) }}">
-                        <i class="fi fi-rr-lock"></i>
-                        {{ translate('password') }}
-                    </a>
-                </li>
-            </ul>
-        </div>
+        <x-k.way>
+            <x-k.way-to :href="route('vendor.profile.update', ['id' => $vendor->id])" :open="empty(request('tab')) || request('tab') != 'password'"><i class="fi fi-sr-user-gear"></i> {{ translate('basic_Information') }}</x-k.way-to>
+            <x-k.way-to :href="route('vendor.profile.update', ['id' => $vendor->id, 'tab' => 'password'])" :open="!(empty(request('tab')) || request('tab') != 'password')"><i class="fi fi-rr-lock"></i> {{ translate('password') }}</x-k.way-to>
+        </x-k.way>
 
         <div class="row">
             @if(empty(request('tab')) || request('tab') != 'password')

@@ -3652,7 +3652,7 @@ return [
 	"expense_bearer" => "ব্যয় বহনকারী",
 	"expense_transaction" => "ব্যয় লেনদেন",
 	"expire_date" => "মেয়াদ শেষ হওয়ার তারিখ",
-	"expired" => "মেয়াদ শেষ",
+	"expired" => 'মেয়াদ শেষ',
 	"expires_on" => "মেয়াদ শেষ হয়",
 	"explore_more" => "আরো অন্বেষণ",
 	"explore_other_themes" => "অন্যান্য থিম অন্বেষণ",

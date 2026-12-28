@@ -80,6 +80,8 @@
             </svg>
         </a>
 
+        @include('layouts.partials._standing-notices')
+
         {{-- Notifications. Class names notification-data-view /
              notification_data_new_count / notification_data_new_badge{id}
              are kept verbatim so the existing jQuery handler in

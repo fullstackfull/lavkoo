@@ -14,6 +14,7 @@ $(document).ready(function () {
 
     $('#start_date').attr('min', (new Date()).toISOString().split('T')[0]);
     $('#expire_date').attr('min', (new Date()).toISOString().split('T')[0]);
+    $('#discount_type').trigger('change');
     field_show_hide();
 
 });
@@ -61,14 +62,14 @@ $("#generateCode").on("click", function () {
 
 function generateCode() {
     let code = Math.random().toString(36).substring(2, 12)?.toUpperCase();
-    $('#code').val(code)
+    $('#code').val(code)[0]?.dispatchEvent(new Event('input', {bubbles: true}));
 }
 
 $('#discount_type').on('change', function () {
     let type = $(this).val();
     if (type === 'amount') {
         $('#discount').attr({
-            'placeholder': 'Ex: 500',
+            'placeholder': $('#discount').data('example-amount'),
             "max": "1000000"
         });
         $('#discount_percent').hide();
@@ -77,7 +78,7 @@ $('#discount_type').on('change', function () {
     } else if (type === 'percentage') {
         $('#discount').attr({
             "max": "100",
-            "placeholder": "Ex: 10%"
+            "placeholder": $('#discount').data('example-percentage')
         });
         $('#discount_percent').show();
         $('#discount_currency').hide();

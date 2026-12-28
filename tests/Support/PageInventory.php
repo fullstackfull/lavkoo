@@ -127,6 +127,28 @@ final class PageInventory
         return $holds;
     }
 
+    /**
+     * Whether a page draws this file, in itself or through whatever it includes.
+     *
+     * @param array<string, array{in: list<string>, has: list<string>}> $inventory
+     */
+    public static function draws(array $inventory, string $page, string $file): bool
+    {
+        $seen = [];
+        $open = [$page];
+        while (($next = array_pop($open)) !== null) {
+            if ($next === $file) {
+                return true;
+            }
+            if (!isset($seen[$next])) {
+                $seen[$next] = true;
+                array_push($open, ...($inventory[$next]['in'] ?? []));
+            }
+        }
+
+        return false;
+    }
+
     /** @return array<string, array{in: list<string>, has: list<string>}> */
     private function read(): array
     {

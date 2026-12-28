@@ -2,7 +2,6 @@
 .k-view { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .k-view__toolbar { gap: 10px; padding: 4px 0 12px; border: 0; }
 .k-card__title { font-size: 16px; font-weight: 700; }
-.k-search .k-input, .k-input { border-radius: 999px; min-height: var(--p-touch); background: var(--p-surface); border-color: var(--p-line-strong); }
 .k-view__toolbar:has(> .k-view__quick) { flex-wrap: nowrap; }
 .k-view__toolbar-grow { flex: 0 1 340px; min-width: 210px; }
 .k-view__quick { flex: 1 1 200px; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; > * { flex: none; } }
@@ -29,7 +28,8 @@
 .k-table tbody tr { background: none; }
 .k-table tbody tr:hover { background: var(--p-fill); }
 .k-table tbody tr[aria-selected="true"] { background: var(--p-tint); }
-.k-table-wrap.is-wide:has(.k-table__actions) .k-table :is(td:has(> .k-table__actions), thead th:last-child) { @media (min-width: 768px) { position: sticky; inset-inline-end: 0; background: var(--p-canvas); box-shadow: calc(var(--p-toward, 1) * -10px) 0 12px -12px rgb(11 46 34 / .28); } }
+.k-table-wrap.is-wide .k-table td:has(> .k-table__actions) { @media (min-width: 768px) { position: sticky; inset-inline-end: 0; z-index: 2; background: none; } }
+.k-table-wrap.is-wide .k-table__actions { @media (min-width: 768px) { width: max-content; margin-inline-start: auto; padding: 3px; border-radius: 22px; background: var(--p-glass-solid); box-shadow: var(--p-float); .k-btn { width: 34px; height: 34px; } } }
 [dir="rtl"] .k-table { --p-toward: -1; }
 .k-table tbody a { color: var(--p-text-2); }
 .k-table tbody a:hover { color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; }
@@ -109,23 +109,36 @@
 @container k-rows (max-width: 960px) { .k-table--folds .k-pay__words small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 860px) { .k-table--folds .k-pay__words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 700px) { .k-table--folds .k-cell--goods { display: none; } }
+// On a phone a row is read from top to bottom: what it is, then every other answer beside its own name (the head of its column, which panels.js writes to the cell),
+// then what can be done with it. A list with an arrangement of its own adds k-table--card, or its areas in the sheet of its page (.k-own.k-own tbody .k-cell--…).
 @container k-rows (max-width: 599px) {
-  .k-table--folds {
-    display: block;
+  .k-table.k-table--folds {
+    &, tbody { display: block; }
     thead { display: block; tr { display: flex; } th { display: none; } .k-cell--pick { display: grid; align-content: center; } }
-    tbody { display: block; }
-    tbody tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "pick key num" "pick who state" "pick goods pay"; align-items: center; gap: 4px 10px; padding: 14px 6px; }
+    tbody tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 16px 6px 12px; &:not(:has(> .k-cell--pick)) { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; } }
     tbody tr + tr { border-block-start: 1px solid var(--p-line); }
     tbody tr.is-beside { border-radius: 18px; background: var(--p-lit); }
-    tbody tr:is(:hover, .is-beside) td, tbody td { height: auto; padding: 0 !important; border: 0; border-radius: 0 !important; background: none; }
-    .k-cell--pick { grid-area: pick; width: auto; align-self: start; padding-block-start: 4px !important; }
-    .k-cell--key { grid-area: key; width: auto; white-space: normal; }
-    .k-cell--grows { grid-area: who; width: auto; max-width: none; }
-    .k-cell--goods { grid-area: goods; display: block; width: auto; }
-    .k-cell--pay { grid-area: pay; width: auto; justify-self: end; }
-    .k-cell--state { grid-area: state; width: auto; justify-self: end; }
-    .k-table__num { grid-area: num; width: auto; justify-self: end; font-size: 16px; }
-    .k-cell--do { display: none; }
+    tbody tr:is(:hover, .is-beside) td, tbody td { width: auto; height: auto; max-width: none; padding: 0 !important; border: 0; border-radius: 0 !important; background: none; }
+    tbody td { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; text-align: end; white-space: normal; }
+    tbody td[data-k-name]::before { content: attr(data-k-name); flex: none; max-width: 46%; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--p-muted); text-align: start; }
+    tbody td:not([data-k-name]):empty { display: none; }
+    tbody .k-cell--pick { grid-row: 1 / span 20; grid-column: 1; align-self: start; padding-block-start: 4px !important; }
+    tbody :is(.k-cell--key, .k-cell--grows) { grid-column: 2; display: block; text-align: start; &::before { display: none; } }
+    tbody .k-cell--grows:where(:not(.k-cell--key ~ .k-cell--grows)) { grid-row: 1; }
+    tbody :is(.k-cell--switch, .k-cell--state) { grid-row: 1; grid-column: 3; justify-self: end; &::before { display: none; } }
+    tbody .k-cell--do { justify-content: flex-end; &::before { display: none; } .k-table__actions { margin-inline-end: -10px; } }
     .k-pay__words { position: static; width: auto; height: auto; clip-path: none; }
+  }
+  .k-table.k-table--folds.k-table--card {
+    tbody tr { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "pick key num" "pick who state" "pick goods pay"; gap: 4px 10px; padding: 14px 6px; }
+    tbody td { display: block; text-align: start; &::before { display: none; } }
+    tbody .k-cell--pick { grid-area: pick; }
+    tbody .k-cell--key { grid-area: key; white-space: normal; }
+    tbody .k-cell--grows { grid-area: who; }
+    tbody .k-cell--goods { grid-area: goods; }
+    tbody .k-cell--pay { grid-area: pay; justify-self: end; }
+    tbody .k-cell--state { grid-area: state; justify-self: end; }
+    tbody .k-table__num { grid-area: num; justify-self: end; font-size: 16px; }
+    tbody :is(.k-cell--do, .k-cell--shop) { display: none; }
   }
 }

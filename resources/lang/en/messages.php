@@ -4979,7 +4979,7 @@ return [
     "upload_image" => "Upload image",
     "flash_deal_table" => "Flash deal table",
     "active_products" => "Active products",
-    "expired" => "Expired",
+    "expired" => 'Expired',
     "Want_to_Turn_ON_Flash_Deal_Status" => "Want to Turn ON Flash Deal Status",
     "Want_to_Turn_OFF_Flash_Deal_Status" => "Want to Turn OFF Flash Deal Status",
     "if_enabled_this_flash_sale_will_be_available_on_the_website_and_customer_app" => "If enabled this flash sale will be available on the website and customer app",

@@ -3652,7 +3652,7 @@ return [
 	"expense_bearer" => "व्यय वाहक",
 	"expense_transaction" => "व्यय लेनदेन",
 	"expire_date" => "समाप्ति तिथि",
-	"expired" => "समाप्त हो गया",
+	"expired" => 'समाप्त',
 	"expires_on" => "पर समाप्त होता है",
 	"explore_more" => "और अधिक अन्वेषण करें",
 	"explore_other_themes" => "अन्य विषयों का अन्वेषण करें",

@@ -57,7 +57,7 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
     private const ON_THE_HELPER = [
         'admin-views/business-settings/abandoned-cart.blade.php',
         'admin-views/business-settings/order-settings/index.blade.php',
-        'admin-views/coupon/add-new.blade.php',
+        'admin-views/coupon/partials/_fields.blade.php',
         'admin-views/customer/customer-settings.blade.php',
         'admin-views/customer/partials/offcanvas/_add-fund-offcanvas.blade.php',
         'admin-views/customer/wallet/wallet-bonus-edit.blade.php',
