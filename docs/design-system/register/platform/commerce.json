@@ -50,15 +50,19 @@
         "kind": "page",
         "address": "/admin/commerce/experiments",
         "seen by": "the head office",
+        "windows": [
+            "'experiment-' . $experiment->id . '-delete'",
+            "'experiment-' . $experiment->id . '-stop'"
+        ],
         "forms": [
             "admin.commerce.experiments.delete",
             "admin.commerce.experiments.store",
             "admin.commerce.experiments.update"
         ],
-        "tables": 1,
-        "fields": 2,
-        "old look": 14,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The versions of a section hang beside each other as the shop shows them, what differs is underlined, the bar shares the visitors between them, and the page says why nobody can be called the winner yet."
     },
     "resources/views/admin-views/commerce/segments.blade.php": {
         "name": "Customer Segments",

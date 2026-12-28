@@ -332,6 +332,69 @@
         });
     };
 
+    // ---- an experiment: each version is written on a sheet and seen in its frame beside the one of today
+    const experiment = (form) => {
+        const host = document.getElementById('xp-variants');
+        const json = document.getElementById('xp-variants-json');
+        const drawn = form.querySelector('[data-k-version]').content.firstElementChild;
+        const looks = form.closest('.k-bench').querySelector('[data-k-looks]');
+        const frame = form.closest('.k-bench').querySelector('[data-k-frame]').content.firstElementChild;
+        const chosen = document.getElementById('xp-section');
+        const section = () => JSON.parse(chosen.selectedOptions[0].dataset.section);
+        const sheets = () => [...document.querySelectorAll('.xp-variant')];
+        const written = (sheet) => Object.fromEntries([...sheet.querySelectorAll('[data-patch-key]')].filter((field) => !field.disabled && field.value !== '').map((field) => [field.dataset.patchKey, field.value]));
+        const letterOf = (index) => String.fromCharCode(98 + index);
+        const show = (letter, share, says, changes) => {
+            const look = frame.cloneNode(true);
+            look.querySelectorAll('[data-k-says]').forEach((part) => {
+                const field = part.dataset.kSays;
+                const value = says[field] ?? '';
+                part.classList.toggle('is-changed', changes.includes(field));
+                if (field === 'image') { part.hidden = !value; part.addEventListener('error', () => { part.hidden = true; }); if (value) { part.loading = 'eager'; part.src = value; } }
+                else if (field === 'columns') { part.hidden = !value; part.style.setProperty('--k-columns', Math.min(6, value || 0)); }
+                else part.textContent = value;
+            });
+            look.querySelector('.k-version__letter').textContent = letter;
+            look.querySelector('figcaption bdi').textContent = `${share}%`;
+            return look;
+        };
+        const gather = () => {
+            const { now } = section();
+            const rows = sheets().map((sheet, index) => ({ key: letterOf(index), weight: parseInt(sheet.querySelector('[data-k-share]').value, 10), settings: written(sheet) }));
+            json.value = JSON.stringify(rows);
+            sheets().forEach((sheet, index) => {
+                sheet.querySelector('[data-k-letter]').textContent = letterOf(index).toUpperCase();
+                sheet.querySelector('[data-k-share-said]').textContent = `${rows[index].weight}%`;
+            });
+            const left = 100 - rows.reduce((sum, { weight }) => sum + weight, 0);
+            looks.classList.toggle('is-over', left < 0);
+            looks.replaceChildren(show('A', Math.max(0, left), now, []), ...rows.map(({ key, weight, settings }) => show(key.toUpperCase(), weight, { ...now, ...settings }, Object.keys(settings))));
+        };
+        const fit = () => {
+            const { fields, now, styles } = section();
+            sheets().forEach((sheet) => sheet.querySelectorAll('[data-patch-key]').forEach((field) => {
+                const key = field.dataset.patchKey;
+                field.disabled = field.closest('.k-trial__field').hidden = !fields.includes(key);
+                if (key === 'style') field.replaceChildren(new Option(field.dataset.kLeave, ''), ...Object.entries(styles).filter(([value]) => value !== now.style).map(([value, word]) => new Option(word, value)));
+                else field.placeholder = now[key] ?? '';
+            }));
+            gather();
+        };
+        const add = () => {
+            const sheet = drawn.cloneNode(true);
+            host.append(sheet);
+            const others = sheets().slice(0, -1).reduce((sum, one) => sum + parseInt(one.querySelector('[data-k-share]').value, 10), 0);
+            sheet.querySelector('[data-k-share]').value = Math.max(1, Math.floor((100 - others) / 2));
+            sheet.querySelector('.k-rule__off').addEventListener('click', () => { sheet.remove(); gather(); tell(json); });
+            fit();
+        };
+        document.getElementById('xp-add-variant').addEventListener('click', add);
+        chosen.addEventListener('change', fit);
+        host.addEventListener('input', gather);
+        form.addEventListener('submit', gather);
+        add();
+    };
+
     // ---- a campaign: the four places of the page become the one field the server reads
     const saidIn = (section) => ({ ...(section?.settings || {}), ...Object.fromEntries(Object.entries(section?.blocks?.[0]?.settings || {}).filter(([, value]) => value !== null && value !== '')) });
     const campaign = (form) => {
@@ -449,6 +512,8 @@
     onStart('#sg-form', segment);
     onStart('#cx-form', collection);
     onStart('[data-k-fan]', table);
+    onStart('#xp-form', experiment);
+    onStart('.k-trial .k-version img', missing);
     onStart('[data-k-coupons-of-a-campaign]', pocketOf);
     onStart('[data-k-find-in]', findIn);
 })();
