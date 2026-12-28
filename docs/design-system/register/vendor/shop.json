@@ -13,7 +13,9 @@
         ],
         "fields": 8,
         "old look": 1,
-        "state": "waits"
+        "state": "composed",
+        "composed": "the shop as its customers see it: cover and arch with the sign of the open door over them, its figures on one rule, the holiday planned on a strip of days; an employee finds only the settings they may open, and the hour of a holiday reads as everywhere else",
+        "keeps": "the line that says the dates are the wrong way round is shown and hidden by the page's own script"
     },
     "resources/views/vendor-views/shop/other-setup.blade.php": {
         "name": "Other Setup",
