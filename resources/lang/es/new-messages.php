@@ -17699,4 +17699,7 @@ return [
 	'reading_largest_contentful_paint_good_share' => 'Visitas con la imagen a tiempo',
 	'reading_interaction_to_next_paint_good_share' => 'Visitas que respondieron a tiempo',
 	'reading_cumulative_layout_shift_good_share' => 'Visitas con la página quieta',
+	'kind' => 'Tipo',
+	'increase' => 'Aumentar',
+	'decrease' => 'Disminuir',
 ];

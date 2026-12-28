@@ -10383,4 +10383,7 @@ return [
 	'reading_largest_contentful_paint_good_share' => 'जिन विज़िट में तस्वीर समय पर आई',
 	'reading_interaction_to_next_paint_good_share' => 'जिन विज़िट में जवाब समय पर मिला',
 	'reading_cumulative_layout_shift_good_share' => 'जिन विज़िट में पेज स्थिर रहा',
+	'kind' => 'प्रकार',
+	'increase' => 'बढ़ाएँ',
+	'decrease' => 'घटाएँ',
 ];
