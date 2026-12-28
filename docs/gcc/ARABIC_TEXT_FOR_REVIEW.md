@@ -32679,6 +32679,33 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/validation.php` | `update_file` | ملف التحديث |
 | `resources/lang/sa/validation.php` | `vacation_duration_type` | مدة الإجازة |
 | `resources/lang/sa/validation.php` | `version_id` | النسخة |
+| `resources/lang/ae/new-messages.php` | `enlarge_the_photo` | تكبير الصورة |
+| `resources/lang/ae/new-messages.php` | `previous_photo` | الصورة السابقة |
+| `resources/lang/ae/new-messages.php` | `next_photo` | الصورة التالية |
+| `resources/lang/ae/new-messages.php` | `one_less` | إنقاص الكمية |
+| `resources/lang/ae/new-messages.php` | `one_more` | زيادة الكمية |
+| `resources/lang/ae/new-messages.php` | `return_within` | الإرجاع خلال |
+| `resources/lang/ae/new-messages.php` | `pay_online_or_on_delivery` | الدفع إلكترونيًا أو عند الاستلام |
+| `resources/lang/ae/new-messages.php` | `ask_the_shop` | اسأل المتجر |
+| `resources/lang/ae/new-messages.php` | `your_message` | رسالتك |
+| `resources/lang/ks/new-messages.php` | `enlarge_the_photo` | تكبير الصورة |
+| `resources/lang/ks/new-messages.php` | `previous_photo` | الصورة السابقة |
+| `resources/lang/ks/new-messages.php` | `next_photo` | الصورة التالية |
+| `resources/lang/ks/new-messages.php` | `one_less` | إنقاص الكمية |
+| `resources/lang/ks/new-messages.php` | `one_more` | زيادة الكمية |
+| `resources/lang/ks/new-messages.php` | `return_within` | الإرجاع خلال |
+| `resources/lang/ks/new-messages.php` | `pay_online_or_on_delivery` | الدفع إلكترونيًا أو عند الاستلام |
+| `resources/lang/ks/new-messages.php` | `ask_the_shop` | اسأل المتجر |
+| `resources/lang/ks/new-messages.php` | `your_message` | رسالتك |
+| `resources/lang/sa/new-messages.php` | `enlarge_the_photo` | تكبير الصورة |
+| `resources/lang/sa/new-messages.php` | `previous_photo` | الصورة السابقة |
+| `resources/lang/sa/new-messages.php` | `next_photo` | الصورة التالية |
+| `resources/lang/sa/new-messages.php` | `one_less` | إنقاص الكمية |
+| `resources/lang/sa/new-messages.php` | `one_more` | زيادة الكمية |
+| `resources/lang/sa/new-messages.php` | `return_within` | الإرجاع خلال |
+| `resources/lang/sa/new-messages.php` | `pay_online_or_on_delivery` | الدفع إلكترونيًا أو عند الاستلام |
+| `resources/lang/sa/new-messages.php` | `ask_the_shop` | اسأل المتجر |
+| `resources/lang/sa/new-messages.php` | `your_message` | رسالتك |
 
 ## The Flutter apps
 

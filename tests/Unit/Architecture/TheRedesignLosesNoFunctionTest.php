@@ -329,10 +329,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_EARNINGS_ARE_ONE_DRAWING = 'areas/shop-day.js draws one currency at a time from data-k-earned, which carries the same income and commission, their words and the names of the days in the reader\'s language';
 
+    private const A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY = 'a lorry said of nearly every product that it is a thing one can hold; a digital product is named in words under the buttons and among its kinds';
+
+    private const ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR = 'the page, the bar at its foot and the window over a list draw their kinds and buttons with the same parts (_kinds, _take), which ask this of the product they are given';
+
     /** The question is asked once for all rows, before the reasons are read in one query: App\Services\Catalog\WhyItCameBack. */
     private const THE_REASONS_ARE_READ_TOGETHER = 'the reasons of a list are read together by WhyItCameBack, which asks for the table itself';
 
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when ($product->added_by == \'admin\' && (checkVendorAbility(type: \'inhouse\', status: \'temporary_close\') || checkVendorAbility(type: \'inhouse\', st…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
+        'resources/themes/default/web-views/products/details.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/products/details.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/products/details.blade.php :: when $productDetails[\'product_type\'] == \'digital\' && $productDetails[\'digital_product_file_types\'] && count($productDetails[\'digital_product_fil…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
+        'resources/themes/default/web-views/products/details.blade.php :: when ($productDetails[\'product_type\'] == \'physical\')' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
         'resources/views/vendor-views/product/list.blade.php :: when $product->request_status == 2 && \Illuminate\Support\Facades\Schema::hasTable(\'product_moderation_events\')' => self::THE_REASONS_ARE_READ_TOGETHER,
         'resources/views/vendor-views/order/list.blade.php :: data-placement' => 'the sentence of a hint beside the title; it stands with the figure it belongs to',
         'resources/views/vendor-views/order/list.blade.php :: data-title' => 'the same hint',
@@ -1245,16 +1256,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/employee/edit.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
         'resources/views/admin-views/employee/edit.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/employee/edit.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
-        'resources/views/admin-views/custom-role/create.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
-        'resources/views/admin-views/custom-role/create.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
-        'resources/views/admin-views/delivery-man/emergency-contact.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
-        'resources/views/admin-views/delivery-man/emergency-contact.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
-        'resources/views/admin-views/delivery-man/list.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
-        'resources/views/admin-views/delivery-man/list.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
         'resources/views/admin-views/delivery-man/list.blade.php :: data-off-button-text' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
         'resources/views/admin-views/delivery-man/list.blade.php :: data-on-button-text' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
-        'resources/views/admin-views/employee/list.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
-        'resources/views/admin-views/employee/list.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
@@ -1881,9 +1884,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-id' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-type' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-off-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
-        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-off-image' => 'the window of a switch says its two words and draws its own picture by itself',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-on-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
-        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-on-image' => 'the window of a switch says its two words and draws its own picture by itself',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-url-prefix' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: field publish_date' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
