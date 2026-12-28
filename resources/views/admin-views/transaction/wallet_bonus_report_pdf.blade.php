@@ -3,14 +3,21 @@
     $isRightToLeft = (session('direction') ?? 'ltr') === 'rtl';
     $start = $isRightToLeft ? 'right' : 'left';
     $end = $isRightToLeft ? 'left' : 'right';
+    $answers = [];
+    foreach ($totals as $total) {
+        $answers[count($totals) > 1 ? orderCurrencyCode(order: $total) : translate('bonus_amount')] = orderMoney(order: $total, amount: $total['bonus']);
+    }
 @endphp
 <x-paper :title="translate('wallet_bonus')">
+    @if ($answers !== [])
+        <x-paper.answer :figures="$answers" :says="count($answers) > 1 ? translate('bonus_amount') : null"/>
+    @endif
     <x-paper.facts :facts="[
         translate('duration') => $filters['period'] === 'custom_date'
             ? $filters['from']?->format('Y-m-d') . ' - ' . $filters['to']?->format('Y-m-d')
             : WalletBonusReport::periods()[$filters['period']],
     ]"/>
-    <table class="paper-rows" width="100%" style="page-break-inside: auto">
+    <table class="paper-rows paper-list" width="100%">
         <thead>
             <tr>
                 <th width="8%" align="center">{{ translate('SL') }}</th>

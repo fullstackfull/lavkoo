@@ -5,6 +5,7 @@ namespace Tests\Feature\Marketplace;
 use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
 use App\Models\Product;
+use App\Services\Marketplace\ExchangeRateService;
 use App\Services\Marketplace\ProductModerationService;
 use App\Services\Marketplace\ProductsToLookAt;
 use App\Services\Marketplace\ShopsByName;
@@ -39,7 +40,7 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
             $table->string('image')->nullable();
             $table->string('image_storage_type')->nullable();
         });
-        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims', 'commission_rules'] as $table) {
+        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims', 'commission_rules', 'exchange_rate_logs'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('product_moderation_events', function (Blueprint $table): void {
@@ -65,7 +66,7 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims', 'commission_rules'] as $table) {
+        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims', 'commission_rules', 'exchange_rate_logs'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -163,6 +164,29 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
         $this->assertSame([2, 1], $page['running']->pluck('id')->all(), 'the rule that is asked first lies on top');
         $this->assertSame([3], $page['resting']->pluck('id')->all(), 'a rule whose days are over rests');
         $this->assertSame([2, 16.0], [$page['preview']['result']['rule_id'], (float) $page['preview']['result']['commission_amount']], 'the product brings its shop with it');
+    }
+
+    public function test_a_currency_shows_the_day_and_the_way_of_its_rate(): void
+    {
+        Schema::create('exchange_rate_logs', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('currency_id');
+            $table->string('code')->nullable();
+            $table->decimal('old_rate', 20, 6)->nullable();
+            $table->decimal('new_rate', 20, 6);
+            $table->string('source')->nullable();
+            $table->unsignedBigInteger('changed_by')->nullable();
+            $table->timestamps();
+        });
+        DB::table('exchange_rate_logs')->insert([
+            ['currency_id' => 3, 'old_rate' => 1, 'new_rate' => 3, 'created_at' => '2026-01-01 10:00:00'],
+            ['currency_id' => 3, 'old_rate' => 3, 'new_rate' => 2, 'created_at' => '2026-02-01 10:00:00'],
+        ]);
+
+        $seen = app(ExchangeRateService::class)->whatEachHasSeen();
+
+        $this->assertSame('2026-02-01', $seen['since'][3]->toDateString());
+        $this->assertSame([3 => '0,22 50,2 100,12'], $seen['trails'], 'up to three and half the way back');
     }
 
     public function test_a_shop_is_called_by_its_name_then_by_its_owner_then_by_its_number(): void

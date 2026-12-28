@@ -5,6 +5,7 @@ namespace Tests\Feature\Marketplace;
 use App\Models\OrderItemCommission;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorSettlement;
+use App\Services\Marketplace\PairsOfTheBooks;
 use App\Services\Marketplace\ReconciliationService;
 use App\Services\Marketplace\SettlementEngine;
 use Tests\Support\BuildsWalletAndVendorLedgerSchema;
@@ -157,6 +158,24 @@ class ThePlatformsBooksAreCheckedInTheirOwnMoneyTest extends TestCase
             [['ref' => 'settlement ' . $settlement->reference, 'expected' => 93.03, 'actual' => 93.01, 'delta' => -0.02]],
             $this->check('settlement_integrity'),
         );
+    }
+
+    /** The page reads the finds back out of the line they are named in: whose it is, where it is looked at, in which money. */
+    public function test_a_difference_is_shown_with_its_settlement_and_its_own_money_and_before_what_agrees(): void
+    {
+        $this->sell(currency: 'KWD', sale: 12.345, commission: 1.042);
+        $settlement = $this->settle();
+        $settlement->forceFill(['net_amount' => 11.31])->save();
+
+        $pairs = PairsOfTheBooks::of(checks: app(ReconciliationService::class)->run());
+
+        $this->assertSame('settlement_integrity', $pairs[0]['key']);
+        $this->assertSame(
+            ['expected' => 11.31, 'actual' => 11.303, 'delta' => -0.007, 'whose' => $settlement->reference, 'currency' => 'KWD'],
+            array_intersect_key($pairs[0]['differences'][0], array_flip(['expected', 'actual', 'delta', 'whose', 'currency'])),
+        );
+        $this->assertSame(route('admin.marketplace.settlements.show', $settlement->id), $pairs[0]['differences'][0]['address']);
+        $this->assertSame([], array_merge(...array_column(array_slice($pairs, 1), 'differences')));
     }
 
     /** A sale as the order writer leaves it: the earning, the commission charged on it and the record of both. */

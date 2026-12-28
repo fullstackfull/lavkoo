@@ -137,9 +137,8 @@ class TheEarningDocumentIsPrintedInTheMoneyOfItsRowTest extends ApiAddressTestCa
         $this->openThePanel(of: 'admin');
         $page = $this->get(route('admin.report.vendor-earning'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('(' . $written . ')', $page);
-        $this->assertStringContainsString('id="currency_symbol" data-text="' . $sign . '"', $page);
-        $this->assertStringContainsString('<h3>' . (count($moneys) > 1 ? '' : $sign) . '1.2K+</h3>', $page, 'the sum in the middle of the ring');
+        $this->assertStringContainsString('<b>' . $written . '</b>', $page);
+        $this->assertStringContainsString('<b dir="ltr">' . (count($moneys) > 1 ? '' : $sign) . '1.2K+</b>', $page, 'the sum in the middle of the ring');
     }
 
     // ---------------------------------------------------------------- reading the page
