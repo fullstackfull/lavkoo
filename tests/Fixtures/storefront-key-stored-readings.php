@@ -142,6 +142,7 @@ return [
     'app/Services/Fulfillment/Support/RefusalInWords.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Fulfillment/Support/ProductsOfAnAccount.php' => ['COUNTRY' => ['-' => 1, 'marketOf' => 1, 'marketOfTheProduct' => 1]],
     'app/Services/Marketplace/FeeSimulatorService.php' => ['STOREFRONT' => ['currencyOfTheSale' => 1]],
+    'app/Services/Marketplace/GoodsByNumber.php' => ['STOREFRONT' => ['told' => 2, 'columns' => 1]],
     'app/Services/Marketplace/SellerAuditTrailService.php' => ['STOREFRONT' => ['ofMarkets' => 2]],
     'app/Services/Marketplace/SellerMarketScope.php' => [
         'STOREFRONT' => [
@@ -383,6 +384,7 @@ return [
     'app/Services/Theme/ThemeCopyToMarket.php' => ['STOREFRONT' => ['marketSellsTheProduct' => 1]],
     'app/Services/Theme/ThemeScheduleClock.php' => ['STOREFRONT' => ['timezoneOf' => 1, 'everyMarketNamesAZone' => 1]],
     'app/Services/Theme/ThemeStorefrontSelection.php' => ['STOREFRONT' => ['narrowProducts' => 1]],
+    'app/Services/Vendor/MarketsOfTheShops.php' => ['STOREFRONT' => ['of' => 4]],
     'app/Services/Wallet/MarketBalanceReader.php' => ['COUNTRY' => ['onlyTheMarketsRows' => 3]],
     'app/Services/Wallet/MarketShadowWrite.php' => ['COUNTRY' => ['mirror' => 1]],
     'app/Services/Wallet/Reconciliation/MarketAccountReconciler.php' => ['STOREFRONT' => ['checksBeforeListing' => 1, 'checksOf' => 4, 'eachCustomerOf' => 1, 'missingStructure' => 2], 'COUNTRY' => ['checksOfOneMarket' => 1]],
@@ -407,7 +409,7 @@ return [
     'resources/views/admin-views/customer/subscriber-list.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/fulfillment/partials/_storefront-country-field.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/marketplace/partials/_deed.blade.php' => ['STOREFRONT' => ['-' => 2]],
-    'resources/views/admin-views/notification-accounts/index.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/admin-views/notification-accounts/index.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/order/_fulfillments-card.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/order/partials/_glance.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/order/partials/details/_stage.blade.php' => ['STOREFRONT' => ['-' => 2]],
@@ -426,6 +428,7 @@ return [
     'resources/views/admin-views/sales-channels/partials/_account-fields.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/shipping-method/index.blade.php' => ['STOREFRONT' => ['-' => 9]],
     'resources/views/admin-views/shipping-method/update-view.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/admin-views/support-ticket/partials/_open.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/theme/partials/_storefront-field.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/file-exports/product-list.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/file-exports/wallet-bonus-report.blade.php' => ['STOREFRONT' => ['-' => 1]],
