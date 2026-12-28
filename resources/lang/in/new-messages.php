@@ -1334,7 +1334,7 @@ return [
 	'social_links' => 'Social links',
 	'custom_content' => 'Custom content',
 	'your_own_text_block' => 'Your own text block',
-	'arrangement' => 'Arrangement',
+	'arrangement' => 'व्यवस्था',
 	'email_signup_panel' => 'Email signup panel',
 	'the_app_has_no_newsletter_signup_surface' => 'The app has no newsletter signup surface',
 	'spacer' => 'Spacer',
@@ -8287,4 +8287,5 @@ return [
 	'tell_the_rider_these_two_in_person' => 'ईमेल और पासवर्ड खुद दें, कोई संदेश नहीं भेजा जाता',
 	'leave_the_password_empty_to_keep_the_one_they_have' => 'मौजूदा पासवर्ड रखने के लिए इसे खाली छोड़ें',
 	'this_key_fits' => 'मज़बूत है और दोनों बार एक जैसा लिखा है',
+	'Closed' => 'बंद',
 ];
