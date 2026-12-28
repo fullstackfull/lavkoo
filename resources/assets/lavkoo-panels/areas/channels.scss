@@ -2,6 +2,7 @@
 @import "../mixins";
 @import "channels/quay";
 @import "channels/linkfile";
+@import "channels/arrivals";
 
 .content.container-fluid form > .k-save { margin-inline: 0; }
 [dir="rtl"] .content.container-fluid bdi { text-align: right; }

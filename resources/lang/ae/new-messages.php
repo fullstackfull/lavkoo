@@ -26286,4 +26286,7 @@ return [
 	'secret_key_id' => 'رقم المفتاح (key_id)',
 	'secret_private_key' => 'المفتاح الخاص (private_key)',
 	'secret_project_code' => 'رمز المشروع (project_code)',
+	'more_questions' => 'خيارات تصفية أخرى',
+	'any_day' => 'أي يوم',
+	'not_handled_yet' => 'لم تُحدَّد المعالجة بعد',
 ];

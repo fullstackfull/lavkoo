@@ -19407,4 +19407,7 @@ return [
 	'secret_key_id' => 'Key number (key_id)',
 	'secret_private_key' => 'Private key (private_key)',
 	'secret_project_code' => 'Project code (project_code)',
+	'more_questions' => 'More filters',
+	'any_day' => 'Any day',
+	'not_handled_yet' => 'Handling not decided yet',
 ];
