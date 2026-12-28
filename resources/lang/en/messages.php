@@ -3583,7 +3583,7 @@ return [
     "from_the_sign_in_providers_section,_select_the_phone_option." => "From the sign in providers section  select the phone option.",
     "analytics_Script" => "Analytics Script",
     "Marketing_Tool" => "Marketing Tool",
-    "in_this_page_you_can_add_credentials_to_show_your_analytics_on_the_platform_make_sure_fill_with_proper_data_other_wise_you_can_not_see_the_analytics_properly" => "In this page you can add credentials to show your analytics on the platform make sure fill with proper data other wise you can not see the analytics properly",
+    "in_this_page_you_can_add_credentials_to_show_your_analytics_on_the_platform_make_sure_fill_with_proper_data_other_wise_you_can_not_see_the_analytics_properly" => 'Write the number each service gave you. With a wrong one it counts nothing',
     "Google_Analytics" => "Google Analytics",
     "to_know_more_click" => "To know more click",
     "how_it_works" => "How it works",
