@@ -1,113 +1,33 @@
-@extends('layouts.blank')
+@php($say = \App\Services\Installation\OpeningWords::for(request: request()))
+@extends('layouts.blank', ['step' => 2])
+
+@section('title', $say('purchase_details'))
 
 @section('content')
-    <div class="text-center text-white mb-4">
-        <h2>{{ "6valley Software Installation" }}</h2>
-        <h6 class="fw-normal">
-            {{ "Please proceed step by step with proper data according to instructions" }}
-        </h6>
-    </div>
+    <h1>{{ $say('purchase_details') }}</h1>
+    <p class="k-entry__lead">{{ $say('your_name_at_codecanyon_and_the_code_of_the_purchase') }} <a href="https://help.market.envato.com/hc/en-us/articles/202822600-Where-Is-My-Purchase-Code-" target="_blank" rel="noopener">{{ $say('where_do_i_find_this') }}</a></p>
 
-    <div class="pb-2">
-        <div class="progress cursor-pointer" role="progressbar" aria-label="6valley Software Installation"
-             aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip"
-             data-bs-placement="top" data-bs-custom-class="custom-progress-tooltip" data-bs-title="Second Step!"
-             data-bs-delay='{"hide":1000}'>
-            <div class="progress-bar width-40"></div>
-        </div>
-    </div>
-
-    <div class="card mt-4">
-        <div class="p-4 mb-md-3 mx-xl-4 px-md-5">
-            <div class="d-flex justify-content-end mb-2">
-                <a href="https://help.market.envato.com/hc/en-us/articles/202822600-Where-Is-My-Purchase-Code-"
-                   class="d-flex align-items-center gap-1" target="_blank">
-                    {{ "Where to get this information ?" }}
-                    <span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                          data-bs-title="Purchase code information">
-                        <img src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}" alt=""
-                             class="svg">
-                    </span>
-                </a>
+    <form method="POST" action="{{ route('purchase.code') }}">
+        @csrf
+        <div class="k-opening__pair">
+            <div class="k-entry__field">
+                <div class="k-entry__label"><label for="person_name">{{ $say('full_name') }}</label></div>
+                <div class="k-entry__input"><input type="text" id="person_name" class="form-control" name="name" autocomplete="name" required></div>
             </div>
-
-            <div class="d-flex align-items-center column-gap-3 flex-wrap">
-                <h5 class="fw-bold fs text-uppercase">{{ "Step 2." }}</h5>
-                <h5 class="fw-normal">{{ "Update Purchase Information" }}</h5>
+            <div class="k-entry__field">
+                <div class="k-entry__label"><label for="person_email">{{ $say('email') }}</label></div>
+                <div class="k-entry__input"><input type="email" id="person_email" class="form-control" name="email" autocomplete="email" placeholder="you@example.com" dir="ltr" required></div>
             </div>
-            <p class="mb-4">
-                {{ "Provide your" }} <strong>{{ "username of codecanyon" }}</strong> {{ "& the purchase code" }}
-            </p>
-
-            <form method="POST" action="{{ route('purchase.code') }}">
-                @csrf
-                <div class="bg-light p-4 rounded mb-4">
-
-                    <div class="px-xl-2 pb-sm-3">
-                        <div class="row gy-4">
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="person_name" class="d-flex align-items-center gap-2 mb-2">
-                                        <span class="fw-medium">{{ "Name" }}</span>
-                                        <span class="cursor-pointer" data-bs-toggle="tooltip"
-                                              data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                              data-bs-html="true"
-                                              data-bs-title="{{ 'Enter your real full name.' }}">
-                                            <img class="svg" alt=""
-                                                 src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info2.svg') }}">
-                                        </span>
-                                    </label>
-                                    <input type="text" id="person_name" class="form-control" name="name"
-                                           placeholder="Ex: John Doe" required>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="person_email" class="d-flex align-items-center gap-2 mb-2">
-                                        <span class="fw-medium">{{ "Email" }}</span>
-                                        <span class="cursor-pointer" data-bs-toggle="tooltip"
-                                              data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                              data-bs-html="true"
-                                              data-bs-title="Enter your valid email address">
-                                            <img class="svg" alt=""
-                                                 src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info2.svg') }}">
-                                        </span>
-                                    </label>
-                                    <input type="email" id="person_email" class="form-control" name="email"
-                                           placeholder="{{ 'Ex: your-mail@example.com' }}" required>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="username" class="d-flex align-items-center gap-2 mb-2">
-                                        <span class="fw-medium">{{ "Codecanyon Username" }}</span>
-                                        <span class="cursor-pointer" data-bs-toggle="tooltip"
-                                              data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                              data-bs-html="true"
-                                              data-bs-title="The username of your codecanyon account">
-                                            <img class="svg" alt=""
-                                                 src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info2.svg') }}">
-                                        </span>
-                                    </label>
-                                    <input type="text" id="username" class="form-control" name="username"
-                                           placeholder="Ex: john-{{ date('Y') }}" required>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="purchase_key" class="mb-2">{{ "Purchase Code" }}</label>
-                                    <input type="text" id="purchase_key" class="form-control" name="purchase_key"
-                                           placeholder="Ex: 19xxxxxx-ca5c-49c2-83f6-696a738b0000" required>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <button type="submit" class="btn btn-dark px-sm-5">{{ "Continue" }}</button>
-                </div>
-            </form>
+            <div class="k-entry__field k-opening__whole">
+                <div class="k-entry__label"><label for="username">{{ $say('codecanyon_username') }}</label></div>
+                <div class="k-entry__input"><input type="text" id="username" class="form-control" name="username" autocomplete="off" dir="ltr" required></div>
+                <span class="k-entry__hint">{{ $say('the_name_you_sign_in_with_at_codecanyon') }}</span>
+            </div>
+            <div class="k-entry__field k-opening__whole">
+                <div class="k-entry__label"><label for="purchase_key">{{ $say('purchase_code') }}</label></div>
+                <div class="k-entry__input"><input type="text" id="purchase_key" class="form-control" name="purchase_key" autocomplete="off" dir="ltr" placeholder="19xxxxxx-ca5c-49c2-83f6-696a738b0000" required></div>
+            </div>
         </div>
-    </div>
+        <button type="submit" class="k-entry__button">{{ $say('Continue') }}</button>
+    </form>
 @endsection
