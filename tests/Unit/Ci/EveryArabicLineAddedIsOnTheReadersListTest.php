@@ -144,7 +144,7 @@ class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
         $this->assertStringContainsString('fresh', $run->getOutput());
     }
 
-    public function test_a_change_of_the_platforms_own_files_too_big_to_read_still_stops_the_check(): void
+    public function test_one_file_of_the_platform_too_big_to_read_still_stops_the_check(): void
     {
         $this->commit(['resources/views/big.blade.php' => str_repeat("a line of a page of the platform\n", 300_000)], 'more than the check may read');
 
@@ -152,6 +152,19 @@ class EveryArabicLineAddedIsOnTheReadersListTest extends TestCase
 
         $this->assertSame(2, $run->getExitCode(), $run->getOutput() . $run->getErrorOutput());
         $this->assertStringContainsString('too large to read', $run->getOutput() . $run->getErrorOutput());
+    }
+
+    public function test_a_change_of_many_files_is_read_to_its_last_line_however_big_it_is(): void
+    {
+        $page = str_repeat("a line of a page of the platform\n", 120_000);
+        $this->commit([
+            'resources/views/a.blade.php' => $page, 'resources/views/b.blade.php' => $page, 'resources/views/c.blade.php' => $page . self::UNREVIEWED . "\n",
+        ], 'three pages drawn anew');
+
+        $run = $this->runGuard();
+
+        $this->assertSame(1, $run->getExitCode(), $run->getOutput() . $run->getErrorOutput());
+        $this->assertStringContainsString('resources/views/c.blade.php:120001', $run->getOutput());
     }
 
     public function test_a_line_taken_away_is_not_a_line_added(): void

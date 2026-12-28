@@ -1,5 +1,6 @@
 {{-- A sale made at the shop's own till: the finished receipt runs out of the counter, what was handed over and given back stands beside its slot, and what can still be done lies on the desk under it. --}}
 @extends('layouts.vendor.app')
+@use('App\Models\User')
 
 @section('title', translate('sale_at_the_till') . ' ' . $order['id'])
 
@@ -16,7 +17,7 @@
     $shippingAddress = $order['shipping_address_data'] ?? null;
     $hasAddress = !empty((array) $shippingAddress);
     $customer = $order->customer;
-    $isKnown = $customer && $customer['email'] !== 'walking@customer.com';
+    $isKnown = $customer && $customer['email'] !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
     // The server moves neither the status nor the payment of a sale that names nobody.
     $canMove = $order['is_guest'] || $customer;
     $next = $canMove ? app(NextStepOfAParcel::class)->of(order: $order) : null;

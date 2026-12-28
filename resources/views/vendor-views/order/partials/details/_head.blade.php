@@ -1,3 +1,4 @@
+@use('App\Models\User')
 {{-- Which order it is, whose, and how far it has come. Expects $order, $shippingAddress, $orderCount, the neighbours, $isOrderEditable, $mayWork and $sellerTimeline. --}}
 @php
     $moments = $order->orderStatusHistory->sortBy('id')->pluck('created_at', 'status')->all() + ['pending' => $order['created_at']];
@@ -55,11 +56,11 @@
             <span class="k-order__face"><img src="{{ getStorageImages(path: $order->customer->image_full_url , type: 'backend-basic') }}" alt="" width="46" height="46"></span>
             <div>
                 <b class="k-order__who" dir="auto">{{$order->customer['f_name'].' '.$order->customer['l_name']}}</b>
-                @if($order?->customer?->email !== 'walking@customer.com')
+                @if($order?->customer?->email !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT)
                     <span class="k-order__known">{{translate('orders')}}: <b class="k-num">{{ $orderCount }}</b></span>
                 @endif
             </div>
-            @if($order?->customer?->email !== 'walking@customer.com')
+            @if($order?->customer?->email !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT)
                 <a class="k-round" href="tel:{{$order->customer['phone']}}" aria-label="{{ translate('Phone') }} {{$order->customer['phone']}}" data-k-tip="{{$order->customer['phone']}}"><x-k.icon name="phone" :size="18" /></a>
                 <a class="k-round" href="mailto:{{$order->customer['email']}}" aria-label="{{ translate('email') }} {{$order->customer['email']}}" data-k-tip="{{$order->customer['email']}}"><x-k.icon name="mail" :size="18" /></a>
             @endif
