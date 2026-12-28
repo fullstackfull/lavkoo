@@ -53,7 +53,7 @@ class TranslationsTest extends FulfillmentTestCase
         // the unified address: only files it created, because the pages it touched also carry older text
         'resources/views/partials/address',
         'resources/views/admin-views/address',
-        'resources/views/admin-views/order/partials/_invoice-address-rows.blade.php',
+        'resources/views/components/paper/party.blade.php',
         'resources/themes/default/web-views/partials/address',
         'app/Http/Controllers/Address',
         'app/Http/Controllers/Admin/Address',

@@ -339,6 +339,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_MAP_NOBODY_OPENED = 'no button of the page opened this window and nothing drew the map in it';
 
+    private const ONE_RECEIPT_AT_EVERY_COUNTER = 'the till of a shop prints the receipt of the platform\'s till, which asks the same in its own words: the choice of a product, the tax, and the money of a sale at the counter';
+
     private const THE_INVOICE_ASKS_AT_ITS_HEAD = 'the paper asks the same once at its head, or in x-paper.party and x-paper.issuer, and prints every line it printed; .main-content was a width for the old sheet';
 
     private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
@@ -764,6 +766,34 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/order/invoice.blade.php :: when $shipping->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $billingAddress->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->offlinePayments' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->order_type != \'default_type\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->order_type == \'POS\' || $order->order_type == \'pos\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->order_type == \'default_type\' && $order?->is_shipping_free != 1' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_due_payment_status == \'paid\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_return_payment_status == \'returned\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && $order?->latestEditHistory' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && ($order?->latestEditHistory?->order_due_payment_status == "paid" || $order?->latestEditHistory?->order_due_…' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order[\'payment_method\'] == \'cash_on_delivery\' && $order[\'bring_change_amount\'] > 0' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $shipping->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->offlinePayments' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->order_type != \'default_type\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->order_type == \'POS\' || $order->order_type == \'pos\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->order_type == \'default_type\' && $order?->is_shipping_free != 1' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_due_payment_status == \'paid\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_return_payment_status == \'returned\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && $order?->latestEditHistory' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && ($order?->latestEditHistory?->order_due_payment_status == "paid" || $order?->latestEditHistory?->order_due_…' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order[\'payment_method\'] == \'cash_on_delivery\' && $order[\'bring_change_amount\'] > 0' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/pos/order/order-details.blade.php :: #location_map_canvas' => self::THE_MAP_NOBODY_OPENED,
         'resources/views/admin-views/pos/order/order-details.blade.php :: .custom-select' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
         'resources/views/admin-views/pos/order/order-details.blade.php :: data-placeholder' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
@@ -844,6 +874,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pos/index.blade.php :: .search-with-icon' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: form POST {{route(\'admin.customer.add\') }}' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/admin-views/pos/index.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'filter_product_types\')) || !empty(request(\'product_status\')) || !empty(request(\'filter…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: when ($detail->product->product_type ?? \'\') == \'physical\' && $detailVariationCount > 0' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/index.blade.php :: when ($systemTaxConfig[\'SystemTaxVat\'][\'is_active\'] ?? false) && !($systemTaxConfig[\'is_included\'] ?? false)' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/index.blade.php :: when in_array(strtolower($order->order_type ?? \'\'), [\'pos\'])' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when ($detail->product->product_type ?? \'\') == \'physical\' && $detailVariationCount > 0' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when ($systemTaxConfig[\'SystemTaxVat\'][\'is_active\'] ?? false) && !($systemTaxConfig[\'is_included\'] ?? false)' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when in_array(strtolower($order->order_type ?? \'\'), [\'pos\'])' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
         'resources/views/admin-views/pos/index.blade.php :: when $detail->product->product_type == \'physical\' && $detailVariationCount > 0' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: when $order->order_type == \'pos\' || $order->order_type == \'POS\'' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: when $product->product_type === \'physical\' && max(0, $product->current_stock) > 0' => self::THE_COUNTER_ASKS_ONCE,

@@ -1,7 +1,6 @@
 {{-- The receipt of a sale at the till, as the counter hands it over: 80 mm of paper, black on white. The till shows it when a sale is done and prints this very element; the page of the sale lays it on the counter.
-    That page gives $isOnlyRead, because reading a sale hands out no number and names the tax it was sold with whatever is set today, and $shopOfTheSale when a vendor sold. --}}
+    That page gives $isOnlyRead, because reading a sale hands out no number and names the tax it was sold with whatever is set today, and $shopOfTheSale when a vendor sold: the shop's own till prints this receipt too. --}}
 @php
-    use App\Services\Storefront\InvoiceNumberAllocator;
     use App\Services\Storefront\OrderInvoiceIssuer;
     use App\Utils\OrderManager;
     use Milon\Barcode\Facades\DNS1DFacade;
@@ -9,8 +8,6 @@
     $isOnlyRead ??= false;
     $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
     $issuerLines = OrderInvoiceIssuer::lines($order);
-    $numbers = app(InvoiceNumberAllocator::class);
-    $seriesNumber = $isOnlyRead ? $numbers->of($order) : $numbers->allocate($order);
     $money = static fn (mixed $amount): string => orderMoney(order: $order, amount: $amount);
     $taxConfig = $isOnlyRead ? null : getTaxModuleSystemTypesConfig();
     $isTaxNamed = $isOnlyRead || (($taxConfig['SystemTaxVat']['is_active'] ?? false) && !$taxConfig['is_included']);
@@ -21,7 +18,7 @@
 @endphp
 <article class="k-receipt" dir="{{ session('direction') ?? 'ltr' }}">
     <header>
-        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url, type: 'backend-logo') : null) ?: getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
+        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url ?? null, type: 'backend-logo') : null) ?: getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
         <h2>{{ $company }}</h2>
         @if (!$isPlaceSaid)
             <p>{{ $standsAt }}</p>
@@ -33,7 +30,7 @@
 
     <dl>
         <div><dt>{{ translate('order_ID') }}</dt><dd class="k-num">{{ $order['id'] }}</dd></div>
-        @if ($seriesNumber !== null)<div><dt>{{ translate('invoice_number') }}</dt><dd><bdi>{{ $seriesNumber }}</bdi></dd></div>@endif
+        @include('partials.invoice._receipt-series-number')
         <div><dt>{{ translate('date') }}</dt><dd><span dir="ltr">{{ date('d/m/Y h:i A', strtotime($order['created_at'])) }}</span></dd></div>
         @if ($order->customer)
             <div><dt>{{ translate('customer_name') }}</dt><dd><bdi>{{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}</bdi></dd></div>
@@ -80,6 +77,6 @@
     <footer>
         <i aria-hidden="true">{!! DNS1DFacade::getBarcodeSVG((string) $order['id'], 'C128', 1.6, 40, '#000', false) !!}</i>
         <p>{{ translate('thank_you_for_buying._please_visit') }} {{ $company }} <span class="is-again">{{ translate('again') }}</span>.</p>
-        <p>{{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}, {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
+        <p>{{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
     </footer>
 </article>

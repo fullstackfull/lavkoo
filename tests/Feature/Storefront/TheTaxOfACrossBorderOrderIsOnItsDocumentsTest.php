@@ -110,6 +110,6 @@ class TheTaxOfACrossBorderOrderIsOnItsDocumentsTest extends ApiAddressTestCase
 
     private function theRowOf(string $html): ?string
     {
-        return preg_match('/<(tr|div)(?: class="[^"]*")? data-kept-tax>(.*?)<\/\1>/s', $html, $found) === 1 ? trim((string) preg_replace('/\s+/', ' ', strip_tags($found[2]))) : null;
+        return preg_match('/<(tr|div)\b[^>]*data-kept-tax>(.*?)<\/\1>/s', $html, $found) === 1 ? trim((string) preg_replace('/\s+/', ' ', strip_tags($found[2]))) : null;
     }
 }
