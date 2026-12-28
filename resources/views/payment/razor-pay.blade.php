@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="lk-card">
-        <h1>{{ translate('please_do_not_refresh_this_page') }}</h1>
+        @include('payment.layouts._on-the-way', ['provider' => 'Razorpay', 'payment' => $data, 'title' => translate('you_pay_in_the_window_of_the_provider')])
 
         <div class="razorpay-button-container">
             <button type="button" class="lk-button" id="rzp-button1">{{ translate('Pay') }}</button>

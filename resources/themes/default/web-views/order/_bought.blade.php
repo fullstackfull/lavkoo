@@ -58,24 +58,7 @@
             @if (isset($offlinePaymentMethods) && $offlinePaymentStatus['status'])
                 <div class="modal-body lk-window__body d-none" id="offline-payment-section">
                     <x-lk.button kind="text" icon="chevron-start" directional class="back-to-payment-method">{{ translate('Go_Back') }}</x-lk.button>
-                    <form action="{{ route('customer.customer-order-edit-pay-amount') }}" method="post" class="needs-validation form-loading-button-form lk-transfer">
-                        @csrf
-                        <input type="hidden" name="payment_method" value="offline">
-                        <input type="hidden" name="order_id" value="{{ $orderDetails['id'] }}">
-                        <input type="hidden" name="payment_platform" value="web">
-                        <p>{{ translate('pay_your_bill_using_any_of_the_payment_method_below_and_input_the_required_information_in_the_form') }}</p>
-                        <x-lk.field :label="translate('payment_Method')" for="pay_offline_method_{{ $orderDetails['id'] }}">
-                            <x-lk.select>
-                                <select class="pay_offline_method" id="pay_offline_method_{{ $orderDetails['id'] }}" data-edit-due="{{ $orderDetails['edit_due_amount'] }}" data-order-id="{{ $orderDetails['id'] }}" name="payment_by" required>
-                                    <option value="" disabled selected>{{ translate('select_Payment_Method') }}</option>
-                                    @foreach ($offlinePaymentMethods as $method)
-                                        <option value="{{ $method->id }}">{{ $method->method_name }}</option>
-                                    @endforeach
-                                </select>
-                            </x-lk.select>
-                        </x-lk.field>
-                        <div id="payment_method_field_{{$orderDetails['id']}}"></div>
-                    </form>
+                    @include('web-views.order.partials._pay-the-rest-by-hand', ['order' => $orderDetails])
                 </div>
             @endif
         </div>

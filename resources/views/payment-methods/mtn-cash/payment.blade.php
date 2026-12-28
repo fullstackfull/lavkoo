@@ -1,183 +1,94 @@
+{{-- Paid from an MTN Cash wallet: its number, then the code that was sent to it. The script underneath speaks to our server, which speaks to MTN. --}}
+{{-- Written before the page opens: the first word translated puts the reader's language in force, which is what the next line names. --}}
+@php($title = translate('pay_with_mtn_cash'))
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ session()->get('direction') ?? 'rtl' }}">
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>الدفع عبر MTN Cash</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $title }}</title>
 
     @include('partials.plain-page.look')
     <style>
         .hidden { display: none !important; }
-        .logo-title { display: inline-block; margin-bottom: 14px; padding: 4px 16px; border: 1px solid #C9A77E; border-radius: 999px; color: #053522; font-size: 14px; font-weight: 700; }
-        .subtitle, .help { color: #4F6B60; font-size: 14px; }
-        .amount-box { margin: 20px 0; padding: 16px; border-radius: 18px; background: #F7F4EA; }
-        .amount-label { color: #4F6B60; font-size: 13px; }
-        .amount { color: #053522; font-size: 25px; font-weight: 700; }
-        .form-group { margin-bottom: 16px; text-align: start; }
-        .label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
-        input { width: 100%; height: 50px; padding: 0 16px; border: 1px solid #C7D3C2; border-radius: 16px; background: #FFFDF7; color: #0B2E22; font: 400 16px Montserrat, Tajawal, sans-serif; direction: ltr; text-align: left; }
-        input:focus { border-color: #053522; }
-        .lk-card button { width: 100%; margin-top: 8px; }
-        .message { display: none; margin-top: 16px; padding: 13px 14px; border-radius: 16px; font-size: 14px; }
-        .message.error { border: 1px solid #E3B7AE; background: #FBEFEC; color: #8A2A1D; }
-        .message.success { border: 1px solid #C7D3C2; background: #EEF3EA; color: #053522; }
-        .message.info { border: 1px solid #C9A77E; background: #F7F4EA; color: #0B2E22; }
+        .amount-box { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0; padding: 14px 18px; border-radius: 18px; background: var(--fill); }
+        .amount-label, .help { color: var(--soft); font-size: 14px; }
+        .amount { color: var(--strong); font-size: clamp(19px, 5.4vw, 24px); font-weight: 700; white-space: nowrap; }
+        .form-group { margin-bottom: 14px; text-align: start; }
+        .label { display: block; margin-bottom: 8px; color: var(--strong); font-size: 15px; font-weight: 700; }
+        input { width: 100%; height: 54px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font: 400 18px Montserrat, Tajawal, sans-serif; direction: ltr; text-align: left; }
+        input::placeholder { color: var(--soft); opacity: .7; }
+        #otp { font-size: 24px; letter-spacing: .4em; text-align: center; }
+        .help { margin-top: 8px; }
+        .lk-card button { width: 100%; margin-top: 10px; }
+        .message { display: none; margin-top: 16px; padding: 13px 16px; border-radius: 16px; font-size: 15px; text-align: start; }
+        .message.is-shown { display: block; }
+        .message.error { background: #F7DEDF; color: #7A1E22; }
+        .message.success { background: #DCEBDD; color: #0B3B24; }
+        .message.info { background: #F6E9CF; color: #4A3410; }
         .loading { opacity: .6; pointer-events: none; }
-        .security-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid #E4E2D3; color: #4F6B60; font-size: 13px; }
-        .otp-title { margin-bottom: 16px; font-size: 17px; font-weight: 700; }
-        .phone-display { margin-bottom: 15px; padding: 10px; border-radius: 16px; background: #F7F4EA; direction: ltr; font-weight: 700; }
+        .security-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+        .phone-display { margin-bottom: 14px; padding: 12px; border-radius: 16px; background: var(--fill); color: var(--strong); font-size: 18px; font-weight: 700; direction: ltr; }
     </style>
 </head>
 
 <body>
-
-<div class="wrapper">
-
-    <div class="lk-card">
-
-        <div class="logo">
-            <div class="logo-title">
-                MTN Cash
-            </div>
-        </div>
-
-        <h2>الدفع عبر MTN Cash</h2>
-
-        <div class="subtitle">
-            أدخل رقم MTN المرتبط بمحفظتك لإكمال عملية الدفع
-        </div>
+    <main class="lk-card">
+        <h1>{{ $title }}</h1>
+        <p>{{ translate('write_the_mtn_number_your_wallet_belongs_to') }}</p>
 
         <div class="amount-box">
-
-            <div class="amount-label">
-                المبلغ المطلوب
-            </div>
-
-            <div class="amount">
-                {{ amountWithoutCode(amount: $payment->payment_amount, currencyCode: $payment->currency_code) }}
-                {{ $payment->currency_code }}
-            </div>
-
+            <span class="amount-label">{{ translate('amount') }}</span>
+            <bdi class="amount">{{ amountWithCode(amount: $payment->payment_amount, currencyCode: $payment->currency_code) }}</bdi>
         </div>
 
         @if(!empty($fatalError))
-
-            <div class="message error"
-                 style="display:block; margin-bottom:15px;">
-                {{ $fatalError }}
-            </div>
-
+            <div class="message error is-shown" role="alert">{{ $fatalError }}</div>
         @endif
 
-
-        <div
-            id="phone-section"
-            class="{{ !empty($fatalError) ? 'hidden' : '' }}"
-        >
-
+        <div id="phone-section" class="{{ !empty($fatalError) ? 'hidden' : '' }}">
             <div class="form-group">
-
-                <label class="label" for="phone">
-                    رقم الموبايل
-                </label>
-
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="09XXXXXXXX"
-                    autocomplete="tel"
-                    maxlength="15"
-                >
-
-                <div class="help">
-                    يمكنك إدخال الرقم بالشكل 09XXXXXXXX أو 9639XXXXXXXX.
-                </div>
-
+                <label class="label" for="phone">{{ translate('phone_number') }}</label>
+                <input type="tel" id="phone" name="phone" placeholder="09XXXXXXXX" autocomplete="tel" maxlength="15" aria-describedby="phone-help">
+                <div class="help" id="phone-help">{{ translate('you_can_write_it_in_both_ways') }}</div>
             </div>
-
-            <button
-                type="button"
-                class="lk-button"
-                id="send-code-btn"
-            >
-                إرسال رمز التحقق
-            </button>
-
+            <button type="button" class="lk-button" id="send-code-btn">{{ translate('send_the_code') }}</button>
         </div>
 
-
-        <div
-            id="otp-section"
-            class="hidden"
-        >
-
-            <div class="otp-title">
-                أدخل رمز التحقق
-            </div>
-
-            <div
-                id="phone-display"
-                class="phone-display"
-            ></div>
-
+        <div id="otp-section" class="hidden">
             <div class="form-group">
-
-                <label class="label" for="otp">
-                    رمز التحقق المرسل عبر SMS
-                </label>
-
-                <input
-                    type="text"
-                    id="otp"
-                    name="otp"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    maxlength="6"
-                    placeholder="000000"
-                >
-
+                <label class="label" for="otp">{{ translate('the_code_we_sent_to_this_number') }}</label>
+                <div id="phone-display" class="phone-display"></div>
+                <input type="text" id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
             </div>
-
-            <button
-                type="button"
-                class="lk-button"
-                id="confirm-btn"
-            >
-                تأكيد الدفع
-            </button>
-
-            <button
-                type="button"
-                class="lk-button lk-button--quiet"
-                id="change-phone-btn"
-            >
-                تغيير رقم الهاتف
-            </button>
-
+            <button type="button" class="lk-button" id="confirm-btn">{{ translate('confirm_the_payment') }}</button>
+            <button type="button" class="lk-button lk-button--quiet" id="change-phone-btn">{{ translate('use_another_number') }}</button>
         </div>
 
+        <div id="message" class="message" role="status"></div>
 
-        <div
-            id="message"
-            class="message"
-        ></div>
-
-
-        <div class="security-note">
-            لا تغلق الصفحة أثناء تنفيذ عملية الدفع.
-            لن يتم اعتبار العملية ناجحة إلا بعد التحقق النهائي من MTN Cash.
-        </div>
-
-    </div>
-
-</div>
+        <div class="security-note">{{ translate('leave_this_page_open_the_payment_counts_when_mtn_confirms_it') }}</div>
+    </main>
 
 
 <script>
+
+    const words = {
+        the_answer_of_the_server_could_not_be_read: @json(translate('the_answer_of_the_server_could_not_be_read')),
+        write_the_phone_number_of_your_wallet: @json(translate('write_the_phone_number_of_your_wallet')),
+        this_phone_number_is_too_short: @json(translate('this_phone_number_is_too_short')),
+        the_payment_is_done: @json(translate('the_payment_is_done')),
+        the_code_could_not_be_sent: @json(translate('the_code_could_not_be_sent')),
+        the_code_is_on_its_way_to_your_phone: @json(translate('the_code_is_on_its_way_to_your_phone')),
+        the_payment_service_cannot_be_reached_try_again: @json(translate('the_payment_service_cannot_be_reached_try_again')),
+        write_the_code_you_received: @json(translate('write_the_code_you_received')),
+        the_code_has_6_figures: @json(translate('the_code_has_6_figures')),
+        the_payment_is_still_being_worked_on: @json(translate('the_payment_is_still_being_worked_on')),
+        the_payment_could_not_be_finished: @json(translate('the_payment_could_not_be_finished')),
+        the_payment_is_done_we_take_you_back: @json(translate('the_payment_is_done_we_take_you_back')),
+        the_payment_is_done_look_for_your_order_in_the_shop: @json(translate('the_payment_is_done_look_for_your_order_in_the_shop')),
+        the_payment_could_not_be_confirmed_it_does_not_count_as_paid: @json(translate('the_payment_could_not_be_confirmed_it_does_not_count_as_paid')),
+    };
 
     const paymentId = @json($payment->id);
 
@@ -262,7 +173,7 @@
 
             return {
                 status: false,
-                message: 'استجابة غير صالحة من الخادم.'
+                message: words.the_answer_of_the_server_could_not_be_read
             };
         }
     }
@@ -282,7 +193,7 @@
             if (!phone) {
 
                 showMessage(
-                    'يرجى إدخال رقم الهاتف.'
+                    words.write_the_phone_number_of_your_wallet
                 );
 
                 phoneInput.focus();
@@ -294,7 +205,7 @@
             if (phone.length < 9) {
 
                 showMessage(
-                    'رقم الهاتف غير صحيح.'
+                    words.this_phone_number_is_too_short
                 );
 
                 phoneInput.focus();
@@ -356,7 +267,7 @@
 
                     showMessage(
                         data.message ??
-                        'تم الدفع بنجاح.',
+                        words.the_payment_is_done,
                         'success'
                     );
 
@@ -381,7 +292,7 @@
 
                     showMessage(
                         data.message ??
-                        'تعذر إرسال رمز التحقق.'
+                        words.the_code_could_not_be_sent
                     );
 
                     return;
@@ -404,7 +315,7 @@
 
                 showMessage(
                     data.message ??
-                    'تم إرسال رمز التحقق إلى هاتفك.',
+                    words.the_code_is_on_its_way_to_your_phone,
                     'success'
                 );
 
@@ -422,7 +333,7 @@
             } catch (error) {
 
                 showMessage(
-                    'تعذر الاتصال بخدمة الدفع. حاول مرة أخرى.'
+                    words.the_payment_service_cannot_be_reached_try_again
                 );
 
             } finally {
@@ -452,7 +363,7 @@
             if (!otp) {
 
                 showMessage(
-                    'يرجى إدخال رمز التحقق.'
+                    words.write_the_code_you_received
                 );
 
                 otpInput.focus();
@@ -464,7 +375,7 @@
             if (otp.length !== 6) {
 
                 showMessage(
-                    'رمز التحقق يجب أن يتكون من 6 أرقام.'
+                    words.the_code_has_6_figures
                 );
 
                 otpInput.focus();
@@ -521,7 +432,7 @@
 
                     showMessage(
                         data.message ??
-                        'عملية الدفع ما زالت قيد المعالجة.',
+                        words.the_payment_is_still_being_worked_on,
                         'info'
                     );
 
@@ -536,7 +447,7 @@
 
                     showMessage(
                         data.message ??
-                        'تعذر إتمام عملية الدفع.'
+                        words.the_payment_could_not_be_finished
                     );
 
                     otpInput.select();
@@ -547,7 +458,7 @@
 
                 showMessage(
                     data.message ??
-                    'تم الدفع بنجاح. جارٍ تحويلك...',
+                    words.the_payment_is_done_we_take_you_back,
                     'success'
                 );
 
@@ -575,7 +486,7 @@
                 } else {
 
                     showMessage(
-                        'تم الدفع بنجاح، ولكن لم يتم العثور على رابط التحويل.',
+                        words.the_payment_is_done_look_for_your_order_in_the_shop,
                         'success'
                     );
                 }
@@ -584,7 +495,7 @@
             } catch (error) {
 
                 showMessage(
-                    'حدث خطأ أثناء تأكيد عملية الدفع. لم يتم اعتبار العملية مدفوعة.'
+                    words.the_payment_could_not_be_confirmed_it_does_not_count_as_paid
                 );
 
             } finally {
