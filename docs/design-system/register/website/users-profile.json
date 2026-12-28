@@ -211,8 +211,9 @@
         "kind": "page",
         "address": "/user-coupons",
         "seen by": "a customer",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Coupons are papers one tears, the first to end is lit; what it gives, where, from which basket, until when, and the code to copy"
     },
     "resources/themes/default/web-views/users-profile/inbox/index.blade.php": {
         "name": "Inbox: index",
@@ -238,8 +239,9 @@
         "windows": [
             "social-share-modal"
         ],
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An invitation: two niches joined by rings, the code on a ticket, the ways to send it, and only the gifts the settings really pay"
     },
     "resources/themes/default/web-views/users-profile/refund-details-page.blade.php": {
         "name": "Refund details page",
