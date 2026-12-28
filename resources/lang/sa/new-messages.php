@@ -16473,4 +16473,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'shops_looked_at' => 'المتاجر التي فُحصت',
 	'limits_still_crossed' => 'حدود ما زالت متجاوَزة',
 	'what_was_requested' => 'ما الذي طُلب',
+	'the_receipt_was_changed' => 'حُدّثت الفاتورة',
+	'the_product_left_the_receipt' => 'أُزيل المنتج من الفاتورة',
+	'the_product_is_on_the_receipt' => 'أُضيف المنتج إلى الفاتورة',
+	'put_a_product_on_the_receipt_first' => 'أضف منتجًا إلى الفاتورة أولًا',
+	'this_code_does_not_work_check_its_letters_and_its_dates' => 'هذا الرمز لا يعمل. تأكد من حروفه ومن تاريخ انتهائه',
+	'the_discount_does_not_fit_the_sum_of_this_receipt' => 'لا يناسب هذا الخصم مبلغ الفاتورة',
 ];

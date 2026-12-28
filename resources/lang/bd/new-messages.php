@@ -8286,4 +8286,10 @@ return [
 	'shops_looked_at' => 'যাচাই করা দোকান',
 	'limits_still_crossed' => 'এখনও অতিক্রান্ত সীমা',
 	'what_was_requested' => 'কী অনুরোধ করা হয়েছিল',
+	'the_receipt_was_changed' => 'রসিদ বদলানো হয়েছে',
+	'the_product_left_the_receipt' => 'পণ্যটি রসিদ থেকে সরানো হয়েছে',
+	'the_product_is_on_the_receipt' => 'পণ্যটি রসিদে যোগ হয়েছে',
+	'put_a_product_on_the_receipt_first' => 'আগে রসিদে একটি পণ্য যোগ করুন',
+	'this_code_does_not_work_check_its_letters_and_its_dates' => 'এই কোড কাজ করছে না। অক্ষর ও মেয়াদ দেখে নিন',
+	'the_discount_does_not_fit_the_sum_of_this_receipt' => 'এই ছাড় রসিদের মোট টাকার সঙ্গে মেলে না',
 ];

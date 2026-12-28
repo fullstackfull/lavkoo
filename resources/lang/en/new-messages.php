@@ -19003,4 +19003,10 @@ return [
 	'shops_looked_at' => 'Shops looked at',
 	'limits_still_crossed' => 'Limits still crossed',
 	'what_was_requested' => 'What was requested',
+	'the_receipt_was_changed' => 'The receipt was changed',
+	'the_product_left_the_receipt' => 'The product was taken off the receipt',
+	'the_product_is_on_the_receipt' => 'The product is on the receipt',
+	'put_a_product_on_the_receipt_first' => 'Put a product on the receipt first',
+	'this_code_does_not_work_check_its_letters_and_its_dates' => 'This code does not work. Check its letters and its end date',
+	'the_discount_does_not_fit_the_sum_of_this_receipt' => 'This discount does not fit the sum of the receipt',
 ];

@@ -8137,4 +8137,10 @@ return [
 	'shops_looked_at' => 'जाँची गई दुकानें',
 	'limits_still_crossed' => 'अब भी पार की गई सीमाएँ',
 	'what_was_requested' => 'क्या अनुरोध किया गया था',
+	'the_receipt_was_changed' => 'रसीद बदल दी गई',
+	'the_product_left_the_receipt' => 'उत्पाद रसीद से हटा दिया गया',
+	'the_product_is_on_the_receipt' => 'उत्पाद रसीद में जुड़ गया',
+	'put_a_product_on_the_receipt_first' => 'पहले रसीद में कोई उत्पाद जोड़ें',
+	'this_code_does_not_work_check_its_letters_and_its_dates' => 'यह कोड काम नहीं करता। इसके अक्षर और समाप्ति तिथि जाँचें',
+	'the_discount_does_not_fit_the_sum_of_this_receipt' => 'यह छूट रसीद की राशि के अनुरूप नहीं है',
 ];
