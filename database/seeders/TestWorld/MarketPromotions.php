@@ -126,7 +126,7 @@ final class MarketPromotions
 
     private function reviews(): void
     {
-        $said = ['Arrived on time.', 'الرائحة لطيفة.', 'The size is as written.', 'وصل الطلب كاملاً.', 'I ordered it again.', 'التغليف جيد.'];
+        $said = ['Arrived on time.', 'الرائحة لطيفة.', 'The size is as written.', 'وصل الطلب كاملًا.', 'I ordered it again.', 'التغليف جيد.'];
 
         for ($number = 0; $number < intdiv($this->stage->size->orders(), 5); $number++) {
             $product = $this->dice->oneOf($this->stage->products);

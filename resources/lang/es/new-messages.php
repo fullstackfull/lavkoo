@@ -3299,7 +3299,7 @@ return [
 	'root' => 'Root',
 	'DB_password' => 'DB password',
 	'buyer_username' => 'Buyer username',
-	'6valley-admin-demo-jhisdfhisufjifjfijqw5467' => '6valley-admin-demo-jhisdfhisufjifjfijqw5467',
+	'6valley-admin-demo-jhisdfhisufjifjfijqw5467' => 'El ID del proyecto, como my-project-id',
 	'purchase_code' => 'Purchase code',
 	'00000000000000' => '00000000000000',
 	'app_settings' => 'App settings',
@@ -3793,7 +3793,7 @@ return [
 	'select_reCAPTCHA_v2_as_ReCAPTCHA_Type' => 'Select reCAPTCHA v2 as ReCAPTCHA Type',
 	'select_sub_type' => 'Select sub type',
 	'im_not_a_robot_checkbox' => 'Im not a robot checkbox',
-	'add_Domain_(For_ex:_demo.6amtech.com)' => 'Add Domain (For ex: demo.6amtech.com)',
+	'add_Domain_(For_ex:_demo.6amtech.com)' => 'Añade el dominio, como shop.example.com',
 	'check_in_Accept_the_reCAPTCHA_Terms_of_Service' => 'Check in Accept the reCAPTCHA Terms of Service',
 	'press_Submit' => 'Press Submit',
 	'copy_Site_Key_and_Secret_Key,_Paste_in_the_input_filed_below_and_Save' => 'Copy Site Key and Secret Key  Paste in the input filed below and Save',
@@ -20001,4 +20001,5 @@ return [
 	'after_:time_without_a_move' => ':time sin actividad',
 	'after_:time_or_a_second_page' => ':time o una segunda página',
 	'and_:values_more' => 'y :values más',
+	'the_pixel_of_x' => 'Píxel de X (Twitter)',
 ];

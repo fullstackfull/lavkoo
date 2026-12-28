@@ -156,7 +156,7 @@ class InstallerEnvironmentWritersTest extends TestCase
         $this->installer()::updateEnvironmentFile($this->databaseForm());
 
         $content = (string) file_get_contents($path);
-        $this->assertStringStartsWith("# set by the host\nAPP_NAME=6valley", $content);
+        $this->assertStringStartsWith("# set by the host\nAPP_NAME=LAVKOO", $content);
         $this->assertStringContainsString("\nMAIL_HOST=smtp.shop.test\n\nDB_HOST=db.shop.test\n", $content);
         $this->assertSame(1, substr_count($content, 'DB_HOST='));
         $this->assertSame('smtp.shop.test', $this->read()['MAIL_HOST']);

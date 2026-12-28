@@ -12833,4 +12833,5 @@ return [
 	'after_:time_without_a_move' => ':time নিষ্ক্রিয় থাকলে',
 	'after_:time_or_a_second_page' => ':time বা দ্বিতীয় পৃষ্ঠা',
 	'and_:values_more' => 'আরও :values',
+	'the_pixel_of_x' => 'X (Twitter) পিক্সেল',
 ];

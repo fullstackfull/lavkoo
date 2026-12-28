@@ -12684,4 +12684,5 @@ return [
 	'after_:time_without_a_move' => ':time तक कोई गतिविधि नहीं',
 	'after_:time_or_a_second_page' => ':time या दूसरा पृष्ठ',
 	'and_:values_more' => 'और :values',
+	'the_pixel_of_x' => 'X (Twitter) पिक्सेल',
 ];

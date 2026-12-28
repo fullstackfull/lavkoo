@@ -23563,4 +23563,5 @@ return [
 	'after_:time_without_a_move' => ':time without activity',
 	'after_:time_or_a_second_page' => ':time or a second page',
 	'and_:values_more' => 'and :values more',
+	'the_pixel_of_x' => 'X (Twitter) pixel',
 ];
