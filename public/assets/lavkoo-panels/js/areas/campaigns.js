@@ -78,10 +78,12 @@
             .then((answer) => answer.json())
             .then((body) => {
                 const lines = (body?.options || []).filter((option) => !chosen.some((one) => String(one.id) === String(option.value))).slice(0, 8).map((option) => {
-                    const line = make('button', '', option.label);
+                    const [name, level] = option.label.split(' \u00b7 ');
+                    const line = make('button', '', name);
+                    if (level) line.append(make('small', '', level));
                     line.type = 'button';
                     line.dir = 'auto';
-                    line.addEventListener('click', () => { chosen.push({ id: option.value, label: option.label }); search.value = ''; found.hidden = true; paint(); tell(search); });
+                    line.addEventListener('click', () => { if ('one' in host.dataset) chosen = []; chosen.push({ id: option.value, label: name }); search.value = ''; found.hidden = true; paint(); tell(search); });
                     return line;
                 });
                 found.replaceChildren(...(lines.length ? lines : [make('p', '', none)]));
@@ -102,7 +104,7 @@
                 if (!chosen.length) return Promise.resolve();
                 return fetch(`${labels}?resource=${encodeURIComponent(host.dataset.resource)}&ids=${encodeURIComponent(chosen.map(({ id }) => id).join(','))}`, HEADERS)
                     .then((answer) => answer.json())
-                    .then((body) => { chosen.forEach((one) => { one.label = (body?.options || []).find((option) => String(option.value) === String(one.id))?.label || `#${one.id}`; }); })
+                    .then((body) => { chosen.forEach((one) => { one.label = (body?.options || []).find((option) => String(option.value) === String(one.id))?.label.split(' \u00b7 ')[0] || `#${one.id}`; }); })
                     .catch(() => chosen.forEach((one) => { one.label = `#${one.id}`; }))
                     .then(() => { paint(); tell(search); });
             },
@@ -117,7 +119,7 @@
         const parts = (line) => Object.fromEntries([...line.querySelectorAll('[data-k-rule]')].map((part) => [part.dataset.kRule, part]));
         const kinds = new WeakMap();
         const follow = (line) => {
-            const { field, operator, value, to, between, set } = parts(line);
+            const { field, operator, value, to, between, set, unit } = parts(line);
             const { kType, kOperators } = field.selectedOptions[0].dataset;
             const allowed = kOperators.split(' ');
             [...operator.options].forEach((option) => { option.hidden = option.disabled = !allowed.includes(option.value); });
@@ -129,14 +131,15 @@
             if (kType === 'boolean') value.value = '1';
             to.hidden = between.hidden = !isBetween;
             set.hidden = !isSet;
+            unit.hidden = kType !== 'days';
             if (isSet && set.dataset.resource !== field.value) { set.dataset.resource = field.value; set.replaceChildren(); kinds.set(line, picker(set)); }
         };
         const read = (line) => {
-            const { field, operator, value, to } = parts(line);
+            const { field, operator, value, to, unit } = parts(line);
             const isSet = field.selectedOptions[0].dataset.kType === 'set';
             const given = isSet ? kinds.get(line).ids() : operator.value === 'between' ? [value.value, to.value] : value.value;
             const isWhole = Array.isArray(given) ? given.length > 0 && given.every((one) => one !== '') : given !== '';
-            const said = isSet ? kinds.get(line).labels().join('\u060c ') : operator.value === 'between' ? given.join(` ${within(frame.dataset.kAnd)} `) : given;
+            const said = isSet ? kinds.get(line).labels().join('\u060c ') : operator.value === 'between' ? given.join(` ${within(frame.dataset.kAnd)} `) : [given, unit.hidden ? '' : unit.textContent].join(' ').trim();
             const words = [within(field.selectedOptions[0].textContent), value.hidden && !isSet ? '' : within(operator.selectedOptions[0].textContent), value.hidden && !isSet ? '' : said];
             return { isWhole, rule: { field: field.value, operator: operator.value, value: given }, words: words.filter(Boolean).join(' ') };
         };
@@ -157,8 +160,7 @@
                 if (kinds.get(made)) kinds.get(made).set([].concat(rule.value)).then(gather);
                 else [value.value, to.value] = Array.isArray(rule.value) ? rule.value : [rule.value, ''];
             }
-            made.addEventListener('change', () => { follow(made); gather(); });
-            made.addEventListener('input', gather);
+            ['input', 'change'].forEach((moment) => made.addEventListener(moment, () => { follow(made); gather(); }));
             made.querySelector('.k-rule__off').addEventListener('click', () => { made.remove(); gather(); tell(json); });
             return made;
         };
@@ -192,6 +194,142 @@
         }));
         form.addEventListener('submit', rules.gather);
         if (!document.getElementById('sg-rules').children.length) document.getElementById('sg-add-rule').click();
+    };
+
+    // ---- a collection: its photographs are dealt from the pile onto the table
+    const collection = (form) => {
+        const sentence = form.closest('.k-bench').querySelector('[data-k-sentence]');
+        const order = form.closest('.k-bench').querySelector('[data-k-order]');
+        const sort = form.querySelector('[name="sort_by"]');
+        const picks = Object.fromEntries([...document.querySelectorAll('.cx-pick')].map((host) => [host.dataset.role, picker(host)]));
+        const lifts = document.getElementById('cx-boosts');
+        const which = new WeakMap();
+        const json = document.getElementById('cx-merch-json');
+        const kind = document.getElementById('cx-fallback-kind');
+        const source = document.getElementById('cx-fallback-source');
+        const other = document.getElementById('cx-fallback-collection');
+        const rules = conditions({
+            host: document.getElementById('cx-rules'),
+            json: document.getElementById('cx-rules-json'),
+            add: document.getElementById('cx-add-rule'),
+            changed: (words) => { sentence.textContent = words.length ? `${sentence.dataset.kLead} ${words.join(` ${form.querySelector('[data-k-rules]').dataset.kAndThen}`)}` : sentence.dataset.kNobody; },
+        });
+        const follow = () => {
+            source.closest('.k-fallback').hidden = kind.value !== 'source';
+            other.closest('.k-fallback').hidden = kind.value !== 'collection';
+            order.textContent = sort.selectedOptions[0].textContent;
+        };
+        const lift = (stored) => {
+            const line = form.querySelector('[data-k-boost]').content.firstElementChild.cloneNode(true);
+            const [about, host, weight] = ['kind', 'which', 'weight'].map((part) => line.querySelector(`[data-k-lift="${part}"]`));
+            const ask = () => {
+                host.hidden = about.value === 'featured';
+                host.replaceChildren();
+                host.dataset.resource = about.value;
+                which.set(line, picker(host));
+            };
+            if (stored) { about.value = stored.kind; weight.value = stored.weight; }
+            ask();
+            if (stored?.id) which.get(line).set([stored.id]);
+            about.addEventListener('change', ask);
+            line.querySelector('.k-rule__off').addEventListener('click', () => { line.remove(); tell(json); });
+            lifts.append(line);
+        };
+        const gather = () => {
+            const boosts = [...document.querySelectorAll('.cx-boost')].map((line) => ({
+                kind: line.querySelector('[data-k-lift="kind"]').value,
+                id: which.get(line).ids()[0] ?? null,
+                weight: parseFloat(line.querySelector('[data-k-lift="weight"]').value || '0'),
+            })).map((one) => (one.kind === 'featured' ? { ...one, id: null } : one));
+            const fallbacks = { hide: { kind: 'hide' }, source: { kind: 'source', source: source.value }, collection: { kind: 'collection', id: parseInt(other.value || '0', 10) } };
+            json.value = JSON.stringify({
+                pins: picks.pins.ids().map((id, index) => ({ id, position: index + 1 })),
+                excluded: picks.excluded.ids(),
+                boosts,
+                min_items: parseInt(document.getElementById('cx-min-items').value || '0', 10),
+                replace: document.getElementById('cx-replace').checked,
+                fallback: fallbacks[kind.value],
+            });
+        };
+        const begin = twoWays({
+            form,
+            id: document.getElementById('cx-editing-id'),
+            submit: document.getElementById('cx-submit'),
+            cancel: document.getElementById('cx-cancel-edit'),
+            title: document.getElementById('cx-form-title'),
+            empty: () => { rules.fill([]); lifts.replaceChildren(); Object.values(picks).forEach((one) => one.set([])); follow(); },
+        });
+        document.querySelectorAll('.cx-edit').forEach((button) => button.addEventListener('click', () => {
+            const stored = JSON.parse(button.dataset.collection);
+            const hand = stored.merchandising || {};
+            begin(false);
+            document.getElementById('cx-editing-id').value = stored.id;
+            write(form.querySelector('[name="name"]'), stored.name);
+            sort.value = stored.sort_by || 'sales_30d';
+            rules.fill(stored.rules);
+            picks.pins.set((hand.pins || []).map((pin) => pin.id || pin));
+            picks.excluded.set(hand.excluded);
+            (hand.boosts || []).forEach(lift);
+            document.getElementById('cx-min-items').value = hand.min_items || 0;
+            document.getElementById('cx-replace').checked = !!hand.replace;
+            kind.value = hand.fallback?.kind || 'hide';
+            if (hand.fallback?.source) source.value = hand.fallback.source;
+            if (hand.fallback?.id) other.value = hand.fallback.id;
+            [...other.options].forEach((option) => { option.hidden = option.disabled = option.value === String(stored.id); });
+            follow();
+            openMaker();
+        }));
+        document.getElementById('cx-add-boost').addEventListener('click', () => lift());
+        [kind, sort].forEach((select) => select.addEventListener('change', follow));
+        form.addEventListener('submit', () => { rules.gather(); gather(); });
+        follow();
+    };
+
+    const table = (stage) => {
+        const laid = document.querySelector('.cx-preview-result');
+        const said = stage.querySelector('[data-k-fan-said]');
+        const known = new Map();
+        const productsOf = (pile) => {
+            const { id, url } = pile.dataset;
+            if (!known.has(id)) known.set(id, fetch(`${url}?id=${encodeURIComponent(id)}`, HEADERS).then((answer) => answer.json()).then((body) => body?.products || []));
+            return known.get(id);
+        };
+        const photograph = ({ picture }) => { const image = make('img', ''); Object.assign(image, { src: picture, alt: '', loading: 'lazy' }); missing(image); return image; };
+        const name = (card) => { laid.querySelectorAll('.is-named').forEach((one) => one.classList.remove('is-named')); card.classList.add('is-named'); said.replaceChildren(make('b', 'k-num', card.dataset.place), make('bdi', '', card.dataset.name)); };
+        const deal = (pile) => {
+            document.querySelectorAll('.k-stack__pile').forEach((one) => one.setAttribute('aria-pressed', String(one === pile)));
+            stage.querySelector('[data-k-fan-name]').textContent = pile.dataset.name;
+            laid.replaceChildren();
+            said.textContent = '\u2026';
+            productsOf(pile).then((products) => {
+                if (pile.getAttribute('aria-pressed') !== 'true') return;
+                if (!products.length) { said.textContent = stage.dataset.kNone; return; }
+                laid.style.setProperty('--k-of', products.length);
+                laid.replaceChildren(...products.map((product, index) => {
+                    const card = make('li', '');
+                    const touch = make('button', '');
+                    touch.type = 'button';
+                    touch.setAttribute('aria-label', product.name);
+                    Object.assign(card.dataset, { place: index + 1, name: product.name });
+                    card.style.setProperty('--k-n', index);
+                    touch.append(photograph(product), make('b', 'k-num', index + 1));
+                    ['pointerenter', 'focus', 'click'].forEach((moment) => touch.addEventListener(moment, () => name(card)));
+                    card.append(touch);
+                    return card;
+                }));
+                name(laid.firstElementChild);
+            }).catch(() => { said.textContent = stage.dataset.kFailed; });
+        };
+        const seen = new IntersectionObserver((entries) => entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
+            seen.unobserve(target);
+            productsOf(target).then((products) => [...target.children].forEach((paper, index) => { if (products[index]) paper.append(photograph(products[index])); })).catch(() => {});
+        }));
+        document.querySelectorAll('.cx-preview').forEach((pile) => {
+            if (pile.disabled) return;
+            seen.observe(pile);
+            pile.addEventListener('click', () => { deal(pile); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+            if (pile.dataset.id === laid.dataset.kFirst) deal(pile);
+        });
     };
 
     // ---- a campaign: the four places of the page become the one field the server reads
@@ -309,6 +447,8 @@
     onStart('.k-more[popover]', more);
     onStart('[data-k-campaign]', campaign);
     onStart('#sg-form', segment);
+    onStart('#cx-form', collection);
+    onStart('[data-k-fan]', table);
     onStart('[data-k-coupons-of-a-campaign]', pocketOf);
     onStart('[data-k-find-in]', findIn);
 })();

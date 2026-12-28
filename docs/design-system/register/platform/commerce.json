@@ -32,15 +32,18 @@
         "kind": "page",
         "address": "/admin/commerce/collections",
         "seen by": "the head office",
+        "windows": [
+            "'collection-' . $collection->id . '-delete'"
+        ],
         "forms": [
             "admin.commerce.collections.delete",
             "admin.commerce.collections.store",
             "admin.commerce.collections.update"
         ],
-        "tables": 1,
-        "fields": 7,
-        "old look": 14,
-        "state": "waits"
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A collection is a pile of its photographs; the open one lies fanned on a dark table with its products numbered as the shop shows them, and the form says it in sentences: which products, in what order, and what if they are few."
     },
     "resources/views/admin-views/commerce/experiments.blade.php": {
         "name": "Experiments",
