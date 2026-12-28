@@ -8,10 +8,10 @@
             "admin.address-system.cities.index",
             "admin.address-system.cities.status"
         ],
-        "tables": 1,
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The index at the back of an atlas: the region is the chapter, each city stands under it with its place, its rank and where it came from"
     },
     "resources/views/admin-views/address/city-form.blade.php": {
         "name": "Address: city form",
@@ -24,7 +24,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A city written beside the envelope it will stand on, with its place on a compass that moves while one types"
     },
     "resources/views/admin-views/address/import.blade.php": {
         "name": "Address import title",
@@ -35,10 +36,10 @@
             "admin.address-system.import.apply",
             "admin.address-system.import.preview"
         ],
-        "tables": 2,
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A road of three stops: the crates that came with the shop, what they would change drawn as bars, and the step that writes"
     },
     "resources/views/admin-views/address/index.blade.php": {
         "name": "Address system",
@@ -48,10 +49,10 @@
         "forms": [
             "admin.address-system.mode.update"
         ],
-        "tables": 1,
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The sorting room: every saved address is an envelope, green where its city is known and open where somebody still has to say; how a city is written is chosen from three drawn cards"
     },
     "resources/views/admin-views/address/legacy.blade.php": {
         "name": "Address legacy title",
@@ -63,16 +64,17 @@
             "admin.address-system.legacy.confirm",
             "admin.address-system.legacy.index"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A pile of old letters at one side and the open one at the other: what was typed, how often, and the city it is given"
     },
     "resources/views/admin-views/address/not-migrated.blade.php": {
         "name": "Address system",
         "kind": "page",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An hourglass, what is done and what is still to come, and the one command that finishes it"
     },
     "resources/views/admin-views/address/regions.blade.php": {
         "name": "Address regions",
@@ -83,9 +85,9 @@
             "admin.address-system.regions.status",
             "admin.address-system.regions.update"
         ],
-        "tables": 1,
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The arcade of a country: an arch for every region, as wide as the cities it holds and lit as far as they are switched on; the open one is renamed below"
     }
 }

@@ -15779,4 +15779,13 @@ return [
 	'no_version_of_this_paper_yet' => 'Aún no hay ninguna versión de este documento',
 	'papers_in_force' => 'Documentos vigentes hoy',
 	'papers_that_are_needed' => 'Documentos necesarios',
+	'regions_of_the_addresses' => 'Regiones de las direcciones',
+	'cities_of_the_addresses' => 'Ciudades de las direcciones',
+	'cities_switched_on_of_all' => 'Ciudades activas de todas las de la región',
+	'where_the_city_lies' => 'Dónde está la ciudad',
+	'the_city_on_an_address' => 'La ciudad en una dirección',
+	'number_of_the_city' => 'Número de la ciudad',
+	'what_the_import_would_change' => 'Lo que cambiaría la importación',
+	'other_spellings' => 'Otras grafías',
+	'no_old_address_is_written_that_way' => 'Ninguna dirección antigua está escrita así',
 ];

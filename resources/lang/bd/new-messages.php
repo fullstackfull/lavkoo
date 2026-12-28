@@ -8613,4 +8613,13 @@ return [
 	'no_version_of_this_paper_yet' => 'এই নথির কোনও সংস্করণ এখনও নেই',
 	'papers_in_force' => 'আজ কার্যকর নথি',
 	'papers_that_are_needed' => 'প্রয়োজনীয় নথি',
+	'regions_of_the_addresses' => 'ঠিকানার অঞ্চলসমূহ',
+	'cities_of_the_addresses' => 'ঠিকানার শহরসমূহ',
+	'cities_switched_on_of_all' => 'অঞ্চলের সব শহরের মধ্যে সক্রিয় শহর',
+	'where_the_city_lies' => 'শহরটির অবস্থান',
+	'the_city_on_an_address' => 'ঠিকানায় শহরটি',
+	'number_of_the_city' => 'শহরের নম্বর',
+	'what_the_import_would_change' => 'আমদানি যা বদলাবে',
+	'other_spellings' => 'অন্যান্য বানান',
+	'no_old_address_is_written_that_way' => 'এভাবে লেখা কোনো পুরোনো ঠিকানা নেই',
 ];

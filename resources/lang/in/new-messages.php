@@ -8465,4 +8465,13 @@ return [
 	'no_version_of_this_paper_yet' => 'इस दस्तावेज़ का अभी कोई संस्करण नहीं',
 	'papers_in_force' => 'आज लागू दस्तावेज़',
 	'papers_that_are_needed' => 'ज़रूरी दस्तावेज़',
+	'regions_of_the_addresses' => 'पतों के क्षेत्र',
+	'cities_of_the_addresses' => 'पतों के शहर',
+	'cities_switched_on_of_all' => 'क्षेत्र के सभी शहरों में से सक्रिय शहर',
+	'where_the_city_lies' => 'शहर कहाँ है',
+	'the_city_on_an_address' => 'पते पर शहर',
+	'number_of_the_city' => 'शहर की संख्या',
+	'what_the_import_would_change' => 'आयात से क्या बदलेगा',
+	'other_spellings' => 'अन्य वर्तनियाँ',
+	'no_old_address_is_written_that_way' => 'इस तरह लिखा कोई पुराना पता नहीं है',
 ];

@@ -19368,4 +19368,13 @@ return [
 	'no_version_of_this_paper_yet' => 'There is no version of this paper yet',
 	'papers_in_force' => 'Papers in force today',
 	'papers_that_are_needed' => 'Papers that are needed',
+	'regions_of_the_addresses' => 'Regions of the addresses',
+	'cities_of_the_addresses' => 'Cities of the addresses',
+	'cities_switched_on_of_all' => 'Active cities out of all cities of the region',
+	'where_the_city_lies' => 'Where the city lies',
+	'the_city_on_an_address' => 'The city on an address',
+	'number_of_the_city' => 'Number of the city',
+	'what_the_import_would_change' => 'What the import would change',
+	'other_spellings' => 'Other spellings',
+	'no_old_address_is_written_that_way' => 'No old address is written that way',
 ];

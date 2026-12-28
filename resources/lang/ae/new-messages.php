@@ -26247,4 +26247,13 @@ return [
 	'no_version_of_this_paper_yet' => 'لا توجد نسخة من هذه الوثيقة بعد',
 	'papers_in_force' => 'وثائق سارية اليوم',
 	'papers_that_are_needed' => 'الوثائق المطلوبة',
+	'regions_of_the_addresses' => 'مناطق العناوين',
+	'cities_of_the_addresses' => 'مدن العناوين',
+	'cities_switched_on_of_all' => 'المدن النشطة من كل مدن المنطقة',
+	'where_the_city_lies' => 'موقع المدينة',
+	'the_city_on_an_address' => 'المدينة كما تظهر في العنوان',
+	'number_of_the_city' => 'رقم المدينة',
+	'what_the_import_would_change' => 'ما سيغيّره الاستيراد',
+	'other_spellings' => 'صيغ أخرى للاسم',
+	'no_old_address_is_written_that_way' => 'لا يوجد عنوان قديم مكتوب بهذه الصيغة',
 ];
