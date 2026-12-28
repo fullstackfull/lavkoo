@@ -90,6 +90,27 @@ class AReportListStandsInTheOrderOfThePressedColumnTest extends ApiAddressTestCa
         $this->assertSame([1, 2, 3], $this->ordersOf($list . '&sorted=date', 'expenseTransactionsTable', 'id'));
     }
 
+    public function test_the_sales_of_one_shop_stand_by_what_they_came_to_while_all_are_of_one_money(): void
+    {
+        DB::table('orders')->update(['order_type' => 'default_type']);
+        foreach ([1 => 30, 2 => 10, 3 => 20] as $order => $amount) {
+            DB::table('orders')->where('id', $order)->update(['order_amount' => $amount]);
+            DB::table('order_transactions')->where('order_id', $order)->update(['order_amount' => $amount, 'seller_amount' => 40 - $amount]);
+        }
+        $orders = '/admin/vendors/view/' . self::FIRST_VENDOR . '/order';
+        $settlements = '/admin/vendors/view/' . self::FIRST_VENDOR . '/transaction';
+
+        $this->assertSame([3, 2, 1], $this->ordersOf($orders, 'orders', 'id'));
+        $this->assertSame([1, 3, 2], $this->ordersOf($orders . '?sorted=-amount', 'orders', 'id'));
+        $this->assertSame([1, 2, 3], $this->ordersOf($orders . '?sorted=number', 'orders', 'id'));
+        $this->assertSame([1, 3, 2], $this->ordersOf($settlements . '?sorted=-amount', 'transactions', 'order_id'));
+        $this->assertSame([2, 3, 1], $this->ordersOf($settlements . '?sorted=-kept', 'transactions', 'order_id'));
+
+        DB::table('orders')->where('id', 1)->update(['storefront_country' => 'KW']);
+        $this->assertSame([3, 2, 1], $this->ordersOf($orders . '?sorted=-amount', 'orders', 'id'), 'this shop sells in two currencies');
+        $this->assertSame([3, 2, 1], $this->ordersOf($settlements . '?sorted=-kept', 'transactions', 'order_id'));
+    }
+
     /** @return list<int> */
     private function ordersOf(string $address, string $list, string $number): array
     {

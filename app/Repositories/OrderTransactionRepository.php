@@ -45,10 +45,10 @@ class OrderTransactionRepository implements OrderTransactionRepositoryInterface
 
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query = $this->askedFor(searchValue: $searchValue, filters: $filters)->with($relations)
-            ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
-            });
+        $query = $this->askedFor(searchValue: $searchValue, filters: $filters)->with($relations);
+        foreach ($orderBy as $column => $direction) {
+            $query->orderBy($column, $direction);
+        }
         unset($filters['created_between']);
         $filters += ['searchValue' => $searchValue];
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);

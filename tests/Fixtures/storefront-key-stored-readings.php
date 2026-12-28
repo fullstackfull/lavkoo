@@ -202,6 +202,7 @@ return [
     'app/Services/Orders/Reconciliation/OrderMoneyReader.php' => ['STOREFRONT' => ['-' => 3]],
     'app/Services/Orders/Reconciliation/PaymentJudge.php' => ['STOREFRONT' => ['judge' => 1, 'notJudged' => 1]],
     'app/Services/Orders/Reconciliation/RefundJudge.php' => ['STOREFRONT' => ['judge' => 1]],
+    'app/Services/Panel/MarketsOfTheReader.php' => ['STOREFRONT' => ['ofRows' => 1]],
     'app/Services/Payments/Bnpl/BnplPaymentStart.php' => ['COUNTRY' => ['askTheProvider' => 1], 'STOREFRONT' => ['claimTheNextAttempt' => 1]],
     'app/Services/Payments/Bnpl/BnplPromiseDesk.php' => ['STOREFRONT' => ['askAgain' => 1]],
     'app/Services/Payments/Bnpl/BnplSettlement.php' => ['STOREFRONT' => ['recordWhoAsked' => 1]],
