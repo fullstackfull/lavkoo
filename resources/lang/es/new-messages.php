@@ -19650,4 +19650,5 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'Abra un producto y escriba allí su precio de entrega.',
 	'shall_customers_find_this_way_of_sending' => '¿Ofrecer esta forma de envío a los clientes?',
 	'shall_customers_no_longer_find_this_way_of_sending' => '¿Ocultar esta forma de envío a los clientes?',
+	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'Ninguna página de acceso muestra todavía esta comprobación. Mientras esté activa, nadie podrá entrar, tampoco usted.',
 ];

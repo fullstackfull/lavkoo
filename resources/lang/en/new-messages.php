@@ -23216,4 +23216,5 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'Open a product and write its delivery price on its page.',
 	'shall_customers_find_this_way_of_sending' => 'Offer this way of sending to customers?',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'Hide this way of sending from customers?',
+	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'No sign-in page draws this check yet. While it is on, nobody can sign in, not even you.',
 ];

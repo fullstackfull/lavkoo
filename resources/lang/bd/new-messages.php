@@ -12482,4 +12482,5 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'একটি পণ্য খুলুন এবং তার পাতায় ডেলিভারি মূল্য লিখুন।',
 	'shall_customers_find_this_way_of_sending' => 'পাঠানোর এই উপায়টি কি গ্রাহকদের দেখানো হবে?',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'পাঠানোর এই উপায়টি কি গ্রাহকদের থেকে লুকানো হবে?',
+	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'কোনো সাইন-ইন পাতা এখনও এই যাচাই দেখায় না। এটি চালু থাকলে কেউ সাইন ইন করতে পারবে না, আপনিও না।',
 ];
