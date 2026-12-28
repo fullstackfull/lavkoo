@@ -312,11 +312,11 @@ class ASettingsRowOfAShopStaysInItsMarketTest extends TestCase
     public static function pages(): array
     {
         return [
-            'withdrawal methods' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/list', 'KW · KWD'],
+            'withdrawal methods' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/list', 'Kuwait (KWD)'],
             'top-up bonuses' => [AddFundBonusCategories::class, '/admin/customer/wallet/bonus-setup'],
             'delivery restriction' => [DeliveryCountryCode::class, '/admin/business-settings/delivery-zone'],
             'measuring scripts' => [AnalyticScript::class, '/admin/third-party/analytics-index'],
-            'offline methods' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/index', 'KW · KWD'],
+            'offline methods' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/index', 'Kuwait (KWD)'],
             'a new offline method' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/add'],
             'a new withdrawal method' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/add'],
         ];
