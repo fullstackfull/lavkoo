@@ -3,6 +3,7 @@
 namespace Tests\Feature\Refund;
 
 use App\Services\Refund\WhatFlowedBack;
+use App\Services\Reports\MoneyOnThePage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Address\ApiAddressTestCase;
@@ -56,6 +57,16 @@ class WhatFlowedBackIsAddedUpAsItsLinesAreFoundTest extends ApiAddressTestCase
     {
         $this->assertSame([50.0, 2], [$this->flowedBack(searchValue: '702')['blocks'][0]['amount'], $this->flowedBack(searchValue: '702')['blocks'][0]['refunds']]);
         $this->assertSame([0.0, 0], [$this->flowedBack(searchValue: '999')['blocks'][0]['amount'], $this->flowedBack(searchValue: '999')['blocks'][0]['refunds']]);
+    }
+
+    public function test_a_money_two_countries_trade_in_is_called_by_both_and_by_neither_alone(): void
+    {
+        $refund = (object) ['currency_code' => 'SAR', 'currency_rate' => null];
+        $this->assertSame([['SA'], 'SA'], [MoneyOnThePage::countriesOf(countedIn: $refund), MoneyOnThePage::countryOf(countedIn: $refund)]);
+
+        $another = ['path' => 'tn', 'currency' => 'SAR', 'active' => false, 'name' => 'Tunisia', 'timezone' => 'Africa/Tunis'];
+        config(['gcc.storefronts.countries' => array_merge(config('gcc.storefronts.countries'), ['TN' => $another])]);
+        $this->assertSame([['SA', 'TN'], null], [MoneyOnThePage::countriesOf(countedIn: $refund), MoneyOnThePage::countryOf(countedIn: $refund)]);
     }
 
     private function flowedBack(?string $searchValue = null, ?string $paymentMethod = null): array

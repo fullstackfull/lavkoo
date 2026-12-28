@@ -24,7 +24,8 @@
     ] : [];
 @endphp
 <form {{ $attributes->merge(['class' => 'k-answer']) }} action="{{ $action }}" method="post" enctype="multipart/form-data" novalidate data-k-answer
-      data-k-too-large="{{ translate('this_file_is_too_large') }}" data-k-not-sent="{{ translate('the_message_was_not_sent') }}">
+      data-k-too-large="{{ translate('this_file_is_too_large') }}" data-k-not-sent="{{ translate('the_message_was_not_sent') }}"
+      data-k-picture-sent="{{ translate('sent_a_picture') }}" data-k-file-sent="{{ translate('sent_a_file') }}">
     @csrf
     {{ $slot }}
     <ul class="k-answer__along" data-k-along hidden></ul>

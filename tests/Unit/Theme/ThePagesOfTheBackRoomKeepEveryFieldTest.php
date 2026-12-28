@@ -64,4 +64,18 @@ class ThePagesOfTheBackRoomKeepEveryFieldTest extends TestCase
         $this->assertStringContainsString('name="{{ $house }}_login" id="{{ $house }}_login"', $page);
         $this->assertStringContainsString('$isLinked = (bool) $configStatus[$house]', $page);
     }
+
+    public function test_what_was_set_at_the_installation_is_still_read_there_and_no_secret_is_written_into_the_page(): void
+    {
+        $page = file_get_contents(resource_path('views/admin-views/system-setup/environment-index.blade.php'));
+
+        foreach (['app_name', 'app_url', 'db_connection', 'db_host', 'db_port', 'db_database', 'db_username', 'db_password', 'buyer_username', 'purchase_code'] as $field) {
+            $this->assertStringContainsString("['$field', ", $page);
+        }
+        $this->assertStringContainsString('name="{{ $name }}"', $page);
+        foreach (['DB_PASSWORD', 'PURCHASE_CODE'] as $secret) {
+            $this->assertSame(1, substr_count($page, $secret));
+            $this->assertStringContainsString("env('$secret') ? '••••••••' : ''", $page);
+        }
+    }
 }

@@ -1,22 +1,13 @@
 @php
-    // Every choice is an order the seven bottles of the shelf can stand in, so the shelf shows what the words mean.
+    // Every choice is an order the real last pieces stand in on the shelf above it: the figure it goes by, and the figure that is written under a piece.
     $sortings = [
-        'latest_created' => ['brand-sort-by-latest-created', translate('newest_first'), translate('days_since_it_was_added'), 'days'],
-        'clearance_expiration_date' => ['brand-sort-by-clearance-expiration-date', translate('the_sale_that_ends_soonest_first'), translate('days_until_its_sale_ends'), 'ends'],
-        'most_order' => ['brand-sort-by-most-order', translate('most_ordered_first'), translate('times_it_was_ordered'), '-orders'],
-        'reviews_count' => ['brand-sort-by-review-count', translate('most_reviewed_first'), translate('reviews_it_has'), '-reviews'],
-        'rating' => ['brand-average-ratings', translate('best_rated_first'), translate('its_rating'), '-rating'],
-        'a_to_z' => ['brand-alphabetic-order-reverse-asc', translate('by_name_from_first_to_last_letter'), translate('first_letter_of_its_name'), 'name'],
-        'z_to_a' => ['brand-alphabetic-order-reverse-desc', translate('by_name_from_last_to_first_letter'), translate('first_letter_of_its_name'), '-name'],
-    ];
-    $pieces = [
-        ['days' => 2, 'ends' => 9, 'orders' => 14, 'reviews' => 6, 'rating' => 4.2, 'name' => 'C'],
-        ['days' => 5, 'ends' => 3, 'orders' => 61, 'reviews' => 22, 'rating' => 4.6, 'name' => 'F'],
-        ['days' => 9, 'ends' => 12, 'orders' => 38, 'reviews' => 31, 'rating' => 3.9, 'name' => 'A', 'soldOut' => true],
-        ['days' => 14, 'ends' => 6, 'orders' => 27, 'reviews' => 9, 'rating' => 4.9, 'name' => 'G'],
-        ['days' => 21, 'ends' => 1, 'orders' => 80, 'reviews' => 45, 'rating' => 4.4, 'name' => 'B', 'closed' => true],
-        ['days' => 30, 'ends' => 20, 'orders' => 9, 'reviews' => 3, 'rating' => 5, 'name' => 'E'],
-        ['days' => 44, 'ends' => 15, 'orders' => 52, 'reviews' => 17, 'rating' => 4.7, 'name' => 'D'],
+        'latest_created' => ['brand-sort-by-latest-created', translate('newest_first'), translate('days_since_it_was_added'), '-id', 'days'],
+        'clearance_expiration_date' => ['brand-sort-by-clearance-expiration-date', translate('the_sale_that_ends_soonest_first'), translate('days_until_its_sale_ends'), 'ends', 'left'],
+        'most_order' => ['brand-sort-by-most-order', translate('most_ordered_first'), translate('times_it_was_ordered'), '-orders', 'orders'],
+        'reviews_count' => ['brand-sort-by-review-count', translate('most_reviewed_first'), translate('reviews_it_has'), '-reviews', 'reviews'],
+        'rating' => ['brand-average-ratings', translate('best_rated_first'), translate('its_rating'), '-rating', 'rating'],
+        'a_to_z' => ['brand-alphabetic-order-reverse-asc', translate('by_name_from_first_to_last_letter'), translate('first_letter_of_its_name'), 'name', null],
+        'z_to_a' => ['brand-alphabetic-order-reverse-desc', translate('by_name_from_last_to_first_letter'), translate('first_letter_of_its_name'), '-name', null],
     ];
     $isOwn = isset($stockClearancePriority['custom_sorting_status']) && $stockClearancePriority['custom_sorting_status'] == 1;
     $chosenOrder = $stockClearancePriority['sort_by'] ?? 'latest_created';
@@ -35,34 +26,44 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', translate('priority_setup'))
+@section('title', translate('order_of_the_last_pieces'))
 
 @section('content')
     <x-k.area name="deals" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('clearance_sale')" :subtitle="translate('which_piece_a_customer_meets_first')" />
+        <x-k.page-header :title="translate('order_of_the_last_pieces')" :subtitle="translate('which_piece_a_customer_meets_first')" />
 
         @include('admin-views.deal.clearance-sale.partials.clearance-sale-inline-menu')
 
         <form action="{{ route('admin.deal.clearance-sale.priority-setup-config', ['type' => 'stock_clearance_product_list_priority']) }}" method="post" class="k-ahead clearance-order" data-k-ahead>
             @csrf
-            <figure class="k-ahead__shelf" aria-hidden="true">
-                <ol data-k-ahead-shelf>
-                    @foreach ($pieces as $piece)
-                        <li @class(['k-ahead__piece', 'is-sold-out' => isset($piece['soldOut']), 'is-closed' => isset($piece['closed'])]) data-k-piece='@json($piece)'>
-                            <span class="k-ahead__label">
-                                @if (isset($piece['soldOut'])) {{ translate('sold_out') }} @elseif (isset($piece['closed'])) {{ translate('shop_closed') }} @endif
-                            </span>
-                            <svg viewBox="0 0 48 78" width="48" height="78"><path class="k-ahead__cap" d="M17 2h14v13H17z"/><path class="k-ahead__glass" d="M19 15h10v5c9 3 14 9 14 18v28a10 10 0 0 1-10 10H15A10 10 0 0 1 5 66V38c0-9 5-15 14-18z"/><path class="k-ahead__fill" d="M8.500 46h31v20a6.500 6.500 0 0 1-6.500 6.500H15A6.500 6.500 0 0 1 8.500 66z"/></svg>
-                            <b class="k-num" data-k-piece-says>{{ $piece['days'] }}</b>
-                        </li>
-                    @endforeach
-                </ol>
-                <figcaption>
-                    <span><x-k.icon name="chevron-start" :size="15" /> {{ translate('the_customer_meets_this_side_first') }}</span>
-                    <span data-k-ahead-figure>{{ translate('days_since_it_was_added') }}</span>
-                </figcaption>
-            </figure>
+            @if ($pieces->isEmpty())
+                <div class="k-ahead__bare">
+                    <div class="k-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                    <h2>{{ translate('no_last_piece_stands_on_this_shelf_yet') }}</h2>
+                    <p>{{ translate('the_shelf_fills_with_the_products_of_the_clearance') }}</p>
+                    <a class="k-btn k-btn--secondary" href="{{ route('admin.deal.clearance-sale.index') }}"><x-k.icon name="plus" :size="16" /> {{ translate('add_product') }}</a>
+                </div>
+            @else
+                <figure class="k-ahead__shelf">
+                    <ol data-k-ahead-shelf>
+                        @foreach ($pieces as ['product' => $product, 'is' => $is])
+                            <li @class(['k-ahead__piece', 'is-sold-out' => $is['soldOut'], 'is-closed' => $is['closed']]) data-k-piece="{{ json_encode($is) }}" title="{{ $is['name'] }}">
+                                <span class="k-ahead__label">{{ $is['soldOut'] ? translate('sold_out') : ($is['closed'] ? translate('shop_closed') : '') }}</span>
+                                <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
+                                <b class="k-num" data-k-piece-says>{{ $is['days'] }}</b>
+                                <span class="k-ahead__name" dir="auto">{{ $is['name'] }}</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <p class="k-ahead__none" data-k-ahead-none hidden>{{ translate('every_piece_is_hidden_by_these_rules') }}</p>
+                    <figcaption>
+                        <span><x-k.icon name="chevron-start" :size="15" /> {{ translate('the_customer_meets_this_side_first') }}</span>
+                        <span data-k-ahead-figure>{{ translate('days_since_it_was_added') }}</span>
+                        <span data-k-ahead-more hidden>{{ translate('pieces_that_stand_behind_these') }}: <b class="k-num"></b></span>
+                    </figcaption>
+                </figure>
+            @endif
 
             <div class="k-ahead__whose">
                 <div>
@@ -79,8 +80,8 @@
                 <div class="k-ahead__own">
                     <fieldset class="k-ahead__first">
                         <legend>{{ translate('what_stands_first') }}</legend>
-                        @foreach ($sortings as $sorting => [$id, $name, $figure, $by])
-                            <label for="{{ $id }}"><input type="radio" class="form-check-input radio--input" name="sort_by" value="{{ $sorting }}" id="{{ $id }}" data-k-by="{{ $by }}" data-k-figure="{{ $figure }}" {{ $chosenOrder == $sorting ? 'checked' : '' }}><span>{{ $name }}</span></label>
+                        @foreach ($sortings as $sorting => [$id, $name, $figure, $by, $says])
+                            <label for="{{ $id }}"><input type="radio" class="form-check-input radio--input" name="sort_by" value="{{ $sorting }}" id="{{ $id }}" data-k-by="{{ $by }}" data-k-says="{{ $says }}" data-k-figure="{{ $figure }}" {{ $chosenOrder == $sorting ? 'checked' : '' }}><span>{{ $name }}</span></label>
                         @endforeach
                     </fieldset>
 

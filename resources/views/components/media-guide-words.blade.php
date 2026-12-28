@@ -7,6 +7,7 @@
 <div {{ $attributes->class(['media-guide']) }} data-media-guide="{{ $guide->key }}" data-media-spec="{{ json_encode($guide->toArray()) }}" @if ($guide->crop) data-media-crop @endif @if ($when) data-media-when="{{ implode('|', (array) $when) }}" @endif>
     <p class="media-guide__line">
         @if ($guide->isDrawn())
+            @if ($guide->ratio())<i class="media-guide__shape" style="width: {{ $guide->outline()[0] }}px; height: {{ $guide->outline()[1] }}px" aria-hidden="true"></i>@endif
             <strong><bdi dir="ltr">{{ $guide->size() }}</bdi></strong>
             <span>@if ($guide->ratio())<bdi dir="ltr">{{ $guide->ratio() }}</bdi>@else{{ translate('any_shape_fits') }}@endif</span>
         @endif

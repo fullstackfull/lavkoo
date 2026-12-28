@@ -5,8 +5,9 @@
             <input type="text" class="product_id" name="product_id[]" value="{{$product['id']}}" required hidden>
             <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="">
             <div class="k-chosen__said">
-                <b class="product-name" dir="auto">{{$product['name']}}{{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $product) }}</b>
+                <b class="product-name" dir="auto">{{$product['name']}}</b>
                 <span class="k-num">{{productMoney(product: $product, amount: $product['unit_price'])}}</span>
+                @include('admin-views.partials._market-of-a-product')
                 @if ($product->added_by == "seller")
                     <small dir="auto">{{ isset($product->seller) ? $product->seller->shop->name : translate('shop_not_found') }}</small>
                 @else

@@ -3,110 +3,82 @@
 @section('title', translate('open_seller_issues'))
 
 @php
-    $shopName = fn ($id) => isset($sellers[$id])
-        ? (trim(($sellers[$id]->f_name ?? '') . ' ' . ($sellers[$id]->l_name ?? '')) ?: ('#' . $id))
-        : ('#' . $id);
+    use App\Services\SellerCenter\Copy;
 
-    $severityTone = ['critical' => 'danger', 'high' => 'danger', 'medium' => 'warning', 'low' => 'neutral'];
+    $urgencies = ['critical' => 'cannot_wait', 'high' => 'soon', 'medium' => 'when_there_is_time', 'low' => 'good_to_know'];
+    $signs = ['orders' => 'orders', 'inventory' => 'layers', 'catalog' => 'catalog', 'pricing' => 'tag', 'returns' => 'undo', 'shipping' => 'truck', 'finance' => 'cash', 'integrations' => 'plug'];
 
     /** Keeps the other filters when one of them is changed. */
     $withFilter = fn (array $overrides) => route(
         'admin.marketplace.seller-operations.issues',
         array_filter(array_merge(request()->only(['seller_id', 'severity', 'category']), $overrides), fn ($v) => $v !== null && $v !== ''),
     );
+    $filed = array_sum($categories);
 @endphp
 
 @section('content')
+    <x-k.area name="supply" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('open_seller_issues')"
-                         :subtitle="translate('what_detection_has_found_across_every_shop')" />
-
+        <x-k.page-header :title="translate('open_seller_issues')" :subtitle="translate('an_issue_closes_when_the_condition_stops_being_true')" />
         @include('admin-views.marketplace.seller-operations._nav')
-        @include('admin-views.marketplace.seller-operations._seller-filter')
 
-        {{-- Only the categories that actually have something in them. A filter offering
-             eight categories of which six can never match wastes the reader's time. --}}
-        @if (! empty($categories))
-            <nav class="k-row mb-3" style="flex-wrap:wrap">
-                <a class="k-btn k-btn--sm {{ request('category') ? 'k-btn--ghost' : 'k-btn--secondary' }}"
-                   href="{{ $withFilter(['category' => null]) }}">{{ translate('all') }}</a>
-                @foreach ($categories as $category => $total)
-                    <a class="k-btn k-btn--sm {{ request('category') === $category ? 'k-btn--secondary' : 'k-btn--ghost' }}"
-                       href="{{ $withFilter(['category' => $category]) }}">
-                        {{ translate($category) }}
-                        <span class="k-tab__count k-num">{{ $total }}</span>
-                    </a>
-                @endforeach
-            </nav>
-        @endif
-
-        <x-k.card :padded="false" :title="$issues && $issues->total() ? ($issues->total() . ' ' . translate('open')) : translate('open')">
-            <x-slot:actions>
-                <span class="k-text-subtle">{{ translate('an_issue_closes_when_the_condition_stops_being_true') }}</span>
-            </x-slot:actions>
-
-            @if ($issues === null)
-                <x-k.empty icon="info" :title="translate('not_installed')" />
-            @elseif ($issues->isEmpty())
-                <x-k.empty icon="check" :title="translate('no_open_issues_on_any_shop')"
-                           :text="translate('detection_runs_hourly_and_writes_only_what_it_finds')" />
-            @else
-                <div class="k-table-wrap">
-                    <table class="k-table">
-                        <thead>
-                            <tr>
-                                <th>{{ translate('seller') }}</th>
-                                <th>{{ translate('issue') }}</th>
-                                <th>{{ translate('severity') }}</th>
-                                <th class="k-table__num">{{ translate('score') }}</th>
-                                <th class="k-table__num">{{ translate('affected') }}</th>
-                                <th>{{ translate('open_for') }}</th>
-                                <th>{{ translate('due') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        @foreach ($issues as $issue)
-                            <tr>
-                                <td>{{ $shopName($issue->seller_id) }}</td>
-                                <td>
-                                    {{ translate($issue->title) }}
-                                    @if ($issue->body)
-                                        <div class="k-text-subtle k-truncate" style="max-width:340px;font-size:var(--k-text-sm)">
-                                            {{ $issue->body }}
-                                        </div>
-                                    @endif
-                                </td>
-                                <td>
-                                    <x-k.badge :tone="$severityTone[$issue->severity] ?? 'neutral'">
-                                        {{ translate($issue->severity) }}
-                                    </x-k.badge>
-                                </td>
-                                {{-- Out of a hundred, and measured against this seller's own
-                                     business rather than an absolute figure. --}}
-                                <td class="k-table__num k-num">{{ $issue->impact_score }} / 100</td>
-                                <td class="k-table__num k-num">{{ $issue->affected_count }}</td>
-                                <td class="k-text-muted k-num">
-                                    @php($hours = $issue->openForHours())
-                                    {{ $hours === null ? '—' : round($hours) . ' ' . translate('hours') }}
-                                </td>
-                                <td class="k-text-muted">
-                                    @if ($issue->due_at === null)
-                                        —
-                                    @elseif ($issue->isOverdue())
-                                        {{-- Overdue is the one thing on this row that changes what
-                                             an operator does next, so it is the one thing coloured. --}}
-                                        <x-k.badge tone="danger">{{ translate('overdue') }}</x-k.badge>
-                                    @else
-                                        {{ $issue->due_at }}
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                <div class="k-pager">{{ $issues->links() }}</div>
+        <div class="k-mailroom">
+            {{-- Only the trays that have something in them. --}}
+            @if (! empty($categories))
+                <nav class="k-mailroom__trays" aria-label="{{ translate('what_it_is_about') }}">
+                    <a href="{{ $withFilter(['category' => null]) }}" @if (! request('category')) aria-current="true" @endif><x-k.icon name="mail" :size="19" /><span>{{ translate('all') }}</span><b class="k-num">{{ number_format($filed) }}</b></a>
+                    @foreach ($categories as $category => $total)
+                        <a href="{{ $withFilter(['category' => $category]) }}" @if (request('category') === $category) aria-current="true" @endif><x-k.icon :name="$signs[$category] ?? 'folder'" :size="19" /><span>{{ translate($category) }}</span><b class="k-num">{{ number_format($total) }}</b></a>
+                    @endforeach
+                </nav>
             @endif
-        </x-k.card>
+
+            <div class="k-mailroom__letters">
+                <div class="k-mailroom__which">
+                    <nav class="k-segments" data-k-segments aria-label="{{ translate('how_urgent') }}">
+                        <a href="{{ $withFilter(['severity' => null]) }}" @if (! request('severity')) aria-current="page" @endif>{{ translate('all') }}</a>
+                        @foreach ($urgencies as $severity => $word)<a href="{{ $withFilter(['severity' => $severity]) }}" @if (request('severity') === $severity) aria-current="page" @endif>{{ translate($word) }}</a>@endforeach
+                    </nav>
+                    @include('admin-views.marketplace.seller-operations._seller-filter')
+                </div>
+
+                @if ($issues === null)
+                    <x-k.empty scene="rings_link" :title="translate('not_installed')" />
+                @elseif ($issues->isEmpty())
+                    <x-k.empty scene="door_open" :title="translate(count(request()->only(['seller_id', 'severity', 'category'])) ? 'nothing_of_this_kind_is_open' : 'no_open_issues_on_any_shop')" :text="translate('detection_runs_hourly_and_writes_only_what_it_finds')" />
+                @else
+                    @foreach (collect($issues->items())->groupBy('severity') as $severity => $letters)
+                        <section class="is-{{ $severity }}">
+                            <h2>{{ translate($urgencies[$severity] ?? $severity) }}</h2>
+                            <ul>
+                                @foreach ($letters as $issue)
+                                    @php($hours = $issue->openForHours())
+                                    <li>
+                                        <span class="k-mailroom__sign" aria-hidden="true"><x-k.icon :name="$signs[$issue->category] ?? 'folder'" :size="19" /></span>
+                                        <div class="k-mailroom__said">
+                                            <h3>{{ translate($issue->title) }}@if ($issue->affected_count > 1)<span>{{ translate('affected') }}: <span class="k-num">{{ number_format($issue->affected_count) }}</span></span>@endif</h3>
+                                            @if ($issue->body)<p>{{ $issue->body }}</p>@endif
+                                            <a href="{{ $withFilter(['seller_id' => $issue->seller_id]) }}"><bdi>{{ $shops[$issue->seller_id]['name'] ?? '#' . $issue->seller_id }}</bdi></a>
+                                        </div>
+                                        <div class="k-mailroom__when">
+                                            @if ($issue->due_at === null)
+                                                <b>{{ translate('open_for') }}: {{ $hours === null ? '—' : Copy::duration((int) round($hours * 60)) }}</b>
+                                            @elseif ($issue->isOverdue())
+                                                <b class="is-late">{{ translate('its_time_ran_out') }}</b><small>{{ translate('open_for') }}: {{ Copy::duration((int) round($hours * 60)) }}</small>
+                                            @else
+                                                <b>{{ translate('due') }}: {{ dateForItsReaders($issue->due_at, 'j M, h:i A') }}</b><small>{{ translate('open_for') }}: {{ Copy::duration((int) round($hours * 60)) }}</small>
+                                            @endif
+                                            {{-- Out of a hundred, and measured against this shop's own business. --}}
+                                            <small class="k-mailroom__weight"><i style="--k-is: {{ min(100, (int) $issue->impact_score) }}%" aria-hidden="true"></i><span class="k-num">{{ $issue->impact_score }} / 100</span></small>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endforeach
+                    {{ $issues->links() }}
+                @endif
+            </div>
+        </div>
     </div>
 @endsection

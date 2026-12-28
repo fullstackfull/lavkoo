@@ -127,6 +127,7 @@
         const buttons = [...select.options].map((option) => {
             const chip = create('button', 'k-markets__chip', option.dataset.kSays || option.textContent.trim());
             chip.type = 'button';
+            if (option.dataset.kPicture) chip.prepend(Object.assign(create('img', 'k-flag'), { src: option.dataset.kPicture, alt: '', width: 20, height: 20 }));
             chip.addEventListener('click', () => {
                 option.selected = !option.selected;
                 ['input', 'change'].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
@@ -183,7 +184,8 @@
         if (!form || !said) return;
         const quiet = said.textContent;
         const stood = new Map();
-        const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type));
+        // A hidden field a picker writes into says so with data-k-counts.
+        const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && (field.hasAttribute('data-k-counts') || !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type)));
         // data-k-needs names a group of which one field has to be filled. A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
         const missing = () => [...new Set(fields().filter((field) => {
             const line = field.closest(LINE);
@@ -221,7 +223,9 @@
         const field = sign.closest(LINE)?.querySelector('[data-maxlength], [maxlength]');
         const most = Number(field?.dataset.maxlength || field?.maxLength);
         if (!field || !(most > 0)) return;
+        const figure = sign.querySelector('.text-body-light');
         whenChanged(field, () => {
+            if (figure) figure.textContent = `${field.value.length}/${most}`;
             sign.style.setProperty('--k-used', Math.min(100, Math.round((field.value.length / most) * 100)));
             sign.classList.toggle('is-full', field.value.length >= most);
         });
@@ -295,9 +299,12 @@
         };
         return new Map(within(null).map((card) => [card, titled.get(card)]));
     };
+    // a picture counts where the page says so: chosen now, or laid down before
+    const countsAsPicture = (field) => field.type === 'file' && field.hasAttribute('data-k-counts');
+    const isFilled = (field) => (countsAsPicture(field) ? field.files.length > 0 || !!field.closest('.k-drop')?.querySelector('.upload-file-img')?.getAttribute('src') : String(field.value ?? '').trim() !== '');
     const filled = (part) => {
-        const fields = [...part.querySelectorAll('input, select, textarea')].filter((field) => !isTick(field) && !['hidden', 'file', 'button', 'submit'].includes(field.type) && !field.disabled && !field.closest('.modal, .offcanvas, .select2-container') && isAsked(field));
-        return fields.length ? Math.round((fields.filter((field) => String(field.value ?? '').trim() !== '').length / fields.length) * 100) : 100;
+        const fields = [...part.querySelectorAll('input, select, textarea')].filter((field) => !isTick(field) && (countsAsPicture(field) || !['hidden', 'file', 'button', 'submit'].includes(field.type)) && !field.disabled && !field.closest('.modal, .offcanvas, .select2-container') && isAsked(field));
+        return fields.length ? Math.round((fields.filter(isFilled).length / fields.length) * 100) : 100;
     };
     const contents = (string) => {
         const page = document.getElementById(string.dataset.kContents);

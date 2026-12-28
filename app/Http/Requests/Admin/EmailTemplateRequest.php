@@ -23,10 +23,9 @@ class EmailTemplateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            [
-                'logo' => 'sometimes|mimes:jpg,jpeg,png|max:1024',
-                'icon' => 'required|mimes:jpg,jpeg,png|max:1024',
-            ]
+            'logo' => 'nullable|mimes:jpg,jpeg,png|max:1024',
+            'icon' => 'nullable|mimes:jpg,jpeg,png|max:1024',
+            'banner_image' => 'nullable|mimes:jpg,jpeg,png,webp',
         ];
 
     }
