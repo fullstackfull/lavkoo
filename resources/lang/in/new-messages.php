@@ -8541,6 +8541,8 @@ return [
 	'other_spellings' => 'अन्य वर्तनियाँ',
 	'no_old_address_is_written_that_way' => 'इस तरह लिखा कोई पुराना पता नहीं है',
 	'cart_total' => 'कार्ट का कुल',
+	'values_of_a_name' => ':name के मान',
+	'attributes_without_values_yet' => 'बिना मान वाली विशेषताएँ',
 	'two_ways_for_what_came_back' => 'लौटे माल के दो रास्ते',
 	'written_off_as_damaged' => 'क्षतिग्रस्त मानकर हटाया',
 	'back_on_the_shelf_help' => 'इकाई उसी लागत पर स्टॉक में लौटती है जिस पर गई थी, और वह लागत बिक्री के लाभ से हट जाती है।',

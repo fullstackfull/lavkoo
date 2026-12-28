@@ -7,6 +7,7 @@
         use App\Services\Catalogue\AttributeOptionValues;
         $asksForValues = app(AttributeOptionValues::class)->isEnabled();
         $shown = 12;
+        [$written, $bare] = $attributes->getCollection()->partition(fn ($attribute) => $values->has($attribute['id']));
     @endphp
     <x-k.area name="catalogue" script />
     <div class="content container-fluid product-attribute-management">
@@ -35,32 +36,17 @@
             </header>
 
             @if ($attributes->isNotEmpty())
-                <ul>
-                    @foreach ($attributes as $attribute)
-                        @php
-                            $name = $attribute->translations->firstWhere('key', 'name')?->value ?: $attribute['name'];
-                            $itsValues = $values->get($attribute['id'], collect());
-                        @endphp
-                        <li class="k-trait" data-k-trait="{{ $attribute['id'] }}">
-                            <div class="k-trait__name">
-                                <h2><a href="{{ route('admin.attribute.update', ['id' => $attribute['id']]) }}" dir="auto">{{ $name }}</a></h2>
-                                <p>{{ translate('products') }}: <b class="k-num">{{ number_format($used[$attribute['id']] ?? 0) }}</b></p>
-                            </div>
-                            <div class="k-strips">
-                                @if ($asksForValues)
-                                    @foreach ($itsValues->take($shown) as $value)@include('admin-views.attribute.partials._strip') @endforeach
-                                    <a class="k-strip k-strip--more" href="{{ route('admin.attribute.option-values.index', ['attribute' => $attribute['id']]) }}">@if ($itsValues->count() > $shown)<b class="k-num">+{{ $itsValues->count() - $shown }}</b> {{ translate('more_values') }}@elseif ($itsValues->isEmpty()){{ translate('write_its_values') }}@else{{ translate('change_its_values') }}@endif</a>
-                                @endif
-                            </div>
-                            <div class="k-twig__ways">
-                                <button type="button" class="k-round k-round--small attribute-edit-btn" data-id="{{ $attribute['id'] }}" data-name="{{ $attribute['name'] }}" data-action="{{ route('admin.attribute.translation-data', ['id' => $attribute['id']]) }}"
-                                        aria-label="{{ translate('edit') }}: {{ $name }}" data-k-tip="{{ translate('edit') }}"><x-k.icon name="edit" :size="16" /></button>
-                                <button type="button" class="k-round k-round--small k-leave" data-bs-toggle="modal" data-bs-target="#k-leaving" data-k-leave="{{ $attribute['id'] }}" data-name="{{ $name }}" data-products="{{ $used[$attribute['id']] ?? 0 }}"
-                                        data-values="{{ $itsValues->count() }}" aria-label="{{ translate('delete') }}: {{ $name }}" data-k-tip="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
+                @if ($written->isNotEmpty())
+                    <ul>
+                        @foreach ($written as $attribute)@include('admin-views.attribute.partials._trait') @endforeach
+                    </ul>
+                @endif
+                @if ($bare->isNotEmpty())
+                    @if ($written->isNotEmpty())<h2 class="k-traits__bare-name">{{ translate('attributes_without_values_yet') }}: <b class="k-num">{{ $bare->count() }}</b></h2>@endif
+                    <ul class="k-traits__bare">
+                        @foreach ($bare as $attribute)@include('admin-views.attribute.partials._trait') @endforeach
+                    </ul>
+                @endif
             @elseif (requestString('searchValue') !== '')
                 <x-k.empty scene="search_none" :title="translate('no_attribute_is_called_so')" :text="translate('nothing_is_called') . ' «' . requestString('searchValue') . '»'">
                     <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('admin.attribute.view') }}">{{ translate('show_all_attributes') }}</a></x-slot:action>

@@ -8689,6 +8689,8 @@ return [
 	'other_spellings' => 'অন্যান্য বানান',
 	'no_old_address_is_written_that_way' => 'এভাবে লেখা কোনো পুরোনো ঠিকানা নেই',
 	'cart_total' => 'কার্টের মোট',
+	'values_of_a_name' => ':name এর মানসমূহ',
+	'attributes_without_values_yet' => 'এখনও মান নেই এমন বৈশিষ্ট্য',
 	'two_ways_for_what_came_back' => 'ফেরত পণ্যের দুটি পথ',
 	'written_off_as_damaged' => 'নষ্ট বলে বাতিল',
 	'back_on_the_shelf_help' => 'এককটি যে খরচে গিয়েছিল সেই খরচেই মজুতে ফেরে, আর বিক্রির লাভ থেকে সেই খরচ সরে যায়।',

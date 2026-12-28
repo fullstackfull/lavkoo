@@ -2634,7 +2634,7 @@ return [
 	"attribute_Setup" => "إعداد السمة",
 	"attribute_Variation" => "خيارات الخاصية",
 	"attribute_list" => "قائمة السمات",
-	"attribute_updated_successfully" => "تم تحديث السمة بنجاح",
+	"attribute_updated_successfully" => 'حُدّثت الخاصية',
 	"attributes" => "سمات",
 	"audio" => "الصوت",
 	"auth_key" => "مفتاح المصادقة",
