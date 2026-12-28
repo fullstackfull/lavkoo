@@ -1,5 +1,5 @@
 <style>
-    @page { margin-bottom: 26mm; }
+    @page { margin-bottom: 26mm; footer: html_paper; }
     body { font-family: tajawal; font-size: 10.5px; color: #0B2E22; }
     table { border-collapse: collapse; }
     .paper-head td { vertical-align: middle; padding: 0 0 12px; border-bottom: 1.5px solid #C9A77E; }

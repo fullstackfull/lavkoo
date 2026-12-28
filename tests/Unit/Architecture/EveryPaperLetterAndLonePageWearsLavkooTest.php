@@ -134,6 +134,19 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
         $this->assertSame(['Tajawal-Regular'], array_values(array_unique($typefaces[1])));
     }
 
+    /** The rule that keeps the rows clear of the foot has to name the foot as well, or mPDF prints it on the first page alone. */
+    public function test_the_foot_of_a_paper_stands_on_each_of_its_pages(): void
+    {
+        $sheet = Paper::sheet();
+        $sheet->WriteHTML('<html><head>' . view('components.paper.style')->render() . '</head><body><htmlpagefooter name="paper">foot</htmlpagefooter><sethtmlpagefooter name="paper" value="on" show-this-page="1"/>'
+            . str_repeat('<p>row</p>', 150) . '</body></html>');
+        $sheet->Close();
+        $feet = array_map(static fn (array $sides): string => trim($sides['O']['html'] ?? ''), $sheet->saveHTMLFooter);
+
+        $this->assertGreaterThan(1, $sheet->page);
+        $this->assertSame(array_fill(1, $sheet->page, 'foot'), $feet);
+    }
+
     private function assertNoOldColour(string $words, string $where): void
     {
         foreach (self::OLD_COLOURS as $colour) {
