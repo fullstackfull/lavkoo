@@ -38,12 +38,16 @@ $(document).ready(function () {
         }
     }
 
-    function validateDates() {
+    function validateDates(changed) {
         let start = new Date(customTimeRangeStart.val());
         let end = new Date(customTimeRangeEnd.val());
-        if (start > end) {
+        if (start > end && changed === customTimeRangeStart[0]) {
+            // A beginning that is chosen first may lie behind the end that stood there: the end follows it, a day later.
+            end = new Date(start.getTime() + 86400000 - start.getTimezoneOffset() * 60000);
+            customTimeRangeEnd.val(end.toISOString().slice(0, 16));
+            dateErrorSection.hide();
+        } else if (start > end) {
             dateErrorSection.show();
-            customTimeRangeStart.val('');
             customTimeRangeEnd.val('');
         } else {
             dateErrorSection.hide();
@@ -85,17 +89,7 @@ $(document).ready(function () {
             }
         }
 
-        validateDates();
-    });
-    document.addEventListener("DOMContentLoaded", function () {
-        const resetButton = document.querySelector('button[type="reset"]');
-        resetButton.addEventListener("click", function (e) {
-            document.getElementById("custom_time_range_start").value = "";
-            document.getElementById("custom_time_range_end").value = "";
-            document.getElementById("vacation_note").value = "";
-            document.getElementById("duration_type3").checked = true;
-            document.getElementById("vacation_close").checked = false;
-        });
+        validateDates(this);
     });
 
     $("#tin-certificate-edit-btn").on("click", function () {

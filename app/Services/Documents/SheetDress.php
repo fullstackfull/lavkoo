@@ -24,7 +24,7 @@ final class SheetDress
     private const GREEN = '053522';
     private const GOLD = 'C9A77E';
     private const CREAM = 'F7F4EA';
-    private const SAND = 'E9E1CE';
+    public const SAND = 'E9E1CE';
     private const INK = '16211C';
     private const QUIET = '5C6A63';
     private const LINE = 'E4DDCB';
