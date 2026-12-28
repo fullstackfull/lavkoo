@@ -12,6 +12,7 @@
        are absent while the switch is off, so the figure is then exactly what it has always been.
 --}}
 @php
+    $doors = app(\App\Services\Marketplace\OpenDoors::class);
     $revenue = $salesComparison['revenue'] ?? null;
     $orders  = $salesComparison['orders'] ?? null;
     $revenueRefused = $revenue['revenue_refused_because'] ?? null;
@@ -22,60 +23,66 @@
 @endphp
 
 <div class="k-so-far">
-    <div class="k-so-far__one">
-        <span class="k-so-far__name">{{ translate('revenue_this_month') }}</span>
-        @if($revenueRefused !== null)
-            <div class="k-so-far__each">
-                @foreach($revenue['revenue_by_currency'] ?? [] as $earnedInCurrency)
-                    <b class="k-num" dir="ltr">{{ amountWithCode($earnedInCurrency['revenue'], $earnedInCurrency['currency_code']) }}</b>
-                @endforeach
-            </div>
-            <span class="k-so-far__note">{{ translate($revenueRefused) }}</span>
-        @else
-            <b class="k-num">
-                @if($revenueCurrency !== null && $revenueCurrency !== getCurrencyCode())
-                    <span dir="ltr">{{ accountMoney($revenueCurrency, $revenue['current']) }}</span>
-                @else
-                    <x-ui.money :amount="$revenue['current'] ?? 0" />
-                @endif
-                @if($revenueCurrency)
-                    <small>{{ $revenueCurrency }}</small>
-                @endif
-            </b>
+    @if ($doors->may('finance.view'))
+        <div class="k-so-far__one">
+            <span class="k-so-far__name">{{ translate('revenue_this_month') }}</span>
+            @if($revenueRefused !== null)
+                <div class="k-so-far__each">
+                    @foreach($revenue['revenue_by_currency'] ?? [] as $earnedInCurrency)
+                        <b class="k-num" dir="ltr">{{ amountWithCode($earnedInCurrency['revenue'], $earnedInCurrency['currency_code']) }}</b>
+                    @endforeach
+                </div>
+                <span class="k-so-far__note">{{ translate($revenueRefused) }}</span>
+            @else
+                <b class="k-num">
+                    @if($revenueCurrency !== null && $revenueCurrency !== getCurrencyCode())
+                        <span dir="ltr">{{ accountMoney($revenueCurrency, $revenue['current']) }}</span>
+                    @else
+                        <x-ui.money :amount="$revenue['current'] ?? 0" />
+                    @endif
+                    @if($revenueCurrency)
+                        <small>{{ $revenueCurrency }}</small>
+                    @endif
+                </b>
+                <span class="k-so-far__note">
+                    @if(($revenue['state'] ?? '') === 'comparable' && $revenue['change'] !== null)
+                        <span class="k-change {{ $wayOf($revenue) }}">{{ $revenue['change'] > 0 ? '+' : '' }}{{ $revenue['change'] }}%</span> {{ translate('vs_previous_period') }}
+                    @elseif(($revenue['state'] ?? '') === 'new')
+                        {{ translate('first_sales_no_previous_period') }}
+                    @else
+                        {{ translate('no_comparison_data_yet') }}
+                    @endif
+                </span>
+            @endif
+        </div>
+    @endif
+    @if ($doors->may('orders.view'))
+        <div class="k-so-far__one">
+            <span class="k-so-far__name">{{ translate('orders_this_month') }}</span>
+            <b class="k-num">{{ (int) ($orders['current'] ?? 0) }}</b>
             <span class="k-so-far__note">
-                @if(($revenue['state'] ?? '') === 'comparable' && $revenue['change'] !== null)
-                    <span class="k-change {{ $wayOf($revenue) }}">{{ $revenue['change'] > 0 ? '+' : '' }}{{ $revenue['change'] }}%</span> {{ translate('vs_previous_period') }}
-                @elseif(($revenue['state'] ?? '') === 'new')
-                    {{ translate('first_sales_no_previous_period') }}
+                @if(($orders['state'] ?? '') === 'comparable' && $orders['change'] !== null)
+                    <span class="k-change {{ $wayOf($orders) }}">{{ $orders['change'] > 0 ? '+' : '' }}{{ $orders['change'] }}%</span> {{ translate('vs_previous_period') }}
+                @elseif(($orders['state'] ?? '') === 'new')
+                    {{ translate('first_orders_no_previous_period') }}
                 @else
                     {{ translate('no_comparison_data_yet') }}
                 @endif
             </span>
-        @endif
-    </div>
-    <div class="k-so-far__one">
-        <span class="k-so-far__name">{{ translate('orders_this_month') }}</span>
-        <b class="k-num">{{ (int) ($orders['current'] ?? 0) }}</b>
-        <span class="k-so-far__note">
-            @if(($orders['state'] ?? '') === 'comparable' && $orders['change'] !== null)
-                <span class="k-change {{ $wayOf($orders) }}">{{ $orders['change'] > 0 ? '+' : '' }}{{ $orders['change'] }}%</span> {{ translate('vs_previous_period') }}
-            @elseif(($orders['state'] ?? '') === 'new')
-                {{ translate('first_orders_no_previous_period') }}
-            @else
-                {{ translate('no_comparison_data_yet') }}
-            @endif
-        </span>
-    </div>
-    <a class="k-so-far__one k-so-far__stock" href="{{ route('vendor.products.stock-limit-list') }}">
-        <i data-k-bottle="square" data-k-level=".16" data-k-state="{{ $lowStock > 0 ? 'low' : 'full' }}" aria-hidden="true"></i>
-        <span class="k-so-far__name">{{ translate('low_stock_products') }}</span>
-        <b class="k-num">{{ $lowStock }}</b>
-        <span class="k-so-far__note">{{ translate('at_or_below') }} {{ (int) ($inventoryAlerts['threshold'] ?? 5) }}</span>
-    </a>
-    <a class="k-so-far__one k-so-far__stock" href="{{ route('vendor.products.stock-limit-list') }}">
-        <i data-k-bottle="drop" data-k-level="{{ $outOfStock > 0 ? 0 : 1 }}" data-k-state="{{ $outOfStock > 0 ? 'gone' : 'full' }}" aria-hidden="true"></i>
-        <span class="k-so-far__name">{{ translate('out_of_stock_products') }}</span>
-        <b class="k-num">{{ $outOfStock }}</b>
-        <span class="k-so-far__note">{{ translate('needs_restocking') }}</span>
-    </a>
+        </div>
+    @endif
+    @if ($doors->may('products.view'))
+        <a class="k-so-far__one k-so-far__stock" href="{{ route('vendor.products.stock-limit-list') }}">
+            <i data-k-bottle="square" data-k-level=".16" data-k-state="{{ $lowStock > 0 ? 'low' : 'full' }}" aria-hidden="true"></i>
+            <span class="k-so-far__name">{{ translate('low_stock_products') }}</span>
+            <b class="k-num">{{ $lowStock }}</b>
+            <span class="k-so-far__note">{{ translate('at_or_below') }} {{ (int) ($inventoryAlerts['threshold'] ?? 5) }}</span>
+        </a>
+        <a class="k-so-far__one k-so-far__stock" href="{{ route('vendor.products.stock-limit-list') }}">
+            <i data-k-bottle="drop" data-k-level="{{ $outOfStock > 0 ? 0 : 1 }}" data-k-state="{{ $outOfStock > 0 ? 'gone' : 'full' }}" aria-hidden="true"></i>
+            <span class="k-so-far__name">{{ translate('out_of_stock_products') }}</span>
+            <b class="k-num">{{ $outOfStock }}</b>
+            <span class="k-so-far__note">{{ translate('needs_restocking') }}</span>
+        </a>
+    @endif
 </div>

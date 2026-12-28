@@ -298,6 +298,19 @@ class SellerHomeTopProductsCardTest extends TestCase
         $this->assertStringContainsString('SAR', $rendered, 'the figure says which money it is in');
     }
 
+    public function test_somebody_who_may_not_see_the_money_of_the_shop_reads_none_on_this_page(): void
+    {
+        $this->assertStringContainsString(translate('what_was_sold'), $this->theCardRenderedWith(null));
+
+        session(['seller_staff_id' => 999999]);
+        $rendered = $this->theCardRenderedWith(null);
+
+        foreach (['what_was_sold', 'the_balance_service_did_not_answer', 'top_products'] as $part) {
+            $this->assertStringNotContainsString(translate($part), $rendered);
+        }
+        $this->assertStringContainsString(translate('what_needs_you_today'), $rendered, 'and the page is still a page');
+    }
+
     private function theCardRenderedWith(?array $topProducts): string
     {
         return view('seller-views.home', [

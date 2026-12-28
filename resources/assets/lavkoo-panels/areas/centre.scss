@@ -24,15 +24,6 @@
 @media (max-width: 1279px) { .app-v2 > .v2-header .k-bar-choice { display: none; } .k-account__choices { display: grid; } }
 @media (max-width: 767px) { .k-bar-help { display: none; } .app-v2 > .v2-header .k-seek-open > :is(span, kbd) { display: none; } }
 
-// the bar under the thumb: four places and the rest of the house
-.k-thumbs { display: none; }
-@media (max-width: 991px) {
-  .k-thumbs { position: fixed; z-index: 30; inset: auto 12px calc(10px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px; border-radius: 30px; background: var(--p-glass-solid); box-shadow: var(--p-float);
-    > * { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 48px; padding: 0 2px; border: 0; border-radius: 24px; background: none; color: var(--p-text-2); font-size: 12px; font-weight: 700; line-height: 1.4; text-decoration: none; > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } &[aria-current] { background: var(--p-lamp); color: var(--p-lamp-ink); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } } }
-  .k-centre .v2-main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  .k-centre:has(.v2-is-open-mobile) .k-thumbs { display: none; }
-}
-
 // the search: a sheet that comes down under the bar
 .k-seek { position: fixed; inset: 0; z-index: 1200; display: grid; justify-items: center; align-items: start; padding: 9vh 16px 16px; &[hidden] { display: none; } }
 .k-seek__shade { position: absolute; inset: 0; background: var(--p-veil); }
@@ -54,7 +45,10 @@
 // ---- how the last days went: the days themselves, what waits beside them, the shelf, the purse
 .k-course { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; > .k-page-head { margin-bottom: 0; } }
 .k-course__beside { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-text-2); text-decoration: none; > i { position: relative; width: 38px; height: 22px; border-radius: 11px; background: var(--p-shade-lo); transition: background-color var(--p-base); &::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--p-lit); } } &.is-on > i { background: var(--p-lamp-flat); &::after { inset-inline-start: 19px; background: var(--p-lamp-ink); } } &:hover { color: var(--p-text); } }
-.k-course__first { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(272px, 1fr); gap: 20px; align-items: stretch; }
+.k-course__first { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(272px, 1fr); gap: 20px; align-items: stretch;
+  // who may not see the money has the whole width for what waits
+  &:not(:has(> .k-course__sold)) { grid-template-columns: minmax(0, 1fr); > .k-course__needs > .k-attention { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto; @media (max-width: 767px) { grid-template-columns: minmax(0, 1fr); } } }
+}
 .k-course__sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -4px 0 0; &[hidden] { display: none; } > b { font-size: clamp(34px, 1.4rem + 2vw, 52px); font-weight: 250; line-height: 1.15; letter-spacing: -.045em; color: var(--p-text); } }
 .k-course__sold .k-earned__sky { min-height: 292px; }
 .k-course__counts { margin-inline-start: auto; color: var(--p-muted); }

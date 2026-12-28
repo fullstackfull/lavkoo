@@ -2,8 +2,11 @@
 
 namespace App\Services\SellerCenter;
 
+use App\Services\Address\AddressCountry;
+use App\Services\Marketplace\DoorsOfTheShop;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Locale;
 
 /**
  * The record of what was done in a shop, told as a diary: day by day, in words, and a thing done ten times in a row told once.
@@ -28,10 +31,15 @@ class Diary
         'set_discount' => 'automation_action_set_discount', 'brand_ids' => 'brands', 'category_ids' => 'categories', 'product_ids' => 'products',
     ];
 
+    /** What the record keeps for a machine: which row it was, whose, and who wrote it. The line itself says all three. */
+    private const KEPT_FOR_A_MACHINE = ['id', 'seller_id', 'added_by', 'document_id', 'updated_at', 'created_at'];
+
+    private const SWITCHES = ['status', 'is_active'];
+
     private const ICONS = [
         'auth' => 'key', 'product' => 'catalog', 'inventory' => 'layers', 'order' => 'orders', 'returns' => 'undo', 'payout' => 'bank', 'settlement' => 'bank',
         'fulfilment' => 'package', 'shipping' => 'truck', 'procurement' => 'cart', 'sales_channel' => 'plug', 'catalog' => 'barcode', 'marketplace' => 'shield',
-        'commerce' => 'megaphone', 'seller' => 'store',
+        'commerce' => 'megaphone', 'promotion' => 'marketing', 'coupon' => 'marketing', 'seller' => 'store', 'seller_market_scope' => 'globe',
     ];
 
     /**
@@ -112,8 +120,8 @@ class Diary
         $isGone = $after === [] && $before !== [];
         $fields = $isGone ? array_intersect(array_keys($before), ['name', 'title', 'reference', 'code', 'status']) : array_keys($before + $after);
 
-        foreach ($fields as $field) {
-            [$was, $is] = [$this->valueOf($before[$field] ?? null), $this->valueOf($after[$field] ?? null)];
+        foreach (array_diff($fields, self::KEPT_FOR_A_MACHINE) as $field) {
+            [$was, $is] = [$this->saidOf((string) $field, $before[$field] ?? null), $this->saidOf((string) $field, $after[$field] ?? null)];
             if ($was !== $is) {
                 $changes[] = ['field' => $this->nameOf((string) $field), 'was' => $was, 'is' => $isGone ? null : $is];
             }
@@ -131,6 +139,19 @@ class Diary
         return $known === $name ? str_replace('_', ' ', $name) : $known;
     }
 
+    /** A value read with its field: a switch stands on or off, and nobody is meant by the customer nought. */
+    private function saidOf(string $field, mixed $value): string
+    {
+        return match (true) {
+            in_array($field, self::SWITCHES, true) && in_array($value, [0, 1, '0', '1'], true) => translate($value ? 'switched_on' : 'switched_off'),
+            in_array($field, ['storefront_country', 'country'], true) => $this->countryOf((string) $value),
+            $field === 'markets' && is_array($value) => implode(translate('list_comma'), array_map(fn (int|string $country): string => $this->countryOf((string) $country), array_is_list($value) ? $value : array_keys($value))),
+            $field === 'permissions' && is_array($value) => implode(translate('list_comma'), array_map(static fn (mixed $right): string => DoorsOfTheShop::right(key: (string) $right), $value)),
+            $field === 'customer_id' && (int) $value === 0 => '',
+            default => $this->valueOf($value),
+        };
+    }
+
     private function valueOf(mixed $value): string
     {
         return match (true) {
@@ -138,8 +159,24 @@ class Diary
             is_bool($value) => translate($value ? 'yes' : 'no'),
             is_array($value) => Str::limit($this->listOf($value), 120),
             is_string($value) && preg_match('/^[a-z][a-z_]+$/', $value) === 1 => $this->nameOf($value),
+            is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}.*)?$/', $value) === 1 => $this->dayOf(Carbon::parse($value)),
+            is_string($value) && preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $value) === 1 => dateForItsReaders(Carbon::parse($value), 'g:i A'),
+            is_string($value) && preg_match('/^-?\d+\.\d*0$/', $value) === 1 => rtrim(rtrim($value, '0'), '.'),
             default => Str::limit((string) $value, 80),
         };
+    }
+
+    private function countryOf(string $country): string
+    {
+        $code = AddressCountry::anyCountryIsoCode($country);
+
+        return $code === null ? $country : Locale::getDisplayRegion("-{$code}", app()->getLocale());
+    }
+
+    /** The first and the last minute of a day are the day itself. */
+    private function dayOf(Carbon $at): string
+    {
+        return dateForItsReaders($at, in_array($at->format('H:i'), ['00:00', '23:59'], true) ? 'j M Y' : 'j M Y, g:i A');
     }
 
     /** @param array<int|string, mixed> $values */

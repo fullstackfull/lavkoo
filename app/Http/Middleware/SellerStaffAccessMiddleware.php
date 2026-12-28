@@ -55,15 +55,17 @@ class SellerStaffAccessMiddleware
             return redirect()->route('vendor.staff-auth.login');
         }
 
-        $required = $this->requiredPermission($request);
-        if ($required === self::ALLOW) {
-            return $next($request);
-        }
-        if ($required !== self::DENY && $this->permissions->staffCan($staffId, $required)) {
-            return $next($request);
-        }
+        abort_unless($this->lets(staffId: $staffId, request: $request), 403, translate('you_do_not_have_permission_for_this_action'));
 
-        abort(403, translate('you_do_not_have_permission_for_this_action'));
+        return $next($request);
+    }
+
+    /** What this map answers for one address; {@see \App\Services\Marketplace\OpenDoors} asks it too, before a door is drawn. */
+    public function lets(int|string $staffId, Request $request): bool
+    {
+        $required = $this->requiredPermission($request);
+
+        return $required === self::ALLOW || ($required !== self::DENY && $this->permissions->staffCan($staffId, $required));
     }
 
     /**

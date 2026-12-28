@@ -44,7 +44,9 @@
         </x-k.facts>
     @endif
     <footer class="k-purse__end">
-        <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
+        @if (app(\App\Services\Marketplace\OpenDoors::class)->may('payouts.request'))
+            <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
+        @endif
         @unless ($isOneCurrency)
             <details class="k-purse__old">
                 <summary>{{ translate('the_wallet_with_all_currencies_added') }}</summary>
