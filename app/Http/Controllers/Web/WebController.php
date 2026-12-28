@@ -282,6 +282,13 @@ class WebController extends Controller
         $brandProductSortBy = getWebConfig(name: 'brand_list_priority');
         $orderBy = $request->get('order_by', 'desc');
 
+        if (in_array($request['order_by'], ['asc', 'desc'], true)) {
+            // A name is written in the language it is read in, so it is put in order after it was read.
+            return $query->get()
+                ->sortBy(callback: static fn (Brand $brand): string => mb_strtolower((string) $brand->name), options: SORT_NATURAL, descending: $orderBy === 'desc')
+                ->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
+        }
+
         if (empty($request['order_by']) && $brandProductSortBy && ($brandProductSortBy['custom_sorting_status'] == 1)) {
             if ($brandProductSortBy['sort_by'] == 'most_order') {
                 $query = $query->get()->map(function ($brand) {
@@ -300,7 +307,7 @@ class WebController extends Controller
 
             return $query->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
         } else {
-            return $query->orderBy('name', $orderBy)->latest()->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
+            return $query->orderBy('name', 'desc')->latest()->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
         }
 
     }
@@ -318,11 +325,19 @@ class WebController extends Controller
         $categories   = CategoryManager::getCategoriesWithCountingAndPriorityWiseSorting();
         $activeBrands = BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting();
 
+        // A choice that is not one plain value narrows nothing.
+        $request->merge(array_map(
+            static fn (mixed $value): mixed => is_scalar($value) && $value !== 'all' ? $value : null,
+            $request->only(['brand_id', 'category_id', 'sub_category_id', 'sub_sub_category_id', 'product_type', 'publishing_house_id', 'author_id']),
+        ));
+        $isNarrowed = $request->anyFilled(['brand_id', 'category_id', 'sub_category_id', 'sub_sub_category_id', 'product_type', 'publishing_house_id', 'author_id']);
+        $whatIsAskedFor = static fn ($query) => ProductManager::applySellerFilters($query->active(), $request);
+        $orderBy = is_string($request->order_by) ? $request->order_by : null;
+
         $shopQuery = Shop::active()->sellsInCurrentStorefront()
             ->applyNameFilter($request->shop_name)
-            ->withCount(['products' => function ($query) {
-               return $query->active();
-            }]);
+            ->when($isNarrowed, fn ($query) => $query->whereHas('products', $whatIsAskedFor))
+            ->withCount(['products' => $whatIsAskedFor]);
 
         $vendorsList = $shopQuery
             ->with(['seller' => fn($query) => $query->withCount('orders')
@@ -337,13 +352,15 @@ class WebController extends Controller
                 $s->seller_id === $inhouseShop->seller_id && $s->author_type === $inhouseShop->author_type
             )->prepend($inhouseShop);
         }
-        $vendorsList = $request->order_by
-            ? $this->shopService->applyOrdering($vendorsList, $request)
-            : ProductManager::getPriorityWiseVendorQuery(query: $vendorsList);
+        $vendorsList = match (true) {
+            filled($orderBy) => $this->shopService->applyOrdering($vendorsList, $request),
+            $request->filter === 'top-vendors' => $vendorsList->sortByDesc('orders_count'),
+            default => ProductManager::getPriorityWiseVendorQuery(query: $vendorsList),
+        };
 
         return view(VIEW_FILE_NAMES['all_stores_page'], [
             'vendorsList' => $vendorsList->paginate(12)->appends($request->all()),
-            'order_by'    => $request->order_by,
+            'order_by'    => $orderBy,
             'robotsMetaContentData' => $robotsMetaContentData,
             'activeBrands' => $activeBrands,
             'categories'   => $categories,
@@ -414,7 +431,7 @@ class WebController extends Controller
             ->orderByRaw('LOCATE(?, name), name', [$request['name']])->get();
 
         return response()->json([
-            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'seller_products'))->render(),
+            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'seller_products', 'unmatchedTerms'))->render(),
             'seller_products' => $seller_products->count(),
             'unmatched_terms' => $unmatchedTerms,
         ]);

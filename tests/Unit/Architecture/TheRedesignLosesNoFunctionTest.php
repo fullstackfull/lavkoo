@@ -21,6 +21,28 @@ use Tests\TestCase;
  */
 final class TheRedesignLosesNoFunctionTest extends TestCase
 {
+    private const A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT = 'the name is a real link to the same page now, which also opens in a new tab and without a script';
+
+    private const THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT = 'a decoration behind the heading that said nothing; the page begins with its own things';
+
+    private const A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM = 'no script read the mark; the button sends the form it stands in';
+
+    private const ONE_HEAD_FOR_THE_PAGES_OF_DOORS = 'products/partials/_doors-head writes the form and its field for departments, brands and shops, with the address and the name each page gives it; EveryPageOfDoorsIsSearchedAndOrderedTest reads them on the page';
+
+    private const WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW = 'the column of a wide screen and the sheet of a phone are one dialog, #lk-filter, opened by data-lk-open and shut by data-lk-shut, by Escape and beside it';
+
+    private const THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST = 'a hidden mark repeated what was chosen, and fell behind it; areas/browse.js reads and changes the address itself, so the way back and a copied link agree';
+
+    private const A_LIST_IS_ASKED_FOR_BY_GET = 'the form is sent by GET to the same address, so a list that was narrowed can be sent to somebody, and it works without a script';
+
+    private const WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE = 'the hidden fields are written by one line for each name the address carries, and none when it carries nothing';
+
+    private const THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY = 'the setting is still asked, together with whether there is any brand to name';
+
+    private const ONE_FORM_OF_THE_ORDER = 'the order of a list is one field with one drawing, on every screen';
+
+    private const ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT = 'the same two questions, asked once with the kind of the shop as a value, and once for the sign and for the button';
+
     private const ASKED_BY_POST = 'it changes data, and a GET does that for whoever opens the link; the same address, name and guards are asked by POST with the token of the page';
 
     private const A_FILTER_NOBODY_READ = 'the page held five invented rows and read none of its filters; it filters by country, customer, payment method, period and two days '
@@ -2219,6 +2241,109 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: field publish_date' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_sub_title' => 'BlogController reads the same setting and hands it to the page',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_title' => 'BlogController reads the same setting and hands it to the page',
+
+        // Finding: lists, departments, brands, offers and shops.
+        'resources/themes/default/web-views/partials/_category-list-ajax.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/partials/_category-list-ajax.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/brands.blade.php :: data-bg-img' => self::THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT,
+        'resources/themes/default/web-views/products/brands.blade.php :: data-name' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/brands.blade.php :: field search' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/brands.blade.php :: form GET {{ route(\'brands\') }}' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/categories.blade.php :: data-bg-img' => self::THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT,
+        'resources/themes/default/web-views/products/categories.blade.php :: data-name' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/categories.blade.php :: field search' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/categories.blade.php :: form GET {{ route(\'categories\') }}' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: #search-form' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-from' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-message' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-name' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-page' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-product-type' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-url' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: field flash_deals_id' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: field offer_type' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: form POST {{ url()->current() }}' => self::A_LIST_IS_ASKED_FOR_BY_GET,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: when isset($iconType) && $iconType == \'sorting\'' => self::ONE_FORM_OF_THE_ORDER,
+        'resources/themes/default/web-views/products/view.blade.php :: #search-form' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/view.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/view.blade.php :: .category-header' => 'the head of a department is .lk-dept: its name, its photograph and what stands under it',
+        'resources/themes/default/web-views/products/view.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/view.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/view.blade.php :: data-from' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/view.blade.php :: data-message' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-name' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-page' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-product-type' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-url' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: field offer_type' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/products/view.blade.php :: form POST {{ url()->current() }}' => self::A_LIST_IS_ASKED_FOR_BY_GET,
+        'resources/themes/default/web-views/products/view.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/products/view.blade.php :: when isset($iconType) && $iconType == \'sorting\'' => self::ONE_FORM_OF_THE_ORDER,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-bg-img' => self::THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-name' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: field filter' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: field shop_name' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: form GET {{ route(\'vendors\') }}' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: when checkVendorAbility(type: $vendorItemType, status: \'temporary_close\', vendor: $vendorItem)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: when checkVendorAbility(type: $vendorItemType, status: \'vacation_status\', vendor: $vendorItem)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: #search-form' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: address /' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-from' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-message' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-name' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-page' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-product-type' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-target' => 'the message to a shop is the window #lk-shop-message, opened by data-lk-open',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-toggle' => 'the message to a shop is the window #lk-shop-message, opened by data-lk-open',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-url' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: field brand_id' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: field category_id' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: field offer_type' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: form POST {{ url()->current() }}' => self::A_LIST_IS_ASKED_FOR_BY_GET,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: form POST {{route(\'messages\')}}' => 'the form stands in the window #lk-shop-message under the same address, #shop-view-chat-form with message and vendor_id',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: opens #exampleModal' => 'the message to a shop is the window #lk-shop-message, opened by data-lk-open',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'inhouse\', status: \'temporary_close\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'inhouse\', status: \'vacation_status\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'temporary_close\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'vacation_status\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when isset($iconType) && $iconType == \'sorting\'' => self::ONE_FORM_OF_THE_ORDER,
+        'resources/themes/default/web-views/users-profile/account-address-edit.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-address.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-restock-requests.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-tickets.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-wishlist.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/coupons.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/inbox/index.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/refer-earn.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/refund-request.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/submit-delivery-man-review.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/submit-review.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/ticket-view.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/user-account.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/user-loyalty.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/user-wallet.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
     ];
 
     /**

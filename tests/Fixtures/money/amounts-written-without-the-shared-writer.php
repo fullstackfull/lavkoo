@@ -252,13 +252,6 @@ return [
             'app/Services/Theme/Experience/ExperienceStyles.php' => [
                 'number_format($percent / 100, 2, \'.\', \'\')',
             ],
-            'resources/themes/default/web-views/products/partials/_flash-deal-countdown.blade.php' => [
-                'number_format($flashDealsPercentage, 2)',
-            ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
-                'number_format($vendorItem[\'products_count\']/1000 , 1)',
-                'number_format($vendorItem[\'review_count\']/1000 , 1)',
-            ],
             'resources/views/admin-views/marketplace/exchange-rates.blade.php' => [
                 'number_format((float) $h->new_rate, 6)',
                 'number_format((float) $h->old_rate, 6)',
@@ -330,7 +323,7 @@ return [
             'app/Utils/product.php' => [
                 'number_format($rating / $totalRating, 2)',
             ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
+            'resources/themes/default/web-views/seller-view/partials/_shop-front.blade.php' => [
                 'number_format($vendorItem[\'average_rating\'],1)',
             ],
             'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => [

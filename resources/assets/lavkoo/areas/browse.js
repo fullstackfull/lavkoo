@@ -37,6 +37,11 @@
         button.parentElement.classList.toggle("is-open", open);
     });
 
+    each("[data-lk-order]", (order) => order.addEventListener("change", () => order.form.requestSubmit()));
+
+    /* custom.js empties the message to a shop once it was sent; its window goes with it. */
+    each("#shop-view-chat-form", (message) => message.addEventListener("reset", () => message.closest("dialog").close()));
+
     /* ---- a list of products ----------------------------------------------------------------------------------------------------------------------------------- */
     const list = document.querySelector("[data-lk-list]"), form = list && list.closest("form");
     if (!form) return;

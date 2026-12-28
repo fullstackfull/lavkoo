@@ -1,16 +1,14 @@
 {{-- What stands over a list: its name and how many it holds, and the tools: a word to look for among them, their order, how many in a row, and on a phone the sheet that narrows. --}}
 <div class="lk-list-top">
-    @if(isset($shopViewPageHeader) && $shopViewPageHeader)
+    @if(isset($shopViewPageHeader) && $shopViewPageHeader && $stockClearanceSetup && $stockClearanceProducts > 0)
         <x-lk.tabs :label="translate('Products')">
             <a href="{{ route('vendor-shop', ['slug' => $shopInfoArray['slug']]) }}" @if (request('offer_type') != 'clearance_sale') aria-current="page" @endif>{{ translate('all_product') }}</a>
-            @if($stockClearanceSetup && $stockClearanceProducts > 0)
-                <a href="{{ route('vendor-shop',['slug' => $shopInfoArray['slug'], 'offer_type' => 'clearance_sale']) }}" @if (request('offer_type') == 'clearance_sale') aria-current="page" @endif>{{ translate('clearance_sale') }}</a>
-            @endif
+            <a href="{{ route('vendor-shop',['slug' => $shopInfoArray['slug'], 'offer_type' => 'clearance_sale']) }}" @if (request('offer_type') == 'clearance_sale') aria-current="page" @endif>{{ translate('clearance_sale') }}</a>
         </x-lk.tabs>
     @endif
     <div class="lk-list-top__name">
         @if(!empty($pageTitleContent))
-            <h1 class="lk-list-top__title" dir="auto">{{ $pageTitleContent }}</h1>
+            <h{{ $pageHeadingLevel ?? 1 }} class="lk-list-top__title" dir="auto">{{ $pageTitleContent }}</h{{ $pageHeadingLevel ?? 1 }}>
         @endif
         <p><bdi class="view-page-item-count">{{ $pageProductsCount }}</bdi> {{ translate('items_found') }}</p>
     </div>
