@@ -2,106 +2,81 @@
 
 @section('title', translate('AI_Configuration'))
 
-@section('content')
-    <div class="content container-fluid">
-        <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('AI_Setup') }}
-            </h2>
-        </div>
+@php
+    $isOn = $AiSetting && $AiSetting->status == 1;
+    $isReady = filled($AiSetting?->api_key) && filled($AiSetting?->organization_id);
+    $masked = app(\App\Services\Settings\MaskedCredentials::class);
+@endphp
 
+@section('content')
+    <x-k.area name="connections" script />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('AI_Setup')" />
         @include('ai::admin-views.ai-setting._ai-setup-menu')
 
-        <div class="card card-body">
-            <form action="{{ route('admin.third-party.ai-setting.store') }}" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
-                @csrf
-                <div class="view-details-container">
-                    <div>
-                        <h3 class="mb-1">
-                            {{ translate('AI_Configuration') }}
-                        </h3>
-                        <p class="mb-0 fs-12">
-                            {{ translate('Fill_up_the_necessary_info_to_activate_AI_feature') }}
-                        </p>
-                    </div>
-                    <div class="mt-3">
-                        <div
-                            class="d-flex justify-content-between align-items-center gap-3 border rounded px-20 py-2 user-select-none">
-                            <span class="fw-semibold text-dark">{{ translate('AI_Status') }}</span>
-                            <label class="switcher" for="ai-status-id">
-                                <input class="switcher_input custom-modal-plugin" type="checkbox" value="1"
-                                       {{ $AiSetting && $AiSetting->status== 1 ? 'checked':''}}
-                                       name="status" id="ai-status-id"
-                                       data-modal-type="input-change"
-                                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-on.png') }}"
-                                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-off.png') }}"
-                                       data-on-title="{{ translate('Do_you_want_to_activate_AI_feature').'?'}}"
-                                       data-off-title="{{ translate('Do_you_want_to_deactivate_AI_feature').'?'}}"
-                                       data-on-message="<p>{{ translate('Enabling this will activate AI features in admin, vendor panel, and vendor app') }}</p>"
-                                       data-off-message="<p>{{ translate('Disabling this will hide AI features from admin, vendor panel, and vendor app') }}</p>"
-                                       data-on-button-text="{{ translate('Activate') }}"
-                                       data-off-button-text="{{ translate('Deactivate') }}">
-                                <span class="switcher_control"></span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 mt-sm-4">
-                        <div class="p-12 p-sm-20 bg-section rounded">
-                            <div class="row g-3">
-                                <div class="col-lg-6">
-                                    <div class="form-group mb-3">
-                                        <label class="form-label" for="">
-                                            {{ translate('OpenAI_API_Key') }}
-                                            <span class="text-danger">*</span>
-                                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                aria-label="{{ translate('Sign in to OpenAI, create an API key, and use it here.') }}"
-                                                data-bs-title="{{ translate('Sign in to OpenAI, create an API key, and use it here.') }}">
-                                                <i class="fi fi-sr-info"></i>
-                                            </span>
-                                        </label>
-                                        <input type="text" id="api_key" name="api_key" class="form-control"
-                                               value="{{ showDemoModeInputValue(value: $AiSetting->api_key ?? '') }}"
-                                               data-required-msg="{{translate('api_key_field_is_required')}}"
-                                               placeholder="{{ translate('Type_API_Key') }}" required>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <div class="form-group mb-0">
-                                        <label class="form-label" for="">{{ translate('OpenAI_Organization_ID') }}
-                                            <span class="text-danger">*</span>
-                                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                  aria-label="{{ translate('Get your OpenAI Organization ID and enter it here for access and billing') }}"
-                                                  data-bs-title="{{ translate('Get your OpenAI Organization ID and enter it here for access and billing.') }}">
-                                                <i class="fi fi-sr-info"></i>
-                                            </span>
-                                        </label>
-                                        <input type="text" id="organization_id" name="organization_id"
-                                               class="form-control"
-                                               data-required-msg="{{translate('organization_id_field_is_required')}}"
-                                               value="{{ showDemoModeInputValue(value: $AiSetting->organization_id ?? '') }}"
-                                               placeholder="{{ translate('Type_Organization_Id') }}" required>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <x-k.step-up id="ai-setting" action="credential_change" />
-                        <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
-                            <button type="reset" class="btn btn-secondary w-120 px-4">
-                                {{ translate('reset') }}
-                            </button>
-                            <button type="{{ getDemoModeFormButton(type: 'button') }}"
-                                    class="btn btn-primary w-120 px-4 {{ getDemoModeFormButton(type: 'class') }}">
-                                {{ translate('save') }}
-                            </button>
-                        </div>
-                    </div>
+        <form action="{{ route('admin.third-party.ai-setting.store') }}" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate data-k-bench>
+            @csrf
+            <section class="k-pane k-night k-stage k-writer" aria-labelledby="k-writer-name">
+                <div class="k-writer__said">
+                    <h2 id="k-writer-name">{{ $isOn ? translate('the_ai_writes_for_the_shop') : ($isReady ? translate('the_ai_rests') : translate('the_ai_waits_for_its_key')) }}</h2>
+                    <p>{{ translate('it_writes_names_descriptions_and_search_words_of_products_from_a_few_words_or_from_a_picture') }}</p>
+                    <label class="k-courier__switch" for="ai-status-id">
+                        <span class="switcher">
+                            <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" {{ $isOn ? 'checked' : '' }} name="status" id="ai-status-id"
+                                   data-modal-type="input-change"
+                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-on.png') }}"
+                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-off.png') }}"
+                                   data-on-title="{{ translate('Do_you_want_to_activate_AI_feature').'?'}}"
+                                   data-off-title="{{ translate('Do_you_want_to_deactivate_AI_feature').'?'}}"
+                                   data-on-message="<p>{{ translate('Enabling this will activate AI features in admin, vendor panel, and vendor app') }}</p>"
+                                   data-off-message="<p>{{ translate('Disabling this will hide AI features from admin, vendor panel, and vendor app') }}</p>"
+                                   data-on-button-text="{{ translate('Activate') }}"
+                                   data-off-button-text="{{ translate('Deactivate') }}">
+                            <span class="switcher_control"></span>
+                        </span>
+                        {{ translate('AI_Status') }}
+                    </label>
+                    <dl class="k-writer__limits">
+                        <dt>{{ translate('times_for_each_vendor') }}</dt>
+                        <dd><a href="{{ route('admin.third-party.ai-setting.vendors-usage-limits') }}">{{ translate('written_from_words') }}: <b class="k-num">{{ (int) ($AiSetting->generate_limit ?? 0) }}</b></a></dd>
+                        <dd><a href="{{ route('admin.third-party.ai-setting.vendors-usage-limits') }}">{{ translate('written_from_a_picture') }}: <b class="k-num">{{ (int) ($AiSetting->image_upload_limit ?? 0) }}</b></a></dd>
+                    </dl>
                 </div>
-            </form>
-        </div>
+                {{-- A product page that is being written: it writes while the AI is on, and lies empty while it is not. --}}
+                <div @class(['k-sheetlet', 'is-writing' => $isOn]) aria-hidden="true">
+                    <span class="k-sheetlet__picture"><x-k.scene name="bottle_full" :height="150" /></span>
+                    <span class="k-sheetlet__title"><i></i></span>
+                    <span class="k-sheetlet__text"><i></i><i></i><i></i></span>
+                    <span class="k-sheetlet__words"><i></i><i></i><i></i></span>
+                    <span class="k-sheetlet__pen"><x-k.icon name="sparkles" :size="20" /></span>
+                </div>
+            </section>
+
+            <div class="k-sheet">
+                <x-k.part :title="translate('the_accounts_of_openai')" :lead="translate('Fill_up_the_necessary_info_to_activate_AI_feature')">
+                    <x-k.line :label="translate('OpenAI_API_Key')" for="api_key" :hint="translate('Sign in to OpenAI, create an API key, and use it here.')" required>
+                        <div class="input-group" dir="ltr">
+                            <input type="password" autocomplete="off" id="api_key" name="api_key" class="form-control"
+                                   value="{{ showDemoModeInputValue(value: $masked->shown(key: 'api_key', value: $AiSetting->api_key ?? '')) }}"
+                                   data-required-msg="{{ translate('api_key_field_is_required') }}" placeholder="{{ translate('Type_API_Key') }}" required>
+                            <div class="input-group-append changePassTarget"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
+                        </div>
+                    </x-k.line>
+                    <x-k.line :label="translate('OpenAI_Organization_ID')" for="organization_id" :hint="translate('Get your OpenAI Organization ID and enter it here for access and billing.')" required>
+                        <input type="text" dir="ltr" id="organization_id" name="organization_id" class="form-control"
+                               data-required-msg="{{ translate('organization_id_field_is_required') }}"
+                               value="{{ showDemoModeInputValue(value: $AiSetting->organization_id ?? '') }}" placeholder="{{ translate('Type_Organization_Id') }}" required>
+                    </x-k.line>
+                </x-k.part>
+                <x-k.step-up id="ai-setting" action="credential_change" />
+                <x-k.save>
+                    <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                    <button type="{{ getDemoModeFormButton(type: 'button') }}" class="k-btn k-btn--primary {{ getDemoModeFormButton(type: 'class') }}">{{ translate('save') }}</button>
+                </x-k.save>
+            </div>
+        </form>
     </div>
 
     @include('layouts.admin.partials.offcanvas._view-guideline-button')
     @include('ai::admin-views.ai-setting._ai-setup-view-guideline')
-
 @endsection

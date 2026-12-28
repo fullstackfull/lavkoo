@@ -21,7 +21,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "The open door of the shop and the eight houses that count its visits, the counting ones lit; below one line for each house with its state, its number and its switch, one market at a time."
+        "composed": "The open door of the shop and the services that count who comes in, each a lamp on one thread; under it one service on one line with its number, its guide and its switch, and Save wakes up once the number was changed."
     },
     "resources/views/admin-views/third-party/delivery-syria-index.blade.php": {
         "name": "Delivery syria",
@@ -55,7 +55,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "The code a customer types is drawn as six boxes; beside it the switch, the key and what still misses."
+        "composed": "The way in by a code, in three stations: the customer types a number, Firebase sends the code, the door of the shop opens; the switch stands on it and the thread lights only when the key is there."
     },
     "resources/views/admin-views/third-party/firebase-configuration/config-validation.blade.php": {
         "name": "Config validation",

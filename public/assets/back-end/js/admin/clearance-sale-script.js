@@ -16,7 +16,7 @@ function ajaxSetupToken() {
     });
 }
 
-$('.search-vendor-for-clearance-sale').on('keyup', function () {
+$('.search-vendor-for-clearance-sale').on('input', function () {
     let name = $(this).val();
 
     $.get($('#get-search-vendor-for-clearance-route').data('action'), {searchValue: name}, (response) => {
@@ -24,7 +24,13 @@ $('.search-vendor-for-clearance-sale').on('keyup', function () {
     });
 })
 
-$(".select-clearance-vendor-item").on("click", function () {
+// The rows a search brings are new ones, so the touch is listened for on the page and not on the rows that stood there at first.
+$(document).on("keydown", ".select-clearance-vendor-item", function (press) {
+    if (press.key === "Enter" || press.key === " ") {
+        press.preventDefault();
+        $(this).trigger("click");
+    }
+}).on("click", ".select-clearance-vendor-item", function () {
     const shopId = $(this).find("input[id^='shop-id']").val();
     ajaxSetupToken();
     $.ajax({

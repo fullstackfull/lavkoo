@@ -12,6 +12,7 @@ use App\Events\ChattingEvent;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\ChattingRequest;
 use App\Services\ChattingService;
+use App\Services\Support\WhatIsKnownOfWhoWrites;
 use App\Traits\PushNotificationTrait;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -38,6 +39,7 @@ class ChattingController extends BaseController
         private readonly ChattingService                $chattingService,
         private readonly DeliveryManRepositoryInterface $deliveryManRepo,
         private readonly CustomerRepositoryInterface    $customerRepo,
+        private readonly WhatIsKnownOfWhoWrites         $known,
     )
     {
     }
@@ -91,7 +93,8 @@ class ChattingController extends BaseController
                     'allChattingUsers' => $allChattingUsers,
                     'lastChatUser' => $lastChatUser,
                     'chattingMessages' => $chattingMessages,
-                    'countUnreadMessages' => $countUnreadMessages
+                    'countUnreadMessages' => $countUnreadMessages,
+                    'known' => $this->known->ofDeliveryMan(deliveryMan: $lastChatUser),
                 ]);
             }
         } elseif ($type == 'customer') {
@@ -133,7 +136,8 @@ class ChattingController extends BaseController
                     'allChattingUsers' => $allChattingUsers,
                     'lastChatUser' => $lastChatUser,
                     'chattingMessages' => $chattingMessages,
-                    'countUnreadMessages' => $countUnreadMessages
+                    'countUnreadMessages' => $countUnreadMessages,
+                    'known' => $this->known->ofCustomer(customer: $lastChatUser),
                 ]);
             }
         }
@@ -285,7 +289,7 @@ class ChattingController extends BaseController
             // The inbox page writes this field into the page as markup, and the name is whatever its owner typed when registering.
             'name' => e($user['f_name'] . ' ' . $user['l_name']),
             'phone' => $user['country_code'] . $user['phone'],
-            'detailsRoute' => $type == 'customer' ? route('admin.customer.view', $user['id']) : '#',
+            'detailsRoute' => $type == 'customer' ? route('admin.customer.view', $user['id']) : route('admin.delivery-man.earning-statement-overview', $user['id']),
         ];
         $userData['image'] = getStorageImages(path: $user->image_full_url, type: 'backend-profile');
         return [
@@ -294,6 +298,10 @@ class ChattingController extends BaseController
                 'lastChatUser' => $user,
                 'userType' => $type,
                 'chattingMessages' => $message
+            ])->render(),
+            'known' => view('admin-views.chatting.partials._known', [
+                'userType' => $type,
+                'known' => $type == 'customer' ? $this->known->ofCustomer(customer: $user) : $this->known->ofDeliveryMan(deliveryMan: $user),
             ])->render(),
         ];
     }

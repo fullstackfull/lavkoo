@@ -498,7 +498,7 @@ class AClearanceSaleIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
             /** @var DOMElement $field */
             $id = (int) $field->getAttribute('value');
             $isOpen = $page->query('//input[@id="vendor-status' . $id . '" and not(@disabled)]')->length > 0;
-            $this->assertSame($isOpen, $page->query('//a[@data-id="vendor-' . $id . '"]')->length > 0, 'the switch and the delete button are for the same people');
+            $this->assertSame($isOpen, $page->query('//*[self::a or self::button][@data-id="vendor-' . $id . '"]')->length > 0, 'the switch and the delete button are for the same people');
             $sales[$id] = $isOpen;
         }
 

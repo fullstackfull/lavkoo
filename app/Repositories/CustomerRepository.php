@@ -86,9 +86,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when(isset($filters['withCount']), function ($query) use ($filters) {
                 return $query->withCount($filters['withCount']);
             })
-            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, function ($query) use ($filters) {
-                return $query->whereNot('email', 'walking@customer.com');
-            })
+            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, fn ($query) => $query->withoutTheTillsOwnAccount())
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
@@ -97,7 +95,7 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function getCountForDashboard(?Carbon $startDate, ?Carbon $endDate): int
     {
-        return $this->user->whereNot('email', 'walking@customer.com')
+        return $this->user->withoutTheTillsOwnAccount()
             ->when($startDate && $endDate, function ($q) use ($startDate, $endDate) {
                 $q->whereBetween('created_at', [$startDate, $endDate]);
             })
@@ -139,11 +137,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when(isset($filters['sort_by']) && $filters['sort_by'] == 'order_amount', function ($query) use ($filters) {
                 return $query->withSum('orders', 'order_amount')->orderBy('orders_sum_order_amount', 'desc');
             })
-            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, function ($query) {
-                return $query->where(function ($q) {
-                    $q->whereNull('email')->orWhere('email', '!=', 'walking@customer.com');
-                });
-            })
+            ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, fn ($query) => $query->withoutTheTillsOwnAccount())
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
@@ -214,11 +208,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             ->when(!empty($skipIds) && count($skipIds) > 0, function ($query) use ($skipIds) {
                 $query->whereNotIn('id', $skipIds);
             })
-            ->when(isset($request['avoid_walking_customer']) && $request['avoid_walking_customer'] == 1, function ($query) {
-                $query->where(function ($q) {
-                    $q->whereNull('email')->orWhere('email', '!=', 'walking@customer.com');
-                });
-            })
+            ->when(isset($request['avoid_walking_customer']) && $request['avoid_walking_customer'] == 1, fn ($query) => $query->withoutTheTillsOwnAccount())
             ->when($searchValue, function ($query) use ($searchValue) {
                 $query->where(function ($query) use ($searchValue) {
                     foreach ($searchValue as $value) {

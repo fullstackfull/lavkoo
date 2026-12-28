@@ -137,5 +137,5 @@
     new ResizeObserver(fit).observe(stage);
     if (window.matchMedia("(max-width: 767px)").matches) host.querySelector('[data-choice="device"] [data-value="mobile"]').click();
     const named = location.hash.slice(1);
-    open(data.components[named] ? named : Object.keys(data.components)[0]);
+    open(data.components[named] ? named : "hero_banner");
 })();

@@ -43,9 +43,6 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'vendor-views/pos/partials/_cart.blade.php:1',
         // THREE TIMES in minutes, not sums: how soon a one-time code may be asked for again, and the two block periods.
         'admin-views/system-setup/login-settings/otp-setup.blade.php:3',
-        // A product's `tax`, a PERCENTAGE in every mode. Its `discount` beside it is money or a percentage by a select, and takes the finer of the two steps:
-        // the smallest coin of the currency, which a percentage may use as well (F-045).
-        'admin-views/product/edit.blade.php:1',
     ];
 
     /**
@@ -69,19 +66,15 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/marketplace/shipping-zones.blade.php',
         'admin-views/order/partials/details/_courier.blade.php',
         'admin-views/pos/order/order-details.blade.php',
-        'admin-views/product/add/_pricing-others.blade.php',
-        'admin-views/product/edit.blade.php',
-        'admin-views/product/partials/_digital-variation-combination-update.blade.php',
+        'admin-views/product/making/_delivery.blade.php',
+        'admin-views/product/making/_matrix.blade.php',
+        'admin-views/product/making/_price-and-stock.blade.php',
         'admin-views/product/partials/_digital-variation-combination.blade.php',
         'admin-views/product/partials/_edit-restock-combinations.blade.php',
-        'admin-views/product/partials/_edit-sku-combinations.blade.php',
-        'admin-views/product/partials/_sku-combinations.blade.php',
-        'admin-views/product/update/_pricing-others.blade.php',
         'admin-views/sales-channels/partials/_listing-actions.blade.php',
         'admin-views/sales-channels/partials/_rule-form.blade.php',
         'admin-views/shipping-method/index.blade.php',
         'admin-views/shipping-method/update-view.blade.php',
-        'admin-views/vendor/view/clearance_sale.blade.php',
         'vendor-views/coupon/index.blade.php',
         'vendor-views/coupon/update-view.blade.php',
         'vendor-views/delivery-man/wallet/index.blade.php',

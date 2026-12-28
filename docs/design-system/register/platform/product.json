@@ -1,18 +1,4 @@
 {
-    "resources/views/admin-views/product/add/_digital-ready-product-file.blade.php": {
-        "name": "Digital ready product file",
-        "kind": "answer",
-        "uploads": 1,
-        "old look": 3,
-        "state": "waits"
-    },
-    "resources/views/admin-views/product/add/_product-images.blade.php": {
-        "name": "Product images",
-        "kind": "answer",
-        "uploads": 2,
-        "old look": 13,
-        "state": "waits"
-    },
     "resources/views/admin-views/product/add/index.blade.php": {
         "name": "Product Add",
         "kind": "page",
@@ -24,10 +10,10 @@
         "forms": [
             "admin.products.store"
         ],
-        "tables": 2,
-        "fields": 49,
+        "tables": 1,
+        "fields": 56,
         "uploads": 5,
-        "old look": 87,
+        "old look": 6,
         "state": "waits"
     },
     "resources/views/admin-views/product/barcode.blade.php": {
@@ -58,18 +44,6 @@
         "state": "composed",
         "composed": "One road with three halts: take the sheet, fill it as the drawn sheet shows, bring it back; a sheet that was refused is answered with every line and column that is wrong."
     },
-    "resources/views/admin-views/product/edit.blade.php": {
-        "name": "Product: edit",
-        "kind": "page",
-        "forms": [
-            "admin.products.add"
-        ],
-        "tables": 1,
-        "fields": 56,
-        "uploads": 5,
-        "old look": 85,
-        "state": "waits"
-    },
     "resources/views/admin-views/product/list.blade.php": {
         "name": "Product List",
         "kind": "page",
@@ -89,22 +63,12 @@
         "state": "composed",
         "composed": "One shelf over the list: goods that stand well, run low (by the shop's own limit), are sold out or hidden, each filled as it is and pressed to show its rows; every row a photograph in its niche, the market by its flag and name, and the rarer facts read beside the list."
     },
-    "resources/views/admin-views/product/partials/_digital-variation-combination-update.blade.php": {
-        "name": "Digital variation combination update",
-        "kind": "answer",
-        "tables": 1,
-        "fields": 2,
-        "uploads": 1,
-        "old look": 3,
-        "state": "waits"
-    },
     "resources/views/admin-views/product/partials/_digital-variation-combination.blade.php": {
         "name": "Digital variation combination",
         "kind": "answer",
-        "tables": 1,
         "fields": 2,
         "uploads": 2,
-        "old look": 7,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/product/partials/_glance.blade.php": {
@@ -118,7 +82,7 @@
         "name": "Sku combinations",
         "kind": "answer",
         "tables": 1,
-        "fields": 4,
+        "fields": 5,
         "old look": 0,
         "state": "waits"
     },
@@ -126,7 +90,7 @@
         "name": "Partials: update stock",
         "kind": "answer",
         "tables": 2,
-        "fields": 7,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The counting sheet at the side of the page: every kind with its own number and a total that follows, the price in the money of the product."
@@ -186,14 +150,6 @@
         "state": "composed",
         "composed": "What must be ordered first: gone and running low as two counts that narrow the list, each row a bottle with its level and the quantity changed where it stands."
     },
-    "resources/views/admin-views/product/update/_product-images.blade.php": {
-        "name": "Product images",
-        "kind": "answer",
-        "fields": 2,
-        "uploads": 2,
-        "old look": 23,
-        "state": "waits"
-    },
     "resources/views/admin-views/product/update/index.blade.php": {
         "name": "Update: index",
         "kind": "page",
@@ -205,10 +161,10 @@
         "forms": [
             "admin.products.add"
         ],
-        "tables": 3,
-        "fields": 62,
+        "tables": 1,
+        "fields": 56,
         "uploads": 5,
-        "old look": 95,
+        "old look": 6,
         "state": "waits"
     },
     "resources/views/admin-views/product/updated-product-list.blade.php": {

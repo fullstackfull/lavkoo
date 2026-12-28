@@ -47,9 +47,6 @@ return [
             'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
                 '$__price',
             ],
-            'resources/views/admin-views/analytics/sections/_trend.blade.php' => [
-                '$revenueLine',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -91,9 +88,10 @@ return [
             'resources/views/admin-views/deal/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
             ],
-            'resources/views/admin-views/vendor/view/clearance_sale.blade.php' => [
+            'resources/views/admin-views/vendor/partials/_clearance.blade.php' => [
                 '$clearanceConfig?->discount_amount',
-                '$clearanceProduct->discount_amount',
+            ],
+            'resources/views/admin-views/vendor/view/clearance_sale.blade.php' => [
                 '$clearanceProduct->discount_amount. \' %\'',
             ],
             'resources/views/file-exports/vendor-report.blade.php' => [
@@ -126,9 +124,9 @@ return [
                 '$promise->requested_amount',
             ],
         ],
-        'the value of a box, without quotes' => [
-            'resources/views/admin-views/product/edit.blade.php' => [
-                'usdToDefaultCurrency($product->unit_price)',
+        'written by setCurrencySymbol() in App\\Services\\Catalog\\PriceAsItIsMet, for the figures that are not saved yet' => [
+            'resources/views/admin-views/product/making/_stage.blade.php' => [
+                '$met[\'price\']',
             ],
         ],
         'what a payment page sends to its provider, not what it shows' => [
@@ -524,13 +522,13 @@ return [
             'public/assets/lavkoo/js/media.js' => [
                 '.toFixed(1)',
             ],
+            'public/assets/lavkoo/js/areas/story.js' => [
+                '.toFixed(2)',
+            ],
             'public/assets/lavkoo/js/signature.js' => [
                 '.toFixed(3)',
             ],
             'public/assets/new/back-end/js/translate.js' => [
-                '.toFixed(2)',
-            ],
-            'resources/views/theme-sections/home.blade.php' => [
                 '.toFixed(2)',
             ],
         ],

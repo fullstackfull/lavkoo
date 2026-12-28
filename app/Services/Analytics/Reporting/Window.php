@@ -123,6 +123,12 @@ final class Window
         return $dates;
     }
 
+    /** @return array<string, string> what an address says to ask for this window again */
+    public function asked(): array
+    {
+        return $this->key === 'custom' ? ['from' => $this->fromDate(), 'to' => $this->toDate()] : ['range' => $this->key];
+    }
+
     public function label(): string
     {
         return match ($this->key) {

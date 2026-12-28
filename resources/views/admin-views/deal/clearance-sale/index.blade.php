@@ -1,23 +1,31 @@
-@php
-    use Carbon\Carbon;
-    use Illuminate\Support\Facades\Session;
-@endphp
 @extends('layouts.admin.app')
 
 @section('title', translate('Clearance_Sale'))
 
 @section('content')
-    @php($direction = Session::get('direction'))
+    <x-k.area name="deals" script />
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('Clearance_Sale') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('Clearance_Sale')" :subtitle="translate('the_last_pieces_at_their_last_price_while_they_are_left')">
+            <x-slot:actions>
+                @if ($clearanceConfig)
+                    <x-k.button icon="search" data-bs-toggle="offcanvas" data-bs-target="#clearanceSaleMetaSetupOffcanvas" aria-controls="clearanceSaleMetaSetupOffcanvas">{{ translate('search_and_sharing') }}</x-k.button>
+                @endif
+            </x-slot:actions>
+        </x-k.page-header>
 
         @include('admin-views.deal.clearance-sale.partials.clearance-sale-inline-menu')
-        @include('admin-views.deal.clearance-sale.partials._clearance-sale-offer-setup')
-        @include('admin-views.deal.clearance-sale.partials._product-add-list')
+
+        <div class="k-last" data-k-bench data-k-last="{{ $clearanceConfig && !$errors->any() ? 'pieces' : 'rules' }}">
+            @include('admin-views.deal.clearance-sale.partials._the-tag')
+            <div class="k-last__rules">
+                @include('admin-views.deal.clearance-sale.partials._clearance-sale-offer-setup')
+            </div>
+            <div class="k-last__pieces">
+                @include('admin-views.deal.clearance-sale.partials._product-add-list')
+            </div>
+        </div>
+
+        @include('admin-views.deal.clearance-sale.partials._clearance-sale-meta-setup')
         @include('admin-views.deal.clearance-sale.partials._product-add-modal')
         @include('admin-views.deal.clearance-sale.partials._discount-update-modal')
     </div>

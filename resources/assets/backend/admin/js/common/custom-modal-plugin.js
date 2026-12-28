@@ -51,7 +51,7 @@ class CustomModalPlugin {
         return modal;
     }
 
-    show({ image, title, message, confirmText, cancelText, onConfirm, customCallbacks }) {
+    show({ image, title, message, fields, confirmText, cancelText, onConfirm, customCallbacks }) {
         document.getElementById(`${this.modalId}-image`).src = image || "";
         document.getElementById(`${this.modalId}-title`).innerText =
             title || "";
@@ -67,6 +67,10 @@ class CustomModalPlugin {
             this.hide();
         };
 
+        if (fields) {
+            this.draw(fields, okButton);
+        }
+
         if (customCallbacks) {
             Object.keys(customCallbacks).forEach(id => {
                 const button = document.getElementById(`${this.modalId}-${id}`);
@@ -77,6 +81,18 @@ class CustomModalPlugin {
         }
 
         $(`#${this.modalId}`).modal("show");
+    }
+
+    /** The fields belong to the form by its id, so they leave with the dialog: the next one draws its own. Enter confirms, as the button does. */
+    draw(fields, okButton) {
+        document.getElementById(`${this.modalId}-message`).after(fields);
+        $(`#${this.modalId}`).one("hidden.bs.modal", () => fields.remove());
+        fields.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && event.target.tagName === "INPUT") {
+                event.preventDefault();
+                okButton.click();
+            }
+        });
     }
 
     hide() {
@@ -113,8 +129,8 @@ document.querySelector("body").addEventListener("click", function(event) {
         const offTitle = event.target.dataset.offTitle;
         const onMessage = event.target.dataset.onMessage;
         const offMessage = event.target.dataset.offMessage;
-        const onConfirmText = event.target.dataset.onConfirmText;
-        const offConfirmText = event.target.dataset.offConfirmText;
+        const onConfirmText = event.target.dataset.onConfirmText ?? event.target.dataset.onButtonText;
+        const offConfirmText = event.target.dataset.offConfirmText ?? event.target.dataset.offButtonText;
         const onCancelText = event.target.dataset.onCancelText;
         const offCancelText = event.target.dataset.offCancelText;
         const modalType = event.target.dataset.modalType;
@@ -141,6 +157,7 @@ document.querySelector("body").addEventListener("click", function(event) {
             image,
             title,
             message,
+            fields: modalType === "input-change-form" ? PanelConfirmation.fieldsFor(inputElementForm) : null,
             confirmText,
             cancelText,
             onConfirm: () => {
@@ -166,6 +183,12 @@ document.querySelector("body").addEventListener("click", function(event) {
                         inputElementForm &&
                         inputElementForm.tagName === "FORM"
                     ) {
+                        if (inputElement.type === "checkbox") {
+                            PanelConfirmation.shownAsMade = {
+                                address: $(inputElementForm).attr("action"),
+                                putBack: () => { inputElement.checked = !inputElement.checked; },
+                            };
+                        }
                         $(inputElementForm).submit();
                     }
                 }

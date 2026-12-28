@@ -56,6 +56,7 @@
         'grid'        => '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
         'pin'         => '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10" r="2.4"/>',
         'bottle'      => '<path d="M9.8 3h4.4v3.4H9.8z"/><path d="M9.8 6.4C8.4 7 7.5 8.3 7.5 10v9a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2v-9c0-1.7-.9-3-2.3-3.6"/><path d="M7.5 16.4h9"/>',
+        'smile'       => '<circle cx="12" cy="12" r="9"/><path d="M8.4 14.2a4.3 4.3 0 0 0 7.2 0"/><path d="M9.2 9.6v.1M14.8 9.6v.1"/>',
         'mail'        => '<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 7.5 7.5 6 7.5-6"/>',
         'grip'        => '<path d="M5 8h14M5 12h14M5 16h14"/>',
         'sparkles'    => '<path d="M12 4.5 13.6 9l4.4 1.6L13.6 12l-1.6 4.5L10.4 12 6 10.6 10.4 9z"/><path d="M18 4v3M19.5 5.5h-3"/>',

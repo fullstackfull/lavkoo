@@ -916,7 +916,8 @@ function addWishlist(product_id, modalId) {
                     .addClass("fa fa-heart")
                     .closest(".product-action-add-wishlist")
                     .toggleClass("is-on", true)
-                    .attr("aria-pressed", "true");
+                    .attr("aria-pressed", "true")
+                    .closest(".ml-fav").toggleClass("is-on", true).attr("aria-pressed", "true");
                 $(".wishlist-tooltip").find(".remove").hide();
                 $(".wishlist-tooltip").find(".add").show();
                 $(".wishlist-tooltip").show();
@@ -939,7 +940,8 @@ function addWishlist(product_id, modalId) {
                     .addClass("fa fa-heart-o")
                     .closest(".product-action-add-wishlist")
                     .toggleClass("is-on", false)
-                    .attr("aria-pressed", "false");
+                    .attr("aria-pressed", "false")
+                    .closest(".ml-fav").toggleClass("is-on", false).attr("aria-pressed", "false");
                 return () => clearTimeout(timer);
             } else {
                 $("#login-alert-modal").modal("show");
@@ -1111,6 +1113,7 @@ function addToCart(
     redirect_to_checkout = false,
     url = null
 ) {
+    const pressed = window.lk && $(formSelector).data("pressed");
     if (checkValidityForVariantPrice(formSelector)) {
         $.ajaxSetup({
             headers: {
@@ -1141,7 +1144,8 @@ function addToCart(
                     value: redirectToCheckout ? 1 : 0,
                 }),
             beforeSend: function () {
-                $("#loading").show();
+                // A card says at its own button that it is at work; the page stays open for the next one.
+                pressed ? window.lk.waits(pressed) : $("#loading").show();
             },
             success: function (response) {
                 if (response.status === 2) {
@@ -1225,7 +1229,7 @@ function addToCart(
                 }
             },
             complete: function () {
-                $("#loading").hide();
+                pressed ? window.lk.waits(pressed, false) : $("#loading").hide();
             },
         });
     } else {
@@ -1244,7 +1248,8 @@ $(document).on("click", ".product-add-to-cart-button", function () {
     if (!productCartForm.length && $(this).data("product-id")) {
         productCartForm = $("<form>")
             .append($("<input>", { type: "hidden", name: "id", value: $(this).data("product-id") }))
-            .append($("<input>", { type: "hidden", name: "quantity", value: $(this).data("quantity") || 1 }));
+            .append($("<input>", { type: "hidden", name: "quantity", value: $(this).data("quantity") || 1 }))
+            .data("pressed", this);
     }
     addToCart(productCartForm);
 });
@@ -1293,6 +1298,7 @@ function commonFunctionalityForProductView() {
 commonFunctionalityForProductView();
 
 function requestProductRestock(fields, button) {
+    const onACard = window.lk && button.is(".ml-cart-btn");
     $.ajaxSetup({
         headers: {
             "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
@@ -1303,12 +1309,12 @@ function requestProductRestock(fields, button) {
         type: "POST",
         data: fields,
         beforeSend: function () {
-            $("#loading").show();
+            onACard ? button.each((index, one) => window.lk.waits(one)) : $("#loading").show();
         },
         success: function (response) {
             responseManager(response);
             button.attr("disabled", true);
-            button.text(button.data("requested"));
+            (onACard ? button.find(".ml-cart-btn__word") : button).text(button.data("requested"));
 
             try {
                 subscribeToNotificationTopics([response?.fcm_topic]);
@@ -1317,7 +1323,7 @@ function requestProductRestock(fields, button) {
             }
         },
         complete: function () {
-            $("#loading").hide();
+            onACard ? button.each((index, one) => window.lk.waits(one, false)) : $("#loading").hide();
         },
     });
 }

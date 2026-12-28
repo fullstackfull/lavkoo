@@ -95,6 +95,7 @@ class AdvancedSearchController extends BaseController
         $routeFullUrl = $request['routeFullUrl'];
         $searchKeyword = $request['searchKeyword'];
         $response = $request['response'];
+        $address = $this->advancedSearchService->addressOfAHit(address: (string) $routeFullUrl, uri: (string) $routeUri, keyword: $searchKeyword);
 
         $params = [
             'user_id' => $userId,
@@ -106,7 +107,7 @@ class AdvancedSearchController extends BaseController
             'title' => $title,
             'keyword' => $searchKeyword,
             'response' => json_encode($response),
-            'route_full_url' => isset($searchKeyword) ? $routeFullUrl . '?keyword=' . $searchKeyword : $routeFullUrl,
+            'route_full_url' => $routeFullUrl,
             'created_at' => now(),
             'updated_at' => now(),
         ];
@@ -120,7 +121,7 @@ class AdvancedSearchController extends BaseController
                 $this->recentSearchRepo->delete(params: ['id' => $recentItem->first()?->id]);
             }
         }
-        $redirectUrl = $request['routeFullUrl'] . '?keyword=' . urlencode($searchKeyword);
-        return redirect($redirectUrl);
+
+        return redirect($address);
     }
 }

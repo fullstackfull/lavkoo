@@ -1,0 +1,48 @@
+// ---- the page of a product cut into parts: every setting lies beside the part of the page it makes, and the parts close up to one sheet
+.k-slices { --k-sheet: 372px; margin-bottom: 34px; }
+.k-slices__head { max-width: 72ch; margin-bottom: 18px; h2 { margin: 0; font-size: 21px; font-weight: 800; color: var(--p-text); } p { margin: 4px 0 0; font-size: 14px; line-height: 1.65; color: var(--p-text-2); } }
+.k-slice { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--k-sheet); grid-template-rows: repeat(3, auto) 1fr; align-items: start; column-gap: 58px; > * { grid-column: 1; } }
+.k-slice > .k-line { padding-block: 22px 0; }
+.k-slice:not(:last-child)::after { content: ""; grid-column: 1; height: 1px; margin-top: 22px; background: var(--p-line-strong); }
+.k-slice__way { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); max-width: 64ch; a { font-weight: 700; color: var(--p-link); } }
+.k-slice__more { max-width: 440px; padding-top: 14px; }
+.k-slice__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; .form-group { margin: 0; } }
+.k-slice__pair--short { grid-template-columns: 124px minmax(0, 1fr); align-items: end; }
+.k-slice__fill { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0; input.form-check-input { flex: none; margin: 0; } label { margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text); } }
+.k-slice > .k-slice__page { @include ink; grid-column: 2; grid-row: 1 / -1; align-self: stretch; position: relative; display: grid; align-content: start; justify-items: start; gap: 10px; min-height: 104px; padding: 20px 26px; background: linear-gradient(90deg, #fffef9, #faf7ee); box-shadow: 0 0 0 1px rgb(6 53 34 / .07); color: var(--p-text);
+    // the string from the setting to its part
+    &::before { content: ""; position: absolute; top: 34px; inset-inline-end: 100%; width: 46px; border-top: 1.5px solid var(--p-sand-deep, #b98a4b); opacity: .7; }
+    &::after { content: ""; position: absolute; top: 30px; inset-inline-start: -4px; width: 9px; height: 9px; border-radius: 50%; background: #c89b62; box-shadow: 0 0 0 4px #fffef9; }
+}
+.k-slice .k-slice__page + .k-slice__page { border-top: 0; }
+.k-slice > .k-slice__page--first { border-radius: 26px 26px 0 0; grid-template-columns: minmax(0, 1fr) 118px; align-items: end; gap: 12px; padding: 20px; }
+.k-slice > .k-slice__page--last { border-radius: 0 0 26px 26px; padding-bottom: 28px; box-shadow: 0 0 0 1px rgb(6 53 34 / .07), 0 40px 46px -36px rgb(8 46 31 / .5); }
+.k-slice__photo { display: grid; place-items: end center; width: 100%; height: 146px; padding-bottom: 10px; border-radius: 80px 80px 18px 18px; background: linear-gradient(180deg, #e3ece2, #f3ead9); }
+.k-slice__photo--file { place-items: center; align-content: center; gap: 8px; height: 118px; padding: 0; border-radius: 18px; background: #e3ece2; font-size: 12.5px; font-weight: 700; color: #0c4a32; }
+.k-slice__brand { padding: 5px 13px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px rgb(6 53 34 / .24); font-size: 12.5px; font-weight: 700; }
+.k-slice__title { font-size: 21px; font-weight: 800; }
+.k-slice__badge { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 6px 13px; border-radius: 14px; background: #0c4a32; color: #fdf8ec; font-size: 13px; font-weight: 700; > span { min-width: 0; overflow-wrap: anywhere; } }
+.k-slice__eyes { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: #8a5a1f; }
+.k-slice__buy { width: 100%; padding: 11px; border-radius: 22px; background: linear-gradient(135deg, #0f6447, #063522); color: #fdf8ec; font-size: 14px; font-weight: 700; text-align: center; }
+.k-slice__together { width: 100%; b { font-size: 13.5px; } > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-top: 9px; } i { display: grid; place-items: center; height: 50px; border-radius: 12px; background: #f1e9d9; } }
+// what is switched off is only a place on the page
+.k-slice [data-k-follows] { transition: opacity var(--p-base), filter var(--p-base); }
+.k-slice :is([data-is-digital-product=""], [data-is-product-brand=""], [data-is-product-authenticity-badge-status=""], [data-is-product-live-viewers-status=""], [data-is-bought-together-status=""]) { opacity: .3; filter: grayscale(1); }
+@media (max-width: 1199px) { .k-slices { --k-sheet: 300px; } .k-slice { column-gap: 40px; > .k-slice__page::before { width: 30px; } } }
+@media (max-width: 767px) { .k-slice { grid-template-columns: minmax(0, 1fr); padding-top: 18px; > .k-slice__page { grid-column: 1; grid-row: 1; margin: 0; border-radius: 20px; min-height: 84px; box-shadow: var(--p-lift); &::before, &::after { display: none; } } > .k-line { padding-top: 14px; } } .k-slice::after { grid-row: auto; } }
+
+// ---- the shelf that runs low, and who lets a change through
+.k-stockroom { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 26px; margin-bottom: 26px; align-items: stretch; h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--p-text); } section > p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); } }
+.k-lowline { display: flex; flex-direction: column; padding: 26px 28px 0; }
+.k-lowline__say { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 22px; font-size: 15.5px; font-weight: 700; color: var(--p-text); label { margin: 0; } .form-control.form-control { width: 118px; font-size: 18px; font-weight: 700; text-align: center; } }
+.k-lowline__shelf { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: auto; padding: 0 12px; border-bottom: 9px solid var(--p-shelf); > span { display: grid; gap: 3px; width: 30px; padding-bottom: 3px; } i { height: 7px; border-radius: 3px; background: linear-gradient(90deg, var(--p-em-hi, #0f6447), var(--p-em, #063522)); } i.is-gone { background: none; box-shadow: inset 0 0 0 1px var(--p-line-strong); } > .is-low i:not(.is-gone) { background: var(--p-sand); } }
+.k-lowline__shelf > span { transform: scaleY(-1); }
+.k-lets { padding: 26px 28px 18px; }
+.k-lets__line { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 14px; & + & { border-top: 1px solid var(--p-line); } a { font-weight: 700; color: var(--p-link); } }
+.k-lets__stamp { display: grid; place-items: center; width: 50px; height: 50px; margin-top: 16px; border: 2px dashed var(--p-line-strong); border-radius: 50%; color: transparent; transition: color var(--p-base), border-color var(--p-base), transform var(--p-base); &:is([data-is-new-product-approval="1"], [data-is-product-wise-shipping-cost-approval="1"]) { border: 2px solid var(--p-link); color: var(--p-link); transform: rotate(-9deg); } }
+@media (prefers-reduced-motion: reduce) { .k-lets__stamp, .k-slice [data-k-follows] { transition: none; } }
+@media (max-width: 991px) { .k-stockroom { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 575px) { .k-lowline { padding: 20px 18px 0; } .k-lets { padding: 20px 18px 10px; } .k-lets__line { grid-template-columns: 40px minmax(0, 1fr); } .k-lets__stamp { width: 40px; height: 40px; } }
+
+// a form that lies on the page and not in a pane: its bar keeps the width of the page
+.k-openform > .k-save.k-save { margin-inline: 0; }

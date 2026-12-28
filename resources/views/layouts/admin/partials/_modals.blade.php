@@ -20,13 +20,13 @@
                 @csrf
                 <x-k.icon name="search" :size="22" />
                 <input autocomplete="off" class="search-input" id="advance-search-input-global" maxlength="255" name="search" type="search"
-                       placeholder="{{ translate('Search_by_keyword') }}" aria-label="{{ translate('Search') }}" autofocus>
+                       placeholder="{{ translate('search_for_a_page_an_order_a_product_or_a_customer') }}" aria-label="{{ translate('Search') }}" autofocus>
                 <button type="button" class="k-round k-round--small" data-bs-dismiss="modal" aria-label="{{ translate('close') }}"><x-k.icon name="close" :size="16" /></button>
             </form>
             <div class="k-ask__pages" id="k-ask-pages" hidden></div>
             <div class="k-ask__found search-result" id="searchResults">
-                <div id="searchLoaderOverlay" class="k-ask__runs d-none"></div>
-                <p class="k-ask__quiet">{{ translate('write_something_to_get_search_result') }}</p>
+                <div id="searchLoaderOverlay" class="k-ask__runs d-none"><i aria-hidden="true"></i><span role="status">{{ translate('searching_everywhere_in_the_panel') }}</span></div>
+                <p class="k-ask__quiet">{{ translate('write_a_name_or_a_number_and_the_places_where_it_stands_appear_here') }}</p>
             </div>
             <p class="k-ask__keys" aria-hidden="true">
                 <span><kbd>↑</kbd><kbd>↓</kbd> {{ translate('navigate') }}</span>

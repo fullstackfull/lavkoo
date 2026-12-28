@@ -268,7 +268,7 @@
             "admin.business-settings.product-settings.index"
         ],
         "fields": 13,
-        "old look": 20,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/refund-setup.blade.php": {
@@ -292,7 +292,7 @@
             "admin.business-settings.vendor-settings.update-vendor-settings"
         ],
         "fields": 8,
-        "old look": 16,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/system-settings-inline-menu.blade.php": {
@@ -456,7 +456,7 @@
         ],
         "fields": 6,
         "uploads": 5,
-        "old look": 31,
+        "old look": 0,
         "state": "waits"
     }
 }

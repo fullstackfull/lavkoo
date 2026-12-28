@@ -1,8 +1,6 @@
-{{-- Why a section is empty, in the words that tell a merchant what to DO.
-     Four different situations produce the same blank screen, and only one of them means the shop
-     had a quiet week — so each one says which it is. --}}
+{{-- Why nothing stands here, and what fills it. Four different things make the same blank page, and only one of them is a quiet week. --}}
 @php($reason = $state ?? 'no_traffic')
-<x-k.empty
+<x-k.empty scene="{{ $reason === 'no_traffic' ? 'shelf' : 'rings_link' }}"
     :title="match ($reason) {
         'not_installed' => translate('analytics_is_not_installed'),
         'disabled' => translate('analytics_collection_is_switched_off'),

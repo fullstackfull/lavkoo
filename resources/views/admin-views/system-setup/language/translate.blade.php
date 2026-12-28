@@ -1,5 +1,9 @@
 @php
-    use Illuminate\Support\Facades\Session;
+    use App\Services\Localization\HowFarALanguageIs;
+
+    $far = HowFarALanguageIs::of(code: $lang);
+    $isEnglish = $lang === 'en';
+    $itsName = languageNameForItsReaders(code: $lang, name: $languageName);
 @endphp
 @extends('layouts.admin.app')
 
@@ -10,191 +14,107 @@
 @endpush
 
 @section('content')
-    @php($direction = Session::get('direction') === "rtl" ? 'right' : 'left')
+    <x-k.area name="system" />
     <div class="content container-fluid">
+        <x-k.page-header :title="translate('the_texts_of') . ': ' . $itsName" :back="route('admin.system-setup.language.index')" :backLabel="translate('Back to Language Setup')">
+            <x-slot:actions>
+                @if(config('app.mode') != 'demo')
+                    <button type="button" class="k-btn k-btn--secondary" data-bs-toggle="modal" data-bs-target="#warning-modal">
+                        <x-k.icon name="sparkles" :size="16" /> {{ translate('translate_the_new_ones_automatically') }}
+                    </button>
+                @else
+                    <button type="button" class="k-btn k-btn--secondary call-demo-alert">
+                        <x-k.icon name="sparkles" :size="16" /> {{ translate('translate_the_new_ones_automatically') }}
+                    </button>
+                @endif
+            </x-slot:actions>
+        </x-k.page-header>
 
-        <div class="mb-4 pb-2">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('View Translations -')}} {{ $languageName . '(' . $lang . ')' }}
-            </h1>
-
-            <a href="{{route('admin.system-setup.language.index')}}" class="d-flex mt-2 gap-1 align-items-center text-decoration-none">
-                <i class="fi fi-rr-arrow-small-left mt-1 fs-5"></i>
-                <span class="text text-capitalize">{{translate('Back to Language Setup')}}</span>
-            </a>
-        </div>
-
-        <div class="card">
-            <div class="card-body">
-                <div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3">
-                    <i class="fi fi-sr-info text-warning"></i>
-                    <span>
-                        {{ translate('After_change_or_type') }} <strong>{{ translate('_translated_value') }}</strong> {{ translate('_or_click') }} <strong> {{ translate('Auto_Translate') }}</strong>{{ translate('_button') }},{{ translate('_make_sure_you_click') }}<strong> {{ translate('Save_Button') }}</strong> {{ translate('_to_save_the_changes.') }}
-                    </span>
-                </div>
-
-                <div class="card">
-                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3 border-0">
-                        <h3 class="m-0">{{translate('Language Content Table')}}</h3>
-                        <div class="d-flex flex-wrap flex-sm-nowrap align-items-center gap-3">
-                            <div>
-                                <div class="form-group">
-                                    <div class="input-group">
-                                        <input id="searchLanguage" type="search" class="form-control" placeholder="{{ translate('Search_Language') }}">
-                                        <div class="input-group-append search-submit">
-                                            <button type="submit">
-                                                <i class="fi fi-rr-search"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            @if(config('app.mode') != 'demo')
-                                <button class="btn btn-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#warning-modal">
-                                    <i class="fi fi-sr-language-exchange"></i>
-                                    {{ translate('Translate_All') }}
-                                </button>
-                            @else
-                                <button class="btn btn-primary text-nowrap call-demo-alert">
-                                    <i class="fi fi-sr-language-exchange"></i>
-                                    {{ translate('Translate_All') }}
-                                </button>
-                            @endif
-                        </div>
-                    </div>
-                    <div class="card-body pt-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table" id="dataTable" width="100%" cellspacing="0">
-                                <thead class="bg-white">
-                                <tr>
-                                    <th class="max-width-100px border-0">{{translate('SL')}}</th>
-                                    <th class="width-400px border-0">{{translate('key')}}</th>
-                                    <th class="max-width-300px border-0">{{translate('value')}}</th>
-                                    <th class="max-width-150px border-0">{{translate('auto_translate')}}</th>
-                                    <th class="max-width-150px border-0">{{translate('update')}}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td colspan="5" class="text-center">
-                                            <i class="fa fa-spinner fa-spin"></i> {{ translate('Loading') }}...
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+        <section class="k-lines__head">
+            <div class="k-lines__letter" aria-hidden="true" style="--k-told: {{ $far['share'] }}">{{ HowFarALanguageIs::letterOf(code: $lang, name: $languageName) }}</div>
+            <div class="k-lines__said">
+                @if ($isEnglish)
+                    <h2>{{ translate('this_is_the_wording_every_other_language_is_translated_from') }}</h2>
+                @elseif ($far['english'] > 0)
+                    <h2>{{ translate('texts_still_in_english') }}: <b class="k-num" data-k-lines-left>{{ number_format($far['english']) }}</b></h2>
+                    <p>{{ translate('these_come_first_write_each_beside_its_english_text') }}</p>
+                @else
+                    <h2>{{ translate('everything_here_is_translated') }}</h2>
+                @endif
+                <p>{{ translate('a_line_that_was_changed_is_lit_until_it_is_saved') }}
+                    @if ($far['unmet'] > 0){{ translate('more_texts_join_when_a_page_with_them_is_first_opened_in_this_language') }}: <span class="k-num">{{ number_format($far['unmet']) }}</span>.@endif</p>
             </div>
+        </section>
+
+        <div class="k-lines">
+            <div class="k-lines__tools">
+                <div class="k-search">
+                    <x-k.icon name="search" :size="15" />
+                    <input id="searchLanguage" type="search" class="k-input" placeholder="{{ translate('look_in_texts_and_their_names') }}" aria-label="{{ translate('look_in_texts_and_their_names') }}">
+                </div>
+                @unless ($isEnglish)
+                    <div class="k-lines__which" role="group" aria-label="{{ translate('filter') }}">
+                        <button type="button" class="k-quick" data-k-lines="" aria-current="true">{{ translate('all') }}</button>
+                        <button type="button" class="k-quick" data-k-lines="1">{{ translate('still_in_english') }}</button>
+                        <button type="button" class="k-quick" data-k-lines="0">{{ translate('already_translated') }}</button>
+                    </div>
+                @endunless
+            </div>
+            <table class="k-lines__table" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                <tr>
+                    <th>{{ translate('SL') }}</th>
+                    <th>{{ $isEnglish ? translate('key') : translate('english') }}</th>
+                    <th>{{ $itsName }}</th>
+                    <th>{{ translate('update') }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr><td colspan="4" class="k-lines__waits"><x-k.waiting /></td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <div class="modal fade language-complete-modal" id="complete-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <x-k.dialog id="warning-modal" :title="translate('translate_the_new_ones_automatically')" :lead="translate('new_texts_are_sent_to_the_translation_service_and_what_it_answers_replaces_them') . ': ' . number_format($totalMessages)" scene="hourglass">
+        <div class="modal-footer">
+            <button type="button" class="k-btn k-btn--secondary" data-bs-dismiss="modal">{{ translate('cancel') }}</button>
+            @if(config('app.mode') != 'demo')
+                <button type="button" class="k-btn k-btn--primary" data-bs-dismiss="modal" id="translating-modal-start">{{ translate('start_translating') }}</button>
+            @else
+                <button type="button" class="k-btn k-btn--primary call-demo-alert" data-bs-dismiss="modal">{{ translate('start_translating') }}</button>
+            @endif
+        </div>
+    </x-k.dialog>
+
+    <div class="modal fade language-complete-modal k-dialog k-dialog--narrow" id="translating-modal" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="translating-name" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-body text-center">
-                    <div class="py-5">
-                        <div class="mb-4">
-                            <img src="{{dynamicAsset('public/assets/back-end/img/language-complete.png')}}" alt="">
-                        </div>
-                        <h4 class="mb-3">
-                            {{ translate('Your_file_has_been_successfully_translated') }}
-                        </h4>
-                        <p class="mb-4 text-9EADC1 max-w-362px mx-auto translateCountSuccess"></p>
-                    </div>
+            <div class="modal-content k-translating">
+                <div class="progress-circle-container">
+                    <svg class="progress-circle" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle class="bg" cx="50" cy="50" r="45" pathLength="100"></circle>
+                        <circle class="progress translating-modal-success-bar" cx="50" cy="50" r="45" pathLength="100"></circle>
+                    </svg>
+                    <strong class="translating-modal-success-rate k-num">0%</strong>
                 </div>
+                <h2 id="translating-name">{{ translate('translating_now') }}</h2>
+                <?php
+                    $getDuration = isset($totalMessages) ? ((($totalMessages / 60) / 60) / 30) : 0;
+                ?>
+                @if($totalMessages <= 0)
+                    <p>{{ translate('All_new_message_are_translated') }}</p>
+                @else
+                    <p>{{ translate('at_most_minutes') }}: <span class="k-num">{{ max(1, (int) ceil($getDuration * 60)) }}</span></p>
+                @endif
+                <p>{{ translate('please_do_not_close_the_browser_or_this_page') }}</p>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="warning-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-body">
-                    <div class="d-flex gap-3 align-items-center mb-3">
-                        <div>
-                            <img src="{{ dynamicAsset('public/assets/back-end/img/invalid-icon.png') }}" alt="">
-                        </div>
-                        <div class="w-0 flex-grow-1">
-                            <h3>{{ translate('warning') }}!</h3>
-                            <p class="mb-0">
-                                {{ translate('are_you_sure,_want_to_start_auto_translation') }} ?
-                            </p>
-                        </div>
-                    </div>
-                    <div class="d-flex justify-content-end gap-3">
-                        @if(config('app.mode') != 'demo')
-                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="translating-modal-start">
-                                {{ translate('Continue') }}
-                            </button>
-                        @else
-                            <button type="button" class="btn btn-primary call-demo-alert" data-bs-dismiss="modal">
-                                {{ translate('Continue') }}
-                            </button>
-                        @endif
-
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            {{ translate('cancel') }}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <div class="modal fade language-complete-modal" id="translating-modal" data-backdrop="static"
-         data-keyboard="false" aria-labelledby="languageCompleteModalLabel" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-body text-center">
-                    <div class="py-5 px-sm-2">
-                        <div class="progress-circle-container mb-4">
-                            <svg class="progress-circle spinner-border border-0 w-43px h-100" width="100" height="100" viewBox="0 0 100 100">
-                                <circle class="bg" cx="50" cy="50" r="45"></circle>
-                                <circle class="progress" cx="50" cy="50" r="45"></circle>
-                            </svg>
-                        </div>
-                        <h4 class="mb-2">
-                            <?php
-                                $getDuration = isset($totalMessages) ? ((($totalMessages / 60) / 60) / 30) : 0;
-                                $getHours = floor($getDuration);
-                                $getMinutes = round(($getDuration - $getHours) * 60);
-                            ?>
-
-                            @if($totalMessages <= 0)
-                                {{ translate('All_new_message_are_translated') }}
-                            @elseif($getDuration < 1)
-                                {{ translate('Translating_may_take_up_to') }} {{ $getMinutes }} {{ translate('minutes') }}
-                            @elseif($getDuration >= 1)
-                                @if($getMinutes == 0)
-                                    {{ translate('Translating_may_take_up_to') }} {{ $getHours }} {{ translate('hour') }}
-                                @else
-                                    {{ translate('Translating_may_take_up_to') }} {{ $getHours }} {{ translate('hour') }} {{ $getMinutes }} {{ translate('minutes') }}
-                                @endif
-                            @endif
-
-                        </h4>
-                        <p class="mb-4">
-                            {{ translate('please_do_not_close_the_browser_or_this_page') }}
-                        </p>
-                        <div class="max-w-215px mx-auto">
-                            <div class="d-flex flex-wrap mb-1 justify-content-between font-semibold text-dark">
-                                <span>{{ translate('in_Progress') }}</span>
-                                <span class="translating-modal-success-rate">{{ translate('0%') }}</span>
-                            </div>
-                            <div class="progress mb-3 h-5px">
-                                <div class="progress-bar bg-success rounded-pill translating-modal-success-bar" style="width: 0%"></div>
-                            </div>
-                        </div>
-                        <p class="mb-4 text-9EADC1">
-                            {{ translate('translating_all_the_content_may_take_some_time.') }} {{ translate('if_you_encounter_any_issues_during_the_translation_process,_please_contact_your_administrator.') }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-k.dialog id="complete-modal" class="language-complete-modal" size="narrow" :title="translate('Your_file_has_been_successfully_translated')" scene="rings">
+        <p class="translateCountSuccess modal-body"></p>
+        <div class="modal-footer"><a class="k-btn k-btn--primary" href="{{ route('admin.system-setup.language.translate', ['lang' => $lang]) }}">{{ translate('done') }}</a></div>
+    </x-k.dialog>
 
     <span id="total-messages-of-current-language"
           data-total="{{ $totalMessages }}"
@@ -215,15 +135,18 @@
           data-success-text="{{translate('text_updated_successfully')}}">
     </span>
     <span id="get-data-table-route-and-text"
+          data-save="{{ translate('save') }}"
+          data-suggest="{{ translate('suggest') }}"
+          data-english="{{ translate('still_in_english') }}"
           data-route="{{ route('admin.system-setup.language.translate.list', ['lang' => $lang]) }}"
           data-page-length="{{ \App\Enums\PagedList::sizeOrTheShopsDefault() }}"
-          data-info="{{ translate('showing').' '.'_START_'.' '.translate('To').' '.'_END_'.' '.translate('of').' '.'_TOTAL_'.' '.translate('entries') }}"
-          data-info-empty="{{ translate('showing').' '. 0 .translate('To').' '. 0 .' ' .translate('of').' '. 0 .' '.translate('entries') }}"
-          data-info-filtered="{{ translate('filtered').' '.'_MAX_'.' '.translate('total_entries') }}"
+          data-info="{{ translate('showing').' '.'_START_'.'–'.'_END_'.' '.translate('of').' '.'_TOTAL_' }}"
+          data-info-empty=""
+          data-info-filtered="{{ '' }}"
           data-empty-table="{{  translate('no_data_found') }}"
           data-zero-records="{{ translate('no_matching_data_found') }}"
           data-search="{{ translate('search').':' }}"
-          data-length-menu="{{ translate('show').'_MENU_'.translate('entries')  }}"
+          data-length-menu="{{ '_MENU_' }}"
           data-paginate-first="{{translate('first')}}"
           data-paginate-last="{{translate('last')}}"
           data-paginate-next="{{translate('next')}}"

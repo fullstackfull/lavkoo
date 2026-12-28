@@ -81,7 +81,7 @@
                     @csrf
                     <input type="hidden" name="version_id" value="{{ $latestDraft->id }}">
                     <x-k.field :label="translate('or_at_a_time_you_choose')" for="publish-at-{{ $latestDraft->id }}" :hint="$clock->labelOf($theme)">
-                        <input type="datetime-local" name="publish_at" id="publish-at-{{ $latestDraft->id }}" class="k-input">
+                        <span class="k-day"><b class="k-day__said">{{ translate('choose_a_day_and_an_hour') }}</b><x-k.icon name="calendar" :size="16" /><input type="datetime-local" name="publish_at" id="publish-at-{{ $latestDraft->id }}"></span>
                     </x-k.field>
                     @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'k-select'])
                     <button type="submit" class="k-btn k-btn--secondary k-btn--block">{{ translate('publish_later') }}</button>

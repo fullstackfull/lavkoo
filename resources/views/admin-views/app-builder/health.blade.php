@@ -5,15 +5,19 @@
 @section('content')
     @php
         $shapes = app(\App\Services\Theme\SectionRegistry::class)->types();
+        $serverLacks = count(array_filter($infra, static fn (array $check): bool => !$check['ok']));
         $nameOf = static fn (?string $type): string => translate($shapes[$type]['label'] ?? 'section');
     @endphp
     <div class="content container-fluid k-studio">
         @include('admin-views.app-builder._nav', ['current' => 'health', 'title' => translate('experience_health'), 'subtitle' => translate('everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything')])
 
         {{-- Detection only (§58): every row names what to open, none rewrites anything. The line runs even while nothing is wrong, and stumbles once for each finding. --}}
-        <section class="k-beat {{ $findings === [] ? '' : 'is-ill' }}" aria-label="{{ translate('findings') }}">
-            <svg class="k-beat__line" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="{{ 'M0 30' . collect(range(0, 5))->map(static fn (int $beat): string => $beat < count($findings) ? 'h42l8 -26l14 50l10 -38l8 14h18' : 'h40q6 -9 12 0h8l3 -11l5 20l4 -9h28')->implode('') }}" /></svg>
-            <h2>{{ $findings === [] ? translate('nothing_is_quietly_wrong') : translate('findings') . ': ' . count($findings) }}</h2>
+        <section class="k-beat {{ $findings === [] && $serverLacks === 0 ? '' : 'is-ill' }}" aria-label="{{ translate('findings') }}">
+            <svg class="k-beat__line" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="{{ 'M0 30' . collect(range(0, 5))->map(static fn (int $beat): string => $beat < count($findings) + $serverLacks ? 'h42l8 -26l14 50l10 -38l8 14h18' : 'h40q6 -9 12 0h8l3 -11l5 20l4 -9h28')->implode('') }}" /></svg>
+            <h2>
+                @if ($findings !== []){{ translate('findings') }}: <span class="k-num">{{ count($findings) }}</span>
+                @else{{ translate($serverLacks === 0 ? 'nothing_is_quietly_wrong' : 'the_design_is_sound_and_the_server_needs_attention') }}@endif
+            </h2>
             @forelse ($findings as $finding)
                 @if ($loop->first)<ul class="k-beat__found">@endif
                 <li class="is-{{ $finding['severity'] }}">
@@ -25,21 +29,21 @@
                 </li>
                 @if ($loop->last)</ul>@endif
             @empty
-                <p>{{ translate('every_check_passed') }}</p>
+                @if ($serverLacks === 0)<p>{{ translate('every_check_passed') }}</p>@endif
             @endforelse
+            @if ($serverLacks > 0)<a class="k-beat__to" href="#ab-server">{{ translate('what_the_server_lacks') }}: <span class="k-num">{{ $serverLacks }}</span> <x-k.icon name="chevron-down" :size="16" /></a>@endif
         </section>
 
         {{-- The decision trace (§60) as the page itself: its sections, what a kind of shopper is not shown, and the campaigns where they stand today. --}}
         <section class="k-looking" aria-labelledby="ab-dressing">
             <div class="k-looking__said">
                 <h2 class="k-title" id="ab-dressing">{{ translate('what_is_dressing_the_home_page') }}</h2>
-                @if ($at)<p class="k-looking__at"><x-k.icon name="clock" :size="16" /> <span dir="ltr" class="k-num">{{ $at->format('Y-m-d H:i') }}</span></p>@endif
 
                 {{-- Time-travel (§61): evaluate the same windows as of another moment. --}}
                 <form method="get" class="k-looking__ask">
                     <label for="ab-at">{{ translate('preview_as_of') }}</label>
                     <span class="k-joined">
-                        <input type="datetime-local" id="ab-at" name="at" aria-label="{{ translate('preview_as_of') }}" class="k-input" value="{{ $at?->format('Y-m-d\TH:i') }}">
+                        <span class="k-day"><b class="k-day__said">{{ translate('choose_a_day_and_an_hour') }}</b><x-k.icon name="calendar" :size="16" /><input type="datetime-local" id="ab-at" name="at" value="{{ $at?->format('Y-m-d\TH:i') }}"></span>
                         <button type="submit" class="k-btn k-btn--secondary">{{ translate('evaluate') }}</button>
                     </span>
                     @if ($at)<a href="{{ route('admin.app-builder.health') }}" class="k-btn k-btn--ghost k-btn--sm">{{ translate('back_to_now') }}</a>@endif
@@ -64,7 +68,7 @@
             <div class="k-looking__glass" aria-hidden="true">
                 <div class="k-phone"><div class="k-phone__screen"><div class="k-pagephone__drawn">
                     @foreach ($homePage as $part)
-                        <span class="{{ $part['shown'] ? '' : 'is-away' }} {{ $part['campaign'] ? 'is-campaign' : '' }}"><x-k.shape :of="$shapes[$part['type']]['preview'] ?? 'block'" /></span>
+                        <span class="{{ $part['shown'] ? '' : 'is-away' }} {{ $part['campaign'] ? 'is-campaign' : '' }}"><x-k.shape :kind="$part['type']" :of="$shapes[$part['type']]['preview'] ?? 'block'" /></span>
                     @endforeach
                 </div></div></div>
             </div>
@@ -106,7 +110,7 @@
             </div>
         </section>
 
-        <section class="k-under">
+        <section class="k-under" id="ab-server">
             <h2 class="k-title">{{ translate('server_readiness') }}</h2>
             @include('admin-views.app-builder._readiness', ['checks' => $infra])
         </section>

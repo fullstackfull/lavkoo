@@ -1,0 +1,200 @@
+<?php
+
+namespace Tests\Feature\Analytics;
+
+use App\Http\Controllers\Admin\Telemetry\AnalyticsController;
+use App\Services\Analytics\AnalyticsEvent;
+use App\Services\Analytics\AnalyticsPermissionService;
+use App\Services\Analytics\CampaignService;
+use App\Services\Analytics\Reporting\AnalyticsReporting;
+use App\Services\Analytics\Reporting\TakingsByCurrency;
+use App\Services\Analytics\Reporting\VisitsOverTime;
+use App\Services\Analytics\Reporting\WaysThroughTheShop;
+use App\Services\Analytics\Reporting\WhatEachCurrencyTook;
+use App\Services\Analytics\Reporting\WhatEachWayEarned;
+use App\Services\Analytics\Reporting\WhenTheShopIsBusy;
+use App\Services\Analytics\Reporting\Window;
+use App\Services\Analytics\Reporting\WordsOfTheVisits;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\BuildsSellerMarketWorld;
+use Tests\Support\BuildsTheAnalyticsTables;
+use Tests\Support\RestoresLanguageFiles;
+use Tests\TestCase;
+
+/** What the pages of the analytics read for their drawings: only customers, each currency by itself, and the days a figure can really be known for. */
+class WhatThePagesOfTheVisitsTellTest extends TestCase
+{
+    use BuildsSellerMarketWorld;
+    use BuildsTheAnalyticsTables;
+    use RestoresLanguageFiles;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->rememberLanguageFiles();
+        $this->buildSellerMarketWorld();
+        $this->buildTheAnalyticsTables();
+        config(['analytics.enabled' => true]);
+        Carbon::setTestNow('2026-12-20 12:00:00');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        $this->restoreLanguageFiles();
+        $this->tearDownTheAnalyticsTables();
+        $this->tearDownSellerMarketWorld();
+
+        parent::tearDown();
+    }
+
+    public function test_the_hours_are_counted_from_customers_only(): void
+    {
+        $this->aVisit(at: '2026-12-17 21:10:00', session: ['orders' => 1]);
+        $this->aVisit(at: '2026-12-17 21:50:00');
+        $this->aVisit(at: '2026-12-17 09:00:00', session: ['is_bot' => 1]);
+        $this->aVisit(at: '2026-12-17 09:00:00', session: ['is_internal' => 1]);
+
+        $busy = app(WhenTheShopIsBusy::class)->of($this->week());
+
+        $this->assertSame(2, $busy['visits'][4][21]);
+        $this->assertSame(1, $busy['orders'][4][21]);
+        $this->assertSame(2, array_sum(array_map(array_sum(...), $busy['visits'])));
+    }
+
+    public function test_what_was_taken_stays_in_its_currency_and_the_old_word_for_none_is_the_base_currency(): void
+    {
+        $this->aVisit(at: '2026-12-19 10:00:00', session: ['source' => 'google', 'orders' => 1], sold: [100, 'SAR']);
+        $this->aVisit(at: '2026-12-19 11:00:00', session: ['source' => 'google', 'orders' => 1], sold: [50, 'single_c']);
+        $this->aVisit(at: '2026-12-19 12:00:00', session: ['source' => 'instagram', 'orders' => 1], sold: [12.831, 'KWD']);
+        Artisan::call('analytics:rollup', ['--date' => '2026-12-20', '--days' => 2]);
+
+        $tills = app(WhatEachCurrencyTook::class)->in($this->week());
+        $this->assertSame(['SAR', 'KWD'], array_keys($tills));
+        $this->assertSame([150.0, 2], [$tills['SAR']['revenue'], $tills['SAR']['orders']]);
+        $this->assertSame([12.831, 1], [$tills['KWD']['revenue'], $tills['KWD']['orders']]);
+        $this->assertCount(7, $tills['SAR']['days']);
+
+        $earned = app(WhatEachWayEarned::class)->by(way: 'source', window: $this->week());
+        $this->assertSame(['orders' => 2, 'revenue' => 150.0], $earned['google']['SAR']);
+        $this->assertSame(['orders' => 1, 'revenue' => 12.831], $earned['instagram']['KWD']);
+        $this->assertSame('SAR', app(TakingsByCurrency::class)->codeOf(recorded: null));
+    }
+
+    /** The single orders are forgotten long before the days are, so a longer window has no number of orders for a currency, and says none. */
+    public function test_a_window_longer_than_the_events_are_kept_counts_no_orders_in_a_currency(): void
+    {
+        $this->aVisit(at: '2026-12-19 10:00:00', session: ['orders' => 1], sold: [100, 'SAR']);
+        Artisan::call('analytics:rollup', ['--date' => '2026-12-20', '--days' => 2]);
+
+        $till = app(WhatEachCurrencyTook::class)->in(Window::make('365d'))['SAR'];
+
+        $this->assertSame(100.0, $till['revenue']);
+        $this->assertNull($till['orders']);
+    }
+
+    public function test_the_ways_are_told_in_the_order_they_were_walked(): void
+    {
+        foreach (range(1, 3) as $hour) {
+            $this->aVisit(at: "2026-12-18 1{$hour}:00:00", pages: ['/', '/products', '/products', '/product/{slug}']);
+        }
+        $this->aVisit(at: '2026-12-18 20:00:00', pages: ['/blog/{slug}']);
+
+        $told = app(WaysThroughTheShop::class)->of($this->week());
+
+        $this->assertSame(4, $told['visits']);
+        $this->assertSame(['steps' => ['home', 'list', 'product'], 'visits' => 3, 'share' => 75.0], $told['ways'][0]);
+    }
+
+    public function test_a_single_day_is_drawn_by_its_hours_and_a_year_by_its_months(): void
+    {
+        $this->aVisit(at: '2026-12-20 09:00:00');
+
+        $day = app(VisitsOverTime::class)->of(Window::between('2026-12-20', '2026-12-20'), []);
+        $this->assertCount(24, $day['values']);
+        $this->assertSame(1, $day['values'][9]);
+        $this->assertSame([], $day['before'], 'where there was nothing before, nothing is drawn beside it');
+
+        $year = Window::make('365d');
+        $drawn = app(VisitsOverTime::class)->of($year, app(AnalyticsReporting::class)->trend($year));
+        $this->assertLessThanOrEqual(13, count($drawn['values']));
+    }
+
+    public function test_the_live_page_knows_who_is_where_and_puts_the_app_together(): void
+    {
+        $this->aVisit(at: '2026-12-20 11:58:00', session: ['exit_path' => '/shop-cart']);
+        $this->aVisit(at: '2026-12-20 11:40:00', session: ['exit_path' => '/shop-cart']);
+        $this->aVisit(at: '2026-12-20 11:59:00', session: ['exit_path' => '/api/v1/cart']);
+        $this->aVisit(at: '2026-12-20 11:59:00', session: ['exit_path' => '/api/v1/products/latest']);
+        $this->aVisit(at: '2026-12-20 11:59:00', session: ['exit_path' => '/shop-cart', 'is_bot' => 1]);
+
+        $pages = collect(app(AnalyticsReporting::class)->live()['pages'])->keyBy('path');
+
+        $this->assertSame(['here' => 1, 'people' => 2], array_intersect_key($pages['/shop-cart'], ['here' => 0, 'people' => 0]));
+        $this->assertSame(2, $pages['/api']['people']);
+        $this->assertCount(2, $pages);
+    }
+
+    public function test_an_address_the_app_asked_is_no_place_a_reader_is_told(): void
+    {
+        $event = static fn (?string $path, ?string $kind = null, ?string $id = null): object => (object) ['path' => $path, 'entity_type' => $kind, 'entity_id' => $id];
+
+        $this->assertSame('', WordsOfTheVisits::ofPlace(event: $event('/api/v1/cart')));
+        $this->assertSame(translate('the_basket'), WordsOfTheVisits::ofPlace(event: $event('/shop-cart')));
+        $this->assertSame('Rose water', WordsOfTheVisits::ofPlace(event: $event('/product/{slug}', 'product', '7'), names: [7 => 'Rose water']));
+    }
+
+    public function test_the_days_of_ones_own_travel_with_the_window(): void
+    {
+        $this->assertSame(['range' => '30d'], Window::make('30d')->asked());
+        $this->assertSame(['from' => '2026-12-14', 'to' => '2026-12-20'], $this->week()->asked());
+    }
+
+    /** Eight fields filled in for nothing is what a refused link cost before. */
+    public function test_a_refused_campaign_link_keeps_what_was_filled_in(): void
+    {
+        $this->mock(AnalyticsPermissionService::class)->shouldReceive('can')->andReturn(true);
+        $this->mock(CampaignService::class)->shouldReceive('create')->andReturn(['ok' => false, 'error' => 'a_campaign_name_is_required', 'campaign' => null]);
+        $request = Request::create(uri: '/admin/analytics/campaign', method: 'POST', parameters: ['utm_source' => 'whatsapp', 'utm_medium' => 'social']);
+        $request->setLaravelSession(app('session.store'));
+        app()->instance('request', $request);
+
+        app(AnalyticsController::class)->storeCampaign($request);
+
+        $this->assertSame('whatsapp', session()->getOldInput('utm_source'));
+        $this->assertSame('social', session()->getOldInput('utm_medium'));
+    }
+
+    private function week(): Window
+    {
+        return Window::between('2026-12-14', '2026-12-20');
+    }
+
+    /**
+     * @param array<string, mixed> $session
+     * @param array{0: float|int, 1: string|null}|null $sold
+     * @param list<string> $pages
+     */
+    private function aVisit(string $at, array $session = [], ?array $sold = null, array $pages = []): void
+    {
+        $sequence = DB::table('analytics_sessions')->count() + 1;
+        $visit = ['visitor_id' => "visitor-{$sequence}", 'is_bot' => 0, 'is_internal' => 0];
+        $id = DB::table('analytics_sessions')->insertGetId([
+            ...$visit, 'session_id' => "session-{$sequence}", 'started_at' => $at, 'last_activity_at' => $at, 'last_seen_at' => $at, 'source' => 'direct', 'pageviews' => count($pages), ...$session,
+        ]);
+
+        foreach ($pages as $page) {
+            DB::table('analytics_events')->insert([...$visit, 'session_id' => $id, 'name' => AnalyticsEvent::PAGE_VIEWED, 'path' => $page, 'occurred_at' => $at]);
+        }
+
+        if ($sold !== null) {
+            DB::table('analytics_events')->insert([
+                ...$visit, 'session_id' => $id, 'name' => AnalyticsEvent::ORDER_PLACED, 'entity_type' => 'order', 'entity_id' => (string) $id, 'value' => $sold[0], 'currency' => $sold[1], 'occurred_at' => $at,
+            ]);
+        }
+    }
+}
