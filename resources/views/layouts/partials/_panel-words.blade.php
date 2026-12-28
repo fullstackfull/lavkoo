@@ -13,6 +13,8 @@
         'forward' => translate('next'),
         'format' => translate('text_format'),
         'choose' => translate('select'),
+        'turn_on' => translate('turn_on'),
+        'turn_off' => translate('turn_off'),
         'whole_period' => translate('whole_period'),
         'start_of_the_period' => translate('start_of_the_period'),
         'end_of_the_period' => translate('end_of_the_period'),

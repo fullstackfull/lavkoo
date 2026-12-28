@@ -6,7 +6,7 @@
 @endphp
 @if ($customer)
     <x-k.avatar :name="$customer->f_name . ' ' . $customer->l_name" />
-    <p class="k-served"><b><bdi>{{ $customer->f_name . ' ' . $customer->l_name }}</bdi></b><a href="tel:{{ $customer->phone }}" dir="ltr">{{ $customer->phone }}</a>@if ($livesAt)<span><bdi>{{ $livesAt }}</bdi></span>@endif</p>
+    <p class="k-served"><b><bdi>{{ $customer->f_name . ' ' . $customer->l_name }}</bdi></b><a href="tel:{{ $customer->phone }}" dir="ltr">{{ $customer->phone }}</a>@if ($livesAt)<span dir="auto" title="{{ $livesAt }}">{{ $livesAt }}</span>@endif</p>
 @else
     <span class="k-served__mark"><x-k.icon name="smile" :size="20" /></span>
     <p class="k-served"><b>{{ translate('Walk-In-Customer') }}</b><span>{{ translate('the_sale_is_written_without_a_name') }}</span></p>

@@ -247,3 +247,52 @@
 .k-trial__looks { display: grid; gap: 18px; .k-version__frame { aspect-ratio: auto; min-height: 158px; } .k-version__words p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .k-version__goods i { max-height: 30px; } &.is-over bdi { color: var(--p-bad); } .k-version__words b { font-size: 16px; } }
 @media (max-width: 767px) { .k-trial { padding: 20px 18px; } .k-trial__head .k-group__do { width: 100%; } .k-trial__share { grid-template-columns: minmax(0, 1fr) 52px; span { grid-column: 1 / -1; } } .k-trial__shares { flex-wrap: wrap; small { flex-basis: 100%; } } }
 .k-trial.k-stage { max-height: 1800px; }
+
+// ---- the platform and a shop as two rings: linked, they share what the discount costs; apart, the platform pays it alone
+.k-bond { --k-ring: 100px; --k-band: 9px; display: flex; flex: none; > span { position: relative; display: grid; flex: none; align-content: center; justify-items: center; width: var(--k-ring); height: var(--k-ring); border-radius: 50%; line-height: 1.25; } b { font-size: 21px; font-weight: 600; color: var(--p-text); } small { padding-inline: 4px; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--p-text-2); } }
+.k-bond__one, .k-bond.is-linked .k-bond__one::after { border: var(--k-band) solid var(--p-em); .k-night & { border-color: var(--p-sand); } }
+.k-bond__two { margin-inline-start: 14px; border: var(--k-band) dotted var(--p-shelf); opacity: .9; }
+.k-bond.is-linked { .k-bond__two { z-index: 1; margin-inline-start: calc(var(--k-ring) * -.13); border: var(--k-band) solid var(--p-sand); opacity: 1; .k-night & { border-color: #f7f4ea; } } .k-bond__one::after { content: ""; position: absolute; z-index: 2; inset: calc(var(--k-band) * -1); border-radius: 50%; clip-path: inset(0 0 50% 0); } }
+.k-pact { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); align-items: start; gap: 30px 44px; margin-bottom: 24px; padding: 28px 30px; }
+.k-pact.k-stage .k-bond { --k-ring: 124px; b { font-size: 25px; } small { font-size: 12.5px; } }
+.k-pact.k-stage { align-items: center; max-height: none; }
+.k-pact .k-pact__asks { margin: 16px 0 0; font-size: 15px; line-height: 1.7; color: var(--p-text); small { display: block; font-size: 13.5px; color: var(--p-text-2); } }
+.k-pact__shops { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; > li { display: flex; align-items: center; gap: 24px; margin: 0; > div:last-child { min-width: 0; } } h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--p-text); } p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--p-text); } small { font-size: 13px; line-height: 1.7; color: var(--p-text-2); } }
+.k-pact__always, .k-pact__past { margin-top: 38px; > h2 { margin: 0 0 18px; font-size: 20px; font-weight: 600; color: var(--p-text); } }
+.k-pact__always .k-pact__shops { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+.k-pact__past { code { padding: 1px 8px; border-radius: 8px; background: var(--p-fill); color: var(--p-text-2); font-size: 12.5px; } small { display: block; font-size: 13px; color: var(--p-muted); } }
+@media (max-width: 767px) { .k-pact.k-stage .k-bond { --k-ring: 96px; b { font-size: 20px; } small { font-size: 11px; } } .k-pact { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; } .k-pact__shops > li { gap: 16px; align-items: flex-start; } .k-bond { --k-ring: 74px; --k-band: 7px; b { font-size: 16px; } small { font-size: 10.5px; } } .k-bond:not(.is-linked) .k-bond__two { margin-inline-start: 6px; } }
+@media (max-width: 480px) { .k-pact__shops > li { flex-direction: column; } }
+
+// ---- a message as it arrives: the phone of a customer, who writes, and the bubble
+.k-texted { width: min(286px, 100%); .k-phone__screen { grid-template-rows: auto 1fr; min-height: 430px; background: #ece5d6; } &.is-sms .k-phone__screen { background: #fbfdf9; } }
+.k-texted__from { display: flex; align-items: center; gap: 10px; padding: 34px 14px 12px; background: #0b3b2a; color: #f7f4ea; font-size: 14px; .k-avatar { width: 32px; height: 32px; font-size: 12px; } .is-sms & { background: #e6ede4; color: #06291b; } }
+.k-texted__talk { display: grid; align-content: end; gap: 8px; padding: 14px 12px 18px; }
+.k-bubble { position: relative; width: fit-content; min-width: 96px; max-width: 94%; margin: 0; padding: 10px 14px; border-radius: 4px 18px 18px 18px; background: #fff; color: #06291b; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; box-shadow: 0 1px 2px rgb(6 41 27 / .16); [dir="rtl"] & { border-radius: 18px 4px 18px 18px; } p { display: grid; margin: 0; } p + p { margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgb(6 41 27 / .16); } small { font-size: 11.5px; color: #5c7468; } bdi { justify-self: start; font-weight: 600; } .is-sms & { background: #e6ede4; box-shadow: none; } }
+.k-bubble b { padding: 0 6px; border-radius: 8px; background: rgb(199 151 92 / .28); font-weight: 600; }
+// ---- what the messages leave through
+.k-sends { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 20px; padding: 14px 20px; border-radius: 26px; background: var(--p-fill); h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--p-text); } p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); } }
+.k-sends__mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 2px dashed var(--p-shelf); color: var(--p-muted); .is-lit > & { border: 0; background: var(--p-lamp); color: var(--p-lamp-ink); } }
+.k-sends__said { flex: 1 1 300px; min-width: 0; }
+.k-sends__markets { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; li { display: grid; padding: 3px; border-radius: 50%; border: 2px dashed var(--p-shelf); &:not(.is-lit) img { opacity: .45; filter: grayscale(1); } &.is-lit { border: 2px solid var(--p-em); } } }
+// ---- who left a basket, the last one first
+.k-leftbehind { padding: 24px 26px; }
+.k-leftbehind__head { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 18px; h2 { grid-column: 1 / -1; margin: 0; font-size: 20px; font-weight: 600; color: var(--p-text); } }
+.k-leftbehind__all { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin: 14px 14px 0; font-size: 14px; font-weight: 600; color: var(--p-text); cursor: pointer; input { margin: 0; } }
+.k-leftbehind .k-leftbehind__since { display: flex; align-items: center; gap: 14px; margin: 18px 14px 8px; font-size: 13px; font-weight: 600; color: var(--p-muted); &::after { content: ""; flex: 1; height: 2px; background: radial-gradient(circle, var(--p-shelf) 1px, transparent 1.2px) 0 50% / 8px 2px repeat-x; } }
+.k-leftbehind__list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.k-leftbehind__note { margin: 16px 14px 0; font-size: 13px; color: var(--p-muted); }
+.k-left { display: grid; grid-template-columns: auto auto minmax(0, 1.4fr) minmax(0, 1fr) minmax(84px, auto); align-items: center; gap: 14px; margin: 0; padding: 10px 14px; border-radius: 20px; cursor: pointer; transition: background-color var(--p-base); &:hover { background: var(--p-fill); } &:has(:checked) { background: var(--p-fill-2); } input { margin: 0; } span > b { display: block; font-size: 15px; font-weight: 600; color: var(--p-text); } small { font-size: 13px; color: var(--p-text-2); } time { font-size: 13px; color: var(--p-text-2); text-align: end; } }
+.k-left__who { small { display: block; width: fit-content; } em { display: block; font-size: 12.5px; font-style: normal; color: var(--p-warn); } }
+@media (max-width: 767px) { .k-leftbehind { padding: 20px 14px; } .k-left { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 10px; .k-left__what { grid-column: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } time { grid-column: 4; grid-row: 1; } } }
+@media (max-width: 767px) { .k-sends { display: grid; grid-template-columns: auto minmax(0, 1fr); > :nth-child(n + 3) { grid-column: 1 / -1; justify-self: start; } } }
+// ---- may a customer be written to: the number, and the day WhatsApp leaves open
+.k-reach { display: grid; gap: 18px; padding: 24px 26px; h2, h3, p { margin: 0; } h2 { font-size: 20px; font-weight: 600; color: var(--p-text); } }
+.k-reach__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px; .k-btn { margin-top: 28px; min-height: 44px; } }
+.k-reach__answer { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--p-line); h3 { font-size: 18px; font-weight: 600; color: var(--p-text); } > p { font-size: 15px; line-height: 1.7; color: var(--p-text-2); } .k-facts { margin-top: 8px; } }
+.k-reach__do { display: flex; flex-wrap: wrap; gap: 12px; }
+.k-hours__strokes { display: flex; align-items: flex-end; gap: clamp(3px, .7%, 8px); height: 44px; i { flex: 1; height: 24px; border-radius: 4px; background: var(--p-shelf); opacity: .55; &:nth-child(6n + 1) { height: 34px; } &.is-left { height: 40px; background: var(--p-em); opacity: 1; } } }
+.k-hours p { margin-top: 8px; font-size: 14px; color: var(--p-text); }
+.k-texted__when { justify-self: center; margin: 0; padding: 4px 12px; border-radius: 12px; background: rgb(255 255 255 / .6); font-size: 11.5px; color: #415c50; text-align: center; }
+.k-bubble span { white-space: pre-wrap; }
+@media (max-width: 575px) { .k-reach { padding: 20px 18px; } .k-reach__ask { grid-template-columns: minmax(0, 1fr); .k-btn { margin-top: 0; } } }

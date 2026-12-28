@@ -302,6 +302,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_NEXT_STEP_OF_A_CAMPAIGN = 'CampaignCalendar::stateOf() says which of five states a campaign is in, and _campaign.blade.php offers every status the rules allow';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/theme-sections/types/before_after.blade.php :: .ml-ba__after' => 'the photograph is still there under this name; the script moves the seam (--lk-at on the figure) and the sheet cuts the photograph at it',
         'resources/views/admin-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when $billingAddress->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when $order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
@@ -363,12 +364,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/seo-settings/robots-meta-content.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/seo-settings/sitemap.blade.php :: .custom_upload_input' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/seo-settings/sitemap.blade.php :: .placeholder-image' => self::A_CLASS_OF_THE_OLD_LOOK,
-        'resources/views/admin-views/customer/list.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
-        'resources/views/admin-views/marketplace/commission-rules.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/marketplace/product-moderation.blade.php :: #note' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
-        'resources/views/admin-views/operational-costs/contracts/rule-form.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/seo-settings/redirects.blade.php :: #from_path' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
-        'resources/views/admin-views/seo-settings/redirects.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/seo-settings/redirects.blade.php :: #match_type' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/seo-settings/redirects.blade.php :: #note' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/seo-settings/redirects.blade.php :: #redirect-cancel-edit' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
@@ -378,7 +375,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/seo-settings/redirects.blade.php :: data-active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/seo-settings/redirects.blade.php :: data-match' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/seo-settings/redirects.blade.php :: data-note' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
-        'resources/views/admin-views/shipping/cross-border-route-rates.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
         'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field baidu_webmaster_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field bing_webmaster_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field google_search_console_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,

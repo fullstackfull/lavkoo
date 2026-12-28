@@ -2,6 +2,8 @@
 
 namespace App\Services\Commerce;
 
+use Illuminate\Support\Facades\Session;
+
 /**
  * A rule said as a person says it: "number of orders is more than 3". The rows of the form, the lists and the words of a refusal all speak from here.
  */
@@ -89,7 +91,7 @@ final class RuleWords
     /** "and" before the next condition: Arabic writes it onto the word that follows. */
     public static function andThen(): string
     {
-        return self::within(translate('and')) . (getDefaultLanguage() === 'sa' ? '' : ' ');
+        return self::within(translate('and')) . (Session::get('direction') === 'rtl' ? '' : ' ');
     }
 
     /** The value of a rule as it is read; the names of what stands for a number come in $names. */

@@ -11,7 +11,7 @@
             @if (!empty($card['image']))<div class="lk-column__media">@include('theme-sections.partials.picture', ['card' => $card, 'section' => $s])</div>@endif
             @if (!empty($card['title']))<h3>{{ $card['title'] }}</h3>@endif
             @if (!empty($card['body']))<p>{{ $card['body'] }}</p>@endif
-            @if (!empty($card['link']))<a class="ml-viewall" href="{{ $card['link'] }}">{{ $card['button_text'] ?: translate('read_more') }}</a>@endif
+            @if (!empty($card['link']))<a class="ml-viewall" href="{{ $card['link'] }}">{{ $card['button_text'] ?: translate('read_more') }}<x-lk.icon name="arrow-end" directional /></a>@endif
         </div>
     @endforeach
 </div>

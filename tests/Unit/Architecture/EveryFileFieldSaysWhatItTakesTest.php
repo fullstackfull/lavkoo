@@ -51,7 +51,8 @@ class EveryFileFieldSaysWhatItTakesTest extends TestCase
         }
 
         $this->assertSame([], $wrong);
-        $this->assertGreaterThan(130, $asked, 'The survey hardly sees a field any more; it fell under 150 when one form of the brands took the place of a form in every drawer.');
+        // A floor that shows the census still reads. It was 150 while the page that makes a thing and the page that changes it each wrote the same field; they share one form now.
+        $this->assertGreaterThan(100, $asked);
     }
 
     public function test_a_field_lets_every_format_be_chosen_that_it_says_it_takes(): void
