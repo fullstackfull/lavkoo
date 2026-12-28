@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
 use App\Http\Controllers\Admin\Marketplace\InventoryAdjustmentController;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
+use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
+use App\Http\Controllers\Admin\OperationalCosts\InvoiceController;
+use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
@@ -282,6 +285,18 @@ final class StaffProductInventory
         ProductCostController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
             'reason' => 'A cost layer is what one product cost us in one warehouse, so it follows the product (StaffCountryProductRowScope on InventoryCostLayer), and recording one is judged by the product AND the warehouse. Every action has a rule in StaffCostRoutes.',
+        ],
+        ProfitabilityController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The page of one sale prints the names of the products of its lines and is judged by the sale it names; the list and its export are refused to a restricted employee. Every action has a rule in StaffCostRoutes.',
+        ],
+        CostEntryController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Prints the names of the products a cost entry was shared out over, beside their amounts, and reads nothing else of a product (ProductNames). The entry itself carries no market.',
+        ],
+        InvoiceController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Prints the names of the products the lines of a company\'s invoice are about, for the same reason. The invoice itself carries no market.',
         ],
         OperationalCostsReturnController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',

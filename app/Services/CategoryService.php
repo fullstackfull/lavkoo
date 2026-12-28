@@ -25,7 +25,7 @@ class CategoryService
             'parent_id' => $request->get('parent_id', 0),
             'position' => $request['position'] ?? 0,
             'priority' => $request['priority'] ?? 0,
-            'home_status' => 1,
+            'home_status' => $request['home_status'] ?? 1,
         ];
     }
 

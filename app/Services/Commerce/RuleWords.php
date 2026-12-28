@@ -2,6 +2,8 @@
 
 namespace App\Services\Commerce;
 
+use Illuminate\Support\Facades\Session;
+
 /**
  * A rule said as a person says it: "number of orders is more than 3". The rows of the form, the lists and the words of a refusal all speak from here.
  */
@@ -19,6 +21,67 @@ final class RuleWords
         };
     }
 
+    /** What a rule about a product reads, as the subject of its sentence. */
+    public static function ofTheProduct(string $field): string
+    {
+        return match ($field) {
+            'price' => translate('the_price_of_theirs'),
+            'stock' => translate('the_pieces_in_stock'),
+            'discount' => translate('the_discount_on_them'),
+            'category' => translate('the_category_of_theirs'),
+            'brand' => translate('the_brand_of_theirs'),
+            'featured' => translate('the_featured_mark_is_on'),
+            'created_at' => translate('the_day_they_were_added'),
+            'rating' => translate('the_stars_of_theirs'),
+            'sales_30d' => translate('the_sales_in_the_last_30_days'),
+            'views_30d' => translate('the_views_in_the_last_30_days'),
+            'carted_30d' => translate('the_times_put_in_a_cart_in_the_last_30_days'),
+            'wishlist_count' => translate('the_customers_who_keep_them_as_favourite'),
+            default => CommerceWords::of(word: $field),
+        };
+    }
+
+    /** The order a collection stands in. */
+    public static function ofTheOrder(string $sort): string
+    {
+        return match ($sort) {
+            'sales_30d' => translate('most_sold_first'),
+            'views_30d' => translate('most_viewed_first'),
+            'carted_30d' => translate('most_put_in_a_cart_first'),
+            'rating' => translate('best_rated_first'),
+            'wishlist_count' => translate('most_kept_as_favourite_first'),
+            'newest' => translate('newest_first'),
+            'price_low' => translate('cheapest_first'),
+            'price_high' => translate('dearest_first'),
+            default => CommerceWords::of(word: $sort),
+        };
+    }
+
+    /** One of the ready lists of the shop. */
+    public static function ofTheSource(string $source): string
+    {
+        return match ($source) {
+            'featured' => translate('featured_products'),
+            'best_selling' => translate('best_selling'),
+            'new_arrival' => translate('new_arrivals'),
+            'top_rated' => translate('top_rated'),
+            default => CommerceWords::of(word: $source),
+        };
+    }
+
+    /**
+     * A rule of a collection whole: "price is less than 100".
+     *
+     * @param array<string, array<int, string>> $names of the categories and brands, by field
+     */
+    public static function ofTheRule(array $rule, array $names = []): string
+    {
+        $field = $rule['field'] ?? '';
+        $subject = self::within(self::ofTheProduct(field: $field));
+
+        return $field === 'featured' ? $subject : implode(' ', [$subject, self::within(CommerceWords::of(word: $rule['operator'] ?? '')), self::valueOf(rule: $rule, names: $names[$field] ?? [])]);
+    }
+
     /** A word as it stands inside a sentence and not at its head. */
     public static function within(string $word): string
     {
@@ -28,7 +91,7 @@ final class RuleWords
     /** "and" before the next condition: Arabic writes it onto the word that follows. */
     public static function andThen(): string
     {
-        return self::within(translate('and')) . (getDefaultLanguage() === 'sa' ? '' : ' ');
+        return self::within(translate('and')) . (Session::get('direction') === 'rtl' ? '' : ' ');
     }
 
     /** The value of a rule as it is read; the names of what stands for a number come in $names. */
@@ -38,6 +101,7 @@ final class RuleWords
         $value = $rule['value'] ?? '';
 
         return match (true) {
+            ($rule['operator'] ?? '') === 'within_last_days' && is_numeric($value) => countOf(of: 'day', count: (int) $value),
             !is_array($value) => $written($value),
             ($rule['operator'] ?? '') === 'between' => implode(' ' . self::within(translate('and')) . ' ', array_map($written, $value)),
             default => implode(getDefaultLanguage() === 'en' ? ', ' : '، ', array_map($written, $value)),

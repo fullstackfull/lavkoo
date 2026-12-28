@@ -160,25 +160,29 @@
         "name": "Admin mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/partials/customer-mail-inline-menu.blade.php": {
         "name": "Customer mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/partials/delivery-man-mail-inline-menu.blade.php": {
         "name": "Delivery man mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/partials/vendor-mail-inline-menu.blade.php": {
         "name": "Vendor mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-activation.blade.php": {
         "name": "Account activation",

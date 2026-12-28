@@ -10,6 +10,7 @@ use App\Exports\CategoryListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\SubCategoryUpdateRequest;
 use App\Http\Requests\Admin\SubCategoryAddRequest;
+use App\Services\Catalogue\CategoryTree;
 use App\Services\CategoryService;
 use App\Services\SeoMetaInfoService;
 use App\Traits\PaginatorTrait;
@@ -43,35 +44,15 @@ class SubCategoryController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $parentCategoryIDs = $request['categories'] ?? [];
-
-        if ($request['sort_by'] == 'latest') {
-            $orderBy = ['created_at' => 'desc'];
-        } elseif ($request['sort_by'] == 'oldest') {
-            $orderBy = ['created_at' => 'asc'];
-        } elseif ($request['sort_by'] == 'a-z') {
-            $orderBy = ['name' => 'asc'];
-        } elseif ($request['sort_by'] == 'z-a') {
-            $orderBy = ['name' => 'desc'];
-        } else  {
-            $orderBy = ['updated_at' => 'desc'];
-        }
-
         $categories = $this->categoryRepo->getListWhereIn(
-            orderBy: $orderBy,
+            orderBy: $this->orderAskedFor(request: $request),
             searchValue: requestString('searchValue') ?: null,
-            filters: ['position' => 1],
-            whereIn: ['parent_id' => $parentCategoryIDs],
-            relations: ['parent'],
+            filters: ['position' => CategoryTree::SUB],
+            whereIn: ['parent_id' => $request['categories'] ?? []],
+            relations: ['parent' => fn ($parent) => $parent->withCount('childes')],
             dataLimit: PagedList::sizeOrTheShopsDefault());
 
-        $categoriesWithTrans = $this->categoryRepo->getListWhereIn(
-            orderBy: $orderBy,
-            searchValue: requestString('searchValue') ?: null,
-            filters: ['position' => 1],
-            whereIn: ['parent_id' => $parentCategoryIDs],
-            relations: ['translations', 'seo'],
-            dataLimit: PagedList::sizeOrTheShopsDefault());
+        $categories->loadCount(['subCategoryProduct', 'childes']);
 
         $parentCategories = $this->categoryRepo->getListWhere(
             orderBy: ['name' => 'asc'],
@@ -88,7 +69,8 @@ class SubCategoryController extends BaseController
 
         return view('admin-views.category.sub-category-view', [
             'categories' => $categories,
-            'categoriesWithTrans' => $categoriesWithTrans,
+            'heights' => CategoryTree::heights(),
+            'neighbours' => CategoryTree::neighbours(height: CategoryTree::SUB),
             'parentCategories' => $parentCategories,
             'filterParentCategories' => $filterParentCategories,
             'languages' => $languages,
@@ -126,24 +108,11 @@ class SubCategoryController extends BaseController
 
     public function getExportList(Request $request): BinaryFileResponse
     {
-        $parentCategoryIDs = $request['categories'] ?? [];
-        if ($request['sort_by'] == 'latest') {
-            $orderBy = ['created_at' => 'desc'];
-        } elseif ($request['sort_by'] == 'oldest') {
-            $orderBy = ['created_at' => 'asc'];
-        } elseif ($request['sort_by'] == 'a-z') {
-            $orderBy = ['name' => 'asc'];
-        } elseif ($request['sort_by'] == 'z-a') {
-            $orderBy = ['name' => 'desc'];
-        } else  {
-            $orderBy = ['updated_at' => 'desc'];
-        }
-
         $subCategories = $this->categoryRepo->getListWhereIn(
-            orderBy: $orderBy,
+            orderBy: $this->orderAskedFor(request: $request),
             searchValue: requestString('searchValue') ?: null,
-            filters: ['position' => 1],
-            whereIn: ['parent_id' => $parentCategoryIDs],
+            filters: ['position' => CategoryTree::SUB],
+            whereIn: ['parent_id' => $request['categories'] ?? []],
             dataLimit: 'all');
 
         $active = $subCategories->where('home_status', 1)->count();
@@ -181,5 +150,18 @@ class SubCategoryController extends BaseController
             'hiddenCount' => max(0, $hiddenCount),
             'totalCategories' => $totalCategories,
         ]);
+    }
+
+    /** @return array<string, string> the order that was asked for, or else branch by branch, as they stand in the tree */
+    private function orderAskedFor(Request $request): array
+    {
+        return match ($request['sort_by']) {
+            'latest' => ['created_at' => 'desc'],
+            'oldest' => ['created_at' => 'asc'],
+            'updated' => ['updated_at' => 'desc'],
+            'a-z' => ['name' => 'asc'],
+            'z-a' => ['name' => 'desc'],
+            default => ['parent_id' => 'asc', 'priority' => 'asc', 'id' => 'asc'],
+        };
     }
 }

@@ -229,9 +229,16 @@ document.addEventListener("DOMContentLoaded", () => {
             showOnly(results.map(({ id, text }) => {
                 const item = written[0].cloneNode(false);
                 item.dataset.id = id;
-                item.textContent = text;
+                writeChoice(item, text);
                 return item;
             }));
+        };
+
+        // "Name (+966...)": the number is read from left to right, also inside Arabic.
+        const writeChoice = (item, text) => {
+            const [, name, phone] = text.match(/^(.*) \((\+?[\d\s-]+)\)$/u) || [null, text];
+            const island = (words, direction) => Object.assign(document.createElement("bdi"), { textContent: words, dir: direction });
+            item.replaceChildren(island(name, "auto"), ...(phone ? [" (", island(phone, "ltr"), ")"] : []));
         };
 
         const showOnly = (found) => {

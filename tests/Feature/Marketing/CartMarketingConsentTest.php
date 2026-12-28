@@ -90,7 +90,7 @@ class CartMarketingConsentTest extends MarketingConsentTestCase
         // `resources/lang/<locale>/new-messages.php` on every send. Spelling it out again would pin whatever the next
         // placeholder happens to be; asking for the translation pins that the sentence is assembled from a real one.
         $this->assertSame(
-            'Cart marketing sent successfully to 1 customer(s). ' . translate('skipped_for_lack_of_whatsapp_marketing_consent') . ': 1.',
+            translate('the_message_was_handed_over_for_this_many_customers') . ': 1. ' . translate('skipped_for_lack_of_whatsapp_marketing_consent') . ': 1.',
             (string) $response->getSession()->get('success'),
         );
         $this->assertSame(
@@ -98,6 +98,21 @@ class CartMarketingConsentTest extends MarketingConsentTestCase
             translate('skipped_for_lack_of_whatsapp_marketing_consent'),
             'the English of the skip clause changed; an administrator reads this sentence',
         );
+    }
+
+    /** Nothing was sent, so the answer is not the green one, and the list said beforehand who has not agreed. */
+    public function test_a_send_that_reached_nobody_does_not_say_it_was_sent(): void
+    {
+        $this->switchConsentOn();
+        $silent = $this->makeCustomer(email: 'wa-only-silent@example.test', phone: '+966500000014');
+        $this->makeAbandonedCart(customerId: (int) $silent->id, groupId: 'wa-group-only-silent');
+
+        $response = $this->send(customerIds: [(int) $silent->id]);
+
+        $this->assertSame([], $this->chatwoot->phonesSentTo());
+        $this->assertNull($response->getSession()->get('success'));
+        $this->assertStringStartsWith(translate('nothing_was_sent'), (string) $response->getSession()->get('error'));
+        $this->assertStringEndsWith(': 1.', (string) $response->getSession()->get('error'));
     }
 
     /** Agreeing to marketing e-mail is not agreeing to a WhatsApp template. */
@@ -154,7 +169,7 @@ class CartMarketingConsentTest extends MarketingConsentTestCase
 
         $this->assertEqualsCanonicalizing(['+966500000007', '+966500000008'], $this->chatwoot->phonesSentTo());
         // The message an administrator reads is the message they read before this branch.
-        $this->assertSame('Cart marketing sent successfully to 2 customer(s).', (string) $response->getSession()->get('success'));
+        $this->assertSame(translate('the_message_was_handed_over_for_this_many_customers') . ': 2.', (string) $response->getSession()->get('success'));
     }
 
     /**

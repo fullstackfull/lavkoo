@@ -83,6 +83,7 @@ final class CostLabels
         'tier_mode_flat', 'tier_mode_per_unit',
         'condition_cities', 'condition_countries', 'condition_payment_methods', 'condition_sales_channels', 'condition_service_levels',
         'condition_min_weight_kg', 'condition_max_weight_kg', 'condition_min_value', 'condition_max_value',
+        'paid_by_cash_on_delivery', 'paid_by_cod', 'paid_by_prepaid', 'paid_by_digital_payment', 'paid_by_wallet',
 
         // Profitability.
         'profit_dimension_product', 'profit_dimension_order', 'profit_dimension_channel', 'profit_dimension_provider',

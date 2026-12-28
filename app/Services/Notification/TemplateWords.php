@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Services\Notification;
+
+use App\Services\Marketing\MarketingUnsubscribeLink;
+use Locale;
+
+/** What a template of the chat provider is told and when it leaves, in the words of the panel. */
+final class TemplateWords
+{
+    public static function ofTheField(?string $field): string
+    {
+        return match ($field) {
+            'customer.f_name' => translate('first_name_of_the_customer'),
+            'customer.l_name' => translate('last_name_of_the_customer'),
+            'customer.full_name' => translate('full_name_of_the_customer'),
+            'customer.phone' => translate('phone_of_the_customer'),
+            'customer.email' => translate('email_of_the_customer'),
+            'billing.phone' => translate('phone_of_the_billing_address'),
+            'shipping.phone' => translate('phone_of_the_shipping_address'),
+            'cart.items_count' => translate('how_many_pieces_lie_in_the_cart'),
+            'cart.total' => translate('cart_total'),
+            'order.id' => translate('number_of_the_order'),
+            'order.order_amount' => translate('amount_of_the_order'),
+            'order.order_status' => translate('state_of_the_order'),
+            'order.payment_status' => translate('state_of_the_payment'),
+            'order.payment_method' => translate('payment_method'),
+            'vendor.f_name' => translate('first_name_of_the_vendor'),
+            'vendor.l_name' => translate('last_name_of_the_vendor'),
+            'vendor.phone' => translate('phone_of_the_vendor'),
+            MarketingUnsubscribeLink::TEMPLATE_FIELD => translate('link_to_stop_these_messages'),
+            null, '' => translate('nothing_is_chosen_for_it'),
+            default => $field,
+        };
+    }
+
+    public static function ofTheEvent(?string $event): string
+    {
+        return match ($event) {
+            'order_created' => translate('when_a_customer_places_an_order'),
+            'order_status_changed' => translate('when_the_state_of_an_order_changes'),
+            'cart_marketing' => translate('when_you_send_it_from_the_page_of_cart_marketing'),
+            null, '' => translate('nothing_starts_it_yet'),
+            default => $event,
+        };
+    }
+
+    /** The provider names a language "ar" or "en_US". */
+    public static function ofTheLanguage(string $language): string
+    {
+        return class_exists(Locale::class) ? (Locale::getDisplayLanguage($language, $language) ?: $language) : $language;
+    }
+}

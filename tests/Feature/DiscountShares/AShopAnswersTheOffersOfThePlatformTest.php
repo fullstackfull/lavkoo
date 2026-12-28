@@ -223,7 +223,8 @@ class AShopAnswersTheOffersOfThePlatformTest extends ApiAddressTestCase
 
         $page = $this->get(route('admin.coupon.agreements'))->assertOk()->assertSee($forAll->code)->assertSee('35%');
 
-        $page->assertSeeInOrder([$forAll->code, 'The first pharmacy', 'Agreed', 'The first pharmacy', 'Waiting for an answer', 'The second pharmacy', 'Waiting for an answer'], false);
+        $waits = 'It has not answered. Until it agrees, the platform pays the whole discount.';
+        $page->assertSeeInOrder(['The first pharmacy', $waits, 'The second pharmacy', $waits, $forAll->code, 'The first pharmacy', 'It agreed to pay its part.', 'Every other shop', $waits], false);
         $this->assertSame(['GET', 'HEAD'], app('router')->getRoutes()->getByName('admin.coupon.agreements')->methods());
     }
 
