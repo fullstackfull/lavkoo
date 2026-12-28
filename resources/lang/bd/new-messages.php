@@ -6971,4 +6971,9 @@ return [
 	'take_it_home_with_a_rider' => 'রাইডার বা কুরিয়ারে পাঠান',
 	'bought_at_the_till_before' => 'এ পর্যন্ত কাউন্টার ক্রয়',
 	'a_sale_without_a_name_keeps_its_status' => 'এই বিক্রয়ে গ্রাহকের নাম নেই, তাই এর অবস্থা ও পেমেন্ট যেমন লেখা হয়েছে তেমনই থাকে।',
+	'issued_by' => 'ইস্যুকারী',
+	'stamp_and_signature' => 'সিল ও স্বাক্ষর',
+	'given_back_to' => 'যাকে ফেরত দেওয়া হয়েছে',
+	'a_credit_note_goes_with_its_invoice' => 'এই নোটটি এর চালানের সঙ্গে রাখুন: এটি চালান থেকে উপরের পরিমাণ কমায়।',
+	'invoice_total' => 'চালানের মোট',
 ];

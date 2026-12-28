@@ -15162,4 +15162,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'take_it_home_with_a_rider' => 'أرسله مع مندوب أو شركة شحن',
 	'bought_at_the_till_before' => 'مشترياته من نقطة البيع',
 	'a_sale_without_a_name_keeps_its_status' => 'كُتب هذا البيع بلا اسم عميل، فتبقى حالته ودفعه كما سُجّلا.',
+	'issued_by' => 'جهة الإصدار',
+	'stamp_and_signature' => 'الختم والتوقيع',
+	'given_back_to' => 'رُدّ المبلغ إلى',
+	'a_credit_note_goes_with_its_invoice' => 'يُحفظ هذا الإشعار مع فاتورته، فهو يخصم منها المبلغ المذكور.',
+	'invoice_total' => 'قيمة الفاتورة',
 ];

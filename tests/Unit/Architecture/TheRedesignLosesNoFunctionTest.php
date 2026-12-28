@@ -227,6 +227,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_MAP_NOBODY_OPENED = 'no button of the page opened this window and nothing drew the map in it';
 
+    private const THE_INVOICE_ASKS_AT_ITS_HEAD = 'the paper asks the same once at its head, or in x-paper.party and x-paper.issuer, and prints every line it printed; .main-content was a width for the old sheet';
+
     private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
 
     private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
@@ -234,6 +236,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const ONLY_THIS_RECEIPT_IS_EMPTIED = 'the button asked and emptied in one press, every held sale with it; now it asks, and empties the receipt that lies on the counter';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $billingAddress->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->offlinePayments' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->order_type != \'default_type\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->order_type == \'POS\' || $order->order_type == \'pos\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->order_type == \'default_type\' && $order?->is_shipping_free != 1' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_due_payment_status == \'paid\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_return_payment_status == \'returned\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && $order?->latestEditHistory' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && ($order?->latestEditHistory?->order_due_payment_status == "paid" || $order?->latestEditHistory?->order_due_…' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order[\'payment_method\'] == \'cash_on_delivery\' && $order[\'bring_change_amount\'] > 0' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $shipping->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/pos/order/order-details.blade.php :: #location_map_canvas' => self::THE_MAP_NOBODY_OPENED,
         'resources/views/admin-views/pos/order/order-details.blade.php :: .custom-select' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
         'resources/views/admin-views/pos/order/order-details.blade.php :: data-placeholder' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,

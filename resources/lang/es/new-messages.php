@@ -14137,4 +14137,9 @@ return [
 	'take_it_home_with_a_rider' => 'Envíalo con un repartidor o una mensajería',
 	'bought_at_the_till_before' => 'Compras en caja',
 	'a_sale_without_a_name_keeps_its_status' => 'Esta venta se registró sin nombre de cliente, así que su estado y su pago quedan como se anotaron.',
+	'issued_by' => 'Emitida por',
+	'stamp_and_signature' => 'Sello y firma',
+	'given_back_to' => 'Devuelto a',
+	'a_credit_note_goes_with_its_invoice' => 'Guarde esta nota con su factura: le descuenta el importe indicado.',
+	'invoice_total' => 'Total de la factura',
 ];

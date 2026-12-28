@@ -17714,4 +17714,9 @@ return [
 	'take_it_home_with_a_rider' => 'Send it with a rider or a courier',
 	'bought_at_the_till_before' => 'Counter sales so far',
 	'a_sale_without_a_name_keeps_its_status' => 'This sale was written without a customer\'s name, so its status and payment stay as they were recorded.',
+	'issued_by' => 'Issued by',
+	'stamp_and_signature' => 'Stamp and signature',
+	'given_back_to' => 'Given back to',
+	'a_credit_note_goes_with_its_invoice' => 'Keep this note with its invoice: it takes the amount above off it.',
+	'invoice_total' => 'Invoice total',
 ];

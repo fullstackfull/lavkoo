@@ -6822,4 +6822,9 @@ return [
 	'take_it_home_with_a_rider' => 'राइडर या कूरियर से भेजें',
 	'bought_at_the_till_before' => 'अब तक काउंटर खरीद',
 	'a_sale_without_a_name_keeps_its_status' => 'यह बिक्री बिना ग्राहक के नाम के लिखी गई, इसलिए इसकी स्थिति और भुगतान वैसे ही रहते हैं।',
+	'issued_by' => 'जारीकर्ता',
+	'stamp_and_signature' => 'मुहर और हस्ताक्षर',
+	'given_back_to' => 'जिसे लौटाया गया',
+	'a_credit_note_goes_with_its_invoice' => 'इस नोट को इसके चालान के साथ रखें: यह चालान से ऊपर लिखी राशि घटाता है।',
+	'invoice_total' => 'चालान का कुल',
 ];
