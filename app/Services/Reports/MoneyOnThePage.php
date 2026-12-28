@@ -50,6 +50,15 @@ final class MoneyOnThePage
         return !$this->isMany() || self::keyOf(countedIn: $countedIn) === $this->opened;
     }
 
+    /** The country that trades in the currency, where it is the only one, so that a line can be called by it. A shop that is closed today still sold in its money. */
+    public static function countryOf(mixed $countedIn): ?string
+    {
+        $code = orderCurrencyCode(order: $countedIn);
+        $countries = array_keys(array_filter((array) config('gcc.storefronts.countries'), static fn (array $shop): bool => ($shop['currency'] ?? null) === $code && !isset($shop['country'])));
+
+        return count($countries) === 1 ? (string) $countries[0] : null;
+    }
+
     /** What a part of the page wears that is counted in one of the currencies. */
     public function marks(mixed $countedIn): HtmlString
     {
