@@ -1,102 +1,57 @@
-{{--
-    Request debugger: an id in, everything the system recorded about that one request out.
-
-    The Errors page tells developers to keep the X-Request-Id because it is what makes a failure
-    findable. This is where it becomes findable. The lookup is exact on purpose — an id either
-    matches or it does not, and a search that helpfully widened to "around that time" would return
-    another request's stack trace with the confidence of an exact match.
---}}
-
+{{-- One number in, everything that was written down about that request out. A number either matches or not: nothing near it is shown instead. --}}
 @php($lookup = $data['lookup'] ?? ['state' => 'waiting', 'note' => null, 'errors' => [], 'trace' => null, 'spans' => []])
-
-<x-k.card :title="translate('look_up_a_request')">
-    <form method="get" class="row g-2 align-items-end">
-        <div class="col-md-8">
-            <label class="form-label fs-12 mb-1" for="request-id">{{ translate('request_id') }}</label>
-            <input id="request-id" name="request_id" class="form-control form-control-sm" maxlength="40"
-                   value="{{ $lookup['id'] ?? '' }}" placeholder="a1b2c3d4e5f60718">
-        </div>
-        <div class="col-md-2">
-            <button class="btn btn-primary btn-sm w-100">{{ translate('look_up') }}</button>
-        </div>
-    </form>
-    @if (!empty($lookup['note']))
-        <p class="mon-note">{{ translate($lookup['note']) }}.</p>
-    @endif
-</x-k.card>
+<form method="get" class="k-pane k-number">
+    <label for="request-id">{{ translate('number_of_the_request') }}</label>
+    <div>
+        <input type="search" id="request-id" name="request_id" class="form-control" maxlength="40" dir="ltr" value="{{ $lookup['id'] ?? '' }}" placeholder="a1b2c3d4e5f60718" autocomplete="off">
+        <button class="k-btn k-btn--primary">{{ translate('find_it') }}</button>
+    </div>
+    <p>{{ match ($lookup['state']) {
+        'invalid' => translate('such_a_number_has_only_the_figures_0_to_9_and_the_letters_a_to_f'),
+        'failed' => translate('the_records_could_not_be_read'),
+        'not_found' => translate('nothing_is_written_down_under_this_number_a_request_that_did_not_fail_leaves_no_trace_and_old_ones_are_cleared_away'),
+        default => translate('it_stands_in_the_answer_as_x_request_id'),
+    } }}</p>
+    @if ($lookup['state'] === 'failed')<small dir="ltr">{{ $lookup['note'] }}</small>@endif
+</form>
 
 @if (($lookup['state'] ?? '') === 'ok')
     @if ($lookup['trace'])
         @php($trace = $lookup['trace'])
-        <x-k.card :title="translate('the_request')">
-            <div class="k-stats">
-                <x-k.stat :label="translate('route')" :value="$trace['route'] ?: '—'" icon="orders"
-                          :caption="$trace['method'] . ' · ' . ($trace['status'] ?? '—')" />
-                <x-k.stat :label="translate('total')" :value="($trace['duration_ms'] ?? '—') . ' ms'" icon="clock"
-                          :caption="translate('kept_because') . ': ' . translate($trace['captured_because'])" />
-                <x-k.stat :label="translate('database')" :value="($trace['db_ms'] ?? '—') . ' ms'" icon="catalog"
-                          :caption="($trace['db_queries'] ?? 0) . ' ' . translate('queries')" />
-                <x-k.stat :label="translate('external')" :value="($trace['external_ms'] ?? '—') . ' ms'" icon="external" />
-                <x-k.stat :label="translate('started')" :value="$trace['started_at']" icon="trend-up"
-                          :caption="$trace['release'] ? translate('release') . ' ' . $trace['release'] : null" />
-            </div>
-        </x-k.card>
-
-        @if (!empty($lookup['spans']))
-            <x-k.card :title="translate('where_the_time_went')">
-                <div class="k-table-wrap">
-                    <table class="k-table k-table--compact">
-                        <thead><tr>
-                            <th>{{ translate('span') }}</th><th>{{ translate('kind') }}</th>
-                            <th class="k-table__num">{{ translate('at') }}</th>
-                            <th class="k-table__num">{{ translate('took') }}</th>
-                        </tr></thead>
-                        <tbody>
-                        @foreach ($lookup['spans'] as $span)
-                            <tr>
-                                <td>{{ $span['name'] }}</td>
-                                <td><code>{{ $span['kind'] }}</code></td>
-                                <td class="k-table__num k-num">{{ $span['start_offset_ms'] }} ms</td>
-                                <td class="k-table__num k-num">{{ $span['duration_ms'] }} ms</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </x-k.card>
-        @endif
+        <section class="k-pane k-page">
+            <p class="k-signature" dir="ltr">@include('admin-views.telemetry.developer._verb', ['method' => $trace['method']]) @include('admin-views.telemetry.developer._address', ['path' => $trace['route'] ?: '—']) <b class="k-num">{{ $trace['status'] }}</b></p>
+            <x-k.figures :rows="[
+                ['label' => translate('altogether'), 'value' => ($trace['duration_ms'] ?? '—') . ' ms'],
+                ['label' => translate('in_the_database') . ' (' . ($trace['db_queries'] ?? 0) . ')', 'value' => ($trace['db_ms'] ?? '—') . ' ms'],
+                ['label' => translate('waiting_for_others'), 'value' => ($trace['external_ms'] ?? '—') . ' ms'],
+                ['label' => translate('began'), 'value' => dateForItsReaders(date: $trace['started_at'], format: 'j F، g:i a')],
+            ]" />
+            <p class="k-note">{{ translate('kept_because') }}: {{ translate($trace['captured_because']) }}@if ($trace['release']) · {{ translate('release') }} <bdi>{{ $trace['release'] }}</bdi>@endif</p>
+            @if (!empty($lookup['spans']))
+                @php($whole = max(1, (float) $trace['duration_ms'], ...array_map(fn (array $span): float => (float) $span['start_offset_ms'] + (float) $span['duration_ms'], $lookup['spans'])))
+                <h2>{{ translate('where_the_time_went') }}</h2>
+                <ol class="k-falls" dir="ltr">
+                    @foreach ($lookup['spans'] as $span)
+                        <li style="--k-from: {{ round((float) $span['start_offset_ms'] / $whole, 4) }}; --k-long: {{ round((float) $span['duration_ms'] / $whole, 4) }}"><span title="{{ $span['name'] }}">{{ $span['name'] }}</span><code>{{ $span['kind'] }}</code><i aria-hidden="true"></i><b class="k-num">{{ $span['duration_ms'] }} ms</b></li>
+                    @endforeach
+                </ol>
+            @endif
+        </section>
     @else
-        <x-k.card :title="translate('the_request')">
-            <x-k.empty icon="info" :title="translate('no_trace_was_kept_for_this_request')"
-                       :text="translate('traces_carry_a_correlation_id_rather_than_a_request_id_so_a_request_that_did_not_fail_has_no_join_to_its_trace')" />
-        </x-k.card>
+        <p class="k-manual__lead">{{ translate('its_course_was_not_kept_only_what_failed_in_it') }}</p>
     @endif
-
-    @if (!empty($lookup['errors']))
-        <x-k.card :title="translate('what_failed')">
-            @foreach ($lookup['errors'] as $error)
-                <h3 class="mon-heading">
-                    <span class="mon-pill mon-pill--critical">{{ $error['status'] ?? '—' }}</span>
-                    {{ $error['method'] }} {{ $error['route'] ?: '—' }}
-                    <small class="mon-metric__source">{{ $error['created_at'] }}</small>
-                </h3>
-                <p class="mon-note">
-                    <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'group' => $error['group_id']]) }}">
-                        {{ translate('open_this_error_group') }}
-                    </a>
-                </p>
-                @if ($error['context'] !== '')
-                    <details class="mon-metric__remedy"><summary>{{ translate('request_context') }}</summary>
-                        <pre style="white-space:pre-wrap">{{ $error['context'] }}</pre>
-                    </details>
-                @endif
-                @if ($error['stack_trace'] !== '')
-                    <details class="mon-metric__remedy"><summary>{{ translate('stack_trace') }}</summary>
-                        <pre style="white-space:pre-wrap">{{ $error['stack_trace'] }}</pre>
-                    </details>
-                @endif
-            @endforeach
-            <p class="mon-note">{{ translate('everything_here_is_redacted_before_it_is_drawn_a_stack_trace_is_a_reliable_place_to_find_a_token') }}.</p>
-        </x-k.card>
-    @endif
+    @foreach ($lookup['errors'] ?? [] as $error)
+        <section class="k-pane k-page">
+            <h2>{{ translate('what_failed') }}</h2>
+            <p class="k-signature" dir="ltr">@include('admin-views.telemetry.developer._verb', ['method' => $error['method']]) @include('admin-views.telemetry.developer._address', ['path' => $error['route'] ?: '—']) <b class="k-num is-bad">{{ $error['status'] ?? '—' }}</b></p>
+            <p>{{ dateForItsReaders(date: $error['created_at'], format: 'j F Y، g:i a') }} · <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'group' => $error['group_id']]) }}">{{ translate('all_errors_of_this_kind') }}</a></p>
+            @if ($error['context'] !== '')
+                <details class="k-unfold"><summary>{{ translate('what_was_requested') }}</summary>@include('admin-views.telemetry.developer._code', ['code' => $error['context'], 'language' => 'json'])</details>
+            @endif
+            @if ($error['stack_trace'] !== '')
+                <details class="k-unfold"><summary>{{ translate('where_in_the_code') }}</summary>@include('admin-views.telemetry.developer._code', ['code' => $error['stack_trace'], 'language' => 'http'])</details>
+            @endif
+            <p class="k-note">{{ translate('keys_and_secrets_are_taken_out_before_anything_is_shown') }}</p>
+        </section>
+    @endforeach
 @endif

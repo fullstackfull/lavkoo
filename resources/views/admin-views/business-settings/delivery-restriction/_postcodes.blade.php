@@ -38,7 +38,7 @@
                            data-modal-form="#zip-code-field-status-form"
                            data-on-title="{{ translate('want_to_Turn_ON_Zip_Code_Field') }}"
                            data-off-title="{{ translate('want_to_Turn_OFF_Zip_Code_Field') }}"
-                           data-on-message="<p>{{ translate('if_disabled_the_zip_field_is_hidden_everywhere_and_never_required') }}</p>"
+                           data-on-message="<p>{{ translate('if_enabled_the_zip_field_is_asked_for_in_every_address_form') }}</p>"
                            data-off-message="<p>{{ translate('if_disabled_the_zip_field_is_hidden_everywhere_and_never_required') }}</p>"
                            data-on-button-text="{{ translate('turn_on') }}"
                            data-off-button-text="{{ translate('turn_off') }}">

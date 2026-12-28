@@ -160,25 +160,29 @@
         "name": "Admin mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/partials/customer-mail-inline-menu.blade.php": {
         "name": "Customer mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/partials/delivery-man-mail-inline-menu.blade.php": {
         "name": "Delivery man mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/partials/vendor-mail-inline-menu.blade.php": {
         "name": "Vendor mail inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The letters of this reader as one line of the way, each called by what it is for."
     },
     "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-activation.blade.php": {
         "name": "Account activation",
@@ -287,7 +291,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "One question, how many days a customer may bring something back, drawn as a row of days that opens with the number; the wallet beside it"
+        "composed": "One sentence with the day in it, a sheet of the calendar that opens as far as that day, and the three ways the money goes back side by side"
     },
     "resources/views/admin-views/business-settings/seller-settings.blade.php": {
         "name": "Vendors",
@@ -436,7 +440,7 @@
         "fields": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "The strip above the shop is the field itself: the words are written and coloured on a small shop window as the customer sees them"
+        "composed": "The sentence stands above a small shop window with the shop's own logo and goods in its arches; two small pots of colour and the word whether they can be read lie in one row beneath the sentence"
     },
     "resources/views/admin-views/business-settings/website-info.blade.php": {
         "name": "General Settings",

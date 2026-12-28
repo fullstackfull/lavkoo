@@ -5,7 +5,7 @@
 @php use App\Services\Marketplace\WordsOfTheShopsTools; @endphp
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('keys_and_webhooks')" :subtitle="translate('what_acts_as_a_shop_without_a_person_and_what_the_platform_calls')" />
         @include('admin-views.marketplace.seller-operations._nav')

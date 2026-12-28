@@ -12,33 +12,36 @@
             "admin.seo-settings.error-logs.delete-selected-error-logs",
             "admin.seo-settings.error-logs.index"
         ],
-        "tables": 1,
         "fields": 6,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "addresses visitors asked for in vain, each a road that ends nowhere until it is led to a page; many can be chosen and deleted"
     },
     "resources/views/admin-views/seo-settings/health.blade.php": {
         "name": "SEO Health",
         "kind": "page",
         "address": "/admin/seo-settings/health",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "how the shop is found: how many products of the page lack something, one bar for each fault with what mends it, and every such product drawn as the search result a visitor would see, with its gaps left open"
     },
     "resources/views/admin-views/seo-settings/redirects.blade.php": {
         "name": "SEO Redirects",
         "kind": "page",
         "address": "/admin/seo-settings/redirects",
         "seen by": "the head office",
+        "windows": [
+            "k-road-dialog"
+        ],
         "forms": [
             "admin.seo-settings.redirects.index",
             "admin.seo-settings.redirects.store"
         ],
-        "tables": 1,
         "fields": 7,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "each moved address is a road from the old one to the new, whole when for good and broken when for now, grey when it rests; one window writes and changes it"
     },
     "resources/views/admin-views/seo-settings/robot-txt.blade.php": {
         "name": "Robots.txt",
@@ -49,8 +52,9 @@
             "admin.seo-settings.update-robot-text"
         ],
         "fields": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "the file in its well, and beside it what it says, robot by robot, in plain words"
     },
     "resources/views/admin-views/seo-settings/robots-meta-content-view.blade.php": {
         "name": "SEO Settings",
@@ -62,8 +66,9 @@
         ],
         "fields": 15,
         "uploads": 1,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "one page of the shop: words, shared picture and place in the search, beside the result and the shared card they make"
     },
     "resources/views/admin-views/seo-settings/robots-meta-content.blade.php": {
         "name": "Robots meta content",
@@ -76,10 +81,10 @@
         "forms": [
             "admin.seo-settings.robots-meta-content.add-page"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "the pages of the shop as they are found, one result each, first the words that stand in for every page without its own"
     },
     "resources/views/admin-views/seo-settings/sitemap.blade.php": {
         "name": "Sitemap",
@@ -92,10 +97,10 @@
         "forms": [
             "admin.seo-settings.sitemap-manual-upload"
         ],
-        "tables": 1,
         "uploads": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "three ways to a new map of the shop and the maps made so far, each a sheet with its day, size, download and removal"
     },
     "resources/views/admin-views/seo-settings/templates.blade.php": {
         "name": "SEO Templates",
@@ -105,10 +110,10 @@
         "forms": [
             "admin.seo-settings.templates.save"
         ],
-        "tables": 1,
         "fields": 5,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "one sentence with gaps: a touched word stands where the owner writes, the result beside it fills the gaps in words, and the kept patterns read as sentences"
     },
     "resources/views/admin-views/seo-settings/translations.blade.php": {
         "name": "SEO Content",
@@ -119,9 +124,10 @@
             "admin.seo-settings.translations.index",
             "admin.seo-settings.translations.save"
         ],
-        "fields": 12,
-        "old look": 18,
-        "state": "waits"
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the words of one page in one language, written beside the search result they make; the page is found by its name, not its number, and what was written last stands below as results"
     },
     "resources/views/admin-views/seo-settings/web-master-tool.blade.php": {
         "name": "Webmaster tools",
@@ -131,8 +137,9 @@
         "forms": [
             "admin.seo-settings.web-master-tool"
         ],
-        "fields": 4,
-        "old look": 16,
-        "state": "waits"
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "four search engines, each with its code, the line the shop writes with it, and whether the shop is proven to be the owner's"
     }
 }

@@ -1,187 +1,136 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('POS'))
+@section('title', translate('point_of_sale'))
 @push('css_or_js')
     <meta name="csrf-token" content="{{ csrf_token() }}" />
 @endpush
 @section('content')
+    {{-- The counter of the shop: the goods stand on their shelves on the wide side, and the receipt grows out of its slot on the narrow one. The answers of
+         pos-script.js still replace the insides of `#cart-summary` and `.admin-pos-customer-info`; areas/till.js moves what they changed. --}}
+    @php
+        use Illuminate\Support\Arr;
+        use Illuminate\Support\Str;
+
+        $userId = Str::contains(session('current_user'), 'saved-customer') ? explode('-', session('current_user'))[2] : 0;
+        $isFiltered = collect(['filter_sort_by', 'filter_product_types', 'product_status', 'filter_shop_ids', 'filter_brand_ids', 'filter_category_ids'])
+            ->contains(static fn (string $asked): bool => !empty(request($asked)));
+        $kind = $productType == 'digital' ? 'digital' : 'physical';
+        $openCategories = array_map('intval', Arr::flatten(Arr::wrap(request('filter_category_ids'))));
+        $openCategory = count($openCategories) === 1 ? $openCategories[0] : null;
+        $shelfOf = static fn (array $asked = []): string => route('admin.pos.index', ['product_type' => $kind, ...$asked]);
+    @endphp
+    <x-k.area name="till" script />
     <div class="content container-fluid">
-        <div class="k-till">
-            <div class="k-till__shelf">
-                <div class="card card-body">
-                    <div class="position-relative nav--tab-wrapper">
-                        <ul class="nav nav-pills nav--tab lang_tab gap-3">
-                            <li class="nav-item p-0">
-                                <a class="nav-link {{ $productType != 'digital' ? 'active' : '' }}"
-                                   href="{{ url()->current() }}?product_type=physical">
-                                    {{ translate('Physical_Products') }}
-                                </a>
-                            </li>
-                            <li class="nav-item p-0">
-                                <a class="nav-link {{ $productType == 'digital' ? 'active' : '' }}"
-                                   href="{{ url()->current() }}?product_type=digital">
-                                    {{ translate('Digital_Products') }}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="k-till__find">
-                        <div class="flex-grow-1">
-                            <form action="{{ route('admin.pos.index') }}" method="get">
-                                @if(request()->query('product_type') && request()->query('product_type') == 'digital')
-                                    <input type="hidden" name="product_type" value="digital">
-                                @endif
-                                <div class="search-with-icon flex-grow-1 position-relative">
-                                    <div class="input-group position-relative rounded overflow-hidden">
-                                        <input id="search" autocomplete="off" type="text"
-                                                value="{{ $searchValue }}"
-                                                name="searchValue" class="form-control rounded search-bar-input"
-                                                placeholder="{{ translate('search_by_name_or_sku') }}"
-                                                aria-label="{{ translate('Search_here') }}">
-                                        <div class="input-group-append search-submit">
-                                            <a href="{{route('admin.pos.index')}}" class="search-cross d-none px-2 text-dark fs-10">
-                                                <i class="fi fi-rr-cross"></i>
-                                            </a>
-                                            <button type="submit">
-                                                <i class="fi fi-rr-search"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <diV class="card pos-search-card position-absolute z-9 w-100 top-45px">
-                                        <div id="pos-search-box"
-                                                class="card-body search-result-box d-none"></div>
-                                    </diV>
-                                </div>
-                            </form>
-                        </div>
+        <div class="k-till k-till--counter" data-k-till>
+            <header class="k-till__top">
+                <h1>{{ translate('point_of_sale') }}</h1>
+                <div class="k-till__rail" data-k-rail data-k-resume="{{ translate('resume') }}" data-k-many="{{ (int) $totalHoldOrder }}"></div>
+                <div class="k-till__acts">
+                    <button type="button" class="k-btn k-btn--secondary action-view-all-hold-orders" title="{{ translate('please_resume_the_order_from_here') }}">
+                        <x-k.icon name="pause" :size="18" /> <span>{{ translate('held_sales') }}</span> <b class="total_hold_orders k-num">{{ $totalHoldOrder }}</b>
+                    </button>
+                    <button type="button" class="k-btn k-btn--secondary action-new-order" title="{{ translate('new_sale') }}"><x-k.icon name="plus" :size="18" /> <span>{{ translate('new_sale') }}</span></button>
+                    <button type="button" class="k-round" data-bs-toggle="modal" data-bs-target="#short-cut-keys" title="{{ translate('short_cut_keys') }}" aria-label="{{ translate('short_cut_keys') }}"><x-k.icon name="help" :size="18" /></button>
+                </div>
+            </header>
 
-                        <div class="position-relative">
-                            <button type="button"
-                                   @if(!empty(request('filter_sort_by')) || !empty(request('filter_product_types')) || !empty(request('product_status')) || !empty(request('filter_shop_ids')) || !empty(request('filter_brand_ids')) || !empty(request('filter_category_ids')))
-                                       class="btn btn-primary px-4"
-                                   @else
-                                       class="btn btn-outline-primary px-4"
-                                   @endif
-                                   data-bs-toggle="offcanvas" data-bs-target="#offcanvasPosFilter">
-                                <i class="fi fi-sr-settings-sliders d-flex"></i> {{ translate('Filter') }}
+            <section class="k-till__shelf" aria-label="{{ translate('products') }}">
+                <div class="k-till__find">
+                    <form class="k-scan" action="{{ route('admin.pos.index') }}" method="get" role="search">
+                        @if ($productType == 'digital')<input type="hidden" name="product_type" value="digital">@endif
+                        <x-k.icon name="scan" :size="22" />
+                        <input id="search" autocomplete="off" type="text" enterkeyhint="search" value="{{ $searchValue }}" name="searchValue" class="search-bar-input" autofocus
+                               placeholder="{{ translate('scan_or_type_a_name_or_a_code') }}" aria-label="{{ translate('scan_or_type_a_name_or_a_code') }}" aria-controls="pos-search-box">
+                        <a href="{{ $shelfOf() }}" class="k-round k-round--small search-cross @if (!$searchValue) d-none @endif" aria-label="{{ translate('clear_the_search') }}"><x-k.icon name="close" :size="14" /></a>
+                        <button type="submit" class="k-round k-round--lamp" aria-label="{{ translate('search') }}"><x-k.icon name="search" :size="18" /></button>
+                        <div class="k-scan__found pos-search-card"><div id="pos-search-box" class="search-result-box d-none"></div></div>
+                    </form>
+                    <nav class="k-segments" data-k-segments aria-label="{{ translate('product_type') }}">
+                        <a href="{{ url()->current() }}?product_type=physical" @if ($kind === 'physical') aria-current="page" @endif>{{ translate('Physical_Products') }}</a>
+                        <a href="{{ url()->current() }}?product_type=digital" @if ($kind === 'digital') aria-current="page" @endif>{{ translate('Digital_Products') }}</a>
+                    </nav>
+                    <button type="button" class="k-round {{ $isFiltered ? 'k-round--lamp' : '' }}" data-bs-toggle="offcanvas" data-bs-target="#offcanvasPosFilter" title="{{ translate('Filter') }}" aria-label="{{ translate('Filter') }}">
+                        <x-k.icon name="sliders" :size="18" />
+                    </button>
+                </div>
+
+                <nav class="k-arches" data-k-arches aria-label="{{ translate('categories') }}">
+                    <a class="k-arches__one is-all" href="{{ $shelfOf() }}" @if (!$isFiltered && !$searchValue) aria-current="page" @endif><i><x-k.icon name="shapes" :size="22" /></i><span>{{ translate('all') }}</span></a>
+                    @foreach ($productCategories as $category)
+                        <a class="k-arches__one" href="{{ $shelfOf(['filter_category_ids' => [$category['id']]]) }}" @if ($openCategory === $category['id']) aria-current="page" @endif>
+                            <i><img src="{{ getStorageImages(path: $category->icon_full_url, type: 'backend-category') }}" alt="" width="52" height="60" loading="lazy"></i><span>{{ $category['defaultname'] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+
+                <div class="k-till__goods" id="items">
+                    @if (count($products) > 0)
+                        <div class="k-ledges">
+                            @foreach ($products as $product)
+                                @include('admin-views.pos.partials._single-product', ['product' => $product])
+                            @endforeach
+                        </div>
+                    @else
+                        <x-k.empty scene="shelf" :title="translate('No_Product_Found')" :text="match (true) { (bool) $searchValue => translate('nothing_on_the_shelf_answers_this'), (bool) $isFiltered => translate('this_shelf_is_empty_look_at_another'), default => translate('there_is_nothing_to_sell_here_yet') }">
+                            @if ($searchValue || $isFiltered)<x-slot:action><a class="k-btn k-btn--secondary" href="{{ $shelfOf() }}">{{ translate('show_all_goods') }}</a></x-slot:action> @endif
+                        </x-k.empty>
+                    @endif
+                </div>
+                @if ($products->hasPages())<div class="k-till__pages">{!! $products->withQueryString()->onEachSide(1)->links() !!}</div>@endif
+            </section>
+
+            <aside class="k-till__bill k-night" aria-label="{{ translate('receipt_of_the_sale') }}" data-k-bill>
+                <button type="button" class="k-till__edge" data-k-pull aria-expanded="false" aria-controls="k-till-receipt">
+                    <span>{{ translate('products') }}: <b class="k-num" data-k-edge-many>{{ $cartItems['countItem'] ?? 0 }}</b></span>
+                    <strong class="k-num" data-k-edge-sum>{{ cartMoney(cart: $cartItems, amount: $cartItems['saleTotal']) }}</strong>
+                    <x-k.icon name="chevron-up" :size="20" />
+                </button>
+                <div class="k-till__roll" id="k-till-receipt">
+                    <div class="k-till__slot" aria-hidden="true"></div>
+                    <div class="k-bill__who">
+                        <div class="admin-pos-customer-info">@include('admin-views.pos.partials._admin-pos-customer-info')</div>
+                        <div class="k-whom custom_dropdown_wrapper">
+                            <button type="button" class="k-round custom_dropdown_toggle" title="{{ translate('change_the_customer') }}" aria-label="{{ translate('change_the_customer') }}" aria-haspopup="true">
+                                <x-k.icon name="search" :size="18" />
+                                <span class="selected_text visually-hidden">{{ $userId == 0 ? translate('Walk-In-Customer') : (collect($customers)->firstWhere('id', $userId)['text'] ?? '') }}</span>
                             </button>
-                            @if(!empty(request('filter_sort_by')) || !empty(request('filter_product_types')) || !empty(request('product_status')) || !empty(request('filter_shop_ids')) || !empty(request('filter_brand_ids')) || !empty(request('filter_category_ids')))
-                                <div class="position-absolute top-n1 inset-inline-end-n1 btn-circle bg-danger border border-white border-2" style="--size: 12px;"></div>
-                            @endif
-                        </div>
-
-                    </div>
-                    <!-- Tab Content -->
-                    <div class="card-body pt-2 pb-80 px-2 overflow-hidden" id="items">
-                        @if(count($products) > 0)
-                            <div class="pos-item-wrap max-h-100vh-350px">
-                                @foreach($products as $product)
-                                    @include('admin-views.pos.partials._single-product',['product'=>$product])
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="p-4 bg-chat rounded text-center">
-                                <div class="py-5">
-                                    <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/empty-product.png') }}" width="64" alt="">
-                                    <div class="mx-auto my-3 max-w-353px">
-                                        {{ translate('No_Product_Found') }}
-                                    </div>
+                            <div class="k-whom__menu custom_dropdown_menu">
+                                <label class="k-whom__find">
+                                    <x-k.icon name="search" :size="16" />
+                                    <input type="search" class="custom_dropdown_search" placeholder="{{ translate('Search_name_or_phone_number') }}" aria-label="{{ translate('Search_name_or_phone_number') }}">
+                                </label>
+                                <div class="custom_dropdown_list" data-choices="customers">
+                                    <button type="button" class="custom_dropdown_item action-customer-change" data-id="0">{{ translate('Walk-In-Customer') }}</button>
+                                    @foreach ($customers as $customer)
+                                        <button type="button" class="custom_dropdown_item action-customer-change" data-id="{{ $customer['id'] }}"><bdi>{{ $customer['text'] }}</bdi></button>
+                                    @endforeach
                                 </div>
+                                <p class="custom_dropdown_empty">{{ translate('No_customer_found') }}</p>
+                                <a class="k-btn k-btn--secondary" id="add_new_customer" data-bs-toggle="offcanvas" href="#offcanvasAddNewCustomer" role="button" aria-controls="offcanvasAddNewCustomer"><x-k.icon name="user-plus" :size="18" /> {{ translate('add_New_Customer') }}</a>
                             </div>
-                        @endif
-                    </div>
-                    <div class="table-responsive bottom-absolute-buttons shadow-toast">
-                        <div class="d-flex justify-content-lg-end">
-                            {!! $products->withQueryString()->links() !!}
                         </div>
                     </div>
+                    <input type="hidden" name="customer_id" id="customer_id" value="{{ $userId }}">
+                    @include('admin-views.pos.partials._cart-summary')
                 </div>
-            </div>
-
-            <div class="k-till__bill">
-                <div class="card billing-section-wrap overflow-hidden">
-                    <div class="card-header border-0 bg-section2 p-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <h3 class="px-3 m-0">{{ translate('Billing_Section') }}</h3>
-                        <button type="button" class="btn text-primary bg-white border-0 d-flex align-items-center justify-content-center gap-2 action-view-all-hold-orders"
-                        data-bs-toggle="tooltip" data-bs-title="{{ translate('please_resume_the_order_from_here') }}">
-                            <span class="fw-medium">{{ translate('view_All_Hold_Orders') }}</span>
-                            <span class="total_hold_orders btn bg-danger text-white fw-medium h-25px p-1 btn-circle" style="--size: 25px;">
-                                {{ $totalHoldOrder}}
-                            </span>
-                        </button>
-                    </div>
-                    <div class="card-body d-flex flex-column gap-20 overflow-y-auto">
-                        <div>
-                            @php
-                                $userId = 0;
-                                if (Illuminate\Support\Str::contains(session('current_user'), 'saved-customer')) {
-                                    $userId = explode('-', session('current_user'))[2];
-                                }
-                            @endphp
-
-                            <div class="position-relative custom_dropdown_wrapper">
-                                <div class="form-control custom_dropdown_toggle d-flex gap-2 justify-content-between align-items-center min-h-40 h-auto overflow-wrap-anywhere">
-                                    <span class="selected_text">
-                                        {{ $userId == 0 ? translate('Walk-In-Customer') : (collect($customers)->firstWhere('id', $userId)['text'] ?? '') }}
-                                    </span>
-                                    <i class="fi fi-sr-angle-down fs-12"></i>
-                                </div>
-                                <div class="custom_dropdown_menu">
-                                    <div class="card card-body p-3 shadow-popup">
-                                        <div class="d-flex flex-column gap-2">
-                                            <div class="position-relative d-flex form-control align-items-center gap-2 bg-section">
-                                                <i class="fi fi-rr-search fs-16"></i>
-                                                <input type="search" class="w-100 border-0 outline-none bg-transparent custom_dropdown_search" placeholder="{{ translate('Search_name_or_phone_number') }}">
-                                            </div>
-                                            <a class="text-primary fw-medium text-underline text-capitalize text-end"
-                                               id="add_new_customer"
-                                               data-bs-toggle="offcanvas"
-                                               href="#offcanvasAddNewCustomer"
-                                               role="button"
-                                               aria-controls="offcanvasAddNewCustomer"
-                                               title="{{ translate('add_new_customer') }}">
-                                                + {{ translate('add_New_Customer') }}
-                                            </a>
-
-                                            <div class="custom_dropdown_list" data-choices="customers">
-                                                <div class="custom_dropdown_item action-customer-change fs-12 fw-medium" data-id="0">
-                                                    {{ translate('Walk-In-Customer') }}
-                                                </div>
-                                                @foreach ($customers as $customer)
-                                                    <div class="custom_dropdown_item action-customer-change fs-12 fw-medium" data-id="{{ $customer['id'] }}">
-                                                        {{ $customer['text'] }}
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                            <div class="bg-section p-5 rounded custom_dropdown_empty">
-                                                <div class="d-flex justify-content-center align-items-center">{{ translate('No_customer_found') }}</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <input type="hidden" name="customer_id" id="customer_id" value="{{ $userId }}">
-                            @include('admin-views.pos.partials._cart-summary')
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </aside>
         </div>
     </div>
-<div class="modal fade pt-5" id="quick-view" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+<div class="modal fade k-dialog k-dialog--wide" id="quick-view" tabindex="-1" aria-label="{{ translate('product') }}">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content" id="quick-view-modal"></div>
     </div>
 </div>
 
-<button class="d-none" id="hold-orders-modal-btn" type="button" data-bs-toggle="modal" data-bs-target="#hold-orders-modal">
-</button>
+<button class="d-none" id="hold-orders-modal-btn" type="button" data-bs-toggle="modal" data-bs-target="#hold-orders-modal" aria-label="{{ translate('held_sales') }}"></button>
 
-@if($order)
+@if ($order)
     @include('admin-views.pos.partials.offcanvas._print-invoice-offcanvas')
 @endif
 
-@include('admin-views.pos.partials.modals._add-customer')
+@include('admin-views.pos.partials.modals._clear-cart-modal')
+@include('admin-views.pos.partials.modals._hold-order-modal')
 @include('admin-views.pos.partials.modals._hold-orders-modal')
 @include('admin-views.pos.partials.modals._add-coupon-discount')
 @include('admin-views.pos.partials.modals._add-discount')
@@ -210,9 +159,9 @@
 <span id="message-cart-word" data-text="{{ translate('cart') }}"></span>
 <span id="message-stock-out" data-text="{{ translate('stock_out') }}"></span>
 <span id="message-stock-id" data-text="{{ translate('in_stock') }}"></span>
-<span id="message-add-to-cart" data-text="{{ translate('add_to_cart') }}"></span>
+<span id="message-add-to-cart" data-text="{{ translate('add_to_the_receipt') }}"></span>
 <span id="message-cart-updated" data-text="{{ translate('cart_updated') }}"></span>
-<span id="message-update-to-cart" data-text="{{ translate('update_to_cart') }}"></span>
+<span id="message-update-to-cart" data-text="{{ translate('change_it_on_the_receipt') }}"></span>
 <span id="message-cart-is-empty" data-text="{{ translate('cart_is_empty') }}"></span>
 <span id="message-enter-valid-amount" data-text="{{ translate('please_enter_a_valid_amount') }}"></span>
 <span id="message-less-than-total-amount" data-text="{{ translate('paid_amount_is_less_than_total_amount') }}"></span>
@@ -223,7 +172,7 @@
 <span id="message-please-choose-all-the-options" data-text="{{ translate('please_choose_all_the_options') }}"></span>
 <span id="message-item-has-been-removed-from-cart" data-text="{{ translate('item_has_been_removed_from_cart') }}"></span>
 <span id="message-you-want-to-remove-all-items-from-cart" data-text="{{ translate('you_want_to_remove_all_items_from_cart') }}"></span>
-<span id="message-you-want-to-create-new-order" data-text="{{ translate('Want_to_create_new_order_for_another_customer') }}"></span>
+<span id="message-you-want-to-create-new-order" data-text="{{ translate('the_receipt_waits_on_the_rail_and_a_new_one_begins') }}"></span>
 <span id="message-product-quantity-is-not-enough" data-text="{{ translate('product_quantity_is_not_enough') }}"></span>
 <span id="message-sorry-product-is-out-of-stock" data-text="{{ translate('sorry_product_is_out_of_stock') }}"></span>
 <span id="message-item-has-been-added-in-your-cart" data-text="{{ translate('item_has_been_added_in_your_cart') }}"></span>
@@ -252,79 +201,11 @@
                 offcanvasInstance.show();
             }
             @endif
-
-            function initPosTooltips() {
-                document.querySelectorAll('#cart-summary [data-bs-toggle="tooltip"]').forEach(function (el) {
-                    var existing = bootstrap.Tooltip.getInstance(el);
-                    if (existing) existing.dispose();
-                    new bootstrap.Tooltip(el, { trigger: 'hover' });
-                });
-            }
-
-            initPosTooltips();
-
-            document.addEventListener('click', function (e) {
-                var el = e.target.closest('#cart-summary [data-bs-toggle="tooltip"]');
-                if (el) {
-                    var instance = bootstrap.Tooltip.getInstance(el);
-                    if (instance) instance.hide();
-                }
-            });
-
-            var cartSummary = document.getElementById('cart-summary');
-            if (cartSummary) {
-                new MutationObserver(initPosTooltips).observe(cartSummary, { childList: true });
-            }
         });
     </script>
     <script>
         $(document).ready(function() {
             updateProductCounts(@json($productCounts ?? []));
-        });
-    </script>
-
-    <script>
-        let popupHideTimeout;
-        let trackingInterval;
-
-        $(document).on('mouseenter', '.table-items', function () {
-            const $popup = $(this).find('.table-items-popup');
-            const $item = $(this)[0];
-
-            $('.table-items-popup').not($popup).removeClass('show');
-            clearTimeout(popupHideTimeout);
-            $popup.addClass('show');
-
-            const updatePopupPosition = () => {
-                const rect = $item.getBoundingClientRect();
-                $popup.css({
-                    top: rect.top + rect.height + 5 + 'px',
-                    left: rect.left + (rect.width / 2) - ($popup.outerWidth() / 2) + 'px'
-                });
-            };
-
-            updatePopupPosition();
-            trackingInterval = setInterval(updatePopupPosition, 30);
-        });
-
-        $(document).on('mouseleave', '.table-items', function () {
-            const $popup = $(this).find('.table-items-popup');
-            popupHideTimeout = setTimeout(() => {
-                $popup.removeClass('show');
-                clearInterval(trackingInterval);
-            }, 100);
-        });
-
-        $(document).on('mouseenter', '.table-items-popup', function () {
-            clearTimeout(popupHideTimeout);
-        });
-
-        $(document).on('mouseleave', '.table-items-popup', function () {
-            const $popup = $(this);
-            popupHideTimeout = setTimeout(() => {
-                $popup.removeClass('show');
-                clearInterval(trackingInterval);
-            }, 100);
         });
     </script>
 @endpush

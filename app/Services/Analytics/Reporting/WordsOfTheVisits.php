@@ -40,9 +40,9 @@ final class WordsOfTheVisits
     }
 
     /**
-     * What an event was about: the good by its name, everything else by what it is and its number.
+     * What an event was about: by its name where it has one, everything else by what it is and its number.
      *
-     * @param array<int, string> $names of the goods, where they were looked up
+     * @param array<string, array<int, string>> $names ThingsOfTheVisits::namesIn(), where they were looked up
      */
     public static function ofThing(?string $kind, int|string|null $id, array $names = []): ?string
     {
@@ -50,14 +50,14 @@ final class WordsOfTheVisits
             return null;
         }
 
-        return match ($kind) {
-            'product' => $names[(int) $id] ?? translate('product') . ' #' . $id,
+        return $names[$kind][(int) $id] ?? match ($kind) {
+            'product' => translate('product') . ' #' . $id,
             'brand' => translate('brand') . ' #' . $id,
             'category' => translate('category') . ' #' . $id,
             'shop', 'vendor' => translate('shop') . ' #' . $id,
             'order' => translate('order') . ' #' . $id,
             'banner' => translate('banner') . ' #' . $id,
-            'theme_section' => translate('section') . ' #' . $id,
+            'theme_section' => str_starts_with((string) $id, 'campaign-') ? translate('campaign') . ' #' . substr((string) $id, 9) : translate('section') . ' #' . $id,
             'campaign' => translate('campaign') . ' #' . $id,
             'gateway' => self::ofGateway((string) $id),
             'search_term', 'coupon' => (string) $id,
@@ -97,6 +97,14 @@ final class WordsOfTheVisits
             count($markets) === 1 => $markets[0],
             default => null,
         };
+    }
+
+    /** How long ago it was; what is less than a minute old is told as that, because nobody counts its seconds. */
+    public static function howLongAgo(string $moment): string
+    {
+        $then = Carbon::parse($moment);
+
+        return $then->diffInSeconds(Carbon::now()) < 60 ? translate('a_moment_ago') : $then->locale(self::reader())->diffForHumans();
     }
 
     /** @return list<string> the seven days from Sunday, as the visits count them */
@@ -170,8 +178,24 @@ final class WordsOfTheVisits
             '/blog' => translate('the_blog'),
             '/blog/{slug}', '/app/blog/{slug}' => translate('an_article'),
             '/p/{slug}' => translate('a_short_link_to_a_product'),
-            default => self::kindOfPage($path) === 'app' ? translate('the_app') . " ($path)" : $path,
+            default => self::kindOfPage($path) === 'app' ? self::ofPageOfTheApp($path) : $path,
         };
+    }
+
+    /** The app asks for its pages under /api, by the address of what it needs there; the reader is told which page that was. */
+    private static function ofPageOfTheApp(string $path): string
+    {
+        $asked = preg_replace('#^/?api/(v\\d+/)?#', '', $path);
+        $page = match (explode('/', $asked)[0]) {
+            'cart' => translate('the_basket'),
+            'products', 'categories', 'brands' => translate('the_shelves'),
+            'customer', 'auth' => translate('the_account'),
+            'seller', 'shops' => translate('a_shop'),
+            'config', 'banners', 'theme' => translate('the_front_page'),
+            default => $asked,
+        };
+
+        return translate('in_the_app') . ': ' . $page;
     }
 
     private static function ofSource(string $source): string

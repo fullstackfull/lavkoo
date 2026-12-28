@@ -33,6 +33,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class DeveloperPortalController extends BaseController
 {
+    /** A page of one client has no second page, so it shows all of its endpoints; 300 used to hide the last ones of the app of the vendors. */
+    private const ALL_OF_ONE_CLIENT = 2000;
+
+    public const RANGES = ['1h', '24h', '7d', '30d'];
+
     public function __construct(
         private readonly DeveloperPortalService $portal,
         private readonly ApiManifest $manifest,
@@ -255,13 +260,16 @@ class DeveloperPortalController extends BaseController
 
         $token = $this->stringOr($request->input('token'));
 
-        return response()->json($console->send(
+        $answer = $console->send(
             endpoint: $endpoint,
             method: $method,
             pathParameters: (array) $request->input('path', []),
             payload: (array) $request->input('payload', []),
             token: $token !== '' ? $token : null,
-        ));
+        );
+
+        // A request that was not sent says why; the page used to be handed the name of the reason and showed an empty answer.
+        return response()->json($answer + (isset($answer['reason_key']) ? ['message' => translate($answer['reason_key'])] : []));
     }
 
     /** Rebuild the manifest by hand, for the moment after a deployment. */
@@ -292,16 +300,17 @@ class DeveloperPortalController extends BaseController
                 perPage: 50,
                 page: max(1, (int) $request->query('page', 1)),
             ),
-            'customer_app' => $this->portal->explorer(['audience' => 'customer_app'] + $this->filters($request), 200),
-            'vendor_app' => $this->portal->explorer(['audience' => 'vendor_app'] + $this->filters($request), 300),
-            'delivery_app' => $this->portal->explorer(['audience' => 'delivery_app'] + $this->filters($request), 100),
-            'partner' => $this->portal->explorer(['audience' => 'partner'] + $this->filters($request), 100),
+            'customer_app' => $this->portal->explorer(['audience' => 'customer_app'] + $this->filters($request), self::ALL_OF_ONE_CLIENT),
+            'vendor_app' => $this->portal->explorer(['audience' => 'vendor_app'] + $this->filters($request), self::ALL_OF_ONE_CLIENT),
+            'delivery_app' => $this->portal->explorer(['audience' => 'delivery_app'] + $this->filters($request), self::ALL_OF_ONE_CLIENT),
+            'partner' => $this->portal->explorer(['audience' => 'partner'] + $this->filters($request), self::ALL_OF_ONE_CLIENT),
             'authentication', 'errors', 'rate_limits', 'pagination', 'uploads' => $this->portal->conventions($section),
             'versions' => $this->portal->versions(),
             'changelog' => $this->portal->changelog($this->stringOr($request->query('severity')) ?: null),
             'deprecations' => ['endpoints' => $this->portal->deprecations()],
             'quality' => $this->portal->quality(),
-            'health' => ['api' => $this->portal->apiHealth($this->stringOr($request->query('range'), '24h'))],
+            'health' => ['api' => $this->portal->apiHealth($this->range($request)), 'busiest' => $this->portal->busiest($this->range($request))],
+            'console' => ['is_open' => app(ConsoleGuard::class)->isOpen(), 'may_write' => app(ConsoleGuard::class)->mayWrite(), 'may_use' => $this->permissions->canUseConsole()],
             // The section the navigation has always declared. It answers "what happened to THIS
             // request", which is what the Errors advice tells developers to keep the id for.
             'debugger' => ['lookup' => app(RequestDebugger::class)->lookup($this->stringOr($request->query('request_id')))],
@@ -318,6 +327,13 @@ class DeveloperPortalController extends BaseController
             ],
             default => [],
         };
+    }
+
+    private function range(Request $request): string
+    {
+        $range = $this->stringOr($request->query('range'));
+
+        return in_array($range, self::RANGES, true) ? $range : '24h';
     }
 
     /**

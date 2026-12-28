@@ -128,7 +128,7 @@ class AListIsArrangedAsTheThemeAsksTest extends TestCase
     /** @return list<int> */
     private function placesOfTheTile(string $page): array
     {
-        preg_match_all('/product-with-bg">\s*<(?:a|div) class="(lk-tile|)/', $page, $cells);
+        preg_match_all('/product-with-bg">\s*<(?:a|div|article) class="(lk-tile|)/', $page, $cells);
 
         return array_values(array_map(static fn (int $place): int => $place + 1, array_keys($cells[1], 'lk-tile', true)));
     }

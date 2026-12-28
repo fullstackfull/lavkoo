@@ -102,10 +102,10 @@ class StaffContentScreensTest extends TestCase
         parent::tearDown();
     }
 
-    /** The two tables these screens read that no builder in the repository creates. */
+    /** The three tables these screens read that neither world of this test creates. */
     private function buildThemeAssetAndSeoTables(): void
     {
-        foreach (['theme_assets', 'seo_meta_translations'] as $table) {
+        foreach (['theme_assets', 'seo_meta_translations', 'product_seos'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -117,6 +117,12 @@ class StaffContentScreensTest extends TestCase
             $table->string('disk')->default('public');
             $table->string('mime_type')->nullable();
             $table->unsignedBigInteger('size_bytes')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('product_seos', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
+            $table->string('index')->nullable();
             $table->timestamps();
         });
         Schema::create('seo_meta_translations', function (Blueprint $table): void {

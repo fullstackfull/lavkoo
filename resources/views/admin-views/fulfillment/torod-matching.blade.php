@@ -6,9 +6,9 @@
     @php
         $searchProducts = $page->url('admin.fulfillment-providers.torod.products.search');
         $searchCities = $page->url('admin.fulfillment-providers.torod.cities.search');
-        $free = max(0, $counts['staged'] - $counts['mapped']);
+        $free = $counts['staged'] - $counts['tied'];
         $asked = (string) request('q', '');
-        $tabCounts = ['unmatched' => $free, 'matched' => $counts['mapped'], 'all' => $counts['staged']];
+        $tabCounts = ['unmatched' => $free, 'matched' => $counts['tied'], 'all' => $counts['staged']];
     @endphp
     <x-k.area name="supply" script />
     <div class="content container-fluid">
@@ -24,8 +24,8 @@
 
         <section class="k-pane k-night k-stage k-match__stands">
             <div><b class="k-num">{{ $counts['staged'] }}</b><span>{{ translate('warehouse_products_staged') }}</span></div>
-            <i style="--k-tied: {{ $counts['staged'] > 0 ? round(min(1, $counts['mapped'] / $counts['staged']) * 100) : 0 }}%" aria-hidden="true"></i>
-            <div><b class="k-num">{{ $counts['mapped'] }}</b><span>{{ translate('mapped') }}</span></div>
+            <i style="--k-tied: {{ $counts['staged'] > 0 ? round($counts['tied'] / $counts['staged'] * 100) : 0 }}%" aria-hidden="true"></i>
+            <div><b class="k-num">{{ $counts['tied'] }}</b><span>{{ translate('mapped') }}</span></div>
             <p>{{ translate('torod_matching_rules') }}</p>
         </section>
 

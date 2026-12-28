@@ -139,7 +139,10 @@ class CustomerRepository implements CustomerRepositoryInterface
             })
             ->when(isset($filters['avoid_walking_customer']) && $filters['avoid_walking_customer'] == 1, fn ($query) => $query->withoutTheTillsOwnAccount())
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                $query->when(isset($orderBy['orders_count']), fn ($query) => $query->withCount('orders'));
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         if (!empty($takeItem) && $dataLimit == 'all') {

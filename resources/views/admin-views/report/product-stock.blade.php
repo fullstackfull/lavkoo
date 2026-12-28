@@ -20,8 +20,9 @@
             </label>
             <label class="k-who k-who--order" data-k-who>
                 <select class="custom-select" name="sort" aria-label="{{ translate('sort_by') }}">
-                    <option value="ASC" {{ $sort == 'ASC' ? 'selected' : '' }}>{{translate('stock_sort_by_(low_to_high)')}}</option>
-                    <option value="DESC" {{ $sort == 'DESC' ? 'selected' : '' }}>{{translate('stock_sort_by_(high_to_low)')}}</option>
+                    @if ($sorting->column !== 'stock')<option selected hidden>{{ translate('last_Updated_Stock') }}</option>@endif
+                    <option value="ASC" @selected($sorting->column === 'stock' && !$sorting->isTurned)>{{translate('stock_sort_by_(low_to_high)')}}</option>
+                    <option value="DESC" @selected($sorting->column === 'stock' && $sorting->isTurned)>{{translate('stock_sort_by_(high_to_low)')}}</option>
                 </select>
             </label>
             <a class="k-btn k-btn--ghost k-report-ask__back" href="{{ url()->current() }}" @if (!request()->query()) hidden @endif>{{ translate('reset') }}</a>

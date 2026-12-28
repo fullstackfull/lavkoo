@@ -454,13 +454,13 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
     /**
      * The one row of the held-cart list that belongs to one customer.
      *
-     * Rows are split on the table's own `<tr>`, and the row is found by the customer's name rather than by position, because the list's order
+     * Rows are split where one begins, the vendor's `<tr>` or the ticket of the platform's till, and the row is found by the customer's name rather than by position, because the list's order
      * is the session's and a figure read off the wrong row would prove the opposite of what it claims.
      */
     private function rowFor(string $screen, User $customer): string
     {
         $rows = array_filter(
-            explode('<tr>', $screen),
+            preg_split('/<tr>|<article/', $screen),
             static fn (string $row): bool => str_contains($row, $customer->f_name . ' ' . $customer->l_name),
         );
 

@@ -11,9 +11,8 @@
             "admin.business-settings.shipping-method.update-status",
             "admin.business-settings.shipping-type.index"
         ],
-        "tables": 2,
         "fields": 14,
-        "old look": 21,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/shipping-method/update-view.blade.php": {
@@ -25,7 +24,8 @@
             "admin.business-settings.shipping-method.update"
         ],
         "fields": 3,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of sending as the road it is, days drawn while they are typed, its market named and its cost in the money that market pays."
     }
 }

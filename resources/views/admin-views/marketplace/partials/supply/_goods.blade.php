@@ -2,9 +2,9 @@
 <span class="k-ware">
     @if ($one)
         <img src="{{ $one['picture'] }}" alt="" loading="lazy" width="44" height="52">
-        <span><b><bdi>{{ $one['name'] }}</bdi></b><small>@if ($one['market']){{ $one['market'] }}@else{{ $one['code'] }}@endif @isset($beside) · {{ $beside }}@endisset</small></span>
+        <span><b><bdi>{{ $one['name'] }}</bdi></b><small><bdi>{{ $one['market'] ?: $one['code'] }}</bdi>@isset($beside)<bdi>{{ $beside }}</bdi>@endisset</small></span>
     @else
         <i aria-hidden="true"><x-k.icon name="catalog" :size="18" /></i>
-        <span><b><bdi>{{ $called ?? translate('product_no_longer_available') }}</bdi></b><small>@isset($number)#{{ $number }}@endisset @isset($beside) · {{ $beside }}@endisset</small></span>
+        <span><b><bdi>{{ $called ?? translate('product_no_longer_available') }}</bdi></b><small>@isset($number)<bdi>#{{ $number }}</bdi>@endisset @isset($beside)<bdi>{{ $beside }}</bdi>@endisset</small></span>
     @endif
 </span>

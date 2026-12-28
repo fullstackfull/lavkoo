@@ -1,13 +1,16 @@
+@use('App\Services\Panel\OrderOfAList')
 @php
     $orders = [
-        ['id' => '100249', 'name' => 'سارة الأمير', 'at' => now()->subDay(), 'status' => 'delivered', 'said' => translate('delivered'), 'total' => 320.00],
+        ['id' => '100249', 'name' => 'سارة الأمير', 'at' => now()->subHours(5), 'status' => 'delivered', 'said' => translate('delivered'), 'total' => 320.00],
         ['id' => '100248', 'name' => 'نورة سالم', 'at' => now()->subDay(), 'status' => 'processing', 'said' => translate('processing'), 'total' => 210.00],
-        ['id' => '100247', 'name' => 'Layla Haddad', 'at' => now()->subDays(2), 'status' => 'pending', 'said' => translate('pending'), 'total' => 125.00],
-        ['id' => '100246', 'name' => 'Mona Khalil', 'at' => now()->subDays(2), 'status' => 'canceled', 'said' => translate('canceled'), 'total' => 85.00],
+        ['id' => '100247', 'name' => 'Layla Haddad', 'at' => now()->subDays(3), 'status' => 'pending', 'said' => translate('pending'), 'total' => 125.00],
+        ['id' => '100246', 'name' => 'Mona Khalil', 'at' => now()->subDays(4), 'status' => 'canceled', 'said' => translate('canceled'), 'total' => 85.00],
     ];
+    $sorting = OrderOfAList::asked(request: request(), columns: ['number' => ['at', OrderOfAList::DAYS], 'total' => ['total', OrderOfAList::FIGURES]], byItself: '-number');
+    $orders = collect($orders)->sortBy(callback: $sorting->column === 'total' ? 'total' : 'at', descending: $sorting->isTurned)->values()->all();
 @endphp
 @component('admin-views.kohl.partials._specimen', ['name' => 'data-view', 'says' => translate('a_list_to_search_filter_and_work_through'), 'use' => '&lt;x-k.data-view :title="…" :count="$rows->total()" :selectable="true">…&lt;table class="k-table k-table--folds">…&lt;/x-k.data-view>', 'wide' => true, 'on' => 'k-specimen__stage--bare'])
-    <x-k.data-view :title="translate('orders')" :count="4" :selectable="true" :searchPlaceholder="translate('search_by_order_id')">
+    <x-k.data-view :title="translate('orders')" :count="4" :selectable="true" :order="$sorting" :names="['number' => translate('date'), 'total' => translate('total')]" :searchPlaceholder="translate('search_by_order_id')">
         <x-slot:tabs>
             <a class="k-tab" href="#k-to-show" aria-selected="true">{{ translate('all') }}<span class="k-tab__count k-num">4</span></a>
             <a class="k-tab" href="#k-to-show" aria-selected="false">{{ translate('pending') }}<span class="k-tab__count k-num">1</span></a>
@@ -30,9 +33,9 @@
             <tr>
                 <th class="k-cell--pick"><input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}"></th>
                 <th>{{ translate('customer') }}</th>
-                <th>{{ translate('order') }}</th>
+                <x-k.sort :order="$sorting" by="number">{{ translate('order') }}</x-k.sort>
                 <th>{{ translate('status') }}</th>
-                <th class="k-table__num">{{ translate('total') }}</th>
+                <x-k.sort :order="$sorting" by="total" class="k-table__num">{{ translate('total') }}</x-k.sort>
                 <th></th>
             </tr>
             </thead>

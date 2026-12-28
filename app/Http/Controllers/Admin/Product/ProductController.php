@@ -43,6 +43,7 @@ use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
 use App\Services\Notification\SellerPhones;
+use App\Services\Panel\OrderOfAList;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
@@ -70,6 +71,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Taxable;
@@ -155,9 +157,11 @@ class ProductController extends BaseController
         $paginationLimit = PagedList::sizeOrTheShopsDefault();
 
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
+        $sorting = $this->orderOfTheProducts(request: $request);
         $products = $this->productRepo->getWebListWithScope(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: requestString('searchValue') ?: null,
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'filter_sort_by') : $filters,
             whereIn: $filterWhereIn,
             relations: ['clearanceSale' => function ($query) {
                 return $query->active();
@@ -181,8 +185,14 @@ class ProductController extends BaseController
             'subSubCategories',
             'filters',
             'type',
-            'productWiseTax'
+            'productWiseTax',
+            'sorting'
         ) + $this->howTheListStands(type: $type, filters: $filters));
+    }
+
+    private function orderOfTheProducts(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(request: $request, columns: ['stock' => ['current_stock', OrderOfAList::FIGURES]], insteadOf: ['filter_sort_by']);
     }
 
     /** @return array{shelf: array<string, int>, requests: array<int, int>} how the goods of the list stand, and for the goods of the shops how many of them wait, are approved and were refused */
@@ -841,9 +851,11 @@ class ProductController extends BaseController
         $relations = array_merge($productWiseTaxRelation, $relations);
 
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
+        $sorting = $this->orderOfTheProducts(request: $request);
         $products = $this->productRepo->getWebListWithScope(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: requestString('searchValue') ?: null,
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'filter_sort_by') : $filters,
             whereIn: $filterWhereIn,
             relations: $relations,
             dataLimit: 'all'

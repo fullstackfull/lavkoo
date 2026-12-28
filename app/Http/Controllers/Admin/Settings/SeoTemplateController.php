@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Settings;
 use App\Http\Controllers\BaseController;
 use App\Models\SeoTemplate;
 use App\Services\Seo\SeoTemplateRenderer;
+use App\Services\Seo\WordsOfAPattern;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -74,12 +75,10 @@ class SeoTemplateController extends BaseController
     /** Live preview of a template with sample data (AJAX from the admin page). */
     public function preview(Request $request)
     {
-        $rendered = $this->renderer->render($request->get('template'), [
-            'product_name'  => $request->get('sample', 'Sample Product'),
-            'brand_name'    => 'Sample Brand',
-            'category_name' => 'Sample Category',
-            'store_name'    => getWebConfig(name: 'company_name') ?: 'Store',
-        ]);
+        $rendered = $this->renderer->render($request->get('template'), array_filter([
+            'product_name' => $request->get('sample'),
+            'store_name' => getWebConfig(name: 'company_name'),
+        ]) + WordsOfAPattern::inWords());
 
         return response()->json([
             'rendered' => $rendered,

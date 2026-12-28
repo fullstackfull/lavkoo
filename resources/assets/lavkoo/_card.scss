@@ -7,6 +7,9 @@ body.lk .ml-card {
   transition: transform var(--lk-swift) var(--lk-ease), box-shadow var(--lk-swift) var(--lk-ease);
   .ml-card__media { position: relative; flex: none; }
   .ml-card__thumb { position: relative; display: block; aspect-ratio: var(--lk-ratio, 1); overflow: hidden; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); > img { display: block; width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; object-fit: cover; transition: transform calc(var(--lk-time) * 1.6) var(--lk-ease); } }
+  // Until its photo is there the frame holds the arch of the house, drawn in the tone of the page.
+  .ml-card__thumb { --lk-trace: color-mix(in srgb, var(--lk-surface-alt) 94%, var(--lk-text)); background: radial-gradient(50% 100% at 50% 100%, var(--lk-trace) 98%, transparent) 50% 29% / 50% 25% no-repeat, linear-gradient(var(--lk-trace), var(--lk-trace)) 50% 100% / 50% 54% no-repeat, var(--lk-surface-alt); }
+  &:has(.ml-soldout) .ml-card__thumb { background: none; }
   .ml-card__body { position: relative; display: flex; flex: 1; flex-direction: column; gap: 5px; padding: 8px 16px 16px; text-align: start; background: none; min-height: 0; border-radius: 0; }
   .ml-card__line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; font-size: calc(13px * var(--lk-scale, 1)); line-height: 1.6; }
   .ml-brandline { min-width: 0; overflow: hidden; color: var(--lk-second-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate; }
@@ -17,14 +20,14 @@ body.lk .ml-card {
 body.lk .tbs-align-center .ml-card .ml-card__body { text-align: center; .ml-card__line, .ml-price { justify-content: center; } .ml-stars { margin-inline-start: 0; } }
 
 // The price stands at the foot. Where the price before does not fit beside it, it stands above: the one that counts keeps its line.
-body.lk .ml-price { display: flex; flex-wrap: wrap-reverse; align-items: baseline; gap: 0 9px; margin: 0; line-height: 1.5; font-variant-numeric: tabular-nums;
-  b { color: var(--lk-text); font-size: calc(18px * var(--lk-scale, 1)); font-weight: 700; white-space: nowrap; } del { color: var(--lk-before); font-size: calc(13.5px * var(--lk-scale, 1)); white-space: nowrap; }
-  &.is-long { b { font-size: calc(16px * var(--lk-scale, 1)); } @media (max-width: 991.98px) { b { font-size: calc(14px * var(--lk-scale, 1)); } del { font-size: calc(12px * var(--lk-scale, 1)); } } } }
-body.lk .ml-card .ml-price { margin-top: auto; padding-top: 4px; }
+body.lk .lk-price.ml-price { display: flex; flex-wrap: wrap-reverse; align-items: baseline; gap: 0 9px; margin: 0; line-height: 1.4;
+  .lk-price__now { font-size: calc(21px * var(--lk-scale, 1)); font-weight: 500; } .lk-price__before { color: var(--lk-before); font-size: calc(13.5px * var(--lk-scale, 1)); }
+  &.is-long { .lk-price__now { font-size: calc(18px * var(--lk-scale, 1)); } @media (max-width: 991.98px) { .lk-price__now { font-size: calc(16px * var(--lk-scale, 1)); } .lk-price__before { font-size: calc(12px * var(--lk-scale, 1)); } } } }
+body.lk .ml-card .lk-price.ml-price { margin-top: auto; padding-top: 4px; }
 
 // ---- what lies on the photo
 body.lk :is(.for-discount-value, .ml-off, .pd-save) { top: 12px !important; inset-inline: 12px auto !important; z-index: 2; padding: 4px 11px !important; border-radius: 999px !important; background: var(--lk-lamp) !important; color: var(--lk-lamp-ink) !important; font-size: calc(13px * var(--lk-scale, 1)) !important; font-weight: 700; line-height: 1.5; &::before, &::after { display: none; } }
-body.lk .ml-card .ml-off { position: absolute; }
+body.lk .ml-card .ml-off { position: absolute; box-shadow: 0 0 0 1.5px var(--lk-pane-over); }
 body.lk[data-lk-badge="soft"] :is(.for-discount-value, .ml-off) { background: var(--lk-pane-over) !important; color: var(--lk-text) !important; box-shadow: inset 0 0 0 1.5px var(--lk-sand); }
 body.lk[data-lk-badge="corner"] :is(.for-discount-value, .ml-off) { top: 0 !important; inset-inline: 0 auto !important; border-radius: 0 !important; border-end-end-radius: 16px !important; padding: 7px 14px 7px 12px !important; }
 body.lk .ml-fav { @include round-glass; position: absolute; z-index: 3; top: 8px; inset-inline-end: 8px; > i { width: 20px; height: 20px; font-size: 0 !important; line-height: 0; background: currentColor; -webkit-mask: var(--lk-i-heart) center / contain no-repeat; mask: var(--lk-i-heart) center / contain no-repeat; &::before { content: none; } &.fa-heart { -webkit-mask-image: var(--lk-i-heart-full); mask-image: var(--lk-i-heart-full); } }
@@ -106,6 +109,8 @@ body.lk:is([data-lk-product-card="minimal"], [data-lk-product-card="framed"]) .m
 @media (max-width: 767.98px) {
   body.lk .ml-card { .ml-card__body { padding: 6px 12px 13px; } .ml-card__line { font-size: calc(12.5px * var(--lk-scale, 1)); } .ml-name { font-size: calc(14.5px * var(--lk-scale, 1)); } .ml-cart-btn { padding-inline: 8px; font-size: calc(13.5px * var(--lk-scale, 1)); } }
   body.lk .ml-fav, body.lk .ml-look { background: none; box-shadow: none; &::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; background: var(--lk-pane-over); box-shadow: inset 0 0 0 1px var(--lk-hair); } }
+  // On a narrow card the round button stands whole on the photo, so that the brand and the stars have their line to themselves.
+  body.lk:not([data-lk-product-card="minimal"], [data-lk-product-card="framed"]) .ml-card:has(.ml-cart-btn:not(:disabled)) { .ml-cart-btn { top: -52px; inset-inline-end: 8px; } .ml-card__line { padding-inline-end: 0; } .ml-stars { margin-inline-start: auto; } }
   body.lk .ml-fav { top: 4px; inset-inline-end: 4px; } body.lk .ml-look { top: 46px; inset-inline-end: 4px; }
 }
 body.lk:is([data-lk-product-card="minimal"], [data-lk-product-card="framed"]) .ml-card__line:not(:has(*)) { display: none; }

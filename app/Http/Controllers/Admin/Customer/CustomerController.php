@@ -8,6 +8,7 @@ use App\Enums\Address\AddressChannel;
 use App\Models\ShippingAddress;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Address\CheckoutAddressGuard;
+use App\Services\Panel\OrderOfAList;
 use App\Utils\DateRangeFilter;
 use Carbon\Carbon;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
@@ -123,9 +124,11 @@ class CustomerController extends BaseController
             [$joiningStartDate, $joiningEndDate] = $dates;
         }
 
+        $sorting = $this->orderOfTheCustomers(request: $request);
         $customers = $this->customerRepo->getListWhereBetween(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: $this->searchValue($request),
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'sort_by') : $filters,
             relations: ['orders'],
             whereBetween: 'created_at',
             whereBetweenFilters: $joiningStartDate && $joiningEndDate ? [$joiningStartDate, $joiningEndDate] : [],
@@ -139,7 +142,13 @@ class CustomerController extends BaseController
             'customers' => $customers,
             'totalCustomers' => $howManyBuy['all'],
             'howManyBuy' => $howManyBuy,
+            'sorting' => $sorting,
         ]);
+    }
+
+    private function orderOfTheCustomers(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(request: $request, columns: ['orders' => ['orders_count', OrderOfAList::FIGURES]], insteadOf: ['sort_by']);
     }
 
     /** The customer as they are read beside their list. */
@@ -454,9 +463,11 @@ class CustomerController extends BaseController
             [$joiningStartDate, $joiningEndDate] = $joiningDates;
         }
 
+        $sorting = $this->orderOfTheCustomers(request: $request);
         $customers = $this->customerRepo->getListWhereBetween(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: $this->searchValue($request),
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'sort_by') : $filters,
             relations: ['orders'],
             whereBetween: 'created_at',
             whereBetweenFilters: $joiningStartDate && $joiningEndDate ? [$joiningStartDate, $joiningEndDate] : [],

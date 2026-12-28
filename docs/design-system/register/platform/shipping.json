@@ -9,8 +9,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every market against every market as a grid of borders, open or closed; the one that is touched stands in a pass between two flags whose barrier rises, and is saved there."
     },
     "resources/views/admin-views/shipping/cross-border-route-rates.blade.php": {
         "name": "Cross border route rates",
@@ -20,10 +21,10 @@
             "admin.shipping.route-rates.record",
             "admin.shipping.route-rates.switch"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each route a road between two flags, its parcels laid on it by their weight with what they pay; a new price is written in three parts, in the money of the market it arrives in."
     },
     "resources/views/admin-views/shipping/destination-permissions.blade.php": {
         "name": "Shipping permissions",
@@ -34,9 +35,9 @@
             "admin.shipping.destination-permissions.index",
             "admin.shipping.destination-permissions.record"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The passport of a product: its picture and name on one page, a stamp of every country on the other, and the desk beside it that gives or withdraws a stamp."
     }
 }

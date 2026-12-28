@@ -25,12 +25,13 @@
         <ul class="k-words__sky">
             @foreach ($spread as $one)
                 <li @class(['is-unanswered' => isset($without[$one['word']])]) style="--k-big: {{ round(sqrt(($one['times'] - $least) / max(1, $most - $least)), 3) }}" tabindex="0"
-                    data-k-tip="{{ translate('searches') }}: {{ number_format($one['times']) }}@isset($without[$one['word']]) · {{ translate('found_nothing') }}: {{ number_format($without[$one['word']]) }}@endisset"><bdi>{{ $one['word'] }}</bdi></li>
+                    data-k-tip="{{ $one['word'] }}" data-k-tip-note="{{ translate('searches') }}: {{ number_format($one['times']) }}@isset($without[$one['word']]){{ "\n" }}{{ translate('found_nothing') }}: {{ number_format($without[$one['word']]) }}@endisset"><bdi>{{ $one['word'] }}</bdi></li>
             @endforeach
         </ul>
         @if ($unanswered->isNotEmpty())<p class="k-legend"><span class="k-words__key">{{ translate('found_nothing') }}</span></p>@endif
     @endif
 </section>
+@if ($words->isNotEmpty())
 <div class="k-visits__two is-even">
     @if ($unanswered->isNotEmpty() || ($data['no_results']['state'] ?? 'ok') !== 'ok' && $data['no_results']['state'] !== 'no_traffic')
         @include('admin-views.analytics.sections._breakdown', ['breakdown' => $data['no_results'], 'title' => translate('searches_that_found_nothing'), 'label' => translate('term'), 'dimension' => 'search_no_results', 'counts' => 'events', 'counted' => translate('searches'), 'showVisitors' => true, 'showEngagement' => false, 'showOrders' => false, 'showRevenue' => false, 'foot' => translate('each_of_these_is_a_customer_who_wanted_something_this_shop_does_not_sell_or_does_not_name_the_way_they_do')])
@@ -39,3 +40,4 @@
     @endif
     @include('admin-views.analytics.sections._breakdown', ['breakdown' => $data['terms'], 'title' => translate('what_customers_searched_for'), 'label' => translate('term'), 'dimension' => 'search_term', 'counts' => 'events', 'counted' => translate('searches'), 'showVisitors' => true, 'showEngagement' => false, 'showOrders' => false, 'showRevenue' => false])
 </div>
+@endif

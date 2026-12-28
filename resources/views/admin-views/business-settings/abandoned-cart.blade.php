@@ -87,7 +87,7 @@
             </div>
 
             <details class="k-machine">
-                <summary>{{ translate('for_whoever_looks_after_the_server') }}</summary>
+                <summary>{{ translate('for_whoever_looks_after_the_server') }}<x-k.icon name="chevron-down" :size="16" /></summary>
                 <h3>{{ translate('test_without_sending') }}</h3>
                 <pre dir="ltr" tabindex="0"><code>php artisan cart:remind-abandoned --dry-run</code></pre>
                 <h3>{{ translate('run_it_from_cron') }}</h3>
