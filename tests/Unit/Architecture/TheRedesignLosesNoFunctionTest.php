@@ -60,6 +60,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const WORDS_OF_A_HANDLER_NOT_BOUND_HERE = 'the default is switched by the shared form (no-reload-form), which says the words the server answers; the handler that read these had no control of its class on the page';
 
+    private const THE_CERTIFICATE_IS_A_PAPER = 'the file is chosen, dropped, looked at, exchanged and taken away on the paper itself (data-k-certificate in shops.js); the script that drew a thumbnail with English words beside it is not loaded any more, and the size is judged by the shared validation of the form';
+
+    private const A_CLASS_NOBODY_READ = 'no script of this panel read it; what is wrong with a password is said under it (data-k-rules in shops.js)';
+
     private const LAID_DOWN_FROM_A_TEMPLATE = 'a new line is a copy of the same partial, kept in a <template> of the page; the words and the numbers a script once needed to write it are not asked for any more, and shops.js counts is_required[] anew';
 
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
@@ -308,6 +312,22 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'customer_status\'] && getWebConfig(name: \'auction_feature_status\')' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
         'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'vendor_status\']' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
         'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'vendor_status\'] && $withdrawalMethod[\'customer_status\']' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .doc-upload-wrapper' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .doc_edit_btn' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .document-existing-file' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .document-file-assets' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .document-upload-container' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .document-upload-wrapper' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .document_input' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: .password-error' => self::A_CLASS_NOBODY_READ,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: data-blank-thumbnail' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: data-document-icon' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: data-file-name' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: data-file-type' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: data-file-url' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: data-picture-icon' => self::THE_CERTIFICATE_IS_A_PAPER,
+        'resources/views/admin-views/vendor/add-new-vendor.blade.php :: data-validation-error-msg' => self::THE_CERTIFICATE_IS_A_PAPER,
         'resources/views/admin-views/vendor/withdraw.blade.php :: .withdraw-status-filter' => self::THE_STATES_ARE_LINKS,
         'resources/views/admin-views/vendor/withdraw.blade.php :: data-action' => self::THE_STATES_ARE_LINKS,
         'resources/views/admin-views/vendor/withdraw.blade.php :: field withdraw_status_filter' => self::THE_STATES_ARE_LINKS,

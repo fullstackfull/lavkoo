@@ -108,4 +108,75 @@
         bench.addEventListener('k-bench:shown', show);
         show();
     });
+
+    // ---- a password says at once which of its rules it keeps, and whether it was written twice alike
+    panels.onStart('[data-k-rules]', function (rules) {
+        var form = rules.closest('form');
+        var word = form.elements.password;
+        var again = form.elements.confirm_password;
+        function say() {
+            Array.from(rules.children).forEach(function (rule) { rule.classList.toggle('is-met', new RegExp(rule.dataset.kIs).test(word.value)); });
+            form.querySelector('[data-k-not-the-same]').hidden = again.value === '' || again.value === word.value;
+        }
+        form.addEventListener('input', say);
+        form.addEventListener('reset', function () { setTimeout(say); });
+        say();
+
+        // What is wrong is shown where it is, before anybody is asked whether the shop should open.
+        function isWrong(field) {
+            return field.value.trim() === '' || (field === word && rules.querySelector('li:not(.is-met)')) || (field === again && again.value !== word.value);
+        }
+        form.addEventListener('submit', function (event) {
+            var wrong = Array.from(form.querySelectorAll('[required]')).filter(function (field) {
+                field.removeAttribute('aria-invalid');
+                if (isWrong(field)) { field.setAttribute('aria-invalid', 'true'); }
+                return isWrong(field);
+            });
+            if (!wrong.length) { return; }
+            wrong[0].closest('.k-field').scrollIntoView({ block: 'center' });
+            wrong[0].focus({ preventScroll: true });
+            var isMissing = wrong[0].value.trim() === '';
+            window.toastMagic.error(isMissing ? wrong[0].dataset.requiredMsg : wrong[0] === word ? rules.querySelector('li:not(.is-met)').textContent : form.querySelector('[data-k-not-the-same]').textContent);
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }, true);
+        ['input', 'change'].forEach(function (name) {
+            form.addEventListener(name, function (event) {
+                if (event.target.required && !isWrong(event.target)) { event.target.removeAttribute('aria-invalid'); }
+            });
+        });
+    });
+
+    // ---- a paper that is laid down: its picture or its name, a look at it, and away with it
+    panels.onStart('[data-k-certificate]', function (place) {
+        var field = place.querySelector('input');
+        var picture = place.querySelector('img');
+        var name = place.querySelector('[data-k-file-name]');
+        var ways = place.querySelector('.k-certificate__ways');
+        var address = '';
+        function show() {
+            var file = field.files[0];
+            if (address) { URL.revokeObjectURL(address); }
+            address = file ? URL.createObjectURL(file) : '';
+            place.classList.toggle('is-laid', !!file);
+            name.textContent = file ? file.name : name.dataset.kEmpty;
+            picture.hidden = !file || file.type.indexOf('image/') !== 0;
+            picture.src = picture.hidden ? '' : address;
+            ways.hidden = !file;
+            ways.querySelector('a').href = address;
+        }
+        // Whoever judges the file may take it away again, so it is read after them.
+        field.addEventListener('change', function () { setTimeout(show); });
+        field.form.addEventListener('reset', function () { setTimeout(show); });
+        ways.querySelector('button').addEventListener('click', function () {
+            field.value = '';
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+            field.focus();
+        });
+    });
+
+    // ---- the calendar writes into its field without a word; the day is said in words beside it
+    panels.onStart('#tin_expire_date', function (field) {
+        window.jQuery(field).on('apply.daterangepicker cancel.daterangepicker', function () { setTimeout(function () { field.dispatchEvent(new Event('change', { bubbles: true })); }); });
+    });
 }());

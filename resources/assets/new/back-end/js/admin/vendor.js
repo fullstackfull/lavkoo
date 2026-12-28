@@ -45,8 +45,6 @@ $("#add-vendor-form").on("submit",async function (event) {
         text: $(this).data("message"),
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#1455AC",
-        cancelButtonColor: "#d33",
         cancelButtonText: getText.data("cancel"),
         confirmButtonText: getText.data("confirm"),
         reverseButtons: true,
@@ -77,13 +75,6 @@ $("#add-vendor-form").on("submit",async function (event) {
                         }
                     } else if (data.error) {
                         toastMagic.error(data.message);
-                         setTimeout(() => {
-                            if (targetUrl) {
-                                location.href = targetUrl;
-                            } else {
-                                location.reload();
-                            }
-                        }, 2000)
                     } else {
                         toastMagic.success(data.message);
                         setTimeout(() => {
