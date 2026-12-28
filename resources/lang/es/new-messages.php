@@ -19411,4 +19411,7 @@ return [
 	'what_paytabs_answered_could_not_be_read' => 'No se pudo leer lo que respondió PayTabs',
 	'source' => 'Origen',
 	'your_shop_takes_orders_again_after_the_holiday' => 'Tu tienda vuelve a recibir pedidos después de las vacaciones',
+	'yes_take_it_back' => 'Sí, cancelar la solicitud',
+	'leave_the_request' => 'Mantener la solicitud',
+	'you_took_it_back' => 'Lo cancelaste',
 ];

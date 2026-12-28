@@ -29857,4 +29857,7 @@ return [
 	'reading_stored_inventory_history' => 'كيف كان المخزون سابقًا',
 	'what_paytabs_answered_could_not_be_read' => 'تعذرت قراءة ما ردّت به PayTabs',
 	'your_shop_takes_orders_again_after_the_holiday' => 'يستقبل متجرك الطلبات بعد الإجازة',
+	'yes_take_it_back' => 'نعم، ألغِ الطلب',
+	'leave_the_request' => 'أبقِ الطلب',
+	'you_took_it_back' => 'ألغيته أنت',
 ];

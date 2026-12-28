@@ -12243,4 +12243,7 @@ return [
 	'what_paytabs_answered_could_not_be_read' => 'PayTabs কী বলেছে পড়া যায়নি',
 	'source' => 'উৎস',
 	'your_shop_takes_orders_again_after_the_holiday' => 'ছুটির পর আপনার দোকান আবার অর্ডার নেবে',
+	'yes_take_it_back' => 'হ্যাঁ, অনুরোধ বাতিল করুন',
+	'leave_the_request' => 'অনুরোধ রাখুন',
+	'you_took_it_back' => 'আপনি বাতিল করেছেন',
 ];
