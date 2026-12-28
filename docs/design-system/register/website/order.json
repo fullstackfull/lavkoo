@@ -8,7 +8,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "A night shelf that opens with the number and the e-mail and lays the bought files out, says when one is still awaited and when nothing was found."
+        "composed": "A night shelf that opens with the number and the e-mail and lays the bought files out; what is not paid, not there yet or cannot be opened says so beside its piece, with the way to the support."
     },
     "resources/themes/default/web-views/order/invoice.blade.php": {
         "name": "Order: invoice",
