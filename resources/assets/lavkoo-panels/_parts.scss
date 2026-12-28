@@ -232,6 +232,7 @@ body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) h2 { color: var(--p-text) !i
 
 // The way to a page: the place above it gives way first, but never down to a single letter, and where there is little room only that one place is named.
 .app-v2 > .v2-header .v2-crumbs > :not(.v2-crumb-current, .v2-crumb-sep) { flex-shrink: 3; }
+@media (max-width: 1360px) { .app-v2 > .v2-header .v2-crumbs > :not(.v2-crumb-current) { display: none; } }
 @media (max-width: 1599px) {
   .app-v2 > .v2-header .v2-crumbs > :is(:has(~ .v2-crumb-sep ~ .v2-crumb-sep), .v2-crumb-sep:has(~ .v2-crumb-sep)) { display: none; }
 }

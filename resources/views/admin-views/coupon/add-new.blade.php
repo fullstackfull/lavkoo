@@ -66,7 +66,7 @@
                     <th>{{ translate('coupon') }}</th>
                     <x-k.sort :order="$sorting" by="ends">{{ translate('duration') }}</x-k.sort>
                     <x-k.sort :order="$sorting" by="used" class="k-table__num">{{ translate('Total_Used') }}</x-k.sort>
-                    <th>{{ translate('discount_bearer') }}</th>
+                    <th class="k-cell--payer">{{ translate('discount_bearer') }}</th>
                     <th>{{ translate('status') }}</th>
                     <th><span class="visually-hidden">{{ translate('action') }}</span></th>
                 </tr>
