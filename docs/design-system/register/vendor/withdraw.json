@@ -23,9 +23,9 @@
             "vendor.dashboard.withdraw-request",
             "vendor.dashboard.withdraw-request-update"
         ],
-        "tables": 2,
         "fields": 6,
-        "old look": 30,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A jar for each currency on a pane of night says how much is mine, the card beside it where it arrives; every request goes its road under them: asked for, looked at, sent or refused with the reason."
     }
 }

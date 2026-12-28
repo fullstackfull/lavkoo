@@ -122,3 +122,46 @@
 .k-rest__fields { display: grid; gap: 22px; &:empty { display: none; } }
 @media (max-width: 767px) { .k-firstcard { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 28px; } .k-cards-head form { flex: 1 1 100%; } .k-paycard.is-first { padding: 20px 22px; } }
 @media (prefers-reduced-motion: reduce) { .k-paycard { transition: none; } }
+
+// ---- what is mine and when it reaches me: the jar on its pane of night, the figure, and the card it falls into
+.k-mine { border-radius: 26px; background: radial-gradient(70% 90% at 80% 0, rgb(236 208 166 / .2), transparent 62%), radial-gradient(60% 90% at 0 100%, rgb(18 112 78 / .75), transparent 70%), linear-gradient(160deg, #07472f, #03190f); box-shadow: inset 0 0 0 1px rgb(247 244 234 / .12), var(--p-float); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 30px 56px; margin: 0 0 30px; padding: 34px 40px; color: var(--p-text-2); &.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 44px; } }
+.k-mine__one { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 32px; min-width: 0; h2 { font-size: 15px; font-weight: 600; color: var(--p-text-2); } dl > div { flex-wrap: wrap; padding: 6px 0; font-size: 15px; } .is-gone { --k-of: transparent; dt::before { box-shadow: inset 0 0 0 1.5px var(--p-text-2); } } .k-jar__part { animation: k-fills 1.1s var(--p-ease) both; } }
+.is-many .k-mine__one { grid-template-columns: 112px minmax(0, 1fr); gap: 24px; .k-mine__figure { font-size: clamp(27px, 1rem + 1.5vw, 38px); } }
+@keyframes k-fills { from { transform: translateY(70px); opacity: 0; } }
+.k-mine__figure { margin: 0; font-size: clamp(30px, 1.2rem + 2.2vw, 52px); font-weight: 250; line-height: 1.25; letter-spacing: -.035em; white-space: nowrap; color: var(--p-text); }
+.k-mine__end { display: grid; gap: 22px; min-width: 0; }
+.is-many .k-mine__end { grid-column: 1 / -1; grid-template-columns: 300px minmax(0, 1fr); align-items: end; gap: 28px 44px; padding-top: 28px; border-top: 1px solid var(--p-line); }
+.k-mine__card { display: block; min-width: 0; color: inherit; text-decoration: none; > span:first-child { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--p-text-2); } .k-paycard { padding: 18px 20px; min-height: 0; box-shadow: inset 0 0 0 1px rgb(247 244 234 / .3), 0 20px 40px -20px rgb(0 0 0 / .6); } &:hover .k-paycard { translate: 0 -3px; } &:focus-visible { outline: 3px solid var(--p-focus); outline-offset: 6px; border-radius: 22px; } }
+.k-mine__ask { display: grid; justify-items: start; gap: 16px; > p { margin: 0; max-width: 46ch; font-size: 15px; line-height: 1.75; color: var(--p-text-2); } .k-btn { min-width: 200px; } details { width: 100%; max-width: 440px; } summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--p-text-2); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } .k-icon { transition: rotate var(--p-base); } } [open] > summary .k-icon { rotate: 180deg; } }
+@media (max-width: 1199px) { .k-mine:not(.is-many) { grid-template-columns: minmax(0, 1fr); .k-mine__end { max-width: 340px; } } }
+@media (max-width: 991px) { .k-mine.is-many { grid-template-columns: minmax(0, 1fr); .k-mine__end { grid-template-columns: minmax(0, 1fr); > .k-mine__card { max-width: 340px; } } } .k-mine { padding: 26px 24px; } }
+@media (max-width: 575px) { .k-mine { padding: 22px 18px; gap: 26px; .k-mine__one, &.is-many .k-mine__one { grid-template-columns: 76px minmax(0, 1fr); gap: 18px; align-items: start; } .k-mine__one dl > div { gap: 0 12px; } &.is-many .k-mine__end > .k-mine__card { max-width: none; } } .k-mine__ask .k-btn { width: 100%; } .k-mine__ask > span { width: 100%; } }
+
+// ---- the road of each request: asked for, looked at, sent; what was refused leaves it
+.k-draws-of { padding: 24px 28px 14px; > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 8px; h2 { margin: 0; margin-inline-end: auto; font-size: 19px; font-weight: 800; color: var(--p-text); } form { flex: 0 1 220px; margin: 0; } } .k-empty { padding-block: 26px 38px; } }
+.k-draws { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: minmax(150px, .8fr) minmax(0, 2fr) 92px; align-items: center; gap: 12px 30px; margin: 0; padding: 22px 0; border-top: 1px solid var(--p-line); &:first-child { border-top: 0; } } }
+.k-draws__what { min-width: 0; b { display: block; font-size: 23px; font-weight: 400; line-height: 1.3; letter-spacing: -.02em; color: var(--p-text); white-space: nowrap; } small { display: block; font-size: 13.5px; line-height: 1.6; color: var(--p-text-2); overflow-wrap: anywhere; } }
+.k-draws__do { display: flex; justify-content: flex-end; gap: 8px; }
+.k-draws__note { grid-column: 2 / -1; display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 14px; line-height: 1.65; color: var(--p-text-2); .k-icon { flex: none; margin-top: 4px; } }
+.k-payroad { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none;
+  li { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; margin: 0; padding: 0 4px; text-align: center; font-size: 13.5px; font-weight: 500; line-height: 1.45; color: var(--p-muted);
+    &::before { content: ""; position: absolute; top: 12px; inset-inline: -50% 50%; border-top: 2px dotted var(--p-shelf); } &:first-child::before { content: none; } }
+  i { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 5px; border: 2px solid var(--p-shelf); border-radius: 50%; background: var(--p-surface); }
+  time { font-size: 13px; font-weight: 400; color: var(--p-muted); white-space: nowrap; }
+  .is-done { color: var(--p-text-2); i { border-color: var(--p-em); background: var(--p-em); box-shadow: inset 0 0 0 5px var(--p-surface); } }
+  .is-done::before, .is-now::before { border-top-style: solid !important; border-color: var(--p-em) !important; }
+  // where the money is now: a coin of the shop
+  .is-now { font-weight: 700; color: var(--p-text); i { border: 0; background: radial-gradient(circle at 34% 28%, #fbe9c6, #d9b27a 62%, #b2874a); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .34), 0 5px 12px -4px rgb(120 84 34 / .7); color: #4b3208; } }
+  &[data-end="paid"] .is-now i { background: radial-gradient(circle at 34% 28%, #22a273, #0c6d4a 70%); color: #fff; }
+  &[data-end="refused"] .is-now { color: var(--p-bad); i { background: var(--p-bad); color: #fff; } &::before { border-color: var(--p-bad) !important; } } }
+.k-drawn__amount { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; b { font-size: 34px; font-weight: 300; letter-spacing: -.03em; color: var(--p-text); } }
+.k-drawn__stamp { --k-ink: var(--p-text-2); padding: 5px 14px; border: 2.5px double var(--k-ink); border-radius: 9px; font-size: 15px; font-weight: 800; color: var(--k-ink); rotate: -4deg; &[data-state="paid"] { --k-ink: var(--p-ok); } &[data-state="refused"] { --k-ink: var(--p-bad); } &[data-state="waits"] { --k-ink: var(--p-warn); } }
+.k-drawn__note { margin: 22px 0 0; padding: 14px 18px; border-radius: 16px; background: var(--p-fill); b { font-size: 14px; color: var(--p-text); } p { margin: 4px 0 0; font-size: 15px; line-height: 1.75; color: var(--p-text-2); } &[data-state="refused"] b { color: var(--p-bad); } }
+@media (max-width: 767px) { .k-draws-of { padding: 20px 16px 10px; > header form { flex: 1 1 100%; order: 2; } > header nav { order: 3; } } .k-draws > li { grid-template-columns: minmax(0, 1fr) auto; .k-payroad { grid-column: 1 / -1; grid-row: 2; } } .k-draws__note { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) {   .k-mine .k-jar__part { animation: none; } }
+.k-draws.is-long > li { grid-template-columns: minmax(150px, .7fr) minmax(0, 2.6fr) 44px; }
+.k-payout-shut { display: flex; align-items: center; gap: 24px; margin: 0 0 30px; padding: 4px 12px; max-width: 760px; font-size: 16px; line-height: 1.8; color: var(--p-text); .k-scene { flex: none; } }
+.k-payout-ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: start; gap: 20px 26px; margin: 0 0 30px; padding: 26px 30px; h2 { grid-column: 1 / -1; margin: 0; font-size: 19px; font-weight: 800; color: var(--p-text); } .k-field { margin: 0; } > .k-btn { grid-column: 1 / -1; justify-self: end; min-width: 190px; } }
+.k-payout-ask__from { grid-column: 1 / -1; .k-choices { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); } .k-choice label { font-size: 21px; font-weight: 400; } }
+.k-payout-ask__amount.k-payout-ask__amount { font-size: 21px; font-weight: 500; }
+@media (max-width: 767px) { .k-draws.is-long > li { grid-template-columns: minmax(0, 1fr) auto; } .is-long .k-payroad { li { font-size: 12.5px; padding: 0 2px; } time { font-size: 12px; white-space: normal; } } .k-payout-shut { gap: 16px; font-size: 15px; } .k-payout-ask { padding: 20px 16px; > .k-btn { justify-self: stretch; } } }

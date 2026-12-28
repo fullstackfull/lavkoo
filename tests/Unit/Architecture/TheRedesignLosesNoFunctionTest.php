@@ -392,7 +392,15 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LINE_ABOUT_DECORATION_SPOKE_OF_ANOTHER_PAGE = 'a sentence about decorating the shop and adding a product stood over the payment cards by mistake; the menu leads to the new product';
 
+    private const THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE = 'the figure beside the chosen state counted the rows of the page that was open and not the requests of that state; the hints are drawn by the panel\'s own data-k-tip';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/withdraw/index.blade.php :: data-placement' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: data-title' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'all\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'approved\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'denied\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'pending\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
         'resources/views/vendor-views/shop/payment-information.blade.php :: route vendor.products.add' => self::THE_LINE_ABOUT_DECORATION_SPOKE_OF_ANOTHER_PAGE,
         'resources/views/vendor-views/shop/payment-information.blade.php :: .dynamic_dropdown' => self::THE_CARD_CARRIES_ITS_KEYS,
         'resources/views/vendor-views/shop/payment-information.blade.php :: .dynamic_dropdown_btn' => self::THE_CARD_CARRIES_ITS_KEYS,
