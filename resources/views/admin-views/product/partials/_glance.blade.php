@@ -8,14 +8,14 @@
     $reduced = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product->unit_price, from: 'panel');
     $limit = $isOfAShop && (int) $product->seller?->stock_limit >= 1 ? (int) $product->seller->stock_limit : max(1, (int) getWebConfig(name: 'stock_limit'));
     $stockState = match (true) {
-        $product->current_stock <= 0 => ['danger', 'Out_of_Stock'],
-        $product->current_stock <= $limit => ['warning', 'Low_Stock'],
-        default => ['success', 'in_stock'],
+        $product->current_stock <= 0 => ['danger', translate('Out_of_Stock')],
+        $product->current_stock <= $limit => ['warning', translate('Low_Stock')],
+        default => ['success', translate('in_stock')],
     };
     $state = match (true) {
-        $isOfAShop && $product->request_status == 0 => ['info', 'pending'],
-        $isOfAShop && $product->request_status == 2 => ['danger', 'denied'],
-        default => $product->status == 1 ? ['success', 'active'] : ['neutral', 'inactive'],
+        $isOfAShop && $product->request_status == 0 => ['info', translate('pending')],
+        $isOfAShop && $product->request_status == 2 => ['danger', translate('denied')],
+        default => $product->status == 1 ? ['success', translate('active')] : ['neutral', translate('inactive')],
     };
     $rating = $product->rating->first()?->average;
 @endphp
@@ -27,7 +27,7 @@
             <strong class="k-glance__figure k-num">{{ $reduced }}</strong>
             @if ($reduced !== $before)<del class="k-num">{{ $before }}</del>@endif
             <div class="k-glance__tags">
-                <x-k.badge :tone="$state[0]">{{ translate($state[1]) }}</x-k.badge>
+                <x-k.badge :tone="$state[0]">{{ $state[1] }}</x-k.badge>
                 @if ($product['storefront_country'])
                     <x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $product['storefront_country']) }}</x-k.badge>
                 @endif
@@ -43,7 +43,7 @@
             <div>
                 <span>{{ translate('current_stock') }}</span>
                 <strong class="k-num">{{ (int) $product->current_stock }}</strong>
-                <x-k.badge :tone="$stockState[0]">{{ translate($stockState[1]) }}</x-k.badge>
+                <x-k.badge :tone="$stockState[0]">{{ $stockState[1] }}</x-k.badge>
             </div>
         @endif
         <div data-k-units="{{ json_encode($days) }}">
@@ -81,13 +81,13 @@
 
     <dl class="k-glance__facts">
         @foreach (array_filter([
-            'category' => $product->category?->default_name,
-            'brand' => $product->brand?->default_name,
-            'store' => $isOfAShop ? $product->seller?->shop?->name : getInHouseShopConfig(key: 'name'),
-            'sku' => $product->code,
+            translate('category') => $product->category?->default_name,
+            translate('brand') => $product->brand?->default_name,
+            translate('store') => $isOfAShop ? $product->seller?->shop?->name : getInHouseShopConfig(key: 'name'),
+            translate('sku') => $product->code,
         ]) as $label => $value)
             <div>
-                <dt>{{ translate($label) }}</dt>
+                <dt>{{ $label }}</dt>
                 <dd>{{ $value }}</dd>
             </div>
         @endforeach
