@@ -8607,7 +8607,6 @@ return [
 	'what_is_asked_for_by_name' => 'नाम से दी जाने वाली अनुमतियाँ',
 	'these_are_given_one_by_one_because_they_weigh_more' => 'ये ज़्यादा भारी हैं, इसलिए एक-एक करके चुनें।',
 	'works_only_with_the_door' => 'केवल इस दरवाज़े के साथ काम करता है',
-	'everything' => 'सब कुछ',
 	'only_to_look' => 'केवल देखना',
 	'comes_with_the_door' => 'दरवाज़े के साथ मिलता है',
 	'doors_that_open' => 'खुले दरवाज़े',

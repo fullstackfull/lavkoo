@@ -19544,7 +19544,6 @@ return [
 	'what_is_asked_for_by_name' => 'Rights given by name',
 	'these_are_given_one_by_one_because_they_weigh_more' => 'These weigh more than the rest, so each is chosen for itself.',
 	'works_only_with_the_door' => 'Works only with the door',
-	'everything' => 'Everything',
 	'only_to_look' => 'Only to look',
 	'comes_with_the_door' => 'Comes with the door',
 	'doors_that_open' => 'Doors that open',

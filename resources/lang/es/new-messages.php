@@ -15921,7 +15921,6 @@ return [
 	'what_is_asked_for_by_name' => 'Permisos que se dan uno a uno',
 	'these_are_given_one_by_one_because_they_weigh_more' => 'Pesan más que el resto, por eso se eligen uno a uno.',
 	'works_only_with_the_door' => 'Solo funciona con la puerta',
-	'everything' => 'Todo',
 	'only_to_look' => 'Solo mirar',
 	'comes_with_the_door' => 'Viene con la puerta',
 	'doors_that_open' => 'Puertas abiertas',

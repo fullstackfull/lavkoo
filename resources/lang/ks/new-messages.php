@@ -15981,7 +15981,6 @@ return [
 	'what_is_asked_for_by_name' => 'أذونات تُعطى بالاسم',
 	'these_are_given_one_by_one_because_they_weigh_more' => 'هذه أثقل من غيرها، فاختر كل واحد منها على حدة.',
 	'works_only_with_the_door' => 'لا يعمل إلا مع باب',
-	'everything' => 'كل شيء',
 	'only_to_look' => 'المشاهدة فقط',
 	'comes_with_the_door' => 'يأتي مع الباب',
 	'doors_that_open' => 'أبواب مفتوحة',

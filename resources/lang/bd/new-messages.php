@@ -8755,7 +8755,6 @@ return [
 	'what_is_asked_for_by_name' => 'নাম ধরে দেওয়া অনুমতি',
 	'these_are_given_one_by_one_because_they_weigh_more' => 'এগুলো বেশি গুরুত্বপূর্ণ, তাই একে একে বাছুন।',
 	'works_only_with_the_door' => 'কেবল এই দরজার সঙ্গে কাজ করে',
-	'everything' => 'সবকিছু',
 	'only_to_look' => 'শুধু দেখা',
 	'comes_with_the_door' => 'দরজার সঙ্গেই আসে',
 	'doors_that_open' => 'খোলা দরজা',
