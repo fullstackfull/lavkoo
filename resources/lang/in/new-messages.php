@@ -2445,7 +2445,7 @@ return [
 	'_kindly_fill_up_the_“Add_New_Customer”_form' => ' कृपया  नया ग्राहक जोड़ें  फॉर्म भरें',
 	'_fund_added' => ' फंड जोड़ा गया',
 	'Password_reset_successfully' => 'पासवर्ड सफलतापूर्वक रीसेट हो गया',
-	'Update_to_cart' => 'कार्ट में अद्यतन करें',
+	'Update_to_cart' => 'ऑर्डर अपडेट करें',
 	'walk_in_customer' => 'वॉक-इन-ग्राहक',
 	'please_try_again_after_' => 'कृपया बाद में पुनः प्रयास करें ',
 	'point_to_wallet_transfer_successfully!' => 'वॉलेट ट्रांसफर सफलतापूर्वक होने की ओर इंगित करें',
@@ -10637,4 +10637,5 @@ return [
 	'delete_this_article' => 'यह लेख हटाएँ?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'हटाने के बाद वापस नहीं लाया जा सकता।',
 	'booked_to_your_balance' => 'आपके बैलेंस में दर्ज',
+	'add_to_the_order' => 'ऑर्डर में जोड़ें',
 ];

@@ -2605,7 +2605,7 @@ return [
 	'_kindly_fill_up_the_“Add_New_Customer”_form' => ' অনুগ্রহ করে  নতুন গ্রাহক যোগ করুন  ফর্মটি পূরণ করুন৷',
 	'_fund_added' => ' তহবিল যোগ করা হয়েছে',
 	'Password_reset_successfully' => 'পাসওয়ার্ড সফলভাবে রিসেট',
-	'Update_to_cart' => 'কার্টে আপডেট করুন',
+	'Update_to_cart' => 'অর্ডার হালনাগাদ করুন',
 	'walk_in_customer' => 'ওয়াক-ইন-কাস্টমার',
 	'please_try_again_after_' => 'পরে আবার চেষ্টা করুন ',
 	'point_to_wallet_transfer_successfully!' => 'মানিব্যাগ স্থানান্তর সফলভাবে নির্দেশ করুন',
@@ -10786,4 +10786,5 @@ return [
 	'delete_this_article' => 'এই নিবন্ধটি মুছবেন?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'মুছে ফেলার পর আর ফেরানো যাবে না।',
 	'booked_to_your_balance' => 'আপনার ব্যালেন্সে নথিভুক্ত',
+	'add_to_the_order' => 'অর্ডারে যোগ করুন',
 ];

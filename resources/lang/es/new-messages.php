@@ -10739,7 +10739,7 @@ return [
 	'Total_Product_Sale' => 'Total de ventas de productos',
 	'Transaction_Date' => 'Fecha de la transacción',
 	'Update_Delivery_Man' => 'Actualizar repartidor',
-	'Update_to_cart' => 'Actualizar el carrito',
+	'Update_to_cart' => 'Actualizar el pedido',
 	'Upload_the_product_file_that_customers_will_receive.' => 'Sube el archivo que recibirán los clientes.',
 	'Upload_your_completed_Excel_or_xlsx_file_using_the_upload_tool.' => 'Sube tu archivo de Excel o xlsx ya completo.',
 	'Validate_data_and_complete_import' => 'Valida los datos y termina la importación',
@@ -17953,4 +17953,5 @@ return [
 	'delete_this_article' => '¿Eliminar este artículo?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'no se puede recuperar una vez eliminado.',
 	'booked_to_your_balance' => 'Registrado en tu saldo',
+	'add_to_the_order' => 'Añadir al pedido',
 ];

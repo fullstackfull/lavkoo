@@ -10762,7 +10762,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'no_offer_asks_a_shop_to_pay' => 'لا يوجد عرض يطلب من متجر تحمل شيء',
 	'the_platform_pays_for_every_shop_that_is_not_named_here' => 'تتحمل المنصة الخصم عن كل متجر غير مذكور هنا',
 	'address_type_others' => 'أخرى',
-	'Update_to_cart' => 'تحديث السلة',
+	'Update_to_cart' => 'حدّث الطلب',
 	'Customer_account_has_been_deleted._you_can\'t_update_status!' => 'حُذف حساب هذا العميل، لذلك لا يمكن تغيير الحالة.',
 	'You_have_ongoing_order._You_can\'t_go_offline_now!' => 'لديك طلب قيد التنفيذ، لذلك لا يمكنك قطع الاتصال الآن.',
 	'emergency_contact_updated_successfully!' => 'حُدّثت جهة الاتصال للطوارئ',
@@ -19005,4 +19005,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'delete_this_article' => 'حذف هذا المقال؟',
 	'cannot_be_brought_back_once_it_is_deleted' => 'لا يمكن استعادته بعد الحذف.',
 	'booked_to_your_balance' => 'ما سُجّل في رصيدك',
+	'add_to_the_order' => 'أضف إلى الطلب',
 ];

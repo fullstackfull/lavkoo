@@ -11441,7 +11441,7 @@ return [
 	'coupon_not_found' => 'Coupon not found',
 	'coupon_update_successfully' => 'Coupon update successfully',
 	'Order_Edit_Successfully' => 'Order Edit Successfully',
-	'Update_to_cart' => 'Update to cart',
+	'Update_to_cart' => 'Update the order',
 	'Token_is_successfully_Saved' => 'Token is successfully Saved',
 	'change_your_password_in_two_easy_steps.' => 'Change your password in two easy steps.',
 	'new_Password.' => 'New Password.',
@@ -21531,4 +21531,5 @@ return [
 	'delete_this_article' => 'Delete this article?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'cannot be brought back once it is deleted.',
 	'booked_to_your_balance' => 'Booked to your balance',
+	'add_to_the_order' => 'Add to the order',
 ];
