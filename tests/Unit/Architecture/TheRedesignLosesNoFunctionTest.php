@@ -378,7 +378,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
+    private const THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING = 'the way between the pages of the shop read four settings and asked nothing of them; other-setup, which asks them, still reads them';
+
+    private const THE_SHOP_SAYS_IT_IN_WORDS = 'what a little i told when it was pointed at stands in words on the page, where a thumb can read it too';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/shop/index.blade.php :: data-placement' => self::THE_SHOP_SAYS_IT_IN_WORDS,
+        'resources/views/vendor-views/shop/index.blade.php :: data-title' => self::THE_SHOP_SAYS_IT_IN_WORDS,
+        'resources/views/vendor-views/shop/index.blade.php :: setting free_delivery_responsibility' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/index.blade.php :: setting free_delivery_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/index.blade.php :: setting minimum_order_amount_by_seller' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/index.blade.php :: setting minimum_order_amount_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting free_delivery_responsibility' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting free_delivery_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting minimum_order_amount_by_seller' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting minimum_order_amount_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
         'resources/views/admin-views/monitoring/sections/live.blade.php :: data-mon-chart' => self::THE_PULSE_IS_DRAWN_BY_THE_PAGE,
         'resources/views/admin-views/monitoring/sections/apis.blade.php :: when $row[\'auth_required\'] === null' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
         'resources/views/admin-views/monitoring/sections/errors.blade.php :: when !empty($options[\'statuses\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,

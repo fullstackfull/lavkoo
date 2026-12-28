@@ -396,6 +396,9 @@ return [
             'resources/views/vendor-views/report/partials/_race.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
+            'resources/views/vendor-views/shop/index.blade.php' => [
+                'number_format($averageRating, 1)',
+            ],
         ],
         'not an amount' => [
             'app/Models/ThemeAsset.php' => [
