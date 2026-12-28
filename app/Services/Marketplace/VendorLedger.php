@@ -268,20 +268,22 @@ class VendorLedger
     }
 
     /**
-     * The rows a person reads under "you can ask for", which add up to it: what is free, and what of that a settlement being prepared has claimed.
+     * The rows a person reads beside "you can ask for", from which it follows: what is available, less what is reserved for a payout, less what a
+     * settlement being prepared has claimed.
      *
      * The bucket `available` never goes down again after a payout, because the entry that takes the money out stands under `paid` or `reserved`; read to
-     * a seller as it is, it counts money that has already left. What a paid settlement claimed lies under `paid`, not among what is free.
+     * a seller as it is, it counts money that has already left. What a paid settlement claimed lies under `paid`, not among what is available.
      *
      * @param  array<string, float>  $held  one currency of {@see account()}
-     * @return array{free: float, settling: float}
+     * @return array{available: float, settling: float}
      */
     public static function rowsOf(array $held): array
     {
         $claimed = $held['balance'] - $held['pending'] - $held['withdrawable'];
-        $settling = round(max(0.0, min($claimed, $held['available'] - $held['withdrawable'])), 4);
+        $reserved = max(0.0, -$held['reserved']);
+        $settling = round(max(0.0, min($claimed, $held['available'] - $held['withdrawable'] - $reserved)), 4);
 
-        return ['free' => round($held['withdrawable'] + $settling, 4), 'settling' => $settling];
+        return ['available' => round($held['withdrawable'] + $reserved + $settling, 4), 'settling' => $settling];
     }
 
     /**

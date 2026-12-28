@@ -22981,4 +22981,7 @@ return [
 	'yes_take_it_back' => 'Yes, cancel the request',
 	'leave_the_request' => 'Keep the request',
 	'you_took_it_back' => 'You cancelled it',
+	'your_money_is_in_more_than_one_currency_and_cannot_be_asked_for_here_yet_write_to_the_administration' => 'Your balance is in more than one currency, and the platform has not opened requests for it here yet. Write to the administration to receive it.',
+	'the_return_period_is_over' => 'Past its return period',
+	'your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it' => 'There is nothing to ask for right now. Your earnings are in a settlement the administration is preparing, and reach you with it.',
 ];

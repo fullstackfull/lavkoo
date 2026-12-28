@@ -12246,4 +12246,7 @@ return [
 	'yes_take_it_back' => 'হ্যাঁ, অনুরোধ বাতিল করুন',
 	'leave_the_request' => 'অনুরোধ রাখুন',
 	'you_took_it_back' => 'আপনি বাতিল করেছেন',
+	'your_money_is_in_more_than_one_currency_and_cannot_be_asked_for_here_yet_write_to_the_administration' => 'আপনার ব্যালেন্স একাধিক মুদ্রায় আছে, এবং প্ল্যাটফর্ম এখনও এখান থেকে তা চাওয়ার ব্যবস্থা চালু করেনি। পেতে প্রশাসনকে লিখুন।',
+	'the_return_period_is_over' => 'ফেরতের সময় শেষ',
+	'your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it' => 'এখন চাওয়ার মতো কিছু নেই। আপনার আয় প্রশাসনের প্রস্তুত করা একটি নিষ্পত্তিতে আছে এবং তার সঙ্গেই আপনার কাছে পৌঁছাবে।',
 ];

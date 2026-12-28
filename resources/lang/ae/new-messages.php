@@ -18316,7 +18316,7 @@ return [
 	'payment_routing' => 'توجيه المدفوعات',
 	'payments_already_in_flight_are_still_verified_so_no_money_is_stranded' => 'لا يزال يتم التحقق من المدفوعات الجارية، فلا تضيع أي أموال',
 	'payout_reference_bank_transfer_id' => 'مرجع الدفع (رقم الحوالة البنكية)',
-	'pending_in_return_window' => 'معلّق في نافذة الإرجاع',
+	'pending_in_return_window' => 'ينتظر انتهاء مدة الإرجاع',
 	'place_order' => 'تأكيد الطلب',
 	'place_stock' => 'وضع مخزون',
 	'please_do_not_pay_again' => 'يرجى عدم الدفع مرة أخرى',
@@ -29860,4 +29860,7 @@ return [
 	'yes_take_it_back' => 'نعم، ألغِ الطلب',
 	'leave_the_request' => 'أبقِ الطلب',
 	'you_took_it_back' => 'ألغيته أنت',
+	'your_money_is_in_more_than_one_currency_and_cannot_be_asked_for_here_yet_write_to_the_administration' => 'رصيدك بأكثر من عملة، والمنصة لم تفتح طلب سحبه من هنا بعد. راسل الإدارة لتستلمه.',
+	'the_return_period_is_over' => 'انتهت مدة إرجاعه',
+	'your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it' => 'لا يوجد مبلغ تطلبه الآن. أرباحك في تسوية تجهّزها الإدارة، وتصلك معها.',
 ];

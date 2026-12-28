@@ -8945,7 +8945,7 @@ return [
 	"payout_requested" => "تم طلب الدفعة",
 	"payouts" => "المدفوعات",
 	"payouts_unavailable" => "المدفوعات غير متاحة",
-	"pending_in_return_window" => "معلّق في نافذة الإرجاع",
+	"pending_in_return_window" => 'ينتظر انتهاء مدة الإرجاع',
 	"request_a_payout_of_your_available_balance" => "اطلب دفعة من رصيدك المتاح",
 	"request_payout" => "اطلب دفعة",
 	"requested" => "مطلوبة",

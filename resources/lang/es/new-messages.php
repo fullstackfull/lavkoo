@@ -19414,4 +19414,7 @@ return [
 	'yes_take_it_back' => 'Sí, cancelar la solicitud',
 	'leave_the_request' => 'Mantener la solicitud',
 	'you_took_it_back' => 'Lo cancelaste',
+	'your_money_is_in_more_than_one_currency_and_cannot_be_asked_for_here_yet_write_to_the_administration' => 'Tu saldo está en más de una moneda y la plataforma aún no permite solicitarlo desde aquí. Escribe a la administración para recibirlo.',
+	'the_return_period_is_over' => 'Pasado el plazo de devolución',
+	'your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it' => 'No hay nada que solicitar ahora. Tus ganancias están en una liquidación que prepara la administración y te llegarán con ella.',
 ];
