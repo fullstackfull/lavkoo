@@ -5,7 +5,8 @@
         "address": "/vendor/audit",
         "seen by": "a vendor",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The diary of the shop by day: who did what in words, repeated entries told once, changes as was and is."
     },
     "resources/views/seller-views/automation/builder.blade.php": {
         "name": "Automation: builder",
@@ -21,7 +22,8 @@
         ],
         "fields": 10,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The rule is written as one sentence with blanks; pictures choose what is watched and what is done, and the foot repeats the sentence as it changes."
     },
     "resources/views/seller-views/automation/history.blade.php": {
         "name": "Nav automation history",
@@ -35,7 +37,8 @@
             "to its own address"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The runs by day as a thread; one run opens in a drawer with what it changed and why it stopped."
     },
     "resources/views/seller-views/automation/index.blade.php": {
         "name": "Nav automation rules",
@@ -46,7 +49,8 @@
             "to its own address"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every rule told as a sentence with the thing it watches, what it did, and its buttons."
     },
     "resources/views/seller-views/automation/preview.blade.php": {
         "name": "Preview matches",
@@ -57,7 +61,8 @@
             "to its own address"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the rule would do now: the sentence, the count and each product turning from one state to the other, and nothing is changed."
     },
     "resources/views/seller-views/control-tower.blade.php": {
         "name": "Nav control tower",
@@ -65,13 +70,15 @@
         "address": "/vendor/control-tower",
         "seen by": "a vendor",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A string of lamps by area glows where something waits; the four counts, then what cannot wait as letters grouped by cause, each leading to exactly its rows."
     },
     "resources/views/seller-views/foundation.blade.php": {
         "name": "Foundation",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The sheet of parts of the centre, lamps, clocks and bottles, and its empty lists; seen with debug on only."
     },
     "resources/views/seller-views/help.blade.php": {
         "name": "Help",
@@ -79,7 +86,8 @@
         "address": "/vendor/help",
         "seen by": "a vendor",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Ask a person first, then where things are, then the keys drawn as keys."
     },
     "resources/views/seller-views/home.blade.php": {
         "name": "Nav seller home",
@@ -104,7 +112,8 @@
         "tables": 1,
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Bottles filled to what is left, held and gone; every article with its own bottle and the day it runs out."
     },
     "resources/views/seller-views/inventory/movements.blade.php": {
         "name": "Nav movements",
@@ -112,7 +121,8 @@
         "address": "/vendor/inventory/movements?type=receipt",
         "seen by": "a vendor",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The movements as a journal: what went in or out, why, by whom and what was left after it."
     },
     "resources/views/seller-views/issues/index.blade.php": {
         "name": "Nav issue center",
@@ -127,7 +137,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The issues as letters by urgency, each with its seal, its due hour and the one thing to do."
     },
     "resources/views/seller-views/issues/show.blade.php": {
         "name": "Issues: show",
@@ -135,7 +146,8 @@
         "address": "/vendor/issues/1",
         "seen by": "a vendor",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One issue as an opened letter: stamp, why it matters, what to do, what it covers and its story."
     },
     "resources/views/seller-views/opportunities/index.blade.php": {
         "name": "Nav opportunities",
@@ -143,7 +155,8 @@
         "address": "/vendor/opportunities",
         "seen by": "a vendor",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Each chance with its own drawn thing, the number of products, their faces in arches and one step."
     },
     "resources/views/seller-views/orders/index.blade.php": {
         "name": "Nav all orders",
@@ -160,14 +173,16 @@
         "tables": 1,
         "fields": 8,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Three clocks for the hour each order has to leave, tabs with their counts, rows that begin with the time left; filters in a drawer, a bar for the chosen, folded into order cards on the phone."
     },
     "resources/views/seller-views/orders/labels.blade.php": {
         "name": "Orders: labels",
         "kind": "page",
         "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A label of ten by fifteen centimetres: from, to, barcode, number and what the courier collects, as a paper of the same hand."
     },
     "resources/views/seller-views/orders/show.blade.php": {
         "name": "Orders: show",
@@ -176,13 +191,15 @@
         "seen by": "a vendor",
         "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Where the parcel is, a till receipt with the earnings on its tear-off, the parcel's contents, whom it goes to and its story."
     },
     "resources/views/seller-views/permission-denied.blade.php": {
         "name": "Access Denied",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A closed bag, whom to ask and which right is missing, inside the shell."
     },
     "resources/views/seller-views/products/index.blade.php": {
         "name": "Nav products",
@@ -197,6 +214,7 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every offer a line with its face in an arch, what is missing in words beside a bar, price and stock; filters in a drawer, cards on the phone."
     }
 }

@@ -7,17 +7,12 @@
 @endphp
 
 @foreach ($marketingConsentChannels as $marketingConsentChannel)
-    <div class="col-12">
-        <div class="rtl">
-            <label class="custom-control custom-checkbox m-0 d-flex">
-                <input type="hidden" name="{{ $marketingConsent->fieldFor($marketingConsentChannel) }}" value="0">
-                <input type="checkbox" class="custom-control-input"
-                       name="{{ $marketingConsent->fieldFor($marketingConsentChannel) }}" value="1"
-                       @checked($marketingConsentCustomerId && $marketingConsent->holdsAGrant(customerId: (int) $marketingConsentCustomerId, channel: $marketingConsentChannel))>
-                <span class="custom-control-label">
-                    <span>{{ $marketingConsent->sentenceFor(channel: $marketingConsentChannel) }}</span>
-                </span>
-            </label>
-        </div>
-    </div>
+    <x-lk.choice many plain class="col-12">
+        <x-slot:input>
+            <input type="hidden" name="{{ $marketingConsent->fieldFor($marketingConsentChannel) }}" value="0">
+            <input type="checkbox" name="{{ $marketingConsent->fieldFor($marketingConsentChannel) }}" value="1"
+                   @checked($marketingConsentCustomerId && $marketingConsent->holdsAGrant(customerId: (int) $marketingConsentCustomerId, channel: $marketingConsentChannel))>
+        </x-slot:input>
+        {{ $marketingConsent->sentenceFor(channel: $marketingConsentChannel) }}
+    </x-lk.choice>
 @endforeach

@@ -34,8 +34,9 @@ body.v2-active :is(select.form-select, select.k-select, select.form-control, sel
   appearance: none;
   padding-inline-end: 40px !important;
   background-image: var(--p-chevron);
-  background-size: 12px !important;
   background-repeat: no-repeat;
+  // the old sheet of a shop's panel says both for every list of answers, with !important
+  background-size: 12px !important;
   background-position: calc(100% - 15px) 50% !important;
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
@@ -133,6 +134,9 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 // One answer out of a few, each with its picture and what it means. The whole plate is pressed.
 .k-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-choice, 210px)), 1fr)); gap: 10px; }
 .k-choice { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 12px; min-width: 0; padding: 14px 16px; border-radius: 18px; background: var(--p-fill); color: var(--p-text-2); cursor: pointer; transition: background-color var(--p-fast), box-shadow var(--p-base); }
+// the older library of the shop's panel hangs the mark outside of its tile
+.k-choice > .form-check-input { margin: .2em 0 0; }
+.k-choice:where(:not(.k-choice--pictured)) > .form-check-input { position: relative; }
 .k-choice:hover { background: var(--p-fill-2); }
 .k-choice:has(> :is(input, .form-check) input:checked), .k-choice:has(> input:checked) { background: var(--p-lit); box-shadow: inset 0 0 0 2px var(--p-lamp-flat), 0 16px 32px -24px var(--p-lamp-flat); color: var(--p-text); }
 .k-choice:has(input:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; }

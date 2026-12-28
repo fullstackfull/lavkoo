@@ -23,7 +23,7 @@
     <x-k.area name="shelf" script />
     <x-k.area name="shop-goods" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('product_gallery')" :subtitle="translate('you_can_use_any_product_information_to_create_a_new_product.')" />
+        <x-k.page-header :title="translate('product_gallery')" :subtitle="translate('start_a_new_product_from_one_you_already_have')" />
 
         <x-k.data-view class="k-shelf-list" :title="translate('Products')" :count="number_format($products->total())"
                        searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_by_product_name')">
