@@ -239,9 +239,38 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
+    private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
+
+    private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
+
+    private const ONLY_THIS_RECEIPT_IS_EMPTIED = 'the button asked and emptied in one press, every held sale with it; now it asks, and empties the receipt that lies on the counter';
+
     private const A_CITY_IS_FOUND_AND_CHOSEN = 'a city or a product is found by its name in components/k/pick.blade.php and chosen from the list; areas/supply.js reads the same addresses, puts the number into the same field and lets a pair be sent when both are chosen, so no hook of the old script is looked for';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/pos/index.blade.php :: #product_form' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/admin-views/pos/index.blade.php :: .action-clear-cart' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/admin-views/pos/index.blade.php :: form GET {{ route(\'admin.pos.clear-cart-ids\') }}' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/admin-views/pos/index.blade.php :: .js-form-search' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: .nav--tab' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: .search-with-icon' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: form POST {{route(\'admin.customer.add\') }}' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/admin-views/pos/index.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'filter_product_types\')) || !empty(request(\'product_status\')) || !empty(request(\'filter…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when $detail->product->product_type == \'physical\' && $detailVariationCount > 0' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when $order->order_type == \'pos\' || $order->order_type == \'POS\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when $product->product_type === \'physical\' && max(0, $product->current_stock) > 0' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when request()->query(\'product_type\') && request()->query(\'product_type\') == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: .alert--message' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when !empty($selectedAuthorNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when !empty($selectedPublisherNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->discount_type === \'percent\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'physical\' && $product?->brand' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->product_type === \'physical\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product[\'product_type\'] == \'digital\' && $product[\'digital_product_file_types\'] && count($product[\'digital_product_file_types\']) > 0 && $pr…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_search-product.blade.php :: .product-id' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/modals/_print-invoice.blade.php :: the whole page' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[contact_us]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,

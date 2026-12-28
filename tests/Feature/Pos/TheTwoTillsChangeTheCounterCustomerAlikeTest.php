@@ -90,7 +90,7 @@ final class TheTwoTillsChangeTheCounterCustomerAlikeTest extends PosTillTestCase
         $header = $this->pickTheCustomerAt($till, $ownProduct)['view'];
 
         $till === self::ADMIN_TILL
-            ? $this->assertStringContainsString('class="text-dark fw-semibold"', $header, "the admin's name line carries both classes")
+            ? $this->assertStringContainsString('class="k-served"', $header, "the admin's name stands at the head of the receipt")
             : $this->assertStringContainsString('class="fw-semibold"', $header, "the vendor's name line carries one");
     }
 

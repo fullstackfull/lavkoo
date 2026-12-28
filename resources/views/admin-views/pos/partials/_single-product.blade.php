@@ -1,40 +1,37 @@
-<div class="pos-product-item card action-select-product" data-id="{{ $product['id'] }}">
-    <div class="product-add-count btn btn-danger btn-circle fs-12 p-1 border border-2 border-white d-none" id="product-added-to-cart-{{$product['id']}}" style="--size: 30px;">
-    </div>
-    <div class="pos-product-item_thumb position-relative">
-        @if($product?->clearanceSale)
-            <div class="position-absolute badge badge-soft-warning user-select-none m-2">
-                {{ translate('Clearance_Sale') }}
-            </div>
-        @endif
-        <img class="img-fit aspect-1" src="{{ getStorageImages(path:$product->thumbnail_full_url, type: 'backend-product') }}"
-             alt="{{ $product['name'] }}">
-        <div class="pos-product-item_hover-content">
-            <div class="d-flex justify-content-center align-items-center">
-                <div class="text-center">
-                    @if ($product->product_type === 'physical' && max(0, $product->current_stock) > 0)
-                        <h4 class="text-white fw-medium mb-1">{{ translate('Total_stock') }}</h4>
-                    @endif
-                    <h2 class="text-white mb-0">
-                        {{
-                            $product->product_type === 'physical' ? (max(0, $product->current_stock) > 0 ? max(0, $product->current_stock) : translate('out_of_stock') . '.') : translate('click_for_details') . '.'
-                        }}
-                    </h2>
+{{-- One good in its niche: the photograph stands on the shelf, the price hangs from its edge, and the bottle says how much is left. A press opens its window. --}}
+@php
+    use App\Services\Catalog\ProductShelf;
+    use App\Services\Catalog\ProductCodeScope;
+    use App\Services\Storefront\StorefrontChoice;
 
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="pos-product-item_content clickable">
-        <div class="pos-product-item_title fw-medium">
-            {{ $product['name'] }}{{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $product) }}
-        </div>
-        @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)
-            <div class="fs-12 fw-medium text-decoration-line-through">{{ productMoney(product: $product, amount: $product['unit_price']) }}</div>
+    $isPhysical = $product->product_type === 'physical';
+    $left = max(0, (int) $product->current_stock);
+    $limit = $isPhysical ? ProductShelf::limitOf(product: $product) : 1;
+    $stands = match (true) { !$isPhysical => 'file', $left <= 0 => 'gone', $left <= $limit => 'low', default => 'full' };
+    $isReduced = getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0;
+    $soldIn = app(ProductCodeScope::class)->countryTag(product: $product) === '' ? null : StorefrontChoice::nameOf(country: $product['storefront_country']);
+@endphp
+<button type="button" class="k-ledge is-{{ $stands }} action-select-product" data-id="{{ $product['id'] }}">
+    <span class="k-ledge__arch">
+        <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="160" height="176" loading="lazy">
+        @if ($product?->clearanceSale)<em class="k-ledge__note">{{ translate('Clearance_Sale') }}</em>@endif
+    </span>
+    <b class="k-ledge__taken product-add-count k-num d-none" id="product-added-to-cart-{{ $product['id'] }}"></b>
+    <span class="k-ledge__board">
+        <span class="k-ledge__price">
+            @if ($isReduced)<del class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</del>@endif
+            <strong class="k-num">{{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product['unit_price'], from: 'panel') }}</strong>
+        </span>
+    </span>
+    <span class="k-ledge__name" dir="auto">{{ $product['name'] }}</span>
+    <span class="k-ledge__left">
+        @if ($soldIn)<i class="k-ledge__land" title="{{ $soldIn }}"><x-k.flag :market="$product['storefront_country']" size="16" /><span class="visually-hidden">{{ $soldIn }}</span></i>@endif
+        @if ($stands === 'gone')
+            <i data-k-bottle="drop" data-k-state="gone" aria-hidden="true"></i> {{ translate('out_of_stock') }}
+        @elseif ($isPhysical)
+            <i data-k-bottle="drop" data-k-state="{{ $stands }}" data-k-level="{{ $stands === 'low' ? .22 : .82 }}" aria-hidden="true"></i> <span class="visually-hidden">{{ translate('Total_stock') }}</span> <span class="k-num">{{ number_format($left) }}</span>
+        @else
+            <x-k.icon name="file" :size="15" /> {{ translate('sent_as_a_file') }}
         @endif
-        <div class="pos-product-item_price">
-            {{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product['unit_price'], from: 'panel') }}
-        </div>
-    </div>
-</div>
+    </span>
+</button>
