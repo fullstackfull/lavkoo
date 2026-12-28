@@ -7,7 +7,9 @@
 :root { --lk-lit: 1; --lk-dim: 1.04; }
 html[data-lk-mode="dark"] { --lk-lit: .26; --lk-dim: .62; }
 
-html:has(body.lk) { background: var(--lk-background); font-size: calc(100% * var(--lk-scale, 1)); scroll-padding-top: 110px; }
+// The ground lies still behind every page, lit from two sides, and the page moves over it. One layer that is painted once, never a background that is fixed to a scrolling box.
+html:has(body.lk) { background: var(--lk-background); font-size: calc(100% * var(--lk-scale, 1)); scroll-padding-top: calc(var(--lk-top, 110px) + 12px); scrollbar-color: var(--lk-sand) transparent; }
+html:has(body.lk)::before { content: ""; position: fixed; z-index: -1; inset: 0 0 auto; height: 100lvh; background: radial-gradient(84% 58% at 10% -10%, var(--lk-light-above), transparent 72%), radial-gradient(78% 56% at 104% 104%, var(--lk-light-below), transparent 74%), var(--lk-ground); pointer-events: none; }
 
 // The colours that are made from the palette. A section with a palette of its own makes them again.
 @mixin made-colours {
@@ -39,7 +41,7 @@ body.lk {
   --lk-font: var(--lk-font-en), var(--lk-font-ar), system-ui, sans-serif;
 
   padding-top: 0 !important;
-  background: var(--lk-background);
+  background: none;
   color: var(--lk-text);
   font-family: var(--lk-font);
   font-weight: var(--lk-body-weight);
@@ -50,9 +52,9 @@ html[dir="rtl"] body.lk { --lk-font: var(--lk-font-ar), var(--lk-font-en), syste
 body.lk :is(h1, h2, h3, h4, h5, h6, p, a, span, small, strong, b, label, li, td, th, div, button, input, select, textarea):not([class*="czi-"], [class*="fa-"], [class*="fi-"], [class*="tio-"]) { font-family: var(--lk-font); letter-spacing: normal; }
 body.lk :is(h1, h2, h3, h4, h5, h6) { color: var(--lk-text); font-weight: var(--lk-heading-weight); line-height: 1.3; }
 // The greys older pages gave single elements give way to the colour of the part they stand in, which is what lets the same page be light or dark.
-body.lk :is(div, p, span, li, label, small, b, strong, th, td, dt, dd):where(:not(.badge, [class*="badge-"], [class*="k-foot"], [class*="ml-"], [class*="for-discount"])) { color: inherit; }
+body.lk :is(div, p, span, li, label, small, b, strong, th, td, dt, dd):where(:not(.badge, [class*="badge-"], [class*="ml-"], [class*="for-discount"])) { color: inherit; }
 body.lk .container { max-width: calc(var(--lk-container) + 30px); }
-body.lk ::selection { background: var(--lk-accent); color: var(--lk-on-accent); }
+body.lk ::selection { background: var(--lk-sand); color: var(--lk-pane-over); }
 body.lk :focus-visible { outline: 2.5px solid var(--lk-primary); outline-offset: 3px; border-radius: 8px; }
 
 // The utilities older pages colour themselves with.
@@ -66,7 +68,7 @@ body.lk {
   :is(.btn--primary, .btn-primary, .bg-primary, .bg--primary, .web--bg-primary, .custom-file-label) :is(.text-white, span, i, h3, h4, p) { color: var(--lk-on-primary) !important; }
   :is(.btn--primary, .btn-primary, .bg-primary, .bg--primary, .web--bg-primary) .btn-light { background-color: var(--lk-on-primary) !important; border-color: var(--lk-on-primary) !important; &, :is(span, i) { color: var(--lk-primary) !important; } }
   label, .table thead th { color: var(--lk-text) !important; }
-  .navbar-tool-text small, .form-text, .pd-brand small, .text-black-50 { color: var(--lk-muted-text) !important; }
+  .form-text, .pd-brand small, .text-black-50 { color: var(--lk-muted-text) !important; }
   .pd-stock { color: var(--lk-success) !important; }
   .text-danger { color: var(--lk-error) !important; }
   .text-success { color: var(--lk-success) !important; }
@@ -78,14 +80,16 @@ body.lk {
 }
 
 .lk-i { display: inline-flex; font-size: var(--lk-icon); line-height: 1; font-style: normal; }
-@each $icon in (home, grid, heart, bag, user, moon, sun, motion, check) { .lk-i-#{$icon}::before { @include icon($icon); } }
+@each $icon in (home, grid, heart, bag, user, moon, sun, motion, check, close, bell, up, chat) { .lk-i-#{$icon}::before { @include icon($icon); } }
 
 // The same drawings for the icons the storefront's shell already names, which also spares every page the icon fonts it would load for them.
 $shell: (
   ".czi-search": search, ".tio-search": search, ".czi-menu": menu, ".czi-close": close, ".tio-clear": close, ".fa-close": close, ".czi-heart": heart, ".fa-heart-o": heart, ".czi-cart": bag, ".fi-rr-shopping-cart": bag,
   ".fa-sign-in": login, ".fa-user-circle": user, ".fi-rr-phone-call": phone, ".fi-rr-envelope": mail, ".fi-rr-marker": pin, ".fi-rr-headset": help, ".czi-arrow-up": up,
   ".czi-arrow-left": left, ".czi-arrow-right": right, ".tio-next-ui": right, ".tio-back-ui": left, ".tio-hidden": eye-off, ".tio-visible": eye, ".czi-eye": eye, ".fi-sr-bars-filter": filter, ".fa-share-alt": share,
-  ".czi-facebook": facebook, ".czi-twitter": x, ".czi-linkedin": linkedin, ".fa-whatsapp": whatsapp
+  ".czi-facebook": facebook, ".czi-twitter": x, ".czi-linkedin": linkedin, ".fa-whatsapp": whatsapp,
+  ".fa-facebook": facebook, ".fa-twitter": x, ".fa-linkedin": linkedin, ".fa-instagram": instagram, ".fa-pinterest": pinterest, ".fa-google-plus-square": google,
+  ".fa-star": star, ".fa-star-o": star-line, ".fa-star-half-o": star-half, ".tio-star": star, ".tio-star-outlined": star-line, ".tio-star-half": star-half
 );
 @each $class, $icon in $shell { body.lk #{$class} { font-family: inherit !important; } body.lk #{$class}::before { @include icon($icon); } }
 body.lk .fa-heart { font-family: inherit !important; }
@@ -93,5 +97,8 @@ body.lk .fa-heart::before { content: ""; font-family: inherit !important; displa
 
 .lk-logo { display: inline-flex; line-height: 0; }
 .lk-logo img { width: auto; height: 100%; max-width: none; }
-.lk-logo__dark, html[data-lk-mode="dark"] .lk-logo__light { display: none !important; }
-html[data-lk-mode="dark"] .lk-logo__dark { display: block !important; }
+// The logo has a light and a dark drawing, and the part it stands in says which: its own scheme before that of the page.
+:is(html, [data-lk-scheme="light"]) .lk-logo__dark, html[data-lk-mode="dark"] .lk-logo__light, [data-lk-scheme="dark"] .lk-logo__light { display: none; }
+html[data-lk-mode="dark"] .lk-logo__dark, [data-lk-scheme="dark"] .lk-logo__dark { display: block; }
+body.lk [data-simplebar] { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+html[dir="rtl"] body.lk :is(.fa-star-half-o, .tio-star-half)::before { transform: scaleX(-1); }

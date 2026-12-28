@@ -2854,6 +2854,11 @@ $(document).ready(function () {
         });
 
         if (typeof Swiper === "undefined") {
+            if (window.lkNeeds && document.querySelector(".quickviewSlider2")) {
+                window.lkNeeds("swiper").then(function () {
+                    if (typeof Swiper !== "undefined") initSliderWithZoom();
+                });
+            }
             return;
         }
 

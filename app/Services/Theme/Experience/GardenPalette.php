@@ -160,6 +160,6 @@ final class GardenPalette
 
     private function clear(string $colour, int $share): string
     {
-        return 'rgba(' . ExperienceStyles::channels($colour) . ',' . rtrim(number_format($share / 100, 2, '.', ''), '0') . ')';
+        return 'rgba(' . ExperienceStyles::channels($colour) . ',' . round($share / 100, 2) . ')';
     }
 }

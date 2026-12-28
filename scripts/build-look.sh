@@ -14,7 +14,7 @@ mkdir -p "$built/css/areas" "$built/js/areas"
 areas=("$@")
 if [ ${#areas[@]} -eq 0 ]; then
     sheet signature
-    cp "$sources"/{signature,builder,media,workshop,studio,playground}.js "$built/js/"
+    cp "$sources"/{signature,on-demand,builder,media,workshop,studio,playground}.js "$built/js/"
     cp "$sources"/{builder,studio}.css "$built/css/"
     for file in "$sources"/areas/*.scss; do areas+=("$(basename "$file" .scss)"); done
 fi

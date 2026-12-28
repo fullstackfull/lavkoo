@@ -11937,4 +11937,11 @@ return [
 	'change_the_picture' => 'Cambiar la imagen',
 	'remove_the_picture' => 'Quitar la imagen',
 	'languages' => 'Idiomas',
+	'where_do_you_shop' => '¿Dónde compras?',
+	'call_us' => 'Llámanos',
+	'language_of_the_shop' => 'Idioma',
+	'you_are_here' => 'Estás aquí',
+	'shall_this_address_go' => '¿Eliminar esta dirección?',
+	'is_this_you' => '¿Eres tú?',
+	'pages_of_the_list' => 'Páginas de la lista',
 ];

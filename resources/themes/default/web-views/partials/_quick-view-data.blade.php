@@ -487,7 +487,7 @@
         });
     }
 
-    initSliderWithZoom();
+    window.lkNeeds('swiper', 'easyzoom').then(initSliderWithZoom);
 
     $('#quick-view input[name="color"]').on('change', function() {
         const selectedColor = $(this).val();

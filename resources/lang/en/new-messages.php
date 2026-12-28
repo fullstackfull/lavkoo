@@ -15539,4 +15539,11 @@ return [
 	'look_at_the_picture' => 'Look at the picture',
 	'change_the_picture' => 'Change the picture',
 	'remove_the_picture' => 'Remove the picture',
+	'where_do_you_shop' => 'Where do you shop?',
+	'call_us' => 'Call us',
+	'language_of_the_shop' => 'Language',
+	'you_are_here' => 'You are here',
+	'shall_this_address_go' => 'Remove this address?',
+	'is_this_you' => 'Is this you?',
+	'pages_of_the_list' => 'Pages of the list',
 ];

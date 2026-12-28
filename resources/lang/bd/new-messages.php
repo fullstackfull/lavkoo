@@ -4780,4 +4780,11 @@ return [
 	'change_the_picture' => 'ছবিটি বদলান',
 	'remove_the_picture' => 'ছবিটি সরান',
 	'languages' => 'ভাষাসমূহ',
+	'where_do_you_shop' => 'আপনি কোথায় কেনাকাটা করেন?',
+	'call_us' => 'আমাদের কল করুন',
+	'language_of_the_shop' => 'ভাষা',
+	'you_are_here' => 'আপনি এখানে আছেন',
+	'shall_this_address_go' => 'এই ঠিকানা মুছে ফেলবেন?',
+	'is_this_you' => 'এটি কি আপনি?',
+	'pages_of_the_list' => 'তালিকার পৃষ্ঠা',
 ];

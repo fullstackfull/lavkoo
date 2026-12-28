@@ -11929,4 +11929,11 @@ return [
 	'look_at_the_picture' => 'عرض الصورة',
 	'change_the_picture' => 'تغيير الصورة',
 	'remove_the_picture' => 'إزالة الصورة',
+	'where_do_you_shop' => 'أين تتسوق؟',
+	'call_us' => 'اتصل بنا',
+	'language_of_the_shop' => 'اللغة',
+	'you_are_here' => 'أنت هنا',
+	'shall_this_address_go' => 'هل نزيل هذا العنوان؟',
+	'is_this_you' => 'هل هذا أنت؟',
+	'pages_of_the_list' => 'صفحات القائمة',
 ];

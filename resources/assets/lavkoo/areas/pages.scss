@@ -63,8 +63,8 @@ body.lk .lk-talk {
   .lk-talk__side { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 260px; padding: clamp(24px, 4vw, 48px); background: #053522 url("../scene/dark-tall.webp") center / cover no-repeat; color: #F7F4EA;
     &::after { content: ""; width: 104px; height: 48px; margin-top: auto; background: url("../brand/lavkoo-monogram-ivory.svg") 0 50% / contain no-repeat; opacity: .9; }
     h1 { margin: 0 0 18px; color: #F7F4EA; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem); }
-    .k-foot__contact-line { display: flex; align-items: center; gap: 14px; min-height: 48px; color: #F7F4EA; font-size: calc(16px * var(--lk-scale, 1)); text-decoration: none; i { flex: none; font-size: calc(20px * var(--lk-scale, 1)); } }
-    a.k-foot__contact-line:hover span { text-decoration: underline; text-underline-offset: 5px; }
+    .lk-contact { display: flex; align-items: center; gap: 14px; min-height: 48px; color: #F7F4EA; font-size: calc(16px * var(--lk-scale, 1)); text-decoration: none; i { flex: none; font-size: calc(20px * var(--lk-scale, 1)); } }
+    a.lk-contact:hover span { text-decoration: underline; text-underline-offset: 5px; }
   }
 }
 [dir="rtl"] body.lk .lk-talk__side::after { background-position: 100% 50% !important; }

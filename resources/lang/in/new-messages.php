@@ -4630,4 +4630,11 @@ return [
 	'change_the_picture' => 'तस्वीर बदलें',
 	'remove_the_picture' => 'तस्वीर हटाएँ',
 	'languages' => 'भाषाएँ',
+	'where_do_you_shop' => 'आप कहाँ खरीदारी करते हैं?',
+	'call_us' => 'हमें कॉल करें',
+	'language_of_the_shop' => 'भाषा',
+	'you_are_here' => 'आप यहाँ हैं',
+	'shall_this_address_go' => 'यह पता हटाएँ?',
+	'is_this_you' => 'क्या यह आप हैं?',
+	'pages_of_the_list' => 'सूची के पृष्ठ',
 ];

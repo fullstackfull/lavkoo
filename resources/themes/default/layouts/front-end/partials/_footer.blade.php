@@ -20,9 +20,9 @@
     // gateways that are actually switched on. A block with nothing behind it is simply not drawn.
     $__pages = $web_config['business_pages'] ?? collect();
     $__legal = collect([
-        ['label' => translate('commercial_registration'), 'value' => getWebConfig(name: 'company_registration_no'), 'icon' => 'fi fi-rr-badge-check'],
-        ['label' => translate('vat_number'), 'value' => getWebConfig(name: 'company_vat_no'), 'icon' => 'fi fi-rr-receipt'],
-        ['label' => translate('business_platform'), 'value' => getWebConfig(name: 'company_platform_no'), 'icon' => 'fi fi-rr-shield-check'],
+        ['label' => translate('commercial_registration'), 'value' => getWebConfig(name: 'company_registration_no'), 'icon' => 'check-circle'],
+        ['label' => translate('vat_number'), 'value' => getWebConfig(name: 'company_vat_no'), 'icon' => 'receipt'],
+        ['label' => translate('business_platform'), 'value' => getWebConfig(name: 'company_platform_no'), 'icon' => 'shield-check'],
     ])->filter(fn ($row) => trim((string) $row['value']) !== '');
 
     $__gateways = collect();
@@ -49,70 +49,38 @@
     $__cashOnDeliveryIsSwitchedOff = $__storefrontPaymentMethods->isSwitchedOff(method: StorefrontPaymentMethods::CASH_ON_DELIVERY);
 @endphp
 
-<footer class="k-foot rtl" role="contentinfo">
+<footer class="lk-foot rtl" role="contentinfo" @if (($__experience['components']['footer'] ?? 'brand') === 'brand') data-lk-scheme="dark" @endif>
     <div class="container">
-        <div class="k-foot__lead">
-            {{-- Who we are --}}
-            <div class="k-foot__brand">
-                <a class="k-foot__logo" href="{{ route('home') }}">
+        <div class="lk-foot__first">
+            {{-- Who we are: the rings in their niche, and the shop's own words, the summary of the About us page the merchant wrote. --}}
+            <a class="lk-foot__niche" href="{{ route('home') }}" aria-label="{{ $web_config['company_name'] }}"><x-lk.scene name="rings_link" :height="74" /></a>
+            <div class="lk-foot__shop">
+                <span class="lk-foot__logo">
                     @isset($__experience)
                         @include('partials.experience.logo')
                     @else
-                    <img src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'logo') }}"
-                         alt="{{ $web_config['company_name'] }}">
+                        <img src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'logo') }}" alt="{{ $web_config['company_name'] }}">
                     @endisset
-                </a>
-                {{-- The shop's own words: the summary of the About us page the merchant wrote. --}}
+                </span>
                 @if (!empty($web_config['meta_description']))
-                    <p class="k-foot__about">{{ $web_config['meta_description'] }}</p>
-                @endif
-
-                @if ($__legal->isNotEmpty())
-                    <ul class="k-foot__legal">
-                        @foreach ($__legal as $item)
-                            <li>
-                                <i class="{{ $item['icon'] }}"></i>
-                                <span>
-                                    <small>{{ $item['label'] }}</small>
-                                    <b class="direction-ltr">{{ $item['value'] }}</b>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <p class="lk-foot__about">{{ $web_config['meta_description'] }}</p>
                 @endif
             </div>
-
-            <div>
-                <h6>{{ translate('newsletter') }}</h6>
-                <form class="k-foot__news" action="{{ route('subscription') }}" method="post">
+            <div class="lk-foot__letter">
+                <h2>{{ translate('newsletter') }}</h2>
+                <form action="{{ route('subscription') }}" method="post" data-lk-waits>
                     @csrf
-                    <input type="email" name="subscription_email" required
-                           placeholder="{{ translate('your_Email_Address') }}"
-                           aria-label="{{ translate('newsletter') }}">
-                    <button type="submit">{{ translate('subscribe') }}</button>
+                    <x-lk.icon name="mail" />
+                    <input type="email" name="subscription_email" required placeholder="{{ translate('your_Email_Address') }}" aria-label="{{ translate('newsletter') }}">
+                    <x-lk.button type="submit" kind="main" class="lk-keep">{{ translate('subscribe') }}</x-lk.button>
                 </form>
             </div>
         </div>
 
-        <div class="k-foot__grid">
-            {{-- Important links: the merchant's own policy pages --}}
-            <nav class="k-foot__col" aria-label="{{ translate('important_links') }}">
-                <h6>{{ translate('important_links') }}</h6>
-                <ul>
-                    @foreach ($__pages->where('default_status', 1)->take(6) as $businessPage)
-                        <li>
-                            <a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">
-                                {{ Str::limit($businessPage['title'], 32, '...') }}
-                            </a>
-                        </li>
-                    @endforeach
-                    <li><a href="{{ route('track-order.index') }}">{{ translate('track_order') }}</a></li>
-                </ul>
-            </nav>
-
+        <div class="lk-foot__ways">
             {{-- Shop --}}
-            <nav class="k-foot__col" aria-label="{{ translate('sections') }}">
-                <h6>{{ translate('sections') }}</h6>
+            <details class="lk-foot__way" open>
+                <summary>{{ translate('sections') }}<x-lk.icon name="chevron-down" /></summary>
                 <ul>
                     <li><a href="{{ route('products') }}">{{ translate('all_products') }}</a></li>
                     @if (getWebConfig(name: 'product_brand') && \Illuminate\Support\Facades\Route::has('brands'))
@@ -125,78 +93,78 @@
                         <li><a href="{{ route('flash-deals', ['id' => $web_config['flash_deals']['id']]) }}">{{ translate('flash_deal') }}</a></li>
                     @endif
                 </ul>
-            </nav>
+            </details>
+
+            {{-- The merchant's own policy pages --}}
+            <details class="lk-foot__way" open>
+                <summary>{{ translate('important_links') }}<x-lk.icon name="chevron-down" /></summary>
+                <ul>
+                    @foreach ($__pages->where('default_status', 1)->take(6) as $businessPage)
+                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit($businessPage['title'], 32, '...') }}</a></li>
+                    @endforeach
+                    <li><a href="{{ route('track-order.index') }}">{{ translate('track_order') }}</a></li>
+                </ul>
+            </details>
 
             {{-- Talk to us --}}
-            <div class="k-foot__col k-foot__contact">
-                <h6>{{ translate('contact_Us') }}</h6>
-                @include('web-views.partials._contact-lines')
+            <details class="lk-foot__way is-talk" open>
+                <summary>{{ translate('contact_Us') }}<x-lk.icon name="chevron-down" /></summary>
+                <div>@include('web-views.partials._contact-lines')</div>
+            </details>
 
+            <div class="lk-foot__marks">
+                @if ((isset($web_config['ios']['status']) && $web_config['ios']['status']) || (isset($web_config['android']['status']) && $web_config['android']['status']))
+                    <div class="lk-foot__apps">
+                        @if (isset($web_config['ios']['status']) && $web_config['ios']['status'])
+                            <a href="{{ $web_config['ios']['link'] }}" target="_blank" rel="noopener"><img src="{{ theme_asset(path: 'public/assets/front-end/png/apple_app.png') }}" alt="App Store" height="44" loading="lazy"></a>
+                        @endif
+                        @if (isset($web_config['android']['status']) && $web_config['android']['status'])
+                            <a href="{{ $web_config['android']['link'] }}" target="_blank" rel="noopener"><img src="{{ theme_asset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play" height="44" loading="lazy"></a>
+                        @endif
+                    </div>
+                @endif
                 @if (!empty($web_config['social_media']) && count($web_config['social_media']))
-                    <div class="k-foot__social">
+                    <div class="lk-foot__social">
                         @foreach ($web_config['social_media'] as $item)
-                            <a href="{{ $item->link }}" target="_blank" rel="noopener"
-                               aria-label="{{ $item->name }}" title="{{ ucfirst($item->name) }}">
-                                <i class="{{ $item->icon }}" aria-hidden="true"></i>
-                            </a>
+                            <a href="{{ $item->link }}" target="_blank" rel="noopener" aria-label="{{ $item->name }}" data-lk-tip="{{ ucfirst($item->name) }}"><i class="{{ $item->icon }}" aria-hidden="true"></i></a>
                         @endforeach
                     </div>
                 @endif
-
-                @if ((isset($web_config['ios']['status']) && $web_config['ios']['status']) || (isset($web_config['android']['status']) && $web_config['android']['status']))
-                    <div class="k-foot__apps">
-                        @if (isset($web_config['ios']['status']) && $web_config['ios']['status'])
-                            <a href="{{ $web_config['ios']['link'] }}" target="_blank" rel="noopener">
-                                <img src="{{ theme_asset(path: 'public/assets/front-end/png/apple_app.png') }}" alt="App Store">
-                            </a>
+                @if ($__gateways->isNotEmpty() || (getWebConfig(name: 'cash_on_delivery') && !$__cashOnDeliveryIsSwitchedOff))
+                    <ul class="lk-foot__pay" aria-label="{{ translate('payment_methods') }}">
+                        @foreach ($__gateways as $gateway)
+                            <x-lk.plate tag="li" title="{{ $gateway['title'] }}">
+                                @if ($gateway['image'])<img src="{{ $gateway['image'] }}" alt="{{ $gateway['title'] }}" loading="lazy">@else{{ $gateway['title'] }}@endif
+                            </x-lk.plate>
+                        @endforeach
+                        @if (getWebConfig(name: 'cash_on_delivery') && !$__cashOnDeliveryIsSwitchedOff)
+                            <x-lk.plate tag="li">{{ translate('cash_on_delivery') }}</x-lk.plate>
                         @endif
-                        @if (isset($web_config['android']['status']) && $web_config['android']['status'])
-                            <a href="{{ $web_config['android']['link'] }}" target="_blank" rel="noopener">
-                                <img src="{{ theme_asset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play">
-                            </a>
-                        @endif
-                    </div>
+                    </ul>
                 @endif
             </div>
         </div>
-    </div>
 
-    <div class="k-foot__bar">
-        <div class="container k-foot__bar-inner">
-            <p class="k-foot__copy">{{ $web_config['copyright_text'] }}</p>
+        <div class="lk-foot__last">
+            <p class="lk-foot__copy">{{ $web_config['copyright_text'] }}</p>
+            @if ($__legal->isNotEmpty())
+                <ul class="lk-foot__legal">
+                    @foreach ($__legal as $item)
+                        <li><x-lk.icon :name="$item['icon']" size="18" /><span>{{ $item['label'] }} <bdi dir="ltr">{{ $item['value'] }}</bdi></span></li>
+                    @endforeach
+                </ul>
+            @endif
+            @if (count($__pages->where('default_status', 0)))
+                <ul class="lk-foot__more">
+                    @foreach ($__pages->where('default_status', 0)->take(4) as $businessPage)
+                        <li><a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">{{ Str::limit($businessPage['title'], 24, '...') }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
             @if (($__experience['motion']['level'] ?? 'off') !== 'off')
                 <button type="button" class="lk-foot-motion" data-lk-toggle="motion" data-lk-level="{{ $__experience['motion']['level'] }}" aria-pressed="false">
                     <i class="lk-i lk-i-motion" aria-hidden="true"></i>{{ translate('reduce_motion') }}
                 </button>
-            @endif
-
-            @if ($__gateways->isNotEmpty() || (getWebConfig(name: 'cash_on_delivery') && !$__cashOnDeliveryIsSwitchedOff))
-                <ul class="k-foot__pay" aria-label="{{ translate('payment_methods') }}">
-                    @foreach ($__gateways as $gateway)
-                        <li title="{{ $gateway['title'] }}">
-                            @if ($gateway['image'])
-                                <img src="{{ $gateway['image'] }}" alt="{{ $gateway['title'] }}" loading="lazy">
-                            @else
-                                <span>{{ $gateway['title'] }}</span>
-                            @endif
-                        </li>
-                    @endforeach
-                    @if (getWebConfig(name: 'cash_on_delivery') && !$__cashOnDeliveryIsSwitchedOff)
-                        <li><span>{{ translate('cash_on_delivery') }}</span></li>
-                    @endif
-                </ul>
-            @endif
-
-            @if (count($__pages->where('default_status', 0)))
-                <ul class="k-foot__mini">
-                    @foreach ($__pages->where('default_status', 0)->take(4) as $businessPage)
-                        <li>
-                            <a href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}">
-                                {{ Str::limit($businessPage['title'], 24, '...') }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
             @endif
         </div>
     </div>
