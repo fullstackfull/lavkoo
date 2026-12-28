@@ -9147,4 +9147,7 @@ return [
 	'nothing_was_sent_back_to_you' => 'কিছুই ফেরত আসেনি',
 	'what_the_platform_does_not_let_through_comes_here_with_its_reason' => 'প্ল্যাটফর্ম যা অনুমোদন করে না তা কারণসহ এখানে দেখা যায়',
 	'no_product_matches_the_filters_you_applied' => 'আপনার বাছাইয়ের সাথে কোনো পণ্য মেলে না',
+	'what_came_into_the_till' => 'ক্যাশে যা এসেছে',
+	'nothing_was_given_back' => 'কোনো খুচরা ফেরত দিতে হয়নি',
+	'the_till_did_not_note_what_was_handed_over' => 'গ্রাহক কত দিয়েছেন তা কাউন্টারে লেখা হয়নি',
 ];

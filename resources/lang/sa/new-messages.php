@@ -17416,4 +17416,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'a_new_product_stands_here_until_the_platform_has_looked_at_it' => 'كل منتج جديد يبقى هنا حتى تراجعه المنصة',
 	'nothing_was_sent_back_to_you' => 'لم يُعَد إليك أي منتج',
 	'what_the_platform_does_not_let_through_comes_here_with_its_reason' => 'ما لا توافق عليه المنصة يظهر هنا مع السبب',
+	'what_came_into_the_till' => 'ما دخل الصندوق',
+	'nothing_was_given_back' => 'لا باقي لهذا البيع',
+	'the_till_did_not_note_what_was_handed_over' => 'لم تُسجّل نقطة البيع المبلغ الذي سلّمه العميل',
 ];

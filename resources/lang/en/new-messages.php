@@ -19943,4 +19943,7 @@ return [
 	'a_new_product_stands_here_until_the_platform_has_looked_at_it' => 'A new product stays here until the platform has reviewed it',
 	'nothing_was_sent_back_to_you' => 'Nothing was sent back to you',
 	'what_the_platform_does_not_let_through_comes_here_with_its_reason' => 'What the platform does not approve appears here with the reason',
+	'what_came_into_the_till' => 'What came into the till',
+	'nothing_was_given_back' => 'No change was due',
+	'the_till_did_not_note_what_was_handed_over' => 'The till did not record how much the customer handed over',
 ];

@@ -16313,4 +16313,7 @@ return [
 	'nothing_was_sent_back_to_you' => 'No te han devuelto nada',
 	'what_the_platform_does_not_let_through_comes_here_with_its_reason' => 'Lo que la plataforma no aprueba aparece aquí con el motivo',
 	'no_product_matches_the_filters_you_applied' => 'Ningún producto coincide con los filtros aplicados',
+	'what_came_into_the_till' => 'Lo que entró en la caja',
+	'nothing_was_given_back' => 'No había cambio que devolver',
+	'the_till_did_not_note_what_was_handed_over' => 'La caja no registró cuánto entregó el cliente',
 ];
