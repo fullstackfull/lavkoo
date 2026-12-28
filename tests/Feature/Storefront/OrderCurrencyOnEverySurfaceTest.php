@@ -105,7 +105,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
         $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed, 'the invoice states the dinars that were charged');
         $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'and never the riyals today would turn them into');
-        $this->assertStringContainsString('( KWD )', $document, 'and it names the currency its figures are in, next to the heading');
+        $this->assertStringContainsString('Invoice total KWD', $document, 'and it names the currency its figures are in, beside the total');
     }
 
     public function test_the_panel_invoice_of_a_kuwaiti_order_prints_dinars(): void
@@ -742,8 +742,8 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             'the sheet both are downloaded as' => ['file-exports/refund-request-list', '$item', 1],
             'one claim, as the platform reads it: the sale' => ['admin-views/refund/partials/details/_decision', '$refund->orderDetails', 7],
             'one claim, as the platform reads it: the claim' => ['admin-views/refund/partials/details/_decision', '$refund', 2],
-            'one claim, as its seller reads it: the sale' => ['vendor-views/refund/details', '$refund->orderDetails', 7],
-            'one claim, as its seller reads it: the claim' => ['vendor-views/refund/details', '$refund', 1],
+            'one claim, as its seller reads it: the sale' => ['vendor-views/refund/partials/details/_money', '$refund->orderDetails', 7],
+            'one claim, as its seller reads it: the claim' => ['vendor-views/refund/partials/details/_money', '$refund', 1],
             'the refunds that were paid' => ['admin-views/refund-transaction/list', '$refund_transaction', 1],
             'their sheet' => ['file-exports/refund-transaction-report', '$transaction', 1],
             'the orders of a customer' => ['admin-views/customer/customer-view', '$order', 1],
@@ -1304,7 +1304,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
         $this->assertContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'nothing about such an order is read, so nothing about it changes');
         $this->assertNotContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed);
-        $this->assertStringContainsString('( SAR )', $document, 'and the heading still names the platform currency, which the session loader is what puts there');
+        $this->assertStringContainsString('Invoice total SAR', $document, 'and the total still names the platform currency, which the session loader is what puts there');
     }
 
     /**

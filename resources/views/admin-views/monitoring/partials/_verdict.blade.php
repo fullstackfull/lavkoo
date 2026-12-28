@@ -29,7 +29,7 @@
         <li data-mon="self-collection" data-state="{{ ($self['collection_enabled'] ?? false) ? 'ok' : 'off' }}">{{ $said['self-collection'] }}</li>
         <li data-mon="self-gauges" data-state="{{ $self['gauges']['state'] ?? 'no_data' }}">{{ $said['self-gauges'] }}</li>
         <li data-mon="self-requests" data-state="{{ $self['requests']['state'] ?? 'no_data' }}">{{ $said['self-requests'] }}</li>
-        <li class="k-mr-verdict__how"><details class="k-mr-why"><summary aria-label="{{ translate('what_the_server_says') }}"><x-k.icon name="help" :size="17" /></summary><div dir="ltr" lang="en" data-mon="self-buffer">{{ $self['buffer']['description'] ?? '' }}</div></details></li>
+        <li class="k-mr-verdict__how"><details class="k-mr-why"><summary aria-label="{{ translate('what_the_server_says') }}"><x-k.icon name="help" :size="17" /></summary><div><span dir="ltr" lang="en" data-mon="self-buffer">{{ $self['buffer']['description'] ?? '' }}</span></div></details></li>
     </ul>
     @if ($isWholeHouse && ($panel['state'] ?? null) === 'ok')
         @include('admin-views.monitoring.partials._platform-pulse')

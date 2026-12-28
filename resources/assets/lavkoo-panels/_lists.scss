@@ -99,6 +99,7 @@
 // The way of one order: what was travelled is a line, what was not is a row of dots.
 .k-stages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 4px 0 0; list-style: none; }
 .k-stages > li { margin: 0; }
+@media (max-width: 479px) { html:not([dir="rtl"]) .k-stages__stage { font-size: 12.5px; letter-spacing: -.03em; } }
 .k-stages__stage { position: relative; display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; padding-inline: 3px; font-size: 13px; font-weight: 500; line-height: 1.3; text-align: center; color: var(--p-muted); .k-mark { --k-size: 26px; } time { font-size: 12.5px; font-weight: 500; line-height: 1.3; color: var(--p-muted); } }
 .k-stages__stage:not(:last-child)::before { content: ""; position: absolute; top: 12px; inset-inline-start: calc(50% + 18px); width: calc(100% - 36px); height: 2px; border-radius: 1px; background: radial-gradient(circle, var(--p-shade) 1px, transparent 1.3px) 0 50% / 7px 2px repeat-x; }
 .k-stages__stage.is-done { color: var(--p-text-2); &:not(:last-child)::before { background: var(--p-sand); } }

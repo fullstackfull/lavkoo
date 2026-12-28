@@ -94,7 +94,7 @@ class TableFilters
 
         foreach ($this->fields as $key => $field) {
             $raw = $this->request->query($key);
-            if (($field['type'] ?? null) === self::IDS || ($raw !== null && $raw !== '' && $raw !== [])) {
+            if (!self::isAsked($field) || ($raw !== null && $raw !== '' && $raw !== [])) {
                 continue;   // already applied — the chip is the editor
             }
 
@@ -149,7 +149,7 @@ class TableFilters
     public function questions(): array
     {
         return collect($this->fields)
-            ->reject(static fn (array $field): bool => ($field['type'] ?? null) === self::IDS)
+            ->reject(static fn (array $field): bool => !self::isAsked($field))
             ->map(fn (array $field, string $key): array => $field + ['value' => $this->request->query($key)])
             ->all();
     }
@@ -243,6 +243,12 @@ class TableFilters
         return $values;
     }
 
+    /** What an address alone carries is shown as narrowed and never stands among the questions. */
+    private static function isAsked(array $field): bool
+    {
+        return ($field['type'] ?? null) !== self::IDS && ($field['isAsked'] ?? true);
+    }
+
     private function build(array $query): string
     {
         $query = array_filter($query, static fn ($value) => $value !== null && $value !== '' && $value !== []);
@@ -271,7 +277,7 @@ class TableFilters
                 }
             }
 
-            return translate((string) $value);
+            return $options === [] ? translate((string) $value) : (string) $value;
         }, $values);
 
         return implode(', ', $labels);

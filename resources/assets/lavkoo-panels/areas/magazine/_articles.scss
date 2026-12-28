@@ -29,6 +29,7 @@
 .k-mag__scribble { margin: 0; font-size: 14.5px; line-height: 34px; color: var(--p-text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .k-mag__alone { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 22px; padding: 34px 20px; p { margin: 0; font-size: 16px; color: var(--p-text-2); } }
 .k-mag__view .k-view__toolbar-grow { flex-basis: 236px; }
+@media (min-width: 768px) and (max-width: 1399px) { .k-mag__view .k-view__toolbar.k-view__toolbar { flex-wrap: wrap; > .k-view__quick { order: 5; flex-basis: 100%; } } }
 .k-mag__view .has-asked { background: var(--p-text); color: var(--p-canvas); }
 
 @media (max-width: 1199px) { .k-mag__articles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

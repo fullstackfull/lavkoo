@@ -1,77 +1,52 @@
 {{--
-    What an operator does with an incident: take it, say what caused it, note what was tried, close it.
-
-    Six columns of monitoring_incidents had no writer at all, so the console could say something was
-    on fire and record nothing about what happened next. Cause attribution OFFERS the deploys that
-    ran near the incident and lets a person choose — a tool that names a cause from a timestamp alone
-    will eventually blame the deploy that happened to be nearby, and be believed.
+    What somebody does with an incident: take it, write down what was tried and what was behind it, close it. Which version caused it is OFFERED
+    from what was put in place around that hour and chosen by a person: a page that names a cause from the clock alone blames whatever was near.
 --}}
 @if ($permissions->canEditSettings())
-    @php($candidates = app(\App\Services\Monitoring\Operations\MonitoringIncidents::class)->candidateDeployments($incident['id']))
-
-    <div class="mon-incident-actions">
-        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-            @if (empty($incident['acknowledged_at']))
-                <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'acknowledge', 'id' => $incident['id']]) }}" method="post">
-                    @csrf<button class="btn btn-outline-primary btn-sm">{{ translate('acknowledge') }}</button>
+    @php $candidates = app(\App\Services\Monitoring\Operations\MonitoringIncidents::class)->candidateDeployments($incident['id']); @endphp
+    <div class="k-case__do">
+        @if (empty($incident['acknowledged_at']))
+            <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'acknowledge', 'id' => $incident['id']]) }}" method="post">
+                @csrf
+                <button class="k-btn k-btn--primary k-btn--sm">{{ translate('i_take_it') }}</button>
+            </form>
+        @endif
+        <details class="k-case__hand" name="k-case-hand-{{ $incident['id'] }}">
+            <summary class="k-btn k-btn--secondary k-btn--sm"><x-k.icon name="edit" :size="15" />{{ translate('write_down_what_was_tried') }}</summary>
+            <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'note', 'id' => $incident['id']]) }}" method="post">
+                @csrf
+                <x-k.field :label="translate('what_was_tried_and_what_it_did')" for="note-{{ $incident['id'] }}" required><textarea class="k-textarea" id="note-{{ $incident['id'] }}" name="note" rows="2" maxlength="2000" required></textarea></x-k.field>
+                <button class="k-btn k-btn--primary k-btn--sm">{{ translate('write_it_down') }}</button>
+            </form>
+        </details>
+        <details class="k-case__hand" name="k-case-hand-{{ $incident['id'] }}">
+            <summary class="k-btn k-btn--secondary k-btn--sm"><x-k.icon name="search" :size="15" />{{ translate('write_down_what_was_behind_it') }}</summary>
+            <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'attribute', 'id' => $incident['id']]) }}" method="post">
+                @csrf
+                <div class="k-fields">
+                    <x-k.field :label="translate('what_was_behind_it')" for="cause-{{ $incident['id'] }}" required><input class="k-input" id="cause-{{ $incident['id'] }}" name="probable_cause" maxlength="191" value="{{ $incident['probable_cause'] ?? '' }}" required></x-k.field>
+                    <x-k.field :label="translate('what_speaks_for_it')" for="evidence-{{ $incident['id'] }}"><input class="k-input" id="evidence-{{ $incident['id'] }}" name="cause_evidence" maxlength="2000" value="{{ $incident['cause_evidence'] ?? '' }}"></x-k.field>
+                    <x-k.field :label="translate('the_version_that_caused_it')" for="deploy-{{ $incident['id'] }}" :hint="$candidates === [] ? translate('no_version_was_put_in_place_around_that_hour') : null">
+                        <select class="k-select" id="deploy-{{ $incident['id'] }}" name="deployment_id">
+                            <option value="">{{ translate('no_version') }}</option>
+                            @foreach ($candidates as $candidate)
+                                <option value="{{ $candidate['id'] }}" @selected(($incident['deployment_id'] ?? null) === $candidate['id'])>{{ $candidate['release'] }}, {{ dateForItsReaders(date: $candidate['deployed_at'], format: 'j M, H:i') }}</option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
+                </div>
+                <button class="k-btn k-btn--primary k-btn--sm">{{ translate('save') }}</button>
+            </form>
+        </details>
+        @if ($incident['is_open'])
+            <details class="k-mr-sure">
+                <summary class="k-btn k-btn--ghost k-btn--sm">{{ translate('it_is_over') }}</summary>
+                <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'resolve', 'id' => $incident['id']]) }}" method="post">
+                    @csrf
+                    <p>{{ translate('close_this_incident_now') }}</p>
+                    <button class="k-btn k-btn--primary k-btn--sm">{{ translate('close_it') }}</button>
                 </form>
-            @else
-                <span class="mon-pill mon-pill--ok">{{ translate('acknowledged') }} {{ $incident['acknowledged_at'] }}</span>
-            @endif
-
-            @if ($incident['is_open'])
-                <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'resolve', 'id' => $incident['id']]) }}" method="post"
-                      onsubmit="return confirm('{{ translate('close_this_incident') }}?')">
-                    @csrf<button class="btn btn-outline-success btn-sm">{{ translate('mark_resolved') }}</button>
-                </form>
-            @endif
-        </div>
-
-        <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'attribute', 'id' => $incident['id']]) }}" method="post" class="row g-2 align-items-end mb-2">
-            @csrf
-            <div class="col-md-4">
-                <label class="form-label fs-12 mb-1" for="cause-{{ $incident['id'] }}">{{ translate('probable_cause') }}</label>
-                <input id="cause-{{ $incident['id'] }}" name="probable_cause" class="form-control form-control-sm" maxlength="191"
-                       value="{{ $incident['probable_cause'] ?? '' }}" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label fs-12 mb-1" for="evidence-{{ $incident['id'] }}">{{ translate('evidence') }}</label>
-                <input id="evidence-{{ $incident['id'] }}" name="cause_evidence" class="form-control form-control-sm" maxlength="2000"
-                       value="{{ $incident['cause_evidence'] ?? '' }}">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label fs-12 mb-1" for="deploy-{{ $incident['id'] }}">{{ translate('release_that_caused_it') }}</label>
-                <select id="deploy-{{ $incident['id'] }}" name="deployment_id" class="form-control form-control-sm">
-                    <option value="">{{ translate('none') }}</option>
-                    @foreach ($candidates as $candidate)
-                        <option value="{{ $candidate['id'] }}" {{ ($incident['deployment_id'] ?? null) === $candidate['id'] ? 'selected' : '' }}>
-                            {{ $candidate['release'] }} — {{ $candidate['deployed_at'] }}
-                        </option>
-                    @endforeach
-                </select>
-                @if ($candidates === [])
-                    <small class="mon-metric__note">{{ translate('no_release_was_recorded_near_this_incident') }}</small>
-                @endif
-            </div>
-            <div class="col-md-1">
-                <button class="btn btn-primary btn-sm w-100">{{ translate('save') }}</button>
-            </div>
-        </form>
-
-        <form action="{{ route('admin.monitoring.actions.incident', ['action' => 'note', 'id' => $incident['id']]) }}" method="post" class="row g-2 align-items-end">
-            @csrf
-            <div class="col-md-11">
-                <label class="form-label fs-12 mb-1" for="note-{{ $incident['id'] }}">{{ translate('add_a_note') }}</label>
-                <input id="note-{{ $incident['id'] }}" name="note" class="form-control form-control-sm" maxlength="2000" required
-                       placeholder="{{ translate('what_was_tried_and_what_it_did') }}">
-            </div>
-            <div class="col-md-1">
-                <button class="btn btn-outline-primary btn-sm w-100">{{ translate('add') }}</button>
-            </div>
-        </form>
-
-        @if (!empty($incident['notes']))
-            <pre class="mon-note" style="white-space:pre-wrap;margin-block-start:.5rem">{{ $incident['notes'] }}</pre>
+            </details>
         @endif
     </div>
 @endif

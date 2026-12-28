@@ -281,11 +281,8 @@ body.lk .tb-footer { padding-block: 0;
 body.lk .lk-app-banner { position: fixed; z-index: 1035; inset-inline: 12px; bottom: calc(var(--lk-bars, 74px) + 12px); display: none; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: 24px; background: var(--lk-pane-over); color: var(--lk-text); box-shadow: 0 26px 50px -24px rgb(3 17 11 / .55); > img { flex: none; border-radius: 13px; object-fit: cover; } &__said { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.45; b { font-size: calc(14.5px * var(--lk-scale, 1)); } small { color: var(--lk-second-ink); font-size: calc(12.5px * var(--lk-scale, 1)); } } &__shut { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-inline: -8px -4px; padding: 0; border: 0; background: none; color: var(--lk-muted-text); cursor: pointer; } }
 
 // ---- what opens over the page -------------------------------------------------------------------------------------------------------------------------------
-body.lk .k-cart-drawer { border-radius: 0 !important; background: var(--lk-surface) !important; color: var(--lk-text); border: 0; box-shadow: var(--lk-shadow-2) !important; }
 body.lk[data-lk-glass~="drawer"] .k-cart-drawer { @include sheet-of-glass; }
 @include narrow { body.lk[data-lk-glass~="drawer"] .lk-nav { @include sheet-of-glass; } }
-body.lk .k-cart-drawer .widget-cart-top { background: var(--lk-surface-alt) !important; }
-body.lk .k-cart-drawer svg path { fill: var(--lk-primary); }
 body.lk .k-cart-drawer-backdrop, body.lk .modal-backdrop { background: rgb(3 17 11 / .52); } body.lk .modal-backdrop.show { opacity: 1; } body.lk .modal { background: none; }
 body.lk .modal-content { border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: var(--lk-r-glass); background: var(--lk-pane-over); box-shadow: 0 40px 90px -30px rgb(3 17 11 / .6); overflow: hidden; }
 body.lk .modal.fade .modal-dialog { transform: translateY(var(--lk-distance)) scale(.985); transition: transform var(--lk-swift) var(--lk-ease); }

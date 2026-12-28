@@ -15,7 +15,7 @@
 
 @section('content')
     <x-lk.area name="browse" script />
-    <x-lk.area name="doors" />
+    <x-lk.area name="street" />
     @php($__word = is_string(request('search')) ? trim(request('search')) : '')
     <div class="container lk-find">
         @include('web-views.products.partials._doors-head', [

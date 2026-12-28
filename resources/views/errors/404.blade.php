@@ -1,29 +1,18 @@
-@extends('errors::minimal')
-
-@section('title', translate('page_Not_found'))
-
-@section('message')
-    <div class="container">
-        <div class="row justify-content-center align-items-center vh-100">
-            <div class="col-12">
-                <div class="text-primary">
-                    @include('errors.404-icon')
-                </div>
-
-                <h2 class="text-center pt-3">{{translate('page_Not_found')}}</h2>
-
-                <p class="text-center h4 lead py-2">
-                    {{translate('we_are_sorry')}}. {{translate('the_page_you_requested_could_not_be_found')}}
-                    <br>
-                    {{translate('please_go_back_to_the_homepage')}}
-                </p>
-                <div class="text-center">
-                    <a class="btn btn-primary font-weight-bold" href="{{ route('home') }}">
-                        <span class="mr-2"><i class="fa fa-home" aria-hidden="true"></i></span>
-                        {{translate('home')}}
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-@endsection
+@use('App\Services\Storefront\LonePage')
+{{-- Nothing lives at this address: the lens finds nothing, and the search is offered at once. --}}
+@php
+    LonePage::speak();
+@endphp
+<x-lk.lone :title="translate('page_Not_found')" scene="bottle_empty" shape="lens" code="404">
+    <p>{{ translate('the_address_may_be_mistyped_or_the_page_has_moved') }}</p>
+    @if (!LonePage::panel() && Route::has('products'))
+        <form class="lk-lone__search" action="{{ route('products') }}" role="search">
+            <x-lk.icon name="search" /><input type="search" name="name" placeholder="{{ translate('search_for_items') }}" aria-label="{{ translate('search_for_items') }}" autocomplete="off" required>
+            <input type="hidden" name="data_from" value="search"><input type="hidden" name="page" value="1"><input type="hidden" name="global_search_input" value="1">
+            <x-lk.button kind="main" type="submit">{{ translate('search') }}</x-lk.button>
+        </form>
+    @endif
+    <x-slot:do>
+        <x-lk.button kind="line" :href="LonePage::home()">{{ translate('home') }}</x-lk.button>
+    </x-slot:do>
+</x-lk.lone>

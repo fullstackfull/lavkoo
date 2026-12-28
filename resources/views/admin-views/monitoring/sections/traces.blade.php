@@ -23,7 +23,7 @@
     $kept = strtr(translate('kept_are_those_that_break_off_those_over_:time_and_:share_of_the_rest_for_:days'), [
         ':time' => InWords::took(milliseconds: $capture['always_trace_slower_than_ms'] ?? 0) ?? '?',
         ':share' => InWords::share(percent: $capture['sample_pct'] ?? 0),
-        ':days' => countOf(of: 'day', count: (int) $capture['retention_days']),
+        ':days' => InWords::counted(of: 'day', count: (int) $capture['retention_days']),
     ]);
 @endphp
 

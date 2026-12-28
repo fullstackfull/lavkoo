@@ -21,9 +21,8 @@ use Tests\TestCase;
  * `resources/themes/default/layouts/front-end/partials/_firebase-script.blade.php` are the same partial for two shells, `diff` of them
  * reports exactly one differing line, and that line is this read -- `?? ''` in the admin copy, bare in the storefront copy.
  *
- * Two of the twelve are worse than the rest. `resources/views/errors/503.blade.php` and
- * `resources/themes/default/web-views/maintenance-mode.blade.php` are the pages whose whole job is to be the one that still answers
- * when nothing else does, and each would have raised while rendering itself.
+ * Two of the twelve were worse than the rest: the 503 page and the maintenance page, whose whole job is to be the one that still answers
+ * when nothing else does. Both, and every refusal, are drawn by `resources/views/components/lk/lone.blade.php` now, which holds their read.
  *
  * WHAT IS RENDERED HERE is each of those lines ITSELF, located in the real file by the read's own text and handed to Blade with a
  * `$web_config` whose favicon is null -- the state the setting is actually in. A string match on the source would pass a line that
@@ -60,8 +59,7 @@ final class TheFaviconLineOfEveryShellReadsASettingThatMayHaveNoRowTest extends 
         'themes/default/layouts/front-end/partials/_firebase-script.blade.php' => 1,
         'themes/default/auction/layouts/auction-app.blade.php' => 2,
         'themes/default/web-views/blogs/blog-layouts.blade.php' => 2,
-        'themes/default/web-views/maintenance-mode.blade.php' => 2,
-        'views/errors/503.blade.php' => 2,
+        'views/components/lk/lone.blade.php' => 2,
         'views/vendor-views/auth/forgot-password/index.blade.php' => 1,
         'views/layouts/admin/partials/_firebase-script.blade.php' => 1,
     ];

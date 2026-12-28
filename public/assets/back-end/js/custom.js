@@ -708,7 +708,7 @@ function submitStatusUpdateForm(formId) {
                     }, 2500);
                     break;
                 default:
-                    if (form.hasClass("reviews_status_form")) {
+                    if (/\/reviews\/update-status\/\d+\/[01]$/.test(form.attr("action"))) {
                         // The address says what the switch will do, so once it did, it says the other.
                         form.attr("action", (_, address) => address.replace(/[01]$/, (now) => String(1 - now)));
                     }

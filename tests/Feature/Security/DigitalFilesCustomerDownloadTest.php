@@ -388,6 +388,29 @@ class DigitalFilesCustomerDownloadTest extends TestCase
         return array_map('html_entity_decode', $matches[1]);
     }
 
+    public function test_the_page_of_the_mail_still_offers_what_was_bought_when_the_product_has_left_the_shelf(): void
+    {
+        $this->useDigitalDisks(private: false);
+        $this->putOnPublicDisk(self::NAME);
+        $offered = $this->addressesOfThePage(order: 1);
+
+        DB::table('products')->where('id', 5)->update(['status' => 0]);
+        $this->assertSame($offered, $this->addressesOfThePage(order: 1));
+
+        DB::table('products')->where('id', 5)->delete();
+        $this->assertNotEmpty($offered);
+        $this->assertSame($offered, $this->addressesOfThePage(order: 1));
+    }
+
+    public function test_the_page_of_the_mail_is_opened_with_nothing_asked_and_with_a_wrong_address(): void
+    {
+        $this->useDigitalDisks(private: false);
+        $this->putOnPublicDisk(self::NAME);
+
+        $this->assertSame([], $this->addressesOfThePage(order: 1, email: 'somebody-else@example.test'));
+        $this->get('/digital-product-download-pos')->assertOk()->assertSee('name="order_id"', escape: false);
+    }
+
     public function test_while_the_mode_is_off_the_page_of_the_mail_offers_the_public_addresses_as_always(): void
     {
         $this->useDigitalDisks(private: false);

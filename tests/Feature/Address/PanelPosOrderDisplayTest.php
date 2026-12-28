@@ -35,17 +35,10 @@ class PanelPosOrderDisplayTest extends PanelAddressTestCase
             'isOrderEditable' => ['status' => false, 'message' => ''], 'editOrderSummary' => ['order_amount' => 0], 'deliveryMen' => collect(), 'physicalProduct' => true, 'isOrderOnlyDigital' => false,
         ])->render();
 
-        if ($view === 'admin-views.pos.order.order-details') {
-            return $this->linesOfTheLabel($html);
-        }
-
-        $this->assertSame(1, preg_match('/Shipping address\s*<\/h4>\s*<div class="d-flex flex-column gap-2 fs-12">(.*?<\/div>)\s*<\/div>\s*<\/div>/s', $html, $match));
-        preg_match_all('/<(?:div|a)[^>]*>(.*?)<\/(?:div|a)>/s', $match[1], $lines);
-
-        return array_values(array_filter(array_map(static fn (string $line): string => trim((string) preg_replace('/\s+/', ' ', strip_tags($line))), $lines[1]), static fn (string $line): bool => $line !== ''));
+        return $this->linesOfTheLabel($html);
     }
 
-    /** The platform's page writes the copy on the label of the parcel, one named row for each line; the lines are read here in the order of the vendor's card. */
+    /** Both pages write the copy on the label of the parcel, one named row for each line. */
     private function linesOfTheLabel(string $html): array
     {
         $this->assertSame(1, preg_match('/Shipping address\s*<\/h4>.*?<tbody>(.*?)<\/tbody>/s', $html, $label));

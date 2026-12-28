@@ -2,7 +2,8 @@
 @php
     $product ??= null;
     $seo = $product?->seoInfo;
-    $picture = $product ? getStorageImages(path: $seo?->image_full_url['path'] ? $seo?->image_full_url : $product->meta_image_full_url, type: 'backend-banner') : '';
+    $chosen = ($seo?->image_full_url['path'] ?? null) ? $seo->image_full_url : $product?->meta_image_full_url;
+    $picture = ($chosen['path'] ?? null) ? getStorageImages(path: $chosen, type: 'backend-banner') : '';
 @endphp
 <x-k.part class="seo_wrapper" :title="translate('search_engines')" :lead="translate('the_title_text_and_picture_for_those_who_search_or_receive_the_link')">
     <x-slot:beside><x-k.writes class="seo_section_auto_fill" id="seo_section_auto_fill" :asks="route('vendor.product.seo-section-auto-fill')" /></x-slot:beside>

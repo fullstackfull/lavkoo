@@ -27,6 +27,7 @@ use App\Services\CustomerAccountDeletionService;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use App\Services\OrderStatusHistoryService;
 use App\Services\Storefront\OrderMarketReading;
+use App\Services\Storefront\OrderOnItsRoad;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Traits\PdfGenerator;
 use App\Http\Controllers\Controller;
@@ -349,18 +350,21 @@ class UserProfileController extends Controller
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
         $pickedMarket = $request['storefront'];
-        $orders = $this->order->with('orderEditHistory', 'details', 'seller.shop')
+        $ordersOfTheCustomer = $this->order->with('orderEditHistory', 'latestEditHistory', 'details.productAllStatus', 'seller.shop')
             ->withSum('orderDetails', 'qty')
             ->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0'])
-            ->when($pickedMarket, fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $pickedMarket))
-            ->orderBy('id', $order_by)
-            ->paginate(10)->appends($request->all());
+            ->when($pickedMarket, fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $pickedMarket));
+        $orders = (clone $ordersOfTheCustomer)->orderBy('id', $order_by)->paginate(10)->appends($request->all());
         $this->orderMarketReading->nameOn($orders);
+        // The order that is nearest to the door leads the first page, however far back in the list it stands.
+        $orderOnItsWay = $orders->currentPage() === 1 ? OrderOnItsRoad::nearestToTheDoor(orders: clone $ordersOfTheCustomer) : null;
+        $this->orderMarketReading->nameOn(collect($orderOnItsWay ? [$orderOnItsWay] : []));
         // Empty while storefronts are off and while the customer has bought in one market only, which is what leaves the page as it is today.
         $marketsToOffer = $this->orderMarketReading->marketsOfCustomer(customerId: auth('customer')->id());
 
         return view(VIEW_FILE_NAMES['account_orders'], compact(
             'orders',
+            'orderOnItsWay',
             'order_by',
             'paymentGatewayList',
             'offlinePaymentMethods',
@@ -776,9 +780,7 @@ class UserProfileController extends Controller
 
         if (!isset($user)) {
             if (!is_string($request['phone_number'])) {
-                Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id']]);
+                return redirect()->route('track-order.index', ['order_id' => $request['order_id']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
 
             if ($order && $order->is_guest) {
@@ -789,8 +791,7 @@ class UserProfileController extends Controller
                     ->whereHas('details')
                     ->first();
             } else {
-                Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-                return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+                return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
             }
         } else {
             $order = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->first();
@@ -818,8 +819,7 @@ class UserProfileController extends Controller
             return $this->trackingPageOf(orderDetails: $orderExist, phone: $user_phone);
         }
 
-        Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
-        return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
+        return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']])->with('Error', translate('invalid_Order_Id_or_phone_Number'));
     }
 
     private function trackingPageOf(Order $orderDetails, ?string $phone): View
@@ -1046,7 +1046,7 @@ class UserProfileController extends Controller
         }
 
         if ($product) {
-            return view(VIEW_FILE_NAMES['refund_details'], compact('order_details', 'refund', 'product', 'order'));
+            return view('web-views.users-profile.refund-details-page', compact('order_details', 'refund', 'product', 'order'));
         }
 
         Toastr::error(translate('product_not_found'));

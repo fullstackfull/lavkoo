@@ -115,7 +115,7 @@
         "fields": 9,
         "old look": 0,
         "state": "composed",
-        "composed": "The magazine lies open at its newest article, its contents (seen, being written, hidden) are the filter of the list; the other articles stand large and small with a ribbon as long as they are read, drafts lie between them as sheets of paper, and the name of the blog is changed in a drawer under the head the shop shows."
+        "composed": "The blog lies open as a magazine with its newest article on two pages, its contents are the filter and the other articles are laid out large and small with a ribbon as long as they are read; while something is looked for it is shut into one low row, so that what was found stands in sight"
     },
     "Modules/Blog/resources/views/admin-views/layouts/blog-master.blade.php": {
         "name": "Layouts: blog master",

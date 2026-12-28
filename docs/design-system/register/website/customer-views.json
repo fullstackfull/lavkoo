@@ -3,21 +3,22 @@
         "name": "Verify",
         "kind": "page",
         "forms": [
-            "customer.auth.login.social.verify-account"
+            "#customer-otp-login-form"
         ],
-        "fields": 6,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The code is typed, pasted or put in by the phone into six places and each opens the gate a little further; the time until a new code stands under it"
     },
     "resources/themes/default/web-views/customer-views/auth/_otp-update-info.blade.php": {
         "name": "Update Info",
         "kind": "page",
         "forms": [
-            "customer.auth.login.update-info"
+            "customer.auth.social-login-confirmation.update"
         ],
         "fields": 4,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One last step before the gate: the name, and what is missing to reach the customer"
     },
     "resources/themes/default/web-views/customer-views/auth/login.blade.php": {
         "name": "Sign in",
@@ -27,15 +28,17 @@
         "forms": [
             "customer.auth.login"
         ],
-        "fields": 5,
-        "old look": 1,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The night before the garden gate, as in the app: the gate opens as far as the form is written, the sheet lies in its light; password, code and other accounts in one place, what is wrong stands beside its field"
     },
     "resources/themes/default/web-views/customer-views/auth/partials/_firebase-recaptcha-container.blade.php": {
         "name": "Firebase recaptcha container",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "An invisible place Google's check is put into; it shows nothing of its own"
     },
     "resources/themes/default/web-views/customer-views/auth/recover-password.blade.php": {
         "name": "Forgot Password",
@@ -46,8 +49,9 @@
             "customer.auth.forgot-password"
         ],
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The gate with a lock before it and the road of the three steps: phone, code, new password"
     },
     "resources/themes/default/web-views/customer-views/auth/register.blade.php": {
         "name": "Register",
@@ -57,9 +61,10 @@
         "forms": [
             "customer.auth.sign-up"
         ],
-        "fields": 11,
-        "old look": 2,
-        "state": "waits"
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same gate with a wide sheet: name, how we reach you, password as three small groups; the button wakes with the terms, every refusal is written at its field"
     },
     "resources/themes/default/web-views/customer-views/auth/reset-password.blade.php": {
         "name": "Reset password",
@@ -67,9 +72,10 @@
         "forms": [
             "customer.auth.password-recovery"
         ],
-        "fields": 4,
-        "old look": 1,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The last station: two fields, the second says at once when it differs from the first"
     },
     "resources/themes/default/web-views/customer-views/auth/verify-otp.blade.php": {
         "name": "OTP verification",
@@ -77,9 +83,9 @@
         "forms": [
             "customer.auth.otp-verification"
         ],
-        "fields": 6,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The code in its six places at the second station of the road, with the time until a new one"
     },
     "resources/themes/default/web-views/customer-views/auth/verify.blade.php": {
         "name": "Verify",
@@ -87,8 +93,8 @@
         "forms": [
             "customer.auth.verify"
         ],
-        "fields": 6,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The code of a new account in its six places; confirmed, the gate stands open and one comes in"
     }
 }

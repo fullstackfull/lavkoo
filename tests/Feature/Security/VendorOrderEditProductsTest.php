@@ -292,6 +292,16 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
         $this->assertSame(50, $this->stockOf(self::OTHER_SELLERS_PRODUCT));
     }
 
+    public function test_the_search_of_the_edit_offers_the_goods_of_the_orders_shop_before_a_word_is_typed_and_nobody_elses(): void
+    {
+        $offered = $this->openTheOrderPage()->assertOk()->viewData('allProductsList');
+
+        $this->assertNotEmpty($offered->items(), 'the search offers nothing');
+        foreach ($offered as $product) {
+            $this->assertSame(['seller', self::SELLER], [$product['added_by'], (int) $product['user_id']], 'a product no edit of this order may open is offered');
+        }
+    }
+
     // ---- an order that holds a line without a product id ----
 
     public function test_the_order_page_of_an_order_that_holds_a_line_without_a_product_id_opens(): void

@@ -4,256 +4,80 @@
 @push('css_or_js')
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/payment.css') }}">
 @endpush
-@section('content')
-    <x-lk.area name="orders" />
-
-    <div class="container py-2 py-md-4 p-0 p-md-2 user-profile-container px-5px">
-        <div class="row">
-            @include('web-views.partials._profile-aside')
-
-            <section class="col-lg-9 __customer-profile customer-profile-wishlist px-0">
-                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-10px px-2 px-xl-0">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
-                        <h5 class="font-semi-bold m-0 fs-16">
-                            {{ translate('My_Order') }}
-                            @if($orders->count() > 0)
-                                <span>({{ $orders->count() }})</span>
-                            @endif
-                        </h5>
-                        
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="d-flex align-items-center gap-2 border rounded py-1 px-3">
-                            <i class="fi fi-rr-bars-filter"></i>
-                            @php
-                                $currentOrder = request('order_by');
-                            @endphp
-                            <select name="filter" id="orderFilter" aria-label="{{ translate('sort_by') }}"
-                                    class="bg-transparent outline-0 fs-14 w-auto border-0 p-0">
-                                <option
-                                    value="{{ route('account-oder', ['order_by' => 'desc']) }}" {{ $currentOrder === 'desc' ? 'selected' : '' }}>
-                                    {{ translate('sort_by_latest') }}
-                                </option>
-                                <option
-                                    value="{{ route('account-oder', ['order_by' => 'asc']) }}" {{ $currentOrder === 'asc' ? 'selected' : '' }}>
-                                    {{ translate('sort_by_oldest') }}
-                                </option>
-                            </select>
-                        </div>
-                        @if(!empty($marketsToOffer))
-                            <div class="d-flex align-items-center gap-2 border rounded py-1 px-3">
-                                <i class="fi fi-rr-bars-filter"></i>
-                                <select name="storefront" id="orderMarketFilter"
-                                        class="bg-transparent outline-0 fs-14 w-auto border-0 p-0">
-                                    <option
-                                        value="{{ route('account-oder', ['order_by' => $order_by]) }}" {{ $pickedMarket ? '' : 'selected' }}>
-                                        {{ translate('all') }} {{ translate('market') }}
-                                    </option>
-                                    @foreach($marketsToOffer as $market)
-                                        <option
-                                            value="{{ route('account-oder', ['order_by' => $order_by, 'storefront' => $market]) }}" {{ strtoupper((string) $pickedMarket) === $market ? 'selected' : '' }}>
-                                            {{ $market }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
-                        <button class="profile-aside-btn btn btn--primary px-2 rounded px-2 py-1 d-lg-none" aria-label="{{ translate('menu') }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none">
-                                <path fill-rule="evenodd" clip-rule="evenodd"
-                                        d="M7 9.81219C7 9.41419 6.842 9.03269 6.5605 8.75169C6.2795 8.47019 5.898 8.31219 5.5 8.31219C4.507 8.31219 2.993 8.31219 2 8.31219C1.602 8.31219 1.2205 8.47019 0.939499 8.75169C0.657999 9.03269 0.5 9.41419 0.5 9.81219V13.3122C0.5 13.7102 0.657999 14.0917 0.939499 14.3727C1.2205 14.6542 1.602 14.8122 2 14.8122H5.5C5.898 14.8122 6.2795 14.6542 6.5605 14.3727C6.842 14.0917 7 13.7102 7 13.3122V9.81219ZM14.5 9.81219C14.5 9.41419 14.342 9.03269 14.0605 8.75169C13.7795 8.47019 13.398 8.31219 13 8.31219C12.007 8.31219 10.493 8.31219 9.5 8.31219C9.102 8.31219 8.7205 8.47019 8.4395 8.75169C8.158 9.03269 8 9.41419 8 9.81219V13.3122C8 13.7102 8.158 14.0917 8.4395 14.3727C8.7205 14.6542 9.102 14.8122 9.5 14.8122H13C13.398 14.8122 13.7795 14.6542 14.0605 14.3727C14.342 14.0917 14.5 13.7102 14.5 13.3122V9.81219ZM12.3105 7.20869L14.3965 5.12269C14.982 4.53719 14.982 3.58719 14.3965 3.00169L12.3105 0.915687C11.725 0.330188 10.775 0.330188 10.1895 0.915687L8.1035 3.00169C7.518 3.58719 7.518 4.53719 8.1035 5.12269L10.1895 7.20869C10.775 7.79419 11.725 7.79419 12.3105 7.20869ZM7 2.31219C7 1.91419 6.842 1.53269 6.5605 1.25169C6.2795 0.970186 5.898 0.812187 5.5 0.812187C4.507 0.812187 2.993 0.812187 2 0.812187C1.602 0.812187 1.2205 0.970186 0.939499 1.25169C0.657999 1.53269 0.5 1.91419 0.5 2.31219V5.81219C0.5 6.21019 0.657999 6.59169 0.939499 6.87269C1.2205 7.15419 1.602 7.31219 2 7.31219H5.5C5.898 7.31219 6.2795 7.15419 6.5605 6.87269C6.842 6.59169 7 6.21019 7 5.81219V2.31219Z"
-                                        fill="white"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card __card d-flex web-direction customer-profile-orders h-100-44">
-                    <div class="card-body">
-                        @if($orders->count()>0)
-                            <div class="row g-3">
-                                @foreach($orders as $order)
-                                    <div class="col-12">
-                                        <div class="lk-order-row">
-                                            <div class="media-order">
-                                                <a href="{{ route('account-order-details', ['id'=>$order->id]) }}"
-                                                   class="d-block position-relative w-70px border rounded h-70px min-w-60px">
-                                                    @if($order->seller_is == 'seller')
-                                                        <img alt="{{ translate('shop') }}"
-                                                             src="{{ getStorageImages(path: $order?->seller?->shop->image_full_url, type: 'shop') }}"
-                                                             class="w-100 h-100">
-                                                    @elseif($order->seller_is == 'admin')
-                                                        <img alt="{{ translate('shop') }}"
-                                                             src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}"
-                                                             class="w-100 h-100">
-                                                    @endif
-                                                </a>
-                                                <div class="cont w-auto text-start flex-grow-1">
-                                                    <div
-                                                        class="d-flex align-items-center justify-content-between gap-2">
-                                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                                            <h6 class="mb-0">
-                                                                <a href="{{ route('account-order-details', ['id'=>$order->id]) }}"
-                                                                   class="fs-14 font-semibold min-w-110 line--limit-1">
-                                                                    {{ translate('order') }} #{{$order['id']}}
-                                                                </a>
-                                                            </h6>
-                                                            <div>
-                                                                @if($order->edited_status == 1)
-                                                                    <span class="edit-text title-semidark fs-14">
-                                                                    {{ (translate('Edited')) }}
-                                                                        @if($order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order?->latestEditHistory?->order_due_payment_method != "offline_payment" && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_amount > 0)
-                                                                            <span data-toggle="tooltip"
-                                                                                  data-title="{{ translate('You will pay due the amount ')}}">
-                                                                         <i class="fi fi-sr-usd-circle text-danger"></i>
-                                                                        </span>
-                                                                        @endif
-
-                                                                        @if($order?->latestEditHistory?->order_return_payment_status == 'pending' && $order?->latestEditHistory?->order_return_amount > 0)
-                                                                            <span data-toggle="tooltip"
-                                                                                  data-title="{{ translate('Admin return the excess amount to you')}}">
-                                                                            <i class="fi fi-sr-usd-circle text-danger"></i>
-                                                                        </span>
-                                                                        @endif
-                                                                </span>
-                                                                @endif
-
-                                                                @if($order['order_status']=='failed' || $order['order_status']=='canceled')
-                                                                    <span
-                                                                        class="status-badge rounded-pill __badge badge-soft-danger fs-12 font-semibold text-capitalize">
-                                                                    {{ translate($order['order_status'] =='failed' ? 'failed_to_deliver' : $order['order_status']) }}
-                                                                </span>
-                                                                @elseif($order['order_status']=='confirmed' || $order['order_status']=='processing' || $order['order_status']=='delivered')
-                                                                    <span
-                                                                        class="status-badge rounded-pill __badge badge-soft-success fs-12 font-semibold text-capitalize">
-                                                                    {{ translate($order['order_status']=='processing' ? 'packaging' : $order['order_status']) }}
-                                                                </span>
-                                                                @else
-                                                                    <span
-                                                                        class="status-badge rounded-pill __badge badge-soft-primary fs-12 font-semibold text-capitalize">
-                                                                    {{ translate($order['order_status']) }}
-                                                                </span>
-                                                                @endif
-
-                                                                @if(!empty($marketsToOffer))
-                                                                    <span class="title-semidark fs-12 text-uppercase"
-                                                                          data-toggle="tooltip"
-                                                                          data-title="{{ translate('market') }}">
-                                                                        {{ $order->sold_in_market }}
-                                                                    </span>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <span class="fs-12 font-weight-medium">
-                                                        <span class="text-dark fw-semibold">
-                                                            {{ $order->order_details_sum_qty }}
-                                                        </span>
-                                                        {{ translate('Products') }}
-                                                    </span>
-                                                    <div
-                                                        class="d-flex align-items-center justify-content-between gap-1 flex-wrap mt-1">
-                                                        <div class="text-secondary-50 fs-12 font-weight-normal">
-                                                            <bdi>{{dateForItsReaders(date: $order['created_at'], format: 'd M, Y h:i A') }}</bdi>
-                                                        </div>
-                                                        <div class="web-text-primary fs-16 font-bold">
-                                                            @php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))
-                                                            {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['totalAmount']) }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            @include('web-views.partials._order-progress', ['order' => $order])
-                                            <div class="lk-order-row__do">
-                                                <a class="btn btn--primary" href="{{ route('account-order-details', ['id' => $order->id]) }}">
-                                                    {{ translate('View Order Details') }}
-                                                </a>
-                                                <a class="btn btn-outline-primary" href="{{ route('generate-invoice', [$order->id]) }}">
-                                                    <i class="fi fi-rr-download"></i> {{ translate('Download Invoice') }}
-                                                </a>
-                                                @if($order->edited_status == 1 && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order?->latestEditHistory?->order_due_payment_method != "offline_payment" && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_amount > 0)
-                                                    <button type="button" class="btn btn-outline-primary" data-toggle="modal"
-                                                            data-target="#choosePaymentMethodModal-{{ $order->id }}">
-                                                        {{ translate('Pay Due') }}
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="d-flex justify-content-center align-items-center h-100">
-                                <div class="d-flex flex-column justify-content-center align-items-center gap-3">
-                                    <img
-                                        src="{{ theme_asset(path: 'public/assets/front-end/img/empty-icons/empty-orders.svg') }}"
-                                        alt="" width="100">
-                                    <h5 class="text-muted fs-14 font-semi-bold text-center">{{ translate('You_have_not_any_order_yet') }}
-                                        !</h5>
-                                </div>
-                            </div>
-                        @endif
-                        <div class="card-footer border-0">
-                            {{$orders->links() }}
-                        </div>
-                    </div>
-                </div>
-
-            </section>
-        </div>
-
-    </div>
-    <?php
+@php
+    $currentOrder = request('order_by');
     $orderSuccessIds = session('order_success_ids') ?? [];
     if (!is_array($orderSuccessIds)) {
         $orderSuccessIds = [];
     }
     $isPlural = count($orderSuccessIds) > 1;
     session()->forget('order_success_ids');
-    ?>
-    @if($orderSuccessIds && auth('customer')->check())
-        <div class="modal fade" id="order_successfully" aria-labelledby="order_successfully" tabindex="-1"
-             aria-hidden="true">
-            <div class="modal-dialog modal--md modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-body rtl">
-                        <div class="d-flex justify-content-end pb-2">
-                            <button class="close close-quick-view-modal ps-2 pe-1 z-index-99" type="button"
-                                    data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="text-center px-sm-3 pb-2 pt-4 mt-xl-1">
-                            <div class="mb-20">
-                                <img width="56" height="56" class=""
-                                     src="{{theme_asset(path: "public/assets/front-end/img/icons/checked-circle.png")}}"
-                                     alt="">
-                            </div>
-                            <h6 class="mb-3 fs-18 fw-semibold">{{translate('Thank_you_for_your_purchase!')}}</h6>
-                            <p class="fs-14 title-semidark mb-30">
-                                {{ translate('We have received your order and will ship it shortly.') }}
-                                {{ translate('Your Order ID' . ($isPlural ? 's' : '')) }}
-                                {{ implode(', ', $orderSuccessIds) }}
-                                {{ translate('keep it handy for tracking.') }}
-                            </p>
-                            <a href="{{ route('home') }}"
-                               class="btn btn--primary font-bold px-4 font-weight-normal rounded-10">
-                                {{ translate('Explore More Items') }}
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    $months = $orders->getCollection()->reject(fn ($order) => $orderOnItsWay?->is($order))->groupBy(fn ($order) => dateForItsReaders(date: $order['created_at'], format: 'F Y'));
+@endphp
+@section('content')
+    <x-lk.area name="orders" />
+
+    <div class="container py-2 py-md-4 user-profile-container">
+        <div class="row">
+            @include('web-views.partials._profile-aside')
+
+            <section class="col-lg-9 lk-orders">
+                <x-lk.page-head :title="translate('My_Order')" class="lk-orders__head">
+                    <x-slot:text>@if($orders->count() > 0){{ \App\Services\Monitoring\InWords::counted('order', $orders->total()) }}@endif</x-slot:text>
+                    @if(!empty($marketsToOffer))
+                        <x-lk.select class="lk-orders__pick">
+                            <select name="storefront" id="orderMarketFilter" aria-label="{{ translate('market') }}">
+                                <option value="{{ route('account-oder', ['order_by' => $order_by]) }}" {{ $pickedMarket ? '' : 'selected' }}>{{ translate('all_markets') }}</option>
+                                @foreach($marketsToOffer as $market)
+                                    <option value="{{ route('account-oder', ['order_by' => $order_by, 'storefront' => $market]) }}" {{ strtoupper((string) $pickedMarket) === $market ? 'selected' : '' }}>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $market) }}</option>
+                                @endforeach
+                            </select>
+                        </x-lk.select>
+                    @endif
+                    <x-lk.select class="lk-orders__pick">
+                        <select name="filter" id="orderFilter" aria-label="{{ translate('sort_by') }}">
+                            <option value="{{ route('account-oder', ['order_by' => 'desc']) }}" {{ $currentOrder === 'desc' ? 'selected' : '' }}>{{ translate('sort_by_latest') }}</option>
+                            <option value="{{ route('account-oder', ['order_by' => 'asc']) }}" {{ $currentOrder === 'asc' ? 'selected' : '' }}>{{ translate('sort_by_oldest') }}</option>
+                        </select>
+                    </x-lk.select>
+                    <x-lk.button kind="round" icon="list" class="profile-aside-btn d-lg-none" :label="translate('menu')" />
+                </x-lk.page-head>
+
+                @if($orders->count()>0)
+                    @if ($orderOnItsWay)
+                        @include('web-views.users-profile.orders._lead', ['order' => $orderOnItsWay])
+                    @endif
+                    @foreach ($months as $month => $ordersOfTheMonth)
+                        <section class="lk-month">
+                            <h2 class="lk-month__name">{{ $month }}</h2>
+                            <ul class="lk-month__orders">
+                                @foreach($ordersOfTheMonth as $order)
+                                    @include('web-views.users-profile.orders._line')
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endforeach
+                    <x-lk.pager :pages="$orders" />
+                @else
+                    <x-lk.empty scene="shelf" :title="translate('You_have_not_any_order_yet')" :text="translate('what_you_buy_stands_here_with_its_way_to_you')">
+                        <x-lk.button kind="main" :href="route('home')">{{ translate('continue_shopping') }}</x-lk.button>
+                    </x-lk.empty>
+                @endif
+            </section>
         </div>
+    </div>
+
+    @if($orderSuccessIds && auth('customer')->check())
+        @include('web-views.users-profile.orders._success')
     @endif
 
     @if($orders->count()> 0)
-        @foreach($orders as $order)
+        @foreach(collect([...$orders->items(), $orderOnItsWay])->filter()->unique('id') as $order)
             @include('web-views.partials._choose-payment-method-order-details',[
                 'order' => $order,
                 'orderDueAmount' => $order?->latestEditHistory?->order_due_amount ?? 0,
                 'paymentGatewayList' => $paymentGatewayList,
-             ])
+            ])
         @endforeach
     @endif
 
@@ -263,38 +87,14 @@
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/payment.js') }}"></script>
     @if($orderSuccessIds)
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const modalEl = document.getElementById('order_successfully');
-                if (!modalEl || typeof bootstrap === 'undefined') return;
-                const orderModal = new bootstrap.Modal(modalEl, {
-                    backdrop: 'static',
-                    keyboard: false
-                });
-                orderModal.show();
-                const closeBtn = document.getElementById('modal-close-btn');
-                if (closeBtn) closeBtn.addEventListener('click', function () {
-                    setTimeout(() => {
-                        orderModal.hide();
-                    }, 600);
-                });
-            });
+            document.addEventListener('DOMContentLoaded', () => $('#order_successfully').modal('show'));
         </script>
     @endif
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // The filter select is not rendered on every state of this page;
-            // the unguarded listener used to throw and kill later inits.
-            const filterSelects = ['orderFilter', 'orderMarketFilter']
-                .map(id => document.getElementById(id))
-                .filter(select => select !== null);
-            filterSelects.forEach(function (filterSelect) {
-                filterSelect.addEventListener('change', function () {
-                    const url = this.value;
-                    if (url) {
-                        window.location.href = url;
-                    }
-                });
-            });
-        });
+        document.querySelectorAll('#orderFilter, #orderMarketFilter').forEach((filter) => filter.addEventListener('change', () => {
+            if (filter.value) {
+                window.location.href = filter.value;
+            }
+        }));
     </script>
 @endpush

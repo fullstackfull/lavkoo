@@ -16,12 +16,16 @@
 
     <div class="withdraw-details">
         <h3>{{ translate('the_account_it_goes_to') }}</h3>
+        @if ($rider?->bank_name || $rider?->account_no)
         <dl>
             <div><dt>{{translate('bank_name')}}</dt><dd dir="auto">{{$rider?->bank_name ?? $nothing}}</dd></div>
             <div><dt>{{translate('branch')}}</dt><dd dir="auto">{{$rider?->branch ?? $nothing }}</dd></div>
             <div><dt>{{translate('holder_name')}}</dt><dd dir="auto">{{$rider?->holder_name ?? $nothing }}</dd></div>
             <div><dt>{{translate('account_no')}}</dt><dd dir="auto">{{$rider?->account_no ?? $nothing }}</dd></div>
         </dl>
+        @else
+            <p>{{ translate('they_have_not_written_an_account_in_their_app_yet') }}</p>
+        @endif
         <h3>{{ translate('who_asks') }}</h3>
         <dl>
             <div><dt>{{translate('email')}}</dt><dd><a dir="ltr" href="mailto:{{$rider?->email}}">{{$rider?->email}}</a></dd></div>

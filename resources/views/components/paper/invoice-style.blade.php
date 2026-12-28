@@ -40,12 +40,12 @@
     .deed .deed-goods tr { page-break-inside: avoid; }
 
     .deed .deed-close { margin-top: 5mm; page-break-inside: avoid; }
-    .deed .deed-sums td { padding: 1.25mm 1.5mm; vertical-align: middle; }
+    .deed .deed-sums td { padding: 1.05mm 1.5mm; vertical-align: middle; }
     .deed .deed-sums .deed-total td { border-top: 0.35mm solid #16211C; border-bottom: 0.35mm solid #16211C; padding-top: 2.8mm; padding-bottom: 2.4mm; font-weight: bold; }
     .deed .deed-stamp { margin-top: 7mm; }
     .deed .deed-stamp td { border: 0.2mm dashed #9AA39E; height: 25mm; padding: 2mm 3mm; color: #5C6A63; }
 
-    .deed .deed-thanks { margin-top: 8mm; border-top: 0.15mm solid #9AA39E; padding-top: 4mm; page-break-inside: avoid; }
+    .deed .deed-thanks { margin-top: 5mm; border-top: 0.15mm solid #9AA39E; padding-top: 2.5mm; page-break-inside: avoid; }
     .deed-again { font-family: tajawal; font-size: 8pt; color: #5C6A63; border-bottom: 0.15mm solid #9AA39E; padding-bottom: 1.5mm; }
 </style>
 @endonce

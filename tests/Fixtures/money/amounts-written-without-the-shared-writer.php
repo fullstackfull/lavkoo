@@ -21,10 +21,6 @@ return [
                 '$priceFilterSign',
                 '$priceFilterSign',
             ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                '$minutes($row[\'budget_minutes_at_probe_interval\'])',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-            ],
             'resources/views/admin-views/operational-costs/entries/show.blade.php' => [
                 '$costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class',
             ],
@@ -175,36 +171,6 @@ return [
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
             ],
-            'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
-                'number_format($value, 3, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/backups.blade.php' => [
-                'number_format($percent, 1)',
-                'number_format($value / 1024, 1)',
-                'number_format($value / 1048576, 1)',
-                'number_format($value / 1073741824, 2)',
-                'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
-                'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                'number_format($seconds / 3600, 1)',
-                'number_format($seconds / 60, 1)',
-                'number_format($seconds, 1)',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-                'number_format((float) $value / 60, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 3, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/synthetics.blade.php' => [
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 2, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/timeline.blade.php' => [
-                'number_format((int) $value / 60, 1)',
-            ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
             'app/Console/Commands/OrderTaxRowsReconcileCommand.php' => [
@@ -327,12 +293,13 @@ return [
                 'number_format($vendorItem[\'average_rating\'],1)',
             ],
             'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => [
-                'number_format($avg_rating,1)',
                 'number_format($order->deliveryManReview?->rating ,1)',
             ],
-            'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php' => [
-                'number_format($avg_rating, 1)',
-                'number_format($avg_rating, 1)',
+            'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php' => [
+                'number_format((float) $order_details->reviewData->rating, 1)',
+            ],
+            'resources/views/components/lk/who.blade.php' => [
+                'number_format($stars, 1)',
             ],
             'resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php' => [
                 'number_format($vendor[\'average_rating\'],1)',
@@ -386,8 +353,8 @@ return [
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
             ],
-            'resources/views/vendor-views/report/partials/_race.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/vendor-views/shop/index.blade.php' => [
+                'number_format($averageRating, 1)',
             ],
         ],
         'not an amount' => [
