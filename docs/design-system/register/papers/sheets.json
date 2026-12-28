@@ -11,15 +11,17 @@
         "name": "Brand list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/category-list.blade.php": {
         "name": "Category list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/coupon-list.blade.php": {
         "name": "Coupon list",
@@ -33,8 +35,9 @@
         "name": "Customer list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/customer-order-list.blade.php": {
         "name": "Customer order list",
@@ -64,8 +67,9 @@
         "name": "Delivery man list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/delivery-man-order-history.blade.php": {
         "name": "Delivery man order history",
@@ -87,8 +91,9 @@
         "name": "Employee list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/employee-role-list.blade.php": {
         "name": "Employee role list",
@@ -126,15 +131,17 @@
         "name": "Order transaction report export",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The long statement of the sales on an A3 sheet: whose shop, which customer and which days above, twenty-three columns of real amounts, and headings that stay."
     },
     "resources/views/file-exports/product-list.blade.php": {
         "name": "Product list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/product-report-export.blade.php": {
         "name": "Product report export",
@@ -172,15 +179,17 @@
         "name": "Refund transaction report",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/restock-product-list.blade.php": {
         "name": "Restock product list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/subscriber-list.blade.php": {
         "name": "Subscriber list",
@@ -202,8 +211,9 @@
         "name": "Vendor list",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
     "resources/views/file-exports/vendor-order-list.blade.php": {
         "name": "Vendor order list",

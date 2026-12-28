@@ -46,7 +46,7 @@
         <tr>
             <td>{{ $key }}</td>
             <td>
-                <a class="title-color" href="{{ route('admin.orders.details', ['id' => $transaction['order_id']]) }}">
+                <a href="{{ route('admin.orders.details', ['id' => $transaction['order_id']]) }}">
                     {{ $transaction['order_id'] }}
                 </a>
             </td>
