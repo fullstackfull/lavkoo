@@ -12,8 +12,9 @@
             "vendor.shop.update-vacation"
         ],
         "fields": 8,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The front of the shop with its sign (open, closed, on holiday), its figures and the days of a holiday."
     },
     "resources/views/vendor-views/shop/other-setup.blade.php": {
         "name": "Other Setup",

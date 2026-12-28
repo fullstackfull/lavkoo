@@ -1,3 +1,4 @@
+@use('App\Services\Catalog\FilmOfAProduct')
 {{-- How it looks where people search, and what is still missing for it to be found and sold. --}}
 @php
     $metaTitle = $product?->seoInfo?->title ?? $product->meta_title;
@@ -12,6 +13,7 @@
         [translate('meta_image'), (bool) $hasMetaImage],
         [translate('product_video'), filled($product['video_url'])],
     ];
+    $film = FilmOfAProduct::addressOf($product['video_url']);
     $missing = count(array_filter($steps, static fn (array $step): bool => !$step[1]));
 @endphp
 <section class="k-found" aria-label="{{ translate('to_be_found_and_sold') }}">
@@ -34,8 +36,10 @@
         @endforeach
     </ul>
 
-    @if ($product['video_url'])
+    @if ($film)
         <a class="k-found__film" href="#video-view-modal" data-bs-toggle="modal"><span class="k-round"><x-k.icon name="play" :size="17" /></span><span>{{ $product['video_provider'] . ' ' . translate('video_link') }}</span></a>
-        <a class="k-found__link" dir="ltr" href="{{ str_contains($product->video_url, 'https://') || str_contains($product->video_url, 'http://') ? $product['video_url'] : 'javascript:' }}" target="_blank">{{ $product['video_url'] }}</a>
+        <a class="k-found__link" dir="ltr" href="{{ $film }}" target="_blank" rel="noopener">{{ $film }}</a>
+    @elseif ($product['video_url'])
+        <p class="k-note">{{ translate('the_address_of_the_film_is_no_youtube_film') }}: <bdi dir="ltr">{{ $product['video_url'] }}</bdi></p>
     @endif
 </section>

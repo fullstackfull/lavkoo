@@ -46,7 +46,7 @@
                         <b @class(['k-shelf__many k-num', 'is-more' => $detail['qty'] > 1]) dir="ltr">× {{$detail['qty']}}</b>
                     </label>
                     <div class="k-shelf__said">
-                        <a href="{{ route('vendor.products.view', [$productDetails->id]) }}" title="{{ $productDetails->name }}" dir="auto">{{ $productDetails->name }}</a>
+                        <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$productDetails->id]) }}" @endif title="{{ $productDetails->name }}" dir="auto">{{ $productDetails->name }}</a>
                         @if ($detail->variant)<b class="k-shelf__variant"><bdi>{{$detail['variant']}}</bdi></b>@endif
                         @if ($productDetails->code ?? null)<small>{{ translate('SKU') }} <bdi class="k-num" dir="ltr">{{ $productDetails->code }}</bdi></small>@endif
                         @if ($isProductUnavailable)<small class="is-bad">{{ translate('This_product_has_been_deleted') }}</small>@endif

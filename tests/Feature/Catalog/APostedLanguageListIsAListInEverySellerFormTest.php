@@ -152,7 +152,7 @@ class APostedLanguageListIsAListInEverySellerFormTest extends TestCase
     private function theRefusalEachVersionGivesFor(string $version, mixed $posted): string
     {
         return $version === 'v2' && $posted === []
-            ? trans('validation.required', ['attribute' => 'lang'])
+            ? trans('validation.required', ['attribute' => trans('validation.attributes.lang')])
             : $this->theRefusalThisProgrammeGives();
     }
 

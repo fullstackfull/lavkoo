@@ -42,6 +42,11 @@ trait EmailTemplateTrait
         return $data;
     }
 
+    private function asWords(mixed $said): ?string
+    {
+        return $said === null ? null : e((string) $said);
+    }
+
     /**
      * Sends one of the platform's e-mail templates, written in the language its recipient reads (I1-03).
      *
@@ -122,16 +127,17 @@ trait EmailTemplateTrait
             }
             $this->useTheShippedWordsNobodyWroteOver(template: $template, userType: $userType, templateName: $templateName);
             $socialMedia = SocialMedia::where(['status' => 1])->get();
+            // The body is markup, so what people call themselves stands in it as words and never as a link or a picture of their making.
             $template['body'] = $this->textVariableFormat(
                 value: $template['body'],
-                userName: $data['userName'] ?? null,
-                adminName: $data['adminName'] ?? null,
-                vendorName: $data['vendorName'] ?? null,
-                shopName: $data['shopName'] ?? null,
-                shopId: $data['shopId'] ?? null,
-                deliveryManName: $data['deliveryManName'] ?? null,
-                orderId: $data['orderId'] ?? null,
-                emailId: $data['emailId'] ?? null
+                userName: $this->asWords($data['userName'] ?? null),
+                adminName: $this->asWords($data['adminName'] ?? null),
+                vendorName: $this->asWords($data['vendorName'] ?? null),
+                shopName: $this->asWords($data['shopName'] ?? null),
+                shopId: $this->asWords($data['shopId'] ?? null),
+                deliveryManName: $this->asWords($data['deliveryManName'] ?? null),
+                orderId: $this->asWords($data['orderId'] ?? null),
+                emailId: $this->asWords($data['emailId'] ?? null)
             );
             $template['title'] = $this->textVariableFormat(
                 value: $template['title'],

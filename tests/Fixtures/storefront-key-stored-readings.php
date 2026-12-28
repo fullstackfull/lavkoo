@@ -245,6 +245,7 @@ return [
     'app/Services/Refund/HowAReturnReachesTheWallet.php' => ['STOREFRONT' => ['posting' => 1]],
     'app/Services/Reports/MoneyOnThePage.php' => ['COUNTRY' => ['countriesOf' => 1]],
     'app/Services/Reports/WalletBonusReport.php' => ['STOREFRONT' => ['totalsPerCurrency' => 2]],
+    'app/Services/SellerCenter/Diary.php' => ['STOREFRONT' => ['saidOf' => 1]],
     'app/Services/SellerIntelligence/InsightMoney.php' => ['STOREFRONT' => ['sum' => 1, 'currencyOf' => 1]],
     'app/Services/SellerIntelligence/Producers/FinanceIntegrityProducer.php' => ['STOREFRONT' => ['produce' => 2]],
     'app/Services/SellerIntelligence/Producers/InventoryRiskProducer.php' => ['STOREFRONT' => ['produce' => 1]],

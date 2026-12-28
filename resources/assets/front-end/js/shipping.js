@@ -36,10 +36,9 @@ function shipping_method_select(get_value){
     $('#country').val(shipping_value.country).selectpicker('refresh');
     chooseAddressType($('#address_type'), shipping_value.address_type);
     $('#save_address_label').html(whatBecomesOfTheAddress($('.select_shipping_address.active input[name="shipping_method_id"]').val() || 0, false));
-    if (shipping_value.latitude) {
-        $('[name="latitude"]').val(shipping_value.latitude);
-        $('[name="longitude"]').val(shipping_value.longitude);
-    }
+    // An address without a place on the map says so: it must not keep the place of the one that was chosen before.
+    $('[name="latitude"]').val(shipping_value.latitude ?? '');
+    $('[name="longitude"]').val(shipping_value.longitude ?? '');
 }
 
 // An address may name a type the list has no line for, and a list with no line chosen refuses the whole address.
@@ -60,10 +59,8 @@ function billing_method_select(get_billing_value){
     $('#billing_country').val(billing_value.country).selectpicker('refresh');
     chooseAddressType($('#billing_address_type'), billing_value.address_type);
     $('#save-billing-address-label').html(whatBecomesOfTheAddress($('.select_billing_address.active input[name="billing_method_id"]').val() || 0, true));
-    if (billing_value.latitude) {
-        $('[name="billing_latitude"]').val(billing_value.latitude);
-        $('[name="billing_longitude"]').val(billing_value.longitude);
-    }
+    $('[name="billing_latitude"]').val(billing_value.latitude ?? '');
+    $('[name="billing_longitude"]').val(billing_value.longitude ?? '');
 }
 
 /* A label is pressed: it fills the form and folds it away, unless something in it is missing. The blank one opens an empty form that keeps the person and the country. */

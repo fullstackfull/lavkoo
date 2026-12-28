@@ -1,3 +1,4 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 {{-- Everything told of the product, in every language, read at the side of the page. --}}
 <div class="offcanvas-sidebar k-asks k-reading" id="offcanvasProductDetails">
     <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
@@ -18,7 +19,7 @@
             </x-k.languages>
             @foreach ($languages as $language)
                 <div class="language-wise-offcanvas-details" id="{{ $language }}-offcanvas-form" role="tabpanel" data-k-told="{{ $language }}" @if ($language !== $defaultLanguage) hidden @endif>
-                    <div class="rich-editor-html-content" dir="auto">{!! $toldIn($language) !!}</div>
+                    <div class="rich-editor-html-content" dir="auto">{!! HtmlSanitizer::ofAnEditor($toldIn($language)) !!}</div>
                 </div>
             @endforeach
         </div>

@@ -86,6 +86,22 @@ class WhatThePagesOfTheVisitsTellTest extends TestCase
         $this->assertSame('SAR', app(TakingsByCurrency::class)->codeOf(recorded: null));
     }
 
+    /** Days rolled up before the currencies were kept apart hold only their total, which was the store's own money. */
+    public function test_a_day_that_was_rolled_up_before_the_currencies_were_kept_apart_still_counts(): void
+    {
+        $this->aVisit(at: '2026-12-15 10:00:00', session: ['orders' => 1, 'revenue' => 900], sold: [900, 'SAR']);
+        $this->aVisit(at: '2026-12-19 10:00:00', session: ['orders' => 1, 'revenue' => 100], sold: [100, 'SAR']);
+        $this->aVisit(at: '2026-12-19 11:00:00', session: ['orders' => 1, 'revenue' => 12], sold: [12, 'KWD']);
+        Artisan::call('analytics:rollup', ['--date' => '2026-12-20', '--days' => 7]);
+        DB::table('analytics_daily')->where('dimension', TakingsByCurrency::DIMENSION)->where('date', '<', '2026-12-18')->delete();
+
+        $tills = app(WhatEachCurrencyTook::class)->in($this->week());
+
+        $this->assertSame(1000.0, $tills['SAR']['revenue']);
+        $this->assertSame(12.0, $tills['KWD']['revenue']);
+        $this->assertSame([900.0, 100.0], array_values(array_filter($tills['SAR']['days'])));
+    }
+
     /** The single orders are forgotten long before the days are, so a longer window has no number of orders for a currency, and says none. */
     public function test_a_window_longer_than_the_events_are_kept_counts_no_orders_in_a_currency(): void
     {

@@ -77,6 +77,10 @@
     </main>
 </div>
 <i id="k-page-stands" hidden></i>
+{{-- The till has a bar of its own under the thumb: the bill. --}}
+@unless (request()->is('vendor/pos*'))
+    @include('layouts.seller.partials._mobile-nav')
+@endunless
 
 {{-- Stub wrappers that HSDemo() in back-end/js/custom.js expects to find and remove.
      Without these, custom.js throws on page load and the .change-language click
