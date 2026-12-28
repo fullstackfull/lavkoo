@@ -338,12 +338,13 @@ return [
                 'number_format($vendorItem[\'average_rating\'],1)',
             ],
             'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => [
-                'number_format($avg_rating,1)',
                 'number_format($order->deliveryManReview?->rating ,1)',
             ],
-            'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php' => [
-                'number_format($avg_rating, 1)',
-                'number_format($avg_rating, 1)',
+            'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php' => [
+                'number_format((float) $order_details->reviewData->rating, 1)',
+            ],
+            'resources/views/components/lk/who.blade.php' => [
+                'number_format($stars, 1)',
             ],
             'resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php' => [
                 'number_format($vendor[\'average_rating\'],1)',
