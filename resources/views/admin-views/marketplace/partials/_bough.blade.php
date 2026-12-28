@@ -11,7 +11,7 @@
 <li class="k-bough {{ $hasItsOwn ? 'has-its-own' : '' }}">
     <img src="{{ getStorageImages(path: $category->icon_full_url, type: 'backend-category') }}" alt="" width="74" height="88" loading="lazy">
     <div class="k-bough__said">
-        <h2><bdi>{{ $category->name }}</bdi></h2>
+        <h2><bdi>{{ $category->default_name }}</bdi></h2>
         @if ($hasItsOwn)
             <ul>
                 @if ($gov?->return_window_days !== null)

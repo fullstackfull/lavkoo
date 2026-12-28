@@ -98,7 +98,7 @@
                             <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->order_amount) }}</span></td>
                             <td class="k-cell--state">
                                 @include('vendor-views.order.partials._state', ['status' => $order->order_status])
-                                @if ($order->deliveryMan)<span class="k-table__under" dir="auto">{{ $order->deliveryMan->f_name }}</span>@elseif ($order->shipping_type)<span class="k-table__under">{{ translate($order->shipping_type) }}</span>@endif
+                                @if ($order->deliveryMan)<span class="k-table__under" dir="auto">{{ $order->deliveryMan->f_name }}</span>@elseif ($order->delivery_service_name)<span class="k-table__under" dir="auto">{{ $order->delivery_service_name }}</span>@endif
                             </td>
                         </tr>
                     @endforeach

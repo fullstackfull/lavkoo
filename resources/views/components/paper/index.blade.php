@@ -1,6 +1,6 @@
 @use('App\Services\Documents\PaperLogo')
 @props(['title', 'subject' => null])
-@php($isRightToLeft = (session('direction') ?? 'ltr') === 'rtl')
+@php($isRightToLeft = isReadFromTheRight())
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isRightToLeft ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">

@@ -45,7 +45,7 @@
                             <img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                             <span>
                                 <strong class="k-table__key" dir="auto">{{ $product?->name ?? translate('not_found') }}</strong>
-                                <span class="k-table__under" dir="auto">{{ $product?->category?->name ?? translate('not_found') }}@if ($product?->brand?->name) · {{ $product->brand->name }}@endif</span>
+                                <span class="k-table__under" dir="auto">{{ $product?->category?->default_name ?? translate('not_found') }}@if ($product?->brand?->default_name) · {{ $product->brand->default_name }}@endif</span>
                             </span>
                         </a>
                     </td>
@@ -86,8 +86,8 @@
                                    data-currency-symbol="{{ $unit->symbolOf(product: $product) }}"
                                    data-image="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-basic') }}"
                                    data-product-name="{{ $product?->name }}"
-                                   data-product-brand="{{ $product?->brand?->name ?? "" }}"
-                                   data-product-category="{{ $product?->category?->name ?? "" }}"
+                                   data-product-brand="{{ $product?->brand?->default_name ?? "" }}"
+                                   data-product-category="{{ $product?->category?->default_name ?? "" }}"
                                    data-product-stock="{{ $product?->current_stock }}"
                                    data-product-type="{{ $product?->product_type }}"
                                    data-unit-price="{{ productMoney(product: $product, amount: $product?->unit_price) }}"

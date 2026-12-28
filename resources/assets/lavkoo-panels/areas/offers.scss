@@ -147,7 +147,7 @@
 .k-post-book { margin-top: 36px; > h2 { margin: 0 0 10px; font-size: 19px; font-weight: 600; color: var(--p-text); }
   ol { margin: 0; padding: 0; list-style: none; }
   li { display: grid; grid-template-columns: 148px 26px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 13px 0; border-top: 1px solid var(--p-line); font-size: 15px; line-height: 1.6; color: var(--p-text-2); p { margin: 0; color: var(--p-text); } strong, b { font-weight: 600; color: var(--p-text); } code { color: var(--p-accent-text); font: 700 13px/1.6 var(--p-font); } small { font-size: 13.5px; }
-    > i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--p-sand); color: var(--p-surface); } &.is-accepted > i { background: var(--p-em); color: var(--p-surface); } time { font-size: 14px; } }
+    > i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--p-sand); color: var(--p-surface); } &.is-accepted > i { background: var(--p-em); color: var(--p-surface); } time { font-size: 14px; > * { white-space: nowrap; } } }
 }
 .k-post-book__share { white-space: nowrap; }
 

@@ -2487,7 +2487,7 @@ return [
 	'_products_under_this_brand' => ' इस ब्रांड के अंतर्गत उत्पाद',
 	'_button_and_turn_the_status_switch_off.' => ' बटन दबाएं और स्थिति स्विच बंद कर दें।',
 	'Contact' => 'संपर्क करें',
-	'Total_Product_Sale' => 'कुल उत्पाद बिक्री',
+	'Total_Product_Sale' => 'बिके हुए नग',
 	'_it_will_be_permanently_removed_and_wont_be_visible_to_customers' => ' इसे स्थायी रूप से हटा दिया जाएगा और ग्राहकों को दिखाई नहीं देगा',
 	'Turn_On_' => 'चालू करें ',
 	'Turn_Off_' => 'बंद करें ',

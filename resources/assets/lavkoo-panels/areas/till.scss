@@ -166,7 +166,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 .k-inhand__whose { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 4px !important; font-size: 14px; color: var(--p-text-2); > span { display: inline-flex; align-items: center; gap: 5px; } }
 .k-inhand__price .set-discount-wrapper.d-none { display: none; }
 .k-inhand .k-sizes { gap: 10px; align-items: flex-end; label > span { display: grid; justify-items: center; align-content: end; gap: 6px; min-width: 78px; min-height: 104px; padding: 12px 12px 8px; border-radius: 20px; line-height: 1.3; } i { width: calc(30px * var(--k-tall)); height: calc(62px * var(--k-tall)); > svg { display: block; width: 100%; height: 100%; overflow: visible; } .k-bottle__pool { display: none; } } }
-.k-inhand__choices label { > span small { display: block; font-size: 13px; font-weight: 600; } &.is-gone > span { color: var(--p-muted); } }
+.k-inhand__choices label { > span small { display: block; font-size: 13px; font-weight: 600; } &.is-gone > span { color: var(--p-muted); } &.is-gone.is-gone > input:checked + span { background: var(--p-surface-3); box-shadow: inset 0 0 0 2px var(--p-bad); color: var(--p-text); } }
 .k-inhand__state { gap: 6px 16px !important; > span { display: inline-flex; align-items: center; gap: 6px; } }
 .k-stands { font-weight: 700; color: var(--p-ok); &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; } &.is-gone { color: var(--p-bad); } }
 .k-inhand__warns { display: flex; align-items: center; gap: 10px; padding: 10px 14px !important; border-radius: 16px; background: var(--p-warn-soft); font-size: 14px; line-height: 1.6; color: var(--p-warn); > span { flex: 1; } &.d-none { display: none; } }

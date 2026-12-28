@@ -36,8 +36,8 @@
             <div><dt>{{ translate('SKU') }}</dt><dd dir="ltr">{{ $product->code }}</dd></div>
             @if ($product->barcode)<div><dt>{{ translate('barcode') }}</dt><dd dir="ltr">{{ $product->barcode }}</dd></div>@endif
             <div><dt>{{ translate('type') }}</dt><dd>{{ translate($product->product_type == 'digital' ? 'Digital_Product' : 'Physical_Product') }}</dd></div>
-            <div><dt>{{ translate('categories') }}</dt><dd dir="auto">{{ $product->category->name ?? translate('not_found') }}</dd></div>
-            @if ($product->product_type == 'physical' && $product?->brand)<div><dt>{{ translate('brand') }}</dt><dd dir="auto">{{ $product?->brand?->name ?? translate('not_found') }}</dd></div>@endif
+            <div><dt>{{ translate('categories') }}</dt><dd dir="auto">{{ $product->category->default_name ?? translate('not_found') }}</dd></div>
+            @if ($product->product_type == 'physical' && $product?->brand)<div><dt>{{ translate('brand') }}</dt><dd dir="auto">{{ $product?->brand?->default_name ?? translate('not_found') }}</dd></div>@endif
             @if ($product->product_type == 'digital')
                 @php([$selectedAuthorNames, $selectedPublisherNames] = [$namesOf($digitalProductAuthors, $productAuthorIds), $namesOf($publishingHouseRepo, $productPublishingHouseIds)])
                 @if (!empty($selectedAuthorNames))<div><dt>{{ translate('Author') }}</dt><dd dir="auto">{{ $selectedAuthorNames }}</dd></div>@endif

@@ -17,7 +17,7 @@
             @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $available + min(0, $held['reserved']), 'held' => $held['pending'], 'away' => abs($held['reserved'])])
             <div class="k-purse__said">
                 <h2>{{ translate('vendor_Wallet') }} ({{ $code }})</h2>
-                <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable']) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
+                <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, abs($held['withdrawable'])) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
                 <dl>
                     <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending']) }}</dd></div>
                     <div class="is-free"><dt>{{ translate('the_return_period_is_over') }}</dt><dd class="k-num">{{ accountMoney($code, $available) }}</dd></div>
@@ -48,7 +48,8 @@
             <div class="k-purse__ask">
                 @if ($whyClosed !== null)
                     <p class="k-note">{{ $whyClosed }}</p>
-                    <a class="k-btn k-btn--primary" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate('ask_for_your_money') }}</a>
+                    @php($hasSomething = collect($account)->contains(static fn (array $held): bool => $held['withdrawable'] > 0))
+                    <a class="k-btn k-btn--{{ $hasSomething ? 'primary' : 'secondary' }}" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate($hasSomething ? 'ask_for_your_money' : 'payouts') }}</a>
                 @elseif ($dashboardData['totalEarning'] <= 0)
                     <span data-k-tip="{{ translate('due_to_no_balance_this_button_is_disable') }}"><button type="button" class="k-btn k-btn--primary" disabled>{{ translate('draw_your_balance') }}</button></span>
                 @else

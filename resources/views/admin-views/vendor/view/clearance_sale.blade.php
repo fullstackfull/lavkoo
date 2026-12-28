@@ -38,9 +38,9 @@
                                         <span>
                                             @if ($product)<a class="k-table__key" dir="auto" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]) }}">{{ $product->name }}</a>@else{{ translate('Product_has_been_deleted') }}@endif
                                             <span class="k-table__under">
-                                                <bdi>{{ $clearanceProduct?->product?->category->name ?? translate('not_found') }}</bdi>
+                                                <bdi>{{ $clearanceProduct?->product?->category->default_name ?? translate('not_found') }}</bdi>
                                                 @if($clearanceProduct?->product?->product_type !== 'digital')
-                                                    <bdi>{{ $clearanceProduct?->product?->brand?->name ?? translate('not_found') }}</bdi>
+                                                    <bdi>{{ $clearanceProduct?->product?->brand?->default_name ?? translate('not_found') }}</bdi>
                                                     <span>{{ translate('stock') }}: <span class="k-num">{{ $clearanceProduct?->product?->current_stock }}</span></span>
                                                 @endif
                                             </span>

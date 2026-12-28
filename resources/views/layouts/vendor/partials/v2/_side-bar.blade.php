@@ -179,7 +179,7 @@
             <div class="v2-nav-children v2-is-collapsed" data-children-for="v-refunds">
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/pending') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['pending']) }}">
                     <span class="v2-nav-child-dot" data-tone="primary"></span>
-                    <span class="v2-nav-child-label">{{ translate('pending') }}</span>
+                    <span class="v2-nav-child-label">{{ translate('wait_for_your_answer') }}</span>
                     <span class="v2-nav-child-count" data-tone="primary">{{ $v2RefundPending }}</span>
                 </a>
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/approved') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['approved']) }}">
@@ -189,7 +189,7 @@
                 </a>
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/refunded') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['refunded']) }}">
                     <span class="v2-nav-child-dot" data-tone="success"></span>
-                    <span class="v2-nav-child-label">{{ translate('refunded') }}</span>
+                    <span class="v2-nav-child-label">{{ translate('money_given_back') }}</span>
                     <span class="v2-nav-child-count" data-tone="success">{{ $v2RefundRefunded }}</span>
                 </a>
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/rejected') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['rejected']) }}">

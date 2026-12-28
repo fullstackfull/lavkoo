@@ -2,7 +2,7 @@
     What the invoice and the credit note are dressed in: black on white paper with fine lines, so that it copies, stamps and prints on any machine. $sheet, such as A4, sets the size of the paper; without it the sheet of the document it lies in stays. --}}
 @props(['sheet' => null])
 @php
-    $isRightToLeft = (session('direction') ?? 'ltr') === 'rtl';
+    $isRightToLeft = isReadFromTheRight();
     $start = $isRightToLeft ? 'right' : 'left';
     $end = $isRightToLeft ? 'left' : 'right';
 @endphp

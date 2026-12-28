@@ -49,8 +49,8 @@
         <div>
             <h2 class="k-inhand__name"><bdi>{{ $product->name }}</bdi></h2>
             <p class="k-inhand__whose">
-                @if ($isPhysical && $product?->brand)<bdi>{{ $product->brand->name }}</bdi>@endif
-                @if ($product->category)<bdi>{{ $product->category->name }}</bdi>@endif
+                @if ($isPhysical && $product?->brand)<bdi>{{ $product->brand->default_name }}</bdi>@endif
+                @if ($product->category)<bdi>{{ $product->category->default_name }}</bdi>@endif
                 <bdi>{{ $product->code }}</bdi>
                 @if ($product->reviews_count > 0)<span><x-k.icon name="star" :size="14" /> {{ translate('reviews') }}: <span class="k-num">{{ number_format($product->reviews_count) }}</span></span>@endif
             </p>

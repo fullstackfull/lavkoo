@@ -49,7 +49,7 @@
                             <img class="k-offer__face" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="76" height="92" loading="lazy">
                             <div class="k-offer__said">
                                 <a href="{{ $editUrl }}" dir="auto">{{ $product->getRawOriginal('name') }}</a>
-                                @if ($product->brand?->name || $product->category?->name)<small dir="auto">{{ implode(translate('list_comma'), array_filter([$product->brand?->default_name, $product->category?->default_name])) }}</small>@endif
+                                @if ($product->brand?->default_name || $product->category?->default_name)<small dir="auto">{{ implode(translate('list_comma'), array_filter([$product->brand?->default_name, $product->category?->default_name])) }}</small>@endif
                                 @if ($product->code)<small><bdi class="k-num" dir="ltr">{{ $product->code }}</bdi></small>@endif
                             </div>
                             <div class="k-offer__told">
@@ -80,7 +80,7 @@
                     <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('seller.products.index') }}">{{ translate('all_products') }}</a></x-slot:action>
                 </x-k.empty>
             @else
-                <x-k.empty scene="first_product" :title="translate('no_products_yet')" :text="translate('add_your_first_product_to_start_selling')">
+                <x-k.empty scene="shelf" :title="translate('no_products_yet')" :text="translate('add_your_first_product_to_start_selling')">
                     <x-slot:action>@if ($mayChange)<a class="k-btn k-btn--primary" href="{{ url('vendor/products/add') }}">{{ translate('nav_add_product') }}</a>@endif</x-slot:action>
                 </x-k.empty>
             @endif

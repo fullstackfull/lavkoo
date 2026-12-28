@@ -15,11 +15,11 @@
                     @if($product['unit_price'] > 0)
                     <span class="me-2">{{translate('price') . ': ' . productMoney(product: $product, amount: $product['unit_price'])}}</span>
                     @endif
-                    @if(!empty($product?->category?->name))
-                    <span class="me-2">{{translate('category') . ': '}}{{  $product->category->name }}</span>
+                    @if(!empty($product?->category?->default_name))
+                    <span class="me-2">{{translate('category') . ': '}}{{  $product->category->default_name }}</span>
                     @endif
-                    @if(!empty($product?->brand?->name))
-                    <span class="me-2">{{translate('brand') . ': '}}{{ $product?->brand?->name }}</span>
+                    @if(!empty($product?->brand?->default_name))
+                    <span class="me-2">{{translate('brand') . ': '}}{{ $product?->brand?->default_name }}</span>
                     @endif
                     @if ($product->added_by == "seller" && !empty($product?->seller?->shop?->name))
                         <span>{{translate('shop') . ': '}} <span class="text-primary">{{ $product?->seller?->shop?->name }}</span></span>

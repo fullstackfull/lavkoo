@@ -16,9 +16,9 @@
                 @if($product?->product_type !== 'digital')
                     <span>{{ translate('left_in_stock') }}: <span class="k-num">{{ $product->current_stock }}</span></span>
                 @endif
-                <span dir="auto">{{isset($product->category) ? $product->category->name : translate('category_not_found') }}</span>
+                <span dir="auto">{{isset($product->category) ? $product->category->default_name : translate('category_not_found') }}</span>
                 @if($product?->product_type !== 'digital' && isset($product->brand))
-                    <span dir="auto">{{ $product->brand->name }}</span>
+                    <span dir="auto">{{ $product->brand->default_name }}</span>
                 @endif
             </span>
         </div>

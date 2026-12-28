@@ -1,7 +1,7 @@
 {{-- The foot of an invoice: who to ask, and which sheet of how many this is. $name of the document is said again at the head of every sheet after the first; x-paper.invoice-style hangs both on their sheets. --}}
 @props(['name'])
 @php
-    $isRightToLeft = (session('direction') ?? 'ltr') === 'rtl';
+    $isRightToLeft = isReadFromTheRight();
     $start = $isRightToLeft ? 'right' : 'left';
     $end = $isRightToLeft ? 'left' : 'right';
     $cell = 'font-family:tajawal;font-size:8pt;color:#5C6A63;border-top:0.15mm solid #9AA39E;padding-top:2.5mm;';

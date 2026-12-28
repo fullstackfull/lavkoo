@@ -98,7 +98,7 @@ class StorefrontUnmigratedStoreTest extends StorefrontTestCase
         $page = $this->get(route('checkout-details'))->assertOk();
 
         $page->assertSee('Old street')->assertSee('name="city"', false)->assertSee('name="zip"', false);
-        $page->assertDontSee('data-unified-address', false)->assertDontSee('data-ua-other', false)->assertDontSee('badge badge-warning', false);
+        $page->assertDontSee('data-unified-address', false)->assertDontSee('data-ua-other', false)->assertDontSee('lk-parcel-label__wants', false);
     }
 
     public function test_the_address_book_works_on_the_old_table(): void

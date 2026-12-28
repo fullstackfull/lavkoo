@@ -593,6 +593,22 @@ if (!function_exists('asked')) {
     }
 }
 
+if (!function_exists('isReadFromTheRight')) {
+    /**
+     * Whether the reader's language is written from the right. It asks for the language first, because a visit that has chosen none holds no
+     * direction until somebody does; an app holds no session at all, so its direction is the one of the language it asks in.
+     */
+    function isReadFromTheRight(): bool
+    {
+        $language = getDefaultLanguage();
+        if (RequestArea::isApi()) {
+            return (collect(webConfigList(name: 'language'))->firstWhere('code', $language)['direction'] ?? 'ltr') === 'rtl';
+        }
+
+        return Session::get('direction') === 'rtl';
+    }
+}
+
 if (!function_exists('directionOfWords')) {
     /**
      * Which way words are read that somebody wrote in a language of his own: an English question on an Arabic page keeps its mark at its end.
