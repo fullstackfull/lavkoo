@@ -91,4 +91,24 @@
         country.addEventListener('change', read);
         read();
     });
+
+    // The holiday of the shop: the script of the page writes the two days without a word, so they are read out again after every answer.
+    onStart('[data-k-holiday]', (form) => {
+        const days = ['vacation_start_date', 'vacation_end_date'].map((name) => form.elements[name]);
+        const tell = () => setTimeout(() => days.forEach((day) => day.dispatchEvent(new Event('input', { bubbles: true }))), 60);
+        form.querySelectorAll('[name="vacation_duration_type"]').forEach((answer) => answer.addEventListener('change', tell));
+        days.forEach((day) => day.addEventListener('change', tell));
+        form.addEventListener('reset', tell);
+    });
+
+    // The line of the basket: its two marks stand where the two amounts are, on a line a little longer than the larger one.
+    onStart('[data-k-fill]', (form) => {
+        const line = form.querySelector('.k-fill__line');
+        whenChanged(form, () => {
+            const least = Number(valueOf('minimum_order_amount', form)) || 0, free = form.elements.free_delivery_over_amount ? Number(valueOf('free_delivery_over_amount', form)) || 0 : null;
+            const whole = Math.max(least, free ?? least, 1) * 1.45;
+            line.style.setProperty('--k-least', least / whole);
+            line.style.setProperty('--k-free', free === null ? 1 : Math.max(free, least) / whole);
+        });
+    });
 })();
