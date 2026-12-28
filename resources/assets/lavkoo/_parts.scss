@@ -43,6 +43,7 @@ body.lk .ml-interests--circles:is(.is-rail, .is-two_rows) {
   body.lk .ml-mosaic.ml-banners--tiles.is-many { display: flex; gap: 12px !important; overflow-x: auto; margin-inline: calc(var(--lk-gutter, 12px) * -1); padding-inline: var(--lk-gutter, 12px); scroll-snap-type: x mandatory; scroll-padding-inline: var(--lk-gutter, 12px); scrollbar-width: none; &::-webkit-scrollbar { display: none; } > .ml-tile { flex: 0 0 74%; scroll-snap-align: start; } }
 }
 
+@media (min-width: 768px) and (max-width: 991.98px) { body.lk .ml-mosaic.is-counted-on-a-tablet { grid-template-columns: repeat(var(--tb-cols), minmax(0, 1fr)) !important; } }
 // One banner alone takes the whole row, not one place of it beside an empty one.
 body.lk .ml-mosaic.ml-banners--tiles.is-alone { grid-template-columns: minmax(0, 1fr) !important; }
 

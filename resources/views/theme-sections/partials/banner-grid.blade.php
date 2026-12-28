@@ -25,7 +25,7 @@
 @endphp
 
 @if (count($cards))
-    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }} lk-items {{ $isAlone ? 'is-alone' . ($wordsStandLeft ? ' is-left' : '') : '' }} @if (empty($settings['columns_mobile'])) {{ $columns > 2 ? 'is-many' : ($ratio === 'wide' ? 'is-wide' : '') }} @endif"
+    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }} lk-items {{ $isAlone ? 'is-alone' . ($wordsStandLeft ? ' is-left' : '') : '' }} {{ ($settings['columns_tablet'] ?? '') !== '' && (int) $settings['columns_tablet'] < count($cards) ? 'is-counted-on-a-tablet' : '' }} @if (empty($settings['columns_mobile'])) {{ $columns > 2 ? 'is-many' : ($ratio === 'wide' ? 'is-wide' : '') }} @endif"
          @if ($swipe)
              style="--ml-sh:{{ max(120, (int) ($settings['height'] ?? 240)) }}px;gap:{{ $gap }}px"
          @elseif ($style !== 'rail')

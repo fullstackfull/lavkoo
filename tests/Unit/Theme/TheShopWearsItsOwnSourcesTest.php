@@ -123,6 +123,18 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
         }
     }
 
+    /** What the merchant sets for a phone or a tablet is a number of the section, and the redrawn sheets had numbers of their own in its place. */
+    public function test_what_a_section_sets_for_a_phone_is_read_by_the_drawing_of_a_phone(): void
+    {
+        $this->assertSame(
+            '@media (max-width:767.98px){#one{--tb-cols:2;--tb-cols-sm:2;--tb-h:300px;--tb-h-sm:300px;}}',
+            theme_section_breakpoint_css(settings: ['columns_mobile' => 2, 'height_mobile' => 300], selector: '#one'),
+        );
+        foreach (['.ml-split__media' => '--tb-h-sm', '.ml-branches' => '--tb-cols-sm', '.ml-quotes' => '--tb-cols-sm', '.ml-interest--rail' => '--tb-h', '.is-counted-on-a-tablet' => '--tb-cols'] as $part => $number) {
+            $this->assertMatchesRegularExpression('~' . preg_quote($part, '~') . '[^{}]*\{[^{}]*var\(' . $number . '\b~', $this->read(public_path('assets/lavkoo/css/{signature,areas/*}.css')), $part);
+        }
+    }
+
     /** The families are written after the look, or a page would draw itself with the look alone. */
     public function test_the_frame_writes_the_sheet_of_the_page_last(): void
     {
@@ -140,6 +152,6 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
 
     private function read(string $files): string
     {
-        return implode("\n", array_map('file_get_contents', glob($files)));
+        return implode("\n", array_map('file_get_contents', glob($files, GLOB_BRACE)));
     }
 }
