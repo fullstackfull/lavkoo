@@ -18661,7 +18661,6 @@ return [
 	'scan_the_first_product_or_take_it_from_the_shelf' => 'Scan the first product or take it from the shelf',
 	'show_all_goods' => 'Show all products',
 	'take_it_off_the_bill' => 'Take it off the bill',
-	'the_customer' => 'The customer',
 	'the_end_of_the_sale' => 'Ending the sale',
 	'the_goods' => 'The products',
 	'the_receipt' => 'The receipt',
@@ -18743,7 +18742,6 @@ return [
 	'kilogram_short' => 'kg',
 	'it_took' => 'It took',
 	'questions' => 'Questions',
-	'what_was_asked' => 'What was asked',
 	'never_signed_in' => 'Has never signed in',
 	'the_supplier_changed_it' => 'The supplier changed it',
 	'written_when_it_was_taken_over' => 'Written when it was imported',
@@ -18998,4 +18996,5 @@ return [
 	'its_goods_are_sold_in' => 'Its goods are sold in',
 	'shops_looked_at' => 'Shops looked at',
 	'limits_still_crossed' => 'Limits still crossed',
+	'what_was_requested' => 'What was requested',
 ];

@@ -7796,7 +7796,6 @@ return [
 	'scan_the_first_product_or_take_it_from_the_shelf' => 'पहला उत्पाद स्कैन करें या शेल्फ़ से चुनें',
 	'show_all_goods' => 'सभी उत्पाद दिखाएँ',
 	'take_it_off_the_bill' => 'बिल से घटाएँ',
-	'the_customer' => 'ग्राहक',
 	'the_end_of_the_sale' => 'बिक्री पूरी करना',
 	'the_goods' => 'उत्पाद',
 	'the_receipt' => 'रसीद',
@@ -7878,7 +7877,6 @@ return [
 	'kilogram_short' => 'किग्रा',
 	'it_took' => 'समय लगा',
 	'questions' => 'प्रश्न',
-	'what_was_asked' => 'क्या पूछा गया',
 	'never_signed_in' => 'अभी तक साइन इन नहीं किया',
 	'the_supplier_changed_it' => 'आपूर्तिकर्ता ने इसे बदला',
 	'written_when_it_was_taken_over' => 'आयात करते समय लिखा गया',
@@ -8133,4 +8131,5 @@ return [
 	'its_goods_are_sold_in' => 'इसका सामान यहाँ बिकता है',
 	'shops_looked_at' => 'जाँची गई दुकानें',
 	'limits_still_crossed' => 'अब भी पार की गई सीमाएँ',
+	'what_was_requested' => 'क्या अनुरोध किया गया था',
 ];

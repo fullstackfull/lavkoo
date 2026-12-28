@@ -15111,7 +15111,6 @@ return [
 	'scan_the_first_product_or_take_it_from_the_shelf' => 'Escanea el primer producto o tómalo del estante',
 	'show_all_goods' => 'Ver todos los productos',
 	'take_it_off_the_bill' => 'Descontar de la cuenta',
-	'the_customer' => 'El cliente',
 	'the_end_of_the_sale' => 'Cerrar la venta',
 	'the_goods' => 'Los productos',
 	'the_receipt' => 'El recibo',
@@ -15193,7 +15192,6 @@ return [
 	'kilogram_short' => 'kg',
 	'it_took' => 'Tardó',
 	'questions' => 'Preguntas',
-	'what_was_asked' => 'Qué se preguntó',
 	'never_signed_in' => 'Nunca ha entrado',
 	'the_supplier_changed_it' => 'Lo cambió el proveedor',
 	'written_when_it_was_taken_over' => 'Escrito al importarlo',
@@ -15448,4 +15446,5 @@ return [
 	'its_goods_are_sold_in' => 'Sus productos se venden en',
 	'shops_looked_at' => 'Tiendas revisadas',
 	'limits_still_crossed' => 'Límites aún superados',
+	'what_was_requested' => 'Qué se solicitó',
 ];

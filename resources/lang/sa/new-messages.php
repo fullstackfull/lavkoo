@@ -16132,7 +16132,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'scan_the_first_product_or_take_it_from_the_shelf' => 'امسح رمز أول منتج أو اختره من الرف',
 	'show_all_goods' => 'اعرض كل المنتجات',
 	'take_it_off_the_bill' => 'اخصمه من الفاتورة',
-	'the_customer' => 'العميل',
 	'the_end_of_the_sale' => 'إتمام البيع',
 	'the_goods' => 'المنتجات',
 	'the_receipt' => 'الفاتورة',
@@ -16214,7 +16213,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'kilogram_short' => 'كغ',
 	'it_took' => 'استغرق',
 	'questions' => 'الأسئلة',
-	'what_was_asked' => 'ما الذي سألناه؟',
 	'never_signed_in' => 'لم يدخل بعد',
 	'the_supplier_changed_it' => 'غيّره المورّد',
 	'written_when_it_was_taken_over' => 'كُتب عند الاستيراد',
@@ -16469,4 +16467,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'its_goods_are_sold_in' => 'بضاعته تُباع في',
 	'shops_looked_at' => 'المتاجر التي فُحصت',
 	'limits_still_crossed' => 'حدود ما زالت متجاوَزة',
+	'what_was_requested' => 'ما الذي طُلب',
 ];

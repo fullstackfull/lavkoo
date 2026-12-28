@@ -7945,7 +7945,6 @@ return [
 	'scan_the_first_product_or_take_it_from_the_shelf' => 'প্রথম পণ্য স্ক্যান করুন বা তাক থেকে নিন',
 	'show_all_goods' => 'সব পণ্য দেখান',
 	'take_it_off_the_bill' => 'বিল থেকে বাদ দিন',
-	'the_customer' => 'গ্রাহক',
 	'the_end_of_the_sale' => 'বিক্রয় শেষ করা',
 	'the_goods' => 'পণ্য',
 	'the_receipt' => 'রসিদ',
@@ -8027,7 +8026,6 @@ return [
 	'kilogram_short' => 'কেজি',
 	'it_took' => 'সময় লেগেছে',
 	'questions' => 'প্রশ্ন',
-	'what_was_asked' => 'কী জিজ্ঞাসা করা হয়েছিল',
 	'never_signed_in' => 'এখনও প্রবেশ করেননি',
 	'the_supplier_changed_it' => 'সরবরাহকারী এটি বদলেছে',
 	'written_when_it_was_taken_over' => 'আমদানির সময় লেখা হয়েছে',
@@ -8282,4 +8280,5 @@ return [
 	'its_goods_are_sold_in' => 'এর পণ্য বিক্রি হয়',
 	'shops_looked_at' => 'যাচাই করা দোকান',
 	'limits_still_crossed' => 'এখনও অতিক্রান্ত সীমা',
+	'what_was_requested' => 'কী অনুরোধ করা হয়েছিল',
 ];
