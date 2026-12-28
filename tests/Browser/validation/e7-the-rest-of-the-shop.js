@@ -665,20 +665,17 @@ const groups = {
 
             return links.length >= 3 && brought.every((status) => status === 200) || { links: links.length, brought };
         });
-        await step('BT-29889959ca', 'the word that the shop is away can be closed', [true, false], async () => {
+        await step('BT-29889959ca', 'the word that the shop is away stands over the writing line, and one can write all the same', [true, true], async () => {
             const [was] = rows(`SELECT vacation_status, vacation_start_date AS begins, vacation_end_date AS ends FROM shops WHERE id=${shop}`);
             rows(`UPDATE shops SET vacation_status=1, vacation_start_date=DATE_SUB(CURDATE(), INTERVAL 1 DAY), vacation_end_date=DATE_ADD(CURDATE(), INTERVAL 3 DAY) WHERE id=${shop}`);
             artisan('cache:clear');
             await open(page, `/chat/vendor?id=${shop}`);
-            const word = page.locator('.temporarily-closed-sticky-alert').first();
-            const before = await word.isVisible();
-            await tap(at(page, 'BT-29889959ca'));
-            await page.waitForTimeout(700);
-            const after = await word.isVisible();
+            const said = await page.locator('[data-shop-is="away"]').isVisible();
+            const writes = await page.locator('#msgInputValue').isVisible();
             rows(`UPDATE shops SET vacation_status=${Number(was.vacation_status)}, vacation_start_date=${was.begins && was.begins !== 'NULL' ? `'${was.begins}'` : 'NULL'}, vacation_end_date=${was.ends && was.ends !== 'NULL' ? `'${was.ends}'` : 'NULL'} WHERE id=${shop}`);
             artisan('cache:clear');
 
-            return [before, after];
+            return [said, writes];
         });
         await step('FL-8248f9658e', 'a talk is looked for by the name of the shop', [true, true], async () => {
             await open(page, '/chat/vendor');
@@ -695,8 +692,8 @@ const groups = {
             const ticket = one('SELECT MAX(id) FROM support_tickets');
             rows(`INSERT INTO support_ticket_convs (support_ticket_id,admin_id,admin_message,attachment,position,created_at,updated_at) VALUES (${ticket},1,'Tick','[{"file_name":"world-picture.webp","storage":"public"}]',0,NOW(),NOW())`);
             await open(page, `/support-ticket/${ticket}`);
-            await tap(at(page, 'BT-9c4c22872d'));
-            const grown = await seen(page, '#lightbox');
+            await tap(page.locator('.lk-letter [data-lk-at]').first());
+            const grown = await seen(page, 'dialog[open] .lk-reel');
             rows(`DELETE FROM support_ticket_convs WHERE support_ticket_id=${ticket}`);
             rows(`DELETE FROM support_tickets WHERE id=${ticket}`);
 

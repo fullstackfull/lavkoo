@@ -278,6 +278,7 @@ class ChattingController extends BaseController
             $userData = ['name' => $user['name'], 'phone' => $user['contact']];
             $userData['image'] = getStorageImages(path: $user->image_full_url, type: 'shop');
             $userData['temporary-close-status'] = (int)checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $user);
+            $userData['vacation-status'] = (int)checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $user);
         } elseif ($type == 'delivery-man') {
             $userData = ['name' => $user['f_name'] . ' ' . $user['l_name'], 'phone' => $user['country_code'] . $user['phone']];
             $userData['image'] = getStorageImages(path: $user->image_full_url, type: 'avatar');
@@ -286,6 +287,7 @@ class ChattingController extends BaseController
             $userData = ['name' => getInHouseShopConfig(key: 'name'), 'phone' => ''];
             $userData['image'] = getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop');
             $userData['temporary-close-status'] = (int)checkVendorAbility(type: 'inhouse', status: 'temporary_close');
+            $userData['vacation-status'] = (int)checkVendorAbility(type: 'inhouse', status: 'vacation_status');
         }
         return $userData;
     }

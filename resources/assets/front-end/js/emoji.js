@@ -4,8 +4,9 @@ $(window).on("load", () => {
     const trigger = document.getElementById('trigger');
     const inputField = document.getElementById('msgInputValue');
 
+    const words = JSON.parse(trigger.dataset.words || "null");
     const picker = createPopup(
-        {},
+        words ? { i18n: words, showSearch: document.documentElement.lang.startsWith("en"), showPreview: false } : {},
         {
             referenceElement: trigger,
             triggerElement: trigger,
