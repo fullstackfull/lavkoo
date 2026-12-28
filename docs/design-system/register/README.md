@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 850 | 291 | 47 | 512 | 462 | 929 | 468 | 3620 | 188 |
-| [The platform panel](#the-platform-panel) | 487 | 252 | 15 | 220 | 294 | 695 | 292 | 2513 | 129 |
+| **All** | 850 | 294 | 47 | 509 | 462 | 929 | 466 | 3620 | 188 |
+| [The platform panel](#the-platform-panel) | 487 | 255 | 15 | 217 | 294 | 695 | 290 | 2513 | 129 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 39 | 32 | 134 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -68,7 +68,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [sales-channels](platform/sales-channels.json) | 13 | 0 | 0 | 13 | 13 | 46 | 16 | 147 | 0 |
 | [seo-settings](platform/seo-settings.json) | 10 | 10 | 0 | 0 | 5 | 12 | 0 | 50 | 2 |
 | [settings](platform/settings.json) | 3 | 0 | 0 | 3 | 2 | 2 | 0 | 12 | 0 |
-| [shipping](platform/shipping.json) | 3 | 0 | 0 | 3 | 0 | 6 | 3 | 11 | 0 |
+| [shipping](platform/shipping.json) | 3 | 3 | 0 | 0 | 0 | 6 | 1 | 11 | 0 |
 | [shipping-method](platform/shipping-method.json) | 2 | 1 | 0 | 1 | 0 | 6 | 2 | 17 | 0 |
 | [storefronts](platform/storefronts.json) | 13 | 0 | 0 | 13 | 13 | 28 | 2 | 62 | 0 |
 | [support-ticket](platform/support-ticket.json) | 2 | 2 | 0 | 0 | 0 | 4 | 0 | 4 | 0 |

@@ -52,11 +52,12 @@ class CrossBorderRouteRateController extends Controller
             'charging' => $this->book->chargesAnything(),
             'sources' => $sources,
             'destinations' => $resolver->countriesServed(),
-            // What each market this employee may price types its figures in, so the form can say it rather than ask for it.
-            'money' => collect($sources)
-                ->mapWithKeys(fn (string $source): array => [$source => [
-                    'currency' => $this->book->currencyOf($source),
-                    'decimals' => $this->book->decimalsOf($source),
+            // What the figures of a route are typed in, by the market it arrives in, so the form can say it rather than ask for it. Every market has one here, those an
+            // employee may not price from as well: they may still price a route INTO them.
+            'money' => collect($resolver->countriesServed())
+                ->mapWithKeys(fn (string $destination): array => [$destination => [
+                    'currency' => $this->book->currencyOf($destination),
+                    'decimals' => $this->book->decimalsOf($destination),
                 ]])
                 ->all(),
             'rates' => $this->book->recorded(),
