@@ -82,4 +82,9 @@
         const isTaken = await navigator.clipboard?.writeText(button.dataset.kCopy).then(() => true, () => false);
         if (isTaken) window.toastMagic?.success(button.dataset.kCopied);
     });
+
+    // A picture a part did not bring leaves the drawing behind it, not a torn corner.
+    const leave = (picture) => picture.remove();
+    document.addEventListener('error', ({ target }) => { if (target.matches?.('img[data-k-if-there]')) leave(target); }, true);
+    onStart('img[data-k-if-there]', (picture) => { if (picture.complete && !picture.naturalWidth && picture.loading !== 'lazy') leave(picture); });
 })();
