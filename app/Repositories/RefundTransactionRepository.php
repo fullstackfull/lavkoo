@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection as SumsByDay;
+use Illuminate\Support\Collection as SupportCollection;
 
 class RefundTransactionRepository implements RefundTransactionRepositoryInterface
 {
@@ -48,7 +48,7 @@ class RefundTransactionRepository implements RefundTransactionRepositoryInterfac
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
-    public function getSumsByDay(?string $searchValue = null, array $filters = []): SumsByDay
+    public function getSumsByDay(?string $searchValue = null, array $filters = []): SupportCollection
     {
         return $this->narrowed(searchValue: $searchValue, filters: $filters)
             ->selectRaw('currency_code, currency_rate, payment_method, DATE(created_at) as day, SUM(amount) as amount, COUNT(*) as refunds')

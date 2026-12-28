@@ -12968,4 +12968,10 @@ return [
 	'who_opens_the_vault_outside' => 'من يفتح الخزنة الخارجية؟',
 	'where_the_vault_outside_stands' => 'أين تقف الخزنة الخارجية؟',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'تُفتح الصورة بهذا العنوان يليه اسمها.',
+	'what_went_back_to_the_customers' => 'ما عاد إلى العملاء',
+	'how_much_went_back_in_each_currency' => 'المبالغ المستردة بكل عملة',
+	'no_refund_matches_what_you_asked' => 'لا يوجد استرداد يطابق ما بحثت عنه',
+	'no_money_went_back_yet' => 'لم يُردّ أي مبلغ بعد',
+	'refunds_paid' => 'مرات الاسترداد',
+	'search_by_order_refund_or_product' => 'ابحث برقم الطلب أو الاسترداد أو اسم المنتج',
 ];

@@ -12969,4 +12969,10 @@ return [
 	'who_opens_the_vault_outside' => 'Quién abre la bóveda exterior',
 	'where_the_vault_outside_stands' => 'Dónde está la bóveda exterior',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'Una imagen se abre con esta dirección seguida de su nombre.',
+	'what_went_back_to_the_customers' => 'Lo que volvió a los clientes',
+	'how_much_went_back_in_each_currency' => 'Cuánto se devolvió en cada moneda',
+	'no_refund_matches_what_you_asked' => 'Ningún reembolso coincide con lo que buscas',
+	'no_money_went_back_yet' => 'Aún no se ha devuelto dinero',
+	'refunds_paid' => 'Reembolsos pagados',
+	'search_by_order_refund_or_product' => 'Busca por pedido, reembolso o producto',
 ];

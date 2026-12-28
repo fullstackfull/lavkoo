@@ -5803,4 +5803,10 @@ return [
 	'who_opens_the_vault_outside' => 'বাইরের ভল্ট কে খোলে',
 	'where_the_vault_outside_stands' => 'বাইরের ভল্ট কোথায়',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'এই ঠিকানা ও ছবির নাম দিয়ে ছবিতে পৌঁছানো যায়।',
+	'what_went_back_to_the_customers' => 'গ্রাহকদের কাছে যা ফেরত গেছে',
+	'how_much_went_back_in_each_currency' => 'প্রতিটি মুদ্রায় কত ফেরত গেছে',
+	'no_refund_matches_what_you_asked' => 'আপনার খোঁজের সঙ্গে কোনো রিফান্ড মেলেনি',
+	'no_money_went_back_yet' => 'এখনও কোনো টাকা ফেরত যায়নি',
+	'refunds_paid' => 'পরিশোধিত রিফান্ড',
+	'search_by_order_refund_or_product' => 'অর্ডার, রিফান্ড বা পণ্য দিয়ে খুঁজুন',
 ];

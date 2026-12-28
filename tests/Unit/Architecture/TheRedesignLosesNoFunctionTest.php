@@ -141,7 +141,15 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const A_CHOICE_IS_A_LINK = 'the payment methods stand on the page as links to the same address, each with its count, so there is no form and no script left to ask by';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/refund-transaction/list.blade.php :: #form-data' => self::A_CHOICE_IS_A_LINK,
+        'resources/views/admin-views/refund-transaction/list.blade.php :: #formUrlChange' => self::A_CHOICE_IS_A_LINK,
+        'resources/views/admin-views/refund-transaction/list.blade.php :: #payment_method' => self::A_CHOICE_IS_A_LINK,
+        'resources/views/admin-views/refund-transaction/list.blade.php :: data-action' => self::A_CHOICE_IS_A_LINK,
+        'resources/views/admin-views/refund-transaction/list.blade.php :: field payment_method' => self::A_CHOICE_IS_A_LINK,
+        'resources/views/admin-views/refund-transaction/list.blade.php :: form GET #' => self::A_CHOICE_IS_A_LINK,
         'resources/views/admin-views/refund/details.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund/details.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund/details.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
