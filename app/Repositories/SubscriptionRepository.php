@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Enums\PagedList;
 use App\Contracts\Repositories\SubscriptionRepositoryInterface;
 use App\Models\Subscription;
 use Illuminate\Database\Eloquent\Collection;
@@ -70,7 +71,7 @@ class SubscriptionRepository implements SubscriptionRepositoryInterface
         } else if (!empty($takeItem) && $dataLimit != 'all') {
             $allResults = $query->limit((int) $takeItem)->get();
             $page = request('page') ?? 1;
-            $perPage = $dataLimit;
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             $paginator = new LengthAwarePaginator(
                 items: $allResults->forPage($page, $perPage)->values(),
                 total: $allResults->count(),

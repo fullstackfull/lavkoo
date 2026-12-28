@@ -42,7 +42,7 @@
                         <header>
                             <p>{{ translate('attention_source_' . $item->source) }}@if ($item->accountId && isset($accounts[$item->accountId])), <bdi>{{ $accounts[$item->accountId] }}</bdi>@endif</p>
                             <h3>{{ $item->reason ? $inWords($item->reason) : translate('attention_state_' . $item->state) }}</h3>
-                            @if ($item->detail)<p><bdi>{{ str($item->detail)->limit(160) }}</bdi></p>@endif
+                            @if ($item->detail)<p><bdi>{{ str(\App\Services\MyFatoorah\SaidByMyFatoorah::of($item->detail))->limit(160) }}</bdi></p>@endif
                             @if (!$item->retryable && $item->whyNotRetryable)<p class="k-slip__why">{{ translate($item->whyNotRetryable) }}</p>@endif
                         </header>
                         <dl>

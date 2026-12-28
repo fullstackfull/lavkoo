@@ -1,6 +1,7 @@
 {{-- Every payment that was begun with this provider, and what can be done with it. --}}
 @php
     use App\Enums\MyFatoorah\AttemptStatus;
+    use App\Services\MyFatoorah\SaidByMyFatoorah;
 
     $statusWord = static fn (string $status): string => match ($status) {
         AttemptStatus::Created->value => translate('begun_without_an_invoice'),
@@ -125,7 +126,7 @@
                                         @if($why = $whyItFailed($attempt))
                                             <span>{{ $why }}</span>
                                         @elseif($attempt->last_error_code)
-                                            <code dir="ltr">{{ $attempt->last_error_code }}</code> <span dir="auto">{{ Str::limit($attempt->last_error_message, 90) }}</span>
+                                            <code dir="ltr">{{ $attempt->last_error_code }}</code> <span dir="auto">{{ Str::limit(SaidByMyFatoorah::of($attempt->last_error_message), 90) }}</span>
                                         @else
                                             <span dir="auto">{{ Str::limit($attempt->hook_error, 90) }}</span>
                                         @endif
