@@ -54,6 +54,15 @@ This instruction is **active now**. The historical restrictions and existing aud
 
 **Frontend:** Vue 2 + Bootstrap 4 + Laravel Mix 5 — intentionally legacy, be conservative.
 
+## Design
+
+One look for the website, both panels, the seller centre and the two apps. Before drawing or changing anything a person sees, read:
+- `docs/design-system/README.md` — the look, the tokens, the parts (`x-k.*` in the panels, `x-lk.*` on the website), movement, words and figures, what a redesign may not lose, and what is checked before a page is done.
+- `docs/design-references/README.md` — the owner's reference pictures and links, what was learnt from each, and the licence of every library. Read the licence before using anything of anybody else; paid work needs the owner's approval.
+- `docs/design-system/register/README.md` — every page of the web with its design state. A new page needs its row (`php scripts/design/register.php build`), and `composed` is written only when the page has a composition of its own.
+
+Sources of the look: `resources/assets/lavkoo-panels/` (panels, built with `bash scripts/build-panels.sh`) and `resources/assets/lavkoo/` (website, built with `bash scripts/build-look.sh`). Never edit the built files under `public/assets/lavkoo-panels/` or `public/assets/lavkoo/css|js`. Use a part that exists before drawing a new one; a new part is described in the design system in the same change.
+
 ## Lavkoo GCC — Shared Planning and Multi-Claude Sessions
 
 **Current repo name:** `fullstackfull/lavkoo` (formerly planned as PharmacyKSA GCC). Related Flutter apps: `fullstackfull/lavkooapp` (customer) and `fullstackfull/lavkooappseller` (seller).

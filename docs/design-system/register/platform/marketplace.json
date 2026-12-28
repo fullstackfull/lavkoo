@@ -76,16 +76,19 @@
         "kind": "page",
         "address": "/admin/marketplace/commission-rules",
         "seen by": "the head office",
+        "windows": [
+            "new-rule"
+        ],
         "forms": [
             "admin.marketplace.commission-rules.destroy",
             "admin.marketplace.commission-rules.store",
             "admin.marketplace.commission-rules.toggle",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 16,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ladder of sentences, the rule that is asked first on the top rung; a sale tried beside it is worked out by the server and lights the rung that took it. A new rule is written in a drawer."
     },
     "resources/views/admin-views/marketplace/exchange-rates.blade.php": {
         "name": "Exchange rates",
@@ -331,9 +334,9 @@
         "kind": "page",
         "address": "/admin/marketplace/seller-scorecard",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each shop is a bottle filled as far as its orders arrived, and beside it a ruler for each mark with the marketplace's two lines, so the reason of its state is read at once."
     },
     "resources/views/admin-views/marketplace/seller-verification.blade.php": {
         "name": "Seller verification",

@@ -8,8 +8,9 @@
             "to its own address"
         ],
         "fields": 2,
-        "old look": 30,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A heartbeat says whether something is quietly wrong; the home page stands in a phone as it is at a chosen moment for a chosen kind of shopper, with the campaigns outlined on it."
     },
     "resources/views/admin-views/app-builder/media.blade.php": {
         "name": "App Builder Media",
@@ -22,23 +23,27 @@
         ],
         "fields": 2,
         "uploads": 1,
-        "old look": 16,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A sheet of contact prints beside the one field that takes the next picture."
     },
     "resources/views/admin-views/app-builder/pages.blade.php": {
         "name": "App Builder Pages",
         "kind": "page",
         "address": "/admin/app-builder/pages",
         "seen by": "the head office",
+        "windows": [
+            "ab-new-page"
+        ],
         "forms": [
             "admin.app-builder.pages.delete",
             "admin.app-builder.pages.store",
             "admin.app-builder.pages.update"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 30,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The pages of the app are phones on a table: each shows the sections that stand on it, drawn in a few strokes; the home page is the large one, a page that is off is dark, and the empty phone is the next page."
     },
     "resources/views/admin-views/app-builder/sections.blade.php": {
         "name": "App Builder Sections",
@@ -46,8 +51,9 @@
         "address": "/admin/app-builder/sections",
         "seen by": "the head office",
         "fields": 1,
-        "old look": 18,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The catalogue of sections as specimens on their sheets, by family, sifted by a word or a family that stays at the top."
     },
     "resources/views/admin-views/app-builder/templates.blade.php": {
         "name": "Ready made themes",
@@ -59,7 +65,8 @@
             "admin.theme.import-preset"
         ],
         "uploads": 1,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The ready-made designs as the shops they make, and under them the way a design file leaves and arrives."
     }
 }

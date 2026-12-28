@@ -9,6 +9,7 @@ use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Seller;
+use App\Services\Reports\WhatStandsOnTheShelves;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -33,14 +34,15 @@ class ProductStockReportController extends Controller
         $category_id = $request['category_id'] ?? 'all';
 
         $stock_limit = getWebConfig(name: 'stock_limit');
-        $sellers = Seller::where(['status'=>'approved'])->get();
+        $sellers = Seller::where(['status'=>'approved'])->with('shop')->get();
         $categories = Category::where(['position'=>0])->get();
         $query_param = ['search' => $search, 'sort' => $sort, 'seller_id' => $seller_id, 'category_id'=>$category_id];
 
         $products = self::common_query($request)
             ->paginate(Helpers::pagination_limit())->appends($query_param);
 
-        return view('admin-views.report.product-stock', compact('categories', 'sellers', 'products', 'stock_limit', 'seller_id', 'search', 'sort', 'category_id'));
+        $shelves = WhatStandsOnTheShelves::of(products: self::common_query($request), least: (int) $stock_limit);
+        return view('admin-views.report.product-stock', compact('shelves', 'categories', 'sellers', 'products', 'stock_limit', 'seller_id', 'search', 'sort', 'category_id'));
     }
 
     /**

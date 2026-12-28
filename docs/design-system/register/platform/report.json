@@ -44,8 +44,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A palette of make-up: a pan for each category, as large as its part of the pieces that arrived; a pan opens its category in the list beneath"
     },
     "resources/views/admin-views/report/order-index.blade.php": {
         "name": "Order Report",
@@ -61,20 +62,6 @@
         "state": "composed",
         "composed": "What the orders came to on the night stage over the skyline of the period and the one before, three columns for where they stand, the ribbon of payment and the orders with all eleven amounts."
     },
-    "resources/views/admin-views/report/partials/products-stock-table.blade.php": {
-        "name": "Products stock table",
-        "kind": "answer",
-        "tables": 1,
-        "old look": 2,
-        "state": "waits"
-    },
-    "resources/views/admin-views/report/partials/products-table.blade.php": {
-        "name": "Products table",
-        "kind": "answer",
-        "tables": 1,
-        "old look": 3,
-        "state": "waits"
-    },
     "resources/views/admin-views/report/product-in-wishlist.blade.php": {
         "name": "Wish listed products",
         "kind": "page",
@@ -85,8 +72,9 @@
         ],
         "tables": 1,
         "fields": 2,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Lockets that hang from a rail: the goods wished for most, each picture in a heart as large as it is wished for"
     },
     "resources/views/admin-views/report/product-stock.blade.php": {
         "name": "Product stock",
@@ -98,8 +86,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelves counted in stock, running low and gone, and the seven bottles that run dry next, each filled as far as its stock goes"
     },
     "resources/views/admin-views/report/seller-earning.blade.php": {
         "name": "Vendor earning",
@@ -125,7 +114,8 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The street of the vendors at night: seven houses, each as high as its sales in the currency that is open, over the skyline of the period, where the orders stand and every vendor with a bar"
     }
 }

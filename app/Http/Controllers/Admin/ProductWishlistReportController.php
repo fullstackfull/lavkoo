@@ -11,6 +11,7 @@ use App\Models\Seller;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
+use App\Services\Reports\WhatIsWishedFor;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -31,14 +32,16 @@ class ProductWishlistReportController extends Controller
         $search = $request['search'];
         $seller_id = $request['seller_id'];
         $sort = $request['sort'] ?? 'DESC';
-        $sellers = \App\Models\Seller::where(['status'=>'approved'])->get() ;
+        $sellers = \App\Models\Seller::where(['status'=>'approved'])->with('shop')->get();
 
         $products = self::common_query_filter($request)
                 ->where(['request_status'=>1])
+                ->withoutEagerLoads()
                 ->paginate(Helpers::pagination_limit())
                 ->appends(['search' => $request['search'], 'seller_id' => $seller_id, 'sort' => $request['sort']]);
 
-        return view('admin-views.report.product-in-wishlist', compact('products',  'sellers','search', 'seller_id', 'sort'));
+        $wished = WhatIsWishedFor::of(products: self::common_query_filter($request)->where(['request_status' => 1]));
+        return view('admin-views.report.product-in-wishlist', compact('wished', 'products',  'sellers','search', 'seller_id', 'sort'));
     }
 
     /**

@@ -88,9 +88,6 @@ return [
             'resources/views/admin-views/deal/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
             ],
-            'resources/views/admin-views/report/seller-product-sale.blade.php' => [
-                '$order->total_refund_amount !== null && $order->total_order_amount > 0 ? number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2) . \'%\' : \'0%\'',
-            ],
             'resources/views/admin-views/vendor/view/clearance_sale.blade.php' => [
                 '$clearanceConfig?->discount_amount',
                 '$clearanceProduct->discount_amount',
@@ -328,7 +325,7 @@ return [
                 'number_format((float) $b->actual_value, 2)',
                 'number_format((float) $b->threshold, 1)',
             ],
-            'resources/views/admin-views/report/seller-product-sale.blade.php' => [
+            'resources/views/admin-views/report/partials/_vendor-sales.blade.php' => [
                 'number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2)',
             ],
             'resources/views/file-exports/vendor-report.blade.php' => [
@@ -412,7 +409,7 @@ return [
             'resources/views/admin-views/delivery-man/view.blade.php' => [
                 'number_format($dm->rating[0]->average, 2, \'.\', \' \')',
             ],
-            'resources/views/admin-views/marketplace/seller-scorecard.blade.php' => [
+            'resources/views/admin-views/marketplace/partials/_report-of-a-shop.blade.php' => [
                 'number_format($c[\'avg_rating\'], 2)',
             ],
             'resources/views/admin-views/report/partials/_goods-lines.blade.php' => [

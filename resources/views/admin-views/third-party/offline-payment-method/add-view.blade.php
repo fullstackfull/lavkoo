@@ -23,7 +23,7 @@
     <x-k.dialog id="getInformationModal" scene="receipt" :title="translate('how_a_transfer_goes')">
         <div class="modal-body">
             <x-k.story>
-                <x-k.moment icon="edit" :name="translate('you_write_your_account')">{{ translate('you_can_add_one_or_more_offline_payment_methods_for_your_customers') }}.</x-k.moment>
+                <x-k.moment icon="edit" :name="translate('you_write_your_account')">{{ translate('you_can_add_one_or_more_offline_payment_methods_for_your_customers') }}. {{ translate('click') }} “{{ translate('Save_Information') }}” {{ translate('to_save_the_changes.') }}</x-k.moment>
                 <x-k.moment icon="bank" :name="translate('the_customer_chooses_and_transfers')">{{ translate('when_a_customer_chooses_the_‘Offline Payment’_during_checkout_and_chooses_their_favorite_payment_method,_they_must_fill-up_all_the_required_information_to_confirm_payment') }}.</x-k.moment>
                 <x-k.moment icon="search" :name="translate('you_find_the_money')">{{ translate('to_review_offline_payment:_Go_to_Order_Details_page_>_view_Payment_Information_>_Match_the_payment_information') }}.</x-k.moment>
                 <x-k.moment icon="check" :name="translate('you_confirm_the_payment')">{{ translate('later_admin_will_review_the_offline_payment_manually_to_confirm_order_by_changing_the_Order_&_Payment_Status_from_order_details_page') }}.</x-k.moment>
