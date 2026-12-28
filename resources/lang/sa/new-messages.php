@@ -10567,7 +10567,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'customer_Order_List' => 'طلبات العميل',
 	'customer_Phone' => 'هاتف العميل',
 	'Restock_Analytics' => 'تحليلات طلبات إعادة التخزين',
-	'total_Restock_Request' => 'إجمالي طلبات إعادة التخزين',
+	'total_Restock_Request' => 'إجمالي طلبات إعادة التوفير',
 	'Lynomia_OTP' => 'رمز التحقق من Lynomia',
 	'Expense_Transaction_Report_List' => 'تقرير معاملات المصروفات',
 	'vendor_Analytics' => 'تحليلات البائعين',
@@ -19144,4 +19144,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'total_refund_requests' => 'عدد طلبات الاسترداد',
 	'earning_received' => 'استُلم',
 	'earnings_of_the_delivery_man' => 'أرباح المندوب',
+	'review_in_words' => 'نص التقييم',
 ];

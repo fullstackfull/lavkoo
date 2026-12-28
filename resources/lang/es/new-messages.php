@@ -18094,4 +18094,5 @@ return [
 	'total_refund_requests' => 'Solicitudes de reembolso',
 	'earning_received' => 'Recibido',
 	'earnings_of_the_delivery_man' => 'Ganancias del repartidor',
+	'review_in_words' => 'Reseña',
 ];

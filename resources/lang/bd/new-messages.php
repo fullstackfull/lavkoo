@@ -10927,4 +10927,5 @@ return [
 	'total_refund_requests' => 'রিফান্ড অনুরোধের সংখ্যা',
 	'earning_received' => 'পাওয়া গেছে',
 	'earnings_of_the_delivery_man' => 'ডেলিভারি ম্যানের আয়',
+	'review_in_words' => 'পর্যালোচনা',
 ];

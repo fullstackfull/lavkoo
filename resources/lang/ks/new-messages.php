@@ -4628,7 +4628,7 @@ return [
 	'customer_Order_List' => 'طلبات العميل',
 	'customer_Phone' => 'هاتف العميل',
 	'Restock_Analytics' => 'تحليلات طلبات إعادة التخزين',
-	'total_Restock_Request' => 'إجمالي طلبات إعادة التخزين',
+	'total_Restock_Request' => 'إجمالي طلبات إعادة التوفير',
 	'Expense_Transaction_Report_List' => 'تقرير معاملات المصروفات',
 	'vendor_Analytics' => 'تحليلات البائعين',
 	'active_Vendors_' => 'البائعون النشطون',
@@ -18108,4 +18108,5 @@ return [
 	'total_refund_requests' => 'عدد طلبات الاسترداد',
 	'earning_received' => 'استُلم',
 	'earnings_of_the_delivery_man' => 'أرباح المندوب',
+	'review_in_words' => 'نص التقييم',
 ];
