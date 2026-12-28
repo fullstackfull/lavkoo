@@ -97,79 +97,14 @@
             });
         });
 
-        let deleteFileInput = $(".delete_file_input");
-        let elementCustomUploadInputFileByID = $(".custom-upload-input-file");
-
-        if(deleteFileInput.length > 0){
-            $(".delete_file_input").on("click", function () {
-                let $parentDiv = $(this).parent().parent();
-                $parentDiv.find('input[type="file"]').val("");
-                $parentDiv.find(".img_area_with_preview img").addClass("d-none");
-                $(this).removeClass("d-flex");
-                $(this).hide();
-            });
-        }
-
-        if (elementCustomUploadInputFileByID.length > 0) {
-            elementCustomUploadInputFileByID.on("change", function () {
-                if (parseFloat($(this).prop("files").length) !== 0)     {
-                    let parentDiv = $(this).closest("div");
-                    parentDiv.find(".delete_file_input").fadeIn();
-                }
-            });
-        }
-
-        function uploadColorImage(thisData = null) {
-            if (thisData) {
-                try {
-                    document.getElementById(thisData.dataset.imgpreview).setAttribute("src", window.URL.createObjectURL(thisData.files[0]));
-                    document.getElementById(thisData.dataset.imgpreview).classList.remove("d-none");
-                } catch (e) {}
-
-                try {
-                    if (
-                        thisData.dataset.imgpreview == "pre_img_viewer" &&
-                        !$("#meta_image_input").val()
-                    ) {
-                        setTimeout(function () {
-                            $(".pre-meta-image-viewer").closest('.upload-file').find(".upload-file-textbox").addClass("d-none");
-                            $(".pre-meta-image-viewer").removeClass("d-none");
-                            $(".pre-meta-image-viewer").attr('style', 'display:block');
-                            $(".pre-meta-image-viewer").attr("src", window.URL.createObjectURL(thisData.files[0]));
-                        }, 20)
-                        console.log(window.URL.createObjectURL(thisData.files[0]))
-                    }
-                } catch (e) {
-                    console.log(e)
-                }
-            }
-        }
-
+        // A cover that is laid on the sheet is also what is shared, as long as no other picture was chosen for that.
         $(".action-upload-color-image").on("change", function () {
-            uploadColorImage(this);
-        });
-    });
-
-    $(document).on('click', '.blog-section-temp-view', function (e) {
-        e.preventDefault();
-        let form = document.getElementById('blog-ajax-form');
-        let formData = new FormData(form);
-        $.ajax({
-            url: $(this).data('url'),
-            method: 'POST',
-            data: formData,
-            contentType: false,
-            processData: false,
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr("content")
-            },
-            success: function (response) {
-                if (response?.route) {
-                    window.open(response.route, '_blank');
-                }
-            },
-            error: function (response) {
-            }
+            const shared = document.querySelector('.k-sharecard .k-drop');
+            if (!this.files[0] || !shared || document.getElementById('meta_image_input').value) return;
+            const picture = shared.querySelector('.upload-file-img');
+            picture.src = window.URL.createObjectURL(this.files[0]);
+            picture.style.display = 'block';
+            shared.querySelector('.upload-file-textbox').style.display = 'none';
         });
     });
 
@@ -181,7 +116,7 @@
             const $errorMsg = $(this).closest('.d-flex.blog-image-div').find('.error-msg');
 
             if (file && !allowedTypes.includes(file.type)) {
-                $errorMsg.removeClass('d-none').text('Only .webp, .jpg, .jpeg, .png, .gif files are allowed.');
+                $errorMsg.removeClass('d-none').text(inTheirWords('Only pictures of these kinds are taken:') + ' .webp, .jpg, .jpeg, .png, .gif');
                 $(this).val('');
             } else {
                 $errorMsg.addClass('d-none');
