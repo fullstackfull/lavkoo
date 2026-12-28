@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
         for (const form of forms) {
             await new Promise((goOn) => $.post({ url: $(address).data("url"), headers: { "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content") }, data: $(form).serializeArray().concat({ name: "buy_now", value: 0 }) })
                 .done((answer) => { if (answer.status === 0) refused = answer.message || refused; })
-                .fail(({ responseJSON }) => { refused = responseJSON?.message || refused || window.inTheirWords("An unexpected error occurred. Please try again."); }).always(goOn));
+                .fail(({ responseJSON }) => { refused = responseJSON?.message || refused || window.inTheirWords("An unexpected error occurred. Please try again."); }).always(() => goOn()));
         }
         delete button.dataset.pending; button.innerHTML = words;
         refused ? lk.say(refused, { kind: "wrong" }) : lk.done(button);

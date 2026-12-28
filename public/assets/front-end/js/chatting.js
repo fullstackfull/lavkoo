@@ -27,7 +27,7 @@ $(function () {
         if (!person.is(chosen())) return;
         person.removeClass("active");
         shown.addClass("active");
-        toastr.error(form.dataset.wordFailed);
+        toastr.error(inTheirWords("An unexpected error occurred. Please try again."));
     }
 
     $(".get-ajax-message-view").on("click", function () {
@@ -79,8 +79,7 @@ $(function () {
                 form.reset();
             },
             error(refusal) {
-                const said = refusal.status === 413 ? null : refusal.responseJSON?.message;
-                toastr.error(said || form.dataset.wordFailed);
+                toastr.error(refusal.status === 413 ? form.dataset.wordFailed : refusal.responseJSON?.message || inTheirWords("An unexpected error occurred. Please try again."));
             },
             complete() {
                 button.disabled = false;
