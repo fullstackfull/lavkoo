@@ -4120,7 +4120,7 @@ return [
 	'zender_refused_the_whatsapp_message' => 'Zender ने व्हाट्सऐप संदेश अस्वीकार किया',
 	'the_test_whatsapp_message_could_not_be_sent' => 'परीक्षण व्हाट्सऐप संदेश नहीं भेजा जा सका',
 	'choose_how_zender_sends' => 'चुनें कि Zender कैसे भेजे',
-	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat चालू नहीं है।',
+	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat चालू नहीं है',
 	'mail_text_hello' => 'नमस्ते {name},',
 	'mail_text_visit_the_shop' => 'इस बीच {companyName} की दुकान देखने के लिए यहाँ क्लिक करें',
 	'mail_title_registration' => 'पंजीकरण प्राप्त हुआ',

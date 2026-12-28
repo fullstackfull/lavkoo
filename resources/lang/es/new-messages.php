@@ -11427,7 +11427,7 @@ return [
 	'zender_refused_the_whatsapp_message' => 'Zender rechazó el mensaje de WhatsApp',
 	'the_test_whatsapp_message_could_not_be_sent' => 'No se pudo enviar el mensaje de prueba de WhatsApp',
 	'choose_how_zender_sends' => 'Elige cómo envía Zender',
-	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat no está activado.',
+	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat no está activado',
 	'mail_text_hello' => 'Hola {name}:',
 	'mail_text_visit_the_shop' => 'Mientras tanto, haga clic aquí para visitar la tienda {companyName}',
 	'mail_title_registration' => 'Registro recibido',

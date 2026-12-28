@@ -4270,7 +4270,7 @@ return [
 	'zender_refused_the_whatsapp_message' => 'Zender হোয়াটসঅ্যাপ বার্তাটি প্রত্যাখ্যান করেছে',
 	'the_test_whatsapp_message_could_not_be_sent' => 'পরীক্ষামূলক হোয়াটসঅ্যাপ বার্তা পাঠানো যায়নি',
 	'choose_how_zender_sends' => 'Zender কীভাবে পাঠাবে তা বেছে নিন',
-	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat চালু নেই।',
+	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat চালু নেই',
 	'mail_text_hello' => 'হ্যালো {name},',
 	'mail_text_visit_the_shop' => 'এর মধ্যে {companyName} শপ দেখতে এখানে ক্লিক করুন',
 	'mail_title_registration' => 'নিবন্ধন গৃহীত হয়েছে',

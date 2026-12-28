@@ -12319,7 +12319,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'zender_refused_the_whatsapp_message' => 'رفض Zender رسالة واتساب',
 	'the_test_whatsapp_message_could_not_be_sent' => 'تعذّر إرسال رسالة واتساب التجريبية',
 	'choose_how_zender_sends' => 'اختر نوع الإرسال عبر Zender',
-	'lynomia_chat_is_not_switched_on' => 'ربط Lynomia Chat غير مفعّل.',
+	'lynomia_chat_is_not_switched_on' => 'ربط Lynomia Chat غير مفعّل',
 	'mail_text_hello' => 'مرحبًا {name}،',
 	'mail_text_visit_the_shop' => 'ويمكنك في أي وقت زيارة متجر {companyName} من هنا',
 	'mail_title_registration' => 'وصلنا طلب تسجيلك',

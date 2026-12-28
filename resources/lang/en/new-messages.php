@@ -15049,7 +15049,7 @@ return [
 	'zender_refused_the_whatsapp_message' => 'Zender refused the WhatsApp message',
 	'the_test_whatsapp_message_could_not_be_sent' => 'The test WhatsApp message could not be sent',
 	'choose_how_zender_sends' => 'Choose how Zender sends',
-	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat is not switched on.',
+	'lynomia_chat_is_not_switched_on' => 'Lynomia Chat is not switched on',
 	'mail_text_hello' => 'Hi {name},',
 	'mail_text_visit_the_shop' => 'Meanwhile, click here to visit the {companyName} Shop Website',
 	'mail_title_registration' => 'Registration Received',
