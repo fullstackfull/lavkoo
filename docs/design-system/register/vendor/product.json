@@ -10,17 +10,12 @@
         "forms": [
             "vendor.products.add"
         ],
-        "fields": 45,
+        "tables": 1,
+        "fields": 52,
         "uploads": 5,
-        "old look": 78,
-        "state": "waits"
-    },
-    "resources/views/vendor-views/product/add/_digital-ready-product-file.blade.php": {
-        "name": "Digital ready product file",
-        "kind": "answer",
-        "uploads": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's own card, arched and on its string, is written on where the customer reads it: picture, name, price and bottle; a sheet beside it asks the rest and ends with the road the product takes after saving"
     },
     "resources/views/vendor-views/product/barcode-pdf.blade.php": {
         "name": "Product: barcode pdf",
@@ -52,7 +47,7 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 6,
+        "old look": 5,
         "state": "waits"
     },
     "resources/views/vendor-views/product/edit.blade.php": {
@@ -67,10 +62,11 @@
             "vendor.products.add"
         ],
         "tables": 1,
-        "fields": 59,
-        "uploads": 7,
-        "old look": 93,
-        "state": "waits"
+        "fields": 52,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same card as it hangs in the shop today, with why it came back at its head, and at the foot whether the change shows at once or goes to the platform first"
     },
     "resources/views/vendor-views/product/list.blade.php": {
         "name": "Product: list",
@@ -98,19 +94,11 @@
         "state": "composed",
         "composed": "One product of the shop beside its list: why it came back first, then its stock as a bottle, what it sold and its kinds"
     },
-    "resources/views/vendor-views/product/partials/_sku-combinations.blade.php": {
-        "name": "Sku combinations",
-        "kind": "answer",
-        "tables": 1,
-        "fields": 4,
-        "old look": 0,
-        "state": "waits"
-    },
     "resources/views/vendor-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
         "kind": "answer",
         "tables": 2,
-        "fields": 8,
+        "fields": 9,
         "old look": 3,
         "state": "waits"
     },
@@ -167,13 +155,6 @@
         "tables": 1,
         "fields": 2,
         "old look": 6,
-        "state": "waits"
-    },
-    "resources/views/vendor-views/product/update/_digital-ready-product-file.blade.php": {
-        "name": "Digital ready product file",
-        "kind": "answer",
-        "uploads": 1,
-        "old look": 3,
         "state": "waits"
     },
     "resources/views/vendor-views/product/view.blade.php": {

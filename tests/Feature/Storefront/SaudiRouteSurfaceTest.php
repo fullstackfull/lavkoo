@@ -133,6 +133,7 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET vendor/orders/quick-view/{id} | vendor.orders.quick-view',
         // One of its own products, read by a shop beside its list. It writes nothing.
         'GET vendor/products/quick-view/{id} | vendor.products.quick-view',
+        'GET vendor/products/price-as-met | vendor.products.price-as-met',
         // What a customer will read as the price while a product is still being made. It reads no record and writes nothing.
         'GET admin/products/price-as-met | admin.products.price-as-met',
         // F-063, the same figures of one shop for its app, behind the gate of its order report. It is only read.

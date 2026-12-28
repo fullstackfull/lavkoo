@@ -128,6 +128,9 @@ return [
             'resources/views/admin-views/product/making/_stage.blade.php' => [
                 '$met[\'price\']',
             ],
+            'resources/views/vendor-views/product/making/_card.blade.php' => [
+                '$met[\'price\']',
+            ],
         ],
         'what a payment page sends to its provider, not what it shows' => [
             'resources/views/payment/payment-view-marcedo-pogo.blade.php' => [
