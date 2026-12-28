@@ -25,6 +25,7 @@ class OpportunityController extends SellerCenterController
 
         return view('seller-views.opportunities.index', [
             'opportunities' => $found,
+            'pictures' => $this->picturesOf(array_merge([], ...array_map(static fn (array $one): array => array_slice($one['ids'], 0, 4), $found))),
             'windowDays' => $this->opportunities->windowDays(),
             'state' => $found === [] ? 'empty' : 'normal',
         ]);

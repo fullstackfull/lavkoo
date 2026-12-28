@@ -2,7 +2,7 @@
     <ul class="k-topics__list">
         @foreach($categories as $key => $category)
             <li class="k-topics__tab">
-                <span class="k-topics__name"><b><bdi>{{ $category->name }}</bdi></b><small>{{ $category->blogs_count > 0 ? countOf(of: 'article', count: $category->blogs_count) : translate('no_article_in_it_yet') }}</small></span>
+                <span class="k-topics__name"><b><bdi>{{ $category->nameForItsReaders() }}</bdi></b><small>{{ $category->blogs_count > 0 ? countOf(of: 'article', count: $category->blogs_count) : translate('no_article_in_it_yet') }}</small></span>
                 <button type="button" class="k-round k-round--small edit-category-btn" data-route="{{ route('admin.blog.category.info') }}" data-id="{{ $category->id }}" aria-label="{{ translate('change_the_name') }}" data-k-tip="{{ translate('change_the_name') }}"><x-k.icon name="edit" :size="16" /></button>
                 <button type="button" class="k-round k-round--small delete-category" data-route="{{ route('admin.blog.category.delete') }}" data-id="{{ $category->id }}" aria-label="{{ translate('delete') }}" data-k-tip="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>
                 <form action="{{ route('admin.blog.category.status-update') }}" class="blog-category-status-form" method="post" id="blog-list-status-{{ $category->id }}-form">

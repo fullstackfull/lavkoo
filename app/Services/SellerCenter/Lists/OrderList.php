@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Services\Marketplace\OperationsPolicy;
 use App\Services\Marketplace\SlaService;
 use App\Services\SellerCenter\Status;
+use App\Services\SellerCenter\TableFilters;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -105,7 +106,10 @@ class OrderList
                 'date_type' => $isBetweenDays ? 'custom_date' : null,
                 'other_than_payment_method' => $payment === 'digital_payment' ? self::CASH_ON_DELIVERY : null,
             ], static fn ($value) => $value !== null),
-            whereIn: $payment === self::CASH_ON_DELIVERY ? ['payment_method' => [self::CASH_ON_DELIVERY]] : [],
+            whereIn: array_filter([
+                'payment_method' => $payment === self::CASH_ON_DELIVERY ? [self::CASH_ON_DELIVERY] : [],
+                'id' => TableFilters::idsOf($request->query('ids')),
+            ]),
             relations: ['customer', 'shipping', 'deliveryMan', 'orderDetails', 'shippingAddress', 'seller.shop'],
             dataLimit: $dataLimit,
             servedBySeller: $sellerId,
@@ -176,6 +180,7 @@ class OrderList
                 ['value' => 'cash_on_delivery', 'label' => translate('cod')],
                 ['value' => 'digital_payment', 'label' => translate('card')],
             ]],
+            'ids' => ['label' => 'the_ones_you_came_for', 'type' => TableFilters::IDS],
             'date_from' => ['label' => 'placed_from', 'type' => 'date', 'group' => 'dates'],
             'date_to' => ['label' => 'placed_to', 'type' => 'date', 'group' => 'dates'],
         ];

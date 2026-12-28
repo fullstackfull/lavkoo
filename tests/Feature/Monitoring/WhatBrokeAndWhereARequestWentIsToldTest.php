@@ -3,6 +3,7 @@
 namespace Tests\Feature\Monitoring;
 
 use App\Services\Monitoring\FaultInWords;
+use App\Services\Monitoring\InWords;
 use App\Services\Monitoring\Support\FlightPath;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
@@ -38,6 +39,13 @@ class WhatBrokeAndWhereARequestWentIsToldTest extends TestCase
         $this->assertSame(translate('the_code_stumbled'), FaultInWords::of(exception: 'TypeError'));
         $this->assertSame('StockLedgerException', FaultInWords::of(exception: 'App\Exceptions\StockLedgerException'));
         $this->assertSame(translate('something_broke'), FaultInWords::of(exception: null));
+    }
+
+    public function test_a_time_shorter_than_a_second_is_never_said_as_no_time(): void
+    {
+        $this->assertSame(InWords::took(milliseconds: 300), InWords::lasting(seconds: .3));
+        $this->assertSame(countOf(of: 'second', count: 0), InWords::lasting(seconds: 0));
+        $this->assertSame(countOf(of: 'second', count: 1), InWords::lasting(seconds: 1.2));
     }
 
     public function test_a_moment_of_a_request_stands_at_its_share_of_the_way(): void

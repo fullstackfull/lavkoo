@@ -3,6 +3,7 @@
     $colors = json_decode($product->colors ?? '[]') ?: [];
     $chosen = $chosenColor ?? ($colors[0] ?? null);
     $fileIndex = 0;
+    $called = app(\App\Services\Theme\ProductChoices::class)->namesOfKinds(product: $product);
 @endphp
 @if (count($colors) > 0)
     <div class="lk-kind" role="radiogroup" aria-label="{{ translate('color') }}">
@@ -44,8 +45,8 @@
 @endif
 
 @foreach (json_decode($product->choice_options ?? '[]') ?: [] as $choice)
-    <div class="lk-kind" role="radiogroup" aria-label="{{ $choice->title }}">
-        <p class="lk-kind__head"><bdi>{{ $choice->title }}</bdi></p>
+    <div class="lk-kind" role="radiogroup" aria-label="{{ $called[$choice->name] }}">
+        <p class="lk-kind__head"><bdi>{{ $called[$choice->name] }}</bdi></p>
         <div class="lk-sizes">
             @foreach ($choice->options as $option)
                 @php($id = str_replace(' ', '', $choice->name . '-' . $option))

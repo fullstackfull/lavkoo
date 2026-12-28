@@ -29,7 +29,7 @@
                             @foreach ($articles['first']->sortBy('places.' . $articlesNow) as ['thing' => $article, 'name' => $name, 'places' => $places])
                                 <li data-k-places="{{ json_encode($places) }}" @if ($places[$articlesNow] > WhichArticleComesFirst::ON_THE_FIRST_PAGE) hidden @endif>
                                     <b class="k-num" data-k-place>{{ $places[$articlesNow] }}</b>
-                                    <span class="k-order__called"><bdi>{{ $name }}</bdi>@if ($article->category)<small dir="auto">{{ $article->category->name }}</small>@endif</span>
+                                    <span class="k-order__called"><bdi>{{ $name }}</bdi>@if ($article->category)<small dir="auto">{{ $article->category->nameForItsReaders() }}</small>@endif</span>
                                     <i aria-hidden="true"></i>
                                     <span class="k-order__figure">
                                         <time data-k-figure="house" datetime="{{ $article->created_at }}">{{ dateForItsReaders(date: $article->created_at, format: 'j M Y') }}</time>

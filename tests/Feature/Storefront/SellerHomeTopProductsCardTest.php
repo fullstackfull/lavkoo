@@ -235,6 +235,21 @@ class SellerHomeTopProductsCardTest extends TestCase
         $this->assertNull($card['currency_code']);
     }
 
+    /** Money of two currencies ranks nothing, pieces do: the shelf stands by what was sold most, and says no money. */
+    public function test_two_currencies_rank_the_shelf_by_the_pieces_sold(): void
+    {
+        $this->aProduct(id: 501, name: 'Paracetamol 500mg', sku: 'SKU-501', stock: 12);
+        $this->aProduct(id: 502, name: 'Vitamin D3', sku: 'SKU-502', stock: 3);
+
+        $this->aDeliveredSaleOf(orderId: 1, productId: 501, amount: 10, on: '2027-03-14 09:00:00', qty: 5);
+        $this->aDeliveredSaleOf(orderId: 2, productId: 502, amount: 400, on: '2027-03-14 10:00:00', currency: 'AED');
+
+        $shelf = app(HomeMetrics::class)->mostSold(sellerId: self::SELLER, period: '7d');
+
+        $this->assertSame(['Paracetamol 500mg', 'Vitamin D3'], array_column($shelf, 'name'));
+        $this->assertSame(['id' => 501, 'name' => 'Paracetamol 500mg', 'sku' => 'SKU-501', 'units' => 5, 'stock' => 12], $shelf[0]);
+    }
+
     /** And with the switch OFF the same two currencies are the mixed sum the platform prints today, unchanged. */
     public function test_with_the_switch_off_two_currencies_are_the_mixed_sum_as_before(): void
     {
@@ -263,14 +278,14 @@ class SellerHomeTopProductsCardTest extends TestCase
     public function test_the_card_renders_each_of_its_four_states(): void
     {
         $rendered = $this->theCardRenderedWith(null);
-        $this->assertStringContainsString('sc-skeleton', $rendered, 'not answered is a skeleton, which is what every seller used to get');
+        $this->assertStringContainsString(translate('this_part_did_not_answer'), $rendered, 'not answered says so and offers to ask again, where every seller used to get a skeleton that never ended');
 
         $rendered = $this->theCardRenderedWith(['rows' => [], 'currency_code' => null, 'refused_because' => null]);
         $this->assertStringContainsString(translate('no_sales_in_this_period'), $rendered, 'nothing sold is the empty state');
 
         $rendered = $this->theCardRenderedWith(['rows' => [], 'currency_code' => null, 'refused_because' => SellerMarketTotals::CURRENCIES_DIFFER]);
         $this->assertStringContainsString(translate(SellerMarketTotals::CURRENCIES_DIFFER), $rendered, 'and a refusal says why, in the words the other surfaces use');
-        $this->assertStringNotContainsString(translate('no_sales_in_this_period'), $rendered, 'a refusal is not "you sold nothing"');
+        $this->assertStringNotContainsString(translate('the_products_that_sell_appear_here_ranked_by_revenue'), $rendered, 'a refusal is not "you sold nothing"');
 
         $rendered = $this->theCardRenderedWith([
             'rows' => [['id' => 501, 'name' => 'Paracetamol 500mg', 'sku' => 'SKU-501', 'units' => 3, 'revenue' => 450.0, 'stock' => 0]],

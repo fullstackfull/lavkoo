@@ -72,6 +72,12 @@ class AutomationHistoryController extends SellerCenterController
 
         $run = SellerAutomationRun::where('seller_id', $sellerId)->find((int) $request->query('run'));
 
-        return $run === null ? null : ['run' => $run, 'records' => $this->history->records($run)];
+        if ($run === null) {
+            return null;
+        }
+
+        $records = $this->history->records($run);
+
+        return ['run' => $run, 'records' => $records, 'products' => $this->productsById(array_column($records, 'subject_id'))];
     }
 }

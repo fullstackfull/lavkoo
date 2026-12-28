@@ -76,11 +76,11 @@
 <div class="k-mr-folds">
     <x-mon.fold :title="translate('the_whole_way_step_by_step')" :said="$rows->isNotEmpty() ? $rows->count() . (!empty($spans['truncated']) ? '+' : '') : null">
         @if ($spans['state'] === 'ok')
-            <ol class="k-way" dir="ltr">
+            <ol class="k-by-step" dir="ltr">
                 @foreach ($rows as $row)
                     <li data-kind="{{ $row['kind'] }}" class="{{ $row['failed'] ? 'is-failed' : '' }}">
-                        <span class="k-way__name" style="padding-left: {{ min($row['depth'], 8) * 10 }}px"><b dir="auto">{{ $workOf($row['kind']) }}</b> <code>{{ \Illuminate\Support\Str::limit($row['name'], 220) }}</code>@foreach ($row['attributes'] as $attribute) <code>{{ $attribute['key'] }}: {{ $attribute['value'] }}</code>@endforeach</span>
-                        <span class="k-way__track"><i style="left: {{ $row['left_pct'] }}%; width: {{ $row['width_pct'] }}%"></i></span>
+                        <span class="k-by-step__name" style="--k-deep: {{ min($row['depth'], 8) }}"><b dir="auto">{{ $workOf($row['kind']) }}</b> <code>{{ \Illuminate\Support\Str::limit($row['name'], 220) }}</code>@foreach ($row['attributes'] as $attribute) <code>{{ $attribute['key'] }}: {{ $attribute['value'] }}</code>@endforeach</span>
+                        <span class="k-by-step__track"><i style="--k-from: {{ $row['left_pct'] }}%; --k-share: {{ $row['width_pct'] }}%"></i></span>
                         <span dir="auto">{{ InWords::took(milliseconds: $row['duration_ms']) ?? '0' }}</span>
                     </li>
                 @endforeach

@@ -1,13 +1,13 @@
 // ---- the magazine lies open on the table: its name and contents on one side, the newest article on two pages.
 .k-mag { display: grid; grid-template-columns: minmax(250px, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr auto; gap: 18px 44px; margin-bottom: 26px; padding: 30px 32px 34px; }
-.k-mag__name { min-width: 0; h2 { margin: 0; font-size: clamp(30px, 3.1vw, 46px); font-weight: 800; line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; color: var(--p-text); } p { margin: 8px 0 0; max-width: 40ch; font-size: 15px; line-height: 1.75; color: var(--p-text-2); } .k-btn { margin-top: 8px; margin-inline-start: -10px; } }
+.k-mag__name { min-width: 0; h2 { margin: 0; font-size: clamp(30px, 3.1vw, 46px); font-weight: 800; line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; color: var(--p-text); } p { margin: 8px 0 0; max-width: 40ch; font-size: 15px; line-height: 1.75; color: var(--p-text-2); } .k-btn { margin-top: 12px; } }
 .k-mag__contents { align-self: center; display: grid; margin: 0; padding: 0; list-style: none;
   :is(a, .k-mag__sum) { display: flex; align-items: baseline; gap: 10px; min-height: 42px; padding: 8px 0; color: var(--p-text-2); font-size: 15px; text-decoration: none; }
   i { flex: 1; min-width: 18px; border-bottom: 2px dotted var(--p-line-strong); translate: 0 -4px; transition: border-color var(--p-fast); }
   b { font-size: 22px; font-weight: 700; line-height: 1; color: var(--p-text); }
   a:hover { color: var(--p-text); i { border-color: var(--p-sand); } }
   a[aria-current] { color: var(--p-sand); font-weight: 700; b { color: var(--p-sand); } i { border-bottom-style: solid; border-color: var(--p-sand); } }
-  .k-mag__sum b { font-size: 15px; }
+  .k-mag__sum small { font-size: 13.5px; color: var(--p-text-2); }
 }
 .k-mag__switch { display: flex; align-items: center; gap: 14px; margin: 0; }
 .k-mag__switched { display: grid; font-size: 13.5px; line-height: 1.6; color: var(--p-text-2); b { font-size: 15px; font-weight: 700; color: var(--p-text); } }

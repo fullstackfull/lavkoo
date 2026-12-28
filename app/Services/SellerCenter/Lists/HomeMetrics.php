@@ -5,6 +5,7 @@ namespace App\Services\SellerCenter\Lists;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\SellerCenter\Revenue;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -295,7 +296,36 @@ class HomeMetrics
          * statement every other caller issues, which the dormancy pin exists to prevent, so the join is what changes.
          * {@see Revenue::totalsByCurrency()} solves the same problem the same way for `orders`.
          */
-        $rows = $lines
+        $rows = $this->shelf($lines, Revenue::NET_LINE, $limit);
+
+        return ['rows' => $rows, 'currency_code' => $empty['currency_code'], 'refused_because' => null];
+    }
+
+    /**
+     * The same shelf ranked by the pieces sold, for a period whose money is of more than one currency and can therefore rank nothing.
+     *
+     * @return array<int, array{id: int, name: string, sku: ?string, units: int, stock: int}>
+     */
+    public function mostSold(int $sellerId, string $period, int $limit = 6): array
+    {
+        $window = $this->window($period);
+        $lines = Revenue::lines($sellerId, $window['from'], $window['to']);
+
+        if ($lines === null || !Schema::hasTable('products')) {
+            return [];
+        }
+
+        return array_map(static function (array $row): array {
+            unset($row['revenue']);
+
+            return $row;
+        }, $this->shelf($lines, 'order_details.qty', $limit));
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function shelf(Builder $lines, string $rankedBy, int $limit): array
+    {
+        return $lines
             ->joinSub(
                 DB::table('products')->select([
                     'id AS top_product_id',
@@ -309,7 +339,7 @@ class HomeMetrics
                 'order_details.product_id',
             )
             ->groupBy('order_details.product_id', 'top_products.top_product_name', 'top_products.top_product_code', 'top_products.top_product_stock')
-            ->orderByDesc(DB::raw('SUM(' . Revenue::NET_LINE . ')'))
+            ->orderByDesc(DB::raw('SUM(' . $rankedBy . ')'))
             ->limit($limit)
             ->get([
                 'order_details.product_id',
@@ -328,8 +358,6 @@ class HomeMetrics
                 'stock' => (int) $row->top_product_stock,
             ])
             ->all();
-
-        return ['rows' => $rows, 'currency_code' => $empty['currency_code'], 'refused_because' => null];
     }
 
     private function orderCount(int $sellerId, Carbon $from, Carbon $to, ?array $statuses = null): int
