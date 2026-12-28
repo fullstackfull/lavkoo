@@ -223,7 +223,7 @@
                 <section class="k-orderpart">
                     <h2>{{ translate('order_facts') }}</h2>
                     <x-k.facts lines>
-                        <div><dt>{{ translate('status') }}</dt><dd>{{ translate($mapping->orderStatus()->labelKey()) }}@if ($mapping->external_status) <small>{{ translate('at_the_channel') }}: <bdi>{{ $mapping->external_status }}</bdi></small>@endif</dd></div>
+                        <div><dt>{{ translate('status') }}</dt><dd>{{ translate($mapping->orderStatus()->labelKey()) }}@if ($mapping->external_status) <button type="button" class="k-help" data-k-tip="{{ translate('at_the_channel') }}: {{ $mapping->external_status }}" aria-label="{{ translate('at_the_channel') }}: {{ $mapping->external_status }}">?</button>@endif</dd></div>
                         @if ($mapping->external_package_id !== '')<div><dt>{{ translate('package') }}</dt><dd><bdi>{{ $mapping->external_package_id }}</bdi></dd></div>@endif
                         <div><dt>{{ translate('fulfillment_mode') }}</dt><dd>{{ translate($mode->labelKey()) }}@if ($mapping->fulfillment_channel_raw) <small dir="ltr">{{ $mapping->fulfillment_channel_raw }}</small>@endif
                             @if ($mode->value === 'unknown')<small>{{ $labels->orderReason('unknown_fulfillment_mode') }}</small>@endif</dd></div>

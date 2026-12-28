@@ -89,7 +89,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "Warehouses as a rack of doors, the chosen house with its taps to the channels, and a shelf for every product code whose bar is as long as its stock is beside the fullest shelf: what is there, what is promised and what is left to offer."
+        "composed": "Warehouses as a rack of doors, the chosen house with its taps to the channels, and a shelf for every product code whose bar is as long as its stock is beside the usual shelf of the page: what is there, what is promised and what is left to offer."
     },
     "resources/views/admin-views/sales-channels/listing.blade.php": {
         "name": "Put this product on a channel",
