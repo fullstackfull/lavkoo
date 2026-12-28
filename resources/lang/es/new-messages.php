@@ -14446,4 +14446,6 @@ return [
 	'change_the_links' => 'Cambiar los enlaces',
 	'no_link_to_social_media_yet' => 'Aún no hay enlaces a redes',
 	'days_since_the_addition' => 'días desde que se añadió',
+	'from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_until_day' => 'Desde que llega el pedido, el cliente puede pedir el reembolso hasta el día',
+	'if_enabled_the_zip_field_is_asked_for_in_every_address_form' => 'Si se activa, todos los formularios de dirección piden el código postal.',
 ];

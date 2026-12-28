@@ -1,7 +1,6 @@
 let businessIdentity = $('.business-identity');
 businessIdentity.on('change', function(){
-    let value = $(this).val();
-    $('.identity-number').empty().html(value)
+    $('.identity-number').text($(this).closest('label').text().trim());
 });
 businessIdentity.on('dblclick',function (){
     let isChecked = $(this).prop('checked');

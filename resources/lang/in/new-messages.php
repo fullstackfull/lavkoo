@@ -7131,4 +7131,6 @@ return [
 	'change_the_links' => 'लिंक बदलें',
 	'no_link_to_social_media_yet' => 'अभी कोई सोशल लिंक नहीं',
 	'days_since_the_addition' => 'जोड़े जाने के बाद दिन',
+	'from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_until_day' => 'ऑर्डर पहुँचने के दिन से ग्राहक पैसे वापस माँग सकता है, आखिरी दिन',
+	'if_enabled_the_zip_field_is_asked_for_in_every_address_form' => 'चालू करने पर हर पते के फ़ॉर्म में ज़िप या पोस्टल कोड माँगा जाएगा।',
 ];

@@ -7280,4 +7280,6 @@ return [
 	'change_the_links' => 'লিংক বদলান',
 	'no_link_to_social_media_yet' => 'এখনও কোনো সোশ্যাল লিংক নেই',
 	'days_since_the_addition' => 'যোগ করার পর কত দিন',
+	'from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_until_day' => 'অর্ডার পৌঁছানোর দিন থেকে গ্রাহক টাকা ফেরত চাইতে পারেন, শেষ দিন',
+	'if_enabled_the_zip_field_is_asked_for_in_every_address_form' => 'চালু করলে প্রতিটি ঠিকানার ফর্মে জিপ বা পোস্টাল কোড চাওয়া হবে।',
 ];

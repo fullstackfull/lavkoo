@@ -5719,7 +5719,7 @@ return [
 	'Set_the_minimum_increment_amount_for_bidding_on_this_product._Otherwise,_the_checkout_process_would_not_start' => 'Set the minimum increment amount for bidding on this product. Otherwise, the checkout process would not start',
 	'Set_the_minimum_order_quantity_that_customers_must_choose._Otherwise,_the_checkout_process_would_not_start' => 'Set the minimum order quantity that customers must choose. Otherwise, the checkout process would not start',
 	'Set_the_number_of_days_a_customer_can_request_a_refund_after_delivered_an_order._Set_0_to_disable_refund_requests.' => 'Set the number of days a customer can request a refund after delivered an order. Set 0 to disable refund requests.',
-	'Set_the_refund_validity_to_0_days_to_disable_the_refund_option_for_customers.' => 'Set the refund validity to 0 days to disable the refund option for customers.',
+	'Set_the_refund_validity_to_0_days_to_disable_the_refund_option_for_customers.' => 'Write 0 if you do not take requests for a refund.',
 	'Set_the_selling_price_for_each_unit_of_this_product._This_starting_price_section_would_not_be_applied_if_you_set_a_variation_wise_price' => 'Set the selling price for each unit of this product. This starting price section would not be applied if you set a variation wise price',
 	'Set_the_starting_bid_price_for_this_auction._Bidding_will_begin_from_this_amount.' => 'Set the starting bid price for this auction. Bidding will begin from this amount.',
 	'Set_the_starting_price_for_this_product.' => 'Set the starting price for this product.',
@@ -18020,4 +18020,6 @@ return [
 	'change_the_links' => 'Change the links',
 	'no_link_to_social_media_yet' => 'No link to social media yet',
 	'days_since_the_addition' => 'days since it was added',
+	'from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_until_day' => 'From the day an order arrives, the customer may ask for a refund until day',
+	'if_enabled_the_zip_field_is_asked_for_in_every_address_form' => 'If enabled, every address form asks for the ZIP or postal code.',
 ];

@@ -18,3 +18,6 @@
 @media (max-width: 1199px) { .k-where { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 @media (max-width: 767px) { .k-where__add { grid-template-columns: minmax(0, 1fr); padding: 16px; > .form-group.form-group { grid-column: 1; } .k-btn { margin: 0 0 4px; } } .k-stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .k-where__seek { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .k-stamp { transition: none; &:hover { transform: none; } } }
+// the three fields of a row are one height, and what they ask for can be read in the dark as well
+.k-where__add { select.form-select, .form-select, .select2-container .select2-selection.select2-selection--multiple, .bootstrap-tagsinput { min-height: 46px !important; } .bootstrap-tagsinput > input::placeholder { color: var(--p-muted) !important; opacity: 1; } }
+body.v2-active .k-where__add .select2-container--default { .select2-selection--multiple .select2-selection__arrow { inset-inline-end: 9px !important; } textarea.select2-search__field { font-family: inherit; } .select2-selection--multiple .select2-selection__arrow b { border: solid var(--p-text-2); border-width: 0 1.8px 1.8px 0; border-radius: 1px; width: 8px; height: 8px; margin: -7px 0 0 -4px; transform: rotate(45deg); } }
