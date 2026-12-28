@@ -17137,4 +17137,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'لا يمكن إرسال الملف قبل رفع الحدّين على الخادم، ويضبطهما من يدير الاستضافة',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'الخادم لا يقبل ملفًا بهذا الحجم بعد',
 	'who_shows_this_key' => 'من يستخدمه',
+	'my_card' => 'بطاقتي',
+	'my_password' => 'كلمة مروري',
+	'so_those_who_work_with_you_know_you' => 'هكذا يعرفك من يعمل معك',
+	'choose_one_that_you_use_nowhere_else' => 'اختر كلمة لا تستخدمها في أي مكان آخر',
+	'you_need_the_new_one_from_the_next_sign_in' => 'ستحتاج إلى الكلمة الجديدة من تسجيل الدخول القادم',
+	'what_opens_for_you' => 'ما يُفتح لك',
+	'write_it_once_more' => 'اكتبها مرة أخرى',
 ];

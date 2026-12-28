@@ -187,9 +187,10 @@ class ARidersMoneyIsKeptInEachCurrencyTest extends TestCase
 
         $screens = $this->theScreensOfThePanels(withdrawalId: 1);
         foreach ([
-            'the overview of the platform' => ['SR100.00<br>KD0.500', 'SR20.00<br>KD1.250', 'SR0.00<br>KD0.750'],
+            // The platform gives each money lines of its own, and the shop writes the moneys under each other.
+            'the overview of the platform' => ['>SR100.00<', '>KD0.500<', '>Earned in all</dt><dd class="k-num">SR20.00<', '>Earned in all</dt><dd class="k-num">KD1.250<', '>Pending withdraw</dt><dd class="k-num">SR0.00<', '>Pending withdraw</dt><dd class="k-num">KD0.750<'],
             'the earnings, to the platform' => ['SR20.00<br>KD1.250', 'SR100.00<br>KD0.500'],
-            'the cash, to the platform' => ['SR100.00<br>KD0.500', 'KD10.000'],
+            'the cash, to the platform' => ['>SR100.00<', '>KD0.500<', '>KD10.000<'],
             'the overview of the shop' => ['SR100.00<br>KD0.500', 'SR20.00<br>KD1.250', 'SR0.00<br>KD0.750'],
             'the earnings, to the shop' => ['SR20.00<br>KD1.250'],
             'the cash, to the shop' => ['SR100.00<br>KD0.500', 'KD10.000'],
@@ -210,14 +211,19 @@ class ARidersMoneyIsKeptInEachCurrencyTest extends TestCase
         foreach ([$this->adminCashScreen(), $this->vendorCashScreen()] as $html) {
             $this->assertStringContainsString('<input type="hidden" name="currency_code" value="KWD">', $html);
             $this->assertStringNotContainsString('<select name="currency_code"', $html);
+            $this->assertStringNotContainsString('<input type="radio" name="currency_code"', $html);
         }
 
         $this->deliver(self::SAUDI_ORDER);
-        foreach ([$this->adminCashScreen(), $this->vendorCashScreen()] as $html) {
-            $this->assertStringContainsString('<select name="currency_code"', $html);
-            $this->assertStringContainsString('<option value="SAR">', $html);
-            $this->assertStringContainsString('<option value="KWD">', $html);
-        }
+        $platform = $this->adminCashScreen();
+        $this->assertStringNotContainsString('<input type="hidden" name="currency_code"', $platform);
+        $this->assertStringContainsString('<input type="radio" name="currency_code" value="SAR" required', $platform);
+        $this->assertStringContainsString('<input type="radio" name="currency_code" value="KWD" required', $platform);
+
+        $shop = $this->vendorCashScreen();
+        $this->assertStringContainsString('<select name="currency_code"', $shop);
+        $this->assertStringContainsString('<option value="SAR">', $shop);
+        $this->assertStringContainsString('<option value="KWD">', $shop);
     }
 
     /** The two files: the rider's totals in each currency, and every order and every request in its own. */
@@ -249,7 +255,8 @@ class ARidersMoneyIsKeptInEachCurrencyTest extends TestCase
         $this->assertSame(['26.667', '10.500'], [$this->held('cash_in_hand'), $this->held('cash_in_hand', 'KWD')]);
 
         $screen = $this->adminCashScreen();
-        $this->assertStringContainsString('SR100.00<br>KD10.500', $screen);
+        $this->assertStringContainsString('data-held="SR100.00"', $screen);
+        $this->assertStringContainsString('data-held="KD10.500"', $screen);
         $this->assertSame(
             ['SAR' => 100, 'KWD' => 10.5],
             collect($this->riderApi('get', 'info')->json('balances_by_currency'))->pluck('cash_in_hand', 'currency_code')->all(),
