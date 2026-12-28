@@ -8975,8 +8975,6 @@ return [
 	'everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything' => 'هذه الصفحة للفحص فقط ولا تغيّر شيئًا مما يراه العملاء.',
 	'everything_requiring_immediate_attention_is_currently_under_control' => 'كل ما يحتاج تدخلاً فورياً تحت السيطرة حالياً.',
 	'everything_you_your_staff_and_your_api_keys_did_and_everything_the_platform_recorded_about_your_shop' => 'كل ما فعلته أنت وموظفوك ومفاتيح الربط، وما سجّلته المنصة عن متجرك',
-	'everything_requiring_immediate_attention_is_currently_under_control' => 'كل ما يحتاج تدخلًا فوريًا تحت السيطرة حاليًا.',
-	'everything_you_your_staff_and_your_api_keys_did_and_everything_the_platform_recorded_about_your_shop' => 'كل ما فعلته أنت وموظفوك ومفاتيح الواجهة البرمجية — وكل ما سجّلته المنصة عن متجرك',
 	'every_5xx_is_traced' => 'يُتتبَّع كل رد من فئة 5xx',
 	'every_banner_the_theme_shows_arranged_exactly_as_the_storefront_lays_it_out_click_a_picture_to_edit_its_banner_or_open_its_section_in_the_builder' => 'كل بانر يعرضه الثيم، مرتّبًا تمامًا كما تعرضه واجهة المتجر. اضغط على أي صورة لتعديل بانرها، أو افتح قسمها في المحرر.',
 	'every_change_carries_the_balance_it_left_behind_the_log_reads_without_replaying_it' => 'كل تغيير يحمل الرصيد الناتج عنه — يُقرأ السجل دون إعادة تشغيله.',
