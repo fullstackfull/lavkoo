@@ -1,11 +1,7 @@
-// Coming in, and the pages of an account: the list beside them, the profile, addresses, messages, what is kept.
+// The pages of an account: the list beside them, the profile, addresses, messages, what is kept.
 @import "../mixins";
 
-// Sign in and sign up
-body.lk .login-card img[src*="user-vector"] { width: 76px; height: 76px; padding: 0; content: url("../../brand/lavkoo-monogram-green.svg"); object-fit: contain; }
-html[data-lk-mode="dark"] body.lk .login-card img[src*="user-vector"] { content: url("../../brand/lavkoo-monogram-ivory.svg"); }
 body.lk .login-card, body.lk .__sign-up-form, body.lk :is(.container):has(> .login-card) > .login-card { border-radius: var(--lk-r-glass) !important; }
-body.lk .login-card img[src*="svg"], body.lk .login-card .mx-auto svg { max-height: 76px; }
 
 // Account
 body.lk .__customer-sidebar { padding: 14px !important; border: var(--lk-hairline) !important; border-radius: var(--lk-r-card) !important; box-shadow: none !important; }
@@ -70,11 +66,6 @@ body.lk .wallet-card-bg { right: auto; inset-inline-end: 12px; width: 46%; objec
 body.lk .__customer-sidebar > .border-bottom:last-child, body.lk .__customer-sidebar .border-bottom:not(:has(~ *)) { display: none; }
 @media (max-width: 991.98px) { body.lk:has(.lk-chat.is-reading) .floating-btn-grp { position: absolute; inset: 100px auto auto 66px; }  }
 
-// ---- a forgotten password: the same sheet as coming in ---------------------------------------------------------------------------------------------------
-body.lk .lk-recover { padding: 28px 22px; h2 { margin: 0 0 10px !important; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); } > p { color: var(--lk-muted-text); } .btn--primary { width: 100%; } }
-body.lk .lk-recover__steps { display: grid; gap: 14px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step;
-  li { display: flex; align-items: center; gap: 12px; counter-increment: step; &::before { content: counter(step); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lk-surface-alt); color: var(--lk-text); font-weight: 700; } } }
-
 body.lk .user-profile-container .bg-white, body.lk .bg-sm-white { border-radius: var(--lk-r-card) !important; background: var(--lk-surface) !important; }
 
 body.lk .bg-aliceblue { background-color: var(--lk-surface-alt) !important; }
@@ -102,17 +93,9 @@ body.lk .lk-door {
 body.lk :is(.__customer-profile, .col-lg-3:has(> .__customer-sidebar) + section) :is(h1, h2, h3, h4, h5):is(.fs-16, .fs-18, .fs-20).font-bold:not(.text-capitalize.fs-16.font-bold:only-child) { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.65rem) !important; }
 @media (max-width: 767.98px) { body.lk .user-profile-container > .row { margin-inline: 12px; } }
 
-// ---- coming in: a calm picture beside the form --------------------------------------------------------------------------------------------------------------------
-@media (min-width: 992px) {
-  body.lk .container > .login-card, body.lk .container > .row > .login-card { position: relative; max-width: 1080px !important; width: 100%; margin-inline: auto; padding: 56px clamp(36px, 4vw, 64px); padding-inline-start: calc(40% + clamp(36px, 4vw, 64px)); min-height: 560px; flex: 0 0 auto; align-content: center; box-shadow: var(--lk-shadow-2);
-    &::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 14px; width: calc(40% - 14px); border-radius: calc(var(--lk-r-glass) - 8px); background: url("../../brand/lavkoo-monogram-ivory.svg") center / 118px auto no-repeat, #053522 url("../../scene/dark-tall.webp") center / cover no-repeat; }
-    form { max-width: none; } }
-}
-
 // ---- small things that kept an older colour ------------------------------------------------------------------------------------------------------------------------
 body.lk .ticket-box { border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface-alt); p { color: var(--lk-muted-text); font-size: calc(13px * var(--lk-scale, 1)); } .ticket-border { border-color: var(--lk-border); &::before, &::after { background: var(--lk-surface); } } }
 
-@media (min-width: 992px) { body.lk .container > .row > .login-card.col-md-9 { max-width: 1180px !important; padding-inline-start: calc(30% + 40px); &::before { width: calc(30% - 14px); } } }
 
 // A button that is only an icon is a circle
 body.lk .profile-aside-btn, body.lk .lk-order__invoice { flex: none; aspect-ratio: 1; min-width: 44px; padding: 0 !important; display: inline-grid; place-items: center; border-radius: 50% !important; }

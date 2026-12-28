@@ -40,7 +40,7 @@
                         @endif
                     </td>
                     <td><span class="k-line-paid">{{ ucwords(translateIfKnown(str_replace('_', ' ', $transaction['payment_method']))) }}
-                        <small><i @class(['k-mark', 'k-mark--delivered' => $transaction['payment_status'] == 'disburse', 'k-mark--waiting' => $transaction['payment_status'] != 'disburse']) aria-hidden="true"></i>{{ translate(str_replace('_', ' ', $transaction['payment_status'])) }}</small></span></td>
+                        <small><i @class(['k-mark', 'k-mark--delivered' => $transaction['payment_status'] == 'disburse', 'k-mark--waiting' => $transaction['payment_status'] != 'disburse']) aria-hidden="true"></i>{{ match ($transaction['payment_status']) { 'disburse' => translate('settled_already'), 'hold' => translate('still_to_be_settled'), default => translate(str_replace('_', ' ', $transaction['payment_status'])) } }}</small></span></td>
                     <td class="k-table__num">{{ orderMoney(order: $transaction, amount: $transaction['order_amount']) }}</td>
                     <td class="k-table__num" @if (!(float) $transaction['admin_commission']) data-k-nothing @endif>{{ orderMoney(order: $transaction, amount: $transaction['admin_commission']) }}</td>
                     <td @class(['k-table__num k-cell--total k-cell--stays', 'is-below' => $transaction['vendor_net_income'] < 0])>{{ orderMoney(order: $transaction, amount: $transaction['vendor_net_income']) }}</td>

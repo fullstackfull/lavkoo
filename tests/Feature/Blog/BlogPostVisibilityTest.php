@@ -108,6 +108,18 @@ class BlogPostVisibilityTest extends TestCase
             ->assertSee('Live Title');
     }
 
+    /** The page of what is read most lists what readers can open, and nothing that is still being written. */
+    public function test_the_page_of_what_is_read_most_leaves_out_what_was_never_published(): void
+    {
+        $this->insertPost(slug: 'live-post', status: self::ACTIVE, isPublished: 1, liveTitle: 'Live Title');
+        $this->insertPost(slug: 'written-post', status: self::ACTIVE, isPublished: 0, liveTitle: 'Still Written');
+
+        $this->get('/popular-blog')
+            ->assertOk()
+            ->assertViewHas('popularBlogList', fn ($articles): bool => $articles->pluck('slug')->all() === ['live-post'])
+            ->assertDontSee('Still Written');
+    }
+
     /**
      * The two blog routes a visitor reaches with ?locale= in the address. `FrontendBlogService::getCheckLocale()` walks the `language`
      * business setting to find the code that was asked for, and this world has no `language` row -- a fresh or partially configured

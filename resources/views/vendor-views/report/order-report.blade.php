@@ -7,7 +7,7 @@
     <x-k.area name="reports" script />
     <x-k.area name="shop-books" />
     <div class="content container-fluid k-report-page" data-k-report>
-        <x-k.page-header :title="translate('order_report')" :subtitle="translate('what_your_orders_brought_in') . ', ' . $period->inWords()" />
+        <x-k.page-header :title="translate('order_report')" :subtitle="\App\Http\Controllers\Admin\OperationalCosts\CostLabels::listed([translate('what_your_orders_brought_in'), $period->inWords()])" />
 
         <form action="{{ url()->current() }}" id="form-data" method="GET" class="k-report-ask">
             @include('admin-views.report.partials._period')

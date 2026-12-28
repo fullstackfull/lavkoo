@@ -2,7 +2,8 @@
     use Modules\Blog\app\Services\WhatIsInTheMagazine;
 
     $isAskedFor = $state || $searchValue !== '' || $filters['publish_date'] !== '' || (!empty($filters['category_id']) && $filters['category_id'] != 'all');
-    $liesOpen = $opening && !$isAskedFor && !$sorting->isAsked() && $blogs->currentPage() === 1;
+    $isShut = $isAskedFor || $sorting->isAsked() || $blogs->currentPage() > 1;
+    $liesOpen = $opening && !$isShut;
     $others = $liesOpen ? $blogs->getCollection()->reject(fn ($blog) => $blog->id === $opening->id)->values() : $blogs->getCollection();
     // Three stand beside each other; as many are laid out wide as the last row would miss, and three more in a long list.
     $printed = $others->where('is_published', 1)->pluck('id')->values();

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Blog\app\Models\Blog;
+use Modules\Blog\app\Models\BlogCategory;
 use Modules\Blog\app\Services\WhatIsInTheMagazine;
 use Tests\Support\BuildsBlogSchema;
 use Tests\TestCase;
@@ -62,8 +63,9 @@ class TheMagazineIsCountedAndSearchedTest extends TestCase
     public function test_an_article_is_found_by_its_title_in_any_language_its_writer_and_its_category(): void
     {
         DB::table('blog_translations')->insert(['translation_type' => Blog::class, 'translation_id' => 2, 'locale' => 'sa', 'key' => 'title', 'value' => 'كريمات الشتاء']);
+        DB::table('blog_translations')->insert(['translation_type' => BlogCategory::class, 'translation_id' => 1, 'locale' => 'sa', 'key' => 'name', 'value' => 'العناية بالبشرة']);
 
-        foreach (['label' => [1], 'الشتاء' => [2], 'Lina' => [4], 'Skin' => [1], 'nowhere' => [], '' => [1, 2, 3, 4]] as $words => $found) {
+        foreach (['label' => [1], 'الشتاء' => [2], 'Lina' => [4], 'Skin' => [1], 'بالبشرة' => [1], 'nowhere' => [], '' => [1, 2, 3, 4]] as $words => $found) {
             $this->assertSame($found, WhatIsInTheMagazine::search(articles: Blog::query(), words: (string) $words)->orderBy('id')->pluck('id')->all(), (string) $words);
         }
     }
