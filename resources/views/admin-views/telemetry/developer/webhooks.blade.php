@@ -24,7 +24,7 @@
             <div><dt>{{ translate('it_is_made_with') }}</dt><dd><code dir="ltr">{{ $signature['algorithm'] ?? '' }}</code></dd></div>
             <div><dt>{{ translate('it_is_made_of') }}</dt><dd>{{ translate($signature['signed_over'] ?? '') }}</dd></div>
             <div><dt>{{ translate('the_secret') }}</dt><dd>{{ translate($signature['secret_shown'] ?? '') }}</dd></div>
-            <div><dt>{{ translate('also_sent_along') }}</dt><dd>@foreach ($signature['other_headers'] ?? [] as $other)<code dir="ltr">{{ $other }}</code> @endforeach</dd></div>
+            <div><dt>{{ translate('also_sent_along') }}</dt><dd class="k-apart">@foreach ($signature['other_headers'] ?? [] as $other)<code dir="ltr">{{ $other }}</code> @endforeach</dd></div>
         </x-k.facts>
     </section>
     <section>

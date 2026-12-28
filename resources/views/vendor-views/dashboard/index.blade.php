@@ -5,87 +5,62 @@
 @endpush
 
 @section('content')
-    <div class="content container-fluid k-overview">
-        <x-k.page-header :title="translate('welcome').' '.auth('seller')->user()->f_name.' '.auth('seller')->user()->l_name"
-                         :subtitle="translate('monitor_your_business_analytics_and_statistics').'.'">
+    <x-k.area name="shop-day" script />
+    <div class="content container-fluid k-morning">
+        <x-k.page-header :title="translate('welcome').' '.auth('seller')->user()->f_name.' '.auth('seller')->user()->l_name" :subtitle="dateForItsReaders(now(), 'l j F')">
             <x-slot:actions>
-                <label class="sr-only" for="statistics_type">{{ translate('Business_Analytics') }}</label>
-                <select class="custom-select w-auto" id="statistics_type" name="statistics_type">
-                    <option value="overall" {{ session('vendor_statistics_type') == 'overall' ? 'selected' : '' }}>{{ translate('Overall_Statistics') }}</option>
-                    <option value="today" {{ session('vendor_statistics_type') == 'today' ? 'selected' : '' }}>{{ translate('Today_Statistics') }}</option>
-                    <option value="this_week" {{ session('vendor_statistics_type') == 'this_week' ? 'selected' : '' }}>{{ translate('This_Week_Statistics') }}</option>
-                    <option value="this_month" {{ session('vendor_statistics_type') == 'this_month' ? 'selected' : '' }}>{{ translate('This_Month_Statistics') }}</option>
-                    <option value="this_year" {{ session('vendor_statistics_type') == 'this_year' ? 'selected' : '' }}>{{ translate('This_Year_Statistics') }}</option>
-                </select>
                 <x-k.button :href="route('vendor.products.list', ['type' => 'all'])" icon="catalog">{{ translate('products') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
 
-        <div class="k-overview__now">
-            @include('vendor-views.partials._operational-kpis')
-            <div class="k-overview__part" id="order_stats">
-                @include('vendor-views.partials._dashboard-order-status', ['orderStatus' => $dashboardData['orderStatus']])
+        <section class="k-pane k-night k-stage k-packing" aria-labelledby="k-packing-name">
+            <header class="k-packing__head">
+                <h2 id="k-packing-name">{{ translate('on_your_packing_table') }}</h2>
+                <label class="visually-hidden" for="statistics_type">{{ translate('period') }}</label>
+                <select class="k-pick" id="statistics_type" name="statistics_type">
+                    <option value="overall" {{ session('vendor_statistics_type') == 'overall' ? 'selected' : '' }}>{{ translate('Overall_Statistics') }}</option>
+                    <option value="today" {{ session('vendor_statistics_type') == 'today' ? 'selected' : '' }}>{{ translate('orders_of_today') }}</option>
+                    <option value="this_week" {{ session('vendor_statistics_type') == 'this_week' ? 'selected' : '' }}>{{ translate('orders_of_this_week') }}</option>
+                    <option value="this_month" {{ session('vendor_statistics_type') == 'this_month' ? 'selected' : '' }}>{{ translate('orders_this_month') }}</option>
+                    <option value="this_year" {{ session('vendor_statistics_type') == 'this_year' ? 'selected' : '' }}>{{ translate('orders_of_this_year') }}</option>
+                </select>
+            </header>
+            <div id="order_stats" aria-live="polite">
+                @include('vendor-views.partials._dashboard-order-status', ['orderStatus' => $dashboardData['orderStatus'], 'parcels' => $dashboardData['parcels']])
             </div>
-        </div>
+        </section>
 
-        @include('vendor-views.partials._dashboard-wallet-status', ['dashboardData' => $dashboardData])
+        @include('vendor-views.partials._operational-kpis')
+
+        <div @class(['k-morning__money', 'is-many' => count($account) > 1])>
+            <div id="earn-statistics-div">
+                @include('vendor-views.dashboard.partials.earning-statistics')
+            </div>
+            @include('vendor-views.partials._dashboard-wallet-status', ['dashboardData' => $dashboardData])
+        </div>
 
         @if(!empty($dashboardData['auction_wallet_visible']))
             @include('vendor-views.partials._dashboard-auction-wallet-status', ['dashboardData' => $dashboardData])
         @endif
 
-        <div id="earn-statistics-div">
-            @include('vendor-views.dashboard.partials.earning-statistics')
-        </div>
-
-        <div class="k-overview__leaders">
-            @include('vendor-views.partials._top-selling-products', ['topSell' => $dashboardData['topSell']])
+        @include('vendor-views.partials._top-selling-products', ['topSell' => $dashboardData['topSell']])
+        <div class="k-morning__loved">
             @include('vendor-views.partials._top-rated-products', ['topRatedProducts' => $dashboardData['topRatedProducts']])
             @include('vendor-views.partials._top-rated-delivery-man', ['topRatedDeliveryMan' => $dashboardData['topRatedDeliveryMan']])
         </div>
 
-        <div class="modal fade" id="balance-modal" tabindex="-1" aria-labelledby="balanceModalLabel" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="balanceModalLabel">{{ translate('withdraw_Request') }}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-
-                    <form action="{{ route('vendor.dashboard.withdraw-request') }}" method="post" class="d-flex flex-column flex-grow-1 max-h-100vh-150px">
-                        @csrf
-
-                        @include("vendor-views.withdraw._withdraw-request-form")
-
-                        <div class="modal-footer p-3 border-top bg-white d-flex flex-nowrap gap-1">
-                            <button type="button" class="btn btn-secondary w-100" data-dismiss="modal">
-                                {{ translate('close') }}
-                            </button>
-                            <button type="submit" class="btn btn--primary w-100">
-                                {{ translate('Send_Request') }}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+        <x-k.dialog id="balance-modal" :title="translate('draw_your_balance')">
+            <form action="{{ route('vendor.dashboard.withdraw-request') }}" method="post" class="k-draw">
+                @csrf
+                @include("vendor-views.withdraw._withdraw-request-form")
+                <footer class="k-draw__end">
+                    <button type="submit" class="k-btn k-btn--primary">{{ translate('Send_Request') }}</button>
+                    <button type="button" class="k-btn" data-dismiss="modal">{{ translate('close') }}</button>
+                </footer>
+            </form>
+        </x-k.dialog>
     </div>
-    <span id="withdraw-method-url" data-url="{{ route('vendor.dashboard.method-list') }}"></span>
     <span id="order-status-url" data-url="{{ route('vendor.dashboard.order-status', ['type' => ':type']) }}"></span>
-    <span id="seller-text" data-text="{{ translate('vendor')}}"></span>
-    <span id="in-house-text" data-text="{{ translate('In-house')}}"></span>
-    <span id="customer-text" data-text="{{ translate('customer')}}"></span>
-    <span id="store-text" data-text="{{ translate('store')}}"></span>
-    <span id="product-text" data-text="{{ translate('product')}}"></span>
-    <span id="order-text" data-text="{{ translate('order')}}"></span>
-    <span id="brand-text" data-text="{{ translate('brand')}}"></span>
-    <span id="business-text" data-text="{{ translate('business')}}"></span>
-    <span id="customers-text" data-text="{{ $dashboardData['customers'] }}"></span>
-    <span id="products-text" data-text="{{ $dashboardData['products'] }}"></span>
-    <span id="orders-text" data-text="{{ $dashboardData['orders'] }}"></span>
-    <span id="brands-text" data-text="{{ $dashboardData['brands'] }}"></span>
 @endsection
 
 @push('script_2')

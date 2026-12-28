@@ -27,7 +27,7 @@ class HelpTopicController extends BaseController
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
         $searchValue = $request->searchValue ?? '';
-        $helps = $this->helpTopicRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: ['type' => 'default'],dataLimit: 10);
+        $helps = $this->helpTopicRepo->getListWhere(orderBy: ['ranking' => 'asc'], searchValue: $searchValue, filters: ['type' => 'default'],dataLimit: 10);
         return view('admin-views.pages-and-media.help-topics.list', compact('helps'));
     }
 
@@ -78,7 +78,7 @@ class HelpTopicController extends BaseController
             'question' => $request['question'],
             'answer' => $request['answer'],
             'ranking' => $request['ranking'],
-            'status' => $request->get('status', 0),
+            ...$request->has('status') ? ['status' => $request['status']] : [],
         ]);
         ToastMagic::success(translate('FAQ_Update_successfully'));
         return back();

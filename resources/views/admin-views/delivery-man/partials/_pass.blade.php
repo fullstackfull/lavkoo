@@ -13,10 +13,10 @@
     <div class="k-lanyard__card">
         <i class="k-lanyard__hole" aria-hidden="true"></i>
         <x-k.avatar :name="$name" :src="$deliveryMan['image'] ? getStorageImages(path: $deliveryMan->image_full_url, type: 'backend-profile') : null" />
-        <h2 dir="auto">{{ $name }}</h2>
+        <h2><bdi>{{ $name }}</bdi></h2>
         <p class="k-lanyard__stand"><i aria-hidden="true"></i>{{ $standName }}</p>
         <ul>
-            <li><x-k.icon name="phone" :size="15" /><a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a></li>
+            @if ($phone)<li><x-k.icon name="phone" :size="15" /><a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a></li>@endif
             @if ($deliveryMan['email'])<li><x-k.icon name="mail" :size="15" /><a dir="ltr" href="mailto:{{ $deliveryMan['email'] }}">{{ $deliveryMan['email'] }}</a></li>@endif
             @if ($deliveryMan['created_at'])<li><x-k.icon name="clock" :size="15" /><span>{{ translate('with_us_since') }} {{ dateForItsReaders($deliveryMan['created_at'], 'F Y') }}</span></li>@endif
         </ul>

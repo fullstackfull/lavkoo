@@ -152,7 +152,7 @@ body.v2-active .alert { border-radius: 16px; }
 body.v2-active .dropdown-menu:not(.v2-dropdown-menu) { background: var(--p-pane-over); border: 1px solid var(--p-line); border-radius: 18px; box-shadow: var(--p-float); padding: 6px; }
 body.v2-active .dropdown-menu .dropdown-item { border-radius: 13px; padding: 9px 12px; color: var(--p-text-2); font-size: 14px; }
 body.v2-active .dropdown-menu .dropdown-item:is(:hover, :focus, .active) { background: var(--p-tint); color: var(--p-text); }
-#{$page} .pagination { gap: 4px; }
+#{$page} .pagination { flex-wrap: wrap; gap: 4px; }
 #{$page} .page-link { border: 0; border-radius: 18px !important; min-width: 36px; min-height: 36px; display: inline-grid; place-items: center; background: transparent; color: var(--p-text-2); font-weight: 600; }
 #{$page} .page-link:hover { background: var(--p-fill-2); }
 #{$page} .page-item.active .page-link { background: var(--p-lamp); color: var(--p-lamp-ink); }
@@ -280,6 +280,9 @@ body.v2-active .v2-main .change-profile-image-icon { background-color: var(--p-s
 // ---- the text editor
 body.v2-active .v2-main .ql-toolbar.ql-snow { background-color: var(--p-surface-2); border-color: var(--p-line-strong); border-radius: 12px 12px 0 0; }
 body.v2-active .v2-main .ql-container.ql-snow { background-color: var(--p-surface); border-color: var(--p-line-strong); border-radius: 0 0 12px 12px; color: var(--p-text); font-family: inherit; .ql-editor.ql-blank::before { color: var(--p-muted); font-style: normal; } }
+// The bar of the text, whose lists carry their mark at the end in both directions.
+body.v2-active .v2-main .ql-toolbar .ql-picker-label { display: flex; align-items: center; padding-inline: 8px 4px; }
+body.v2-active .v2-main .ql-toolbar .ql-picker:not(.ql-color-picker, .ql-icon-picker) .ql-picker-label > svg { position: static; margin: 0; margin-inline-start: auto; }
 [data-k-theme="dark"] body.v2-active .v2-main .ql-snow {
   &.ql-toolbar button, .ql-picker-label { color: var(--p-text-2); }
   .ql-stroke { stroke: var(--p-text-2); }

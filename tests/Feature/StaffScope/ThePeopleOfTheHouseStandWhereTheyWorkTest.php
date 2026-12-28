@@ -13,6 +13,7 @@ use App\Services\Staff\StaffByMarket;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Theme\ThemePermissionService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\TestCase;
@@ -73,6 +74,19 @@ class ThePeopleOfTheHouseStandWhereTheyWorkTest extends TestCase
 
         $this->assertSame(1, app(StaffByMarket::class)->markets()['SA']['people']);
         $this->assertContains(3, app(StaffByMarket::class)->idsOf(market: StaffByMarket::EVERYWHERE)->pluck('id')->all());
+    }
+
+    public function test_everybody_works_everywhere_before_the_table_of_the_markets_is_there(): void
+    {
+        Schema::drop(StaffCountryScope::TABLE);
+        $this->app->forgetInstance(StaffCountryScope::class);
+        $byMarket = app(StaffByMarket::class);
+        $employees = Admin::query()->where('id', '!=', 1)->get();
+
+        $this->assertSame([], $byMarket->markets());
+        $this->assertSame($employees->count(), $byMarket->everywhere());
+        $this->assertSame([null], array_values(array_unique($byMarket->of(employees: $employees))));
+        $this->assertSame([], $byMarket->rolesOf(employee: $employees->first()));
     }
 
     public function test_every_role_says_how_many_people_have_it_without_the_first_account(): void

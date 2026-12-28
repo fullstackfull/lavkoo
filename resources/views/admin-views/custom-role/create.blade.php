@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('roles_and_what_they_open'))
+@section('title', translate('roles_and_permissions'))
 
 @section('content')
     @php
@@ -13,12 +13,32 @@
     @endphp
     <x-k.area name="team" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('who_opens_which_door')" :subtitle="translate('employee_Roles') . ': ' . count($roles)">
+        <x-k.page-header :title="translate('roles_and_permissions')" :subtitle="translate('who_opens_which_door')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download" :href="route('admin.custom-role.export', ['searchValue' => request('searchValue')])">{{ translate('export') }}</x-k.button>
-                <x-k.button icon="plus" href="#new-role">{{ translate('a_new_role') }}</x-k.button>
+                <x-k.button variant="primary" icon="plus" data-k-make>{{ translate('a_new_role') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
+
+        <x-k.maker :open="($search === '' && count($roles) === 0) || $errors->any() || old('name') !== null">
+            <x-k.bench class="k-joining">
+                <form id="submit-create-role" method="post" action="{{ route('admin.custom-role.store') }}"
+                      class="k-pane k-sheet form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate data-k-first-what-is-wrong data-k-rights>
+                    @csrf
+                    <x-k.part :title="translate('a_new_role')" :lead="translate('name_it_after_the_work_not_after_the_person')">
+                        <x-k.field class="k-joining__name" :label="translate('role_name')" for="name" required>
+                            <input type="text" name="name" class="form-control" id="name" value="{{ old('name') }}" data-required-msg="{{translate('name_field_is_required')}}" placeholder="{{ translate('for_example_the_order_desk') }}" required>
+                        </x-k.field>
+                    </x-k.part>
+                    @include('admin-views.custom-role.partials._rights', ['held' => (array) old('modules', [])])
+                    <x-k.step-up id="role-add" action="role_change" class="k-own-word" />
+                    <x-k.save making>
+                        <button type="submit" class="k-btn k-btn--primary">{{ translate('add_this_role') }}</button>
+                    </x-k.save>
+                </form>
+                <x-slot:side><x-k.look :title="translate('what_this_role_opens')">@include('admin-views.custom-role.partials._plate', ['held' => (array) old('modules', [])])</x-k.look></x-slot:side>
+            </x-k.bench>
+        </x-k.maker>
 
         <form action="{{ url()->current() }}" method="GET" class="k-search k-corridor__search" role="search">
             <x-k.icon name="search" :size="15" />
@@ -26,7 +46,7 @@
         </form>
 
         @if(count($roles)==0)
-            <x-k.empty icon="key" :title="$search === '' ? translate('no_role_yet') : translate('no_role_has_this_name')" :text="$search === '' ? translate('write_the_first_role_below') : null" />
+            <x-k.empty icon="key" :title="$search === '' ? translate('no_role_yet') : translate('no_role_has_this_name')" />
         @else
             <ul class="k-corridor">
                 @foreach ($roles as $role)
@@ -55,8 +75,6 @@
                                        aria-label="{{ translate('status') }}: {{ $role['name'] }}"
                                        data-modal-type="input-change-form"
                                        data-modal-form="#employee-role-status-{{ $role['id'] }}-form"
-                                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/employee-on.png') }}"
-                                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/employee-off.png') }}"
                                        data-on-title="{{ translate('open_the_doors_of_this_role') . ' ' . $role['name'] . $asks }}"
                                        data-off-title="{{ translate('shut_the_doors_of_this_role') . ' ' . $role['name'] . $asks }}"
                                        data-on-message="<p>{{ translate('when_the_status_is_enabled_employees_can_access_the_system_to_perform_their_responsibilities') }}</p>"
@@ -77,24 +95,6 @@
                 @endforeach
             </ul>
         @endif
-
-        <x-k.bench class="k-joining" id="new-role">
-            <form id="submit-create-role" method="post" action="{{ route('admin.custom-role.store') }}"
-                  class="k-pane k-sheet form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate data-k-first-what-is-wrong data-k-rights>
-                @csrf
-                <x-k.part :title="translate('a_new_role')" :lead="translate('name_it_after_the_work_not_after_the_person')">
-                    <x-k.field class="k-joining__name" :label="translate('role_name')" for="name" required>
-                        <input type="text" name="name" class="form-control" id="name" value="{{ old('name') }}" data-required-msg="{{translate('name_field_is_required')}}" placeholder="{{ translate('for_example_the_order_desk') }}" required>
-                    </x-k.field>
-                </x-k.part>
-                @include('admin-views.custom-role.partials._rights', ['held' => (array) old('modules', [])])
-                <x-k.step-up id="role-add" action="role_change" class="k-own-word" />
-                <x-k.save making>
-                    <button type="submit" class="k-btn k-btn--primary">{{ translate('add_this_role') }}</button>
-                </x-k.save>
-            </form>
-            <x-slot:side><x-k.look :title="translate('what_this_role_opens')">@include('admin-views.custom-role.partials._plate', ['held' => (array) old('modules', [])])</x-k.look></x-slot:side>
-        </x-k.bench>
     </div>
 @endsection
 

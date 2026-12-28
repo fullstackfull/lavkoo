@@ -13,6 +13,15 @@ body.k-entry { margin: 0; min-height: 100vh; background: var(--p-canvas); color:
 .k-entry__line { position: relative; margin: 0; padding: clamp(24px, 4vw, 56px); max-width: 15em; color: var(--p-forest-text); font-size: clamp(24px, 2.7vw, 40px); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
 [dir="rtl"] .k-entry__line { letter-spacing: 0; line-height: 1.45; }
 
+// The shops of the platform, a lit window for each. They light up one after the other.
+.k-entry__brand > div { position: relative; width: 100%; }
+@media (min-width: 900px) { .k-entry__line:has(+ .k-entry__shops) { padding-bottom: 0; } }
+.k-entry__shops { display: grid; grid-template-columns: repeat(auto-fill, 86px); gap: 18px 8px; margin: 0; padding: clamp(20px, 2.4vw, 34px) clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px); list-style: none; color: var(--p-forest-text); font-size: 12.5px;
+  li { display: grid; align-content: start; grid-template-columns: 18px auto; align-items: center; gap: 9px 7px; } .k-flag { border-radius: 50%; }
+  i { grid-column: 1 / -1; width: 34px; height: 44px; border-radius: 17px 17px 4px 4px; background: linear-gradient(#f6dfae, #d8a75c); box-shadow: 0 0 22px -2px rgb(236 193 120 / .5); animation: k-entry-lit 700ms var(--p-ease) both; }
+  @for $n from 1 through 10 { li:nth-child(#{$n}) i { animation-delay: #{$n * 110}ms; } } }
+@keyframes k-entry-lit { from { background-color: transparent; opacity: .12; box-shadow: none; } }
+
 .k-entry__door { display: grid; place-items: center; padding: 32px 24px; }
 .k-entry__form { width: 100%; max-width: 420px; }
 .k-entry__logo { display: inline-flex; margin-bottom: 40px; img { height: 52px; width: auto; max-width: 220px; object-fit: contain; } }
@@ -57,11 +66,12 @@ body.k-entry { margin: 0; min-height: 100vh; background: var(--p-canvas); color:
   .k-entry__brand { border-radius: 0 0 var(--p-r-lg) var(--p-r-lg); }
   .k-entry__mark { width: 105%; inset-inline-start: 18%; }
   .k-entry__line { font-size: 20px; padding: 20px 22px; }
+  .k-entry__shops { display: none; }
   .k-entry__door { padding: 28px 22px 32px; place-items: start center; }
   .k-entry__logo { margin-bottom: 26px; img { height: 42px; } }
   .k-entry h1 { font-size: 26px; }
 }
-@media (prefers-reduced-motion: reduce) { .k-entry * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .k-entry * { transition: none !important; animation: none !important; } }
 
 // A page of a panel that says something went wrong wears one calm card. The pages are the shop's own, so their words and links stay.
 body:not(.k-entry) {

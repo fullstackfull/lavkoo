@@ -1,0 +1,22 @@
+// ---- the four promises, on the wall they stand on in the shop
+.k-vows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); padding: 0; overflow: hidden; }
+.k-vow { display: grid; grid-template-rows: auto auto 1fr auto; align-content: start; justify-items: center; gap: 18px; min-width: 0; padding: 20px 20px 24px; box-shadow: 0 0 0 .5px var(--p-line); > .k-field, > .media-guide { width: 100%; min-width: 0; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; } h2 { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--p-text-2); }
+    .switcher { flex: none; margin: 0; } }
+.k-vow__sign { position: relative; width: 124px; .k-drop.k-drop { width: 124px; } .k-drop .k-drop__ask { opacity: 0; } transition: opacity var(--p-base) var(--p-ease), filter var(--p-base) var(--p-ease); }
+.k-vow__own { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--p-link); svg { width: 46px; height: 46px; } }
+.k-vow__sign:has(.upload-file-img:not([src=""], [style*="none"])) .k-vow__own { display: none; }
+.k-vow .k-field .k-vow__words.form-control.form-control { height: auto; min-height: 74px; padding: 10px 12px; font-size: 17px; font-weight: 800; line-height: 1.5; text-align: center; resize: none; field-sizing: content; }
+.k-vow__letters { display: block; font-size: 13px; color: var(--p-muted); text-align: center; }
+.k-vow:has(.switcher_input:not(:checked)) { background: repeating-linear-gradient(135deg, transparent 0 11px, var(--p-fill) 11px 12px); .k-vow__sign { opacity: .4; filter: grayscale(1); } .k-vow__words.form-control { color: var(--p-muted); } }
+.k-vows__word { margin-top: 16px; }
+
+// ---- the cards of the old home page
+.k-features__word { margin-bottom: 18px; }
+.k-features { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.k-feature { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 18px; align-items: center; padding: 20px; padding-inline-end: 62px; > img { width: 74px; height: 74px; border-radius: 50%; background: var(--p-well-2, var(--p-fill)); object-fit: contain; padding: 12px; }
+    h2 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.4; color: var(--p-text); overflow-wrap: anywhere; } p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--p-text-2); overflow-wrap: anywhere; }
+    > .k-round { position: absolute; top: 14px; inset-inline-end: 14px; } }
+.k-feature--new { grid-template-columns: 116px minmax(0, 1fr); align-items: start; grid-column: 1 / -1; max-width: 760px; > div:last-of-type { display: grid; gap: 16px; } textarea.form-control { height: auto; } animation: k-answers-in var(--p-slow) var(--p-ease); }
+@media (max-width: 640px) { .k-feature--new { grid-template-columns: minmax(0, 1fr); .k-drop { max-width: 130px; } } }
+@media (prefers-reduced-motion: reduce) { .k-feature--new { animation: none; } }

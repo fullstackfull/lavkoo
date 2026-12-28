@@ -8,8 +8,6 @@ $('input[name=deliveryman_charge]').mousewheel(function(event) {
     event.preventDefault();
 });
 $(document).ready(function () {
-    $('#dataTable').DataTable();
-
     let delivery_type = $("#delivery-type").data('type');
     if (delivery_type === 'self_delivery') {
         $('.choose_delivery_man').show();

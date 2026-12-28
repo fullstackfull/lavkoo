@@ -63,5 +63,5 @@
 
 <details class="k-later" @if ($brand) open @endif>
     <summary><span>{{ translate('the_search_engines') }}</span><small class="k-optional">{{ translate('optional') }}</small><x-k.icon name="chevron-down" :size="18" /></summary>
-    <div class="k-tree-fields">@include('admin-views.category.partials._found', ['address' => 'brand', 'about' => 'brand', 'seo' => $brand?->seo])</div>
+    <div class="k-tree-fields">@include('admin-views.category.partials._found', ['address' => 'brand', 'about' => 'brand', 'seo' => $brand?->seo, 'is' => $brand])</div>
 </details>

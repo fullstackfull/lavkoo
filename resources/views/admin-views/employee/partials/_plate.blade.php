@@ -27,8 +27,6 @@
                        aria-label="{{ translate('may_sign_in') }}: {{ $name }}"
                        data-modal-type="input-change-form"
                        data-modal-form="#employee-id-{{$employee['id']}}-form"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/employee-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/employee-off.png') }}"
                        data-on-title="{{ translate('let_them_sign_in_again') . ' ' . $name . $asks }}"
                        data-off-title="{{ translate('stop_them_from_signing_in') . ' ' . $name . $asks }}"
                        data-on-message="<p>{{translate('if_enabled_this_employee_can_log_in_to_the_system_and_perform_his_role')}}</p>"

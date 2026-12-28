@@ -43,7 +43,7 @@
 </li>
 @if ($editable)
     @push('commerce-windows')
-        <x-k.dialog :id="'collection-' . $collection->id . '-delete'" size="narrow" :title="translate('delete_this_collection') . ': ' . $collection->name" :lead="translate('a_section_filled_from_it_shows_nothing_until_you_choose_another_source_for_it')">
+        <x-k.dialog :id="'collection-' . $collection->id . '-delete'" size="narrow" :title="translate('delete_this_collection')" :of="$collection->name" :lead="translate('a_section_filled_from_it_shows_nothing_until_you_choose_another_source_for_it')">
             <form action="{{ route('admin.commerce.collections.delete') }}" method="post">
                 @csrf
                 <input type="hidden" name="id" value="{{ $collection->id }}">

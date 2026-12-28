@@ -23,9 +23,9 @@
             "vendor.dashboard.withdraw-request",
             "vendor.dashboard.withdraw-request-update"
         ],
-        "tables": 3,
+        "tables": 2,
         "fields": 6,
-        "old look": 35,
+        "old look": 30,
         "state": "waits"
     }
 }

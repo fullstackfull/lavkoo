@@ -6,7 +6,7 @@
 .k-view__toolbar-grow { flex: 0 1 340px; min-width: 210px; }
 .k-view__quick { flex: 1 1 200px; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; > * { flex: none; } }
 .k-view__toolbar > .k-row { margin-inline-start: auto; }
-.k-quick { display: inline-flex; align-items: center; min-height: 38px; padding-inline: 16px; border: 1px solid var(--p-line-strong); border-radius: 19px; color: var(--p-text-2); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast); }
+.k-quick { display: inline-flex; align-items: center; min-height: 38px; padding-inline: 16px; border: 1px solid var(--p-line-strong); border-radius: 19px; background: none; color: var(--p-text-2); font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast); }
 .k-quick:hover { background: var(--p-fill-2); color: var(--p-text); }
 .k-quick[aria-current] { background: var(--p-text); border-color: var(--p-text); color: var(--p-canvas); }
 .k-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 10px; background: var(--p-sand); color: var(--p-canvas); font-size: 12px; font-weight: 700; }
@@ -14,7 +14,7 @@
 .k-view .k-chip { min-height: 34px; padding-inline: 14px 8px; border: 0; border-radius: 17px; background: var(--p-accent-soft); color: var(--p-text); font-size: 13.5px; font-weight: 600; }
 .k-view .k-chip__key { color: var(--p-text-2); font-weight: 500; }
 .k-chip__remove { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--p-text-2); &:hover { background: var(--p-fill-2); color: var(--p-text); } }
-.k-pager { border: 0; padding: 14px 4px 0; background: none; }
+.k-pager { border: 0; padding: 14px 4px 0; background: none; > div { min-width: 0; } .pagination { flex-wrap: wrap; } }
 
 // What is done to the chosen rows stands over the names of the columns, so that no row moves under the hand when the first one is chosen.
 .k-bulk { position: sticky; top: -6px; z-index: 6; min-height: 48px; margin-block-end: -48px; padding: 5px 16px; border: 0; border-radius: 24px; background: var(--p-text); color: var(--p-canvas); box-shadow: var(--p-float); &[hidden] { display: none; } }
@@ -121,7 +121,7 @@
 
 .k-sort-by { position: relative; display: inline-flex; align-items: center; min-height: 38px; margin: 0; border: 1px solid var(--p-line-strong); border-radius: 19px; color: var(--p-text-2); cursor: pointer;
   > svg { position: absolute; inset-inline-start: 13px; pointer-events: none; }
-  > select { appearance: none; max-width: 100%; height: 36px; padding-inline: 36px 16px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; > option { background: var(--p-canvas); color: var(--p-text); } }
+  > select { appearance: none; max-width: 100%; height: 36px; padding-inline: 36px 16px !important; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; > option { background: var(--p-canvas); color: var(--p-text); } }
   &:hover { background: var(--p-fill-2); color: var(--p-text); }
   &.is-asked { border-color: transparent; background: var(--p-accent-soft); color: var(--p-text); > svg { color: var(--p-accent); } }
   &:focus-within { outline: 2px solid var(--p-focus, var(--p-accent)); outline-offset: 2px; > select { outline: 0; } }

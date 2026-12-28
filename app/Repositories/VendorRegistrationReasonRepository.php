@@ -42,7 +42,7 @@ class VendorRegistrationReasonRepository implements VendorRegistrationReasonInte
         $query = $this->vendorRegistrationReason->where($filters)
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(key($orderBy),current($orderBy));
-            })->when($searchValue, function ($query) use($searchValue){
+            })->when(!isset($orderBy['id']), fn ($query) => $query->orderBy('id'))->when($searchValue, function ($query) use($searchValue){
                 $query->where(function ($query) use ($searchValue) {
                     $query->Where('title', 'like', "%$searchValue%")->orWhere('id', $searchValue);
                 });

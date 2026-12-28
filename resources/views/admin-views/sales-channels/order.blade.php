@@ -4,6 +4,8 @@
 
 @section('content')
     @use('App\Enums\Fulfillment\ProviderCode')
+    @use('App\Enums\SalesChannels\ChannelOrderStatus')
+    @use('App\Services\Storefront\StorefrontChoice')
     @php
         $mode = $mapping->fulfillmentMode();
         $currency = $mapping->currency;
@@ -12,242 +14,231 @@
         $canNotify = $mapping->shipment_link_state === 'linked' && filled($mapping->tracking_number);
         $linkBag = $errors->getBag('link_shipment');
         $unlinkBag = $errors->getBag('unlink_shipment');
+        $said = static fn ($date): ?string => $date ? dateForItsReaders(date: $date, format: 'j F Y, H:i') : null;
+        $isLinked = $mapping->shipment_link_state === 'linked';
+        $isDelivered = $mapping->delivered_at || $mapping->status === ChannelOrderStatus::Delivered->value;
+        $current = $decisions->firstWhere('is_current', true);
+        $country = $destination['country'] ?? null;
+        $place = collect([$destination['city'] ?? null, $country && strlen($country) === 2 ? StorefrontChoice::nameOf(country: $country) : $country])->filter()->implode(', ');
     @endphp
+    <x-k.area name="channels" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('order') . ' ' . $mapping->external_order_id" :subtitle="($account?->name ?? '') . ($mapping->external_package_id !== '' ? ' · ' . translate('package') . ' ' . $mapping->external_package_id : '')">
+        <x-k.page-header :title="translate('order') . ' ' . $mapping->external_order_id" :back="route('admin.sales-channels.orders.index')" :back-label="translate('Unified_Orders')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.orders.index') }}">{{ translate('Unified_Orders') }}</a>
-                @if ($account)<a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.accounts.show', $account) }}">{{ translate('open_account') }}</a>@endif
+                @if ($account)<x-k.button icon="plug" :href="route('admin.sales-channels.accounts.show', $account)">{{ $account->name }}</x-k.button>@endif
             </x-slot:actions>
         </x-k.page-header>
 
-        <div class="row g-3">
-            <div class="col-lg-8">
-                <x-k.card :title="translate('order_facts')" class="mb-3">
-                    <dl class="row mb-0 fs-12">
-                        <dt class="col-sm-4">{{ translate('status') }}</dt>
-                        <dd class="col-sm-8">@include('admin-views.sales-channels.partials._order-status', ['status' => $mapping->orderStatus()]) <span class="text-muted">{{ $mapping->external_status }}</span></dd>
+        <ol class="k-strand k-strand--whole">
+            <li class="is-done"><i aria-hidden="true"></i><b>{{ translate('purchased') }}</b><small>{{ $said($mapping->purchased_at) ?? translate('unknown_value') }}</small></li>
+            <li @class(['is-asking' => $mapping->review_reason, 'is-done' => ! $mapping->review_reason && $current])><i aria-hidden="true"></i><b>{{ $current ? $labels->routingAction($current->action) : translate('not_decided_yet') }}</b>
+                <small>{{ $mapping->review_reason ? $labels->orderReason($mapping->review_reason) : ($mapping->execution_policy ? $labels->executionPolicy($mapping->execution_policy) : translate('not_handled_yet')) }}</small></li>
+            <li @class(['is-done' => $isLinked, 'is-asking' => in_array($mapping->shipment_link_state, ['needs_review', 'conflict'], true)])><i aria-hidden="true"></i><b>{{ translate('shipment') }}</b>
+                <small>{{ $mapping->shipment_link_state === null ? translate('not_decided_yet') : $labels->shipmentLinkState($mapping->shipment_link_state) }}</small></li>
+            <li @class(['is-done' => $mapping->shipped_at || $isDelivered])><i aria-hidden="true"></i><b>{{ translate('shipped') }}</b>@if ($mapping->shipped_at)<small>{{ $said($mapping->shipped_at) }}</small>@endif</li>
+            @if ($mapping->cancelled_at)
+                <li class="is-cut"><i aria-hidden="true"></i><b>{{ translate('cancelled') }}</b><small>{{ $said($mapping->cancelled_at) }}</small></li>
+            @else
+                <li @class(['is-done' => $isDelivered])><i aria-hidden="true"></i><b>{{ translate('delivered') }}</b>@if ($mapping->delivered_at)<small>{{ $said($mapping->delivered_at) }}</small>@endif</li>
+            @endif
+        </ol>
 
-                        <dt class="col-sm-4">{{ translate('fulfillment_mode') }}</dt>
-                        <dd class="col-sm-8">@include('admin-views.sales-channels.partials._fulfilment-mode', ['mode' => $mode])
-                            @if ($mapping->fulfillment_channel_raw)<span class="text-muted">· {{ $mapping->fulfillment_channel_raw }}</span>@endif
-                            @if ($mode->value === 'unknown')<div class="text-warning">{{ $labels->orderReason('unknown_fulfillment_mode') }}</div>@endif</dd>
-
-                        <dt class="col-sm-4">{{ translate('handling') }}</dt>
-                        <dd class="col-sm-8">{{ $labels->executionPolicy($mapping->execution_policy) }}
-                            @if ($mapping->review_reason)<div><x-k.badge tone="warning" :dot="false">{{ $labels->orderReason($mapping->review_reason) }}</x-k.badge></div>@endif</dd>
-
-                        <dt class="col-sm-4">{{ translate('cash_on_delivery') }}</dt>
-                        <dd class="col-sm-8">@if ($cod === null)@include('admin-views.sales-channels.partials._missing', ['label' => translate('unknown_value')])@else{{ $cod ? translate('yes') : translate('no') }}@endif</dd>
-
-                        <dt class="col-sm-4">{{ translate('destination') }}</dt>
-                        <dd class="col-sm-8">{{ collect([$destination['city'] ?? null, $destination['country'] ?? null])->filter()->implode(', ') ?: '—' }}
-                            <span class="text-muted">· {{ translate('no_buyer_personal_data_is_stored') }}</span></dd>
-
-                        <dt class="col-sm-4">{{ translate('purchased') }}</dt><dd class="col-sm-8">{{ $mapping->purchased_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('last_changed_at_the_channel') }}</dt><dd class="col-sm-8">{{ $mapping->external_updated_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('shipped') }}</dt><dd class="col-sm-8">{{ $mapping->shipped_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('delivered') }}</dt><dd class="col-sm-8">{{ $mapping->delivered_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('cancelled') }}</dt><dd class="col-sm-8">{{ $mapping->cancelled_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        <dt class="col-sm-4">{{ translate('last_synced') }}</dt><dd class="col-sm-8">{{ $mapping->last_synced_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        @if ($mapping->order_id !== null)
-                            <dt class="col-sm-4">{{ translate('internal_order') }}</dt><dd class="col-sm-8">#{{ $mapping->order_id }}</dd>
-                        @endif
-                    </dl>
-                </x-k.card>
-
-                <x-k.card :title="translate('order_lines')" :padded="false" class="mb-3">
-                    <div class="k-table-wrap table-responsive">
-                        <table class="k-table">
-                            <thead><tr>
-                                <th>{{ translate('item') }}</th><th>{{ translate('our_product') }}</th><th>{{ translate('quantity') }}</th><th>{{ translate('unit_price') }}</th><th>{{ translate('line_total') }}</th><th>{{ translate('provider') }}</th>
-                            </tr></thead>
-                            <tbody>
-                            @forelse ($mapping->lines as $line)
-                                @php($product = $line->product_id === null ? null : $products->get($line->product_id))
-                                <tr>
-                                    <td>
-                                        <div class="text-break">{{ $line->title ?: $line->external_line_id }}</div>
-                                        <div class="fs-12 text-muted">{{ translate('SKU') }}: {{ $line->sku ?? '—' }} · {{ translate('barcode') }}: {{ $line->barcode ?? '—' }} · {{ translate('line') }} {{ $line->external_line_id }}</div>
-                                    </td>
-                                    <td class="fs-12">
+        <div class="k-thisorder">
+            <div>
+                <section class="k-billet" aria-labelledby="order-lines">
+                    <h2 id="order-lines">{{ translate('order_lines') }}</h2>
+                    <ul>
+                        @forelse ($mapping->lines as $line)
+                            @php($product = $line->product_id === null ? null : $products->get($line->product_id))
+                            <li>
+                                <b class="k-billet__many k-num">{{ $line->quantity }}</b>
+                                <div>
+                                    <h3><bdi>{{ $line->title ?: $line->external_line_id }}</bdi></h3>
+                                    <p>@if ($line->sku){{ translate('SKU') }}: <bdi>{{ $line->sku }}</bdi> @endif @if ($line->barcode)<span>{{ translate('barcode') }}: <bdi>{{ $line->barcode }}</bdi></span>@endif <span>{{ translate('line') }}: <bdi>{{ $line->external_line_id }}</bdi></span></p>
+                                    <p class="k-billet__ours">
                                         @if ($product)
-                                            {{ $product->name }}<div class="text-muted">#{{ $product->id }} · {{ $product->code ?? '—' }}</div>
-                                        @elseif ($line->product_id !== null)#{{ $line->product_id }}
+                                            {{ translate('our_product') }}: <bdi>{{ $product->name }}</bdi> <span class="k-num">#{{ $product->id }}</span>@if ($product->code) <span><bdi>{{ $product->code }}</bdi></span>@endif
+                                        @elseif ($line->product_id !== null){{ translate('our_product') }}: <span class="k-num">#{{ $line->product_id }}</span>
                                         @else
-                                            @include('admin-views.sales-channels.partials._missing', ['label' => translate('not_linked')])
-                                            <div><a href="{{ route('admin.sales-channels.products.index', ['account' => $mapping->account_id, 'q' => $line->sku ?: $line->barcode]) }}">{{ translate('find_the_listing') }}</a></div>
+                                            <span class="is-loose">{{ translate('not_linked') }}</span>
+                                            <a href="{{ route('admin.sales-channels.products.index', ['account' => $mapping->account_id, 'q' => $line->sku ?: $line->barcode]) }}">{{ translate('find_the_listing') }}</a>
                                         @endif
-                                    </td>
-                                    <td class="fs-12 k-table__num">
-                                        {{ $line->quantity }}
-                                        @if ($line->quantity_cancelled > 0)<div class="text-danger">{{ translate('cancelled') }}: {{ $line->quantity_cancelled }}</div>@endif
-                                        @if ($line->quantity_returned > 0)<div class="text-warning">{{ translate('returned') }}: {{ $line->quantity_returned }}</div>@endif
-                                        @if ($line->refunded_total !== null && (float) $line->refunded_total > 0)<div class="text-warning">{{ translate('refunded') }}: @include('admin-views.sales-channels.partials._money', ['amount' => $line->refunded_total, 'currency' => $currency])</div>@endif
-                                    </td>
-                                    <td class="k-table__num">@include('admin-views.sales-channels.partials._money', ['amount' => $line->unit_price, 'currency' => $currency])</td>
-                                    <td class="k-table__num">@include('admin-views.sales-channels.partials._money', ['amount' => $line->line_total, 'currency' => $currency])</td>
-                                    <td class="fs-12">
-                                        {{ $line->provider ? (ProviderCode::tryFrom($line->provider)?->label() ?? $line->provider) : '—' }}
-                                        @if ($line->inventory_location_id)<div class="text-muted">{{ $locations->get($line->inventory_location_id) ?? '#' . $line->inventory_location_id }}</div>@endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="6" class="text-center text-muted py-3">{{ translate('no_lines_recorded') }}</td></tr>
-                            @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </x-k.card>
+                                    </p>
+                                    @if ($line->provider || $line->inventory_location_id)
+                                        <p>@if ($line->provider)<span>{{ translate('provider') }}: {{ ProviderCode::tryFrom($line->provider)?->label() ?? $line->provider }}</span>@endif @if ($line->inventory_location_id)<span>{{ translate('stock_location') }}: <bdi>{{ $locations->get($line->inventory_location_id) ?? '#' . $line->inventory_location_id }}</bdi></span>@endif</p>
+                                    @endif
+                                    @if ($line->quantity_cancelled > 0)<p class="is-back">{{ translate('cancelled') }}: {{ $line->quantity_cancelled }}</p>@endif
+                                    @if ($line->quantity_returned > 0)<p class="is-back">{{ translate('returned') }}: {{ $line->quantity_returned }}</p>@endif
+                                    @if ($line->refunded_total !== null && (float) $line->refunded_total > 0)<p class="is-back">{{ translate('refunded') }}: @include('admin-views.sales-channels.partials._money', ['amount' => $line->refunded_total, 'currency' => $currency])</p>@endif
+                                </div>
+                                <div class="k-billet__sum">
+                                    @include('admin-views.sales-channels.partials._money', ['amount' => $line->line_total, 'currency' => $currency])
+                                    <small>{{ translate('unit_price') }}: @include('admin-views.sales-channels.partials._money', ['amount' => $line->unit_price, 'currency' => $currency])</small>
+                                </div>
+                            </li>
+                        @empty
+                            <li class="is-none">{{ translate('no_lines_recorded') }}</li>
+                        @endforelse
+                    </ul>
+                    <dl>
+                        <div><dt>{{ translate('items_total') }}</dt><dd>@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->items_total, 'currency' => $currency])</dd></div>
+                        <div><dt>{{ translate('discount') }}</dt><dd>@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->discount_total, 'currency' => $currency])</dd></div>
+                        <div><dt>{{ translate('shipping') }}</dt><dd>@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->shipping_total, 'currency' => $currency])</dd></div>
+                        <div><dt>{{ translate('tax') }}</dt><dd>@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->tax_total, 'currency' => $currency])</dd></div>
+                        <div class="is-whole"><dt>{{ translate('total') }}</dt><dd>@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->order_total, 'currency' => $currency])</dd></div>
+                        <div><dt>{{ translate('prices_include_tax') }}</dt>
+                            <dd>@if ($mapping->prices_include_tax === null)@include('admin-views.sales-channels.partials._missing', ['label' => translate('unknown_value')])@else{{ $mapping->prices_include_tax ? translate('yes') : translate('no') }}@endif</dd></div>
+                    </dl>
+                </section>
 
                 @if ($returns['items'] !== [])
                     <x-k.area name="costs" script />
-                    <x-k.card :title="translate('returned_units')" class="mb-3 k-costs" id="returned-units">
-                        <p class="fs-12 text-muted">{{ translate('return_decisions_help') }}</p>
+                    <section class="k-costs k-orderpart" id="returned-units">
+                        <h2>{{ translate('returned_units') }}</h2>
+                        <p>{{ translate('return_decisions_help') }}</p>
                         @foreach ($returns['items'] as $item)
                             @include('admin-views.operational-costs.partials._return-decision', ['line' => $item['line'], 'standing' => $item['standing'], 'locations' => $returns['locations'], 'canDecide' => $returns['canDecide']])
                         @endforeach
-                    </x-k.card>
+                    </section>
                 @endif
 
-                <x-k.card :title="translate('routing_decisions')" class="mb-3">
-                    <x-slot:actions>
-                        <form method="POST" action="{{ route('admin.sales-channels.orders.route', $mapping) }}">@csrf
-                            <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('decide_again_now') }}</button>
-                        </form>
-                    </x-slot:actions>
-                    <p class="fs-12 text-muted">{{ translate('decide_again_help') }}</p>
-                    @forelse ($decisions as $decision)
-                        @include('admin-views.sales-channels.partials._decision')
-                    @empty
-                        <p class="text-muted mb-0">{{ translate('nothing_has_been_decided_for_this_order') }}</p>
-                    @endforelse
-                </x-k.card>
-
-                @if ($showDispatch)
-                    <x-k.card :title="translate('dispatch_card_title')" class="mb-3">
-                        <p class="fs-12 text-muted">{{ translate('dispatch_card_help') }}</p>
-                        @if ($dispatch)
-                            <dl class="row mb-2">
-                                <dt class="col-sm-4">{{ translate('dispatch_state') }}</dt>
-                                <dd class="col-sm-8"><x-k.badge :tone="$dispatch->state === 'accepted' ? 'success' : (in_array($dispatch->state, ['blocked', 'failed'], true) ? 'warning' : 'neutral')" :dot="false">{{ $labels->dispatchState($dispatch->state) }}</x-k.badge>
-                                    @if ($dispatch->reason_code)<div class="fs-12 text-muted">{{ $labels->dispatchReason($dispatch->reason_code) }}</div>@endif</dd>
-                                <dt class="col-sm-4">{{ translate('dispatch_attempts') }}</dt><dd class="col-sm-8">{{ $dispatch->attempts }}</dd>
-                                @if ($dispatch->next_attempt_at)<dt class="col-sm-4">{{ translate('dispatch_next_attempt') }}</dt><dd class="col-sm-8">{{ $dispatch->next_attempt_at->format('Y-m-d H:i') }}</dd>@endif
-                                @if ($dispatch->buyer_data_purged_at)<dt class="col-sm-4">{{ translate('dispatch_buyer_data_removed') }}</dt><dd class="col-sm-8">{{ $dispatch->buyer_data_purged_at->format('Y-m-d H:i') }}</dd>@endif
-                            </dl>
-                        @else
-                            <p class="text-muted">{{ translate('dispatch_not_started') }}</p>
-                        @endif
-                        @if ($mapping->order_id === null)
-                            @if ($dispatchBlockers !== [])
-                                <div class="fs-12 text-muted mb-1">{{ translate('dispatch_blocked_by') }}</div>
-                                <ul class="fs-12 mb-0">@foreach ($dispatchBlockers as $blocker)<li>{{ $labels->dispatchReason($blocker) }}</li>@endforeach</ul>
-                            @else
-                                <form method="POST" action="{{ route('admin.sales-channels.orders.dispatch', $mapping) }}" onsubmit="return confirm(@js(translate('dispatch_now_confirm')))">@csrf
-                                    <button class="btn btn-primary btn-sm" type="submit">{{ translate('dispatch_now') }}</button>
-                                </form>
-                            @endif
-                        @endif
-                    </x-k.card>
-                @endif
+                <section class="k-orderpart">
+                    <h2>{{ translate('routing_decisions') }}</h2>
+                    @if ($decisions->isNotEmpty())
+                        <x-k.story>
+                            @foreach ($decisions as $decision)
+                                @include('admin-views.sales-channels.partials._decision')
+                            @endforeach
+                        </x-k.story>
+                    @else
+                        <p>{{ translate('nothing_has_been_decided_for_this_order') }}</p>
+                    @endif
+                    <form method="POST" action="{{ route('admin.sales-channels.orders.route', $mapping) }}" class="k-orderpart__again">@csrf
+                        <x-k.button type="submit" icon="refresh">{{ translate('decide_again_now') }}</x-k.button>
+                        <p>{{ translate('decide_again_help') }}</p>
+                    </form>
+                </section>
             </div>
 
-            <div class="col-lg-4">
-                <x-k.card :title="translate('money')" class="mb-3">
-                    <dl class="row mb-0 fs-12">
-                        <dt class="col-6">{{ translate('items_total') }}</dt><dd class="col-6">@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->items_total, 'currency' => $currency])</dd>
-                        <dt class="col-6">{{ translate('discount') }}</dt><dd class="col-6">@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->discount_total, 'currency' => $currency])</dd>
-                        <dt class="col-6">{{ translate('shipping') }}</dt><dd class="col-6">@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->shipping_total, 'currency' => $currency])</dd>
-                        <dt class="col-6">{{ translate('tax') }}</dt><dd class="col-6">@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->tax_total, 'currency' => $currency])</dd>
-                        <dt class="col-6">{{ translate('total') }}</dt><dd class="col-6 fw-semibold">@include('admin-views.sales-channels.partials._money', ['amount' => $mapping->order_total, 'currency' => $currency])</dd>
-                        <dt class="col-6">{{ translate('prices_include_tax') }}</dt>
-                        <dd class="col-6">@if ($mapping->prices_include_tax === null)@include('admin-views.sales-channels.partials._missing', ['label' => translate('unknown_value')])@else{{ $mapping->prices_include_tax ? translate('yes') : translate('no') }}@endif</dd>
-                    </dl>
-                </x-k.card>
+            <div>
+                <section class="k-orderpart k-parceltag">
+                    <h2>{{ translate('shipment') }}</h2>
+                    @if ($isLinked || $mapping->shipment_reference || $mapping->tracking_number)
+                        <x-k.facts lines>
+                            @if ($isLinked && $mapping->provider)<div><dt>{{ translate('provider') }}</dt><dd>{{ ProviderCode::tryFrom($mapping->provider)?->label() ?? $mapping->provider }}</dd></div>@endif
+                            @if ($mapping->shipment_reference)<div><dt>{{ translate('shipment_reference') }}</dt><dd><bdi>{{ $mapping->shipment_reference }}</bdi></dd></div>@endif
+                            @if ($trackingHref || $mapping->tracking_number)<div><dt>{{ translate('tracking_number') }}</dt>
+                                <dd>@if ($trackingHref)<a href="{{ $trackingHref }}" target="_blank" rel="noopener noreferrer"><bdi>{{ $mapping->tracking_number ?? $trackingHref }}</bdi></a>@else<bdi>{{ $mapping->tracking_number }}</bdi>@endif</dd></div>@endif
+                            @if ($mapping->carrier)<div><dt>{{ translate('carrier') }}</dt><dd><bdi>{{ $mapping->carrier }}</bdi></dd></div>@endif
+                            @if ($mapping->shipment_status)<div><dt>{{ translate('shipment_status') }}</dt><dd><bdi>{{ $mapping->shipment_status }}</bdi></dd></div>@endif
+                            @if ($mapping->shipment_checked_at)<div><dt>{{ translate('checked') }}</dt><dd>{{ $said($mapping->shipment_checked_at) }}</dd></div>@endif
+                            <div><dt>{{ translate('channel_told') }}</dt><dd>@if (! empty($notified['tracking'])){{ translate('yes') }}: <bdi>{{ $notified['tracking'] }}</bdi>@else{{ translate('not_yet') }}@endif</dd></div>
+                        </x-k.facts>
+                    @endif
+                    @if (! empty($notifyError['error']))<x-k.word tone="danger">{{ $labels->channelReason('channel_notify_error') }}: <bdi>{{ $notifyError['error'] }}</bdi></x-k.word>@endif
 
-                <x-k.card :title="translate('shipment')" class="mb-3">
-                    <dl class="row mb-2 fs-12">
-                        <dt class="col-5">{{ translate('shipment_link') }}</dt>
-                        <dd class="col-7"><x-k.badge :tone="$mapping->shipment_link_state === 'linked' ? 'success' : (in_array($mapping->shipment_link_state, ['needs_review', 'conflict'], true) ? 'warning' : 'neutral')">
-                            {{ $mapping->shipment_link_state === null ? translate('not_decided_yet') : $labels->shipmentLinkState($mapping->shipment_link_state) }}</x-k.badge></dd>
-                        <dt class="col-5">{{ translate('provider') }}</dt>
-                        <dd class="col-7">{{ $mapping->shipment_link_state === 'linked' && $mapping->provider ? (ProviderCode::tryFrom($mapping->provider)?->label() ?? $mapping->provider) : '—' }}</dd>
-                        <dt class="col-5">{{ translate('shipment_reference') }}</dt><dd class="col-7 text-break">{{ $mapping->shipment_reference ?? '—' }}</dd>
-                        <dt class="col-5">{{ translate('tracking_number') }}</dt>
-                        <dd class="col-7 text-break">@if ($trackingHref)<a href="{{ $trackingHref }}" target="_blank" rel="noopener noreferrer">{{ $mapping->tracking_number ?? $trackingHref }}</a>@else{{ $mapping->tracking_number ?? '—' }}@endif</dd>
-                        <dt class="col-5">{{ translate('carrier') }}</dt><dd class="col-7">{{ $mapping->carrier ?? '—' }}</dd>
-                        <dt class="col-5">{{ translate('shipment_status') }}</dt><dd class="col-7">{{ $mapping->shipment_status ?? '—' }}</dd>
-                        <dt class="col-5">{{ translate('checked') }}</dt><dd class="col-7">{{ $mapping->shipment_checked_at?->format('Y-m-d H:i') ?? '—' }}</dd>
-                        <dt class="col-5">{{ translate('channel_told') }}</dt>
-                        <dd class="col-7">
-                            @if (! empty($notified['tracking']))<x-k.badge tone="success" :dot="false">{{ translate('yes') }}</x-k.badge> {{ $notified['tracking'] }}
-                            @else<x-k.badge :dot="false">{{ translate('not_yet') }}</x-k.badge>@endif
-                        </dd>
-                    </dl>
-                    @if (! empty($notifyError['error']))<div class="alert alert-danger fs-12 py-2 text-break" role="alert">{{ $labels->channelReason('channel_notify_error') }}: {{ $notifyError['error'] }}</div>@endif
-
-                    @if ($canUnlink)
-                        <form method="POST" action="{{ route('admin.sales-channels.orders.unlink-shipment', $mapping) }}" class="d-flex flex-column gap-1 mb-3" onsubmit="return confirm(@js(translate('unlink_shipment_confirm')))">@csrf
-                            <label class="form-label fs-12 mb-0" for="unlink-reason">{{ translate('reason') }}</label>
-                            <textarea class="form-control form-control-sm" id="unlink-reason" name="reason" rows="2" minlength="5" maxlength="255" required>{{ $unlinkBag->any() ? old('reason') : '' }}</textarea>
-                            @if ($unlinkBag->has('reason'))<div class="text-danger fs-12" role="alert">{{ $unlinkBag->first('reason') }}</div>@endif
-                            <div><button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('unlink_shipment') }}</button></div>
+                    @if ($canNotify)
+                        <form method="POST" action="{{ route('admin.sales-channels.orders.notify', $mapping) }}">@csrf
+                            @if ($writeState->sendsForReal())
+                                <label class="k-tickline"><input class="form-check-input" type="checkbox" name="confirm_live" value="1"><span>{{ translate('confirm_that_this_is_sent_for_real') }}</span></label>
+                                @if ($errors->getBag('notify')->has('confirm_live'))<p class="k-field__error" role="alert">{{ $errors->getBag('notify')->first('confirm_live') }}</p>@endif
+                            @elseif ($writeState->isRehearsal())
+                                <p>{{ translate('rehearsal_only_nothing_is_sent') }}</p>
+                            @endif
+                            <x-k.button type="submit" variant="primary" icon="send">{{ translate('tell_the_channel_about_this_shipment') }}</x-k.button>
                         </form>
                     @endif
 
+                    @if ($canUnlink)
+                        <details @if ($unlinkBag->any()) open @endif>
+                            <summary>{{ translate('unlink_shipment') }}</summary>
+                            <form method="POST" action="{{ route('admin.sales-channels.orders.unlink-shipment', $mapping) }}" onsubmit="return confirm(@js(translate('unlink_shipment_confirm')))">@csrf
+                                <x-k.field :label="translate('reason')" for="unlink-reason" required :error="$unlinkBag->first('reason') ?: null">
+                                    <textarea class="form-control" id="unlink-reason" name="reason" rows="2" minlength="5" maxlength="255" required>{{ $unlinkBag->any() ? old('reason') : '' }}</textarea>
+                                </x-k.field>
+                                <x-k.button type="submit" icon="unlink">{{ translate('unlink_shipment') }}</x-k.button>
+                            </form>
+                        </details>
+                    @endif
+
                     @if ($canLink)
-                        <form method="POST" action="{{ route('admin.sales-channels.orders.link-shipment', $mapping) }}" class="d-flex flex-column gap-2 mb-3">@csrf
-                            <p class="fs-12 text-muted mb-0">{{ translate('link_shipment_help') }}</p>
-                            <div>
-                                <label class="form-label fs-12 mb-0" for="link-provider">{{ translate('provider') }}</label>
-                                <select class="form-select form-select-sm" id="link-provider" name="provider" required>
+                        <form method="POST" action="{{ route('admin.sales-channels.orders.link-shipment', $mapping) }}">@csrf
+                            <p>{{ translate('link_shipment_help') }}</p>
+                            <x-k.field :label="translate('provider')" for="link-provider" required :error="$linkBag->first('provider') ?: null">
+                                <select class="form-select" id="link-provider" name="provider" required>
                                     @foreach ($providers as $provider)
                                         <option value="{{ $provider->value }}" @selected(old('provider') === $provider->value)>{{ $provider->label() }}</option>
                                     @endforeach
                                 </select>
-                                @if ($linkBag->has('provider'))<div class="text-danger fs-12" role="alert">{{ $linkBag->first('provider') }}</div>@endif
-                            </div>
-                            <div>
-                                <label class="form-label fs-12 mb-0" for="link-reference">{{ translate('shipment_reference') }}</label>
-                                <input class="form-control form-control-sm" id="link-reference" name="reference" maxlength="120" required value="{{ $linkBag->any() ? old('reference') : '' }}">
-                                @if ($linkBag->has('reference'))<div class="text-danger fs-12" role="alert">{{ $linkBag->first('reference') }}</div>@endif
-                            </div>
-                            <div>
-                                <label class="form-label fs-12 mb-0" for="link-tracking">{{ translate('tracking_number_optional') }}</label>
-                                <input class="form-control form-control-sm" id="link-tracking" name="tracking_number" maxlength="120" value="{{ $linkBag->any() ? old('tracking_number') : '' }}">
-                            </div>
-                            <div>
-                                <label class="form-label fs-12 mb-0" for="link-carrier">{{ translate('carrier_optional') }}</label>
-                                <input class="form-control form-control-sm" id="link-carrier" name="carrier" maxlength="120" value="{{ $linkBag->any() ? old('carrier') : '' }}">
-                            </div>
-                            <div><button class="btn btn-primary btn-sm" type="submit">{{ translate('link_shipment') }}</button></div>
+                            </x-k.field>
+                            <x-k.field :label="translate('shipment_reference')" for="link-reference" required :error="$linkBag->first('reference') ?: null">
+                                <input class="form-control" id="link-reference" name="reference" maxlength="120" required value="{{ $linkBag->any() ? old('reference') : '' }}">
+                            </x-k.field>
+                            <x-k.field :label="translate('tracking_number_optional')" for="link-tracking" :error="$linkBag->first('tracking_number') ?: null">
+                                <input class="form-control" id="link-tracking" name="tracking_number" maxlength="120" value="{{ $linkBag->any() ? old('tracking_number') : '' }}">
+                            </x-k.field>
+                            <x-k.field :label="translate('carrier_optional')" for="link-carrier" :error="$linkBag->first('carrier') ?: null">
+                                <input class="form-control" id="link-carrier" name="carrier" maxlength="120" value="{{ $linkBag->any() ? old('carrier') : '' }}">
+                            </x-k.field>
+                            <x-k.button type="submit" variant="primary" icon="link">{{ translate('link_shipment') }}</x-k.button>
                         </form>
                     @endif
 
                     @unless ($canLink || $canUnlink)
-                        <div class="alert alert-secondary fs-12 py-2" role="note">
+                        <x-k.word>
                             @if ($mapping->order_id !== null){{ translate('shipment_link_refused_application_fulfils') }}
                             @elseif ($mode->isFulfilledByChannel()){{ translate('shipment_link_refused_channel_ships') }}
                             @else{{ translate('shipment_link_refused_mode_unknown') }}@endif
-                        </div>
+                        </x-k.word>
                     @endunless
+                </section>
 
-                    @if ($canNotify)
-                        <form method="POST" action="{{ route('admin.sales-channels.orders.notify', $mapping) }}" class="d-flex flex-column gap-1">@csrf
-                            @if ($writeState->sendsForReal())
-                                <label class="form-check mb-0 fs-12">
-                                    <input class="form-check-input" type="checkbox" name="confirm_live" value="1">
-                                    <span class="form-check-label">{{ translate('confirm_that_this_is_sent_for_real') }}</span>
-                                </label>
-                                @if ($errors->getBag('notify')->has('confirm_live'))<div class="text-danger fs-12" role="alert">{{ $errors->getBag('notify')->first('confirm_live') }}</div>@endif
-                            @elseif ($writeState->isRehearsal())
-                                <div class="fs-12 text-muted">{{ translate('rehearsal_only_nothing_is_sent') }}</div>
+                @if ($showDispatch)
+                    <section class="k-orderpart">
+                        <h2>{{ translate('dispatch_card_title') }}</h2>
+                        @if ($dispatch)
+                            <p><x-k.badge :tone="$dispatch->state === 'accepted' ? 'success' : (in_array($dispatch->state, ['blocked', 'failed'], true) ? 'warning' : 'neutral')">{{ $labels->dispatchState($dispatch->state) }}</x-k.badge> @if ($dispatch->reason_code){{ $labels->dispatchReason($dispatch->reason_code) }}@endif</p>
+                            <x-k.facts lines>
+                                <div><dt>{{ translate('dispatch_attempts') }}</dt><dd class="k-num">{{ $dispatch->attempts }}</dd></div>
+                                @if ($dispatch->next_attempt_at)<div><dt>{{ translate('dispatch_next_attempt') }}</dt><dd>{{ $said($dispatch->next_attempt_at) }}</dd></div>@endif
+                                @if ($dispatch->buyer_data_purged_at)<div><dt>{{ translate('dispatch_buyer_data_removed') }}</dt><dd>{{ $said($dispatch->buyer_data_purged_at) }}</dd></div>@endif
+                            </x-k.facts>
+                        @else
+                            <p>{{ translate('dispatch_not_started') }}</p>
+                        @endif
+                        @if ($mapping->order_id === null)
+                            @if ($dispatchBlockers !== [])
+                                <h3>{{ translate('dispatch_blocked_by') }}</h3>
+                                <ul class="k-stops">@foreach ($dispatchBlockers as $blocker)<li>{{ $labels->dispatchReason($blocker) }}</li>@endforeach</ul>
+                            @else
+                                <form method="POST" action="{{ route('admin.sales-channels.orders.dispatch', $mapping) }}" onsubmit="return confirm(@js(translate('dispatch_now_confirm')))">@csrf
+                                    <x-k.button type="submit" variant="primary" icon="truck">{{ translate('dispatch_now') }}</x-k.button>
+                                </form>
                             @endif
-                            <div><button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('tell_the_channel_about_this_shipment') }}</button></div>
-                        </form>
-                    @endif
-                </x-k.card>
+                        @endif
+                        <p class="k-underword">{{ translate('dispatch_card_help') }}</p>
+                    </section>
+                @endif
+
+                <section class="k-orderpart">
+                    <h2>{{ translate('order_facts') }}</h2>
+                    <x-k.facts lines>
+                        <div><dt>{{ translate('status') }}</dt><dd>{{ translate($mapping->orderStatus()->labelKey()) }}@if ($mapping->external_status) <small dir="ltr">{{ $mapping->external_status }}</small>@endif</dd></div>
+                        @if ($mapping->external_package_id !== '')<div><dt>{{ translate('package') }}</dt><dd><bdi>{{ $mapping->external_package_id }}</bdi></dd></div>@endif
+                        <div><dt>{{ translate('fulfillment_mode') }}</dt><dd>{{ translate($mode->labelKey()) }}@if ($mapping->fulfillment_channel_raw) <small dir="ltr">{{ $mapping->fulfillment_channel_raw }}</small>@endif
+                            @if ($mode->value === 'unknown')<small>{{ $labels->orderReason('unknown_fulfillment_mode') }}</small>@endif</dd></div>
+                        <div><dt>{{ translate('handling') }}</dt><dd>{{ $mapping->execution_policy ? $labels->executionPolicy($mapping->execution_policy) : translate('not_handled_yet') }}
+                            @if ($mapping->review_reason)<small>{{ $labels->orderReason($mapping->review_reason) }}</small>@endif</dd></div>
+                        <div><dt>{{ translate('cash_on_delivery') }}</dt><dd>@if ($cod === null)@include('admin-views.sales-channels.partials._missing', ['label' => translate('unknown_value')])@else{{ $cod ? translate('yes') : translate('no') }}@endif</dd></div>
+                        @if ($place !== '')<div><dt>{{ translate('destination') }}</dt><dd><bdi>{{ $place }}</bdi></dd></div>@endif
+                        @if ($mapping->external_updated_at)<div><dt>{{ translate('last_changed_at_the_channel') }}</dt><dd>{{ $said($mapping->external_updated_at) }}</dd></div>@endif
+                        @if ($mapping->last_synced_at)<div><dt>{{ translate('last_synced') }}</dt><dd>{{ $said($mapping->last_synced_at) }}</dd></div>@endif
+                        @if ($mapping->order_id !== null)
+                            <div><dt>{{ translate('internal_order') }}</dt><dd class="k-num">#{{ $mapping->order_id }}</dd></div>
+                        @endif
+                    </x-k.facts>
+                    <p class="k-underword">{{ translate('no_buyer_personal_data_is_stored') }}</p>
+                </section>
             </div>
         </div>
     </div>

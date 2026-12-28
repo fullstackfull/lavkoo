@@ -39,7 +39,7 @@
                             <p class="k-road__about">
                                 <span>{{ (int) $redirect->status_code === 302 ? translate('only_for_now') : translate('for_good') }}</span>
                                 <span>{{ translate('led') }}: <b class="k-num">{{ number_format((int) $redirect->hits) }}</b></span>
-                                @if ($redirect->note)<span><bdi>{{ $redirect->note }}</bdi></span>@endif
+                                @if ($redirect->note)<span><bdi>{{ Str::startsWith($redirect->note, 'Auto-created after') ? translate('made_by_the_shop_when_the_address_changed') : $redirect->note }}</bdi></span>@endif
                             </p>
                             <div class="k-road__do">
                                 <a data-by-post href="{{ route('admin.seo-settings.redirects.status', ['id' => $redirect->id, 'status' => $redirect->is_active ? 0 : 1]) }}" class="k-road__switch"
@@ -53,8 +53,7 @@
                                         data-note="{{ $redirect->note }}"
                                         data-active="{{ $redirect->is_active ? 1 : 0 }}"
                                         data-action="{{ route('admin.seo-settings.redirects.update', ['id' => $redirect->id]) }}"><x-k.icon name="edit" :size="16" /></button>
-                                <a data-by-post href="{{ route('admin.seo-settings.redirects.delete', ['id' => $redirect->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}"
-                                   onclick="return confirm('{{ translate('are_you_sure') }}?')"><x-k.icon name="trash" :size="16" /></a>
+                                <a data-by-post href="{{ route('admin.seo-settings.redirects.delete', ['id' => $redirect->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}" data-k-surely="{{ $redirect->from_path }}"><x-k.icon name="trash" :size="16" /></a>
                             </div>
                         </li>
                     @endforeach
@@ -108,4 +107,5 @@
             </form>
         </div>
     </div>
+    @include('admin-views.seo-settings.partials._surely', ['title' => translate('delete_the_redirect'), 'lead' => translate('whoever_opens_the_old_address_no_longer_finds_a_page')])
 @endsection

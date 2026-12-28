@@ -1,13 +1,13 @@
 @extends('layouts.admin.app')
 
-@section('title',translate('emergency_Contact'))
+@section('title',translate('Emergency_Contact'))
 
 @section('content')
     @php $asks = session('direction') === 'rtl' ? '؟' : '?'; @endphp
-    <x-k.area name="team" />
+    <x-k.area name="team" script />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('who_does_a_rider_call_for_help')" :subtitle="translate('every_rider_of_the_platform_finds_these_numbers_in_their_app')" />
+        <x-k.page-header :title="translate('Emergency_Contact')" :subtitle="translate('every_rider_of_the_platform_finds_these_numbers_in_their_app')" />
 
         <div class="k-numbers">
             <section class="k-numbers__leaf" aria-label="{{ translate('emergency_contact') }}">
@@ -28,8 +28,6 @@
                                                {{ $contact['status'] == 1 ? 'checked' : '' }} aria-label="{{ translate('riders_see_this_number') }}: {{ $contact['name'] }}"
                                                data-modal-type="input-change-form"
                                                data-modal-form="#emergency-contact-status{{$contact->id}}-form"
-                                               data-on-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-on.svg') }}"
-                                               data-off-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-off.svg') }}"
                                                data-on-title="{{ translate('show_this_number_to_the_riders') . $asks }}"
                                                data-off-title="{{ translate('hide_this_number_from_the_riders') . $asks }}"
                                                data-on-message="<p>{{ translate('they_find_it_in_their_app_at_once') }}</p>"
@@ -63,7 +61,7 @@
             <i class="k-numbers__spine" aria-hidden="true"></i>
             <section class="k-numbers__leaf is-new" aria-labelledby="k-numbers-new">
                 <h2 id="k-numbers-new">{{ translate('write_a_number_down') }}</h2>
-                <form action="{{route('admin.delivery-man.emergency-contact.add')}}" method="post" class="form-advance-validation non-ajax-form-validate" novalidate="novalidate">
+                <form action="{{route('admin.delivery-man.emergency-contact.add')}}" method="post" class="form-advance-validation non-ajax-form-validate" novalidate="novalidate" data-k-first-what-is-wrong>
                     @csrf
                     <x-k.field :label="translate('contact_name')" for="contact-name" required>
                         <input type="text" name="name" id="contact-name" class="k-input" dir="auto" value="{{ old('name') }}" placeholder="{{ translate('for_example_the_night_desk') }}" data-required-msg="{{translate('contact_name_field_is_required')}}" required>

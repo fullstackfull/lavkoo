@@ -325,4 +325,14 @@
             send.disabled = false;
         });
     });
+
+    // Asked before a row goes: the window names it and takes its address along.
+    onStart('[data-k-surely]', (link) => link.addEventListener('click', (event) => {
+        const ask = document.getElementById('surely');
+        if (!ask || !window.bootstrap) return;
+        event.preventDefault();
+        ask.querySelector('[data-k-surely-what]').textContent = link.dataset.kSurely;
+        ask.querySelector('[data-k-surely-go]').href = link.href;
+        window.bootstrap.Modal.getOrCreateInstance(ask).show();
+    }));
 })();

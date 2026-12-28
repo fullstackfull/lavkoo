@@ -3,6 +3,13 @@
 /** What the census of written amounts finds and a person has read (F-045): each place by its reason. Tests\Support\MoneyWritingCensus finds them. */
 return [
     'echoes' => [
+        'written before it reaches the page: TaxReportMoney::receiptsOf() writes it with orderMoney()' => [
+            'Modules/TaxModule/resources/views/6valley/report/admin-tax-report.blade.php' => [
+                '$line[\'income\']',
+                '$receipt[\'income\']',
+                '$taxItem[\'amount\']',
+            ],
+        ],
         'not an amount: a word, a sign, a count or a note' => [
             'resources/themes/default/auction/web-views/product/_product-details.blade.php' => [
                 '$participation?->entry_fee_denied_note',
@@ -26,9 +33,6 @@ return [
             ],
             'resources/views/admin-views/sales-channels/order.blade.php' => [
                 '$mapping->prices_include_tax ? translate(\'yes\') : translate(\'no\')',
-            ],
-            'resources/views/admin-views/sales-channels/partials/_account-operations.blade.php' => [
-                '$publishing[\'price\']',
             ],
             'resources/views/vendor-views/partials/_operational-kpis.blade.php' => [
                 '$revenueCurrency',

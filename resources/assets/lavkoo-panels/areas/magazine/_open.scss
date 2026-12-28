@@ -1,0 +1,54 @@
+// ---- the magazine lies open on the table: its name and contents on one side, the newest article on two pages.
+.k-mag { display: grid; grid-template-columns: minmax(250px, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr auto; gap: 18px 44px; margin-bottom: 26px; padding: 30px 32px 34px; }
+.k-mag__name { min-width: 0; h2 { margin: 0; font-size: clamp(30px, 3.1vw, 46px); font-weight: 800; line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; color: var(--p-text); } p { margin: 8px 0 0; max-width: 40ch; font-size: 15px; line-height: 1.75; color: var(--p-text-2); } .k-btn { margin-top: 8px; margin-inline-start: -10px; } }
+.k-mag__contents { align-self: center; display: grid; margin: 0; padding: 0; list-style: none;
+  :is(a, .k-mag__sum) { display: flex; align-items: baseline; gap: 10px; min-height: 42px; padding: 8px 0; color: var(--p-text-2); font-size: 15px; text-decoration: none; }
+  i { flex: 1; min-width: 18px; border-bottom: 2px dotted var(--p-line-strong); translate: 0 -4px; transition: border-color var(--p-fast); }
+  b { font-size: 22px; font-weight: 700; line-height: 1; color: var(--p-text); }
+  a:hover { color: var(--p-text); i { border-color: var(--p-sand); } }
+  a[aria-current] { color: var(--p-sand); font-weight: 700; b { color: var(--p-sand); } i { border-bottom-style: solid; border-color: var(--p-sand); } }
+  .k-mag__sum b { font-size: 15px; }
+}
+.k-mag__switch { display: flex; align-items: center; gap: 14px; margin: 0; }
+.k-mag__switched { display: grid; font-size: 13.5px; line-height: 1.6; color: var(--p-text-2); b { font-size: 15px; font-weight: 700; color: var(--p-text); } }
+.k-mag__switch:has(.switcher_input:checked) [data-k-said-off], .k-mag__switch:has(.switcher_input:not(:checked)) [data-k-said-on] { display: none; }
+
+.k-mag__open { grid-column: 2; grid-row: 1 / -1; align-self: center; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 400px; perspective: 2200px;
+  // the pages that lie under the two that are open
+  &::before { content: ""; position: absolute; inset: 5px -7px -8px; border-radius: 7px 7px 10px 10px; background: repeating-linear-gradient(180deg, #e5dcc7 0 2px, #cfc4aa 2px 3px); box-shadow: 0 34px 46px -22px rgb(0 0 0 / .6); }
+}
+.k-mag__page { @include ink; --p-accent-text: #764506; position: relative; min-width: 0; margin: 0; overflow: hidden; background: var(--p-surface); transition: filter var(--p-slow), opacity var(--p-slow); }
+.k-mag__page--picture { border-start-start-radius: 6px; border-end-start-radius: 6px; img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  &::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to var(--k-fold, right), transparent 72%, rgb(6 41 27 / .1) 88%, rgb(6 41 27 / .42)); }
+  figcaption { position: absolute; inset-block-end: 16px; inset-inline-start: 16px; z-index: 1; padding: 5px 14px; border-radius: 15px; background: rgb(3 28 18 / .74); color: #f7f4ea; font-size: 13px; font-weight: 700; }
+}
+.k-mag__page--words { display: flex; flex-direction: column; gap: 12px; padding: 30px 34px 18px; border-start-end-radius: 6px; border-end-end-radius: 6px; transform-origin: var(--k-spine, 0%) 50%; animation: k-mag-opens 1s var(--p-ease) .12s backwards;
+  &::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to var(--k-fold-back, left), transparent 74%, rgb(6 41 27 / .06) 90%, rgb(6 41 27 / .24)); }
+  h3 { margin: 0; font-size: clamp(21px, 2vw, 29px); font-weight: 800; line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; a { color: var(--p-text); text-decoration: none; background: linear-gradient(var(--p-link) 0 0) 0 100% / 0 2px no-repeat; transition: background-size var(--p-base); &:hover { background-size: 100% 2px; } } }
+}
+[dir="rtl"] .k-mag { --k-fold: left; --k-fold-back: right; --k-spine: 100%; --k-from: -96deg; }
+@keyframes k-mag-opens { from { transform: rotateY(var(--k-from, 96deg)); filter: brightness(.62); } }
+.k-mag__topic { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 13px; font-weight: 700; color: var(--p-link); em { font-style: normal; color: var(--p-muted); } a { color: var(--p-accent-text); text-decoration: underline; text-underline-offset: 4px; } }
+.k-mag__lines { margin: 0; flex: 1; font-size: 14.5px; line-height: 1.85; color: var(--p-text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; max-height: calc(7 * 1.85em); }
+.k-mag__by { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; font-size: 13.5px; color: var(--p-muted); bdi { font-weight: 700; color: var(--p-text-2); } }
+.k-mag__does { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--p-line); > form { display: contents; } }
+.k-mag__page.is-blank { background-image: repeating-linear-gradient(180deg, transparent 0 33px, var(--p-line) 33px 34px); p { margin: auto; max-width: 24ch; padding: 6px 12px; background: var(--p-surface); text-align: center; font-size: 16px; line-height: 1.8; color: var(--p-text-2); } }
+// a blog that is switched off lies in the dark
+.k-mag:has(.k-mag__switch .switcher_input:not(:checked)) .k-mag__page, .k-mag__page--words:has(.switcher_input:not(:checked)) { filter: brightness(.55) saturate(.5); }
+
+@media (max-width: 1199px) { .k-mag { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; gap: 20px 32px; } .k-mag__open { grid-column: 1 / -1; grid-row: auto; order: 5; } .k-mag__contents { grid-row: 1 / 3; grid-column: 2; } }
+@media (max-width: 767px) {
+  .k-mag { display: flex; flex-direction: column; gap: 18px; padding: 22px 18px 26px; }
+  .k-mag__contents { align-self: stretch; }
+  .k-mag__open { order: 0; grid-template-columns: minmax(0, 1fr); min-height: 0; margin-inline: 4px; perspective: none; }
+  .k-mag__page--picture { aspect-ratio: 16 / 10; border-radius: 6px 6px 0 0; &::after { background: linear-gradient(180deg, transparent 78%, rgb(6 41 27 / .34)); } }
+  .k-mag__page--words { padding: 20px 20px 14px; border-radius: 0 0 6px 6px; animation: none; &::before { background: linear-gradient(0deg, transparent 88%, rgb(6 41 27 / .14)); } }
+  .k-mag__open .k-mag__lines { -webkit-line-clamp: 4; max-height: calc(4 * 1.85em); }
+}
+@media (prefers-reduced-motion: reduce) { .k-mag__page--words { animation: none; } }
+:root[data-k-motion="reduced"] .k-mag__page--words { animation: none; }
+
+// ---- the drawer that names it, with the head of the blog page as the shop shows it
+.k-mag__drawer .offcanvas-body { display: grid; align-content: start; gap: 8px; .tab-pane { display: none; gap: 18px; &.active { display: grid; } } .k-field { margin: 0; } }
+.k-mag__banner { display: grid; align-content: center; gap: 4px; min-height: 124px; padding: 20px 24px; border-radius: 20px; background: radial-gradient(420px 200px at 20% 0, rgb(236 206 158 / .26), transparent 70%), linear-gradient(150deg, #11704e, #08553a 48%, #053522); color: #f7f4ea; b { font-size: 26px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; &:empty::before { content: attr(data-k-empty); } } span { font-size: 14px; line-height: 1.7; color: #cfe2d5; overflow-wrap: anywhere; } }
+.k-mag__note { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--p-text-2); }

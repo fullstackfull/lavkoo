@@ -4,160 +4,130 @@
 
 @section('content')
     @use('App\Enums\Fulfillment\ProviderCode')
+    @use('App\Enums\SalesChannels\RoutingAction')
     @php
         $formData = compact('accounts', 'locations', 'channels', 'modes', 'policies', 'actions', 'providers', 'managedDispatchEnabled', 'labels');
+        $iconOf = static fn (string $action): string => match (RoutingAction::tryFrom($action)) {
+            RoutingAction::RouteToProvider => 'truck',
+            RoutingAction::MonitorOnly => 'eye',
+            RoutingAction::ManualReview => 'user',
+            default => 'pause',
+        };
     @endphp
+    <x-k.area name="channels" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Dynamic_Routing')" :subtitle="translate('dynamic_routing_subtitle')">
-            <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.index') }}">{{ translate('Channels_Hub') }}</a>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.orders.index') }}">{{ translate('Unified_Orders') }}</a>
-            </x-slot:actions>
+            <x-slot:actions><x-k.button variant="primary" icon="plus" href="#new-rule">{{ translate('new_rule') }}</x-k.button></x-slot:actions>
         </x-k.page-header>
+        @include('admin-views.sales-channels.partials._way', ['here' => 'routing'])
 
-        <x-k.card :title="translate('how_an_order_is_decided')" class="mb-3">
-            <p class="fs-12">{{ translate('invariants_come_first') }}</p>
-            <ol class="fs-12 ps-3">
-                <li>{{ translate('invariant_channel_ships_it') }}</li>
-                <li>{{ translate('invariant_unknown_unreleased_or_closed') }}</li>
-                <li>{{ translate('invariant_dispatched_or_linked_is_never_decided_again') }}</li>
-                <li>{{ translate('invariant_channel_arranged_carrier_is_only_followed') }}</li>
-                <li>{{ translate('invariant_cod_and_unlinked_lines_wait_for_a_person') }}</li>
-            </ol>
-            <p class="fs-12">{{ translate('then_the_first_matching_rule_decides') }}</p>
-            <div class="alert alert-warning fs-12 py-2 mb-2" role="note">{{ translate('with_no_rule_the_answer_is_manual_review') }}</div>
-            @unless ($managedDispatchEnabled)
-                <div class="alert alert-secondary fs-12 py-2 mb-0" role="note">{{ translate('managed_dispatch_not_available_explained') }}</div>
-            @endunless
-        </x-k.card>
-
-        <x-k.card :title="translate('routing_rules')" :padded="false" class="mb-3">
-            <div class="k-table-wrap table-responsive">
-                <table class="k-table">
-                    <thead><tr>
-                        <th>{{ translate('priority') }}</th><th>{{ translate('rule') }}</th><th>{{ translate('when_the_order_matches') }}</th><th>{{ translate('then_the_order_is') }}</th>
-                        <th>{{ translate('validity_window') }}</th><th>{{ translate('status') }}</th><th>{{ translate('actions') }}</th>
-                    </tr></thead>
-                    <tbody>
-                    @forelse ($rules as $entry)
-                        @php($rule = $entry['rule'])
-                        <tr id="rule-{{ $rule->id }}">
-                            <td class="k-table__num">{{ $rule->priority }}</td>
-                            <td>
-                                <div class="fw-semibold">{{ $rule->name }}</div>
-                                <div class="fs-10 text-muted">#{{ $rule->id }} · {{ translate('seller') }}: {{ $rule->seller_id === 0 ? translate('platform') : '#' . $rule->seller_id }}</div>
-                                @if ($rule->note)<div class="fs-12 text-muted text-break">{{ $rule->note }}</div>@endif
-                            </td>
-                            <td>
-                                @forelse ($entry['chips'] as $chip)
-                                    <x-k.chip :key="$chip['key']" :removable="false">{{ $chip['value'] }}</x-k.chip>
-                                @empty
-                                    <x-k.badge :dot="false">{{ translate('every_order') }}</x-k.badge>
-                                @endforelse
-                            </td>
-                            <td class="fs-12">
-                                <x-k.badge tone="info" :dot="false">{{ $labels->routingAction($rule->action) }}</x-k.badge>
-                                @if ($rule->target_provider)<div>{{ ProviderCode::tryFrom($rule->target_provider)?->label() ?? $rule->target_provider }}</div>@endif
-                                @if ($rule->target_location_id)<div class="text-muted">{{ $locations->get($rule->target_location_id) ?? '#' . $rule->target_location_id }}</div>@endif
-                            </td>
-                            <td class="fs-12">
-                                {{ $rule->valid_from?->format('Y-m-d') ?? '—' }} → {{ $rule->valid_to?->format('Y-m-d') ?? '—' }}
-                                @if ($rule->valid_from?->isFuture())<div><x-k.badge tone="info" :dot="false">{{ translate('not_started_yet') }}</x-k.badge></div>@endif
-                                @if ($rule->valid_to?->isPast())<div><x-k.badge tone="warning" :dot="false">{{ translate('expired') }}</x-k.badge></div>@endif
-                            </td>
-                            <td><x-k.badge :tone="$rule->is_active ? 'success' : 'neutral'">{{ $rule->is_active ? translate('active') : translate('inactive') }}</x-k.badge></td>
-                            <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.sales-channels.routing.index', ['edit' => $rule->id]) }}#edit-rule">{{ translate('edit') }}</a>
-                                    <form method="POST" action="{{ route('admin.sales-channels.routing.rules.toggle', $rule) }}">@csrf
-                                        <button class="btn btn-outline-secondary btn-sm" type="submit">{{ $rule->is_active ? translate('switch_off') : translate('switch_on') }}</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7">
-                            <x-k.empty icon="settings" :title="translate('no_routing_rules_yet')" :text="translate('no_routing_rules_yet_help')" />
-                        </td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </x-k.card>
+        <h2 class="visually-hidden">{{ translate('how_an_order_is_decided') }}</h2>
+        <ol class="k-fall">
+            <li class="k-fall__gate">
+                <i aria-hidden="true"><x-k.icon name="shield-check" :size="19" /></i>
+                <div>
+                    <details>
+                        <summary>{{ translate('invariants_come_first') }}</summary>
+                        <ol>
+                            <li>{{ translate('invariant_channel_ships_it') }}</li>
+                            <li>{{ translate('invariant_unknown_unreleased_or_closed') }}</li>
+                            <li>{{ translate('invariant_dispatched_or_linked_is_never_decided_again') }}</li>
+                            <li>{{ translate('invariant_channel_arranged_carrier_is_only_followed') }}</li>
+                            <li>{{ translate('invariant_cod_and_unlinked_lines_wait_for_a_person') }}</li>
+                        </ol>
+                    </details>
+                    <p>{{ translate('then_the_first_matching_rule_decides') }}</p>
+                </div>
+            </li>
+            @forelse ($rules as $entry)
+                @php($rule = $entry['rule'])
+                <li id="rule-{{ $rule->id }}" @class(['k-fall__rule', 'is-off' => ! $rule->is_active, 'is-edited' => $editing?->id === $rule->id])>
+                    <i class="k-num" title="{{ translate('priority') }}">{{ $rule->priority }}</i>
+                    <div>
+                        <h3><bdi>{{ $rule->name }}</bdi></h3>
+                        <div class="k-fall__when">
+                            @forelse ($entry['chips'] as $chip)
+                                <x-k.chip :key="$chip['key']" :removable="false">{{ $chip['value'] }}</x-k.chip>
+                            @empty
+                                <span>{{ translate('every_order') }}</span>
+                            @endforelse
+                        </div>
+                        @if ($rule->note)<p><bdi>{{ $rule->note }}</bdi></p>@endif
+                        <p>
+                            @if ($rule->seller_id !== 0)<span>{{ translate('seller') }}: #{{ $rule->seller_id }}</span>@endif
+                            @if ($rule->valid_from)<span>{{ translate('valid_from') }}: {{ dateForItsReaders(date: $rule->valid_from, format: 'j F Y') }}</span>@endif
+                            @if ($rule->valid_to)<span>{{ translate('valid_to') }}: {{ dateForItsReaders(date: $rule->valid_to, format: 'j F Y') }}</span>@endif
+                            @if ($rule->valid_from?->isFuture())<b>{{ translate('not_started_yet') }}</b>@endif
+                            @if ($rule->valid_to?->isPast())<b class="is-over">{{ translate('expired') }}</b>@endif
+                        </p>
+                        <div class="k-fall__hands">
+                            <a href="{{ route('admin.sales-channels.routing.index', ['edit' => $rule->id]) }}#edit-rule">{{ translate('edit') }}</a>
+                            <form method="POST" action="{{ route('admin.sales-channels.routing.rules.toggle', $rule) }}">@csrf<button type="submit">{{ $rule->is_active ? translate('switch_off') : translate('switch_on') }}</button></form>
+                        </div>
+                    </div>
+                    <div class="k-fall__to">
+                        <span aria-hidden="true"><x-k.icon :name="$iconOf($rule->action)" :size="22" /></span>
+                        <p><b>{{ $labels->routingAction($rule->action) }}</b>
+                            @if ($rule->target_provider)<small>{{ ProviderCode::tryFrom($rule->target_provider)?->label() ?? $rule->target_provider }}</small>@endif
+                            @if ($rule->target_location_id)<small><bdi>{{ $locations->get($rule->target_location_id) ?? '#' . $rule->target_location_id }}</bdi></small>@endif
+                            <small>{{ $rule->is_active ? translate('active') : translate('inactive') }}</small></p>
+                    </div>
+                </li>
+            @empty
+                <li class="k-fall__none"><i aria-hidden="true"></i><div><h3>{{ translate('no_routing_rules_yet') }}</h3><p>{{ translate('no_routing_rules_yet_help') }}</p></div></li>
+            @endforelse
+            <li class="k-fall__last"><i aria-hidden="true"><x-k.icon name="user" :size="19" /></i><div><p><b>{{ translate('with_no_rule_the_answer_is_manual_review') }}</b></p>
+                @unless ($managedDispatchEnabled)<p>{{ translate('managed_dispatch_not_available_explained') }}</p>@endunless</div></li>
+        </ol>
 
         @if ($editing)
-            <x-k.card :title="translate('edit_rule') . ': ' . $editing->name" class="mb-3" id="edit-rule">
-                <x-slot:actions><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.routing.index') }}">{{ translate('close') }}</a></x-slot:actions>
+            <section class="k-rulebook" id="edit-rule">
+                <header><h2>{{ translate('edit_rule') }}: <bdi>{{ $editing->name }}</bdi></h2><x-k.button variant="ghost" icon="close" :href="route('admin.sales-channels.routing.index')">{{ translate('close') }}</x-k.button></header>
                 @include('admin-views.sales-channels.partials._rule-form', $formData + ['values' => $values, 'action' => route('admin.sales-channels.routing.rules.update', $editing), 'bag' => 'rule_edit', 'submit' => translate('save_rule')])
-            </x-k.card>
+            </section>
         @endif
 
-        <x-k.card :title="translate('new_rule')" class="mb-3" id="new-rule">
+        <section class="k-rulebook" id="new-rule" data-k-newrule>
             <details @if ($errors->hasBag('rule_new')) open @endif>
-                <summary class="fs-12">{{ translate('write_a_new_rule') }}</summary>
-                <div class="mt-3">
-                    @include('admin-views.sales-channels.partials._rule-form', $formData + ['values' => $newValues, 'action' => route('admin.sales-channels.routing.rules.store'), 'bag' => 'rule_new', 'submit' => translate('create_rule')])
-                </div>
+                <summary><x-k.icon name="plus" :size="20" />{{ translate('write_a_new_rule') }}</summary>
+                @include('admin-views.sales-channels.partials._rule-form', $formData + ['values' => $newValues, 'action' => route('admin.sales-channels.routing.rules.store'), 'bag' => 'rule_new', 'submit' => translate('create_rule')])
             </details>
-        </x-k.card>
+        </section>
 
-        <x-k.card :title="translate('latest_decisions')" :padded="false">
-            <form method="GET" action="{{ route('admin.sales-channels.routing.index') }}" class="row g-2 align-items-end p-3">
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="decision-action">{{ translate('rule_action') }}</label>
-                    <select class="form-select form-select-sm" id="decision-action" name="action">
-                        <option value="">{{ translate('all') }}</option>
+        <section class="k-verdicts" id="decisions">
+            <h2>{{ translate('latest_decisions') }}</h2>
+            <form method="GET" action="{{ route('admin.sales-channels.routing.index') }}" class="k-sift k-sift--open">
+                <div class="k-sift__first">
+                    <select class="form-select" id="decision-action" name="action" aria-label="{{ translate('rule_action') }}">
+                        <option value="">{{ translate('every_decision') }}</option>
                         @foreach ($actions as $routingAction)<option value="{{ $routingAction->value }}" @selected($filters['action'] === $routingAction->value)>{{ translate($routingAction->labelKey()) }}</option>@endforeach
                     </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="decision-channel">{{ translate('channel') }}</label>
-                    <select class="form-select form-select-sm" id="decision-channel" name="channel">
-                        <option value="">{{ translate('all') }}</option>
+                    <select class="form-select" id="decision-channel" name="channel" aria-label="{{ translate('channel') }}">
+                        <option value="">{{ translate('all_channels') }}</option>
                         @foreach ($channels as $channel)<option value="{{ $channel->value }}" @selected($filters['channel'] === $channel->value)>{{ translate($channel->labelKey()) }}</option>@endforeach
                     </select>
-                </div>
-                <div class="col-md-3 d-flex gap-2">
-                    <button class="btn btn-primary btn-sm" type="submit">{{ translate('filter') }}</button>
-                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.routing.index') }}">{{ translate('reset') }}</a>
+                    <x-k.button type="submit">{{ translate('filter') }}</x-k.button>
+                    @if (array_filter($filters))<a class="k-sift__none" href="{{ route('admin.sales-channels.routing.index') }}">{{ translate('reset') }}</a>@endif
                 </div>
             </form>
-            <div class="k-table-wrap table-responsive">
-                <table class="k-table">
-                    <thead><tr>
-                        <th>{{ translate('time') }}</th><th>{{ translate('order') }}</th><th>{{ translate('rule_action') }}</th><th>{{ translate('why') }}</th><th>{{ translate('rule') }}</th><th>{{ translate('decided_by') }}</th>
-                    </tr></thead>
-                    <tbody>
-                    @forelse ($decisions as $decision)
-                        <tr>
-                            <td class="fs-12">{{ $decision->created_at?->format('Y-m-d H:i') }}</td>
-                            <td>
-                                @if ($decision->external_order_mapping_id)
-                                    <a href="{{ route('admin.sales-channels.orders.show', $decision->external_order_mapping_id) }}">#{{ $decision->external_order_mapping_id }}</a>
-                                @else — @endif
-                                <div class="fs-10 text-muted">{{ translate('version') }} {{ $decision->version }}@if ($decision->is_current) · {{ translate('current_decision') }}@endif</div>
-                            </td>
-                            <td><x-k.badge tone="info" :dot="false">{{ $labels->routingAction($decision->action) }}</x-k.badge>
-                                @if ($decision->provider)<div class="fs-12">{{ ProviderCode::tryFrom($decision->provider)?->label() ?? $decision->provider }}</div>@endif</td>
-                            <td class="fs-12">{{ $labels->orderReason($decision->reason_code) }}</td>
-                            <td class="fs-12">{{ $decision->rule_snapshot['name'] ?? '—' }}</td>
-                            <td class="fs-12">{{ $decision->decided_by === 'admin' ? translate('decided_by_an_administrator') : translate('decided_by_the_system') }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6">
-                            <x-k.empty icon="clock" :title="translate('no_decisions_yet')" :text="translate('no_decisions_yet_help')" />
-                        </td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-            @if ($decisions->hasPages())
-                <x-slot:footer>{{ $decisions->links() }}</x-slot:footer>
-            @endif
-        </x-k.card>
+            <ul>
+                @forelse ($decisions as $decision)
+                    <li @class(['is-now' => $decision->is_current])>
+                        <span aria-hidden="true"><x-k.icon :name="$iconOf($decision->action)" :size="18" /></span>
+                        <div>
+                            <h3>{{ $labels->routingAction($decision->action) }}@if ($decision->provider): {{ ProviderCode::tryFrom($decision->provider)?->label() ?? $decision->provider }}@endif</h3>
+                            <p>{{ $labels->orderReason($decision->reason_code) }}</p>
+                            @isset($decision->rule_snapshot['name'])<p>{{ translate('rule') }}: <bdi>{{ $decision->rule_snapshot['name'] }}</bdi></p>@endisset
+                        </div>
+                        <p>@if ($decision->external_order_mapping_id)<b>{{ translate('order') }} <a href="{{ route('admin.sales-channels.orders.show', $decision->external_order_mapping_id) }}">#{{ $decision->external_order_mapping_id }}</a></b>@endif
+                            <span>{{ $decision->is_current ? translate('current_decision') : translate('version') . ' ' . $decision->version }}</span></p>
+                        <p>@if ($decision->created_at)<span>{{ dateForItsReaders(date: $decision->created_at, format: 'j F Y, H:i') }}</span>@endif<span>{{ $decision->decided_by === 'admin' ? translate('decided_by_an_administrator') : translate('decided_by_the_system') }}</span></p>
+                    </li>
+                @empty
+                    <li class="is-none"><x-k.empty scene="hourglass" :title="translate('no_decisions_yet')" :text="translate('no_decisions_yet_help')" /></li>
+                @endforelse
+            </ul>
+            @if ($decisions->hasPages())<div class="mt-4">{{ $decisions->links() }}</div>@endif
+        </section>
     </div>
 @endsection
-
-@push('script')
-    @include('admin-views.sales-channels.partials._product-picker-script')
-@endpush

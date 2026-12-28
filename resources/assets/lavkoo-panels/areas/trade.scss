@@ -375,10 +375,9 @@ th.k-statements__time:has(.k-statements__axis) { padding-block-end: 6px; }
 .k-pair__gap .k-num, .k-rung .k-num, .k-cord .k-num, .k-tried__slip .k-num, .k-bureau__told .k-num { white-space: nowrap; }
 @media (max-width: 767px) { .k-pair__find > b { font-size: 16px; } }
 
-// ---- what every page of the desk shares: a small arrow of its own on whatever unfolds, and a day that is written in words instead of mm/dd/yyyy
+// ---- what every page of the desk shares: a small arrow of its own on whatever unfolds
 :is(.k-deed__facts, .k-inshop__told, .k-proof__before, .k-line-of-trail__told, .k-gone) summary { display: flex; align-items: center; gap: 9px; width: fit-content; font-weight: 600; list-style: none; cursor: pointer; &::-webkit-details-marker { display: none; } &::after { content: ""; flex: none; width: 8px; height: 8px; margin-block-end: 4px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease); } }
 :is(.k-deed__facts, .k-inshop__told, .k-proof__before, .k-line-of-trail__told, .k-gone) details[open] > summary::after, .k-gone[open] > summary::after { margin-block-end: -4px; transform: rotate(-135deg); }
-.k-dayface { position: relative; display: block; > input::-webkit-datetime-edit { opacity: 0; } > input { cursor: pointer; } > span { position: absolute; inset-block: 0; inset-inline: 15px 40px; display: flex; align-items: center; overflow: hidden; font-size: 15px; font-weight: 500; white-space: nowrap; color: inherit; pointer-events: none; } &.is-empty > span { opacity: .72; } &.is-typing { > input::-webkit-datetime-edit { opacity: 1; } > span { visibility: hidden; } } }
 .k-letter dt small.k-num { white-space: nowrap; }
 .k-claimed .is-none.is-none .k-num { font-weight: 400; color: var(--p-muted); }
 // On the telephone what unfolds is an arrow under the hour, and what it opens uses the width of both.

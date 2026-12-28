@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Vendor;
 
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
@@ -14,7 +13,6 @@ use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\WithdrawRequest;
-use App\Repositories\BrandRepository;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
 use App\Services\Marketplace\VendorLedger;
@@ -30,6 +28,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use App\Services\Vendor\ParcelsOnTheTable;
 use App\Services\Vendor\VendorDashboardStatsService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -43,8 +42,6 @@ class DashboardController extends BaseController
         private readonly ProductRepositoryInterface                  $productRepo,
         private readonly DeliveryManRepositoryInterface              $deliveryManRepo,
         private readonly OrderRepositoryInterface                    $orderRepo,
-        private readonly CustomerRepositoryInterface                 $customerRepo,
-        private readonly BrandRepository                             $brandRepo,
         private readonly VendorWalletRepositoryInterface             $vendorWalletRepo,
         private readonly VendorWalletService                         $vendorWalletService,
         private readonly WithdrawalMethodRepositoryInterface         $withdrawalMethodRepo,
@@ -55,6 +52,7 @@ class DashboardController extends BaseController
         private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
         private readonly WhatABalanceIsCountedIn                     $countedIn,
         private readonly VendorLedger                                $ledger,
+        private readonly ParcelsOnTheTable                           $parcels,
     )
     {
     }
@@ -98,16 +96,14 @@ class DashboardController extends BaseController
         $from = now()->startOfYear()->format('Y-m-d');
         $to = now()->endOfYear()->format('Y-m-d H:i:s');
         $range = range(1, 12);
+        $period = session('vendor_statistics_type', 'overall');
         $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
         $vendorWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
         $label = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         $dateType = 'yearEarn';
         $dashboardData = [
-            'orderStatus' => $this->getOrderStatusArray(type: 'overall'),
-            'customers' => $this->customerRepo->getList(dataLimit: 'all')->count(),
-            'products' => $this->productRepo->getListWhere(filters: ['seller_id' => $vendorId, 'added_by' => 'seller'])->count(),
-            'orders' => $this->orderRepo->getListWhere(filters: ['seller_id' => $vendorId, 'seller_is' => 'seller'])->count(),
-            'brands' => $this->brandRepo->getListWhere(dataLimit: 'all')->count(),
+            'orderStatus' => $this->getOrderStatusArray(type: $period),
+            'parcels' => $this->parcels->of(sellerId: (int) $vendorId, period: $period),
             'topSell' => $topSell,
             'topRatedProducts' => $topRatedProducts,
             'topRatedDeliveryMan' => $topRatedDeliveryMan,
@@ -180,9 +176,12 @@ class DashboardController extends BaseController
     public function getOrderStatus(string $type): JsonResponse
     {
         session()->put('vendor_statistics_type', $type);
-        $orderStatus = $this->getOrderStatusArray($type);
+
         return response()->json([
-            'view' => view('vendor-views.partials._dashboard-order-status', compact('orderStatus'))->render()
+            'view' => view('vendor-views.partials._dashboard-order-status', [
+                'orderStatus' => $this->getOrderStatusArray(type: $type),
+                'parcels' => $this->parcels->of(sellerId: (int) auth('seller')->id(), period: $type),
+            ])->render(),
         ]);
     }
 
