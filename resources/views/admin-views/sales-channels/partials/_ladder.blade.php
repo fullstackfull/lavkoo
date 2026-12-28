@@ -82,7 +82,7 @@
                 @else
                     @if ($rung->needsApproval())
                         @if ($rung->approval)
-                            <form method="POST" action="{{ route('admin.sales-channels.accounts.approval', ['account' => $account, 'scope' => $capability->value, 'action' => 'revoke']) }}" onsubmit="return confirm(@js(translate('withdraw_approval_confirm')))">@csrf
+                            <form method="POST" action="{{ route('admin.sales-channels.accounts.approval', ['account' => $account, 'scope' => $capability->value, 'action' => 'revoke']) }}" data-k-asks="{{ translate('withdraw_approval_confirm') }}">@csrf
                                 <x-k.step-up :id="$reasonField . '-withdraw'" action="integration_switch" />
                                 <x-k.button type="submit">{{ translate('withdraw_approval') }}</x-k.button>
                             </form>
@@ -97,7 +97,7 @@
                         @endif
                     @endif
                     <form method="POST" action="{{ route('admin.sales-channels.accounts.capability', ['account' => $account, 'capability' => $capability->value, 'action' => 'disable']) }}"
-                          onsubmit="return confirm(@js($switchOffQuestion))">@csrf
+                          data-k-asks="{{ $switchOffQuestion }}">@csrf
                         <x-k.step-up :id="$reasonField . '-off'" action="integration_switch" />
                         <x-k.button type="submit">{{ translate('switch_off') }}</x-k.button>
                     </form>
@@ -117,7 +117,7 @@
                 <p class="k-sealed__said">{{ $approval ? translate('approved') : translate('not_approved') }}@if ($approval): {{ $whoAndWhen($approval) }}@endif</p>
                 @if ($approval)
                     @if ($approval['reason'])<p>{{ translate('reason') }}: <bdi>{{ $approval['reason'] }}</bdi></p>@endif
-                    <form method="POST" action="{{ route('admin.sales-channels.accounts.approval', ['account' => $account, 'scope' => $scope, 'action' => 'revoke']) }}" onsubmit="return confirm(@js(translate('withdraw_approval_confirm')))">@csrf
+                    <form method="POST" action="{{ route('admin.sales-channels.accounts.approval', ['account' => $account, 'scope' => $scope, 'action' => 'revoke']) }}" data-k-asks="{{ translate('withdraw_approval_confirm') }}">@csrf
                         <x-k.step-up :id="'withdraw-' . $scope" action="integration_switch" />
                         <x-k.button type="submit">{{ translate('withdraw_approval') }}</x-k.button>
                     </form>

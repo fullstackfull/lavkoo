@@ -42,7 +42,7 @@
             <h3 class="k-num">#{{ $listing->product_id }}</h3>
         @elseif ($listing->status === 'suggested' && $listing->suggested_product_id)
             <h3><bdi>{{ $suggested?->name ?? '#' . $listing->suggested_product_id }}</bdi></h3>
-            <p><b>{{ translate('suggestion') }}</b>: {{ $labels->matchMethod($listing->match_method) }}</p>
+            <p><b>{{ translate('suggestion') }}</b>@if ($listing->match_method): {{ $labels->matchMethod($listing->match_method) }}@endif</p>
         @else
             <h3 class="is-none">{{ translate('not_linked') }}</h3>
         @endif

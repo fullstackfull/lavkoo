@@ -8918,4 +8918,11 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'जैसे फ़ोन पर बताते, वैसे दो-तीन पंक्तियों में उत्तर दें',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'जो हर विक्रेता पूछता है उससे शुरू करें: खर्च कितना है और पैसा कब मिलेगा?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'स्थान 1 पहले पढ़ा जाता है। एक ही स्थान के दो, लिखे जाने के क्रम में आते हैं।',
+	'nothing_is_required_here' => 'कुछ भी आवश्यक नहीं',
+	'open_the_page_of_the_storefronts' => 'स्टोरफ़्रंट का पेज खोलें',
+	'what_else_can_be_done_with_this_market' => 'इस बाज़ार के अन्य विकल्प',
+	'name_of_the_city' => 'शहर का नाम',
+	'address_source_national_address' => 'राष्ट्रीय पते की सूची',
+	'address_source_collected_names' => 'हाथ से जुटाए गए प्रचलित नाम',
+	'forget_this_match_confirm' => 'चैनल को अब पता नहीं रहेगा कि हमारी दुकान में यह किसके बराबर है। आप मिलान फिर से दर्ज कर सकते हैं। जारी रखें?',
 ];

@@ -16232,4 +16232,11 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'Responde como lo harías por teléfono, en dos o tres líneas',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'Empieza por lo que pregunta todo vendedor: ¿cuánto cuesta y cuándo recibo mi dinero?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'El lugar 1 se lee primero. Dos con el mismo lugar van en el orden en que se escribieron.',
+	'nothing_is_required_here' => 'No se exige nada',
+	'open_the_page_of_the_storefronts' => 'Abrir la página de tiendas',
+	'what_else_can_be_done_with_this_market' => 'Otras opciones para este mercado',
+	'name_of_the_city' => 'Nombre de la ciudad',
+	'address_source_national_address' => 'Lista del Domicilio Nacional',
+	'address_source_collected_names' => 'Nombres comunes reunidos a mano',
+	'forget_this_match_confirm' => 'El canal ya no sabrá a qué corresponde esto en nuestra tienda. Puedes registrar la correspondencia de nuevo. ¿Continuar?',
 ];

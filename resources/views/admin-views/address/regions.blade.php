@@ -19,7 +19,7 @@
                 <a @class(['k-arcade__arch', 'is-off' => !$region->is_active, 'is-chosen' => $region->is($sent ?? $regions->first())]) href="#region-of-{{ $region->id }}" data-k-gate="{{ $region->id }}" style="--k-lit: {{ round($region->active_cities_count / max(1, $region->cities_count) * 100) }}%; --k-size: {{ round(sqrt($region->cities_count / $most), 2) }}">
                     <span aria-hidden="true"><i></i></span>
                     <b dir="auto">{{ app()->getLocale() === 'en' ? $region->name_en : $region->name_ar }}</b>
-                    <small dir="ltr" class="k-num" data-k-tip="{{ translate('cities_switched_on_of_all') }}">{{ $region->active_cities_count }} / {{ $region->cities_count }}</small>
+                    <small data-k-tip="{{ translate('cities_switched_on_of_all') }}">{{ translate('address_cities') }}: <span class="k-num" dir="ltr">{{ $region->active_cities_count }} / {{ $region->cities_count }}</span></small>
                 </a>
             @endforeach
         </nav>
@@ -43,7 +43,7 @@
                     <x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button>
                 </form>
                 <form class="k-region__switch" method="POST" action="{{ route('admin.address-system.regions.status', $region->id) }}"
-                      @if ($region->is_active) onsubmit="return confirm(@js(translate('address_switch_off_confirm')))" @endif>@csrf
+                      @if ($region->is_active) data-k-asks="{{ translate('address_switch_off_confirm') }}" @endif>@csrf
                     <input type="hidden" name="active" value="{{ $region->is_active ? 0 : 1 }}">
                     <x-k.button type="submit" size="sm" :icon="$region->is_active ? 'pause' : 'play'">{{ $region->is_active ? translate('address_switch_off') : translate('address_switch_on') }}</x-k.button>
                     <small>{{ translate('address_region_inactive_note') }}</small>

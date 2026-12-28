@@ -265,6 +265,7 @@ const groups = {
             const isStillShut = await submit.isDisabled();
             const answer = page.waitForResponse((response) => response.request().method() === 'POST');
             await submit.click();
+            await page.locator('.swal2-confirm').click();
             console.log(`      ${about}`);
 
             return [isShut, isStillShut, (await answer).status() === 302 ? 'moved' : (await answer).status()];

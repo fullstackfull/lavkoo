@@ -152,7 +152,7 @@
                     @if ($canUnlink)
                         <details @if ($unlinkBag->any()) open @endif>
                             <summary>{{ translate('unlink_shipment') }}</summary>
-                            <form method="POST" action="{{ route('admin.sales-channels.orders.unlink-shipment', $mapping) }}" onsubmit="return confirm(@js(translate('unlink_shipment_confirm')))">@csrf
+                            <form method="POST" action="{{ route('admin.sales-channels.orders.unlink-shipment', $mapping) }}" data-k-asks="{{ translate('unlink_shipment_confirm') }}">@csrf
                                 <x-k.field :label="translate('reason')" for="unlink-reason" required :error="$unlinkBag->first('reason') ?: null">
                                     <textarea class="form-control" id="unlink-reason" name="reason" rows="2" minlength="5" maxlength="255" required>{{ $unlinkBag->any() ? old('reason') : '' }}</textarea>
                                 </x-k.field>
@@ -211,7 +211,7 @@
                                 <h3>{{ translate('dispatch_blocked_by') }}</h3>
                                 <ul class="k-stops">@foreach ($dispatchBlockers as $blocker)<li>{{ $labels->dispatchReason($blocker) }}</li>@endforeach</ul>
                             @else
-                                <form method="POST" action="{{ route('admin.sales-channels.orders.dispatch', $mapping) }}" onsubmit="return confirm(@js(translate('dispatch_now_confirm')))">@csrf
+                                <form method="POST" action="{{ route('admin.sales-channels.orders.dispatch', $mapping) }}" data-k-asks="{{ translate('dispatch_now_confirm') }}">@csrf
                                     <x-k.button type="submit" variant="primary" icon="truck">{{ translate('dispatch_now') }}</x-k.button>
                                 </form>
                             @endif
@@ -223,7 +223,7 @@
                 <section class="k-orderpart">
                     <h2>{{ translate('order_facts') }}</h2>
                     <x-k.facts lines>
-                        <div><dt>{{ translate('status') }}</dt><dd>{{ translate($mapping->orderStatus()->labelKey()) }}@if ($mapping->external_status) <small dir="ltr">{{ $mapping->external_status }}</small>@endif</dd></div>
+                        <div><dt>{{ translate('status') }}</dt><dd>{{ translate($mapping->orderStatus()->labelKey()) }}@if ($mapping->external_status) <small>{{ translate('at_the_channel') }}: <bdi>{{ $mapping->external_status }}</bdi></small>@endif</dd></div>
                         @if ($mapping->external_package_id !== '')<div><dt>{{ translate('package') }}</dt><dd><bdi>{{ $mapping->external_package_id }}</bdi></dd></div>@endif
                         <div><dt>{{ translate('fulfillment_mode') }}</dt><dd>{{ translate($mode->labelKey()) }}@if ($mapping->fulfillment_channel_raw) <small dir="ltr">{{ $mapping->fulfillment_channel_raw }}</small>@endif
                             @if ($mode->value === 'unknown')<small>{{ $labels->orderReason('unknown_fulfillment_mode') }}</small>@endif</dd></div>

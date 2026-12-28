@@ -19868,4 +19868,11 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'Answer it as you would on the telephone, in two or three lines',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'Begin with what every seller asks: what does it cost, and when do I get my money?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'Place 1 is read first. Two of one place stand in the order they were written.',
+	'nothing_is_required_here' => 'Nothing is required',
+	'open_the_page_of_the_storefronts' => 'Open the storefronts page',
+	'what_else_can_be_done_with_this_market' => 'Other options for this market',
+	'name_of_the_city' => 'City name',
+	'address_source_national_address' => 'National Address list',
+	'address_source_collected_names' => 'Common names gathered by hand',
+	'forget_this_match_confirm' => 'The channel will no longer know what this stands for in our shop. You can record the match again. Continue?',
 ];

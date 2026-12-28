@@ -9066,4 +9066,11 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'ফোনে যেভাবে বলতেন সেভাবে দুই-তিন লাইনে উত্তর দিন',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'প্রত্যেক বিক্রেতা যা জিজ্ঞেস করেন তা দিয়ে শুরু করুন: খরচ কত, টাকা কখন পাব?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => '১ নম্বর প্রথমে পড়া হয়। একই নম্বরের দুটি লেখার ক্রমে থাকে।',
+	'nothing_is_required_here' => 'কিছুই আবশ্যক নয়',
+	'open_the_page_of_the_storefronts' => 'স্টোরফ্রন্টের পাতা খুলুন',
+	'what_else_can_be_done_with_this_market' => 'এই বাজারের অন্যান্য বিকল্প',
+	'name_of_the_city' => 'শহরের নাম',
+	'address_source_national_address' => 'জাতীয় ঠিকানার তালিকা',
+	'address_source_collected_names' => 'হাতে সংগ্রহ করা প্রচলিত নাম',
+	'forget_this_match_confirm' => 'আমাদের দোকানে এটি কিসের সমতুল্য, চ্যানেল আর জানবে না। আপনি আবার মিলটি লিখতে পারেন। চালিয়ে যাবেন?',
 ];

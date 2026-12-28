@@ -114,7 +114,7 @@
                         <ol class="k-strand">
                             <li class="is-done"><i aria-hidden="true"></i>
                                 <b>{{ translate($order->orderStatus()->labelKey()) }}</b>
-                                @if ($order->external_status)<small><bdi>{{ $order->external_status }}</bdi></small>@endif
+                                @if ($order->external_status)<small>{{ translate('at_the_channel') }}: <bdi>{{ $order->external_status }}</bdi></small>@endif
                                 <small>{{ translate($order->fulfillmentMode()->labelKey()) }}</small>
                                 @if (($order->snapshot['is_cod'] ?? false) === true)<small class="is-cod"><span>{{ translate('cash_on_delivery') }}</span></small>@endif
                             </li>
