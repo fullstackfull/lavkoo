@@ -23,7 +23,7 @@
                 @if ($tier === 'new')
                     {{ translate('nothing_to_judge_yet') }}
                 @elseif ($over)
-                    {{ translate('over_the_line') }}: {{ implode(' · ', array_intersect_key($names, $over)) }}
+                    {{ translate('over_the_line') }}: @foreach (array_intersect_key($names, $over) as $mark => $name)<em class="is-{{ $over[$mark] }}">{{ $name }}</em>@endforeach
                 @else
                     {{ translate('every_mark_is_inside_its_line') }}
                 @endif

@@ -123,6 +123,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const NO_SCRIPT_LOOKS_FOR_THIS_TABLE = 'only the script of a part nobody included looked for a table by this name; the list is searched, sorted and exported by its own page';
 
+    private const THE_NAME_THE_CONFIRM_WINDOW_READS = 'the word on the button of the window that asks once more: it now stands in data-on-confirm-text and data-off-confirm-text, the only names custom-modal-plugin.js reads, and before the button said OK whatever the page had written';
+
     private const THE_STEPS_STAND_UNDER_EACH_OTHER = 'the four slides of the way to set the mail server up stand under each other in one window, so nothing slides and nothing has to be turned';
 
     private const GOOGLE_IS_ASKED_ONLY_WITH_A_KEY = 'the map is tried only when it is on and has a key; without one Google was asked with an empty key and answered with an error window';
@@ -137,9 +139,44 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_PHONE_IS_CHOSEN_BY_A_WAY = 'Android and iOS are two pages side by side; the form carries which one is open, and the only kind of app there was needs no list';
 
+    private const THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY = 'components/k/gallery.blade.php shows the same pictures and films at full size, turned by its buttons, the arrow keys and a swipe, with the same way to keep each file';
+
+    private const THE_ROAD_OF_A_RETURN = 'where the return stands, and when it came to each place, is read by App\\Services\\Refund\\RoadOfRefunds and drawn as the road at the head of the page';
+
+    private const ASKED_BEFORE_THE_PAGE = 'the page is only opened for a request that was found, so nothing on it has to ask again whether there is one';
+
+    private const THE_OTHER_HALF_OF_THE_SAME_QUESTION = 'the page asks whether the product is still there, and does what it did when it is not';
+
+    private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
+
     private const THE_GUIDE_UNFOLDS_BY_ITSELF = 'the parts of the guide are native details with the same ids: the summary unfolds what the button opened';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/refund/details.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-owl-prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgViewModal' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .nav--tab__next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .nav--tab__prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .next_btn' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .onerror-image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .prev_btn' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .refund-image-wrapper' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: when count($refund->images_full_url) > 1' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: opens #note-modal-{{ $status[\'id\'] }}' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: opens #refund-reason-modal' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: when Str::length($refund->refund_reason) > 100' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: when Str::length($status->message) > 100' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'approved\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'pending\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'refunded\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'rejected\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when isset($refundLogTones[$status[\'status\']])' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund' => self::ASKED_BEFORE_THE_PAGE,
+        'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
+        'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .easyzoom' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
@@ -231,6 +268,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/customer-view.blade.php :: .custom-scrollable' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/customer/list.blade.php :: data-off-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
+        'resources/views/admin-views/customer/list.blade.php :: data-on-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
         'resources/views/admin-views/customer/loyalty/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         "resources/views/admin-views/customer/loyalty/report.blade.php :: form GET {{route('admin.customer.loyalty.report')}}" => self::ONE_FILTER_OF_BOTH_BOOKS,
         'resources/views/admin-views/customer/wallet/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
@@ -279,6 +318,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/order/partials/_quick-view.blade.php :: .pos-alert-message' => self::A_HOOK_OF_THE_TILL,
         'resources/views/admin-views/order/partials/_quick-view.blade.php :: .product-stock-message' => self::A_HOOK_OF_THE_TILL,
         'resources/views/admin-views/vendor/view/order.blade.php :: .custom-select' => self::CHOSEN_FROM_WHAT_IS_SEEN,
+        'resources/themes/default/layouts/front-end/app.blade.php :: .category-menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/layouts/front-end/app.blade.php :: .mega_menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/web-views/home.blade.php :: .category-menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/web-views/home.blade.php :: .mega_menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/layouts/front-end/app.blade.php :: .close-icon' => 'the cross of the menu is drawn by the icon of the house; the scripts that look for the name belong to the blog',
+        'resources/themes/default/layouts/front-end/app.blade.php :: setting loader_gif' => 'the rings of the shop turn while one waits; the uploaded picture already stood only on pages without the look, and stays in the auction',
+        'resources/themes/default/layouts/front-end/app.blade.php :: when $data[\'status\'] == 1' => 'the languages that are not published are taken out before the list is drawn',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -291,6 +337,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #bonus-title-percent' => self::THE_BENCH_READS_IT,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #max-bonus-amount-area' => self::THE_BENCH_READS_IT,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-off-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-on-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-placement' => 'the hint of a switch that cannot be moved is written by data-k-tip, which finds its own place',
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
@@ -442,6 +490,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system/dashboard.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
         'resources/views/admin-views/transaction/order-list.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/app-builder/sections.blade.php :: #ab-filters' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
+        'resources/views/layouts/admin/app.blade.php :: .ppc-percents' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: .ppc-progress-fill' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: .progress-pie-chart' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: data-percent' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
         'resources/views/admin-views/app-builder/sections.blade.php :: #ab-search' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
         'resources/views/admin-views/app-builder/sections.blade.php :: .ab-card' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
         'resources/views/admin-views/theme/builder.blade.php :: #tb-file' => 'the picture manager of the studio stands in partials/_studio-media, opened from every picture field; its own script takes the element by its id',

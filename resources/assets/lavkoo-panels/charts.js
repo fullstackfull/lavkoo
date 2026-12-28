@@ -596,8 +596,9 @@
             lights = points.map(([x, y]) => svg('g', { class: 'k-road__light' }, svg('circle', { class: 'k-road__ring', cx: x, cy: y, r: 10 }), svg('circle', { class: 'k-road__core', cx: x, cy: y, r: 4.5 })));
             lines = ['k-road__run', 'k-road__glow is-wide', 'k-road__glow'].map((className) => svg('path', { class: className, d: way, stroke: className === 'k-road__run' ? `url(#${run})` : null }));
             dot = svg('g', { class: 'k-road__dot' }, svg('circle', { r: 24, fill: `url(#${run}-glow)` }), svg('circle', { r: 6.5, class: 'k-road__point' }));
-            const art = isTall ? [] : ['store', 'door'].slice(all ? 1 : 0).map((name) => {
-                const index = Number(name === 'door');
+            // What comes back goes the other way: from the door of the customer to the shop.
+            const ends = (host.dataset.kRoadFrom === 'door' ? ['door', 'store'] : ['store', 'door']).map((name, index) => [name, index]);
+            const art = isTall ? [] : ends.slice(all ? 1 : 0).map(([name, index]) => {
                 const drawn = picture(`<g class="k-road__art${index ? ' is-door' : ''}">${ENDS[name]}</g>`).firstChild;
                 const isLeft = (index === 0) !== isRtl(host);
                 drawn.setAttribute('transform', `translate(${isLeft ? 4 : width - 66} ${(index ? end : start)[1] - 44})`);

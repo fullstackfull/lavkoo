@@ -33,7 +33,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "The heaviest sellers stand on a shelf, each on a plinth as high as its delivered pieces; new products over the period, the discount in each currency, and every product with its picture and a bar of what it sold."
+        "composed": "The heaviest sellers stand on a shelf, each on a plinth as high as its delivered pieces; new products over the period, the discount of each country under its flag, and every product with its picture and a bar of what it sold."
     },
     "resources/views/admin-views/report/inhouse-product-sale.blade.php": {
         "name": "Inhouse product sale Report",
@@ -61,7 +61,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "What the orders came to on the night stage over the skyline of the period and the one before, three columns for where they stand, the ribbon of payment and the orders with all eleven amounts."
+        "composed": "What the orders came to on the night stage over the skyline of the period and the one before, three columns for where they stand, the ribbon of payment, and the orders in six columns: each says its state, only the discounts it had, and who takes a part of it."
     },
     "resources/views/admin-views/report/product-in-wishlist.blade.php": {
         "name": "Wish listed products",

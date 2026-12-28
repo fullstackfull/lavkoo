@@ -1,128 +1,41 @@
-@extends('layouts.blank')
+@php($say = \App\Services\Installation\OpeningWords::for(request: request()))
+@extends('layouts.blank', ['step' => 3])
+
+@section('title', $say('the_database'))
 
 @section('content')
-    <div class="text-center text-white mb-4">
-        <h2>{{ "6valley Software Installation" }}</h2>
-        <h6 class="fw-normal">
-            {{ "Please proceed step by step with proper data according to instructions" }}
-        </h6>
-    </div>
+    <h1>{{ $say('the_database') }}</h1>
+    <p class="k-entry__lead">{{ $say('the_four_details_from_your_hosting') }} <a href="https://docs.6amtech.com/docs-six-valley/admin-panel/install-on-server" target="_blank" rel="noopener">{{ $say('where_do_i_find_this') }}</a></p>
 
-    <div class="pb-2">
-        <div class="progress cursor-pointer" role="progressbar" aria-label="6valley Software Installation"
-             aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip"
-             data-bs-placement="top" data-bs-custom-class="custom-progress-tooltip" data-bs-title="Third Step!"
-             data-bs-delay='{"hide":1000}'>
-            <div class="progress-bar width-60"></div>
-        </div>
-    </div>
+    @if (isset($error) || session()->has('error'))
+        <p class="k-opening__said is-bad" role="alert">{{ $say('these_details_open_no_database') }}</p>
+    @elseif (session()->has('success'))
+        <p class="k-opening__said" role="status">{{ session('success') }}</p>
+    @endif
 
-    <div class="card mt-4 position-relative">
-        <div class="d-flex justify-content-end mb-2 position-absolute top-end">
-            <a href="#" class="d-flex align-items-center gap-1">
-                <span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                      data-bs-title="Follow our documentation">
-
-                    <img src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}" alt=""
-                         class="svg">
-                </span>
-            </a>
-        </div>
-        <div class="p-4 mb-md-3 mx-xl-4 px-md-5">
-            <div class="d-flex align-items-center column-gap-3 flex-wrap">
-                <h5 class="fw-bold fs text-uppercase">{{ "Step 3." }}</h5>
-                <h5 class="fw-normal">{{ "Update Database Information" }}</h5>
+    <form method="POST" action="{{ route('install.db') }}">
+        @csrf
+        <div class="k-opening__pair">
+            <div class="k-entry__field">
+                <div class="k-entry__label"><label for="db_host">{{ $say('database_host') }}</label></div>
+                <div class="k-entry__input"><input type="text" id="db_host" class="form-control" name="DB_HOST" placeholder="localhost" autocomplete="off" dir="ltr" required></div>
+                <input type="hidden" name="types[]" value="DB_HOST">
             </div>
-            <p class="mb-4">
-                {{ "Provide your database information." }}
-                <a href="https://docs.6amtech.com/docs-six-valley/admin-panel/install-on-server" target="_blank">
-                    {{ "Where to get this information ?" }}
-                </a>
-            </p>
-
-            @if (isset($error) || session()->has('error'))
-                <div class="row margin-top-20px">
-                    <div class="col-md-12">
-                        <div class="alert alert-danger">
-                            {{ "Invalid Database Credentials or Host. Please check your database credentials carefully." }}
-                        </div>
-                    </div>
-                </div>
-            @elseif(session()->has('success'))
-                <div class="row margin-top-20px">
-                    <div class="col-md-12">
-                        <div class="alert alert-success">
-                            <strong>{{session('success') }}</strong>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('install.db') }}">
-                @csrf
-                <div class="bg-light p-4 rounded mb-4">
-                    <div class="px-xl-2 pb-sm-3">
-                        <div class="row gy-4">
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="db_host" class="d-flex align-items-center gap-2 mb-2">
-                                        {{ "Database Host" }}
-                                    </label>
-                                    <input type="text" id="db_host" class="form-control" name="DB_HOST"
-                                           required
-                                           placeholder="Ex: localhost" autocomplete="off">
-                                    <input type="hidden" name="types[]" value="DB_HOST">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="db_name" class="d-flex align-items-center gap-2 mb-2">
-                                        {{ "Database Name" }}
-                                    </label>
-                                    <input type="text" id="db_name" class="form-control" name="DB_DATABASE"
-                                           required
-                                           placeholder="Ex: project-name-db" autocomplete="off">
-                                    <input type="hidden" name="types[]" value="DB_DATABASE">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="db_user" class="d-flex align-items-center gap-2 mb-2">
-                                        {{ "Database Username" }}
-                                    </label>
-                                    <input type="text" id="db_user" class="form-control"
-                                           name="DB_USERNAME" required
-                                           placeholder="Ex: root" autocomplete="off">
-                                    <input type="hidden" name="types[]" value="DB_USERNAME">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="from-group">
-                                    <label for="db_pass" class="d-flex align-items-center gap-2 mb-2">
-                                        {{ "Database Password" }}
-                                    </label>
-                                    <div class="input-inner-end-ele position-relative">
-                                        <input type="password" id="db_pass" min="8" class="form-control"
-                                               name="DB_PASSWORD"
-                                               required
-                                               placeholder="Ex: password" autocomplete="off">
-                                        <div class="togglePassword">
-                                            <img alt="" class="svg eye"
-                                                src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/eye.svg') }}">
-                                            <img alt="" class="svg eye-off"
-                                                src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/eye-off.svg') }}">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <button type="submit" class="btn btn-dark px-sm-5">{{ "Continue" }}</button>
-                </div>
-            </form>
+            <div class="k-entry__field">
+                <div class="k-entry__label"><label for="db_name">{{ $say('database_name') }}</label></div>
+                <div class="k-entry__input"><input type="text" id="db_name" class="form-control" name="DB_DATABASE" placeholder="my_shop" autocomplete="off" dir="ltr" required></div>
+                <input type="hidden" name="types[]" value="DB_DATABASE">
+            </div>
+            <div class="k-entry__field">
+                <div class="k-entry__label"><label for="db_user">{{ $say('database_user') }}</label></div>
+                <div class="k-entry__input"><input type="text" id="db_user" class="form-control" name="DB_USERNAME" autocomplete="off" dir="ltr" required></div>
+                <input type="hidden" name="types[]" value="DB_USERNAME">
+            </div>
+            <div class="k-entry__field">
+                <div class="k-entry__label"><label for="db_pass">{{ $say('database_password') }}</label></div>
+                <div class="k-entry__input"><input type="password" id="db_pass" class="form-control" name="DB_PASSWORD" min="8" autocomplete="off" required><button type="button" class="togglePassword k-entry__eye" aria-label="{{ $say('show_or_hide_the_password') }}"><span class="eye"><x-k.icon name="eye" :size="20" /></span><span class="eye-off"><x-k.icon name="eye-off" :size="20" /></span></button></div>
+            </div>
         </div>
-    </div>
+        <button type="submit" class="k-entry__button">{{ $say('Continue') }}</button>
+    </form>
 @endsection

@@ -446,9 +446,10 @@ class ASettingThatAsksForASecondPersonGuardsItselfTest extends TestCase
 
         $theFormSaves($this->theirReason());
 
-        $page = html_entity_decode($this->signedInAs($this->theSecondPerson())->get(route('admin.marketplace.approvals.index'))->assertOk()->getContent());
-        $this->assertStringContainsString(translate('payout_amount_above_which_a_second_approver_is_required') . ': <span class="text-body">5000 → 4000', $page);
-        $this->assertStringContainsString(translate('hours_payouts_are_frozen_after_a_seller_changes_their_bank_details') . ': <span class="text-body">24 → 0', $page);
+        $markup = $this->signedInAs($this->theSecondPerson())->get(route('admin.marketplace.approvals.index'))->assertOk()->getContent();
+        $page = preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $markup))));
+        $this->assertStringContainsString(translate('payout_amount_above_which_a_second_approver_is_required') . ' 5000 4000', $page, 'what it is, then what it would be');
+        $this->assertStringContainsString(translate('hours_payouts_are_frozen_after_a_seller_changes_their_bank_details') . ' 24 0', $page);
         $this->assertStringNotContainsString(translate('days_an_earning_is_held_before_it_becomes_available'), $page, 'a line that stays as it is, is no part of it');
 
         $this->approvedBy($this->theSecondPerson());

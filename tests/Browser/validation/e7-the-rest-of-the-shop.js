@@ -608,7 +608,7 @@ const groups = {
             const [article] = rows('SELECT slug, title FROM blogs WHERE id=1');
             const words = await wordsOf(guest, `/app/blog/${article.slug}`);
 
-            return [named(words, article.title)[0], await guest.locator('footer, .navbar-toggler').count()];
+            return [named(words, article.title)[0], await guest.locator('footer, .lk-top').count()];
         });
         await step('SC-d2e166b1e3', 'a page built in the theme editor shows its sections', true, async () => {
             await wordsOf(guest, '/p/gifts');

@@ -77,7 +77,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "A gift card tied with a ribbon for each currency given into the wallets, and the list of whom it was given to; a gift box says when nothing was given"
+        "composed": "The number of gifts and beside it a gift card tied with a ribbon for each country they were given in, then the list of whom they were given to; a gift box says when nothing was given"
     },
     "resources/views/admin-views/transaction/wallet_bonus_report_pdf.blade.php": {
         "name": "Transaction: wallet bonus report pdf",

@@ -8,6 +8,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="pages" />
     <div class="__inline-58">
         <div class="container rtl text-align-direction">
             <div class="row no-gutters lk-talk">

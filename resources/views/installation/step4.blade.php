@@ -1,63 +1,18 @@
-@extends('layouts.blank')
+@php($say = \App\Services\Installation\OpeningWords::for(request: request()))
+@extends('layouts.blank', ['step' => 4])
+
+@section('title', $say('bring_in_the_data'))
 
 @section('content')
-    <div class="text-center text-white mb-4">
-        <h2>{{ "6valley Software Installation" }}</h2>
-        <h6 class="fw-normal">
-            {{ "Please proceed step by step with proper data according to instructions" }}
-        </h6>
-    </div>
+    <h1>{{ $say('bring_in_the_data') }}</h1>
 
-    <div class="pb-2">
-        <div class="progress cursor-pointer" role="progressbar" aria-label="6valley Software Installation"
-             aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip"
-             data-bs-placement="top" data-bs-custom-class="custom-progress-tooltip" data-bs-title="Fourth Step!"
-             data-bs-delay='{"hide":1000}'>
-            <div class="progress-bar width-80"></div>
-        </div>
-    </div>
+    @if (session()->has('error'))
+        <p class="k-opening__said is-bad" role="alert">{{ $say('the_database_is_not_empty_delete_everything') }}</p>
+        <a href="{{ route('force-import-sql') }}" class="k-entry__button k-opening__danger action-installation-show-loader">{{ $say('delete_everything_and_bring_in_the_data') }}</a>
+    @else
+        <p class="k-entry__lead">{{ $say('the_database_is_connected_one_press_fills_it') }}</p>
+        <a href="{{ route('import_sql') }}" class="k-entry__button action-installation-show-loader">{{ $say('bring_in_the_data') }}</a>
+    @endif
 
-    <div class="card mt-4 position-relative">
-        <div class="d-flex justify-content-end mb-2 position-absolute top-end">
-            <a href="#" class="d-flex align-items-center gap-1">
-                <span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                      data-bs-title="Click on the section to automatically import database">
-                    <img src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}" alt=""
-                         class="svg">
-                </span>
-            </a>
-        </div>
-        <div class="p-4 mb-md-3 mx-xl-4 px-md-5">
-            <div class="d-flex align-items-center column-gap-3 flex-wrap">
-                <h5 class="fw-bold fs text-uppercase">{{ "Step 4." }}</h5>
-                <h5 class="fw-normal">{{ "Import Database" }}</h5>
-            </div>
-            <p class="mb-5">
-                {{ "Your Database has been connected ! Just click on the section to automatically import database" }}
-            </p>
-
-            @if(session()->has('error'))
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="alert alert-danger">
-                            {{ "Your database is not clean, do you want to clean database then import ?" }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <a href="{{ route('force-import-sql') }}" class="btn btn-danger px-sm-5 action-installation-show-loader">
-                        {{ "Force Import Database" }}
-                    </a>
-                </div>
-            @else
-                <div class="text-center">
-                    <a href="{{ route('import_sql') }}" class="btn btn-dark px-sm-5 action-installation-show-loader">
-                        {{ "Click Here" }}
-                    </a>
-                </div>
-            @endif
-
-        </div>
-    </div>
+    <div id="loading" class="k-opening__busy" role="status" hidden><span aria-hidden="true"></span><p>{{ $say('the_shelves_are_being_filled_leave_this_page_open') }}</p></div>
 @endsection

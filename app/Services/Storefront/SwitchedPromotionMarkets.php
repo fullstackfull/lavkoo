@@ -50,6 +50,17 @@ abstract class SwitchedPromotionMarkets extends PromotionMarkets
     }
 
     /**
+     * The live ones that would go off if this one went live now, so that a list can name them before anything is switched. Empty as well when
+     * going live would be refused.
+     *
+     * @return Collection<int, covariant Model>
+     */
+    public function wouldGoOffFor(Model $promotion): Collection
+    {
+        return $this->standingDownFor(promotion: $promotion, markets: $this->of($promotion)) ?? collect();
+    }
+
+    /**
      * Whether a stored promotion may run in these markets. One that is not live may run anywhere the form was allowed to say.
      *
      * @param list<string> $markets empty for every market

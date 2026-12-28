@@ -33,3 +33,27 @@
 .d--none {
     display: none;
 }
+
+/* The frame of the installer and the updater (layouts/blank): the garden at night, one pane of light on it. It stands before there is a
+   database, so it cannot ask Theme Studio; the colours are the ones the shop is delivered with. */
+.set-up {
+    --bs-primary-rgb: 14, 101, 66;
+    color: #f7f4ea;
+    background:
+        radial-gradient(60% 46% at 82% 0, rgb(224 190 145 / .22), transparent 70%),
+        radial-gradient(70% 50% at 8% 100%, rgb(14 101 66 / .55), transparent 72%),
+        #03170f;
+}
+
+.set-up .logo img { width: 64px; }
+.set-up .footer { border-block-start-color: rgb(247 244 234 / .16); color: #b9c7bd; }
+.set-up .footer-logo img { width: 104px; }
+.set-up .card { --bs-card-border-width: 0; --bs-card-border-radius: 28px; color: #0d2a1d; background: #fbfaf5; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7); }
+.set-up .card .bg-light { background-color: #eef2ea !important; border-radius: 20px !important; }
+.set-up .form-control, .set-up .form-select { border-color: #8fa396; border-radius: 14px; }
+.set-up .form-control:focus, .set-up .form-select:focus { border-color: #0e6542; box-shadow: 0 0 0 3px rgb(14 101 66 / .22); }
+.set-up .btn { min-height: 44px; border-radius: 999px; font-weight: 700; }
+.set-up .btn-dark, .set-up .btn-primary { --bs-btn-color: #f7f4ea; --bs-btn-bg: #0b5a3a; --bs-btn-border-color: #0b5a3a; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #053522; --bs-btn-hover-border-color: #053522; }
+.set-up .btn:focus-visible, .set-up a:focus-visible { outline: 3px solid #c9a77e; outline-offset: 3px; }
+.set-up .card a:not(.btn) { color: #0b5a3a; }
+.set-up .progress { --bs-progress-height: 6px; --bs-progress-bg: rgb(247 244 234 / .18); --bs-progress-bar-bg: #e0be91; }

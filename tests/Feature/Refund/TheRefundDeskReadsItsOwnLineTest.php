@@ -63,9 +63,9 @@ class TheRefundDeskReadsItsOwnLineTest extends ApiAddressTestCase
         preg_match_all('/<li[^>]*>(.*?)<\/li>/s', $page, $rows);
         $rows = array_map(static fn (string $row): string => trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($row)))), $rows[1]);
 
-        $this->assertContains(translate('subtotal') . ' : 100.00SAR', $rows, implode("\n", $rows));
-        $this->assertContains(translate('referral_discount') . ' : 10.00SAR', $rows, implode("\n", $rows));
-        $this->assertContains(translate('refundable_amount') . ' : 90.00SAR', $rows, implode("\n", $rows));
+        $this->assertContains(translate('subtotal') . ' : 100.00 SAR', $rows, implode("\n", $rows));
+        $this->assertContains(translate('referral_discount') . ' : 10.00 SAR', $rows, implode("\n", $rows));
+        $this->assertContains(translate('refundable_amount') . ' : 90.00 SAR', $rows, implode("\n", $rows));
         $this->assertStringNotContainsString(translate('discount_given_at_the_till'), $page, 'no cashier rang this order up');
     }
 

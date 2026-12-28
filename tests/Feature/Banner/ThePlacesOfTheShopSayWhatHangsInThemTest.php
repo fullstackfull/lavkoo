@@ -29,7 +29,7 @@ class ThePlacesOfTheShopSayWhatHangsInThemTest extends TestCase
             $table->string('title')->nullable();
             $table->string('banner_type');
             $table->integer('priority')->default(0);
-            $table->string('resource_type')->default('custom');
+            $table->string('resource_type')->nullable()->default('custom');
             $table->unsignedBigInteger('resource_id')->nullable();
             $table->string('url')->nullable();
             $table->boolean('published')->default(1);

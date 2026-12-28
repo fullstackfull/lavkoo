@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\FlashDealRepositoryInterface;
 use App\Models\FlashDeal;
+use App\Services\Deals\DealsByTheirDays;
 use App\Services\Storefront\StorefrontVisibility;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -95,6 +96,9 @@ class FlashDealRepository implements FlashDealRepositoryInterface
             })
             ->when(isset($filters['deal_type']), function ($query) use ($filters) {
                 return $query->where(['deal_type'=>$filters['deal_type']]);
+            })
+            ->when(in_array($filters['days'] ?? null, DealsByTheirDays::ALL, true), function ($query) use ($filters) {
+                return DealsByTheirDays::narrow(deals: $query, days: $filters['days']);
             })
             ->when(isset($withCount['products']), function ($query) use ($withCount) {
                 return $query->withCount([$withCount['products']=> function ($query) {

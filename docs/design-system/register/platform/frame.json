@@ -3,15 +3,17 @@
         "name": "Admin: app",
         "kind": "frame",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The frame of the panel: rail, menu and head of LAVKOO; one search window near the top in which the pages of the menu answer while one types and the rest of the shop follows below; the orders that wait as goods on a shelf with number and amount; the setup guide with its ring, the next step lit on green and the whole way under it; leaving and a new order as a door and a parcel."
     },
     "resources/views/layouts/admin/component-snippets.blade.php": {
         "name": "General Settings",
         "kind": "frame",
         "address": "/admin/component-snippets",
         "seen by": "the head office",
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One part of the cabinet on its own: the live message on dotted paper, its markup, look and script under it on the dark side with one press to copy."
     },
     "resources/views/layouts/admin/component.blade.php": {
         "name": "General Settings",
@@ -19,7 +21,8 @@
         "address": "/admin/component",
         "seen by": "the head office",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A cabinet of parts: fourteen drawers on green, one open at a time and named in the address; every part stands at work on dotted paper with its code under it on the dark side, coloured when it comes into sight, and one press copies it."
     },
     "resources/views/layouts/admin/partials/_advance-search-result.blade.php": {
         "name": "Partials: advance search result",
@@ -28,15 +31,17 @@
             "admin.advanced-search-recent"
         ],
         "fields": 5,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the search found: groups named in one line, every hit with its picture or a leaf of paper, the word washed in sand, and an arrow on the one that Enter opens; nothing typed and nothing found each say so."
     },
     "resources/views/layouts/admin/partials/_header.blade.php": {
         "name": "Header",
         "kind": "frame",
         "tables": 1,
         "old look": 21,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: the panel takes partials/v2/_header, this is the frame of before and only a test still reads it."
     },
     "resources/views/layouts/admin/partials/_side-bar.blade.php": {
         "name": "Side bar",
@@ -46,7 +51,8 @@
         ],
         "fields": 1,
         "old look": 83,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: the panel takes partials/v2/_side-bar, this is the frame of before and only a test still reads it."
     },
     "resources/views/layouts/admin/partials/offcanvas/_3rd-party-recaptcha-setup.blade.php": {
         "name": "3rd party recaptcha setup",
@@ -55,7 +61,8 @@
             "offcanvasSetupGuide"
         ],
         "old look": 5,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: no template includes this guide."
     },
     "resources/views/layouts/admin/partials/offcanvas/_add-new-product.blade.php": {
         "name": "Add new product",
@@ -64,7 +71,8 @@
             "offcanvasSetupGuide"
         ],
         "old look": 29,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: no template includes this guide."
     },
     "resources/views/layouts/admin/partials/offcanvas/_brand-setup.blade.php": {
         "name": "Brand setup",
@@ -73,7 +81,8 @@
             "offcanvasSetupGuide"
         ],
         "old look": 29,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: no template includes this guide."
     },
     "resources/views/layouts/admin/partials/offcanvas/_category-setup.blade.php": {
         "name": "Category setup",
@@ -82,7 +91,8 @@
             "offcanvasSetupGuide"
         ],
         "old look": 29,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: no template includes this guide."
     },
     "resources/views/layouts/admin/partials/offcanvas/_cookie-settings.blade.php": {
         "name": "Cookie settings",
@@ -91,7 +101,8 @@
             "offcanvasSetupGuide"
         ],
         "old look": 5,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: no template includes this guide."
     },
     "resources/views/layouts/admin/partials/offcanvas/_theme-setup.blade.php": {
         "name": "Theme setup",
@@ -100,13 +111,15 @@
             "offcanvasSetupGuide"
         ],
         "old look": 17,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: no template includes this guide."
     },
     "resources/views/layouts/back-end/app-seller.blade.php": {
         "name": "App seller",
         "kind": "frame",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "An empty file; no page names it."
     },
     "resources/views/layouts/back-end/partials/_header.blade.php": {
         "name": "Header",
@@ -117,7 +130,8 @@
     "resources/views/layouts/blank.blade.php": {
         "name": "Blank",
         "kind": "frame",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door of the opening: the door of the shop at the side stands a little wider with every step, the way of five steps lies under it; no database is asked and the words are those of the browser's language."
     }
 }

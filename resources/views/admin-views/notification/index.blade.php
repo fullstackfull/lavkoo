@@ -58,6 +58,9 @@
 
         <x-k.data-view :title="translate('what_was_sent')" :count="$notifications->total()" searchName="searchValue" :searchValue="$searchValue" :searchPlaceholder="translate('search_by_title')">
             <div class="k-sent">
+                @if ($notifications->isNotEmpty())
+                    <div class="k-sent__heads" aria-hidden="true"><div class="k-sent__facts"><span>{{ translate('it_left_at') }}</span>@if (count($marketChoices ?? []) > 0)<span class="is-wide">{{ translate('markets') }}</span>@endif<span>{{ translate('times_sent') }}</span><span>{{ translate('opened_in_the_app') }}</span></div></div>
+                @endif
                 @foreach ($notifications->groupBy(fn ($sent) => $sent['created_at']?->toDateString() ?? '') as $day => $ofTheDay)
                     <section class="k-sent__day">
                         <h3>{{ $day === '' ? translate('the_day_is_not_known') : $nameTheDay($day) }}</h3>
@@ -87,7 +90,7 @@
             @endif
         </x-k.data-view>
     </div>
-    <span id="get-resend-notification-route-and-text" data-text="{{ translate('resend_notification') }}" data-action="{{ route('admin.notification.resend-notification') }}"></span>
+    <span id="get-resend-notification-route-and-text" data-text="{{ translate('resend_notification') }}" data-to="{{ translate('it_goes_to') }}" data-yes="{{ translate('send_again') }}" data-no="{{ translate('cancel') }}" data-last="{{ translate('it_leaves_at_once_and_cannot_be_called_back') }}" data-picture="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/bell.webp') }}" data-action="{{ route('admin.notification.resend-notification') }}"></span>
 @endsection
 
 @push('script')

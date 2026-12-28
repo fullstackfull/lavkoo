@@ -13,10 +13,19 @@
             "to its own address"
         ],
         "tables": 2,
-        "fields": 22,
+        "fields": 27,
         "uploads": 4,
         "old look": 0,
         "state": "composed",
         "composed": "The playground: a vitrine of six moving scenes turned by one hand, seven chapters with every part live and its one line to copy, and switches for the light, the side and less motion."
+    },
+    "resources/views/admin-views/kohl/shop.blade.php": {
+        "name": "Shop",
+        "kind": "page",
+        "fields": 9,
+        "old look": 4,
+        "state": "composed",
+        "composed": "Every part the website is built from, in the published look, by day and by night, each pane filled and beside the names a developer writes",
+        "keeps": "three sizes of the examples themselves"
     }
 }

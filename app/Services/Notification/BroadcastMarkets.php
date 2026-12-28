@@ -10,6 +10,7 @@ use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Session;
 use JsonException;
 
 /**
@@ -172,7 +173,7 @@ final class BroadcastMarkets
     {
         return $markets === []
             ? translate('every_market')
-            : implode(app()->getLocale() === 'en' ? ', ' : '، ', array_map(StorefrontChoice::nameOf(...), $markets));
+            : implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $markets));
     }
 
     /**

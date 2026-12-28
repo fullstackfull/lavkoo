@@ -90,13 +90,15 @@ $('#banner').on('change', function(){
 $('.banner-delete-button').on('click', function () {
     let bannerId = $(this).attr("id");
     Swal.fire({
-        title: messageAreYouSureDeleteThis,
+        title: $(this).data('ask') || messageAreYouSureDeleteThis,
+        imageUrl: $(this).data('picture'),
+        imageHeight: 110,
         text: messageYouWillNotAbleRevertThis,
         showCancelButton: true,
         confirmButtonColor: '#1455AC',
         cancelButtonColor: '#d33',
-        confirmButtonText: getYesWord,
-        cancelButtonText: getNoWord,
+        confirmButtonText: $(this).data('yes') || getYesWord,
+        cancelButtonText: $(this).data('yes') ? $('#message-cancel-word').data('text') : getNoWord,
         type: 'warning',
         reverseButtons: true
     }).then((result) => {
@@ -132,7 +134,11 @@ $('.most-demanded-product-delete-button').on('click', function () {
     Swal.fire({
         title: $(this).data('warning-text'),
         text:  $(this).data('text'),
+        imageUrl: $(this).data('picture'),
+        imageHeight: 90,
         showCancelButton: true,
+        confirmButtonText: $(this).data('yes'),
+        cancelButtonText: $('#message-cancel-word').data('text'),
         confirmButtonColor: '#1455AC',
         cancelButtonColor: '#d33',
         type: 'warning',

@@ -16,6 +16,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="orders" />
     <div class="container pt-4 pb-5 rtl">
         <div class="card border-0 box-shadow-lg">
             <div class="card-body py-5">

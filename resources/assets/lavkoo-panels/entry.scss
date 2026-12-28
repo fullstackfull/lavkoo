@@ -77,3 +77,55 @@ body:not(.k-entry) {
   .full-height a:not(.btn) { color: var(--p-link); font-weight: 600; }
   .full-height .btn { min-height: 48px; padding: 12px 32px; border: 0; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary); }
 }
+
+// The opening of the shop: with every step the door at the side stands a little wider, and the way lies under it.
+.k-opening {
+  .k-opening__side { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+  .k-opening__door { position: relative; flex: none; width: 227px; height: 240px; margin: auto auto 0; background-image: var(--door); background-size: calc(var(--frames) * 227px) 240px; background-position-x: calc(var(--open) * -227px); filter: drop-shadow(0 26px 30px rgb(0 0 0 / .35)); --leaf: 227px; animation: k-door .8s .35s steps(3) backwards; }
+  .k-entry__line { max-width: 17em; padding-bottom: 0; font-size: clamp(22px, 2.1vw, 32px); }
+  .k-entry__line:last-child { padding-bottom: clamp(24px, 4vw, 56px); }
+  .k-opening__way { position: relative; margin: 0; padding: 22px clamp(24px, 4vw, 56px) clamp(24px, 4vw, 48px); list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; color: var(--p-forest-text); font-size: 13px; line-height: 1.4; }
+  .k-opening__way li { position: relative; display: grid; gap: 9px; align-content: start; opacity: .62; &::before { content: ""; position: absolute; top: 13px; inset-inline: 32px 2px; height: 1px; background: currentColor; opacity: .4; } &:last-child::before { display: none; } }
+  .k-opening__way i { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .k-opening__way .is-done, .k-opening__way [aria-current] { opacity: 1; }
+  .k-opening__way .is-done i { border-color: transparent; background: rgb(255 255 255 / .16); }
+  .k-opening__way [aria-current] { font-weight: 600; i { border-color: transparent; background: var(--p-sand, #c9a77e); color: var(--p-forest); box-shadow: 0 0 0 5px rgb(201 167 126 / .24); } }
+
+  .k-opening__desk { max-width: 540px; }
+  .k-entry__button { margin-top: 26px; }
+  .k-opening__second { margin-top: 10px; }
+  .k-opening__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
+  .k-opening__whole, .k-opening__rates { grid-column: 1 / -1; }
+  .k-opening__rates { margin: -4px 0 0; color: var(--p-muted); font-size: 13px; line-height: 1.6; }
+  .k-opening__money:has(option[value="multi_currency"]:checked) + .k-opening__rates { padding: 12px 14px; border-radius: 12px; background: var(--p-warn-soft); color: var(--p-text); }
+  select.form-control { appearance: none; padding-inline-end: 42px; cursor: pointer; }
+  .k-entry__input:has(> select)::after { content: ""; position: absolute; inset-inline-end: 18px; top: 19px; width: 8px; height: 8px; border: solid var(--p-muted); border-width: 0 1.6px 1.6px 0; rotate: 45deg; pointer-events: none; }
+  .k-entry__eye { border: 0; background: transparent; .eye { display: none; } span { place-items: center; } }
+
+  // What has to be at hand, laid on one shelf.
+  .k-opening__ready { margin: 26px 0 0; padding: 6px 20px; list-style: none; border-radius: var(--p-r-lg); background: var(--p-surface); box-shadow: var(--p-lift, 0 1px 2px rgb(0 0 0 / .06)); li { display: flex; align-items: center; gap: 14px; min-height: 54px; color: var(--p-text); } li + li { border-top: 1px solid var(--p-line); } svg { flex: none; color: var(--p-accent-text); } b { font-weight: 600; } }
+  .k-opening__aside { margin: 18px 0 0; color: var(--p-muted); font-size: 14px; line-height: 1.6; }
+  .k-opening__checks { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 4px;
+    li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 10px 14px; border-radius: 16px; color: var(--p-text); }
+    i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--p-ok-soft); color: var(--p-ok); }
+    b { font-weight: 600; } code { color: var(--p-muted); font-size: 12.5px; font-weight: 500; }
+    span { grid-column: 2; color: var(--p-text-2); font-size: 14px; line-height: 1.6; }
+    .is-missing { padding-block: 14px; background: var(--p-bad-soft); i { background: var(--p-bad); color: var(--p-surface); } }
+  }
+  .k-opening__said { margin: 18px 0 0; padding: 14px 18px; border-radius: 16px; background: var(--p-ok-soft); color: var(--p-text); line-height: 1.6; &.is-bad { background: var(--p-bad-soft); } }
+  .k-opening__danger, .k-opening__danger:hover { background: var(--p-bad); color: var(--p-surface); }
+  .k-opening__busy { margin-top: 24px; color: var(--p-text); text-align: center;
+    p { margin: 14px 0 0; }
+    span { display: block; height: 4px; overflow: hidden; border-radius: 4px; background: var(--p-line); &::after { content: ""; display: block; width: 34%; height: 100%; border-radius: inherit; background: var(--p-ok); animation: k-filling 1.5s ease-in-out infinite alternate; } }
+  }
+}
+@keyframes k-door { from { background-position-x: calc(var(--before) * var(--leaf) * -1); } }
+@keyframes k-filling { from { margin-inline-start: 0; } to { margin-inline-start: 66%; } }
+@media (max-width: 899px) {
+  .k-opening { .k-entry__frame { grid-template-rows: auto 1fr; } .k-opening__side { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; padding: 14px 18px; gap: 4px 14px; }
+    .k-opening__door { width: 76px; height: 80px; margin: 0; --leaf: 76px; background-size: calc(var(--frames) * 76px) 80px; background-position-x: calc(var(--open) * -76px); }
+    .k-entry__line, .k-entry__line:last-child { padding: 0; font-size: 18px; }
+    .k-opening__way { grid-column: 1 / -1; padding: 6px 0 2px; li { justify-items: start; } span { display: none; } li::before { inset-inline: 33px 4px; } } }
+}
+@media (max-width: 520px) { .k-opening .k-opening__pair { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .k-opening .k-opening__busy span::after { animation: none; width: 100%; } .k-opening .k-opening__door { animation: none; } }

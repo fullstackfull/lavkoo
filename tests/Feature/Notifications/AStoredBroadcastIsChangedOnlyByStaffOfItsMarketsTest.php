@@ -227,9 +227,9 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         Schema::dropIfExists('notification_seens');
         Schema::create('notification_seens', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('notification_id')->nullable();
+            $table->integer('seller_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('notification_id');
             $table->timestamps();
         });
         (require database_path('migrations/2026_12_30_100000_add_markets_to_notifications_table.php'))->up();
