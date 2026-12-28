@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 858 | 132 | 45 | 681 | 466 | 938 | 550 | 3793 | 203 |
-| [The platform panel](#the-platform-panel) | 495 | 126 | 13 | 356 | 298 | 704 | 374 | 2686 | 144 |
+| **All** | 858 | 145 | 47 | 666 | 466 | 938 | 548 | 3793 | 202 |
+| [The platform panel](#the-platform-panel) | 495 | 139 | 15 | 341 | 298 | 704 | 372 | 2686 | 143 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 6 | 32 | 167 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -30,14 +30,14 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [banner](platform/banner.json) | 4 | 4 | 0 | 0 | 0 | 4 | 0 | 29 | 4 |
 | [blog](platform/blog.json) | 7 | 0 | 0 | 7 | 9 | 22 | 4 | 85 | 16 |
 | [brand](platform/brand.json) | 3 | 0 | 0 | 3 | 5 | 6 | 2 | 24 | 13 |
-| [business-settings](platform/business-settings.json) | 46 | 0 | 0 | 46 | 12 | 42 | 12 | 305 | 14 |
+| [business-settings](platform/business-settings.json) | 46 | 12 | 2 | 32 | 12 | 42 | 10 | 305 | 13 |
 | [category](platform/category.json) | 4 | 0 | 0 | 4 | 8 | 13 | 3 | 65 | 21 |
 | [chatting](platform/chatting.json) | 1 | 0 | 0 | 1 | 1 | 2 | 0 | 2 | 2 |
 | [commerce](platform/commerce.json) | 5 | 0 | 0 | 5 | 0 | 13 | 5 | 17 | 0 |
 | [contacts](platform/contacts.json) | 2 | 0 | 0 | 2 | 0 | 3 | 2 | 5 | 0 |
 | [coupon](platform/coupon.json) | 4 | 3 | 0 | 1 | 1 | 4 | 4 | 35 | 0 |
 | [custom-role](platform/custom-role.json) | 2 | 0 | 0 | 2 | 4 | 4 | 1 | 20 | 0 |
-| [customer](platform/customer.json) | 9 | 8 | 0 | 1 | 10 | 14 | 5 | 67 | 1 |
+| [customer](platform/customer.json) | 9 | 9 | 0 | 0 | 10 | 14 | 5 | 67 | 1 |
 | [deal](platform/deal.json) | 13 | 0 | 0 | 13 | 5 | 25 | 7 | 103 | 7 |
 | [delivery-man](platform/delivery-man.json) | 15 | 0 | 0 | 15 | 6 | 15 | 8 | 48 | 2 |
 | [doors](platform/doors.json) | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 4 | 0 |
