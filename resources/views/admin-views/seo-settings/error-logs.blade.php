@@ -1,11 +1,11 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('404_logs'))
+@section('title', translate('addresses_not_found'))
 
 @section('content')
     <x-k.area name="system" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('addresses_that_were_not_found')" :subtitle="translate('people_asked_for_them_and_no_page_stood_there_lead_them_to_the_page_that_took_its_place')" />
+        <x-k.page-header :title="translate('addresses_not_found')" :subtitle="translate('people_asked_for_them_and_no_page_stood_there_lead_them_to_the_page_that_took_its_place')" />
         @include('admin-views.seo-settings._inline-menu')
 
         <section class="k-pane k-roads" data-k-lost>

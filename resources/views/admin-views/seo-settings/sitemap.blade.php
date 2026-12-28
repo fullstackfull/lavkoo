@@ -5,7 +5,7 @@
 @section('content')
     <x-k.area name="system" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('the_map_of_the_shop')" :subtitle="translate('a_list_of_every_page_that_search_engines_go_by_when_they_visit')" />
+        <x-k.page-header :title="translate('Sitemap')" :subtitle="translate('a_list_of_every_page_that_search_engines_go_by_when_they_visit')" />
         @include('admin-views.seo-settings._inline-menu')
 
         <section class="k-pane k-map">
@@ -40,7 +40,7 @@
                             <span class="k-paper-file" data-k-kind="xml" aria-hidden="true">XML</span>
                             <div>
                                 <b>{{ dateForItsReaders(date: $siteMap['created_at'], format: 'j F Y') }}</b>
-                                <span>{{ dateForItsReaders(date: $siteMap['created_at'], format: 'g:i A') }} · <bdi dir="ltr">{{ $siteMap['size'] }}</bdi></span>
+                                <span class="k-apart"><span>{{ dateForItsReaders(date: $siteMap['created_at'], format: 'g:i A') }}</span><bdi dir="ltr">{{ $siteMap['size'] }}</bdi></span>
                                 <bdi dir="ltr" class="k-maps__name">{{ $siteMap['name'] }}</bdi>
                             </div>
                             <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon {{ getDemoModeFormButton(type: 'class') }}" aria-label="{{ translate('download') }}" title="{{ translate('download') }}"

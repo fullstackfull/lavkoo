@@ -24,9 +24,9 @@
                 ['label' => translate('altogether'), 'value' => ($trace['duration_ms'] ?? '—') . ' ms'],
                 ['label' => translate('in_the_database') . ' (' . ($trace['db_queries'] ?? 0) . ')', 'value' => ($trace['db_ms'] ?? '—') . ' ms'],
                 ['label' => translate('waiting_for_others'), 'value' => ($trace['external_ms'] ?? '—') . ' ms'],
-                ['label' => translate('began'), 'value' => dateForItsReaders(date: $trace['started_at'], format: 'j F، g:i a')],
+                ['label' => translate('began'), 'value' => dateForItsReaders(date: $trace['started_at'], format: 'j F, g:i a')],
             ]" />
-            <p class="k-note">{{ translate('kept_because') }}: {{ translate($trace['captured_because']) }}@if ($trace['release']) · {{ translate('release') }} <bdi>{{ $trace['release'] }}</bdi>@endif</p>
+            <p class="k-note">{{ translate('kept_because') }}: {{ translate($trace['captured_because']) }}@if ($trace['release'])، {{ translate('release') }} <bdi>{{ $trace['release'] }}</bdi>@endif</p>
             @if (!empty($lookup['spans']))
                 @php($whole = max(1, (float) $trace['duration_ms'], ...array_map(fn (array $span): float => (float) $span['start_offset_ms'] + (float) $span['duration_ms'], $lookup['spans'])))
                 <h2>{{ translate('where_the_time_went') }}</h2>
@@ -44,7 +44,7 @@
         <section class="k-pane k-page">
             <h2>{{ translate('what_failed') }}</h2>
             <p class="k-signature" dir="ltr">@include('admin-views.telemetry.developer._verb', ['method' => $error['method']]) @include('admin-views.telemetry.developer._address', ['path' => $error['route'] ?: '—']) <b class="k-num is-bad">{{ $error['status'] ?? '—' }}</b></p>
-            <p>{{ dateForItsReaders(date: $error['created_at'], format: 'j F Y، g:i a') }} · <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'group' => $error['group_id']]) }}">{{ translate('all_errors_of_this_kind') }}</a></p>
+            <p class="k-apart"><span>{{ dateForItsReaders(date: $error['created_at'], format: 'j F Y, g:i a') }}</span> <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'group' => $error['group_id']]) }}">{{ translate('all_errors_of_this_kind') }}</a></p>
             @if ($error['context'] !== '')
                 <details class="k-unfold"><summary>{{ translate('what_was_requested') }}</summary>@include('admin-views.telemetry.developer._code', ['code' => $error['context'], 'language' => 'json'])</details>
             @endif

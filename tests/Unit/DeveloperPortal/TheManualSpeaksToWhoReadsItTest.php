@@ -107,4 +107,15 @@ class TheManualSpeaksToWhoReadsItTest extends TestCase
             $this->assertTrue(EndpointClassifier::isDialledFromOutside(uri: $ofOthers), $ofOthers);
         }
     }
+
+    public function test_a_description_nobody_wrote_is_not_shown_as_one(): void
+    {
+        $line = static fn (bool $isDocumented): string => view('admin-views.telemetry.developer._endpoint-row', ['endpoint' => [
+            'id' => 'a1', 'methods' => ['POST'], 'path' => '/api/v1/auth/login', 'documented' => $isDocumented, 'summary' => 'Create or submit Login',
+            'auth' => ['required' => false], 'deprecated' => false, 'rate_limit' => null,
+        ]])->render();
+
+        $this->assertStringContainsString('Create or submit Login', $line(true));
+        $this->assertStringNotContainsString('Create or submit Login', $line(false), 'It is guessed from the method and the address and says nothing they do not say.');
+    }
 }

@@ -8,7 +8,8 @@ use Locale;
 /**
  * How much of the shop can be read in a language. A text is told in it when its language file holds other words than the English one; it is still
  * English when the file holds the same words, or when nobody has opened a page with it in that language yet, because a text joins the file of a
- * language with the first page that asks for it. What holds no word at all ("3:1", an address of a file) is left out.
+ * language with the first page that asks for it: those are counted apart and take nothing from the share, for nobody was ever asked to
+ * translate them. What holds no word at all ("3:1", an address of a file) is left out.
  */
 final class HowFarALanguageIs
 {
@@ -28,7 +29,7 @@ final class HowFarALanguageIs
         $english = count(array_filter($met, static fn (mixed $text, int|string $key): bool => self::isStillEnglish(english: $text, text: $itsOwn[$key]), ARRAY_FILTER_USE_BOTH));
         $told = count($met) - $english;
 
-        return ['told' => $told, 'english' => $english, 'unmet' => $all - count($met), 'all' => $all, 'share' => $all ? floor($told / $all * 1000) / 10 : 0.0];
+        return ['told' => $told, 'english' => $english, 'unmet' => $all - count($met), 'all' => $all, 'share' => $met ? floor($told / count($met) * 1000) / 10 : 0.0];
     }
 
     public static function isStillEnglish(mixed $english, mixed $text): bool
