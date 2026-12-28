@@ -22,7 +22,6 @@ class PanelBladeCompileTest extends TestCase
         'resources/views/admin-views/pos/order/order-details.blade.php',
         'resources/views/vendor-views/pos/order/order-details.blade.php',
         'resources/views/admin-views/customer/customer-view.blade.php',
-        'resources/views/admin-views/pos/partials/modals/_add-customer.blade.php',
         'resources/views/admin-views/pos/partials/offcanvas/_add-new-customer-offcanvas.blade.php',
         'resources/views/vendor-views/pos/partials/modals/_add-customer.blade.php',
         'resources/views/vendor-views/pos/partials/offcanvas/_add-new-customer-offcanvas.blade.php',

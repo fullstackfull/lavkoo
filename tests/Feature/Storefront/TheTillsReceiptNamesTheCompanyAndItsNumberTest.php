@@ -191,7 +191,13 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
     /** What a person reads on the receipt above the goods: the shop, who sold it, and the sale's own numbers. */
     private function readAboveTheGoods(string $receipt): string
     {
-        return trim(preg_replace('/\s+/', ' ', strip_tags(explode('text-nowrap', $receipt)[0])));
+        return self::theWordsOf(preg_split('/text-nowrap|<ol>/', $receipt)[0]);
+    }
+
+    /** The words of a page in their order. How a label is set off from its value, by a colon or by a column of its own, is the drawing of each receipt. */
+    private static function theWordsOf(string $html): string
+    {
+        return trim(preg_replace('/[\s:]+/', ' ', strip_tags(str_replace(['<dd', '</dd>', "\u{00A0}"], [' <dd', '</dd> ', ''], $html))));
     }
 
     /** @return array<string, array{0: class-string, 1: string, 2: string, 3: string}> the till, its panel, the market, and the address its receipt opens with */
@@ -223,8 +229,8 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
         $receipt = $this->theReceiptOf(order: $order, panel: $panel);
 
         $this->assertStringStartsWith(
-            "{$openedWith} Company of {$country} Head office of {$country} Tax registration number : TAX-{$country} "
-            . "Commercial registration number : CR-{$country} Order ID : {$order->id} Invoice number : INV-{$country}/0001 ",
+            "{$openedWith} Company of {$country} Head office of {$country} Tax registration number TAX-{$country} "
+            . "Commercial registration number CR-{$country} Order ID {$order->id} Invoice number INV-{$country}/0001 ",
             $this->readAboveTheGoods($receipt),
         );
         $this->assertStringContainsString(self::THE_LINE_READS[$country], $receipt);
@@ -290,7 +296,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
         $onTheInvoice = app(InvoiceNumberAllocator::class)->allocate($order);
 
         foreach (['admin-views', 'vendor-views', 'admin-views'] as $panel) {
-            $this->assertStringContainsString("Invoice number : {$onTheInvoice} ", $this->readAboveTheGoods($this->theReceiptOf(order: $order, panel: $panel)));
+            $this->assertStringContainsString("Invoice number {$onTheInvoice} ", $this->readAboveTheGoods($this->theReceiptOf(order: $order, panel: $panel)));
         }
         $this->assertSame(1, DB::table(self::NUMBERS)->count());
     }
@@ -339,6 +345,13 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
         $receipt = $this->theReceiptOf(order: $order, panel: $panel);
         $address = $panel === 'vendor-views' ? self::SHOP['address'] : self::PLATFORM_ADDRESS;
 
+        if ($panel === 'admin-views') {
+            $this->assertMatchesRegularExpression('~</h2>\s*<p>' . preg_quote($address, '~') . '</p>\s*</header>~', $receipt);
+            $this->assertMatchesRegularExpression('~Order ID</dt><dd class="k-num">' . $order->id . '</dd></div>\s*<div><dt>Date</dt>~', $receipt);
+
+            return;
+        }
+
         $this->assertStringContainsString(
             "</h2>\n        </div>\n        <p class=\"fs-12 mb-0\">\n            {$address}\n        </p>\n    </div>\n    <span class=\"dashed-hr\"></span>\n",
             $receipt,
@@ -360,7 +373,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
 
         $till = $this->theTillOpenedAt($page);
 
-        $this->assertStringContainsString("TAX-KW Commercial registration number : CR-KW Order ID : {$order->id} Invoice number : INV-KW/0001 ", $till);
+        $this->assertStringContainsString("TAX-KW Commercial registration number CR-KW Order ID {$order->id} Invoice number INV-KW/0001 ", $till);
         $this->assertStringContainsString(self::THE_LINE_READS['KW'], $till);
         $this->assertSame(1, DB::table(self::NUMBERS)->count());
     }
@@ -393,7 +406,7 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
             ->get(route($page))
             ->assertOk();
 
-        return trim(preg_replace('/\s+/', ' ', strip_tags((string) $opened->getContent())));
+        return self::theWordsOf((string) $opened->getContent());
     }
 
     /** A cart held at the counter is no sale: it has no order, no paper is printed of it, and so it takes no number. */

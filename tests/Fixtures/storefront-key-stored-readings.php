@@ -419,6 +419,8 @@ return [
     'resources/views/admin-views/partials/_market-of-a-settings-row.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/partials/_product-filters-sections.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/pos/partials/_cart.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/admin-views/pos/partials/_search-product.blade.php' => ['STOREFRONT' => ['-' => 3]],
+    'resources/views/admin-views/pos/partials/_single-product.blade.php' => ['STOREFRONT' => ['-' => 3]],
     'resources/views/admin-views/product/partials/_bulk-import-country.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/product/partials/_glance.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/product/partials/_storefront-country.blade.php' => ['STOREFRONT' => ['-' => 5]],
