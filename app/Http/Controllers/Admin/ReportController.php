@@ -1573,11 +1573,11 @@ class ReportController extends Controller
         $this->whoBore->read($orders);
         $sellers = Seller::query()->whereIntegerInRaw('id', $orders->pluck('seller_id')->unique()->all())->get()->keyBy('id');
         $sellerOf = static function (int|string|null $sellerId) use ($sellers): ?Seller {
-            if (!$sellers->has($sellerId)) {
+            if ($sellerId !== null && !$sellers->has($sellerId)) {
                 $sellers->put($sellerId, Seller::query()->find($sellerId));
             }
 
-            return $sellers->get($sellerId);
+            return $sellerId === null ? null : $sellers->get($sellerId);
         };
         foreach ($orders as $order) {
             $sellerId = $order->seller_id;

@@ -42,6 +42,15 @@ class ProductProfitability
      */
     public function rows(iterable $documents): array
     {
+        return (new self(profit: $this->profit, fx: $this->fx->forOneReading()))->rowsOf($documents);
+    }
+
+    /**
+     * @param iterable<SaleDocument> $documents
+     * @return array<string, ProfitRow>
+     */
+    private function rowsOf(iterable $documents): array
+    {
         $rows = [];
         $base = $this->fx->baseCurrency();
 

@@ -49,16 +49,17 @@ class ProfitabilityService
      */
     public function forDocuments(iterable $documents, int $chunkSize = 200): Generator
     {
+        $ofOneReading = new self(fx: $this->fx->forOneReading());
         $chunk = [];
         foreach ($documents as $document) {
             $chunk[] = $document;
             if (count($chunk) >= $chunkSize) {
-                yield from $this->computeChunk($chunk);
+                yield from $ofOneReading->computeChunk($chunk);
                 $chunk = [];
             }
         }
         if ($chunk !== []) {
-            yield from $this->computeChunk($chunk);
+            yield from $ofOneReading->computeChunk($chunk);
         }
     }
 

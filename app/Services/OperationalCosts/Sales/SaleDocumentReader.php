@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class SaleDocumentReader
 {
-    /** How many orders of the shop have what stands under them read together. */
+    /** How many orders have what stands under them read together. */
     private const TOGETHER = 200;
 
     private int $readTogether = 1;
@@ -39,8 +39,8 @@ class SaleDocumentReader
     }
 
     /**
-     * A reader for one report over many sales: it reads the lines, the shipments and the refunds of the shop's orders two hundred orders at a time and each exchange
-     * rate once. This one goes on reading every order at the moment it is asked for, which whoever writes costs from it relies on.
+     * A reader for one report over many sales: it reads what stands under the shop's orders and under those of the channels two hundred at a time and each
+     * exchange rate once. This one goes on reading every order at the moment it is asked for, which whoever writes costs from it relies on.
      */
     public function forAReport(): static
     {
@@ -65,7 +65,7 @@ class SaleDocumentReader
     {
         $mapping = ExternalOrderMapping::with('lines')->find($mappingId);
 
-        return $mapping === null ? null : $this->fromChannelOrder($mapping);
+        return $mapping === null ? null : $this->fromChannelOrder(mapping: $mapping, vendorProducts: $this->vendorProductsOnTheInternalOrders(collect([$mapping])));
     }
 
     /**
@@ -96,8 +96,7 @@ class SaleDocumentReader
             ->when($accountId !== null, static fn ($q) => $q->where('account_id', $accountId))
             ->orderBy('id');
 
-        foreach ($query->lazyById(200) as $mapping) {
-            $document = $this->fromChannelOrder($mapping);
+        foreach ($this->channelDocumentsOf($query) as $document) {
             if ($status === null || $document->state === $status) {
                 yield $document;
             }
@@ -133,9 +132,7 @@ class SaleDocumentReader
             ->where(static fn ($changed) => $changed->where('purchased_at', '>=', $since)->orWhere('updated_at', '>=', $since))
             ->orderBy('id');
 
-        foreach ($query->lazyById(200) as $mapping) {
-            yield $this->fromChannelOrder($mapping);
-        }
+        yield from $this->channelDocumentsOf($query);
     }
 
     private function storeOrderQuery(): \Illuminate\Database\Query\Builder
@@ -155,6 +152,20 @@ class SaleDocumentReader
             $under = $this->whatStandsUnder($rows->collect());
             foreach ($rows as $row) {
                 yield $this->fromStoreOrderRow(order: $row, under: $under);
+            }
+        }
+    }
+
+    /** @return \Generator<int, SaleDocument> */
+    private function channelDocumentsOf(\Illuminate\Database\Eloquent\Builder $mappings): \Generator
+    {
+        foreach ($mappings->lazyById(self::TOGETHER)->chunk($this->readTogether) as $together) {
+            $vendorProducts = $this->vendorProductsOnTheInternalOrders($together->collect());
+            $this->stockLocations->readTheMarketsOf(productIds: $together->flatMap(static fn (ExternalOrderMapping $mapping): Collection => $mapping->lines)
+                ->filter(static fn (ExternalOrderLine $line): bool => $line->inventory_location_id === null && $line->provider === null && $line->product_id !== null)
+                ->map(static fn (ExternalOrderLine $line): int => (int) $line->product_id)->unique()->values()->all());
+            foreach ($together as $mapping) {
+                yield $this->fromChannelOrder(mapping: $mapping, vendorProducts: $vendorProducts);
             }
         }
     }
@@ -284,7 +295,8 @@ class SaleDocumentReader
         return $refund->times($revenue)->dividedBy($revenue->plus($lineTax))->min($revenue);
     }
 
-    private function fromChannelOrder(ExternalOrderMapping $mapping): SaleDocument
+    /** @param array<int, array<int, true>> $vendorProducts by internal order */
+    private function fromChannelOrder(ExternalOrderMapping $mapping, array $vendorProducts): SaleDocument
     {
         $status = $mapping->orderStatus();
         $includesTax = (bool) $mapping->prices_include_tax;
@@ -298,7 +310,7 @@ class SaleDocumentReader
             $notes[] = 'tax_not_separated';
         }
 
-        $vendorProducts = $this->vendorProductsOnTheInternalOrder($mapping);
+        $vendorProducts = $vendorProducts[$mapping->order_id ?? 0] ?? [];
         $lines = $mapping->lines->map(function (ExternalOrderLine $line) use ($includesTax, $mode, $mapping, $vendorProducts): SaleLine {
             $active = $line->activeQuantity();
             $ordered = max(1, $line->quantity);
@@ -362,24 +374,34 @@ class SaleDocumentReader
     }
 
     /**
-     * The products of a channel order whose goods are a vendor's, not the platform's. Only an order that was made into an internal order is asked: the internal order says whose each
-     * line is (the line's own `seller_is`, else the product's owner), and only the platform's own lines are costed from the platform's stock. Where the platform credits a vendor
+     * The products of some channel orders whose goods are a vendor's, not the platform's. Only an order that was made into an internal order is asked: the internal order says whose
+     * each line is (the line's own `seller_is`, else the product's owner), and only the platform's own lines are costed from the platform's stock. Where the platform credits a vendor
      * for a line, the cost of its goods is not ours to know.
      *
-     * @return array<int, true>
+     * @param Collection<int, ExternalOrderMapping> $mappings
+     * @return array<int, array<int, true>> by internal order
      */
-    private function vendorProductsOnTheInternalOrder(ExternalOrderMapping $mapping): array
+    private function vendorProductsOnTheInternalOrders(Collection $mappings): array
     {
-        if ($mapping->order_id === null || !Schema::hasTable('order_details')) {
+        $orderIds = $mappings->pluck('order_id')->filter()->unique()->values();
+        if ($orderIds->isEmpty() || !Schema::hasTable('order_details')) {
             return [];
         }
-        $details = DB::table('order_details')->where('order_id', $mapping->order_id)->get(Schema::hasColumn('order_details', 'seller_is') ? ['product_id', 'seller_is'] : ['product_id']);
-        $ownedByAVendor = $details->filter(static fn (object $detail): bool => isset($detail->seller_is) && $detail->seller_is !== 'admin')->pluck('product_id');
+        $details = DB::table('order_details')->whereIn('order_id', $orderIds)
+            ->get(['order_id', 'product_id', ...(Schema::hasColumn('order_details', 'seller_is') ? ['seller_is'] : [])]);
         $productsOfAVendor = Schema::hasTable('products')
-            ? DB::table('products')->whereIn('id', $details->pluck('product_id')->filter()->all())->where('added_by', '!=', 'admin')->pluck('id')
+            ? DB::table('products')->whereIn('id', $details->pluck('product_id')->filter()->unique()->values())->where('added_by', '!=', 'admin')->pluck('id')->flip()
             : collect();
 
-        return array_fill_keys($ownedByAVendor->merge($productsOfAVendor)->filter()->map(static fn ($id): int => (int) $id)->all(), true);
+        $products = [];
+        foreach ($details as $detail) {
+            $isOfAVendor = (isset($detail->seller_is) && $detail->seller_is !== 'admin') || $productsOfAVendor->has((int) $detail->product_id);
+            if ($detail->product_id && $isOfAVendor) {
+                $products[(int) $detail->order_id][(int) $detail->product_id] = true;
+            }
+        }
+
+        return $products;
     }
 
     private function storeState(string $status): string

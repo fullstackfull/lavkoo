@@ -14,6 +14,7 @@ use App\Services\OperationalCosts\Data\LayerReceipt;
 use App\Services\OperationalCosts\InventoryCostLayerService;
 use App\Services\OperationalCosts\PurchaseOrders\PurchaseOrderLayerService;
 use App\Services\OperationalCosts\Sales\SaleCostService;
+use App\Services\OperationalCosts\Sales\SaleDocument;
 use App\Services\OperationalCosts\Sales\SaleDocumentReader;
 use App\Services\OperationalCosts\Sales\SaleLine;
 use App\Services\OperationalCosts\Support\Money;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsPlatformProcurementSchema;
 use Tests\Support\BuildsSalesChannelSchema;
+use Tests\Support\CountsQueries;
 use Tests\Support\CreatesChannelAccounts;
 use Tests\Support\CreatesOperationalCostData;
 use Tests\Support\FakeCurrencyRates;
@@ -36,6 +38,7 @@ class SupplierAndVendorGoodsTest extends TestCase
 {
     use BuildsPlatformProcurementSchema;
     use BuildsSalesChannelSchema;
+    use CountsQueries;
     use CreatesChannelAccounts;
     use CreatesOperationalCostData;
 
@@ -216,5 +219,33 @@ class SupplierAndVendorGoodsTest extends TestCase
         $second->forceFill(['provider' => 'm5azn'])->save();
 
         $this->assertSame([$ours => SaleLine::BASIS_OWNED_STOCK, $vendors => SaleLine::BASIS_SUPPLIER], $this->basisByProduct($mapping));
+    }
+
+    public function test_a_report_asks_once_whose_goods_the_lines_of_many_channel_orders_are_and_reads_the_same(): void
+    {
+        Schema::table('order_details', static fn ($table) => $table->string('seller_is')->nullable());
+        $products = [$this->platformProduct(), $this->platformProduct(['added_by' => 'seller']), $this->platformProduct()];
+        foreach (range(1, 12) as $number) {
+            $mapping = $this->channelSale('100', 'trendyol', '2026-11-05 09:00:00', 0, $products[$number % 3]);
+            if ($number % 4 !== 0) {
+                DB::table('orders')->insert(['id' => 900 + $number, 'order_status' => 'confirmed', 'payment_status' => 'paid', 'seller_is' => 'admin', 'created_at' => '2026-11-05 09:00:00', 'updated_at' => '2026-11-05 09:00:00']);
+                DB::table('order_details')->insert(['order_id' => 900 + $number, 'product_id' => $products[$number % 3], 'qty' => 1, 'price' => 1, 'seller_is' => $number > 9 ? 'seller' : 'admin']);
+                $mapping->forceFill(['order_id' => 900 + $number])->save();
+            }
+        }
+        $day = CarbonImmutable::parse('2026-11-05');
+        $reader = app(SaleDocumentReader::class);
+        $oneByOne = iterator_to_array($reader->channelOrders($day, $day), preserve_keys: false);
+        $together = [];
+
+        $asked = $this->queriesOf(static function () use ($reader, $day, &$together): void {
+            $together = iterator_to_array($reader->forAReport()->channelOrders($day, $day), preserve_keys: false);
+        });
+
+        $this->assertCount(12, $together);
+        $this->assertEquals($oneByOne, $together);
+        $ofAVendor = array_filter($together, static fn (SaleDocument $sale): bool => $sale->lines[0]->costBasis === SaleLine::BASIS_VENDOR_STOCK);
+        $this->assertSame([901, 907, 910, 911], array_values(array_map(static fn (SaleDocument $sale): ?int => $sale->orderId, $ofAVendor)), 'Two for the owner of the product, one for the line that says so, one for both.');
+        $this->assertLessThan(12, $asked);
     }
 }
