@@ -24,7 +24,8 @@
         ],
         "fields": 39,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The counter of the shop: the platform's till with the shop's own house. Its picture and name head the paper, the day's sales stand under the title, only shelves the shop fills are shown, and every window and drawer is drawn with the parts both tills share."
     },
     "resources/views/vendor-views/pos/order/order-details.blade.php": {
         "name": "Order Details",
@@ -55,18 +56,21 @@
         ],
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The product in the hand: its picture in the arch, the price, the choices, how many and what it comes to; the button knows whether it adds or changes."
     },
     "resources/views/vendor-views/pos/partials/_search-product.blade.php": {
         "name": "Search product",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The answers of the search as rows with picture, code, brand and category; a scanned code opens its product."
     },
     "resources/views/vendor-views/pos/partials/_view-hold-orders.blade.php": {
         "name": "View hold orders",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The held sales as tickets with their goods and their sum, resumed or given up by a second press."
     }
 }
