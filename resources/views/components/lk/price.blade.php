@@ -8,4 +8,5 @@
     <bdi class="lk-price__now {{ $written }}">{!! $amount !!}</bdi>
     @if ($before)<del class="lk-price__before">{{ $before }}</del>@endif
     @if ($saving)<span class="lk-price__saving">{{ $saving }}</span>@endif
+    {{ $slot ?? '' }}
 </span>
