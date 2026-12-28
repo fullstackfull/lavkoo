@@ -27,7 +27,7 @@
         "uploads": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "Up to three questions a shopkeeper answers, each beside its thing (the basket, the van, the bottle that runs low), and the tax paper with its number, its last day, its stamp and the certificate clipped to it."
+        "composed": "Up to three questions a shopkeeper answers, each beside its thing (the basket, the van, the bottle that runs low), and the tax paper with its number, its last day, its stamp and the certificate clipped to it, seen as its own picture where it is one."
     },
     "resources/views/vendor-views/shop/payment-information.blade.php": {
         "name": "Payment Information",
