@@ -27765,7 +27765,7 @@ return [
 	'log_info' => 'معلومة',
 	'log_notice' => 'ملاحظة',
 	'log_warning' => 'تحذير',
-	'longer_than_so_many_milliseconds' => 'أطول من (مللي ثانية)',
+	'longer_than_so_many_milliseconds' => 'أطول من (م.ث)',
 	'looking_who_it_is' => 'التحقق من الهوية',
 	'measured_and_not_drawn' => 'مقيسة وغير مرسومة',
 	'most_memory_it_took' => 'أقصى ذاكرة استخدمها',

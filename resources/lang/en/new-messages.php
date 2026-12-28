@@ -828,7 +828,7 @@ return [
 	'a_failed_transfer_means_the_money_never_left_so_it_goes_back_to_the_sellers_available_balance' => 'A failed transfer means the money never left, so it goes back to the seller\'s available balance',
 	'a_filesystem_out_of_inodes_refuses_new_files_however_much_space_is_left' => 'A filesystem out of inodes refuses new files however much space is left',
 	'a_floor_on_top_of_the_category_return_window_zero_leaves_the_return_window_alone' => 'A floor on top of the category return window — zero leaves the return window alone',
-	'a_full_filesystem_stops_uploads_logging_sessions_and_the_database_at_the_same_moment_and_it_does_so_without_warning' => 'A full filesystem stops uploads logging sessions and the database at the same moment and it does so without warning',
+	'a_full_filesystem_stops_uploads_logging_sessions_and_the_database_at_the_same_moment_and_it_does_so_without_warning' => 'A full disk stops uploads, logs, sessions and the database at the same moment, and without warning',
 	'a_gap_is_a_period_with_no_request_from_this_app_not_a_period_that_was_not_recorded' => 'A gap is a period with no request from this app not a period that was not recorded',
 	'a_high_cancellation_return_or_refund_rate_or_moderation_strikes_move_your_store_from_good_to_watch_to_at_risk' => 'A high cancellation return or refund rate or moderation strikes move your store from good to watch to at risk',
 	'a_journey_is_fetched_read_only_so_a_synthetic_test_can_never_write_to_the_shop_it_watches' => 'A journey is fetched read only so a synthetic test can never write to the shop it watches',
