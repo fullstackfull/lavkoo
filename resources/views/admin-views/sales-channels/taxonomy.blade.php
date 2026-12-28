@@ -3,56 +3,59 @@
 @section('title', translate('Channel_Taxonomy'))
 
 @section('content')
+    @use('App\Services\Storefront\StorefrontChoice')
+    <x-k.area name="channels" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('Channel_Taxonomy')" :subtitle="translate('channel_taxonomy_subtitle')">
-            <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.index') }}">{{ translate('Channels_Hub') }}</a>
-            </x-slot:actions>
-        </x-k.page-header>
+        <x-k.page-header :title="translate('Channel_Taxonomy')" :subtitle="translate('channel_taxonomy_subtitle')" />
+        @include('admin-views.sales-channels.partials._way', ['here' => 'taxonomy'])
 
         {{-- A screen whose rows are not being read has to say so: recording a mapping changes nothing until the reading is switched on. --}}
         @if ($isRead)
-            <div class="alert alert-secondary fs-12 py-2" role="note">{{ translate('channel_taxonomy_is_being_read') }}</div>
+            <x-k.word tone="good">{{ translate('channel_taxonomy_is_being_read') }}</x-k.word>
         @else
-            <div class="alert alert-warning fs-12 py-2" role="note">{{ translate('channel_taxonomy_is_not_being_read') }}</div>
+            <x-k.word tone="warning">{{ translate('channel_taxonomy_is_not_being_read') }}</x-k.word>
         @endif
 
-        <x-k.card :title="translate('record_a_mapping')" class="mb-3">
-            <p class="fs-12">{{ translate('channel_taxonomy_record_help') }} {{ translate('a_channel_that_takes_a_brand_by_name_help') }}</p>
-            <form method="POST" action="{{ route('admin.sales-channels.taxonomy.store') }}" class="row g-2 align-items-end">@csrf
-                <div class="col-md-2">
-                    <label class="form-label fs-12" for="taxonomy-channel">{{ translate('channel') }}<span class="text-danger">*</span></label>
-                    <select class="form-select form-select-sm" id="taxonomy-channel" name="channel" required>
-                        @foreach ($channels as $channel)
-                            <option value="{{ $channel->value }}" @selected(old('channel') === $channel->value)>{{ translate($channel->labelKey()) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label fs-12" for="taxonomy-kind">{{ translate('kind') }}<span class="text-danger">*</span></label>
-                    <select class="form-select form-select-sm" id="taxonomy-kind" name="kind" required>
+        <form method="POST" action="{{ route('admin.sales-channels.taxonomy.store') }}" class="k-splice" aria-labelledby="splice-title">@csrf
+            <header>
+                <h2 id="splice-title">{{ translate('record_a_mapping') }}</h2>
+                <p>{{ translate('channel_taxonomy_record_help') }}</p>
+                @foreach ($errors->taxonomy->all() as $message)<p class="k-splice__wrong" role="alert">{{ $message }}</p>@endforeach
+            </header>
+            <div class="k-splice__end is-ours">
+                <h3>{{ translate('our_shop') }}</h3>
+                <x-k.field :label="translate('kind')" for="taxonomy-kind" required>
+                    <select class="form-select" id="taxonomy-kind" name="kind" required>
                         @foreach ($kinds as $kind)
                             <option value="{{ $kind }}" @selected(old('kind') === $kind)>{{ translate('channel_taxonomy_kind_' . $kind) }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label fs-12" for="taxonomy-market">{{ translate('market') }}</label>
-                    <select class="form-select form-select-sm" id="taxonomy-market" name="market">
+                </x-k.field>
+                <x-k.field :label="translate('our_id')" for="taxonomy-local-id" required :help="translate('the_number_of_our_brand_or_category')">
+                    <input class="form-control" id="taxonomy-local-id" name="local_id" type="text" maxlength="64" value="{{ old('local_id') }}" required>
+                </x-k.field>
+                <x-k.field :label="translate('market')" for="taxonomy-market">
+                    <select class="form-select" id="taxonomy-market" name="market">
                         <option value="">{{ translate('every_market') }}</option>
                         @foreach ($markets as $market)
-                            <option value="{{ $market }}" @selected(old('market') === $market)>{{ $market }}</option>
+                            <option value="{{ $market }}" @selected(old('market') === $market)>{{ StorefrontChoice::nameOf(country: $market) }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label fs-12" for="taxonomy-local-id">{{ translate('our_id') }}<span class="text-danger">*</span></label>
-                    <input class="form-control form-control-sm" id="taxonomy-local-id" name="local_id" type="text" maxlength="64" value="{{ old('local_id') }}" required>
-                </div>
+                </x-k.field>
+            </div>
+            <i aria-hidden="true"></i>
+            <div class="k-splice__end">
+                <h3>{{ translate('at_the_channel') }}</h3>
+                <x-k.field :label="translate('channel')" for="taxonomy-channel" required>
+                    <select class="form-select" id="taxonomy-channel" name="channel" required>
+                        @foreach ($channels as $channel)
+                            <option value="{{ $channel->value }}" @selected(old('channel') === $channel->value)>{{ translate($channel->labelKey()) }}</option>
+                        @endforeach
+                    </select>
+                </x-k.field>
                 @if ($typeChoices !== [])
-                    <div class="col-md-4">
-                        <label class="form-label fs-12" for="taxonomy-remote-type">{{ translate('the_channels_product_type') }}</label>
-                        <select class="form-select form-select-sm" id="taxonomy-remote-type" name="remote_type">
+                    <x-k.field :label="translate('the_channels_product_type')" for="taxonomy-remote-type">
+                        <select class="form-select" id="taxonomy-remote-type" name="remote_type">
                             <option value="">{{ translate('choose_the_channels_product_type') }}</option>
                             @foreach ($typeChoices as $accountNames => $types)
                                 <optgroup label="{{ $accountNames }}">
@@ -62,87 +65,72 @@
                                 </optgroup>
                             @endforeach
                         </select>
-                    </div>
+                    </x-k.field>
                 @endif
-                <div class="col-md-2">
-                    <label class="form-label fs-12" for="taxonomy-remote-id">{{ translate('their_id') }}@if ($typeChoices === [])<span class="text-danger">*</span>@endif</label>
-                    <input class="form-control form-control-sm" id="taxonomy-remote-id" name="remote_id" type="text" maxlength="191" value="{{ old('remote_id') }}" @required($typeChoices === [])>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label fs-12" for="taxonomy-remote-label">{{ translate('their_name_for_it') }}</label>
-                    <input class="form-control form-control-sm" id="taxonomy-remote-label" name="remote_label" type="text" maxlength="191" value="{{ old('remote_label') }}">
-                </div>
-                <div class="col-12">
-                    @foreach ($errors->taxonomy->all() as $message)
-                        <div class="text-danger fs-12">{{ $message }}</div>
-                    @endforeach
-                    <button class="btn btn-primary btn-sm mt-2" type="submit">{{ translate('record') }}</button>
-                </div>
-            </form>
-        </x-k.card>
+                <x-k.field :label="translate('their_id')" for="taxonomy-remote-id" :required="$typeChoices === []" :help="translate('a_channel_that_takes_a_brand_by_name_help')">
+                    <input class="form-control" id="taxonomy-remote-id" name="remote_id" type="text" maxlength="191" value="{{ old('remote_id') }}" @required($typeChoices === [])>
+                </x-k.field>
+                <x-k.field :label="translate('their_name_for_it')" for="taxonomy-remote-label">
+                    <input class="form-control" id="taxonomy-remote-label" name="remote_label" type="text" maxlength="191" value="{{ old('remote_label') }}">
+                </x-k.field>
+            </div>
+            <x-k.button type="submit" variant="primary" icon="link">{{ translate('record') }}</x-k.button>
+        </form>
 
         @if ($typeLists !== [])
-            <x-k.card :title="translate('the_channels_own_product_types')" class="mb-3">
-                <p class="fs-12">{{ translate('the_channels_own_product_types_help') }}</p>
+            <section class="k-theirlists">
+                <h2>{{ translate('the_channels_own_product_types') }}</h2>
+                <p>{{ translate('the_channels_own_product_types_help') }}</p>
                 @foreach ($typeLists as $row)
                     @include('admin-views.sales-channels.partials._product-type-list', $row)
                 @endforeach
-            </x-k.card>
+            </section>
         @endif
 
-        <x-k.card :title="translate('recorded_mappings')" :padded="false">
-            <form method="GET" action="{{ route('admin.sales-channels.taxonomy.index') }}" class="row g-2 align-items-end p-3">
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="filter-channel">{{ translate('channel') }}</label>
-                    <select class="form-select form-select-sm" id="filter-channel" name="channel">
-                        <option value="">{{ translate('all') }}</option>
+        <section class="k-spliced" aria-labelledby="spliced-title">
+            <h2 id="spliced-title">{{ translate('recorded_mappings') }}</h2>
+            <form method="GET" action="{{ route('admin.sales-channels.taxonomy.index') }}" class="k-sift k-sift--open">
+                <div class="k-sift__first">
+                    <select class="form-select" id="filter-channel" name="channel" aria-label="{{ translate('channel') }}">
+                        <option value="">{{ translate('all_channels') }}</option>
                         @foreach ($channels as $channel)
                             <option value="{{ $channel->value }}" @selected($filters['channel'] === $channel->value)>{{ translate($channel->labelKey()) }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="filter-kind">{{ translate('kind') }}</label>
-                    <select class="form-select form-select-sm" id="filter-kind" name="kind">
-                        <option value="">{{ translate('all') }}</option>
+                    <select class="form-select" id="filter-kind" name="kind" aria-label="{{ translate('kind') }}">
+                        <option value="">{{ translate('both_kinds') }}</option>
                         @foreach ($kinds as $kind)
                             <option value="{{ $kind }}" @selected($filters['kind'] === $kind)>{{ translate('channel_taxonomy_kind_' . $kind) }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-outline-secondary btn-sm" type="submit">{{ translate('filter') }}</button>
+                    <x-k.button type="submit">{{ translate('filter') }}</x-k.button>
+                    @if (array_filter($filters))<a class="k-sift__none" href="{{ route('admin.sales-channels.taxonomy.index') }}">{{ translate('reset') }}</a>@endif
                 </div>
             </form>
-            <div class="k-table-wrap table-responsive">
-                <table class="k-table">
-                    <thead><tr>
-                        <th>{{ translate('channel') }}</th><th>{{ translate('kind') }}</th><th>{{ translate('market') }}</th>
-                        <th>{{ translate('our_id') }}</th><th>{{ translate('their_id') }}</th><th>{{ translate('their_name_for_it') }}</th><th>{{ translate('actions') }}</th>
-                    </tr></thead>
-                    <tbody>
-                    @forelse ($rows as $row)
-                        <tr>
-                            <td>{{ $row->channel }}</td>
-                            <td>{{ translate('channel_taxonomy_kind_' . $row->kind) }}</td>
-                            <td>{{ $row->market === $everyMarket ? translate('every_market') : $row->market }}</td>
-                            <td>{{ $row->local_id }}</td>
-                            <td>{{ $row->remote_id }}</td>
-                            <td>{{ $row->remote_label ?? '—' }}</td>
-                            <td>
-                                <form method="POST" action="{{ route('admin.sales-channels.taxonomy.forget', $row->id) }}">@csrf
-                                    <button class="btn btn-outline-danger btn-sm" type="submit">{{ translate('forget') }}</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7">
-                            <x-k.empty icon="settings" :title="translate('no_taxonomy_mappings_yet')" :text="translate('no_taxonomy_mappings_yet_help')" />
-                        </td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </x-k.card>
+            @if ($rows->isEmpty())
+                <x-k.empty scene="rings_apart" :title="translate('no_taxonomy_mappings_yet')" :text="translate('no_taxonomy_mappings_yet_help')" />
+            @endif
+            @foreach ($rows->groupBy('channel') as $channelCode => $threads)
+                <section>
+                    <h3><span>{{ translate('our_shop') }}</span><span>{{ collect($channels)->contains('value', $channelCode) ? translate(collect($channels)->firstWhere('value', $channelCode)->labelKey()) : $channelCode }}</span></h3>
+                    <ul>
+                        @foreach ($threads as $row)
+                            <li @class(['is-brand' => $row->kind === 'brand'])>
+                                <div>
+                                    <b><bdi>{{ $ourNames[$row->kind][$row->local_id] ?? translate('no_longer_in_our_shop') }}</bdi></b>
+                                    <small>{{ translate('channel_taxonomy_kind_' . $row->kind) }}, {{ translate('our_id') }}: <bdi>{{ $row->local_id }}</bdi></small>
+                                </div>
+                                <p><span>@if ($row->market !== $everyMarket)<x-k.flag :market="$row->market" />@endif{{ $row->market === $everyMarket ? translate('every_market') : StorefrontChoice::nameOf(country: $row->market) }}</span></p>
+                                <div>
+                                    <b><bdi>{{ $row->remote_label ?? $row->remote_id }}</bdi></b>
+                                    @if ($row->remote_label)<small>{{ translate('their_id') }}: <bdi>{{ $row->remote_id }}</bdi></small>@endif
+                                </div>
+                                <form method="POST" action="{{ route('admin.sales-channels.taxonomy.forget', $row->id) }}">@csrf<x-k.button type="submit" variant="ghost" size="sm" icon="unlink">{{ translate('forget') }}</x-k.button></form>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
+        </section>
     </div>
 @endsection

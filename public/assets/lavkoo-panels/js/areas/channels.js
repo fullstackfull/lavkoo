@@ -62,4 +62,9 @@
             }, 250);
         });
     });
+
+    // The button at the head of the page opens the empty rule it leads to.
+    onStart('[data-k-newrule]', (section) => {
+        document.querySelector(`a[href="#${section.id}"]`)?.addEventListener('click', () => { section.querySelector('details').open = true; });
+    });
 })();
