@@ -14268,4 +14268,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'carts_started' => 'بدأوا سلة',
 	'average_order_value' => 'متوسط الطلب',
 	'measuring_visits' => 'تسجيل الزيارات',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'هذه العدّادات متواصلة ولا تتبع الأيام المختارة',
 ];

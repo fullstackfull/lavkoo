@@ -5927,4 +5927,5 @@ return [
 	'average_order_value' => 'औसत ऑर्डर',
 	'measuring_visits' => 'विज़िट मापना',
 	'campaign' => 'अभियान',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'ये गिनतियाँ लगातार चलती हैं और चुने हुए दिनों के अनुसार नहीं बदलतीं',
 ];

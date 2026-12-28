@@ -23702,4 +23702,5 @@ return [
 	'it_is_written_down_now_but_some_was_lost' => 'يُسجَّل الآن، لكن بعضها ضاع',
 	'the_visit_ended_there' => 'انتهت الزيارة هنا',
 	'measuring_visits' => 'تسجيل الزيارات',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'هذه العدّادات متواصلة ولا تتبع الأيام المختارة',
 ];

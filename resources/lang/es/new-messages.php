@@ -13242,4 +13242,5 @@ return [
 	'average_order_value' => 'Pedido medio',
 	'measuring_visits' => 'Medición de visitas',
 	'campaign' => 'Campaña',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'Estos contadores siguen sumando y no dependen de los días elegidos',
 ];

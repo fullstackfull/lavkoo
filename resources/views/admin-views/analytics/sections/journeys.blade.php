@@ -1,33 +1,9 @@
-{{-- The ways through the shop as threads: each runs from page to page in the order they were opened, as thick as many visits walked it, and ends in a knot where the visit ended. Under it one visitor can be
-     followed step by step, which no sum can answer, because every sum has thrown the order away. --}}
+{{-- The ways of all visits, and one visitor who can be followed step by step, which no sum can answer, because every sum has thrown the order away. Whoever asked for a visitor sees that one first. --}}
 @php
     use App\Services\Analytics\Reporting\WordsOfTheVisits;
     use Illuminate\Support\Carbon;
-
-    $ways = $data['ways']['ways'] ?? [];
-    $most = max(1, ...array_column($ways, 'visits') ?: [1]);
-    $longest = max(1, ...array_map(static fn (array $way): int => count($way['steps']), $ways) ?: [1]);
 @endphp
-<section class="k-pane k-night k-stage k-threads" style="--k-steps: {{ max(3, $longest) }}" aria-label="{{ translate('which_ways_do_they_walk') }}">
-    @if ($ways === [])
-        @include('admin-views.analytics.sections._empty', ['state' => 'no_traffic'])
-    @else
-        <ol>
-            @foreach ($ways as $way)
-                <li style="--k-thick: {{ round(2 + 12 * $way['visits'] / $most, 1) }}px">
-                    <p><b class="k-num">{{ $way['share'] }}%</b><small>{{ translate('visits') }}: <span class="k-num">{{ number_format($way['visits']) }}</span></small></p>
-                    <ol @class(['k-threads__way', 'is-ordered' => last($way['steps']) === 'ordered'])>
-                        @foreach ($way['steps'] as $step)
-                            <li><span class="k-threads__knot"><x-k.icon :name="WordsOfTheVisits::PAGE_ICONS[$step]" :size="18" /></span><span>{{ WordsOfTheVisits::ofKindOfPage($step) }}</span></li>
-                        @endforeach
-                    </ol>
-                </li>
-            @endforeach
-        </ol>
-        <p class="k-legend"><span><i class="k-threads__left" aria-hidden="true"></i>{{ translate('the_visit_ended_there') }}</span></p>
-        <p class="k-note">{{ translate('read_from_the_newest_visits') }}: {{ number_format($data['ways']['visits']) }}</p>
-    @endif
-</section>
+@includeWhen($data['journey'] === null, 'admin-views.analytics.partials._ways-as-threads', ['all' => $data['ways']])
 
 <section class="k-pane k-follow" aria-label="{{ translate('follow_one_visitor') }}">
     <div class="k-follow__ask">
@@ -65,16 +41,18 @@
                 <h3 class="k-title">{{ translate('visit') }}: {{ dateForItsReaders($session->started_at, 'l j F · H:i') }}</h3>
                 <span class="k-note">{{ WordsOfTheVisits::of(dimension: 'source', key: (string) $session->source) }} · {{ WordsOfTheVisits::of(dimension: 'medium', key: (string) $session->medium) }}@if ($session->campaign) · <bdi>{{ $session->campaign }}</bdi>@endif · {{ WordsOfTheVisits::of(dimension: 'device', key: (string) $session->device) }} · {{ translate('pageviews') }}: {{ $session->pageviews }} · {{ translate('time_on_the_shop') }}: <span class="k-num">{{ gmdate($session->duration_seconds >= 3600 ? 'H:i:s' : 'i:s', $session->duration_seconds) }}</span></span>
             </header>
-            @php($events = $data['journey']['events'][$session->id] ?? [])
-            @if ($events === [])
+            @php($steps = collect($data['journey']['events'][$session->id] ?? [])->chunkWhile(static fn (object $event, int $at, $sofar): bool => $event->name === $sofar->last()->name && $event->occurred_at === $sofar->last()->occurred_at))
+            @if ($steps->isEmpty())
                 <p class="k-note">{{ translate('no_event_recorded_for_this_visit') }}</p>
             @else
                 <ol class="k-walk__steps">
-                    @foreach ($events as $event)
+                    @foreach ($steps as $together)
+                        @php($event = $together->first())
+                        @php($places = $together->map(static fn (object $one): string => WordsOfTheVisits::ofPlace(event: $one, names: $data['names'] ?? []))->filter()->unique())
                         <li @class(['is-order' => $event->name === 'order_placed'])>
                             <time datetime="{{ $event->occurred_at }}">{{ Carbon::parse($event->occurred_at)->format('H:i:s') }}</time>
-                            <strong>{{ WordsOfTheVisits::of(dimension: 'event', key: $event->name) }}</strong>
-                            <span><bdi>{{ WordsOfTheVisits::ofPlace(event: $event, names: $data['names'] ?? []) }}</bdi></span>
+                            <strong>{{ WordsOfTheVisits::of(dimension: 'event', key: $event->name) }}@if ($together->count() > 1) <span class="k-num">×{{ $together->count() }}</span>@endif</strong>
+                            @if ($places->isNotEmpty())<span @if ($places->count() > 2) data-k-tip="{{ $places->implode(' · ') }}" @endif><bdi>{{ $places->first() }}</bdi>@if ($places->count() > 1) – <bdi>{{ $places->last() }}</bdi>@endif</span>@endif
                         </li>
                     @endforeach
                 </ol>
@@ -82,3 +60,4 @@
         </section>
     @endforeach
 @endif
+@includeWhen($data['journey'] !== null, 'admin-views.analytics.partials._ways-as-threads', ['all' => $data['ways']])

@@ -6076,4 +6076,5 @@ return [
 	'average_order_value' => 'গড় অর্ডার',
 	'measuring_visits' => 'ভিজিট মাপা',
 	'campaign' => 'ক্যাম্পেইন',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'এই গণনাগুলি একটানা চলে, নির্বাচিত দিনগুলি অনুসরণ করে না',
 ];
