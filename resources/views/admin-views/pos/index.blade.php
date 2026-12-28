@@ -17,6 +17,8 @@
         $kind = $productType == 'digital' ? 'digital' : 'physical';
         $openCategories = array_map('intval', Arr::flatten(Arr::wrap(request('filter_category_ids'))));
         $openCategory = count($openCategories) === 1 ? $openCategories[0] : null;
+        // The repository hands a customer over as "name (phone)"; the number is read from left to right, also inside Arabic.
+        $nameAndPhoneOf = static fn (string $text): array => preg_match('/^(.*) \((\+?[\d\s-]+)\)$/u', $text, $parts) === 1 ? [$parts[1], $parts[2]] : [$text, null];
         $shelfOf = static fn (array $asked = []): string => route('admin.pos.index', ['product_type' => $kind, ...$asked]);
     @endphp
     <x-k.area name="till" script />
@@ -102,7 +104,8 @@
                                 <div class="custom_dropdown_list" data-choices="customers">
                                     <button type="button" class="custom_dropdown_item action-customer-change" data-id="0">{{ translate('Walk-In-Customer') }}</button>
                                     @foreach ($customers as $customer)
-                                        <button type="button" class="custom_dropdown_item action-customer-change" data-id="{{ $customer['id'] }}"><bdi>{{ $customer['text'] }}</bdi></button>
+                                        @php [$calledBy, $reachedAt] = $nameAndPhoneOf((string) $customer['text']); @endphp
+                                        <button type="button" class="custom_dropdown_item action-customer-change" data-id="{{ $customer['id'] }}"><bdi>{{ $calledBy }}</bdi>@if ($reachedAt) (<bdi dir="ltr">{{ $reachedAt }}</bdi>)@endif</button>
                                     @endforeach
                                 </div>
                                 <p class="custom_dropdown_empty">{{ translate('No_customer_found') }}</p>
@@ -156,33 +159,33 @@
 <span id="route-admin-pos-get-variant-price" data-url="{{ route('admin.pos.get-variant-price') }}"></span>
 <span id="route-admin-pos-change-cart-editable" data-url="{{ route('admin.pos.change-cart').'/?cart_id=:value' }}"></span>
 
-<span id="message-cart-word" data-text="{{ translate('cart') }}"></span>
+<span id="message-cart-word" data-text="{{ translate('the_receipt') }}"></span>
 <span id="message-stock-out" data-text="{{ translate('stock_out') }}"></span>
 <span id="message-stock-id" data-text="{{ translate('in_stock') }}"></span>
 <span id="message-add-to-cart" data-text="{{ translate('add_to_the_receipt') }}"></span>
-<span id="message-cart-updated" data-text="{{ translate('cart_updated') }}"></span>
+<span id="message-cart-updated" data-text="{{ translate('the_receipt_was_changed') }}"></span>
 <span id="message-update-to-cart" data-text="{{ translate('change_it_on_the_receipt') }}"></span>
-<span id="message-cart-is-empty" data-text="{{ translate('cart_is_empty') }}"></span>
+<span id="message-cart-is-empty" data-text="{{ translate('the_receipt_is_empty') }}"></span>
 <span id="message-enter-valid-amount" data-text="{{ translate('please_enter_a_valid_amount') }}"></span>
 <span id="message-less-than-total-amount" data-text="{{ translate('paid_amount_is_less_than_total_amount') }}"></span>
-<span id="message-coupon-is-invalid" data-text="{{ translate('coupon_is_invalid') }}"></span>
+<span id="message-coupon-is-invalid" data-text="{{ translate('this_code_does_not_work_check_its_letters_and_its_dates') }}"></span>
 <span id="message-product-quantity-updated" data-text="{{ translate('product_quantity_updated') }}"></span>
 <span id="message-coupon-added-successfully" data-text="{{ translate('coupon_added_successfully') }}"></span>
 <span id="message-sorry-stock-limit-exceeded" data-text="{{ translate('sorry_stock_limit_exceeded') }}"></span>
 <span id="message-please-choose-all-the-options" data-text="{{ translate('please_choose_all_the_options') }}"></span>
-<span id="message-item-has-been-removed-from-cart" data-text="{{ translate('item_has_been_removed_from_cart') }}"></span>
+<span id="message-item-has-been-removed-from-cart" data-text="{{ translate('the_product_left_the_receipt') }}"></span>
 <span id="message-you-want-to-remove-all-items-from-cart" data-text="{{ translate('you_want_to_remove_all_items_from_cart') }}"></span>
 <span id="message-you-want-to-create-new-order" data-text="{{ translate('the_receipt_waits_on_the_rail_and_a_new_one_begins') }}"></span>
 <span id="message-product-quantity-is-not-enough" data-text="{{ translate('product_quantity_is_not_enough') }}"></span>
 <span id="message-sorry-product-is-out-of-stock" data-text="{{ translate('sorry_product_is_out_of_stock') }}"></span>
-<span id="message-item-has-been-added-in-your-cart" data-text="{{ translate('item_has_been_added_in_your_cart') }}"></span>
+<span id="message-item-has-been-added-in-your-cart" data-text="{{ translate('the_product_is_on_the_receipt') }}"></span>
 <span id="message-extra-discount-added-successfully" data-text="{{ translate('extra_discount_added_successfully') }}"></span>
 <span id="message-amount-can-not-be-negative-or-zero" data-text="{{ translate('amount_can_not_be_negative_or_zero') }}"></span>
 <span id="message-sorry-the-minimum-value-was-reached" data-text="{{ translate('sorry_the_minimum_value_was_reached') }}"></span>
-<span id="message-this-discount-is-not-applied-for-this-amount" data-text="{{ translate('this_discount_is_not_applied_for_this_amount') }}"></span>
-<span id="message-please-add-product-in-cart-before-applying-discount" data-text="{{ translate('please_add_product_to_cart_before_applying_discount') }}"></span>
-<span id="message-please-add-product-in-cart-before-applying-coupon" data-text="{{ translate('please_add_product_to_cart_before_applying_coupon') }}"></span>
-<span id="message-product-quantity-cannot-be-zero-in-cart" data-text="{{ translate('product_quantity_can_not_be_zero_or_less_than_zero_in_cart') }}"></span>
+<span id="message-this-discount-is-not-applied-for-this-amount" data-text="{{ translate('the_discount_does_not_fit_the_sum_of_this_receipt') }}"></span>
+<span id="message-please-add-product-in-cart-before-applying-discount" data-text="{{ translate('put_a_product_on_the_receipt_first') }}"></span>
+<span id="message-please-add-product-in-cart-before-applying-coupon" data-text="{{ translate('put_a_product_on_the_receipt_first') }}"></span>
+<span id="message-product-quantity-cannot-be-zero-in-cart" data-text="{{ translate('product_quantity_can_not_be_less_then_one') }}"></span>
 <span id="message-product-quantity-cannot-be-less-then-one" data-text="{{ translate('product_quantity_can_not_be_less_then_one') }}"></span>
 
 @endsection

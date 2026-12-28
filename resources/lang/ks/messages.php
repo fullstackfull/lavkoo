@@ -6409,7 +6409,7 @@ return [
 	"phone_number" => "رقم الهاتف",
 	"phone_number_already_has_been_taken" => "رقم الهاتف مستخدم بالفعل",
 	"phone_number_is_required" => "رقم الهاتف مطلوب",
-	"phone_number_with_a_minimum_length_requirement_of_4_characters" => "رقم الهاتف مع الحد الأدنى لطول 4 أحرف",
+	"phone_number_with_a_minimum_length_requirement_of_4_characters" => 'رقم الهاتف قصير، اكتب 4 أرقام على الأقل',
 	"physical" => 'عادي',
 	"pick_Exclude_from_product_to_display_product_price_and_tax_amount_separately." => "اختر «غير شامل في المنتج» لعرض سعر المنتج ومبلغ الضريبة منفصلين.",
 	"pick_the_date_that_you_want_to_show_for_customers_as_blog_publishing_date" => "اختر التاريخ الذي تريد إظهاره للعملاء كتاريخ نشر المدونة",

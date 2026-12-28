@@ -8466,4 +8466,10 @@ return [
 	'open_the_story' => 'গল্পটি খুলুন',
 	'scan_it_with_the_camera_of_the_phone' => 'ফোনের ক্যামেরা কোডের দিকে ধরুন',
 	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'উত্তর দেওয়ার আগে সুইচ দেখায় কী হবে',
+	'the_receipt_was_changed' => 'রসিদ বদলানো হয়েছে',
+	'the_product_left_the_receipt' => 'পণ্যটি রসিদ থেকে সরানো হয়েছে',
+	'the_product_is_on_the_receipt' => 'পণ্যটি রসিদে যোগ হয়েছে',
+	'put_a_product_on_the_receipt_first' => 'আগে রসিদে একটি পণ্য যোগ করুন',
+	'this_code_does_not_work_check_its_letters_and_its_dates' => 'এই কোড কাজ করছে না। অক্ষর ও মেয়াদ দেখে নিন',
+	'the_discount_does_not_fit_the_sum_of_this_receipt' => 'এই ছাড় রসিদের মোট টাকার সঙ্গে মেলে না',
 ];

@@ -8318,4 +8318,10 @@ return [
 	'open_the_story' => 'कहानी खोलें',
 	'scan_it_with_the_camera_of_the_phone' => 'फ़ोन का कैमरा कोड की ओर करें',
 	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'जवाब देने से पहले स्विच दिखाता है कि क्या होगा',
+	'the_receipt_was_changed' => 'रसीद बदल दी गई',
+	'the_product_left_the_receipt' => 'उत्पाद रसीद से हटा दिया गया',
+	'the_product_is_on_the_receipt' => 'उत्पाद रसीद में जुड़ गया',
+	'put_a_product_on_the_receipt_first' => 'पहले रसीद में कोई उत्पाद जोड़ें',
+	'this_code_does_not_work_check_its_letters_and_its_dates' => 'यह कोड काम नहीं करता। इसके अक्षर और समाप्ति तिथि जाँचें',
+	'the_discount_does_not_fit_the_sum_of_this_receipt' => 'यह छूट रसीद की राशि के अनुरूप नहीं है',
 ];

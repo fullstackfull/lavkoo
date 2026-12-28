@@ -5027,7 +5027,7 @@ return [
 	"phone_number" => "ফোন নম্বর",
 	"phone_number_already_has_been_taken" => "ফোন নম্বর ইতিমধ্যে নেওয়া হয়েছে",
 	"phone_number_is_required" => "ফোন নম্বর প্রয়োজন",
-	"phone_number_with_a_minimum_length_requirement_of_4_characters" => "ন্যূনতম 4 অক্ষরের প্রয়োজনের সাথে ফোন নম্বর",
+	"phone_number_with_a_minimum_length_requirement_of_4_characters" => 'ফোন নম্বরটি খুব ছোট: অন্তত 4টি সংখ্যা লিখুন',
 	"physical" => "শারীরিক",
 	"pick_Exclude_from_product_to_display_product_price_and_tax_amount_separately." => "পণ্যের মূল্য এবং করের পরিমাণ আলাদাভাবে প্রদর্শন করতে পণ্য থেকে বাদ দিন।",
 	"pick_the_date_that_you_want_to_show_for_customers_as_blog_publishing_date" => "ব্লগ প্রকাশের তারিখ হিসাবে আপনি গ্রাহকদের জন্য যে তারিখটি দেখাতে চান সেটি বেছে নিন",

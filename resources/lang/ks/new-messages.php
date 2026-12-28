@@ -15659,4 +15659,10 @@ return [
 	'open_the_story' => 'افتح القصة',
 	'scan_it_with_the_camera_of_the_phone' => 'وجّه كاميرا الهاتف إلى الرمز',
 	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'المفتاح يُريك ما سيفعله قبل أن تجيب',
+	'the_receipt_was_changed' => 'حُدّثت الفاتورة',
+	'the_product_left_the_receipt' => 'أُزيل المنتج من الفاتورة',
+	'the_product_is_on_the_receipt' => 'أُضيف المنتج إلى الفاتورة',
+	'put_a_product_on_the_receipt_first' => 'أضف منتجًا إلى الفاتورة أولًا',
+	'this_code_does_not_work_check_its_letters_and_its_dates' => 'هذا الرمز لا يعمل. تأكد من حروفه ومن تاريخ انتهائه',
+	'the_discount_does_not_fit_the_sum_of_this_receipt' => 'لا يناسب هذا الخصم مبلغ الفاتورة',
 ];
