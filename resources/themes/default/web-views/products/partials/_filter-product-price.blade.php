@@ -3,6 +3,7 @@
     // A storefront that trades in its own currency (GCC-05) signs these bounds with its own sign, whatever a visitor picked on
     // another market. Everywhere else this field prints what it prints today, which on a cold session is no sign at all.
     $priceFilterSign = app(StorefrontCurrency::class)->symbolInForce() ?? session('currency_symbol');
+    $priceFilterSign = filled($priceFilterSign) ? $priceFilterSign . "\u{A0}" : '';
     $__most = getProductMaxUnitPriceRange(type: 'web');
 @endphp
 <fieldset class="lk-narrow__part lk-between">

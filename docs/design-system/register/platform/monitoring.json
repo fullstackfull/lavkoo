@@ -46,14 +46,18 @@
     "resources/views/admin-views/monitoring/sections/backups.blade.php": {
         "name": "Backups",
         "kind": "answer",
+        "windows": [
+            "k-copy",
+            "k-tried"
+        ],
         "forms": [
             "admin.monitoring.actions.backups.recorded",
             "admin.monitoring.actions.backups.restore-tested"
         ],
-        "tables": 2,
         "fields": 8,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The copies as volumes on a shelf: the height is the size, a seal means it was tried back, a dashed one never said how big it is; above it the age of the newest good copy, below it what is wrong"
     },
     "resources/views/admin-views/monitoring/sections/database.blade.php": {
         "name": "Database",
@@ -65,13 +69,16 @@
     "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
         "name": "Deployments",
         "kind": "answer",
+        "windows": [
+            "k-version"
+        ],
         "forms": [
             "admin.monitoring.actions.deployments.recorded"
         ],
-        "tables": 2,
         "fields": 5,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The versions as rings on a chain with the one that runs lit at its head; a version nobody reported hangs loose, and each ring opens to what it brought and which faults came with it"
     },
     "resources/views/admin-views/monitoring/sections/energy.blade.php": {
         "name": "Energy",
@@ -98,10 +105,10 @@
             "admin.monitoring.actions.incident",
             "to its own address"
         ],
-        "tables": 3,
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), the others open to theirs, and what began lies as threads in time"
     },
     "resources/views/admin-views/monitoring/sections/integrations.blade.php": {
         "name": "Integrations",
@@ -226,9 +233,9 @@
     "resources/views/admin-views/monitoring/sections/security.blade.php": {
         "name": "Security",
         "kind": "answer",
-        "tables": 7,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four doors with the knocks over them: without a key, with a key that does not fit, with an old form, too often; a door nobody could count stands without a number, and below it is told what the hands inside did"
     },
     "resources/views/admin-views/monitoring/sections/server.blade.php": {
         "name": "Server",
@@ -251,9 +258,9 @@
     "resources/views/admin-views/monitoring/sections/sla.blade.php": {
         "name": "Sla",
         "kind": "answer",
-        "tables": 6,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The last year as a wall with one stone for each day: whole, cracked, broken or missing because nobody looked; above it how long the shop was there, below it part by part against its aim"
     },
     "resources/views/admin-views/monitoring/sections/storage.blade.php": {
         "name": "Storage",
@@ -265,26 +272,31 @@
     "resources/views/admin-views/monitoring/sections/synthetics.blade.php": {
         "name": "Synthetics",
         "kind": "answer",
+        "windows": [
+            "k-stop"
+        ],
         "forms": [
             "admin.monitoring.actions.synthetics.add",
             "admin.monitoring.actions.synthetics.remove"
         ],
-        "tables": 5,
         "fields": 5,
-        "old look": 17,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An automatic visitor on a path of stones joined by his footprints: each stone says how often the page opened, the cracked red one is where he stumbled, and a stop is added and taken away here"
     },
     "resources/views/admin-views/monitoring/sections/timeline.blade.php": {
         "name": "Timeline",
         "kind": "answer",
-        "forms": [
-            "admin.monitoring.actions.annotate",
-            "to its own address"
+        "windows": [
+            "k-note"
         ],
-        "tables": 3,
-        "fields": 6,
-        "old look": 7,
-        "state": "waits"
+        "forms": [
+            "admin.monitoring.actions.annotate"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One strip with a thread for every kind of event under one clock, beads that gather what stands close, incidents as bars, and under it the same events as a diary of sentences"
     },
     "resources/views/admin-views/monitoring/sections/traces.blade.php": {
         "name": "Traces",

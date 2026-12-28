@@ -66,6 +66,10 @@ final class ScriptWords
         'Plain text' => 'plain_text',
         'More tools' => 'more_tools',
         'Fewer tools' => 'fewer_tools',
+        'Undo' => 'undo',
+        'Tick what you want to order first.' => 'script_word_tick_what_you_want_first',
+        'Choose how you want to pay first.' => 'script_word_choose_how_you_pay_first',
+        'Agree to the terms first.' => 'script_word_agree_to_the_terms_first',
         'Failed to delete the category.' => 'script_word_category_not_deleted',
     ];
 

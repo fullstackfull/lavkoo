@@ -71,10 +71,6 @@
             <script>document.documentElement.dataset.lkMode = document.documentElement.dataset.kTheme = '{{ request('theme') }}';</script>
         @endif
         @include('partials.theme-global-tokens', ['themeSettings' => $settings])
-        <style>
-            .blog-root-container, #app-blog-preloader { background: var(--lk-background); color: var(--lk-text); }
-            #app-blog-preloader .app-ball { background: var(--lk-primary); }
-        </style>
     @endif
 
     {!! getSystemDynamicPartials(type: 'analytics_script') !!}

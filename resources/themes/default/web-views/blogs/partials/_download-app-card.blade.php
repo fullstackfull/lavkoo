@@ -25,38 +25,16 @@
     }
 ?>
 
-@if($cardShowAble && isset($blogPlatform) && $blogPlatform == 'web')
-    <div class="download-user-app text-center"
-         data-bg-img="{{ isset($downloadSectionData['app_background']['path']) ? $downloadSectionData['app_background']['path'] : theme_asset(path: 'public/assets/front-end/img/blogs/download-user-app-bg.png') }}"
-    >
-        <div class="download-user-main">
-            @isset($downloadSectionData['app_icon']['path'])
-                <div class="mb-4">
-                    <img width="60" height="60" class="rounded object-cover" src="{{ $downloadSectionData['app_icon']['path'] }}" alt="">
-                </div>
-            @endisset
-
-            <h3 class="mb-12px text-white fs-22 fs-20-mobile">{{ $downloadSectionData['title'] }}</h3>
-            <p class="mb-60 px-2 text-white fs-16 fs-14-mobile">{!! $downloadSectionData['subtitle'] !!}</p>
-            <div class="d-flex justify-content-between flex-wrap gap-3 mb-3">
-
-                @if($downloadSectionData['google_app_button'])
-                    <a href="{{ $downloadSectionData['google_app_button'] }}" target="_blank"
-                       class="rounded-10 bg-white px-3 py-2 d-flex justify-content-center align-items-center gap-3 flex-grow-1">
-                        <img width="22" src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/play-store.svg') }}" alt="">
-                        <span>{{ translate('Google_Play') }}</span>
-                    </a>
-                @endif
-
-                @if($downloadSectionData['apple_app_button'])
-                    <a href="{{ $downloadSectionData['apple_app_button'] }}" target="_blank"
-                       class="rounded-10 bg-white px-3 py-2 d-flex justify-content-center align-items-center gap-3 flex-grow-1">
-                        <img width="22" src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/apple-store.svg') }}" alt="">
-                        <span>{{ translate('App_Store') }}</span>
-                    </a>
-                @endif
-
-            </div>
-        </div>
-    </div>
+@if ($cardShowAble && isset($blogPlatform) && $blogPlatform == 'web')
+    <section class="lk-journal__app" data-lk-scheme="dark" @isset($downloadSectionData['app_background']['path']) data-bg-img="{{ $downloadSectionData['app_background']['path'] }}" @endisset>
+        @isset($downloadSectionData['app_icon']['path'])<img width="64" height="64" src="{{ $downloadSectionData['app_icon']['path'] }}" alt="" loading="lazy">@endisset
+        <h2>{{ $downloadSectionData['title'] }}</h2>
+        <p>{!! $downloadSectionData['subtitle'] !!}</p>
+        @if ($downloadSectionData['google_app_button'])
+            <a href="{{ $downloadSectionData['google_app_button'] }}" target="_blank" rel="noopener"><img width="22" height="22" src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/play-store.svg') }}" alt="">{{ translate('Google_Play') }}</a>
+        @endif
+        @if ($downloadSectionData['apple_app_button'])
+            <a href="{{ $downloadSectionData['apple_app_button'] }}" target="_blank" rel="noopener"><img width="22" height="22" src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/apple-store.svg') }}" alt="">{{ translate('App_Store') }}</a>
+        @endif
+    </section>
 @endif

@@ -8,10 +8,10 @@
             "vendor.business-settings.payouts.cancel",
             "vendor.business-settings.payouts.store"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The jars of the ledger say what can be asked for and what waits, one form asks for it from the chosen balance, and each request goes a road of five places."
     },
     "resources/views/vendor-views/marketplace/seller-center.blade.php": {
         "name": "Seller center",

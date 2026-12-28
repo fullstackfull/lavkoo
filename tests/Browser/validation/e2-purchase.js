@@ -193,7 +193,7 @@ const theMarket = async (browser, market) => {
         await S.intoTheBasket(page, market, dear.slug, { quantity: pieces });
         const basket = await S.toTheAddress(page, market);
         await page.locator('#coupon-code-ajax [name=code]').fill(coupon.code);
-        const [taken] = await Promise.all([page.waitForResponse((answer) => answer.url().includes('/coupon/apply')), page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('#apply-coupon-code').click()]);
+        const [taken] = await Promise.all([page.waitForResponse((answer) => answer.url().includes('/coupon/apply')), page.locator('.lk-sums__coupon.is-taken').waitFor(), page.locator('#apply-coupon-code').click()]);
         check('new customer: the coupon is taken', [['POST', '/coupon/apply']], 200, taken.status());
         await S.ready(page);
         await S.writeAddress(page, market, { name: 'Test Newcomer', number: Number(run) + 1 });

@@ -120,7 +120,7 @@ class TheWebsitesCheckoutSendsTheLegalTextsItShowsTest extends ApiAddressTestCas
 
         $this->assertStringNotContainsString('accepted', $html);
         $this->assertSame('', view('web-views.partials._accepted-documents', ['acceptedDocuments' => []])->render(), 'the four forms gain not even a line');
-        $this->assertSame(1, preg_match('/<label class="m-0 pt-2 pb-1">\n +<input type="hidden" name="payment_method"/', $html));
+        $this->assertSame(1, preg_match('/id="cash_on_delivery_form">\s+<input type="hidden" name="_token"[^>]*>\s+<input type="hidden" name="payment_method"/', $html));
     }
 
     /** @return array<string, array{int, int, bool}> how many boxes the page has, how many are ticked, and whether the fields are switched off */
@@ -143,13 +143,14 @@ class TheWebsitesCheckoutSendsTheLegalTextsItShowsTest extends ApiAddressTestCas
             const [script, boxes, ticked] = [process.argv[2], Number(process.argv[3]), Number(process.argv[4])];
             const anything = new Proxy(function () {}, { get: (target, key) => (key === Symbol.toPrimitive ? () => '' : anything), apply: () => anything });
             let switchedOff = null;
-            const answers = {
-                '.payment-input-checkbox': { length: boxes, on: () => {}, prop: () => {} },
-                '.payment-input-checkbox:checked': { length: ticked },
-                '.accepted-document-field': { prop: (name, value) => { if (name === 'disabled') switchedOff = value; } },
+            const box = (_, at) => ({ checked: at < ticked, addEventListener: () => {} });
+            const parts = {
+                '.payment-input-checkbox': Array.from({ length: boxes }, box),
+                '.accepted-document-field': [{ set disabled(value) { switchedOff = value; } }],
             };
-            const $ = (selector) => answers[selector] ?? anything;
-            const document = { querySelectorAll: () => [], getElementById: () => null, addEventListener: () => {} };
+            const ways = { addEventListener: () => {}, querySelector: () => null, querySelectorAll: () => [] };
+            const $ = () => anything;
+            const document = { querySelector: () => ways, querySelectorAll: (selector) => parts[selector] ?? [], getElementById: () => null, addEventListener: () => {} };
             vm.runInNewContext(fs.readFileSync(script, 'utf8'), { $, jQuery: $, console, document, window: anything, location: {}, setTimeout: () => {} });
             console.log(JSON.stringify(switchedOff));
             JS);

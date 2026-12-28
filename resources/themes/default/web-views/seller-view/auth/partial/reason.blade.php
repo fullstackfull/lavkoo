@@ -1,4 +1,4 @@
-<ul class="lk-reasons__list">
+<ul class="lk-why__reasons">
     @foreach($vendorRegistrationReasons as $reason)
         <li>
             <h3>{{ $reason->title }}</h3>

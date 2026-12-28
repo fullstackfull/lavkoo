@@ -156,6 +156,7 @@ class ShopService
         return match ($request->order_by) {
             'asc'               => $vendors->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
             'desc'              => $vendors->sortByDesc('name', SORT_NATURAL | SORT_FLAG_CASE),
+            'most-orders'       => $vendors->sortByDesc('orders_count'),
             'highest-products'  => $vendors->sortByDesc('products_count'),
             'lowest-products'   => $vendors->sortBy('products_count'),
             'rating-high-to-low'=> $vendors->sortByDesc('average_rating'),

@@ -63,7 +63,7 @@
         if (!inside) return;
         inside.querySelectorAll(".lk-rise").forEach((item) => item.classList.remove("lk-rise", "is-in"));
         const view = frame.contentWindow.innerHeight;
-        const cards = [...inside.querySelectorAll(".ml-card, .ml-cat-tile, .brand_div, .ml-hero__cap, .tbs-usp_strip li")].filter((card) => {
+        const cards = [...inside.querySelectorAll(".ml-card, .ml-cat-tile, .lk-wall__plate, .ml-hero__cap, .tbs-usp_strip li")].filter((card) => {
             const box = card.getBoundingClientRect();
             return box.bottom > 0 && box.top < view && box.width > 0;
         });

@@ -1,41 +1,41 @@
-@use('App\Services\Storefront\MarketLanguage')
-@php($comma = MarketLanguage::directionOfLocale(locale: getDefaultLanguage()) === 'rtl' ? '، ' : ', ')
-<div class="lk-mail-action">
-    <a href="{{ isset($data['order']) ? route('digital-product-download-pos.index', ['order_id' => $data['order']->id, 'email' => $data['order']->customer['email']]) : 'javascript:' }}" class="{{ isset($data['order']) ? '' : 'cursor-default' }}">{{ translate('download') }}</a>
+{{-- The button that fetches what was bought, and the two things the download asks for: the number of the order and the phone it was made with. --}}
+@use('App\Services\Notification\LetterBrand')
+@use('App\Services\Notification\LetterLook')
+@php
+    $download = isset($data['order']) ? route('digital-product-download-pos.index', ['order_id' => $data['order']->id, 'email' => $data['order']->customer['email']]) : null;
+@endphp
+<x-letter.press :href="$download">{{ translate('download') }}</x-letter.press>
+<x-letter.way :href="$download ?? 'javascript:'">{{ url('digital-product-download-pos') }}</x-letter.way>
+@unless(isset($data['send-mail']) && $template['order_information_status'] != 1)
+<div id="order-information" class="{{ $template['order_information_status'] == 1 ? '' : 'd-none' }}">
+    <x-letter.paper>
+        <p {{ LetterLook::of(part: 'quiet') }}>{{ translate('letter_the_download_asks_for_these') }}</p>
+        <x-letter.facts :facts="[
+            translate('order_number') => $data['order']->id ?? '312312',
+            translate('phone') => isset($data['order']) ? $data['order']->customer?->phone : '+091231231',
+        ]"/>
+        <table {{ LetterLook::table() }}>
+            @if(isset($data['order']))
+                @foreach($data['order']->details as $key=> $detail)
+                    @php($product = json_decode($detail['product_details']))
+                    @if($product->product_type == 'digital')
+                        <tr>
+                            <td width="64" {{ LetterLook::of(part: 'photo-place') }}><img width="64" height="72" src="{{ getStorageImages(path: $detail?->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" {{ LetterLook::of(part: 'photo') }}></td>
+                            <td {{ LetterLook::of(part: 'goods') }}><span dir="auto">{{ mb_substr($product->name, 0, 50) }}</span></td>
+                        </tr>
+                    @endif
+                @endforeach
+            @else
+                <tr>
+                    <td width="64" {{ LetterLook::of(part: 'photo-place') }}><img width="64" height="72" src="{{ LetterBrand::example() }}" alt="" {{ LetterLook::of(part: 'photo') }}></td>
+                    <td {{ LetterLook::of(part: 'goods') }}>{{ translate('letter_example_file') }}</td>
+                </tr>
+            @endif
+        </table>
+    </x-letter.paper>
 </div>
-<div class="lk-mail-link" dir="ltr"><a href="{{ isset($data['order']) ? route('digital-product-download-pos.index', ['order_id' => $data['order']->id, 'email' => $data['order']->customer['email']]) : 'javascript:' }}">{{ url('digital-product-download-pos') }}</a></div>
-<div class="lk-mail-panel">
-    <h2>{{ translate('order_Info') }}</h2>
-    <p class="lk-mail-quiet">{{ translate('to_verify_when_download_your_product') . $comma . translate('_use_your_order_info') . '.' }}</p>
-    <div id="order-information">
-        <div class="{{ $template['order_information_status'] == 1 ? '' : 'd-none' }}">
-            <div>{{ translate('Order') }} <span dir="ltr">#{{ $data['order']->id ?? '312312' }}</span></div>
-            <div class="lk-mail-quiet"><span dir="ltr">{{ isset($data['order']) ? $data['order']->customer?->phone : '+091231231' }}</span></div>
-            <h3>{{ translate('products') }}</h3>
-            <table>
-        @if(isset($data['order']))
-            @foreach($data['order']->details as $key=> $detail)
-                @php($product = json_decode($detail['product_details']))
-                @if($product->product_type == 'digital')
-                    <tr><td class="lk-mail-thumb">
-                        <img width="56" height="56"
-                            src="{{ getStorageImages(path: $detail?->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}"
-                             alt="">
-                        </td><td>{{mb_substr($product->name, 0, 50)}}</td></tr>
-                @endif
-            @endforeach
-        @else
-            <tr><td class="lk-mail-thumb">
-                <img width="56" height="56"
-                     src="{{ dynamicAsset(path: 'public/assets/back-end/img/email-template/digital-product.png')}}"
-                     alt="">
-                </td><td>{{translate('The Great Gatsby PDF')}}</td></tr>
-        @endif
-            </table>
-        </div>
-    </div>
-</div>
-<p class="lk-mail-quiet">
-    {{ translate('don’t_share_your_order_information') . $comma . translate('_it’s_confidential') . $comma . translate('_if_you_share_this_info') . $comma . translate('_then_anyone_can_download') . '.' }}
-</p>
-<x-letter.shop-address/>
+@endunless
+<p {{ LetterLook::of(part: 'quiet') }}>{{ translate('letter_keep_the_number_of_the_order') }}</p>
+@unless(str_contains((string) ($body ?? ''), url('/')))
+    <x-letter.shop-address/>
+@endunless

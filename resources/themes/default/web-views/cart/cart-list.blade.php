@@ -11,14 +11,11 @@
     <meta property="twitter:title" content="{{$web_config['company_name']}}"/>
     <meta property="twitter:url" content="{{url()->current()}}">
     <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
-    {{-- theme_asset, not dynamicStorage: the latter never strips the public/
-         prefix from asset paths, so this stylesheet 404'd on every load. --}}
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/shop-cart.css') }}">
 @endpush
 
 @section('content')
     <x-lk.area name="buying" />
-    <div class="container mt-3 rtl px-0 px-md-3 text-align-direction" id="cart-summary">
+    <div class="container lk-buys" id="cart-summary">
         @include(VIEW_FILE_NAMES['products_cart_details_partials'])
     </div>
 

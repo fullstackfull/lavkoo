@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Services\Storefront;
+
+use App\Services\Theme\Experience\ExperienceContract;
+use App\Services\Theme\StorefrontThemeRenderer;
+use App\Services\Theme\ThemeManager;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Throwable;
+
+/**
+ * What a page needs that is shown when something else failed: a refusal, a shop that is stopped, a letter's last page. It asks the shop for its language and its look, and has an answer
+ * of its own when nothing answers there, because what failed may be the very database that knows them.
+ */
+final class LonePage
+{
+    /** A refused reader is told how long to wait, up to an hour; a longer wait is not counted down in front of anyone. */
+    private const LONGEST_COUNT = 3600;
+
+    /** Settles the language before the first word is asked for. Without a shop to ask it is the reader's own, for this one page. */
+    public static function speak(): void
+    {
+        if (rescue(static fn (): bool => translate('home') !== null, false, report: false)) {
+            return;
+        }
+
+        $speaksEnglish = str_starts_with((string) request()->getPreferredLanguage(), 'en');
+        session()->now('local', $speaksEnglish ? 'en' : 'sa');
+        session()->now('direction', $speaksEnglish ? 'ltr' : 'rtl');
+    }
+
+    /** @return array<string, mixed> */
+    public static function look(): array
+    {
+        $settings = rescue(static fn (): ?array => app(StorefrontThemeRenderer::class)->publishedGlobalSettings(app(ThemeManager::class)), report: false);
+
+        return $settings['experience'] ?? ExperienceContract::defaults();
+    }
+
+    /** Which panel the address belongs to: its people are sent back into it and not into the shop. */
+    public static function panel(): ?string
+    {
+        return match (true) {
+            request()->is('admin', 'admin/*') => 'admin',
+            request()->is('vendor', 'vendor/*') && !request()->is('vendor/auth/registration*') => 'vendor',
+            default => null,
+        };
+    }
+
+    public static function home(): string
+    {
+        $panel = self::panel();
+        $name = $panel === null ? 'home' : "{$panel}.dashboard.index";
+
+        return Route::has($name) ? route($name) : url('/');
+    }
+
+    /** The page the reader came from, when it is one of ours and not the one that refused them. */
+    public static function before(): ?string
+    {
+        $before = (string) request()->headers->get('referer');
+        $isOurs = str_starts_with($before, rtrim(url('/'), '/') . '/');
+
+        return $isOurs && $before !== request()->fullUrl() ? $before : null;
+    }
+
+    public static function secondsToWait(?Throwable $exception): ?int
+    {
+        $headers = $exception instanceof HttpExceptionInterface ? array_change_key_case($exception->getHeaders()) : [];
+        $seconds = (int) ($headers['retry-after'] ?? 0);
+
+        return $seconds > 0 && $seconds <= self::LONGEST_COUNT ? $seconds : null;
+    }
+}

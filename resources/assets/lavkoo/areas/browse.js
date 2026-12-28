@@ -37,6 +37,11 @@
         button.parentElement.classList.toggle("is-open", open);
     });
 
+    each("[data-lk-order]", (order) => order.addEventListener("change", () => order.form.requestSubmit()));
+
+    /* custom.js empties the message to a shop once it was sent; its window goes with it. */
+    each("#shop-view-chat-form", (message) => message.addEventListener("reset", () => message.closest("dialog").close()));
+
     /* ---- a list of products ----------------------------------------------------------------------------------------------------------------------------------- */
     const list = document.querySelector("[data-lk-list]"), form = list && list.closest("form");
     if (!form) return;
@@ -111,7 +116,7 @@
                 }
                 goods.innerHTML = answer.html_products;
                 goods.classList.toggle("is-new", !window.lk.still());
-                each(".view-page-item-count", (count) => { count.textContent = answer.total_product; });
+                each(".view-page-item-count", (count) => { count.textContent = Number(answer.total_product).toLocaleString("en-US"); });
                 window.lk.start(goods);
                 if (typeof window.renderQuickViewFunction === "function") window.renderQuickViewFunction();
                 read();

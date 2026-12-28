@@ -24,7 +24,7 @@
             "vendor.pos.new-cart-id",
             "vendor.pos.order-place"
         ],
-        "tables": 5,
+        "tables": 1,
         "fields": 50,
         "old look": 57,
         "state": "waits"
@@ -79,7 +79,6 @@
         "windows": [
             "print-invoice"
         ],
-        "tables": 4,
         "old look": 0,
         "state": "waits"
     }

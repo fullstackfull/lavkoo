@@ -6,10 +6,10 @@
             "#coupon-code-ajax",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 14,
-        "old look": 20,
-        "state": "waits"
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The basket itself, drawn anew in its place after each change: ticks on the niches, a stepper that becomes a bin, what is wrong said on the line, undo after a removal"
     },
     "resources/themes/default/web-views/cart/cart-list.blade.php": {
         "name": "My Shopping Cart",
@@ -17,6 +17,7 @@
         "address": "/shop-cart",
         "seen by": "a customer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The basket: goods in their niches shop by shop, one list for every width, the ways of sending as rows to press, and the torn receipt beside it"
     }
 }

@@ -15,12 +15,13 @@
     },
     "resources/themes/default/web-views/maintenance-mode.blade.php": {
         "name": "Web views: maintenance mode",
-        "kind": "page",
+        "kind": "answer",
         "forms": [
             "storefront.choose"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Night and a candle put out, the operator's words, the end in the reader's own time, call or write, and the storefronts that are open"
     },
     "resources/themes/default/web-views/pages/business_page.blade.php": {
         "name": "Pages: business page",
