@@ -3311,7 +3311,7 @@ return [
 	"Write_a_short_description_of_this_auction_listing._This_description_will_appear_on_search_engine_results_pages_and_when_sharing_the_auction_link_on_social_platforms._[_Character_Limit_:_160_]" => "اكتب وصفًا موجزًا لقائمة المزاد هذه. سيظهر هذا الوصف على صفحات نتائج محرك البحث وعند مشاركة رابط المزاد على منصات التواصل الاجتماعي. [ عدد الأحرف المسموح به : 160 ]",
 	"Write_here" => "اكتب هنا",
 	"Write_the_deny_reason" => "اكتب سبب الرفض",
-	"Write_the_reply_of_the_product_review" => "اكتب الرد الخاص بمراجعة المنتج",
+	"Write_the_reply_of_the_product_review" => 'اكتب ردّك على هذا التقييم',
 	"Write_the_statement_to_inform_that_this_is_protected_by_copyright_law" => "اكتب بيانًا يفيد بأن هذا المحتوى محمي بموجب قانون حقوق النشر",
 	"Writer" => "كاتب",
 	"X" => "X",

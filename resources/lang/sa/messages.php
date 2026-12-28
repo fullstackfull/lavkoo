@@ -2221,7 +2221,7 @@ return [
 	"Women_Fashion" => "أزياء المرأة",
 	"Write_Something..." => "أكتب شيئاً...",
 	"Write_here" => "اكتب هنا",
-	"Write_the_reply_of_the_product_review" => "اكتب الرد الخاص بمراجعة المنتج",
+	"Write_the_reply_of_the_product_review" => 'اكتب ردّك على هذا التقييم',
 	"Write_the_statement_to_inform_that_this_is_protected_by_copyright_law" => "اكتب بيانًا يفيد بأن هذا المحتوى محمي بموجب قانون حقوق النشر",
 	"Writer" => "كاتب",
 	"X" => "X",

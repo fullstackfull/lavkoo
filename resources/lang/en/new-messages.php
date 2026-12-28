@@ -233,7 +233,7 @@ return [
 	'all_campaigns' => 'All campaigns',
 	'All_Category' => 'All Category',
 	'all_copy_right_reserved_©_2026_' => 'All copy right reserved © 2026 ',
-	'All_Customer' => 'All Customer',
+	'All_Customer' => 'All customers',
 	'All_Customers' => 'All Customers',
 	'all_documents_approved' => 'All documents approved',
 	'all_experiments' => 'All experiments',

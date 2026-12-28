@@ -947,7 +947,7 @@ return [
     "not_found" => "not found",
     "show" => "show",
     "review_status_updated." => "review status updated.",
-    "Write_the_reply_of_the_product_review" => "Write the reply of the product review",
+    "Write_the_reply_of_the_product_review" => 'Write your answer to this review',
     "Reply" => "Reply",
     "store_not_found" => "store not found",
     "Admin_can_not_reply_to_vendor_product_review" => "Admin can not reply to vendor product review",
