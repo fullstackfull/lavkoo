@@ -230,11 +230,37 @@
     return best;
   }
 
+  // A page that is in no menu (one order, one product) stands under the menu page it shares most of its address with.
+  function nearestMenuLink() {
+    const here = normalizePath(window.location.pathname).split('/');
+    let nearest = null, most = 2;
+    $$root('.v2-ctx-section :is(a.v2-nav-item, .v2-nav-btn, a.v2-nav-child)[href]').forEach(link => {
+      const parts = normalizePath(link.getAttribute('href')).split('/');
+      let shared = 0;
+      while (shared < parts.length && parts[shared] === here[shared]) shared++;
+      if (shared > most) { most = shared; nearest = link; }
+    });
+    return nearest;
+  }
+
   function hydrateActive() {
     let section = pickActiveSectionFromURL();
     if (!section) {
       const activeItem = $root('.v2-ctx-section .v2-nav-item.v2-is-active, .v2-ctx-section .v2-nav-child.v2-is-on');
       if (activeItem) section = activeItem.closest('.v2-ctx-section')?.dataset.section;
+    }
+    if (!section) {
+      const link = nearestMenuLink();
+      if (link) {
+        section = link.closest('.v2-ctx-section').dataset.section;
+        if (link.classList.contains('v2-nav-child')) {
+          link.classList.add('v2-is-on');
+          const itemId = link.closest('.v2-nav-children')?.dataset.childrenFor;
+          if (itemId) $root(`.v2-nav-item[data-item="${CSS.escape(itemId)}"]`)?.classList.add('v2-is-active');
+        } else {
+          link.closest('.v2-nav-item').classList.add('v2-is-active');
+        }
+      }
     }
     if (!section) section = state.activeSection;
     if (!section) {
@@ -430,7 +456,7 @@
       btn.type = 'button';
       btn.className = 'v2-pin-btn v2-pin-btn-child';
       btn.dataset.pin = pinId;
-      btn.setAttribute('aria-label', 'Pin');
+      btn.setAttribute('aria-label', JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}').pin || '');
       // Insert BEFORE the count badge so the count always sits at the
       // inline-end edge of the row. Pin button is invisible by default
       // (CSS opacity:0) but reserves space, fades in on row hover.

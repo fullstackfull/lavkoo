@@ -365,7 +365,7 @@
       btn.type = 'button';
       btn.className = 'v2-pin-btn v2-pin-btn-child';
       btn.dataset.pin = pinId;
-      btn.setAttribute('aria-label', 'Pin');
+      btn.setAttribute('aria-label', JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}').pin || '');
       // Insert BEFORE the count badge so the count always sits at the
       // inline-end edge of the row. Pin button is invisible by default
       // (CSS opacity:0) but reserves space, fades in on row hover.

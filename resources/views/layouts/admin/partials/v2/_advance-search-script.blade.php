@@ -105,7 +105,14 @@
                             v2Search_toggleLoader('hide');
                         },
                         error: function (xhr, status) {
-                            if (status !== 'abort') console.error('v2 advance search error', xhr.responseText || status);
+                            // An answer that was given up for a newer word says nothing and leaves the sign of the newer one running.
+                            if (status === 'abort') return;
+                            const quiet = document.createElement('p');
+                            quiet.className = 'k-ask__quiet';
+                            quiet.textContent = @json(translate('the_search_did_not_answer_try_again'));
+                            $('#searchResults').children().not('#searchLoaderOverlay').remove();
+                            $('#searchResults').append(quiet);
+                            v2Search_lastLoadedKw = null;
                             v2Search_toggleLoader('hide');
                         }
                     });

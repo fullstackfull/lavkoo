@@ -79,7 +79,7 @@ class AppBuilderController extends BaseController
             'pages'   => $theme ? $this->pages->forChannel($theme->id, $channel) : [],
             'ready'   => $this->pages->isReady(),
             'draft'   => $theme ? $this->latestDraft($theme) : null,
-            'drawn'   => $theme ? $this->shapesOnThePagesOf($theme) : [],
+            'drawn'   => $theme ? $this->sectionsOnThePagesOf($theme) : [],
             'editable' => $this->permissions->canEdit(),
             // What this server can and cannot do right now — the checks features run for
             // themselves, gathered where the merchant will actually see them.
@@ -244,21 +244,20 @@ class AppBuilderController extends BaseController
     }
 
     /**
-     * What stands on each page of a theme, as the shapes its catalogue draws: of the draft that is worked on, or of what is live where there is none.
+     * The names of the visible sections of each page of a theme, in their order, for a drawing of it: of the draft that is worked on, or of what is live where there is none.
      *
      * @return array<string, list<string>>
      */
-    private function shapesOnThePagesOf(Theme $theme): array
+    private function sectionsOnThePagesOf(Theme $theme): array
     {
         $version = $this->latestDraft($theme) ?? $this->themes->versionLiveFor(ThemeVersion::CHANNEL_APP, $theme);
         if ($version === null) {
             return [];
         }
-        $types = $this->registry->types();
 
         return ThemeSection::query()->where(['theme_version_id' => $version->id, 'is_visible' => true])->orderBy('sort_order')->get(['page', 'type'])
             ->groupBy('page')
-            ->map(static fn (Collection $sections): array => $sections->map(static fn (ThemeSection $section): string => $types[$section->type]['preview'] ?? 'block')->all())
+            ->map(static fn (Collection $sections): array => $sections->pluck('type')->all())
             ->all();
     }
 
