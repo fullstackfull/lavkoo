@@ -12805,4 +12805,7 @@ return [
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'এটি স্বাভাবিক দামে ফিরে যাবে, এবং আপনি যেকোনো সময় আবার রাখতে পারবেন।',
 	'cancelled_or_not_delivered' => 'বাতিল বা পৌঁছানো যায়নি',
 	'goods_gone_or_running_out' => 'শেষ হয়ে গেছে বা শেষের পথে',
+	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'এই অংশের কার্ড ও প্যানেলে কাজ করে। কোনোটি না থাকলে বাক্সের ভেতরে দেখা যায়',
+	'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height' => 'সারি ও গ্রিডের ছবিতে কাজ করে। পুরো অংশ জুড়ে থাকা ছবির উচ্চতা বদলায় না',
+	'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen' => 'ওয়েবসাইটে লেখা ছবির ওপরে থাকলে কাজ করে: ইমার্সিভ বা পূর্ণ পর্দা',
 ];

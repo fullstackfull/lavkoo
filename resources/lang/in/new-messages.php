@@ -12656,4 +12656,7 @@ return [
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'यह अपनी सामान्य कीमत पर लौट आएगा, और आप इसे कभी भी फिर रख सकते हैं।',
 	'cancelled_or_not_delivered' => 'रद्द या डिलीवर नहीं हुआ',
 	'goods_gone_or_running_out' => 'ख़त्म या ख़त्म होने वाले उत्पाद',
+	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'यह इस भाग के कार्ड और पैनल पर लागू होता है। कोई न हो तो बॉक्स में दिखता है',
+	'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height' => 'यह पंक्तियों और ग्रिड की तस्वीरों पर लागू होता है। पूरे भाग की तस्वीर अपनी ऊँचाई रखती है',
+	'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen' => 'वेबसाइट पर यह तब लागू होता है जब शब्द तस्वीर पर हों: इमर्सिव या पूरी स्क्रीन',
 ];

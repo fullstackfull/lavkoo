@@ -23535,4 +23535,7 @@ return [
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'It goes back to its usual price, and you can put it in again at any time.',
 	'cancelled_or_not_delivered' => 'Cancelled or failed',
 	'goods_gone_or_running_out' => 'Goods gone or running out',
+	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'It counts for the cards and panes of this section. One without any wears it in a box',
+	'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height' => 'It counts for pictures in rows and grids. A picture that fills the section keeps its height',
+	'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen' => 'On the website it counts where the words stand on the picture: immersive or full screen',
 ];

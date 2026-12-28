@@ -82,6 +82,34 @@ class TheGardenLightsTheShopTest extends TestCase
         $this->assertSame(array_keys($usual), array_values(array_intersect(array_keys($usual), array_keys($chosen))));
     }
 
+    /** The names of a department and of a day stand on the page itself as often as on a pane. */
+    public function test_words_in_a_chosen_accent_are_read_on_the_page_and_on_a_pane(): void
+    {
+        $garden = $this->garden(own: ['light' => ['accent' => '#F2A65A', 'background' => '#F6F1FB', 'surface' => '#FFFFFF', 'text' => '#1E1030']]);
+        $contrast = new ExperienceContrast();
+
+        foreach (['background', 'surface'] as $ground) {
+            foreach (['sand-text', 'sand-bright'] as $ink) {
+                $this->assertGreaterThanOrEqual(ExperienceContrast::TEXT, $contrast->ratio($garden->lights()[$ink], $garden->worn()[$ground]), "{$ink} on {$ground}");
+            }
+        }
+    }
+
+    /** What stands in the evening of the shop is written in ivory and in its sand, whatever colours the merchant chose. */
+    #[DataProvider('everyLookInBothLights')]
+    public function test_the_evening_of_the_shop_is_made_of_its_day(string $preset): void
+    {
+        $contrast = new ExperienceContrast();
+        foreach ([['preset' => $preset], ['light' => ['primary' => '#D9B8FF', 'accent' => '#4A1A2C']]] as $own) {
+            $evening = $this->garden(own: $own)->evening();
+            foreach (['evening-lit', 'evening-soft', 'evening', 'evening-ink', 'evening-deep'] as $ground) {
+                $this->assertGreaterThanOrEqual(ExperienceContrast::TEXT, $contrast->ratio('#FFFDF7', $evening[$ground]), "ivory on {$ground}");
+                $this->assertGreaterThanOrEqual(ExperienceContrast::TEXT, $contrast->ratio($evening['evening-sand'], $evening[$ground]), "sand on {$ground}");
+            }
+        }
+        $this->assertSame('#0A3527', $this->garden(own: [])->evening()['evening'], 'the shop as it comes keeps its green');
+    }
+
     /** A page may turn from day to night, and a part of it may be night in both: whatever one light names, the other has to name as well. */
     public function test_every_light_names_the_same_things(): void
     {
