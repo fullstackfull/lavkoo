@@ -9552,7 +9552,7 @@ return [
 	'line_error_too_many_lines' => 'Too many lines were pasted',
 	'line_error_unknown_component' => 'Unknown component',
 	'line_reference' => 'Line reference',
-	'lines_add_up_to' => 'The lines add up to',
+	'lines_add_up_to' => 'Sum of the lines',
 	'lines_of_the_sale' => 'Lines of the sale',
 	'linked_to' => 'Linked to',
 	'location' => 'Location',

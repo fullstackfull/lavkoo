@@ -342,7 +342,7 @@ li:is([style^="--k-wide:0;"], [style^="--k-wide:0.00;"]) > .k-cost-bar > i { dis
   .is-unmatched { background: var(--k-hatched) 0 0 / 100% 7px no-repeat; } .is-partial { background: linear-gradient(var(--k-cost), var(--k-cost)) 0 0 / 100% 7px no-repeat; } .is-disputed { background: linear-gradient(var(--p-fall), var(--p-fall)) 0 0 / 100% 7px no-repeat; } .is-ignored { background: linear-gradient(var(--p-fill-2), var(--p-fill-2)) 0 0 / 100% 7px no-repeat; } }
 .k-costs .k-post__waits { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 12px; border-radius: 13px; background: var(--p-fill); font-weight: 600; color: var(--p-text); svg { flex: none; } }
 @media (prefers-reduced-motion: reduce) { .k-post__sheet { transition: none; } }
-.k-cost-word { p { margin: 2px 0 0; } ul { margin: 6px 0 0; padding-inline-start: 18px; } form { margin-top: 10px; } }
+.k-cost-word { p { margin: 2px 0 0; } ul { margin: 6px 0 0; padding-inline-start: 18px; } > svg + ul { margin: 0; &:has(> li:only-child) { padding: 0; list-style: none; } } form { margin-top: 10px; } }
 
 // ---- one invoice: what is asked for on one pan, what was counted on the other, and then the lines laid beside each other
 .k-weigh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 306px); align-items: start; gap: 18px 24px; }
