@@ -12767,4 +12767,8 @@ return [
 	'in_what_area' => 'En qué área',
 	'nothing_like_this_is_written_down' => 'No hay nada así anotado',
 	'asker_scope' => 'Lo que puede ver quien lo pidió',
+	'choose_a_day' => 'Elige el día',
+	'discounts' => 'Descuentos',
+	'who_takes_a_part' => 'Quién recibe una parte',
+	'referral' => 'Invitación',
 ];

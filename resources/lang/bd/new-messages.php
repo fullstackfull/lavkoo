@@ -5601,4 +5601,8 @@ return [
 	'in_what_area' => 'কোন ক্ষেত্রে',
 	'nothing_like_this_is_written_down' => 'এমন কিছু লেখা নেই',
 	'asker_scope' => 'অনুরোধকারীর পরিধি',
+	'choose_a_day' => 'দিন বেছে নিন',
+	'discounts' => 'ছাড়',
+	'who_takes_a_part' => 'কে অংশ পায়',
+	'referral' => 'রেফারেল',
 ];

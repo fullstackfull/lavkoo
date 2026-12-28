@@ -19,6 +19,13 @@ select.k-pick {
 select.k-pick--small { padding-inline-end: 30px; background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; }
 [dir="rtl"] select.k-pick--small { background-position: 12px 55%, 17px 55%; }
 
+// a day written out in words, with the browser's calendar behind it
+.k-day { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; padding: 0 16px; border-radius: 20px; background: var(--p-fill); font-size: 14px; line-height: 1.3; white-space: nowrap; color: var(--p-muted); cursor: pointer; transition: background-color var(--p-fast);
+  &:hover { background: var(--p-fill-2); } &:focus-within { box-shadow: inset 0 0 0 2px var(--p-focus); } svg { flex: none; color: var(--p-muted); }
+  > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+}
+.k-day__said { font-weight: 600; color: var(--p-text); .is-open > & { font-weight: 500; color: var(--p-muted); } }
+
 // ---- figures side by side, parted by a hairline: the first one leads
 .k-figs { display: grid; grid-template-columns: 1.82fr .9fr 1.06fr 1.22fr; }
 .k-fig { position: relative; display: grid; align-content: start; min-width: 0; padding-inline: 18px 6px; }
