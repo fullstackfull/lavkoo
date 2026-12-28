@@ -14,6 +14,7 @@ use App\Services\Seo\StorefrontPageMeta;
 use App\Services\Storefront\StorefrontMarketRows;
 use App\Traits\EmailTemplateTrait;
 use CreateAddFundBonusCategoriesTable;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
@@ -467,6 +468,13 @@ class AnOldSaudiAddressStaysAndAMarketsPageNamesItsOwnTest extends TestCase
     private function openTheWallet(): void
     {
         $this->createWalletAndLoyaltyLedgers();
+        // What waits for the customer is counted beside every room of the account.
+        foreach (['chattings' => ['user_id', 'sent_by_customer', 'seen_by_customer'], 'support_tickets' => ['customer_id', 'status']] as $table => $columns) {
+            Schema::create($table, static function (Blueprint $rows) use ($columns): void {
+                $rows->id();
+                array_map(static fn (string $column) => $rows->string($column)->nullable(), $columns);
+            });
+        }
         require_once database_path('migrations/2023_08_12_102355_create_add_fund_bonus_categories_table.php');
         (new CreateAddFundBonusCategoriesTable())->up();
         $this->setBusinessSetting(type: 'wallet_status', value: '1');

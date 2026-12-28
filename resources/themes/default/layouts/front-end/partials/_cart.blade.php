@@ -43,7 +43,7 @@
             <div class="lk-bag__goods">
                 @php($free_delivery_status = \App\Utils\OrderManager::getFreeDeliveryOrderAmountArray($cart[0]->cart_group_id))
                 @if ($free_delivery_status['status'] && (session()->missing('coupon_type') || session('coupon_type') !='free_delivery'))
-                    @include('web-views.partials._way-to-free-delivery', ['status' => $free_delivery_status])
+                    @include('web-views.partials._way-to-free-delivery', ['status' => $free_delivery_status, 'whose' => $cart->unique('cart_group_id')->count() > 1 ? $cart[0]['shop_info'] : null])
                 @endif
                 <ul>
                     @foreach ($cart as $cartItem)

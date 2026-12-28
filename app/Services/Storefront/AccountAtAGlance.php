@@ -27,7 +27,7 @@ final class AccountAtAGlance
         return $this->counted[$customer->id] ??= [
             'orders' => Order::query()->where(['customer_id' => $customer->id, 'is_guest' => '0'])->count(),
             'unread' => Chatting::query()->where(['user_id' => $customer->id, 'sent_by_customer' => 0, 'seen_by_customer' => 0])->count(),
-            'tickets' => SupportTicket::query()->where('customer_id', $customer->id)->where('status', '!=', 'close')->count(),
+            'tickets' => SupportTicket::query()->where('customer_id', $customer->id)->where(fn ($ticket) => $ticket->where('status', '!=', 'close')->orWhereNull('status'))->count(),
             'wallet' => getWebConfig(name: 'wallet_status') == 1 ? (float) $this->balances->wallet($customer) : null,
             'points' => getWebConfig(name: 'loyalty_point_status') == 1 ? (int) $this->balances->points($customer) : null,
         ];

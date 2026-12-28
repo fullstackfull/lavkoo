@@ -57,6 +57,8 @@ body.lk .lk-thumb__sum { display: grid; min-width: 0; --lk-price: 21px; .lk-pric
 @media (max-width: 991.98px) { body.lk:has(.lk-thumb) footer.lk-foot, body.lk:has(.lk-thumb) .lk-footer { padding-bottom: 96px; } }
 
 // ---- where it goes: labels for the parcel, and the form behind them -----------------------------------------------------------------------------------------
+// A guest has nowhere to keep an address: the row that asks holds only a hidden field then.
+body.lk #save_address_label:not(:has([type="checkbox"])) { display: none; }
 body.lk .lk-addressed { display: grid; gap: clamp(26px, 3vw, 40px); padding: 0; } body.lk .lk-address { display: grid; gap: 18px; margin: 0; } body.lk .lk-bill-to { display: grid; gap: 14px; h2 { margin: 0; font-size: calc(20px * var(--lk-scale, 1)); } .lk-address > div { display: grid; gap: 18px; } }
 body.lk .lk-labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
 body.lk .lk-parcel-label { position: relative; display: grid; align-content: start; justify-items: start; gap: 5px; min-height: 168px; padding: 18px 18px 34px; border: 1.5px solid var(--lk-hair-strong); border-radius: 6px 22px 6px 6px; background: var(--lk-pane-over); color: var(--lk-text); font: inherit; font-size: calc(14px * var(--lk-scale, 1)); text-align: start; cursor: pointer; transition: border-color var(--lk-press), box-shadow var(--lk-swift), transform var(--lk-press) var(--lk-ease);

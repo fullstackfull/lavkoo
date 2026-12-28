@@ -117,7 +117,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $balance = number_format((float) $wallet->total_earning, 3) . ' ' . self::ADDS_SEVERAL;
 
         $this->assertStringContainsString(
-            'The wallet with all currencies added together This is yours now' . number_format((float) $wallet->total_earning, 3) . ' Asked for', $this->vendorPage('vendor.business-settings.withdraw.index'), 'said once, over the figures of the wallet',
+            'The wallet with all currencies added together Wallet balance' . number_format((float) $wallet->total_earning, 3) . ' Asked for', $this->vendorPage('vendor.business-settings.withdraw.index'), 'said once, over the figures of the wallet',
         );
         $this->assertStringContainsString($balance . ' Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
 

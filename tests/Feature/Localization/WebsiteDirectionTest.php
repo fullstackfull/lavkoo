@@ -302,7 +302,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
 
         return [
             'stripe' => ['config' => (object) ['published_key' => 'pk_of_nobody'], 'data' => (object) $payment],
-            'paytm' => ['checkSum' => 'sum', 'paramList' => ['ORDER_ID' => '100001']],
+            'paytm' => ['checkSum' => 'sum', 'paramList' => ['ORDER_ID' => '100001'], 'data' => (object) $payment],
             'senang-pay' => ['config' => (object) ['secret_key' => 'nobodys', 'merchant_id' => '1'], 'payment_data' => (object) $payment, 'payer' => $payer],
             'razor-pay' => ['data' => (object) $payment, 'payer' => $payer, 'business_name' => 'Lavkoo', 'business_logo' => null],
             'payment-view-marcedo-pogo' => ['config' => (object) ['public_key' => 'pk_of_nobody'], 'data' => (new PaymentRequest())->forceFill($payment), 'amount' => $payment['payment_amount']],

@@ -16,25 +16,7 @@
 
         <section class="k-mine k-night {{ count($account) > 1 ? 'is-many' : '' }}" aria-label="{{ translate('vendor_Wallet') }}">
             @foreach ($account ?: ['' => ['pending' => 0, 'available' => 0, 'reserved' => 0, 'withdrawable' => 0, 'balance' => 0]] as $code => $held)
-                @php
-                    $inASettlement = round($held['balance'] - $held['pending'] - $held['withdrawable'], 4);
-                @endphp
-                <div class="k-mine__one">
-                    {{-- The ledger writes what is held back for a payout with a minus: how much that is, is the figure without it. --}}
-                    @include('vendor-views.dashboard.partials._jar', ['key' => $code ?: 'one', 'free' => $held['available'], 'held' => $held['pending'], 'away' => abs($held['reserved'])])
-                    <div class="k-purse__said">
-                        <h2>{{ $held['withdrawable'] < 0 ? translate('comes_off_your_next_earnings') : translate('you_can_ask_for') }}</h2>
-                        <p class="k-mine__figure k-num">{{ accountMoney((string) $code, abs($held['withdrawable'])) }}</p>
-                        <dl>
-                            <div class="is-free"><dt>{{ translate('available') }}</dt><dd class="k-num">{{ accountMoney((string) $code, $held['available']) }}</dd></div>
-                            @if ($inASettlement > 0)
-                                <div class="is-within"><dt>{{ translate('in_a_settlement_being_prepared') }}</dt><dd class="k-num">{{ accountMoney((string) $code, $inASettlement) }}</dd></div>
-                            @endif
-                            <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney((string) $code, $held['pending']) }}</dd></div>
-                            <div class="is-away"><dt>{{ translate('reserved_for_payouts') }}</dt><dd class="k-num">{{ accountMoney((string) $code, abs($held['reserved'])) }}</dd></div>
-                        </dl>
-                    </div>
-                </div>
+                @include('vendor-views.partials._account-held', ['code' => (string) $code])
             @endforeach
         </section>
 
