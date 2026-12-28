@@ -101,8 +101,11 @@
         "address": "/admin/system-setup/currency/view?offcanvasShow=offcanvasSetupGuide",
         "seen by": "the head office",
         "windows": [
+            "'currency-modal' . $currency->id",
+            "'currencyDeleteModal' . $currency->id",
+            "'currencyMainModal' . $currency->id",
             "defaultCurrencyChangeModal",
-            "without a name"
+            "{{ $drawer }}"
         ],
         "forms": [
             "admin.system-setup.currency.currency-model",
@@ -112,10 +115,10 @@
             "admin.system-setup.currency.update",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 12,
-        "old look": 26,
-        "state": "waits"
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Coins in the hollows of a collector's tray: the large golden one is what prices are kept in, a coin that is off is only its outline; two choices say how the shop reckons."
     },
     "resources/views/admin-views/system-setup/environment-index.blade.php": {
         "name": "Environment settings",
