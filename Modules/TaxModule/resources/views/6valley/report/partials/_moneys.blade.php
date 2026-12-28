@@ -28,6 +28,15 @@
         </div>
     @endif
     @foreach ($columns as $column)
+        {{-- On the phone the figures wrap onto a second row, and its lines carry the flags again. --}}
+        @if ($loop->index === 1 && $codes && count($columns) > 2)
+            <div class="is-market is-again" aria-hidden="true"><dt>&nbsp;</dt><dd>
+                @foreach ($columns[0]['figures'] as $figure)
+                    @php($market = WordsOfTheVisits::marketOf($figure['currency_code']))
+                    <span>@if ($market)<x-k.flag :market="$market" :size="20" />@else{{ $figure['currency_code'] ?? '–' }}@endif</span>
+                @endforeach
+            </dd></div>
+        @endif
         <div @class(['is-tax' => $column['isTax'] ?? false])>
             <dt>{{ $column['label'] }}</dt>
             <dd class="k-num">{{ $reportMoney->printed(figures: $column['figures']) }}</dd>

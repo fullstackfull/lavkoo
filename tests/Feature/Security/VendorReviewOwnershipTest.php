@@ -59,6 +59,33 @@ class VendorReviewOwnershipTest extends VendorPanelTestCase
         $this->assertSame(0, $this->statusOf(self::IN_HOUSE_REVIEW));
     }
 
+    public function test_the_page_counts_and_shows_only_what_was_written_of_the_shops_own_goods(): void
+    {
+        DB::table('reviews')->insert(['id' => 101, 'product_id' => self::OWN_PRODUCT, 'customer_id' => 7, 'rating' => 2, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        \Illuminate\Support\Facades\Schema::create('users', static function (\Illuminate\Database\Schema\Blueprint $table): void {
+            $table->id();
+            $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
+        });
+        // Whose names the filter offers is SellerCustomerLookupsStayWithTheShopTest's; here nobody is known by a name.
+        $this->mock(\App\Contracts\Repositories\CustomerRepositoryInterface::class)->shouldReceive('getCustomerNameList', 'getListWhere')->andReturn(new \Illuminate\Database\Eloquent\Collection());
+        $controller = app(\App\Http\Controllers\Vendor\ReviewController::class);
+        $this->signInAs(self::SELLER);
+
+        $asked = static function (array $query) use ($controller): array {
+            app()->instance('request', $request = \Illuminate\Http\Request::create('/vendor/reviews/index', 'GET', $query));
+
+            return $controller->index($request)->getData();
+        };
+
+        $all = $asked([]);
+        $this->assertSame([101, self::OWN_REVIEW], $all['reviews']->pluck('id')->all());
+        $this->assertSame([[5 => 1, 4 => 0, 3 => 0, 2 => 1, 1 => 0], 1], [$all['stars'], $all['hidden']]);
+        $this->assertSame([101], $asked(['rating' => '2'])['reviews']->pluck('id')->all());
+        $this->assertSame([self::OWN_REVIEW], $asked(['searchValue' => (string) self::OWN_REVIEW, 'status' => '0'])['reviews']->pluck('id')->all());
+        $this->assertNull($asked(['product_id' => (string) self::OTHER_SELLERS_PRODUCT])['product']);
+    }
+
     public function test_a_seller_can_still_show_and_hide_their_own_review(): void
     {
         $this->signInAs(self::SELLER);

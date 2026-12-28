@@ -30,6 +30,7 @@
                     <div class="k-invite__card">
                         <img class="k-invite__ground" data-k-mirror-picture="image" src="{{ $pictureOf($downloadAppBackground) ?? theme_asset(path: 'public/assets/front-end/img/blogs/download-user-app-bg.png') }}" alt="">
                         <img class="k-invite__icon" data-k-mirror-picture="icon" src="{{ $pictureOf($downloadAppIcon) }}" alt="" @if (!$pictureOf($downloadAppIcon)) hidden @endif>
+                        <span class="k-invite__icon-to-come" aria-hidden="true"><x-k.icon name="smartphone" :size="24" /></span>
                         {{-- in the language whose words are being written --}}
                         @foreach ($languages as $lang)
                             <div class="k-invite__said" data-k-in="{{ $lang }}" @if ($lang != $defaultLanguage) hidden @endif>

@@ -46,7 +46,7 @@
             </tbody>
         </table>
     @else
-        <x-k.empty scene="ticket" :title="translate('no_data_found')" :text="$search ? translate('no_order_matches_your_search') : translate('choose_a_longer_period_to_see_more')" />
+        <x-k.empty :scene="$search ? 'search_none' : 'ticket'" :title="translate('no_data_found')" :text="$search ? translate('no_order_matches_your_search') : translate('choose_a_longer_period_to_see_more')" />
     @endif
 
     @if ($expense_transactions_table->total() > 0)

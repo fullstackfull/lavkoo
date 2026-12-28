@@ -1,5 +1,7 @@
 @use('App\Services\SellerCenter\Shell')
 @php($shopName = $product->added_by === 'seller' ? ($product->seller?->shop?->name ?? getInHouseShopConfig(key: 'name')) : getInHouseShopConfig(key: 'name'))
+{{-- The paper's writer reads no `dir="auto"`, so each name says itself which way it runs: a shortened one then ends at its own end. --}}
+@php($runs = static fn (?string $name): string => preg_match('/\p{Arabic}/u', (string) $name) ? 'rtl' : 'ltr')
 <!DOCTYPE html>
 <html dir="{{ Shell::isRtl() ? 'rtl' : 'ltr' }}">
 <head>
@@ -24,8 +26,8 @@
             <tr>
                 @foreach ($row as $label)
                     <td>
-                        <div class="shop">{{ Str::limit($shopName, 20) }}</div>
-                        <div class="name">{{ Str::limit($product->name, 30) }}</div>
+                        <div class="shop" dir="{{ $runs($shopName) }}">{{ Str::limit($shopName, 30) }}</div>
+                        <div class="name" dir="{{ $runs($product->name) }}">{{ Str::limit($product->name, 24) }}</div>
                         <div class="price"><bdo dir="ltr">{{ productMoney(product: $product, amount: $product->unit_price) }}</bdo></div>
                         @if ($product->scan_code)
                             <barcode code="{{ $product->scan_code }}" type="C128A" size="0.8" height="1"/>

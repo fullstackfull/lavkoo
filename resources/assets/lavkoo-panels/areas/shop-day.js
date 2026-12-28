@@ -5,6 +5,8 @@
     const panels = window.lavkooPanels;
     const { onStart, skyline, table, amount } = panels;
 
+    // The currency somebody looks at stays when they turn to another period.
+    let lookedAt = '';
     onStart('[data-k-earned]', (part) => {
         const { words, period, labels, marks, long, each } = JSON.parse(part.dataset.kEarned);
         const field = part.querySelector('.k-earned__sky'), figures = part.querySelector('.k-earned__table'), money = [...part.querySelectorAll('.k-earned__money button')], turn = part.querySelector('[data-k-as-table]');
@@ -25,6 +27,7 @@
         };
         money.forEach((button) => button.addEventListener('click', () => {
             money.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+            lookedAt = button.textContent;
             show(Number(button.value));
         }));
         turn.addEventListener('click', () => {
@@ -33,7 +36,9 @@
             field.hidden = isTable;
             turn.setAttribute('aria-pressed', String(isTable));
         });
-        show(0);
+        const again = money.find((button) => button.textContent === lookedAt);
+        if (again) again.click();
+        else show(0);
     });
 
     // ---- the orders: the next step of one is taken where it is read, on the rail, in its row or on the paper beside the list. The list stays where it is and says at once what the server says now.

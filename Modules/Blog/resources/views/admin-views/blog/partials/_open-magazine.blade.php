@@ -22,7 +22,7 @@
         @foreach ($contents as $of => $says)
             <li><a href="{{ route('admin.blog.view', $state === $of ? [] : ['state' => $of]) }}" @if ($state === $of) aria-current="true" @endif><span>{{ $says }}</span><i aria-hidden="true"></i><b class="k-num">{{ $counted[$of] }}</b></a></li>
         @endforeach
-        <li class="k-mag__sum"><span>{{ translate('read_all_together') }}</span><i aria-hidden="true"></i><b>{{ countOf(of: 'time', count: $counted['reads']) }}</b></li>
+        <li class="k-mag__sum"><span>{{ translate('read_all_together') }}</span><i aria-hidden="true"></i><b class="k-num">{{ number_format($counted['reads']) }}</b><small>{{ countedWord(of: 'time', count: $counted['reads']) }}</small></li>
     </ul>
 
     <form action="{{ route('admin.blog.status-update') }}" method="post" class="k-mag__switch blog-status-form no-reload-form" id="blog-custom-status-form" data-id="blog-custom-status-form">
@@ -32,8 +32,8 @@
                    {{ getWebConfig(name: 'blog_feature_active_status') == 1 ? 'checked' : '' }}
                    data-modal-type="input-change-form"
                    data-modal-form="#blog-custom-status-form"
-                   data-on-title="{{ translate('are_you_sure_to_turn_on_the_blog_status') }}"
-                   data-off-title="{{ translate('are_you_sure_to_turn_off_the_blog_status') }}"
+                   data-on-title="{{ translate('show_the_blog_in_the_shop') }}"
+                   data-off-title="{{ translate('take_the_blog_out_of_the_shop') }}"
                    data-on-message="<p>{{ translate('the_shop_shows_the_blog_and_its_articles_can_be_opened') }}</p>"
                    data-off-message="<p>{{ translate('the_blog_leaves_the_shop_and_the_app_and_its_articles_stay_here') }}</p>">
             <span class="switcher_control"></span>
@@ -46,7 +46,7 @@
             @php $told = $opening->translations->where('is_draft', 0); $title = $told->firstWhere('key', 'title')?->value ?: $opening->title; $words = $told->firstWhere('key', 'description')?->value ?: $opening->description; @endphp
             <figure class="k-mag__page k-mag__page--picture"><img src="{{ getStorageImages(path: $opening->thumbnail_full_url, type: 'wide-banner') }}" alt=""><figcaption>{{ translate('the_newest_article') }}</figcaption></figure>
             <article class="k-mag__page k-mag__page--words">
-                @if ($opening->category)<p class="k-mag__topic" dir="auto">{{ $opening->category->name }}</p>@endif
+                @if ($opening->category)<p class="k-mag__topic" dir="auto">{{ $opening->category->nameForItsReaders() }}</p>@endif
                 <h3 dir="auto"><a class="k-mag__called" href="{{ route('admin.blog.edit', ['id' => $opening->id]) }}">{{ $title }}</a></h3>
                 <p class="k-mag__lines" dir="auto">{{ Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', (string) $words))))), 420) }}</p>
                 <p class="k-mag__by">@if ($opening->writer)<bdi>{{ $opening->writer }}</bdi>@endif<time datetime="{{ $opening->publish_date }}">{{ dateForItsReaders(date: $opening->publish_date, format: 'j M Y') }}</time><span>{{ $opening->click_count > 0 ? translate('was_read') . ' ' . countOf(of: 'time', count: $opening->click_count) : translate('not_read_yet') }}</span></p>

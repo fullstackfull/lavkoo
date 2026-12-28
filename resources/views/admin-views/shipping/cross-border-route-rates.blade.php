@@ -138,10 +138,10 @@
                                             <x-k.badge :tone="$rate->is_active ? 'success' : 'neutral'">{{ $rate->is_active ? translate('in_use') : translate('not_in_use') }}</x-k.badge>
                                             <x-k.button type="submit" size="sm">{{ $rate->is_active ? translate('stop_using_it') : translate('start_using_it') }}</x-k.button>
                                         </form>
-                                        <form action="{{ route('admin.shipping.route-rates.destroy', $rate->id) }}" method="POST">
+                                        <form action="{{ route('admin.shipping.route-rates.destroy', $rate->id) }}" method="POST" id="route-rate-away-{{ $rate->id }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="k-round k-round--small" aria-label="{{ translate('remove') }}" data-k-tip="{{ translate('remove') }}"><x-k.icon name="trash" :size="16" /></button>
+                                            <button type="button" class="k-round k-round--small delete-data" data-id="route-rate-away-{{ $rate->id }}" aria-label="{{ translate('remove') }}" data-k-tip="{{ translate('remove') }}"><x-k.icon name="trash" :size="16" /></button>
                                         </form>
                                     </div>
                                 </li>

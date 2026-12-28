@@ -24,7 +24,8 @@
         "tables": 1,
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A cash box: the sum on its display, the drawer below with a compartment for each way of paying, the orders as stacked parcels, each order opens to its figures"
     },
     "resources/views/vendor-views/report/product-stock.blade.php": {
         "name": "Product Report",
@@ -36,6 +37,7 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The stock stands on shelves: each product has a bottle as full as its stock, what runs out first in front"
     }
 }

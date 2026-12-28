@@ -14,6 +14,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\FindsNoMoneyOfAnotherMarket;
 use Tests\Support\SellsOneProductInTwoMarkets;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /**
@@ -28,10 +29,12 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
 {
     use FindsNoMoneyOfAnotherMarket;
     use SellsOneProductInTwoMarkets;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->teachSqliteTheDateFunctionsOfMysql();
 
         $this->sellOneProductInTwoMarkets();
     }

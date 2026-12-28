@@ -55,6 +55,15 @@ class BlogCategory extends Model
         return $translation?->value ?? $name;
     }
 
+    /** The panel edits the name as it is kept; a list of categories calls each as the person who reads it does. */
+    public function nameForItsReaders(): string
+    {
+        $language = getDefaultLanguage();
+        $translated = $language === 'en' ? null : $this->translations->where('key', 'name')->firstWhere('locale', $language)?->value;
+
+        return (string) ($translated ?: $this->name);
+    }
+
     protected static function boot(): void
     {
         parent::boot();
