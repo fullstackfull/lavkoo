@@ -54,11 +54,12 @@
 .k-tariff__worth { display: grid; font-size: 13.5px; color: var(--p-text-2); b { font-weight: 700; color: var(--p-text); } }
 .k-tariff__pays { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; font-size: 13.5px; color: var(--p-text-2); > b { grid-row: span 2; align-self: center; margin: 0; } }
 .k-tariff__do { display: flex; align-items: center; gap: 8px; form { display: flex; align-items: center; gap: 12px; margin: 0; } }
+.k-tariff__idle { grid-row: 2; grid-column: 1 / -1; margin: 0; font-size: 14px; font-weight: 600; color: var(--p-warn-text, var(--p-text)); }
 .k-tariff__band.is-off { .k-tariff__weight > i::before { background: var(--p-shelf); opacity: .5; } .k-tariff__pays > b, .k-tariff__weight b { color: var(--p-muted); } }
 .k-tariff__ends { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); align-items: start; gap: 18px; padding-bottom: 14px; }
 .k-tariff__between { display: grid; place-items: center; padding-top: 18px; border-bottom: 8px dotted var(--p-shade-lo); }
 .k-tariff__parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-block: 8px 12px; > fieldset { display: grid; align-content: start; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; > legend { float: none; margin: 0 0 10px; padding: 0 0 8px; border-bottom: 1.5px solid var(--p-line-strong); font-size: 16px; font-weight: 800; color: var(--p-text); } } }
-@media (max-width: 1199px) { .k-tariff__band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 1199px) { .k-tariff__idle { grid-row: auto; } .k-tariff__band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 767px) { .k-tariff__parts, .k-tariff__band { grid-template-columns: minmax(0, 1fr); } .k-tariff__ends { grid-template-columns: minmax(0, 1fr); > .k-tariff__between { padding-top: 0; } } .k-tariff__route { padding: 18px 16px 4px; > header { flex-wrap: wrap; h3 { flex-basis: 100%; margin: 0; } } } .k-tariff__road { flex: 1; } }
 
 // ---- the passport of a product

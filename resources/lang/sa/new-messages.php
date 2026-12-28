@@ -17759,4 +17759,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'ask_the_shop' => 'اسأل المتجر',
 	'your_message' => 'رسالتك',
 	'products_that_carry_permissions' => 'منتجات لها أذونات شحن',
+	'any_value' => 'أي قيمة',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'لا يُطبَّق هذا السعر: طلبات :market تُسعَّر الآن بعملة :money. أضف سعرًا بها.',
 ];

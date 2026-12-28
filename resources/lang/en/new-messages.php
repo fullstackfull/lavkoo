@@ -20286,4 +20286,6 @@ return [
 	'ask_the_shop' => 'Ask the shop',
 	'your_message' => 'Your message',
 	'products_that_carry_permissions' => 'Products with shipping permissions',
+	'any_value' => 'Any value',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'This price is never charged: orders in :market are now priced in :money. Add a price in it.',
 ];
