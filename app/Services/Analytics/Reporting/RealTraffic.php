@@ -35,6 +35,18 @@ final class RealTraffic
         return $this->events(from: $window->from->copy()->startOfDay(), to: $window->to->copy()->endOfDay());
     }
 
+    /** @return array<string, int> way => visits that bought something, however many orders each of them made; the way is a column of the visits, and a visit without one stands under the word the rolled-up days use */
+    public function visitsThatBought(string $way, Window $window): array
+    {
+        return $this->sessionsOf($window)
+            ->where('orders', '>', 0)
+            ->selectRaw('COALESCE(NULLIF(' . $this->connection()->getQueryGrammar()->wrap($way) . ", ''), '(not set)') way, COUNT(*) visits")
+            ->groupBy('way')
+            ->pluck('visits', 'way')
+            ->map(static fn (mixed $visits): int => (int) $visits)
+            ->all();
+    }
+
     public function connection(): Connection
     {
         return DB::connection(config('analytics.connection'));

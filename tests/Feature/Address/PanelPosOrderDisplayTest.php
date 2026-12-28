@@ -32,12 +32,28 @@ class PanelPosOrderDisplayTest extends PanelAddressTestCase
     {
         $html = View::make($view, [
             'order' => $order, 'orderCount' => 1, 'totalDelivered' => 0, 'previousOrder' => null, 'nextOrder' => null,
-            'isOrderEditable' => ['status' => false, 'message' => ''], 'editOrderSummary' => ['order_amount' => 0], 'deliveryMen' => collect(), 'physicalProduct' => true,
+            'isOrderEditable' => ['status' => false, 'message' => ''], 'editOrderSummary' => ['order_amount' => 0], 'deliveryMen' => collect(), 'physicalProduct' => true, 'isOrderOnlyDigital' => false,
         ])->render();
+
+        if ($view === 'admin-views.pos.order.order-details') {
+            return $this->linesOfTheLabel($html);
+        }
+
         $this->assertSame(1, preg_match('/Shipping address\s*<\/h4>\s*<div class="d-flex flex-column gap-2 fs-12">(.*?<\/div>)\s*<\/div>\s*<\/div>/s', $html, $match));
         preg_match_all('/<(?:div|a)[^>]*>(.*?)<\/(?:div|a)>/s', $match[1], $lines);
 
         return array_values(array_filter(array_map(static fn (string $line): string => trim((string) preg_replace('/\s+/', ' ', strip_tags($line))), $lines[1]), static fn (string $line): bool => $line !== ''));
+    }
+
+    /** The platform's page writes the copy on the label of the parcel, one named row for each line; the lines are read here in the order of the vendor's card. */
+    private function linesOfTheLabel(string $html): array
+    {
+        $this->assertSame(1, preg_match('/Shipping address\s*<\/h4>.*?<tbody>(.*?)<\/tbody>/s', $html, $label));
+        preg_match_all('/<tr[^>]*>\s*<td>(.*?)<\/td>\s*<td>:<\/td>\s*<td>(.*?)<\/td>\s*<\/tr>/s', $label[1], $rows, PREG_SET_ORDER);
+        $said = array_column(array_map(static fn (array $row): array => array_map(static fn (string $cell): string => trim(strip_tags($cell)), $row), $rows), 2, 1);
+        $location = array_diff_key($said, array_flip(['Name', 'Contact', 'Address', 'Country']));
+
+        return [$said['Name'], $said['Contact'], $said['Address'], ...array_map(static fn (string $name, string $value): string => $name . ': ' . $value, array_keys($location), $location)];
     }
 
     #[DataProvider('pages')]

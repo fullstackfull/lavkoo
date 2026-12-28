@@ -18,7 +18,7 @@
         "tables": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "Rivers run from each source to those who ordered, looked around or left at once"
+        "composed": "Rivers run from each source to the visits that ordered, looked around or left at once"
     },
     "resources/views/admin-views/analytics/sections/audience.blade.php": {
         "name": "Audience",
@@ -34,7 +34,7 @@
         "tables": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "A floor plan of the shop: a page is as large a room as it was visited, and as bright as it held people"
+        "composed": "A floor plan of the shop: a page is as large a room as often as it was opened, the more visits the warmer its light, with a door where people came in"
     },
     "resources/views/admin-views/analytics/sections/campaigns.blade.php": {
         "name": "Campaigns",
@@ -47,7 +47,7 @@
         "fields": 9,
         "old look": 0,
         "state": "composed",
-        "composed": "Every link is a ticket with its code to scan, clicks, visits and orders, what came back in each currency, and a maker"
+        "composed": "Every link is a ticket with its code to scan; its bars tell the whole life of the campaign and, darker inside, the chosen days; what came back stands in each currency, beside a maker"
     },
     "resources/views/admin-views/analytics/sections/catalogue.blade.php": {
         "name": "Catalogue",
@@ -55,7 +55,7 @@
         "tables": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "A window of arches with the goods looked at most and how many of the lookers bought"
+        "composed": "A window of arches with the goods looked at most and how many of the lookers put them in the basket"
     },
     "resources/views/admin-views/analytics/sections/events.blade.php": {
         "name": "Events",
@@ -82,7 +82,7 @@
         "fields": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "The most walked ways as threads, and one visitor followed step by step"
+        "composed": "The most walked way said first, the others as threads that fray where people leave, and one visitor followed step by step"
     },
     "resources/views/admin-views/analytics/sections/live.blade.php": {
         "name": "Live",

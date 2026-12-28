@@ -41,13 +41,13 @@
 .k-worn--phone .k-worn__ground { @include ink; padding-inline: 34px; background: radial-gradient(130% 120% at 50% -20%, #e8e0cb, transparent 70%), var(--p-surface-2); .k-drop.k-drop { width: min(100%, 246px); padding: 26px 14px 10px; border: 5px solid #0a1d15; border-bottom: 0; border-radius: 28px 28px 0 0; background: linear-gradient(#0a1d15 0 0) 50% 8px / 46px 9px no-repeat, var(--p-surface); } }
 .k-worn--tab .k-worn__ground { @include ink; align-content: end; padding-bottom: 0; background: linear-gradient(180deg, #a9beaf, #93ad9d); .k-drop.k-drop { width: 128px; padding: 14px 14px 26px; border-radius: 22px 22px 0 0; background: var(--p-surface); } }
 .k-worn--opening .k-worn__ground { background: radial-gradient(60% 70% at 50% 50%, var(--p-lit), transparent 78%), var(--p-fill-2); .k-drop.k-drop { width: 124px; } }
-.k-worn--opening .k-drop.k-drop .k-drop__place, .k-worn--tab .k-drop.k-drop .k-drop__place { .k-drop__ask { padding: 4px; > span { display: none; } } }
+.k-worn--opening .k-drop.k-drop .k-drop__place, .k-worn--tab .k-drop.k-drop .k-drop__place { --k-mark: 9px; &::before { inset: 7px !important; } .k-drop__ask { padding: 6px 12px; line-height: 1.35; > .k-icon, > svg { margin-bottom: 3px; } > b { font-size: 13px !important; line-height: 1.35; } > span { display: none; } } }
 .k-worn__name { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--p-text); cursor: pointer; }
 .k-worn.has-changed .k-worn__name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%; background: var(--p-sand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sand) 26%, transparent); }
 .k-worn__where { margin: 1px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--p-text-2); }
 .k-worn .media-guide { margin-top: 6px; font-size: 13px; color: var(--p-muted); }
 @media (max-width: 991px) { .k-worn, .k-worn--phone { grid-column: 1 / -1; } .k-worn--tab, .k-worn--opening { grid-column: span 6; } }
-@media (max-width: 479px) { .k-worns { gap: 30px 14px; } .k-worn__ground { min-height: 168px; padding: 18px; } }
+@media (max-width: 479px) { .k-worns { gap: 30px 14px; } .k-worn__ground { min-height: 168px; padding: 18px; } :is(.k-worn--head, .k-worn--foot) .k-worn__ground { padding-block: 16px 62px; } .k-worn--head .k-worn__ground { background: linear-gradient(180deg, var(--p-surface) 66%, var(--p-surface-2) 66%); } .k-worn--phone .k-worn__ground { padding-block: 26px 0; margin-bottom: 14px; .k-drop.k-drop { padding-bottom: 54px; } } }
 
 // ---- the two colours as pots of dye, and the buttons of the apps
 .k-dress { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); padding: 26px clamp(16px, 2.6vw, 30px) 0; h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--p-text); } > section > p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); } }
@@ -62,3 +62,4 @@ body.v2-active .k-dye input[type="color"].form-control { display: block; width: 
 .k-badge-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-top: 18px; > .switcher { grid-column: 3; } > input { grid-column: 1 / -1; } &.k-badge-line { margin: 0; } }
 .k-badge-line__badge { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 16px; border-radius: 12px; background: var(--p-fill); box-shadow: inset 0 0 0 1px var(--p-line); font: 600 14px/1 Montserrat, sans-serif; color: var(--p-muted); transition: background-color var(--p-base), color var(--p-base); &:is([data-is-app-store-download-status="1"], [data-is-play-store-download-status="1"]) { background: var(--p-lamp); box-shadow: none; color: var(--p-lamp-ink); } }
 @media (max-width: 991px) { .k-dress { grid-template-columns: minmax(0, 1fr); gap: 30px; } .k-dress__colours { padding: 0; } .k-dress__apps { padding: 26px 0 0; border-inline-start: 0; border-top: 1px solid var(--p-line-strong); } }
+.k-worn--phone .k-drop .k-drop__ways .k-round { box-shadow: 0 0 0 1px var(--p-line-strong); }

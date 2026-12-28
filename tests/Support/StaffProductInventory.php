@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
 use App\Http\Controllers\Admin\Marketplace\InventoryAdjustmentController;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
+use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
+use App\Http\Controllers\Admin\OperationalCosts\InvoiceController;
+use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
@@ -118,10 +121,6 @@ final class StaffProductInventory
         ChannelAccountOperationsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'The two routes that mention a product are the Noon product group of a channel account, a setting of the account, and the read of the channel\'s own list of product types. Neither reads a product row.',
-        ],
-        SeoTranslationController::class => [
-            'class' => self::SCOPED, 'slice' => 'slice 4',
-            'reason' => 'Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market).',
         ],
         FlashDealController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4',
@@ -287,6 +286,18 @@ final class StaffProductInventory
             'class' => self::SCOPED, 'slice' => 'slice 6',
             'reason' => 'A cost layer is what one product cost us in one warehouse, so it follows the product (StaffCountryProductRowScope on InventoryCostLayer), and recording one is judged by the product AND the warehouse. Every action has a rule in StaffCostRoutes.',
         ],
+        ProfitabilityController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The page of one sale prints the names of the products of its lines and is judged by the sale it names; the list and its export are refused to a restricted employee. Every action has a rule in StaffCostRoutes.',
+        ],
+        CostEntryController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Prints the names of the products a cost entry was shared out over, beside their amounts, and reads nothing else of a product (ProductNames). The entry itself carries no market.',
+        ],
+        InvoiceController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Prints the names of the products the lines of a company\'s invoice are about, for the same reason. The invoice itself carries no market.',
+        ],
         OperationalCostsReturnController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
             'reason' => 'A return decision is about a line of a channel order, so it follows that order\'s account (StaffCountryChannelAccountScope through external_order_mappings). Every action has a rule in StaffCostRoutes.',
@@ -306,6 +317,7 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Order\RefundController' => ['class' => self::SCOPED, 'slice' => 'slice 2', 'reason' => 'A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Telemetry\AnalyticsController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes).'],
         'App\Http\Controllers\Admin\Marketplace\GoodsController' => ['class' => self::SCOPED, 'slice' => 'slice 5', 'reason' => 'Finds a product by its name for the forms of the marketplace desk that keep it by its number (GoodsByNumber, read with the model): `list` in StaffMarketplaceRoutes, so an employee finds the products of their own countries only.'],
+        SeoTranslationController::class => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'Lists the products whose SEO text can be translated, finds one by its name and names the one that is open; `App\Services\Seo\WhatCanBeFound` asks the model, so the scan of the controller itself sees no product. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market).'],
         SiteMapController::class => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The site map lists the active products of every country, which `App\Services\Seo\PlatformSitemap` asks `StorefrontSitemap` for: two hops out, further than the scan reads. It is refused, not narrowed: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them.'],
     ];
 

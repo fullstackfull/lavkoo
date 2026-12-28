@@ -1,92 +1,58 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('withdraw_Request'))
+@section('title', translate('payouts_of_the_riders'))
 
 @push('css_or_js')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @endpush
 
 @section('content')
+    @php
+        $states = ['all' => translate('all'), 'pending' => translate('pending'), 'approved' => translate('approved'), 'denied' => translate('denied')];
+        $asked = array_key_exists(requestString('status'), $states) ? requestString('status') : 'all';
+        $search = requestString('searchValue');
+        $sentence = $waiting['count'] ? translate('requests_waiting') . ': ' . $waiting['count'] . '. ' . translate('the_oldest_asked') . ' ' . $waiting['oldest']?->diffForHumans() : translate('every_request_of_the_riders_is_answered');
+    @endphp
+    <x-k.area name="team" />
+
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('withdraw_Request')}}
-            </h1>
+        <x-k.page-header :title="translate('which_rider_waits_for_pay')" :subtitle="$sentence" />
+
+        <div class="k-wages__ask">
+            <nav class="k-segments" data-k-segments aria-label="{{ translate('status') }}">
+                @foreach ($states as $state => $stateName)
+                    <a href="{{ route('admin.delivery-man.withdraw-list', array_filter(['status' => $state === 'all' ? null : $state, 'searchValue' => $search])) }}" @if ($asked === $state) aria-current="page" @endif>{{ $stateName }}</a>
+                @endforeach
+            </nav>
+            <form action="{{ url()->current() }}" method="GET" class="k-search" role="search">
+                @if ($asked !== 'all')<input type="hidden" name="status" value="{{ $asked }}">@endif
+                <x-k.icon name="search" :size="15" />
+                <input type="search" name="searchValue" class="k-input" placeholder="{{translate('search_by_name')}}" aria-label="{{ translate('search_by_name') }}" value="{{ requestString('searchValue') ?: '' }}">
+            </form>
+            <x-k.button variant="secondary" icon="download" id="export-button" :href="route('admin.delivery-man.withdraw-list-export', ['searchValue' => $search, 'status' => $asked])">{{ translate('export') }}</x-k.button>
         </div>
 
-        <div class="card">
-            <div class="px-3 py-4">
-                <div class="row align-items-center">
-                    <div class="col-lg-4">
-                        <h3>
-                            {{ translate('withdraw_Request_Table')}}
-                            <span  class="badge badge-info text-bg-info" id="withdraw-requests-count">{{ $withdrawRequests->total() }}</span>
-                        </h3>
-                    </div>
-                    <div class="col-lg-8 mt-3 mt-lg-0 d-flex gap-3 justify-content-lg-end flex-wrap">
-                        <div class="">
-                            <form action="{{ url()->current() }}" method="GET">
-                                <div class="input-group">
-                                    <input type="search" name="searchValue" class="form-control" placeholder="{{translate('search_by_name')}}" value="{{ requestString('searchValue') ?: '' }}">
-                                    <div class="input-group-append search-submit">
-                                        <button type="submit">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-
-                        <a type="button" id="export-button"
-                           class="btn btn-outline-primary" href="{{ route('admin.delivery-man.withdraw-list-export', [
-                                'searchValue' => request('searchValue') ?? '',
-                                'status' => request('status') ?? 'all'
-                           ]) }}">
-                            <i class="fi fi-sr-inbox-in"></i>
-                            <span class="fs-12">{{ translate('export') }}</span>
-                        </a>
-
-                        <div class="min-w-200">
-                            <select name="status" class="custom-select form-select status-filter">
-                                <option value="all" {{ request('status') == 'all'?'selected':''}}>{{translate('all')}}</option>
-                                <option value="approved" {{ request('status') == 'approved' ?'selected':''}}>{{translate('approved')}}</option>
-                                <option value="denied" {{ request('status') == 'denied'?'selected':''}}>{{translate('denied')}}</option>
-                                <option value="pending" {{ request('status') == 'pending'?'selected':''}}>{{translate('pending')}}</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div id="status-wise-view">
-                @include('admin-views.delivery-man.withdraw._table')
-            </div>
-            <div class="table-responsive mt-4">
-                <div class="px-4 d-flex justify-content-center justify-content-end">
-                    {{$withdrawRequests->links()}}
-                </div>
-            </div>
+        <div id="status-wise-view">
+            @include('admin-views.delivery-man.withdraw._table')
         </div>
+
+        @if ($withdrawRequests->total() > 0)
+            <div class="k-pager">
+                <span class="k-pager__info">{{ translate('showing') }} <span class="k-num">{{ $withdrawRequests->firstItem() }}–{{ $withdrawRequests->lastItem() }}</span> {{ translate('of') }} <span class="k-num" id="withdraw-requests-count">{{ $withdrawRequests->total() }}</span></span>
+                <div>{{$withdrawRequests->links()}}</div>
+            </div>
+        @endif
     </div>
 
     <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasWithdraw" aria-labelledby="offcanvasWithdrawLabel">
-        <div class="offcanvas-header bg-section">
-            <h3 class="mb-0">{{ translate('Withdraw_Information') }}</h3>
+        <div class="offcanvas-header">
+            <h3 class="offcanvas-title" id="offcanvasWithdrawLabel">{{ translate('pay_of_a_rider') }}</h3>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
-        <div class="offcanvas-body">
-            <div class="card">
-                <div class="card-body">
-                    <div class="withdraw-info-sidebar-wrap withdraw-details-view">
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div class="offcanvas-body withdraw-details-view"></div>
     </div>
-
-
-    <span id="get-status-filter-route" data-action="{{ route('admin.delivery-man.withdraw-list',['searchValue'=> request('searchValue')]) }}"></span>
-
 @endsection
+
 @push('script')
     <script src="{{dynamicAsset(path: 'public/assets/back-end/js/admin/withdraw.js')}}"></script>
 @endpush

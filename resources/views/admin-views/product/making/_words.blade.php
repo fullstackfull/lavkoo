@@ -6,6 +6,7 @@
       data-yes-word="{{ translate('yes') }}" data-no-word="{{ translate('no') }}"></span>
 <span id="message-product-added-successfully" data-text="{{ translate($product ? 'product_update_successfully' : 'product_added_successfully') }}"></span>
 <span id="message-enter-choice-values" data-text="{{ translate('enter_choice_values') }}"></span>
+<span id="message-photo-of-a-colour" data-text="{{ translate('photo_of_a_colour') }}"></span>
 <span id="message-click-to-upload" data-text="{{ translate('choose_a_picture') }}"></span>
 <span id="message-drag-and-drop" data-text="{{ translate('or_drop_it_here') }}"></span>
 <span id="route-admin-products-sku-combination" data-url="{{ route('admin.products.sku-combination', $carried) }}"></span>

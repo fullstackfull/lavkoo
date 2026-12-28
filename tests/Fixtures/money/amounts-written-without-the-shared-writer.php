@@ -46,7 +46,8 @@ return [
                 '$amount',
             ],
             'resources/views/admin-views/commerce/campaign-coupons.blade.php' => [
-                '$spend === null ? \'—\' : $spend[\'spent\'] . \' / \' . $spend[\'budget\']',
+                '$spend[\'budget\']',
+                '$spend[\'spent\']',
             ],
             'resources/views/admin-views/coupon/details-quick-view.blade.php' => [
                 '$spend[\'budget\']',
@@ -134,7 +135,7 @@ return [
         ],
     ],
     'decimals' => [
-        'a count that stands before its word: days, hours, pieces' => [
+        'a number of things beside its word: days, pieces, people' => [
             'app/Utils/language.php' => [
                 'number_format($count, 1)',
             ],
@@ -389,11 +390,12 @@ return [
             'resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php' => [
                 'number_format($vendor[\'average_rating\'],1)',
             ],
-            'resources/views/admin-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMen->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/admin-views/delivery-man/partials/_rider-row.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRating, 2, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/view.blade.php' => [
                 'number_format($dm->rating[0]->average, 2, \'.\', \' \')',

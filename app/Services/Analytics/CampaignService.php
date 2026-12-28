@@ -45,7 +45,7 @@ class CampaignService
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{ok: bool, error: ?string, campaign: ?object}
+     * @return array{ok: bool, error: ?string, campaign: ?object, field?: string} `field` is what was filled in wrongly, where it is one field
      */
     public function create(array $input, ?int $adminId = null): array
     {
@@ -56,7 +56,7 @@ class CampaignService
         $check = $this->destination->check($input['destination_url'] ?? null);
 
         if (!$check['allowed']) {
-            return ['ok' => false, 'error' => $check['reason'], 'campaign' => null];
+            return ['ok' => false, 'error' => $check['reason'], 'campaign' => null, 'field' => 'destination_url'];
         }
 
         $name = trim((string) ($input['name'] ?? ''));

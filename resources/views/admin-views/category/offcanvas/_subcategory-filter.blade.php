@@ -1,79 +1,37 @@
+{{-- What the branches are narrowed by and the order they stand in. Without an order they stand branch by branch. --}}
+@php
+    $orders = ['' => 'branch_by_branch', 'latest' => 'New_to_Oldest', 'oldest' => 'Oldest_to_New', 'updated' => 'Last_Modify', 'a-z' => 'A - Z', 'z-a' => 'Z - A'];
+    $hiddenCount = $filterParentCategories->total() - $filterParentCategories->perPage();
+@endphp
 <form action="{{ route('admin.sub-category.view') }}" method="GET">
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasSubCatFilter" aria-labelledby="offcanvasSubCatFilterLabel" aria-modal="true" role="dialog">
-        <div class="offcanvas-header bg-body">
-            <h3 class="mb-0">{{ translate('Filter') }}</h3>
+    @if (requestString('searchValue') !== '')<input type="hidden" name="searchValue" value="{{ requestString('searchValue') }}">@endif
+    <div class="offcanvas offcanvas-end k-asks" tabindex="-1" id="offcanvasSubCatFilter" aria-labelledby="offcanvasSubCatFilterLabel">
+        <header class="offcanvas-header">
+            <h2 id="offcanvasSubCatFilterLabel">{{ translate('which_sub_categories_do_you_want') }}</h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
-        </div>
+        </header>
         <div class="offcanvas-body">
-            <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
-                <label for="" class="form-label">{{ translate('Sorting') }}</label>
-                <div class="bg-white rounded p-3">
-                    <div class="row g-3">
-
-                        <?php
-                        $sortByList = [
-                            'latest' => translate('New_to_Oldest'),
-                            'oldest' => translate('Oldest_to_New'),
-                            'updated' => translate('Last_Modify'),
-                            'a-z' => translate('A - Z'),
-                            'z-a' => translate('Z - A'),
-                        ];
-                        ?>
-
-                        @foreach($sortByList as $sortByKey => $sortByItem)
-                            <div class="col-sm-6">
-                                <div class="d-flex gap-2">
-                                    <input class="form-check-input radio--input cursor-pointer" type="radio" name="sort_by"
-                                           id="sort-by-{{ $sortByKey }}" value="{{ $sortByKey }}"
-                                        {{ (!request()->has('sort_by') && $sortByKey == 'latest') || request('sort_by') == $sortByKey ? 'checked' : '' }}>
-                                    <label class="form-check-label fs-12 cursor-pointer" for="sort-by-{{ $sortByKey }}">
-                                        {{ $sortByItem }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
+            <section>
+                <h3>{{ translate('under_which_category') }}</h3>
+                <div class="k-asks__chips" id="load-more-categories-view">
+                    @include('admin-views.category.offcanvas._parent-categories')
                 </div>
-            </div>
-            <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20">
-                <label for="" class="form-label">{{ translate('Category') }}</label>
-                <div class="bg-white rounded p-3">
-                    <div class="row gx-3 gy-4 mb-3" style="--bs-gutter-y: 2rem;" id="load-more-categories-view">
-                        @include("admin-views.category.offcanvas._parent-categories", ['filterParentCategories' => $filterParentCategories])
-                    </div>
-
-                    <div class="row gx-3 gy-4 mb-3" style="--bs-gutter-y: 2rem;">
-                        @php
-                            $visibleLimit = $filterParentCategories->perPage();
-                            $totalCategories = $filterParentCategories->total();
-                            $hiddenCount = $totalCategories - $visibleLimit;
-                        @endphp
-                        @if($hiddenCount > 0)
-                            <div class="col-12 text-center load-more-categories-container">
-                                <div class="my-2">
-                                    <div class="spinner-border my-2 load-more-categories-spinner d-none" role="status">
-                                        <span class="visually-hidden">{{ translate('Loading') }}...</span>
-                                    </div>
-                                </div>
-                                <a href="javascript:" class="text-info-dark fw-semibold load-more-parent-categories"
-                                   data-route="{{ route('admin.sub-category.load-more-categories') }}">
-                                    {{ translate('See_More') }}
-                                </a>
-                            </div>
-                        @endif
-                    </div>
+                @if ($hiddenCount > 0)
+                    <button type="button" class="k-btn k-btn--ghost load-more-parent-categories" data-route="{{ route('admin.sub-category.load-more-categories') }}">{{ translate('See_More') }}</button>
+                @endif
+            </section>
+            <section>
+                <h3>{{ translate('in_which_order') }}</h3>
+                <div class="k-asks__chips" role="radiogroup" aria-label="{{ translate('Sorting') }}">
+                    @foreach ($orders as $order => $name)
+                        <label for="sort-by-{{ $order }}"><input type="radio" name="sort_by" id="sort-by-{{ $order }}" value="{{ $order }}" {{ requestString('sort_by') === $order ? 'checked' : '' }}><span>{{ translate($name) }}</span></label>
+                    @endforeach
                 </div>
-            </div>
+            </section>
         </div>
-        <div class="offcanvas-footer shadow-popup">
-            <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-3 py-2">
-                <a class="btn btn-secondary flex-grow-1" href="{{ route('admin.sub-category.view') }}">
-                    {{ translate('Reset_Filter') }}
-                </a>
-                <button type="submit" class="btn btn-primary flex-grow-1">
-                    {{ translate('Apply') }}
-                </button>
-            </div>
-        </div>
+        <footer class="offcanvas-footer k-asks__end">
+            <a class="k-btn k-btn--secondary" href="{{ route('admin.sub-category.view') }}">{{ translate('Reset_Filter') }}</a>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
+        </footer>
     </div>
 </form>

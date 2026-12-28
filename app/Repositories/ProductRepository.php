@@ -222,7 +222,10 @@ class ProductRepository implements ProductRepositoryInterface
         })->when(isset($filters['productIds']), function ($query) use ($filters) {
             return $query->whereIn('id', $filters['productIds']);
         })->when(!empty($orderBy), function ($query) use ($orderBy) {
-            $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+            $query->when(isset($orderBy['pieces_delivered']), fn ($query) => $query->withSum(['orderDetails as pieces_delivered' => fn ($query) => $query->where('delivery_status', 'delivered')], 'qty'));
+            foreach ($orderBy as $column => $direction) {
+                $query->orderBy($column, $direction);
+            }
         });
 
         $filters += ['searchValue' => $searchValue];
@@ -463,7 +466,9 @@ class ProductRepository implements ProductRepositoryInterface
                     fn($values, $column) => $query->whereNotIn($column, $values)
                 );
             })->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
         $filters += ['searchValue' => $searchValue];
 

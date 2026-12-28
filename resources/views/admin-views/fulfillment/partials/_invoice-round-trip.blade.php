@@ -9,7 +9,7 @@
     <p>{{ translate('invoice_round_trip_help') }}</p>
     @if ($confirmation)
         <div class="k-dock__promise">
-            <b>{{ $confirmation['confirmed_at'] }} · {{ $confirmation['confirmed_by_name'] }} · <code>{{ $confirmation['invoice_path'] }}</code></b>
+            <b>{{ $confirmation['confirmed_at'] }}, {{ $confirmation['confirmed_by_name'] }} <code>{{ $confirmation['invoice_path'] }}</code></b>
             <p>{{ $confirmation['evidence'] }}</p>
         </div>
         @if ($canOverrideGoLive)

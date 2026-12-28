@@ -2,509 +2,276 @@
 
 @section('title', implode('|', $endpoint['methods']) . ' ' . $endpoint['path'])
 
-@push('css_or_js')
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/developer.css') }}">
-@endpush
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
 
+{{-- One endpoint on one page: what it does, what it takes and what it gives stand to be read; beside them stand the code to take along and the desk to try it on. --}}
 @section('content')
-    {{-- Everything about one endpoint on one page, because the alternative is a developer holding
-         four tabs open to answer a single question. Reference, examples, live health, who still
-         calls it and what has changed about it — in that order, because that is the order the
-         questions arrive in. --}}
-    <div class="content container-fluid k dev dev--endpoint">
-        <a class="dev-back" href="{{ route('admin.developer.section', ['section' => 'explorer']) }}">
-            ← {{ translate('back_to_the_api_explorer') }}
-        </a>
+    @php
+        $parts = array_filter([
+            'takes' => $endpoint['path_parameters'] !== [] || $endpoint['body'] !== [] || array_intersect(['POST', 'PUT', 'PATCH'], $endpoint['methods']) !== [] ? translate('what_it_takes') : null,
+            'gives' => translate('what_it_gives'),
+            'key' => translate('who_may_call_it'),
+            'usage' => translate('who_calls_it_now'),
+            'leaving' => translate('may_it_be_removed'),
+            'history' => $endpoint['changes'] !== [] ? translate('what_changed_about_it') : null,
+            'near' => $endpoint['related'] !== [] ? translate('near_it') : null,
+        ]);
+        $inTheAddress = in_array('GET', $endpoint['methods'], true);
+        $key = Words::ofAuth(mechanism: $endpoint['auth']['mechanism'], note: $endpoint['auth']['note']);
+    @endphp
+    <x-k.area name="system" script />
+    <div class="content container-fluid">
+        <x-k.page-header :title="$endpoint['summary']" :back="route('admin.developer.section', ['section' => 'explorer'])" :backLabel="translate('back_to_the_api_explorer')" />
 
-        <header class="dev-endpoint-head">
-            <div class="dev-endpoint-head__signature">
+        <section class="k-pane k-reading__head">
+            <p class="k-signature" dir="ltr">
                 @foreach ($endpoint['methods'] as $method)
-                    <span class="dev-method dev-method--{{ strtolower($method) }}">{{ $method }}</span>
+                    @include('admin-views.telemetry.developer._verb', ['method' => $method])
                 @endforeach
-                <code class="dev-endpoint-head__path" data-copy="{{ $endpoint['full_url'] }}">{{ $endpoint['path'] }}</code>
-            </div>
-
-            <p class="dev-endpoint-head__summary">{{ $endpoint['summary'] }}</p>
+                @include('admin-views.telemetry.developer._address', ['path' => $endpoint['path']])
+                <button type="button" class="k-round" data-k-copy="{{ $endpoint['full_url'] }}" data-k-copied="{{ translate('Copied') }}" title="{{ translate('copy_the_whole_address') }}" aria-label="{{ translate('copy_the_whole_address') }}"><x-k.icon name="copy" :size="17" /></button>
+            </p>
             @if ($endpoint['description'])
-                <p class="dev-note">{{ $endpoint['description'] }}</p>
+                <p dir="auto">{{ $endpoint['description'] }}</p>
             @endif
-
-            <div class="dev-endpoint-head__tags">
-                <x-k.badge tone="info">{{ translate($endpoint['audience']) }}</x-k.badge>
-                @if ($endpoint['version'])<x-k.badge tone="neutral">{{ $endpoint['version'] }}</x-k.badge>@endif
-                <x-k.badge tone="neutral">{{ translate($endpoint['group']) }}</x-k.badge>
-                <x-k.badge :tone="$endpoint['deprecated'] ? 'warning' : 'success'">{{ translate($endpoint['stability']) }}</x-k.badge>
-                <x-k.badge tone="neutral">{{ translate($endpoint['visibility']) }}</x-k.badge>
+            <ul class="k-reading__tags">
+                <li>{{ Words::ofCaller(audience: $endpoint['audience']) }}</li>
+                <li>{{ Words::nameOfGroup(group: $endpoint['group']) }}</li>
+                @if ($endpoint['version'])<li><bdi>{{ $endpoint['version'] }}</bdi></li>@endif
+                <li class="{{ $endpoint['deprecated'] ? 'is-going' : '' }}">{{ translate($endpoint['deprecated'] ? 'it_will_go_away' : $endpoint['stability']) }}</li>
                 @if ($endpoint['idempotent'])
-                    <x-k.badge tone="success" title="{{ translate('safe_to_retry_with_the_same_input') }}">{{ translate('idempotent') }}</x-k.badge>
+                    <li class="is-calm">{{ translate('it_may_be_sent_twice_without_harm') }}</li>
                 @endif
                 @if ($endpoint['destructive'])
-                    <x-k.badge tone="danger" title="{{ translate('this_changes_or_removes_data') }}">{{ translate('destructive') }}</x-k.badge>
+                    <li class="is-sharp">{{ translate('it_changes_or_removes_something') }}</li>
                 @endif
-            </div>
-        </header>
+            </ul>
+        </section>
 
         @if ($endpoint['deprecated'])
-            <div class="dev-callout dev-callout--warn">
-                <strong>{{ translate('deprecated') }}@if ($endpoint['deprecated_since']) — {{ translate('since') }} {{ $endpoint['deprecated_since'] }}@endif</strong>
+            <section class="k-pane k-leaves-us__note" role="note">
+                <h2>{{ translate('it_will_go_away') }}@if ($endpoint['deprecated_since']) <small>{{ translate('since') }} <bdi>{{ $endpoint['deprecated_since'] }}</bdi></small>@endif</h2>
                 @if ($endpoint['replaced_by'])
-                    <p>{{ translate('Use') }} <code>{{ $endpoint['replaced_by'] }}</code> {{ translate('instead') }}.</p>
+                    <p>{{ translate('use_this_instead') }} <code class="k-address" dir="ltr">{{ $endpoint['replaced_by'] }}</code></p>
                 @endif
                 @if ($endpoint['sunset_at'])
-                    <p>{{ translate('scheduled_for_removal_on') }} {{ $endpoint['sunset_at'] }}.</p>
+                    <p>{{ translate('it_goes_on') }} <b>{{ dateForItsReaders(date: $endpoint['sunset_at'], format: 'j F Y') }}</b></p>
                 @endif
-                <p>{{ $endpoint['removal']['message'] }}</p>
-            </div>
+            </section>
         @endif
 
-        <div class="dev-grid dev-grid--2">
-            <x-k.card :title="translate('authentication')">
-                <p><strong>{{ translate($endpoint['auth']['mechanism']) }}</strong></p>
-                @if ($endpoint['auth']['header'])
-                    <pre class="dev-code"><code>{{ $endpoint['auth']['header'] }}</code></pre>
-                @endif
-                <p class="dev-note">{{ $endpoint['auth']['note'] }}</p>
+        <div class="k-reading">
+            <div class="k-reading__text">
+                <nav class="k-segments k-reading__turn" aria-label="{{ translate('on_this_page') }}">
+                    @foreach ($parts as $part => $label)<a href="#{{ $part }}">{{ $label }}</a>@endforeach
+                </nav>
 
-                @if ($endpoint['permissions'] !== [])
-                    <p class="dev-note">
-                        {{ translate('also_requires') }}:
-                        @foreach ($endpoint['permissions'] as $permission)<code>{{ $permission }}</code> @endforeach
+                @if ($endpoint['path_parameters'] !== [] || $endpoint['body'] !== [])
+                    <section class="k-pane k-page" id="takes">
+                        <h2>{{ translate('what_it_takes') }}</h2>
+                        @if ($endpoint['path_parameters'] !== [])
+                            <h3>{{ translate('in_the_address_itself') }}</h3>
+                            <dl class="k-params">
+                                @foreach ($endpoint['path_parameters'] as $parameter)
+                                    <div>
+                                        <dt><code dir="ltr">{{ $parameter['name'] }}</code></dt>
+                                        <dd><span>{{ Words::ofType(type: $parameter['type'] ?? 'string') }}</span>@if ($parameter['required'] ?? true) <b>{{ translate('required') }}</b>@endif</dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @endif
+
+                        @if ($endpoint['body'] !== [])
+                            <h3>{{ $inTheAddress ? translate('after_the_question_mark') : translate('in_the_body') }}</h3>
+                            <dl class="k-params">
+                                @foreach (collect($endpoint['body'])->sortByDesc(static fn (array $field): bool => !empty($field['required'])) as $field)
+                                    <div>
+                                        <dt><code dir="ltr">{{ $field['name'] }}</code></dt>
+                                        <dd>
+                                            <span>{{ Words::ofType(type: $field['type'], format: $field['format'] ?? null) }}</span>
+                                            @if (!empty($field['required'])) <b>{{ translate('required') }}</b>@endif
+                                            @if (($field['constraints'] ?? []) !== [])<small>{{ implode(' · ', array_map(Words::ofRule(...), $field['constraints'])) }}</small>@endif
+                                        </dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                            <p class="k-note">
+                                @if ($endpoint['body_source'] === 'form_request')
+                                    {{ translate('these_are_the_conditions_the_shop_checks') }} <code dir="ltr">{{ class_basename($endpoint['request_class']) }}</code>
+                                @else
+                                    {{ translate('read_from_the_code_that_answers_so_a_condition_made_elsewhere_may_be_missing') }}
+                                @endif
+                            </p>
+                        @endif
+                    </section>
+                @elseif (array_intersect(['POST', 'PUT', 'PATCH'], $endpoint['methods']) !== [])
+                    <section class="k-pane k-page" id="takes">
+                        <h2>{{ translate('what_it_takes') }}</h2>
+                        <p>{{ translate('it_writes_something_but_what_it_checks_does_not_stand_in_the_code_in_a_form_that_can_be_read') }}</p>
+                    </section>
+                @endif
+
+                <section class="k-pane k-page" id="gives">
+                    <h2>{{ translate('what_it_gives') }}</h2>
+                    @forelse ($endpoint['observed'] ?? [] as $observed)
+                        <h3><b class="k-num {{ $observed['status'] >= 400 ? 'is-bad' : 'is-good' }}">{{ $observed['status'] }}</b> {{ Words::ofStatus(status: (int) $observed['status'])[0] ?? '' }} <small>{{ translate('seen') }}: <bdi>{{ number_format($observed['samples']) }}</bdi> · {{ \Carbon\Carbon::parse($observed['last_seen_at'])->diffForHumans() }}</small></h3>
+                        @include('admin-views.telemetry.developer._shape', ['shape' => $observed['shape'], 'depth' => 0])
+                    @empty
+                        <p>{{ translate('its_answer_has_not_been_seen_yet') }}</p>
+                    @endforelse
+                    <p class="k-note">{{ translate('only_names_and_kinds_are_kept_never_what_stood_in_them') }}</p>
+                </section>
+
+                <section class="k-pane k-page" id="key">
+                    <h2>{{ translate('who_may_call_it') }}</h2>
+                    <p><b>{{ $key['name'] }}</b>{{ $key['says'] ? ': ' . $key['says'] : '' }}{{ ($endpoint['auth']['optional_auth'] ?? false) ? '. ' . translate('with_a_key_it_may_answer_more') : '' }}</p>
+                    @if (str_contains($endpoint['auth']['header'] ?? '', ': '))
+                        @include('admin-views.telemetry.developer._code', ['code' => $endpoint['auth']['header'], 'language' => 'http'])
+                    @endif
+                    <x-k.facts lines>
+                        @if ($endpoint['permissions'] !== [])
+                            <div><dt>{{ translate('it_also_asks_for_the_right') }}</dt><dd>@foreach ($endpoint['permissions'] as $permission){{ str_contains($permission, '.') ? '' : translate($permission) }} <code dir="ltr">{{ $permission }}</code> @endforeach</dd></div>
+                        @endif
+                        <div>
+                            <dt>{{ translate('how_often') }}</dt>
+                            <dd>
+                                @if (($endpoint['rate_limit']['requests'] ?? null) !== null)
+                                    {{ Words::ofLimit(requests: $endpoint['rate_limit']['requests'], minutes: $endpoint['rate_limit']['minutes']) }}
+                                @else
+                                    {{ translate('only_the_limit_of_the_whole_api') }}
+                                @endif
+                            </dd>
+                        </div>
+                        @if ($endpoint['since'])<div><dt>{{ translate('since') }}</dt><dd><bdi>{{ $endpoint['since'] }}</bdi></dd></div>@endif
+                    </x-k.facts>
+                    <details class="k-unfold">
+                        <summary>{{ translate('where_in_the_code') }}</summary>
+                        <p><code dir="ltr">{{ class_basename($endpoint['controller'] ?? '') }}{{ '@' . $endpoint['action'] }}</code>@if ($endpoint['name']) <code dir="ltr">{{ $endpoint['name'] }}</code>@endif</p>
+                        <p dir="ltr"><small>{{ implode(' · ', $endpoint['middleware']) }}</small></p>
+                    </details>
+                </section>
+
+                <section class="k-pane k-page" id="usage">
+                    <h2>{{ translate('who_calls_it_now') }}</h2>
+                    @if ($endpoint['health']['measured'] ?? false)
+                        <x-k.figures :rows="[
+                            ['label' => translate('calls_in_a_day'), 'value' => number_format($endpoint['health']['hits'])],
+                            ['label' => translate('failed'), 'value' => $endpoint['health']['error_rate'] . '%'],
+                            ['label' => translate('an_answer_takes'), 'value' => ($endpoint['health']['avg'] ?? '—') . ' ms'],
+                            ['label' => translate('95_of_100_answers_come_within'), 'value' => ($endpoint['health']['p95'] ?? '—') . ' ms'],
+                        ]" />
+                        @if ($endpoint['health']['last_error'] ?? null)
+                            <p class="is-bad">{{ translate('last_error') }}: <bdi>{{ $endpoint['health']['last_error']['message'] }}</bdi></p>
+                        @endif
+                    @else
+                        <p>{{ translate('nobody_has_called_it_in_the_last_day_so_nothing_is_said_about_it') }}</p>
+                    @endif
+                    <p class="k-manual__next">
+                        <a href="{{ route('admin.monitoring.section', ['section' => 'traces', 'route' => $endpoint['path'], 'range' => '24h']) }}">{{ translate('its_slow_requests') }}</a>
+                        <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'route' => $endpoint['path'], 'status' => 'all', 'range' => '24h']) }}">{{ translate('its_errors') }}</a>
+                        <a href="{{ route('admin.monitoring.section', ['section' => 'requests', 'range' => '24h']) }}">{{ translate('all_endpoints_by_time') }}</a>
                     </p>
-                @endif
-            </x-k.card>
+                </section>
 
-            <x-k.card :title="translate('limits_and_identity')">
-                <ul class="dev-list">
-                    <li>
-                        <span>{{ translate('rate_limit') }}</span>
-                        <strong>
-                            @if (($endpoint['rate_limit']['requests'] ?? null) !== null)
-                                {{ $endpoint['rate_limit']['requests'] }} / {{ $endpoint['rate_limit']['minutes'] }} {{ translate('minutes') }}
-                            @else
-                                {{ translate('only_the_api_group_limit') }}
-                            @endif
-                        </strong>
-                    </li>
-                    <li><span>{{ translate('route_name') }}</span><strong>{{ $endpoint['name'] ?: '—' }}</strong></li>
-                    <li><span>{{ translate('since') }}</span><strong>{{ $endpoint['since'] ?: '—' }}</strong></li>
-                </ul>
-                {{-- Internal detail: which class serves this. Useful to the team, meaningless and
-                     slightly revealing to an outside integrator, so it sits under a summary. --}}
-                <details class="dev-details">
-                    <summary>{{ translate('implementation') }}</summary>
-                    <p><code>{{ class_basename($endpoint['controller'] ?? '') }}@{{ $endpoint['action'] }}</code></p>
-                    <p class="dev-muted">{{ implode(' · ', $endpoint['middleware']) }}</p>
-                </details>
-            </x-k.card>
-        </div>
-
-        @if ($endpoint['path_parameters'] !== [] || $endpoint['body'] !== [])
-            <x-k.card :title="translate('request')">
-                @if ($endpoint['path_parameters'] !== [])
-                    <h4 class="dev-subhead">{{ translate('path_parameters') }}</h4>
-                    <table class="dev-table">
-                        <thead><tr><th>{{ translate('name') }}</th><th>{{ translate('type') }}</th><th>{{ translate('required') }}</th></tr></thead>
-                        <tbody>
-                        @foreach ($endpoint['path_parameters'] as $parameter)
-                            <tr>
-                                <td><code>{{ $parameter['name'] }}</code></td>
-                                <td>{{ $parameter['type'] ?? 'string' }}</td>
-                                <td>{{ ($parameter['required'] ?? true) ? translate('yes') : translate('no') }}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                @endif
-
-                @if ($endpoint['body'] !== [])
-                    <h4 class="dev-subhead">
-                        {{ in_array('GET', $endpoint['methods'], true) ? translate('query_parameters') : translate('body') }}
-                        {{-- Where these rules came from, stated plainly: recovered from a
-                             FormRequest is a stronger guarantee than read out of a controller. --}}
-                        <small class="dev-muted">
-                            @if ($endpoint['body_source'] === 'form_request')
-                                {{ translate('from') }} <code>{{ class_basename($endpoint['request_class']) }}</code>
-                            @else
-                                {{ translate('read_from_the_controllers_own_validation') }}
-                            @endif
-                        </small>
-                    </h4>
-                    <table class="dev-table">
-                        <thead><tr>
-                            <th>{{ translate('name') }}</th><th>{{ translate('type') }}</th>
-                            <th>{{ translate('required') }}</th><th>{{ translate('rules') }}</th>
-                        </tr></thead>
-                        <tbody>
-                        @foreach ($endpoint['body'] as $field)
-                            <tr>
-                                <td><code>{{ $field['name'] }}</code></td>
-                                <td>{{ $field['type'] }}{{ isset($field['format']) ? ' (' . $field['format'] . ')' : '' }}</td>
-                                <td>{{ !empty($field['required']) ? translate('yes') : translate('no') }}</td>
-                                <td class="dev-muted">{{ implode('; ', $field['constraints'] ?? []) ?: '—' }}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </x-k.card>
-        @elseif (array_intersect(['POST', 'PUT', 'PATCH'], $endpoint['methods']) !== [])
-            <x-k.card :title="translate('request')">
-                <x-k.empty
-                    :title="translate('no_request_schema_could_be_recovered')"
-                    :text="translate('this_endpoint_writes_but_its_validation_is_not_written_as_a_literal_rule_array_so_nothing_can_be_extracted_add_a_formrequest_or_an_apidoc_attribute_to_document_it')" />
-            </x-k.card>
-        @endif
-
-        <x-k.card :title="translate('code')">
-            <div class="dev-tabs" data-dev-tabs>
-                @foreach ($endpoint['examples'] as $key => $example)
-                    <button type="button" class="dev-tabs__tab {{ $loop->first ? 'is-active' : '' }}" data-tab="{{ $key }}">
-                        {{ $example['label'] }}
-                    </button>
-                @endforeach
-            </div>
-            @foreach ($endpoint['examples'] as $key => $example)
-                <div class="dev-tabs__panel {{ $loop->first ? 'is-active' : '' }}" data-panel="{{ $key }}">
-                    <button type="button" class="dev-copy" data-copy-target="code-{{ $key }}">{{ translate('copy') }}</button>
-                    <pre class="dev-code"><code id="code-{{ $key }}">{{ $example['code'] }}</code></pre>
-                </div>
-            @endforeach
-        </x-k.card>
-
-        {{-- Try it. The one part of this page that DOES something, so it says what it will do
-             before it does it: which of the three tiers this endpoint falls in, and what is
-             missing when it is refused. The verdict is the server's — this only draws it. --}}
-        @php($methods = array_keys($endpoint['console']))
-        @php($firstVerdict = $endpoint['console'][$methods[0]] ?? ['allowed' => false])
-        @if (!($mayUseConsole ?? true))
-            {{-- Reading the documentation and firing requests at the platform are different
-                 permissions now. The page still says the console exists and what it would need. --}}
-            <x-k.card :title="translate('try_it')" id="dev-console">
-                <p class="dev-callout dev-callout--warn">
-                    {{ translate('sending_requests_from_the_console_needs_its_own_permission_ask_an_administrator_for_it') }}
-                </p>
-            </x-k.card>
-        @else
-        <x-k.card :title="translate('try_it')" id="dev-console">
-            <div class="dev-console" data-console
-                 data-url="{{ route('admin.developer.try', ['id' => $endpoint['id']]) }}"
-                 data-verdicts="{{ json_encode($endpoint['console']) }}">
-
-                <div class="dev-console__row">
-                    <label class="dev-console__field">
-                        <span>{{ translate('method') }}</span>
-                        <select data-console-method>
-                            @foreach ($methods as $method)
-                                <option value="{{ $method }}">{{ $method }}</option>
+                <section class="k-pane k-page" id="leaving">
+                    <h2>{{ translate('may_it_be_removed') }}</h2>
+                    <p class="{{ ($endpoint['removal']['safe'] ?? null) === false ? 'is-bad' : '' }}">{{ Words::ofRemoval(removal: $endpoint['removal']) }}</p>
+                    @if ($endpoint['callers']['measured'] ?? false)
+                        <h3>{{ translate('versions_of_the_app_in_the_hands_of_customers') }}</h3>
+                        <ul class="k-bars">
+                            @foreach ($endpoint['callers']['versions'] as $caller)
+                                <li><span class="k-bars__name"><bdi>{{ $caller['version'] }}</bdi></span><b class="k-bars__value k-num">{{ $caller['share'] }}%</b><span class="k-bars__track"><i style="--k-share: {{ $caller['share'] / 100 }}"></i></span></li>
                             @endforeach
-                        </select>
-                    </label>
-                    <code class="dev-console__path">{{ $endpoint['path'] }}</code>
-                </div>
-
-                {{-- Refusals are shown in place of the send button, never beside it. --}}
-                <p class="dev-callout dev-callout--warn" data-console-refusal hidden></p>
-
-                <div data-console-form>
-                    @if ($endpoint['path_parameters'] !== [])
-                        <h4 class="dev-subhead">{{ translate('path_parameters') }}</h4>
-                        <div class="dev-console__grid">
-                            @foreach ($endpoint['path_parameters'] as $parameter)
-                                <label class="dev-console__field">
-                                    <span>{{ $parameter['name'] }}@if (($parameter['required'] ?? true))<i>*</i>@endif</span>
-                                    <input type="text" data-console-path="{{ $parameter['name'] }}"
-                                           placeholder="{{ $parameter['type'] ?? 'string' }}">
-                                </label>
-                            @endforeach
-                        </div>
+                        </ul>
+                        <p class="k-note">{{ translate('this_is_the_mix_of_the_whole_shop_not_of_this_endpoint_alone') }}</p>
+                    @else
+                        <p class="k-note">{{ translate('the_apps_do_not_say_their_version_yet_so_it_is_not_known_which_of_them_still_call_it') }}</p>
                     @endif
+                </section>
 
-                    @if ($endpoint['body'] !== [])
-                        <h4 class="dev-subhead">
-                            {{ in_array('GET', $endpoint['methods'], true) ? translate('query_parameters') : translate('body') }}
-                        </h4>
-                        <div class="dev-console__grid">
-                            @foreach ($endpoint['body'] as $field)
-                                <label class="dev-console__field">
-                                    <span>{{ $field['name'] }}@if (!empty($field['required']))<i>*</i>@endif</span>
-                                    <input type="text" data-console-field="{{ $field['name'] }}"
-                                           placeholder="{{ $field['type'] }}">
-                                </label>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    <div class="dev-console__grid">
-                        <label class="dev-console__field">
-                            {{-- Typed for one call and never stored: it is not saved, not logged,
-                                 and redacted out of the transcript that comes back. --}}
-                            <span>{{ translate('access_token_optional') }}</span>
-                            <input type="password" autocomplete="off" data-console-token
-                                   placeholder="{{ translate('sent_once_never_stored') }}">
-                        </label>
-                        <label class="dev-console__field" data-console-confirm-field hidden>
-                            <span>{{ translate('type_the_method_to_confirm') }}</span>
-                            <input type="text" autocomplete="off" data-console-confirm placeholder="POST">
-                        </label>
-                    </div>
-
-                    <button type="button" class="btn btn--primary dev-console__send" data-console-send>
-                        {{ translate('send') }}
-                    </button>
-                    <span class="dev-muted dev-console__tier" data-console-tier></span>
-                </div>
-
-                <div class="dev-console__result" data-console-result hidden>
-                    <h4 class="dev-subhead">
-                        <span data-console-status></span>
-                        <small class="dev-muted"><span data-console-duration></span>ms</small>
-                    </h4>
-                    <pre class="dev-code"><code data-console-body></code></pre>
-                    <p class="dev-note">{{ translate('secrets_are_removed_from_what_is_shown_here') }}</p>
-                </div>
-            </div>
-        </x-k.card>
-        @endif
-
-        {{-- What it actually answers with. Nothing in this API declares a response type — the
-             controllers return JSON directly — so the only honest source is what the endpoint has
-             been seen answering. Keys and types are recorded; no value ever is. --}}
-        <x-k.card :title="translate('what_it_answers_with')">
-            @forelse ($endpoint['observed'] ?? [] as $observed)
-                <h4 class="dev-subhead">
-                    {{ $observed['method'] }} · {{ $observed['status'] }}
-                    <small class="dev-muted">
-                        {{ translate('observed_from') }} {{ number_format($observed['samples']) }}
-                        {{ translate('real_response_s_most_recently') }} {{ $observed['last_seen_at'] }}
-                    </small>
-                </h4>
-                <pre class="dev-code"><code>{{ json_encode($observed['shape'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</code></pre>
-            @empty
-                <x-k.empty
-                    :title="translate('not_observed_yet')"
-                    :text="translate('this_endpoint_has_not_been_called_since_response_shapes_started_being_recorded_so_nothing_is_claimed_about_what_it_returns')" />
-            @endforelse
-            <p class="dev-note">
-                {{ translate('keys_and_types_only_no_value_from_any_response_is_stored') }}
-            </p>
-        </x-k.card>
-
-        <div class="dev-grid dev-grid--2">
-            <x-k.card :title="translate('live_usage')">
-                @if ($endpoint['health']['measured'] ?? false)
-                    <div class="dev-metrics">
-                        <div><span class="k-num">{{ number_format($endpoint['health']['hits']) }}</span><small>{{ translate('requests') }} · {{ $endpoint['health']['range'] }}</small></div>
-                        <div><span class="k-num">{{ $endpoint['health']['error_rate'] }}%</span><small>{{ translate('errors') }}</small></div>
-                        <div><span class="k-num">{{ $endpoint['health']['p95'] ?? '—' }}<i>ms</i></span><small>p95</small></div>
-                        <div><span class="k-num">{{ $endpoint['health']['avg'] ?? '—' }}<i>ms</i></span><small>{{ translate('average') }}</small></div>
-                    </div>
-                    @if ($endpoint['health']['last_error'] ?? null)
-                        <p class="dev-warn">
-                            {{ translate('last_error') }}: <code>{{ $endpoint['health']['last_error']['type'] }}</code>
-                            — {{ $endpoint['health']['last_error']['message'] }}
-                        </p>
-                    @endif
-                @else
-                    <x-k.empty
-                        :title="translate('no_traffic_recorded')"
-                        :text="$endpoint['health']['reason']['note'] ?? null ?? translate('nothing_has_called_this_endpoint_in_the_measured_window')" />
-                @endif
-
-                {{-- These numbers are a summary of what Monitoring recorded; the evidence behind
-                     them — the individual slow requests, the failures — lives there, and having to
-                     go and find the route by hand is the difference between a link and a search. --}}
-                <p class="dev-note dev-note--links">
-                    <a href="{{ route('admin.monitoring.section', ['section' => 'traces', 'route' => $endpoint['path'], 'range' => '24h']) }}">
-                        {{ translate('traced_requests_for_this_route') }}
-                    </a>
-                    ·
-                    <a href="{{ route('admin.monitoring.section', ['section' => 'requests', 'range' => '24h']) }}">
-                        {{ translate('all_route_timings') }}
-                    </a>
-                    ·
-                    <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'route' => $endpoint['path'], 'status' => 'all', 'range' => '24h']) }}">
-                        {{ translate('errors_on_this_route') }}
-                    </a>
-                </p>
-            </x-k.card>
-
-            <x-k.card :title="translate('can_this_be_removed')">
-                <p class="{{ ($endpoint['removal']['safe'] ?? null) === false ? 'dev-warn' : 'dev-note' }}">
-                    {{ $endpoint['removal']['message'] }}
-                </p>
-
-                @if ($endpoint['callers']['measured'] ?? false)
-                    <h4 class="dev-subhead">{{ translate('app_versions_calling_this_shop') }}</h4>
-                    {{-- Named for what it measures. A session records the app version it came from,
-                         not the endpoints it called, so this is the shop's version mix and not this
-                         endpoint's — and a removal decision has to be made on the traffic figures
-                         above, which are per-route. --}}
-                    <p class="dev-muted">{{ $endpoint['callers']['note'] ?? '' }}</p>
-                    <ul class="dev-list">
-                        @foreach ($endpoint['callers']['versions'] as $caller)
-                            <li><span>{{ $caller['version'] }}</span><strong>{{ $caller['share'] }}%</strong></li>
-                        @endforeach
-                    </ul>
-                @else
-                    <p class="dev-muted">{{ $endpoint['callers']['reason']['remedy'] ?? null ?? translate('app_versions_are_not_being_recorded') }}</p>
-                @endif
-            </x-k.card>
-        </div>
-
-        @if ($endpoint['changes'] !== [] || $endpoint['related'] !== [])
-            <div class="dev-grid dev-grid--2">
                 @if ($endpoint['changes'] !== [])
-                    <x-k.card :title="translate('history')">
+                    <section class="k-pane k-page" id="history">
+                        <h2>{{ translate('what_changed_about_it') }}</h2>
                         @foreach ($endpoint['changes'] as $change)
-                            <div class="dev-change dev-change--{{ $change->severity }}">
-                                <span class="dev-change__badge">{{ translate($change->change_type) }}</span>
-                                <div>
-                                    <small>{{ $change->detail }}</small>
-                                    <span class="dev-muted">{{ \Carbon\Carbon::parse($change->detected_at)->diffForHumans() }}</span>
-                                </div>
-                            </div>
+                            @include('admin-views.telemetry.developer._change', ['change' => $change])
                         @endforeach
-                    </x-k.card>
+                    </section>
                 @endif
 
                 @if ($endpoint['related'] !== [])
-                    <x-k.card :title="translate('related_endpoints')">
+                    <section class="k-pane k-page" id="near">
+                        <h2>{{ translate('near_it') }}</h2>
                         @foreach ($endpoint['related'] as $related)
-                            <a class="dev-related" href="{{ route('admin.developer.endpoint', ['id' => $related['id']]) }}">
-                                <span class="dev-method dev-method--{{ strtolower($related['methods'][0] ?? 'get') }}">{{ $related['methods'][0] ?? 'GET' }}</span>
-                                <code>{{ $related['path'] }}</code>
+                            <a class="k-near" dir="ltr" href="{{ route('admin.developer.endpoint', ['id' => $related['id']]) }}">
+                                @include('admin-views.telemetry.developer._verb', ['method' => count($related['methods']) > 3 ? 'ANY' : ($related['methods'][0] ?? 'GET')])
+                                @include('admin-views.telemetry.developer._address', ['path' => $related['path']])
                             </a>
                         @endforeach
-                    </x-k.card>
+                    </section>
                 @endif
             </div>
-        @endif
+
+            <aside class="k-reading__desk">
+                <section class="k-well k-well--tongues" data-k-tongues aria-label="{{ translate('code') }}">
+                    <div class="k-well__tongues" role="tablist" dir="ltr">
+                        @foreach ($endpoint['examples'] as $exampleKey => $example)
+                            <button type="button" role="tab" id="tongue-{{ $exampleKey }}" aria-controls="said-{{ $exampleKey }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}">{{ \Illuminate\Support\Str::before($example['label'], ' / ') }}</button>
+                        @endforeach
+                    </div>
+                    @foreach ($endpoint['examples'] as $exampleKey => $example)
+                        <div class="k-well__in" dir="ltr" role="tabpanel" id="said-{{ $exampleKey }}" aria-labelledby="tongue-{{ $exampleKey }}" @if (!$loop->first) hidden @endif>
+                            <pre tabindex="0"><code id="code-{{ $exampleKey }}" data-k-code="{{ $exampleKey }}">{{ $example['code'] }}</code></pre>
+                            <button type="button" class="k-round" data-k-copy="{{ $example['code'] }}" data-k-copied="{{ translate('Copied') }}" title="{{ translate('copy') }}" aria-label="{{ translate('copy') }}"><x-k.icon name="copy" :size="16" /></button>
+                        </div>
+                    @endforeach
+                </section>
+
+                {{-- The one part of this page that does something. Whether a request may be sent is decided by the server, and once more when it is sent; this only draws it. --}}
+                @php($methods = array_keys($endpoint['console']))
+                <section class="k-pane k-page" id="dev-console">
+                    <h2>{{ translate('try_it') }}</h2>
+                    @if (!($mayUseConsole ?? true))
+                        <p class="k-note">{{ translate('you_may_read_the_manual_but_sending_requests_needs_a_right_of_its_own_ask_the_owner_for_it') }}</p>
+                    @else
+                        <form class="k-trying" data-console
+                              data-url="{{ route('admin.developer.try', ['id' => $endpoint['id']]) }}"
+                              data-verdicts="{{ json_encode($endpoint['console']) }}"
+                              data-k-writes="{{ translate('this_writes_into_the_real_shop') }}"
+                              data-k-refused="{{ translate('the_console_will_not_send_this_request') }}"
+                              data-k-broken="{{ translate('the_request_did_not_get_through') }}">
+                            @csrf
+                            <label class="k-trying__how" @if (count($methods) < 2) hidden @endif>
+                                <span>{{ translate('method') }}</span>
+                                <select class="form-control form-select" data-console-method>
+                                    @foreach ($methods as $method)
+                                        <option value="{{ $method }}">{{ $method }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <div class="k-trying__no" data-console-refusal hidden>
+                                <x-k.icon name="lock" :size="18" /><p></p>
+                                <a href="{{ route('admin.developer.section', ['section' => 'settings']) }}" hidden>{{ translate('what_the_console_may_do') }}</a>
+                            </div>
+                            <div data-console-form>
+                                @foreach ($endpoint['path_parameters'] as $parameter)
+                                    <label><span><code dir="ltr">{{ $parameter['name'] }}</code>@if ($parameter['required'] ?? true) <b aria-label="{{ translate('required') }}">*</b>@endif</span><input type="text" class="form-control" dir="auto" data-console-path="{{ $parameter['name'] }}" @required($parameter['required'] ?? true)></label>
+                                @endforeach
+                                @foreach ($endpoint['body'] as $field)
+                                    <label><span><code dir="ltr">{{ $field['name'] }}</code>@if (!empty($field['required'])) <b aria-label="{{ translate('required') }}">*</b>@endif</span><input type="text" class="form-control" dir="auto" data-console-field="{{ $field['name'] }}" placeholder="{{ Words::ofType(type: $field['type'], format: $field['format'] ?? null) }}"></label>
+                                @endforeach
+                                <label><span>{{ translate('the_key_if_it_needs_one') }}</span><input type="password" class="form-control" dir="ltr" autocomplete="off" data-console-token><small>{{ translate('it_is_used_once_and_kept_nowhere') }}</small></label>
+                                <label data-console-confirm-field hidden><span>{{ translate('type_the_method_to_confirm') }}</span><input type="text" class="form-control" dir="ltr" autocomplete="off" data-console-confirm placeholder="{{ $methods[0] ?? 'POST' }}"></label>
+                                <p class="k-trying__go"><button type="submit" class="k-btn k-btn--primary" data-console-send><x-k.icon name="send" :size="16" /> {{ translate('send') }}</button> <span data-console-tier></span></p>
+                            </div>
+                            <div class="k-trying__said" data-console-result aria-live="polite" hidden>
+                                <h3><b class="k-num" data-console-status></b> <small dir="ltr"><span data-console-duration></span> ms</small></h3>
+                                <div class="k-well"><div class="k-well__in" dir="ltr"><pre tabindex="0"><code data-console-body data-k-code="json"></code></pre></div></div>
+                                <p class="k-note">{{ translate('keys_and_secrets_are_taken_out_before_anything_is_shown') }}</p>
+                            </div>
+                        </form>
+                    @endif
+                </section>
+            </aside>
+        </div>
     </div>
 @endsection
-
-@push('script')
-<script>
-    // Tabs and copy buttons. Deliberately no framework: this page is a reference a developer
-    // reads, and it should render instantly on a slow connection in a hotel.
-    document.querySelectorAll('[data-dev-tabs]').forEach(function (tabs) {
-        tabs.addEventListener('click', function (event) {
-            var tab = event.target.closest('[data-tab]');
-            if (!tab) return;
-            var root = tabs.parentElement;
-            root.querySelectorAll('[data-tab]').forEach(function (item) { item.classList.remove('is-active'); });
-            root.querySelectorAll('[data-panel]').forEach(function (panel) { panel.classList.remove('is-active'); });
-            tab.classList.add('is-active');
-            var panel = root.querySelector('[data-panel="' + tab.dataset.tab + '"]');
-            if (panel) panel.classList.add('is-active');
-        });
-    });
-
-    // The console. It does not decide anything: every refusal below was decided on the server and
-    // is decided AGAIN there when send is pressed, so a console with its buttons re-enabled from a
-    // developer console is a console that still cannot send what it may not send.
-    (function () {
-        var root = document.querySelector('[data-console]');
-        if (!root) return;
-
-        var verdicts = JSON.parse(root.dataset.verdicts || '{}');
-        var methodSelect = root.querySelector('[data-console-method]');
-        var refusal = root.querySelector('[data-console-refusal]');
-        var form = root.querySelector('[data-console-form]');
-        var confirmField = root.querySelector('[data-console-confirm-field]');
-        var tierLabel = root.querySelector('[data-console-tier]');
-        var result = root.querySelector('[data-console-result]');
-
-        function verdict() {
-            return verdicts[methodSelect.value] || {allowed: false};
-        }
-
-        function render() {
-            var current = verdict();
-
-            form.hidden = !current.allowed;
-            refusal.hidden = !!current.allowed;
-            confirmField.hidden = !current.needs_confirmation;
-            tierLabel.textContent = current.tier === 'write' ? '{{ translate('this_writes_to_the_live_shop') }}' : '';
-
-            if (!current.allowed) {
-                refusal.textContent = current.message
-                    || '{{ translate('the_console_will_not_send_this_request') }}';
-                if (current.remedy) refusal.textContent += ' — ' + current.remedy;
-            }
-        }
-
-        methodSelect.addEventListener('change', render);
-        render();
-
-        root.querySelector('[data-console-send]').addEventListener('click', function (button) {
-            var payload = {};
-            root.querySelectorAll('[data-console-field]').forEach(function (input) {
-                if (input.value !== '') payload[input.dataset.consoleField] = input.value;
-            });
-
-            var path = {};
-            root.querySelectorAll('[data-console-path]').forEach(function (input) {
-                path[input.dataset.consolePath] = input.value;
-            });
-
-            var token = root.querySelector('[data-console-token]');
-            var confirm = root.querySelector('[data-console-confirm]');
-
-            fetch(root.dataset.url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({
-                    method: methodSelect.value,
-                    path: path,
-                    payload: payload,
-                    token: token.value,
-                    confirm: confirm.value
-                })
-            }).then(function (response) {
-                return response.json().then(function (data) { return {status: response.status, data: data}; });
-            }).then(function (answer) {
-                // The token is used for one request and is not kept around afterwards, in the page
-                // any more than on the server.
-                token.value = '';
-
-                result.hidden = false;
-
-                if (!answer.data.ok) {
-                    root.querySelector('[data-console-status]').textContent = answer.status;
-                    root.querySelector('[data-console-duration]').textContent = '0';
-                    root.querySelector('[data-console-body]').textContent =
-                        (answer.data.message || '') + (answer.data.remedy ? ' — ' + answer.data.remedy : '');
-                    return;
-                }
-
-                var sent = answer.data.response;
-                root.querySelector('[data-console-status]').textContent = sent.status;
-                root.querySelector('[data-console-duration]').textContent = sent.duration_ms;
-                root.querySelector('[data-console-body]').textContent = sent.json !== null
-                    ? JSON.stringify(sent.json, null, 2)
-                    : (sent.text || '');
-            }).catch(function () {
-                result.hidden = false;
-                root.querySelector('[data-console-body]').textContent =
-                    '{{ translate('the_console_request_did_not_complete') }}';
-            });
-        });
-    })();
-
-    document.querySelectorAll('[data-copy-target]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var source = document.getElementById(button.dataset.copyTarget);
-            if (!source) return;
-            navigator.clipboard.writeText(source.textContent).then(function () {
-                var original = button.textContent;
-                button.textContent = '✓';
-                setTimeout(function () { button.textContent = original; }, 1200);
-            });
-        });
-    });
-</script>
-@endpush

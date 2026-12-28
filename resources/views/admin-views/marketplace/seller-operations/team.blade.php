@@ -3,7 +3,7 @@
 @section('title', translate('seller_staff'))
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('seller_staff')" :subtitle="translate('who_can_act_as_a_shop_besides_its_owner')" />
         @include('admin-views.marketplace.seller-operations._nav')
@@ -30,8 +30,8 @@
                                         <p class="k-crew__seen">
                                             @if ($member->status !== 'active')<b>{{ translate($member->status) }}</b>@endif
                                             {{-- Whether a token exists, never its value. --}}
-                                            {{ translate(!empty($member->auth_token) ? 'is_signed_in' : 'not_signed_in') }}
-                                            <span>{{ translate('last_login') }}: {{ $member->last_login_at ? dateForItsReaders($member->last_login_at, 'j M Y') : translate('not_yet') }}</span>
+                                            @if (! empty($member->auth_token)){{ translate('is_signed_in') }}@elseif ($member->last_login_at === null){{ translate('never_signed_in') }}@endif
+                                            @if ($member->last_login_at)<span>{{ translate('last_login') }}: {{ dateForItsReaders($member->last_login_at, 'j M Y') }}</span>@endif
                                         </p>
                                     </div>
                                 </li>

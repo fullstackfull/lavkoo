@@ -3,15 +3,17 @@
         "name": "Chat",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "The file holds nothing at all and no controller, route or page names it, so there is no page here to compose"
     },
     "resources/views/admin-views/delivery-man/earning-statement/_order-status-history.blade.php": {
         "name": "Earning statement: order status history",
         "kind": "window",
         "address": "/admin/delivery-man/ajax-order-status-history/100161",
         "seen by": "the head office",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The steps of one order under each other with the time and the reason of each, in the window of the road"
     },
     "resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php": {
         "name": "Order History Log",
@@ -21,13 +23,10 @@
         "windows": [
             "exampleModalLong"
         ],
-        "forms": [
-            "to its own address"
-        ],
         "tables": 1,
-        "fields": 1,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road of one rider: every order on them lies as a box on the stretch of days it has been out, and each order of the list shows how far it came"
     },
     "resources/views/admin-views/delivery-man/earning-statement/collect-cash.blade.php": {
         "name": "Collect Cash",
@@ -37,10 +36,10 @@
         "forms": [
             "admin.delivery-man.cash-receive"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The counter where a rider hands over cash: count first, write the sum, read what stays with them, and under it what was written in their book"
     },
     "resources/views/admin-views/delivery-man/earning-statement/earning.blade.php": {
         "name": "Earning",
@@ -51,9 +50,10 @@
             "to its own address"
         ],
         "tables": 1,
-        "fields": 9,
-        "old look": 13,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the rider earned, with what may be withdrawn, what was and what they hold, over the orders it came from; states and payment stand open as ticks"
     },
     "resources/views/admin-views/delivery-man/earning-statement/overview.blade.php": {
         "name": "Earning Statement",
@@ -61,14 +61,15 @@
         "address": "/admin/delivery-man/earning-statement-overview/1",
         "seen by": "the head office",
         "windows": [
-            "exampleModal"
+            "take-cash"
         ],
         "forms": [
-            "to its own address"
+            "admin.delivery-man.cash-receive"
         ],
-        "fields": 1,
-        "old look": 5,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The pass of the rider on its lanyard beside the money between us: a satchel with the cash of the shop, a jar with what they earned in its layers, and the bank card they are paid on; the cash is taken over in a window with the counted sum"
     },
     "resources/views/admin-views/delivery-man/edit.blade.php": {
         "name": "Update Delivery Man",
@@ -83,8 +84,9 @@
         ],
         "fields": 9,
         "uploads": 1,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same sheet for a rider we know, with the papers that are kept on the desk and the pass they wear beside it"
     },
     "resources/views/admin-views/delivery-man/emergency-contact.blade.php": {
         "name": "Emergency Contact",
@@ -99,10 +101,10 @@
             "admin.delivery-man.emergency-contact.ajax-status-change",
             "admin.delivery-man.emergency-contact.destroy"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An address book lying open: the numbers a rider can call on one leaf, each called, shown or hidden from here, and a new one written on the other"
     },
     "resources/views/admin-views/delivery-man/index.blade.php": {
         "name": "Add New Delivery Man",
@@ -117,8 +119,9 @@
         ],
         "fields": 9,
         "uploads": 1,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Somebody new on the road: who they are, their papers laid on a desk, and a key that is cut while the password is typed; beside it their pass is printed with every key"
     },
     "resources/views/admin-views/delivery-man/list.blade.php": {
         "name": "Deliveryman List",
@@ -131,8 +134,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A night road drawn from today's orders: one scooter per rider out with orders, its box as high as what they carry; the four figures over it (on the road, ready, off their shift, stopped) are the filters of the list. Under it the cash the riders have on them, a pouch per money, and rows where each rider's orders lie as parcels by how long they are out."
     },
     "resources/views/admin-views/delivery-man/partials/_update-emergency-contact.blade.php": {
         "name": "Partials: update emergency contact",
@@ -142,7 +146,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The window in which one number of the address book is changed"
     },
     "resources/views/admin-views/delivery-man/rating.blade.php": {
         "name": "Delivery man Review",
@@ -152,17 +157,18 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 4,
-        "old look": 16,
-        "state": "waits"
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What customers said of the rider: the mean and its spread, then their words as the largest thing, with stars alone said as such"
     },
     "resources/views/admin-views/delivery-man/view.blade.php": {
         "name": "Delivery man: view",
         "kind": "page",
         "tables": 1,
         "old look": 15,
-        "state": "waits"
+        "state": "apart",
+        "why": "An older page of one rider that no controller shows any more; the file of a rider is the overview and the three pages beside it"
     },
     "resources/views/admin-views/delivery-man/withdraw/_details.blade.php": {
         "name": "Withdraw: details",
@@ -171,8 +177,9 @@
             "admin.delivery-man.withdraw-update-status"
         ],
         "fields": 4,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The slip out of the envelope: the sum on torn paper, the account it goes to, who asks, and the answer with its note"
     },
     "resources/views/admin-views/delivery-man/withdraw/index.blade.php": {
         "name": "Withdraw Request",
@@ -186,8 +193,9 @@
             "to its own address"
         ],
         "tables": 1,
-        "fields": 2,
-        "old look": 8,
-        "state": "waits"
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Pay envelopes for the riders who wait, the oldest first, with the sum in the window; an envelope opens in a drawer where it is paid or refused, and what was decided stands under them as a list"
     }
 }

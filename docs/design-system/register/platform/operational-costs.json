@@ -66,7 +66,8 @@
         "tables": 1,
         "fields": 12,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A bound book: a ribbon for every state hangs over the page with its amount, a margin runs down it, each day is a heading, and each line says where it came from."
     },
     "resources/views/admin-views/operational-costs/entries/show.blade.php": {
         "name": "Cost entry",
@@ -79,10 +80,11 @@
             "admin.operational-costs.entries.resolve",
             "admin.operational-costs.entries.reverse"
         ],
-        "tables": 3,
+        "tables": 2,
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A voucher torn from the book with its stamp, the way it came beside it, the squared paper it was worked out on, and what can be done as openable parts."
     },
     "resources/views/admin-views/operational-costs/index.blade.php": {
         "name": "Operational costs overview",
@@ -92,10 +94,11 @@
         "forms": [
             "admin.operational-costs.index"
         ],
-        "tables": 2,
+        "tables": 1,
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The costs of a month as a rack of vials, one per kind, filled solid where settled and hatched where still estimated; beside it the five things that wait, under it what stays, who made it, why costs are missing, and the pile of cost books."
     },
     "resources/views/admin-views/operational-costs/invoices/create.blade.php": {
         "name": "Add an invoice",
@@ -108,7 +111,8 @@
         "tables": 1,
         "fields": 25,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The invoice copied down where things stand on the paper, its lines added up beside it on a spirit level while one types."
     },
     "resources/views/admin-views/operational-costs/invoices/index.blade.php": {
         "name": "Invoices and reconciliation",
@@ -118,10 +122,10 @@
         "forms": [
             "admin.operational-costs.invoices.index"
         ],
-        "tables": 1,
         "fields": 9,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The post: every invoice looks out of its cover, further out while somebody still has to say yes to it, with its lines as a strip of matched, partly matched and unmatched."
     },
     "resources/views/admin-views/operational-costs/invoices/show.blade.php": {
         "name": "Invoice",
@@ -135,10 +139,10 @@
             "admin.operational-costs.invoices.resolve",
             "admin.operational-costs.invoices.void"
         ],
-        "tables": 4,
         "fields": 3,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A pair of scales leans by what is asked beyond what was counted; below it each line of the company lies beside ours with the difference lit and decided in place."
     },
     "resources/views/admin-views/operational-costs/product-costs/index.blade.php": {
         "name": "Product costs",
@@ -172,7 +176,8 @@
         "tables": 1,
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The falls on the night stage: from what was sold, every kind of cost taken off step by step, down to what stays, with the five figures beside it; below, each product, sale, channel or provider with a bar of what it keeps."
     },
     "resources/views/admin-views/operational-costs/profit/order.blade.php": {
         "name": "Profit of a sale",
@@ -182,10 +187,11 @@
         "forms": [
             "admin.operational-costs.returns.decide"
         ],
-        "tables": 3,
+        "tables": 1,
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One sale: its receipt on paper lapping over the night stage where the same money falls step by step to what stays; below the components weighed against one another and the entries behind them, and the returned units with their decision."
     },
     "resources/views/admin-views/operational-costs/reports/index.blade.php": {
         "name": "Cost reports",

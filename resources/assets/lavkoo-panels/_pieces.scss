@@ -7,17 +7,19 @@
 select.k-pick {
   -webkit-appearance: none;
   appearance: none;
+  field-sizing: content;
+  text-overflow: ellipsis;
   padding-inline-end: 38px;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
-  background-size: 5px 5px;
+  background-image: var(--p-chevron);
+  background-size: 12px;
   background-repeat: no-repeat;
-  background-position: calc(100% - 21px) 55%, calc(100% - 16px) 55%;
+  background-position: calc(100% - 15px) 50%;
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
-[dir="rtl"] select.k-pick { background-position: 16px 55%, 21px 55%; }
+[dir="rtl"] select.k-pick { background-position: 15px 50%; }
 .k-pick--small { min-height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; }
-select.k-pick--small { padding-inline-end: 30px; background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; }
-[dir="rtl"] select.k-pick--small { background-position: 12px 55%, 17px 55%; }
+select.k-pick--small { padding-inline-end: 30px; background-size: 11px; background-position: calc(100% - 11px) 50%; }
+[dir="rtl"] select.k-pick--small { background-position: 11px 50%; }
 
 // a day written out in words, with the browser's calendar behind it
 .k-day { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; padding: 0 16px; border-radius: 20px; background: var(--p-fill); font-size: 14px; line-height: 1.3; white-space: nowrap; color: var(--p-muted); cursor: pointer; transition: background-color var(--p-fast);

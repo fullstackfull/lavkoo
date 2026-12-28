@@ -11,7 +11,7 @@
 @endphp
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('seller_automation')" :subtitle="translate('rules_the_shops_wrote_and_what_they_do_while_nobody_looks')" />
         @include('admin-views.marketplace.seller-operations._nav')
@@ -75,7 +75,7 @@
                                 <bdi>{{ $row->subject_label ?? ($row->subject_type . ' #' . $row->subject_id) }}</bdi>
                                 @if ($row->before || $row->after)
                                     @foreach (WordsOfTheShopsTools::changed(before: $row->before, after: $row->after) as $change)
-                                        <span class="k-willdo__change">{{ $change['what'] }}: <s>{{ $change['from'] }}</s><x-k.icon name="arrow-end" :size="14" /><b>{{ $change['to'] }}</b></span>
+                                        <span class="k-willdo__change">{{ $change['what'] }}: <s>{{ $change['from'] }}</s><x-k.icon name="arrow-end" :size="14" directional /><b>{{ $change['to'] }}</b></span>
                                     @endforeach
                                 @endif
                                 @if ($row->reason)<small>{{ translate($row->reason) }}</small>@endif

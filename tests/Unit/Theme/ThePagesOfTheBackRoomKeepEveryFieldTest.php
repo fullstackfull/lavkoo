@@ -78,4 +78,15 @@ class ThePagesOfTheBackRoomKeepEveryFieldTest extends TestCase
             $this->assertStringContainsString("env('$secret') ? '••••••••' : ''", $page);
         }
     }
+
+    public function test_the_code_of_every_search_engine_still_has_its_field(): void
+    {
+        $page = file_get_contents(resource_path('views/admin-views/seo-settings/web-master-tool.blade.php'));
+
+        foreach (['google_search_console_code', 'bing_webmaster_code', 'baidu_webmaster_code', 'yandex_webmaster_code'] as $field) {
+            $this->assertStringContainsString("'$field' => ['", $page);
+        }
+        $this->assertStringContainsString('@foreach ($engines as $field => ', $page);
+        $this->assertStringContainsString('name="{{ $field }}" id="{{ $field }}" value="{{ $webMasterToolData[$field] }}"', $page);
+    }
 }

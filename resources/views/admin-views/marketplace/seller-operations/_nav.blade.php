@@ -4,13 +4,13 @@
      *
      * Counts on the tabs rather than only on the overview: an operator who has
      * navigated away from the overview should still be able to see that three
-     * rules are stopped without going back for it. A count is omitted rather
-     * than shown as zero where the table does not exist, because "not installed"
-     * and "none" call for different actions.
+     * rules are stopped without going back for it. A count says how many wait,
+     * so nothing stands where none does: a zero beside "staff" reads as if a
+     * shop had nobody.
      */
     $summary = $summary ?? [];
     $countFor = fn (string $key) => ($summary[$key]['installed'] ?? false)
-        ? ($summary[$key]['attention'] ?? 0)
+        ? (($summary[$key]['attention'] ?? 0) ?: null)
         : null;
 @endphp
 

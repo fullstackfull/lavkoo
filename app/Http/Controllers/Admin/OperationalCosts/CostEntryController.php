@@ -16,6 +16,7 @@ use App\Models\OperationalCostInvoiceItem;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\OperationalCosts\CostLedger;
+use App\Services\OperationalCosts\Reports\ProductNames;
 use App\Services\OperationalCosts\Support\Money;
 use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -39,7 +40,7 @@ class CostEntryController extends Controller
     /** The order the totals are listed in: what is still an estimate first, what is settled next, what is in doubt or absent last. */
     private const SUMMARY_ORDER = [CostState::Estimated, CostState::Actual, CostState::Reconciled, CostState::Disputed, CostState::Missing];
 
-    public function __construct(private readonly CostLedger $ledger)
+    public function __construct(private readonly CostLedger $ledger, private readonly ProductNames $productNames)
     {
     }
 
@@ -78,6 +79,7 @@ class CostEntryController extends Controller
                 ->where('cost_component', $record->cost_component)->where('slot_key', '!=', $record->slot_key)
                 ->orderBy('id')->limit(self::RELATED_LIMIT)->get(),
             'contract' => $record->contract_id === null ? null : OperationalCostContract::find($record->contract_id),
+            'products' => $this->productNames->lookup($record->allocations->pluck('product_id')),
             'invoiceId' => $invoiceItem?->invoice_id,
             'approver' => $record->approved_by === null ? null : Admin::find($record->approved_by)?->name,
             'account' => $record->account_id === null ? null : SalesChannelAccount::find($record->account_id)?->name,

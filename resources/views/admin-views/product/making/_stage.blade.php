@@ -29,7 +29,7 @@
                 <div class="k-stage__photo">
                     <img data-k-mirror-picture="image" src="{{ $product ? getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') : '' }}" alt="" @unless ($product) hidden @endunless>
                     <x-k.icon name="image" :size="30" />
-                    <span class="k-stage__off" data-k-stage-off hidden><bdi dir="ltr"></bdi></span>
+                    <span class="k-stage__off" data-k-stage-off @if ($met['off'] === null) hidden @endif><bdi dir="ltr">{{ $met['off'] }}</bdi></span>
                     <span class="k-stage__gone" data-k-stage-gone hidden>{{ translate('sold_out') }}</span>
                 </div>
                 <div class="k-stage__says">
@@ -51,6 +51,13 @@
                 <b class="k-num" data-k-stage-left>0</b>
                 <span data-k-stage-state></span>
                 <small>{{ translate('low_from') }} <bdi class="k-num">{{ $limit }}</bdi></small>
+            </figcaption>
+        </figure>
+        <figure class="k-stage__handed" data-k-stage-handed hidden>
+            <div class="k-stage__papers" data-k-stage-papers aria-hidden="true"></div>
+            <figcaption>
+                <b>{{ translate('the_file') }}</b>
+                <span data-k-mirror="digital_product_type"></span>
             </figcaption>
         </figure>
     </div>

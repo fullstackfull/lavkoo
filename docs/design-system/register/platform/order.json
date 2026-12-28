@@ -2,9 +2,10 @@
     "resources/views/admin-views/order/invoice.blade.php": {
         "name": "Order: invoice",
         "kind": "paper",
-        "tables": 17,
-        "old look": 11,
-        "state": "waits"
+        "tables": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "an A4 sheet, black on white: mark and number, a strip of facts with the total, three parties side by side, numbered goods whose heading returns on every sheet, sums beside the room for a stamp, page of pages at the foot"
     },
     "resources/views/admin-views/order/list.blade.php": {
         "name": "Order List",
@@ -20,7 +21,7 @@
             "admin.orders.list"
         ],
         "tables": 1,
-        "fields": 16,
+        "fields": 17,
         "old look": 0,
         "state": "composed",
         "composed": "The road of the orders over the list: every state is a halt with its number, what went back leaves the road below it, and a halt filters the list; a row opens its order beside the table."

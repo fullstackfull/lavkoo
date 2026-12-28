@@ -3,7 +3,7 @@
     <x-k.field :label="translate('campaign_name')" name="name" :required="true">
         <input type="text" class="k-input" id="name" name="name" value="{{ old('name') }}" required maxlength="191" placeholder="{{ translate('eg_ramadan_whatsapp_broadcast') }}">
     </x-k.field>
-    <x-k.field :label="translate('destination')" name="destination_url" :required="true" :hint="translate('the_destination_must_be_on_this_shop') . ': ' . implode(' · ', $data['allowed_hosts'])">
+    <x-k.field :label="translate('destination')" name="destination_url" :required="true" :error="$errors->first('destination_url') ?: null" :hint="translate('the_destination_must_be_on_this_shop') . ': ' . implode(', ', $data['allowed_hosts'])">
         <input type="url" class="k-input" id="destination_url" name="destination_url" value="{{ old('destination_url') }}" required placeholder="https://…" dir="ltr">
     </x-k.field>
 </div>

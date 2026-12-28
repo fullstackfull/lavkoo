@@ -17,6 +17,7 @@ use App\Services\Coupon\CouponsByTheirDays;
 use App\Services\CouponService;
 use App\Services\DiscountShares\DiscountAgreements;
 use App\Services\DiscountShares\PlatformOffers;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Staff\PickerChoices;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -66,7 +67,8 @@ class CouponController extends BaseController
         if (in_array(requestString('days'), CouponsByTheirDays::ALL, true)) {
             $filters['days'] = requestString('days');
         }
-        $coupons = $this->couponRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, dataLimit: PagedList::sizeOrTheShopsDefault());
+        $sorting = $this->orderOfTheCoupons(request: $request);
+        $coupons = $this->couponRepo->getListWhere(orderBy: $sorting->orderBy(otherwise: []), searchValue: requestString('searchValue') ?: null, filters: $filters, dataLimit: PagedList::sizeOrTheShopsDefault());
         $customers = $this->pickerChoices->customers(request: request(), everybody: ['id' => 0, 'text' => translate('All_Customer')]);
         $ofThePlatform = Coupon::query()->where('added_by', 'admin');
 
@@ -75,7 +77,13 @@ class CouponController extends BaseController
             'customers' => $customers,
             'howMany' => CouponsByTheirDays::count(coupons: $ofThePlatform),
             'endingFirst' => CouponsByTheirDays::endingFirst(coupons: $ofThePlatform),
+            'sorting' => $sorting,
         ]);
+    }
+
+    private function orderOfTheCoupons(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(request: $request, columns: ['used' => ['order_count', OrderOfAList::FIGURES], 'ends' => ['expire_date', OrderOfAList::LAST_DAYS]]);
     }
 
     /** Which shops agreed to pay a part of the platform's discounts. Read only: an answer is the shop's own to give, in its panel or its app. */
@@ -317,7 +325,7 @@ class CouponController extends BaseController
 
     public function exportList(Request $request): BinaryFileResponse
     {
-        $coupons = $this->couponRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: ['added_by' => 'admin'], dataLimit: 'all');
+        $coupons = $this->couponRepo->getListWhere(orderBy: $this->orderOfTheCoupons(request: $request)->orderBy(otherwise: []), searchValue: requestString('searchValue') ?: null, filters: ['added_by' => 'admin'], dataLimit: 'all');
         return Excel::download(new CouponListExport([
             'coupon' => $coupons,
             'search' => $request['searchValue'],

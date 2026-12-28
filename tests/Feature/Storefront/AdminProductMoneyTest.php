@@ -130,15 +130,15 @@ class AdminProductMoneyTest extends TestCase
             callback: fn (): array => PriceAsItIsMet::of(unitPrice: $price, discount: $discount, discountType: $type),
         );
 
-        $this->assertSame(['price' => 'SAR175.00', 'before' => 'SAR200.00', 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 200, discount: 12.5, discountType: 'percent'));
-        $this->assertSame(['price' => 'SAR188.00', 'before' => 'SAR200.00', 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 200, discount: 12, discountType: 'flat'));
-        $this->assertSame(['price' => 'KD12.345', 'before' => null, 'sign' => 'KD'], $met('KW', 12.345, 0, 'percent'));
-        $this->assertSame(['price' => 'KD11.345', 'before' => 'KD12.345', 'sign' => 'KD'], $met('KW', 12.345, 1, 'flat'));
+        $this->assertSame(['price' => 'SAR175.00', 'before' => 'SAR200.00', 'off' => '−12.5%', 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 200, discount: 12.5, discountType: 'percent'));
+        $this->assertSame(['price' => 'SAR188.00', 'before' => 'SAR200.00', 'off' => '−SAR12.00', 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 200, discount: 12, discountType: 'flat'));
+        $this->assertSame(['price' => 'KD12.345', 'before' => null, 'off' => null, 'sign' => 'KD'], $met('KW', 12.345, 0, 'percent'));
+        $this->assertSame(['price' => 'KD11.345', 'before' => 'KD12.345', 'off' => '−KD1.000', 'sign' => 'KD'], $met('KW', 12.345, 1, 'flat'));
     }
 
     public function test_a_discount_larger_than_the_price_is_not_shown_as_a_price_below_nothing(): void
     {
-        $this->assertSame(['price' => 'SAR20.00', 'before' => null, 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 20, discount: 25, discountType: 'flat'));
+        $this->assertSame(['price' => 'SAR20.00', 'before' => null, 'off' => null, 'sign' => 'SAR'], PriceAsItIsMet::of(unitPrice: 20, discount: 25, discountType: 'flat'));
     }
 
     public function test_the_price_of_the_stage_is_asked_behind_the_doors_of_the_form_itself(): void
