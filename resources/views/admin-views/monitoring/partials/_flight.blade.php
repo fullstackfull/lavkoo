@@ -38,9 +38,14 @@
                 @php $from += $segment['share_pct']; @endphp
             @endforeach
         </svg>
+        @php $lastOnTheLine = null; @endphp
         @foreach ($stops as $number => $stop)
-            @php [$x, $y] = FlightPath::at(percent: $stop['left_pct']); @endphp
-            <span class="k-flight__stop {{ $stop['failed'] ? 'is-failed' : '' }}" style="--k-x: {{ $x }}%; --k-y: {{ $y }}%" data-k-tip="{{ $workOf($stop['kind']) }}  {{ InWords::took(milliseconds: $stop['duration_ms']) }}"><b class="k-num">{{ $number + 1 }}</b></span>
+            @php
+                [$x, $y] = FlightPath::at(percent: $stop['left_pct']);
+                $isCrowded = $lastOnTheLine !== null && $x - $lastOnTheLine < 9;
+                $lastOnTheLine = $isCrowded ? $lastOnTheLine : $x;
+            @endphp
+            <span class="k-flight__stop {{ $stop['failed'] ? 'is-failed' : '' }} {{ $isCrowded ? 'is-crowded' : '' }}" style="--k-x: {{ $x }}%; --k-y: {{ $y }}%" data-k-tip="{{ $workOf($stop['kind']) }}  {{ InWords::took(milliseconds: $stop['duration_ms']) }}"><b class="k-num">{{ $number + 1 }}</b></span>
         @endforeach
         <span class="k-flight__end is-start"><i></i></span><span class="k-flight__end"><i></i></span>
     </div>
